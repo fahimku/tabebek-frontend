@@ -4,11 +4,11 @@ import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import MuiDialog from 'src/components/form/MuiDialog';
 // import { handleCIAdvance, handleCashInvoiceStatus } from '../../invoices/cash-invoice/config/CashInvoiceSlice';
-import { SOUnlinkReceipt } from '../../config/ServiceOrderApi';
+import { SOUnlinkAdvancePayment, SOUnlinkReceipt } from '../../config/ServiceOrderApi';
 import { useDispatch } from 'react-redux';
 import MuiModal from 'src/components/ui/MuiModal';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 
 const ulDot = (
   <Box
@@ -27,6 +27,7 @@ const ulDot = (
 const SOLinkedTransactionsModal = ({ open, close }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const {id} = useParams()
   const { singleServiceOrderObj } = useSelector((state) => state.CashServiceOrderSlice);
   const { soLinkedTrancObj } = useSelector((state) => state.ServiceOrderSlice);
   // console.log({ singleServiceOrderObj });
@@ -66,15 +67,10 @@ const SOLinkedTransactionsModal = ({ open, close }) => {
     useEffect(() => {
       if (isConfirm) {
         const body = {
-          patient_id: singleServiceOrderObj?.patient_id,
-          business_unit_id: singleServiceOrderObj?.business_unit_id,
-          receipts: [
-            {
-              receipt_id: item?.branch_receipt_id,
-              section: 'Service Order',
-              section_id: singleServiceOrderObj?.id,
-            },
-          ],
+          "service_order_id": id,
+            "branch_receipt_id":item?.branch_receipt_id,
+            patient_id: singleServiceOrderObj?.patient_id,
+            business_unit_id: singleServiceOrderObj?.business_unit_id,
         };
         dispatch(SOUnlinkReceipt(body))
           .unwrap()
@@ -108,6 +104,65 @@ const SOLinkedTransactionsModal = ({ open, close }) => {
     );
   };
 
+  
+  const AdvanceText = ({ item }) => {
+    const [openDelete, setOpenDelete] = useState(false);
+    const [isConfirm, setIsConfirm] = useState(false);
+
+    useEffect(() => {
+      if (isConfirm) {
+        const body = {
+            "service_order_id": id,
+            "advance_id": item?.advance_id,
+            "settle_id": item?.settle_id
+        };
+        dispatch(SOUnlinkAdvancePayment(body))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              setOpenDelete(false);
+              close();
+            }
+            setIsConfirm(false);
+          });
+      }
+    }, [isConfirm]);
+
+    const handleUnLinkPayment = () => {
+      setOpenDelete(true);
+    };
+
+    var secString =''
+    if (item?.from_section === 'Service Order Amount') {
+      secString = `SO - ${item?.connection?.service_order_information?.order_number}`;
+    } else if (item?.from_section === 'Credit Note') {
+      secString = `CREDIT - ${item?.connection?.credit_note_information?.credit_number}`;
+    } else if (item?.from_section === 'Unallocated Amount') {
+      secString = `REC - ${item?.connection?.receipt_information?.receipt_number}`;
+    } else if (item?.from_section === 'Transfer Balance') {
+      const rValue = item?.connection?.transfer_balance_information[0];
+      const pName = `${rValue?.patient_mrn || ''} - ${rValue?.first_name || ''} ${rValue?.middle_name || ''} ${rValue?.family_name || ''}`;
+      secString = `Patient - ${pName}`;
+    } else if (item?.from_section === 'Opening Balance') {
+      secString = `REC - ${item?.connection?.opening_balance_information?.opening_balance_id}`;
+    }
+
+    return (
+      <>
+        <Box sx={boxStyle}>
+          <span>Advance Payment:</span>
+          <Typography>{`${secString || ''}, Amount: ${item?.amount} .`}</Typography>
+          <Typography className="unlinkStyle" onClick={() => handleUnLinkPayment()}>
+            Want to unlink?
+          </Typography>
+        </Box>
+        <MuiModal size="xs" text2="Unlink" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+          <Typography align="center">Are you sure to UNLINK Payment?</Typography>
+        </MuiModal>
+      </>
+    );
+  };
+
   return (
     <>
       <MuiDialog close={close} open={open} title={t('linked transactions:')} size="xs" height="20rem">
@@ -130,6 +185,15 @@ const SOLinkedTransactionsModal = ({ open, close }) => {
                 </ListItem>
               );
             })}
+            {soLinkedTrancObj?.advance_use?.length > 0 &&
+              soLinkedTrancObj?.advance_use?.map((item) => {
+                return (
+                  <ListItem>
+                    {ulDot}
+                    <ListItemText primary={<AdvanceText item={item} />} />
+                  </ListItem>
+                );
+              })}
         </List>
       </MuiDialog>
     </>

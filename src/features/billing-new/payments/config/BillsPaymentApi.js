@@ -359,7 +359,7 @@ export const PaymentDateTime = createAsyncThunk('billspayment/PaymentDateTime', 
 });
 
 export const ViewPaymentTypePay = createAsyncThunk('billspayment/ViewPaymentTypePay', async (id) => {
-  let result = await AsyncInstance.get(`print-receipt/${id}`)
+  let result = await AsyncInstance.get(`view-receipt/${id}`)
     .then((response) => {
       return response;
     })

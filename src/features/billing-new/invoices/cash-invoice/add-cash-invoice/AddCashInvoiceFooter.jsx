@@ -28,9 +28,12 @@ const AddCashInvoiceFooter = ({ control, watch, setValue, handleAdded }) => {
 
   const handleReceiptAmt = (newValue) => {
     if (!newValue || newValue < 0) setValue('receipt_amount', 0);
-    dispatch(handleCashInvoiceStatus(true));
-    if (newValue >= Number(invFooterObj?.net_amount)) setValue('receipt_amount', invFooterObj?.net_amount);
-    else setValue('receipt_amount', newValue);
+    else{
+
+      dispatch(handleCashInvoiceStatus(true));
+      if (newValue >= Number(invFooterObj?.net_amount)) setValue('receipt_amount', invFooterObj?.net_amount);
+      else setValue('receipt_amount', newValue);
+    }
   };
 
   return (

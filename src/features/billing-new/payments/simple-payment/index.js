@@ -151,6 +151,7 @@ const AddUpdateSimplePayment = () => {
             GetAdvancePayments({
               patient_id: dObj?.patient_informations?.id,
               branch_receipt_id: '',
+              service_order_id: dObj?.serivce_order_ids,
             })
           )
             .unwrap()
@@ -250,6 +251,7 @@ const AddUpdateSimplePayment = () => {
             GetAdvancePayments({
               patient_id: dObj?.patient_informations?.id,
               branch_receipt_id: '',
+              service_order_id: dObj?.serivce_order_ids || [],
             })
           )
             .unwrap()
@@ -364,6 +366,7 @@ const AddUpdateSimplePayment = () => {
             GetAdvancePayments({
               patient_id: dObj?.patient_information?.id,
               branch_receipt_id: id,
+              service_order_id: [],
             })
           )
             .unwrap()
@@ -507,12 +510,29 @@ const AddUpdateSimplePayment = () => {
             });
 
           const invArr = [];
-          dObj?.receipt_invoice?.map((i) => {
+          var advanceTotal = 0
+          dObj?.receipt_invoice?.length>0&& dObj?.receipt_invoice?.map((i) => {
+            advanceTotal += parseFloat(i?.paid_amount||0)
             invArr.push({
               ...i,
-              invoice_number: i?.invoice_information?.invoice_number,
+              invoice_number: `INV - ${i?.invoice_information?.invoice_number}`,
               net_amount: i?.cash_invoice_information?.net_amount,
               pending_amount: i?.cash_invoice_information?.pending_amount,
+              patient_information: dObj?.patient_information,
+            });
+          });
+
+          
+          dObj?.connection?.length>0&& dObj?.connection?.map((i) => {
+            var invNo = ''
+            advanceTotal += parseFloat(i?.pay_amount||0)
+            if(i?.section ==='Service Order' )invNo =`SO - ${i?.order_number}`
+            invArr.push({
+              ...i,
+              invoice_number: invNo,
+              net_amount: i?.net_amount,
+              pending_amount: i?.pending_amount,
+              paid_amount :i?.pay_amount,
               patient_information: dObj?.patient_information,
             });
           });
@@ -523,21 +543,16 @@ const AddUpdateSimplePayment = () => {
               newList: invArr,
             })
           );
+          var totalAmt = dObj?.receipt_amount - advanceTotal;
+          
           dispatch(
             handlePaymentInv({
               check: 'footerCalc',
               newObj: {
-                allowcated_amt: dObj?.allocated_amount,
-                unAllowcated_amt: dObj?.unallocated_amount,
+                allowcated_amt: advanceTotal,
+                unAllowcated_amt: totalAmt,
                 diff_amt: 0,
               },
-            })
-          );
-          var totalAmt = dObj?.receipt_amount + dObj?.advance_amount;
-          dispatch(
-            handlePaymentInv({
-              check: 'paymentInvDraftCalc',
-              receiptAmt: totalAmt,
             })
           );
 
@@ -681,7 +696,8 @@ const AddUpdateSimplePayment = () => {
     });
     // isDuplicate = valueArr.some((item, idx) => valueArr.indexOf(item) != idx);
 
-    if (!watch('patient_id')?.id) toast.warn('Select patient first.');
+    if (!watch('payment_type')) toast.warn('Payment type should not be empty.');
+   else if (!watch('patient_id')?.id) toast.warn('Select patient first.');
     else if (totalRecvAmt <= 0) toast.warn('Paid amount should not be empty.');
     else if (rAmt < paymentFooterCalc?.unAllowcated_amt) toast.warn('please adjust your advance amount.');
     else if (paymentFooterCalc?.diff_amt > 0) toast.warn('Difference should be 0.');
@@ -977,8 +993,7 @@ const AddUpdateSimplePayment = () => {
     var modeArr = [];
     var isFilled = [];
     var modeAmtSum = splitPaymentJson.reduce((a, c) => a + parseFloat(c?.amount), 0);
-    // var isDuplicate = false;
-    var valueArr = splitPaymentJson?.map((i) => {
+    splitPaymentJson?.map((i) => {
       if (!i?.mode_of_payment?.type || !i?.amount || (!i?.trans_id && i?.mode_of_payment?.type !== 'Cash')) {
         isFilled.push(true);
       } else {
@@ -992,17 +1007,11 @@ const AddUpdateSimplePayment = () => {
       }
       return i.mode_of_payment?.type;
     });
-    // isDuplicate = valueArr.some((item, idx) => valueArr.indexOf(item) != idx);
 
-    // if(delivery_note_qty)
-    // var discSum = 0;
-    // refundPaymentsList?.map(rItem=>{
-
-    // })
-    if (!watch('patient_id')?.id) toast.warn('Select patient first.');
+    if (!watch('payment_type')) toast.warn('Payment type should not be empty.');
+   else if (!watch('patient_id')?.id) toast.warn('Select patient first.');  
     else if (rAmt <= 0) toast.warn('Pay amount should not be empty.');
     else if (isFilled?.length > 0) toast.warn('Payment mode fields should not be empty.');
-    // else if (isDuplicate) toast.warn('Duplicate mode of payment.');
     else if (modeAmtSum !== rAmt) toast.warn('Payment mode amount incorrect.');
     else if (paymentFooterCalc?.allowcated_amt <= 0) toast.warn('Allocated amount should not be zero.');
     else if (paymentFooterCalc?.allowcated_amt > rAmt) toast.warn('Please adjust your pay amount.');
@@ -1145,7 +1154,7 @@ const AddUpdateSimplePayment = () => {
           <Grid item xs={12} md={6}>
             <PaymentFromTo watch={watch} control={control} setValue={setValue} />
           </Grid>
-          {watch('payment_type') === 'Receive' && paymentPendingInvoiceList?.length > 0 && (
+          {(state?.invId || state?.section === 'Invoice') && watch('payment_type') === 'Receive' && paymentPendingInvoiceList?.length > 0 && (
             <Grid item xs={12}>
               <SettleAdvance control={control} watch={watch} setValue={setValue} viewOnly={viewOnly} />
             </Grid>
@@ -1157,7 +1166,7 @@ const AddUpdateSimplePayment = () => {
               </TitleWrapper>
             </Grid>
           )}
-          {watch('payment_type') === 'Receive' && (
+          {(watch('payment_type') === 'Receive'||watch('payment_type') === '') && (
             <SimplePaymentTable control={control} watch={watch} setValue={setValue} />
           )}
           {watch('payment_type') === 'Pay' && (

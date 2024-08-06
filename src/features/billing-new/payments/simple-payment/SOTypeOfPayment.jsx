@@ -15,7 +15,7 @@ import {
   handleSOPaymentStatus,
 } from '../config/BillsPaymentSlice';
 import { useLocation, useParams } from 'react-router-dom';
-import { GetAdvancePayments, GetRefundPayments, PaymentPendingInvoices } from '../config/BillsPaymentApi';
+import { GetRefundPayments, PaymentPendingInvoices } from '../config/BillsPaymentApi';
 
 const SOTypeOfPayment = ({ control, setValue, watch }) => {
   const dispatch = useDispatch();
@@ -35,11 +35,6 @@ const SOTypeOfPayment = ({ control, setValue, watch }) => {
           PaymentPendingInvoices({
             patient_id: watch('patient_id')?.id,
             customer_id: [],
-          })
-        );
-        dispatch(
-          GetAdvancePayments({
-            patient_id: watch('patient_id')?.id,
           })
         );
 

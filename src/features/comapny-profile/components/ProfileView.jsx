@@ -52,6 +52,7 @@ const ProfileView = () => {
   const { documentsList } = useSelector((state) => state.SharedSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
+  var taxApplied = JSON.parse(tax_applied || null);
   // console.log(companyProfileData);
 
   const [page1, setPage1] = useState(0);
@@ -111,7 +112,11 @@ const ProfileView = () => {
               </SubTitleBox>
               <SubTitleBox item xs={6} sm={4} xxl={3}>
                 <SubTitle>{t('tax_applied')}</SubTitle>
-                <TitleValue>{tax_applied || '-'}</TitleValue>
+                <TitleValue>
+                  {taxApplied?.description
+                    ? `${taxApplied?.description || ''} - ${Math.floor(taxApplied?.precentage) || ''}%`
+                    : ''}
+                </TitleValue>
               </SubTitleBox>
 
               <SubTitleBox item xs={6} sm={4} xxl={3}>

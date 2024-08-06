@@ -638,7 +638,7 @@ export const SingleReceipt = createAsyncThunk('billing/SingleReceipt', async (id
 });
 
 export const PrintReceipt = createAsyncThunk('billing/PrintReceipt', async (id) => {
-  let result = await AsyncInstance.get(`print-receipt/${id}`)
+  let result = await AsyncInstance.get(`view-receipt/${id}`)
     .then((response) => {
       return response;
     })

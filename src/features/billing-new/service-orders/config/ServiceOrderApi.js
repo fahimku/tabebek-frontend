@@ -268,7 +268,7 @@ export const AmendServiceOrder = createAsyncThunk('serviceorder/AmendServiceOrde
 
 export const SOUnlinkReceipt = createAsyncThunk('serviceorder/SOUnlinkReceipt', async (body) => {
   let result = await apiInstance
-    .post(`unlink-receipt`, body)
+    .post(`so-payment-unlink`, body)
     .then((response) => {
       return response;
     })
@@ -278,3 +278,18 @@ export const SOUnlinkReceipt = createAsyncThunk('serviceorder/SOUnlinkReceipt', 
 
   return result;
 });
+
+
+export const SOUnlinkAdvancePayment = createAsyncThunk('serviceorder/SOUnlinkAdvancePayment', async (body) => {
+  let result = await apiInstance
+    .post(`so-advance-unlink`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+

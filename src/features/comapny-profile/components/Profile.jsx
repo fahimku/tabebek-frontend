@@ -18,6 +18,8 @@ import { UpdateDocument } from '../../../services/shared/SharedApi';
 import { getDateFormate, getToday } from '../../../constants/helper';
 import { country_code_list, country_list, currency_list, time_zone_list } from '../../../services/shared/SharedObjects';
 import GoBack from 'src/components/ui/GoBack';
+import { IconButton } from '@material-ui/core';
+import AddIcon from '@mui/icons-material/Add';
 
 const Profile = () => {
   const dispatch = useDispatch();
@@ -69,7 +71,7 @@ const Profile = () => {
           setValue('other_name', data?.other_name);
           setValue('registration_number', data?.registration_number);
           setValue('tax_number', data?.tax_number);
-          setValue('tax_applied', Number(data?.tax_applied));
+          setValue('tax_applied', JSON.parse(data?.tax_applied || null));
           setValue('currency', data?.currency);
           setValue('organization_email', data?.organization_email);
           setValue('organization_phone', data?.organization_phone);
@@ -90,12 +92,12 @@ const Profile = () => {
   }, []);
 
   const handleProfileSave = (data) => {
-    const taxValue = taxAppliedList?.data?.find((i) => i?.id === data?.tax_applied);
+    // const taxValue = taxAppliedList?.data?.find((i) => i?.id === data?.tax_applied);
     data.account_closure_date = getDateFormate(watch('account_closure_date'));
     data.account_start_date = getDateFormate(watch('account_start_date'));
     data.email = data?.organization_email;
     data.id = id;
-    data.tax_applied = taxValue;
+    // data.tax_applied = taxValue;
     dispatch(UpdateCompanyProfile(data))
       .unwrap()
       .then(({ data }) => {
@@ -116,6 +118,9 @@ const Profile = () => {
         }
       });
   };
+
+  const taxOption = (option) =>
+    option?.description ? `${option?.description || ''} - ${Math.floor(option?.precentage) || ''}%` : '';
 
   return (
     <>
@@ -178,41 +183,39 @@ const Profile = () => {
                 />
               </Grid>
               <Grid item xs={12} md={6}>
-                <MuiSelect
-                  label={t('tax_applied')}
+                <MuiAutoComplete
                   name="tax_applied"
+                  label={t('tax_applied')}
                   isRequired={true}
+                  disableClearable={true}
+                  list={taxAppliedList?.data}
+                  isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                  getOptionLabel={(option) => taxOption(option)}
+                  endIcon={
+                    <>
+                      <IconButton
+                        sx={{
+                          backgroundColor: (t) => t.palette.gray.lighter,
+                          color: (t) => t.palette.secondary.main,
+                          padding: '3px',
+                          ':hover': {
+                            '.MuiSvgIcon-root': {
+                              fill: '#fff !important',
+                            },
+                            backgroundColor: (t) => t.palette.secondary.main,
+                          },
+                        }}
+                        onClick={() => setOpen(true)}
+                      >
+                        <AddIcon />
+                      </IconButton>
+                    </>
+                  }
                   control={control}
                   rules={{
                     required: true,
                   }}
-                >
-                  <MenuItem disableRipple>
-                    <Button
-                      variant="contained"
-                      sx={{
-                        fontSize: '12px',
-                      }}
-                      onClick={() => setOpen(true)}
-                      fullWidth
-                    >
-                      {t('add_tax')}
-                    </Button>
-                  </MenuItem>
-                  {taxAppliedList?.data?.map((item, index) => (
-                    <MenuItem
-                      sx={{
-                        justifyContent: 'center',
-                      }}
-                      key={`${index}_${item?.precentage}`}
-                      value={item?.id}
-                      // value={`${item?.description}-${Math.floor(item?.precentage)}%}`}
-                    >
-                      {`${item?.description}`}-<Box>{`${Math.floor(item?.precentage)}%`}</Box>
-                    </MenuItem>
-                  ))}
-                </MuiSelect>
-                <AddTaxModal open={open} close={() => setOpen(false)} />
+                />
               </Grid>
               <Grid item xs={12} md={6}>
                 <MuiAutoComplete
@@ -458,8 +461,48 @@ const Profile = () => {
           <Grid item xs={12} md={5}></Grid>
         </Grid>
       </Box>
+      <AddTaxModal open={open} close={() => setOpen(false)} />
     </>
   );
 };
 
 export default Profile;
+
+{
+  /* <Grid item xs={12} md={6}>
+<MuiSelect
+  label={t('tax_applied')}
+  name="tax_applied"
+  isRequired={true}
+  control={control}
+  rules={{
+    required: true,
+  }}
+>
+  <MenuItem disableRipple>
+    <Button
+      variant="contained"
+      sx={{
+        fontSize: '12px',
+      }}
+      onClick={() => setOpen(true)}
+      fullWidth
+    >
+      {t('add_tax')}
+    </Button>
+  </MenuItem>
+  {taxAppliedList?.data?.map((item, index) => (
+    <MenuItem
+      sx={{
+        justifyContent: 'center',
+      }}
+      key={`${index}_${item?.precentage}`}
+      value={item?.id}
+      // value={`${item?.description}-${Math.floor(item?.precentage)}%}`}
+    >
+      {`${item?.description}`}-<Box>{`${Math.floor(item?.precentage)}%`}</Box>
+    </MenuItem>
+  ))}
+</MuiSelect>
+</Grid> */
+}

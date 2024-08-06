@@ -23,6 +23,8 @@ const CashStaff = ({ row, index }) => {
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { soStaffList } = useSelector((state) => state?.ServiceOrderSlice);
+  const { cashMultiStaffList } = useSelector((state) => state?.CashServiceOrderSlice);
+  const { soPatient } = useSelector((state) => state?.ServiceOrderSlice);
 
   const [staffSearch, setStaffSearch] = useState('');
 
@@ -33,7 +35,22 @@ const CashStaff = ({ row, index }) => {
   };
 
   const handleStaffChange = (newValue) => {
-    if (!newValue) {
+    const isDupValue = cashMultiStaffList?.find((i) => i?.staff_id?.id === newValue?.id);
+    if (isDupValue?.staff_id?.id) {
+      toast.warn('Practitioner already selected.');
+      setStaffSearch('');
+      dispatch(
+        handleCashMultiStaff({
+          check: 'STAFF_ID',
+          staff_id: null,
+          staff_type: index === 0 && provider_types[0],
+          list: [],
+          sp: null,
+          subSp: null,
+          index,
+        })
+      );
+    } else if (!newValue) {
       dispatch(
         handleCashMultiStaff({
           check: 'STAFF_ID',
@@ -75,21 +92,29 @@ const CashStaff = ({ row, index }) => {
             })
           );
         });
+      setStaffSearch(newValue?.name);
     }
-    setStaffSearch(newValue?.name);
 
-    // dispatch(
-    //   handleSOSelectedItems({
-    //     check: 'empty',
-    //   })
-    // );
+    dispatch(
+      handleCashMultiStaffServices({
+        check: 'EMPTY_INDEXED_ARR',
+        index,
+      })
+    );
+    dispatch(
+      handleCashMultiStaffServices({
+        check: 'CASH_MULTI_CALC',
+        c_id: soPatient?.patient_id?.country_id,
+        isDamt: false,
+      })
+    );
   };
 
   return (
     <Box>
       <MuiAutoComplete
         name="staff_id"
-        label="Select Doctor"
+        label="Practitioner"
         isRequired={true}
         disableClearable={true}
         list={soStaffList || []}
@@ -111,6 +136,7 @@ const CashSpeciality = ({ row, index }) => {
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
+  const { soPatient } = useSelector((state) => state?.ServiceOrderSlice);
 
   const [specialitySearch, setSpecialitySearch] = useState('');
 
@@ -135,11 +161,20 @@ const CashSpeciality = ({ row, index }) => {
         })
       );
     }
-    // dispatch(
-    //   handleSOSelectedItems({
-    //     check: 'empty',
-    //   })
-    // );
+
+    dispatch(
+      handleCashMultiStaffServices({
+        check: 'EMPTY_INDEXED_ARR',
+        index,
+      })
+    );
+    dispatch(
+      handleCashMultiStaffServices({
+        check: 'CASH_MULTI_CALC',
+        c_id: soPatient?.patient_id?.country_id,
+        isDamt: false,
+      })
+    );
   };
 
   return (
@@ -162,7 +197,7 @@ const CashSpeciality = ({ row, index }) => {
   );
 };
 
-const CashSOMultiPractitioners = () => {
+const CashSOMultiPractitioners = ({ handleSOView }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { state } = useLocation();
@@ -216,7 +251,7 @@ const CashSOMultiPractitioners = () => {
   };
 
   const handleAddserviceBtn = (row, i) => {
-    if (!row?.staff_id?.id) return toast.warn('Please select doctor first.');
+    if (!row?.staff_id?.id) return toast.warn('Please select practitioner.');
     else {
       setShow(true);
       setMainArrIndex(i);
@@ -252,7 +287,7 @@ const CashSOMultiPractitioners = () => {
                     </Grid>
                   )}
                   <Grid item xs={12}>
-                    <CashSOMultipleTable tableData={row.srAndPkgList} mainIndex={index} />
+                    <CashSOMultipleTable tableData={row.srAndPkgList} mainIndex={index} handleSOView={handleSOView} />
                   </Grid>
                   {!viewOnly && (
                     <Grid item xs={12}>

@@ -337,7 +337,6 @@ const CashSODetails = () => {
   };
 
   const handleSODraft = (dId) => {
-    
     dispatch(GetSingleServiceOrder(dId))
       .unwrap()
       .then(({ data }) => {
@@ -384,9 +383,7 @@ const CashSODetails = () => {
 
   useEffect(() => {
     reset();
-    setValue('comment', '');
     if (state?.fromStatus) {
-      console.log(2)
       handleSOView(id);
     }
     if (state?.isAmendSO) {
@@ -394,13 +391,16 @@ const CashSODetails = () => {
     }
     if (fetchRef.current) return;
     fetchRef.current = true;
-    if ((id || singleServiceOrderObj?.id) && state?.status === 'Draft') {
+    if (viewOnly && id) {
+      console.log(state?.status);
+      handleSOView(id);
+    } else if ((id || singleServiceOrderObj?.id) && state?.status === 'Draft') {
+      console.log(2);
       handleSODraft(id || singleServiceOrderObj?.id);
-    } else if (id&& !state?.status) {
+    } else if (id && !state?.status) {
+      console.log(1);
       handleSODraft(id || singleServiceOrderObj?.id);
-    } else if (id) {
-      console.log(state?.status)
-      handleSOView(id);}
+    }
 
     // if (state?.refrral_so_id) {
     //   handleRefrralApi(state?.refrral_so_id);
@@ -429,6 +429,7 @@ const CashSODetails = () => {
           <CashSOSingleDetail
             control={control}
             watch={watch}
+            setValue={setValue}
             handleSODraft={handleSODraft}
             handleSOView={handleSOView}
           />
@@ -436,6 +437,7 @@ const CashSODetails = () => {
           <CashSOSingleDetail
             control={control}
             watch={watch}
+            setValue={setValue}
             handleSODraft={handleSODraft}
             handleSOView={handleSOView}
           />
@@ -456,20 +458,22 @@ const CashSODetails = () => {
               <HeadTitle>Comments & Logs</HeadTitle>
             </AccordionSummary>
             <AccordionDetails>
-              <MuiTextField
-                name="comment"
-                label={t('Comment')}
-                rows={3}
-                disabled={viewOnly}
-                multiline={true}
-                changehandler={() => {
-                  dispatch(handleServiceOrderStatus(true));
-                }}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
+              {!viewOnly && (
+                <MuiTextField
+                  name="comment"
+                  label={t('Comment')}
+                  rows={3}
+                  disabled={viewOnly}
+                  multiline={true}
+                  changehandler={() => {
+                    dispatch(handleServiceOrderStatus(true));
+                  }}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              )}
               <ServiceOrderActivityLogs logsData={singleServiceOrderObj?.service_order_log} />
             </AccordionDetails>
           </AccordionStyle>

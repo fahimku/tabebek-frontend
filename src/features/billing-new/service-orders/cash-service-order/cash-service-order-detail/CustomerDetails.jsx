@@ -41,7 +41,7 @@ const CustomerDetails = ({ control, watch, amendTo, amendFrom }) => {
             disableClearable={true}
             disabled={viewOnly}
             list={serviceOrderCustomerList || []}
-            isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            // isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => option?.name || ''}
             changehandler={(newValue) => {
               dispatch(handleServiceOrderStatus(true));

@@ -324,11 +324,11 @@ const SOPatientDetail = () => {
           <MuiTextField
             label={t('Advance Amount')}
             disabled={true}
-            inputValue={soPatient?.patient_id?.advance_amount || ''}
+            inputValue={soPatient?.patient_id?.advance_amount || 0}
           />
         </Grid>
         <Grid item xs={12} md={6}>
-          <MuiTextField label={t('Due Amount')} disabled={true} inputValue={soPatient?.patient_id?.due_amount || ''} />
+          <MuiTextField label={t('Due Amount')} disabled={true} inputValue={soPatient?.patient_id?.due_amount || 0} />
         </Grid>
         <Grid item xs={12} md={6}>
           <MuiTextField
@@ -359,7 +359,7 @@ const SOPatientDetail = () => {
       <PatientFileCheckModal open={show2} close={() => setShow2(false)} emptyPatientId={emptyPatientId} />
       <MuiModal text2="Confirm" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
         <Typography align="center" fontSize={18}>
-          After changing type your below data will be removed
+          By changing type will be removed below data.
         </Typography>
       </MuiModal>
     </>

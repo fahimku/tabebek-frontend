@@ -68,11 +68,9 @@ const SOTableAction = ({ row }) => {
 
   return (
     <>
-      {isDelete && (
-        <IconButton onClick={(event) => handleOpen(event)}>
-          <MoreVertIcon />
-        </IconButton>
-      )}
+      <IconButton disabled={!isDelete} onClick={(event) => handleOpen(event)}>
+        <MoreVertIcon />
+      </IconButton>
 
       {anchorEl && (
         <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
@@ -153,7 +151,6 @@ const ServiceOrderTable = ({ tableData, loading, totalRows, handlePageChange, ha
       name: 'Patient',
       sortable: false,
       omit: false,
-      grow: 3,
       cell: (row) => {
         const iValue = (
           <HtmlTooltip
@@ -182,7 +179,7 @@ const ServiceOrderTable = ({ tableData, loading, totalRows, handlePageChange, ha
       name: 'Practitioner',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={`${row?.staff_information?.name || ''} `} />,
+      cell: (row) => <CustomTableCell value={`${row?.practitioners?.map((i) => i?.name)?.toString() || ''} `} />,
     },
     {
       name: 'Bill Type',
@@ -195,7 +192,7 @@ const ServiceOrderTable = ({ tableData, loading, totalRows, handlePageChange, ha
       },
     },
     {
-      name: 'demoooo',
+      name: 'Order Type',
       sortable: false,
       omit: false,
       cell: (row) => (row?.so_section ? row?.so_section : 'Single'),

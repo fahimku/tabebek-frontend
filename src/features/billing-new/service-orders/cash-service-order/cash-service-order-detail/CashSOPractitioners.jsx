@@ -17,6 +17,7 @@ import { inputStyle } from 'src/features/Inventory/pages/services/add-update-ser
 import DeleteIcon from '@mui/icons-material/Delete';
 import { provider_types } from 'src/services/shared/SharedObjects';
 import { toast } from 'react-toastify';
+import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 
 const CashStaff = ({ row, index }) => {
   const dispatch = useDispatch();
@@ -78,6 +79,7 @@ const CashStaff = ({ row, index }) => {
         });
     }
 
+    dispatch(handleServiceOrderStatus(true));
     // cash
     dispatch(
       handleCashMultiStaffServices({
@@ -144,6 +146,7 @@ const CashSpeciality = ({ row, index }) => {
         })
       );
     }
+    dispatch(handleServiceOrderStatus(true));
     // cash
     dispatch(
       handleCashMultiStaffServices({
@@ -214,6 +217,7 @@ const CashSOPractitioners = () => {
     const uniqueValues = new Set(practitionerList.map((v) => v?.staff_id?.id));
     if (uniqueValues.size < practitionerList.length) return toast.warn('Duplicate or empty row found.');
     else {
+      dispatch(handleServiceOrderStatus(true));
       dispatch(
         handlePractitioners({
           check: 'ADD_ITEM',
@@ -223,6 +227,7 @@ const CashSOPractitioners = () => {
   };
 
   const handleDeleteStaff = (row, index) => {
+    dispatch(handleServiceOrderStatus(true));
     dispatch(
       handlePractitioners({
         check: 'DELETE_ITEM',

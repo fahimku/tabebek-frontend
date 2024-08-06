@@ -51,9 +51,17 @@ const SOAdvancePaymentTable = ({ paymentTable, setPaymentTable, setTotalObj, tot
   }, [patientAdvncPaymentList]);
 
   const handleAllocateAmt = (newValue, row, index) => {
-    dispatch(handleSOPaymentStatus(true));
+    if(newValue<0) return
     const advanceAmt = parseFloat(row?.unallocated_amount);
     const value = parseFloat(newValue);
+    const advanceTotal = patientAdvncPaymentList?.reduce((a, object) => {
+      return a + parseFloat(object?.allocate_amount);
+    }, 0);
+    if (watch('receipt_amount') <= 0 && advanceTotal > 0) {
+      dispatch(handleSOPaymentStatus(false));
+    } else {
+      dispatch(handleSOPaymentStatus(true));
+    }
     dispatch(
       handleSOPaymentAdvance({
         check: 'allowAmt',
@@ -100,6 +108,12 @@ const SOAdvancePaymentTable = ({ paymentTable, setPaymentTable, setTotalObj, tot
       secString = `CREDIT - ${row?.invoice_information?.invoice_number}`;
     } else if (row?.section === 'Unallocated Amount') {
       secString = `REC - ${row?.receipt_information?.receipt_number}`;
+    } else if (row?.section === 'Transfer Balance') {
+      const rValue = row?.transfer_balance_information[0];
+      const pName = `${rValue?.patient_mrn || ''} - ${rValue?.first_name || ''} ${rValue?.middle_name || ''} ${rValue?.family_name || ''}`;
+      secString = `Patient - ${pName}`;
+    } else if (row?.section === 'Opening Balance') {
+      secString = `REC - ${row?.opening_balance_information?.opening_balance_id}`;
     }
     return (
       <>
@@ -128,6 +142,8 @@ const SOAdvancePaymentTable = ({ paymentTable, setPaymentTable, setTotalObj, tot
     } else if (row?.section === 'Credit Note Amount') {
       secString = `${row?.section}`;
     } else if (row?.section === 'Unallocated Amount') {
+      secString = `${row?.section}`;
+    } else {
       secString = `${row?.section}`;
     }
     return <>{secString}</>;
@@ -291,4 +307,3 @@ const SOPaymentAdvance = ({
 };
 
 export default SOPaymentAdvance;
-SOPaymentAdvance;
