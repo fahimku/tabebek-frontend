@@ -198,7 +198,7 @@ export default function DraftPrint({ invoice }) {
       <Page style={styles.page}>
         <View style={[styles.gridContainer, styles.mb40]}>
           <View style={{ alignItems: 'right', flexDirection: 'column' }}>
-            <Text style={[styles.headEng, { lineHeight: 1.2 }]}>Draft Invoice</Text>
+            <Text style={[styles.headEng, { lineHeight: 1.2 }]}>Draft Invoice 1111</Text>
             <Text style={styles.headArabic}>فاتورة مسودة</Text>
           </View>
           <Image source={buInfo?.image} style={{ height: 70 }} alt="sdfsdg" />
@@ -255,7 +255,12 @@ export default function DraftPrint({ invoice }) {
               <Text style={styles.titleEng1}>
                 Doctor Name / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
               </Text>
-              <Text style={styles.titleArabic1}>{`${invoice?.staff_information?.name || '-'}`}</Text>
+              <Text style={styles.titleArabic1}>
+                {(invoice?.practitioners &&
+                  invoice.practitioners.length > 0 &&
+                  invoice.practitioners?.map((val) => val?.staff_information?.name).toString()) ||
+                  '-'}
+              </Text>
             </View>
           </View>
           {invType !== 'Cash' && (

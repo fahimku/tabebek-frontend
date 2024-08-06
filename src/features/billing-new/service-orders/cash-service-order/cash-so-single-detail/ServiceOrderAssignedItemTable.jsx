@@ -726,7 +726,7 @@ const ServiceOrderAssignedItemTable = ({ tableData }) => {
           onSelectedRowsChange={handleRowSelected}
           selectableRowDisabled={isSelectedRows}
           clearSelectedRows={toggledClearRows}
-          selectableRows={viewOnly}
+          selectableRows={soPatient?.is_multiple ? false : viewOnly}
           // selectableRowsVisibleOnly={false}
         />
       </Box>

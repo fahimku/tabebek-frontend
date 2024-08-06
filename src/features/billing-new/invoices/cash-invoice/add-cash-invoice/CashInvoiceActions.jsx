@@ -8,6 +8,7 @@ import DraftPrint from 'src/features/billing/blocks/invoicesPrintFormates/DraftP
 import DropDown from 'src/components/ui/DropDown';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import CashPrint from 'src/features/billing/blocks/invoicesPrintFormates/CashPrint';
+import CashDraft from 'src/features/billing-new/billing-prints/invoice-print/CashDraft';
 
 const CashInvoiceActions = () => {
   const dispatch = useDispatch();
@@ -68,13 +69,16 @@ const CashInvoiceActions = () => {
     setMenu(null);
   };
 
-  const isDraftPrint = SOInvData?.status === 'Draft';
+  const isDraftPrint = SOInvData?.invoice_status === 'Draft';
 
   const isApprovePrint =
-    SOInvData?.status === 'Approved' && (approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit);
+    SOInvData?.invoice_status === 'Approved' && (approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit);
 
   const isPayment =
-    SOInvData?.id && SOInvData?.status !== 'Draft' && SOInvData?.paid_status !== 'Paid' && billing_draft_payment?.add;
+    SOInvData?.id &&
+    SOInvData?.invoice_status !== 'Draft' &&
+    SOInvData?.paid_status !== 'Paid' &&
+    billing_draft_payment?.add;
 
   const isCreditNote = Number(SOInvData?.invoice_qty) > Number(SOInvData?.credit_note_qty) && invoice_credit_note?.add;
 
@@ -89,7 +93,7 @@ const CashInvoiceActions = () => {
       >
         {isDraftPrint && (
           <InvoiceToolbar handleOpen={() => handleDraftPreview(SOInvData?.id)}>
-            <DraftPrint invoice={printAbleInvoice} />
+            <CashDraft invoice={printAbleInvoice} />
           </InvoiceToolbar>
         )}
         {isApprovePrint && (
@@ -115,5 +119,5 @@ const CashInvoiceActions = () => {
 };
 export default CashInvoiceActions;
 
-// if (SOInvData?.status !== 'Approved' || invoice_print?.view || draft_invoice?.delete) {
+// if (SOInvData?.invoice_status !== 'Approved' || invoice_print?.view || draft_invoice?.delete) {
 // }

@@ -523,9 +523,11 @@ const CreditServiceOrderMain = () => {
     if (fetchRef.current) return;
     fetchRef.current = true;
     if (id && viewOnly) {
+      console.log('hello singleServiceOrderObj')
       handleStateApi(id);
     }
     if ((id || singleServiceOrderObj?.id) && !viewOnly) {
+      console.log('hello ')
       handleDraftSingleApi(id || singleServiceOrderObj?.id);
     }
     setValue('order_type', 'Sales');
@@ -606,9 +608,7 @@ const CreditServiceOrderMain = () => {
             ? 'Paid'
             : '';
     var modeArr = [];
-    var isFilled = [];
-    var modeAmtSum = splitPaymentJson.reduce((a, c) => a + parseFloat(c?.amount), 0);
-    var isBulkService = null;
+
     // if (type === 'Approved' && singleServiceOrderObj?.appt_class_id && !isCheckedApptQty) {
     //   isBulkService = insSelectedItems?.find(
     //     (i) => i?.inventory_setting_information?.allow_bulk || i?.services?.length > 0
@@ -648,13 +648,24 @@ const CreditServiceOrderMain = () => {
         });
       }
     });
+    let staffArr = [];
+    practitionerList?.map((i) => {
+      staffArr.push({
+        staff_id: i?.staff_id?.id,
+        specialty_id: i?.specialty_id?.id,
+        sub_specialty_id: i?.sub_specialty_id?.id,
+        type: i?.staff_type?.value || '',
+      });
+    });
     const body = {
       id: id || singleServiceOrderObj?.id,
       obj: {
         ins_credit_customer_id: '',
         cash_invoice_id: singleServiceOrderObj?.cash_so_information?.id || '',
-        patient_id: singleServiceOrderObj?.patient_id || fetchObj?.patient_id?.id,
+        patient_id: soPatient?.patient_id?.id,
         patient_type: 'Credit',
+        practitioners: staffArr,
+
         specialty_id: fetchObj?.specialty_id?.id,
         sub_specialty_id: fetchObj?.sub_specialty_id?.id,
         staff_id: fetchObj?.staff_id?.id,
@@ -716,6 +727,7 @@ const CreditServiceOrderMain = () => {
       },
     };
     if (id) {
+      console.log('come hrere -->', id);
       setLoading(true);
       dispatch(CreditUpdateServiceOrder(body))
         .unwrap()

@@ -39,6 +39,7 @@ const UserDetails = () => {
     defaultValues: {
       status: 'Active',
       comment: '',
+      credit_limit: '0',
     },
   });
 
@@ -98,6 +99,19 @@ const UserDetails = () => {
           setValue('payment_term_id', data?.payment_term_information);
           setValue('comment', data?.comment);
           setValue('customer_type', data?.customer_type);
+          setValue(
+            'tpa_insurance',
+            data?.tpa_insurance && data?.tpa_insurance.length > 0
+              ? data?.tpa_insurance.map((v) => {
+                  return {
+                    name: v?.insurance_information?.name,
+                    id: v?.insurance_information?.id,
+                    ins_customer_id: v?.ins_customer_id,
+                    credit_limit: v?.credit_limit,
+                  };
+                })
+              : []
+          );
         });
     } else {
       dispatch(RandomGeneratedCode('customer_code'))
@@ -121,52 +135,54 @@ const UserDetails = () => {
   };
 
   const handleCustomer = (data) => {
-    if (!isValidURL(data?.website)) {
-      return toast.warn('Please enter valid Web URL');
-    }
+    // if (data?.website && !isValidURL(data?.website)) {
+    //   return toast.warn('Please enter valid Web URL');
+    // }
     const body = {
       id,
       data: {
         customer_code: data?.customer_code || '1',
-        name: data?.customer_name,
-        other_name: data?.other_name,
-        customer_group_id: data?.customer_group_id?.id,
-        organization_name: data?.organization_name,
+        name: data?.customer_name || '',
+        other_name: data?.other_name || '',
+        customer_group_id: data?.customer_group_id?.id || '',
+        organization_name: data?.organization_name || '',
         website: data?.website,
         status: data?.status || '',
         pos_customer: data?.pos_customer ? 1 : 0,
-        credit_limit: data?.credit_limit,
-        customer_type: data?.customer_type,
+        credit_limit: data?.credit_limit || '',
+        customer_type: data?.customer_type || '',
         activity_log: '',
         bill_address: {
           ship_street_name: data?.ship_street_name,
           ship_city: data?.ship_city,
-          ship_country_id: data?.ship_country_id?.value,
-          bill_country_id: data?.bill_country_id?.value,
-          ship_state: data?.ship_state,
-          ship_postal_code: data?.ship_postal_code,
-          bill_street_name: data?.bill_street_name,
-          bill_city: data?.bill_city,
-          bill_state: data?.bill_state,
-          bill_postal_code: data?.bill_postal_code,
+          ship_country_id: data?.ship_country_id?.value || '',
+          bill_country_id: data?.bill_country_id?.value || '',
+          ship_state: data?.ship_state || '',
+          ship_postal_code: data?.ship_postal_code || '',
+          bill_street_name: data?.bill_street_name || '',
+          bill_city: data?.bill_city || '',
+          bill_state: data?.bill_state || '',
+          bill_postal_code: data?.bill_postal_code || '',
         },
         bank_details: {
-          title: data?.title,
-          account_number: data?.account_number,
-          iban: data?.iban,
-          swift_code: data?.swift_code,
+          title: data?.title || '',
+          account_number: data?.account_number || '',
+          iban: data?.iban || '',
+          swift_code: data?.swift_code || '',
           account_format: 'xxx-xxx-xxx-xxx-xxx',
         },
 
         tpa_insurance:
           data?.customer_type !== 'TPA'
             ? []
-            : data?.tpa_insurance.map((v) => {
-                return {
-                  ins_customer_id: v?.id,
-                  credit_limit: v?.id,
-                };
-              }) || [],
+            : (data &&
+                data?.tpa_insurance.map((v) => {
+                  return {
+                    ins_customer_id: v?.id,
+                    credit_limit: v?.id,
+                  };
+                })) ||
+              [],
 
         payment_term_id: data?.payment_term_id?.id || '',
         comment: data?.comment || '',
@@ -245,14 +261,10 @@ const UserDetails = () => {
                 </Grid>
                 <Grid item xs={12} md={6}>
                   <MuiTextField
-                    isRequired={true}
                     name="other_name"
                     label={t('Other Name')}
                     control={control}
                     changehandler={() => setIsDraft(true)}
-                    rules={{
-                      required: true,
-                    }}
                   />
                 </Grid>
 
@@ -260,12 +272,8 @@ const UserDetails = () => {
                   <MuiTextField
                     name="organization_name"
                     label={t('Organization Name')}
-                    isRequired={false}
                     changehandler={() => setIsDraft(true)}
                     control={control}
-                    rules={{
-                      required: false,
-                    }}
                   />
                 </Grid>
                 <Grid item xs={12} md={6}>
@@ -274,9 +282,6 @@ const UserDetails = () => {
                     label={t('Website')}
                     changehandler={() => setIsDraft(true)}
                     control={control}
-                    rules={{
-                      required: false,
-                    }}
                   />
                 </Grid>
 
@@ -313,9 +318,10 @@ const UserDetails = () => {
                     name="credit_limit"
                     label={t('Credit Limit')}
                     control={control}
-                    changehandler={() => setIsDraft(true)}
-                    rules={{
-                      required: false,
+                    type="number"
+                    changehandler={(newValue) => {
+                      setIsDraft(true);
+                      setValue('credit_limit', !newValue ? 0 : newValue);
                     }}
                   />
                 </Grid>
@@ -327,8 +333,9 @@ const UserDetails = () => {
                     list={customerGroups || []}
                     getOptionLabel={(option) => option.name || ''}
                     control={control}
+                    isRequired={true}
                     rules={{
-                      required: false,
+                      required: true,
                     }}
                   />
                 </Grid>
@@ -341,8 +348,9 @@ const UserDetails = () => {
                     list={['TPA', 'Credit', 'Insurance', 'Company', 'Individual', 'Proprietorship', 'Partnership']}
                     getOptionLabel={(option) => option || ''}
                     control={control}
+                    isRequired={true}
                     rules={{
-                      required: false,
+                      required: true,
                     }}
                   />
                 </Grid>
@@ -395,10 +403,6 @@ const UserDetails = () => {
                     label={t('Street Name')}
                     control={control}
                     changehandler={() => setIsDraft(true)}
-                    isRequired={true}
-                    rules={{
-                      required: true,
-                    }}
                   />
                 </Grid>
                 <Grid item xs={12} md={6}>
@@ -407,10 +411,6 @@ const UserDetails = () => {
                     label={t('City')}
                     changehandler={() => setIsDraft(true)}
                     control={control}
-                    isRequired={true}
-                    rules={{
-                      required: true,
-                    }}
                   />
                 </Grid>
                 <Grid item xs={12} md={6}>
@@ -419,10 +419,6 @@ const UserDetails = () => {
                     label={t('State')}
                     changehandler={() => setIsDraft(true)}
                     control={control}
-                    isRequired={true}
-                    rules={{
-                      required: true,
-                    }}
                   />
                 </Grid>
                 <Grid item xs={12} md={6}>
@@ -431,10 +427,6 @@ const UserDetails = () => {
                     label={t('Postal Code')}
                     control={control}
                     changehandler={() => setIsDraft(true)}
-                    isRequired={true}
-                    rules={{
-                      required: true,
-                    }}
                   />
                 </Grid>
 
@@ -442,7 +434,6 @@ const UserDetails = () => {
                   <MuiAutoComplete
                     label={t('Ship Country')}
                     name="ship_country_id"
-                    isRequired={!watch('ship_country_id')?.label}
                     list={country_list}
                     isOptionEqualToValue={(option, value) => option?.value === value?.value}
                     getOptionLabel={(option) => option.label || ''}
@@ -460,9 +451,6 @@ const UserDetails = () => {
                       )
                     }
                     control={control}
-                    rules={{
-                      required: true,
-                    }}
                   />
                 </Grid>
 
@@ -488,10 +476,6 @@ const UserDetails = () => {
                     label={t('account_number')}
                     control={control}
                     changehandler={() => setIsDraft(true)}
-                    isRequired={true}
-                    rules={{
-                      required: true,
-                    }}
                   />
                 </Grid>
                 <Grid item xs={12} md={6}>
@@ -500,10 +484,6 @@ const UserDetails = () => {
                     label={t('iban')}
                     control={control}
                     changehandler={() => setIsDraft(true)}
-                    isRequired={true}
-                    rules={{
-                      required: true,
-                    }}
                   />
                 </Grid>
                 <Grid item xs={12} md={6}>
@@ -512,10 +492,6 @@ const UserDetails = () => {
                     label={t('swift')}
                     changehandler={() => setIsDraft(true)}
                     control={control}
-                    isRequired={true}
-                    rules={{
-                      required: true,
-                    }}
                   />
                 </Grid>
               </Grid>
@@ -533,10 +509,6 @@ const UserDetails = () => {
                     label={t('Bill Street Name')}
                     control={control}
                     changehandler={() => setIsDraft(true)}
-                    isRequired={true}
-                    rules={{
-                      required: true,
-                    }}
                   />
                 </Grid>
                 <Grid item xs={12} md={4}>
@@ -545,10 +517,6 @@ const UserDetails = () => {
                     label={t('Bill City')}
                     changehandler={() => setIsDraft(true)}
                     control={control}
-                    isRequired={true}
-                    rules={{
-                      required: true,
-                    }}
                   />
                 </Grid>
                 <Grid item xs={12} md={4}>
@@ -557,10 +525,6 @@ const UserDetails = () => {
                     label={t('Bill State')}
                     changehandler={() => setIsDraft(true)}
                     control={control}
-                    isRequired={true}
-                    rules={{
-                      required: true,
-                    }}
                   />
                 </Grid>
                 <Grid item xs={12} md={4}>
@@ -569,10 +533,6 @@ const UserDetails = () => {
                     label={t('Bill Postal Code')}
                     control={control}
                     changehandler={() => setIsDraft(true)}
-                    isRequired={true}
-                    rules={{
-                      required: true,
-                    }}
                   />
                 </Grid>
 
@@ -580,7 +540,6 @@ const UserDetails = () => {
                   <MuiAutoComplete
                     label={t('Bill Country')}
                     name="bill_country_id"
-                    isRequired={!watch('bill_country_id')?.label}
                     list={country_list}
                     isOptionEqualToValue={(option, value) => option?.value === value?.value}
                     getOptionLabel={(option) => option.label || ''}
@@ -598,9 +557,6 @@ const UserDetails = () => {
                       )
                     }
                     control={control}
-                    rules={{
-                      required: true,
-                    }}
                   />
                 </Grid>
               </Grid>
@@ -612,10 +568,6 @@ const UserDetails = () => {
                 name="pos_customer"
                 control={control}
                 changehandler={() => setIsDraft(true)}
-                isRequired={true}
-                rules={{
-                  required: true,
-                }}
               />
             </Grid>
 

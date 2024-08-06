@@ -22,7 +22,7 @@ const CustomerDetail = () => {
         </TitleWrapper>
       </Grid>
       <SubTitleBox item xs={6}>
-        <SubTitle>{t("name")}</SubTitle>
+        <SubTitle>{t("name")}</SubTitle>lp
         <TitleValue>{viewSingleCustomer?.name || "-"}</TitleValue>
       </SubTitleBox>
       <SubTitleBox item xs={6}>

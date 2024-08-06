@@ -105,7 +105,7 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
       handleInvFilters({
         check: 'CHANGE_VALUE',
         name: 'bill_type',
-        value: value,
+        value: newValue,
       })
     );
   };
