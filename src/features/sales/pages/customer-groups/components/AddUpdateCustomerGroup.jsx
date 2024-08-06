@@ -144,11 +144,11 @@ const AddUpdateCustomerGroup = () => {
     });
   };
   const handleRemoveRow = () => {
-    console.log('setDeleteIndex', deleteIndex)
+    console.log('setDeleteIndex', deleteIndex);
     setCreditLimit((old) => {
-      const newCreditLimit = [...old]; // Create a shallow copy of the old array
-      newCreditLimit.splice(deleteIndex, 1); // Remove the item at index i
-      return newCreditLimit; // Return the new array as the updated state
+      const newCreditLimit = [...old]; 
+      newCreditLimit.splice(deleteIndex, 1); 
+      return newCreditLimit; 
     });
     setDeleteIndex('');
   };
