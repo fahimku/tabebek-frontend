@@ -88,20 +88,13 @@ const CashSOHeaderAction = () => {
 
   //  state?.status ||
   const isPaymentCreate =
-    service_order_payment?.add &&
-    isStatus !== 'Draft' &&
-    isStatus !== 'Closed' &&
-    singleServiceOrderObj?.paid_status !== 'To Deliver' &&
-    singleServiceOrderObj?.paid_status !== 'Paid' &&
-    isStatus !== 'Cancelled' &&
-    isStatus !== 'Amend';
+  service_order_payment?.add &&
+  isStatus === 'To Deliver and Bill' &&
+  singleServiceOrderObj?.cash_so_information?.pending_amount  >0
+
 
   const isInvCreate =
     (isStatus === 'To Deliver and Bill' || isStatus === 'To Bill') &&
-    isStatus !== 'Draft' &&
-    isStatus !== 'On Hold' &&
-    isStatus !== 'Closed' &&
-    isStatus !== 'Amend' &&
     service_order_invoice?.add;
 
   const isDraftPrint = isStatus === 'Draft' && draft_service_order_print?.view;

@@ -17,6 +17,7 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
   const navigate = useNavigate();
 
   const handleAllocateAmt = (newValue, row, index) => {
+    if(newValue<0)return
     dispatch(handleCashInvoiceStatus(true));
     const advanceAmt = parseFloat(row?.unallocated_amount);
     const value = parseFloat(newValue);
@@ -65,8 +66,16 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
 
     if (row?.section === 'Service Order Amount' || row?.section === 'Unallocated Amount') {
       secString = `REC - ${row?.receipt_information?.receipt_number}`;
-    } else if (row?.section === 'Credit Note Amount') {
-      secString = `CREDIT - ${row?.invoice_information?.invoice_number}`;
+    }else if (row?.section === 'Service Order Advance Amount') {
+      secString = `SO - ${row?.service_order_information?.order_number}`;
+    } else if (row?.section === 'Credit Note') {
+      secString = `CREDIT - ${row?.credit_note_information?.credit_number}`;
+    } else if (row?.section === 'Transfer Balance') {
+      const rValue = row?.transfer_balance_information[0];
+      const pName = `${rValue?.patient_mrn || ''} - ${rValue?.first_name || ''} ${rValue?.middle_name || ''} ${rValue?.family_name || ''}`;
+      secString = `Patient - ${pName}`;
+    } else if (row?.section === 'Opening Balance') {
+      secString = `${row?.opening_balance_information?.opening_balance_description} - ${row?.opening_balance_information?.opening_balance_id}`;
     }
     return secString;
     // <Box display="flex">
@@ -91,9 +100,11 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
     if (row?.section === 'Service Order Amount') {
       secString = `SO - ${row?.service_order_information?.order_number}`;
     } else if (row?.section === 'Credit Note Amount') {
-      secString = `CREDIT - ${row?.service_order_information?.order_number}`;
+      secString = `${row?.section}`;
     } else if (row?.section === 'Unallocated Amount') {
-      secString = `REC - ${row?.service_order_information?.order_number}`;
+      secString = `${row?.section}`;
+    } else {
+      secString = `${row?.section}`;
     }
     return <>{secString}</>;
   };
@@ -188,14 +199,24 @@ const CashInvoiceAdvancePayment = () => {
   const [loading, setLoading] = useState(false);
 
   const handleCIAdvnaceAmt = () => {
+    const soArr = SOInvData?.services?.map((i) => i?.service_order_id);
     const body = {
       patient_id: SOInvData?.patient_id,
       invoice_id: id || '',
+      service_order_id: soArr || [],
     };
     setLoading(true);
-    dispatch(GetCIAdvancePayments(body)).then(() => {
-      setLoading(false);
-    });
+    dispatch(GetCIAdvancePayments(body))
+      .unwrap()
+      .then(({ data }) => {
+        dispatch(
+          handleCIAdvance({
+            check: 'list',
+            newList: data?.data,
+          })
+        );
+        setLoading(false);
+      });
   };
 
   return (

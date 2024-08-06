@@ -7,7 +7,6 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { debounceFunc } from 'src/constants/helper';
 import {
-  GetAdvancePayments,
   GetRefundPayments,
   PaymentPatients,
   PaymentPendingInvoices,
@@ -91,11 +90,6 @@ const PatientInfo = ({ watch, control, setValue }) => {
               // );
             }
           });
-        dispatch(
-          GetAdvancePayments({
-            patient_id: newValue?.id,
-          })
-        );
       } else if (watch('payment_type') === 'Pay') {
         dispatch(GetRefundPayments(newValue?.id))
           .unwrap()

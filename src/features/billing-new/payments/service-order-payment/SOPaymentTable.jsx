@@ -1,32 +1,49 @@
-import { Box, Grid } from '@mui/material';
+import { Box, Grid, IconButton, Typography } from '@mui/material';
 import { t } from 'i18next';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { calcWrapper } from 'src/features/billing/create-invoice/cash-create/CreateCashInvoice';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import { fNumber } from 'src/utils/formatNumber';
 import { handleSOPaymentStatus, handleSplitPaymentMode } from '../config/BillsPaymentSlice';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import { getFixedAmount } from 'src/constants/helper';
 import { useSelector } from 'react-redux';
+import DeleteIcon from '@mui/icons-material/Delete';
+import MuiModal from 'src/components/ui/MuiModal';
+import { SOUnlinkReceipt } from '../../service-orders/config/ServiceOrderApi';
 
 const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, totalObj, setTotalObj }) => {
   const dispatch = useDispatch();
-  const { patientAdvncPaymentList } = useSelector((state) => state.BillsPaymentSlice);
+  const{id} = useParams()
+  const { patientAdvncPaymentList,singleSOPaymentObj } = useSelector((state) => state.BillsPaymentSlice);
   const { state } = useLocation();
   const viewOnly = state?.isView;
+  const [actionId, setActionId] = useState('');
+  const [openDelete, setOpenDelete] = useState(false);
+  const [isConfirm, setIsConfirm] = useState(false);
 
-  // useEffect(() => {
-  //   dispatch(
-  //     handleSplitPaymentMode({
-  //       check: 'update',
-  //       name: 'amount',
-  //       index: 0,
-  //       newValue: watch('receipt_amount'),
-  //     })
-  //   );
-  // }, [watch('receipt_amount')]);
+  useEffect(() => {
+    
+    if (isConfirm) {
+        const body = {
+            "service_order_id": actionId?.id,
+              "branch_receipt_id":id,
+              "patient_id":singleSOPaymentObj?.patient_id,
+              "business_unit_id":singleSOPaymentObj?.business_unit_id
+        };
+        dispatch(SOUnlinkReceipt(body))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              setOpenDelete(false);
+             
+            }
+            setIsConfirm(false);
+          });
+    }
+  }, [isConfirm]);
 
   const calcFunc = (arr) => {
     var diffAmt = 0;
@@ -110,9 +127,29 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
       //   );
       // },
     },
+    {
+      name: 'Action',
+      sortable: false,
+      omit: false,
+      cell:(row)=>(
+        
+    <IconButton
+    onClick={() => {
+      setActionId(row);
+      setOpenDelete(true);
+    }}
+  >
+    <DeleteIcon />
+  </IconButton>
+      ),
+    },
   ];
 
-  const handlePaidAmt = (newValue) => {
+  const handlePaidAmt = (value) => {
+    var newValue = value
+    if(!newValue || newValue<0) {
+      newValue=0
+    }
     var arr = [...tableData];
     var allowAmt = 0;
     var unallowAmt = 0;
@@ -139,7 +176,12 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
       unAllowcated_amt: unallowAmt,
       diff_amt: 0,
     });
-    dispatch(handleSOPaymentStatus(true));
+    console.log({ newValue });
+    if (newValue <= 0 && advanceTotal > 0) {
+      dispatch(handleSOPaymentStatus(false));
+    } else {
+      dispatch(handleSOPaymentStatus(true));
+    }
     setTableData(arr);
   };
 
@@ -194,6 +236,9 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
           </Grid>
         </Grid>
       </Grid>
+      <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+        <Typography align="center">{t('delete_confirmation_msg')}</Typography>
+      </MuiModal>
     </>
   );
 };

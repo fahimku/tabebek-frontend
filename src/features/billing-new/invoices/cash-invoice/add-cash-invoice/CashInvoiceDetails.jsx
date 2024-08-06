@@ -98,7 +98,7 @@ const CashInvoiceDetails = () => {
           // setValue('patient_IqamaID', newObj?.patient_information?.iqama_id_no);
           // setValue('staff_id', newObj?.staff_information?.name);
           // setValue('business_unit_id', newObj?.business_unit_information);
-          
+
           var pName = `${newObj?.patient_information?.patient_mrn || ''} ${
             newObj?.patient_information?.first_name || ''
           } ${newObj?.patient_information?.middle_name || ''} ${newObj?.patient_information?.family_name || ''}`;
@@ -114,14 +114,15 @@ const CashInvoiceDetails = () => {
           setValue('staff_id', newObj?.practitioners?.map((i) => i?.staff_information?.name)?.toString());
           setValue('business_unit_id', newObj?.business_unit_information || '');
 
-        
           dispatch(
             handleInvPkgServices({ check: 'calc', c_id: newObj?.patient_information?.country_id, isDamt: false })
           );
+          const soArr = newObj?.services?.map((i) => i?.service_order_id);
 
           dispatch(
             GetCIAdvancePayments({
               patient_id: newObj?.patient_id,
+              service_order_id: soArr || [],
             })
           )
             .unwrap()
@@ -178,31 +179,26 @@ const CashInvoiceDetails = () => {
           dispatch(
             handleInvPkgServices({ check: 'calc', c_id: newObj?.patient_information?.country_id, isDamt: false })
           );
+          const soArr = newObj?.services?.map((i) => i?.service_order_id);
 
           dispatch(
             GetCIAdvancePayments({
               patient_id: newObj?.patient_id,
+              service_order_id: soArr,
             })
           )
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
-                var newArr = [];
-                newObj?.services?.forEach((item, index) => {
-                  const findIdx = data?.data?.findIndex((i) => i?.service_order_id === item?.service_order_id);
-                  if (data?.data[findIdx]?.service_order_id) {
-                    newArr.push({
-                      ...data?.data[findIdx],
-                      allocate_amount: data?.data[findIdx]?.unallocated_amount,
-                    });
-                  }
-                });
-                console.log({newArr })
-                // const res = newArr.filter((item, index, obj) => obj.indexOf(item) && obj.lastIndexOf(item));
+                // data?.data?.map((i) => {
+                //   if (i?.section === 'Service Order Amount') {
+                //   }
+                // });
+
                 dispatch(
                   handleCIAdvance({
                     check: 'list',
-                    newList:newArr ,
+                    newList: data?.data,
                   })
                 );
               }
@@ -259,39 +255,37 @@ const CashInvoiceDetails = () => {
               newArr: pArr,
             })
           );
+          const soArr = newObj?.services?.map((i) => i?.service_order_id);
 
           // for loading advance payments
           dispatch(
             GetCIAdvancePayments({
               patient_id: newObj?.patient_id,
               invoice_id: id,
+              service_order_id: soArr,
             })
           )
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
                 var newArr = [];
-                newObj?.services?.forEach((item) => {
-                  const findIdx = data?.data?.findIndex((i) => i?.service_order_id == item?.service_order_id);
-                  var indxObj = data?.data[findIdx];
-                  if (indxObj?.service_order_id) {
-                    const fItem = newObj?.advance_use?.find((i) => i?.from_id == indxObj?.id);
+                  data?.data?.map(i=>{
+                    const fItem = newObj?.advance_use?.find((j) => j?.from_id == i?.id);
                     if (fItem) {
                       newArr.push({
-                        ...indxObj,
+                        ...i,
                         settle_id: fItem?.settle_id,
                         allocate_amount: fItem?.amount,
                       });
                     } else {
-                      newArr.push(indxObj);
+                      newArr.push(i);
                     }
-                  }
-                });
-                const res = newArr.filter((item, index, obj) => obj.indexOf(item) && obj.lastIndexOf(item));
+                  })
+
                 dispatch(
                   handleCIAdvance({
                     check: 'list',
-                    newList: res,
+                    newList: newArr,
                   })
                 );
               }
@@ -391,7 +385,7 @@ const CashInvoiceDetails = () => {
     selectedInvServices?.map((i) => {
       var isDoc = SOInvData?.practitioners?.find((j) => j?.staff_id == i?.staff_id);
       const isDup = docArr.find((i) => i?.staff_id === isDoc?.staff_id);
-      if (isDoc?.id && !isDup ) {
+      if (isDoc?.id && !isDup) {
         docArr.push({
           staff_id: isDoc?.staff_id,
           specialty_id: isDoc?.specialty_id,
@@ -550,7 +544,7 @@ const CashInvoiceDetails = () => {
     else {
       var usedAdvance = [];
       const { docArr, soArr, invServiceArr } = handleSelectedInvItems(netAmt);
-      
+
       ciAdvancePaymentsList?.map((item) => {
         var allocateAmt = Number(item?.allocate_amount || 0);
         if (allocateAmt > 0) {

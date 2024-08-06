@@ -71,7 +71,7 @@ const PaymentFromTo = ({ watch, control, setValue }) => {
             }}
           />
         </Grid>
-        <Grid item xs={12} md={6}>
+        {/* <Grid item xs={12} md={6}>
           <MuiTextField
             name="party_bank_account"
             label={t('Party Bank Account')}
@@ -81,7 +81,7 @@ const PaymentFromTo = ({ watch, control, setValue }) => {
               required: false,
             }}
           />
-        </Grid>
+        </Grid> */}
         <PatientInfo watch={watch} control={control} setValue={setValue} />
       </Grid>
     </>

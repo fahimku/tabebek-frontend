@@ -286,6 +286,11 @@ const ServiceOrderSlice = createSlice({
         toast.success(data.message);
       }
     },
+    ['serviceorder/SOUnlinkAdvancePayment/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
   },
 });
 

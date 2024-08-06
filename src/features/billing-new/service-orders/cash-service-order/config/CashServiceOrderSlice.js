@@ -75,11 +75,11 @@ const CashServiceOrderSlice = createSlice({
         var arr = [...(state?.selectedItemsList || [])];
         const sIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Service');
         if (sIndex > -1) {
-          var newValue = arr[sIndex].quantity + 1;
+          arr[sIndex].quantity = arr[sIndex].quantity + 1;
           state.cashSOLogsArr = addOrReplace(logArr, {
             check: 'addUpdate',
             id: `item_${sIndex}`,
-            newLog: `Changed service SER-${payload?.item?.code} value of quantity from ${state.singleServiceOrderObj?.bill_services[sIndex]?.quantity} to ${newValue}`,
+            newLog: `Changed service SER-${payload?.item?.code} value of quantity from ${state.singleServiceOrderObj?.bill_services[sIndex]?.quantity} to ${arr[sIndex].quantity}`,
           });
         } else {
           arr.push({
@@ -100,11 +100,11 @@ const CashServiceOrderSlice = createSlice({
         var arr = [...(state?.selectedItemsList || [])];
         const pIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Package');
         if (pIndex > -1) {
-          var newValue = arr[pIndex].quantity + 1;
+          arr[pIndex].quantity = arr[pIndex].quantity + 1;
           state.cashSOLogsArr = addOrReplace(logArr, {
             check: 'addUpdate',
             id: `item_${pIndex}`,
-            newLog: `Changed Package PKG-${payload?.item?.code} value of quantity from ${state.singleServiceOrderObj?.bill_services[pIndex]?.quantity} to ${newValue}`,
+            newLog: `Changed Package PKG-${payload?.item?.code} value of quantity from ${state.singleServiceOrderObj?.bill_services[pIndex]?.quantity} to ${arr[pIndex].quantity}`,
           });
         } else {
           var serviceArr = [];
@@ -136,7 +136,7 @@ const CashServiceOrderSlice = createSlice({
         var arr = [...(state?.selectedItemsList || [])];
         var mainQty = arr[payload?.index].quantity;
         var qtyValue = parseFloat(payload?.value);
-        if (qtyValue > 0 && qtyValue <= mainQty) {
+        if (qtyValue <= mainQty) {
           arr[payload?.index].appt_qty = qtyValue;
         } else {
           arr[payload?.index].appt_qty = mainQty;
@@ -370,6 +370,8 @@ const CashServiceOrderSlice = createSlice({
         var newArr = arr?.filter((_, index) => index !== payload?.itemIndex);
 
         state.cashMultiStaffList[payload?.index].srAndPkgList = newArr;
+      } else if (payload?.check === 'EMPTY_INDEXED_ARR') {
+        state.cashMultiStaffList[payload?.index].srAndPkgList = [];
       } else if (payload?.check === 'REPLACE_ARR') {
         state.cashMultiStaffList = payload?.value;
         state.footerTotalObj = payload?.fValue;

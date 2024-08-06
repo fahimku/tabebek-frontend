@@ -40,16 +40,22 @@ const ServiceOrderAccordion = ({ selectedItem }) => {
           </CollapseStyle>
           <CollapseStyle>
             <Typography className="title">Practitioner:</Typography>
-            <Typography className="content">{selectedItem?.staff_information?.name || '-'}</Typography>
+            <Typography className="content">
+              {selectedItem?.practitioners?.map((i) => i?.name)?.toString() || '-'}
+            </Typography>
           </CollapseStyle>
-          {/* <CollapseStyle>
-            <Typography className="title">Created By:</Typography>
-            <Typography className="content">{selectedItem?.created_information?.name || '-'}</Typography>
-          </CollapseStyle>
-          <CollapseStyle>
-            <Typography className="title">Approved By:</Typography>
-            <Typography className="content">{selectedItem?.approved_information?.name || '-'}</Typography>
-          </CollapseStyle> */}
+          {selectedItem?.created_by_information?.id && (
+            <CollapseStyle>
+              <Typography className="title">Created By:</Typography>
+              <Typography className="content">{selectedItem?.created_by_information?.name || '-'}</Typography>
+            </CollapseStyle>
+          )}
+          {selectedItem?.approved_by_information?.id && (
+            <CollapseStyle>
+              <Typography className="title">Approved By:</Typography>
+              <Typography className="content">{selectedItem?.approved_by_information?.name || '-'}</Typography>
+            </CollapseStyle>
+          )}
         </Grid>
         {selectedItem?.bill_type === 'Insurance' && (
           <Grid item xs={12} md={6} xl={3}>

@@ -80,8 +80,6 @@ const AddUpdateServiceOrderPayment = () => {
     diff_amt: 0,
   });
 
-  // console.log(singleSOPaymentObj);
-
   const handlePatientAdvnaceAmt = (pId) => {
     const body = {
       patient_id: pId,
@@ -218,7 +216,7 @@ const AddUpdateServiceOrderPayment = () => {
           setValue('payment_transaction_id', dObj?.payment_transaction_id);
           setValue('receipt_date', dObj?.create_date);
           // setValue('receipt_time', dObj?.payment_transaction_id);
-          setValue('receipt_amount', Number(getFixedAmount(dObj?.receipt_amount)).toString());
+          setValue('receipt_amount', dObj?.receipt_amount);
           setValue('business_unit_id', dObj?.business_unit_information?.name);
           setValue('patient_id', dObj?.patient_informations);
           setValue('staff_id', dObj?.staff_information);
@@ -246,8 +244,8 @@ const AddUpdateServiceOrderPayment = () => {
               newArr: pArr,
             })
           );
-
           var arr = [];
+          var advanceTotal = 0
           var totalValue = {
             allowcated_amt: 0,
             unAllowcated_amt: 0,
@@ -255,6 +253,7 @@ const AddUpdateServiceOrderPayment = () => {
           };
 
           var needToSaveObj = {
+            id: '',
             type: 'Service Order',
             name: '',
             grand_total: 0,
@@ -262,25 +261,59 @@ const AddUpdateServiceOrderPayment = () => {
             allocated: 0,
           };
 
-          dObj?.service_order?.map((item) => {
-            needToSaveObj.name = item?.order_number;
-            needToSaveObj.grand_total = item?.net_amount;
-            needToSaveObj.pending_amount = item?.pending_amount;
-            if (dObj?.receipt_amount > item?.pending_amount) {
-              needToSaveObj.allocated = item?.pending_amount;
-
-              totalValue.allowcated_amt = item?.pending_amount;
-              totalValue.unAllowcated_amt = dObj?.receipt_amount - item?.pending_amount;
-            } else {
+          if (dObj?.connection?.length > 0) {
+            dObj?.connection?.map((item) => {
+              advanceTotal += parseFloat(item?.pay_amount||0)
+              var invNo =''
+            if(item?.section ==='Invoice' )invNo =`SO - ${item?.order_number}`
+              needToSaveObj.type = item?.section;
+              needToSaveObj.settle_id = item?.settle_id;
+              needToSaveObj.name = invNo;
+              needToSaveObj.grand_total = item?.net_amount;
+              needToSaveObj.pending_amount = item?.pending_amount;
               needToSaveObj.allocated = item?.pay_amount;
-              totalValue.allowcated_amt = dObj?.allocated_amount;
-              totalValue.unAllowcated_amt = dObj?.unallocated_amount;
-            }
-            arr.push(needToSaveObj);
-          });
 
-          setTableData(arr);
-          setTotalObj(totalValue);
+              arr.push(needToSaveObj);
+            });
+            var totalAmt = dObj?.receipt_amount - advanceTotal;
+            totalValue = {
+              allowcated_amt: advanceTotal,
+              unAllowcated_amt: totalAmt,
+              diff_amt: 0,
+            };
+            setTableData(arr);
+            setTotalObj(totalValue);
+
+          } else {
+            if (dObj?.service_order?.length > 0) {
+              dObj?.service_order?.map((item) => {
+                needToSaveObj.id = item?.id;
+                needToSaveObj.name = item?.order_number;
+                needToSaveObj.grand_total = item?.net_amount;
+                needToSaveObj.pending_amount = item?.pending_amount;
+                needToSaveObj.allocated = item?.pay_amount;
+
+
+                if (dObj?.receipt_amount > item?.pending_amount) {
+                  totalValue.allowcated_amt = item?.pending_amount;
+                  totalValue.unAllowcated_amt = dObj?.receipt_amount - item?.pending_amount;
+                } else {
+                  totalValue.allowcated_amt = dObj?.allocated_amount;
+                  totalValue.unAllowcated_amt = dObj?.unallocated_amount;
+                }
+                arr.push(needToSaveObj);
+              });
+            } else {
+              totalValue = {
+                allowcated_amt: 0,
+                unAllowcated_amt: dObj?.receipt_amount || 0,
+                diff_amt: 0,
+              }
+            }
+            setTableData(arr);
+            setTotalObj(totalValue);
+          }
+          
         }
       });
   };
@@ -289,7 +322,8 @@ const AddUpdateServiceOrderPayment = () => {
     if (fetchRef.current) return;
     fetchRef.current = true;
     if (state?.id) {
-      // dispatch(handlePaymentReset());
+      dispatch(handlePaymentReset());
+      dispatch(handleSOPaymentStatus(true));
       dispatch(GetSingeSOPayment(state?.id))
         .unwrap()
         .then(({ data }) => {
@@ -330,6 +364,12 @@ const AddUpdateServiceOrderPayment = () => {
               unAllowcated_amt: 0,
               diff_amt: 0,
             });
+            dispatch(
+              GetPatientAdvancePayments({
+                patient_id: dObj?.patient_informations?.id,
+                branch_receipt_id: '',
+              })
+            );
           }
         });
     } else {
@@ -356,6 +396,12 @@ const AddUpdateServiceOrderPayment = () => {
       .then(({ data }) => {
         if (data?.success) {
           navigate('/billing/receipts');
+          navigate(`/billing/view-service-order/${id ? singleSOPaymentObj?.service_order?.id : singleSOPaymentObj?.id}`, {
+            state: {
+              isView: true,
+              status: '',
+            },
+          });
         }
         dispatch(setPaymentLoading(false));
       });
@@ -552,14 +598,19 @@ const AddUpdateServiceOrderPayment = () => {
             totalObj={totalObj}
             setTotalObj={setTotalObj}
           />
+          {
+            !watch('receipt_amount') <=0 &&
+            <>
           <Grid item xs={12} md={6} lg={8} xl={9}></Grid>
           <Grid item xs={12} md={6} lg={4} xl={3}>
             <SOPaymentMode handleAdded={handleAdded} />
           </Grid>
+            </>
+          }
 
           {!viewOnly && (
             <Grid item xs={12} align="right">
-              {!soPaymentStatus && billing_approve_payment?.add && id ? (
+              {!soPaymentStatus && billing_approve_payment?.add ? (
                 <LoadingButton
                   loading={paymentLoading}
                   type="button"

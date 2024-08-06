@@ -1,7 +1,7 @@
 import { Box, Grid } from '@mui/material';
 import React, { useCallback } from 'react';
 import MuiDialog from 'src/components/form/MuiDialog';
-import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
+import { StyledDataTable, tableInputStyle, TableInputWrapper } from 'src/services/shared/sharedStyle';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { useSelector } from 'react-redux';
@@ -128,21 +128,18 @@ const ServiceOrderAssignQtyModal = ({ open, close, tableData }) => {
     (i) => i?.inventory_setting_information?.allow_bulk || i?.services?.length > 0
   );
 
-  const handleQty = useCallback(
-    (newValue, index) => {
-      console.log(newValue, 'newValue');
-      dispatch(
-        handleSOSelectedItems({
-          check: 'appQty',
-          value: newValue,
-          index,
-        })
-      );
-    },
-    [filteredData]
-  );
+  const handleQty = (newValue, index) => {
+    if (newValue < 0) return;
+    dispatch(
+      handleSOSelectedItems({
+        check: 'appQty',
+        value: newValue,
+        index,
+      })
+    );
+  };
 
-  const IsDisableQty = (row) => !service_order_qty?.add || row.services?.length > 0;
+  const IsDisableQty = (row) => !service_order_qty?.add || row?.services?.length > 0;
 
   const tableColums = [
     {
@@ -174,45 +171,25 @@ const ServiceOrderAssignQtyModal = ({ open, close, tableData }) => {
       name: 'Consume Qty',
       sortable: false,
       omit: false,
-      cell: (row, index) => {
-        return row?.type !== 'Consultation' ? (
-          <Box
-            sx={{
-              ':hover': {
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                border: IsDisableQty(row) ? '' : '.3px solid #c5c5c5',
-                height: '100%',
-              },
-            }}
-          >
-            <MuiTextField
-              inputValue={Math.round(row?.appt_qty)}
-              type="number"
-              disabled={IsDisableQty(row)}
-              changehandler={(newValue) => handleQty(newValue, index)}
-            />
-          </Box>
-        ) : (
-          row?.appt_qty
-        );
-      },
+      selector: (row) => row?.appt_qty || 0,
+      cell: (row, index) => (
+        <TableInputWrapper isStyle={IsDisableQty(row)}>
+          <MuiTextField
+            inputValue={Math.round(row?.appt_qty)}
+            type="number"
+            disabled={IsDisableQty(row)}
+            changehandler={(newValue) => handleQty(newValue, row, index)}
+          />
+        </TableInputWrapper>
+      ),
       conditionalCellStyles: [
         {
-          when: (row) => IsDisableQty(row),
-          style: {
-            backgroundColor: '#f3f3f3',
-          },
-        },
-        {
-          when: (row) => row?.appt_qty || !row?.appt_qty,
+          when: (row) => row?.appt_qty,
           style: {
             padding: '0',
           },
         },
       ],
-      selector: (row) => row?.appt_qty || 0,
     },
   ];
 

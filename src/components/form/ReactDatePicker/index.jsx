@@ -22,7 +22,7 @@ const CustomDatePicker = (props) => {
         showYearDropdown
         dropdownMode="select"
         todayButton="Today"
-        isClearable
+        isClearable={false}
         icon={<InsertInvitationIcon />}
       />
     </div>

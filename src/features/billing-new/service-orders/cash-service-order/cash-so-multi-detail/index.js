@@ -14,6 +14,7 @@ import moment from 'moment';
 import { handleCashSOReset, setSOLoading } from '../config/CashServiceOrderSlice';
 import CustomerDetails from '../cash-service-order-detail/CustomerDetails';
 import { LoadingButton } from '@mui/lab';
+import { toast } from 'react-toastify';
 
 const CashSOMultiDetails = ({ control, watch, handleSODraft, handleSOView }) => {
   const dispatch = useDispatch();
@@ -37,7 +38,6 @@ const CashSOMultiDetails = ({ control, watch, handleSODraft, handleSOView }) => 
 
   const handleSelectedItems = (selectedItem) => {
     var billArr = [];
-    var Apptdate = new Date(singleServiceOrderObj?.appt_class_information?.appointment_date) > new Date('2012-01-01');
     selectedItem?.srAndPkgList?.map((i) => {
       var servicePkgObj = {
         id: singleServiceOrderObj?.status === 'Amend' ? i?.service_package_id : i?.id,
@@ -69,14 +69,14 @@ const CashSOMultiDetails = ({ control, watch, handleSODraft, handleSOView }) => 
       };
       if (i?.type === 'Service') {
         var bulkStatus = false;
-        if (id && Apptdate) {
+        if (id && singleServiceOrderObj?.appt_class_id) {
           if (i?.quantity === i?.appt_qty || i?.quantity <= 1) {
             bulkStatus = false;
           } else {
             bulkStatus = i?.inventory_setting_information?.allow_bulk || false;
           }
         } else {
-          bulkStatus = i?.inventory_setting_information?.allow_bulk || false;
+          bulkStatus = true;
         }
         servicePkgObj.order_item_id = i?.order_item_id;
         servicePkgObj.service_order_id = i?.service_order_id;
@@ -94,14 +94,14 @@ const CashSOMultiDetails = ({ control, watch, handleSODraft, handleSOView }) => 
         var pkgServices = [];
         var orderTypeList = i?.services?.map((sI) => {
           var bStatus = false;
-          if (id && Apptdate) {
+          if (id && singleServiceOrderObj?.appt_class_id) {
             if (sI?.quantity === sI?.appt_qty || sI?.quantity <= 1) {
               bStatus = false;
             } else {
               bStatus = sI?.inventory_setting_information?.allow_bulk || false;
             }
           } else {
-            bStatus = sI?.inventory_setting_information?.allow_bulk || false;
+            bStatus = true;
           }
           var innerServiceObj = {
             id: singleServiceOrderObj?.status === 'Amend' ? sI?.service_package_id : sI?.id,
@@ -174,7 +174,8 @@ const CashSOMultiDetails = ({ control, watch, handleSODraft, handleSOView }) => 
 
   const handleCashMultiSO = (type) => {
     var isBulkService = null;
-    // if (selectedItemsList?.length <= 0) return toast.warn('Please select atleast one Item.');
+    const isEmptySec = cashMultiStaffList?.find((i) => !i?.staff_id?.id);
+    if (isEmptySec) return toast.warn('Please select practitioner.');
     // if (type === 'Approved' && singleServiceOrderObj?.appt_class_id && !isCheckedApptQty) {
     //   isBulkService = selectedItemsList?.find(
     //     (i) => i?.inventory_setting_information?.allow_bulk || i?.services?.length > 0
@@ -350,11 +351,11 @@ const CashSOMultiDetails = ({ control, watch, handleSODraft, handleSOView }) => 
         </TitleWrapper>
       </Grid>
       <Grid item xs={12}>
-        <CashSOMultiPractitioners />
+        <CashSOMultiPractitioners handleSOView={handleSOView} />
       </Grid>
       <Grid item xs={12} md={6} lg={8}></Grid>
       <Grid item xs={12} md={6} lg={4}>
-        <ServiceOrderFooter tableData={[]} />
+        <ServiceOrderFooter footerCalc={cashMultipleFooterCalc(singleServiceOrderObj)} />
       </Grid>
       {!viewOnly && (
         <Grid item xs={12} align="right">
@@ -394,3 +395,44 @@ const CashSOMultiDetails = ({ control, watch, handleSODraft, handleSOView }) => 
 };
 
 export default CashSOMultiDetails;
+
+export const cashMultipleFooterCalc = (singleObj) => {
+  var availed_amt = 0;
+  var balance_amt = 0;
+  var availed_sess = 0;
+  var amtnew = '';
+  var pTotal = parseFloat(singleObj?.invoice_receipt || 0);
+  var netTotal = parseFloat(singleObj?.cash_so_information?.net_amount || 0);
+
+  var soRecipt =
+    parseFloat(singleObj?.cash_so_information?.credit_applied) +
+    parseFloat(singleObj?.cash_so_information?.receipt_amount);
+  var recPaid = pTotal + soRecipt;
+  var value1 = netTotal - recPaid;
+  var pendingTotal = recPaid >= netTotal ? 0 : value1;
+
+  singleObj?.bill_services?.map((item) => {
+    if (item?.type === 'Service') {
+      var singlePrice = parseFloat(item?.net_amount) / parseFloat(item?.quantity);
+      availed_sess += Number(item?.consume_quantity || 0) - Number(item?.credit_note_qty || 0);
+      availed_amt += availed_sess * singlePrice;
+    } else {
+      item?.services?.length > 0 &&
+        item?.services?.map((innerItem) => {
+          var singlePrice = parseFloat(innerItem?.net_amount) / parseFloat(innerItem?.quantity);
+          availed_sess += Number(innerItem?.consume_quantity || 0) - Number(innerItem?.credit_note_qty || 0);
+          availed_amt += availed_sess * singlePrice || 0;
+        });
+    }
+  });
+  balance_amt = parseFloat(singleObj?.grand_total) - availed_amt;
+
+  if (recPaid >= availed_amt) {
+    var pAmt = recPaid - availed_amt;
+    amtnew = pAmt > 0 ? `(${pAmt?.toFixed(2)})` : '-';
+  } else {
+    var pAmt = parseFloat(availed_amt) - recPaid;
+    amtnew = pAmt > 0 ? `${pAmt?.toFixed(2)}` : '-';
+  }
+  return { availed_sess, availed_amt, balance_amt, amtnew, pendingTotal, recPaid };
+};

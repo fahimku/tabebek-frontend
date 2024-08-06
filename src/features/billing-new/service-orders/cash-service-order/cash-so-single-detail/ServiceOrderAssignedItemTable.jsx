@@ -260,7 +260,7 @@ const ServiceOrderAssignedItemTable = ({ tableData }) => {
   const [omittedColumns, setOmittedColumns] = useState([]);
 
   const handlePrice = (newValue, index) => {
-    if (newValue < 0) return;
+    if (newValue < 1) return;
     dispatch(handleServiceOrderStatus(true));
     dispatch(
       handleSOSelectedItems({
@@ -298,12 +298,12 @@ const ServiceOrderAssignedItemTable = ({ tableData }) => {
       })
     );
     if (singleServiceOrderObj?.bill_services[index]?.code && id) {
-      var srCode = row?.service_type === 'Package' ? 'PKG' : 'SER';
+      var srCode = row?.service_type === 'Package' || row?.type === 'Package' ? 'PKG' : 'SER';
       dispatch(
         handleSOCashLogs({
           check: 'addUpdate',
           id: `qty_${index}`,
-          newLog: `Changed ${row?.service_type} ${srCode}-${singleServiceOrderObj?.bill_services[index]?.code} value of Qty from ${singleServiceOrderObj?.bill_services[index]?.quantity} to ${newValue}`,
+          newLog: `Changed ${row?.service_type || row?.type} ${srCode}-${singleServiceOrderObj?.bill_services[index]?.code} value of Qty from ${singleServiceOrderObj?.bill_services[index]?.quantity} to ${newValue}`,
         })
       );
     }
@@ -420,7 +420,8 @@ const ServiceOrderAssignedItemTable = ({ tableData }) => {
     }
   }, [isConfirm]);
 
-  const IsDisableQty = (row) => row?.service_type === 'Consultation' || !service_order_qty?.add;
+  const IsDisableQty = (row) => !service_order_qty?.add;
+  // row?.service_type === 'Consultation' || waheed sir removed this condition
   const IsDisableDisc = !service_order_discount?.add;
   const IsDisableDiscAmt = !service_order_discount?.add;
 

@@ -2,20 +2,22 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Box, IconButton, Typography } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
-import { StyledDataTable, tableInputStyle, TableInputWrapper } from 'src/services/shared/sharedStyle';
+import { HtmlTooltip, StyledDataTable, tableInputStyle, TableInputWrapper } from 'src/services/shared/sharedStyle';
 import DeleteIcon from '@mui/icons-material/Delete';
 import MuiModal from 'src/components/ui/MuiModal';
 import MuiTextField from 'src/components/form/MuiTextField';
 import DataTable from 'react-data-table-component';
 import SettingsIcon from '@mui/icons-material/Settings';
 import { fNumber } from 'src/utils/formatNumber';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { getDiscountAmount, getFixedAmount } from 'src/constants/helper';
 import { toast } from 'react-toastify';
 import { handleCashMultiStaffServices } from '../config/CashServiceOrderSlice';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { SoItemMoveBulk } from '../config/CashServiceOrderApi';
 
 const InnerPackageServices = ({ selectedItem, mainIndex }) => {
   const dispatch = useDispatch();
@@ -221,8 +223,10 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
   );
 };
 
-const CashSOMultipleTable = ({ tableData, mainIndex }) => {
+const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
   const dispatch = useDispatch();
+  const { id } = useParams();
+  const navigate = useNavigate();
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
@@ -239,9 +243,11 @@ const CashSOMultipleTable = ({ tableData, mainIndex }) => {
   const [open, setOpen] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
+  const [toggledClearRows, setToggleClearRows] = useState(false);
+  const [selectedRows, setSelectedRows] = useState(false);
 
   const handlePrice = (newValue, index) => {
-    if (newValue < 0) return;
+    if (newValue < 1) return;
     dispatch(handleServiceOrderStatus(true));
     dispatch(
       handleCashMultiStaffServices({
@@ -515,7 +521,10 @@ const CashSOMultipleTable = ({ tableData, mainIndex }) => {
       name: 'VAT Amt.',
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.vat_amount) || 0,
+      selector: (row) => {
+        // console.log({ row });
+        return fNumber(row?.vat) || 0;
+      },
     },
     {
       name: 'Citizen VAT Exempt.',
@@ -561,10 +570,75 @@ const CashSOMultipleTable = ({ tableData, mainIndex }) => {
     },
   ];
 
-  // const handleRowSelected = useCallback((state) => {
-  //   // console.log(state.selectedRows);
-  //   // setSelectedRows(state.selectedRows);
-  // }, []);
+  const contextActions = React.useMemo(() => {
+    const handleClearRows = () => {
+      setToggleClearRows(!toggledClearRows);
+    };
+
+    const handleMoveItemToBulk = () => {
+      setToggleClearRows(!toggledClearRows);
+      let arr = [];
+      selectedRows.length > 0 &&
+        selectedRows.map((v) => {
+          if (v.type === 'Package') {
+            v.services.map((item) => {
+              arr.push(item.id);
+            });
+          } else {
+            arr.push(v.id);
+          }
+        });
+
+      dispatch(
+        SoItemMoveBulk({
+          service_order_id: id,
+          items: arr,
+        })
+      )
+        .unwrap()
+        .then(({ data }) => {
+          if (data.success) {
+            handleClearRows();
+            handleSOView(id);
+            navigate(`/billing/view-service-order/${id}`, {
+              state: {
+                isView: true,
+              },
+            });
+          }
+        });
+    };
+
+    return (
+      <>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <MuiSubmitBtn
+            type="button"
+            text={
+              <HtmlTooltip
+                title={
+                  <Typography variant="caption" color="inherit">
+                    Move selected services to my package.
+                  </Typography>
+                }
+              >
+                Move Items ({selectedRows.length || 0})
+              </HtmlTooltip>
+            }
+            variant="outlined"
+            onClick={() => handleMoveItemToBulk()}
+          />
+        </Box>
+      </>
+    );
+  }, [tableData, selectedRows]);
+
+  const handleRowSelected = React.useCallback(
+    (state) => {
+      setSelectedRows(state.selectedRows);
+    },
+    [selectedRows, setSelectedRows]
+  );
 
   const handleCheckboxChange = (columnName) => {
     // Toggle the visibility of the column
@@ -580,21 +654,49 @@ const CashSOMultipleTable = ({ tableData, mainIndex }) => {
 
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
   // const selectProps = { indeterminate: (isIndeterminate) => isIndeterminate, size: 'small' };
+  const isStatus = (row) => {
+    if (viewOnly) {
+      if (row.type === 'Package') {
+        var pkgArr = [];
+        row?.services.map((item) => {
+          if (item?.bulk_status === 'Pending') {
+            pkgArr.push(item.id);
+          }
+        });
+        if (pkgArr?.length > 0) return false;
+        else return true;
+      } else {
+        if (row?.bulk_status === 'Pending') {
+          return false;
+        } else {
+          return true;
+        }
+      }
+    } else {
+      return true;
+    }
+  };
+  const isSelectedRows = React.useCallback((row) => isStatus(row), [tableData]);
 
   return (
     <>
       <Box sx={tableInputStyle}>
         <StyledDataTable
-          title=""
+          title=" "
           columns={visibleColumns}
           data={tableData || []}
           direction="auto"
           responsive
           subHeaderAlign="right"
           fixedHeader
+          contextActions={contextActions}
           expandableRows
           expandableRowDisabled={(row) => (row?.services?.length > 0 ? false : true)}
           expandableRowsComponent={ExpandedComponent}
+          onSelectedRowsChange={handleRowSelected}
+          selectableRowDisabled={isSelectedRows}
+          clearSelectedRows={toggledClearRows}
+          selectableRows={viewOnly}
         />
       </Box>
       <DataTableSettingModal

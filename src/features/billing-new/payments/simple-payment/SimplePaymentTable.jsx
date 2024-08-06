@@ -1,6 +1,6 @@
-import { Box, Grid } from '@mui/material';
+import { Box, Grid, IconButton, Typography } from '@mui/material';
 import { t } from 'i18next';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { calcWrapper } from 'src/features/billing/create-invoice/cash-create/CreateCashInvoice';
@@ -9,12 +9,20 @@ import { fNumber } from 'src/utils/formatNumber';
 import { handlePaymentInv, handleSOPaymentStatus } from '../config/BillsPaymentSlice';
 import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import DeleteIcon from '@mui/icons-material/Delete';
+import MuiModal from 'src/components/ui/MuiModal';
+import { SOUnlinkAdvancePayment } from '../../service-orders/config/ServiceOrderApi';
 
 const SimplePaymentTable = ({ control, watch, setValue }) => {
   const dispatch = useDispatch();
   const { state } = useLocation();
   const { paymentPendingInvoiceList, paymentFooterCalc } = useSelector((state) => state?.BillsPaymentSlice);
   const viewOnly = state?.isView;
+
+  
+  const [actionId, setActionId] = useState('');
+  const [openDelete, setOpenDelete] = useState(false);
+  const [isConfirm, setIsConfirm] = useState(false);
 
   const handleAllocatedAmt = (newValue, row, index) => {
     dispatch(handleSOPaymentStatus(true));
@@ -37,13 +45,38 @@ const SimplePaymentTable = ({ control, watch, setValue }) => {
     );
   };
 
+  
+  useEffect(() => {
+    
+    if (isConfirm) {
+      if(actionId?.section === 'Service Order'){
+        const body = {
+            "service_order_id": actionId?.main_id,
+            "advance_id": actionId?.advance_id,
+            "settle_id": actionId?.settle_id
+        };
+        dispatch(SOUnlinkAdvancePayment(body))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              setOpenDelete(false);
+             
+            }
+            setIsConfirm(false);
+          });
+      }
+    }
+  }, [isConfirm]);
+
+
+
   const tableColums = [
     {
       name: 'Invoice No.',
       sortable: false,
       omit: false,
       width: '7rem',
-      selector: (row) => `INV - ${row?.invoice_number}` || '-',
+      selector: (row) => `${row?.invoice_number}` || '-',
     },
     {
       name: 'Name',
@@ -103,9 +136,32 @@ const SimplePaymentTable = ({ control, watch, setValue }) => {
       ],
       selector: (row) => row?.paid_amount || '',
     },
+    {
+      name: 'Action',
+      sortable: false,
+      omit: false,
+      cell:(row)=>(
+        
+    <IconButton
+    onClick={() => {
+      setActionId(row);
+      setOpenDelete(true);
+    }}
+  >
+    <DeleteIcon />
+  </IconButton>
+      ),
+    },
   ];
 
-  const handlePaidAmt = (newValue) => {
+  const handlePaidAmt = (value) => {
+    
+    var newValue = value
+    if(!newValue || newValue<0) {
+      newValue=0
+    }
+
+
     dispatch(handleSOPaymentStatus(true));
     setValue('receipt_amount', newValue);
     dispatch(
@@ -171,6 +227,9 @@ const SimplePaymentTable = ({ control, watch, setValue }) => {
           </Grid>
         </Grid>
       </Grid>
+      <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+        <Typography align="center">{t('delete_confirmation_msg')}</Typography>
+      </MuiModal>
     </>
   );
 };

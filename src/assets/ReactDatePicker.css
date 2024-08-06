@@ -155,8 +155,8 @@
   height: 25px !important;
 }
 
-.react-datepicker__close-icon:hover::after {
+/* .react-datepicker__close-icon:hover::after {
   background-color: rgba(0, 0, 0, 0.04) !important;
   color: #ff706f !important;
   border-radius: 5px !important;
-}
+} */
