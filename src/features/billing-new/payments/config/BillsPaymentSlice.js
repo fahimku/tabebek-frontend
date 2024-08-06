@@ -410,7 +410,7 @@ const BillsPaymentSlice = createSlice({
     },
     ['billspayment/GetAdvancePayments/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        // i will check if there is any issue. need to put this where need 
+        // i will check if there is any issue. need to put this where need
         // var arr = [];
         // data?.data?.map((i) => {
         //   if (i?.allocate_amount > i?.unallocated_amount) {
@@ -474,7 +474,7 @@ const BillsPaymentSlice = createSlice({
         toast.success(data?.message);
       }
     },
-    ['billspayment/ViewPaymentTypePay/fulfilled']: (state, { payload: { data, status } }) => {
+    ['billspayment/ViewPayment/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singlePaymentObj = data?.data;
       }
@@ -502,6 +502,11 @@ const BillsPaymentSlice = createSlice({
     ['billspayment/ApproveDraftInvPayment/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
+      }
+    },
+    ['billspayment/CancelReceipt/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast?.success(data?.message);
       }
     },
   },

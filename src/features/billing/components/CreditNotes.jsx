@@ -22,6 +22,9 @@ import SearchCreatedBy from '../blocks/SearchCreatedBy';
 import SearchApprovedBy from '../blocks/SearchApprovedBy';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import ImportExportDropdownCreditNote from '../blocks/credit-note-block/ImportExportDropdownCreditNote';
+import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import GoBack from 'src/components/ui/GoBack';
 
 const CreditNotes = () => {
   const dispatch = useDispatch();
@@ -273,34 +276,34 @@ const CreditNotes = () => {
     setIsClear(true);
     fetchData();
   };
+  const handleFilter = () => {
+    setIsShow(!isShow);
+  };
+
   return (
     <>
+      <TitleWrapper>
+        <HeadTitle>
+          <GoBack to="/billing" />
+          {t('Credit Notes')}
+        </HeadTitle>
+        <Wrapper>
+          <FilterGroupIcons isShow={isShow} handleFilter={handleFilter} handleRefresh={clearFilters} />
+          <PermissionsGate access={billing_credit_note?.add}>
+            <MuiSubmitBtn
+              text="new"
+              type="button"
+              width="5rem"
+              height="2rem"
+              textSize="16px"
+              startIcon={<AddIcon />}
+              onClick={() => navigate('/billing/credit-note/create-credit-note')}
+            />
+          </PermissionsGate>
+          <ImportExportDropdownCreditNote watch={watch} />
+        </Wrapper>
+      </TitleWrapper>
       <Box sx={invoiceWrapper}>
-        <TitleWrapper>
-          <HeadTitle>
-            {t('Credit Notes')}
-            <PermissionsGate access={billing_credit_note?.add}>
-              <IconButton onClick={() => navigate('/billing/credit-note/create-credit-note')}>
-                <AddIcon />
-              </IconButton>
-            </PermissionsGate>
-          </HeadTitle>
-          <Wrapper>
-            <IconButton
-              sx={{
-                backgroundColor: (t) => (isShow ? t.palette.gray.lighter : ''),
-                color: (t) => (isShow ? t.palette.secondary.main : ''),
-              }}
-              onClick={() => setIsShow(!isShow)}
-            >
-              <FilterAltIcon />
-            </IconButton>
-            <IconButton onClick={() => clearFilters()}>
-              <FilterAltOffIcon />
-            </IconButton>
-            <ImportExportDropdownCreditNote watch={watch} />
-          </Wrapper>
-        </TitleWrapper>
         <CreditNoteListTable
           tableData={patientCreditNotesList?.data}
           filters={isShow ? filters : ''}
