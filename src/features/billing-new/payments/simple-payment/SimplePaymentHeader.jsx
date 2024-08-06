@@ -1,0 +1,88 @@
+import { Box, IconButton, MenuItem } from '@mui/material';
+import React, { useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { PrintReceipt } from 'src/features/billing/config/BillingApi';
+import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
+import DropDown from 'src/components/ui/DropDown';
+import { useLocation, useNavigate } from 'react-router-dom';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import PermissionsGate from 'src/routes/permissions/PermissionsGate';
+import ReceiptPrint from 'src/features/billing/blocks/invoicesPrintFormates/ReceiptPrint';
+import SimplePaymentCancelModal from './SimplePaymentCancelModal';
+
+const SimplePaymentHeader = ({ watch }) => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { state } = useLocation();
+  const { singlePaymentObj } = useSelector((state) => state?.BillsPaymentSlice);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { billing_print_payment, billing_print_advance_payment } = roleHasPermissionList;
+  const amendTo = singlePaymentObj?.ahmed_to_information || null;
+
+  const [printAbleInvoice, setPrintAbleInvoice] = useState({});
+  const [menu, setMenu] = useState(null);
+
+  const handleOpenPreview = () => {
+    dispatch(PrintReceipt(singlePaymentObj?.id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setPrintAbleInvoice(data?.data);
+        }
+      });
+  };
+
+  const handleMenu = (event) => {
+    setMenu(event.currentTarget);
+  };
+
+  const handleAmend = () => {
+    navigate('/receipts/simple-payment', {
+      state: {
+        isAmend: true,
+        type: watch('payment_type'),
+      },
+    });
+
+    setMenu(null);
+  };
+
+  const printPermission = singlePaymentObj?.create_advance_receipt
+    ? billing_print_advance_payment?.view
+    : billing_print_payment?.view;
+
+  const isCancelRct = singlePaymentObj?.receipt_status === 'Approved' && !state?.isAmend;
+  const isAmendRct = singlePaymentObj?.receipt_status === 'Cancelled' && !amendTo?.id && !state?.isAmend;
+
+  return (
+    <>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+      >
+        <PermissionsGate access={printPermission}>
+          <InvoiceToolbar handleOpen={() => handleOpenPreview()}>
+            <ReceiptPrint invoice={printAbleInvoice} />
+          </InvoiceToolbar>
+        </PermissionsGate>
+
+        <PermissionsGate access={isCancelRct || isAmendRct}>
+          <IconButton onClick={(event) => handleMenu(event)}>
+            <MoreVertIcon />
+          </IconButton>
+        </PermissionsGate>
+
+        {menu && (
+          <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
+            {isAmendRct && <MenuItem onClick={() => handleAmend()}>Amend</MenuItem>}
+            {isCancelRct && <SimplePaymentCancelModal watch={watch} />}
+          </DropDown>
+        )}
+      </Box>
+    </>
+  );
+};
+export default SimplePaymentHeader;

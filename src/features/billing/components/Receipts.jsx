@@ -25,6 +25,9 @@ import SearchApprovedBy from '../blocks/SearchApprovedBy';
 import { handlePaymentReset } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import ImportExportDropdownReceipt from '../blocks/receipts-block/ImportExportDropdownReceipt';
+import GoBack from 'src/components/ui/GoBack';
+import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 
 const Receipts = () => {
   const dispatch = useDispatch();
@@ -276,6 +279,11 @@ const Receipts = () => {
     </Grid>
   );
 
+  const handlePayment = () => {
+    dispatch(handlePaymentReset());
+    navigate('/billing/receipts/simple-payment');
+  };
+
   const clearFilters = () => {
     reset();
     setIsShow(true);
@@ -283,40 +291,34 @@ const Receipts = () => {
     fetchData();
   };
 
+  const handleFilter = () => {
+    setIsShow(!isShow);
+  };
+
   return (
     <>
+      <TitleWrapper>
+        <HeadTitle>
+          <GoBack to="/billing" />
+          {t('Payments')}
+        </HeadTitle>
+        <Wrapper>
+          <FilterGroupIcons isShow={isShow} handleFilter={handleFilter} handleRefresh={clearFilters} />
+          <PermissionsGate access={billing_draft_payment?.add}>
+            <MuiSubmitBtn
+              text="new"
+              type="button"
+              width="5rem"
+              height="2rem"
+              textSize="16px"
+              startIcon={<AddIcon />}
+              onClick={() => handlePayment()}
+            />
+          </PermissionsGate>
+          <ImportExportDropdownReceipt watch={watch} />
+        </Wrapper>
+      </TitleWrapper>
       <Box sx={invoiceWrapper}>
-        <TitleWrapper>
-          <HeadTitle>
-            {t('Payments')}
-            <PermissionsGate access={billing_draft_payment?.add}>
-              <IconButton
-                onClick={() => {
-                  dispatch(handlePaymentReset());
-                  navigate('/billing/receipts/simple-payment');
-                }}
-              >
-                <AddIcon />
-              </IconButton>
-            </PermissionsGate>
-          </HeadTitle>
-          <Wrapper>
-            <IconButton
-              sx={{
-                backgroundColor: (t) => (isShow ? t.palette.gray.lighter : ''),
-                color: (t) => (isShow ? t.palette.secondary.main : ''),
-              }}
-              onClick={() => setIsShow(!isShow)}
-            >
-              <FilterAltIcon />
-            </IconButton>
-            <IconButton onClick={() => clearFilters()}>
-              <FilterAltOffIcon />
-            </IconButton>
-            <ImportExportDropdownReceipt watch={watch} />
-
-          </Wrapper>
-        </TitleWrapper>
         <ReceiptTable
           tableData={receiptsList?.data}
           filters={isShow ? filters : ''}

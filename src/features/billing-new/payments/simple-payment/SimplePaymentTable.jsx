@@ -19,7 +19,6 @@ const SimplePaymentTable = ({ control, watch, setValue }) => {
   const { paymentPendingInvoiceList, paymentFooterCalc } = useSelector((state) => state?.BillsPaymentSlice);
   const viewOnly = state?.isView;
 
-  
   const [actionId, setActionId] = useState('');
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
@@ -45,30 +44,25 @@ const SimplePaymentTable = ({ control, watch, setValue }) => {
     );
   };
 
-  
   useEffect(() => {
-    
     if (isConfirm) {
-      if(actionId?.section === 'Service Order'){
+      if (actionId?.section === 'Service Order') {
         const body = {
-            "service_order_id": actionId?.main_id,
-            "advance_id": actionId?.advance_id,
-            "settle_id": actionId?.settle_id
+          service_order_id: actionId?.main_id,
+          advance_id: actionId?.advance_id,
+          settle_id: actionId?.settle_id,
         };
         dispatch(SOUnlinkAdvancePayment(body))
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
               setOpenDelete(false);
-             
             }
             setIsConfirm(false);
           });
       }
     }
   }, [isConfirm]);
-
-
 
   const tableColums = [
     {
@@ -139,28 +133,25 @@ const SimplePaymentTable = ({ control, watch, setValue }) => {
     {
       name: 'Action',
       sortable: false,
-      omit: false,
-      cell:(row)=>(
-        
-    <IconButton
-    onClick={() => {
-      setActionId(row);
-      setOpenDelete(true);
-    }}
-  >
-    <DeleteIcon />
-  </IconButton>
+      omit: !viewOnly,
+      cell: (row) => (
+        <IconButton
+          onClick={() => {
+            setActionId(row);
+            setOpenDelete(true);
+          }}
+        >
+          <DeleteIcon />
+        </IconButton>
       ),
     },
   ];
 
   const handlePaidAmt = (value) => {
-    
-    var newValue = value
-    if(!newValue || newValue<0) {
-      newValue=0
+    var newValue = value;
+    if (!newValue || newValue < 0) {
+      newValue = 0;
     }
-
 
     dispatch(handleSOPaymentStatus(true));
     setValue('receipt_amount', newValue);

@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
+import { HeadTitle, TitleWrapper, Wrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
 import SimplePaymentTable from './SimplePaymentTable';
 import {
@@ -22,7 +22,7 @@ import {
   RefundDraftPayment,
   RefundDraftUpdatePayment,
   UpdateSimpleDraftPayment,
-  ViewPaymentTypePay,
+  ViewPayment,
   ViewDraftInvPayment,
   UpdateDraftInvPayment,
   ApproveDraftInvPayment,
@@ -49,6 +49,7 @@ import { RandomGeneratedCode } from 'src/services/shared/SharedApi';
 import SOPaymentAccountCollapse from '../service-order-payment/SOPaymentAccountCollapse';
 import RefundPaymentTable from './RefundPaymentTable';
 import moment from 'moment';
+import SimplePaymentHeader from './SimplePaymentHeader';
 
 const AddUpdateSimplePayment = () => {
   const dispatch = useDispatch();
@@ -467,9 +468,9 @@ const AddUpdateSimplePayment = () => {
       });
   };
 
-  const handleViewPaymentTypeReceive = (id) => {
+  const handleViewReceive = (id) => {
     dispatch(handlePaymentReset());
-    dispatch(ViewPaymentTypePay(id))
+    dispatch(ViewPayment(id))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -510,32 +511,33 @@ const AddUpdateSimplePayment = () => {
             });
 
           const invArr = [];
-          var advanceTotal = 0
-          dObj?.receipt_invoice?.length>0&& dObj?.receipt_invoice?.map((i) => {
-            advanceTotal += parseFloat(i?.paid_amount||0)
-            invArr.push({
-              ...i,
-              invoice_number: `INV - ${i?.invoice_information?.invoice_number}`,
-              net_amount: i?.cash_invoice_information?.net_amount,
-              pending_amount: i?.cash_invoice_information?.pending_amount,
-              patient_information: dObj?.patient_information,
+          var advanceTotal = 0;
+          dObj?.receipt_invoice?.length > 0 &&
+            dObj?.receipt_invoice?.map((i) => {
+              advanceTotal += parseFloat(i?.paid_amount || 0);
+              invArr.push({
+                ...i,
+                invoice_number: `INV - ${i?.invoice_information?.invoice_number}`,
+                net_amount: i?.cash_invoice_information?.net_amount,
+                pending_amount: i?.cash_invoice_information?.pending_amount,
+                patient_information: dObj?.patient_information,
+              });
             });
-          });
 
-          
-          dObj?.connection?.length>0&& dObj?.connection?.map((i) => {
-            var invNo = ''
-            advanceTotal += parseFloat(i?.pay_amount||0)
-            if(i?.section ==='Service Order' )invNo =`SO - ${i?.order_number}`
-            invArr.push({
-              ...i,
-              invoice_number: invNo,
-              net_amount: i?.net_amount,
-              pending_amount: i?.pending_amount,
-              paid_amount :i?.pay_amount,
-              patient_information: dObj?.patient_information,
+          dObj?.connection?.length > 0 &&
+            dObj?.connection?.map((i) => {
+              var invNo = '';
+              advanceTotal += parseFloat(i?.pay_amount || 0);
+              if (i?.section === 'Service Order') invNo = `SO - ${i?.order_number}`;
+              invArr.push({
+                ...i,
+                invoice_number: invNo,
+                net_amount: i?.net_amount,
+                pending_amount: i?.pending_amount,
+                paid_amount: i?.pay_amount,
+                patient_information: dObj?.patient_information,
+              });
             });
-          });
 
           dispatch(
             handlePaymentInv({
@@ -544,7 +546,7 @@ const AddUpdateSimplePayment = () => {
             })
           );
           var totalAmt = dObj?.receipt_amount - advanceTotal;
-          
+
           dispatch(
             handlePaymentInv({
               check: 'footerCalc',
@@ -555,36 +557,13 @@ const AddUpdateSimplePayment = () => {
               },
             })
           );
-
-          // dispatch(
-          //   GetAdvancePayments({
-          //     patient_id: dObj?.patient_information?.id,
-          //     branch_receipt_id: id,
-          //   })
-          // )
-          //   .unwrap()
-          //   .then(({ data }) => {
-          //     if (data?.success) {
-          //       dispatch(
-          //         handleAdvancePayment({
-          //           check: 'advanceTotal',
-          //         })
-          //       );
-          //       dispatch(
-          //         handlePaymentInv({
-          //           check: 'paymentInvDraftCalc',
-          //           receiptAmt: dObj?.receipt_amount,
-          //         })
-          //       );
-          //     }
-          //   });
         }
       });
   };
 
-  const handleViewPayment = (id) => {
+  const handleViewPay = (id) => {
     dispatch(handlePaymentReset());
-    dispatch(ViewPaymentTypePay(id))
+    dispatch(ViewPayment(id))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -657,9 +636,9 @@ const AddUpdateSimplePayment = () => {
       GetDataFromInvTypeReceive(state?.invId);
     } else if (id && state.status === 'Approve') {
       if (state?.type === 'Receive') {
-        handleViewPaymentTypeReceive(id);
+        handleViewReceive(id);
       } else {
-        handleViewPayment(id);
+        handleViewPay(id);
       }
     } else {
       dispatch(handlePaymentReset());
@@ -697,7 +676,7 @@ const AddUpdateSimplePayment = () => {
     // isDuplicate = valueArr.some((item, idx) => valueArr.indexOf(item) != idx);
 
     if (!watch('payment_type')) toast.warn('Payment type should not be empty.');
-   else if (!watch('patient_id')?.id) toast.warn('Select patient first.');
+    else if (!watch('patient_id')?.id) toast.warn('Select patient first.');
     else if (totalRecvAmt <= 0) toast.warn('Paid amount should not be empty.');
     else if (rAmt < paymentFooterCalc?.unAllowcated_amt) toast.warn('please adjust your advance amount.');
     else if (paymentFooterCalc?.diff_amt > 0) toast.warn('Difference should be 0.');
@@ -823,7 +802,7 @@ const AddUpdateSimplePayment = () => {
               setBtnLoading(false);
               if (data?.success) {
                 dispatch(handleSOPaymentStatus(false));
-                navigate('/billing');
+                navigate('/billing/receipts');
               }
             });
         }
@@ -1009,7 +988,7 @@ const AddUpdateSimplePayment = () => {
     });
 
     if (!watch('payment_type')) toast.warn('Payment type should not be empty.');
-   else if (!watch('patient_id')?.id) toast.warn('Select patient first.');  
+    else if (!watch('patient_id')?.id) toast.warn('Select patient first.');
     else if (rAmt <= 0) toast.warn('Pay amount should not be empty.');
     else if (isFilled?.length > 0) toast.warn('Payment mode fields should not be empty.');
     else if (modeAmtSum !== rAmt) toast.warn('Payment mode amount incorrect.');
@@ -1074,7 +1053,7 @@ const AddUpdateSimplePayment = () => {
                 dispatch(handlePaymentReset());
                 dispatch(handleSOPaymentStatus(false));
                 reset();
-                navigate('/billing');
+                navigate('/billing/receipts');
               }
             });
         }
@@ -1142,8 +1121,9 @@ const AddUpdateSimplePayment = () => {
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/billing/receipts" />
-          {viewOnly ? t('Payment') : id ? t('Update Payment') : t('New Payment')}
+          {viewOnly && id ? t('Payment') : !viewOnly && id ? t('Update Payment') : t('New Payment')}
         </HeadTitle>
+        <Wrapper>{singlePaymentObj?.id && <SimplePaymentHeader watch={watch} />}</Wrapper>
       </TitleWrapper>
 
       <Box sx={boxWrapper}>
@@ -1154,11 +1134,13 @@ const AddUpdateSimplePayment = () => {
           <Grid item xs={12} md={6}>
             <PaymentFromTo watch={watch} control={control} setValue={setValue} />
           </Grid>
-          {(state?.invId || state?.section === 'Invoice') && watch('payment_type') === 'Receive' && paymentPendingInvoiceList?.length > 0 && (
-            <Grid item xs={12}>
-              <SettleAdvance control={control} watch={watch} setValue={setValue} viewOnly={viewOnly} />
-            </Grid>
-          )}
+          {(state?.invId || state?.section === 'Invoice') &&
+            watch('payment_type') === 'Receive' &&
+            paymentPendingInvoiceList?.length > 0 && (
+              <Grid item xs={12}>
+                <SettleAdvance control={control} watch={watch} setValue={setValue} viewOnly={viewOnly} />
+              </Grid>
+            )}
           {watch('payment_type') !== '' && (
             <Grid item xs={12}>
               <TitleWrapper>
@@ -1166,7 +1148,7 @@ const AddUpdateSimplePayment = () => {
               </TitleWrapper>
             </Grid>
           )}
-          {(watch('payment_type') === 'Receive'||watch('payment_type') === '') && (
+          {(watch('payment_type') === 'Receive' || watch('payment_type') === '') && (
             <SimplePaymentTable control={control} watch={watch} setValue={setValue} />
           )}
           {watch('payment_type') === 'Pay' && (
