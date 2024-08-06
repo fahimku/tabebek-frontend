@@ -174,7 +174,7 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
 
             <MenuItem onClick={() => handleView()}>
               <IconButton sx={{ height: '.75rem', width: '.75rem', ml: 0.5, mr: 1 }}>
-                <SendIcon />
+                <PrintIcon />
               </IconButton>
               Print
             </MenuItem>
