@@ -46,7 +46,6 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
       } else {
         navigate(`/billing/receipts/simple-payment/${row?.id}`, {
           state: {
-            section: row?.section,
             type: row?.type,
             status: 'Draft',
           },
@@ -65,7 +64,6 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
         navigate(`/billing/receipts/simple-payment/${row?.id}`, {
           state: {
             isView: true,
-            section: row?.section,
             type: row?.type,
             status: 'Approve',
           },

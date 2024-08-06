@@ -16,7 +16,9 @@ import { SOUnlinkAdvancePayment } from '../../service-orders/config/ServiceOrder
 const SimplePaymentTable = ({ control, watch, setValue }) => {
   const dispatch = useDispatch();
   const { state } = useLocation();
-  const { paymentPendingInvoiceList, paymentFooterCalc } = useSelector((state) => state?.BillsPaymentSlice);
+  const { paymentPendingInvoiceList, paymentFooterCalc, advanceGrandTotal } = useSelector(
+    (state) => state?.BillsPaymentSlice
+  );
   const viewOnly = state?.isView;
 
   const [actionId, setActionId] = useState('');
@@ -155,6 +157,11 @@ const SimplePaymentTable = ({ control, watch, setValue }) => {
 
     dispatch(handleSOPaymentStatus(true));
     setValue('receipt_amount', newValue);
+    if (newValue <= 0 && advanceGrandTotal > 0) {
+      dispatch(handleSOPaymentStatus(false));
+    } else {
+      dispatch(handleSOPaymentStatus(true));
+    }
     dispatch(
       handlePaymentInv({
         check: 'paymentInvCalc',

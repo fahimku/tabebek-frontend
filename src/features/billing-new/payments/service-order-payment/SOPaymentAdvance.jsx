@@ -51,7 +51,7 @@ const SOAdvancePaymentTable = ({ paymentTable, setPaymentTable, setTotalObj, tot
   }, [patientAdvncPaymentList]);
 
   const handleAllocateAmt = (newValue, row, index) => {
-    if(newValue<0) return
+    if (newValue < 0) return;
     const advanceAmt = parseFloat(row?.unallocated_amount);
     const value = parseFloat(newValue);
     const advanceTotal = patientAdvncPaymentList?.reduce((a, object) => {

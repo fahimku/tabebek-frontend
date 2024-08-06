@@ -1,4 +1,4 @@
-import { Box, Grid, IconButton, MenuItem } from '@mui/material';
+import { Box, Grid, MenuItem } from '@mui/material';
 import { t } from 'i18next';
 import React, { useCallback, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import MuiDatePicker from '../../../components/form/MuiDatePicker';
 import MuiTextField from '../../../components/form/MuiTextField';
-import { debounceFunc, getDateFormate, getToday } from '../../../constants/helper';
+import { getDateFormate } from '../../../constants/helper';
 import { HeadTitle, TitleWrapper, Wrapper } from '../../../services/shared/sharedStyle';
 import { GetReceipts, ReceiptCustomers } from '../config/BillingApi';
 import AddIcon from '@mui/icons-material/Add';
@@ -19,11 +19,9 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSelect from 'src/components/form/MuiSelect';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import { handleReceiptStatus } from '../config/BillingSlice';
-import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import SearchCreatedBy from '../blocks/SearchCreatedBy';
 import SearchApprovedBy from '../blocks/SearchApprovedBy';
 import { handlePaymentReset } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
-import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import ImportExportDropdownReceipt from '../blocks/receipts-block/ImportExportDropdownReceipt';
 import GoBack from 'src/components/ui/GoBack';
 import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
@@ -95,72 +93,54 @@ const Receipts = () => {
   };
 
   useEffect(() => {
+    dispatch(handleReceiptStatus(false));
     if (fetchRef.current) return;
     fetchRef.current = true;
     fetchData();
-  }, []);
-
-  useEffect(() => {
-    dispatch(handleReceiptStatus(false));
   }, []);
 
   const handlePatientName = (newValue) => {
     setIsClear(false);
     setValue('patient_id', newValue || '');
     body.patient_id = newValue || '';
-    fetchData();
   };
 
   const handleRcptStatus = (newValue) => {
     body.status = newValue;
-    fetchData();
   };
 
-  const handleDraftNo = useCallback(
-    debounceFunc((newValue) => {
-      draftRef.current = newValue;
-      body.draft_number = draftRef.current;
-      return fetchData();
-    }, 1000),
-    []
-  );
+  const handleDraftNo = (newValue) => {
+    draftRef.current = newValue;
+    body.draft_number = newValue;
+  };
 
-  const handleReceiptNo = useCallback(
-    debounceFunc((newValue) => {
-      receiptRef.current = newValue;
-      body.receipt_number = receiptRef.current;
-      return fetchData();
-    }, 1000),
-    []
-  );
+  const handleReceiptNo = (newValue) => {
+    receiptRef.current = newValue;
+    body.receipt_number = newValue;
+  };
 
   const handleCustomer = (newValue) => {
     body.insurance_credit_id = newValue?.id || '';
-    fetchData();
   };
 
   const handleCreatedByName = (newValue) => {
     setIsClear(false);
     setValue('created_by_id', newValue || '');
     body.created_by_id = newValue || '';
-    fetchData();
   };
 
   const handleApprovedByName = (newValue) => {
     setIsClear(false);
     setValue('approved_by_id', newValue || '');
     body.approved_by_id = newValue || '';
-    fetchData();
   };
 
   const handleStartDate = (newValue) => {
     body.start_date = getDateFormate(newValue);
-    fetchData();
   };
 
   const handleEndDate = (newValue) => {
     body.end_date = getDateFormate(newValue);
-    fetchData();
   };
 
   const handlePageChange = useCallback((page) => {
@@ -175,8 +155,12 @@ const Receipts = () => {
     setRowsPerPage(newPerPage);
   }, []);
 
+  const handlePaymentFilter = () => {
+    fetchData();
+  };
+
   const filters = (
-    <Grid container spacing={2} marginTop={0} component="form" noValidate>
+    <Grid container spacing={2} marginTop={0}>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <SearchInvoicePatient fetchData={handlePatientName} isClear={isClear} />
       </Grid>
@@ -274,6 +258,15 @@ const Receipts = () => {
           rules={{
             required: false,
           }}
+        />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiSubmitBtn
+          marginLeft="0"
+          type="button"
+          variant="outlined"
+          text="Filter"
+          onClick={() => handlePaymentFilter()}
         />
       </Grid>
     </Grid>

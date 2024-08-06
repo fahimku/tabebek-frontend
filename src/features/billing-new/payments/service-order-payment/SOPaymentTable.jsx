@@ -16,8 +16,8 @@ import { SOUnlinkReceipt } from '../../service-orders/config/ServiceOrderApi';
 
 const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, totalObj, setTotalObj }) => {
   const dispatch = useDispatch();
-  const{id} = useParams()
-  const { patientAdvncPaymentList,singleSOPaymentObj } = useSelector((state) => state.BillsPaymentSlice);
+  const { id } = useParams();
+  const { patientAdvncPaymentList, singleSOPaymentObj } = useSelector((state) => state.BillsPaymentSlice);
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const [actionId, setActionId] = useState('');
@@ -25,23 +25,21 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
   const [isConfirm, setIsConfirm] = useState(false);
 
   useEffect(() => {
-    
     if (isConfirm) {
-        const body = {
-            "service_order_id": actionId?.id,
-              "branch_receipt_id":id,
-              "patient_id":singleSOPaymentObj?.patient_id,
-              "business_unit_id":singleSOPaymentObj?.business_unit_id
-        };
-        dispatch(SOUnlinkReceipt(body))
-          .unwrap()
-          .then(({ data }) => {
-            if (data?.success) {
-              setOpenDelete(false);
-             
-            }
-            setIsConfirm(false);
-          });
+      const body = {
+        service_order_id: actionId?.id,
+        branch_receipt_id: id,
+        patient_id: singleSOPaymentObj?.patient_id,
+        business_unit_id: singleSOPaymentObj?.business_unit_id,
+      };
+      dispatch(SOUnlinkReceipt(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setOpenDelete(false);
+          }
+          setIsConfirm(false);
+        });
     }
   }, [isConfirm]);
 
@@ -131,24 +129,23 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
       name: 'Action',
       sortable: false,
       omit: false,
-      cell:(row)=>(
-        
-    <IconButton
-    onClick={() => {
-      setActionId(row);
-      setOpenDelete(true);
-    }}
-  >
-    <DeleteIcon />
-  </IconButton>
+      cell: (row) => (
+        <IconButton
+          onClick={() => {
+            setActionId(row);
+            setOpenDelete(true);
+          }}
+        >
+          <DeleteIcon />
+        </IconButton>
       ),
     },
   ];
 
   const handlePaidAmt = (value) => {
-    var newValue = value
-    if(!newValue || newValue<0) {
-      newValue=0
+    var newValue = value;
+    if (!newValue || newValue < 0) {
+      newValue = 0;
     }
     var arr = [...tableData];
     var allowAmt = 0;
@@ -176,7 +173,6 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
       unAllowcated_amt: unallowAmt,
       diff_amt: 0,
     });
-    console.log({ newValue });
     if (newValue <= 0 && advanceTotal > 0) {
       dispatch(handleSOPaymentStatus(false));
     } else {

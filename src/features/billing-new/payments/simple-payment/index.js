@@ -4,12 +4,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { HeadTitle, TitleWrapper, Wrapper, boxWrapper } from 'src/services/shared/sharedStyle';
-import GoBack from 'src/components/ui/GoBack';
+import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import SimplePaymentTable from './SimplePaymentTable';
 import {
   ApproveSimpleDraftPayment,
-  BranchPaymentModes,
   DraftSimplePayment,
   GetAdvancePayments,
   GetDraftRefundPayment,
@@ -26,6 +24,7 @@ import {
   ViewDraftInvPayment,
   UpdateDraftInvPayment,
   ApproveDraftInvPayment,
+  CreateInvAdvanceReceipt,
 } from '../config/BillsPaymentApi';
 import SOTypeOfPayment from './SOTypeOfPayment';
 import PaymentMode from './PaymentMode';
@@ -43,13 +42,14 @@ import {
   handleSOPaymentStatus,
   handleSplitPaymentMode,
   handleViewPaymentArrs,
+  setPaymentLoading,
 } from '../config/BillsPaymentSlice';
 import SettleAdvance from './SettleAdvance';
-import { RandomGeneratedCode } from 'src/services/shared/SharedApi';
 import SOPaymentAccountCollapse from '../service-order-payment/SOPaymentAccountCollapse';
 import RefundPaymentTable from './RefundPaymentTable';
 import moment from 'moment';
-import SimplePaymentHeader from './SimplePaymentHeader';
+import PaymentHeader from './PaymentHeader';
+import { LoadingButton } from '@mui/lab';
 
 const AddUpdateSimplePayment = () => {
   const dispatch = useDispatch();
@@ -92,23 +92,15 @@ const AddUpdateSimplePayment = () => {
     advancePaymentList,
     splitPaymentJson,
     refundPaymentsList,
-    InvPaymentObj,
+    paymentLoading,
   } = useSelector((state) => state?.BillsPaymentSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { billing_draft_payment, billing_approve_payment } = roleHasPermissionList;
   const buObj = logedinBusinessunitList[0];
 
-  const [btnLoading, setBtnLoading] = useState(false);
-  // console.log(state);
-
   const GetDataFromInvTypeReceive = (id) => {
     dispatch(handlePaymentReset());
-    dispatch(RandomGeneratedCode('receipt_draft_number'))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) setValue('draft_number', data?.data?.code);
-      });
     dispatch(PaymentCustomers());
     dispatch(PaymentDataFromInvSection(id))
       .unwrap()
@@ -179,11 +171,6 @@ const AddUpdateSimplePayment = () => {
 
   const InvDraftViewPayment = (id) => {
     dispatch(handlePaymentReset());
-    dispatch(RandomGeneratedCode('receipt_draft_number'))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) setValue('draft_number', data?.data?.code);
-      });
     dispatch(PaymentCustomers());
     dispatch(ViewDraftInvPayment(id))
       .unwrap()
@@ -244,7 +231,7 @@ const AddUpdateSimplePayment = () => {
           dispatch(
             handlePaymentInv({
               check: 'paymentInvCalc',
-              receiptAmt: dObj?.receipt_invoice?.receipt_amount,
+              receiptAmt: dObj?.receipt_invoice?.pay_amount,
             })
           );
 
@@ -290,8 +277,16 @@ const AddUpdateSimplePayment = () => {
                     check: 'advanceTotal',
                   })
                 );
+                dispatch(setPaymentLoading(false));
+                if (billing_approve_payment?.add) {
+                  dispatch(handleSOPaymentStatus(false));
+                } else {
+                  dispatch(handleSOPaymentStatus(true));
+                }
               }
             });
+        } else {
+          dispatch(setPaymentLoading(false));
         }
       });
   };
@@ -362,30 +357,14 @@ const AddUpdateSimplePayment = () => {
               },
             })
           );
-
-          dispatch(
-            GetAdvancePayments({
-              patient_id: dObj?.patient_information?.id,
-              branch_receipt_id: id,
-              service_order_id: [],
-            })
-          )
-            .unwrap()
-            .then(({ data }) => {
-              if (data?.success) {
-                dispatch(
-                  handleAdvancePayment({
-                    check: 'advanceTotal',
-                  })
-                );
-                dispatch(
-                  handlePaymentInv({
-                    check: 'paymentInvDraftCalc',
-                    receiptAmt: dObj?.receipt_amount,
-                  })
-                );
-              }
-            });
+          dispatch(setPaymentLoading(false));
+          if (billing_approve_payment?.add) {
+            dispatch(handleSOPaymentStatus(false));
+          } else {
+            dispatch(handleSOPaymentStatus(true));
+          }
+        } else {
+          dispatch(setPaymentLoading(false));
         }
       });
   };
@@ -437,7 +416,6 @@ const AddUpdateSimplePayment = () => {
             dObj?.service_order_receipt,
             dObj?.credit_note_receipt
           );
-          console.log(mainArr, 'mainArr');
 
           dispatch(
             handlePaymentReceiveTable({
@@ -452,18 +430,14 @@ const AddUpdateSimplePayment = () => {
             })
           );
 
-          // let sumAll = mainArr?.reduce((a, b) => a + parseFloat(b?.allocated_amount || 0), 0);
-
-          // dispatch(
-          //   handlePaymentReceiveTable({
-          //     check: 'footerRecvCalc',
-          //     newObj: {
-          //       allowcated_amt: sumAll,
-          //       unAllowcated_amt: 0,
-          //       diff_amt: 0,
-          //     },
-          //   })
-          // );
+          dispatch(setPaymentLoading(false));
+          if (billing_approve_payment?.add) {
+            dispatch(handleSOPaymentStatus(false));
+          } else {
+            dispatch(handleSOPaymentStatus(true));
+          }
+        } else {
+          dispatch(setPaymentLoading(false));
         }
       });
   };
@@ -624,31 +598,22 @@ const AddUpdateSimplePayment = () => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    if (id && state?.type === 'Receive' && state.status === 'Draft') {
-      if (state?.section === 'Invoice') {
-        InvDraftViewPayment(id);
-      } else {
-        GetDataTypeReceive(id);
-      }
-    } else if (id && state?.section === 'Pay' && state?.type === 'Pay' && state.status === 'Draft') {
-      GetDataTypePay(id);
-    } else if (state?.invId) {
-      GetDataFromInvTypeReceive(state?.invId);
-    } else if (id && state.status === 'Approve') {
-      if (state?.type === 'Receive') {
-        handleViewReceive(id);
-      } else {
-        handleViewPay(id);
-      }
+    console.log({ state });
+    if (state?.status === 'Draft') {
+      if (state?.type === 'Receive') GetDataTypeReceive(id);
+      if (state?.type === 'Pay') GetDataTypePay(id);
+      if (state?.type === 'Invoice') InvDraftViewPayment(id);
+    } else if (state?.status === 'Approve') {
+      if (state?.type === 'Receive') handleViewReceive(id);
+      else handleViewPay(id);
     } else {
-      dispatch(handlePaymentReset());
-      dispatch(RandomGeneratedCode('receipt_draft_number'))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) setValue('draft_number', data?.data?.code);
-        });
-      dispatch(PaymentCustomers());
-      setValue('payment_type', '');
+      if (state?.invId) {
+        GetDataFromInvTypeReceive(state?.invId);
+      } else {
+        dispatch(handlePaymentReset());
+        dispatch(PaymentCustomers());
+        setValue('payment_type', '');
+      }
     }
   }, []);
 
@@ -658,8 +623,7 @@ const AddUpdateSimplePayment = () => {
     var modeArr = [];
     var isFilled = [];
     var modeAmtSum = splitPaymentJson.reduce((a, c) => a + parseFloat(c?.amount), 0);
-    // var isDuplicate = false;
-    var valueArr = splitPaymentJson?.map((i) => {
+    splitPaymentJson?.map((i) => {
       if (!i?.mode_of_payment?.type || !i?.amount || (!i?.trans_id && i?.mode_of_payment?.type !== 'Cash')) {
         isFilled.push(true);
       } else {
@@ -673,7 +637,6 @@ const AddUpdateSimplePayment = () => {
       }
       return i.mode_of_payment?.type;
     });
-    // isDuplicate = valueArr.some((item, idx) => valueArr.indexOf(item) != idx);
 
     if (!watch('payment_type')) toast.warn('Payment type should not be empty.');
     else if (!watch('patient_id')?.id) toast.warn('Select patient first.');
@@ -681,19 +644,16 @@ const AddUpdateSimplePayment = () => {
     else if (rAmt < paymentFooterCalc?.unAllowcated_amt) toast.warn('please adjust your advance amount.');
     else if (paymentFooterCalc?.diff_amt > 0) toast.warn('Difference should be 0.');
     else if (isFilled?.length > 0 && rAmt > 0) toast.warn('Payment mode fields should not be empty.');
-    // else if (isDuplicate && rAmt > 0) toast.warn('Duplicate mode of payment.');
     else if (modeAmtSum !== rAmt && rAmt > 0) toast.warn('Payment mode amount incorrect.');
-    //  else if (!watch('account_paid_to') || !watch('account_paid_from')) toast.warn('please select account.');
     else {
+      dispatch(setPaymentLoading(true));
       var invArr = [];
       var advanceArr = [];
       var payAmt = advanceGrandTotal;
       paymentPendingInvoiceList?.map((item) => {
-        // console.log(item?.paid_amount, payAmt);
         if (item?.paid_amount > 0) {
           if (payAmt >= item?.paid_amount) {
             payAmt = payAmt - item?.paid_amount;
-            // console.log(1, payAmt);
             invArr.push({
               cash_invoice_id: item?.cash_invoice_id,
               brach_invoice_id: item?.brach_invoice_id,
@@ -704,7 +664,6 @@ const AddUpdateSimplePayment = () => {
               insurance_credit_id: '',
             });
           } else {
-            // console.log(2);
             var remAmt = item?.paid_amount - payAmt;
             var receiAmt = 0;
             if (rAmt >= remAmt) {
@@ -720,7 +679,6 @@ const AddUpdateSimplePayment = () => {
               });
               payAmt = 0;
             } else {
-              // console.log(3);
               invArr.push({
                 cash_invoice_id: item?.cash_invoice_id,
                 brach_invoice_id: item?.brach_invoice_id,
@@ -772,63 +730,75 @@ const AddUpdateSimplePayment = () => {
           advance_use: advanceArr,
         },
       };
-      // console.log(invArr);
-      // return;
-      // console.log(body);
-      // if (invArr?.length <= 0) toast.warn('Invoice is already settled.');
-      // else {
-      setBtnLoading(true);
       if (id) {
         if (type === 'Draft') {
           dispatch(UpdateSimpleDraftPayment(body))
             .unwrap()
             .then(({ data }) => {
-              setBtnLoading(false);
               if (data?.success) {
-                if (billing_approve_payment?.add) {
-                  dispatch(handleSOPaymentStatus(false));
-                } else {
-                  dispatch(handleSOPaymentStatus(true));
-                }
+                setValue('comment', '');
                 GetDataTypeReceive(id);
+              } else {
+                dispatch(setPaymentLoading(false));
               }
             });
         } else {
-          // console.log(watch('patient_id'));
-          // body.obj.patient_id = watch('patient_id')?.patient_id;
           dispatch(ApproveSimpleDraftPayment(body))
             .unwrap()
             .then(({ data }) => {
-              setBtnLoading(false);
               if (data?.success) {
+                setValue('comment', '');
                 dispatch(handleSOPaymentStatus(false));
                 navigate('/billing/receipts');
               }
+              dispatch(setPaymentLoading(false));
             });
         }
       } else {
         dispatch(DraftSimplePayment(body?.obj))
           .unwrap()
           .then(({ data }) => {
-            setBtnLoading(false);
             if (data?.success) {
-              if (billing_approve_payment?.add) {
-                dispatch(handleSOPaymentStatus(false));
-              } else {
-                dispatch(handleSOPaymentStatus(true));
-              }
+              setValue('comment', '');
               GetDataTypeReceive(data?.data?.id);
               navigate(`/billing/receipts/simple-payment/${data?.data?.id}`, {
                 state: {
                   type: watch('payment_type'),
-                  section: watch('payment_type'),
+                  status: 'Draft',
+                  type: 'Receive',
                 },
               });
+            } else {
+              dispatch(setPaymentLoading(false));
             }
           });
       }
-      // }
     }
+  };
+
+  const handleDirectInvPayment = (advanceArr) => {
+    const body = {
+      business_unit_id: buObj?.id,
+      receipt_date: watch('receipt_date') ? getDateFormate(new Date(watch('receipt_date'))) : '',
+      customer_id: watch('party_name')?.id || '',
+      receipt_time: watch('receipt_time'),
+      patient_id: watch('patient_id')?.id || '',
+      bill_type: watch('patient_id')?.bill_type || 'Cash',
+      cash_invoice_id: singlePaymentObj?.cash_invoice_id,
+      brach_invoice_id: singlePaymentObj?.brach_invoice_id,
+      advance_amount: advanceGrandTotal,
+      advance_use: advanceArr,
+    };
+    dispatch(CreateInvAdvanceReceipt(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setValue('comment', '');
+          dispatch(handleSOPaymentStatus(false));
+          navigate('/billing/receipts');
+        }
+        dispatch(setPaymentLoading(false));
+      });
   };
 
   const handleInvPaymentSubmit = (type) => {
@@ -860,6 +830,7 @@ const AddUpdateSimplePayment = () => {
     else if (isFilled?.length > 0 && rAmt > 0) toast.warn('Payment mode fields should not be empty.');
     else if (modeAmtSum !== rAmt && rAmt > 0) toast.warn('Payment mode amount incorrect.');
     else {
+      dispatch(setPaymentLoading(true));
       var advanceArr = [];
       var docArr = [];
 
@@ -875,11 +846,11 @@ const AddUpdateSimplePayment = () => {
         }
       });
       var invObj = {
-        cash_invoice_id: InvPaymentObj?.cash_invoice_id || InvPaymentObj?.receipt_invoice?.cash_invoice_id,
-        brach_invoice_id: InvPaymentObj?.brach_invoice_id || InvPaymentObj?.receipt_invoice?.brach_invoice_id,
+        cash_invoice_id: singlePaymentObj?.cash_invoice_id || singlePaymentObj?.receipt_invoice?.cash_invoice_id,
+        brach_invoice_id: singlePaymentObj?.brach_invoice_id || singlePaymentObj?.receipt_invoice?.brach_invoice_id,
         advance_amount: advanceGrandTotal,
         pay_amount: paymentFooterCalc?.allowcated_amt - advanceGrandTotal,
-        patient_id: InvPaymentObj?.patient_id,
+        patient_id: singlePaymentObj?.patient_id,
         advance_use: advanceArr,
       };
 
@@ -913,56 +884,52 @@ const AddUpdateSimplePayment = () => {
           advance_use: advanceArr,
         },
       };
-
-      setBtnLoading(true);
-      if (id) {
-        if (type === 'Draft') {
-          dispatch(UpdateDraftInvPayment(body))
-            .unwrap()
-            .then(({ data }) => {
-              setBtnLoading(false);
-              if (data?.success) {
-                if (billing_approve_payment?.add) {
-                  dispatch(handleSOPaymentStatus(false));
+      if (rAmt === 0) {
+        handleDirectInvPayment(advanceArr);
+      } else {
+        if (id) {
+          if (type === 'Draft') {
+            dispatch(UpdateDraftInvPayment(body))
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  setValue('comment', '');
+                  InvDraftViewPayment(id);
                 } else {
-                  dispatch(handleSOPaymentStatus(true));
+                  dispatch(setPaymentLoading(false));
                 }
-                InvDraftViewPayment(id);
-              }
-            });
+              });
+          } else {
+            dispatch(ApproveDraftInvPayment(body))
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  setValue('comment', '');
+                  dispatch(handleSOPaymentStatus(false));
+                  navigate('/billing/receipts');
+                }
+                dispatch(setPaymentLoading(false));
+              });
+          }
         } else {
-          // console.log(watch('patient_id'));
-          // body.obj.patient_id = watch('patient_id')?.patient_id;
-          dispatch(ApproveDraftInvPayment(body))
+          dispatch(CreateDraftInvPayment(body?.obj))
             .unwrap()
             .then(({ data }) => {
-              setBtnLoading(false);
               if (data?.success) {
-                dispatch(handleSOPaymentStatus(false));
-                navigate('/billing/receipts');
+                setValue('comment', '');
+                InvDraftViewPayment(data?.data?.id);
+                navigate(`/billing/receipts/simple-payment/${data?.data?.id}`, {
+                  state: {
+                    invId: data?.data?.id,
+                    status: 'Draft',
+                    type: 'Invoice',
+                  },
+                });
+              } else {
+                dispatch(setPaymentLoading(false));
               }
             });
         }
-      } else {
-        dispatch(CreateDraftInvPayment(body?.obj))
-          .unwrap()
-          .then(({ data }) => {
-            setBtnLoading(false);
-            if (data?.success) {
-              if (billing_approve_payment?.add) {
-                dispatch(handleSOPaymentStatus(false));
-              } else {
-                dispatch(handleSOPaymentStatus(true));
-              }
-              InvDraftViewPayment(data?.data?.id);
-              navigate(`/billing/receipts/simple-payment/${data?.data?.id}`, {
-                state: {
-                  invId: state?.invId,
-                  section: 'Invoice',
-                },
-              });
-            }
-          });
       }
     }
   };
@@ -996,6 +963,7 @@ const AddUpdateSimplePayment = () => {
     else if (paymentFooterCalc?.allowcated_amt > rAmt) toast.warn('Please adjust your pay amount.');
     else if (paymentFooterCalc?.diff_amt > 0) toast.warn('Difference should be 0.');
     else {
+      dispatch(setPaymentLoading(true));
       var pendingArr = [];
       refundPaymentsList?.forEach((item) => {
         if (item?.allocated_amount > 0) {
@@ -1027,55 +995,47 @@ const AddUpdateSimplePayment = () => {
           pending_entry: pendingArr,
         },
       };
-      setBtnLoading(true);
       if (id) {
         if (type === 'Draft') {
           dispatch(RefundDraftUpdatePayment(body))
             .unwrap()
             .then(({ data }) => {
-              setBtnLoading(false);
               if (data?.success) {
-                if (billing_approve_payment?.add) {
-                  dispatch(handleSOPaymentStatus(false));
-                } else {
-                  dispatch(handleSOPaymentStatus(true));
-                }
                 setValue('comment', '');
                 GetDataTypePay(id);
+              } else {
+                dispatch(setPaymentLoading(false));
               }
             });
         } else {
           dispatch(RefundDraftApprovePayment(body))
             .unwrap()
             .then(({ data }) => {
-              setBtnLoading(false);
               if (data?.success) {
                 dispatch(handlePaymentReset());
                 dispatch(handleSOPaymentStatus(false));
+                setValue('comment', '');
                 reset();
                 navigate('/billing/receipts');
               }
+              dispatch(setPaymentLoading(false));
             });
         }
       } else {
         dispatch(RefundDraftPayment(body?.obj))
           .unwrap()
           .then(({ data }) => {
-            setBtnLoading(false);
             if (data?.success) {
-              if (billing_approve_payment?.add) {
-                dispatch(handleSOPaymentStatus(false));
-              } else {
-                dispatch(handleSOPaymentStatus(true));
-              }
               setValue('comment', '');
               GetDataTypePay(data?.data?.id);
               navigate(`/billing/receipts/simple-payment/${data?.data?.id}`, {
                 state: {
-                  type: watch('payment_type'),
-                  section: watch('payment_type'),
+                  status: 'Draft',
+                  type: 'Invoice',
                 },
               });
+            } else {
+              dispatch(setPaymentLoading(false));
             }
           });
       }
@@ -1084,7 +1044,7 @@ const AddUpdateSimplePayment = () => {
 
   const handlePaymentSubmit = (type) => {
     if (watch('payment_type') === 'Receive') {
-      if (state?.invId || state?.section === 'Invoice') {
+      if (state?.invId) {
         handleInvPaymentSubmit(type);
       } else {
         handleSimplePayment(type);
@@ -1118,14 +1078,7 @@ const AddUpdateSimplePayment = () => {
 
   return (
     <>
-      <TitleWrapper>
-        <HeadTitle>
-          <GoBack to="/billing/receipts" />
-          {viewOnly && id ? t('Payment') : !viewOnly && id ? t('Update Payment') : t('New Payment')}
-        </HeadTitle>
-        <Wrapper>{singlePaymentObj?.id && <SimplePaymentHeader watch={watch} />}</Wrapper>
-      </TitleWrapper>
-
+      <PaymentHeader watch={watch} />
       <Box sx={boxWrapper}>
         <Grid container spacing={2}>
           <Grid item xs={12} md={6}>
@@ -1134,13 +1087,11 @@ const AddUpdateSimplePayment = () => {
           <Grid item xs={12} md={6}>
             <PaymentFromTo watch={watch} control={control} setValue={setValue} />
           </Grid>
-          {(state?.invId || state?.section === 'Invoice') &&
-            watch('payment_type') === 'Receive' &&
-            paymentPendingInvoiceList?.length > 0 && (
-              <Grid item xs={12}>
-                <SettleAdvance control={control} watch={watch} setValue={setValue} viewOnly={viewOnly} />
-              </Grid>
-            )}
+          {state?.invId && (
+            <Grid item xs={12}>
+              <SettleAdvance control={control} watch={watch} setValue={setValue} viewOnly={viewOnly} />
+            </Grid>
+          )}
           {watch('payment_type') !== '' && (
             <Grid item xs={12}>
               <TitleWrapper>
@@ -1154,28 +1105,37 @@ const AddUpdateSimplePayment = () => {
           {watch('payment_type') === 'Pay' && (
             <RefundPaymentTable control={control} watch={watch} setValue={setValue} />
           )}
-          <Grid item xs={12} md={6} lg={8} xl={9}></Grid>
-          <Grid item xs={12} md={6} lg={4} xl={3}>
-            <PaymentMode setValue={setValue} handleAdded={handleAdded} />
-          </Grid>
+          {watch('receipt_amount') > 0 && (
+            <>
+              <Grid item xs={12} md={6} lg={8} xl={9}></Grid>
+              <Grid item xs={12} md={6} lg={4} xl={3}>
+                <PaymentMode setValue={setValue} handleAdded={handleAdded} />
+              </Grid>
+            </>
+          )}
           {!viewOnly && (
             <Grid item xs={12} align="right">
-              {!soPaymentStatus && billing_approve_payment?.add && id ? (
-                <MuiSubmitBtn
-                  variant="contained"
+              {!soPaymentStatus && billing_approve_payment?.add ? (
+                <LoadingButton
+                  loading={paymentLoading}
+                  type="button"
                   width="9rem"
-                  text="Save as approve"
+                  variant="contained"
                   onClick={() => handlePaymentSubmit('Approved')}
-                />
+                >
+                  Save as Approve
+                </LoadingButton>
               ) : (
                 (soPaymentStatus || billing_draft_payment?.add) && (
-                  <MuiSubmitBtn
-                    variant="contained"
+                  <LoadingButton
+                    loading={paymentLoading}
+                    type="button"
                     width="9rem"
-                    text="save as draft"
-                    disabled={btnLoading}
+                    variant="contained"
                     onClick={() => handlePaymentSubmit('Draft')}
-                  />
+                  >
+                    Save as Draft
+                  </LoadingButton>
                 )
               )}
             </Grid>
@@ -1198,248 +1158,3 @@ const AddUpdateSimplePayment = () => {
 };
 
 export default AddUpdateSimplePayment;
-
-// const handleServiceOrderPayment = (type) => {
-//   if (!watch('payment_mode_id')?.id) toast.warn('Please select mode of payment.');
-//   else if (watch('payment_mode_id')?.id && !watch('payment_transaction_id'))
-//     toast.warn('Please add payment reference.');
-//   else if (!watch('account_paid_to') && !watch('account_paid_from')) toast.warn('please select account.');
-//   else if (!watch('receipt_amount')) toast.warn('Paid amount should not be empty.');
-//   else {
-//     var soArr = [];
-//     tableData?.map((item) => {
-//       var innerArr = [];
-//       var tPaid = parseFloat(item?.allocated);
-//       singleSOPaymentObj?.service_order[0]?.services?.map((i) => {
-//         var sPending = parseFloat(i?.pending_amount);
-
-//         if (tPaid > sPending) {
-//           tPaid = tPaid - sPending;
-//           innerArr.push({
-//             id: i?.id,
-//             quantity: i?.quantity,
-//             paid_amount: sPending,
-//             paid_status: 'Paid',
-//             order_package_id: i?.order_package_id,
-//             type: i?.type,
-//             bulk_status: i?.bulk_status,
-//           });
-//         } else {
-//           if (tPaid > 0) {
-//             sPending = tPaid;
-//             tPaid = 0;
-//             innerArr.push({
-//               id: i?.id,
-//               quantity: i?.quantity,
-//               paid_amount: sPending,
-//               paid_status: 'Partially Paid',
-//               order_package_id: i?.order_package_id,
-//               type: i?.type,
-//               bulk_status: i?.bulk_status,
-//             });
-//           }
-//         }
-//       });
-//       soArr.push({
-//         service_order_id: singleSOPaymentObj?.service_order[0]?.services[0]?.service_order_id,
-//         paid_amount: watch('receipt_amount'),
-//         paid_status: item?.allocated === item?.pending_amount ? 'Paid' : 'Partially Paid',
-//         services: innerArr,
-//       });
-//     });
-//     const body = {
-//       id,
-//       obj: {
-//         business_unit_id: singleSOPaymentObj?.business_unit_id,
-//         receipt_date: watch('receipt_date') ? getDateFormate(new Date(watch('receipt_date'))) : '',
-//         receipt_time: watch('receipt_time'),
-//         cash_customer_id: singleSOPaymentObj?.cusotmers?.cash_customer_id || singleSOPaymentObj?.customer_id,
-//         patient_id: singleSOPaymentObj?.patient_id,
-//         staff_id: singleSOPaymentObj?.staff_id,
-//         advance_amount: 0,
-//         receipt_amount: watch('receipt_amount'),
-//         allocated_amount: totalObj?.allowcated_amt,
-//         unallocated_amount: totalObj?.unAllowcated_amt,
-//         payment_mode_id: watch('payment_mode_id')?.id,
-//         payment_method: watch('payment_mode_id')?.mode,
-//         payment_transaction_id: watch('payment_transaction_id'),
-//         split_payment_method_one: watch('split_payment_method_one'),
-//         split_payment_method_two: watch('split_payment_method_two'),
-//         split_payment_method_one_amount: watch('split_payment_method_one_amount'),
-//         split_payment_method_two_amount: watch('split_payment_method_two_amount'),
-//         bill_type: watch('bill_type'),
-//         account_paid_to: watch('account_paid_to')?.id,
-//         account_paid_from: watch('account_paid_from')?.id,
-//         comment: watch('comment'),
-//         service_order: soArr,
-//         activity_log: '',
-//       },
-//     };
-
-//     if (id) {
-//       if (type === 'Draft') {
-//         dispatch(ServiceOrderPaymentUpdateDraft(body))
-//           .unwrap()
-//           .then(({ data }) => {
-//             if (data?.success) {
-//             }
-//           });
-//       } else {
-//         dispatch(ServiceOrderPaymentApprove(body))
-//           .unwrap()
-//           .then(({ data }) => {
-//             if (data?.success) {
-//             }
-//           });
-//       }
-//     } else {
-//       dispatch(ServiceOrderPaymentDraft(body?.obj))
-//         .unwrap()
-//         .then(({ data }) => {
-//           if (data?.success) {
-//           }
-//         });
-//     }
-//   }
-// };
-
-// useEffect(() => {
-//   if (fetchRef.current) return;
-//   fetchRef.current = true;
-//   if (state?.id) {
-//     dispatch(GetSingeSOPayment(state?.id))
-//       .unwrap()
-//       .then(({ data }) => {
-//         if (data?.success) {
-//           const dObj = data?.data;
-//           setValue('business_unit_id', dObj?.business_unit_information?.name);
-//           setValue('patient_id', dObj?.patient_information);
-//           setValue('staff_id', dObj?.staff_information);
-//           setValue('account_paid_from', dObj?.cusotmers?.cash_account_information);
-//           setValue('party_name', 'Customer');
-//           setValue(
-//             'party_type',
-//             `${dObj?.cusotmers?.cash_customer_information?.customer_code || ''} - ${
-//               dObj?.cusotmers?.cash_customer_information?.name || ''
-//             }`
-//           );
-//           setValue('party_bank_account', dObj?.cusotmers?.cash_customer_information?.bank_account_number);
-//           setTableData([
-//             {
-//               type: 'Service Order',
-//               name: dObj?.order_number,
-//               grand_total: dObj?.grand_total,
-//               pending_amount: dObj?.pending_total,
-//               allocated: 0,
-//             },
-//           ]);
-//         }
-//       });
-//   } else {
-//     dispatch(GetDraftSOPayment(id))
-//       .unwrap()
-//       .then(({ data }) => {
-//         if (data?.success) {
-//           const dObj = data?.data;
-//           console.log(dObj);
-//           setValue('draft_number', dObj?.draft_number);
-//           setValue('payment_mode_id', dObj?.payment_mode_information);
-//           setValue('payment_transaction_id', dObj?.payment_transaction_id);
-//           setValue('receipt_date', dObj?.create_date);
-//           setValue('receipt_amount', dObj?.receipt_amount);
-//           setValue('business_unit_id', dObj?.business_unit_information?.name);
-//           setValue('patient_id', dObj?.patient_information);
-//           setValue('staff_id', dObj?.staff_information);
-//           setValue('account_paid_to', dObj?.account_paid_to_information);
-//           setValue('account_paid_from', dObj?.account_paid_from_information);
-//           setValue('party_type', 'Customer');
-//           setValue(
-//             'party_name',
-//             `${dObj?.customer_information?.customer_code || ''} - ${dObj?.customer_information?.name || ''}`
-//           );
-//           setValue('party_bank_account', dObj?.customer_information?.bank_account_number);
-
-//           var arr = [];
-//           var totalValue = {
-//             allowcated_amt: 0,
-//             unAllowcated_amt: 0,
-//             diff_amt: 0,
-//           };
-
-//           var needToSaveObj = {
-//             type: 'Service Order',
-//             name: '',
-//             grand_total: 0,
-//             pending_amount: 0,
-//             allocated: 0,
-//           };
-
-//           dObj?.service_order?.map((item) => {
-//             needToSaveObj.name = item?.order_number;
-//             needToSaveObj.grand_total = item?.grand_total;
-//             needToSaveObj.pending_amount = item?.pending_total;
-//             if (dObj?.receipt_amount > item?.pending_total) {
-//               needToSaveObj.allocated = item?.pending_total;
-
-//               totalValue.allowcated_amt = item?.pending_total;
-//               totalValue.unAllowcated_amt = dObj?.receipt_amount - item?.pending_total;
-//             } else {
-//               needToSaveObj.allocated = item?.paid_amount;
-//               totalValue.allowcated_amt = dObj?.allocated_amount;
-//               totalValue.unAllowcated_amt = dObj?.unallocated_amount;
-//             }
-//             arr.push(needToSaveObj);
-//           });
-
-//           setTableData(arr);
-//           setTotalObj(totalValue);
-//         }
-//       });
-//   }
-// }, []);
-// var modeArr = [];
-// dispatch(BranchPaymentModes(dObj?.business_unit_information?.id))
-//   .unwrap()
-//   .then(({ data }) => {
-//     if (data?.success) {
-//       if (dObj?.payment_method?.length > 1) {
-//         setValue('payment_mode_id', {
-//           id: 0,
-//           mode: 'Split',
-//           type: 'Split',
-//           business_unit_id: '',
-//           account_id: '',
-//           account_code: '',
-//           english_name: '',
-//         });
-//         dObj?.payment_method?.map((i) => {
-//           const modeFind = data?.data?.find((f) => f?.id === i?.payment_mode_id);
-//           modeArr.push({
-//             mode_of_payment: modeFind,
-//             trans_id: i?.payment_transaction_id,
-//             amount: i?.amount,
-//           });
-//         });
-//         dispatch(
-//           handleSplitPaymentMode({
-//             check: 'list',
-//             newArr: modeArr,
-//           })
-//         );
-//       } else {
-//         const modeFind = data?.data?.find((f) => f?.id === dObj?.payment_method[0]?.payment_mode_id);
-//         setValue('payment_mode_id', modeFind);
-//         setValue('payment_transaction_id', dObj?.payment_method[0]?.payment_transaction_id);
-
-//         setValue('account_paid_to', {
-//           id: modeFind?.id,
-//           account_type_id: '',
-//           account_code: modeFind?.account_code,
-//           english_name: modeFind?.english_name,
-//           arabic_name: '',
-//           enable_status: false,
-//           account_category_information: null,
-//         });
-//       }
-//     }
-//   });

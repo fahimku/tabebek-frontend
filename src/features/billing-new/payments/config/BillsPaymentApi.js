@@ -194,8 +194,7 @@ export const PaymentPatients = createAsyncThunk('billspayment/PaymentPatients', 
 });
 
 export const PaymentPendingInvoices = createAsyncThunk('billspayment/PaymentPendingInvoices', async (body) => {
-  let result = await apiInstance
-    .post(`pending-invoice-bill`, body)
+  let result = await AsyncInstance.post(`pending-invoice-bill`, body)
     .then((response) => {
       return response;
     })
@@ -207,8 +206,7 @@ export const PaymentPendingInvoices = createAsyncThunk('billspayment/PaymentPend
 });
 
 export const DraftSimplePayment = createAsyncThunk('billspayment/DraftSimplePayment', async (body) => {
-  let result = await apiInstance
-    .post(`draft-receipt`, body)
+  let result = await AsyncInstance.post(`draft-receipt`, body)
     .then((response) => {
       return response;
     })
@@ -220,8 +218,7 @@ export const DraftSimplePayment = createAsyncThunk('billspayment/DraftSimplePaym
 });
 
 export const GetSingleSimplePayment = createAsyncThunk('billspayment/GetSingleSimplePayment', async (id) => {
-  let result = await apiInstance
-    .get(`appear-receipt/${id}`)
+  let result = await AsyncInstance.get(`appear-receipt/${id}`)
     .then((response) => {
       return response;
     })
@@ -233,8 +230,7 @@ export const GetSingleSimplePayment = createAsyncThunk('billspayment/GetSingleSi
 });
 
 export const UpdateSimpleDraftPayment = createAsyncThunk('billspayment/UpdateSimpleDraftPayment', async (body) => {
-  let result = await apiInstance
-    .post(`rephrase-receipt/${body.id}`, body.obj)
+  let result = await AsyncInstance.post(`rephrase-receipt/${body.id}`, body.obj)
     .then((response) => {
       return response;
     })
@@ -246,8 +242,7 @@ export const UpdateSimpleDraftPayment = createAsyncThunk('billspayment/UpdateSim
 });
 
 export const ApproveSimpleDraftPayment = createAsyncThunk('billspayment/ApproveSimpleDraftPayment', async (body) => {
-  let result = await apiInstance
-    .post(`approve-receipt/${body.id}`, body.obj)
+  let result = await AsyncInstance.post(`approve-receipt/${body.id}`, body.obj)
     .then((response) => {
       return response;
     })
@@ -296,8 +291,7 @@ export const RefundDraftPayment = createAsyncThunk('billspayment/RefundDraftPaym
 });
 
 export const GetDraftRefundPayment = createAsyncThunk('billspayment/GetDraftRefundPayment', async (id) => {
-  let result = await apiInstance
-    .get(`appear-pay-receipt/${id}`)
+  let result = await AsyncInstance.get(`appear-pay-receipt/${id}`)
     .then((response) => {
       return response;
     })
@@ -359,7 +353,8 @@ export const PaymentDateTime = createAsyncThunk('billspayment/PaymentDateTime', 
 });
 
 export const ViewPayment = createAsyncThunk('billspayment/ViewPayment', async (id) => {
-  let result = await AsyncInstance.get(`view-receipt/${id}`)
+  let result = await apiInstance
+    .get(`view-receipt/${id}`)
     .then((response) => {
       return response;
     })
@@ -396,8 +391,7 @@ export const CreateDraftInvPayment = createAsyncThunk('billspayment/CreateDraftI
 });
 
 export const ViewDraftInvPayment = createAsyncThunk('billspayment/ViewDraftInvPayment', async (id) => {
-  let result = await apiInstance
-    .get(`view-draft-inv-receipt/${id}`)
+  let result = await AsyncInstance.get(`view-draft-inv-receipt/${id}`)
     .then((response) => {
       return response;
     })
@@ -435,6 +429,19 @@ export const ApproveDraftInvPayment = createAsyncThunk('billspayment/ApproveDraf
 export const CancelReceipt = createAsyncThunk('billspayment/CancelReceipt', async (body) => {
   let result = await apiInstance
     .post(`cancel-receipt/${body?.id}`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const CreateInvAdvanceReceipt = createAsyncThunk('billspayment/CreateInvAdvanceReceipt', async (body) => {
+  let result = await apiInstance
+    .post(`create-inv-advance-receipt`, body)
     .then((response) => {
       return response;
     })
