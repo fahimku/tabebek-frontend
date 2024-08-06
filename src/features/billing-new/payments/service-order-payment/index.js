@@ -36,6 +36,7 @@ import {
 import SOPaymentAdvance from './SOPaymentAdvance';
 import moment from 'moment';
 import { LoadingButton } from '@mui/lab';
+import SOPaymentHeader from './SOPaymentHeader';
 
 const AddUpdateServiceOrderPayment = () => {
   const dispatch = useDispatch();
@@ -207,6 +208,7 @@ const AddUpdateServiceOrderPayment = () => {
   };
 
   const GetViewObj = (id) => {
+    dispatch(handlePaymentReset());
     dispatch(ServiceOrderPaymentView(id))
       .unwrap()
       .then(({ data }) => {
@@ -245,7 +247,7 @@ const AddUpdateServiceOrderPayment = () => {
             })
           );
           var arr = [];
-          var advanceTotal = 0
+          var advanceTotal = 0;
           var totalValue = {
             allowcated_amt: 0,
             unAllowcated_amt: 0,
@@ -263,9 +265,9 @@ const AddUpdateServiceOrderPayment = () => {
 
           if (dObj?.connection?.length > 0) {
             dObj?.connection?.map((item) => {
-              advanceTotal += parseFloat(item?.pay_amount||0)
-              var invNo =''
-            if(item?.section ==='Invoice' )invNo =`SO - ${item?.order_number}`
+              advanceTotal += parseFloat(item?.pay_amount || 0);
+              var invNo = '';
+              if (item?.section === 'Invoice') invNo = `SO - ${item?.order_number}`;
               needToSaveObj.type = item?.section;
               needToSaveObj.settle_id = item?.settle_id;
               needToSaveObj.name = invNo;
@@ -283,7 +285,6 @@ const AddUpdateServiceOrderPayment = () => {
             };
             setTableData(arr);
             setTotalObj(totalValue);
-
           } else {
             if (dObj?.service_order?.length > 0) {
               dObj?.service_order?.map((item) => {
@@ -292,7 +293,6 @@ const AddUpdateServiceOrderPayment = () => {
                 needToSaveObj.grand_total = item?.net_amount;
                 needToSaveObj.pending_amount = item?.pending_amount;
                 needToSaveObj.allocated = item?.pay_amount;
-
 
                 if (dObj?.receipt_amount > item?.pending_amount) {
                   totalValue.allowcated_amt = item?.pending_amount;
@@ -308,12 +308,11 @@ const AddUpdateServiceOrderPayment = () => {
                 allowcated_amt: 0,
                 unAllowcated_amt: dObj?.receipt_amount || 0,
                 diff_amt: 0,
-              }
+              };
             }
             setTableData(arr);
             setTotalObj(totalValue);
           }
-          
         }
       });
   };
@@ -396,12 +395,15 @@ const AddUpdateServiceOrderPayment = () => {
       .then(({ data }) => {
         if (data?.success) {
           navigate('/billing/receipts');
-          navigate(`/billing/view-service-order/${id ? singleSOPaymentObj?.service_order?.id : singleSOPaymentObj?.id}`, {
-            state: {
-              isView: true,
-              status: '',
-            },
-          });
+          navigate(
+            `/billing/view-service-order/${id ? singleSOPaymentObj?.service_order?.id : singleSOPaymentObj?.id}`,
+            {
+              state: {
+                isView: true,
+                status: '',
+              },
+            }
+          );
         }
         dispatch(setPaymentLoading(false));
       });
@@ -553,13 +555,7 @@ const AddUpdateServiceOrderPayment = () => {
 
   return (
     <>
-      <TitleWrapper>
-        <HeadTitle>
-          <GoBack to="/billing/receipts" />
-          {id ? t('Update Payment') : t('Payment')}
-        </HeadTitle>
-      </TitleWrapper>
-
+      <SOPaymentHeader watch={watch} />
       <Box sx={boxWrapper}>
         <Grid container spacing={2}>
           <Grid item xs={12} md={6}>
@@ -598,15 +594,14 @@ const AddUpdateServiceOrderPayment = () => {
             totalObj={totalObj}
             setTotalObj={setTotalObj}
           />
-          {
-            !watch('receipt_amount') <=0 &&
+          {!watch('receipt_amount') <= 0 && (
             <>
-          <Grid item xs={12} md={6} lg={8} xl={9}></Grid>
-          <Grid item xs={12} md={6} lg={4} xl={3}>
-            <SOPaymentMode handleAdded={handleAdded} />
-          </Grid>
+              <Grid item xs={12} md={6} lg={8} xl={9}></Grid>
+              <Grid item xs={12} md={6} lg={4} xl={3}>
+                <SOPaymentMode handleAdded={handleAdded} />
+              </Grid>
             </>
-          }
+          )}
 
           {!viewOnly && (
             <Grid item xs={12} align="right">

@@ -36,20 +36,6 @@ const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
     },
   };
 
-  // useEffect(() => {
-  //   if (fetchRef.current && !userData?.default_login_business_unit_id) return;
-  //   fetchRef.current = true;
-  //   if (paymentModeList?.length === 0) {
-  //     dispatch(BranchPaymentModes(userData?.default_login_business_unit_id))
-  //       .unwrap()
-  //       .then(({ data }) => {
-  //         if (data?.success) {
-  //           setPaymentModeList(data?.data);
-  //         }
-  //       });
-  //   }
-  // }, [userData?.default_login_business_unit_id]);
-
   const handleOpen = () => {
     if (paymentModeList?.length === 0) {
       dispatch(BranchPaymentModes(buID))
@@ -200,7 +186,7 @@ const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
   return (
     <>
       <Box sx={tableInputStyle}>
-        {tableData?.length > 0 && (
+        {/* {tableData?.length > 0 && ( */}
           <StyledDataTable
             title=""
             columns={tableColums}
@@ -211,8 +197,9 @@ const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
             fixedHeader
             noHeader={true}
           />
-        )}
-        {tableData?.length < paymentModeList?.length && !viewOnly && (
+        {/* )} */}
+        {/* {tableData?.length < paymentModeList?.length && !viewOnly && ( */}
+        {!viewOnly && (
           <Box mt={1}>
             <MuiSubmitBtn
               variant="text"
@@ -225,6 +212,7 @@ const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
             />
           </Box>
         )}
+        {/* )} */}
       </Box>
     </>
   );

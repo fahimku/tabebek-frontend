@@ -29,7 +29,6 @@ const BillsPaymentSlice = createSlice({
     },
     refundPaymentsList: [],
     draftRefundSinglePayment: null,
-    InvPaymentObj: null,
     patientAdvncPaymentList: [],
     checkedIdsArr: [],
     paymentLoading: false,
@@ -481,7 +480,7 @@ const BillsPaymentSlice = createSlice({
     },
     ['billspayment/PaymentDataFromInvSection/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.InvPaymentObj = data?.data;
+        state.singlePaymentObj = data?.data;
       }
     },
     ['billspayment/CreateDraftInvPayment/fulfilled']: (state, { payload: { data, status } }) => {
@@ -491,7 +490,7 @@ const BillsPaymentSlice = createSlice({
     },
     ['billspayment/ViewDraftInvPayment/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.InvPaymentObj = data?.data;
+        state.singlePaymentObj = data?.data;
       }
     },
     ['billspayment/UpdateDraftInvPayment/fulfilled']: (state, { payload: { data, status } }) => {
@@ -505,6 +504,11 @@ const BillsPaymentSlice = createSlice({
       }
     },
     ['billspayment/CancelReceipt/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast?.success(data?.message);
+      }
+    },
+    ['billspayment/CreateInvAdvanceReceipt/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast?.success(data?.message);
       }

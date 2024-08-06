@@ -40,6 +40,14 @@ const SettleAdvance = ({ viewOnly, control, watch, setValue }) => {
         receiptAmt: watch('receipt_amount'),
       })
     );
+    const advanceTotal = advancePaymentList?.reduce((a, object) => {
+      return a + parseFloat(object?.allocate_amount);
+    }, 0);
+    if (watch('receipt_amount') <= 0 && advanceTotal > 0) {
+      dispatch(handleSOPaymentStatus(false));
+    } else {
+      dispatch(handleSOPaymentStatus(true));
+    }
   };
 
   const RefName = ({ row }) => {
