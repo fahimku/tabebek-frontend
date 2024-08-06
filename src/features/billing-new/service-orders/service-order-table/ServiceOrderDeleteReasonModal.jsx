@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Grid, MenuItem } from '@mui/material';
+import { Grid, IconButton, MenuItem } from '@mui/material';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { t } from 'i18next';
@@ -9,6 +9,7 @@ import { useDispatch } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { DeleteServiceOrder } from '../config/ServiceOrderApi';
 import { handleSOList } from '../config/ServiceOrderSlice';
+import DeleteIcon from '@mui/icons-material/Delete';
 
 const ServiceOrderDeleteReasonModal = ({ selectedId, setAnchorEl }) => {
   const dispatch = useDispatch();
@@ -44,7 +45,12 @@ const ServiceOrderDeleteReasonModal = ({ selectedId, setAnchorEl }) => {
 
   return (
     <>
-      <MenuItem onClick={() => handleOpen()}>Delete</MenuItem>
+      <MenuItem onClick={() => handleOpen()}>
+        <IconButton sx={{ height: '.75rem', width: '.75rem', mr: 1 }}>
+          <DeleteIcon />
+        </IconButton>{' '}
+        Delete
+      </MenuItem>
       <MuiDialog close={() => setShow(false)} open={show} title={t('Delete Reason')} size="xs">
         <Grid
           container

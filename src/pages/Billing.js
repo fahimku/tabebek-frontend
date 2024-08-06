@@ -1,17 +1,20 @@
 import React from 'react';
-import { Grid, Typography, Box } from '@mui/material';
+import { Grid, Typography, Box, IconButton } from '@mui/material';
 import ArrowOutwardIcon from '@mui/icons-material/ArrowOutward';
 import DescriptionIcon from '@mui/icons-material/Description';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import StarBorderIcon from '@mui/icons-material/StarBorder';
 import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import { useSelector } from 'react-redux';
 import Page from 'src/components/Page';
+import AddIcon from '@mui/icons-material/Add';
 
 const Billing = () => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { services, packages } = roleHasPermissionList;
+
+  const navigate = useNavigate();
 
   const data = {
     shortCuts: {
@@ -21,22 +24,25 @@ const Billing = () => {
           label: 'Service Orders',
           redirect: '/billing/service-orders',
           hasPermission: services?.view,
+          navigate: '/billing/add-service-order',
         },
-        {
-          label: 'Delivery Notes',
-          redirect: '/billing/delivery-notes',
-          hasPermission: packages?.view,
-        },
+        // {
+        //   label: 'Delivery Notes',
+        //   redirect: '/billing/delivery-notes',
+        //   hasPermission: packages?.view,
+        // },
         {
           label: 'Invoices',
           redirect: '/billing/invoices',
           hasPermission: services?.view,
+          navigate: '',
         },
-        // {
-        //   label: 'Payments',
-        //   redirect: '/billing/receipts',
-        //   hasPermission: services?.view,
-        // },
+        {
+          label: 'Payments',
+          redirect: '/billing/receipts',
+          hasPermission: services?.view,
+          navigate: '/billing/receipts/simple-payment',
+        },
         // {
         //   label: 'Credit Notes',
         //   redirect: '/billing/credit-notes',
@@ -55,16 +61,19 @@ const Billing = () => {
               title: 'Service Orders',
               redirect: '/billing/service-orders',
               hasPermission: services?.view,
+              navigate: '/billing/add-service-order',
             },
-            {
-              title: 'Delivery Notes',
-              redirect: '/billing/delivery-notes',
-              hasPermission: packages?.view,
-            },
+            // {
+            //   title: 'Delivery Notes',
+            //   redirect: '/billing/delivery-notes',
+            //   hasPermission: packages?.view,
+            // },
+
             {
               title: 'Invoices',
               redirect: '/billing/invoices',
               hasPermission: services?.view,
+              navigate: '',
             },
           ],
         },
@@ -76,11 +85,13 @@ const Billing = () => {
               title: 'Payments',
               redirect: '/billing/receipts',
               hasPermission: services?.view,
+              navigate: '/billing/receipts/simple-payment',
             },
             {
               title: 'Credit Notes',
               redirect: '/billing/credit-notes',
               hasPermission: services?.view,
+              navigate: '/billing/credit-note/create-credit-note',
             },
           ],
         },
@@ -99,7 +110,7 @@ const Billing = () => {
             </Grid>
             {data?.shortCuts?.data?.map((item, index) => (
               <PermissionsGate access={item.hasPermission}>
-                <Grid item xs={12} sm={6} md={4} lg={3} key={index}>
+                <Grid item xs={12} sm={6} md={4} lg={3} key={index} sx={{ display: 'flex' }}>
                   <Link to={item.redirect} style={{ textDecoration: 'none' }}>
                     <Box
                       sx={{
@@ -108,9 +119,19 @@ const Billing = () => {
                       }}
                     >
                       <Typography variant="p">{item.label}</Typography>
-                      <ArrowOutwardIcon fontSize="1rem" color="primary" />
+                      {!item?.navigate && <ArrowOutwardIcon fontSize="1rem" color="primary" />}
                     </Box>
                   </Link>
+                  {item?.navigate && (
+                    <IconButton
+                      onClick={() => {
+                        navigate(item?.navigate);
+                      }}
+                      sx={{ ml: 0.5, width: '1.5625rem', height: '1.5625rem' }}
+                    >
+                      <AddIcon color={'primary'} />
+                    </IconButton>
+                  )}
                 </Grid>
               </PermissionsGate>
             ))}
@@ -145,28 +166,40 @@ const Billing = () => {
                   <Box component={'ul'}>
                     {item.child.map((val) =>
                       val.hasPermission ? (
-                        <Link to={val?.redirect} style={{ textDecoration: 'none' }}>
-                          <Box
-                            sx={{
-                              display: 'flex',
-                              justifyContent: 'flex-start',
-                              alignItems: 'center',
-                              padding: '.5rem 0',
-                              color: '#7f7f7f',
-                              fontSize: '14px !important',
-                              '&:hover': { color: '#0e8fa9' },
-                              '.MuiSvgIcon-root': {
-                                marginRight: '10px',
-                                backgroundColor: '#f6f6f6',
-                                padding: '5px',
-                                borderRadius: '5px',
-                              },
-                            }}
-                          >
-                            <StarBorderIcon color={'primary'} />
-                            <Typography variant="p">{val.title}</Typography>
-                          </Box>
-                        </Link>
+                        <Box display={'flex'}>
+                          <Link to={val?.redirect} style={{ textDecoration: 'none' }}>
+                            <Box
+                              sx={{
+                                display: 'flex',
+                                justifyContent: 'flex-start',
+                                alignItems: 'center',
+                                padding: '.5rem 0',
+                                color: '#7f7f7f',
+                                fontSize: '14px !important',
+                                '&:hover': { color: '#0e8fa9' },
+                                '.MuiSvgIcon-root': {
+                                  marginRight: '10px',
+                                  backgroundColor: '#f6f6f6',
+                                  padding: '5px',
+                                  borderRadius: '5px',
+                                },
+                              }}
+                            >
+                              <StarBorderIcon color={'primary'} />
+                              <Typography variant="p">{val.title}</Typography>
+                            </Box>
+                          </Link>
+                          {val?.navigate && (
+                            <IconButton
+                              onClick={() => {
+                                navigate(val?.navigate);
+                              }}
+                              sx={{ ml: 0.5, mt: 1, width: '1.5625rem', height: '1.5625rem' }}
+                            >
+                              <AddIcon color={'primary'} />
+                            </IconButton>
+                          )}
+                        </Box>
                       ) : (
                         <></>
                       )

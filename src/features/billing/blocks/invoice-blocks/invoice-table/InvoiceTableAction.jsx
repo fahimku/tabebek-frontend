@@ -16,6 +16,7 @@ import InsurancePrint from '../../invoicesPrintFormates/InsurancePrint';
 import CreditPrint from '../../invoicesPrintFormates/CreditPrint';
 import CashInsurancePrint from '../../invoicesPrintFormates/CashInsurancePrint';
 import CashCreditPrint from '../../invoicesPrintFormates/CashCreditPrint';
+import CashDraft from 'src/features/billing-new/billing-prints/invoice-print/CashDraft';
 
 const InvoiceTableAction = ({ row, fetchList }) => {
   const dispatch = useDispatch();
@@ -138,7 +139,7 @@ const InvoiceTableAction = ({ row, fetchList }) => {
           </InvoiceToolbar>
         ) : row?.invoice_type !== 'Insurance' && row?.invoice_type !== 'Credit' ? (
           <InvoiceToolbar handleOpen={() => handleDraftPreview(row?.id)}>
-            <DraftPrint invoice={printAbleInvoice} />
+            <CashDraft invoice={printAbleInvoice} />
           </InvoiceToolbar>
         ) : (
           <Box padding="1rem"></Box>

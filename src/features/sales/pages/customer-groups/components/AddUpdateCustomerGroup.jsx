@@ -76,11 +76,19 @@ const AddUpdateCustomerGroup = () => {
   }, [isConfirm]);
 
   const handleCustomer = (data) => {
+    if (creditLimit.length === 0) {
+      return toast.warn('please fill one row at table');
+    } else if (creditLimit.length === 1) {
+      console.log('creditLimit:::', creditLimit);
+      if (!creditLimit[0]?.business_unit_id || !creditLimit[0]?.so_limit || !creditLimit[0]?.limit) {
+        return toast.warn('please fill the row.');
+      }
+    }
     const body = {
       name: data?.name || '',
       other_name: data?.other_name || '',
-      parent_id: data?.parent_id.id || '',
-      payment_term_id: data?.payment_term_id.id || '',
+      parent_id: (data?.parent_id && data?.parent_id?.id) || '',
+      payment_term_id: (data?.payment_term_id && data?.payment_term_id?.id) || '',
       is_group: data?.is_group,
       credit_limit:
         creditLimit.length > 0 &&
@@ -136,6 +144,7 @@ const AddUpdateCustomerGroup = () => {
     });
   };
   const handleRemoveRow = () => {
+    console.log('setDeleteIndex', deleteIndex)
     setCreditLimit((old) => {
       const newCreditLimit = [...old]; // Create a shallow copy of the old array
       newCreditLimit.splice(deleteIndex, 1); // Remove the item at index i

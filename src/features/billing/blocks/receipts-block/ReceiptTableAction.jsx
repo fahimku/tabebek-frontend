@@ -11,6 +11,10 @@ import { useNavigate } from 'react-router-dom';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import PaymentCancelReasonModal from './PaymentCancelReasonModal';
+import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
+import PrintIcon from '@mui/icons-material/Print';
+import SendIcon from '@mui/icons-material/Send';
+SendIcon;
 
 const ReceiptTableAction = ({ row, fetchList }) => {
   const dispatch = useDispatch();
@@ -87,17 +91,15 @@ const ReceiptTableAction = ({ row, fetchList }) => {
         }}
       >
         {/* row?.receipt_status !== 'Draft' && */}
-        <PermissionsGate access={printPermission}>
+        {/* <PermissionsGate access={printPermission}>
           <InvoiceToolbar handleOpen={() => handleOpenPreview()}>
             <ReceiptPrint invoice={printAbleInvoice} />
           </InvoiceToolbar>
-        </PermissionsGate>
+        </PermissionsGate> */}
 
-        {isDelete && (
-          <IconButton onClick={(event) => handleMenu(event)}>
-            <MoreVertIcon />
-          </IconButton>
-        )}
+        <IconButton onClick={(event) => handleMenu(event)}>
+          <MoreVertIcon />
+        </IconButton>
 
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
@@ -113,9 +115,33 @@ const ReceiptTableAction = ({ row, fetchList }) => {
             {isDelete && (
               <ReceiptDeleteReasonModal isAdvance={row?.create_advance_receipt} row={row} fetchList={fetchList} />
             )}
+
             {/* {row?.receipt_status !== 'Draft' && billing_draft_payment?.delete && (
               <PaymentCancelReasonModal row={row} fetchList={fetchList} />
             )} */}
+
+            {isDelete && <ServiceOrderDeleteReasonModal selectedId={row?.id} setAnchorEl={setAnchorEl} />}
+            <MenuItem>
+              {' '}
+              <IconButton sx={{ height: '.75rem', width: '.75rem', ml: 0.51, mr: 1 }}>
+                <PrintIcon />
+              </IconButton>
+              Print
+            </MenuItem>
+            <MenuItem>
+              <IconButton sx={{ height: '.75rem', width: '.75rem', ml: 0.5, mr: 1 }}>
+                <RemoveRedEyeIcon />
+              </IconButton>
+              View
+            </MenuItem>
+            {!isDelete && (
+              <MenuItem>
+                <IconButton sx={{ height: '.75rem', width: '.75rem', ml: 0.5, mr: 1 }}>
+                  <SendIcon />
+                </IconButton>
+                WhatsApp
+              </MenuItem>
+            )}
           </DropDown>
         )}
       </Box>

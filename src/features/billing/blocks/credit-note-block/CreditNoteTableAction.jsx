@@ -9,6 +9,10 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import CreditNotePrint from '../invoicesPrintFormates/CreditNotePrint';
 import CreditNoteDeleteReasonModal from './CreditNoteDeleteReasonModal';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
+import EditIcon from '@mui/icons-material/Edit';
+import PrintIcon from '@mui/icons-material/Print';
+import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
+import SendIcon from '@mui/icons-material/Send';
 
 const CreditNoteTableAction = ({ row, fetchList }) => {
   const dispatch = useDispatch();
@@ -56,11 +60,11 @@ const CreditNoteTableAction = ({ row, fetchList }) => {
           alignItems: 'center',
         }}
       >
-        {billing_credit_note_print?.view && (
+        {/* {billing_credit_note_print?.view && (
           <InvoiceToolbar handleOpen={() => handleOpenPreview()}>
             <CreditNotePrint invoice={printAbleCreditNote} status={row?.credit_note_status} />
           </InvoiceToolbar>
-        )}
+        )} */}
 
         <PermissionsGate
           access={billing_credit_note_draft?.edit || billing_credit_note_draft?.delete || billing_credit_note?.view}
@@ -80,9 +84,38 @@ const CreditNoteTableAction = ({ row, fetchList }) => {
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
             {row?.credit_note_status !== 'Approved' && billing_credit_note_draft?.edit && (
-              <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>
+              <MenuItem onClick={() => handleEdit()}>
+                {' '}
+                <IconButton sx={{ height: '.75rem', width: '.75rem', mr: 1 }}>
+                  <EditIcon />
+                </IconButton>{' '}
+                Edit
+              </MenuItem>
             )}
-            {billing_credit_note?.view && <MenuItem onClick={() => handleView()}>View</MenuItem>}
+            <MenuItem>
+              {' '}
+              <IconButton sx={{ height: '.75rem', width: '.75rem', ml: 0.5, mr: 1 }}>
+                <PrintIcon />
+              </IconButton>
+              Print
+            </MenuItem>
+            {billing_credit_note?.view && (
+              <MenuItem onClick={() => handleView()}>
+                <IconButton sx={{ height: '.75rem', width: '.75rem', ml: 0.5, mr: 1 }}>
+                  <RemoveRedEyeIcon />
+                </IconButton>{' '}
+                View
+              </MenuItem>
+            )}
+            {row?.credit_note_status !== 'Draft' && (
+              <MenuItem>
+                <IconButton sx={{ height: '.75rem', width: '.75rem', ml: 0.5, mr: 1 }}>
+                  <SendIcon />
+                </IconButton>
+                WhatsApp{' '}
+              </MenuItem>
+            )}
+
             {row?.credit_note_status !== 'Approved' && billing_credit_note_draft?.delete && (
               <CreditNoteDeleteReasonModal serviceid={row?.id} fetchList={fetchList} />
             )}

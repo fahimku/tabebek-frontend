@@ -20,6 +20,7 @@ import { GetMultipleInvoices } from '../config/InvoiceApi';
 import PrintComponent from 'src/components/ui/PrintComponent';
 import MultiInvoiceprint from '../../billing-prints/MultiInvoiceprint';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
+import InvoiceTableActionNew from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTableActionNew';
 
 export const checkInvoiceType = (row) => {
   const type = row?.invoice_type;
@@ -294,7 +295,7 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
           </IconButton>
         </>
       ),
-      //   cell: (row) => <InvoiceTableAction size="small" row={row} />,
+        cell: (row) => <InvoiceTableActionNew size="small" row={row} />,
       allowOverflow: true,
       button: true,
     },
