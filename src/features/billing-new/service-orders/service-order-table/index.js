@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import DataTable from 'react-data-table-component';
-import { Box, IconButton, Typography } from '@mui/material';
+import { Box, IconButton, MenuItem, Typography } from '@mui/material';
 import { dataTableStyle, HtmlTooltip } from 'src/services/shared/sharedStyle';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
@@ -16,6 +16,9 @@ import ServiceOrderDeleteReasonModal from './ServiceOrderDeleteReasonModal';
 import DropDown from 'src/components/ui/DropDown';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import moment from 'moment';
+import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
+import PrintIcon from '@mui/icons-material/Print';
+import SendIcon from '@mui/icons-material/Send';
 
 export const handleStatus = (status) => {
   var color = '';
@@ -68,13 +71,35 @@ const SOTableAction = ({ row }) => {
 
   return (
     <>
-      <IconButton disabled={!isDelete} onClick={(event) => handleOpen(event)}>
+      {/* <IconButton disabled={!isDelete} onClick={(event) => handleOpen(event)}> */}
+      <IconButton onClick={(event) => handleOpen(event)}>
         <MoreVertIcon />
       </IconButton>
 
       {anchorEl && (
         <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
           {isDelete && <ServiceOrderDeleteReasonModal selectedId={row?.id} setAnchorEl={setAnchorEl} />}
+          <MenuItem>
+            {' '}
+            <IconButton sx={{ height: '.75rem', width: '.75rem', mr: 1 }}>
+              <PrintIcon />
+            </IconButton>
+            Print
+          </MenuItem>
+          <MenuItem>
+            <IconButton sx={{ height: '.75rem', width: '.75rem', mr: 1 }}>
+              <RemoveRedEyeIcon />
+            </IconButton>
+            View
+          </MenuItem>
+          {!isDelete && (
+            <MenuItem>
+              <IconButton sx={{ height: '.75rem', width: '.75rem', mr: 1 }}>
+                <SendIcon />
+              </IconButton>
+              WhatsApp
+            </MenuItem>
+          )}
         </DropDown>
       )}
     </>

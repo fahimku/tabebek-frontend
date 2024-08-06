@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Grid, MenuItem, Typography, Button, IconButton } from '@mui/material';
+import { Grid, MenuItem, Typography, Button, IconButton, Tooltip } from '@mui/material';
 import i18next, { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -26,6 +26,8 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import TableAction from './components/TableAction';
 import GoBack from 'src/components/ui/GoBack';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { handleEdit } from './config/CustomerGroupSlice';
 // import QuickAddCustomerModel from './components/QuickAddCustomerModel';
 
 const CustomersGroupMain = () => {
@@ -105,11 +107,37 @@ const CustomersGroupMain = () => {
     [list]
   );
 
+  const TableNameField = ({ row }) => {
+    const handleNavigate = () => {
+      navigate(`/customer-groups-edit/${row?.id}`);
+      dispatch(handleEdit(row));
+    };
+    const name = (
+      <Typography
+        component="p"
+        sx={{
+          fontSize: '14px',
+          fontWeight: '600',
+          ':hover': {
+            color: (t) => t.palette.primary.main,
+            cursor: 'pointer',
+          },
+        }}
+        onClick={() => handleNavigate()}
+      >
+        <Tooltip placement="left" title={`${row?.name}`}>
+          <span>{`${row?.name} `}</span>
+        </Tooltip>
+      </Typography>
+    );
+    return <CustomTableCell value={name} />;
+  };
   const tableColums = [
     {
       name: 'Customer Group Name',
       sortable: false,
       selector: (row) => row?.name || '-',
+      cell: (row, index) => <TableNameField row={row} />,
     },
     {
       name: 'Parent Group',
