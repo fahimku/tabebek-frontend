@@ -101,3 +101,42 @@ export const InvDeliveryNotesItems = createAsyncThunk('cashInvoice/InvDeliveryNo
 
   return result;
 });
+
+export const GetPaymentConnections = createAsyncThunk('cashInvoice/GetPaymentConnections', async (id) => {
+  let result = await apiInstance
+    .get(`inv-payment-connection/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const InvAdvanceUnlink = createAsyncThunk('cashInvoice/InvAdvanceUnlink', async (body) => {
+  let result = await apiInstance
+    .post(`inv-advance-unlink`,body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const InvPaymentUnlink = createAsyncThunk('cashInvoice/InvPaymentUnlink', async (body) => {
+  let result = await apiInstance
+    .post(`inv-payment-unlink`,body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

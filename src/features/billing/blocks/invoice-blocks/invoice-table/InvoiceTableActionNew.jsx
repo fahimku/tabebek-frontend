@@ -22,12 +22,13 @@ import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import EditIcon from '@mui/icons-material/Edit';
 import PrintIcon from '@mui/icons-material/Print';
 import SendIcon from '@mui/icons-material/Send';
+import { handleCashInvoiceStatus, handleCIAdvance } from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceSlice';
 
 const InvoiceTableActionNew = ({ row, fetchList }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
-  const { approve_invoice, draft_invoice, invoice_print, billing_draft_payment } = roleHasPermissionList;
+  const { approve_invoice, draft_invoice, invoice_print, billing_draft_payment,invoices_section } = roleHasPermissionList;
   const isEdit = approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit;
 
   const [printAbleInvoice, setPrintAbleInvoice] = useState({});
@@ -101,8 +102,19 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
     }
   };
 
+
   const handleView = () => {
-    navigate(`/billing/invoice/view-invoice/${row?.id}`);
+    dispatch(handleCIAdvance());
+    dispatch(handleCashInvoiceStatus(false));
+    if (invoices_section?.view && row?.invoice_status !== 'Draft') {
+      navigate(`/billing/invoice/view-invoice/${row?.id}`, {
+        state: {
+          isView: true,
+        },
+      });
+    } else if (invoices_section?.edit) {
+      navigate(`/billing/invoice/cash-invoice/${row?.id}`);
+    }
   };
 
   const handleMoveToReceipt = () => {
@@ -172,7 +184,7 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
               </MenuItem>
             )}
 
-            <MenuItem onClick={() => handleView()}>
+            <MenuItem >
               <IconButton sx={{ height: '.75rem', width: '.75rem', ml: 0.5, mr: 1 }}>
                 <PrintIcon />
               </IconButton>
@@ -180,7 +192,7 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
             </MenuItem>
 
             {row?.invoice_status !== 'Draft' && approve_invoice?.view && (
-              <MenuItem onClick={() => handleView()}>
+              <MenuItem >
                 <IconButton sx={{ height: '.75rem', width: '.75rem', ml: 0.5, mr: 1 }}>
                   <SendIcon />
                 </IconButton>
@@ -190,14 +202,14 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
             {row?.invoice_status !== 'Approved' && draft_invoice?.delete && (
               <DraftDeleteReasonModal billType={checkInvoiceType(row)} serviceid={row?.id} fetchList={fetchList} />
             )}
-            {row?.invoice_status !== 'Draft' && row?.paid_status !== 'Paid' && billing_draft_payment?.add && (
+            {/* {row?.invoice_status !== 'Draft' && row?.paid_status !== 'Paid' && billing_draft_payment?.add && (
               <MenuItem onClick={() => handleMoveToReceipt()}>
                 <IconButton sx={{ height: '.75rem', width: '.75rem', ml: 0.51, mr: 1 }}>
                   <ReceiptLongIcon />
                 </IconButton>
                 Receipt
               </MenuItem>
-            )}
+            )} */}
           </DropDown>
         )}
       </Box>

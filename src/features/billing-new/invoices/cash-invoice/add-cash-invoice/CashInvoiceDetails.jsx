@@ -330,6 +330,7 @@ const CashInvoiceDetails = () => {
           setValue('due_amount', newObj?.patient_information?.due_amount);
           setValue('patient_country', newObj?.patient_information?.country_information?.name);
           setValue('receipt_amount', newObj?.cash_invoice_information?.receipt_amount);
+          setValue('advance_amount', newObj?.cash_invoice_information?.credit_applied || 0);
           setValue('staff_id', newObj?.practitioners?.map((i) => i?.staff_information?.name)?.toString());
           setValue('business_unit_id', buInfo || '');
           const fObj = {

@@ -3,16 +3,14 @@ import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
-import { calcWrapper } from 'src/features/billing/create-invoice/cash-create/CreateCashInvoice';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import { fNumber } from 'src/utils/formatNumber';
-import { handleSOPaymentStatus, handleSplitPaymentMode } from '../config/BillsPaymentSlice';
+import { handleSOPaymentStatus } from '../config/BillsPaymentSlice';
 import { useLocation, useParams } from 'react-router-dom';
 import { getFixedAmount } from 'src/constants/helper';
 import { useSelector } from 'react-redux';
-import DeleteIcon from '@mui/icons-material/Delete';
 import MuiModal from 'src/components/ui/MuiModal';
-import { SOUnlinkReceipt } from '../../service-orders/config/ServiceOrderApi';
+import SOUnLinkPaymentsActions from './SOUnLinkPaymentsActions';
 
 const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, totalObj, setTotalObj }) => {
   const dispatch = useDispatch();
@@ -20,28 +18,6 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
   const { patientAdvncPaymentList, singleSOPaymentObj } = useSelector((state) => state.BillsPaymentSlice);
   const { state } = useLocation();
   const viewOnly = state?.isView;
-  const [actionId, setActionId] = useState('');
-  const [openDelete, setOpenDelete] = useState(false);
-  const [isConfirm, setIsConfirm] = useState(false);
-
-  useEffect(() => {
-    if (isConfirm) {
-      const body = {
-        service_order_id: actionId?.id,
-        branch_receipt_id: id,
-        patient_id: singleSOPaymentObj?.patient_id,
-        business_unit_id: singleSOPaymentObj?.business_unit_id,
-      };
-      dispatch(SOUnlinkReceipt(body))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            setOpenDelete(false);
-          }
-          setIsConfirm(false);
-        });
-    }
-  }, [isConfirm]);
 
   const calcFunc = (arr) => {
     var diffAmt = 0;
@@ -92,7 +68,7 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
       name: 'Name',
       sortable: false,
       omit: false,
-      selector: (row) => `SO - ${row?.name}` || '-',
+      selector: (row) => `${row?.name}` || '-',
     },
     {
       name: 'Grand Total',
@@ -129,15 +105,7 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
       name: 'Action',
       sortable: false,
       omit: false,
-      cell: (row) => (
-        <IconButton
-          onClick={() => {
-            setActionId(row);
-            setOpenDelete(true);
-          }}
-        >
-          <DeleteIcon />
-        </IconButton>
+      cell: (row) => (<SOUnLinkPaymentsActions row={row} />
       ),
     },
   ];
@@ -232,9 +200,6 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
           </Grid>
         </Grid>
       </Grid>
-      <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
-        <Typography align="center">{t('delete_confirmation_msg')}</Typography>
-      </MuiModal>
     </>
   );
 };

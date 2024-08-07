@@ -11,6 +11,7 @@ const CashInvoiceSlice = createSlice({
     selectedInvServices: [],
     invFooterObj: null,
     isInvLoading: false,
+    paymentConnections:[]
   },
   reducers: {
     setInvLoading: (state, { payload }) => {
@@ -149,6 +150,21 @@ const CashInvoiceSlice = createSlice({
       if (status === 200) {
         state.SOInvData = data?.data;
         state.selectedInvServices = data?.data?.services;
+      }
+    },
+    ['cashInvoice/GetPaymentConnections/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.paymentConnections = data?.data;
+      }
+    },
+    ['cashInvoice/InvAdvanceUnlink/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['cashInvoice/InvPaymentUnlink/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
       }
     },
   },
