@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import DataTable from 'react-data-table-component';
-import { Box, IconButton, MenuItem, Typography } from '@mui/material';
-import { dataTableStyle, HtmlTooltip } from 'src/services/shared/sharedStyle';
+import { Box, IconButton, ListItemIcon, MenuItem, Typography } from '@mui/material';
+import { dataTableStyle, HtmlTooltip, MenuItemStyle } from 'src/services/shared/sharedStyle';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import ServiceOrderAccordion from './ServiceOrderAccordion';
@@ -60,7 +60,7 @@ export const handleStatus = (status) => {
 };
 
 const SOTableAction = ({ row }) => {
-  const dispatch = useDispatch()
+  const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const [anchorEl, setAnchorEl] = useState(null);
@@ -105,13 +105,14 @@ const SOTableAction = ({ row }) => {
           {isDelete && <ServiceOrderDeleteReasonModal selectedId={row?.id} setAnchorEl={setAnchorEl} />}
           <MenuItem>
             {' '}
-            <IconButton sx={{ height: '.75rem', width: '.75rem', mr: 1 }}>
-              <PrintIcon />
-            </IconButton>
+            <ListItemIcon>
+              <PrintIcon fontSize="small" />
+            </ListItemIcon>
+            {/* <IconButton></IconButton> */}
             Print
           </MenuItem>
-          <MenuItem onClick={()=>handleNavigate()}>
-            <IconButton sx={{ height: '.75rem', width: '.75rem', mr: 1 }}  >
+          <MenuItem onClick={() => handleNavigate()}>
+            <IconButton sx={{ height: '.75rem', width: '.75rem', mr: 1 }}>
               <RemoveRedEyeIcon />
             </IconButton>
             View

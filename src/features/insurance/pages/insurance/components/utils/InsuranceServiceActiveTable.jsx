@@ -99,11 +99,6 @@ const InsuranceServiceActiveTable = () => {
     );
   }
 
-  const isShowColumn = (val) => {
-    const obj = JSON.parse(localStorage.getItem('insuranceServiceActiveTable'));
-    return obj[val];
-  };
-
   const tableColums = [
     {
       name: 'Code',

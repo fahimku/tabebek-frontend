@@ -46,8 +46,7 @@ const InsuranceServices = () => {
       rows: [],
     },
 
-    onSubmit: (values) => {
-      console.log('id', id);
+    onSubmit: () => {
       dispatch(
         AssignInsuranceCreditorServices({
           insurance_credit_id: id,
@@ -65,8 +64,6 @@ const InsuranceServices = () => {
               approval_status: value?.approval_status,
               status: value?.status,
             };
-
-            return obj;
           }),
         })
       );

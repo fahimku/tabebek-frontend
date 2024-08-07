@@ -467,6 +467,10 @@ export const tableInputStyle = {
     border: 'none',
   },
 };
+export const MenuItemStyle = {
+  minWidth: '6.25rem',
+  color: 'red',
+};
 
 export const TableInputWrapper = styled(Box)(({ isStyle, theme }) => ({
   display: 'flex',
