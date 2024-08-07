@@ -60,6 +60,9 @@ export const handleStatus = (status) => {
 };
 
 const SOTableAction = ({ row }) => {
+  const dispatch = useDispatch()
+  const navigate = useNavigate();
+
   const [anchorEl, setAnchorEl] = useState(null);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
 
@@ -67,6 +70,27 @@ const SOTableAction = ({ row }) => {
 
   const handleOpen = (event) => {
     setAnchorEl(event.currentTarget);
+  };
+
+  const handleNavigate = () => {
+    dispatch(handleServiceOrderStatus(false));
+    if (roleHasPermissionList?.billing_service_order?.edit && row?.status === 'Draft') {
+      navigate(`/billing/update-service-order/${row?.id}`, {
+        state: {
+          isView: false,
+          status: row?.status,
+          billType: row?.bill_type,
+        },
+      });
+    }
+    if (roleHasPermissionList?.billing_service_order?.view && row?.status !== 'Draft') {
+      navigate(`/billing/view-service-order/${row?.id}`, {
+        state: {
+          isView: true,
+          status: row?.status,
+        },
+      });
+    }
   };
 
   return (
@@ -86,8 +110,8 @@ const SOTableAction = ({ row }) => {
             </IconButton>
             Print
           </MenuItem>
-          <MenuItem>
-            <IconButton sx={{ height: '.75rem', width: '.75rem', mr: 1 }}>
+          <MenuItem onClick={()=>handleNavigate()}>
+            <IconButton sx={{ height: '.75rem', width: '.75rem', mr: 1 }}  >
               <RemoveRedEyeIcon />
             </IconButton>
             View

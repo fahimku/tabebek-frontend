@@ -268,6 +268,7 @@ const AddUpdateServiceOrderPayment = () => {
               advanceTotal += parseFloat(item?.pay_amount || 0);
               var invNo = '';
               if (item?.section === 'Invoice') invNo = `SO - ${item?.order_number}`;
+              needToSaveObj.id = item?.main_id;
               needToSaveObj.type = item?.section;
               needToSaveObj.settle_id = item?.settle_id;
               needToSaveObj.name = invNo;
@@ -500,6 +501,7 @@ const AddUpdateServiceOrderPayment = () => {
               .unwrap()
               .then(({ data }) => {
                 if (data?.success) {
+                  setValue("comment",'')
                   GetSinglePaymentWithId(id);
                 } else {
                   dispatch(setPaymentLoading(false));
@@ -510,6 +512,7 @@ const AddUpdateServiceOrderPayment = () => {
               .unwrap()
               .then(({ data }) => {
                 if (data?.success) {
+                  setValue("comment",'')
                   navigate('/billing/receipts');
                 }
                 dispatch(setPaymentLoading(false));
@@ -520,6 +523,7 @@ const AddUpdateServiceOrderPayment = () => {
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
+                setValue("comment",'')
                 GetSinglePaymentWithId(data?.data?.id);
                 navigate(`/billing/receipts/service-order-payment/${data?.data?.id}`);
               } else {

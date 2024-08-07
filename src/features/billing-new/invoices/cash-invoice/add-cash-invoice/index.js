@@ -14,6 +14,7 @@ import StatusChip from '../../invoice-table/StatusChip';
 import MuiChip from 'src/components/form/MuiChip';
 import { useSelector } from 'react-redux';
 import CashInvoiceActions from './CashInvoiceActions';
+import CashPayments from '../cash-payments';
 
 const AddCashInvoice = () => {
   const { id } = useParams();
@@ -41,9 +42,7 @@ const AddCashInvoice = () => {
     {
       label: 'Payments',
       TabPanel: (
-        <Box sx={boxWrapper}>
-          <>Coming Soon</>
-        </Box>
+         <CashPayments />
       ),
       isShow: true,
     },

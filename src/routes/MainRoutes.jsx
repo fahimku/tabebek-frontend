@@ -184,8 +184,8 @@ import AddUpdateApptClass from 'src/features/schedules/pages/appointment-classes
 import ChartOfAccount from 'src/features/accounts/pages/chart-of-account/ChartOfAccount';
 import SpecialityOutlet from 'src/outlet/SpecialityOutlet';
 
-import SpecialityMain from 'src/features/specialities';
-// import SpecialityMain from 'src/features/Specialities';
+// import SpecialityMain from 'src/features/specialities';
+import SpecialityMain from 'src/features/Specialities';
 import AddUpdateClassification from 'src/features/Classifications/add-update-Classification/AddUpdateClassification';
 import ClassificationMain from 'src/features/Classifications';
 import ClassificationOutlet from 'src/outlet/ClassificationOutlet';
@@ -335,7 +335,7 @@ import AddUpdateCredit from 'src/features/insurance/pages/credits/components/Add
 import PackageRefundReport from 'src/features/reports/components/package-report/package-refund-summary/PackageRefundReport';
 import AddUpdateInvoice from 'src/features/billing-new/invoices/add-update-invoice';
 import CreateBulkAppointments from 'src/features/schedules/pages/bulk-appointments/pending-bulk-apts/components/CreateBulkAppointments';
-import UpdateBulkAppoint from 'src/features/schedules/pages/bulk-appointments/completed-bulk-apts/components/UpdateBulkApptModal';
+import UpdateBulkAppoint from 'src/features/schedules/pages/bulk-appointments/completed-bulk-apts/components/UpdateBulkAppoint';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
