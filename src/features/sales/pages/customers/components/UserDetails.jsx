@@ -1,4 +1,15 @@
-import { Autocomplete, Box, Checkbox, Chip, FormControlLabel, Grid, MenuItem, TextField } from '@mui/material';
+import {
+  AccordionDetails,
+  AccordionSummary,
+  Autocomplete,
+  Box,
+  Checkbox,
+  Chip,
+  FormControlLabel,
+  Grid,
+  MenuItem,
+  TextField,
+} from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -9,11 +20,11 @@ import MuiCheckBox from '../../../../../components/form/MuiCheckBox';
 import MuiSelect from '../../../../../components/form/MuiSelect';
 import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
 import MuiTextField from '../../../../../components/form/MuiTextField';
-import GeneralDocuments from '../../../../../components/ui/GeneralDocuments';
-import GoBack from '../../../../../components/ui/GoBack';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+
 import { RandomGeneratedCode } from '../../../../../services/shared/SharedApi';
 import { country_list } from '../../../../../services/shared/SharedObjects';
-import { HeadTitle, TitleWrapper } from '../../../../../services/shared/sharedStyle';
+import { AccordionStyle, HeadTitle, TitleWrapper } from '../../../../../services/shared/sharedStyle';
 import {
   AddCustomer,
   GetPTs,
@@ -25,6 +36,7 @@ import {
 import { dropDownStyle } from 'src/features/clinical/pages/in-patient-treatment/components/clinical-forms/patient-progress-notes-history/PatientProgressNoteHistory';
 import { toast } from 'react-toastify';
 import ReactCountryFlag from 'react-country-flag';
+import LogsComponent from './LogsComponent';
 
 const UserDetails = () => {
   const dispatch = useDispatch();
@@ -40,6 +52,7 @@ const UserDetails = () => {
       status: 'Active',
       comment: '',
       credit_limit: '0',
+      customer_log: [],
     },
   });
 
@@ -64,55 +77,7 @@ const UserDetails = () => {
       });
 
     if (id) {
-      dispatch(ViewCustomer(id || singleCustomer?.id))
-        .unwrap()
-        .then(({ data: { data } }) => {
-          // console.log(data);
-          setValue('customer_code', data?.customer_code);
-          setValue('customer_name', data?.name);
-          setValue('other_name', data?.other_name);
-          setValue('customer_group_id', data?.customer_group_information);
-          setValue('status', data?.status);
-
-          setValue('organization_name', data?.organization_name);
-          setValue('website', data?.website);
-
-          setValue('pos_customer', data?.pos_customer);
-          setValue('credit_limit', data?.credit_limit);
-
-          setValue('ship_street_name', data?.bill_address[0]?.ship_street_name);
-          setValue('ship_city', data?.bill_address[0]?.ship_city);
-          setValue('ship_state', data?.bill_address[0]?.ship_state);
-          setValue('ship_country_id', getCountryObj(data?.bill_address[0]?.sihp_country_information?.id));
-          setValue('bill_country_id', getCountryObj(data?.bill_address[0]?.bill_country_information?.id));
-
-          setValue('ship_postal_code', data?.bill_address[0]?.ship_postal_code);
-          setValue('bill_street_name', data?.bill_address[0]?.bill_street_name);
-          setValue('bill_city', data?.bill_address[0]?.bill_city);
-          setValue('bill_state', data?.bill_address[0]?.bill_state);
-          setValue('bill_postal_code', data?.bill_address[0]?.bill_postal_code);
-
-          setValue('title', data?.bank_details[0]?.title);
-          setValue('account_number', data?.bank_details[0]?.account_number);
-          setValue('iban', data?.bank_details[0]?.iban);
-          setValue('swift_code', data?.bank_details[0]?.swift_code);
-          setValue('payment_term_id', data?.payment_term_information);
-          setValue('comment', data?.comment);
-          setValue('customer_type', data?.customer_type);
-          setValue(
-            'tpa_insurance',
-            data?.tpa_insurance && data?.tpa_insurance.length > 0
-              ? data?.tpa_insurance.map((v) => {
-                  return {
-                    name: v?.insurance_information?.name,
-                    id: v?.insurance_information?.id,
-                    ins_customer_id: v?.ins_customer_id,
-                    credit_limit: v?.credit_limit,
-                  };
-                })
-              : []
-          );
-        });
+      getSingleCustomer();
     } else {
       dispatch(RandomGeneratedCode('customer_code'))
         .unwrap()
@@ -121,7 +86,58 @@ const UserDetails = () => {
         });
     }
   }, []);
+  const getSingleCustomer = (ID) => {
+    dispatch(ViewCustomer(ID ? ID : id || singleCustomer?.id))
+      .unwrap()
+      .then(({ data: { data } }) => {
+        // console.log(data);
+        setValue('customer_code', data?.customer_code);
+        setValue('customer_name', data?.name);
+        setValue('other_name', data?.other_name);
+        setValue('customer_group_id', data?.customer_group_information);
+        setValue('status', data?.status);
 
+        setValue('organization_name', data?.organization_name);
+        setValue('website', data?.website);
+
+        setValue('pos_customer', data?.pos_customer);
+        setValue('credit_limit', data?.credit_limit);
+
+        setValue('ship_street_name', data?.bill_address[0]?.ship_street_name);
+        setValue('ship_city', data?.bill_address[0]?.ship_city);
+        setValue('ship_state', data?.bill_address[0]?.ship_state);
+        setValue('ship_country_id', getCountryObj(data?.bill_address[0]?.sihp_country_information?.id));
+        setValue('bill_country_id', getCountryObj(data?.bill_address[0]?.bill_country_information?.id));
+
+        setValue('ship_postal_code', data?.bill_address[0]?.ship_postal_code);
+        setValue('bill_street_name', data?.bill_address[0]?.bill_street_name);
+        setValue('bill_city', data?.bill_address[0]?.bill_city);
+        setValue('bill_state', data?.bill_address[0]?.bill_state);
+        setValue('bill_postal_code', data?.bill_address[0]?.bill_postal_code);
+
+        setValue('title', data?.bank_details[0]?.title);
+        setValue('account_number', data?.bank_details[0]?.account_number);
+        setValue('iban', data?.bank_details[0]?.iban);
+        setValue('swift_code', data?.bank_details[0]?.swift_code);
+        setValue('payment_term_id', data?.payment_term_information);
+        setValue('comment', data?.comment);
+        setValue('customer_type', data?.customer_type);
+        setValue('customer_log', data?.customer_log);
+        setValue(
+          'tpa_insurance',
+          data?.tpa_insurance && data?.tpa_insurance.length > 0
+            ? data?.tpa_insurance.map((v) => {
+                return {
+                  name: v?.insurance_information?.name,
+                  id: v?.insurance_information?.id,
+                  ins_customer_id: v?.ins_customer_id,
+                  credit_limit: v?.credit_limit,
+                };
+              })
+            : []
+        );
+      });
+  };
   function isValidURL(url) {
     const pattern = /^(https?|ftp):\/\/[^\s/$.?#].[^\s]*$/i;
     return pattern.test(url);
@@ -146,15 +162,15 @@ const UserDetails = () => {
         other_name: data?.other_name || '',
         customer_group_id: data?.customer_group_id?.id || '',
         organization_name: data?.organization_name || '',
-        website: data?.website,
+        website: data?.website || '',
         status: data?.status || '',
         pos_customer: data?.pos_customer ? 1 : 0,
         credit_limit: data?.credit_limit || '',
         customer_type: data?.customer_type || '',
         activity_log: '',
         bill_address: {
-          ship_street_name: data?.ship_street_name,
-          ship_city: data?.ship_city,
+          ship_street_name: data?.ship_street_name || '',
+          ship_city: data?.ship_city || '',
           ship_country_id: data?.ship_country_id?.value || '',
           bill_country_id: data?.bill_country_id?.value || '',
           ship_state: data?.ship_state || '',
@@ -192,8 +208,8 @@ const UserDetails = () => {
         from_opportunity_id: '',
         acc_manager_id: '',
         customer_status: 'Approved',
-        created_by_id: userData?.id,
-        approved_by_id: userData?.id,
+        created_by_id: userData?.id || '',
+        approved_by_id: userData?.id | '',
         message: id ? 'Customer updated' : 'Customer created',
       },
     };
@@ -201,15 +217,18 @@ const UserDetails = () => {
     if (id) {
       dispatch(UpdateCustomer(body))
         .unwrap()
-        .then(({ data }) => {});
+        .then(({ data }) => {
+          setValue('comment', '');
+        });
     } else {
       dispatch(AddCustomer(body.data))
         .unwrap()
         .then(({ data }) => {
           if (data?.success === true) {
             // navigate('/customers');
+            reset();
             navigate(`/customers/update/${data?.id}`, { replace: true });
-            // reset();
+            getSingleCustomer(data?.id);
           }
         });
     }
@@ -321,7 +340,7 @@ const UserDetails = () => {
                     type="number"
                     changehandler={(newValue) => {
                       setIsDraft(true);
-                      setValue('credit_limit', !newValue ? 0 : newValue);
+                      setValue('credit_limit', !newValue || newValue < 0 ? 0 : newValue);
                     }}
                   />
                 </Grid>
@@ -571,16 +590,6 @@ const UserDetails = () => {
               />
             </Grid>
 
-            <Grid item xs={12} md={12}>
-              <MuiTextField
-                name="comment"
-                multiline={true}
-                changehandler={() => setIsDraft(true)}
-                rows={3}
-                label={t('comment')}
-                control={control}
-              />
-            </Grid>
             <Grid item xs={12} textAlign="right">
               <MuiSubmitBtn
                 width="8.75rem !important"
@@ -589,7 +598,29 @@ const UserDetails = () => {
                 text={id ? 'Update' : 'Save'}
               />
             </Grid>
-            <Grid item xs={12} lg={6}></Grid>
+
+            <Grid item xs={12}>
+              <AccordionStyle>
+                <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+                  <HeadTitle>Comments & Logs</HeadTitle>
+                </AccordionSummary>
+                <AccordionDetails>
+                  <MuiTextField
+                    name="comment"
+                    label={t('Comment')}
+                    rows={3}
+                    multiline={true}
+                    control={control}
+                    changehandler={() => setIsDraft(true)}
+                    rules={{
+                      required: false,
+                    }}
+                  />
+
+                  <LogsComponent logsArr={watch('customer_log')} />
+                </AccordionDetails>
+              </AccordionStyle>
+            </Grid>
           </Grid>
         </Grid>
         {/* {id || singleCustomer?.id ? (

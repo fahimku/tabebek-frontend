@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import DataTable from 'react-data-table-component';
-import { Box, IconButton, ListItemIcon, MenuItem, Typography } from '@mui/material';
+import { Box, IconButton, ListItemIcon, ListItemText, MenuItem, Typography } from '@mui/material';
 import { dataTableStyle, HtmlTooltip, MenuItemStyle } from 'src/services/shared/sharedStyle';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
@@ -106,23 +106,22 @@ const SOTableAction = ({ row }) => {
           <MenuItem>
             {' '}
             <ListItemIcon>
-              <PrintIcon fontSize="small" />
+              <PrintIcon fontSize="small" sx={{ fontSize: '1.1rem' }} />
             </ListItemIcon>
-            {/* <IconButton></IconButton> */}
-            Print
+            <ListItemText>Print</ListItemText>
           </MenuItem>
           <MenuItem onClick={() => handleNavigate()}>
-            <IconButton sx={{ height: '.75rem', width: '.75rem', mr: 1 }}>
-              <RemoveRedEyeIcon />
-            </IconButton>
-            View
+            <ListItemIcon>
+              <RemoveRedEyeIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>View</ListItemText>
           </MenuItem>
           {!isDelete && (
             <MenuItem>
-              <IconButton sx={{ height: '.75rem', width: '.75rem', mr: 1 }}>
-                <SendIcon />
-              </IconButton>
-              WhatsApp
+              <ListItemIcon>
+                <SendIcon fontSize="small" sx={{ fontSize: '1.1rem' }} />
+              </ListItemIcon>
+              <ListItemText>WhatsApp</ListItemText>
             </MenuItem>
           )}
         </DropDown>

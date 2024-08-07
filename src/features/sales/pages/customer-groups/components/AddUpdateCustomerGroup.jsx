@@ -16,6 +16,7 @@ import { AddCustomerGroup, GetParentCustomerGroups, UpdateCustomerGroups } from 
 import DeleteIcon from '@mui/icons-material/Delete';
 import MuiModal from 'src/components/ui/MuiModal';
 import { toast } from 'react-toastify';
+import AddIcon from '@mui/icons-material/Add';
 
 const AddUpdateCustomerGroup = () => {
   const dispatch = useDispatch();
@@ -79,8 +80,7 @@ const AddUpdateCustomerGroup = () => {
     if (creditLimit.length === 0) {
       return toast.warn('please fill one row at table');
     } else if (creditLimit.length === 1) {
-      console.log('creditLimit:::', creditLimit);
-      if (!creditLimit[0]?.business_unit_id || !creditLimit[0]?.so_limit || !creditLimit[0]?.limit) {
+      if (!creditLimit[0]?.business_unit_id) {
         return toast.warn('please fill the row.');
       }
     }
@@ -89,7 +89,7 @@ const AddUpdateCustomerGroup = () => {
       other_name: data?.other_name || '',
       parent_id: (data?.parent_id && data?.parent_id?.id) || '',
       payment_term_id: (data?.payment_term_id && data?.payment_term_id?.id) || '',
-      is_group: data?.is_group,
+      is_group: data?.is_group || false,
       credit_limit:
         creditLimit.length > 0 &&
         creditLimit?.map((val) => {
@@ -135,20 +135,19 @@ const AddUpdateCustomerGroup = () => {
   const handleAddRow = () => {
     const itm = creditLimit[creditLimit.length - 1];
     if (creditLimit.length > 0) {
-      if (!itm?.limit || !itm?.business_unit_id) {
+      if (!itm?.business_unit_id) {
         return toast.warn('please fill the rows');
       }
     }
     setCreditLimit((old) => {
-      return [...old, { so_limit: '', limit: '', business_unit_id: '' }];
+      return [...old, { so_limit: false, limit: 0, business_unit_id: '' }];
     });
   };
   const handleRemoveRow = () => {
-    console.log('setDeleteIndex', deleteIndex);
     setCreditLimit((old) => {
-      const newCreditLimit = [...old]; 
-      newCreditLimit.splice(deleteIndex, 1); 
-      return newCreditLimit; 
+      const newCreditLimit = [...old];
+      newCreditLimit.splice(deleteIndex, 1);
+      return newCreditLimit;
     });
     setDeleteIndex('');
   };
@@ -161,7 +160,14 @@ const AddUpdateCustomerGroup = () => {
         <Autocomplete
           value={row?.business_unit_id}
           onChange={(_, newValue) => {
-            handleValueChange(newValue, 'business_unit_id', i);
+            if (
+              creditLimit.length > 1 &&
+              creditLimit.some(({ business_unit_id }) => business_unit_id.id !== newValue.id)
+            ) {
+              return toast.warn('business unit already selected');
+            } else {
+              handleValueChange(newValue, 'business_unit_id', i);
+            }
           }}
           sx={{ width: '100%' }}
           // inputValue={row?.business_unit_id}
@@ -188,7 +194,11 @@ const AddUpdateCustomerGroup = () => {
             },
           }}
           onChange={(e) => {
-            handleValueChange(e.target.value, 'limit', i);
+            let val = e.target.value;
+            if (!e.target.value || e.target.value < 0) {
+              val = 0;
+            }
+            handleValueChange(val, 'limit', i);
           }}
           type="number"
         />
@@ -315,14 +325,16 @@ const AddUpdateCustomerGroup = () => {
             />
           </Grid>
           <Grid item xs={12}>
-            <Button
-              sx={{ textTransform: 'none' }}
-              width="6.75rem !important"
+            <MuiSubmitBtn
+              variant="text"
+              textSize="1rem"
+              marginLeft="0px"
+              width="7rem"
+              type="button"
+              startIcon={<AddIcon />}
+              text={t('Add Item')}
               onClick={() => handleAddRow()}
-              variant={'outlined'}
-            >
-              Add Row
-            </Button>
+            />
           </Grid>
           <Grid item xs={12} textAlign="right">
             <MuiSubmitBtn width="8.75rem !important" variant={'contained'} text={id ? 'Update' : 'Save'} />

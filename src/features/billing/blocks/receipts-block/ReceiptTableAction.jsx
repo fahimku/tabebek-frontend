@@ -1,4 +1,4 @@
-import { Box, IconButton, MenuItem } from '@mui/material';
+import { Box, IconButton, ListItemIcon, ListItemText, MenuItem } from '@mui/material';
 import React, { useState } from 'react';
 import { useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -112,7 +112,7 @@ const ReceiptTableAction = ({ row, fetchList }) => {
             {row?.receipt_status === 'Draft' && billing_payment?.view && (
               <MenuItem onClick={() => handleAmend()}>Amend</MenuItem>
             )} */}
-            {isDelete && (
+            {!isDelete && (
               <ReceiptDeleteReasonModal isAdvance={row?.create_advance_receipt} row={row} fetchList={fetchList} />
             )}
 
@@ -121,25 +121,26 @@ const ReceiptTableAction = ({ row, fetchList }) => {
             )} */}
 
             {isDelete && <ServiceOrderDeleteReasonModal selectedId={row?.id} setAnchorEl={setAnchorEl} />}
+
             <MenuItem>
-              {' '}
-              <IconButton sx={{ height: '.75rem', width: '.75rem', ml: 0.51, mr: 1 }}>
-                <PrintIcon />
-              </IconButton>
-              Print
+              <ListItemIcon>
+                <PrintIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText> Print</ListItemText>
             </MenuItem>
+
             <MenuItem>
-              <IconButton sx={{ height: '.75rem', width: '.75rem', ml: 0.5, mr: 1 }}>
-                <RemoveRedEyeIcon />
-              </IconButton>
-              View
+              <ListItemIcon>
+                <RemoveRedEyeIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText> View</ListItemText>
             </MenuItem>
             {!isDelete && (
               <MenuItem>
-                <IconButton sx={{ height: '.75rem', width: '.75rem', ml: 0.5, mr: 1 }}>
-                  <SendIcon />
-                </IconButton>
-                WhatsApp
+                <ListItemIcon>
+                  <SendIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText> WhatsApp</ListItemText>
               </MenuItem>
             )}
           </DropDown>

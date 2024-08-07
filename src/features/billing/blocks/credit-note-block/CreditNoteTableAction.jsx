@@ -1,4 +1,4 @@
-import { Box, IconButton, MenuItem } from '@mui/material';
+import { Box, IconButton, ListItemIcon, ListItemText, MenuItem } from '@mui/material';
 import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { PrintCreditNote } from 'src/features/billing/config/BillingApi';
@@ -85,34 +85,32 @@ const CreditNoteTableAction = ({ row, fetchList }) => {
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
             {row?.credit_note_status !== 'Approved' && billing_credit_note_draft?.edit && (
               <MenuItem onClick={() => handleEdit()}>
-                {' '}
-                <IconButton sx={{ height: '.75rem', width: '.75rem', mr: 1 }}>
-                  <EditIcon />
-                </IconButton>{' '}
-                Edit
+                <ListItemIcon>
+                  <EditIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText> Edit</ListItemText>
               </MenuItem>
             )}
             <MenuItem>
-              {' '}
-              <IconButton sx={{ height: '.75rem', width: '.75rem', ml: 0.5, mr: 1 }}>
-                <PrintIcon />
-              </IconButton>
-              Print
+              <ListItemIcon>
+                <PrintIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText> Print</ListItemText>
             </MenuItem>
             {billing_credit_note?.view && (
               <MenuItem onClick={() => handleView()}>
-                <IconButton sx={{ height: '.75rem', width: '.75rem', ml: 0.5, mr: 1 }}>
-                  <RemoveRedEyeIcon />
-                </IconButton>{' '}
-                View
+                <ListItemIcon>
+                  <RemoveRedEyeIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText>View</ListItemText>
               </MenuItem>
             )}
             {row?.credit_note_status !== 'Draft' && (
               <MenuItem>
-                <IconButton sx={{ height: '.75rem', width: '.75rem', ml: 0.5, mr: 1 }}>
-                  <SendIcon />
-                </IconButton>
-                WhatsApp{' '}
+                <ListItemIcon>
+                  <SendIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText>WhatsApp</ListItemText>
               </MenuItem>
             )}
 

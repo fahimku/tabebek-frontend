@@ -1,4 +1,4 @@
-import { Box, IconButton, MenuItem } from '@mui/material';
+import { Box, IconButton, ListItemIcon, ListItemText, MenuItem } from '@mui/material';
 import React, { useState } from 'react';
 import { useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -22,13 +22,17 @@ import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import EditIcon from '@mui/icons-material/Edit';
 import PrintIcon from '@mui/icons-material/Print';
 import SendIcon from '@mui/icons-material/Send';
-import { handleCashInvoiceStatus, handleCIAdvance } from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceSlice';
+import {
+  handleCashInvoiceStatus,
+  handleCIAdvance,
+} from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceSlice';
 
 const InvoiceTableActionNew = ({ row, fetchList }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
-  const { approve_invoice, draft_invoice, invoice_print, billing_draft_payment,invoices_section } = roleHasPermissionList;
+  const { approve_invoice, draft_invoice, invoice_print, billing_draft_payment, invoices_section } =
+    roleHasPermissionList;
   const isEdit = approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit;
 
   const [printAbleInvoice, setPrintAbleInvoice] = useState({});
@@ -102,7 +106,6 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
     }
   };
 
-
   const handleView = () => {
     dispatch(handleCIAdvance());
     dispatch(handleCashInvoiceStatus(false));
@@ -169,34 +172,34 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
             {row?.invoice_status !== 'Approved' && invoice_print?.view && (
               <MenuItem onClick={() => handleEdit()}>
-                <IconButton sx={{ height: '.75rem', width: '0.75rem', ml: 0.51, mr: 1 }}>
-                  <EditIcon />
-                </IconButton>
-                Edit
+                <ListItemIcon>
+                  <EditIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText> Edit</ListItemText>
               </MenuItem>
             )}
             {row?.invoice_status !== 'Draft' && approve_invoice?.view && (
               <MenuItem onClick={() => handleView()}>
-                <IconButton sx={{ height: '.75rem', width: '.75rem', ml: 0.5, mr: 1 }}>
-                  <RemoveRedEyeIcon />
-                </IconButton>
-                View
+                <ListItemIcon>
+                  <RemoveRedEyeIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText> View</ListItemText>
               </MenuItem>
             )}
 
-            <MenuItem >
-              <IconButton sx={{ height: '.75rem', width: '.75rem', ml: 0.5, mr: 1 }}>
-                <PrintIcon />
-              </IconButton>
-              Print
+            <MenuItem>
+              <ListItemIcon>
+                <PrintIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText> Print</ListItemText>
             </MenuItem>
 
             {row?.invoice_status !== 'Draft' && approve_invoice?.view && (
-              <MenuItem >
-                <IconButton sx={{ height: '.75rem', width: '.75rem', ml: 0.5, mr: 1 }}>
-                  <SendIcon />
-                </IconButton>
-                WhatsApp
+              <MenuItem>
+                <ListItemIcon>
+                  <SendIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText> WhatsApp</ListItemText>
               </MenuItem>
             )}
             {row?.invoice_status !== 'Approved' && draft_invoice?.delete && (
