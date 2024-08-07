@@ -226,10 +226,10 @@ const InsuranceCompanyDetails = () => {
             }
             setValue('free_folowup_days', value);
           }}
-          isRequired={true}
-          rules={{
-            required: true,
-          }}
+          // isRequired={true}
+          // rules={{
+          //   required: true,
+          // }}
         />
       </Grid>
       <Grid item xs={12} md={4}>
@@ -237,10 +237,10 @@ const InsuranceCompanyDetails = () => {
           name="pharmacy_discount"
           label={t('Pharmacy Discount')}
           control={control}
-          isRequired={true}
-          rules={{
-            required: true,
-          }}
+          // isRequired={true}
+          // rules={{
+          //   required: true,
+          // }}
           changehandler={(v) => {
             const re = /^[0-9\b]+$/;
             let value = v;
