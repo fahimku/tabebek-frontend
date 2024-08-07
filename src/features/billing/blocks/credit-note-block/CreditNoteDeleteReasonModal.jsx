@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Grid, IconButton, MenuItem } from '@mui/material';
+import { Grid, IconButton, ListItemIcon, ListItemText, MenuItem } from '@mui/material';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { t } from 'i18next';
@@ -9,7 +9,6 @@ import { useDispatch } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { DeleteCreditNote } from 'src/features/billing/config/BillingApi';
 import DeleteIcon from '@mui/icons-material/Delete';
-
 
 const CreditNoteDeleteReasonModal = ({ serviceid, fetchList }) => {
   const dispatch = useDispatch();
@@ -41,11 +40,10 @@ const CreditNoteDeleteReasonModal = ({ serviceid, fetchList }) => {
   return (
     <>
       <MenuItem onClick={() => setShow(true)}>
-        {' '}
-        <IconButton sx={{ height: '.75rem', width: '.75rem', ml:.5, mr: 1 }}>
-          <DeleteIcon />
-        </IconButton>{' '}
-        Delete
+        <ListItemIcon>
+          <DeleteIcon fontSize="small" />
+        </ListItemIcon>
+        <ListItemText> Delete</ListItemText>
       </MenuItem>
       <MuiDialog close={() => setShow(false)} open={show} title={t('Delete Reason')} size="xs">
         <Grid

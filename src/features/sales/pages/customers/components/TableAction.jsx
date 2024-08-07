@@ -4,10 +4,14 @@ import { t } from 'i18next';
 import MuiModal from 'src/components/ui/MuiModal';
 import { useDispatch } from 'react-redux';
 import DropDown from 'src/components/ui/DropDown';
-import { IconButton, MenuItem, Typography } from '@mui/material';
+import { IconButton, ListItemIcon, ListItemText, MenuItem, Typography } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { ChangeCustomerStatus, DeleteCustomer } from '../config/CustomerApi';
 import { useSelector } from 'react-redux';
+import DeleteIcon from '@mui/icons-material/Delete';
+import EditIcon from '@mui/icons-material/Edit';
+import PersonOffIcon from '@mui/icons-material/PersonOff';
+
 // import { handleServiceClone, handleServicesTable } from '';
 
 const TableAction = ({ selectedItem, index, fetchList }) => {
@@ -69,9 +73,28 @@ const TableAction = ({ selectedItem, index, fetchList }) => {
           {/* {customers?.view && (
             <MenuItem onClick={() => navigate(`/customers/view/${selectedItem?.main_id}`)}>View</MenuItem>
           )} */}
-          {customers?.edit && <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>}
-          {customers?.delete && <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>}
-          <MenuItem onClick={() => handleCustomerStatus(selectedItem?.main_id)}>Off User</MenuItem>
+          {customers?.edit && (
+            <MenuItem onClick={() => handleEdit()}>
+              <ListItemIcon>
+                <EditIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText> Edit</ListItemText>
+            </MenuItem>
+          )}
+          {customers?.delete && (
+            <MenuItem onClick={() => handleDelete()}>
+              <ListItemIcon>
+                <DeleteIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText> Delete</ListItemText>
+            </MenuItem>
+          )}
+          <MenuItem onClick={() => handleCustomerStatus(selectedItem?.main_id)}>
+            <ListItemIcon>
+              <PersonOffIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText> Off User</ListItemText>
+          </MenuItem>
         </DropDown>
       )}
 

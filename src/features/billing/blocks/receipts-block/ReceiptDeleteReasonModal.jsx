@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Grid, IconButton, MenuItem } from '@mui/material';
+import { Grid, IconButton, ListItemIcon, ListItemText, MenuItem } from '@mui/material';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { t } from 'i18next';
@@ -55,10 +55,10 @@ const ReceiptDeleteReasonModal = ({ isAdvance, row, fetchList }) => {
   return (
     <>
       <MenuItem onClick={() => setShow(true)}>
-        <IconButton sx={{ height: '.75rem', width: '.75rem', ml: 0.5, mr: 1 }}>
-          <DeleteIcon />
-        </IconButton>{' '}
-        Delete
+        <ListItemIcon>
+          <DeleteIcon fontSize="small" />
+        </ListItemIcon>
+        <ListItemText>Delete</ListItemText>
       </MenuItem>
       <MuiDialog close={() => setShow(false)} open={show} title={t('Delete Reason')} size="xs">
         <Grid

@@ -5,10 +5,12 @@ import { useSelector } from 'react-redux';
 import MuiModal from 'src/components/ui/MuiModal';
 import { useDispatch } from 'react-redux';
 import DropDown from 'src/components/ui/DropDown';
-import { IconButton, MenuItem, Typography } from '@mui/material';
+import { IconButton, ListItemIcon, ListItemText, MenuItem, Typography } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { DeleteCustomerGroups } from '../config/CustomerGroupApi';
 import { handleEdit } from '../config/CustomerGroupSlice';
+import DeleteIcon from '@mui/icons-material/Delete';
+import EditIcon from '@mui/icons-material/Edit';
 
 // import { ChangeCustomerStatus, DeleteCustomer } from '../config/CustomerApi';
 // import { handleServiceClone, handleServicesTable } from '';
@@ -66,10 +68,20 @@ const TableAction = ({ selectedItem, index, fetchList }) => {
                 handleEditData();
               }}
             >
-              Edit
+              <ListItemIcon>
+                <EditIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText> Edit</ListItemText>
             </MenuItem>
           )}
-          {customers?.delete && <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>}
+          {customers?.delete && (
+            <MenuItem onClick={() => handleDelete()}>
+              <ListItemIcon>
+                <DeleteIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText> Delete</ListItemText>
+            </MenuItem>
+          )}
           {/* <MenuItem onClick={() => handleCustomerStatus(selectedItem?.main_id)}>Off User</MenuItem> */}
         </DropDown>
       )}

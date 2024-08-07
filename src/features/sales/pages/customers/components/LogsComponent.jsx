@@ -8,11 +8,10 @@ import { useSelector } from 'react-redux';
 import { getDateFormate } from 'src/constants/helper';
 import { StyledActivityComment, StyledTimeLine } from 'src/services/shared/sharedStyle';
 
-const LogsComponent = () => {
-  const { singleServiceOrderObj } = useSelector((state) => state.ServiceOrderSlice);
+const LogsComponent = ({ logsArr }) => {
   return (
     <StyledTimeLine>
-      {singleServiceOrderObj?.service_order_log?.map((item) => {
+      {logsArr?.map((item) => {
         const activityLogJson = JSON.parse(item?.activity_log || null);
         var userName = `${item?.user_information?.name}: `;
         var msg = item?.message ? `${item?.message}, ` : '';
