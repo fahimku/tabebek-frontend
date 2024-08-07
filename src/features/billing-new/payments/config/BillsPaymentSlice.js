@@ -425,12 +425,12 @@ const BillsPaymentSlice = createSlice({
     },
     ['billspayment/GetRefundPayments/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        const { mainArr } = handleRefundArrs(
-          data?.data?.unallocate_receipt,
-          data?.data?.service_order_receipt,
-          data?.data?.credit_note_receipt
-        );
-        state.refundPaymentsList = mainArr;
+        // const { mainArr } = handleRefundArrs(
+        //   data?.data?.unallocate_receipt,
+        //   data?.data?.service_order_receipt,
+        //   data?.data?.credit_note_receipt
+        // );
+        state.refundPaymentsList = data?.data;
       }
     },
     ['billspayment/RefundDraftPayment/fulfilled']: (_, { payload: { data, status } }) => {

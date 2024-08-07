@@ -96,12 +96,12 @@ const PatientInfo = ({ watch, control, setValue }) => {
           .then(({ data }) => {
             const dObj = data?.data;
             if (data?.success) {
-              const { mainArr } = handleRefundArrs(
-                dObj?.unallocate_receipt,
-                dObj?.service_order_receipt,
-                dObj?.credit_note_receipt
-              );
-              const total = mainArr?.reduce((a, c) => a + parseFloat(c?.unallocated_amount), 0);
+              // const { mainArr } = handleRefundArrs(
+              //   dObj?.unallocate_receipt,
+              //   dObj?.service_order_receipt,
+              //   dObj?.credit_note_receipt
+              // );
+              const total = dObj?.reduce((a, c) => a + parseFloat(c?.unallocated_amount), 0);
               setValue('receipt_amount', total);
               dispatch(
                 handlePaymentReceiveTable({

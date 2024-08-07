@@ -411,16 +411,16 @@ const AddUpdateSimplePayment = () => {
               }
             });
 
-          const { mainArr } = handleRefundArrs(
-            dObj?.unallocate_receipt,
-            dObj?.service_order_receipt,
-            dObj?.credit_note_receipt
-          );
+          // const { mainArr } = handleRefundArrs(
+          //   dObj?.unallocate_receipt,
+          //   dObj?.service_order_receipt,
+          //   dObj?.credit_note_receipt
+          // );
 
           dispatch(
             handlePaymentReceiveTable({
               check: 'recvlist',
-              newList: mainArr,
+              newList: dObj?.advance_entry,
             })
           );
           dispatch(
