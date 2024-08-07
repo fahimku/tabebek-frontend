@@ -52,7 +52,7 @@ const InsuranceTable = ({ isShow }) => {
             payersFilters?.customer_id?.customer_type === 'TPA' ? payersFilters?.customer_id?.customer_type : '',
           status: payersFilters?.status || '',
           code: payersFilters?.code || '',
-          tpa_id: payersFilters?.tpa_id?.id || '',
+          tpa_id: payersFilters?.tpa_id?.insurance_information?.id || '',
           customer_id: payersFilters?.customer_id?.id || '',
         },
       })
@@ -186,62 +186,9 @@ const InsuranceTable = ({ isShow }) => {
     setRowsPerPage(newPerPage);
   }, []);
 
-  const handleApiCall = (data) => {
-    console.log('helllo israila');
-  };
   const handleFilter = (data) => {
     dispatch(handlePayersFilters(data));
   };
-
-  // const handleTableStatus = (status) => {
-  //   var color = '';
-  //   var bgColor = '';
-
-  //   if (status === 'Active') {
-  //     color = 'rgb(17, 141, 87)';
-  //     bgColor = 'rgba(34, 197, 94, 0.16)';
-  //   } else {
-  //     color = 'rgb(183, 29, 24)';
-  //     bgColor = 'rgba(255, 86, 48, 0.16)';
-  //   }
-
-  //   return (
-  //     <>
-  //       {status ? <MuiChip color={color} bgColor={bgColor} label={status === 'Approved' ? 'Completed' : status} /> : ''}
-  //     </>
-  //   );
-  // };
-
-  // const TableNameField = ({ row }) => {
-  //   const handlePatientNavigate = () => {
-  //     navigate(`update/${row?.id}`);
-  //   };
-  //   const name = (
-  //     <Typography
-  //       component="p"
-  //       sx={{
-  //         fontSize: '14px',
-  //         fontWeight: '600',
-  //         ':hover': {
-  //           color: (t) => t.palette.primary.main,
-  //           cursor: 'pointer',
-  //         },
-  //       }}
-  //       onClick={() => handlePatientNavigate()}
-  //     >
-  //       <HtmlTooltip
-  //         title={
-  //           <Typography variant="caption" color="inherit">
-  //             {row?.name}
-  //           </Typography>
-  //         }
-  //       >
-  //         <span>{`${row?.name} `}</span>
-  //       </HtmlTooltip>
-  //     </Typography>
-  //   );
-  //   return <CustomTableCell value={name} />;
-  // };
 
   return (
     <>
