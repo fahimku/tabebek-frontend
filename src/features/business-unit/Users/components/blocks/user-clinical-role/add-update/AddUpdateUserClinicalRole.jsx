@@ -459,7 +459,7 @@ const AddUpdateUserClinicalRole = () => {
               <Typography component="span" sx={backIconStyle} onClick={() => handleGoBack()}>
                 {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
               </Typography>
-              {singleClinicalRole?.id ? t('Update Role 132') : t('Add Role')}
+              {singleClinicalRole?.id ? t('Update Role') : t('Add Role')}
             </HeadTitle>
           </TitleWrapper>
         </Grid>

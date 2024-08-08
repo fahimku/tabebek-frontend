@@ -73,7 +73,6 @@ const CashInvoiceDetails = () => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { draft_invoice, approve_invoice } = roleHasPermissionList;
   const logedInBUObj = logedinBusinessunitList[0];
-  console.log({ SOInvData });
 
   const [show, setShow] = useState(false);
 
@@ -83,21 +82,12 @@ const CashInvoiceDetails = () => {
         check: 'empty',
       })
     );
+    dispatch(handleCashInvoiceStatus(true));
     dispatch(InvDeliveryNotesItems(apptId))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
           const newObj = data?.data;
-          // var pName = `${newObj?.patient_information?.patient_mrn || ''} ${
-          //   newObj?.patient_information?.first_name || ''
-          // } ${newObj?.patient_information?.middle_name || ''} ${newObj?.patient_information?.family_name || ''}`;
-          // setValue('customer_id', newObj?.cash_customer?.name);
-          // setValue('patient_id', pName);
-          // setValue('patient_gender', newObj?.patient_information?.gender);
-          // setValue('patient_country', newObj?.patient_information?.name);
-          // setValue('patient_IqamaID', newObj?.patient_information?.iqama_id_no);
-          // setValue('staff_id', newObj?.staff_information?.name);
-          // setValue('business_unit_id', newObj?.business_unit_information);
 
           var pName = `${newObj?.patient_information?.patient_mrn || ''} ${
             newObj?.patient_information?.first_name || ''
@@ -269,18 +259,18 @@ const CashInvoiceDetails = () => {
             .then(({ data }) => {
               if (data?.success) {
                 var newArr = [];
-                  data?.data?.map(i=>{
-                    const fItem = newObj?.advance_use?.find((j) => j?.from_id == i?.id);
-                    if (fItem) {
-                      newArr.push({
-                        ...i,
-                        settle_id: fItem?.settle_id,
-                        allocate_amount: fItem?.amount,
-                      });
-                    } else {
-                      newArr.push(i);
-                    }
-                  })
+                data?.data?.map((i) => {
+                  const fItem = newObj?.advance_use?.find((j) => j?.from_id == i?.id);
+                  if (fItem) {
+                    newArr.push({
+                      ...i,
+                      settle_id: fItem?.settle_id,
+                      allocate_amount: fItem?.amount,
+                    });
+                  } else {
+                    newArr.push(i);
+                  }
+                });
 
                 dispatch(
                   handleCIAdvance({
@@ -436,6 +426,7 @@ const CashInvoiceDetails = () => {
             delivery_note_id: i?.delivery_note_id || '',
             allow_bulk: i?.inventory_setting_information?.bulk_status || false,
             staff_id: i?.staff_id,
+            delivery_note_id: i?.delivery_note_id || '', // this will come when invoice create from appt seciton [bagicha sir]
           });
         } else {
           var pkgServices = [];
@@ -470,6 +461,7 @@ const CashInvoiceDetails = () => {
               bulk_status: sI?.bulk_status,
               allow_bulk: true,
               staff_id: sI?.staff_id,
+              delivery_note_id: sI?.delivery_note_id || '', // this will come when invoice create from appt seciton  [bagicha sir]
             });
             return sI?.service_type;
           });

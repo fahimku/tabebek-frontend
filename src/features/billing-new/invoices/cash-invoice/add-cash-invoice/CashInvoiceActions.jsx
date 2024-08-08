@@ -75,10 +75,9 @@ const CashInvoiceActions = () => {
     SOInvData?.invoice_status === 'Approved' && (approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit);
 
   const isPayment =
-    SOInvData?.id &&
-    SOInvData?.invoice_status !== 'Draft' &&
-    SOInvData?.paid_status !== 'Paid' &&
-    billing_draft_payment?.add;
+    billing_draft_payment?.add &&
+    SOInvData?.invoice_status === 'Approved' &&
+    SOInvData?.cash_invoice_information?.pending_amount > 0;
 
   const isCreditNote = Number(SOInvData?.invoice_qty) > Number(SOInvData?.credit_note_qty) && invoice_credit_note?.add;
 

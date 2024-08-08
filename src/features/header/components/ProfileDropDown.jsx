@@ -110,7 +110,7 @@ const ProfileDropDown = ({ control, setcontrol }) => {
                 </EditIcon>
               }
             >
-              <ProfileImg />|
+              <ProfileImg />
             </ProfileBadge>
           </ProfileHead>
           <ProfileBody>

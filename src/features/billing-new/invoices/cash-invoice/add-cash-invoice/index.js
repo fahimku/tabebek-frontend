@@ -25,9 +25,9 @@ const AddCashInvoice = () => {
 
   const [value, setValue] = useState(0);
 
-  useEffect(() => {
-    dispatch(handleCashInvoiceStatus(false));
-  }, []);
+  // useEffect(() => {
+  //   dispatch(handleCashInvoiceStatus(false));
+  // }, []);
 
   const handleChange = (_, newValue) => {
     setValue(newValue);

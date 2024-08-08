@@ -1,5 +1,5 @@
 import { capitalCase } from 'change-case';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink, useLocation } from 'react-router-dom';
 // material
 import { Box, Card, Stack, Link, Alert, Tooltip, Container, Typography, Button, styled } from '@mui/material';
 // routes
@@ -44,7 +44,9 @@ const ContentStyle = styled('div')(({ theme }) => ({
 // ----------------------------------------------------------------------
 
 export default function Login() {
+  const hash = useLocation();
   const { method, login } = useAuth();
+  console.log(hash);
 
   const handleLoginAuth0 = async () => {
     try {
@@ -65,7 +67,7 @@ export default function Login() {
           // to={PATH_AUTH.register}
         >
           Get started
-        </Link>
+        </Link>    
       </AuthLayout>
 
       <MHidden width="mdDown">

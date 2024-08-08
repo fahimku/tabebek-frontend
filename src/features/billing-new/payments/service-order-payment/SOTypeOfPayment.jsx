@@ -75,7 +75,7 @@ const SOTypeOfPayment = ({ control, watch }) => {
           <MuiDatePicker
             name="receipt_date"
             label={t('Payment Date')}
-            disabled={!watch('show_time_date')}
+            readOnly={!watch('show_time_date')}
             inputFormat="dd-MM-yyyy"
             handleChange={() => {
               dispatch(handleSOPaymentStatus(true));

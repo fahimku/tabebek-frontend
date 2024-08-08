@@ -90,13 +90,6 @@ const SearchAppTableAction = ({ selectedItem }) => {
         },
       });
     } 
-    // else {
-    //   navigate(`/billing/invoice/view-invoice/${selectedItem?.invoice_id}`, {
-    //     state: {
-    //       isView: true,
-    //     },
-    //   });
-    // }
   };
 
   const handleInvListing = () => {

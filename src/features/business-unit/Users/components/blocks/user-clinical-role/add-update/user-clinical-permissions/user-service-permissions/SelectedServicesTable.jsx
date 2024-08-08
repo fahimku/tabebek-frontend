@@ -355,7 +355,7 @@ const SelectedServicesTable = ({ tableData }) => {
                 }}
               >
                 <MuiTextField
-                  label={`Discount${watch('discountType') === '%' ? '(%)' : '(SAR)'}`}
+                  label={`Discount${watch('discountType') === '%' ? '(%)' : '(AMT)'}`}
                   name="discountField"
                   type="number"
                   inputValue={watch('discountField')}
@@ -382,7 +382,7 @@ const SelectedServicesTable = ({ tableData }) => {
                     required: false,
                   }}
                 >
-                  {['%', 'SAR'].map((option) => (
+                  {['%', 'AMT'].map((option) => (
                     <MenuItem key={option} value={option}>
                       {option}
                     </MenuItem>
