@@ -27,7 +27,6 @@ const getSideImage = () => {
   }
   return { development };
 };
-
 // export const baseUrl =
 //   process.env.NODE_ENV === "development" ? development : production;
 export const baseUrl = getSideImage()?.development;

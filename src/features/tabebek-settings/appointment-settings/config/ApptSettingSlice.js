@@ -41,6 +41,21 @@ const ApptSettingSlice = createSlice({
         toast.success(data?.message);
       }
     },
+    ['apptsettings/AddAppointmentSettings/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['apptsettings/UpdateAppointmentSettings/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['apptsettings/PositionAppointmentSettings/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
   },
 });
 
