@@ -36,7 +36,7 @@ const mainJsonArr = [
     menuList: [
       {
         name: 'Gen. Settings',
-        to: '',
+        to: '/tabebek-settings/appointments-settings',
       },
     ],
   },
