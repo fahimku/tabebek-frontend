@@ -216,41 +216,30 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
 
     var newStatus =
       sumTotal === 0 ? 'Unpaid' : sumTotal < grandAmt ? 'Partially Paid' : sumTotal >= grandAmt ? 'Paid' : '';
+      var qty1 =0;
+      var qty2 =0;
+      var prevId =''
 
-    const qty1 = row?.services?.reduce((a, o) => {
-      return a + parseFloat(o?.actual_quantity || 0);
-    }, 0);
+   
 
-    const qty2 = row?.services?.reduce((a, o) => {
-      return a + (parseFloat(o?.consume_qty || 0) - parseFloat(o?.credit_note_qty || 0)); // CHECK WHEN CREDIT NOTE ISSUE
-    }, 0);
+      row?.services?.forEach(item=>{
+        if (item?.id !== prevId) {
+          qty1  += parseFloat(item?.actual_quantity || 0);
+          qty2 += (parseFloat(item?.consume_qty || 0) - parseFloat(item?.credit_note_qty || 0)); 
+        }
 
-    // const invQtyStatus = () => {
-    //   var invQtySum = 0;
-    //   var paidStatus = '';
-    //   row?.services?.map((i) => {
-    //     if (i?.invoice_qty?.length > 0) {
-    //       i?.invoice_qty?.map((j) => {
-    //         invQtySum += j?.quantity;
-    //         paidStatus =
-    //           j?.paid_status === 'Partially Paid'
-    //             ? 'Partially Paid'
-    //             : j?.paid_status === 'Unpaid'
-    //               ? 'Unpaid'
-    //               : j?.paid_status === 'Paid'
-    //                 ? 'Paid'
-    //                 : paidStatus;
-    //       });
-    //       invQtySum = invQtySum - Number(i?.delivery_note_quantity?.credit_note);
-    //     }
-    //     if (invQtySum <= 0) paidStatus = '';
-    //   });
+        prevId =item?.id 
+      })
 
-    //   return {
-    //     paidStatus,
-    //   };
-    // };
+    // const qty1 =  unique?.reduce((a, o) => {
+    //   return a + parseFloat(o?.actual_quantity || 0);
+    // }, 0);
 
+    // const qty2 = unique?.reduce((a, o) => {
+    //   return a + (parseFloat(o?.consume_qty || 0) - parseFloat(o?.credit_note_qty || 0)); // CHECK WHEN CREDIT NOTE ISSUE
+    // }, 0);
+
+  
     const handleNavigate = () => {
       navigate(`/billing/service-orders`, {
         state: {
@@ -258,6 +247,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
         },
       });
     };
+    // console.log({qty1 , qty2})
 
     const upperQty = qty1 - qty2;
     return (

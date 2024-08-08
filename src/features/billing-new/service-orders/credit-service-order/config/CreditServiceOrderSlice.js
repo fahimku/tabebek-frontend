@@ -412,11 +412,7 @@ const CreditServiceOrderSlice = createSlice({
         }
         state.creditSelectedItems[payload?.pkgIndex].services = serviceArr;
       } else if (payload?.check === 'calc') {
-        const { newArr, footerObj } = cashItemsCalculation(
-          state?.creditSelectedItems,
-          payload?.c_id,
-          payload?.isDamt || false
-        );
+        const { newArr, footerObj } = cashItemsCalculation(state?.creditSelectedItems, payload?.c_id);
         state.footerTotalObj = footerObj;
         state.creditSelectedItems = newArr;
       } else if (payload?.check === 'aproveCalc') {

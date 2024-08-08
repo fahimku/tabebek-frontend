@@ -41,6 +41,7 @@ const ServiceOrderCancelModal = ({ selectedId, billType, setAnchorEl }) => {
           navigate(`/billing/view-service-order/${singleServiceOrderObj?.id}`, {
             state: {
               fromStatus: true,
+              isView: true,
             },
           });
           setValue('comment', '');

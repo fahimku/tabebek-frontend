@@ -9,12 +9,31 @@ import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import { useSelector } from 'react-redux';
 import Page from 'src/components/Page';
 import AddIcon from '@mui/icons-material/Add';
+import { handleSOReset } from 'src/features/billing-new/service-orders/config/ServiceOrderSlice';
+import { handleCashSOReset } from 'src/features/billing-new/service-orders/cash-service-order/config/CashServiceOrderSlice';
+import { handleInsSOReset } from 'src/features/billing-new/service-orders/insurance-service-order/config/ServiceOrderInsuranceSlice';
+import { handleCreditSOReset } from 'src/features/billing-new/service-orders/credit-service-order/config/CreditServiceOrderSlice';
+import { useDispatch } from 'react-redux';
 
 const Billing = () => {
+  const dispatch = useDispatch();
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { services, packages } = roleHasPermissionList;
 
   const navigate = useNavigate();
+
+  const handleNavigate = (item) => {
+    var lable = item?.label || item?.title
+    if (lable === 'Service Orders' || lable === 'Service Orders') {
+      dispatch(handleSOReset());
+      dispatch(handleCashSOReset());
+      dispatch(handleInsSOReset());
+      dispatch(handleCreditSOReset());
+      navigate(item?.navigate);
+    } else {
+      navigate(item?.navigate);
+    }
+  };
 
   const data = {
     shortCuts: {
@@ -125,7 +144,7 @@ const Billing = () => {
                   {item?.navigate && (
                     <IconButton
                       onClick={() => {
-                        navigate(item?.navigate);
+                        handleNavigate(item);
                       }}
                       sx={{ ml: 0.5, width: '1.5625rem', height: '1.5625rem' }}
                     >
@@ -192,7 +211,7 @@ const Billing = () => {
                           {val?.navigate && (
                             <IconButton
                               onClick={() => {
-                                navigate(val?.navigate);
+                                handleNavigate(val);
                               }}
                               sx={{ ml: 0.5, mt: 1, width: '1.5625rem', height: '1.5625rem' }}
                             >

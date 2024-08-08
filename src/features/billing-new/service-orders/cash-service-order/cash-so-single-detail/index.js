@@ -74,6 +74,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
         tax: i?.tax_information?.precentage || i?.tax || '',
         no_of_session: i?.no_of_session || '',
         quantity: i?.quantity,
+        discount_type: i?.discount_type || '%',
         type: i?.type,
         approval: 'No',
         allow_bulk: false,
@@ -145,6 +146,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
             allow_bulk: bStatus,
             service_type: sI?.service_type,
             appt_qty: sI?.appt_qty || 0,
+            discount_type: sI?.discount_type || '%',
             ins_credit_vat_exempt: '',
             staff_id: staffIDs,
           };
@@ -452,6 +454,7 @@ export const cashSingleFooterCalc = (singleObj) => {
   var balance_amt = 0;
   var availed_sess = 0;
   var amtnew = '';
+  var inv_availed_amt = 0;
   var pTotal = parseFloat(singleObj?.invoice_receipt || 0);
   var netTotal = parseFloat(singleObj?.cash_so_information?.net_amount || 0);
 
@@ -467,22 +470,28 @@ export const cashSingleFooterCalc = (singleObj) => {
       var singlePrice = parseFloat(item?.net_amount) / parseFloat(item?.quantity);
       availed_sess += Number(item?.consume_quantity || 0) - Number(item?.credit_note_qty || 0);
       availed_amt += availed_sess * singlePrice;
+      // for patient balance
+      var inv_availed_sess = Number(item?.inv_quantity || 0) - Number(item?.credit_note_qty || 0);
+      inv_availed_amt += inv_availed_sess * singlePrice;
     } else {
       item?.services?.length > 0 &&
         item?.services?.map((innerItem) => {
           var singlePrice = parseFloat(innerItem?.net_amount) / parseFloat(innerItem?.quantity);
           availed_sess += Number(innerItem?.consume_quantity || 0) - Number(innerItem?.credit_note_qty || 0);
           availed_amt += availed_sess * singlePrice || 0;
+          // for patient balance
+          var inv_availed_sess = Number(innerItem?.inv_quantity || 0) - Number(innerItem?.credit_note_qty || 0);
+          inv_availed_amt += inv_availed_sess * singlePrice || 0;
         });
     }
   });
   balance_amt = parseFloat(singleObj?.grand_total) - availed_amt;
 
-  if (recPaid >= availed_amt) {
-    var pAmt = recPaid - availed_amt;
+  if (recPaid >= inv_availed_amt) {
+    var pAmt = recPaid - inv_availed_amt;
     amtnew = pAmt > 0 ? `(${pAmt})` : '-';
   } else {
-    var pAmt = parseFloat(availed_amt) - recPaid;
+    var pAmt = parseFloat(inv_availed_amt) - recPaid;
     amtnew = pAmt > 0 ? `${pAmt}` : '-';
   }
   return { availed_sess, availed_amt, balance_amt, amtnew, pendingTotal, recPaid };

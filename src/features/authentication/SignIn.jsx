@@ -23,11 +23,32 @@ import { useTranslation } from 'react-i18next';
 import { RoleHasPermission, UserSignIn } from './config/AuthApi';
 import { useDispatch } from 'react-redux';
 import useAuth from '../../hooks/useAuth';
-import SideImage from '../../assets/images/sideimg.png';
+import SideImage from '../../assets/images/tabebek-logo.png';
+import BhcfmsImage from '../../assets/images/bhcfms-logo.png';
+import BellaImage from '../../assets/images/bella-logo.png';
+import MoveImage from '../../assets/images/move-logo.png';
+import AocImage from '../../assets/images/aoc-logo.png';
 import { handleSelectedBU } from '../business-unit/Users/config/UsersSlice';
 import { GetLogedinBusinessUnits } from '../header/config/HeaderApi';
 // import { getMessaging, getToken } from 'firebase/messaging';
 // import { toast } from 'react-toastify';
+
+const getSideImage = () => {
+  const location = window.location.origin;
+  var imgSource = SideImage;
+  if (location === 'https://bhcfms.tabebek.com') {
+    imgSource = BhcfmsImage;
+  } else if (location === 'https://bellapt.tabebek.com') {
+    imgSource = BellaImage;
+  } else if (location === 'https://move.tabebek.com') {
+    imgSource = MoveImage;
+  } else if (location === 'https://aoc.tabebek.com') {
+    imgSource = AocImage;
+  } else {
+    imgSource = SideImage;
+  }
+  return { imgSource };
+};
 
 const SignIn = () => {
   // const { setAuth } = useAuth();
@@ -207,7 +228,7 @@ const SignIn = () => {
         xs={false}
         sm={4}
         md={7}
-        bgimg={SideImage}
+        bgimg={getSideImage()?.imgSource}
         // bgimg="https://source.unsplash.com/random"
       />
     </Grid>

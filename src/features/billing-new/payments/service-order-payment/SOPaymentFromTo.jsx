@@ -13,6 +13,8 @@ const SOPaymentFromTo = ({ watch, control }) => {
   const { singleSOPaymentObj } = useSelector((state) => state?.BillsPaymentSlice);
   const viewOnly = state?.isView;
 
+  const ptOption = (option) => (option?.customer_code ? `${option?.customer_code || ''} - ${option?.name || ''}` : '');
+
   return (
     <>
       <Grid container spacing={2}>
@@ -21,26 +23,34 @@ const SOPaymentFromTo = ({ watch, control }) => {
             <HeadTitle>{t('Payment From / To')}</HeadTitle>
           </TitleWrapper>
         </Grid>
-
+        {/* for now purpose */}
         <Grid item xs={12} md={6}>
-          <MuiAutoComplete
+          <MuiTextField
             name="party_type"
             label={t('Party Type')}
-            disabled={viewOnly}
-            disableClearable={true}
-            list={partyTypeList}
-            isOptionEqualToValue={(option, value) => option === value}
-            getOptionLabel={(option) => {
-              return option || partyTypeList[0] || '';
-            }}
-            //   value={vat}
-            //   changehandler={(newValue) => setVat(newValue)}
+            disabled={true}
             control={control}
             rules={{
               required: false,
             }}
           />
         </Grid>
+
+        {/* <Grid item xs={12} md={6}>
+          <MuiAutoComplete
+            name="party_type"
+            label={t('Party Type')}
+            disabled={viewOnly}
+            disableClearable={true}
+            list={partyTypeList}
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            getOptionLabel={(option) => ptOption(option)}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid> */}
 
         <Grid item xs={12} md={6}>
           <MuiTextField
@@ -81,12 +91,16 @@ const SOPaymentFromTo = ({ watch, control }) => {
         </Grid>
 
         <Grid item xs={12} md={6}>
-          <MuiTextField disabled={true} label={t('Country')} inputValue={watch('patient_id')?.name} />
+          <MuiTextField
+            disabled={true}
+            label={t('Country')}
+            inputValue={watch('patient_id')?.name || watch('patient_id')?.country_information?.name}
+          />
         </Grid>
-        {/* 
+
         <Grid item xs={12} md={6}>
-          <MuiTextField disabled={true} label={t('Gender')} inputValue={watch('patient_id')?.gender} />
-        </Grid> */}
+          <MuiTextField disabled={true} label={t('Phone')} inputValue={watch('patient_id')?.phone} />
+        </Grid>
 
         <Grid item xs={12} md={6}>
           <MuiTextField

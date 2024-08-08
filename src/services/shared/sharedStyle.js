@@ -489,6 +489,17 @@ export const TableInputWrapper = styled(Box)(({ isStyle, theme }) => ({
   fieldset: {
     border: 'none',
   },
+  '.discDropDown': {
+    '.MuiOutlinedInput-notchedOutline': {
+      borderRadius: '0 4px 4px 0 !important',
+    },
+    background: '#eeeeee',
+    height: '100%',
+    display: 'flex',
+    justifycontent: 'center',
+    alignItems: 'center',
+    minWidth: '5rem',
+  },
 }));
 
 export const AccordionStyle = styled(Accordion)(({ theme }) => ({

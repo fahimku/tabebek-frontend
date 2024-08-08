@@ -11,7 +11,7 @@ const CashInvoiceSlice = createSlice({
     selectedInvServices: [],
     invFooterObj: null,
     isInvLoading: false,
-    paymentConnections:[]
+    paymentConnections: [],
   },
   reducers: {
     setInvLoading: (state, { payload }) => {
@@ -23,7 +23,6 @@ const CashInvoiceSlice = createSlice({
     handleCIAdvance: (state, { payload }) => {
       var arr = [...state.ciAdvancePaymentsList];
       if (payload?.check === 'allowAmt') {
-        console.log({ payload });
         if (arr[payload.index]) {
           arr[payload.index].allocate_amount = payload?.newValue;
           state.ciAdvancePaymentsList = arr;
@@ -89,7 +88,7 @@ const CashInvoiceSlice = createSlice({
         state.selectedInvServices = arr;
       } else if (payload?.check === 'calc') {
         var arr = [...state?.selectedInvServices];
-        const { newArr, footerObj } = cashItemsCalculation(arr, payload?.c_id, payload?.isDamt);
+        const { newArr, footerObj } = cashItemsCalculation(arr, payload?.c_id);
 
         state.selectedInvServices = newArr;
         state.invFooterObj = footerObj;
@@ -132,7 +131,6 @@ const CashInvoiceSlice = createSlice({
     ['cashInvoice/AppearDraftInv/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.SOInvData = data?.data;
-        console.log(data?.data);
         state.selectedInvServices = data?.data?.services;
       }
     },

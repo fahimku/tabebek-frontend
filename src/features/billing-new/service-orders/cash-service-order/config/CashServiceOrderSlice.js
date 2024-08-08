@@ -87,6 +87,7 @@ const CashServiceOrderSlice = createSlice({
             quantity: 1,
             actual_quantity: 1,
             appt_qty: 0,
+            discount_type: '%',
             type: 'Service',
           });
           state.cashSOLogsArr = addOrReplace(logArr, {
@@ -109,7 +110,7 @@ const CashServiceOrderSlice = createSlice({
         } else {
           var serviceArr = [];
           payload?.packageServices?.map((si) => {
-            serviceArr.push({ ...si, actual_quantity: si?.quantity, appt_qty: 0 });
+            serviceArr.push({ ...si, actual_quantity: si?.quantity, appt_qty: 0, discount_type: '%' });
           });
           arr.push({
             ...payload?.item,
@@ -143,6 +144,10 @@ const CashServiceOrderSlice = createSlice({
         }
 
         state.selectedItemsList = arr;
+      } else if (payload?.check === 'discType') {
+        var arr = [...(state?.selectedItemsList || [])];
+        arr[payload?.index].discount_type = payload?.value;
+        state.selectedItemsList = arr;
       } else if (payload?.check === 'discPercent') {
         var arr = [...(state?.selectedItemsList || [])];
         arr[payload?.index].discount = payload?.value;
@@ -153,9 +158,15 @@ const CashServiceOrderSlice = createSlice({
 
         const discPercent =
           Number(payload.value) / (Number(arr[payload.index]?.price) * Number(arr[payload.index]?.quantity));
-        arr[payload.index].discount = (discPercent * 100).toFixed(6);
+        arr[payload.index].discount = (discPercent * 100).toFixed(2);
 
         state.selectedItemsList = arr;
+      } else if (payload?.check === 'innerDiscType') {
+        var serviceArr = [...state?.selectedItemsList[payload?.pkgIndex].services];
+
+        serviceArr[payload.index].discount_type = payload.value;
+
+        state.selectedItemsList[payload?.pkgIndex].services = serviceArr;
       } else if (payload?.check === 'discInnerPercent') {
         var serviceArr = [...state?.selectedItemsList[payload?.pkgIndex].services];
 
@@ -169,7 +180,7 @@ const CashServiceOrderSlice = createSlice({
         const discPercent =
           Number(payload.value || 0) /
           (Number(serviceArr[payload.index]?.price || 0) * Number(serviceArr[payload.index]?.quantity || 0));
-        serviceArr[payload.index].discount = (discPercent * 100).toFixed(6);
+        serviceArr[payload.index].discount = (discPercent * 100).toFixed(2);
 
         state.selectedItemsList[payload?.pkgIndex].services = serviceArr;
       } else if (payload?.check === 'innerQty') {
@@ -184,11 +195,7 @@ const CashServiceOrderSlice = createSlice({
         }
         state.selectedItemsList[payload?.pkgIndex].services = serviceArr;
       } else if (payload?.check === 'calc') {
-        const { newArr, footerObj } = cashItemsCalculation(
-          state?.selectedItemsList,
-          payload?.c_id,
-          payload?.isDamt || false
-        );
+        const { newArr, footerObj } = cashItemsCalculation(state?.selectedItemsList, payload?.c_id);
         state.footerTotalObj = footerObj;
         state.selectedItemsList = newArr;
       } else if (payload?.check === 'aproveCalc') {
@@ -273,6 +280,7 @@ const CashServiceOrderSlice = createSlice({
             quantity: 1,
             actual_quantity: 1,
             appt_qty: 0,
+            discount_type: '%',
             type: 'Service',
           });
         }
@@ -285,7 +293,7 @@ const CashServiceOrderSlice = createSlice({
         } else {
           var serviceArr = [];
           payload?.packageServices?.map((si) => {
-            serviceArr.push({ ...si, actual_quantity: si?.quantity, appt_qty: 0 });
+            serviceArr.push({ ...si, actual_quantity: si?.quantity, appt_qty: 0, discount_type: '%' });
           });
           arr.push({
             ...payload?.newValue,
@@ -306,6 +314,11 @@ const CashServiceOrderSlice = createSlice({
         arr[payload?.itemIndex].quantity = qtyValue;
 
         state.cashMultiStaffList[payload?.index].srAndPkgList = arr;
+      } else if (payload?.check === 'MAIN_DISC_TYPE') {
+        var arr = [...state.cashMultiStaffList[payload?.index]?.srAndPkgList];
+        arr[payload?.itemIndex].discount_type = payload?.value;
+
+        state.cashMultiStaffList[payload?.index].srAndPkgList = arr;
       } else if (payload?.check === 'MAIN_DISC') {
         var arr = [...state.cashMultiStaffList[payload?.index]?.srAndPkgList];
         arr[payload?.itemIndex].discount = payload?.value;
@@ -316,10 +329,15 @@ const CashServiceOrderSlice = createSlice({
         arr[payload?.itemIndex].discount_amount = payload?.value;
         const discPercent =
           Number(payload.value) / (Number(arr[payload.itemIndex]?.price) * Number(arr[payload.itemIndex]?.quantity));
-        arr[payload.itemIndex].discount = (discPercent * 100).toFixed(6);
+        arr[payload.itemIndex].discount = (discPercent * 100).toFixed(2);
 
         state.cashMultiStaffList[payload?.index].srAndPkgList = arr;
-      } else if (payload?.check === 'INNER_DISC') {
+      } else if (payload?.check === 'INNER_DISC_TYPE') {
+        var arr = [...state.cashMultiStaffList[payload?.index]?.srAndPkgList[payload?.pkgIndex]?.services];
+        arr[payload?.itemIndex].discount_type = payload?.value;
+
+        state.cashMultiStaffList[payload?.index].srAndPkgList[payload?.pkgIndex].services = arr;
+      }  else if (payload?.check === 'INNER_DISC') {
         var arr = [...state.cashMultiStaffList[payload?.index]?.srAndPkgList[payload?.pkgIndex]?.services];
         arr[payload?.itemIndex].discount = payload?.value;
 
@@ -331,7 +349,7 @@ const CashServiceOrderSlice = createSlice({
         const discPercent =
           Number(payload.value || 0) /
           (Number(arr[payload.itemIndex]?.price || 0) * Number(arr[payload.itemIndex]?.quantity || 0));
-        arr[payload.itemIndex].discount = (discPercent * 100).toFixed(6);
+        arr[payload.itemIndex].discount = (discPercent * 100).toFixed(2);
 
         state.cashMultiStaffList[payload.index].srAndPkgList[payload?.pkgIndex].services = arr;
       } else if (payload?.check === 'CASH_MULTI_CALC') {
@@ -346,11 +364,7 @@ const CashServiceOrderSlice = createSlice({
           net_amount: 0,
         };
         arr?.map((secItem, index) => {
-          const { newArr, footerObj } = cashItemsCalculation(
-            secItem?.srAndPkgList,
-            payload?.c_id,
-            payload?.isDamt || false
-          );
+          const { newArr, footerObj } = cashItemsCalculation(secItem?.srAndPkgList, payload?.c_id);
           combinObj = {
             quantity: combinObj?.quantity + footerObj?.quantity,
             gross_amount: combinObj?.gross_amount + footerObj?.gross_amount,

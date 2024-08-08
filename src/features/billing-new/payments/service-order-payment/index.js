@@ -5,7 +5,6 @@ import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
-import GoBack from 'src/components/ui/GoBack';
 import SOPaymentAccountCollapse from './SOPaymentAccountCollapse';
 import SOPaymentTable from './SOPaymentTable';
 import {
@@ -42,7 +41,6 @@ const AddUpdateServiceOrderPayment = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef();
   const navigate = useNavigate();
-  const patientRef = useRef();
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
@@ -114,7 +112,7 @@ const AddUpdateServiceOrderPayment = () => {
           setValue('party_type', 'Customer');
           setValue(
             'party_name',
-            `${dObj?.customer_information?.customer_code || ''} - ${dObj?.customer_information?.name || ''}`
+            `${dObj?.customer_information?.customer_code || 0} - ${dObj?.customer_information?.name || ''}`
           );
           setValue('party_bank_account', dObj?.customer_information?.bank_account_number);
           var pArr = [];
@@ -227,7 +225,7 @@ const AddUpdateServiceOrderPayment = () => {
           setValue('party_type', 'Customer');
           setValue(
             'party_name',
-            `${dObj?.customer_information?.customer_code || ''} - ${dObj?.customer_information?.name || ''}`
+            `${dObj?.customer_information?.customer_code || 0} - ${dObj?.customer_information?.name || ''}`
           );
           setValue('party_bank_account', dObj?.customer_information?.bank_account_number);
 
@@ -290,6 +288,7 @@ const AddUpdateServiceOrderPayment = () => {
             if (dObj?.service_order?.length > 0) {
               dObj?.service_order?.map((item) => {
                 needToSaveObj.id = item?.id;
+                needToSaveObj.type = 'Service Order';
                 needToSaveObj.name = item?.order_number;
                 needToSaveObj.grand_total = item?.net_amount;
                 needToSaveObj.pending_amount = item?.pending_amount;
@@ -333,10 +332,10 @@ const AddUpdateServiceOrderPayment = () => {
             setValue('patient_id', dObj?.patient_informations);
             setValue('staff_id', dObj?.staff_information);
             setValue('account_paid_from', dObj?.cusotmers?.cash_account_information);
-            setValue('party_name', 'Customer');
+            setValue('party_type', 'Customer');
             setValue(
-              'party_type',
-              `${dObj?.cusotmers?.cash_customer_information?.customer_code || ''} - ${
+              'party_name',
+              `${dObj?.cusotmers?.cash_customer_information?.customer_code || 0} - ${
                 dObj?.cusotmers?.cash_customer_information?.name || ''
               }`
             );
@@ -501,7 +500,7 @@ const AddUpdateServiceOrderPayment = () => {
               .unwrap()
               .then(({ data }) => {
                 if (data?.success) {
-                  setValue("comment",'')
+                  setValue('comment', '');
                   GetSinglePaymentWithId(id);
                 } else {
                   dispatch(setPaymentLoading(false));
@@ -512,7 +511,7 @@ const AddUpdateServiceOrderPayment = () => {
               .unwrap()
               .then(({ data }) => {
                 if (data?.success) {
-                  setValue("comment",'')
+                  setValue('comment', '');
                   navigate('/billing/receipts');
                 }
                 dispatch(setPaymentLoading(false));
@@ -523,7 +522,7 @@ const AddUpdateServiceOrderPayment = () => {
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
-                setValue("comment",'')
+                setValue('comment', '');
                 GetSinglePaymentWithId(data?.data?.id);
                 navigate(`/billing/receipts/service-order-payment/${data?.data?.id}`);
               } else {
@@ -613,7 +612,6 @@ const AddUpdateServiceOrderPayment = () => {
                 <LoadingButton
                   loading={paymentLoading}
                   type="button"
-                  // disabled={isSaveDisable}
                   disabled={!singleSOPaymentObj?.id}
                   width="9rem"
                   variant="contained"
@@ -627,6 +625,7 @@ const AddUpdateServiceOrderPayment = () => {
                     loading={paymentLoading}
                     type="button"
                     width="9rem"
+                    disabled={!singleSOPaymentObj?.id}
                     variant="contained"
                     onClick={() => handleServiceOrderPayment('Draft')}
                   >
@@ -654,106 +653,3 @@ const AddUpdateServiceOrderPayment = () => {
 };
 
 export default AddUpdateServiceOrderPayment;
-// const handleServiceOrderPayment = (type) => {
-//   if (!watch('payment_mode_id')?.id) toast.warn('Please select mode of payment.');
-//   else if (watch('payment_mode_id')?.id && !watch('payment_transaction_id'))
-//     toast.warn('Please add payment reference.');
-//   else if (!watch('account_paid_to') && !watch('account_paid_from')) toast.warn('please select account.');
-//   else if (!watch('receipt_amount')) toast.warn('Paid amount should not be empty.');
-//   else {
-//     var soArr = [];
-//     tableData?.map((item) => {
-//       var innerArr = [];
-//       var tPaid = parseFloat(item?.allocated);
-//       singleSOPaymentObj?.service_order[0]?.services?.map((i) => {
-//         var sPending = parseFloat(i?.pending_amount);
-
-//         if (tPaid > sPending) {
-//           tPaid = tPaid - sPending;
-//           innerArr.push({
-//             id: i?.id,
-//             quantity: i?.quantity,
-//             paid_amount: sPending,
-//             paid_status: 'Paid',
-//             order_package_id: i?.order_package_id,
-//             type: i?.type,
-//             bulk_status: i?.bulk_status,
-//           });
-//         } else {
-//           if (tPaid > 0) {
-//             sPending = tPaid;
-//             tPaid = 0;
-//             innerArr.push({
-//               id: i?.id,
-//               quantity: i?.quantity,
-//               paid_amount: sPending,
-//               paid_status: 'Partially Paid',
-//               order_package_id: i?.order_package_id,
-//               type: i?.type,
-//               bulk_status: i?.bulk_status,
-//             });
-//           }
-//         }
-//       });
-//       soArr.push({
-//         service_order_id: singleSOPaymentObj?.service_order[0]?.services[0]?.service_order_id,
-//         paid_amount: watch('receipt_amount'),
-//         paid_status: item?.allocated === item?.pending_amount ? 'Paid' : 'Partially Paid',
-//         services: innerArr,
-//       });
-//     });
-//     const body = {
-//       id,
-//       obj: {
-//         business_unit_id: singleSOPaymentObj?.business_unit_id,
-//         receipt_date: watch('receipt_date') ? getDateFormate(new Date(watch('receipt_date'))) : '',
-//         receipt_time: watch('receipt_time'),
-//         cash_customer_id: singleSOPaymentObj?.cusotmers?.cash_customer_id || singleSOPaymentObj?.customer_id,
-//         patient_id: singleSOPaymentObj?.patient_id,
-//         staff_id: singleSOPaymentObj?.staff_id,
-//         advance_amount: 0,
-//         receipt_amount: watch('receipt_amount'),
-//         allocated_amount: totalObj?.allowcated_amt,
-//         unallocated_amount: totalObj?.unAllowcated_amt,
-//         payment_mode_id: watch('payment_mode_id')?.id,
-//         payment_method: watch('payment_mode_id')?.mode,
-//         payment_transaction_id: watch('payment_transaction_id'),
-//         split_payment_method_one: watch('split_payment_method_one'),
-//         split_payment_method_two: watch('split_payment_method_two'),
-//         split_payment_method_one_amount: watch('split_payment_method_one_amount'),
-//         split_payment_method_two_amount: watch('split_payment_method_two_amount'),
-//         bill_type: watch('bill_type'),
-//         account_paid_to: watch('account_paid_to')?.id,
-//         account_paid_from: watch('account_paid_from')?.id,
-//         comment: watch('comment'),
-//         service_order: soArr,
-//         activity_log: '',
-//       },
-//     };
-
-//     if (id) {
-//       if (type === 'Draft') {
-//         dispatch(ServiceOrderPaymentUpdateDraft(body))
-//           .unwrap()
-//           .then(({ data }) => {
-//             if (data?.success) {
-//             }
-//           });
-//       } else {
-//         dispatch(ServiceOrderPaymentApprove(body))
-//           .unwrap()
-//           .then(({ data }) => {
-//             if (data?.success) {
-//             }
-//           });
-//       }
-//     } else {
-//       dispatch(ServiceOrderPaymentDraft(body?.obj))
-//         .unwrap()
-//         .then(({ data }) => {
-//           if (data?.success) {
-//           }
-//         });
-//     }
-//   }
-// };

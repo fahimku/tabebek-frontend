@@ -13,7 +13,7 @@ import MuiSubmitBtn from '../../components/form/MuiSubmitBtn';
 import { useDispatch } from 'react-redux';
 import { ForgotPasswordApi } from './config/AuthApi';
 import { useNavigate } from 'react-router-dom';
-import SideImage from '../../assets/images/sideimg.png';
+import SideImage from '../../assets/images/tabebek-logo.png';
 
 const ForgotPassword = () => {
   const dispatch = useDispatch();

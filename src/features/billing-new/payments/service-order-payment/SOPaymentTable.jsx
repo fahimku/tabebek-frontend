@@ -1,6 +1,6 @@
-import { Box, Grid, IconButton, Typography } from '@mui/material';
+import { Box, Grid } from '@mui/material';
 import { t } from 'i18next';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useDispatch } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
@@ -9,7 +9,6 @@ import { handleSOPaymentStatus } from '../config/BillsPaymentSlice';
 import { useLocation, useParams } from 'react-router-dom';
 import { getFixedAmount } from 'src/constants/helper';
 import { useSelector } from 'react-redux';
-import MuiModal from 'src/components/ui/MuiModal';
 import SOUnLinkPaymentsActions from './SOUnLinkPaymentsActions';
 
 const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, totalObj, setTotalObj }) => {
@@ -104,9 +103,8 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
     {
       name: 'Action',
       sortable: false,
-      omit: false,
-      cell: (row) => (<SOUnLinkPaymentsActions row={row} />
-      ),
+      omit: !viewOnly,
+      cell: (row) => <SOUnLinkPaymentsActions row={row} tableData={tableData} setTableData={setTableData} />,
     },
   ];
 

@@ -78,21 +78,22 @@ const SOPaymentActivityLogs = ({ control }) => {
           <HeadTitle>{t('Comments & Logs')}</HeadTitle>
         </AccordionSummary>
         <AccordionDetails>
-          <MuiTextField
-            name="comment"
-            label={t('Comment')}
-            disabled={viewOnly}
-            rows={3}
-            multiline={true}
-            // inputValue={invoiceComment}
-            changehandler={(newValue) => {
-              dispatch(handleSOPaymentStatus(true));
-            }}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
+          {!viewOnly && (
+            <MuiTextField
+              name="comment"
+              label={t('Comment')}
+              rows={3}
+              multiline={true}
+              // inputValue={invoiceComment}
+              changehandler={(newValue) => {
+                dispatch(handleSOPaymentStatus(true));
+              }}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          )}
           <SOLogs />
         </AccordionDetails>
       </AccordionStyle>

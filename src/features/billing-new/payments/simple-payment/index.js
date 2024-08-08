@@ -1,6 +1,6 @@
 import { Box, Grid } from '@mui/material';
 import { t } from 'i18next';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -38,7 +38,6 @@ import {
   handlePaymentInv,
   handlePaymentReceiveTable,
   handlePaymentReset,
-  handleRefundArrs,
   handleSOPaymentStatus,
   handleSplitPaymentMode,
   handleViewPaymentArrs,
@@ -55,7 +54,6 @@ const AddUpdateSimplePayment = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef();
   const navigate = useNavigate();
-  const patientRef = useRef();
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
@@ -102,6 +100,7 @@ const AddUpdateSimplePayment = () => {
   const GetDataFromInvTypeReceive = (id) => {
     dispatch(handlePaymentReset());
     dispatch(PaymentCustomers());
+    dispatch(handleSOPaymentStatus(true));
     dispatch(PaymentDataFromInvSection(id))
       .unwrap()
       .then(({ data }) => {
@@ -229,13 +228,6 @@ const AddUpdateSimplePayment = () => {
           );
 
           dispatch(
-            handlePaymentInv({
-              check: 'paymentInvCalc',
-              receiptAmt: dObj?.receipt_invoice?.pay_amount,
-            })
-          );
-
-          dispatch(
             GetAdvancePayments({
               patient_id: dObj?.patient_informations?.id,
               branch_receipt_id: '',
@@ -275,6 +267,12 @@ const AddUpdateSimplePayment = () => {
                 dispatch(
                   handleAdvancePayment({
                     check: 'advanceTotal',
+                  })
+                );
+                dispatch(
+                  handlePaymentInv({
+                    check: 'paymentInvCalc',
+                    receiptAmt: dObj?.receipt_invoice?.pay_amount,
                   })
                 );
                 dispatch(setPaymentLoading(false));

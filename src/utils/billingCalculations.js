@@ -1,6 +1,6 @@
 import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 
-export const cashItemsCalculation = (mainArr, c_id, isDamt) => {
+export const cashItemsCalculation = (mainArr, c_id) => {
   var newArr = [];
   var grandQty = 0;
   var grandGross = 0;
@@ -25,7 +25,7 @@ export const cashItemsCalculation = (mainArr, c_id, isDamt) => {
       var sGrossAmt = getGrossAmount(iQty, iPrice);
       const discAmt = sGrossAmt * (Number(iDisc) / 100);
       // var sDiscAmt = discAmt?.toFixed(6);
-      var sDiscAmt = isDamt ? iDiscAmt : parseFloat(discAmt?.toFixed(6));
+      var sDiscAmt = i?.discount_type === 'AMT' ? iDiscAmt : parseFloat(discAmt?.toFixed(2));
       var sNetBeforeVat = sGrossAmt - sDiscAmt;
       var sVatAmt = (sNetBeforeVat / 100) * iTax;
       var sVatExmpt = isExempt ? sVatAmt : 0;
@@ -81,7 +81,7 @@ export const cashItemsCalculation = (mainArr, c_id, isDamt) => {
         var newGrossAmount = getGrossAmount(newQty, sIPrice);
         const nDiscAmt = newGrossAmount * (Number(sIDisc) / 100);
         // var newDiscAmt = iQty * sI?.discount_amount;
-        var newDiscAmt = isDamt ? sIDiscAmt : parseFloat(nDiscAmt?.toFixed(6));
+        var newDiscAmt = sI?.discount_type === 'AMT' ? sIDiscAmt : parseFloat(nDiscAmt?.toFixed(2));
         var newBeforeVat = newGrossAmount - newDiscAmt;
         var newVatAmount = (newBeforeVat / 100) * iTax;
         var newVatExmpt = isExempt ? newVatAmount : 0;

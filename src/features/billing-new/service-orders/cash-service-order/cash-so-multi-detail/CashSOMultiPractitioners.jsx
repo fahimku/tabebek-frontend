@@ -105,7 +105,6 @@ const CashStaff = ({ row, index }) => {
       handleCashMultiStaffServices({
         check: 'CASH_MULTI_CALC',
         c_id: soPatient?.patient_id?.country_id,
-        isDamt: false,
       })
     );
   };
@@ -172,7 +171,6 @@ const CashSpeciality = ({ row, index }) => {
       handleCashMultiStaffServices({
         check: 'CASH_MULTI_CALC',
         c_id: soPatient?.patient_id?.country_id,
-        isDamt: false,
       })
     );
   };
@@ -230,7 +228,6 @@ const CashSOMultiPractitioners = ({ handleSOView }) => {
         handleCashMultiStaffServices({
           check: 'CASH_MULTI_CALC',
           c_id: soPatient?.patient_id?.country_id,
-          isDamt: false,
         })
       );
     }

@@ -27,15 +27,15 @@ const ulDot = (
 const SOLinkedTransactionsModal = ({ open, close }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const {id} = useParams()
+  const { id } = useParams();
   const { singleServiceOrderObj } = useSelector((state) => state.CashServiceOrderSlice);
   const { soLinkedTrancObj } = useSelector((state) => state.ServiceOrderSlice);
   // console.log({ singleServiceOrderObj });
 
   const InvText = ({ item }) => {
     const handleInvMove = () => {
-    //   dispatch(handleCIAdvance());
-    //   dispatch(handleCashInvoiceStatus(false));
+      //   dispatch(handleCIAdvance());
+      //   dispatch(handleCashInvoiceStatus(false));
       navigate(`/invoice/view-invoice/${item?.brach_invoice_id}`, {
         state: {
           isView: true,
@@ -67,10 +67,10 @@ const SOLinkedTransactionsModal = ({ open, close }) => {
     useEffect(() => {
       if (isConfirm) {
         const body = {
-          "service_order_id": id,
-            "branch_receipt_id":item?.branch_receipt_id,
-            patient_id: singleServiceOrderObj?.patient_id,
-            business_unit_id: singleServiceOrderObj?.business_unit_id,
+          service_order_id: id,
+          branch_receipt_id: item?.branch_receipt_id,
+          patient_id: singleServiceOrderObj?.patient_id,
+          business_unit_id: singleServiceOrderObj?.business_unit_id,
         };
         dispatch(SOUnlinkReceipt(body))
           .unwrap()
@@ -104,7 +104,6 @@ const SOLinkedTransactionsModal = ({ open, close }) => {
     );
   };
 
-  
   const AdvanceText = ({ item }) => {
     const [openDelete, setOpenDelete] = useState(false);
     const [isConfirm, setIsConfirm] = useState(false);
@@ -112,9 +111,9 @@ const SOLinkedTransactionsModal = ({ open, close }) => {
     useEffect(() => {
       if (isConfirm) {
         const body = {
-            "service_order_id": id,
-            "advance_id": item?.advance_id,
-            "settle_id": item?.settle_id
+          service_order_id: id,
+          advance_id: item?.advance_id,
+          settle_id: item?.settle_id,
         };
         dispatch(SOUnlinkAdvancePayment(body))
           .unwrap()
@@ -132,7 +131,7 @@ const SOLinkedTransactionsModal = ({ open, close }) => {
       setOpenDelete(true);
     };
 
-    var secString =''
+    var secString = '';
     if (item?.from_section === 'Service Order Amount') {
       secString = `SO - ${item?.connection?.service_order_information?.order_number}`;
     } else if (item?.from_section === 'Credit Note') {
@@ -185,15 +184,15 @@ const SOLinkedTransactionsModal = ({ open, close }) => {
                 </ListItem>
               );
             })}
-            {soLinkedTrancObj?.advance_use?.length > 0 &&
-              soLinkedTrancObj?.advance_use?.map((item) => {
-                return (
-                  <ListItem>
-                    {ulDot}
-                    <ListItemText primary={<AdvanceText item={item} />} />
-                  </ListItem>
-                );
-              })}
+          {soLinkedTrancObj?.advance_use?.length > 0 &&
+            soLinkedTrancObj?.advance_use?.map((item) => {
+              return (
+                <ListItem>
+                  {ulDot}
+                  <ListItemText primary={<AdvanceText item={item} />} />
+                </ListItem>
+              );
+            })}
         </List>
       </MuiDialog>
     </>
