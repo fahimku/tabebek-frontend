@@ -533,14 +533,12 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
         grandQty += i?.quantity;
         grandTotal += sNetAmt;
 
-        
         grossTotal += sGrossAmt;
         discAmtTotal += sDiscAmt;
         beforeVatAmtTotal += sNetBeforeVat;
         vatAmtTotal += sVatAmt;
         vatExmptAmtTotal += sVatExmpt;
         grandTotal += sNetAmt;
-
 
         sArr.push(servicePkgObj);
       }
@@ -559,8 +557,6 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
       vat_amt: vatAmtTotal,
       vat_exempt_amt: vatExmptAmtTotal,
       so_type: watch('patient_type'),
-
-
 
       so_information: {
         net_before_vat: beforeVatAmtTotal,
@@ -603,7 +599,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
       var pendingQty = item?.pending_inv_qty ? item?.pending_inv_qty : item?.quantity;
 
       bArr.push({
-        id:singleApptData?.id?item?.bulk_service_id: item?.id ,
+        id: singleApptData?.id ? item?.bulk_service_id : item?.id,
         service_order_id: item?.service_order_information?.id || item?.service_order_id || '',
         appt_class_id: item?.service_order_information?.appt_class_id || item?.appt_class_id || '',
         net_qty: item?.service_information?.net_qty || item?.net_qty || '',
@@ -612,7 +608,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
         quantity: item?.quantity + Number(item?.consume_quantity || 0),
         inv_qty: invQty,
         pending_inv_qty: pendingQty,
-        appt_service_id: item?.appt_service_id||""
+        appt_service_id: item?.appt_service_id || '',
       });
     });
     // if (singleApptData?.id) {
@@ -1144,7 +1140,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
           )}
           {!viewOnly && <MuiSubmitBtn disabled={btnLoading} type="submit" width="6rem" height="2.2rem" text="Save" />}
         </Box>
-        {singleApptData?.id && <ApptLogs />}
+        {/* {singleApptData?.id && <ApptLogs />} */}
       </Box>
 
       {isCancelAppt && <CancelApptModal open={isCancelAppt} close={() => setCancelAppt(false)} />}

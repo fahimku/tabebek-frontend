@@ -287,8 +287,9 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
                 },
               });
               setValue('comment', '');
-            }else{
-              dispatch(setSOLoading(false));}
+            } else {
+              dispatch(setSOLoading(false));
+            }
           });
       } else if (id) {
         const updateBody = {
@@ -323,8 +324,9 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
                   },
                 });
               }
-            }else{
-              dispatch(setSOLoading(false));}
+            } else {
+              dispatch(setSOLoading(false));
+            }
           });
       } else {
         const createBody = {
@@ -343,8 +345,9 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
                 },
               });
               handleSODraft(data?.data);
-            }else{
-              dispatch(setSOLoading(false));}
+            } else {
+              dispatch(setSOLoading(false));
+            }
           });
       }
     }
@@ -383,7 +386,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
         />
       </Grid> */}
       <Grid item xs={12}>
-        <ServiceOrderAssignedItemTable tableData={selectedItemsList} />
+        <ServiceOrderAssignedItemTable tableData={selectedItemsList} handleSOView={handleSOView} />
       </Grid>
       <Grid item xs={12}>
         {!viewOnly && service_order_add_item?.add && (

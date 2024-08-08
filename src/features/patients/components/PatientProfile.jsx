@@ -216,19 +216,21 @@ const PatientProfile = () => {
   };
 
   const handleHijriDate = () => {
-    var newone = hijriInput?.value?.split('-');
-    var newdate = new hijriDate(Number(newone[2]), Number(newone[1]), Number(newone[0]));
-    const dayGreg = newdate.toGregorian();
-    setValue('date_of_birth', dayGreg);
-    dispatch(
-      handlePatientActivityLogs({
-        check: 'addUpdate',
-        id: `Hijri Date of Birth`,
-        newLog: hijriInput?.value,
-        updatedBy: userData?.name,
-        prevValue: singlePatientView?.hijri_date_of_birth,
-      })
-    );
+    if (hijriInput?.value) {
+      var newone = hijriInput?.value?.split('-');
+      var newdate = new hijriDate(Number(newone[2]), Number(newone[1]), Number(newone[0]));
+      const dayGreg = newdate.toGregorian();
+      setValue('date_of_birth', dayGreg);
+      dispatch(
+        handlePatientActivityLogs({
+          check: 'addUpdate',
+          id: `Hijri Date of Birth`,
+          newLog: hijriInput?.value,
+          updatedBy: userData?.name,
+          prevValue: singlePatientView?.hijri_date_of_birth,
+        })
+      );
+    }
   };
 
   const handleIqamaId = (newValue) => {

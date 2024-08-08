@@ -10,7 +10,7 @@ import DataTable from 'react-data-table-component';
 import SettingsIcon from '@mui/icons-material/Settings';
 import { fNumber } from 'src/utils/formatNumber';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
-import { useLocation, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { getDiscountAmount, getFixedAmount } from 'src/constants/helper';
@@ -240,8 +240,9 @@ const InnerPackageServices = ({ selectedItem }) => {
   );
 };
 
-const ServiceOrderAssignedItemTable = ({ tableData }) => {
+const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
@@ -682,6 +683,12 @@ const ServiceOrderAssignedItemTable = ({ tableData }) => {
         .then(({ data }) => {
           if (data.success) {
             handleClearRows();
+            handleSOView(id);
+            navigate(`/billing/view-service-order/${id}`, {
+              state: {
+                isView: true,
+              },
+            });
           }
         });
     };
@@ -695,7 +702,7 @@ const ServiceOrderAssignedItemTable = ({ tableData }) => {
               <HtmlTooltip
                 title={
                   <Typography variant="caption" color="inherit">
-                    Move selected services to my package.
+                    Move selected services to my package & Bulk.
                   </Typography>
                 }
               >
