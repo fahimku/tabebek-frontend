@@ -336,6 +336,7 @@ import PackageRefundReport from 'src/features/reports/components/package-report/
 import AddUpdateInvoice from 'src/features/billing-new/invoices/add-update-invoice';
 import CreateBulkAppointments from 'src/features/schedules/pages/bulk-appointments/pending-bulk-apts/components/CreateBulkAppointments';
 import UpdateBulkAppoint from 'src/features/schedules/pages/bulk-appointments/completed-bulk-apts/components/UpdateBulkAppoint';
+import AppointmentGenSettingsMain from 'src/features/tabebek-settings/appoiuntment-gen-settings';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -1003,6 +1004,7 @@ const MainRoutes = () => {
           <Route path="tabebek-settings" element={<TabebekSettings />} />
           <Route path="tabebek-settings" element={<TabebekSettingsOutlet />}>
             <Route path="/tabebek-settings/appointments" element={<AppointmentSettingsMain />} />
+            <Route path="/tabebek-settings/appointments-settings" element={<AppointmentGenSettingsMain />} />
           </Route>
         </Route>
 
