@@ -13,8 +13,8 @@ import ApptBillingBulkServices from './appt-assigned-items/ApptBillingBulkServic
 import ApptBillingNewServicesPackages from './appt-assigned-items/ApptBillingNewServicesPackages';
 import ApptBillingUsedServicesPackages from './appt-assigned-items/ApptBillingUsedServicesPackages';
 import ApptBillingLockServices from './appt-assigned-items/ApptBillingLockServices';
-import BillingCheifComplaint from './BillingCheifComplaint';
-import BillingDiagnosisCode from './BillingDiagnosisCode';
+// import BillingCheifComplaint from './BillingCheifComplaint';
+// import BillingDiagnosisCode from './BillingDiagnosisCode';
 import InsApptSideModal from './insurance-appt-side-modal';
 import CreditApptSideModal from './credit-appt-side-modal';
 
@@ -88,12 +88,12 @@ const ApptBilling = ({ watch }) => {
   return (
     <>
       <Grid container spacing={2} marginBottom={2}>
-        <Grid item xs={12} md={6}>
+        {/* <Grid item xs={12} md={6}>
           {appointment_chief_complaints?.view && <BillingCheifComplaint dataloading={loading} />}
         </Grid>
         <Grid item xs={12} md={6}>
           {appointment_diagnosis_code?.view && <BillingDiagnosisCode dataloading={loading} />}
-        </Grid>
+        </Grid> */}
         <Grid item xs={12} md={3.3}>
           {appointment_services?.view && (
             <Box sx={tabBox}>

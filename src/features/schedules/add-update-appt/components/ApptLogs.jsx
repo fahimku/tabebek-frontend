@@ -5,19 +5,28 @@ import TimelineContent from '@mui/lab/TimelineContent';
 import TimelineDot from '@mui/lab/TimelineDot';
 import { useSelector } from 'react-redux';
 import { StyledTimeLine } from 'src/services/shared/sharedStyle';
-import { Box, IconButton, Typography } from '@mui/material';
+import {
+  Box,
+  // IconButton, Typography
+} from '@mui/material';
 import { useDispatch } from 'react-redux';
 import { GetApptLogs } from '../config/AddUpdateApptApi';
 import { fSplitString } from 'src/utils/formatString';
-import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
-import ArrowDropUpIcon from '@mui/icons-material/ArrowDropUp';
+// import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
+// import ArrowDropUpIcon from '@mui/icons-material/ArrowDropUp';
 import moment from 'moment';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const ApptLogs = () => {
   const dispatch = useDispatch();
   const { singleApptData, singleApptLogs } = useSelector((state) => state?.AddUpdateApptSlice);
   const [isArrow, setArrow] = useState(false);
+
+  useEffect(() => {
+    if (singleApptData?.id) {
+      dispatch(GetApptLogs(singleApptData?.id));
+    }
+  }, [singleApptData?.id]);
 
   const handleApptLogs = () => {
     if (!isArrow) {
@@ -27,15 +36,16 @@ const ApptLogs = () => {
   };
   return (
     <>
-      <Box sx={apptLogStyle}>
+      {/* <Box sx={apptLogStyle}>
         <Typography component="p">Logs</Typography>
         {isArrow ? (
           <ArrowDropDownIcon onClick={() => handleApptLogs()} />
         ) : (
           <ArrowDropUpIcon onClick={() => handleApptLogs()} />
         )}
-      </Box>
-      {isArrow && (
+      </Box> */}
+      {/* {isArrow && ( */}
+      <Box sx={apptLogStyle}>
         <StyledTimeLine>
           {singleApptLogs?.map((item) => {
             var userName = `${item?.created_information?.name || ''}: ` || '';
@@ -92,7 +102,8 @@ const ApptLogs = () => {
             );
           })}
         </StyledTimeLine>
-      )}
+      </Box>
+      {/* )} */}
     </>
   );
 };
@@ -100,15 +111,17 @@ const ApptLogs = () => {
 export default ApptLogs;
 
 const apptLogStyle = {
-  display: 'flex',
-  justifyContent: 'flex-start',
-  alignItems: 'center',
-  width: '100%',
   marginTop: '1rem',
   marginBottom: '1rem',
-  '.MuiSvgIcon-root': {
-    ':hover': {
-      fill: '#FF706F!important',
-    },
-  },
+  // display: 'flex',
+  // justifyContent: 'flex-start',
+  // alignItems: 'center',
+  // width: '100%',
+  // marginTop: '1rem',
+  // marginBottom: '1rem',
+  // '.MuiSvgIcon-root': {
+  //   ':hover': {
+  //     fill: '#FF706F!important',
+  //   },
+  // },
 };

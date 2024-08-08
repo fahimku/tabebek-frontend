@@ -25,6 +25,7 @@ import { handleAptBlockList } from '../appt-calendar/config/ApptCalendarSlice';
 import PatientInsuranceInfo from 'src/features/patients/components/PatientInsuranceInfo';
 import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 import PatientCreditInfo from 'src/features/patients/components/PatientCreditInfo';
+import ApptLogs from './components/ApptLogs';
 
 const BillOkayStatusModal = ({ open, close, pType }) => {
   return (
@@ -384,20 +385,25 @@ const AddUpdateAppt = () => {
       TabPanel: <PatientCreditInfo pId={watch('patient_id')?.id} />,
       isShow: watch('patient_type') === 'Credit',
     },
+    // {
+    //   label: 'Invoices',
+    //   TabPanel: <>Invoices</>,
+    //   isShow: watch('patient_id')?.id,
+    // },
+    // {
+    //   label: 'Receipts',
+    //   TabPanel: <>Receipts</>,
+    //   isShow: watch('patient_id')?.id,
+    // },
+    // {
+    //   label: 'Consent Forms',
+    //   TabPanel: <>Consent Forms</>,
+    //   isShow: false,
+    // },
     {
-      label: 'Invoices',
-      TabPanel: <>Invoices</>,
-      isShow: watch('patient_id')?.id,
-    },
-    {
-      label: 'Receipts',
-      TabPanel: <>Receipts</>,
-      isShow: watch('patient_id')?.id,
-    },
-    {
-      label: 'Consent Forms',
-      TabPanel: <>Consent Forms</>,
-      isShow: false,
+      label: 'Activity Logs',
+      TabPanel: <ApptLogs />,
+      isShow: true,
     },
   ];
 
@@ -412,15 +418,25 @@ const AddUpdateAppt = () => {
       <MuiDialog open={apptModal} close={() => handleClose()} title={apptTitle} size="md" height="30rem">
         <Box sx={tabBox}>
           <Tabs value={select} onChange={handleChange} aria-label="simple appt">
-            {tabs?.map((v, i) => v?.isShow && <Tab label={v?.label} value={i} />)}
+            {tabs
+              ?.filter((j) => j?.isShow)
+              ?.map((v, i) => (
+                <Tab label={v?.label} value={i} />
+              ))}
           </Tabs>
         </Box>
-
-        {tabs?.map((v, i) => (
-          <TabPanel value={select} index={i}>
-            {v?.TabPanel}
-          </TabPanel>
-        ))}
+        {/* 
+          AUTHOR: RIZWAN ULLAH
+          filter applied because showing on issue 
+          like on tab click moving to other condition
+        */}
+        {tabs
+          ?.filter((j) => j?.isShow)
+          ?.map((v, i) => (
+            <TabPanel value={select} index={i}>
+              {v?.TabPanel}
+            </TabPanel>
+          ))}
       </MuiDialog>
 
       {singlePackageServicesList?.length !== 0 && (
