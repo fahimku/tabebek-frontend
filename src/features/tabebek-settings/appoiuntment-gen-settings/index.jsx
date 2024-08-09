@@ -17,6 +17,8 @@ import { useDispatch } from 'react-redux';
 // import { handleApptFormType } from './config/ApptSettingSlice';
 import ResponsiveLayout from 'src/components/ui/SubModuleLayout/ResponsiveLayout';
 import AppointmentStatusMain from './appointment-status';
+import ServiceTypeMain from './service-type';
+import AppointmentTypeMain from './appointment-type';
 
 const MenuList = [
   {
@@ -67,7 +69,7 @@ const AppointmentGenSettingsMain = () => {
   };
   const tabs = [
     {
-      label: 'Service Type',
+      label: 'Appointment Status',
       content: <AppointmentStatusMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
@@ -75,20 +77,18 @@ const AppointmentGenSettingsMain = () => {
     },
     {
       label: 'Appointment Type',
-      content: <div>Settings Content</div>,
+      content: <AppointmentTypeMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
     },
-    // {
-    //   label: 'Service Type',
-    //   content: <div>Profile Content</div>,
-    //   handleTabChange: (e, index) => {
-    //     setTabIndex(index);
-    //   },
-    // },
-
-    // Add more tabs as needed
+    {
+      label: 'Service Type',
+      content: <ServiceTypeMain />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
   ];
 
   return (
