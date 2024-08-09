@@ -45,7 +45,8 @@ const ResponsiveLayout = ({ tabs, tabIndex, setTabIndex }) => {
                   borderLeft: '5px solid transparent', // Default state: transparent left border
                 },
                 '& .Mui-selected': {
-                  borderLeft: '0.125rem solid !important',
+                  borderLeft: '0.1875rem solid !important',
+                  borderRadius: '5px',
                 },
               }}
             >

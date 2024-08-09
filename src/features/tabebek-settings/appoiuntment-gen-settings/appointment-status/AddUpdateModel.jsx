@@ -27,7 +27,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
     if (updateData) {
       setValue('name', updateData.name);
       setValue('status', updateData.status);
-      setValue('color', updateData.color);
+      setValue('color', updateData.colour);
     }
   }, [updateData]);
 
@@ -57,7 +57,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
         setOpen(false);
         setUpdateData(null);
       }}
-      title="Add Appointment Status"
+      title={`${updateData ? 'Update' : 'Add'} Appointment Status`}
       size="sm"
     >
       <Grid

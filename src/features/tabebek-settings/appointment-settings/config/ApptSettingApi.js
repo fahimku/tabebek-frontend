@@ -69,7 +69,7 @@ export const PositionAppointmentSettings = createAsyncThunk(
 export const ViewAppointmentSettings = createAsyncThunk(
   'apptsettings/ViewAppointmentSettings',
   async (id) =>
-    await AsyncInstance.get(`delete-reminder-template/${id}`)
+    await AsyncInstance.get(`view-appointment-settings/${id}`)
       .then((response) => response)
       .catch((error) => error.response)
 );

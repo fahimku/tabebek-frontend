@@ -44,7 +44,12 @@ import { accountTableStyle } from 'src/features/accounts/styles';
 import MuiDialog from 'src/components/form/MuiDialog';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import { position } from 'stylis';
-import { AppointmentSettings } from '../../appointment-settings/config/ApptSettingApi';
+import {
+  AppointmentSettings,
+  PositionAppointmentSettings,
+  ViewAppointmentSettings,
+} from '../../appointment-settings/config/ApptSettingApi';
+import { useForceUpdate } from 'src/components/ui/CustomTableColumnsDialog';
 
 const AppointmentStatusMain = ({ setIsDraft }) => {
   const dispatch = useDispatch();
@@ -55,15 +60,15 @@ const AppointmentStatusMain = ({ setIsDraft }) => {
       status: '',
     },
   });
-  const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
-  const { userData } = useSelector((state) => state.AuthSlice);
 
   const [list, setList] = useState([]);
   const [updateData, setUpdateData] = useState(null);
 
   const [displayData, setDisplayData] = useState([]);
+  const [hitApi, setHitApi] = useState(false);
   const [open, setOpen] = useState(false);
   const [openClmn, setOpenClmn] = useState(false);
+  const [clmn, setClmn] = useState(0);
 
   const fetchList = () => {
     dispatch(
@@ -89,19 +94,16 @@ const AppointmentStatusMain = ({ setIsDraft }) => {
 
   const handleFilter = useCallback(
     (data) => {
+      console.log('data', data);
       const newArr = list?.filter((item) => {
+        // Check if the status matches
+        const isStatus = (data?.status === 'Active') === item.status;
+
+        // Check if the name matches the search query
         const isSearchDesc =
-          !data?.search ||
-          (item[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description'] &&
-            item[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description']
-              .toString()
-              .toLowerCase()
-              .includes(data?.search.toString().toLowerCase())) ||
-          (item?.code && item?.code.toString().toLowerCase().includes(data?.search.toString().toLowerCase()));
+          !data?.search || item['name'].toString().toLowerCase().includes(data.search.toString().toLowerCase());
 
-        const isStatus = !data?.status?.status || (item?.status && item?.status === data?.status?.status);
-
-        return isSearchDesc && isStatus;
+        return !data?.status ? isSearchDesc : isSearchDesc && isStatus;
       });
 
       setDisplayData(newArr);
@@ -150,10 +152,10 @@ const AppointmentStatusMain = ({ setIsDraft }) => {
     const obj = JSON.parse(localStorage.getItem('appointmentsSettings'));
     obj[val] = !obj[val];
     localStorage.setItem('appointmentsSettings', JSON.stringify(obj));
-    forceUpdate();
-    if (handleColumn) {
-      handleColumn();
-    }
+    setClmn(clmn + 1);
+    // if (handleColumn) {
+    //   handleColumn();
+    // }
   };
   const handleDragEnd = (result) => {
     if (!result.destination) {
@@ -163,19 +165,20 @@ const AppointmentStatusMain = ({ setIsDraft }) => {
     const reorderedList = Array.from(displayData);
     const [movedItem] = reorderedList.splice(result.source.index, 1);
     reorderedList.splice(result.destination.index, 0, movedItem);
-
     setDisplayData(reorderedList);
-    // dispatch(
-    //   PositionAppointmentSettings(
-    //     reorderedList.map((v) => {
-    //       return { id: v.id, position: v.position };
-    //     })
-    //   )
-    // ).unwrap.then(({ data }) => {
-    //   if (data.success) {
-    //   }
-    // });
+    setHitApi(true);
   };
+  useEffect(() => {
+    if (hitApi) {
+      dispatch(
+        PositionAppointmentSettings({
+          positions: displayData.map((v, index) => {
+            return { id: v.id, positions: index };
+          }),
+        })
+      );
+    }
+  }, [handleDragEnd]);
 
   if (!localStorage.getItem('appointmentsSettings')) {
     localStorage.setItem(
@@ -187,12 +190,21 @@ const AppointmentStatusMain = ({ setIsDraft }) => {
       })
     );
   }
+  const handleEdit = (id) => {
+    setOpen(true);
+    dispatch(ViewAppointmentSettings(id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          setUpdateData(data.data);
+        }
+      });
+  };
   return (
     <>
       <Box>
         <TitleWrapper>
-          {/* <HeadTitle>{t('Appointments Status')}</HeadTitle> */}
-          <HeadTitle>{t('Service Type')}</HeadTitle>
+          <HeadTitle>{t('Appointments Status')}</HeadTitle>
           <Wrapper>
             <MuiSubmitBtn
               text="new"
@@ -209,137 +221,156 @@ const AppointmentStatusMain = ({ setIsDraft }) => {
         </TitleWrapper>
       </Box>
       {filters}
-      <Paper sx={accountTableStyle}>
-        <TableContainer sx={{ maxHeight: 440, py: 1 }} size="small">
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>No</TableCell>
-                {isShowColumn('name') && <TableCell style={{ width: '20rem', padding: '0' }}>Name</TableCell>}
-                {isShowColumn('color') && <TableCell style={{ width: '6.25rem', padding: '0' }}>Color</TableCell>}
-                {isShowColumn('status') && <TableCell style={{ width: '8.75rem', padding: '0' }}>Status</TableCell>}
+      {clmn !== -1 && (
+        <Paper sx={accountTableStyle}>
+          <TableContainer sx={{ maxHeight: 440, py: 1 }} size="small">
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell>No</TableCell>
+                  {isShowColumn('name') && <TableCell style={{ width: '20rem', padding: '0' }}>Name</TableCell>}
+                  {isShowColumn('color') && <TableCell style={{ width: '6.25rem', padding: '0' }}>Color</TableCell>}
+                  {isShowColumn('status') && <TableCell style={{ width: '8.75rem', padding: '0' }}>Status</TableCell>}
 
-                <TableCell align="center" width={20}>
-                  <IconButton
-                    onClick={() => {
-                      setOpenClmn(!openClmn);
-                    }}
-                  >
-                    <SettingsIcon />
-                  </IconButton>
-                </TableCell>
-              </TableRow>
-            </TableHead>
+                  <TableCell align="center" width={20}>
+                    <IconButton
+                      onClick={() => {
+                        setOpenClmn(!openClmn);
+                      }}
+                    >
+                      <SettingsIcon />
+                    </IconButton>
+                  </TableCell>
+                </TableRow>
+              </TableHead>
 
-            <DragDropContext onDragEnd={handleDragEnd}>
-              <Droppable droppableId="rows">
-                {(provided) => (
-                  <TableBody ref={provided.innerRef} {...provided.droppableProps}>
-                    {displayData &&
-                      displayData.length > 0 &&
-                      displayData.map((row, index) => (
-                        <Draggable key={index} draggableId={index.toString()} index={index}>
-                          {(provided) => (
-                            <TableRow
-                              key={index}
-                              hover
-                              ref={provided.innerRef}
-                              {...provided.draggableProps}
-                              {...provided.dragHandleProps}
-                            >
-                              <TableCell
-                                style={{
-                                  border: '0.0625rem solid rgb(231, 231, 231)',
-                                  padding: '0',
-                                }}
-                                width={80}
-                                sx={{ fontWeight: 'bold' }}
-                                align="center"
-                              >
-                                <Box
-                                  sx={{
-                                    display: 'flex',
-                                    height: '3rem',
-                                    width: '100%',
-                                    justifyContent: 'space-around ',
-                                    alignItems: 'center',
-                                  }}
-                                >
-                                  <IconButton
-                                    sx={{
-                                      height: '100%',
-                                      p: '0',
-                                      '&:hover': {
-                                        background: 'none',
-                                        color: '#000 !important',
-                                      },
-                                    }}
+              <DragDropContext onDragEnd={handleDragEnd}>
+                <Droppable droppableId="rows">
+                  {(provided) => (
+                    <TableBody ref={provided.innerRef} {...provided.droppableProps}>
+                      {displayData.length > 0 ? (
+                        <>
+                          {displayData &&
+                            displayData.length > 0 &&
+                            displayData.map((row, index) => (
+                              <Draggable key={index} draggableId={index.toString()} index={index}>
+                                {(provided) => (
+                                  <TableRow
+                                    key={index}
+                                    hover
+                                    ref={provided.innerRef}
+                                    {...provided.draggableProps}
+                                    {...provided.dragHandleProps}
                                   >
-                                    <DragIndicatorIcon fontSize="small" />
-                                  </IconButton>
-                                  <Box sx={{ mr: '.25rem' }}>{index + 1}</Box>
-                                </Box>
-                              </TableCell>
-                              {isShowColumn('name') && (
-                                <TableCell
-                                  style={{
-                                    width: '20rem',
-                                    padding: '.25em',
-                                  }}
-                                >
-                                  {row.name}
-                                </TableCell>
-                              )}
-                              {isShowColumn('color') && (
-                                <TableCell
-                                  style={{
-                                    width: '12.5rem',
-                                    padding: '.25em',
-                                  }}
-                                >
-                                  <Box
-                                    sx={{
-                                      width: '0.75rem',
-                                      height: '0.75rem',
-                                      borderRadius: '0.125rem',
-                                      bgcolor: row.colour,
-                                    }}
-                                  ></Box>
-                                </TableCell>
-                              )}
-                              {isShowColumn('status') && (
-                                <TableCell
-                                  style={{
-                                    width: '12.5rem',
-                                    padding: '.25em',
-                                  }}
-                                >
-                                  {row.status ? 'Yes' : 'No'}
-                                </TableCell>
-                              )}
+                                    <TableCell
+                                      style={{
+                                        border: '0.0625rem solid rgb(231, 231, 231)',
+                                        padding: '0',
+                                      }}
+                                      width={80}
+                                      sx={{ fontWeight: 'bold' }}
+                                      align="center"
+                                    >
+                                      <Box
+                                        sx={{
+                                          display: 'flex',
+                                          height: '3rem',
+                                          width: '100%',
+                                          justifyContent: 'space-around ',
+                                          alignItems: 'center',
+                                        }}
+                                      >
+                                        <IconButton
+                                          sx={{
+                                            height: '100%',
+                                            p: '0',
+                                            '&:hover': {
+                                              background: 'none',
+                                              color: '#000 !important',
+                                            },
+                                          }}
+                                        >
+                                          <DragIndicatorIcon fontSize="small" />
+                                        </IconButton>
+                                        <Box sx={{ mr: '.25rem' }}>{index + 1}</Box>
+                                      </Box>
+                                    </TableCell>
+                                    {isShowColumn('name') && (
+                                      <TableCell
+                                        style={{
+                                          width: '20rem',
+                                          paddingY: '.25em',
+                                          paddingX: '1em',
+                                          border: '0.0625rem solid rgb(231, 231, 231)',
+                                        }}
+                                      >
+                                        {row.name}
+                                      </TableCell>
+                                    )}
+                                    {isShowColumn('color') && (
+                                      <TableCell
+                                        style={{
+                                          width: '12.5rem',
+                                          paddingY: '.25em',
+                                          paddingX: '1em',
+                                          border: '0.0625rem solid rgb(231, 231, 231)',
+                                        }}
+                                      >
+                                        <Box
+                                          sx={{
+                                            width: '0.75rem',
+                                            height: '0.75rem',
+                                            borderRadius: '0.125rem',
+                                            bgcolor: row.colour,
+                                          }}
+                                        ></Box>
+                                      </TableCell>
+                                    )}
+                                    {isShowColumn('status') && (
+                                      <TableCell
+                                        style={{
+                                          width: '12.5rem',
+                                          paddingY: '.25em',
+                                          paddingX: '1em',
+                                          border: '0.0625rem solid rgb(231, 231, 231)',
+                                        }}
+                                      >
+                                        {row.status ? 'Yes' : 'No'}
+                                      </TableCell>
+                                    )}
 
-                              <TableCell
-                                align="center"
-                                style={{ border: '0.0625rem solid rgb(231, 231, 231)' }}
-                                width={20}
-                              >
-                                <IconButton onClick={() => handleRemoveRow(index)}>
-                                  <EditIcon fontSize="small" />
-                                </IconButton>
-                              </TableCell>
-                              {/* Render your table cells as before */}
-                            </TableRow>
-                          )}
-                        </Draggable>
-                      ))}
-                    {provided.placeholder}
-                  </TableBody>
-                )}
-              </Droppable>
-            </DragDropContext>
-          </Table>
-        </TableContainer>
-      </Paper>
+                                    <TableCell
+                                      align="center"
+                                      style={{ border: '0.0625rem solid rgb(231, 231, 231)' }}
+                                      width={20}
+                                    >
+                                      <IconButton onClick={() => handleEdit(row?.id)}>
+                                        <EditIcon fontSize="small" />
+                                      </IconButton>
+                                    </TableCell>
+                                    {/* Render your table cells as before */}
+                                  </TableRow>
+                                )}
+                              </Draggable>
+                            ))}
+                          {provided.placeholder}
+                        </>
+                      ) : (
+                        <TableRow>
+                          {' '}
+                          <TableCell colSpan={5}>
+                            <Typography sx={{ textAlign: 'center' }}> There are no record to display </Typography>
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </TableBody>
+                  )}
+                </Droppable>
+              </DragDropContext>
+            </Table>
+          </TableContainer>
+        </Paper>
+      )}
       {open && <AddUpdateModel {...{ open, setOpen, updateData, setUpdateData, fetchList }} />}
       {openClmn && (
         <MuiDialog
@@ -351,20 +382,30 @@ const AppointmentStatusMain = ({ setIsDraft }) => {
           size="xs"
         >
           <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-            <Typography>Month</Typography>
+            <Typography>Name</Typography>
             <Checkbox
-              checked={isShowColumn('month')}
+              disabled
+              checked={isShowColumn('name')}
               onChange={() => {
-                hideShowTableColumns('month');
+                hideShowTableColumns('name');
               }}
             />
           </Box>
           <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-            <Typography>Percentage Allocation</Typography>
+            <Typography>Color</Typography>
             <Checkbox
-              checked={isShowColumn('percentageAllocation')}
+              checked={isShowColumn('color')}
               onChange={() => {
-                hideShowTableColumns('percentageAllocation');
+                hideShowTableColumns('color');
+              }}
+            />
+          </Box>
+          <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+            <Typography>Status</Typography>
+            <Checkbox
+              checked={isShowColumn('status')}
+              onChange={() => {
+                hideShowTableColumns('status');
               }}
             />
           </Box>
