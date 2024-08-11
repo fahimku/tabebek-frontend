@@ -166,7 +166,7 @@ export default function ConsentFormPdf({ invoice }) {
 
             {/* <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Nationality / <Text style={styles.titleArabic1}>جنسية</Text>
+                Nationality / <Text style={styles.titleArabic1}>الجنسية</Text>
               </Text>
               <Text style={styles.subTitle}>{`${invoice?.patient_information?.phone}` || '-'}</Text>
             </View> */}
@@ -175,7 +175,7 @@ export default function ConsentFormPdf({ invoice }) {
           <View style={[styles.col3, { marginTop: 20 }]}>
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Phone / <Text style={styles.titleArabic1}>جنسية</Text>
+                Phone / <Text style={styles.titleArabic1}>الجنسية</Text>
               </Text>
               <Text style={styles.subTitle}>{`${invoice?.patient_information?.phone}` || '-'}</Text>
             </View>

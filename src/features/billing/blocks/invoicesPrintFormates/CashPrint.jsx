@@ -174,7 +174,7 @@ export default function CashPrint({ invoice }) {
         <View style={[styles.gridContainer, styles.mb40]}>
           <View style={{ alignItems: 'right', flexDirection: 'column' }}>
             <Text style={[styles.headEng, { lineHeight: 1.2 }]}>Simplified Tax Invoice</Text>
-            <Text style={styles.headArabic}>فاتورة ضريبيةالمبسطة</Text>
+            <Text style={styles.headArabic}>فاتورة ضريبية مبسطة</Text>
           </View>
           <Image source={invoice?.business_unit_image} style={{ height: 70 }} alt="sdfsdg" />
         </View>
@@ -183,7 +183,7 @@ export default function CashPrint({ invoice }) {
             <Text style={[styles.titleEng, { marginTop: -5 }]}>Patient Details:</Text>
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Name / <Text style={styles.titleArabic1}>اسم </Text>
+                Name / <Text style={styles.titleArabic1}>الاسم </Text>
               </Text>
               <Text
                 style={styles.titleArabic1}
@@ -201,7 +201,7 @@ export default function CashPrint({ invoice }) {
 
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Nationality / <Text style={styles.titleArabic1}>جنسية</Text>
+                Nationality / <Text style={styles.titleArabic1}>الجنسية</Text>
               </Text>
               <Text style={styles.titleArabic1}>{`${invoice?.patient_information?.name || '-'}`}</Text>
             </View>
@@ -239,7 +239,7 @@ export default function CashPrint({ invoice }) {
 
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Doctor Name / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
+                Specialist / Doctor Name / <Text style={styles.titleArabic1}>اسم الأخصائي / الدكتور</Text>
               </Text>
               <Text style={styles.titleArabic1}>{`${invoice?.invoice_information?.practitioner_info || '-'}`}</Text>
             </View>
@@ -252,7 +252,7 @@ export default function CashPrint({ invoice }) {
             <Text style={styles.titleArabic1}>{`${buInfo?.tax_number}` || '-'}</Text>
             <View style={[{ marginTop: 20 }]}>
               <Text style={styles.titleEng}>
-                Total due. / <Text style={styles.titleArabic1}>رقم اﻻﺟﻤﺎﻟﻲ اﻟﻤﺴﺘﺤﻖ </Text>
+                Total due. / <Text style={styles.titleArabic1}>المبلغ اﻻﺟﻤﺎﻟﻲ اﻟﻤﺴﺘﺤﻖ </Text>
               </Text>
 
               <Text style={[styles.headEng, { marginTop: 2 }]}>
@@ -279,11 +279,11 @@ export default function CashPrint({ invoice }) {
               </View>
               <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>price</Text>
-                <Text style={styles.titleArabic1}> السعر الواحده</Text>
+                <Text style={styles.titleArabic1}> سعر الجلسة</Text>
               </View>
               <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>Gross</Text>
-                <Text style={styles.titleArabic1}> الإجمالي القيمة</Text>
+                <Text style={styles.titleArabic1}> القيمة الاجمالية</Text>
               </View>
 
               <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
@@ -547,7 +547,7 @@ export default function CashPrint({ invoice }) {
                       <View style={styles.tableCell_3} />
                       <View style={styles.tableCell_2}>
                         <Text style={[styles.lowerTitle]}>
-                          Payment Mode / <Text style={styles.titleArabic1}>طريقه الدفع أ ولا</Text>
+                          Payment Mode / <Text style={styles.titleArabic1}>طريقة الدفع</Text>
                         </Text>
                       </View>
                       <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
@@ -558,7 +558,7 @@ export default function CashPrint({ invoice }) {
                       <View style={styles.tableCell_3} />
                       <View style={styles.tableCell_2}>
                         <Text style={[styles.lowerTitle]}>
-                          Amount / <Text style={styles.titleArabic1}>طريقه الدفع المبلغ</Text>
+                          Amount / <Text style={styles.titleArabic1}>الإجمالي</Text>
                         </Text>
                       </View>
                       <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>

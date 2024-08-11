@@ -1052,7 +1052,7 @@ const AddUpdateBulkAppointmentModal = ({ selectedItem, value }) => {
               }}
             >
               <ListItem>- Speciality</ListItem>
-              <ListItem>- Doctor Name</ListItem>
+              <ListItem>- Specialist / Doctor Name</ListItem>
               <ListItem>- No. of Sessions</ListItem>
               <ListItem>- Days & Time</ListItem>
             </List>

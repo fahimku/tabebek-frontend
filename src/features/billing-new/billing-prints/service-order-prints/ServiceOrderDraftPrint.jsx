@@ -18,7 +18,7 @@ const SingleSODraft = ({ printObj, footerTotalObj }) => {
             <View style={printstyles.col3}>
               <View style={printstyles.mtb3}>
                 <Text style={printstyles.titleEng1}>
-                  Practitioner / <Text style={printstyles.titleArabic1}>اسم الطبيب </Text>
+                  Practitioner / <Text style={printstyles.titleArabic1}>اسم الأخصائي / الدكتور </Text>
                 </Text>
                 <Text style={printstyles.titleArabic1}>{docItem?.staff_information?.name || ''}</Text>
               </View>
@@ -213,7 +213,7 @@ const MultiSODraft = ({ printObj, footerTotalObj }) => {
               <View style={printstyles.col3}>
                 <View style={printstyles.mtb3}>
                   <Text style={printstyles.titleEng1}>
-                    Practitioner / <Text style={printstyles.titleArabic1}>اسم الطبيب </Text>
+                    Practitioner / <Text style={printstyles.titleArabic1}>اسم الأخصائي / الدكتور </Text>
                   </Text>
                   <Text style={printstyles.titleArabic1}>{multiItems?.staff_id?.name || ''}</Text>
                 </View>
@@ -439,7 +439,7 @@ export default function ServiceOrderDraftPrint({ printObj, footerTotalObj, print
 
             <View style={printstyles.mtb3}>
               <Text style={printstyles.titleEng1}>
-                Nationality / <Text style={printstyles.titleArabic1}>جنسية</Text>
+                Nationality / <Text style={printstyles.titleArabic1}>الجنسية</Text>
               </Text>
               <Text style={printstyles.titleArabic1}>{`${
                 printObj?.patient_information?.country_information?.name || '-'

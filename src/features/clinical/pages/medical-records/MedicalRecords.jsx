@@ -219,7 +219,7 @@ const MedicalRecords = () => {
 export default MedicalRecords;
 const tableHead = [
   'Date',
-  'Doctor Name',
+  'Specialist / Doctor Name',
   'Chief Complaint',
   'Temperature',
   'BP sys/Dia',

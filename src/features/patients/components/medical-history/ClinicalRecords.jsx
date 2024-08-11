@@ -193,7 +193,7 @@ const ClinicalRecords = () => {
       ),
     },
     {
-      name: 'Doctor Name',
+      name: 'Specialist / Doctor Name',
       sortable: false,
       selector: (row) => row?.doctor_name || '-',
       cell: (row) => <CustomTableCell value={row?.doctor_name} />,
@@ -680,7 +680,7 @@ const ClinicalRecords = () => {
 export default ClinicalRecords;
 const tableHead = [
   'Date',
-  'Doctor Name',
+  'Specialist / Doctor Name',
   'Chief Complaint',
   'Temperature',
   'BP sys/Dia',

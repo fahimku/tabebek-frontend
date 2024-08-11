@@ -48,7 +48,7 @@ const tableHead = [
   "date",
   "approval no.",
   "patient name",
-  "doctor name",
+  "Specialist / Doctor Name",
   "insurance company",
   "view form",
   "status",

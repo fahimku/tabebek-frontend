@@ -300,7 +300,7 @@ export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
                 <Text style={[styles.titleEng, { marginTop: -5 }]}>Patient Details:</Text>
                 <View style={styles.mtb3}>
                   <Text style={styles.titleEng1}>
-                    Name / <Text style={styles.titleArabic1}>اسم </Text>
+                    Name / <Text style={styles.titleArabic1}>الاسم </Text>
                   </Text>
                   <Text style={styles.titleArabic1}>
                     {`${invoice?.patient_information.first_name || ''} ${invoice?.patient_information.middle_name || ''} ${
@@ -318,7 +318,7 @@ export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
 
                 <View style={styles.mtb3}>
                   <Text style={styles.titleEng1}>
-                    Nationality / <Text style={styles.titleArabic1}>جنسية</Text>
+                    Nationality / <Text style={styles.titleArabic1}>الجنسية</Text>
                   </Text>
                   <Text style={styles.titleArabic1}>{`${
                     invoice?.patient_information?.country_information?.name || '-'
@@ -333,7 +333,7 @@ export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
                 </View>
                 <View style={styles.mtb3}>
                   <Text style={styles.titleEng1}>
-                    Patient Type / <Text style={styles.titleArabic1}>نوع المريض</Text>
+                    Bill Type / <Text style={styles.titleArabic1}>نوع الفاتورة</Text>
                   </Text>
                   <Text style={styles.titleArabic1}>{`${invoice?.patient_type || '-'}`}</Text>
                 </View>
@@ -341,7 +341,7 @@ export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
               <View style={[styles.col3, { marginTop: 20 }]}>
                 <View style={styles.mtb3}>
                   <Text style={styles.titleEng1}>
-                    Doctor Name / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
+                    Specialist / Doctor Name / <Text style={styles.titleArabic1}>اسم الأخصائي / الدكتور</Text>
                   </Text>
                   <Text style={styles.titleArabic1}>{`${invoice?.staff_id?.name || '-'}`}</Text>
                 </View>
@@ -353,7 +353,7 @@ export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
                 </View>
                 <View style={styles.mtb3}>
                   <Text style={styles.titleEng1}>
-                    Speciality / <Text style={styles.titleArabic1}>تخصص </Text>
+                    Speciality / <Text style={styles.titleArabic1}>التخصص </Text>
                   </Text>
                   <Text style={styles.titleArabic1}>{invoice?.speciality_information?.speciality_name || '-'}</Text>
                 </View>
@@ -379,7 +379,7 @@ export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
                 <Text style={[styles.titleEng, { marginTop: 0 }]}>Appointment Details:</Text>
                 <View style={styles.mtb3}>
                   <Text style={styles.titleEng1}>
-                    Appointment Status / <Text style={styles.titleArabic1}>حالة التعيين </Text>
+                    Appointment Status / <Text style={styles.titleArabic1}>حالة الموعد </Text>
                   </Text>
                   <Text style={styles.titleArabic1}>{`${invoice?.appointment_status || ''}`}</Text>
                 </View>
@@ -448,11 +448,11 @@ export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
                       </View>
                       <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
                         <Text style={styles.subtitle2}>price</Text>
-                        <Text style={styles.titleArabic1}> السعر الواحده</Text>
+                        <Text style={styles.titleArabic1}> سعر الجلسة</Text>
                       </View>
                       <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
                         <Text style={styles.subtitle2}>Gross</Text>
-                        <Text style={styles.titleArabic1}> الإجمالي القيمة</Text>
+                        <Text style={styles.titleArabic1}> القيمة الاجمالية</Text>
                       </View>
 
                       <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>

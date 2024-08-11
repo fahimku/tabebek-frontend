@@ -320,7 +320,7 @@ export default function PatientMultiApptPrint({ invoice, tableData, SingleAptCli
 
               <View style={styles.mtb3}>
                 <Text style={styles.titleEng1}>
-                  Nationality / <Text style={styles.titleArabic1}>جنسية</Text>
+                  Nationality / <Text style={styles.titleArabic1}>الجنسية</Text>
                 </Text>
                 <Text style={styles.titleArabic1}>{`${pInfo?.patient_information?.cpountry_name || '-'}`}</Text>
               </View>
