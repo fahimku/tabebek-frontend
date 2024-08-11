@@ -353,7 +353,7 @@ const billTypeList = ['Credit', 'Insurance'];
 //   'patient name',
 //   'Approval no.',
 //   'company',
-//   'doctor name',
+//   'Specialist / Doctor Name',
 //   'new amt',
 //   'vat amt',
 //   'action',

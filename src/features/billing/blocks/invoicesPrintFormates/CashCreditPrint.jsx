@@ -203,7 +203,7 @@ export default function CashCreditPrint({ invoice }) {
 
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Nationality / <Text style={styles.titleArabic1}>جنسية</Text>
+                Nationality / <Text style={styles.titleArabic1}>الجنسية</Text>
               </Text>
               <Text style={styles.titleArabic1}>{`${invoice?.patient_information?.name || '-'}`}</Text>
             </View>
@@ -223,7 +223,7 @@ export default function CashCreditPrint({ invoice }) {
             </View>
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Doctor Name / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
+                Specialist / Doctor Name / <Text style={styles.titleArabic1}>اسم الأخصائي / الدكتور</Text>
               </Text>
               <Text style={styles.titleArabic1}>{`${invoice?.invoice_information?.practitioner_info || '-'}`}</Text>
             </View>

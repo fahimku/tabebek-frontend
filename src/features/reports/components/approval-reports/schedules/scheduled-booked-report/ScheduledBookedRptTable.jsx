@@ -11,7 +11,7 @@ import {
 const ScheduledBookedRptTable = ({ tableData, filters, loading }) => {
   const tableColums = [
     {
-      name: 'Doctor Name',
+      name: 'Specialist / Doctor Name',
       sortable: false,
       omit: false,
       selector: (row) => (

@@ -64,7 +64,7 @@ const CaseSummary = () => {
 export default CaseSummary;
 const tableHead = [
   "Date",
-  "Doctor Name",
+  "Specialist / Doctor Name",
   "Chief Complaint",
   "Temperature",
   "BP sys/Dia",

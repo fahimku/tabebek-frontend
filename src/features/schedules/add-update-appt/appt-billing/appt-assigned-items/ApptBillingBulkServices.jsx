@@ -31,21 +31,31 @@ const ApptBillingBulkServices = ({ billType }) => {
 
   useEffect(() => {
     if (isConfirm) {
-      dispatch(DeleteApptAttachedItem(actionId?.apptSID))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-         
-      dispatch(
-        handleApptBulkServices({
-          check: 'bulkRemove',
-          index: actionId?.index,
-        })
-      );
-    }
-    setIsConfirm(false);
-    setOpenDelete(false);
-      });
+      if (actionId?.apptSID) {
+        dispatch(DeleteApptAttachedItem(actionId?.apptSID))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              dispatch(
+                handleApptBulkServices({
+                  check: 'bulkRemove',
+                  index: actionId?.index,
+                })
+              );
+            }
+            setIsConfirm(false);
+            setOpenDelete(false);
+          });
+      } else {
+        dispatch(
+          handleApptBulkServices({
+            check: 'bulkRemove',
+            index: actionId?.index,
+          })
+        );
+        setIsConfirm(false);
+        setOpenDelete(false);
+      }
     }
   }, [isConfirm]);
 
@@ -113,8 +123,8 @@ const ApptBillingBulkServices = ({ billType }) => {
           disabled={viewOnly || Number(row?.credit_note_qty) > 0}
           onClick={() => {
             setActionId({
-              apptSID: row?.appt_service_id ,
-              index
+              apptSID: row?.appt_service_id,
+              index,
             });
             setOpenDelete(true);
           }}

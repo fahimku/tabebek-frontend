@@ -71,7 +71,7 @@ const BupaRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCha
       selector: (row) => getDateFormate(new Date(row?.invoice_date)) || '-',
     },
     {
-      name: 'DOCTOR NAME',
+      name: 'Specialist / Doctor Name',
       sortable: false,
       omit: false,
       selector: (row) => row?.invoice_information?.practitioner_info || '-',

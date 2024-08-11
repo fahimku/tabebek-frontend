@@ -42,7 +42,7 @@ const InsuranceSalesRptTable = ({ tableData, filters, loading, totalRows, handle
       selector: (row) => row?.patient_information?.country_name || '-',
     },
     {
-      name: 'Doctor Name',
+      name: 'Specialist / Doctor Name',
       sortable: false,
       omit: false,
       selector: (row) => row?.invoice_log_information?.practitioner_info || '-',

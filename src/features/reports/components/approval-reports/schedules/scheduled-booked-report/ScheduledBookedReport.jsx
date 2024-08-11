@@ -338,7 +338,7 @@ const ScheduledBookedReport = () => {
 export default ScheduledBookedReport;
 
 const Titles = [
-  'Doctor Name',
+  'Specialist / Doctor Name',
   'Scheduled hours',
   'Booked Hours',
   'Booked(%)',

@@ -45,7 +45,7 @@ const CashSalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRo
       selector: (row) => row?.patient_information?.country_name || '-',
     },
     {
-      name: 'Doctor Name',
+      name: 'Specialist / Doctor Name',
       sortable: false,
       omit: false,
       selector: (row) => row?.staff_information?.name || '-',

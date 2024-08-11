@@ -402,7 +402,7 @@ export default function ReceiptPrint({ invoice }) {
 
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Nationality / <Text style={styles.titleArabic1}>جنسية</Text>
+                Nationality / <Text style={styles.titleArabic1}>الجنسية</Text>
               </Text>
               <Text style={styles.titleArabic1}>{`${invoice?.patient_information?.name || '-'}`}</Text>
             </View>
@@ -458,7 +458,7 @@ export default function ReceiptPrint({ invoice }) {
               <View style={styles.tableCell_3} />
               <View style={styles.tableCell_5}>
                 <Text style={[styles.lowerTitle]}>
-                  Total Paid Amount / <Text style={styles.titleArabic1}>الصافي المبلغ الدفع</Text>
+                  Total Paid Amount / <Text style={styles.titleArabic1}>المبلغ الإجمالي المدفوع</Text>
                 </Text>
               </View>
               <View style={[styles.tableCell_1, styles.alignRight, styles.lowerTitle]}>
@@ -470,7 +470,7 @@ export default function ReceiptPrint({ invoice }) {
               <View style={styles.tableCell_3} />
               <View style={styles.tableCell_5}>
                 <Text style={[styles.lowerTitle]}>
-                  Total Use Credit / <Text style={styles.titleArabic1}>الصافي الرصيد الدائن </Text>
+                  Total Use Credit / <Text style={styles.titleArabic1}>إجمالي الرصيد المستخدم </Text>
                 </Text>
               </View>
               <View style={[styles.tableCell_1, styles.alignRight, styles.lowerTitle]}>
@@ -482,7 +482,7 @@ export default function ReceiptPrint({ invoice }) {
               <View style={styles.tableCell_3} />
               <View style={styles.tableCell_5}>
                 <Text style={[styles.lowerTitle]}>
-                  Net Receipt / <Text style={styles.titleArabic1}>الصافي المبلغ المستلم</Text>
+                  Net Receipt / <Text style={styles.titleArabic1}>المبلغ المستلم</Text>
                 </Text>
               </View>
               <View style={[styles.tableCell_1, styles.alignRight, styles.lowerTitle]}>
@@ -499,7 +499,7 @@ export default function ReceiptPrint({ invoice }) {
                     <View style={styles.tableCell_3} />
                     <View style={styles.tableCell_5}>
                       <Text style={[styles.lowerTitle]}>
-                        Payment Mode / <Text style={styles.titleArabic1}>طريقه الدفع أ ولا</Text>
+                        Payment Mode / <Text style={styles.titleArabic1}>طريقة الدفع</Text>
                       </Text>
                     </View>
                     <View style={[styles.tableCell_1, styles.alignRight, styles.lowerTitle]}>
@@ -510,7 +510,7 @@ export default function ReceiptPrint({ invoice }) {
                     <View style={styles.tableCell_3} />
                     <View style={styles.tableCell_5}>
                       <Text style={[styles.lowerTitle]}>
-                        Amount / <Text style={styles.titleArabic1}>طريقه الدفع المبلغ</Text>
+                        Amount / <Text style={styles.titleArabic1}>الإجمالي</Text>
                       </Text>
                     </View>
                     <View style={[styles.tableCell_1, styles.alignRight, styles.lowerTitle]}>

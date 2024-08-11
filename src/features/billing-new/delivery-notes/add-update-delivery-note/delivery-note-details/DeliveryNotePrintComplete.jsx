@@ -236,7 +236,7 @@ export default function DeliveryNotePrintComplete({ printObj }) {
 
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Nationality / <Text style={styles.titleArabic1}>جنسية</Text>
+                Nationality / <Text style={styles.titleArabic1}>الجنسية</Text>
               </Text>
               <Text style={styles.titleArabic1}>{`${
                 printObj?.patient_information?.country_information?.name || '-'
@@ -253,13 +253,13 @@ export default function DeliveryNotePrintComplete({ printObj }) {
           <View style={[styles.col3, { marginTop: 20 }]}>
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Customer Name / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
+                Customer Name / <Text style={styles.titleArabic1}>اسم الأخصائي / الدكتور</Text>
               </Text>
               <Text style={styles.titleArabic1}>{`Cash`}</Text>
             </View>
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Date / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
+                Date / <Text style={styles.titleArabic1}>اسم الأخصائي / الدكتور</Text>
               </Text>
               <Text
                 style={styles.titleArabic1}
@@ -267,7 +267,7 @@ export default function DeliveryNotePrintComplete({ printObj }) {
             </View>
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Time / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
+                Time / <Text style={styles.titleArabic1}>اسم الأخصائي / الدكتور</Text>
               </Text>
 
               <Text style={styles.titleArabic1}>{`${printObj?.create_date.split(' ')[1] || '-'}`}</Text>

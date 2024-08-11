@@ -161,7 +161,7 @@ const TcsRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsChan
       selector: (row) => row?.staff_information?.national_id || 'SPECIALIST',
     },
     {
-      name: 'Doctor Name',
+      name: 'Specialist / Doctor Name',
       sortable: false,
       omit: false,
       selector: (row) => (

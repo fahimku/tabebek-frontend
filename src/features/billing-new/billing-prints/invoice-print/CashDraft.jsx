@@ -222,7 +222,7 @@ export default function CashDraft({ invoice }) {
 
             <View style={printstyles.mtb3}>
               <Text style={printstyles.titleEng1}>
-                Nationality / <Text style={printstyles.titleArabic1}>جنسية</Text>
+                Nationality / <Text style={printstyles.titleArabic1}>الجنسية</Text>
               </Text>
               <Text style={printstyles.titleArabic1}>{`${patientInfo?.name || '-'}`}</Text>
             </View>
@@ -251,7 +251,7 @@ export default function CashDraft({ invoice }) {
             </View>
             <View style={printstyles.mtb3}>
               <Text style={printstyles.titleEng1}>
-                Doctor Name / <Text style={printstyles.titleArabic1}>اسم الطبيب</Text>
+                Specialist / Doctor Name / <Text style={printstyles.titleArabic1}>اسم الأخصائي / الدكتور</Text>
               </Text>
               <Text style={printstyles.titleArabic1}>
                 {(invoice?.practitioners &&

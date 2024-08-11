@@ -209,7 +209,7 @@ export default function CreditNotePrint({ invoice, status }) {
 
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Nationality / <Text style={styles.titleArabic1}>جنسية</Text>
+                Nationality / <Text style={styles.titleArabic1}>الجنسية</Text>
               </Text>
               <Text style={styles.subTitle}>{`${patientInfo?.name}` || '-'}</Text>
             </View>
@@ -253,7 +253,7 @@ export default function CreditNotePrint({ invoice, status }) {
 
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Doctor Name / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
+                Specialist / Doctor Name / <Text style={styles.titleArabic1}>اسم الأخصائي / الدكتور</Text>
               </Text>
               <Text style={styles.subTitle}>{`${invoice?.branch_invoice_log?.practitioner_info}` || '-'}</Text>
             </View>

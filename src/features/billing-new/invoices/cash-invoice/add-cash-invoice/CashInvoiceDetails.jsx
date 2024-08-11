@@ -147,6 +147,7 @@ const CashInvoiceDetails = () => {
         check: 'empty',
       })
     );
+    dispatch(handleCashInvoiceStatus(true));
     dispatch(GetServiceOrderInvData(state?.soId))
       .unwrap()
       .then(({ data }) => {
@@ -258,24 +259,24 @@ const CashInvoiceDetails = () => {
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
-                var newArr = [];
-                data?.data?.map((i) => {
-                  const fItem = newObj?.advance_use?.find((j) => j?.from_id == i?.id);
-                  if (fItem) {
-                    newArr.push({
-                      ...i,
-                      settle_id: fItem?.settle_id,
-                      allocate_amount: fItem?.amount,
-                    });
-                  } else {
-                    newArr.push(i);
-                  }
-                });
+                // var newArr = [];
+                // data?.data?.map((i) => {
+                //   const fItem = newObj?.advance_use?.find((j) => j?.from_id == i?.id);
+                //   if (fItem) {
+                //     newArr.push({
+                //       ...i,
+                //       settle_id: fItem?.settle_id,
+                //       allocate_amount: fItem?.amount,
+                //     });
+                //   } else {
+                //     newArr.push(i);
+                //   }
+                // });
 
                 dispatch(
                   handleCIAdvance({
                     check: 'list',
-                    newList: newArr,
+                    newList: data?.data,
                   })
                 );
               }

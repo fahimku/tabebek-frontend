@@ -599,7 +599,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
       var pendingQty = item?.pending_inv_qty ? item?.pending_inv_qty : item?.quantity;
 
       bArr.push({
-        id: singleApptData?.id ? item?.bulk_service_id : item?.id,
+        id: singleApptData?.id ? item?.bulk_service_id || item?.id : item?.id,
         service_order_id: item?.service_order_information?.id || item?.service_order_id || '',
         appt_class_id: item?.service_order_information?.appt_class_id || item?.appt_class_id || '',
         net_qty: item?.service_information?.net_qty || item?.net_qty || '',
