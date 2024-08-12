@@ -173,11 +173,13 @@ const CashSOMultiDetails = ({ control, watch, handleSODraft, handleSOView }) => 
 
     return { billArr, getUniqueOrderArr };
   };
+  console.log({ cashMultiStaffList });
 
   const handleCashMultiSO = (type) => {
     var isBulkService = null;
-    const isEmptySec = cashMultiStaffList?.find((i) => !i?.staff_id?.id);
-    if (isEmptySec) return toast.warn('Please select practitioner.');
+    const isEmptySec = cashMultiStaffList?.find((i) => !i?.staff_id?.id || i?.srAndPkgList?.length === 0);
+    // const isEmptSecItem = cashMultiStaffList?.find((i) => !i?.staff_id?.id);
+    if (isEmptySec) return toast.warn('Please fill section data.');
     // if (type === 'Approved' && singleServiceOrderObj?.appt_class_id && !isCheckedApptQty) {
     //   isBulkService = selectedItemsList?.find(
     //     (i) => i?.inventory_setting_information?.allow_bulk || i?.services?.length > 0

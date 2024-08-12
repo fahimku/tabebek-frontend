@@ -40,6 +40,7 @@ import ClinicalPatientSearch from './utils/ClinicalPatientSearch';
 import { fTimeString } from 'src/utils/formatTime';
 import Groups2Icon from '@mui/icons-material/Groups2';
 import moment from 'moment';
+import { GetApptStatus } from '../schedules/add-update-appt/config/AddUpdateApptApi';
 
 export const checkAptColor = (status) => {
   switch (status) {
@@ -103,6 +104,7 @@ const ClinicalMain = () => {
   const dataFetchedRef = useRef(false);
   const { userData } = useSelector((state) => state.AuthSlice);
   const { aptClinicList, filterObj } = useSelector((state) => state.ClinicalSlice);
+  const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
   const { control, watch, setValue, reset } = useForm({
     defaultValues: {
       staff_id: userData?.id,
@@ -135,6 +137,7 @@ const ClinicalMain = () => {
   useEffect(() => {
     if (dataFetchedRef.current) return;
     dataFetchedRef.current = true;
+    dispatch(GetApptStatus());
     dispatch(GetAptClinic(body));
   }, []);
 
@@ -214,11 +217,11 @@ const ClinicalMain = () => {
     },
   ];
 
-  const handleStatus = (type) => {
+  const handleStatus = (item) => {
     setShow1(null);
     const body1 = {
       id: selectedItem?.id,
-      appointment_status: type,
+      appointment_status: item?.id,
     };
     dispatch(AppointmentStatus(body1))
       .unwrap()
@@ -416,10 +419,10 @@ const ClinicalMain = () => {
                               height: '27px',
                               fontSize: '11px',
                               textTransform: 'capitalize',
-                              color: `${checkAptColor(item?.appointment_status)} !important`,
-                              border: `1px solid ${checkAptColor(item?.appointment_status)} !important`,
+                              color: `${item?.appt_status_information?.colour} !important`,
+                              border: `1px solid ${item?.appt_status_information?.colour} !important`,
                               '&:hover': {
-                                border: `1px solid ${checkAptColor(item?.appointment_status)} !important`,
+                                border: `1px solid ${item?.appt_status_information?.colour} !important`,
                               },
 
                               '& .MuiButton-endIcon>*:nth-of-type(1)': {
@@ -432,7 +435,7 @@ const ClinicalMain = () => {
                             }}
                             endIcon={<KeyboardArrowDownIcon />}
                           >
-                            {item?.appointment_status}
+                            {item?.appt_status_information?.name}
                           </Button>
                           <HtmlTooltip
                             title={
@@ -470,22 +473,30 @@ const ClinicalMain = () => {
         </Grid>
       </Box>
 
-      <DropDown control={show1} setcontrol={setShow1} mtop="1.7rem">
-        {statusArr?.map((item) => (
+      <DropDown control={show1} setcontrol={setShow1} ddWidth="8rem" mtop="1.7rem">
+        {apptStatusList?.map((item) => (
           <MenuItem
             sx={{
               fontSize: '14px !important',
               width: '8rem',
-              color: selectedItem?.appointment_status === item?.title ? '#fff' : '#000',
-              backgroundColor: selectedItem?.appointment_status === item?.title ? item?.bgColor : '',
+              color:
+                selectedItem?.appointment_status === item?.id
+                  ? selectedItem?.appt_status_information?.font_colour
+                  : '#000',
+              backgroundColor:
+                selectedItem?.appointment_status === item?.id ? selectedItem?.appt_status_information?.colour : '',
               '&:hover': {
-                backgroundColor: selectedItem?.appointment_status === item?.title ? item?.bgColor : '',
-                color: selectedItem?.appointment_status === item?.title ? '#fff' : '#000',
+                backgroundColor:
+                  selectedItem?.appointment_status === item?.id ? selectedItem?.appt_status_information?.colour : '',
+                color:
+                  selectedItem?.appointment_status === item?.id
+                    ? selectedItem?.appt_status_information?.font_colour
+                    : '#000',
               },
             }}
-            onClick={() => handleStatus(item?.title)}
+            onClick={() => handleStatus(item)}
           >
-            {item?.title}
+            {item?.name}
           </MenuItem>
         ))}
       </DropDown>

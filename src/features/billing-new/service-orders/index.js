@@ -52,16 +52,15 @@ const ServiceOrders = () => {
     if (fetchData.current) return;
     fetchData.current = true;
     if (state?.appointment_id) {
-      dispatch(
-        handleSOFilters({
-          check: 'changeValue',
-          name: 'appointment_number',
-          value: state?.appointment_id,
-        })
-      );
+      // dispatch(
+      //   handleSOFilters({
+      //     check: 'changeValue',
+      //     name: 'appointment_number',
+      //     value: state?.appointment_id,
+      //   })
+      // );
       fetchList(0, 10);
-    } else{
-
+    } else {
       fetchList(0, 10);
     }
   }, []);

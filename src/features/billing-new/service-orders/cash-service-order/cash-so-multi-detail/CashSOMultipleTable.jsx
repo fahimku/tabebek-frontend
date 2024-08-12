@@ -252,6 +252,7 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
   const viewOnly = state?.isView;
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
+  const { singleServiceOrderObj } = useSelector((state) => state.CashServiceOrderSlice);
   const { service_order_qty, service_order_discount, service_order_add_item } = roleHasPermissionList;
   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
 
@@ -266,6 +267,16 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [toggledClearRows, setToggleClearRows] = useState(false);
   const [selectedRows, setSelectedRows] = useState(false);
+
+  const isChecked =
+    singleServiceOrderObj?.status === 'To Bill' ||
+    singleServiceOrderObj?.status === 'To Deliver' ||
+    singleServiceOrderObj?.status === 'To Deliver and Bill' ||
+    singleServiceOrderObj?.status === 'Complated';
+
+  useEffect(() => {
+    setToggleClearRows(!toggledClearRows);
+  }, [viewOnly && isChecked]);
 
   const handlePrice = (newValue, index) => {
     if (newValue < 1) return;
@@ -715,7 +726,6 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
     }
   };
   const isSelectedRows = React.useCallback((row) => isStatus(row), [tableData]);
-
   return (
     <>
       <Box sx={tableInputStyle}>
@@ -734,7 +744,7 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
           onSelectedRowsChange={handleRowSelected}
           selectableRowDisabled={isSelectedRows}
           clearSelectedRows={toggledClearRows}
-          selectableRows={viewOnly}
+          selectableRows={viewOnly && isChecked}
         />
       </Box>
       <DataTableSettingModal

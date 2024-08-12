@@ -152,7 +152,7 @@ const AppointmentSlice = createSlice({
     isCalendarView: 'Calendar',
     selectedStaffPrice: 0,
     searchApptFilterObj: {
-      appointment_status: '',
+      appointment_status: 'All',
       patient_id: '',
       staff_id: '',
       specialty_id: '',
@@ -222,7 +222,7 @@ const AppointmentSlice = createSlice({
     handleApptList: (state, { payload }) => {
       if (payload?.check === 'apptFilter') {
         var newArr = [...state.searchAppointmentList];
-        newArr[payload.index].appointment_status = payload?.type;
+        newArr[payload.index].appt_status_information = payload?.value;
         state.searchAppointmentList = newArr;
       } else if (payload?.check === 'apptConfirm') {
         var newArr = [...state.searchAppointmentList];

@@ -940,7 +940,6 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
               list={apptTypeList}
               getOptionLabel={(option) => option?.name || ''}
-              onOpen={() => handleApptTypeOpen()}
               control={control}
               rules={{
                 required: true,
@@ -957,7 +956,6 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
               list={apptStatusList}
               getOptionLabel={(option) => option?.name || ''}
-              onOpen={() => handleApptStatusOpen()}
               control={control}
               rules={{
                 required: true,
@@ -1013,7 +1011,6 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               list={apptServiceTypeList}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
               getOptionLabel={(option) => option?.name || ''}
-              onOpen={() => handleApptServiceTypeOpen()}
               control={control}
               rules={{
                 required: true,

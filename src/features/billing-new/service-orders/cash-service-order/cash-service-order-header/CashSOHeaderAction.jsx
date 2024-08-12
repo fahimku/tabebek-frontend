@@ -2,7 +2,7 @@ import * as React from 'react';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { Box, IconButton, MenuItem, Stack } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import DropDown from 'src/components/ui/DropDown';
 import {
   handleCIAdvance,
@@ -20,6 +20,7 @@ import PrintComponent from 'src/components/ui/PrintComponent';
 const CashSOHeaderAction = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { state } = useLocation();
   const { singleServiceOrderObj, footerTotalObj, selectedItemsList, cashMultiStaffList } = useSelector(
     (state) => state.CashServiceOrderSlice
   );
@@ -104,9 +105,16 @@ const CashSOHeaderAction = () => {
 
   const isInvCreate = (isStatus === 'To Deliver and Bill' || isStatus === 'To Bill') && service_order_invoice?.add;
 
-  const isDraftPrint = isStatus === 'Draft' && draft_service_order_print?.view;
-  const isApprovePrint = isStatus !== 'Amend' && approve_service_order_print?.view && isStatus !== 'Draft';
-  const isHoldClose = isStatus !== 'Completed' && isStatus !== 'Draft' && isStatus !== 'Amend';
+
+  const isDraftPrint = isStatus === 'Draft' && draft_service_order_print?.view && !state?.isAmendSO;
+  const isApprovePrint =
+    isStatus !== 'Amend' && approve_service_order_print?.view && isStatus !== 'Draft' && !state?.isAmendSO;
+  const isHoldClose =
+    isStatus !== 'Completed' &&
+    isStatus !== 'Cancelled' &&
+    isStatus !== 'Draft' &&
+    isStatus !== 'Amend' &&
+    !state?.isAmendSO;
 
   const isCancelSO =
     (isStatus === 'To Bill' ||
@@ -114,7 +122,7 @@ const CashSOHeaderAction = () => {
       isStatus === 'To Deliver and Bill' ||
       isStatus === 'Complated') &&
     billing_service_order?.delete;
-  const isAmendSO = isStatus === 'Cancelled' && !amendTo?.id;
+  const isAmendSO = isStatus === 'Cancelled' && !amendTo?.id && !state?.isAmendSO;
 
   return (
     <Box display="flex">

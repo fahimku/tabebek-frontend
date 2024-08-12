@@ -278,6 +278,12 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
   const { service_order_qty, service_order_discount, service_order_add_item } = roleHasPermissionList;
   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
 
+  const isChecked =
+    singleServiceOrderObj?.status === 'To Bill' ||
+    singleServiceOrderObj?.status === 'To Deliver' ||
+    singleServiceOrderObj?.status === 'To Deliver and Bill' ||
+    singleServiceOrderObj?.status === 'Complated';
+
   const [actionId, setActionId] = useState(null);
   const [isConfirm, setIsConfirm] = useState(false);
   const [open, setOpen] = useState(false);
@@ -285,6 +291,10 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
   const [selectedRows, setSelectedRows] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
+
+  useEffect(() => {
+    setToggleClearRows(!toggledClearRows);
+  }, [viewOnly && isChecked]);
 
   const handlePrice = (newValue, index) => {
     if (newValue < 1) return;
@@ -766,6 +776,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
       </>
     );
   }, [tableData, selectedRows]);
+
   return (
     <>
       <Box sx={tableInputStyle}>
@@ -784,7 +795,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
           onSelectedRowsChange={handleRowSelected}
           selectableRowDisabled={isSelectedRows}
           clearSelectedRows={toggledClearRows}
-          selectableRows={soPatient?.is_multiple ? false : viewOnly}
+          selectableRows={soPatient?.is_multiple ? false : viewOnly && isChecked}
           // selectableRowsVisibleOnly={false}
         />
       </Box>

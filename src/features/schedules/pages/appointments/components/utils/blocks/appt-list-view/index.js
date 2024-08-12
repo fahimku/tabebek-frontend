@@ -9,14 +9,10 @@ import { debounceFunc } from 'src/constants/helper';
 import { AptPatients, SearchAppointment, loadingAppts } from '../../../../config/AppointmentApi';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import SearchApptTable from '../search-appt-table/SearchApptTable';
-import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
-import FilterAltIcon from '@mui/icons-material/FilterAlt';
-import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import { handleSearchApptFilters } from '../../../../config/AppointmentSlice';
 import { LoadingButton } from '@mui/lab';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import moment from 'moment';
-import DatePicker from 'react-datepicker';
 import 'src/assets/ReactDatePicker.css';
 import { CalendarStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 import { handleApptFilterIcons } from 'src/features/schedules/appt-calendar/config/ApptCalendarSlice';
@@ -30,12 +26,13 @@ const ApptListView = () => {
   const { aptPatientsList, searchAppointmentList, searchApptFilterObj, isApptListReset } = useSelector(
     (state) => state.AppointmentSlice
   );
+  const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
   const { calendarStaffList, isShowApptFilter, apptListReset } = useSelector((state) => state.ApptCalendarSlice);
   const { control, watch, reset } = useForm({
     defaultValues: {
       start_date: searchApptFilterObj?.start_date,
       end_date: searchApptFilterObj?.end_date || '',
-      appointment_status: searchApptFilterObj?.appointment_status,
+      appointment_status: searchApptFilterObj?.appointment_status || 'All',
       patient_id: searchApptFilterObj?.patient_id,
       staff_id: searchApptFilterObj?.staff_id,
     },
@@ -46,12 +43,13 @@ const ApptListView = () => {
   const [loading, setLoading] = useState(false);
   const [startPoint, setStartPoint] = useState(0);
   const [totalRows, setTotalRows] = useState(0);
-  const [apptStatusList, setApptStatusList] = useState([]);
+  // const [apptStatusList, setApptStatusList] = useState([]);
 
   var body = {
     start_date: moment(searchApptFilterObj?.start_date || '2020-01-01').format('DD-MM-YYYY'),
     end_date: searchApptFilterObj?.end_date ? moment(searchApptFilterObj?.end_date).format('DD-MM-YYYY') : '',
-    appointment_status: searchApptFilterObj?.appointment_status || '',
+    appointment_status:
+      searchApptFilterObj?.appointment_status === 'All' ? '' : searchApptFilterObj?.appointment_status,
     patient_id: searchApptFilterObj?.patient_id?.id || '',
     staff_id: searchApptFilterObj?.staff_id?.id || '',
     specialty_id: searchApptFilterObj?.specialty_id || '',
@@ -83,15 +81,16 @@ const ApptListView = () => {
     if (fetchRef.current) return;
     fetchRef.current = true;
     fetchList();
+    dispatch(GetApptStatus());
   }, []);
 
-  const handleApptStatusOpen = () => {
-    dispatch(GetApptStatus())
-      ?.unwrap()
-      .then(({ data }) => {
-        setApptStatusList([{ id: 0, name: 'All' }, ...data?.data]);
-      });
-  };
+  // const handleApptStatusOpen = () => {
+  //   dispatch(GetApptStatus())
+  //     ?.unwrap()
+  //     .then(({ data }) => {
+  //       setApptStatusList([{ id: 0, name: 'All' }, ...data?.data]);
+  //     });
+  // };
 
   const clearFilters = () => {
     reset();
@@ -297,12 +296,13 @@ const ApptListView = () => {
           name="appointment_status"
           label={t('Appointment Status')}
           changeHandler={(newValue) => handleApptStatus(newValue)}
-          onOpen={() => handleApptStatusOpen()}
+          // onOpen={() => handleApptStatusOpen()}
           control={control}
           rules={{
             required: false,
           }}
         >
+          <MenuItem value="">All</MenuItem>
           {apptStatusList?.map((item) => (
             <MenuItem key={item?.id} value={item?.id}>
               {item?.name}

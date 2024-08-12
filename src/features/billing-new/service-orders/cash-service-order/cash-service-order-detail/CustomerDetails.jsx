@@ -39,7 +39,7 @@ const CustomerDetails = ({ control, watch, amendTo, amendFrom }) => {
             name="customer_id"
             label={t('Name')}
             disableClearable={true}
-            disabled={viewOnly}
+            disabled={viewOnly || true}
             list={serviceOrderCustomerList || []}
             // isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => option?.name || ''}

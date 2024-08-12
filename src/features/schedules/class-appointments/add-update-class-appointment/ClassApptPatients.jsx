@@ -12,7 +12,6 @@ import AssignedPatientsTableAction from '../../pages/appointment-classes/add-upd
 import { toast } from 'react-toastify';
 import { ClassPatientConfirmed } from '../../pages/appointment-classes/config/ApptClassApi';
 import DropDown from 'src/components/ui/DropDown';
-import { checkAptColor, statusArr } from 'src/features/clinical/ClinicalMain';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import { AppointmentStatus } from '../../pages/appointments/config/AppointmentApi';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
@@ -21,18 +20,22 @@ const ClassApptPatients = () => {
   const dispatch = useDispatch();
   const { assignPatientJson } = useSelector((state) => state.ApptClassSlice);
   const { classApptObj } = useSelector((state) => state.ClassApptSlice);
-
   const TableApptStatus = ({ selectedItem, index }) => {
     const dispatch = useDispatch();
+    const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
+    const selectedStatus = apptStatusList?.find((i) => i?.id === selectedItem?.patientData?.appointment_status);
+
+    // console.log({ selectedItem });
+
     const [show1, setShow1] = React.useState(null);
 
-    const handleStatus = (type) => {
+    const handleStatus = (item) => {
       setShow1(null);
 
       if (selectedItem?.patientData?.status === 'prev') {
         const body1 = {
           id: selectedItem?.patientData?.appointment_id,
-          appointment_status: type,
+          appointment_status: item?.id,
         };
 
         dispatch(AppointmentStatus(body1))
@@ -42,7 +45,7 @@ const ClassApptPatients = () => {
               dispatch(
                 handlePatientJson({
                   check: 'apptStatus',
-                  newValue: type,
+                  newValue: item?.id,
                   index,
                 })
               );
@@ -71,7 +74,7 @@ const ClassApptPatients = () => {
         dispatch(
           handlePatientJson({
             check: 'apptStatus',
-            newValue: type,
+            newValue: item?.id,
             index,
           })
         );
@@ -85,21 +88,21 @@ const ClassApptPatients = () => {
           disabled={
             !selectedItem?.patientData ||
             // selectedItem?.patientData?.status === 'prev' ||
-            selectedItem?.patientData?.appointment_status === 'Cancelled' ||
-            selectedItem?.patientData?.appointment_status === 'Completed'
+            selectedStatus?.name === 'Cancelled' ||
+            selectedStatus?.name === 'Completed'
           }
           sx={{
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            width: '100%',
+            // width: '100%',
             height: '27px',
             fontSize: '11px',
             textTransform: 'capitalize',
-            color: `${checkAptColor(selectedItem?.patientData?.appointment_status)} !important`,
-            border: `1px solid ${checkAptColor(selectedItem?.patientData?.appointment_status)} !important`,
+            color: `${selectedItem?.appt_status_information?.colour} !important`,
+            border: `1px solid ${selectedItem?.appt_status_information?.colour} !important`,
             '&:hover': {
-              border: `1px solid ${checkAptColor(selectedItem?.patientData?.appointment_status)} !important`,
+              border: `1px solid ${selectedItem?.appt_status_information?.colour} !important`,
             },
 
             '& .MuiButton-endIcon>*:nth-of-type(1)': {
@@ -111,24 +114,32 @@ const ClassApptPatients = () => {
           }}
           endIcon={<KeyboardArrowDownIcon />}
         >
-          {selectedItem?.patientData?.appointment_status || 'Scheduled'}
+          {selectedStatus?.name || apptStatusList[0]?.name}
         </Button>
-        <DropDown control={show1} setcontrol={setShow1} mtop="1.7rem">
-          {statusArr?.map((item) => (
+        <DropDown ddWidth="6rem" control={show1} setcontrol={setShow1} mtop="1.7rem">
+          {apptStatusList?.map((item) => (
             <MenuItem
               sx={{
                 fontSize: '14px !important',
                 width: '6rem',
-                color: selectedItem?.patientData?.appointment_status === item?.title ? '#fff' : '#000',
-                backgroundColor: selectedItem?.patientData?.appointment_status === item?.title ? item?.bgColor : '',
+                color:
+                  selectedItem?.appointment_status === item?.id
+                    ? selectedItem?.appt_status_information?.font_colour
+                    : '#000',
+                backgroundColor:
+                  selectedItem?.appointment_status === item?.id ? selectedItem?.appt_status_information?.colour : '',
                 '&:hover': {
-                  backgroundColor: selectedItem?.patientData?.appointment_status === item?.title ? item?.bgColor : '',
-                  color: selectedItem?.patientData?.appointment_status === item?.title ? '#fff' : '#000',
+                  backgroundColor:
+                    selectedItem?.appointment_status === item?.id ? selectedItem?.appt_status_information?.colour : '',
+                  color:
+                    selectedItem?.appointment_status === item?.id
+                      ? selectedItem?.appt_status_information?.font_colour
+                      : '#000',
                 },
               }}
-              onClick={() => handleStatus(item?.title)}
+              onClick={() => handleStatus(item)}
             >
-              {item?.title}
+              {item?.name}
             </MenuItem>
           ))}
         </DropDown>
@@ -210,7 +221,7 @@ const ClassApptPatients = () => {
       sortable: false,
       minWidth: '8rem',
       selector: (row, index) => {
-        console.log(row);
+        // console.log(row);
         return (
           <Box sx={{ display: 'flex' }}>
             <Box pt={0.75}>

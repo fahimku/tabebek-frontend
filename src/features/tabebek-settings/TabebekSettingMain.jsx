@@ -40,39 +40,39 @@ const mainJsonArr = [
       },
     ],
   },
-  {
-    id: 3,
-    image: stathoscop,
-    title: 'Appointments',
-    menuList: [
-      {
-        name: 'Gen. Settings',
-        to: '',
-      },
-    ],
-  },
-  {
-    id: 4,
-    image: stathoscop,
-    title: 'Appointments',
-    menuList: [
-      {
-        name: 'Gen. Settings',
-        to: '',
-      },
-    ],
-  },
-  {
-    id: 5,
-    image: stathoscop,
-    title: 'Appointments',
-    menuList: [
-      {
-        name: 'Gen. Settings',
-        to: '',
-      },
-    ],
-  },
+  // {
+  //   id: 3,
+  //   image: stathoscop,
+  //   title: 'Appointments',
+  //   menuList: [
+  //     {
+  //       name: 'Gen. Settings',
+  //       to: '',
+  //     },
+  //   ],
+  // },
+  // {
+  //   id: 4,
+  //   image: stathoscop,
+  //   title: 'Appointments',
+  //   menuList: [
+  //     {
+  //       name: 'Gen. Settings',
+  //       to: '',
+  //     },
+  //   ],
+  // },
+  // {
+  //   id: 5,
+  //   image: stathoscop,
+  //   title: 'Appointments',
+  //   menuList: [
+  //     {
+  //       name: 'Gen. Settings',
+  //       to: '',
+  //     },
+  //   ],
+  // },
 ];
 
 const TabebekSettingMain = () => {

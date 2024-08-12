@@ -51,6 +51,11 @@ const CashServiceOrderSlice = createSlice({
     setSOLoading: (state, { payload }) => {
       state.soLoading = payload;
     },
+    EmptyLogs: (state, { payload }) => {
+      var obj = { ...state.singleServiceOrderObj };
+      obj.service_order_log = [];
+      state.singleServiceOrderObj = obj;
+    },
     handlePractitioners: (state, { payload }) => {
       if (payload?.check === 'STAFF_ID') {
         state.practitionerList[payload?.index].staff_id = payload?.staff_id || null;
@@ -337,7 +342,7 @@ const CashServiceOrderSlice = createSlice({
         arr[payload?.itemIndex].discount_type = payload?.value;
 
         state.cashMultiStaffList[payload?.index].srAndPkgList[payload?.pkgIndex].services = arr;
-      }  else if (payload?.check === 'INNER_DISC') {
+      } else if (payload?.check === 'INNER_DISC') {
         var arr = [...state.cashMultiStaffList[payload?.index]?.srAndPkgList[payload?.pkgIndex]?.services];
         arr[payload?.itemIndex].discount = payload?.value;
 
@@ -530,6 +535,7 @@ const CashServiceOrderSlice = createSlice({
 });
 
 export const {
+  EmptyLogs,
   setSOLoading,
   handlePractitioners,
   handleSOSelectedItems,

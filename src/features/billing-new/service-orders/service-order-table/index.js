@@ -324,7 +324,7 @@ const ServiceOrderTable = ({ tableData, loading, totalRows, handlePageChange, ha
       cell: (row) => {
         return (
           <Box className="styledLink" onClick={() => handleNavigate(row)}>
-            {row?.order_number ? `Order - ${row?.order_number}` : `DRFT - ${row?.draft_number}` || '-'}
+            {row?.order_number ? `SO - ${row?.order_number}` : `DRFT - ${row?.draft_number}` || '-'}
           </Box>
         );
       },

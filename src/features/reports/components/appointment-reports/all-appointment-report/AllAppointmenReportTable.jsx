@@ -159,6 +159,7 @@ const AllAppointmenReportTable = ({
       name: 'Created By',
       sortable: false,
       omit: false,
+      cell: (row) => <CustomTableCell value={row?.created_by || ''} />,
       selector: (row) => row?.created_by || '-',
     },
     // {

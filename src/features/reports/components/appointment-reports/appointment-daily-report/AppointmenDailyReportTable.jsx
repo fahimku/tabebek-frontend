@@ -67,11 +67,11 @@ const patientAptClr = (status) => {
 export const PatientApptStatus = ({ row }) => {
   return (
     <>
-      {row?.appointment_status ? (
+      {row?.appt_status_information?.id ? (
         <MuiChip
-          color={patientAptClr(row?.appointment_status)?.color}
-          bgColor={patientAptClr(row?.appointment_status)?.bgColor}
-          label={row?.appointment_status}
+          color={row?.appt_status_information?.font_colour}
+          bgColor={row?.appt_status_information?.colour}
+          label={row?.appt_status_information?.name}
         />
       ) : (
         ''
@@ -256,6 +256,7 @@ const AppointmenDailyReportTable = ({
       name: 'Created By',
       sortable: false,
       omit: false,
+      cell: (row) => <CustomTableCell value={row?.created_by || ''} />,
       selector: (row) => row?.created_by || '-',
     },
 
