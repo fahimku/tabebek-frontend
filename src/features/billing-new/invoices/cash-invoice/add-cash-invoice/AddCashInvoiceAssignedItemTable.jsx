@@ -329,7 +329,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue }) => {
       sortable: false,
       omit: false,
       selector: (row) => {
-        var tax = row?.tax ? row?.tax : row?.tax_information?.precentage;
+        var tax = row?.tax ? row?.tax : row?.tax_information?.precentage || row?.vat;
         return row?.service_type === 'Service' ? tax : '-';
       },
     },

@@ -51,8 +51,8 @@ const apptInitialObj = {
   patient_mrn: '',
   patient_type: 'Cash',
   visit_type: 'Standard',
-  appointment_type: 'New Appt',
-  appointment_status: 'Scheduled',
+  appointment_type: '',
+  appointment_status: '',
   staff_id: '',
   start_time: '00:00 AM',
   duration: '15',
@@ -109,6 +109,9 @@ const AddUpdateApptSlice = createSlice({
     icdList: [],
     apptInsServicesList: [],
     apptCreditServicesList: [],
+    apptStatusList: [],
+    apptTypeList: [],
+    apptServiceTypeList: [],
   },
   reducers: {
     handleApptType: (state, { payload }) => {
@@ -763,6 +766,21 @@ const AddUpdateApptSlice = createSlice({
         toast.success(data.message);
       }
     },
+    ['apptAddUpdate/GetApptStatus/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.apptStatusList = data?.data;
+      }
+    },
+    ['apptAddUpdate/GetApptType/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.apptTypeList = data?.data;
+      }
+    },
+    ['apptAddUpdate/GetApptServiceType/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.apptServiceTypeList = data?.data;
+      }
+    },
   },
 });
 
@@ -784,7 +802,7 @@ export const {
 
 export default AddUpdateApptSlice.reducer;
 
- const checkBlockTime = (breakList, sTime, eTime) => {
+const checkBlockTime = (breakList, sTime, eTime) => {
   var s1 = moment(sTime, 'h:mm A').clone().add(1, 'minutes');
   var e1 = moment(eTime, 'h:mm A').clone().subtract(1, 'minutes');
   const startTime = moment(s1, 'HH:mm');

@@ -204,7 +204,7 @@ const AppointmentTypeMain = ({ setIsDraft }) => {
     <>
       <Box>
         <TitleWrapper>
-          <HeadTitle>{t('Appointments Status')}</HeadTitle>
+          <HeadTitle>{t('Appointments Type')}</HeadTitle>
           <Wrapper>
             <MuiSubmitBtn
               text="new"
