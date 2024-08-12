@@ -19,6 +19,7 @@ import moment from 'moment';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import PrintIcon from '@mui/icons-material/Print';
 import SendIcon from '@mui/icons-material/Send';
+import PrintComponent from 'src/components/ui/PrintComponent';
 
 export const handleStatus = (status) => {
   var color = '';
@@ -109,6 +110,22 @@ const SOTableAction = ({ row }) => {
               <PrintIcon fontSize="small" sx={{ fontSize: '1.1rem' }} />
             </ListItemIcon>
             <ListItemText>Print</ListItemText>
+            {/* {invoiceData && (
+              <PrintComponent
+                text={'Visit summary'}
+                onPrintOpen={() => {
+                  setOpenPrint(false);
+                  setPrintableObj(null);
+                }}
+                child={<></>
+                  // <ServiceOrderDraftPrint
+                  //   printObj={printableObj}
+                  //   footerTotalObj={footerTotalObj}
+                  //   printedName={userData?.name}
+                  // />
+                }
+              />
+            )} */}
           </MenuItem>
           <MenuItem onClick={() => handleNavigate()}>
             <ListItemIcon>

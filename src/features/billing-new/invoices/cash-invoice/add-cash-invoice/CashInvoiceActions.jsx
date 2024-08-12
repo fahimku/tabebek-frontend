@@ -1,4 +1,4 @@
-import { Box, IconButton, MenuItem } from '@mui/material';
+import { Box, IconButton, MenuItem, Stack } from '@mui/material';
 import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -9,6 +9,8 @@ import DropDown from 'src/components/ui/DropDown';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import CashPrint from 'src/features/billing/blocks/invoicesPrintFormates/CashPrint';
 import CashDraft from 'src/features/billing-new/billing-prints/invoice-print/CashDraft';
+import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
+import PrintComponent from 'src/components/ui/PrintComponent';
 
 const CashInvoiceActions = () => {
   const dispatch = useDispatch();
@@ -20,6 +22,7 @@ const CashInvoiceActions = () => {
     roleHasPermissionList;
 
   const [printAbleInvoice, setPrintAbleInvoice] = useState({});
+  const [openPrint, setOpenPrint] = useState(false);
   const [menu, setMenu] = useState(null);
 
   const handleDraftPreview = (selectedId) => {
@@ -28,6 +31,7 @@ const CashInvoiceActions = () => {
       .then(({ data }) => {
         if (data?.success) {
           setPrintAbleInvoice(data?.data);
+          setOpenPrint(true);
         }
       });
   };
@@ -42,6 +46,7 @@ const CashInvoiceActions = () => {
       .then(({ data }) => {
         if (data?.success) {
           setPrintAbleInvoice(data?.data);
+          setOpenPrint(true);
         }
       });
   };
@@ -91,14 +96,59 @@ const CashInvoiceActions = () => {
         }}
       >
         {isDraftPrint && (
-          <InvoiceToolbar handleOpen={() => handleDraftPreview(SOInvData?.id)}>
-            <CashDraft invoice={printAbleInvoice} />
-          </InvoiceToolbar>
+          <>
+            <Stack direction="row" justifyContent="center" spacing={1.5}>
+              <IconButton
+                onClick={() => handleDraftPreview(SOInvData?.id)}
+                sx={{
+                  ':hover': {
+                    color: (t) => t.palette.primary.main,
+                  },
+                }}
+              >
+                <LocalPrintshopTwoToneIcon />
+              </IconButton>
+            </Stack>
+            {openPrint && (
+              <PrintComponent
+                text={'Visit summary'}
+                onPrintOpen={() => {
+                  // setOpenPrint(false);
+                }}
+                child={<CashDraft invoice={printAbleInvoice} />}
+              />
+            )}
+          </>
+
+          // <InvoiceToolbar handleOpen={() => handleDraftPreview(SOInvData?.id)}>
+          //   <CashDraft invoice={printAbleInvoice} />
+          // </InvoiceToolbar>
         )}
         {isApprovePrint && (
-          <InvoiceToolbar handleOpen={() => handleApprovePreview(SOInvData?.id)}>
-            <CashPrint invoice={printAbleInvoice} />
-          </InvoiceToolbar>
+          <>
+            {' '}
+            <Stack direction="row" justifyContent="center" spacing={1.5}>
+              <IconButton
+                onClick={() => handleApprovePreview(SOInvData?.id)}
+                sx={{
+                  ':hover': {
+                    color: (t) => t.palette.primary.main,
+                  },
+                }}
+              >
+                <LocalPrintshopTwoToneIcon />
+              </IconButton>
+            </Stack>
+            {openPrint && (
+              <PrintComponent
+                text={'Visit summary'}
+                onPrintOpen={() => {
+                  setOpenPrint(false);
+                }}
+                child={<CashPrint invoice={printAbleInvoice} />}
+              />
+            )}
+          </>
         )}
 
         {(isPayment || isCreditNote) && (
