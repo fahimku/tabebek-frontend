@@ -242,59 +242,55 @@ const AppointmentClassesMain = () => {
 
   return (
     <>
-      <Box sx={boxWrapper}>
-        <Grid container>
-          <Grid item xs={12}>
-            <TitleWrapper>
-              <GoBack to="/appointment" /> <HeadTitle>{t('Classes')}</HeadTitle>
-              <Wrapper>
-                <IconButton
-                  sx={{
-                    backgroundColor: (t) => (isShowFilter ? t.palette.gray.lighter : ''),
-                    color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
-                  }}
-                  onClick={() => setIsShowFilter((o) => !o)}
-                >
-                  <FilterAltIcon />
-                </IconButton>
-                <IconButton
-                  onClick={() => {
-                    dispatch(handleClassFiltersReset());
-                    handleFilter();
-                  }}
-                >
-                  <FilterAltOffIcon />
-                </IconButton>
-                <MuiSubmitBtn
-                  text="new"
-                  type="button"
-                  width="5rem"
-                  height="2rem"
-                  textSize="16px"
-                  startIcon={<AddIcon />}
-                  onClick={() => {
-                    dispatch(handleCleanData());
-                    navigate(`/appointment-classes/create`);
-                  }}
-                />
-              </Wrapper>
-            </TitleWrapper>
-          </Grid>
-          <Grid item xs={12}>
-            {isShowFilter ? filters : ''}
-          </Grid>
-          <Grid item xs={12}>
-            <ApptClassTable
-              filters=""
-              tableData={apptClassesList}
-              loading={loading}
-              totalRows={totalRows}
-              handlePerRowsChange={handlePerRowsChange}
-              handlePageChange={handlePageChange}
-              fetchList={fetchList}
-            />
-          </Grid>
+      <Grid container>
+        <Grid item xs={12}>
+          <TitleWrapper>
+            <GoBack to="/appointment" /> <HeadTitle>{t('Classes')}</HeadTitle>
+            <Wrapper>
+              <IconButton
+                sx={{
+                  backgroundColor: (t) => (isShowFilter ? t.palette.gray.lighter : ''),
+                  color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
+                }}
+                onClick={() => setIsShowFilter((o) => !o)}
+              >
+                <FilterAltIcon />
+              </IconButton>
+              <IconButton
+                onClick={() => {
+                  dispatch(handleClassFiltersReset());
+                  handleFilter();
+                }}
+              >
+                <FilterAltOffIcon />
+              </IconButton>
+              <MuiSubmitBtn
+                text="new"
+                type="button"
+                width="5rem"
+                height="2rem"
+                textSize="16px"
+                startIcon={<AddIcon />}
+                onClick={() => {
+                  dispatch(handleCleanData());
+                  navigate(`/appointment-classes/create`);
+                }}
+              />
+            </Wrapper>
+          </TitleWrapper>
         </Grid>
+      </Grid>
+      <Box sx={boxWrapper}>
+        {isShowFilter ? filters : ''}
+        <ApptClassTable
+          filters=""
+          tableData={apptClassesList}
+          loading={loading}
+          totalRows={totalRows}
+          handlePerRowsChange={handlePerRowsChange}
+          handlePageChange={handlePageChange}
+          fetchList={fetchList}
+        />
       </Box>
     </>
   );

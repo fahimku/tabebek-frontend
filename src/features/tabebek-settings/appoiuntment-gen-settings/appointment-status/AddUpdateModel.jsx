@@ -19,15 +19,17 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
     defaultValues: {
       name: '',
       color: '#000000',
+      font_colour: '#000000',
       status: true,
     },
   });
 
   useEffect(() => {
     if (updateData) {
-      setValue('name', updateData.name);
-      setValue('status', updateData.status);
-      setValue('color', updateData.colour);
+      setValue('name', updateData.name || '');
+      setValue('status', updateData.status || '');
+      setValue('color', updateData.colour || '');
+      setValue('font_colour', updateData.font_colour || '');
     }
   }, [updateData]);
 
@@ -35,6 +37,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
     const obj = {
       name: data?.name,
       colour: data?.color,
+      font_colour: data?.font_colour,
       status: data?.status,
       section: 'Appointment Status',
     };
@@ -80,14 +83,22 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
             }}
           />
         </Grid>
-        <Grid item xs={12}>
+
+        <Grid item xs={12} md={6}>
           <MuiTextField inputValue={watch('color')} name="color" label={t('color')} disabled />
-        </Grid>
-        <Grid item xs={12}>
           <TwitterPicker
             color={watch('color')}
             onChangeComplete={(color) => {
-              setValue('color', color.hex);
+              setValue('color', color?.hex);
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField inputValue={watch('font_colour')} name="font_colour" label={t('Font Clour')} disabled />
+          <TwitterPicker
+            color={watch('font_colour')}
+            onChangeComplete={(color) => {
+              setValue('font_colour', color?.hex);
             }}
           />
         </Grid>

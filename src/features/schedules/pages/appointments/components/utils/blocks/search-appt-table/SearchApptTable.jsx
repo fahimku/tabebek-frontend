@@ -46,6 +46,7 @@ import { getDateFormate } from 'src/constants/helper';
 import NotesIcon from '@mui/icons-material/Notes';
 import ShortTextIcon from '@mui/icons-material/ShortText';
 import { ClassPatientConfirmed } from 'src/features/schedules/pages/appointment-classes/config/ApptClassApi';
+import { toast } from 'react-toastify';
 
 const TableApptStatus = ({ selectedItem, index }) => {
   const dispatch = useDispatch();
@@ -209,27 +210,25 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
   const ShowSvrc = ({ row }) => {
     const grandAmt = row?.so_receipt_information?.net_amount;
 
-    var receiptAmt = row?.so_receipt_information?.receipt_amount +row?.inv_receipt_information?.receipt_amount
-    var paidAmt = row?.so_receipt_information?.credit_applied +row?.inv_receipt_information?.credit_applied
-   
+    var receiptAmt = row?.so_receipt_information?.receipt_amount + row?.inv_receipt_information?.receipt_amount;
+    var paidAmt = row?.so_receipt_information?.credit_applied + row?.inv_receipt_information?.credit_applied;
+
     var sumTotal = paidAmt + receiptAmt;
 
     var newStatus =
       sumTotal === 0 ? 'Unpaid' : sumTotal < grandAmt ? 'Partially Paid' : sumTotal >= grandAmt ? 'Paid' : '';
-      var qty1 =0;
-      var qty2 =0;
-      var prevId =''
+    var qty1 = 0;
+    var qty2 = 0;
+    var prevId = '';
 
-   
+    row?.services?.forEach((item) => {
+      if (item?.id !== prevId) {
+        qty1 += parseFloat(item?.actual_quantity || 0);
+        qty2 += parseFloat(item?.consume_qty || 0) - parseFloat(item?.credit_note_qty || 0);
+      }
 
-      row?.services?.forEach(item=>{
-        if (item?.id !== prevId) {
-          qty1  += parseFloat(item?.actual_quantity || 0);
-          qty2 += (parseFloat(item?.consume_qty || 0) - parseFloat(item?.credit_note_qty || 0)); 
-        }
-
-        prevId =item?.id 
-      })
+      prevId = item?.id;
+    });
 
     // const qty1 =  unique?.reduce((a, o) => {
     //   return a + parseFloat(o?.actual_quantity || 0);
@@ -239,7 +238,6 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
     //   return a + (parseFloat(o?.consume_qty || 0) - parseFloat(o?.credit_note_qty || 0)); // CHECK WHEN CREDIT NOTE ISSUE
     // }, 0);
 
-  
     const handleNavigate = () => {
       navigate(`/billing/service-orders`, {
         state: {
@@ -552,6 +550,44 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
         });
     };
 
+    const handleWhatsappLink = async () => {
+      var totalStr = '';
+      const firstItem = selectedRows[0];
+      var isArr = [];
+      var pName = `${firstItem?.patient_information?.first_name || ''} ${
+        firstItem?.patient_information?.middle_name || ''
+      } ${firstItem?.patient_information?.family_name || ''}`;
+      var a1 = `  عميلنا العزيز ${pName} `;
+      var a2 = ` مرحباً بك في مركز الأفق المشرق للخدمات الطبية`;
+      var a5 = `  مع أطيب التحيات - مركز الأفق المشرق`;
+      var a4 = ` الساعة نذكركم بوجود موعد`;
+      // totalStr += a1 + a2 + a4;
+      selectedRows?.map((i) => {
+        if (i?.patient_information?.phone !== firstItem?.patient_information?.phone) isArr.push(true);
+        else {
+          var ApptTime = fTimeString(i?.start_time) || '';
+          var apptDate = moment(i?.appointment_date).format('DD-MM-YYYY');
+          var a3 = `  لجلسة في ${apptDate} ${i?.duration}m  ${i?.service_type || ''} ${ApptTime}..... `;
+          // totalStr += a3;
+
+          totalStr += `عميلنا العزيز ${pName} 
+    مرحباً بك في مركز الأفق المشرق للخدمات الطبية.
+    نذكركم بوجود موعد لجلسة في ${apptDate}
+    جلسة    ${i?.service_type || ''} ${i?.duration}m
+  مع أطيب التحيات - مركز الأفق المشرق الساعة ${ApptTime}
+           `;
+        }
+      });
+      // totalStr += a5;
+      if (isArr?.length > 0) return toast.warn('Please select one patient at a time.');
+      else {
+        window.open(
+          `https://api.whatsapp.com/send?phone=${firstItem?.patient_information?.phone}&text=${encodeURIComponent(totalStr)}`
+        );
+        handleClearRows();
+      }
+    };
+
     return (
       <>
         <Box sx={{ width: '30rem', display: 'flex', justifyContent: 'space-between' }}>
@@ -571,6 +607,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
           <MuiSubmitBtn type="button" text="Cancel" variant="outlined" onClick={() => handleStatus('Cancelled')}>
             Cancel
           </MuiSubmitBtn>
+          <MuiSubmitBtn type="button" text="Whatsapp" variant="outlined" onClick={() => handleWhatsappLink()} />
         </Box>
       </>
     );

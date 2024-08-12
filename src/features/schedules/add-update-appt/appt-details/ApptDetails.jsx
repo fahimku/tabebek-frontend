@@ -39,7 +39,6 @@ import { handleAptBlockList, handleAptList } from '../../appt-calendar/config/Ap
 import { toast } from 'react-toastify';
 import CustomTimePicker from 'src/components/ui/CustomTimePicker';
 import RecurringAppt from '../recurring-appt';
-import ApptLogs from '../components/ApptLogs';
 import { fNumber } from 'src/utils/formatNumber';
 import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 
@@ -63,6 +62,9 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
     apptStaffRoster,
     cheifComplaintList,
     icdCodeList,
+    apptStatusList,
+    apptTypeList,
+    apptServiceTypeList,
   } = useSelector((state) => state.AddUpdateApptSlice);
   const { selectedPatientInsurance, selectedPatientCredit } = useSelector((state) => state.PatientSlice);
   const { apptFilterObj, calSlotObj, selectedDay, viewType } = useSelector((state) => state.ApptCalendarSlice);
@@ -711,14 +713,14 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
             } || null,
           patient_type: data?.patient_type || '',
           visit_type: data?.visit_type || '',
-          appointment_status: data?.appointment_status || '',
+          appointment_status: data?.appointment_status?.id || '',
           resource: data?.resource || '',
           appointment_date: moment(data?.date).format('DD-MM-YYYY') || '',
           start_time: fTime24(data?.start_time) || '',
           duration: data?.duration || '',
           end_time: fTime24(data?.end_time) || '',
-          service_type: data?.service_type || '',
-          appointment_type: data?.appointment_type || '',
+          service_type: data?.service_type?.id || '',
+          appointment_type: data?.appointment_type?.id || '',
           consent_form: '',
           reminder_profile: '',
           staff_id: data?.staff_id?.id || '',
@@ -931,15 +933,17 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
             <MuiAutoComplete
               name="appointment_type"
               label={t('appointment_type')}
+              isRequired={true}
               disableClearable={true}
               disabled={viewOnly}
               placeholder="Choose"
-              isOptionEqualToValue={(option, value) => option === value}
-              list={appointmentTypeList}
-              getOptionLabel={(option) => option}
+              isOptionEqualToValue={(option, value) => option?.id === value?.id}
+              list={apptTypeList}
+              getOptionLabel={(option) => option?.name || ''}
+              onOpen={() => handleApptTypeOpen()}
               control={control}
               rules={{
-                required: false,
+                required: true,
               }}
             />
           </Grid>
@@ -947,14 +951,16 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
             <MuiAutoComplete
               name="appointment_status"
               label={t('appointment_status')}
+              isRequired={true}
               disableClearable={true}
               disabled={viewOnly}
-              isOptionEqualToValue={(option, value) => option === value}
-              list={appointmentStatusList}
-              getOptionLabel={(option) => option}
+              isOptionEqualToValue={(option, value) => option?.id === value?.id}
+              list={apptStatusList}
+              getOptionLabel={(option) => option?.name || ''}
+              onOpen={() => handleApptStatusOpen()}
               control={control}
               rules={{
-                required: false,
+                required: true,
               }}
             />
           </Grid>
@@ -1004,9 +1010,10 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               isRequired={true}
               disableClearable={true}
               disabled={viewOnly}
-              list={serviceTypeList}
-              isOptionEqualToValue={(option, value) => option === value}
-              getOptionLabel={(option) => option || ''}
+              list={apptServiceTypeList}
+              isOptionEqualToValue={(option, value) => option?.id === value?.id}
+              getOptionLabel={(option) => option?.name || ''}
+              onOpen={() => handleApptServiceTypeOpen()}
               control={control}
               rules={{
                 required: true,

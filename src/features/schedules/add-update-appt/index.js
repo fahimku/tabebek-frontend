@@ -20,7 +20,15 @@ import {
   setApptModal,
 } from './config/AddUpdateApptSlice';
 import { fTimeString } from 'src/utils/formatTime';
-import { GetApptStaff, GetApptStaffSp, GetBillingAppt, ViewSingleAppt } from './config/AddUpdateApptApi';
+import {
+  GetApptServiceType,
+  GetApptStaff,
+  GetApptStaffSp,
+  GetApptStatus,
+  GetApptType,
+  GetBillingAppt,
+  ViewSingleAppt,
+} from './config/AddUpdateApptApi';
 import { handleAptBlockList } from '../appt-calendar/config/ApptCalendarSlice';
 import PatientInsuranceInfo from 'src/features/patients/components/PatientInsuranceInfo';
 import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
@@ -73,8 +81,8 @@ const AddUpdateAppt = () => {
       patient_mrn: '',
       patient_type: '',
       visit_type: 'Standard',
-      appointment_type: 'New Appt',
-      appointment_status: 'Scheduled',
+      appointment_type: '',
+      appointment_status: '',
       staff_id: '',
       start_time: '',
       duration: '15',
@@ -118,14 +126,30 @@ const AddUpdateAppt = () => {
           setValue('date', newObj?.appointment_date);
           setValue('till_date', newObj?.recuring_appointment?.end_date);
           setValue('visit_type', newObj?.visit_type);
-          setValue('appointment_type', newObj?.appointment_type);
-          setValue('appointment_status', newObj?.appointment_status);
           setValue('start_time', fTimeString(newObj?.start_time));
           setValue('duration', newObj?.duration);
           setValue('end_time', fTimeString(newObj?.end_time));
-          setValue('service_type', newObj?.service_type);
           setValue('patient_confirmed', newObj?.appointment_information?.patient_confirmed);
           setValue('comment', newObj?.comment);
+
+          dispatch(GetApptType())
+            ?.unwrap()
+            .then(({ data }) => {
+              var selected = data?.data?.find((i) => i?.id === newObj?.appointment_type);
+              setValue('appointment_type', selected || null);
+            });
+          dispatch(GetApptStatus())
+            ?.unwrap()
+            .then(({ data }) => {
+              var selected = data?.data?.find((i) => i?.id === newObj?.appointment_status);
+              setValue('appointment_status', selected || null);
+            });
+          dispatch(GetApptServiceType())
+            ?.unwrap()
+            .then(({ data }) => {
+              var selected = data?.data?.find((i) => i?.id === newObj?.service_type);
+              setValue('service_type', selected || null);
+            });
 
           if (newObj?.patient_type === 'Insurance') {
             dispatch(SinglePatientInsurance(newObj?.patient_information?.id));
@@ -201,12 +225,26 @@ const AddUpdateAppt = () => {
     setValue('patient_type', apptModalDetails?.patient_type);
     setValue('date', apptModalDetails?.date);
     setValue('visit_type', apptModalDetails?.visit_type);
-    setValue('appointment_type', apptModalDetails?.appointment_type);
-    setValue('appointment_status', apptModalDetails?.appointment_status);
     setValue('start_time', apptModalDetails?.start_time);
     setValue('duration', apptModalDetails?.duration);
     setValue('end_time', apptModalDetails?.end_time);
-    setValue('service_type', apptModalDetails?.service_type);
+
+    dispatch(GetApptType())
+      ?.unwrap()
+      .then(({ data }) => {
+        setValue('appointment_type', data?.data[0] || null);
+      });
+    dispatch(GetApptStatus())
+      ?.unwrap()
+      .then(({ data }) => {
+        setValue('appointment_status', data?.data[0] || null);
+      });
+    dispatch(GetApptServiceType())
+      ?.unwrap()
+      .then(({ data }) => {
+        setValue('service_type', data?.data[0] || null);
+      });
+
     if (aptViewFrom === 'apptList') {
       dispatch(GetApptStaff())
         .unwrap()

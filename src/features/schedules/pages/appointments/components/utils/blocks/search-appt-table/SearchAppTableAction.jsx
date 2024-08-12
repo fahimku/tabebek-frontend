@@ -20,6 +20,8 @@ import {
   handleCalSlot,
   setApptModal,
 } from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
+import { fTimeString } from 'src/utils/formatTime';
+import moment from 'moment';
 
 const SearchAppTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
@@ -30,22 +32,29 @@ const SearchAppTableAction = ({ selectedItem }) => {
 
   const [openClassAppt, setOpenClassAppt] = useState(false);
   var invQtySum = 0;
-  selectedItem?.services?.map((i) => 
-    invQtySum += i?.pending_inv_qty
-  );
+  selectedItem?.services?.map((i) => (invQtySum += i?.pending_inv_qty));
 
-  const isShowCreateInv = invQtySum >0;
-  
-  var grandAmt = selectedItem?.inv_receipt_information?.net_amount ||0
-  var sumTotal = selectedItem?.inv_receipt_information?.receipt_amount||0+selectedItem?.inv_receipt_information?.credit_applied||0
-  var paidStatus =
-  isShowCreateInv?"":   sumTotal === 0 ? 'Unpaid' : sumTotal < grandAmt ? 'Partially Paid' : sumTotal >= grandAmt ? 'Paid' : '';
+  const isShowCreateInv = invQtySum > 0;
 
+  var grandAmt = selectedItem?.inv_receipt_information?.net_amount || 0;
+  var sumTotal =
+    selectedItem?.inv_receipt_information?.receipt_amount ||
+    0 + selectedItem?.inv_receipt_information?.credit_applied ||
+    0;
+  var paidStatus = isShowCreateInv
+    ? ''
+    : sumTotal === 0
+      ? 'Unpaid'
+      : sumTotal < grandAmt
+        ? 'Partially Paid'
+        : sumTotal >= grandAmt
+          ? 'Paid'
+          : '';
 
   const paidStatusColor =
     paidStatus === 'Paid'
       ? '#49d364'
-      : paidStatus === 'Unpaid' 
+      : paidStatus === 'Unpaid'
         ? '#FF706F'
         : paidStatus === 'Partially Paid'
           ? '#f8a103'
@@ -60,7 +69,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
         fill: `${paidStatusColor || 'currentColor'} !important`,
       },
     },
-  }; 
+  };
 
   const handleViewAppointment = () => {
     setMenu(null);
@@ -89,7 +98,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
           section_type: selectedItem?.invoice_section === 'Parent' ? '' : 'Calendar',
         },
       });
-    } 
+    }
   };
 
   const handleInvListing = () => {
@@ -129,19 +138,37 @@ const SearchAppTableAction = ({ selectedItem }) => {
   // };
   // console.log(paidStatus, paidStatusColor, 'color');
 
+  const handleWhatsappLink = () => {
+    var pName = `${selectedItem?.patient_information?.first_name || ''} ${
+      selectedItem?.patient_information?.middle_name || ''
+    } ${selectedItem?.patient_information?.family_name || ''}`;
+    var pPhone = selectedItem?.patient_information?.phone || '';
+    var ApptTime = fTimeString(selectedItem?.start_time) || '';
+    var apptDate = moment(selectedItem?.appointment_date).format('DD-MM-YYYY');
+    var arabicPart = `عميلنا العزيز ${pName} 
+مرحباً بك في مركز الأفق المشرق للخدمات الطبية.
+نذكركم بوجود موعد لجلسة في ${apptDate}
+جلسة    ${selectedItem?.service_type || ''} ${selectedItem?.duration}m
+الساعة ${ApptTime}
+مع أطيب التحيات - مركز الأفق المشرق`;
+
+    // window.open(`https://api.whatsapp.com/send?phone=+966565625980&text=${encodeURIComponent(arabicPart)}`);
+    window.open(`https://api.whatsapp.com/send?phone=+${pPhone}&text=${encodeURIComponent(arabicPart)}`);
+  };
+
   return (
     <>
       <Box display="flex" justifyContent="center" alignItems="center">
         {/* invoice icon */}
 
         {selectedItem?.services?.length > 0 && (
-          <Tooltip title={ isShowCreateInv>0 ? 'Create Invoice' : paidStatus}>
+          <Tooltip title={isShowCreateInv > 0 ? 'Create Invoice' : paidStatus}>
             <IconButton
               onClick={() => {
                 // isShowCreateInv--> need to check when credit note complete [need to manage form my side]
                 handleCreateInv();
-                if (isShowCreateInv ) {
-                } 
+                if (isShowCreateInv) {
+                }
               }}
               sx={paidStatusStyle}
             >
@@ -235,6 +262,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
             />
           )}
         </MenuItem>
+        <MenuItem onClick={() => handleWhatsappLink()}>Send WhatsApp</MenuItem>
 
         {/* {selectedItem?.class_relation_id ? (
           <MenuItem onClick={() => handleViewClassAppt()}>View Appointment</MenuItem>
@@ -246,7 +274,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
         {/* {selectedItem?.services?.length > 0 && isShowDNote?.id && (
           <MenuItem onClick={() => handleDeliveryNote()}>Create Delivery Note</MenuItem>
         )} */}
-          <MenuItem onClick={() => handleInvListing()}>View Invoice</MenuItem>
+        <MenuItem onClick={() => handleInvListing()}>View Invoice</MenuItem>
       </DropDown>
 
       {openClassAppt && (

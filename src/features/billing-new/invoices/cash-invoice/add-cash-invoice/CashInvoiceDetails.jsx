@@ -82,6 +82,7 @@ const CashInvoiceDetails = () => {
         check: 'empty',
       })
     );
+    reset();
     dispatch(handleCashInvoiceStatus(true));
     dispatch(InvDeliveryNotesItems(apptId))
       .unwrap()
@@ -119,20 +120,32 @@ const CashInvoiceDetails = () => {
             .then(({ data }) => {
               if (data?.success) {
                 var newArr = [];
-                newObj?.services?.forEach((item, index) => {
-                  const findIdx = data?.data?.findIndex((i) => i?.service_order_id === item?.service_order_id);
-                  if (data?.data[findIdx]?.service_order_id) {
-                    newArr.push({
-                      ...data?.data[findIdx],
-                      allocate_amount: data?.data[findIdx]?.unallocated_amount,
-                    });
+                var netAmt = newObj?.cash_so_information?.net_amount?.toFixed(2) || 0;
+                data?.data?.map((item) => {
+                  const indx = soArr?.findIndex((i) => i === item?.service_order_id);
+                  if (indx > -1) {
+                    Object.freeze(item);
+                    var newValue = { ...item };
+                    var pendingAmt = parseFloat(newValue?.unallocated_amount || 0);
+                    if (netAmt >= pendingAmt) {
+                      // console.log(1, { netAmt });
+                      newValue.allocate_amount = pendingAmt;
+                      netAmt = netAmt - pendingAmt;
+                    } else {
+                      // console.log(2, { netAmt });
+                      newValue.allocate_amount = netAmt;
+                      netAmt = 0;
+                    }
+                    newArr.push(newValue);
+                  } else {
+                    newArr.push(item);
                   }
                 });
-                const res = newArr.filter((item, index, obj) => obj.indexOf(item) && obj.lastIndexOf(item));
+
                 dispatch(
                   handleCIAdvance({
                     check: 'list',
-                    newList: res,
+                    newList: newArr,
                   })
                 );
               }
@@ -147,12 +160,16 @@ const CashInvoiceDetails = () => {
         check: 'empty',
       })
     );
+    reset();
     dispatch(handleCashInvoiceStatus(true));
     dispatch(GetServiceOrderInvData(state?.soId))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
           const newObj = data?.data;
+          dispatch(
+            handleInvPkgServices({ check: 'calc', c_id: newObj?.patient_information?.country_id, isDamt: false })
+          );
           var pName = `${newObj?.patient_information?.patient_mrn || ''} ${
             newObj?.patient_information?.first_name || ''
           } ${newObj?.patient_information?.middle_name || ''} ${newObj?.patient_information?.family_name || ''}`;
@@ -167,9 +184,6 @@ const CashInvoiceDetails = () => {
           setValue('receipt_amount', newObj?.cash_invoice_information?.receipt_amount);
           setValue('staff_id', newObj?.practitioners?.map((i) => i?.staff_information?.name)?.toString());
           setValue('business_unit_id', newObj?.business_unit_information || '');
-          dispatch(
-            handleInvPkgServices({ check: 'calc', c_id: newObj?.patient_information?.country_id, isDamt: false })
-          );
           const soArr = newObj?.services?.map((i) => i?.service_order_id);
 
           dispatch(
@@ -181,15 +195,33 @@ const CashInvoiceDetails = () => {
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
-                // data?.data?.map((i) => {
-                //   if (i?.section === 'Service Order Amount') {
-                //   }
-                // });
+                var newArr = [];
+                var netAmt = newObj?.cash_so_information?.net_amount?.toFixed(2) || 0;
+                data?.data?.map((item) => {
+                  const indx = soArr?.findIndex((i) => i === item?.service_order_id);
+                  if (indx > -1) {
+                    Object.freeze(item);
+                    var newValue = { ...item };
+                    var pendingAmt = parseFloat(newValue?.unallocated_amount || 0);
+                    if (netAmt >= pendingAmt) {
+                      // console.log(1, { netAmt });
+                      newValue.allocate_amount = pendingAmt;
+                      netAmt = netAmt - pendingAmt;
+                    } else {
+                      // console.log(2, { netAmt });
+                      newValue.allocate_amount = netAmt;
+                      netAmt = 0;
+                    }
+                    newArr.push(newValue);
+                  } else {
+                    newArr.push(item);
+                  }
+                });
 
                 dispatch(
                   handleCIAdvance({
                     check: 'list',
-                    newList: data?.data,
+                    newList: newArr,
                   })
                 );
               }
@@ -204,6 +236,7 @@ const CashInvoiceDetails = () => {
         check: 'empty',
       })
     );
+    reset();
     dispatch(AppearDraftInv(id))
       .unwrap()
       .then(({ data }) => {
@@ -259,24 +292,24 @@ const CashInvoiceDetails = () => {
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
-                // var newArr = [];
-                // data?.data?.map((i) => {
-                //   const fItem = newObj?.advance_use?.find((j) => j?.from_id == i?.id);
-                //   if (fItem) {
-                //     newArr.push({
-                //       ...i,
-                //       settle_id: fItem?.settle_id,
-                //       allocate_amount: fItem?.amount,
-                //     });
-                //   } else {
-                //     newArr.push(i);
-                //   }
-                // });
+                var newArr = [];
+                data?.data?.map((i) => {
+                  const fItem = newObj?.advance_use?.find((j) => j?.from_id == i?.id);
+                  if (fItem) {
+                    newArr.push({
+                      ...i,
+                      settle_id: fItem?.settle_id,
+                      allocate_amount: fItem?.amount,
+                    });
+                  } else {
+                    newArr.push(i);
+                  }
+                });
 
                 dispatch(
                   handleCIAdvance({
                     check: 'list',
-                    newList: data?.data,
+                    newList: newArr,
                   })
                 );
               }
@@ -299,6 +332,7 @@ const CashInvoiceDetails = () => {
         check: 'empty',
       })
     );
+    reset();
     dispatch(ViewInvoice(id))
       .unwrap()
       .then(({ data }) => {

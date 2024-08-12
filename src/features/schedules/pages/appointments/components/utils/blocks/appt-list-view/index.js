@@ -21,6 +21,7 @@ import 'src/assets/ReactDatePicker.css';
 import { CalendarStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 import { handleApptFilterIcons } from 'src/features/schedules/appt-calendar/config/ApptCalendarSlice';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 
 const ApptListView = () => {
   const dispatch = useDispatch();
@@ -45,6 +46,7 @@ const ApptListView = () => {
   const [loading, setLoading] = useState(false);
   const [startPoint, setStartPoint] = useState(0);
   const [totalRows, setTotalRows] = useState(0);
+  const [apptStatusList, setApptStatusList] = useState([]);
 
   var body = {
     start_date: moment(searchApptFilterObj?.start_date || '2020-01-01').format('DD-MM-YYYY'),
@@ -82,6 +84,14 @@ const ApptListView = () => {
     fetchRef.current = true;
     fetchList();
   }, []);
+
+  const handleApptStatusOpen = () => {
+    dispatch(GetApptStatus())
+      ?.unwrap()
+      .then(({ data }) => {
+        setApptStatusList([{ id: 0, name: 'All' }, ...data?.data]);
+      });
+  };
 
   const clearFilters = () => {
     reset();
@@ -287,15 +297,15 @@ const ApptListView = () => {
           name="appointment_status"
           label={t('Appointment Status')}
           changeHandler={(newValue) => handleApptStatus(newValue)}
+          onOpen={() => handleApptStatusOpen()}
           control={control}
           rules={{
             required: false,
           }}
         >
-          <MenuItem value="">All</MenuItem>
-          {list.map((item) => (
-            <MenuItem key={item} value={item}>
-              {item}
+          {apptStatusList?.map((item) => (
+            <MenuItem key={item?.id} value={item?.id}>
+              {item?.name}
             </MenuItem>
           ))}
         </MuiSelect>
@@ -389,5 +399,3 @@ const ApptListView = () => {
 };
 
 export default ApptListView;
-
-const list = ['Scheduled', 'Confirmed', 'Arrived', 'Visited', 'Cancelled', 'No Show'];

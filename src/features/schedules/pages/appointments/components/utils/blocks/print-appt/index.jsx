@@ -5,6 +5,7 @@ import { pdfAbelFont, pdfTajawalMediumFont } from 'src/fonts/fonts';
 import { fNumber } from 'src/utils/formatNumber';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
+import { fTimeString } from 'src/utils/formatTime';
 // import InvoiceCommonHeader from './InvoiceCommonHeader';
 // utils
 
@@ -287,141 +288,140 @@ export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
     <>
       <Document>
         <Page style={styles.page}>
-          <View style={styles.tableBorder}>
-            <View style={[styles.gridContainer, { marginBottom: 10 }]}>
-              <View style={{ alignItems: 'right', flexDirection: 'column' }}>
-                <Text style={[styles.headEng, { lineHeight: 1.2 }]}>{'Appointment' || '-'}</Text>
-                {/* <Text style={styles.headArabic}>{titleArab || ''} فاتورة ضريبيةالمبسطة</Text> */}
-              </View>
-              <Image source={invoice?.business_unit_information?.image} style={{ height: 70 }} alt="sdfsdg" />
+          <View style={[styles.gridContainer, { marginBottom: 10 }]}>
+            <View style={{ alignItems: 'right', flexDirection: 'column' }}>
+              <Text style={[styles.headEng, { lineHeight: 1.2 }]}>{'Appointment' || '-'}</Text>
+              <Text style={styles.headArabic}> الموعد</Text>
             </View>
-            <View style={[styles.gridContainer, { marginTop: 0 }]}>
-              <View style={styles.col3}>
-                <Text style={[styles.titleEng, { marginTop: -5 }]}>Patient Details:</Text>
-                <View style={styles.mtb3}>
-                  <Text style={styles.titleEng1}>
-                    Name / <Text style={styles.titleArabic1}>الاسم </Text>
-                  </Text>
-                  <Text style={styles.titleArabic1}>
-                    {`${invoice?.patient_information.first_name || ''} ${invoice?.patient_information.middle_name || ''} ${
-                      invoice?.patient_information.family_name || ''
-                    }`}
-                  </Text>
-                </View>
-
-                <View style={styles.mtb3}>
-                  <Text style={styles.titleEng1}>
-                    MRN / <Text style={styles.titleArabic1}>رقم الملف </Text>
-                  </Text>
-                  <Text style={styles.titleArabic1}>{`${invoice?.patient_information?.patient_mrn || '-'}`}</Text>
-                </View>
-
-                <View style={styles.mtb3}>
-                  <Text style={styles.titleEng1}>
-                    Nationality / <Text style={styles.titleArabic1}>الجنسية</Text>
-                  </Text>
-                  <Text style={styles.titleArabic1}>{`${
-                    invoice?.patient_information?.country_information?.name || '-'
-                  }`}</Text>
-                </View>
-
-                <View style={styles.mtb3}>
-                  <Text style={styles.titleEng1}>
-                    Identification No / <Text style={styles.titleArabic1}>رقم الهوية / الاقامة</Text>
-                  </Text>
-                  <Text style={styles.titleArabic1}>{`${invoice?.patient_information?.iqama_id_no || '-'}`}</Text>
-                </View>
-                <View style={styles.mtb3}>
-                  <Text style={styles.titleEng1}>
-                    Bill Type / <Text style={styles.titleArabic1}>نوع الفاتورة</Text>
-                  </Text>
-                  <Text style={styles.titleArabic1}>{`${invoice?.patient_type || '-'}`}</Text>
-                </View>
+            <Image source={invoice?.business_unit_information?.image} style={{ height: 70 }} alt="sdfsdg" />
+          </View>
+          <View style={[styles.gridContainer, { marginTop: 0 }]}>
+            <View style={styles.col3}>
+              <Text style={[styles.titleEng, { marginTop: -5 }]}>Patient Details:</Text>
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>
+                  Name / <Text style={styles.titleArabic1}>الاسم </Text>
+                </Text>
+                <Text style={styles.titleArabic1}>
+                  {`${invoice?.patient_information.first_name || ''} ${invoice?.patient_information.middle_name || ''} ${
+                    invoice?.patient_information.family_name || ''
+                  }`}
+                </Text>
               </View>
-              <View style={[styles.col3, { marginTop: 20 }]}>
-                <View style={styles.mtb3}>
-                  <Text style={styles.titleEng1}>
-                    Specialist / Doctor Name / <Text style={styles.titleArabic1}>اسم الأخصائي / الدكتور</Text>
-                  </Text>
-                  <Text style={styles.titleArabic1}>{`${invoice?.staff_id?.name || '-'}`}</Text>
-                </View>
-                <View style={styles.mtb3}>
-                  <Text style={styles.titleEng1}>
-                    Date / <Text style={styles.titleArabic1}>تاريخ</Text>
-                  </Text>
-                  <Text style={styles.titleArabic1}>{invoice?.appointment_date || '-'}</Text>
-                </View>
-                <View style={styles.mtb3}>
-                  <Text style={styles.titleEng1}>
-                    Speciality / <Text style={styles.titleArabic1}>التخصص </Text>
-                  </Text>
-                  <Text style={styles.titleArabic1}>{invoice?.speciality_information?.speciality_name || '-'}</Text>
-                </View>
-                <View style={styles.mtb3}>
-                  <Text style={styles.titleEng1}>
-                    Sub Specialty / <Text style={styles.titleArabic1}>التخصص الفرعي</Text>
-                  </Text>
-                  <Text style={styles.titleArabic1}>{`${invoice?.sub_specialty_id?.name || '-'}`}</Text>
-                </View>
-                <View style={styles.mtb3}>
-                  <Text style={styles.titleEng1}>
-                    Visit Type / <Text style={styles.titleArabic1}>نوع الزيارة</Text>
-                  </Text>
-                  <Text style={styles.titleArabic1}>{`${invoice?.visit_type || '-'}`}</Text>
-                </View>
+
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>
+                  MRN / <Text style={styles.titleArabic1}>رقم الملف </Text>
+                </Text>
+                <Text style={styles.titleArabic1}>{`${invoice?.patient_information?.patient_mrn || '-'}`}</Text>
               </View>
-              <View style={[{ marginTop: 20 }]}>
-                <Text style={styles.titleEng1}>{`${invoice?.business_unit_information?.name}` || '-'}</Text>
+
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>
+                  Nationality / <Text style={styles.titleArabic1}>الجنسية</Text>
+                </Text>
+                <Text style={styles.titleArabic1}>{`${
+                  invoice?.patient_information?.country_information?.name || '-'
+                }`}</Text>
+              </View>
+
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>
+                  Identification No / <Text style={styles.titleArabic1}>رقم الهوية / الاقامة</Text>
+                </Text>
+                <Text style={styles.titleArabic1}>{`${invoice?.patient_information?.iqama_id_no || '-'}`}</Text>
+              </View>
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>
+                  Bill Type / <Text style={styles.titleArabic1}>نوع الفاتورة</Text>
+                </Text>
+                <Text style={styles.titleArabic1}>{`${invoice?.patient_type || '-'}`}</Text>
               </View>
             </View>
-            <View style={[styles.gridContainer, { marginTop: 10 }]}>
-              <View style={styles.col6}>
-                <Text style={[styles.titleEng, { marginTop: 0 }]}>Appointment Details:</Text>
-                <View style={styles.mtb3}>
-                  <Text style={styles.titleEng1}>
-                    Appointment Status / <Text style={styles.titleArabic1}>حالة الموعد </Text>
-                  </Text>
-                  <Text style={styles.titleArabic1}>{`${invoice?.appointment_status || ''}`}</Text>
-                </View>
-                <View style={styles.mtb3}>
-                  <Text style={styles.titleEng1}>
-                    Appointment Type / <Text style={styles.titleArabic1}>نوع الموعد</Text>
-                  </Text>
-                  <Text style={styles.titleArabic1}>{`${invoice?.appointment_date || '-'}`}</Text>
-                </View>
-                <View style={styles.mtb3}>
-                  <Text style={styles.titleEng1}>
-                    Comment / <Text style={styles.titleArabic1}>تعليق</Text>
-                  </Text>
-                  <Text style={styles.titleArabic1}>{`${invoice?.comment || '-'}`}</Text>
-                </View>
+            <View style={[styles.col3, { marginTop: 20 }]}>
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>Specialist / Doctor Name</Text>
+                <Text style={styles.titleArabic1}> اسم الأخصائي / الدكتور </Text>
+                <Text style={styles.titleArabic1}>{`${invoice?.staff_id?.name || '-'}`}</Text>
               </View>
-              <View style={[styles.col6, { marginTop: 20 }]}>
-                <View style={styles.mtb3}>
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>
+                  Date / <Text style={styles.titleArabic1}>تاريخ</Text>
+                </Text>
+                <Text style={styles.titleArabic1}>{invoice?.appointment_date || '-'}</Text>
+              </View>
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>
+                  Speciality / <Text style={styles.titleArabic1}>تخصص </Text>
+                </Text>
+                <Text style={styles.titleArabic1}>{invoice?.speciality_information?.speciality_name || '-'}</Text>
+              </View>
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>
+                  Sub Specialty / <Text style={styles.titleArabic1}>التخصص الفرعي</Text>
+                </Text>
+                <Text style={styles.titleArabic1}>{`${invoice?.sub_specialty_id?.name || '-'}`}</Text>
+              </View>
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>
+                  Visit Type / <Text style={styles.titleArabic1}>نوع الزيارة</Text>
+                </Text>
+                <Text style={styles.titleArabic1}>{`${invoice?.visit_type || '-'}`}</Text>
+              </View>
+            </View>
+            <View style={[styles.col3, { marginTop: 20 }]}>
+              <Text style={styles.titleEng1}>{`${invoice?.business_unit_information?.name}` || '-'}</Text>
+            </View>
+          </View>
+          <View style={[styles.gridContainer, { marginTop: 10 }]}>
+            <View style={styles.col6}>
+              <Text style={[styles.titleEng, { marginTop: 0 }]}>Appointment Details:</Text>
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>
+                  Appointment Status / <Text style={styles.titleArabic1}>حالة الموعد </Text>
+                </Text>
+                <Text style={styles.titleArabic1}>{`${invoice?.appointment_status || ''}`}</Text>
+              </View>
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>
+                  Appointment Type / <Text style={styles.titleArabic1}>نوع الموعد</Text>
+                </Text>
+                <Text style={styles.titleArabic1}>{`${invoice?.appointment_date || '-'}`}</Text>
+              </View>
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>
+                  Comment / <Text style={styles.titleArabic1}>تعليق</Text>
+                </Text>
+                <Text style={styles.titleArabic1}>{`${invoice?.comment || '-'}`}</Text>
+              </View>
+            </View>
+            <View style={[styles.col6, { marginTop: 20 }]}>
+              {/* <View style={styles.mtb3}>
                   <Text style={styles.titleEng1}>
                     End Time / <Text style={styles.titleArabic1}>وقت النهاية</Text>
                   </Text>
-                  <Text style={styles.titleArabic1}>{`${invoice?.end_time || '-'}`}</Text>
-                </View>
-                <View style={styles.mtb3}>
-                  <Text style={styles.titleEng1}>
-                    Start Time / <Text style={styles.titleArabic1}>وقت البدء</Text>
-                  </Text>
-                  <Text style={styles.titleArabic1}>{`${invoice?.start_time || '-'}`}</Text>
-                </View>
-                <View style={styles.mtb3}>
-                  <Text style={styles.titleEng1}>
-                    Duration / <Text style={styles.titleArabic1}>مدة</Text>
-                  </Text>
-                  <Text style={styles.titleArabic1}>{`${invoice?.duration || '-'}`}</Text>
-                </View>
+                  <Text style={styles.titleArabic1}>{``}</Text>
+                </View> */}
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>
+                  Shift / <Text style={styles.titleArabic1}></Text>
+                </Text>
+                <Text
+                  style={styles.titleArabic1}
+                >{`${fTimeString(invoice?.start_time) || '-'} - ${fTimeString(invoice?.end_time) || '-'}`}</Text>
+              </View>
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>
+                  Duration / <Text style={styles.titleArabic1}>مدة</Text>
+                </Text>
+                <Text style={styles.titleArabic1}>{`${invoice?.duration || '-'}`}</Text>
               </View>
             </View>
           </View>
 
           <View style={{ marginTop: 10 }}>
             <Text style={styles.titleEng}>
-              Services And Packages / <Text style={styles.titleArabic1}>الخدمات والحزم </Text>
+              Services And Packages / <Text style={styles.titleArabic1}>الخدمات والباقات </Text>
             </Text>
           </View>
           {displayData && displayData.length === 0 ? (
@@ -479,9 +479,9 @@ export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
             </View>
           )}
 
-          <Text style={styles.createdBy} fixed>
+          {/* <Text style={styles.createdBy} fixed>
             {`Created by: ${''}`}
-          </Text>
+          </Text> */}
           <Text
             style={styles.pageNumber}
             render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`}

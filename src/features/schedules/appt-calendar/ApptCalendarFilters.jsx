@@ -39,6 +39,7 @@ import { toast } from 'react-toastify';
 import DatePicker from 'react-datepicker';
 import { handleSearchApptFilters } from '../pages/appointments/config/AppointmentSlice';
 import MuiTextField from 'src/components/form/MuiTextField';
+import { GetApptStatus } from '../add-update-appt/config/AddUpdateApptApi';
 
 const ApptCalendarFilters = () => {
   const dispatch = useDispatch();
@@ -59,6 +60,7 @@ const ApptCalendarFilters = () => {
   const [staff, setStaff] = useState('');
   const [patientName, setPatientName] = useState('');
   const [loading, setLoading] = useState(false);
+  const [apptStatusList, setApptStatusList] = useState([]);
 
   useEffect(() => {
     if (fetchRef.current) return;
@@ -205,11 +207,19 @@ const ApptCalendarFilters = () => {
     handleCalendarApi(body);
   };
 
+  const handleApptStatusOpen = () => {
+    dispatch(GetApptStatus())
+      ?.unwrap()
+      .then(({ data }) => {
+        setApptStatusList([{ id: 0, name: 'All' }, ...data?.data]);
+      });
+  };
+
   const handleApptStatus = (newValue) => {
     dispatch(
       handleAptFilterBody({
         check: 'apptStatus',
-        newValue,
+        newValue: newValue,
       })
     );
     const body = {
@@ -324,9 +334,10 @@ const ApptCalendarFilters = () => {
             disabled={!apptFilterObj?.staff_id?.id}
             value={apptFilterObj?.appt_status}
             onChange={(e) => handleApptStatus(e.target.value)}
+            onOpen={() => handleApptStatusOpen()}
           >
             {apptStatusList?.map((item) => (
-              <MenuItem value={item}>{item}</MenuItem>
+              <MenuItem value={item?.id}>{item?.name}</MenuItem>
             ))}
           </Select>
         </FormControl>
@@ -387,66 +398,3 @@ const ApptCalendarFilters = () => {
 };
 
 export default ApptCalendarFilters;
-
-const apptStatusList = ['All', 'Scheduled', 'Confirmed', 'Arrived', 'Visited', 'Cancelled', 'No Show'];
-
-{
-  /* <Grid item xs={12}>
-          <TitleWrapper>
-            <HeadTitle>{t('Filters')}</HeadTitle>
-            <Wrapper>
-              <IconButton
-                sx={{
-                  backgroundColor: (t) => (isShow ? t.palette.gray.lighter : ''),
-                  color: (t) => (isShow ? t.palette.secondary.main : ''),
-                }}
-                onClick={() => setIsShow(!isShow)}
-              >
-                <FilterAltIcon />
-              </IconButton>
-              <IconButton onClick={() => handleReset()}>
-                <FilterAltOffIcon />
-              </IconButton>
-            </Wrapper>
-          </TitleWrapper>
-        </Grid> */
-}
-
-{
-  /* <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-<FormControl
-  focused
-  fullWidth
->
-  <InputLabel>{t('Sub Speciality')}</InputLabel>
-  <Select
-    label={t('Sub Speciality')}
-    size="small"
-    value={apptFilterObj?.sub_sp_id}
-    onChange={(e) => handleSubSp(e.target.value)}
-  >
-    {calendarSubSpList?.map((item) => (
-      <MenuItem value={item?.id}>{item?.name}</MenuItem>
-    ))}
-  </Select>
-</FormControl>
-</Grid> */
-}
-
-// const handleSubSp = (newValue) => {
-//   dispatch(
-//     handleAptFilterBody({
-//       check: 'subSp',
-//       newValue,
-//     })
-//   );
-
-//   const body = {
-//     date: apptFilterObj?.appt_date ? moment(apptFilterObj?.appt_date).format('DD-MM-YYYY') : '',
-//     patient_id: apptFilterObj?.patient_id,
-//     appointment_status: apptFilterObj?.appt_status === 'All' ? '' : apptFilterObj?.appt_status,
-//     practitioner_id: apptFilterObj?.staff_id?.id || '',
-//     sub_speciality_id: newValue === -1 ? '' : newValue,
-//   };
-//   handleCalendarApi(body);
-// };
