@@ -30,26 +30,22 @@ import {
   Typography,
   Checkbox,
   Box,
-  FormControlLabel,
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 
 import SettingsIcon from '@mui/icons-material/Settings';
 
-import { GetClassification } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
-import { handleSelectedServicesAndPackages } from 'src/features/clinical/config/ClinicalSlice';
 import AddUpdateModel from './AddUpdateModel';
 import AddIcon from '@mui/icons-material/Add';
 import { accountTableStyle } from 'src/features/accounts/styles';
 import MuiDialog from 'src/components/form/MuiDialog';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
-import { position } from 'stylis';
+
 import {
   AppointmentSettings,
   PositionAppointmentSettings,
   ViewAppointmentSettings,
 } from '../../appointment-settings/config/ApptSettingApi';
-import { useForceUpdate } from 'src/components/ui/CustomTableColumnsDialog';
 
 const AppointmentStatusMain = ({ setIsDraft }) => {
   const dispatch = useDispatch();
@@ -65,10 +61,12 @@ const AppointmentStatusMain = ({ setIsDraft }) => {
   const [updateData, setUpdateData] = useState(null);
 
   const [displayData, setDisplayData] = useState([]);
+  const [originalOrder, setOriginalOrder] = useState([]);
   const [hitApi, setHitApi] = useState(false);
   const [open, setOpen] = useState(false);
   const [openClmn, setOpenClmn] = useState(false);
   const [clmn, setClmn] = useState(0);
+  
 
   const fetchList = () => {
     dispatch(
@@ -165,8 +163,14 @@ const AppointmentStatusMain = ({ setIsDraft }) => {
     const reorderedList = Array.from(displayData);
     const [movedItem] = reorderedList.splice(result.source.index, 1);
     reorderedList.splice(result.destination.index, 0, movedItem);
-    setDisplayData(reorderedList);
-    setHitApi(true);
+    const newOrder = reorderedList.map((item) => item.id);
+
+    // Check if the order has changed
+    if (JSON.stringify(newOrder) !== JSON.stringify(originalOrder)) {
+      setDisplayData(reorderedList);
+      setOriginalOrder(newOrder);
+      setHitApi(true);
+    }
   };
   useEffect(() => {
     if (hitApi) {
@@ -177,8 +181,9 @@ const AppointmentStatusMain = ({ setIsDraft }) => {
           }),
         })
       );
+      setHitApi(false); // Reset the flag after the API call
     }
-  }, [handleDragEnd]);
+  }, [hitApi]);
 
   if (!localStorage.getItem('appointmentsSettings')) {
     localStorage.setItem(
