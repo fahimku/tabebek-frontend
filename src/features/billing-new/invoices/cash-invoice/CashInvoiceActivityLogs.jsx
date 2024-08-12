@@ -77,7 +77,7 @@ const CashInvoiceActivityLogs = ({ control, viewOnly }) => {
     <>
       <AccordionStyle>
         <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-          <HeadTitle>Comments & Activity Logs</HeadTitle>
+          <HeadTitle>Comments & Logs</HeadTitle>
         </AccordionSummary>
         <AccordionDetails>
           {!viewOnly && (

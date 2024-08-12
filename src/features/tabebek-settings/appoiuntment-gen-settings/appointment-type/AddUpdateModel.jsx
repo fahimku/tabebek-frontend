@@ -104,7 +104,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
         <Grid item xs={12}>
           <MuiCheckBox
             name="status"
-            label={t('Status')}
+            label={t('In-Active ?')}
             control={control}
             rules={{
               required: false,

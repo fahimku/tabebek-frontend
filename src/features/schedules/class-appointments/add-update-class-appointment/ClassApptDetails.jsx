@@ -15,12 +15,14 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import moment from 'moment';
 import { handleServiceArr } from '../../pages/appointment-classes/add-update-appt-class';
 import { handlePatientJson } from '../../pages/appointment-classes/config/ApptClassSlice';
+import { GetApptStatus } from '../../add-update-appt/config/AddUpdateApptApi';
 
 const ClassApptDetails = ({ id, close }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef();
   const { assignPatientJson } = useSelector((state) => state.ApptClassSlice);
   const { classApptObj, docTimingList, aptClassDoctors } = useSelector((state) => state.ClassApptSlice);
+  const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
   const { handleSubmit, control, setValue, watch, reset } = useForm({
     defaultValues: {
       staff_id: null,
@@ -40,8 +42,14 @@ const ClassApptDetails = ({ id, close }) => {
         .then(({ data }) => {
           if (data?.success) {
             const newObj = data?.data;
-            setValue('appointment_status', newObj?.appointment_status);
             setValue('date', newObj?.appointment_date);
+
+            dispatch(GetApptStatus())
+              ?.unwrap()
+              .then(({ data }) => {
+                var selected = data?.data?.find((i) => i?.id === newObj?.appointment_status);
+                setValue('appointment_status', selected || null);
+              });
 
             var filterData = [];
             newObj?.patients?.map((i) => {
@@ -98,7 +106,6 @@ const ClassApptDetails = ({ id, close }) => {
           }
         });
     } else {
-      setValue('appointment_status', classApptObj?.appointment_status);
       const findObj = aptClassDoctors?.find((i) => i?.id === classApptObj?.staff_id);
       setValue('staff_id', findObj);
       setValue('date', classApptObj?.appointment_date);
@@ -115,6 +122,12 @@ const ClassApptDetails = ({ id, close }) => {
         time: classApptObj?.end_time?.slice(0, 5),
         status: false,
       });
+      dispatch(GetApptStatus())
+        ?.unwrap()
+        .then(({ data }) => {
+          var selected = data?.data?.find((i) => i?.id === classApptObj?.appointment_status);
+          setValue('appointment_status', selected || null);
+        });
     }
   }, []);
 
@@ -126,7 +139,8 @@ const ClassApptDetails = ({ id, close }) => {
           id: i?.patientData?.id,
           type: 'New',
           patient_confirmed: i?.patientData?.patient_confirmed,
-          appointment_status: i?.patientData?.appointment_status || 'Scheduled',
+          appointment_status: i?.patientData?.appointment_status || apptStatusList[0]?.id || '',
+          appointment_type: '',
         });
       }
     });
@@ -139,7 +153,7 @@ const ClassApptDetails = ({ id, close }) => {
         duration: classApptObj?.duration,
         end_time: data?.end_time?.time,
         staff_id: data?.staff_id?.id,
-        appointment_status: data?.appointment_status || '',
+        appointment_status: data?.appointment_status?.id || '',
         class_id: classApptObj?.class_id,
         speciality_id: classApptObj?.speciality_id,
         sub_speciality_id: classApptObj?.sub_speciality_id,
@@ -262,8 +276,8 @@ const ClassApptDetails = ({ id, close }) => {
             name="appointment_status"
             label={t('Appointment Status')}
             disableClearable={true}
-            list={appointmentStatusList}
-            getOptionLabel={(option) => option}
+            list={apptStatusList}
+            getOptionLabel={(option) => option?.name || ''}
             control={control}
             rules={{
               required: true,

@@ -47,25 +47,30 @@ import NotesIcon from '@mui/icons-material/Notes';
 import ShortTextIcon from '@mui/icons-material/ShortText';
 import { ClassPatientConfirmed } from 'src/features/schedules/pages/appointment-classes/config/ApptClassApi';
 import { toast } from 'react-toastify';
+import { handleSOFilters } from 'src/features/billing-new/service-orders/config/ServiceOrderSlice';
 
 const TableApptStatus = ({ selectedItem, index }) => {
   const dispatch = useDispatch();
+  const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
+
   const [show1, setShow1] = useState(null);
 
   const isDisabled =
-    selectedItem?.appointment_status === 'Cancelled' || selectedItem?.appointment_status === 'Completed';
+    selectedItem?.appt_status_information?.name === 'Cancelled' ||
+    selectedItem?.appt_status_information?.name === 'Completed';
 
-  const handleStatus = (type) => {
+  const handleStatus = (item) => {
+    console.log(item);
     setShow1(null);
     const body1 = {
       id: selectedItem?.id,
-      appointment_status: type,
+      appointment_status: item?.id,
     };
     dispatch(AppointmentStatus(body1))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          dispatch(handleApptList({ check: 'apptFilter', index, type }));
+          dispatch(handleApptList({ check: 'apptFilter', index, value: item }));
         }
       });
   };
@@ -73,7 +78,7 @@ const TableApptStatus = ({ selectedItem, index }) => {
   const handlePatientConfirm = (newValue) => {
     dispatch(
       ClassPatientConfirmed({
-        appointment_id: selectedItem?.appointment_information?.appointment_id,
+        appointment_id: selectedItem?.appointment_information?.appointment_id || selectedItem?.id,
         patient_confirmed: newValue,
       })
     )
@@ -94,14 +99,14 @@ const TableApptStatus = ({ selectedItem, index }) => {
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          width: '100%',
+          // width: '100%',
           height: '27px',
           fontSize: '11px',
           textTransform: 'capitalize',
-          color: `${checkAptColor(selectedItem?.appointment_status)} !important`,
-          border: `1px solid ${checkAptColor(selectedItem?.appointment_status)} !important`,
+          color: `${selectedItem?.appt_status_information?.colour} !important`,
+          border: `1px solid ${selectedItem?.appt_status_information?.colour} !important`,
           '&:hover': {
-            border: `1px solid ${checkAptColor(selectedItem?.appointment_status)} !important`,
+            border: `1px solid ${selectedItem?.appt_status_information?.colour} !important`,
           },
 
           '& .MuiButton-endIcon>*:nth-of-type(1)': {
@@ -113,24 +118,32 @@ const TableApptStatus = ({ selectedItem, index }) => {
         }}
         endIcon={<KeyboardArrowDownIcon />}
       >
-        {selectedItem?.appointment_status}
+        {selectedItem?.appt_status_information?.name}
       </Button>
-      <DropDown control={show1} setcontrol={setShow1} mtop="1.7rem">
-        {statusArr?.map((item) => (
+      <DropDown control={show1} ddWidth="6rem" setcontrol={setShow1} mtop="1.7rem">
+        {apptStatusList?.map((item) => (
           <MenuItem
             sx={{
               fontSize: '14px !important',
               width: '6rem',
-              color: selectedItem?.appointment_status === item?.title ? '#fff' : '#000',
-              backgroundColor: selectedItem?.appointment_status === item?.title ? item?.bgColor : '',
+              color:
+                selectedItem?.appointment_status === item?.id
+                  ? selectedItem?.appt_status_information?.font_colour
+                  : '#000',
+              backgroundColor:
+                selectedItem?.appointment_status === item?.id ? selectedItem?.appt_status_information?.colour : '',
               '&:hover': {
-                backgroundColor: selectedItem?.appointment_status === item?.title ? item?.bgColor : '',
-                color: selectedItem?.appointment_status === item?.title ? '#fff' : '#000',
+                backgroundColor:
+                  selectedItem?.appointment_status === item?.id ? selectedItem?.appt_status_information?.colour : '',
+                color:
+                  selectedItem?.appointment_status === item?.id
+                    ? selectedItem?.appt_status_information?.font_colour
+                    : '#000',
               },
             }}
-            onClick={() => handleStatus(item?.title)}
+            onClick={() => handleStatus(item)}
           >
-            {item?.title}
+            {item?.name}
           </MenuItem>
         ))}
       </DropDown>
@@ -230,22 +243,20 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
       prevId = item?.id;
     });
 
-    // const qty1 =  unique?.reduce((a, o) => {
-    //   return a + parseFloat(o?.actual_quantity || 0);
-    // }, 0);
-
-    // const qty2 = unique?.reduce((a, o) => {
-    //   return a + (parseFloat(o?.consume_qty || 0) - parseFloat(o?.credit_note_qty || 0)); // CHECK WHEN CREDIT NOTE ISSUE
-    // }, 0);
-
     const handleNavigate = () => {
+      dispatch(
+        handleSOFilters({
+          check: 'changeValue',
+          name: 'appointment_number',
+          value: row?.appointment_id,
+        })
+      );
       navigate(`/billing/service-orders`, {
         state: {
           appointment_id: row?.appointment_id,
         },
       });
     };
-    // console.log({qty1 , qty2})
 
     const upperQty = qty1 - qty2;
     return (

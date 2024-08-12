@@ -32,6 +32,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import AddUpdateAppt from 'src/features/schedules/add-update-appt';
 import { handleAptFrom, setApptModal } from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
+import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 
 const PatientAppointmentList = () => {
   const dispatch = useDispatch();
@@ -58,6 +59,7 @@ const PatientAppointmentList = () => {
   const { apptModal } = useSelector((state) => state.AddUpdateApptSlice);
   const { patientAppointmentsList, singlePatientView } = useSelector((state) => state.PatientSlice);
   const { buNotesList } = useSelector((state) => state.TreatmentNotesTemplatesSlice);
+  const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
 
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -106,6 +108,7 @@ const PatientAppointmentList = () => {
   useEffect(() => {
     if (fetchData.current) return;
     fetchData.current = true;
+    dispatch(GetApptStatus());
 
     dispatch(GetTreatmentNoteBUApi(userData?.id))
       .unwrap()
@@ -295,8 +298,8 @@ const PatientAppointmentList = () => {
           }}
         >
           <MenuItem value="">All</MenuItem>
-          {ApptList.map((item) => (
-            <MenuItem value={item}>{item}</MenuItem>
+          {apptStatusList.map((item) => (
+            <MenuItem value={item?.id}>{item?.name}</MenuItem>
           ))}
         </MuiSelect>
       </Grid>

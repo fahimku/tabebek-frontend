@@ -1,6 +1,6 @@
 import { Box, Grid } from '@mui/material';
 import { t } from 'i18next';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import DatePicker from 'react-datepicker';
@@ -37,6 +37,7 @@ import CustomTimePicker from 'src/components/ui/CustomTimePicker';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import { fTime24, fTimeString } from 'src/utils/formatTime';
 import moment from 'moment';
+import { GetApptServiceType, GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 
 export const getDaysArray = (start, end, selectedDays) => {
   for (
@@ -143,9 +144,12 @@ const AddUpdateApptClass = () => {
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const logedBuID = logedinBusinessunitList[0]?.id;
 
+  const [sTypelist, setSTypeList] = useState([]);
+
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
+    dispatch(GetApptStatus());
     if (id) {
       dispatch(ViewApptClass(id))
         .unwrap()
@@ -160,16 +164,23 @@ const AddUpdateApptClass = () => {
             setValue('staff_id', dataObj?.staff_information);
             setValue('start_time', fTimeString(dataObj?.start_time));
             setValue('end_time', fTimeString(dataObj?.end_time));
-            setValue('service_type', dataObj?.service_type);
             setValue('duration', dataObj?.duration);
             setValue('class_color', dataObj?.color);
+
+            dispatch(GetApptServiceType())
+              ?.unwrap()
+              .then(({ data }) => {
+                var selected = data?.data?.find((i) => i?.id === dataObj?.service_type);
+                setSTypeList(data?.data);
+                setValue('service_type', selected || null);
+              });
             dispatch(
               handleClassDays({
                 check: 'list',
                 newArr: dataObj?.days_values,
               })
             );
-            console.log(dataObj?.recurring_appointment, 'dataObj?.recurring_appointment');
+            // console.log(dataObj?.recurring_appointment, 'dataObj?.recurring_appointment');
 
             dispatch(
               handleClassAvailabilityTable({
@@ -301,11 +312,12 @@ const AddUpdateApptClass = () => {
     if (isClassRecurr) {
       toast.warn('Please remove unavailable slots.');
     } else if (availabilityClassList?.length <= 0) toast.warn('Appointments Should not be empty.');
-    else if (!watch('service_type')) toast.warn('Service type should not be empty.');
+    else if (!watch('service_type')?.id) toast.warn('Service type should not be empty.');
     else {
       var recuringArr = [];
       var daysArr = [];
       availabilityClassList?.map((recItem) => {
+        // console.log(recItem?.appt_status);
         recuringArr.push({
           id: recItem?.id || '',
           date: recItem?.date,
@@ -314,6 +326,7 @@ const AddUpdateApptClass = () => {
           end_time: fTime24(recItem?.end_time),
           practitioner_id: recItem?.practitioner_id,
           status: recItem?.isAvailable ? 'Available' : 'Not Available',
+          appointment_status: recItem?.appt_status_information?.id || '',
         });
       });
 
@@ -338,7 +351,7 @@ const AddUpdateApptClass = () => {
           staff_id: watch('staff_id')?.id || '',
           speciality_id: watch('speciality_id')?.id || '',
           sub_speciality_id: watch('speciality_id')?.sub_specialities[0]?.id || '',
-          service_type: watch('service_type'),
+          service_type: watch('service_type')?.id,
           color: watch('class_color'),
           patients: [],
           billing: [],
@@ -365,6 +378,18 @@ const AddUpdateApptClass = () => {
             }
           });
       }
+    }
+  };
+
+  const handleServiceTypeOpen = () => {
+    if (sTypelist?.length === 0) {
+      dispatch(GetApptServiceType())
+        ?.unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setSTypeList(data?.data);
+          }
+        });
     }
   };
 
@@ -496,9 +521,10 @@ const AddUpdateApptClass = () => {
               label={t('Service Type')}
               isRequired={true}
               disableClearable={true}
-              list={serviceTypeList}
-              isOptionEqualToValue={(option, value) => option === value}
-              getOptionLabel={(option) => option || ''}
+              list={sTypelist || []}
+              isOptionEqualToValue={(option, value) => option?.id === value?.id}
+              getOptionLabel={(option) => option?.name || ''}
+              onOpen={() => handleServiceTypeOpen()}
               control={control}
               rules={{
                 required: true,
@@ -562,7 +588,7 @@ const colorStyle = {
   alignItems: 'center',
   input: {
     minWidth: '20%',
-    height: '80%',
+    // height: '80%',
   },
 };
 // const handleCheckAvailability = (data) => {

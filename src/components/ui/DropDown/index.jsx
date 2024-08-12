@@ -16,8 +16,8 @@ const DropDown = ({ ddlist, control, setcontrol, mtop, children, ddWidth }) => {
       color: 'gray !important',
     },
     '& .MuiMenu-list': {
-      width: ddWidth || '',
-      minWidth:'8.5rem',
+      width: ddWidth || '100%',
+      minWidth: ddWidth || '8.5rem',
       // padding: "0 !important",
       '& .MuiMenuItem-root': {
         fontSize: '1rem',

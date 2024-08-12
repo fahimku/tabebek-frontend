@@ -38,6 +38,7 @@ import SearchInvoicePatient from 'src/features/billing-new/components/SearchInvo
 import moment from 'moment';
 import { fTimeString } from 'src/utils/formatTime';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 
 const AllAppointmenReport = () => {
   const dispatch = useDispatch();
@@ -58,6 +59,7 @@ const AllAppointmenReport = () => {
   const { userData } = useSelector((state) => state.AuthSlice);
   const { reportBUList, reportSpecialityList, reportSubSpecialityList, reportDoctorList, filtersAllAppointmentReport } =
     useSelector((state) => state.ReportsSlice);
+  const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
 
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -114,6 +116,7 @@ const AllAppointmenReport = () => {
   };
 
   useEffect(() => {
+    dispatch(GetApptStatus());
     dispatch(getCreatedApprovedList({ type: '', module: 'appointment' }))
       .unwrap()
       .then(({ data }) => {
@@ -237,7 +240,7 @@ const AllAppointmenReport = () => {
               row?.speciality_information?.speciality_name || '-',
               moment(row?.appointment_date).format('DD-MM-YYYY') || '-',
               fTimeString(row?.start_time) || '-',
-              row?.appointment_status || '-',
+              row?.appt_status_information?.name || '-',
               row?.appointment_type || '-',
               handlePkgArr(row)?.name || '-',
               handlePkgArr(row)?.codeArr || '-',
@@ -461,9 +464,9 @@ const AllAppointmenReport = () => {
             handleFilter({ check: 'appointment_status', value: newValue });
           }}
         >
-          <MenuItem value="">Choose</MenuItem>
-          {statusList.map((item) => (
-            <MenuItem value={item}>{item}</MenuItem>
+          <MenuItem value="">All</MenuItem>
+          {apptStatusList.map((item) => (
+            <MenuItem value={item?.id}>{item?.name}</MenuItem>
           ))}
         </MuiSelect>
       </Grid>

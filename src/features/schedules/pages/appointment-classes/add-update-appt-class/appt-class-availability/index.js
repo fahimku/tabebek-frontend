@@ -18,6 +18,7 @@ const ApptClassAvailability = ({ watch, control, viewOnly, setValue }) => {
   const dispatch = useDispatch();
   const { weekArr, availabilityClassList, classRcrrPrevList } = useSelector((state) => state?.ApptClassSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
   const logedBuID = logedinBusinessunitList[0]?.id;
   // console.log(classRcrrPrevList);
 
@@ -69,6 +70,7 @@ const ApptClassAvailability = ({ watch, control, viewOnly, setValue }) => {
               startTime: watch('start_time'),
               endTime: watch('end_time'),
               duration: watch('duration') || '',
+              apptStatus: apptStatusList[0] || '',
             })
           );
         });

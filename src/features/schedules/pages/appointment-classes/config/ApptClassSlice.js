@@ -288,7 +288,13 @@ const ApptClassSlice = createSlice({
         const newArr = arr?.filter((_, index) => index !== payload?.mIndex);
         state.availabilityClassList = newArr;
       } else if (payload?.check === 'newList') {
-        const newArr = handleClassRecurrList(payload?.newValue, payload?.startTime, payload?.endTime, payload.duration);
+        const newArr = handleClassRecurrList(
+          payload?.newValue,
+          payload?.startTime,
+          payload?.endTime,
+          payload.duration,
+          payload?.apptStatus
+        );
         state.availabilityClassList = newArr;
       } else if (payload?.check === 'fillViewData') {
         var arr = [];
@@ -308,6 +314,10 @@ const ApptClassSlice = createSlice({
       } else if (payload?.check === 'empty') {
         var arr = [...state.availabilityClassList];
         state.availabilityClassList = arr?.filter((i) => i?.delete_status);
+      } else if (payload?.check === 'apptStatus') {
+        var arr = [...state.availabilityClassList];
+        arr[payload.index].appt_status_information = payload?.value;
+        state.availabilityClassList = arr;
       }
     },
     handleClassDays: (state, { payload }) => {
@@ -485,7 +495,7 @@ const checkClassBlockTime = (breakList, sTime, eTime) => {
   return isBlock;
 };
 
-const handleClassRecurrList = (data, startTime, endTime, duration) => {
+const handleClassRecurrList = (data, startTime, endTime, duration, apptStatus) => {
   var newRecurrArr = [];
   data?.map((item) => {
     var newList = [];
@@ -509,6 +519,7 @@ const handleClassRecurrList = (data, startTime, endTime, duration) => {
           end_time: endTime,
           duration: duration,
           isAvailable: false,
+          appt_status_information: apptStatus,
         });
       } else {
         // console.log(1);
@@ -520,6 +531,7 @@ const handleClassRecurrList = (data, startTime, endTime, duration) => {
             end_time: endTime,
             duration: duration,
             isAvailable: item?.delete_status ? false : true,
+            appt_status_information: apptStatus,
           });
         } else {
           // console.log(2);
@@ -529,6 +541,7 @@ const handleClassRecurrList = (data, startTime, endTime, duration) => {
             end_time: endTime,
             duration: duration,
             isAvailable: true,
+            appt_status_information: apptStatus,
           });
         }
       }
@@ -540,6 +553,7 @@ const handleClassRecurrList = (data, startTime, endTime, duration) => {
         end_time: endTime,
         duration: duration,
         isAvailable: false,
+        appt_status_information: apptStatus,
       });
     }
   });

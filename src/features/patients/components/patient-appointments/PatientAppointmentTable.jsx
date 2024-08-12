@@ -93,16 +93,15 @@ const PatientAppointmentTable = ({
   const [invoiceData, setInvoiceData] = useState(null);
   const { id: pId } = useParams();
   const { userData } = useSelector((state) => state.AuthSlice);
-  console.log({ selectedRows });
 
   const PatientApptStatus = ({ row }) => {
     return (
       <>
         {row?.appointment_status ? (
           <MuiChip
-            color={patientAptClr(row?.appointment_status)?.color}
-            bgColor={patientAptClr(row?.appointment_status)?.bgColor}
-            label={row?.appointment_status}
+            color={row?.appt_status_information?.font_colour}
+            bgColor={row?.appt_status_information?.colour}
+            label={row?.appt_status_information?.name}
           />
         ) : (
           ''

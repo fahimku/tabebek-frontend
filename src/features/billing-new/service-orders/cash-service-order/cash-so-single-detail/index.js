@@ -36,7 +36,9 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
   const { draft_service_order, approve_service_order, service_order_add_item } = roleHasPermissionList;
   const logedInBUObj = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0];
   var isDoc = practitionerList?.find((i) => i?.staff_id?.id);
-  var isSaveDisable = !isDoc || !soPatient?.patient_id?.id || selectedItemsList?.length === 0;
+  var isSp = practitionerList?.find((i) => i?.specialty_id?.id);
+  var isSaveDisable = !isDoc || !soPatient?.patient_id?.id || !selectedItemsList || selectedItemsList?.length === 0;
+  // console.log({ practitionerList });
 
   const [show, setShow] = useState(false);
   const [bulkServiceModal, setBulkServiceModal] = useState(false);
@@ -45,6 +47,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
   const handleAddserviceBtn = () => {
     if (!soPatient?.patient_id?.id) return toast.warn('Please select patient first.');
     else if (!isDoc) return toast.warn('Please select doctor first.');
+    else if (!isSp) return toast.warn('Please select Speciality first.');
     else setShow(true);
   };
 

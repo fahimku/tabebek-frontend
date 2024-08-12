@@ -42,6 +42,7 @@ import { fTimeString } from 'src/utils/formatTime';
 import { check } from 'prettier';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import SearchPatientForFilter from 'src/components/ui/SearchPatientForFilter';
+import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 
 const AppointmenDailyReport = () => {
   const dispatch = useDispatch();
@@ -67,6 +68,7 @@ const AppointmenDailyReport = () => {
     reportDoctorList,
     filtersAppointmentDailyReport,
   } = useSelector((state) => state.ReportsSlice);
+  const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
 
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -131,6 +133,7 @@ const AppointmenDailyReport = () => {
   };
 
   useEffect(() => {
+    dispatch(GetApptStatus());
     dispatch(getCreatedApprovedList({ type: '', module: 'appointment' }))
       .unwrap()
       .then(({ data }) => {
@@ -263,7 +266,7 @@ const AppointmenDailyReport = () => {
               row?.receipt_information?.create_date
                 ? moment(row?.receipt_information?.create_date).format('DD-MM-YYYY')
                 : '-',
-              row?.appointment_status,
+              row?.appt_status_information?.name || '-',
               row?.created_by || '-',
             ]);
 
@@ -493,9 +496,9 @@ const AppointmenDailyReport = () => {
             handleFilter({ check: 'appointment_status', value: newValue });
           }}
         >
-          <MenuItem value="">Choose</MenuItem>
-          {statusList.map((item) => (
-            <MenuItem value={item}>{item}</MenuItem>
+          <MenuItem value="">All</MenuItem>
+          {apptStatusList.map((item) => (
+            <MenuItem value={item?.id}>{item?.name}</MenuItem>
           ))}
         </MuiSelect>
       </Grid>

@@ -56,7 +56,7 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
     dispatch(
       handleSOFilters({
         check: 'changeValue',
-        name: 'appointment_id',
+        name: 'appointment_number',
         value: newValue,
       })
     );

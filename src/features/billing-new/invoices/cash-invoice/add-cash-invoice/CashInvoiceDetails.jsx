@@ -766,10 +766,10 @@ const CashInvoiceDetails = () => {
           </Grid>
         )}
         <Grid item xs={12}>
-          <CashInvoiceActivityLogs control={control} viewOnly={viewOnly} />
+          <CashInvoiceAccountDimentions viewOnly={viewOnly} />
         </Grid>
         <Grid item xs={12}>
-          <CashInvoiceAccountDimentions viewOnly={viewOnly} />
+          <CashInvoiceActivityLogs control={control} viewOnly={viewOnly} />
         </Grid>
       </Grid>
       {show && (

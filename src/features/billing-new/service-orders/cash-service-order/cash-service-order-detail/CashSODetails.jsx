@@ -19,6 +19,7 @@ import {
 import CustomerDetails from './CustomerDetails';
 import SOPatientDetail from '../../components/SOPatientDetail';
 import {
+  EmptyLogs,
   handleCashMultiStaffServices,
   handlePractitioners,
   handleSOSelectedItems,
@@ -53,6 +54,7 @@ const CashSODetails = () => {
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { draft_service_order, approve_service_order, service_order_add_item } = roleHasPermissionList;
+  console.log({ singleServiceOrderObj });
 
   const handleSOView = (stId) => {
     dispatch(GetApprovedServiceOrderView(stId))
@@ -238,7 +240,7 @@ const CashSODetails = () => {
                     })
                   );
                   dispatch(setSOLoading(false));
-                  if (approve_service_order?.add) {
+                  if (approve_service_order?.add && !state?.isAmendSO) {
                     dispatch(handleServiceOrderStatus(false));
                   } else {
                     dispatch(handleServiceOrderStatus(true));
@@ -318,7 +320,7 @@ const CashSODetails = () => {
               });
           });
           dispatch(setSOLoading(false));
-          if (approve_service_order?.add) {
+          if (approve_service_order?.add && !state?.isAmendSO) {
             dispatch(handleServiceOrderStatus(false));
           } else {
             dispatch(handleServiceOrderStatus(true));
@@ -351,6 +353,7 @@ const CashSODetails = () => {
           setValue('order_type', '');
           setValue('warehouses_id', '');
 
+          if (state?.isAmendSO) dispatch(EmptyLogs());
           dispatch(
             handleSOPatient({
               check: 'REPLACE_OBJ',
@@ -414,7 +417,7 @@ const CashSODetails = () => {
     <>
       <Grid container marginTop spacing={2}>
         <Grid item xs={12} lg={6}>
-          <SOPatientDetail />
+          <SOPatientDetail setValue={setValue} />
         </Grid>
         {soPatient?.is_multiple ? (
           <CashSOMultiDetails

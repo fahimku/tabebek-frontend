@@ -22,7 +22,7 @@ import {
 } from '../cash-service-order/config/CashServiceOrderSlice';
 import MuiModal from 'src/components/ui/MuiModal';
 
-const SOPatientDetail = () => {
+const SOPatientDetail = ({ setValue }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const patientRef = useRef('');
@@ -135,6 +135,7 @@ const SOPatientDetail = () => {
         check: 'empty',
       })
     );
+    setValue('comment', '');
   };
 
   const handleBillType = (newValue) => {

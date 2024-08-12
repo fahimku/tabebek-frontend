@@ -40,6 +40,7 @@ import SearchInvoicePatient from 'src/features/billing-new/components/SearchInvo
 import AppointmentAnalyticsTable from './AppointmentAnalyticsTable';
 import moment from 'moment';
 import MuiSelect from 'src/components/form/MuiSelect';
+import { GetApptServiceType, GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 
 const AppointmentAnalytics = () => {
   const dispatch = useDispatch();
@@ -68,6 +69,7 @@ const AppointmentAnalytics = () => {
     appointmentSummaryList,
     filtersAppointmentAnalytics,
   } = useSelector((state) => state.ReportsSlice);
+  const { apptStatusList, apptServiceTypeList } = useSelector((state) => state.AddUpdateApptSlice);
   //   console.log(appointmentSummaryList);
 
   const [show, setShow] = useState(false);
@@ -187,6 +189,8 @@ const AppointmentAnalytics = () => {
   };
 
   useEffect(() => {
+    dispatch(GetApptServiceType());
+    dispatch(GetApptStatus());
     if (userData?.id) {
       setLoading(true);
       dispatch(GetReportBUApi(userData?.id))
@@ -218,7 +222,7 @@ const AppointmentAnalytics = () => {
                     sub_speciality_ids: filtersAppointmentAnalytics.sub_speciality_ids?.map((item) => item?.id) || [],
                     staff_ids: filtersAppointmentAnalytics?.staff_ids?.map((item) => item?.id) || [],
 
-                    branch_id: filtersAppointmentAnalytics?.branch_id?.id || reportBUList[0]?.id || '',
+                    branch_id: filtersAppointmentAnalytics?.branch_id?.id || buId || '',
                     appointment_status: filtersAppointmentAnalytics.appointment_status || '',
                     range: getDatesBetween(
                       getDateFormate(filtersAppointmentAnalytics?.start_date),
@@ -308,7 +312,7 @@ const AppointmentAnalytics = () => {
       noValidate
       onSubmit={handleSubmit((data) => handleFilters(data))}
     >
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
           disableClearable={true}
           size="small"
@@ -363,7 +367,7 @@ const AppointmentAnalytics = () => {
           )}
         />
       </Grid>
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <FormControl sx={{ minWidth: '100%' }}>
           <InputLabel>Type</InputLabel>
           <InputLabel htmlFor="type-select">Type</InputLabel>
@@ -379,7 +383,7 @@ const AppointmentAnalytics = () => {
           </Select>
         </FormControl>
       </Grid>
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
           multiple
           limitTags={1}
@@ -485,7 +489,7 @@ const AppointmentAnalytics = () => {
           )}
         />
       </Grid> */}
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
           multiple
           sx={insuranceStyle}
@@ -521,17 +525,30 @@ const AppointmentAnalytics = () => {
           )}
         />
       </Grid>
-      <Grid item xs={6} md={3}>
+      {/* <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
           label={t('appointment_status')}
           name="appointment_status"
-          list={appointmentStatusList}
-          getOptionLabel={(option) => option}
+          list={apptStatusList}
+          getOptionLabel={(option) => option?.name || ''}
           inputValue={filtersAppointmentAnalytics?.appointment_status}
           changehandler={(newValue) => handleFilter({ check: 'appointment_status', value: newValue })}
         />
+      </Grid> */}
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <MuiSelect
+          label={t('appointment_status')}
+          name="appointment_status"
+          value={filtersAppointmentAnalytics?.appointment_status}
+          changeHandler={(newValue) => handleFilter({ check: 'appointment_status', value: newValue })}
+        >
+          <MenuItem value="">All</MenuItem>
+          {apptStatusList.map((item) => (
+            <MenuItem value={item?.id}>{item?.name}</MenuItem>
+          ))}
+        </MuiSelect>
       </Grid>
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiSelect
           label={t('Service Type')}
           name="service_type"
@@ -541,12 +558,12 @@ const AppointmentAnalytics = () => {
           }}
         >
           <MenuItem value="">Choose</MenuItem>
-          {serviceTypeList.map((item) => (
-            <MenuItem value={item}>{item}</MenuItem>
+          {apptServiceTypeList.map((item) => (
+            <MenuItem value={item?.id}>{item?.name}</MenuItem>
           ))}
         </MuiSelect>
       </Grid>
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <FormControl sx={{ minWidth: '100%' }}>
           <InputLabel htmlFor="interval-select">Interval</InputLabel>
           <Select
@@ -565,7 +582,7 @@ const AppointmentAnalytics = () => {
           </Select>
         </FormControl>
       </Grid>
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiDatePicker
           label={t('start_date')}
           maxDate={filtersAppointmentAnalytics.end_date}
@@ -576,7 +593,7 @@ const AppointmentAnalytics = () => {
           }}
         />
       </Grid>
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiDatePicker
           label={t('End Date')}
           minDate={filtersAppointmentAnalytics.start_date}
@@ -586,13 +603,12 @@ const AppointmentAnalytics = () => {
             handleFilter({ check: 'end_date', value: v });
           }}
         />
-      </Grid>{' '}
+      </Grid>
       <Grid item xs={12} md={2}>
         <MuiSubmitBtn text={t('filter')} marginLeft="0px" />
       </Grid>
     </Grid>
   );
-  console.log('tableData', tableData);
 
   return (
     <>
