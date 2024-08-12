@@ -82,6 +82,7 @@ const CashSOHeaderAction = () => {
       setPrintableObj(obj);
       setTimeout(() => {
         setOpenPrint(true);
+        
       }, 1000); // 1 second delay
     } else {
       const obj = {
