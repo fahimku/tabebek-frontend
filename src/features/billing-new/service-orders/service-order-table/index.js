@@ -8,7 +8,11 @@ import ServiceOrderAccordion from './ServiceOrderAccordion';
 import { useNavigate } from 'react-router-dom';
 import MuiChip from 'src/components/form/MuiChip';
 import { useSelector } from 'react-redux';
-import { handleServiceOrderStatus } from '../config/ServiceOrderSlice';
+import {
+  handlePrintObjectServiceOrderView,
+  handleServiceOrderStatus,
+  handleSOPatient,
+} from '../config/ServiceOrderSlice';
 import { useDispatch } from 'react-redux';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import SettingsIcon from '@mui/icons-material/Settings';
@@ -19,6 +23,15 @@ import moment from 'moment';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import PrintIcon from '@mui/icons-material/Print';
 import SendIcon from '@mui/icons-material/Send';
+import PrintComponent from 'src/components/ui/PrintComponent';
+import {
+  handleCashMultiStaffServices,
+  handlePractitioners,
+  handleSOSelectedItems,
+} from '../cash-service-order/config/CashServiceOrderSlice';
+import ServiceOrderDraftPrint from '../../billing-prints/service-order-prints/ServiceOrderDraftPrint';
+import { GetApprovedServiceOrderView } from '../config/ServiceOrderApi';
+import ServiceOrderApprovedPrint from '../../billing-prints/service-order-prints/ServiceOrderApprovedPrint';
 
 export const handleStatus = (status) => {
   var color = '';
@@ -60,11 +73,18 @@ export const handleStatus = (status) => {
 };
 
 const SOTableAction = ({ row }) => {
+  const { singleServiceOrderObj, footerTotalObj, selectedItemsList, cashMultiStaffList } = useSelector(
+    (state) => state.CashServiceOrderSlice
+  );
+  const { userData } = useSelector((state) => state.AuthSlice);
+
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const [anchorEl, setAnchorEl] = useState(null);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const [printableObj, setPrintableObj] = React.useState(null);
+  const [openPrint, setOpenPrint] = React.useState(false);
 
   const isDelete = row?.status === 'Draft' && roleHasPermissionList?.billing_service_order?.delete;
 
@@ -93,6 +113,107 @@ const SOTableAction = ({ row }) => {
     }
   };
 
+  // const handleSOView = (stId) => {
+  //   dispatch(GetApprovedServiceOrderView(stId))
+  //     .unwrap()
+  //     .then(({ data }) => {
+  //       if (data?.success) {
+  //         const newObj = data?.data;
+  //         dispatch(handlePrintObjectServiceOrderView(newObj));
+  //       }
+  //     });
+  // };
+
+  const handleSOView = (stId) => {
+    dispatch(GetApprovedServiceOrderView(stId))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const newObj = data?.data;
+          dispatch(handlePrintObjectServiceOrderView(newObj));
+          var cdate = newObj?.create_date?.split(' ')[0];
+          var ctime = newObj?.create_date?.split(' ')[1];
+          // setValue('delivery_date', new Date(newObj?.delivery_date) || new Date());
+
+          dispatch(
+            handleSOPatient({
+              check: 'REPLACE_OBJ',
+              value: {
+                patient_id:
+                  {
+                    ...newObj?.patient_information,
+                    id: newObj?.patient_id,
+                    bill_type: newObj?.bill_type,
+                  } || '',
+                is_group: newObj?.so_section === 'Group',
+                is_multiple: newObj?.so_section === 'Multiple',
+              },
+            })
+          );
+
+          if (newObj?.so_section === 'Multiple') {
+            setTimeout(() => {
+              const obj = {
+                ...newObj,
+                bill_services: newObj?.bill_services,
+              };
+              setPrintableObj(obj);
+              setOpenPrint(true);
+            }, 1000); // 1 second delay
+          } else {
+            setTimeout(() => {
+              const obj = {
+                ...newObj,
+                bill_services: newObj?.bill_services,
+              };
+              setPrintableObj(obj);
+              setOpenPrint(true);
+            }, 1000); // 1 second delay
+          }
+        }
+        // dispatch(setSOLoading(false));
+      });
+  };
+
+  const handleSODraft = (dId) => {
+    dispatch(GetSingleServiceOrder(dId))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const newObj = data?.data;
+
+          var cdate = newObj?.create_date?.split(' ')[0];
+          var ctime = newObj?.create_date?.split(' ')[1];
+          // setValue('delivery_date', new Date(newObj?.delivery_date) || new Date());
+
+          dispatch(
+            handleSOPatient({
+              check: 'REPLACE_OBJ',
+              value: {
+                patient_id:
+                  {
+                    ...newObj?.patient_information,
+                    id: newObj?.patient_id,
+                    bill_type: newObj?.bill_type,
+                  } || '',
+                is_group: newObj?.so_section === 'Group',
+                is_multiple: newObj?.so_section === 'Multiple',
+              },
+            })
+          );
+
+          if (newObj?.so_section === 'Multiple') {
+            handleIsMultipleData(newObj);
+          } else {
+            handleIsSingleData(newObj);
+          }
+        } else {
+          dispatch(setSOLoading(false));
+          toast.error('Something went wrong.');
+        }
+      });
+  };
+
   return (
     <>
       {/* <IconButton disabled={!isDelete} onClick={(event) => handleOpen(event)}> */}
@@ -103,12 +224,47 @@ const SOTableAction = ({ row }) => {
       {anchorEl && (
         <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
           {isDelete && <ServiceOrderDeleteReasonModal selectedId={row?.id} setAnchorEl={setAnchorEl} />}
-          <MenuItem>
+          <MenuItem
+            onClick={() => {
+              row.status === 'Draft' ? handleSODraft(row.id) : handleSOView(row.id);
+            }}
+          >
             {' '}
             <ListItemIcon>
               <PrintIcon fontSize="small" sx={{ fontSize: '1.1rem' }} />
             </ListItemIcon>
             <ListItemText>Print</ListItemText>
+            {row.status === 'Draft' ? (
+              <PrintComponent
+                text={''}
+                onPrintOpen={() => {
+                  setOpenPrint(false);
+                  setPrintableObj(null);
+                }}
+                child={
+                  <ServiceOrderDraftPrint
+                    printObj={printableObj}
+                    footerTotalObj={footerTotalObj}
+                    printedName={userData?.name}
+                  />
+                }
+              />
+            ) : (
+              <PrintComponent
+                text={''}
+                onPrintOpen={() => {
+                  setOpenPrint(false);
+                  setPrintableObj(null);
+                }}
+                child={
+                  <ServiceOrderApprovedPrint
+                    printObj={printableObj}
+                    footerTotalObj={footerTotalObj}
+                    printedName={userData?.name}
+                  />
+                }
+              />
+            )}
           </MenuItem>
           <MenuItem onClick={() => handleNavigate()}>
             <ListItemIcon>

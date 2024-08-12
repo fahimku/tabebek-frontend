@@ -1,6 +1,6 @@
 import * as React from 'react';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import { Box, IconButton, MenuItem } from '@mui/material';
+import { Box, IconButton, MenuItem, Stack } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 import DropDown from 'src/components/ui/DropDown';
@@ -14,6 +14,8 @@ import ServiceOrderApprovedPrint from 'src/features/billing-new/billing-prints/s
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import CashSOStatus from './CashSOStatus';
 import ServiceOrderCancelModal from './ServiceOrderCancelModal';
+import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
+import PrintComponent from 'src/components/ui/PrintComponent';
 
 const CashSOHeaderAction = () => {
   const dispatch = useDispatch();
@@ -37,6 +39,7 @@ const CashSOHeaderAction = () => {
 
   const [anchorEl, setAnchorEl] = React.useState(null);
   const [printableObj, setPrintableObj] = React.useState(null);
+  const [openPrint, setOpenPrint] = React.useState(false);
 
   const handleOpen = (event) => {
     setAnchorEl(event.currentTarget);
@@ -78,12 +81,19 @@ const CashSOHeaderAction = () => {
         bill_services: cashMultiStaffList,
       };
       setPrintableObj(obj);
+      setTimeout(() => {
+        setOpenPrint(true);
+        
+      }, 1000); // 1 second delay
     } else {
       const obj = {
         ...singleServiceOrderObj,
         bill_services: selectedItemsList,
       };
       setPrintableObj(obj);
+      setTimeout(() => {
+        setOpenPrint(true);
+      }, 1000); // 1 second delay
     }
   };
 
@@ -94,6 +104,7 @@ const CashSOHeaderAction = () => {
     singleServiceOrderObj?.cash_so_information?.pending_amount > 0;
 
   const isInvCreate = (isStatus === 'To Deliver and Bill' || isStatus === 'To Bill') && service_order_invoice?.add;
+
 
   const isDraftPrint = isStatus === 'Draft' && draft_service_order_print?.view && !state?.isAmendSO;
   const isApprovePrint =
@@ -116,22 +127,84 @@ const CashSOHeaderAction = () => {
   return (
     <Box display="flex">
       {isDraftPrint && (
-        <InvoiceToolbar handleOpen={() => handleSOPreview()}>
-          <ServiceOrderDraftPrint
-            printObj={printableObj}
-            footerTotalObj={footerTotalObj}
-            printedName={userData?.name}
-          />
-        </InvoiceToolbar>
+        <>
+          <Stack direction="row" justifyContent="center" spacing={1.5}>
+            <IconButton
+              onClick={() => handleSOPreview()}
+              sx={{
+                ':hover': {
+                  color: (t) => t.palette.primary.main,
+                },
+              }}
+            >
+              <LocalPrintshopTwoToneIcon />
+            </IconButton>
+          </Stack>
+          {printableObj && openPrint && (
+            <PrintComponent
+              text={'Visit summary'}
+              onPrintOpen={() => {
+                setOpenPrint(false);
+                setPrintableObj(null);
+              }}
+              child={
+                <ServiceOrderDraftPrint
+                  printObj={printableObj}
+                  footerTotalObj={footerTotalObj}
+                  printedName={userData?.name}
+                />
+              }
+            />
+          )}
+
+          {/* <InvoiceToolbar handleOpen={() => handleSOPreview()}>
+            <ServiceOrderDraftPrint
+              printObj={printableObj}
+              footerTotalObj={footerTotalObj}
+              printedName={userData?.name}
+            />
+          </InvoiceToolbar> */}
+        </>
       )}
       {isApprovePrint && (
-        <InvoiceToolbar handleOpen={() => handleSOPreview()}>
+        <>
+          <Stack direction="row" justifyContent="center" spacing={1.5}>
+            <IconButton
+              onClick={() => handleSOPreview()}
+              sx={{
+                ':hover': {
+                  color: (t) => t.palette.primary.main,
+                },
+              }}
+            >
+              <LocalPrintshopTwoToneIcon />
+            </IconButton>
+          </Stack>
+          {printableObj && openPrint && (
+            <PrintComponent
+              text={'Visit summary'}
+              onPrintOpen={() => {
+                setOpenPrint(false);
+                setPrintableObj(null);
+              }}
+              child={
+                <ServiceOrderApprovedPrint
+                  printObj={printableObj}
+                  footerTotalObj={footerTotalObj}
+                  printedName={userData?.name}
+                />
+              }
+            />
+          )}
+
+          {/*  <InvoiceToolbar handleOpen={() => handleSOPreview()}>
           <ServiceOrderApprovedPrint
             printObj={printableObj}
             footerTotalObj={footerTotalObj}
             printedName={userData?.name}
           />
-        </InvoiceToolbar>
+        </InvoiceToolbar> */}
+        </>
       )}
 
       {isHoldClose && <CashSOStatus />}

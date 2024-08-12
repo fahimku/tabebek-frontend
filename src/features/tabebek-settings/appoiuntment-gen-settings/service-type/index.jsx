@@ -65,6 +65,8 @@ const ServiceTypeMain = ({ setIsDraft }) => {
   const [updateData, setUpdateData] = useState(null);
 
   const [displayData, setDisplayData] = useState([]);
+  const [originalOrder, setOriginalOrder] = useState([]);
+
   const [hitApi, setHitApi] = useState(false);
   const [open, setOpen] = useState(false);
   const [openClmn, setOpenClmn] = useState(false);
@@ -81,6 +83,7 @@ const ServiceTypeMain = ({ setIsDraft }) => {
         if (data?.success) {
           setList(data?.data);
           setDisplayData(data?.data);
+          setOriginalOrder(data?.data.map((item) => item.id)); // Save the original order
           setValue('search', '');
           setValue('status', '');
         }
@@ -165,8 +168,14 @@ const ServiceTypeMain = ({ setIsDraft }) => {
     const reorderedList = Array.from(displayData);
     const [movedItem] = reorderedList.splice(result.source.index, 1);
     reorderedList.splice(result.destination.index, 0, movedItem);
-    setDisplayData(reorderedList);
-    setHitApi(true);
+    const newOrder = reorderedList.map((item) => item.id);
+
+    // Check if the order has changed
+    if (JSON.stringify(newOrder) !== JSON.stringify(originalOrder)) {
+      setDisplayData(reorderedList);
+      setOriginalOrder(newOrder);
+      setHitApi(true);
+    }
   };
   useEffect(() => {
     if (hitApi) {
@@ -177,8 +186,9 @@ const ServiceTypeMain = ({ setIsDraft }) => {
           }),
         })
       );
+      setHitApi(false); // Reset the flag after the API call
     }
-  }, [handleDragEnd]);
+  }, [hitApi]);
 
   if (!localStorage.getItem('appointmentsSettings')) {
     localStorage.setItem(
