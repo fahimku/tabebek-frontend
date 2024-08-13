@@ -204,6 +204,7 @@ const SingleSODraft = ({ printObj, footerTotalObj }) => {
 };
 
 const MultiSODraft = ({ printObj, footerTotalObj }) => {
+  console.log('printObj?.bill_services', printObj?.bill_services)
   return (
     <>
       {printObj?.bill_services?.map((multiItems) => {

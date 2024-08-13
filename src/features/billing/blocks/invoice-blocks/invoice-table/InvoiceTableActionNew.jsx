@@ -26,6 +26,7 @@ import {
   handleCashInvoiceStatus,
   handleCIAdvance,
 } from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceSlice';
+import PrintComponent from 'src/components/ui/PrintComponent';
 
 const InvoiceTableActionNew = ({ row, fetchList }) => {
   const dispatch = useDispatch();
@@ -37,6 +38,7 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
 
   const [printAbleInvoice, setPrintAbleInvoice] = useState({});
   const [menu, setMenu] = useState(null);
+  const [openPrint, setOpenPrint] = useState(false);
 
   const handleOpenPreview = useCallback((selectedId) => {
     const body = {
@@ -55,25 +57,25 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
       });
   }, []);
 
-  const handleDraftPreview = useCallback((selectedId) => {
-    if (row?.invoice_type === 'Insurance' || row?.invoice_type === 'Credit') {
-      dispatch(ViewPerformaTaxInvoice(selectedId))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            setPrintAbleInvoice(data?.data);
-          }
-        });
-    } else {
-      dispatch(DraftPDF(selectedId))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            setPrintAbleInvoice(data?.data);
-          }
-        });
-    }
-  }, []);
+  // const handleDraftPreview = useCallback((selectedId) => {
+  //   if (row?.invoice_type === 'Insurance' || row?.invoice_type === 'Credit') {
+  //     dispatch(ViewPerformaTaxInvoice(selectedId))
+  //       .unwrap()
+  //       .then(({ data }) => {
+  //         if (data?.success) {
+  //           setPrintAbleInvoice(data?.data);
+  //         }
+  //       });
+  //   } else {
+  //     dispatch(DraftPDF(selectedId))
+  //       .unwrap()
+  //       .then(({ data }) => {
+  //         if (data?.success) {
+  //           setPrintAbleInvoice(data?.data);
+  //         }
+  //       });
+  //   }
+  // }, []);
 
   const handleEdit = () => {
     var move = '';
@@ -128,6 +130,35 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
       },
     });
     setMenu(null);
+  };
+  const isDraftPrint = row?.invoice_status === 'Draft';
+
+  const isApprovePrint =
+    row?.invoice_status === 'Approved' && (approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit);
+  const handleDraftPreview = (selectedId) => {
+    dispatch(DraftPDF(selectedId))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setPrintAbleInvoice(data?.data);
+          setOpenPrint(true);
+        }
+      });
+  };
+
+  const handleApprovePreview = (id) => {
+    const body = {
+      invoiceid: id,
+      apiType: 'print-branch-invoice',
+    };
+    dispatch(GenerateInvoicePdf(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setPrintAbleInvoice(data?.data);
+          setOpenPrint(true);
+        }
+      });
   };
 
   return (
@@ -187,7 +218,12 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
               </MenuItem>
             )}
 
-            <MenuItem>
+            <MenuItem
+              onClick={() => {
+                isDraftPrint && handleDraftPreview(row?.id);
+                isApprovePrint && handleApprovePreview(row?.id);
+              }}
+            >
               <ListItemIcon>
                 <PrintIcon fontSize="small" />
               </ListItemIcon>
@@ -216,6 +252,33 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
           </DropDown>
         )}
       </Box>
+
+      {isDraftPrint && (
+        <>
+          {openPrint && (
+            <PrintComponent
+              text={'Visit summary'}
+              onPrintOpen={() => {
+                setOpenPrint(false);
+              }}
+              child={<CashDraft invoice={printAbleInvoice} />}
+            />
+          )}
+        </>
+      )}
+      {isApprovePrint && (
+        <>
+          {openPrint && (
+            <PrintComponent
+              text={''}
+              onPrintOpen={() => {
+                setOpenPrint(false);
+              }}
+              child={<CashPrint invoice={printAbleInvoice} />}
+            />
+          )}
+        </>
+      )}
     </>
   );
 };

@@ -28,9 +28,10 @@ import {
   handleCashMultiStaffServices,
   handlePractitioners,
   handleSOSelectedItems,
+  setSOLoading,
 } from '../cash-service-order/config/CashServiceOrderSlice';
 import ServiceOrderDraftPrint from '../../billing-prints/service-order-prints/ServiceOrderDraftPrint';
-import { GetApprovedServiceOrderView } from '../config/ServiceOrderApi';
+import { GetApprovedServiceOrderView, GetSingleServiceOrder, GetSOStaff, SOStaffSp } from '../config/ServiceOrderApi';
 import ServiceOrderApprovedPrint from '../../billing-prints/service-order-prints/ServiceOrderApprovedPrint';
 
 export const handleStatus = (status) => {
@@ -113,17 +114,6 @@ const SOTableAction = ({ row }) => {
     }
   };
 
-  // const handleSOView = (stId) => {
-  //   dispatch(GetApprovedServiceOrderView(stId))
-  //     .unwrap()
-  //     .then(({ data }) => {
-  //       if (data?.success) {
-  //         const newObj = data?.data;
-  //         dispatch(handlePrintObjectServiceOrderView(newObj));
-  //       }
-  //     });
-  // };
-
   const handleSOView = (stId) => {
     dispatch(GetApprovedServiceOrderView(stId))
       .unwrap()
@@ -131,9 +121,6 @@ const SOTableAction = ({ row }) => {
         if (data?.success) {
           const newObj = data?.data;
           dispatch(handlePrintObjectServiceOrderView(newObj));
-          var cdate = newObj?.create_date?.split(' ')[0];
-          var ctime = newObj?.create_date?.split(' ')[1];
-          // setValue('delivery_date', new Date(newObj?.delivery_date) || new Date());
 
           dispatch(
             handleSOPatient({
@@ -171,7 +158,6 @@ const SOTableAction = ({ row }) => {
             }, 1000); // 1 second delay
           }
         }
-        // dispatch(setSOLoading(false));
       });
   };
 
@@ -181,10 +167,6 @@ const SOTableAction = ({ row }) => {
       .then(({ data }) => {
         if (data?.success) {
           const newObj = data?.data;
-
-          var cdate = newObj?.create_date?.split(' ')[0];
-          var ctime = newObj?.create_date?.split(' ')[1];
-          // setValue('delivery_date', new Date(newObj?.delivery_date) || new Date());
 
           dispatch(
             handleSOPatient({
@@ -214,6 +196,178 @@ const SOTableAction = ({ row }) => {
       });
   };
 
+  const handleIsSingleData = (newObj) => {
+    dispatch(GetSOStaff())
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          var doctorList = [];
+
+          newObj?.practitioners?.map((docItem) => {
+            const findDoc = data?.data?.find((i) => i?.id === docItem?.staff_id);
+            dispatch(
+              SOStaffSp({
+                date: '',
+                practitioner_id: findDoc?.id,
+                allow_multiple_appointments: findDoc?.allow_multiple_appointments || '',
+              })
+            )
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success && data?.data?.length > 0) {
+                  const findSp = data?.data?.find((i) => i?.id === docItem?.specialty_id);
+                  const findSubSp = findSp?.sub_specialities?.find((i) => i?.id === docItem?.sub_specialty_id);
+                  var obj = {
+                    staff_id: findDoc || '',
+                    staff_type: null,
+                    specialty_id: findSp,
+                    sub_specialty_id: findSubSp,
+                    spList: data?.data,
+                  };
+                  doctorList = [...doctorList, obj];
+                  dispatch(
+                    handlePractitioners({
+                      check: 'REPLACE_ARR',
+                      value: doctorList,
+                    })
+                  );
+
+                  var billArr = [];
+                  newObj?.bill_services?.forEach((i) => {
+                    billArr.push({
+                      ...i,
+                      discount: i?.implement_discount,
+                      discount_amount: i?.implement_discount_amount,
+                    });
+                  });
+
+                  dispatch(
+                    handleSOSelectedItems({
+                      check: 'list',
+                      newList: billArr,
+                      fValue: null,
+                    })
+                  );
+                  dispatch(
+                    handleSOSelectedItems({
+                      check: 'calc',
+                      c_id: newObj?.patient_information?.country_id,
+                      isDamt: false,
+                    })
+                  );
+                  dispatch(setSOLoading(false));
+
+                  setTimeout(() => {
+                    const obj = {
+                      ...newObj,
+                      bill_services: selectedItemsList,
+                    };
+
+                    console.log('inside', obj);
+                    setPrintableObj(obj);
+                    setOpenPrint(true);
+                  }, 1000);
+                } else {
+                  dispatch(setSOLoading(false));
+                  toast.error('Something went wrong.');
+                }
+              });
+          });
+        } else {
+          dispatch(setSOLoading(false));
+          toast.error('Something went wrong.');
+        }
+      });
+  };
+
+  const handleIsMultipleData = (newObj) => {
+    dispatch(GetSOStaff())
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          var finalList = [];
+
+          newObj?.practitioners?.map((docItem) => {
+            const findDoc = data?.data?.find((i) => i?.id === docItem?.staff_id);
+            dispatch(
+              SOStaffSp({
+                date: '',
+                practitioner_id: findDoc?.id,
+                allow_multiple_appointments: findDoc?.allow_multiple_appointments || '',
+              })
+            )
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success && data?.data?.length > 0) {
+                  const findSp = data?.data?.find((i) => i?.id === docItem?.specialty_id);
+                  const findSubSp = findSp?.sub_specialities?.find((i) => i?.id === docItem?.sub_specialty_id);
+                  const billArr = [];
+                  newObj?.bill_services?.forEach((i) => {
+                    if (
+                      i?.staff_id == findDoc?.id ||
+                      (i?.services?.length > 0 && i?.services[0]?.staff_id == findDoc?.id)
+                    ) {
+                      billArr.push({
+                        ...i,
+                        discount: i?.implement_discount,
+                        discount_amount: i?.implement_discount_amount,
+                      });
+                    }
+                  });
+                  var obj = {
+                    staff_id: findDoc || '',
+                    staff_type: null,
+                    specialty_id: findSp,
+                    sub_specialty_id: findSubSp,
+                    spList: data?.data,
+                    srAndPkgList: billArr,
+                  };
+
+                  finalList = [...finalList, obj];
+                  dispatch(
+                    handleCashMultiStaffServices({
+                      check: 'REPLACE_ARR',
+                      value: finalList,
+                      fValue: null,
+                    })
+                  );
+                  dispatch(
+                    handleCashMultiStaffServices({
+                      check: 'CASH_MULTI_CALC',
+                      c_id: newObj?.patient_information?.country_id,
+                      isDamt: false,
+                    })
+                  );
+                  console.log('newObj', newObj);
+                  setTimeout(() => {
+                    const obj = {
+                      ...newObj,
+                      bill_services: finalList,
+                    };
+
+                    setPrintableObj(obj);
+                    setOpenPrint(true);
+                  }, 1000);
+                }
+              });
+          });
+          dispatch(setSOLoading(false));
+          // if (approve_service_order?.add) {
+          //   dispatch(handleServiceOrderStatus(false));
+          // } else {
+          //   dispatch(handleServiceOrderStatus(true));
+          // }
+        } else {
+          dispatch(setSOLoading(false));
+          // if (approve_service_order?.add) {
+          //   dispatch(handleServiceOrderStatus(false));
+          // } else {
+          //   dispatch(handleServiceOrderStatus(true));
+          // }
+        }
+      });
+  };
+
   return (
     <>
       {/* <IconButton disabled={!isDelete} onClick={(event) => handleOpen(event)}> */}
@@ -234,37 +388,6 @@ const SOTableAction = ({ row }) => {
               <PrintIcon fontSize="small" sx={{ fontSize: '1.1rem' }} />
             </ListItemIcon>
             <ListItemText>Print</ListItemText>
-            {row.status === 'Draft' ? (
-              <PrintComponent
-                text={''}
-                onPrintOpen={() => {
-                  setOpenPrint(false);
-                  setPrintableObj(null);
-                }}
-                child={
-                  <ServiceOrderDraftPrint
-                    printObj={printableObj}
-                    footerTotalObj={footerTotalObj}
-                    printedName={userData?.name}
-                  />
-                }
-              />
-            ) : (
-              <PrintComponent
-                text={''}
-                onPrintOpen={() => {
-                  setOpenPrint(false);
-                  setPrintableObj(null);
-                }}
-                child={
-                  <ServiceOrderApprovedPrint
-                    printObj={printableObj}
-                    footerTotalObj={footerTotalObj}
-                    printedName={userData?.name}
-                  />
-                }
-              />
-            )}
           </MenuItem>
           <MenuItem onClick={() => handleNavigate()}>
             <ListItemIcon>
@@ -281,6 +404,46 @@ const SOTableAction = ({ row }) => {
             </MenuItem>
           )}
         </DropDown>
+      )}
+
+      {row.status === 'Draft' ? (
+        <>
+          {openPrint && (
+            <PrintComponent
+              text={''}
+              onPrintOpen={() => {
+                setOpenPrint(false);
+                setPrintableObj(null);
+              }}
+              child={
+                <ServiceOrderDraftPrint
+                  printObj={printableObj}
+                  footerTotalObj={footerTotalObj}
+                  printedName={userData?.name}
+                />
+              }
+            />
+          )}
+        </>
+      ) : (
+        <>
+          {openPrint && (
+            <PrintComponent
+              text={''}
+              onPrintOpen={() => {
+                setOpenPrint(false);
+                setPrintableObj(null);
+              }}
+              child={
+                <ServiceOrderApprovedPrint
+                  printObj={printableObj}
+                  footerTotalObj={footerTotalObj}
+                  printedName={userData?.name}
+                />
+              }
+            />
+          )}
+        </>
       )}
     </>
   );
