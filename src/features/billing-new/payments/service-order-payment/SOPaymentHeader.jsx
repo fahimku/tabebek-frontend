@@ -1,5 +1,5 @@
-import { Box } from '@mui/material';
-import React from 'react';
+import { Box, IconButton, Stack } from '@mui/material';
+import React, { useState } from 'react';
 import GoBack from 'src/components/ui/GoBack';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import { useLocation, useParams } from 'react-router-dom';
@@ -7,6 +7,11 @@ import { useSelector } from 'react-redux';
 import { t } from 'i18next';
 // import SimplePaymentHeader from './SimplePaymentHeader';
 import MuiChip from 'src/components/form/MuiChip';
+import ReceiptPrint from 'src/features/billing/blocks/invoicesPrintFormates/ReceiptPrint';
+import PrintComponent from 'src/components/ui/PrintComponent';
+import { PrintReceipt } from 'src/features/billing/config/BillingApi';
+import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
+import { useDispatch } from 'react-redux';
 
 export const handlePaymentStatus = (status) => {
   var color = '';
@@ -30,12 +35,28 @@ const SOPaymentHeader = ({ watch }) => {
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { singleSOPaymentObj } = useSelector((state) => state.BillsPaymentSlice);
+  const dispatch = useDispatch();
+
+  const [printAbleInvoice, setPrintAbleInvoice] = useState({});
+  const [openPrint, setOpenPrint] = useState(false);
 
   const PaymentTitle = viewOnly
     ? `Payment - ${singleSOPaymentObj?.receipt_number || ''}`
     : id && !viewOnly
       ? `Payment - ${singleSOPaymentObj?.draft_number || ''}`
       : 'Payment';
+  const handleOpenPreview = () => {
+    dispatch(PrintReceipt(id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setPrintAbleInvoice(data?.data);
+          setTimeout(() => {
+            setOpenPrint(true);
+          }, 500);
+        }
+      });
+  };
 
   return (
     <>
@@ -45,6 +66,30 @@ const SOPaymentHeader = ({ watch }) => {
           <Box marginRight={1}>{t(PaymentTitle)}</Box>
           {handlePaymentStatus(id || viewOnly ? singleSOPaymentObj?.receipt_status : 'New')}
         </HeadTitle>
+        <>
+          {' '}
+          <Stack direction="row" justifyContent="center" spacing={1.5}>
+            <IconButton
+              onClick={() => handleOpenPreview()}
+              sx={{
+                ':hover': {
+                  color: (t) => t.palette.primary.main,
+                },
+              }}
+            >
+              <LocalPrintshopTwoToneIcon />
+            </IconButton>
+          </Stack>
+          {openPrint && (
+            <PrintComponent
+              text={''}
+              onPrintOpen={() => {
+                setOpenPrint(false);
+              }}
+              child={<ReceiptPrint invoice={printAbleInvoice} />}
+            />
+          )}
+        </>
         {/* <Wrapper>{singleSOPaymentObj?.id && <SimplePaymentHeader watch={watch} />}</Wrapper> */}
       </TitleWrapper>
     </>

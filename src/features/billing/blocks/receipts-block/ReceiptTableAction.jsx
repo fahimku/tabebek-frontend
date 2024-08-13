@@ -14,6 +14,7 @@ import PaymentCancelReasonModal from './PaymentCancelReasonModal';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import PrintIcon from '@mui/icons-material/Print';
 import SendIcon from '@mui/icons-material/Send';
+import PrintComponent from 'src/components/ui/PrintComponent';
 SendIcon;
 
 const ReceiptTableAction = ({ row, fetchList }) => {
@@ -24,6 +25,7 @@ const ReceiptTableAction = ({ row, fetchList }) => {
     roleHasPermissionList;
 
   const [printAbleInvoice, setPrintAbleInvoice] = useState({});
+  const [openPrint, setOpenPrint] = useState(false);
   const [menu, setMenu] = useState(null);
 
   const handleOpenPreview = () => {
@@ -32,6 +34,9 @@ const ReceiptTableAction = ({ row, fetchList }) => {
       .then(({ data }) => {
         if (data?.success) {
           setPrintAbleInvoice(data?.data);
+          setTimeout(() => {
+            setOpenPrint(true);
+          }, 500);
         }
       });
   };
@@ -122,12 +127,18 @@ const ReceiptTableAction = ({ row, fetchList }) => {
 
             {isDelete && <ServiceOrderDeleteReasonModal selectedId={row?.id} setAnchorEl={setAnchorEl} />}
 
-            <MenuItem>
-              <ListItemIcon>
-                <PrintIcon fontSize="small" />
-              </ListItemIcon>
-              <ListItemText> Print</ListItemText>
-            </MenuItem>
+            <PermissionsGate access={printPermission}>
+              <MenuItem
+                onClick={() => {
+                  handleOpenPreview();
+                }}
+              >
+                <ListItemIcon>
+                  <PrintIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText> Print</ListItemText>
+              </MenuItem>
+            </PermissionsGate>
 
             <MenuItem>
               <ListItemIcon>
@@ -146,6 +157,15 @@ const ReceiptTableAction = ({ row, fetchList }) => {
           </DropDown>
         )}
       </Box>
+      {openPrint && (
+        <PrintComponent
+          text={''}
+          onPrintOpen={() => {
+            setOpenPrint(false);
+          }}
+          child={<ReceiptPrint invoice={printAbleInvoice} />}
+        />
+      )}
     </>
   );
 };

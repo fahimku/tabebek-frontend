@@ -367,7 +367,11 @@ const SOTableAction = ({ row }) => {
         }
       });
   };
-
+  const handleWhatsappLink = () => {
+    const pPhone = '9499520855';
+    const printLink = 'http://localhost:3000/service-order/59822';
+    window.open(`https://api.whatsapp.com/send?phone=+${pPhone}&text=${encodeURIComponent(printLink)}`);
+  };
   return (
     <>
       {/* <IconButton disabled={!isDelete} onClick={(event) => handleOpen(event)}> */}
@@ -395,8 +399,8 @@ const SOTableAction = ({ row }) => {
             </ListItemIcon>
             <ListItemText>View</ListItemText>
           </MenuItem>
-          {!isDelete && (
-            <MenuItem>
+          {row?.status !== 'Draft' && (
+            <MenuItem onClick={() => handleWhatsappLink()}>
               <ListItemIcon>
                 <SendIcon fontSize="small" sx={{ fontSize: '1.1rem' }} />
               </ListItemIcon>

@@ -1,4 +1,4 @@
-import { Grid, MenuItem } from '@mui/material';
+import { Grid, IconButton, MenuItem, Stack } from '@mui/material';
 import { t } from 'i18next';
 import React from 'react';
 import { useDispatch } from 'react-redux';
@@ -7,6 +7,7 @@ import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiSelect from 'src/components/form/MuiSelect';
 import MuiTextField from 'src/components/form/MuiTextField';
+
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import {
   handleAdvancePayment,
@@ -16,6 +17,8 @@ import {
 } from '../config/BillsPaymentSlice';
 import { useLocation, useParams } from 'react-router-dom';
 import { GetRefundPayments, PaymentPendingInvoices } from '../config/BillsPaymentApi';
+import PrintComponent from 'src/components/ui/PrintComponent';
+import ReceiptPrint from 'src/features/billing/blocks/invoicesPrintFormates/ReceiptPrint';
 
 const SOTypeOfPayment = ({ control, setValue, watch }) => {
   const dispatch = useDispatch();
@@ -23,8 +26,9 @@ const SOTypeOfPayment = ({ control, setValue, watch }) => {
   const { id } = useParams();
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const buObj = logedinBusinessunitList[0];
-
+  
   const viewOnly = state?.isView;
+
 
   const handlePaymentType = (newValue) => {
     dispatch(handleSOPaymentStatus(true));
@@ -60,6 +64,8 @@ const SOTypeOfPayment = ({ control, setValue, watch }) => {
       dispatch(handleAdvancePayment());
     }
   };
+
+
   return (
     <>
       <Grid container spacing={2}>
