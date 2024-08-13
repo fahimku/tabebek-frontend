@@ -18,15 +18,7 @@ import MuiModal from 'src/components/ui/MuiModal';
 import { DeleteMultiplePackage, assignMultipleInventoryPackages } from '../config/PackagesApi';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
-const ActivePackagesTable = ({
-  tableData,
-  filters,
-  fetchList,
-  totalRows,
-  loading,
-  handlePerRowsChange,
-  handlePageChange,
-}) => {
+const ActivePackagesTable = ({ tableData, fetchList, totalRows, loading, handlePerRowsChange, handlePageChange }) => {
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [open, setOpen] = useState(false);
 
@@ -191,9 +183,8 @@ const ActivePackagesTable = ({
 
   return (
     <>
-      {filters}
       <DataTable
-        title={' '}
+        title={selectedRows?.length > 0 ? ' ' : ''}
         columns={visibleColumns}
         data={tableData}
         pagination
