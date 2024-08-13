@@ -175,7 +175,7 @@ export default function CashDraft({ invoice }) {
   const insCredit = invType === 'Insurance' ? 'التأمين' : 'الائتمان';
 
   //   console.log(invType);
-  printstyles;
+  // printstyles;
 
   const dummyBox = (
     <>

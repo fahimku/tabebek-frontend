@@ -337,6 +337,7 @@ import AddUpdateInvoice from 'src/features/billing-new/invoices/add-update-invoi
 import CreateBulkAppointments from 'src/features/schedules/pages/bulk-appointments/pending-bulk-apts/components/CreateBulkAppointments';
 import UpdateBulkAppoint from 'src/features/schedules/pages/bulk-appointments/completed-bulk-apts/components/UpdateBulkAppoint';
 import AppointmentGenSettingsMain from 'src/features/tabebek-settings/appoiuntment-gen-settings';
+import ServiceOrderWhatsAppApprovePrint from 'src/features/billing-new/billing-prints/service-order-prints/ServiceOrderWhatsAppApprovePrint';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -386,6 +387,10 @@ const MainRoutes = () => {
         <Route path="eligilibility-view/:id" element={<EligilibilityPrint />} />
         <Route path="cf" element={<ConsentSignatureForm />} />
         <Route path="test" element={<TestingPdf />} />
+
+        {/* whats app routes are starting over here */}
+        <Route path="service-order/:id" element={<ServiceOrderWhatsAppApprovePrint />} />
+        {/* whats app routes are ending over here */}
 
         {/* auth routes */}
         <Route path="auth" element={<AuthOutlet />}>
