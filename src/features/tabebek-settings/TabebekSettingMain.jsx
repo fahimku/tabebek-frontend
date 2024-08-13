@@ -15,14 +15,14 @@ const mainJsonArr = [
     image: stathoscop,
     title: 'Communications',
     menuList: [
-      {
-        name: 'Email Settings',
-        to: '',
-      },
-      {
-        name: 'SMS Settings',
-        to: '',
-      },
+      // {
+      //   name: 'Email Settings',
+      //   to: '',
+      // },
+      // {
+      //   name: 'SMS Settings',
+      //   to: '',
+      // },
       {
         name: 'Appointment Settings',
         to: '/tabebek-settings/appointments#confirmation',

@@ -6,7 +6,7 @@ export const ListSimpleStyle = styled(ListItemButton)(({ theme, selected }) => (
   paddingRight: '4px',
   paddingTop: '8px',
   paddingBottom: '8px',
-  borderRadius: '25px',
+  borderRadius: '5px',
   backgroundColor: selected ? `#0e90a90a !important` : '#fff',
   color: selected ? `${theme.palette.primary.main} !important` : '',
   borderLeft: selected

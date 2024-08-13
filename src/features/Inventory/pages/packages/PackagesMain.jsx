@@ -74,8 +74,8 @@ const PackagesMain = () => {
             value === 0
               ? setIsImportActivePackages
               : value === 1
-              ? setIsImportArchivedPackages
-              : setIsImportExpirePackages
+                ? setIsImportArchivedPackages
+                : setIsImportExpirePackages
           }
         />
       </TitleWrapper>
