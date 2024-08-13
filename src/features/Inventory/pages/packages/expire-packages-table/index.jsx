@@ -30,7 +30,7 @@ const ExpirePackages = ({ isImportExpirePackages, setIsImportExpirePackages }) =
   });
 
   const [loading, setLoading] = useState(false);
-  const [isShowFilter, setIsShowFilter] = useState(false);
+  const [isShowFilter, setIsShowFilter] = useState(true);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
   const [serviceTypeList, setServiceTypeList] = useState([]);

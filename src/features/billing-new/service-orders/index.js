@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Box, Grid } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { boxWrapper } from 'src/services/shared/sharedStyle';
@@ -51,18 +51,7 @@ const ServiceOrders = () => {
   useEffect(() => {
     if (fetchData.current) return;
     fetchData.current = true;
-    if (state?.appointment_id) {
-      // dispatch(
-      //   handleSOFilters({
-      //     check: 'changeValue',
-      //     name: 'appointment_number',
-      //     value: state?.appointment_id,
-      //   })
-      // );
-      fetchList(0, 10);
-    } else {
-      fetchList(0, 10);
-    }
+    fetchList(0, 10);
   }, []);
 
   const handlePageChange = (page) => {

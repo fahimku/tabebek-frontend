@@ -16,6 +16,7 @@ import i18next from 'i18next';
 import { t } from 'i18next';
 import MuiModal from 'src/components/ui/MuiModal';
 import { DeleteMultiplePackage, assignMultipleInventoryPackages } from '../config/PackagesApi';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const ActivePackagesTable = ({
   tableData,
@@ -97,9 +98,11 @@ const ActivePackagesTable = ({
     },
     {
       name: 'Description',
-      width: '14.0625rem',
       sortable: false,
       omit: false,
+      cell: (row) => (
+        <CustomTableCell value={row[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-'} />
+      ),
       selector: (row) => row[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
     },
     {
@@ -118,6 +121,7 @@ const ActivePackagesTable = ({
       name: 'Classification',
       sortable: false,
       omit: false,
+      cell: (row) => <CustomTableCell value={row?.classification_information?.name || ''} />,
       selector: (row) => row?.classification_information?.name || '',
     },
     {

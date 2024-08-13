@@ -30,7 +30,7 @@ const ActivePackages = ({ setIsImportActivePackages, isImportActivePackages }) =
   });
 
   const [loading, setLoading] = useState(false);
-  const [isShowFilter, setIsShowFilter] = useState(false);
+  const [isShowFilter, setIsShowFilter] = useState(true);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
   const [serviceTypeList, setServiceTypeList] = useState([]);
@@ -93,7 +93,7 @@ const ActivePackages = ({ setIsImportActivePackages, isImportActivePackages }) =
                   item.end_date,
                   item.gender,
                   item.created_information?.name,
-                  item.status ? 'Enable' : 'Disabled', 
+                  item.status ? 'Enable' : 'Disabled',
                 ]);
 
                 return result;

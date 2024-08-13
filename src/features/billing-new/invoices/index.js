@@ -60,22 +60,7 @@ const Invoices = () => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    if (state?.appointment_id) {
-      dispatch(
-        handleInvFilters({
-          check: 'CHANGE_VALUE',
-          name: 'appointment_number',
-          value: state?.appointment_id,
-        })
-      );
-      fetchList(0, 10);
-    } 
-    // else if (state?.appointment_id) {
-    //   fetchList(0, 10);
-    // } 
-    else {
-      fetchList(0, 10);
-    }
+    fetchList(0, 10);
     dispatch(handleInvoiceStatus(false));
   }, []);
 
@@ -127,7 +112,7 @@ const Invoices = () => {
       created_by_id: '',
       approved_by_id: '',
       invoice_status: '',
-      appointment_number:''
+      appointment_number: '',
     };
     dispatch(
       handleInvFilters({

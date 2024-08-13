@@ -479,6 +479,8 @@ export const TableInputWrapper = styled(Box)(({ isStyle, theme }) => ({
   width: '100%',
   height: '100%',
   backgroundColor: isStyle ? '#f3f3f3' : '',
+  // paddingLeft: '1rem',
+  // paddingRight: '1rem',
   ':hover': {
     border: isStyle ? '' : '.3px solid #c5c5c5',
   },
@@ -573,6 +575,11 @@ export const StyledDataTable = styled(DataTable)`
       // fontweight: 600;
       // color: #000;
     }
+
+    // .rdt_TableCol {
+    //   padding: 0px;
+    // }
+
     .rdt_TableHeadRow {
       border-bottom: 0.5px solid #eee;
       border-radius: 5px 5px 0 0;
@@ -588,9 +595,14 @@ export const StyledDataTable = styled(DataTable)`
     }
 
     .rdt_TableCell {
+      // text-align: center;
       border-right: 0.5px solid #eee;
-      //   padding: 5px;
+      // padding: 0px;
     }
+    // .rdt_TableCell div {
+    //   padding-left: 16px;
+    //   padding-right: 16px;
+    // }
 
     .rdt_TableRow:last-child .rdt_TableCell {
       border-bottom: none;

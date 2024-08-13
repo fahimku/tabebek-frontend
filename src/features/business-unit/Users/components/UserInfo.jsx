@@ -520,7 +520,7 @@ const UserInfo = ({ newtStep }) => {
             </Grid>
             <Grid item xs={12} md={6}>
               <MuiSelect
-                isRequired={true}
+                isRequired={false}
                 label={t('Gender')}
                 name="gender"
                 changeHandler={(v) => {
@@ -536,7 +536,7 @@ const UserInfo = ({ newtStep }) => {
                 }}
                 control={control}
                 rules={{
-                  required: true,
+                  required: false,
                 }}
               >
                 {genderList?.map((item) => (
@@ -592,7 +592,7 @@ const UserInfo = ({ newtStep }) => {
             </Grid>
             <Grid item xs={12} md={6}>
               <MuiTextField
-                isRequired={true}
+                isRequired={false}
                 name="employee_id"
                 label={t('Employee Id')}
                 changehandler={(v) => {
@@ -608,7 +608,7 @@ const UserInfo = ({ newtStep }) => {
                 }}
                 control={control}
                 rules={{
-                  required: true,
+                  required: false,
                 }}
               />
             </Grid>
@@ -694,7 +694,7 @@ const UserInfo = ({ newtStep }) => {
               <CustomDatePicker
                 label="Date Of Birth"
                 selected={watch('dob')}
-                maxDate={moment(new Date())}
+                maxDate={new Date()}
                 onChange={(date) => handleDobDate(date)}
               />
             </Grid>

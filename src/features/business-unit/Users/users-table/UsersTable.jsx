@@ -1,23 +1,40 @@
-import React, { useCallback, useState } from 'react';
+import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
-import { Box, IconButton, Tooltip } from '@mui/material';
+import { Box, IconButton } from '@mui/material';
 import { dataTableStyle } from 'src/services/shared/sharedStyle';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { useNavigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import SettingsIcon from '@mui/icons-material/Settings';
 import UsersTableAction from './UsersTableAction';
 import { UserCloneStatus } from '../config/UsersSlice';
+import MuiChip from 'src/components/form/MuiChip';
+
+const UserStatus = ({ status }) => {
+  var color = '';
+  var bgColor = '';
+  if (status === 'Active') {
+    color = 'rgb(17, 141, 87)';
+    bgColor = 'rgba(34, 197, 94, 0.16)';
+  } else if (status === 'In Active') {
+    color = 'rgb(183, 29, 24)';
+    bgColor = 'rgba(255, 86, 48, 0.16)';
+  } else {
+    color = 'rgb(99, 115, 129)';
+    bgColor = 'rgba(145, 158, 171, 0.16)';
+  }
+
+  return <>{status ? <MuiChip color={color} bgColor={bgColor} label={status} /> : ''}</>;
+};
 
 const UsersTable = ({ tableData, setSearch }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   //   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
 
-  const [omittedColumns, setOmittedColumns] = useState(['Other Name', 'Phone', 'Nationality', 'Reg. No.']);
+  const [omittedColumns, setOmittedColumns] = useState(['Other Name', 'Nationality', 'Reg. No.']);
   const [open, setOpen] = useState(false);
 
   const tableColums = [
@@ -32,7 +49,6 @@ const UsersTable = ({ tableData, setSearch }) => {
       name: 'Name',
       sortable: false,
       omit: false,
-      grow: 4,
       cell: (row) => {
         const iValue = (
           <Box
@@ -55,45 +71,39 @@ const UsersTable = ({ tableData, setSearch }) => {
       name: 'Other Name',
       sortable: false,
       omit: false,
-      grow: 4,
       cell: (row) => <CustomTableCell value={row?.other_name} />,
       selector: (row) => row?.other_name || '-',
-    },
-    {
-      name: 'Phone',
-      sortable: false,
-      omit: false,
-      grow: 4,
-      cell: (row) => <CustomTableCell value={row?.phone} />,
-      selector: (row) => row?.phone || '-',
     },
     {
       name: 'E-mail',
       sortable: false,
       omit: false,
-      grow: 4,
       cell: (row) => <CustomTableCell value={row?.email} />,
       selector: (row) => row?.email || '-',
     },
     {
-      name: 'Contact',
+      name: 'Phone',
       sortable: false,
       omit: false,
-      grow: 3,
+      cell: (row) => <CustomTableCell value={row?.phone} />,
       selector: (row) => row?.phone || '-',
     },
+    // {
+    //   name: 'Contact',
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => row?.phone || '-',
+    // },
     {
       name: 'Nationality',
       sortable: false,
       omit: false,
-      grow: 3,
       selector: (row) => row?.national_id || '-',
     },
     {
       name: 'Reg. No.',
       sortable: false,
       omit: false,
-      grow: 3,
       selector: (row) => row?.registration_no || '-',
     },
     {
@@ -126,7 +136,7 @@ const UsersTable = ({ tableData, setSearch }) => {
       name: 'Status',
       sortable: false,
       omit: false,
-      cell: (row) => row?.status || '',
+      cell: (row) => <UserStatus status={row?.status} />,
       style: {
         minWidth: '0 !important',
       },

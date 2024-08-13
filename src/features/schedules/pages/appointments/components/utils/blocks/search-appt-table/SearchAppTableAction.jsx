@@ -22,6 +22,7 @@ import {
 } from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
 import { fTimeString } from 'src/utils/formatTime';
 import moment from 'moment';
+import { handleInvFilters } from 'src/features/billing-new/invoices/config/InvoiceSlice';
 
 const SearchAppTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
@@ -102,6 +103,13 @@ const SearchAppTableAction = ({ selectedItem }) => {
   };
 
   const handleInvListing = () => {
+    dispatch(
+      handleInvFilters({
+        check: 'CHANGE_VALUE',
+        name: 'appointment_number',
+        value: selectedItem?.appointment_id,
+      })
+    );
     navigate(`/billing/invoices`, {
       state: {
         appointment_id: selectedItem?.appointment_id,
