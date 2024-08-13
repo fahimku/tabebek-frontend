@@ -10,7 +10,7 @@ import { useSelector } from 'react-redux';
 
 const AccountsMain = () => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  const { services, packages } = roleHasPermissionList;
+  const { services, packages, taxes } = roleHasPermissionList;
 
   const data = {
     shortCuts: {
@@ -160,6 +160,11 @@ const AccountsMain = () => {
               title: 'Mode Of Payment',
               redirect: '/accounts/modes-of-payment',
               hasPermission: services?.view,
+            },
+            {
+              title: 'Taxes',
+              redirect: '/tax',
+              hasPermission: taxes?.view,
             },
           ],
         },

@@ -95,6 +95,12 @@
   font-size: 14px !important;
   color: #000 !important;
 }
+.react-datepicker__day--disabled,
+.react-datepicker__month-text--disabled,
+.react-datepicker__quarter-text--disabled,
+.react-datepicker__year-text--disabled {
+  color: #ccc !important;
+}
 
 .react-datepicker__day--today {
   background-color: #f0f0f0 !important;

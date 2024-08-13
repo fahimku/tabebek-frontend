@@ -41,8 +41,6 @@ import { pWrapper } from './AddUpdatePatient';
 import moment from 'moment';
 import { MuiPhoneNumberField } from 'src/components/form/MuiPhoneNumberField';
 import ReactCountryFlag from 'react-country-flag';
-
-import DatePicker from 'react-datepicker';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import PatientCreditModal from './PatientCreditModal';
 
@@ -188,10 +186,7 @@ const PatientProfile = () => {
   useEffect(() => {
     if (!id) {
       if (watch('id_type') === 'ID') {
-        // setValue('country_id', {
-        //   value: 191,
-        //   label: 'Saudi Arabia',
-        // });
+        setValue('country_id', country_list[0]);
       } else {
         setValue('country_id', null);
       }
@@ -299,7 +294,8 @@ const PatientProfile = () => {
     data.registration_date = id ? '' : getDateFormate(getToday());
     data.hijri_date_of_birth = hijriInput?.value;
     data.date_of_birth = getDateFormate(new Date(data?.date_of_birth));
-    data.activity_logs = activityLogs;
+    console.log({ activityLogs });
+    data.activity_logs = id ? activityLogs : null;
     if (type === 'Insurance') {
       const { selectedInsurance, selectedPolicy, selectedClass, memberId } = patientInsuranceObj;
       data.insurance_company_id = selectedInsurance;
@@ -356,6 +352,7 @@ const PatientProfile = () => {
                   );
                 });
               // navigate('/patient');
+              dispatch(handlePatientActivityLogs());
             }
           });
       } else {
@@ -394,6 +391,7 @@ const PatientProfile = () => {
                   );
                 });
               // navigate('/patient');
+              dispatch(handlePatientActivityLogs());
             }
           });
       }
@@ -402,6 +400,7 @@ const PatientProfile = () => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
+            dispatch(handlePatientActivityLogs());
             dispatch(
               handlePatientInsuranceObj({
                 check: 'remove',
@@ -706,39 +705,13 @@ const PatientProfile = () => {
               </Grid>
               <Grid item xs={12} md={3}>
                 <CustomDatePicker
-                  label="Date"
+                  label="Date Of Birth(Gregorian)"
                   selected={watch('date_of_birth')}
+                  maxDate={new Date()}
                   onChange={(newValue) => handleDateOfBirth(newValue)}
                   required={true}
                 />
-                {/* <div className="custom-date-picker-container">
-                  <label className="custom-date-picker-label focused">{t('date_of_birth')}</label>
-                  <DatePicker
-                    selected={watch('date_of_birth')}
-                    maxDate={getToday()}
-                    onChange={(date) => {
-                      setValue('date_of_birth', date);
-                    }}
-                    dateFormat="dd/MM/yyyy"
-                    placeholderText="DD/MM/YYYY"
-                  />
-                </div> */}
               </Grid>
-              {/* <Grid item xs={12} md={3}>
-                <MuiDatePicker
-                  label={t('date_of_birth')}
-                  name="date_of_birth"
-                  isRequired={true}
-                  isfuture={true}
-                  value={getToday()}
-                  inputFormat="dd-MM-yyyy"
-                  handleChange={(newValue) => handleDateOfBirth(newValue)}
-                  control={control}
-                  rules={{
-                    required: true,
-                  }}
-                />
-              </Grid> */}
               <Grid item xs={12} md={3}>
                 <Box
                   sx={{
@@ -753,12 +726,6 @@ const PatientProfile = () => {
                       id="calender"
                       label={t('hijri_date_of_birth')}
                       size="small"
-                      // endAdornment={
-                      //   <InputAdornment position="end">
-                      //     <EventIcon id="calender" />
-                      //   </InputAdornment>
-                      // }
-                      // value={inputValue || field.value}
                       onChange={(e) => {
                         // console.log(e.target.value);
                       }}
