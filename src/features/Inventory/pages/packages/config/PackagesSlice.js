@@ -1,6 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
-import { getDiscountAmount, getDiscountPercent, getNetAmount } from '../../../../../constants/helper';
+import { getDiscountAmount, getDiscountPercent, getGrossAmount, getNetAmount } from '../../../../../constants/helper';
 
 const PackagesSlice = createSlice({
   name: 'packages',
@@ -49,71 +49,41 @@ const PackagesSlice = createSlice({
         });
         state.totalNetAmount = latestPrice;
         state.singlePackageServices = arr;
+      } else if (payload.check === 'price') {
+        arr[payload.index].price = payload.newValue;
       } else if (payload.check === 'quantity') {
-        if (payload.newValue >= 0) {
-          arr[payload.index].quantity = payload.newValue;
-
-          let total = arr[payload.index].price;
-          arr[payload.index].discount_amount =
-            (Number(arr[payload.index].discount) / 100) * Number(total) * Number(payload.newValue);
-
-          arr[payload.index].max_discount_amount =
-            (Number(arr[payload.index].max_discount) / 100) * Number(total) * Number(payload.newValue);
-
-          arr[payload.index].net_amount =
-            Number(payload.newValue) * Number(total) - Number(arr[payload.index].discount_amount);
-
-          arr?.map((item) => {
-            latestPrice += item?.net_amount;
-          });
-          state.totalNetAmount = latestPrice;
-        } else {
-          arr[payload.index].quantity = 1;
-        }
+        arr[payload.index].quantity = payload.newValue;
       } else if (payload.check === 'discount') {
         arr[payload.index].discount = payload.newValue;
-
-        var newAmount = getDiscountAmount(payload.newValue, arr[payload.index].quantity, arr[payload.index].price);
-        var newNet = getNetAmount(arr[payload.index].price, arr[payload.index].quantity, newAmount);
-
-        arr[payload.index].discount_amount = newAmount;
-        arr[payload.index].net_amount = newNet;
-
-        arr?.map((item) => {
-          latestPrice += item?.net_amount;
-        });
-        state.totalNetAmount = latestPrice;
-        // arr[payload.index].net_amount = (total * payload.newValue) / 100;
       } else if (payload.check === 'amount') {
         arr[payload.index].discount_amount = payload.newValue;
+      } else if (payload.check === 'calc') {
+        let arr = [...state.singlePackageServices];
+        var totalNet = 0;
+        arr?.map((i, index) => {
+          var iPrice = parseFloat(i?.price || 0);
+          var iQty = parseFloat(i?.quantity || 0);
+          var iDisc = parseFloat(i?.discount || 0);
+          var iMaxDisc = parseFloat(i?.max_discount || 0);
+          var iDiscAmt = parseFloat(i?.discount_amount || 0);
+          var sGrossAmt = getGrossAmount(iQty, iPrice);
+          const discAmt = sGrossAmt * (Number(iDisc) / 100);
+          const maxDiscAmt = sGrossAmt * (Number(iMaxDisc) / 100);
+          var sDiscAmt = payload?.discAmt ? iDiscAmt : parseFloat(discAmt?.toFixed(2));
+          var sNetAmt = sGrossAmt - sDiscAmt;
+          totalNet += sNetAmt;
 
-        var newDiscount = getDiscountPercent(payload.newValue, arr[payload.index].quantity, arr[payload.index].price);
-        arr[payload.index].discount = newDiscount;
+          if (payload?.discAmt) {
+            const discPercent = Number(iDiscAmt) / (iPrice * iQty);
+            arr[index].discount = parseFloat((discPercent * 100).toFixed(2));
+          }
 
-        var newNet = getNetAmount(
-          arr[payload.index].price,
-          arr[payload.index].quantity,
-          arr[payload.index].discount_amount
-        );
-        console.log(newDiscount, newNet);
-
-        arr[payload.index].net_amount = newNet;
-        arr?.map((item) => {
-          latestPrice += item?.net_amount;
+          arr[index].discount_amount = sDiscAmt;
+          arr[index].max_discount_amount = maxDiscAmt;
+          arr[index].net_amount = sNetAmt;
         });
-        state.totalNetAmount = latestPrice;
-        // arr[payload.index].net_amount = (total * payload.newValue) / 100;
-      } else if (payload.check === 'total') {
-        // let total = arr[payload.index].price;
-        // arr[payload.index].discount_amount =
-        //   (Number(arr[payload.index].discount) / 100) * Number(total);
-        // arr[payload.index].net_amount =
-        //   Number(payload.newValue) * Number(total) -
-        //   Number(arr[payload.index].discount_amount);
-        // arr?.map((item) => {
-        //   latestPrice += item?.net_amount;
-        // });
-        // state.totalNetAmount = latestPrice;
+        state.singlePackageServices = arr;
+        state.totalNetAmount = totalNet;
       } else if (payload.check === 'update') {
         state.singlePackageServices = payload.item;
       } else if (payload.check === 'delete') {

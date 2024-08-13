@@ -1,19 +1,18 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useForm } from 'react-hook-form';
-import { Box, Grid, IconButton } from '@mui/material';
+import { Box, Grid } from '@mui/material';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useSelector } from 'react-redux';
 import { t } from 'i18next';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import FilterAltIcon from '@mui/icons-material/FilterAlt';
-import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import { boxWrapper } from 'src/services/shared/sharedStyle';
-import ActivePackagesTable from './ExpirePackagesTable';
+import ExpirePackagesTable from './ExpirePackagesTable';
 import { ExportInventoryPackages, GetPackages } from '../config/PackagesApi';
 import { BUServiceClassification, ServiceType } from '../../services/config/ServicesApi';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
+import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
 
 const ExpirePackages = ({ isImportExpirePackages, setIsImportExpirePackages }) => {
   const dispatch = useDispatch();
@@ -246,44 +245,43 @@ const ExpirePackages = ({ isImportExpirePackages, setIsImportExpirePackages }) =
     ''
   );
 
+  const clearFilters = () => {
+    if (
+      watch('search') !== '' ||
+      watch('sub_classification_id') !== '' ||
+      watch('service_type') !== '' ||
+      watch('classification_id') !== ''
+    ) {
+      reset();
+      handleFilters();
+    }
+  };
+
   return (
     <>
       <Box sx={boxWrapper}>
-        <Box sx={{ display: 'flex', justifyContent: 'end' }}>
-          <IconButton
-            sx={{
-              backgroundColor: (t) => (isShowFilter ? t.palette.gray.lighter : ''),
-              color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
-            }}
-            onClick={() => setIsShowFilter((o) => !o)}
-          >
-            <FilterAltIcon />
-          </IconButton>
-          <IconButton
-            onClick={() => {
-              if (
-                watch('search') !== '' ||
-                watch('sub_classification_id') !== '' ||
-                watch('service_type') !== '' ||
-                watch('classification_id') !== ''
-              ) {
-                reset();
-                handleFilters();
-              }
-            }}
-          >
-            <FilterAltOffIcon />
-          </IconButton>
-        </Box>
-        <ActivePackagesTable
-          tableData={packagesList?.data}
-          filters={filters}
-          loading={loading}
-          fetchList={fetchList}
-          totalRows={totalRows}
-          handlePerRowsChange={handlePerRowsChange}
-          handlePageChange={handlePageChange}
-        />
+        <Grid container spacing={2}>
+          <Grid item xs={12} textAlign="right">
+            <FilterGroupIcons
+              isShow={isShowFilter}
+              handleFilter={() => setIsShowFilter((o) => !o)}
+              handleRefresh={clearFilters}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            {filters}
+          </Grid>
+          <Grid item xs={12}>
+            <ExpirePackagesTable
+              tableData={packagesList?.data}
+              loading={loading}
+              fetchList={fetchList}
+              totalRows={totalRows}
+              handlePerRowsChange={handlePerRowsChange}
+              handlePageChange={handlePageChange}
+            />
+          </Grid>
+        </Grid>
       </Box>
     </>
   );

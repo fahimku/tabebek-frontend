@@ -17,15 +17,7 @@ import { t } from 'i18next';
 import MuiModal from 'src/components/ui/MuiModal';
 import { DeleteMultiplePackage, assignMultipleInventoryPackages } from '../config/PackagesApi';
 
-const ExpirePackagesTable = ({
-  tableData,
-  filters,
-  fetchList,
-  totalRows,
-  loading,
-  handlePerRowsChange,
-  handlePageChange,
-}) => {
+const ExpirePackagesTable = ({ tableData, fetchList, totalRows, loading, handlePerRowsChange, handlePageChange }) => {
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [open, setOpen] = useState(false);
 
@@ -187,9 +179,8 @@ const ExpirePackagesTable = ({
 
   return (
     <>
-      {filters}
       <DataTable
-        title={' '}
+        title={selectedRows?.length > 0 ? ' ' : ''}
         columns={visibleColumns}
         data={tableData}
         pagination

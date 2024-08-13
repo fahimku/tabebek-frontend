@@ -22,11 +22,11 @@ const MenuList = [
     name: t('Confirmation'),
     icon: <SignLanguageIcon />,
   },
-  {
-    id: '#reminder',
-    name: t('Reminders'),
-    icon: <RoomPreferencesIcon />,
-  },
+  // {
+  //   id: '#reminder',
+  //   name: t('Reminders'),
+  //   icon: <RoomPreferencesIcon />,
+  // },
 ];
 
 const ApptMenu = ({ active, handleClick, isSideBar }) => {

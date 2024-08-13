@@ -7,54 +7,92 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { handlePackageSingleServices } from '../../config/PackagesSlice';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const AssignedServiceToPackageTable = ({ tableData }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
 
   const handleServiceDiscount = (item, index, newValue) => {
-    if (newValue <= (item?.max_discount || 0)) {
-      dispatch(
-        handlePackageSingleServices({
-          check: 'discount',
-          newValue: newValue >= 0 ? newValue : 0,
-          index,
-        })
-      );
-    } else {
-      toast.warn(`maximum service discount is ${item?.max_discount || 0}`);
-    }
+    if (newValue < 0 || newValue > 100) return;
+    // if (newValue <= (item?.max_discount || 0)) {
+    dispatch(
+      handlePackageSingleServices({
+        check: 'discount',
+        newValue: newValue,
+        index,
+      })
+    );
+    dispatch(
+      handlePackageSingleServices({
+        check: 'calc',
+        discAmt: false,
+      })
+    );
+    // } else {
+    //   toast.warn(`maximum service discount is ${item?.max_discount || 0}`);
+    // }
+    // need to be open here in future need to keep in setting (waheed sir)
   };
 
   const handleServiceDiscountAmount = (item, index, newValue) => {
-    if (newValue <= (item?.max_discount_amount || 0)) {
-      dispatch(
-        handlePackageSingleServices({
-          check: 'amount',
-          newValue: newValue,
-          index,
-        })
-      );
-    } else {
-      toast.warn(`maximum service discount amount is ${item?.max_discount_amount || 0}`);
-    }
+    if (newValue < 0 || newValue > item?.net_amount) return;
+    // if (newValue <= (item?.max_discount_amount || 0)) {
+    dispatch(
+      handlePackageSingleServices({
+        check: 'amount',
+        newValue,
+        index,
+      })
+    );
+    dispatch(
+      handlePackageSingleServices({
+        check: 'calc',
+        discAmt: true,
+      })
+    );
+    // } else {
+    //   toast.warn(`maximum service discount amount is ${item?.max_discount_amount || 0}`);
+    // }
+    // need to be open here in future need to keep in setting (waheed sir)
+  };
+
+  const handlePrice = (item, index, newValue) => {
+    if (newValue < 0) return;
+
+    dispatch(
+      handlePackageSingleServices({
+        check: 'price',
+        newValue,
+        index,
+        item,
+      })
+    );
+    dispatch(
+      handlePackageSingleServices({
+        check: 'calc',
+        discAmt: false,
+      })
+    );
   };
 
   const handleQty = (item, index, newValue) => {
-    const parsedValue = parseInt(newValue, 10);
+    if (newValue < 1) return;
 
-    if (parsedValue >= 1 && !isNaN(parsedValue)) {
-      dispatch(
-        handlePackageSingleServices({
-          check: 'quantity',
-          newValue: parsedValue,
-          index,
-          item,
-        })
-      );
-    } else {
-      toast.warn('Quantity should be a valid number and at least 1.');
-    }
+    dispatch(
+      handlePackageSingleServices({
+        check: 'quantity',
+        newValue,
+        index,
+        item,
+      })
+    );
+    dispatch(
+      handlePackageSingleServices({
+        check: 'calc',
+        discAmt: false,
+      })
+    );
   };
 
   const handleDeleteRow = (row) => {
@@ -64,29 +102,38 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
         actionId: row?.id,
       })
     );
+    dispatch(
+      handlePackageSingleServices({
+        check: 'calc',
+        discAmt: false,
+      })
+    );
   };
 
   const tableColums = [
     {
       name: 'Code',
       sortable: false,
-      selector: (row) => row?.code || '-',
+      selector: (row) => `SER - ${row?.code || ''}` || '-',
     },
-    // {
-    //   name: 'Nphies',
-    //   sortable: false,
-    //   selector: (row) => row?.nphies_code || '-',
-    // },
     {
       name: 'Description',
       sortable: false,
-      minWidth: '30%',
+      cell: (row) => <CustomTableCell value={row?.english_description || ''} />,
       selector: (row) => row?.english_description || '-',
     },
     {
       name: 'Price',
       sortable: false,
-      selector: (row) => row?.price || '-',
+      cell: (row, index) => (
+        <MuiTextField
+          label=""
+          type="number"
+          disabled={true}
+          inputValue={row?.price}
+          changehandler={(newValue) => handlePrice(row, index, newValue)}
+        />
+      ),
     },
     {
       name: 'Quantity',
@@ -127,7 +174,7 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
     {
       name: 'Net Amt.',
       sortable: false,
-      selector: (row) => row?.net_amount || '-',
+      selector: (row) => row?.net_amount || 0,
     },
     {
       name: 'Action',

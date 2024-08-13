@@ -17,15 +17,7 @@ import i18next from 'i18next';
 import MuiModal from 'src/components/ui/MuiModal';
 import { DeleteMultiplePackage, RestoreMultiplePackages, assignMultipleInventoryPackages } from '../config/PackagesApi';
 
-const ArchivedPackagesTable = ({
-  tableData,
-  fetchList,
-  filters,
-  totalRows,
-  loading,
-  handlePerRowsChange,
-  handlePageChange,
-}) => {
+const ArchivedPackagesTable = ({ tableData, fetchList, totalRows, loading, handlePerRowsChange, handlePageChange }) => {
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [open, setOpen] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
@@ -214,9 +206,8 @@ const ArchivedPackagesTable = ({
 
   return (
     <>
-      {filters}
       <DataTable
-        title={' '}
+        title={selectedRows?.length > 0 ? ' ' : ''}
         columns={visibleColumns}
         data={tableData}
         pagination
