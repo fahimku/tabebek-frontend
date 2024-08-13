@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import DataTable from 'react-data-table-component';
 import { Box, IconButton, ListItemIcon, ListItemText, MenuItem, Typography } from '@mui/material';
-import { dataTableStyle, HtmlTooltip, MenuItemStyle } from 'src/services/shared/sharedStyle';
+import { dataTableStyle, HtmlTooltip, } from 'src/services/shared/sharedStyle';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import ServiceOrderAccordion from './ServiceOrderAccordion';
@@ -369,12 +369,11 @@ const SOTableAction = ({ row }) => {
   };
   const handleWhatsappLink = () => {
     const pPhone = '9499520855';
-    const printLink = 'http://localhost:3000/service-order/59822';
+    const printLink = `http://localhost:3000/service-order/${row?.id}`;
     window.open(`https://api.whatsapp.com/send?phone=+${pPhone}&text=${encodeURIComponent(printLink)}`);
   };
   return (
     <>
-      {/* <IconButton disabled={!isDelete} onClick={(event) => handleOpen(event)}> */}
       <IconButton onClick={(event) => handleOpen(event)}>
         <MoreVertIcon />
       </IconButton>
@@ -491,7 +490,7 @@ const ServiceOrderTable = ({ tableData, loading, totalRows, handlePageChange, ha
       cell: (row) => {
         return (
           <Box className="styledLink" onClick={() => handleNavigate(row)}>
-            {row?.order_number ? `SO - ${row?.order_number}` : `DRFT - ${row?.draft_number}` || '-'}
+            {row?.order_number ? `Order - ${row?.order_number}` : `DRFT - ${row?.draft_number}` || '-'}
           </Box>
         );
       },

@@ -18,7 +18,7 @@ import { toast } from 'react-toastify';
 import { handleSOCashLogs, handleSOSelectedItems } from '../config/CashServiceOrderSlice';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { SoItemMoveBulk } from '../config/CashServiceOrderApi';
-import PercentIcon from '@mui/icons-material/Percent';
+
 import MuiSelect from 'src/components/form/MuiSelect';
 
 const InnerPackageServices = ({ selectedItem }) => {
