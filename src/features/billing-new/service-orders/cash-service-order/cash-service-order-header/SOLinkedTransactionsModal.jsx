@@ -94,7 +94,7 @@ const SOLinkedTransactionsModal = ({ open, close }) => {
           <span>Payment:</span>
           <Typography>{`REC-${item?.receipt_number || ''}, Amount: ${item?.paid_amount} .`}</Typography>
           <Typography className="unlinkStyle" onClick={() => handleUnLinkPayment()}>
-            Want to unlink?
+            Do you want to unlink?
           </Typography>
         </Box>
         <MuiModal size="xs" text2="Unlink" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
@@ -152,7 +152,7 @@ const SOLinkedTransactionsModal = ({ open, close }) => {
           <span>Advance Payment:</span>
           <Typography>{`${secString || ''}, Amount: ${item?.amount} .`}</Typography>
           <Typography className="unlinkStyle" onClick={() => handleUnLinkPayment()}>
-            Want to unlink?
+            Do you want to unlink?
           </Typography>
         </Box>
         <MuiModal size="xs" text2="Unlink" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>

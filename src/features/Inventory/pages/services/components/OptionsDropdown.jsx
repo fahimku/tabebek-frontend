@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { IconButton, MenuItem } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { useSelector, useDispatch } from 'react-redux';
-import { ImportInventoryServices } from '../config/ServicesApi';
+import { GetServices, ImportInventoryServices } from '../config/ServicesApi';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import DropDown from 'src/components/ui/DropDown';
 import ImportFileModel from 'src/components/ui/ImportFileModel';
@@ -13,7 +13,72 @@ const OptionsDropdown = () => {
   const [failedData, setFailedData] = useState({ disabled: true, data: [] });
 
   const dispatch = useDispatch();
-  const { data } = useSelector((s) => s.ServiceSlice.servicesList);
+  const { activeSFilters } = useSelector((state) => state.ServiceSlice);
+
+  const handleDownload = async () => {
+    const body = {
+      ...activeSFilters,
+      start_point: 0,
+      limit: 10000000,
+    };
+    dispatch(GetServices(body))
+      .unwrap()
+      .then(async ({ data }) => {
+        // Flatten the array
+        const flattenedArray =
+          data?.data &&
+          data?.data?.length > 0 &&
+          data?.data?.reduce((result, item) => {
+            // Add speciality to the result array
+            result.push([
+              item.nphies_code,
+              item.english_description,
+              item.arabic_description,
+              item.service_type,
+              item.classification_information?.name,
+              item.sub_classification_information?.name,
+              item.price,
+              item.max_discount,
+              item.max_discount_amount,
+              item.minmum_price,
+              item.discount,
+              item.discount_amount,
+              item.net_amount,
+              item.tax_information?.description,
+              'Number Of Session',
+              item.special_url,
+            ]);
+
+            return result;
+          }, []);
+
+        await handleDownloadXLSX(
+          [
+            [
+              'Nphies Code',
+              'English Description',
+              'Arabic Description',
+              'Service Type',
+              'Classification',
+              'Sub Classification',
+              'Service Duration',
+              'Price',
+              'Max Discount',
+              'Max Discount Amount',
+              'Minimum Price',
+              'Discount',
+              'Discount Amount',
+              'Net Amount',
+              'Tax',
+              'Number Of Session',
+              'Nphies Url',
+            ],
+            ...(flattenedArray || []),
+          ],
+          'ServiceList'
+        );
+      });
+  };
 
   return (
     <>
@@ -24,65 +89,7 @@ const OptionsDropdown = () => {
       {/* three dot dropdown */}
       <DropDown ddlist={[]} control={show} setcontrol={setShow}>
         <MenuItem onClick={() => setImportShow(true)}>Import</MenuItem>
-        <MenuItem
-          onClick={async () => {
-            // Flatten the array
-            const flattenedArray =
-              data &&
-              data.length > 0 &&
-              data.reduce((result, item) => {
-                // Add speciality to the result array
-                result.push([
-                  item.nphies_code,
-                  item.english_description,
-                  item.arabic_description,
-                  item.service_type,
-                  item.classification_information?.name,
-                  item.sub_classification_information?.name,
-                  item.price,
-                  item.max_discount,
-                  item.max_discount_amount,
-                  item.minmum_price,
-                  item.discount,
-                  item.discount_amount,
-                  item.net_amount,
-                  item.tax_information?.description,
-                  'Number Of Session',
-                  item.special_url,
-                ]);
-
-                return result;
-              }, []);
-
-            await handleDownloadXLSX(
-              [
-                [
-                  'Nphies Code',
-                  'English Description',
-                  'Arabic Description',
-                  'Service Type',
-                  'Classification',
-                  'Sub Classification',
-                  'Service Duration',
-                  'Price',
-                  'Max Discount',
-                  'Max Discount Amount',
-                  'Minimum Price',
-                  'Discount',
-                  'Discount Amount',
-                  'Net Amount',
-                  'Tax',
-                  'Number Of Session',
-                  'Nphies Url',
-                ],
-                ...(flattenedArray || []),
-              ],
-              'ServiceList'
-            );
-          }}
-        >
-          Export
-        </MenuItem>
+        <MenuItem onClick={() => handleDownload()}>Export</MenuItem>
       </DropDown>
       {importShow && (
         <ImportFileModel
@@ -191,7 +198,7 @@ const OptionsDropdown = () => {
                       ),
                     };
                   });
-                    dispatch(GetClassifications());
+                  dispatch(GetClassifications());
                 }
                 if (data?.error_data.length > 0) {
                   setFailedData(() => {

@@ -258,10 +258,10 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
             <MuiTextField
               name="arabic_description"
               label={t('Service Desc Arabic')}
-              isRequired={true}
+              isRequired={false}
               control={control}
               rules={{
-                required: true,
+                required: false,
               }}
             />
           </Grid>

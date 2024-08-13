@@ -12,6 +12,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { boxWrapper } from 'src/services/shared/sharedStyle';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
+import { handleActiveSFilter } from '../config/ServiceSlice';
 
 const ActiveServices = () => {
   const dispatch = useDispatch();
@@ -28,7 +29,7 @@ const ActiveServices = () => {
   });
 
   const [loading, setLoading] = useState(false);
-  const [isShowFilter, setIsShowFilter] = useState(false);
+  const [isShowFilter, setIsShowFilter] = useState(true);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
   const [subClassificationList, setSubClassificationList] = useState([]);
@@ -46,6 +47,7 @@ const ActiveServices = () => {
 
   const fetchList = () => {
     setLoading(true);
+    dispatch(handleActiveSFilter(body));
     dispatch(GetServices(body))
       .unwrap()
       .then(({ data }) => {
@@ -70,6 +72,7 @@ const ActiveServices = () => {
     body.service_type = data?.service_type?.title || '';
     body.created_by_id = data?.created_by_id || '';
 
+    dispatch(handleActiveSFilter(body));
     dispatch(GetServices(body))
       .unwrap()
       .then(({ data }) => {
@@ -191,7 +194,6 @@ const ActiveServices = () => {
           totalRows={totalRows}
           handlePerRowsChange={handlePerRowsChange}
           handlePageChange={handlePageChange}
-          fetchList={fetchList}
         />
       </Box>
     </>

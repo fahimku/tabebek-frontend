@@ -20,16 +20,9 @@ import ActiveTableAction from './ActiveTableAction';
 import MuiModal from 'src/components/ui/MuiModal';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { fNumber } from 'src/utils/formatNumber';
+import { handleServicesTable } from '../config/ServiceSlice';
 
-const ActiveServicesTable = ({
-  tableData,
-  filters,
-  totalRows,
-  loading,
-  handlePerRowsChange,
-  handlePageChange,
-  fetchList,
-}) => {
+const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePerRowsChange, handlePageChange }) => {
   const navigate = useNavigate();
   const [clmn, setClmn] = useState(0);
   const [open, setOpen] = useState(false);
@@ -46,9 +39,10 @@ const ActiveServicesTable = ({
 
   useEffect(() => {
     if (isConfirmMD) {
+      var sIds = selectedRows && selectedRows.length > 0 && selectedRows.map(({ id }) => id);
       dispatch(
         DeleteMultipleService({
-          service_ids: selectedRows && selectedRows.length > 0 && selectedRows.map(({ id }) => id),
+          service_ids: sIds,
           type: 'delete',
         })
       )
@@ -58,7 +52,14 @@ const ActiveServicesTable = ({
             setOpenMD(false);
             setToggleCleared(!toggleCleared);
             setSelectedRows([]);
-            fetchList();
+            sIds?.map((i) => {
+              dispatch(
+                handleServicesTable({
+                  sId: i,
+                  flag: 'Active',
+                })
+              );
+            });
           }
         });
     }

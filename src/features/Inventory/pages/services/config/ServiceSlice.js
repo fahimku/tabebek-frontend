@@ -17,6 +17,7 @@ const ServiceSlice = createSlice({
     sharedServiceTableList: [],
     sharedClassficationList: [],
     sharedSubClassficationList: [],
+    activeSFilters: null,
   },
   reducers: {
     handleServicesTable: (state, { payload }) => {
@@ -63,6 +64,9 @@ const ServiceSlice = createSlice({
     //     state.sharedServiceTableList = [];
     //   }
     // },
+    handleActiveSFilter: (state, action) => {
+      state.activeSFilters = action.payload;
+    },
   },
   extraReducers: {
     ['services/ServiceType/fulfilled']: (state, { payload: { data, status } }) => {
@@ -268,6 +272,7 @@ export const {
   handleServiceClone,
   handleSharedServiceStatus,
   handleSharedSelectedServices,
+  handleActiveSFilter,
 } = ServiceSlice.actions;
 
 export default ServiceSlice.reducer;

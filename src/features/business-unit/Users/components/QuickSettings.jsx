@@ -63,7 +63,7 @@ const QuickSettings = () => {
       dispatch(GetQuickSettings(singleUserData?.id || id))
         .unwrap()
         .then(({ data }) => {
-          if (data?.success) {
+          if (data?.success && data?.data) {
             updateQuickSett(data?.data);
             dispatch(storeQuickSettingOld(data?.data));
           }
