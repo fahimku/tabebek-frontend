@@ -230,7 +230,7 @@ export default function MiniDrawer() {
     {
       name: t('Payers'),
       to: '/insurance-dashboard',
-      icon: icon('ic_gen_setting'),
+      icon: icon('ic_tax'),
       role: insurance?.view,
     },
     {
@@ -245,12 +245,12 @@ export default function MiniDrawer() {
       icon: icon('ic_account'),
       role: inventory?.view,
     },
-    {
-      name: t('Assets'),
-      to: '/assets',
-      icon: icon('ic_account'),
-      role: inventory?.view,
-    },
+    // {
+    //   name: t('Assets'),
+    //   to: '/assets',
+    //   icon: icon('ic_account'),
+    //   role: inventory?.view,
+    // },
     {
       name: t('Inventory'),
       to: '/services',
@@ -263,12 +263,12 @@ export default function MiniDrawer() {
       icon: icon('ic_sale'),
       role: inventory?.view,
     },
-    {
-      name: t('Buying'),
-      to: '/buying',
-      icon: icon('ic_customer'),
-      role: inventory?.view,
-    },
+    // {
+    //   name: t('Buying'),
+    //   to: '/buying',
+    //   icon: icon('ic_customer'),
+    //   role: inventory?.view,
+    // },
     {
       name: t('Settings'),
       to: '/settings',

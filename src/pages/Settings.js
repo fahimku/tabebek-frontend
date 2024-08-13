@@ -31,11 +31,11 @@ const Settings = () => {
           redirect: '/users',
           hasPermission: users?.view,
         },
-        {
-          label: 'taxes',
-          redirect: '/tax',
-          hasPermission: taxes?.view,
-        },
+        // {
+        //   label: 'taxes',
+        //   redirect: '/tax',
+        //   hasPermission: taxes?.view,
+        // },
       ],
     },
     reportsAndMasters: {
@@ -66,13 +66,13 @@ const Settings = () => {
           label: 'Settings',
           hasPermission: organization?.view,
           child: [
+            // {
+            //   title: 'Taxes',
+            //   redirect: '/tax',
+            //   hasPermission: taxes?.view,
+            // },
             {
-              title: 'Taxes',
-              redirect: '/tax',
-              hasPermission: taxes?.view,
-            },
-            {
-              title: 'Payments',
+              title: 'Payments Terms',
               redirect: '/payment-terms',
               hasPermission: payment_terms?.view,
             },

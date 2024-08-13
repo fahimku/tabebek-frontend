@@ -121,11 +121,6 @@ const AddUpdatePatient = () => {
       isShow: true,
     },
     {
-      label: 'Activity Logs',
-      TabPanel: <PatientActivityLogs />,
-      isShow: true,
-    },
-    {
       label: 'Dependents',
       TabPanel: <PatientDependents />,
       isShow: true,
@@ -138,6 +133,11 @@ const AddUpdatePatient = () => {
     {
       label: 'Comments',
       TabPanel: <PatientComments />,
+      isShow: true,
+    },
+    {
+      label: 'Activity Logs',
+      TabPanel: <PatientActivityLogs />,
       isShow: true,
     },
   ];

@@ -10,25 +10,25 @@ import { useNavigate } from 'react-router-dom';
 import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord';
 
 const mainJsonArr = [
-  {
-    id: 1,
-    image: stathoscop,
-    title: 'Communications',
-    menuList: [
-      // {
-      //   name: 'Email Settings',
-      //   to: '',
-      // },
-      // {
-      //   name: 'SMS Settings',
-      //   to: '',
-      // },
-      {
-        name: 'Appointment Settings',
-        to: '/tabebek-settings/appointments#confirmation',
-      },
-    ],
-  },
+  // {
+  //   id: 1,
+  //   image: stathoscop,
+  //   title: 'Communications',
+  //   menuList: [
+  //     {
+  //       name: 'Email Settings',
+  //       to: '',
+  //     },
+  //     {
+  //       name: 'SMS Settings',
+  //       to: '',
+  //     },
+  //     {
+  //       name: 'Appointment Settings',
+  //       to: '/tabebek-settings/appointments#confirmation',
+  //     },
+  //   ],
+  // },
   {
     id: 2,
     image: stathoscop,
