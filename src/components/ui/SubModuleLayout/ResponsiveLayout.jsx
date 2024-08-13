@@ -1,32 +1,15 @@
 // ResponsiveLayout.js
 import React, { useState } from 'react';
-import { Box, CssBaseline, AppBar, Toolbar, Typography, IconButton, Grid, Tab, Tabs } from '@mui/material';
-import MenuIcon from '@mui/icons-material/Menu';
-import Sidebar from './Sidebar';
+import { Box, Grid, Tab, Tabs } from '@mui/material';
 import RightSideArea from './RightSideArea';
 import { reportTableWrapper } from 'src/features/reports/components/insuranceCompanyReports/alrajhi-report/AlrajhiReport';
 
 const ResponsiveLayout = ({ tabs, tabIndex, setTabIndex }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const handleDrawerToggle = () => {
-    setMobileOpen(!mobileOpen);
-  };
-
   return (
     <Box sx={{ display: 'flex' }}>
       <Grid container spacing={2} marginTop={0}>
-        {/* <Grid item xs={12} display={{ xs: 'block', lg: 'none' }}>
-          <TabebekSettingSideDrawer>
-            <ApptMenu active={active} handleClick={handleClick} isSideBar={true} />
-          </TabebekSettingSideDrawer>
-        </Grid> */}
-
-        {/* <Grid item xs={12} md={3} display={{ xs: 'none', lg: 'block' }}>
-          <Box sx={reportTableWrapper}>
-            <ApptMenu active={active} handleClick={handleClick} isSideBar={false} />
-          </Box> */}
-
         {/* </Grid> */}
         <Grid item xs={12} md={3} display={{ xs: 'block', lg: 'block' }}>
           <Box sx={reportTableWrapper}>
@@ -42,10 +25,21 @@ const ResponsiveLayout = ({ tabs, tabIndex, setTabIndex }) => {
                 '& .MuiTab-root': {
                   textAlign: 'left',
                   alignItems: 'flex-start',
+                  minHeight: '2.5rem',
                   borderLeft: '5px solid transparent', // Default state: transparent left border
+                  '&:hover': {
+                    borderLeft: '0.1875rem solid #4fb6bb !important',
+                    minHeight: '2.5rem',
+                    minWidth: '100%',
+                    bgcolor: '#0e90a90a',
+                    borderRadius: '5px',
+                  },
                 },
                 '& .Mui-selected': {
                   borderLeft: '0.1875rem solid !important',
+                  minHeight: '2.5rem !important',
+                  minWidth: '100% !important',
+                  bgcolor: '#0e90a90a',
                   borderRadius: '5px',
                 },
               }}

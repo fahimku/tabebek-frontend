@@ -1,9 +1,9 @@
 import { Box, IconButton, ListItemIcon, ListItemText, MenuItem } from '@mui/material';
 import React, { useState } from 'react';
-import { useCallback } from 'react';
+
 import { useDispatch, useSelector } from 'react-redux';
 import { PrintReceipt } from 'src/features/billing/config/BillingApi';
-import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
+
 import ReceiptPrint from '../invoicesPrintFormates/ReceiptPrint';
 import DropDown from 'src/components/ui/DropDown';
 import ReceiptDeleteReasonModal from './ReceiptDeleteReasonModal';
@@ -64,13 +64,6 @@ const ReceiptTableAction = ({ row, fetchList }) => {
     } else {
       navigate(`/billing/receipts/receipt/${row?.id}`);
     }
-    // navigate(`/billing/receipts/draft-receipt/${row?.id}`, {
-    //   state: {
-    //     isInvoiceReceipt: false,
-    //     isView: true,
-    //     invId: row?.id,
-    //   },
-    // });
   };
 
   const handleAmend = () => {
@@ -86,6 +79,11 @@ const ReceiptTableAction = ({ row, fetchList }) => {
     : billing_print_payment?.view;
   const isDelete = row?.receipt_status !== 'Approved' && billing_draft_payment?.delete;
 
+  const handleWhatsappLink = () => {
+    const pPhone = '9499520855';
+    const printLink = `http://localhost:3000/payment/${row.id}`;
+    window.open(`https://api.whatsapp.com/send?phone=+${pPhone}&text=${encodeURIComponent(printLink)}`);
+  };
   return (
     <>
       <Box
@@ -140,18 +138,18 @@ const ReceiptTableAction = ({ row, fetchList }) => {
               </MenuItem>
             </PermissionsGate>
 
-            <MenuItem>
+          <MenuItem>
               <ListItemIcon>
                 <RemoveRedEyeIcon fontSize="small" />
               </ListItemIcon>
               <ListItemText> View</ListItemText>
             </MenuItem>
-            {!isDelete && (
-              <MenuItem>
+            {row?.receipt_status !== 'Draft' && (
+              <MenuItem onClick={() => handleWhatsappLink()}>
                 <ListItemIcon>
                   <SendIcon fontSize="small" />
                 </ListItemIcon>
-                <ListItemText> WhatsApp</ListItemText>
+                <ListItemText>WhatsApp</ListItemText>
               </MenuItem>
             )}
           </DropDown>

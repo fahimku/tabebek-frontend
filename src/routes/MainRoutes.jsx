@@ -336,8 +336,10 @@ import PackageRefundReport from 'src/features/reports/components/package-report/
 import AddUpdateInvoice from 'src/features/billing-new/invoices/add-update-invoice';
 import CreateBulkAppointments from 'src/features/schedules/pages/bulk-appointments/pending-bulk-apts/components/CreateBulkAppointments';
 import UpdateBulkAppoint from 'src/features/schedules/pages/bulk-appointments/completed-bulk-apts/components/UpdateBulkAppoint';
-import AppointmentGenSettingsMain from 'src/features/tabebek-settings/appoiuntment-gen-settings';
+import AppointmentGenSettingsMain from 'src/features/tabebek-settings/appointment-gen-settings';
 import ServiceOrderWhatsAppApprovePrint from 'src/features/billing-new/billing-prints/service-order-prints/ServiceOrderWhatsAppApprovePrint';
+import InvoiceWhatsAppCashPrint from 'src/features/billing/blocks/invoicesPrintFormates/InvoiceWhatsAppCashPrint';
+import ReceiptWhatsAppCashPrint from 'src/features/billing/blocks/invoicesPrintFormates/ReceiptWhatsAppCashPrint';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -390,6 +392,8 @@ const MainRoutes = () => {
 
         {/* whats app routes are starting over here */}
         <Route path="service-order/:id" element={<ServiceOrderWhatsAppApprovePrint />} />
+        <Route path="payment/:id" element={<ReceiptWhatsAppCashPrint />} />
+        <Route path="invoice/:id" element={<InvoiceWhatsAppCashPrint />} />
         {/* whats app routes are ending over here */}
 
         {/* auth routes */}

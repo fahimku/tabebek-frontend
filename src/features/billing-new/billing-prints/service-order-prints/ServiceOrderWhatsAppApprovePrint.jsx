@@ -9,7 +9,7 @@ import { GetApprovedServiceOrderView } from '../../service-orders/config/Service
 import { handlePrintObjectServiceOrderView, handleSOPatient } from '../../service-orders/config/ServiceOrderSlice';
 import WhatsAppPrint from 'src/components/ui/PrintComponent/WhatsAppPrint';
 
-const CashSOSingleDetail = () => {
+const ServiceOrderWhatsAppApprovePrint = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
 
@@ -83,4 +83,4 @@ const CashSOSingleDetail = () => {
     </>
   );
 };
-export default CashSOSingleDetail;
+export default ServiceOrderWhatsAppApprovePrint;

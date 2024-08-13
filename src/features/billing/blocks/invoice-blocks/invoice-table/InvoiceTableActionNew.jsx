@@ -4,21 +4,16 @@ import { useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { DraftPDF, GenerateInvoicePdf, ViewPerformaTaxInvoice } from 'src/features/billing/config/BillingApi';
-import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
+
 import CashPrint from '../../invoicesPrintFormates/CashPrint';
-import DraftPrint from '../../invoicesPrintFormates/DraftPrint';
-import CreditCompanyModal from './CreditCompanyModal';
+
 import DraftDeleteReasonModal from './DraftDeleteReasonModal';
 import DropDown from 'src/components/ui/DropDown';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { checkInvoiceType } from './InvoiceTable';
-import InsurancePrint from '../../invoicesPrintFormates/InsurancePrint';
-import CreditPrint from '../../invoicesPrintFormates/CreditPrint';
-import CashInsurancePrint from '../../invoicesPrintFormates/CashInsurancePrint';
-import CashCreditPrint from '../../invoicesPrintFormates/CashCreditPrint';
 import CashDraft from 'src/features/billing-new/billing-prints/invoice-print/CashDraft';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
-import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
+
 import EditIcon from '@mui/icons-material/Edit';
 import PrintIcon from '@mui/icons-material/Print';
 import SendIcon from '@mui/icons-material/Send';
@@ -160,7 +155,11 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
         }
       });
   };
-
+  const handleWhatsappLink = () => {
+    const pPhone = '9499520855';
+    const printLink = `http://localhost:3000/invoice/${row.id}`;
+    window.open(`https://api.whatsapp.com/send?phone=+${pPhone}&text=${encodeURIComponent(printLink)}`);
+  };
   return (
     <>
       <Box
@@ -231,11 +230,11 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
             </MenuItem>
 
             {row?.invoice_status !== 'Draft' && approve_invoice?.view && (
-              <MenuItem>
+              <MenuItem onClick={() => handleWhatsappLink()}>
                 <ListItemIcon>
                   <SendIcon fontSize="small" />
                 </ListItemIcon>
-                <ListItemText> WhatsApp</ListItemText>
+                <ListItemText> Whatsapp</ListItemText>
               </MenuItem>
             )}
             {row?.invoice_status !== 'Approved' && draft_invoice?.delete && (
