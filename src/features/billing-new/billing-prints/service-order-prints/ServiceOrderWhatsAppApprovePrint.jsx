@@ -8,6 +8,7 @@ import ServiceOrderApprovedPrint from './ServiceOrderApprovedPrint';
 import { GetApprovedServiceOrderView } from '../../service-orders/config/ServiceOrderApi';
 import { handlePrintObjectServiceOrderView, handleSOPatient } from '../../service-orders/config/ServiceOrderSlice';
 import WhatsAppPrint from 'src/components/ui/PrintComponent/WhatsAppPrint';
+import { cashSingleFooterCalc } from '../../service-orders/cash-service-order/cash-so-single-detail';
 
 const ServiceOrderWhatsAppApprovePrint = () => {
   const dispatch = useDispatch();
@@ -68,6 +69,7 @@ const ServiceOrderWhatsAppApprovePrint = () => {
         setLoading(false);
       });
   };
+
   useEffect(() => {
     handleSOView();
   }, []);
@@ -76,7 +78,11 @@ const ServiceOrderWhatsAppApprovePrint = () => {
     <>
       <WhatsAppPrint
         child={
-          <ServiceOrderApprovedPrint printObj={printableObj} footerTotalObj={footerTotalObj} printedName={'israil'} />
+          <ServiceOrderApprovedPrint
+            printObj={printableObj}
+            footerTotalObj={cashSingleFooterCalc(printableObj)}
+            printedName={'israil'}
+          />
         }
         loading={loading}
       />

@@ -80,8 +80,8 @@ const ReceiptTableAction = ({ row, fetchList }) => {
   const isDelete = row?.receipt_status !== 'Approved' && billing_draft_payment?.delete;
 
   const handleWhatsappLink = () => {
-    const pPhone = '9499520855';
-    const printLink = `http://localhost:3000/payment/${row.id}`;
+    const pPhone = row?.patient_information?.phone || '966565625980';
+    const printLink = `${window.location.origin}/payment/${row?.id}`;
     window.open(`https://api.whatsapp.com/send?phone=+${pPhone}&text=${encodeURIComponent(printLink)}`);
   };
   return (
@@ -123,7 +123,7 @@ const ReceiptTableAction = ({ row, fetchList }) => {
               <PaymentCancelReasonModal row={row} fetchList={fetchList} />
             )} */}
 
-            {isDelete && <ServiceOrderDeleteReasonModal selectedId={row?.id} setAnchorEl={setAnchorEl} />}
+            {/* {isDelete && <ServiceOrderDeleteReasonModal selectedId={row?.id} setAnchorEl={setAnchorEl} />} */}
 
             <PermissionsGate access={printPermission}>
               <MenuItem
@@ -138,14 +138,14 @@ const ReceiptTableAction = ({ row, fetchList }) => {
               </MenuItem>
             </PermissionsGate>
 
-          <MenuItem>
+            <MenuItem>
               <ListItemIcon>
                 <RemoveRedEyeIcon fontSize="small" />
               </ListItemIcon>
               <ListItemText> View</ListItemText>
             </MenuItem>
             {row?.receipt_status !== 'Draft' && (
-              <MenuItem onClick={() => handleWhatsappLink()}>
+              <MenuItem disabled onClick={() => handleWhatsappLink()}>
                 <ListItemIcon>
                   <SendIcon fontSize="small" />
                 </ListItemIcon>

@@ -275,9 +275,9 @@ const MultiSODraft = ({ printObj }) => {
   });
 };
 
-export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
+export default function ServiceOrderApprovedPrint({ printObj, footerTotalObj, printedName }) {
   var fSODate = printObj?.create_date ? moment(printObj?.create_date).format('DD-MM-YYYY') : '-';
-  console.log({ printObj });
+  // console.log({ printObj, footerTotalObj });
   return (
     <Document>
       <Page style={printstyles.page}>
@@ -341,7 +341,9 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
           </View>
           <View style={[{ marginTop: 20 }]}>
             <Text style={printstyles.titleEng}>{printObj?.business_unit_information?.name}</Text>
-            <Text style={printstyles.titleArabic1}>{`${printObj?.business_unit_information?.address}` || '-'}</Text>
+            <Text style={[printstyles.titleEng1, { paddingTop: 4 }]}>
+              {`${printObj?.business_unit_information?.address}` || '-'}
+            </Text>
             <Text style={printstyles.titleEng1}>Vat Registration No.</Text>
             <Text style={printstyles.titleArabic1}>رقم تسجيل ضريبة القيمة المضافة</Text>
             <Text style={printstyles.titleArabic1}>{`${printObj?.business_unit_information?.tax_number}` || '-'}</Text>
@@ -440,7 +442,7 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{0}</Text>
+                <Text style={printstyles.titleArabic1}>{footerTotalObj?.recPaid?.toFixed(2)}</Text>
               </View>
             </View>
             <View style={[printstyles.tableRow1, printstyles.noBorder]}>
@@ -450,7 +452,7 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
                 <Text style={printstyles.titleArabic1}>المبلغ المتبقي</Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{0}</Text>
+                <Text style={printstyles.titleArabic1}>{footerTotalObj?.pendingTotal?.toFixed(2)}</Text>
               </View>
             </View>
 
@@ -461,7 +463,7 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
                 <Text style={printstyles.titleArabic1}>المبلغ المستفاد من الباقة</Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{0}</Text>
+                <Text style={printstyles.titleArabic1}>{footerTotalObj?.availed_amt?.toFixed(2)}</Text>
               </View>
             </View>
 
@@ -472,7 +474,7 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
                 <Text style={printstyles.titleArabic1}>المبلغ المتبقي من الباقة</Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{0}</Text>
+                <Text style={printstyles.titleArabic1}>{footerTotalObj?.balance_amt?.toFixed(2)}</Text>
               </View>
             </View>
           </View>

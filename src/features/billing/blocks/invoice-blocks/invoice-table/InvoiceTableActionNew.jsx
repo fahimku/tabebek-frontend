@@ -156,8 +156,8 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
       });
   };
   const handleWhatsappLink = () => {
-    const pPhone = '9499520855';
-    const printLink = `http://localhost:3000/invoice/${row.id}`;
+    const pPhone = row?.patient_information?.phone || '966565625980';
+    const printLink = `${window.location.origin}/invoice/${row?.id}`;
     window.open(`https://api.whatsapp.com/send?phone=+${pPhone}&text=${encodeURIComponent(printLink)}`);
   };
   return (
@@ -230,7 +230,7 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
             </MenuItem>
 
             {row?.invoice_status !== 'Draft' && approve_invoice?.view && (
-              <MenuItem onClick={() => handleWhatsappLink()}>
+              <MenuItem disabled onClick={() => handleWhatsappLink()}>
                 <ListItemIcon>
                   <SendIcon fontSize="small" />
                 </ListItemIcon>
