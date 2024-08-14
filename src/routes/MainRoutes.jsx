@@ -393,6 +393,7 @@ const MainRoutes = () => {
         {/* whats app routes are starting over here */}
         <Route path="service-order/:id" element={<ServiceOrderWhatsAppApprovePrint />} />
         <Route path="payment/:id" element={<ReceiptWhatsAppCashPrint />} />
+        <Route path="service-order-payment/:id" element={<ReceiptWhatsAppCashPrint />} />
         <Route path="invoice/:id" element={<InvoiceWhatsAppCashPrint />} />
         {/* whats app routes are ending over here */}
 

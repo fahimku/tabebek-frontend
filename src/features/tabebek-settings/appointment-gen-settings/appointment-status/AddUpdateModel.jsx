@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 
-import { Grid } from '@mui/material';
+import { Autocomplete, Checkbox, Chip, FormControlLabel, Grid, TextField } from '@mui/material';
 import { TwitterPicker } from 'react-color';
 
 import { useForm } from 'react-hook-form';
@@ -11,6 +11,7 @@ import MuiDialog from 'src/components/form/MuiDialog';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import { AddAppointmentSettings, UpdateAppointmentSettings } from '../../appointment-settings/config/ApptSettingApi';
 import { t } from 'i18next';
+import { dropDownStyle } from 'src/features/clinical/pages/in-patient-treatment/components/clinical-forms/patient-progress-notes-history/PatientProgressNoteHistory';
 
 const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList }) => {
   const dispatch = useDispatch();
@@ -21,6 +22,9 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       color: '#000000',
       font_colour: '#000000',
       status: true,
+      no_edit: false,
+      is_cancelled: false,
+      module: [],
     },
   });
 
@@ -28,6 +32,9 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
     if (updateData) {
       setValue('name', updateData.name || '');
       setValue('status', updateData.status || '');
+      setValue('is_cancelled', updateData.is_cancelled);
+      setValue('no_edit', updateData.no_edit);
+      setValue('module', updateData?.module && updateData?.module.length > 0 ? updateData.module.split(',') : []);
       setValue('color', updateData.colour || '');
       setValue('font_colour', updateData.font_colour || '');
     }
@@ -39,6 +46,9 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       colour: data?.color,
       font_colour: data?.font_colour,
       status: data?.status,
+      no_edit: data?.no_edit,
+      is_cancelled: data?.is_cancelled,
+      module: data?.module.toString(),
       section: 'Appointment Status',
     };
 
@@ -83,6 +93,31 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
             }}
           />
         </Grid>
+        <Grid item xs={12}>
+          <Autocomplete
+            multiple
+            sx={dropDownStyle}
+            limitTags={1}
+            size="small"
+            disableCloseOnSelect
+            options={['Clinical', 'Create Appointment', 'Update Appointment', 'Bulk Appointment', 'Class Appointment']}
+            value={watch('module') || []}
+            onChange={(_, newValue) => setValue('module', newValue)}
+            isOptionEqualToValue={(option, value) => option === value}
+            getOptionLabel={(option) => option || ''}
+            renderTags={(tagValue, getTagProps) =>
+              tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option} />)
+            }
+            renderOption={(props, option, { selected }) => (
+              <li {...props}>
+                <FormControlLabel label={option} control={<Checkbox size="sm" checked={selected} />} />
+              </li>
+            )}
+            renderInput={(params) => (
+              <TextField focused {...params} label={t('Module')} placeholder="Select multiple..." />
+            )}
+          />
+        </Grid>
 
         <Grid item xs={12} md={6}>
           <MuiTextField inputValue={watch('color')} name="color" label={t('color')} disabled />
@@ -106,6 +141,26 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
           <MuiCheckBox
             name="status"
             label={t('In-Active ?')}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <MuiCheckBox
+            name="no_edit"
+            label={t('No Edit ?')}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <MuiCheckBox
+            name="is_cancelled"
+            label={t('Is-Cancelled ?')}
             control={control}
             rules={{
               required: false,
