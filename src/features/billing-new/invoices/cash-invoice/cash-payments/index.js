@@ -59,7 +59,7 @@ const CashPayments = () => {
     }, [isConfirm]);
 
     const handleUnLinkPayment = () => {
-      setOpenDelete(true);
+      // setOpenDelete(true);
     };
 
     return (

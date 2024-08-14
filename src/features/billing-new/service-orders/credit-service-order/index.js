@@ -3,7 +3,7 @@ import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import { useLocation, useParams } from 'react-router-dom';
 import Box from '@mui/material/Box';
-import { HeadTitle, TitleWrapper, Wrapper, boxWrapper, tabBox } from 'src/services/shared/sharedStyle';
+import { HeadTitle, TitleWrapper, boxWrapper, tabBox } from 'src/services/shared/sharedStyle';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import { t } from 'i18next';
 import GoBack from 'src/components/ui/GoBack';
@@ -16,7 +16,7 @@ const CreditServiceOrder = () => {
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
-  const { singleServiceOrderObj } = useSelector((state) => state.ServiceOrderSlice);
+  const { singleServiceOrderObj } = useSelector((state) => state.CreditServiceOrderSlice);
 
   const [value, setValue] = useState(0);
 
@@ -73,7 +73,6 @@ const CreditServiceOrder = () => {
     : viewOnly
       ? `Service Order - ${singleServiceOrderObj?.order_number || singleServiceOrderObj?.draft_number}`
       : 'New Service Order';
-
 
   return (
     <>

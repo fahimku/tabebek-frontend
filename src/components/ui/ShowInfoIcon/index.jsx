@@ -25,6 +25,7 @@ const ShowInfoIcon = ({ title, type }) => {
                 {title}
               </Typography>
             }
+            arrow
           >
             <IconButton
               sx={{
@@ -47,6 +48,7 @@ const ShowInfoIcon = ({ title, type }) => {
                   {title}
                 </Typography>
               }
+              arrow
             >
               <IconButton
                 onClick={handleTooltipOpen}

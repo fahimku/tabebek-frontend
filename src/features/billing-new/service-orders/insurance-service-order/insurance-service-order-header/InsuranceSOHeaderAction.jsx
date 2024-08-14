@@ -114,7 +114,7 @@ const InsuranceSOHeaderAction = () => {
     (isStatus === 'To Bill' ||
       isStatus === 'To Deliver' ||
       isStatus === 'To Deliver and Bill' ||
-      isStatus === 'Complated') &&
+      isStatus === 'Completed') &&
     billing_service_order?.delete;
   const isAmendSO = isStatus === 'Cancelled' && !amendTo?.id;
 

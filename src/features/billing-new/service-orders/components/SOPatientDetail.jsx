@@ -154,11 +154,11 @@ const SOPatientDetail = ({ setValue }) => {
     if (newValue === 'Cash') {
       pCash();
     }
+    if (newValue === 'Credit') {
+      pCredit(soPatient?.patient_id?.id);
+    }
     if (newValue === 'Insurance') {
       pIns(soPatient?.patient_id?.id);
-    }
-    if (soPatient?.patient_id === 'Credit') {
-      pCredit(soPatient?.patient_id?.id);
     }
     dispatch(
       handleSOSelectedItems({
@@ -166,12 +166,12 @@ const SOPatientDetail = ({ setValue }) => {
       })
     );
     dispatch(
-      handleInsSOSelectedItems({
+      handleCreditSOSelectedItems({
         check: 'empty',
       })
     );
     dispatch(
-      handleCreditSOSelectedItems({
+      handleInsSOSelectedItems({
         check: 'empty',
       })
     );

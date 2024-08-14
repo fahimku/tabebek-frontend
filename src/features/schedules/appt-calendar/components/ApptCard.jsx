@@ -12,11 +12,13 @@ const ApptCard = ({ event }) => {
   const mName = event?.patient_information?.middle_name || '';
   const lName = event?.patient_information?.family_name || '';
   const pName = `${pMRN} - ${fName} ${mName} ${lName}`;
-  const sType = event?.service_type ? `Service Type: ${event?.service_type},` : '';
+  const sType = event?.service_type_information?.id
+    ? `Service Type: ${event?.service_type_information?.name || ''},`
+    : '';
   const pString = (
     <Box sx={pStrStyle}>
       {event?.class_relation_id && <Groups2Icon sx={genderIconStyle} />}
-      <p>{` ${event?.appointment_status}: ${pName}, ${sType} `}</p>
+      <p>{` ${event?.appt_status_information?.name || ''}: ${pName}, ${sType} `}</p>
     </Box>
   );
 

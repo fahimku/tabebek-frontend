@@ -10,6 +10,7 @@ import MuiTextField from '../../../components/form/MuiTextField';
 import { AddUpdatePatientInsurance, GetPatientCreditors } from '../config/PatientApi';
 import { useForm } from 'react-hook-form';
 import { pWrapper } from './AddUpdatePatient';
+import ShowInfoIcon from 'src/components/ui/ShowInfoIcon';
 import moment from 'moment';
 
 const PatientCreditInfo = ({ pId }) => {
@@ -106,18 +107,22 @@ const PatientCreditInfo = ({ pId }) => {
           rules={{
             required: false,
           }}
-        />
+        >
+          <ShowInfoIcon title="Maximum patient share" type="hover" />
+        </MuiTextField>
       </Grid>
       <Grid item xs={12} md={4}>
         <MuiTextField
           name="maximum_payable"
-          label={t('Max Payable')}
+          label={t('Max Payable(Amt.)')}
           type="number"
           control={control}
           rules={{
             required: false,
           }}
-        />
+        >
+          <ShowInfoIcon title="Maximum patient Payable" type="hover" />
+        </MuiTextField>
       </Grid>
       <Grid item xs={12} md={4}>
         <MuiDatePicker

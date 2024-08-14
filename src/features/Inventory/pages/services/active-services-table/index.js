@@ -34,7 +34,7 @@ const ActiveServices = () => {
   const [totalRows, setTotalRows] = useState(0);
   const [subClassificationList, setSubClassificationList] = useState([]);
 
-  const body = {
+  var body = {
     start_point: 0,
     limit: 10,
     type: 'Active',
@@ -83,18 +83,18 @@ const ActiveServices = () => {
       });
   };
 
-  const handlePageChange = useCallback((page) => {
+  const handlePageChange = (page) => {
     body.start_point = page - 1;
     fetchList();
-  }, []);
+  };
 
-  const handlePerRowsChange = useCallback((newPerPage, page) => {
+  const handlePerRowsChange = (newPerPage, page) => {
     page = 0;
     body.start_point = 0;
     body.limit = newPerPage;
     fetchList();
     setRowsPerPage(newPerPage);
-  }, []);
+  };
 
   const filters = (
     <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit((data) => handleFilters(data))}>
