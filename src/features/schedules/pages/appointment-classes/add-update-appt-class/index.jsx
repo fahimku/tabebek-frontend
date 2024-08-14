@@ -376,6 +376,7 @@ const AddUpdateApptClass = () => {
   };
 
   const handleAddAppClass = () => {
+    if (!watch('name')) return toast.warn('Please add name.');
     var patientArr = [];
     var recuringArr = [];
     var daysArr = [];

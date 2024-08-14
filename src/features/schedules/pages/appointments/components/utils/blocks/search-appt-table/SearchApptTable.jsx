@@ -275,7 +275,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
         {/* <CustomTableCell
           value={`${row?.services.length > 0 ? fi?.english_description : row?.service_type || ''} ${row?.duration}m`}
         /> */}
-        <CustomTableCell value={`${row?.service_type || ''} ${row?.duration}m`} />
+        <CustomTableCell value={`${row?.service_type_information?.name || ''} ${row?.duration}m`} />
         {row?.comment && (
           <HtmlTooltip
             title={

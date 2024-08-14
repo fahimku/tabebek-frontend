@@ -191,171 +191,171 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
   };
 
   const handleServiceOrder = (type) => {
-    var isBulkService = null;
-    if (selectedItemsList?.length <= 0) return toast.warn('Please select atleast one Item.');
-    if (type === 'Approved' && singleServiceOrderObj?.appt_class_id && !isCheckedApptQty) {
-      isBulkService = selectedItemsList?.find(
-        (i) => i?.inventory_setting_information?.allow_bulk || i?.services?.length > 0
-      );
-    }
+    // var isBulkService = null;
+    // if (selectedItemsList?.length <= 0) return toast.warn('Please select atleast one Item.');
+    // if (type === 'Approved' && singleServiceOrderObj?.appt_class_id && !isCheckedApptQty) {
+    //   isBulkService = selectedItemsList?.find(
+    //     (i) => i?.inventory_setting_information?.allow_bulk || i?.services?.length > 0
+    //   );
+    // }
 
-    if (isBulkService?.id) {
-      setBulkServiceModal(true);
-      setCheckedApptQty(true);
-    } else {
-      dispatch(setSOLoading(true));
-      var staffArr = [];
-      var { billArr, getUniqueOrderArr } = handleSelectedItems();
+    // if (isBulkService?.id) {
+    //   setBulkServiceModal(true);
+    //   setCheckedApptQty(true);
+    // } else {
+    dispatch(setSOLoading(true));
+    var staffArr = [];
+    var { billArr, getUniqueOrderArr } = handleSelectedItems();
 
-      practitionerList?.map((i) => {
-        staffArr.push({
-          staff_id: i?.staff_id?.id,
-          specialty_id: i?.specialty_id?.id,
-          sub_specialty_id: i?.sub_specialty_id?.id,
-          type: i?.staff_type?.value || '',
-        });
+    practitionerList?.map((i) => {
+      staffArr.push({
+        staff_id: i?.staff_id?.id,
+        specialty_id: i?.specialty_id?.id,
+        sub_specialty_id: i?.sub_specialty_id?.id,
+        type: i?.staff_type?.value || '',
       });
-      var body = {
-        patient_id: soPatient?.patient_id?.id || '',
-        patient_type: 'Cash',
-        practitioners: staffArr,
-        bill_type: 'Cash',
-        business_unit_id: logedInBUObj?.id,
-        comment: watch('comment') || '',
-        delivery_date: moment(watch('delivery_date')).format('DD-MM-YYYY'),
-        create_date: moment(watch('create_date')).format('DD-MM-YYYY'),
-        create_time: watch('create_time'),
-        allow_bulk: logedInBUObj?.setting?.allow_bulk,
-        gross_amt: footerTotalObj?.gross_amount,
-        discount_amt: footerTotalObj?.discount_amount,
-        before_vat_amt: footerTotalObj?.before_vat,
-        vat_amt: footerTotalObj?.vat,
-        vat_exempt_amt: footerTotalObj?.citizen_vat_exemption,
-        grand_total: footerTotalObj?.net_amount,
-        quantity: footerTotalObj?.quantity,
-        service_type: getUniqueOrderArr?.toString(),
-        so_type: 'Cash',
-        paid_status: 'Unpaid',
-        pending_total: footerTotalObj?.net_amount,
-        paid_total: 0,
-        so_section: staffArr?.length > 1 ? 'Group' : 'Single',
-        so_information: {
-          net_before_vat: footerTotalObj?.before_vat,
-          tax: footerTotalObj?.vat,
-          citizen_vat_exemption: footerTotalObj?.citizen_vat_exemption,
-          net_amount: footerTotalObj?.net_amount,
-          credit_applied: 0,
-          receipt_amount: 0,
-          pending_amount: footerTotalObj?.net_amount,
-          // ins obj empty
-          insurance_credit_receivable: 0,
-          vat_on_insurance_credit_receivable: 0,
-          net_insurance_credit_receivable: 0,
-          coInsurance: 0,
-          policy_id: '',
-          coInsuranceMax: 0,
-          class_id: '',
-          insurance_id: '',
-          credit_by_id: '',
-          credit_company_id: '',
-          credit_id: '',
-        },
-        advance_use: 0,
-        bill_services: billArr,
-      };
-      if (singleServiceOrderObj?.id && state?.isAmendSO) {
-        const amendBody = {
-          id: id || singleServiceOrderObj?.id,
-          obj: {
-            ...body,
-            master_order_id: id || singleServiceOrderObj?.id,
-            status: type,
-            cost_center_id: watch('cost_center_id') || '',
-            warehouses_id: watch('warehouses_id') || '',
-            appt_class_id: singleServiceOrderObj?.appt_class_id || '',
-            type: singleServiceOrderObj?.type || '',
-            activity_log: cashSOLogsArr,
-            ins_credit_customer_id: '',
-            cash_invoice_id: singleServiceOrderObj?.cash_so_information?.id || '',
-            customer_id: singleServiceOrderObj?.cash_customer?.id || watch('cash_customer')?.id,
-          },
-        };
-        dispatch(AmendCashServiceOrder(amendBody))
-          .unwrap()
-          .then(({ data }) => {
-            if (data?.success) {
-              dispatch(handleCashSOReset());
-              handleSODraft(data?.data);
-              navigate(`/billing/update-service-order/${data?.data}`, {
-                state: {
-                  status: 'Draft',
-                },
-              });
-              setValue('comment', '');
-            } else {
-              dispatch(setSOLoading(false));
-            }
-          });
-      } else if (id) {
-        const updateBody = {
-          id: id || singleServiceOrderObj?.id,
-          obj: {
-            ...body,
-            status: type,
-            cost_center_id: watch('cost_center_id') || '',
-            warehouses_id: watch('warehouses_id') || '',
-            appt_class_id: singleServiceOrderObj?.appt_class_id || '',
-            type: singleServiceOrderObj?.type || '',
-            activity_log: cashSOLogsArr,
-            ins_credit_customer_id: '',
-            cash_invoice_id: singleServiceOrderObj?.cash_so_information?.id || '',
-            customer_id: singleServiceOrderObj?.cash_customer?.id || watch('cash_customer')?.id,
-          },
-        };
-        dispatch(UpdateCashServiceOrder(updateBody))
-          .unwrap()
-          .then(({ data }) => {
-            if (data?.success) {
-              setValue('comment', '');
-              if (type === 'Draft') {
-                handleSODraft(id);
-              } else {
-                dispatch(handleCashSOReset());
-                dispatch(handleSOReset());
-                handleSOView(id);
-                navigate(`/billing/view-service-order/${id}`, {
-                  state: {
-                    isView: true,
-                  },
-                });
-              }
-            } else {
-              dispatch(setSOLoading(false));
-            }
-          });
-      } else {
-        const createBody = {
+    });
+    var body = {
+      patient_id: soPatient?.patient_id?.id || '',
+      patient_type: 'Cash',
+      practitioners: staffArr,
+      bill_type: 'Cash',
+      business_unit_id: logedInBUObj?.id,
+      comment: watch('comment') || '',
+      delivery_date: moment(watch('delivery_date')).format('DD-MM-YYYY'),
+      create_date: moment(watch('create_date')).format('DD-MM-YYYY'),
+      create_time: watch('create_time'),
+      allow_bulk: logedInBUObj?.setting?.allow_bulk,
+      gross_amt: footerTotalObj?.gross_amount,
+      discount_amt: footerTotalObj?.discount_amount,
+      before_vat_amt: footerTotalObj?.before_vat,
+      vat_amt: footerTotalObj?.vat,
+      vat_exempt_amt: footerTotalObj?.citizen_vat_exemption,
+      grand_total: footerTotalObj?.net_amount,
+      quantity: footerTotalObj?.quantity,
+      service_type: getUniqueOrderArr?.toString(),
+      so_type: 'Cash',
+      paid_status: 'Unpaid',
+      pending_total: footerTotalObj?.net_amount,
+      paid_total: 0,
+      so_section: staffArr?.length > 1 ? 'Group' : 'Single',
+      so_information: {
+        net_before_vat: footerTotalObj?.before_vat,
+        tax: footerTotalObj?.vat,
+        citizen_vat_exemption: footerTotalObj?.citizen_vat_exemption,
+        net_amount: footerTotalObj?.net_amount,
+        credit_applied: 0,
+        receipt_amount: 0,
+        pending_amount: footerTotalObj?.net_amount,
+        // ins obj empty
+        insurance_credit_receivable: 0,
+        vat_on_insurance_credit_receivable: 0,
+        net_insurance_credit_receivable: 0,
+        coInsurance: 0,
+        policy_id: '',
+        coInsuranceMax: 0,
+        class_id: '',
+        insurance_id: '',
+        credit_by_id: '',
+        credit_company_id: '',
+        credit_id: '',
+      },
+      advance_use: 0,
+      bill_services: billArr,
+    };
+    if (singleServiceOrderObj?.id && state?.isAmendSO) {
+      const amendBody = {
+        id: id || singleServiceOrderObj?.id,
+        obj: {
           ...body,
-          is_so: true,
-        };
-        dispatch(CreateCashServiceOrder(createBody))
-          .unwrap()
-          .then(({ data }) => {
-            if (data?.success) {
-              setValue('comment', '');
+          master_order_id: id || singleServiceOrderObj?.id,
+          status: type,
+          cost_center_id: watch('cost_center_id') || '',
+          warehouses_id: watch('warehouses_id') || '',
+          appt_class_id: singleServiceOrderObj?.appt_class_id || '',
+          type: singleServiceOrderObj?.type || '',
+          activity_log: cashSOLogsArr,
+          ins_credit_customer_id: '',
+          cash_invoice_id: singleServiceOrderObj?.cash_so_information?.id || '',
+          customer_id: singleServiceOrderObj?.cash_customer?.id || watch('cash_customer')?.id,
+        },
+      };
+      dispatch(AmendCashServiceOrder(amendBody))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            dispatch(handleCashSOReset());
+            handleSODraft(data?.data);
+            navigate(`/billing/update-service-order/${data?.data}`, {
+              state: {
+                status: 'Draft',
+              },
+            });
+            setValue('comment', '');
+          } else {
+            dispatch(setSOLoading(false));
+          }
+        });
+    } else if (id) {
+      const updateBody = {
+        id: id || singleServiceOrderObj?.id,
+        obj: {
+          ...body,
+          status: type,
+          cost_center_id: watch('cost_center_id') || '',
+          warehouses_id: watch('warehouses_id') || '',
+          appt_class_id: singleServiceOrderObj?.appt_class_id || '',
+          type: singleServiceOrderObj?.type || '',
+          activity_log: cashSOLogsArr,
+          ins_credit_customer_id: '',
+          cash_invoice_id: singleServiceOrderObj?.cash_so_information?.id || '',
+          customer_id: singleServiceOrderObj?.cash_customer?.id || watch('cash_customer')?.id,
+        },
+      };
+      dispatch(UpdateCashServiceOrder(updateBody))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setValue('comment', '');
+            if (type === 'Draft') {
+              handleSODraft(id);
+            } else {
               dispatch(handleCashSOReset());
-              navigate(`/billing/update-service-order/${data?.data}`, {
+              dispatch(handleSOReset());
+              handleSOView(id);
+              navigate(`/billing/view-service-order/${id}`, {
                 state: {
-                  status: 'Draft',
+                  isView: true,
                 },
               });
-              handleSODraft(data?.data);
-            } else {
-              dispatch(setSOLoading(false));
             }
-          });
-      }
+          } else {
+            dispatch(setSOLoading(false));
+          }
+        });
+    } else {
+      const createBody = {
+        ...body,
+        is_so: true,
+      };
+      dispatch(CreateCashServiceOrder(createBody))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setValue('comment', '');
+            dispatch(handleCashSOReset());
+            navigate(`/billing/update-service-order/${data?.data}`, {
+              state: {
+                status: 'Draft',
+              },
+            });
+            handleSODraft(data?.data);
+          } else {
+            dispatch(setSOLoading(false));
+          }
+        });
     }
+    // }
   };
 
   return (

@@ -308,6 +308,7 @@ const AddUpdateApptClass = () => {
   };
 
   const handleAddAppClass = () => {
+    if (!watch('name')) return toast.warn('Please add name.');
     const isClassRecurr = availabilityClassList?.find((i) => !i?.isAvailable);
     if (isClassRecurr) {
       toast.warn('Please remove unavailable slots.');
