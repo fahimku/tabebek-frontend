@@ -294,8 +294,7 @@ const PatientProfile = () => {
     data.registration_date = id ? '' : getDateFormate(getToday());
     data.hijri_date_of_birth = hijriInput?.value;
     data.date_of_birth = getDateFormate(new Date(data?.date_of_birth));
-    console.log({ activityLogs });
-    data.activity_logs = id ? activityLogs : null;
+    data.activity_logs = id && activityLogs?.length > 0 ? activityLogs : null;
     if (type === 'Insurance') {
       const { selectedInsurance, selectedPolicy, selectedClass, memberId } = patientInsuranceObj;
       data.insurance_company_id = selectedInsurance;

@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import DataTable from 'react-data-table-component';
 import { Box, IconButton, ListItemIcon, ListItemText, MenuItem, Typography } from '@mui/material';
-import { dataTableStyle, HtmlTooltip, } from 'src/services/shared/sharedStyle';
+import { dataTableStyle, HtmlTooltip } from 'src/services/shared/sharedStyle';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import ServiceOrderAccordion from './ServiceOrderAccordion';
@@ -367,11 +367,14 @@ const SOTableAction = ({ row }) => {
         }
       });
   };
+
   const handleWhatsappLink = () => {
-    const pPhone = '9499520855';
-    const printLink = `http://localhost:3000/service-order/${row?.id}`;
+    const pPhone = row?.patient_information?.phone || '966565625980';
+    const printLink = `${window.location.origin}/service-order/${row?.id}`;
+    // const printLink = `http://localhost:3000/service-order/${row?.id}`;
     window.open(`https://api.whatsapp.com/send?phone=+${pPhone}&text=${encodeURIComponent(printLink)}`);
   };
+
   return (
     <>
       <IconButton onClick={(event) => handleOpen(event)}>
@@ -386,7 +389,6 @@ const SOTableAction = ({ row }) => {
               row.status === 'Draft' ? handleSODraft(row.id) : handleSOView(row.id);
             }}
           >
-            {' '}
             <ListItemIcon>
               <PrintIcon fontSize="small" sx={{ fontSize: '1.1rem' }} />
             </ListItemIcon>
@@ -399,7 +401,7 @@ const SOTableAction = ({ row }) => {
             <ListItemText>View</ListItemText>
           </MenuItem>
           {row?.status !== 'Draft' && (
-            <MenuItem onClick={() => handleWhatsappLink()}>
+            <MenuItem disabled onClick={() => handleWhatsappLink()}>
               <ListItemIcon>
                 <SendIcon fontSize="small" sx={{ fontSize: '1.1rem' }} />
               </ListItemIcon>

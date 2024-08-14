@@ -87,7 +87,7 @@ const ActivePackagesTable = ({ tableData, fetchList, totalRows, loading, handleP
       sortable: false,
       omit: false,
       selector: (row) => row?.nphies_code || '',
-    },
+    },  
     {
       name: 'Description',
       sortable: false,

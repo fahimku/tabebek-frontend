@@ -117,6 +117,7 @@ const PackagesSlice = createSlice({
     },
     ['packages/AddPackages/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
+        state.singlePackage = data?.data;
         toast.success(data.message);
       }
     },

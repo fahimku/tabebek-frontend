@@ -221,10 +221,10 @@ const PackageDetails = ({ handleChange }) => {
             <MuiTextField
               name="arabic_description"
               label={t('Package Desc Arabic')}
-              isRequired={true}
+              isRequired={false}
               control={control}
               rules={{
-                required: true,
+                required: false,
               }}
             />
           </Grid>

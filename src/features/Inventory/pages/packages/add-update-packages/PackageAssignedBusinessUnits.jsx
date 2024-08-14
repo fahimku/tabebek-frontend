@@ -72,18 +72,21 @@ const PackageAssignedBusinessUnits = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { singlePackage } = useSelector((state) => state.PackagesSlice);
+  // console.log({ singlePackage });
 
   const [data, setData] = useState([]);
   const [branchList, setbranchList] = useState([]);
 
   useEffect(() => {
-    dispatch(SubClassificationBranchWise(singlePackage?.sub_classification_id))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setbranchList(data?.data);
-        }
-      });
+    if (singlePackage?.sub_classification_id) {
+      dispatch(SubClassificationBranchWise(singlePackage?.sub_classification_id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setbranchList(data?.data);
+          }
+        });
+    }
 
     if (id || singlePackage?.id) {
       dispatch(GetAssignPackageToBranch(id || singlePackage?.id))
