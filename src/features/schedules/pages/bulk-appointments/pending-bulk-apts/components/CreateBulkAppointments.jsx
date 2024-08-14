@@ -15,6 +15,8 @@ import {
   AddBulkAppointment,
   CheckAvailability,
   CreateBulkAppointment,
+  GetApptServiceTypeBulk,
+  GetApptStatusBulk,
   GetBulkBusinessUnit,
   GetBulkDoctors,
   GetBulkSpecialitySubSp,
@@ -68,13 +70,15 @@ const CreateBulkAppointments = () => {
   });
   const {
     singlePendingBulk,
-    bulkSlotTimeList,
+
     weekDaysList,
     availabilityList,
     bulkBUList,
-    bulkSpecialityList,
+    apptServiceTypeListBulk,
+
     bulkSubSpecialityList,
     bulkDoctorList,
+    apptStatusListBulk,
   } = useSelector((state) => state.BulkAppointmentSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   // console.log(availabilityList);
@@ -227,8 +231,7 @@ const CreateBulkAppointments = () => {
       watch('start_time') &&
       watch('session_interval') &&
       watch('duration') &&
-      watch('service_type') &&
-      watch('expiry_date')
+      watch('service_type')
     ) {
       dispatch(CheckAvailability(body))
         .unwrap()
@@ -306,7 +309,7 @@ const CreateBulkAppointments = () => {
         patient_type: watch('patient_type'), // taking from input
         staff_id: watch('staff_id')?.id || singlePendingBulk?.practitioner_information?.id, // taking from input
         appointment_date: getDateFormate(new Date(watch('date'))) || getDateFormate(getToday()), // taking from input
-        appointment_status: 'Scheduled', // need to sak
+        appointment_status: watch('appointment_status')?.id || '', // need to sak
         session_per_day: watch('session_per_day') ? String(watch('session_per_day')) : '1', // taking from input
         no_of_session: 1,
         session_interval: watch('session_interval'), // taking from input
@@ -318,7 +321,7 @@ const CreateBulkAppointments = () => {
         // appointment_type: singlePendingBulk?.appointment_information?.appointment_type || '', // need to check
         appointment_type: 'New Appt' || '', // need to check
         consent_form: '',
-        service_type: watch('service_type'),
+        service_type: watch('service_type')?.id || '',
 
         // sub_specialty_id: watch('sub_specialty_id')?.id || bulkSubSpecialityList[0]?.id,
         // patient_type: isInvoiceType(singlePendingBulk?.invoice_type),
@@ -372,6 +375,17 @@ const CreateBulkAppointments = () => {
 
   const handleCreateBulk = () => {
     const { id } = createSelectedItem;
+
+    dispatch(GetApptStatusBulk('Bulk Appointment'))
+      ?.unwrap()
+      .then(({ data }) => {
+        setValue('appointment_status', data?.data[0] || null);
+      });
+    dispatch(GetApptServiceTypeBulk('Bulk Appointment'))
+      ?.unwrap()
+      .then(({ data }) => {
+        setValue('service_type', data?.data[0] || null);
+      });
 
     dispatch(GetCreateBulkAppointment(id))
       .unwrap()
@@ -427,7 +441,7 @@ const CreateBulkAppointments = () => {
                         setValue('patient_type', isInvoiceType(singleBulkData?.bill_type));
 
                         setValue('visit_type', 'Standard'); // static
-                        setValue('service_type', singleBulkData?.appointment_information?.service_type);
+                        // setValue('service_type', singleBulkData?.appointment_information?.service_type);
                         setValue('session_per_day', singleBulkData?.no_of_session);
                       }
                     });
@@ -541,7 +555,7 @@ const CreateBulkAppointments = () => {
           />
         </Grid>
 
-        <Grid item xs={12} sx={6} md={3}>
+        {/* <Grid item xs={12} sx={6} md={3}>
           <MuiTextField
             name="appointment_status"
             label={t('Appointment Status')}
@@ -551,6 +565,21 @@ const CreateBulkAppointments = () => {
             control={control}
             rules={{
               required: false,
+            }}
+          />
+        </Grid> */}
+        <Grid item xs={12} sx={6} md={3}>
+          <MuiAutoComplete
+            name="appointment_status"
+            label={t('Appointment Status')}
+            isRequired={true}
+            disableClearable={true}
+            list={apptStatusListBulk || []}
+            isOptionEqualToValue={(option, value) => option.name === value.name}
+            getOptionLabel={(option) => option.name || ''}
+            control={control}
+            rules={{
+              required: true,
             }}
           />
         </Grid>
@@ -623,8 +652,8 @@ const CreateBulkAppointments = () => {
             disabled={true}
             disableClearable={true}
             list={calSlotObj?.duration?.split(',')}
-            isOptionEqualToValue={(option, value) => option === value}
-            getOptionLabel={(option) => option || ''}
+            isOptionEqualToValue={(option, value) => option?.name === value?.name}
+            getOptionLabel={(option) => option.name || ''}
             changehandler={(newValue) => handleDuration(newValue)}
             control={control}
             rules={{
@@ -653,9 +682,9 @@ const CreateBulkAppointments = () => {
             label={t('Service Type')}
             isRequired={true}
             disableClearable={true}
-            list={serviceTypeList}
-            isOptionEqualToValue={(option, value) => option === value}
-            getOptionLabel={(option) => option || ''}
+            list={apptServiceTypeListBulk || []}
+            isOptionEqualToValue={(option, value) => option?.name === value?.name}
+            getOptionLabel={(option) => option.name || ''}
             control={control}
             rules={{
               required: true,
@@ -713,7 +742,7 @@ const CreateBulkAppointments = () => {
         </Grid>
         <Grid item xs={12} sx={6} md={3}>
           <CustomDatePicker
-            label={t('Expiry Date *')}
+            label={t('Expiry Date')}
             selected={watch('expiry_date')}
             minDate={maxExpiryDate}
             onChange={(value) => {
@@ -784,11 +813,6 @@ const CreateBulkAppointments = () => {
         </Grid>
       </Grid>
 
-      {/* {isOpen && (
-        <MuiDialog open={isOpen} close={() => handleClose()} title={t('Create Bulk appointment')} size="lg">
-         
-        </MuiDialog>
-      )} */}
       {isConfirm === 1 && <BulkDoubleCheck open={isConfirm === 1 ? true : false} close={() => setIsConfirm(2)} />}
     </>
   );

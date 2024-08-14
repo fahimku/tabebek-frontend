@@ -10,9 +10,9 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSelect from 'src/components/form/MuiSelect';
 
 import {
-  AddBulkAppointment,
   CheckAvailability,
-  CreateBulkAppointment,
+  GetApptServiceTypeBulk,
+  GetApptStatusBulk,
   GetBulkBusinessUnit,
   GetBulkDoctors,
   GetBulkSpecialitySubSp,
@@ -67,11 +67,11 @@ const UpdateBulkAppoint = () => {
   });
   const {
     singleCompletedBulk,
-    bulkSlotTimeList,
     weekDaysList,
     availabilityList,
     bulkBUList,
-    bulkSpecialityList,
+    apptStatusListBulk,
+    apptServiceTypeListBulk,
     bulkSubSpecialityList,
     bulkDoctorList,
   } = useSelector((state) => state.BulkAppointmentSlice);
@@ -325,8 +325,7 @@ const UpdateBulkAppoint = () => {
       watch('start_time') &&
       watch('session_interval') &&
       watch('duration') &&
-      watch('service_type') &&
-      watch('expiry_date')
+      watch('service_type')
     ) {
       dispatch(CheckAvailability(body))
         .unwrap()
@@ -493,7 +492,7 @@ const UpdateBulkAppoint = () => {
         patient_type: watch('patient_type'), // taking from input
         staff_id: watch('staff_id')?.id || singleCompletedBulk?.practitioner_information?.id, // taking from input
         appointment_date: getDateFormate(new Date(watch('date'))) || getDateFormate(getToday()), // taking from input
-        appointment_status: 'Scheduled', // need to sak
+        appointment_status: watch('appointment_status')?.id || '', // need to sak
         session_per_day: String(watch('session_per_day')), // taking from input
         no_of_session: 1,
         session_interval: watch('session_interval'), // taking from input
@@ -506,7 +505,7 @@ const UpdateBulkAppoint = () => {
         // appointment_type: singleCompletedBulk?.appointment_information?.appointment_type || '', // need to check
         appointment_type: 'New Appt' || '', // need to check
         consent_form: '',
-        service_type: watch('service_type'),
+        service_type: watch('service_type')?.id || '',
 
         // sub_specialty_id: watch('sub_specialty_id')?.id || bulkSubSpecialityList[0]?.id,
         // patient_type: isInvoiceType(singleCompletedBulk?.invoice_type),
@@ -718,6 +717,23 @@ const UpdateBulkAppoint = () => {
                   .unwrap()
                   .then(({ data, success }) => {
                     if (data?.success) {
+                      dispatch(GetApptStatusBulk('Bulk Appointment'))
+                        ?.unwrap()
+                        .then(({ data: sData }) => {
+                          var selected = sData?.data?.find(
+                            (i) => i?.id === singleBulkAptData?.appt_status_information?.id
+                          );
+                          setValue('appointment_status', selected || null);
+                        });
+                      dispatch(GetApptServiceTypeBulk('Bulk Appointment'))
+                        ?.unwrap()
+                        .then(({ data: stData }) => {
+                          var selected = stData?.data?.find(
+                            (i) => i?.id === singleBulkAptData?.service_type_information?.id
+                          );
+                          setValue('service_type', selected || null);
+                        });
+
                       const SpIndex = data?.data?.findIndex((i) => i?.id === singleBulkAptData?.speciality_id);
 
                       setValue('speciality_id', data?.data[SpIndex] || '');
@@ -735,7 +751,7 @@ const UpdateBulkAppoint = () => {
                       setValue('patient_mrn', singleBulkAptData?.patient_information?.patient_mrn);
                       setValue('patient_type', singleBulkAptData?.patient_type);
                       setValue('visit_type', 'Standard'); // static
-                      setValue('service_type', singleBulkAptData?.service_type);
+                      // setValue('service_type', singleBulkAptData?.service_type);
                       setValue('reminder_profile', singleBulkAptData?.reminder_profile);
                       setValue('session_interval', singleBulkAptData?.session_interval);
 
@@ -898,15 +914,17 @@ const UpdateBulkAppoint = () => {
         </Grid>
 
         <Grid item xs={12} sx={6} md={3}>
-          <MuiTextField
+          <MuiAutoComplete
             name="appointment_status"
             label={t('Appointment Status')}
-            disabled={true}
-            inputValue="Scheduled"
-            required={false}
+            isRequired={true}
+            disableClearable={true}
+            list={apptStatusListBulk || []}
+            isOptionEqualToValue={(option, value) => option.name === value.name}
+            getOptionLabel={(option) => option.name || ''}
             control={control}
             rules={{
-              required: false,
+              required: true,
             }}
           />
         </Grid>
@@ -999,9 +1017,9 @@ const UpdateBulkAppoint = () => {
             label={t('Service Type')}
             isRequired={true}
             disableClearable={true}
-            list={serviceTypeList || []}
-            isOptionEqualToValue={(option, value) => option === value}
-            getOptionLabel={(option) => option || ''}
+            list={apptServiceTypeListBulk || []}
+            isOptionEqualToValue={(option, value) => option?.name === value?.name}
+            getOptionLabel={(option) => option.name || ''}
             control={control}
             rules={{
               required: true,
@@ -1059,7 +1077,7 @@ const UpdateBulkAppoint = () => {
         </Grid>
         <Grid item xs={12} sx={6} md={3}>
           <CustomDatePicker
-            label={t('Expiry Date *')}
+            label={t('Expiry Date')}
             selected={watch('expiry_date')}
             minDate={maxExpiryDate}
             onChange={(value) => {
@@ -1114,15 +1132,10 @@ const UpdateBulkAppoint = () => {
           <BulkAvailabilityTable docList={calendarStaffList} data={availabilityList} watch={watch} />
         </Grid>
         <Grid item xs={12} align="right">
-          {/* <MuiSubmitBtn type="button" text={t('cancel')} onClick={() => handleClose()} /> */}
           <MuiSubmitBtn type="button" variant="contained" text={t('save')} onClick={() => handleSaveBulk()} />
         </Grid>
       </Grid>
-      {/* {isOpen && (
-        <MuiDialog open={isOpen} close={() => handleClose()} title={t('Update Bulk appointment')} size="lg">
-         
-        </MuiDialog>
-      )} */}
+
       {isConfirm === 1 && <BulkDoubleCheck open={isConfirm === 1 ? true : false} close={() => setIsConfirm(2)} />}
     </>
   );
