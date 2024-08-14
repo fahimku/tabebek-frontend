@@ -104,6 +104,20 @@ export const GetApprovedServiceOrderView = createAsyncThunk('serviceorder/GetApp
 
   return result;
 });
+export const GetApprovedServiceOrderWhatsappViewPrint = createAsyncThunk(
+  'serviceorder/GetApprovedServiceOrderWhatsappViewPrint',
+  async (id) => {
+    let result = await AsyncInstance.get(`so-print?hashkey=${id}`)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+);
 
 export const UpdateServiceOrder = createAsyncThunk('serviceorder/UpdateServiceOrder', async (body) => {
   let result = await AsyncInstance.post(`update-service-order/${body.id}`, body?.obj)
@@ -279,7 +293,6 @@ export const SOUnlinkReceipt = createAsyncThunk('serviceorder/SOUnlinkReceipt', 
   return result;
 });
 
-
 export const SOUnlinkAdvancePayment = createAsyncThunk('serviceorder/SOUnlinkAdvancePayment', async (body) => {
   let result = await apiInstance
     .post(`so-advance-unlink`, body)
@@ -292,4 +305,3 @@ export const SOUnlinkAdvancePayment = createAsyncThunk('serviceorder/SOUnlinkAdv
 
   return result;
 });
-

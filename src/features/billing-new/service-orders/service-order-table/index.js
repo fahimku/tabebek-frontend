@@ -370,8 +370,8 @@ const SOTableAction = ({ row }) => {
 
   const handleWhatsappLink = () => {
     const pPhone = row?.patient_information?.phone || '966565625980';
-    const printLink = `${window.location.origin}/service-order/${row?.id}`;
-    // const printLink = `http://localhost:3000/service-order/${row?.id}`;
+    const printLink = `${window.location.origin}/service-order/${row?.hashId}`;
+
     window.open(`https://api.whatsapp.com/send?phone=+${pPhone}&text=${encodeURIComponent(printLink)}`);
   };
 
@@ -401,7 +401,7 @@ const SOTableAction = ({ row }) => {
             <ListItemText>View</ListItemText>
           </MenuItem>
           {row?.status !== 'Draft' && (
-            <MenuItem disabled onClick={() => handleWhatsappLink()}>
+            <MenuItem onClick={() => handleWhatsappLink()}>
               <ListItemIcon>
                 <SendIcon fontSize="small" sx={{ fontSize: '1.1rem' }} />
               </ListItemIcon>
