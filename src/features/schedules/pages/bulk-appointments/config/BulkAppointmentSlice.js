@@ -5,140 +5,6 @@ import { Helmet } from 'react-helmet-async';
 import { toast } from 'react-toastify';
 import { toHoursAndMinutes, toSeconds } from 'src/constants/helper';
 
-const checkStatusTable = (payload) => {
-  const roster = payload?.newValue?.checkAvlData?.roster_info?.roster;
-  // const classTime = payload?.newValue?.info?.roster_info?.class_time;
-  // const customBreak = payload?.newValue?.info?.roster_info?.custom_break;
-  // const bookTime = payload?.newValue?.info?.roster_info?.book_time;
-  // const tempBreak = payload?.newValue?.info?.roster_info?.temp_break;
-  const classTime = payload?.newValue?.checkAvlData?.roster_info?.class_time;
-  const customBreak = payload?.newValue?.checkAvlData?.roster_info?.custom_break;
-  const bookTime = payload?.newValue?.checkAvlData?.roster_info?.book_time;
-  const tempBreak = payload?.newValue?.checkAvlData?.roster_info?.temp_break;
-  // console.log('payload?.newValue?.checkAvlData', payload?.newValue?.checkAvlData);
-
-  const start_t = moment(payload?.newValue.startTime, 'hh:mm A').format('HH:mm');
-  const end_t = moment(moment(payload?.newValue.startTime, ['h:mm A']).format('HH:mm'), 'HH:mm')
-    .add(payload?.newValue.duration, 'minutes')
-    .format('HH:mm A');
-
-  let status = 'Available';
-  let color_code = '#168949';
-
-  if (roster?.available_status) {
-    if (start_t < roster?.start_time || end_t > roster?.end_time) {
-      status = 'UnAvailable';
-      color_code = 'red';
-    } else if (customBreak && customBreak.length > 0) {
-      let available = true;
-      const newStartTime = moment(start_t, ['h:mm A']).format('HH:mm');
-      const newEndTime = moment(end_t, ['h:mm A']).format('HH:mm');
-
-      customBreak.forEach((val) => {
-        if (available) {
-          const existingStartTime = moment(val.start_time, ['h:mm A']).format('HH:mm');
-          const existingEndTime = moment(val.end_time, ['h:mm A']).format('HH:mm');
-
-          // Check if the new time slot overlaps with the existing slot
-          if (
-            (newStartTime < existingEndTime && newEndTime > existingStartTime) || // Overlaps
-            (newStartTime <= existingStartTime && newEndTime >= existingEndTime) || // Encompasses
-            (newStartTime > existingStartTime && newEndTime < existingEndTime) // complete in
-          ) {
-            available = false;
-          }
-        }
-      });
-
-      if (!available) {
-        status = 'UnAvailable';
-        color_code = 'red';
-      }
-    } else if (tempBreak && tempBreak.length > 0) {
-      let available = true;
-      const newStartTime = moment(start_t, ['h:mm A']).format('HH:mm');
-      const newEndTime = moment(end_t, ['h:mm A']).format('HH:mm');
-
-      tempBreak.forEach((val) => {
-        if (available) {
-          const existingStartTime = moment(val.start_time, ['h:mm A']).format('HH:mm');
-          const existingEndTime = moment(val.end_time, ['h:mm A']).format('HH:mm');
-
-          // Check if the new time slot overlaps with the existing slot
-          if (
-            (newStartTime < existingEndTime && newEndTime > existingStartTime) || // Overlaps
-            (newStartTime <= existingStartTime && newEndTime >= existingEndTime) || // Encompasses
-            (newStartTime > existingStartTime && newEndTime < existingEndTime) // complete in
-          ) {
-            available = false;
-          }
-        }
-      });
-
-      if (!available) {
-        status = 'UnAvailable';
-        color_code = 'red';
-      }
-    } else if (bookTime && bookTime.length > 0) {
-      let available = true;
-      const newStartTime = moment(start_t, ['h:mm A']).format('HH:mm');
-      const newEndTime = moment(end_t, ['h:mm A']).format('HH:mm');
-
-      bookTime.forEach((val) => {
-        if (available) {
-          const existingStartTime = moment(val.start_time, ['h:mm A']).format('HH:mm');
-          const existingEndTime = moment(val.end_time, ['h:mm A']).format('HH:mm');
-
-          // Check if the new time slot overlaps with the existing slot
-          if (
-            (newStartTime < existingEndTime && newEndTime > existingStartTime) || // Overlaps
-            (newStartTime <= existingStartTime && newEndTime >= existingEndTime) || // Encompasses
-            (newStartTime > existingStartTime && newEndTime < existingEndTime) // complete in
-          ) {
-            available = false;
-          }
-        }
-      });
-
-      if (!available) {
-        status = 'UnAvailable';
-        color_code = 'red';
-      }
-    } else if (classTime && classTime.length > 0) {
-      let available = true;
-      const newStartTime = moment(start_t, ['h:mm A']).format('HH:mm');
-      const newEndTime = moment(end_t, ['h:mm A']).format('HH:mm');
-
-      classTime.forEach((val) => {
-        if (available) {
-          console.log('start_t', start_t, 'end_t', newEndTime);
-
-          const existingStartTime = moment(val.start_time, ['h:mm A']).format('HH:mm');
-          const existingEndTime = moment(val.end_time, ['h:mm A']).format('HH:mm');
-
-          // Check if the new time slot overlaps with the existing slot
-          if (
-            (newStartTime < existingEndTime && newEndTime > existingStartTime) || // Overlaps
-            (newStartTime <= existingStartTime && newEndTime >= existingEndTime) || // Encompasses
-            (newStartTime > existingStartTime && newEndTime < existingEndTime) // complete in
-          ) {
-            available = false;
-          }
-        }
-      });
-
-      if (!available) {
-        status = 'UnAvailable';
-        color_code = 'red';
-      }
-    }
-  } else {
-    status = 'UnAvailable';
-    color_code = 'red';
-  }
-  return { color_code, status };
-};
-
 const BulkAppointmentSlice = createSlice({
   name: 'bulkApt',
   initialState: {
@@ -151,6 +17,8 @@ const BulkAppointmentSlice = createSlice({
     bulkSpecialityList: [],
     bulkSubSpecialityList: [],
     bulkDoctorList: [],
+    apptServiceTypeListBulk: [],
+    apptStatusListBulk: [],
     singleCompletedBulk: {},
     tableDocValue: {},
     createSelectedItem: null,
@@ -1174,6 +1042,17 @@ const BulkAppointmentSlice = createSlice({
     ['bulkApt/UpdateBulkApt/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
+      }
+    },
+
+    ['bulkApt/GetApptServiceTypeBulk/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.apptServiceTypeListBulk = data?.data;
+      }
+    },
+    ['bulkApt/GetApptStatusBulk/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.apptStatusListBulk = data?.data;
       }
     },
   },

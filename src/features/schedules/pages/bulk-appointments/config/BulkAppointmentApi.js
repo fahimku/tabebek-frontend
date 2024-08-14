@@ -175,7 +175,6 @@ export const GetSingleBulkApt = createAsyncThunk('bulkApt/GetSingleBulkApt', asy
 //   return result;
 // });
 
-
 export const UpdateBulkApt = createAsyncThunk('bulkApt/UpdateBulkApt', async (body) => {
   let result = await apiInstance
     .post(`update-bulk-appointment/${body.id}`, body.aptObj)
@@ -190,6 +189,38 @@ export const UpdateBulkApt = createAsyncThunk('bulkApt/UpdateBulkApt', async (bo
 });
 export const CalendarStaffBlkAppt = createAsyncThunk('bulkApt/CalendarStaffBlkAppt', async () => {
   let result = await AsyncInstance.get(`calendar-practitioner`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetApptStatusBulk = createAsyncThunk('bulkApt/GetApptStatusBulk', async (mode) => {
+  const body = {
+    section: 'Appointment Status',
+    mode,
+  };
+  let result = await AsyncInstance.post(`appointment-dropdown`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetApptServiceTypeBulk = createAsyncThunk('bulkApt/GetApptServiceTypeBulk', async (mode) => {
+  const body = {
+    section: 'Service Type',
+    mode,
+  };
+  let result = await AsyncInstance.post(`appointment-dropdown`, body)
     .then((response) => {
       return response;
     })
