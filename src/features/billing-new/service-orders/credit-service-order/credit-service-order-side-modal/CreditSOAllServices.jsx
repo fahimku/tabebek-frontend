@@ -14,7 +14,6 @@ import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import { GetSOCreditServices } from '../config/CreditServiceOrderApi';
-import { handleInsSOSelectedItems } from '../../insurance-service-order/config/ServiceOrderInsuranceSlice';
 import { handleCreditSOSelectedItems } from '../config/CreditServiceOrderSlice';
 
 const CreditSOAllServices = () => {
@@ -29,7 +28,7 @@ const CreditSOAllServices = () => {
   });
   const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { fetchObj } = useSelector((state) => state.ServiceOrderSlice);
+  const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
 
   const { soCreditServices, practitionerList } = useSelector((state) => state.CreditServiceOrderSlice);
 
@@ -77,7 +76,7 @@ const CreditSOAllServices = () => {
     dispatch(
       handleCreditSOSelectedItems({
         check: 'calc',
-        c_id: fetchObj?.patient_id?.country_id,
+        c_id: soPatient?.patient_id?.country_id,
         coInsMax: selectedPatientCredit?.maximum_payable,
         coInsPatientShare: selectedPatientCredit?.patient_share,
       })

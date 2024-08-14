@@ -18,7 +18,7 @@ import { useDispatch } from 'react-redux';
 const Billing = () => {
   const dispatch = useDispatch();
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  const { services, packages } = roleHasPermissionList;
+  const { billings, packages } = roleHasPermissionList;
 
   const navigate = useNavigate();
 
@@ -42,7 +42,7 @@ const Billing = () => {
         {
           label: 'Service Orders',
           redirect: '/billing/service-orders',
-          hasPermission: services?.view,
+          hasPermission: billings?.view,
           navigate: '/billing/add-service-order',
         },
         // {
@@ -53,19 +53,19 @@ const Billing = () => {
         {
           label: 'Invoices',
           redirect: '/billing/invoices',
-          hasPermission: services?.view,
+          hasPermission: billings?.view,
           navigate: '',
         },
         {
           label: 'Payments',
           redirect: '/billing/receipts',
-          hasPermission: services?.view,
+          hasPermission: billings?.view,
           navigate: '/billing/receipts/simple-payment',
         },
         // {
         //   label: 'Credit Notes',
         //   redirect: '/billing/credit-notes',
-        //   hasPermission: services?.view,
+        //   hasPermission: billings?.view,
         // },
       ],
     },
@@ -74,12 +74,12 @@ const Billing = () => {
       data: [
         {
           label: 'Bills',
-          hasPermission: services?.view,
+          hasPermission: billings?.view,
           child: [
             {
               title: 'Service Orders',
               redirect: '/billing/service-orders',
-              hasPermission: services?.view,
+              hasPermission: billings?.view,
               navigate: '/billing/add-service-order',
             },
             // {
@@ -91,25 +91,25 @@ const Billing = () => {
             {
               title: 'Invoices',
               redirect: '/billing/invoices',
-              hasPermission: services?.view,
+              hasPermission: billings?.view,
               navigate: '',
             },
           ],
         },
         {
           label: 'Payments',
-          hasPermission: services?.view,
+          hasPermission: billings?.view,
           child: [
             {
               title: 'Payments',
               redirect: '/billing/receipts',
-              hasPermission: services?.view,
+              hasPermission: billings?.view,
               navigate: '/billing/receipts/simple-payment',
             },
             {
               title: 'Credit Notes',
               redirect: '/billing/credit-notes',
-              hasPermission: services?.view,
+              hasPermission: billings?.view,
               navigate: '/billing/credit-note/create-credit-note',
             },
           ],

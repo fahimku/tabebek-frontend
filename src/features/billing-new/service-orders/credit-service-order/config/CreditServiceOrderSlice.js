@@ -26,7 +26,7 @@ const CreditServiceOrderSlice = createSlice({
   initialState: {
     creditSelectedItems: [],
     soCreditServices: [],
-    singleServiceOrderObj: null,
+    singleCreditSOObj: null,
     multiPractitionerSrAndPkgList: [],
     creditSOFooterObj: null,
     practitionerList: [staffObj],
@@ -203,7 +203,6 @@ const CreditServiceOrderSlice = createSlice({
         var c_id = payload?.c_id || '';
         var coInsMax = payload?.coInsMax || 0;
         var coInsPatientShare = payload?.coInsPatientShare;
-        var isDamt = payload?.isDamt;
         // console.log({ arr, c_id, coInsMax, coInsPatientShare });
 
         var coInsWithVat = 0;
@@ -222,7 +221,7 @@ const CreditServiceOrderSlice = createSlice({
           totalCreditReceivableVat,
           totalPatientShare,
           totalPatientVat,
-        } = invoiceCreditServicesCalc(arr, c_id, coInsPatientShare, coInsMax, isDamt);
+        } = invoiceCreditServicesCalc(arr, c_id, coInsPatientShare, coInsMax);
 
         coInsWithVat = totalPatientShare + totalPatientVat;
         netAmount = Number(coInsWithVat) - Number(totalVatExmpt);
@@ -255,7 +254,6 @@ const CreditServiceOrderSlice = createSlice({
       //   const { newArr, footerObj } = cashApproveItemsCalc(
       //     state.multiPractitionerList[payload.docIndex].srAndPkgList,
       //     payload?.c_id,
-      //     payload?.isDamt || false
       //   );
       //   state.footerTotalObj = footerObj;
       //   console.log('newArr', newArr, payload);
@@ -294,145 +292,6 @@ const CreditServiceOrderSlice = createSlice({
       }
     },
 
-    handleSOCreditSelectedItems: (state, { payload }) => {
-      const logArr = [...state.creditSOLogsArr];
-      if (payload?.check === 'addService') {
-        var arr = [...state?.creditSelectedItems];
-        const sIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Service');
-        if (sIndex > -1) {
-          var newValue = arr[sIndex].quantity + 1;
-
-          // arr[sIndex].quantity++;
-          state.creditSOLogsArr = addOrReplace(logArr, {
-            check: 'addUpdate',
-            id: `item_${sIndex}`,
-            newLog: `Changed service SER-${payload?.item?.code} value of quantity from ${state.singleServiceOrderObj?.bill_services[sIndex]?.quantity} to ${newValue}`,
-          });
-        } else {
-          arr.push({
-            ...payload?.item,
-            quantity: 1,
-            actual_quantity: 1,
-            appt_qty: 0,
-            type: 'Service',
-          });
-          state.creditSOLogsArr = addOrReplace(logArr, {
-            check: 'addUpdate',
-            id: `item_${sIndex}`,
-            newLog: `New Service SER-${payload?.item?.code} added`,
-          });
-        }
-        state.creditSelectedItems = arr;
-      } else if (payload?.check === 'addPackage') {
-        var arr = [...state?.creditSelectedItems];
-        const pIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Package');
-        if (pIndex > -1) {
-          // arr[pIndex].quantity++;
-          var newValue = arr[pIndex].quantity + 1;
-          state.creditSOLogsArr = addOrReplace(logArr, {
-            check: 'addUpdate',
-            id: `item_${pIndex}`,
-            newLog: `Changed Package PKG-${payload?.item?.code} value of quantity from ${state.singleServiceOrderObj?.bill_services[pIndex]?.quantity} to ${newValue}`,
-          });
-        } else {
-          var serviceArr = [];
-          payload?.packageServices?.map((si) => {
-            serviceArr.push({ ...si, actual_quantity: si?.quantity, appt_qty: 0, staff_id: payload.docId });
-          });
-          arr.push({
-            ...payload?.item,
-            quantity: 1,
-            type: 'Package',
-            services: serviceArr,
-            staff_id: payload.docId,
-          });
-          state.creditSOLogsArr = addOrReplace(logArr, {
-            check: 'addUpdate',
-            id: `item_${pIndex}`,
-            newLog: `New Package PKG-${payload?.item?.code} added`,
-          });
-        }
-        state.creditSelectedItems = arr;
-      } else if (payload?.check === 'qty') {
-        var arr = [...state?.creditSelectedItems];
-        var qtyValue = payload?.value > 0 ? Number(payload?.value) : 1;
-
-        arr[payload?.index].quantity = qtyValue;
-        state.creditSelectedItems = arr;
-      } else if (payload?.check === 'appQty') {
-        var arr = [...state?.creditSelectedItems];
-        var mainQty = arr[payload?.index].quantity;
-        var qtyValue = parseFloat(payload?.value);
-        if (qtyValue > 0 && qtyValue <= mainQty) {
-          arr[payload?.index].appt_qty = qtyValue;
-        } else {
-          arr[payload?.index].appt_qty = mainQty;
-        }
-
-        state.creditSelectedItems = arr;
-      } else if (payload?.check === 'discPercent') {
-        var arr = [...state?.creditSelectedItems];
-        arr[payload?.index].discount = payload?.value;
-        state.creditSelectedItems = arr;
-      } else if (payload?.check === 'discAmt') {
-        var arr = [...state?.creditSelectedItems];
-        arr[payload?.index].discount_amount = payload?.value;
-
-        const discPercent =
-          Number(payload.value) / (Number(arr[payload.index]?.price) * Number(arr[payload.index]?.quantity));
-        arr[payload.index].discount = (discPercent * 100).toFixed(6);
-
-        state.creditSelectedItems = arr;
-      } else if (payload?.check === 'discInnerPercent') {
-        console.log('payload', payload);
-        var serviceArr = [...state?.creditSelectedItems[payload?.pkgIndex].services];
-
-        serviceArr[payload.index].discount = payload.value;
-
-        state.creditSelectedItems[payload?.pkgIndex].services = serviceArr;
-      } else if (payload?.check === 'discInnerAmt') {
-        var serviceArr = [...state?.creditSelectedItems[payload?.pkgIndex].services];
-        serviceArr[payload.index].discount_amount = payload.value;
-
-        const discPercent =
-          Number(payload.value || 0) /
-          (Number(serviceArr[payload.index]?.price || 0) * Number(serviceArr[payload.index]?.quantity || 0));
-        serviceArr[payload.index].discount = (discPercent * 100).toFixed(6);
-
-        state.creditSelectedItems[payload?.pkgIndex].services = serviceArr;
-      } else if (payload?.check === 'innerQty') {
-        var serviceArr = [...state?.creditSelectedItems[payload?.pkgIndex].services];
-
-        var mainQty = serviceArr[payload?.index].quantity;
-        var qtyValue = parseFloat(payload?.value);
-        if (qtyValue > 0 && qtyValue <= mainQty) {
-          serviceArr[payload?.index].appt_qty = qtyValue;
-        } else {
-          serviceArr[payload?.index].appt_qty = mainQty;
-        }
-        state.creditSelectedItems[payload?.pkgIndex].services = serviceArr;
-      } else if (payload?.check === 'calc') {
-        const { newArr, footerObj } = cashItemsCalculation(state?.creditSelectedItems, payload?.c_id);
-        state.footerTotalObj = footerObj;
-        state.creditSelectedItems = newArr;
-      } else if (payload?.check === 'aproveCalc') {
-        const { newArr, footerObj } = cashApproveItemsCalc(state?.creditSelectedItems, payload?.c_id);
-        state.footerTotalObj = footerObj;
-        state.creditSelectedItems = newArr;
-      } else if (payload?.check === 'remove') {
-        var arr = [...state?.creditSelectedItems];
-        var newArr = arr?.filter((_, index) => index !== payload?.index);
-
-        state.creditSelectedItems = newArr;
-      } else if (payload?.check === 'empty') {
-        state.footerTotalObj = null;
-        state.creditSelectedItems = [];
-      } else if (payload?.check === 'list') {
-        state.creditSelectedItems = payload?.newList;
-      } else {
-        console.log('something went wrong.');
-      }
-    },
     handleCreditPractitioners: (state, { payload }) => {
       if (payload?.check === 'STAFF_ID') {
         state.practitionerList[payload?.index].staff_id = payload?.staff_id || null;
@@ -465,7 +324,7 @@ const CreditServiceOrderSlice = createSlice({
           state.creditSOLogsArr = addOrReplace(logArr, {
             check: 'addUpdate',
             id: `item_${sIndex}`,
-            newLog: `Changed service SER-${payload?.item?.code} value of quantity from ${state.singleServiceOrderObj?.bill_services[sIndex]?.quantity} to ${newValue}`,
+            newLog: `Changed service SER-${payload?.item?.code} value of quantity from ${state.singleCreditSOObj?.bill_services[sIndex]?.quantity} to ${newValue}`,
           });
         } else {
           arr.push({
@@ -473,6 +332,7 @@ const CreditServiceOrderSlice = createSlice({
             quantity: 1,
             staff_id: payload.docId,
             actual_quantity: 1,
+            discount_type: '%',
             appt_qty: 0,
             type: 'Service',
           });
@@ -492,13 +352,13 @@ const CreditServiceOrderSlice = createSlice({
           state.creditSOLogsArr = addOrReplace(logArr, {
             check: 'addUpdate',
             id: `item_${pIndex}`,
-            newLog: `Changed Package PKG-${payload?.item?.code} value of quantity from ${state.singleServiceOrderObj?.bill_services[pIndex]?.quantity} to ${newValue}`,
+            newLog: `Changed Package PKG-${payload?.item?.code} value of quantity from ${state.singleCreditSOObj?.bill_services[pIndex]?.quantity} to ${newValue}`,
           });
         } else {
           var serviceArr = [];
 
           payload?.packageServices?.map((si) => {
-            serviceArr.push({ ...si, actual_quantity: si?.quantity, appt_qty: 0, type: 'Service' });
+            serviceArr.push({ ...si, actual_quantity: si?.quantity, appt_qty: 0, type: 'Service', discount_type: '%' });
           });
 
           arr.push({
@@ -515,63 +375,13 @@ const CreditServiceOrderSlice = createSlice({
           });
         }
         state.creditSelectedItems = arr;
-      } else if (payload?.check === 'calc') {
-        const arr = [...state.creditSelectedItems];
-        var c_id = payload?.c_id || '';
-        var coInsMax = payload?.coInsMax || 0;
-        var coInsPatientShare = payload?.coInsPatientShare;
-        var isDamt = payload?.isDamt;
-        // console.log({ arr, c_id, coInsMax, coInsPatientShare });
-
-        var coInsWithVat = 0;
-        var netAmount = 0;
-        var net_credit_receivable = 0;
-
-        const {
-          newArr,
-          totalGrossAmount,
-          totalDiscountAmount,
-          totalBeforeVat,
-          totalVatAmount,
-          totalVatExmpt,
-          totalQty,
-
-          totalCreditReceivable,
-          totalCreditReceivableVat,
-          totalPatientShare,
-          totalPatientVat,
-        } = invoiceCreditServicesCalc(arr, c_id, coInsPatientShare, coInsMax, isDamt);
-
-        coInsWithVat = totalPatientShare + totalPatientVat;
-        netAmount = Number(coInsWithVat) - Number(totalVatExmpt);
-        net_credit_receivable = totalCreditReceivable + totalCreditReceivableVat;
-
-        state.creditSOFooterObj = {
-          ...state.creditSOFooterObj,
-          gross_amount: parseFloat(totalGrossAmount),
-          discount_amount: parseFloat(totalDiscountAmount),
-          net_before_vat: parseFloat(totalBeforeVat),
-          tax: parseFloat(totalVatAmount),
-          // cash_invoice_information
-          citizen_vat_exemption: parseFloat(totalVatExmpt),
-          net_amount: parseFloat(netAmount),
-          quantity: totalQty,
-          receipt_amount: parseFloat(netAmount),
-          co_insurance_with_vat: parseFloat(coInsWithVat),
-          co_insurance: parseFloat(totalPatientShare),
-          vat_on_co_insurance: parseFloat(totalPatientVat),
-          // credit invoice info
-          credit_receivable: getFixedAmount(totalCreditReceivable),
-          vat_on_credit_receivable: getFixedAmount(totalCreditReceivableVat),
-          vat_exemption_credit_receivable: getFixedAmount(totalCreditReceivableVat),
-          net_credit_receivable: getFixedAmount(net_credit_receivable),
-        };
-        state.creditSelectedItems = newArr;
       } else if (payload?.check === 'qty') {
         var arr = [...state?.creditSelectedItems];
-        var qtyValue = payload?.newValue > 0 ? Number(payload?.newValue) : 1;
-
-        arr[payload?.index].quantity = qtyValue;
+        arr[payload?.index].quantity = payload?.newValue;
+        state.creditSelectedItems = arr;
+      } else if (payload?.check === 'discType') {
+        var arr = [...(state?.creditSelectedItems || [])];
+        arr[payload?.index].discount_type = payload?.newValue;
         state.creditSelectedItems = arr;
       } else if (payload?.check === 'discPercent') {
         var arr = [...state?.creditSelectedItems];
@@ -586,17 +396,27 @@ const CreditServiceOrderSlice = createSlice({
         arr[payload.index].discount = (discPercent * 100).toFixed(6);
 
         state.creditSelectedItems = arr;
-      } else if (payload?.check === 'remove') {
-        var arr = [...state?.creditSelectedItems];
-        var newArr = arr?.filter((_, index) => index !== payload?.index);
+      } else if (payload?.check === 'innerQty') {
+        let arr = [...state.creditSelectedItems];
+        let index = arr.findIndex((v) => v.id === payload.itemId);
+        arr[index].services[payload.index].quantity = payload.newValue;
 
-        state.creditSelectedItems = newArr;
-      } else if (payload?.check === 'empty') {
-        state.creditSelectedItems = [];
-        state.creditSOFooterObj = [];
+        var mainQty = arr[index].services[payload.index].quantity;
+        var qtyValue = parseFloat(payload?.newValue);
+        if (qtyValue > 0 && qtyValue <= mainQty) {
+          arr[index].services[payload.index].appt_qty = qtyValue;
+        } else {
+          arr[index].services[payload.index].appt_qty = mainQty;
+        }
+        state.creditSelectedItems = arr;
+      } else if (payload?.check === 'innerDiscType') {
+        var serviceArr = [...state?.creditSelectedItems[payload?.pkgIndex].services];
+
+        serviceArr[payload.index].discount_type = payload.newValue;
+
+        state.creditSelectedItems[payload?.pkgIndex].services = serviceArr;
       } else if (payload?.check === 'discInnerPercent') {
         let arr = [...state.creditSelectedItems];
-        console.log('payload', payload);
         let index = arr.findIndex((v) => v.id === payload.itemId);
 
         arr[index].services[payload.index].discount = payload.newValue;
@@ -613,19 +433,65 @@ const CreditServiceOrderSlice = createSlice({
         arr[index].services[payload.index].discount = (discPercent * 100).toFixed(6);
 
         state.creditSelectedItems = arr;
-      } else if (payload?.check === 'innerQty') {
-        let arr = [...state.creditSelectedItems];
-        let index = arr.findIndex((v) => v.id === payload.itemId);
-        arr[index].services[payload.index].quantity = payload.newValue;
+      } else if (payload?.check === 'calc') {
+        const arr = [...state.creditSelectedItems];
+        var c_id = payload?.c_id || '';
+        var coInsMax = payload?.coInsMax || 0;
+        var coInsPatientShare = payload?.coInsPatientShare;
+        // console.log({ arr, c_id, coInsMax, coInsPatientShare });
 
-        var mainQty = arr[index].services[payload.index].quantity;
-        var qtyValue = parseFloat(payload?.newValue);
-        if (qtyValue > 0 && qtyValue <= mainQty) {
-          arr[index].services[payload.index].appt_qty = qtyValue;
-        } else {
-          arr[index].services[payload.index].appt_qty = mainQty;
-        }
-        state.creditSelectedItems = arr;
+        var coInsWithVat = 0;
+        var netAmount = 0;
+        var net_credit_receivable = 0;
+
+        const {
+          newArr,
+          totalGrossAmount,
+          totalDiscountAmount,
+          totalBeforeVat,
+          totalVatAmount,
+          totalPatientShare,
+          totalVatExmpt,
+          totalQty,
+
+          totalCreditReceivable,
+          totalCreditVatExmpt,
+          totalCreditReceivableVat,
+          totalPatientVat,
+        } = invoiceCreditServicesCalc(arr, c_id, coInsPatientShare, coInsMax);
+
+        coInsWithVat = totalPatientShare + totalPatientVat;
+        netAmount = Number(coInsWithVat) - Number(totalVatExmpt);
+        net_credit_receivable = totalCreditReceivable + (totalCreditReceivableVat - totalCreditVatExmpt);
+
+        state.creditSOFooterObj = {
+          ...state.creditSOFooterObj,
+          gross_amount: totalGrossAmount,
+          discount_amount: totalDiscountAmount,
+          net_before_vat: totalBeforeVat,
+          tax: totalVatAmount,
+          // cash_invoice_information
+          citizen_vat_exemption: totalVatExmpt,
+          net_amount: netAmount,
+          quantity: totalQty,
+          co_insurance_with_vat: coInsWithVat,
+          co_insurance: totalPatientShare,
+          vat_on_co_insurance: totalPatientVat,
+          // credit invoice info
+          credit_receivable: totalCreditReceivable,
+          vat_on_credit_receivable: totalCreditReceivableVat,
+          vat_exemption_credit_receivable: totalCreditVatExmpt,
+          net_credit_receivable: net_credit_receivable,
+        };
+        state.creditSelectedItems = newArr;
+      } else if (payload?.check === 'remove') {
+        var arr = [...state?.creditSelectedItems];
+        var newArr = arr?.filter((_, index) => index !== payload?.index);
+
+        state.creditSelectedItems = newArr;
+      } else if (payload?.check === 'empty') {
+        state.creditSelectedItems = [];
+        state.creditSOFooterObj = [];
       } else if (payload?.check === 'list') {
         state.creditSelectedItems = payload?.newList;
 
@@ -644,13 +510,13 @@ const CreditServiceOrderSlice = createSlice({
     ['CreditServiceOrder/GetCreditSingleServiceOrder/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         const newObj = data?.data;
-        if (state.singleServiceOrderObj?.status === 'Amend') {
-          state.singleServiceOrderObj = {
+        if (state.singleCreditSOObj?.status === 'Amend') {
+          state.singleCreditSOObj = {
             ...newObj,
             status: 'Amend',
           };
         } else {
-          state.singleServiceOrderObj = newObj;
+          state.singleCreditSOObj = newObj;
         }
       }
     },
@@ -678,7 +544,6 @@ const CreditServiceOrderSlice = createSlice({
 });
 
 export const {
-  handleSOCreditSelectedItems,
   handleSOCreditMultiDocSelectedItems,
   handleCreditSOSelectedItems,
   handleCreditPractitioners,

@@ -54,7 +54,7 @@ const CashSODetails = () => {
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { draft_service_order, approve_service_order, service_order_add_item } = roleHasPermissionList;
-  console.log({ singleServiceOrderObj });
+  // console.log({ singleServiceOrderObj });
 
   const handleSOView = (stId) => {
     dispatch(GetApprovedServiceOrderView(stId))
@@ -393,13 +393,13 @@ const CashSODetails = () => {
     if (fetchRef.current) return;
     fetchRef.current = true;
     if (viewOnly && id) {
-      console.log(state?.status);
+      // console.log(state?.status);
       handleSOView(id);
     } else if ((id || singleServiceOrderObj?.id) && state?.status === 'Draft') {
-      console.log(2);
+      // console.log(2);
       handleSODraft(id || singleServiceOrderObj?.id);
     } else if (id && !state?.status) {
-      console.log(1);
+      // console.log(1);
       handleSODraft(id || singleServiceOrderObj?.id);
     }
 

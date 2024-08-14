@@ -15,7 +15,6 @@ import {
   handleUnallocateAmount,
 } from '../../config/ServiceOrderSlice';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-
 import { t } from 'i18next';
 import MuiTextField from 'src/components/form/MuiTextField';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -46,16 +45,15 @@ import CreditSOMultiPractitioners from './CreditSOMultiPractitioners';
 import { setSOLoading } from '../../cash-service-order/config/CashServiceOrderSlice';
 
 const CreditServiceOrderMain = () => {
-  const { state } = useLocation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const fetchRef = useRef(false);
+  const { state } = useLocation();
   const viewOnly = state?.isView;
   const { id } = useParams();
-  const { creditSelectedItems, creditSOFooterObj, multiPractitionerList, practitionerList } = useSelector(
-    (state) => state.CreditServiceOrderSlice
-  );
-  const { fetchObj, serviceOrderStatus, unallocatedPaymentList, singleServiceOrderObj, soPatient } = useSelector(
+  const { creditSelectedItems, creditSOFooterObj, multiPractitionerList, practitionerList, singleCreditSOObj } =
+    useSelector((state) => state.CreditServiceOrderSlice);
+  const { fetchObj, serviceOrderStatus, unallocatedPaymentList, soPatient } = useSelector(
     (state) => state?.ServiceOrderSlice
   );
   const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
@@ -523,26 +521,20 @@ const CreditServiceOrderMain = () => {
     if (fetchRef.current) return;
     fetchRef.current = true;
     if (id && viewOnly) {
-      console.log('hello singleServiceOrderObj')
       handleStateApi(id);
     }
-    if ((id || singleServiceOrderObj?.id) && !viewOnly) {
-      console.log('hello ')
-      handleDraftSingleApi(id || singleServiceOrderObj?.id);
+    if ((id || singleCreditSOObj?.id) && !viewOnly) {
+      handleDraftSingleApi(id || singleCreditSOObj?.id);
     }
     setValue('order_type', 'Sales');
   }, []);
 
   const handleSelectedItems = () => {
     var billArr = [];
-    // var Apptdate = new Date(singleServiceOrderObj?.appt_class_information?.appointment_date) > new Date('2012-01-01');
-    var Apptdate = new Date() > new Date('2012-01-01');
     creditSelectedItems?.map((i) => {
       var servicePkgObj = {
-        // id: singleServiceOrderObj?.status === 'Amend' ? i?.service_package_id : i?.id,
-        id: i?.id,
+        id: singleCreditSOObj?.status === 'Amend' ? i?.service_package_id : i?.id,
         code: i?.code,
-        staff_id: i?.staff_id,
         nphies_code: i?.nphies_code,
         other_code: i?.other_code || '',
         service_type: i?.service_type,
@@ -562,26 +554,111 @@ const CreditServiceOrderMain = () => {
         tax: i?.tax_information?.precentage || i?.tax || '',
         no_of_session: i?.no_of_session || '',
         quantity: i?.quantity,
+        discount_type: i?.discount_type || '%',
         type: i?.type,
-        approval: i?.approval_status || '',
-        allow_bulk: i?.inventory_setting_information?.allow_bulk || false,
-        ins_credit_vat_exempt: i?.vat_exemption,
+        approval: 'No',
+        allow_bulk: false,
+        ins_credit_vat_exempt: i?.ins_credit_vat_exempt,
+        staff_id: i?.staff_id,
       };
-      var bulkStatus = false;
-      if (id && Apptdate) {
-        if (i?.quantity === i?.appt_qty || i?.quantity <= 1) {
-          bulkStatus = false;
+      if (i?.type === 'Service') {
+        var bulkStatus = false;
+        if (id && singleCreditSOObj?.appt_class_id) {
+          if (i?.quantity === i?.appt_qty || i?.quantity <= 1) {
+            bulkStatus = false;
+          } else {
+            bulkStatus = i?.inventory_setting_information?.allow_bulk || false;
+          }
         } else {
-          bulkStatus = i?.inventory_setting_information?.allow_bulk || false;
+          bulkStatus = true;
         }
+        servicePkgObj.order_item_id = i?.order_item_id;
+        servicePkgObj.service_order_id = i?.service_order_id;
+        servicePkgObj.service_type = i?.service_type;
+        servicePkgObj.allow_bulk = bulkStatus;
+        servicePkgObj.appt_qty = i?.appt_qty || 0;
       } else {
-        bulkStatus = i?.inventory_setting_information?.allow_bulk || false;
+        var pkgPrice = 0;
+        var pkgNetAmt = 0;
+        var pkgGross = 0;
+        var pkgBeforeVat = 0;
+        var pkgDiscAmt = 0;
+        var pkgVatExmpt = 0;
+        var pkgVatAmt = 0;
+        var pkgServices = [];
+        var orderTypeList = i?.services?.map((sI) => {
+          var bStatus = false;
+          if (id && singleCreditSOObj?.appt_class_id) {
+            if (sI?.quantity === sI?.appt_qty || sI?.quantity <= 1) {
+              bStatus = false;
+            } else {
+              bStatus = sI?.inventory_setting_information?.allow_bulk || false;
+            }
+          } else {
+            bStatus = true;
+          }
+          var innerServiceObj = {
+            id: singleCreditSOObj?.status === 'Amend' ? sI?.service_package_id : sI?.id,
+            code: sI?.code,
+            order_item_id: sI?.order_item_id,
+            service_order_id: sI?.service_order_id,
+            nphies_code: sI?.nphies_code,
+            other_code: sI?.other_code || '',
+            service_type: sI?.service_type,
+            english_description: sI?.english_description,
+            arabic_description: sI?.arabic_description,
+            classification: sI?.classification_information?.name || sI?.classification,
+            sub_classification: sI?.sub_classification_information?.name || sI?.sub_classification,
+            price: sI?.price,
+            gross_amount: sI?.gross_amount,
+            discount: sI?.discount,
+            discount_amount: sI?.discount_amount,
+            before_vat: sI?.before_vat,
+            vat: sI?.vat_amount,
+            vat_exemption: sI?.vat_exemption,
+            net_amount: sI?.net_amount,
+            service_duration: sI?.service_duration,
+            tax: sI?.tax_information?.precentage || sI?.tax,
+            no_of_session: sI?.no_of_session || '',
+            quantity: sI?.quantity,
+            type: sI?.type,
+            approval: 'No',
+            allow_bulk: bStatus,
+            service_type: sI?.service_type,
+            appt_qty: sI?.appt_qty || 0,
+            discount_type: sI?.discount_type || '%',
+            ins_credit_vat_exempt: i?.ins_credit_vat_exempt,
+            staff_id: i?.staff_id,
+          };
+
+          pkgServices.push(innerServiceObj);
+
+          pkgPrice += sI?.price;
+          pkgNetAmt += sI?.net_amount;
+          pkgGross += sI?.gross_amount;
+          pkgBeforeVat += sI?.before_vat;
+          pkgDiscAmt += sI?.discount_amount;
+          pkgVatExmpt += sI?.vat_exemption;
+          pkgVatAmt += sI?.vat;
+
+          return sI?.service_type;
+        });
+        const uniqueArray = [...new Set(orderTypeList)];
+        servicePkgObj.id = singleCreditSOObj?.status === 'Amend' ? i?.package_id : i?.id;
+        servicePkgObj.order_package_id = i?.order_package_id;
+        servicePkgObj.service_order_id = i?.service_order_id;
+        servicePkgObj.price = pkgPrice;
+        servicePkgObj.net_amount = pkgNetAmt;
+        servicePkgObj.gross_amount = pkgGross;
+        servicePkgObj.before_vat = pkgBeforeVat;
+        servicePkgObj.discount_amount = pkgDiscAmt;
+        servicePkgObj.vat_exemption = pkgVatExmpt;
+        servicePkgObj.vat = pkgVatAmt;
+        servicePkgObj.services = pkgServices;
+        servicePkgObj.start_date = i?.start_date || '';
+        servicePkgObj.end_date = i?.end_date || '';
+        servicePkgObj.service_type = uniqueArray?.toString();
       }
-      servicePkgObj.order_item_id = i?.order_item_id;
-      servicePkgObj.service_order_id = i?.service_order_id;
-      servicePkgObj.service_type = i?.service_type;
-      servicePkgObj.allow_bulk = bulkStatus;
-      servicePkgObj.appt_qty = i?.appt_qty || 0;
 
       billArr.push(servicePkgObj);
     });
@@ -592,62 +669,22 @@ const CreditServiceOrderMain = () => {
   };
 
   const handleCreditSO = (type) => {
+    // var isBulkService = null;
     if (creditSelectedItems?.length <= 0) return toast.warn('Please select at least one Item.');
-    var advanceAmt = parseFloat(0) || 0;
-    var netAmt = parseFloat(creditSOFooterObj?.net_amount) || 0;
-    var receiptAmt = parseFloat(watch('receipt_amount')) || 0;
-    var diffAmt = netAmt - receiptAmt;
-    var totalReceived = receiptAmt + advanceAmt;
-    var pendingAmt = netAmt - totalReceived;
-    var paidStatus =
-      totalReceived === 0
-        ? 'Unpaid'
-        : totalReceived < netAmt
-          ? 'Partially Paid'
-          : totalReceived === netAmt
-            ? 'Paid'
-            : '';
-    var modeArr = [];
-
-    // if (type === 'Approved' && singleServiceOrderObj?.appt_class_id && !isCheckedApptQty) {
-    //   isBulkService = insSelectedItems?.find(
+    // commented => waheed sir (select from my package)
+    // if (type === 'Approved' && singleCreditSOObj?.appt_class_id && !isCheckedApptQty) {
+    //   isBulkService = creditSelectedItems?.find(
     //     (i) => i?.inventory_setting_information?.allow_bulk || i?.services?.length > 0
     //   );
     // }
-    // splitPaymentJson?.map((i) => {
-    //   if (!i?.mode_of_payment?.type || !i?.amount || (!i?.trans_id && i?.mode_of_payment?.type !== 'Cash')) {
-    //     isFilled.push(true);
-    //   } else {
-    //     modeArr.push({
-    //       id: i?.id || '',
-    //       payment_mode_id: i?.mode_of_payment?.id,
-    //       payment_method: i?.mode_of_payment?.mode,
-    //       payment_transaction_id: i?.trans_id,
-    //       amount: parseFloat(i?.amount),
-    //     });
-    //   }
-    //   return i.mode_of_payment?.mode;
-    // });
-
-    // else if (diffAmt < advanceAmt) toast.warn('Please adjust your advance amount');
-    // else if (isFilled?.length > 0 && receiptAmt > 0) toast.warn('Payment mode fields should not be empty.');
-    // else if (modeAmtSum > 0 && receiptAmt <= 0) toast.warn('Payment mode amount incorrect.');
-    // else if (modeAmtSum !== receiptAmt && receiptAmt > 0) toast.warn('Payment mode amount incorrect.');
     // else if (isBulkService?.id) {
     //   // setBulkServiceModal(true);
     //   // setCheckedApptQty(true);
     // }
     //  else {
+
     var { billArr, getUniqueOrderArr } = handleSelectedItems();
-    var usedAdvance = [];
-    unallocatedPaymentList?.map((item) => {
-      if (Number(item?.allocate_amount) > 0) {
-        usedAdvance.push({
-          ...item,
-          allocate_amount: parseFloat(item?.allocate_amount),
-        });
-      }
-    });
+
     let staffArr = [];
     practitionerList?.map((i) => {
       staffArr.push({
@@ -658,78 +695,74 @@ const CreditServiceOrderMain = () => {
       });
     });
     const body = {
-      id: id || singleServiceOrderObj?.id,
-      obj: {
-        ins_credit_customer_id: '',
-        cash_invoice_id: singleServiceOrderObj?.cash_so_information?.id || '',
-        patient_id: soPatient?.patient_id?.id,
-        patient_type: 'Credit',
-        practitioners: staffArr,
+      patient_id: soPatient?.patient_id?.id,
+      patient_type: 'Credit',
+      practitioners: staffArr,
+      bill_type: 'Credit',
+      business_unit_id: logedInBUObj?.id,
+      comment: watch('comment') || '',
+      create_date: moment(watch('create_date')).format('DD-MM-YYYY'),
+      delivery_date: moment(watch('delivery_date')).format('DD-MM-YYYY'),
+      create_time: watch('create_time'),
+      allow_bulk: logedInBUObj?.setting?.allow_bulk,
+      gross_amt: creditSOFooterObj?.gross_amount,
+      discount_amt: creditSOFooterObj?.discount_amount,
+      before_vat_amt: creditSOFooterObj?.net_before_vat,
+      vat_amt: creditSOFooterObj?.vat || 0,
+      vat_exempt_amt: creditSOFooterObj?.citizen_vat_exemption,
+      grand_total: creditSOFooterObj?.net_amount,
+      quantity: creditSOFooterObj?.quantity,
+      service_type: getUniqueOrderArr?.toString(),
+      so_type: 'Cash Credit',
+      paid_status: 'Unpaid',
+      pending_total: creditSOFooterObj?.net_amount,
+      paid_total: 0,
+      credit_invoice_id: singleCreditSOObj?.creidt_so_information?.id,
+      so_section: staffArr?.length > 1 ? 'Group' : 'Single',
+      so_information: {
+        net_before_vat: creditSOFooterObj?.net_before_vat,
+        tax: creditSOFooterObj?.vat || 0,
+        citizen_vat_exemption: creditSOFooterObj?.citizen_vat_exemption,
+        net_amount: creditSOFooterObj?.net_amount,
+        credit_applied: 0,
+        receipt_amount: 0,
+        pending_amount: creditSOFooterObj?.net_amount,
 
-        specialty_id: fetchObj?.specialty_id?.id,
-        sub_specialty_id: fetchObj?.sub_specialty_id?.id,
-        staff_id: fetchObj?.staff_id?.id,
-        bill_type: 'Credit',
-        business_unit_id: logedInBUObj?.id,
-        comment: watch('comment') || '',
-        activity_log: '',
-        create_date: moment(watch('create_date')).format('DD-MM-YYYY'),
-        delivery_date: moment(watch('delivery_date')).format('DD-MM-YYYY'),
-        create_time: watch('create_time'),
-        allow_bulk: logedInBUObj?.setting?.allow_bulk,
-        customer_id: singleServiceOrderObj?.cash_customer?.id || watch('cash_customer')?.id,
-        gross_amt: creditSOFooterObj?.gross_amount,
-        discount_amt: creditSOFooterObj?.discount_amount,
-        before_vat_amt: creditSOFooterObj?.net_before_vat,
-        vat_amt: creditSOFooterObj?.vat || 0,
-        vat_exempt_amt: creditSOFooterObj?.citizen_vat_exemption,
-        grand_total: creditSOFooterObj?.net_amount,
-        quantity: creditSOFooterObj?.quantity,
-        service_type: getUniqueOrderArr?.toString(),
-        so_type: 'Cash Credit',
-        paid_status: paidStatus,
-        pending_total: pendingAmt,
-        paid_total: totalReceived,
-        credit_invoice_id: singleServiceOrderObj?.creidt_so_information?.id,
-        so_section: staffArr?.length > 1 ? 'Group' : 'Single',
-        so_information: {
-          net_before_vat: creditSOFooterObj?.net_before_vat,
-          tax: creditSOFooterObj?.vat || 0,
-          citizen_vat_exemption: creditSOFooterObj?.citizen_vat_exemption,
-          net_amount: creditSOFooterObj?.net_amount,
-          credit_applied: advanceAmt,
-          receipt_amount: receiptAmt,
-          pending_amount: pendingAmt,
-
-          citizen_vat_exemption_insurance_credit_receivable: creditSOFooterObj?.vat_exemption_credit_receivable,
-          // ins obj
-          insurance_credit_receivable: creditSOFooterObj?.credit_receivable,
-          vat_on_insurance_credit_receivable: creditSOFooterObj?.vat_on_credit_receivable,
-          net_insurance_credit_receivable: creditSOFooterObj?.net_credit_receivable,
-          coInsurance: selectedPatientCredit?.patient_share,
-          coInsuranceMax: selectedPatientCredit?.maximum_payable,
-          credit_id: selectedPatientCredit?.credit_id,
-
-          policy_id: '',
-          class_id: '',
-          insurance_id: '',
-          credit_by_id: '',
-          credit_company_id: '',
-        },
-        advance_use: usedAdvance,
-        payment_method: modeArr,
-        bill_services: billArr,
-        status: type,
-        cost_center_id: watch('cost_center_id') || '',
-        warehouses_id: watch('warehouses_id') || '',
-        appt_class_id: singleServiceOrderObj?.appt_class_id || '',
-        type: singleServiceOrderObj?.type || '',
+        // credit obj
+        citizen_vat_exemption_insurance_credit_receivable: creditSOFooterObj?.vat_exemption_credit_receivable,
+        insurance_credit_receivable: creditSOFooterObj?.credit_receivable,
+        vat_on_insurance_credit_receivable: creditSOFooterObj?.vat_on_credit_receivable,
+        net_insurance_credit_receivable: creditSOFooterObj?.net_credit_receivable,
+        coInsurance: selectedPatientCredit?.patient_share,
+        coInsuranceMax: selectedPatientCredit?.maximum_payable,
+        credit_id: selectedPatientCredit?.credit_id,
+        policy_id: '',
+        class_id: '',
+        insurance_id: '',
+        credit_by_id: '',
+        credit_company_id: '',
       },
+      advance_use: 0,
+      bill_services: billArr,
     };
     if (id) {
-      console.log('come hrere -->', id);
       setLoading(true);
-      dispatch(CreditUpdateServiceOrder(body))
+      const updateBody = {
+        id: id || singleCreditSOObj?.id,
+        obj: {
+          ...body,
+          status: type,
+          cost_center_id: watch('cost_center_id') || '',
+          warehouses_id: watch('warehouses_id') || '',
+          appt_class_id: singleCreditSOObj?.appt_class_id || '',
+          type: singleCreditSOObj?.type || '',
+          activity_log: [],
+          ins_credit_customer_id: selectedPatientCredit?.id,
+          cash_invoice_id: singleCreditSOObj?.cash_so_information?.id || '',
+          customer_id: singleCreditSOObj?.cash_customer?.id || watch('cash_customer')?.id,
+        },
+      };
+      dispatch(CreditUpdateServiceOrder(updateBody))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
@@ -766,76 +799,11 @@ const CreditServiceOrderMain = () => {
           setLoading(false);
         });
     } else {
-      let staffArr = [];
-      practitionerList?.map((i) => {
-        staffArr.push({
-          staff_id: i?.staff_id?.id,
-          specialty_id: i?.specialty_id?.id,
-          sub_specialty_id: i?.sub_specialty_id?.id,
-          type: i?.staff_type?.value || '',
-        });
-      });
-      const createBody = {
-        patient_id: soPatient?.patient_id?.id,
-        patient_type: 'Credit',
-        practitioners: staffArr,
-        specialty_id: '',
-        chief_complaints: [],
-        diagnosis: [],
-        sub_specialty_id: '',
-        staff_id: '',
-        // so_section: 'Group',
-        so_section: staffArr?.length > 1 ? 'Group' : 'Single',
-        // so_section: '',
-        bill_type: 'Credit',
-        cash_invoice_id: singleServiceOrderObj?.cash_so_information?.id || '',
-        business_unit_id: logedInBUObj?.id,
-        comment: watch('comment') || '',
-        // delivery_date: moment(new Date()).format('DD-MM-YYYY'),
-        delivery_date: moment(watch('delivery_date')).format('DD-MM-YYYY'),
-        create_date: moment(watch('create_date')).format('DD-MM-YYYY'),
-        create_time: watch('create_time'),
-        allow_bulk: true,
-        gross_amt: creditSOFooterObj?.gross_amount || 0,
-        discount_amt: creditSOFooterObj?.discount_amount || 0,
-        before_vat_amt: creditSOFooterObj?.net_before_vat || 0,
-        vat_amt: creditSOFooterObj?.tax || 0,
-        vat_exempt_amt: creditSOFooterObj?.citizen_vat_exemption || 0,
-        grand_total: creditSOFooterObj?.net_amount,
-        quantity: creditSOFooterObj?.quantity,
-        service_type: getUniqueOrderArr?.toString(),
-        so_type: 'Cash Credit',
-        paid_status: paidStatus,
-        pending_total: pendingAmt,
-        paid_total: totalReceived,
-        so_information: {
-          net_before_vat: creditSOFooterObj?.net_before_vat,
-          tax: creditSOFooterObj?.tax,
-          citizen_vat_exemption: creditSOFooterObj?.citizen_vat_exemption,
-          net_amount: creditSOFooterObj?.net_amount,
-          credit_applied: advanceAmt,
-          receipt_amount: receiptAmt,
-          pending_amount: pendingAmt,
-          citizen_vat_exemption_insurance_credit_receivable: creditSOFooterObj?.vat_exemption_credit_receivable,
-          // credit obj
-          insurance_credit_receivable: creditSOFooterObj?.credit_receivable,
-          vat_on_insurance_credit_receivable: creditSOFooterObj?.vat_on_credit_receivable,
-          net_insurance_credit_receivable: creditSOFooterObj?.net_credit_receivable,
-          coInsurance: selectedPatientCredit?.patient_share,
-          coInsuranceMax: selectedPatientCredit?.maximum_payable,
-          credit_id: selectedPatientCredit?.credit_id,
-          insurance_id: '',
-          policy_id: '',
-          class_id: '',
-          credit_by_id: '',
-          credit_company_id: '',
-        },
-        advance_use: usedAdvance,
-        payment_method: modeArr,
-        bill_services: billArr,
-        // is_so: true,
-      };
       setLoading(true);
+      const createBody = {
+        ...body,
+        is_so: true,
+      };
       dispatch(CreateServiceOrder(createBody))
         .unwrap()
         .then(({ data }) => {
@@ -869,7 +837,6 @@ const CreditServiceOrderMain = () => {
         <Grid item xs={12} lg={6}>
           <SOPatientDetail setValue={setValue} viewOnly={viewOnly} />
         </Grid>
-
         <Grid item xs={12} lg={6}>
           <CreditCustomerDetails control={control} viewOnly={viewOnly} watch={watch} />
         </Grid>
@@ -884,7 +851,7 @@ const CreditServiceOrderMain = () => {
                 <HeadTitle>{t('Items')}</HeadTitle>
               </TitleWrapper>
             </Grid>
-            <Grid item xs={12} md={3}>
+            {/* <Grid item xs={12} md={3}>
               <MuiTextField
                 name="warehouses_id"
                 label={t('Warehouse')}
@@ -897,9 +864,9 @@ const CreditServiceOrderMain = () => {
                   required: false,
                 }}
               />
-            </Grid>
+            </Grid> */}
             <Grid item xs={12}>
-              <CreditSOAssignedItemsTable tableData={creditSelectedItems} viewOnly={viewOnly} />
+              <CreditSOAssignedItemsTable tableData={creditSelectedItems} />
             </Grid>
             <Grid item xs={12}>
               {!viewOnly && service_order_add_item?.add && (
@@ -916,20 +883,13 @@ const CreditServiceOrderMain = () => {
                 />
               )}
             </Grid>
+            <CreditSOFooterCalc />
           </>
         ) : (
           <Grid item xs={12}>
             <CreditSOMultiPractitioners {...{ multiPractitionerList }} />
           </Grid>
         )}
-
-        <CreditSOFooterCalc
-          viewOnly={viewOnly}
-          handleAdded={handleAdded}
-          control={control}
-          setValue={setValue}
-          watch={watch}
-        />
       </Grid>
 
       {!viewOnly && (
@@ -938,7 +898,7 @@ const CreditServiceOrderMain = () => {
             <MuiSubmitBtn
               variant="contained"
               width="9rem"
-              // disabled={!singleServiceOrderObj?.id}
+              // disabled={!singleCreditSOObj?.id}
               text="save as approve"
               onClick={() => handleCreditSO('Approved')}
             />

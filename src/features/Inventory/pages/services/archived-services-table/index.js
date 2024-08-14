@@ -79,18 +79,18 @@ const ArchivedServices = () => {
       });
   };
 
-  const handlePageChange = useCallback((page) => {
+  const handlePageChange = (page) => {
     body.start_point = page - 1;
     fetchList();
-  }, []);
+  };
 
-  const handlePerRowsChange = useCallback((newPerPage, page) => {
+  const handlePerRowsChange = (newPerPage, page) => {
     page = 0;
     body.start_point = 0;
     body.limit = newPerPage;
     fetchList();
     setRowsPerPage(newPerPage);
-  }, []);
+  };
 
   const filters = (
     <Grid

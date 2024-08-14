@@ -12,8 +12,8 @@ import MuiCheckBox from 'src/components/form/MuiCheckBox';
 
 const CreditCustomerDetails = ({ control, viewOnly, watch }) => {
   const dispatch = useDispatch();
-  const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
-  const { singleServiceOrderObj } = useSelector((state) => state.ServiceOrderSlice);
+  const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
+  const { singleServiceOrderObj } = useSelector((state) => state.CreditServiceOrderSlice);
 
   const amendTo = singleServiceOrderObj?.ahmed_to_information;
   const amendFrom = singleServiceOrderObj?.ahmed_from_information;
@@ -31,7 +31,7 @@ const CreditCustomerDetails = ({ control, viewOnly, watch }) => {
             name="customer_id"
             label={t('Name')}
             disabled={true}
-            inputValue={selectedPatientInsurance?.credit_name}
+            inputValue={selectedPatientCredit?.credit_name || ''}
           />
         </Grid>
         <Grid item xs={12} md={6}>

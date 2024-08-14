@@ -406,8 +406,8 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
           />
         )}
       </Grid>
-      <Grid item xs={12} md={6} lg={8}></Grid>
-      <Grid item xs={12} md={6} lg={4}>
+      <Grid item xs={12} md={6} lg={5} xl={8}></Grid>
+      <Grid item xs={12} md={6} lg={7} xl={4}>
         <ServiceOrderFooter footerCalc={cashSingleFooterCalc(singleServiceOrderObj)} />
       </Grid>
       {!viewOnly && (

@@ -1,19 +1,12 @@
 import React, { useState } from 'react';
 import { Box, Tab, Tabs } from '@mui/material';
 import { TabPanel } from 'src/components/ui/TabPanel';
-import { useSelector } from 'react-redux';
 import { tabBox } from 'src/services/shared/sharedStyle';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
-
 import CreditSOAllServices from './CreditSOAllServices';
 import CreditSoAllPackages from './CreditSoAllPackages';
-// import InsSOAllPackages from './InsSOAllPackages';
 
 const CreditSOSideModal = ({ open, close }) => {
-  const { billAssignServicesList } = useSelector((state) => state.AppointmentSlice);
-
-  // console.log(billAssignServicesList);
-
   const [value, setValue] = useState(0);
 
   const handleChange = (_, newValue) => {

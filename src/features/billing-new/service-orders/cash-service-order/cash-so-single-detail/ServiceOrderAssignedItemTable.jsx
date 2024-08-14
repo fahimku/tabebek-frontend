@@ -8,7 +8,6 @@ import MuiModal from 'src/components/ui/MuiModal';
 import MuiTextField from 'src/components/form/MuiTextField';
 import DataTable from 'react-data-table-component';
 import SettingsIcon from '@mui/icons-material/Settings';
-import { fNumber } from 'src/utils/formatNumber';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
@@ -159,7 +158,7 @@ const InnerPackageServices = ({ selectedItem }) => {
     {
       name: 'Price',
       sortable: false,
-      selector: (row) => fNumber(row?.price) || 0,
+      selector: (row) => row?.price?.toFixed(2) || 0,
     },
     {
       name: 'Qty',
@@ -169,7 +168,7 @@ const InnerPackageServices = ({ selectedItem }) => {
     {
       name: 'Gross',
       sortable: false,
-      selector: (row) => fNumber(row?.gross_amount) || 0,
+      selector: (row) => row?.gross_amount?.toFixed(2) || 0,
     },
     {
       name: 'Discount',
@@ -221,23 +220,23 @@ const InnerPackageServices = ({ selectedItem }) => {
     {
       name: 'VAT(%)',
       sortable: false,
-      selector: (row) => fNumber(row?.tax) || 0,
+      selector: (row) => row?.tax?.toFixed(2) || 0,
     },
     {
       name: 'VAT Amt.',
       sortable: false,
-      selector: (row) => fNumber(row?.vat) || 0,
+      selector: (row) => row?.vat?.toFixed(2) || 0,
     },
     {
       name: 'Citizen VAT Exempt.',
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.vat_exemption) || 0,
+      selector: (row) => row?.vat_exemption?.toFixed(2) || 0,
     },
     {
       name: 'Net Amt.',
       sortable: false,
-      selector: (row) => fNumber(row?.net_amount) || 0,
+      selector: (row) => row?.net_amount?.toFixed(2) || 0,
     },
   ];
   return (
@@ -282,7 +281,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
     singleServiceOrderObj?.status === 'To Bill' ||
     singleServiceOrderObj?.status === 'To Deliver' ||
     singleServiceOrderObj?.status === 'To Deliver and Bill' ||
-    singleServiceOrderObj?.status === 'Complated';
+    singleServiceOrderObj?.status === 'Completed';
 
   const [actionId, setActionId] = useState(null);
   const [isConfirm, setIsConfirm] = useState(false);
@@ -513,7 +512,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
       name: 'Price',
       sortable: false,
       omit: false,
-      selector: (row) => (row?.type === 'Service' ? fNumber(row?.price) : fNumber(row?.gross_amount) || 0),
+      selector: (row) => (row?.type === 'Service' ? row?.price?.toFixed(2) : row?.gross_amount?.toFixed(2) || 0),
       cell: (row, index) => {
         return viewOnly ? (
           row?.price
@@ -568,7 +567,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
       name: 'Gross',
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.gross_amount) || 0,
+      selector: (row) => row?.gross_amount?.toFixed(2) || 0,
     },
     {
       name: 'Discount',
@@ -633,19 +632,19 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
       name: 'VAT Amt.',
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.vat) || 0,
+      selector: (row) => row?.vat?.toFixed(2) || 0,
     },
     {
       name: 'Citizen VAT Exempt.',
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.vat_exemption) || 0,
+      selector: (row) => row?.vat_exemption?.toFixed(2) || 0,
     },
     {
       name: 'Net Amt.',
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.net_amount) || 0,
+      selector: (row) => row?.net_amount?.toFixed(2) || 0,
     },
     {
       name: (
@@ -849,7 +848,6 @@ export default ServiceOrderAssignedItemTable;
 // {
 //   name: 'Disc. Amt.',
 //   sortable: false,
-//   selector: (row) => fNumber(row?.discount_amount) || 0,
 //   cell: (row, index) =>
 //     viewOnly ? (
 //       row?.discount_amount

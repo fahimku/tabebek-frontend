@@ -1,12 +1,13 @@
 import { getGrossAmount } from 'src/constants/helper';
 
-export const invoiceCreditServicesCalc = (arr, c_id, coinsurancePatientShare, coinsuranceMaximum, isDamt) => {
+export const invoiceCreditServicesCalc = (arr, c_id, coinsurancePatientShare, coinsuranceMaximum) => {
   var newArr = [];
   let totalGrossAmount = 0;
   let totalDiscountAmount = 0;
   let totalBeforeVat = 0;
   let totalVatAmount = 0;
   let totalVatExmpt = 0;
+  let totalCreditVatExmpt = 0;
   let totalQty = 0;
 
   let totalPatientShare = 0;
@@ -30,7 +31,7 @@ export const invoiceCreditServicesCalc = (arr, c_id, coinsurancePatientShare, co
 
         var grossAmount = getGrossAmount(qtyValue, grossValue);
         const discAmt = grossAmount * (Number(iDisc) / 100);
-        var sDiscAmt = isDamt ? iDiscAmt : parseFloat(discAmt?.toFixed(6));
+        var sDiscAmt = item?.discount_type === 'AMT' ? iDiscAmt : parseFloat(discAmt?.toFixed(2));
 
         // single price before vat
         var singlePriceBeforeVat = grossAmount - sDiscAmt;
@@ -48,6 +49,7 @@ export const invoiceCreditServicesCalc = (arr, c_id, coinsurancePatientShare, co
           AUTHOR RIZWAN ULLAH:
           condition to pay amount from credit company
           balance and add greater amount(patientExtraValue) to patient balance.
+          coinsuranceMaximum-> here coinsuranceMaximum is credit company pyaable amount
         */
 
         if (coinsuranceMaximum > creditReceivable) {
@@ -61,19 +63,21 @@ export const invoiceCreditServicesCalc = (arr, c_id, coinsurancePatientShare, co
         var allPatientShare = patientShare + patientExtraValue;
 
         const patientVat = (allPatientShare / 100) * taxValue;
-        var vatExmpt = isExempt ? (allPatientShare / 100) * taxValue : 0;
+        var vatExmpt = isExempt ? patientVat : 0;
 
         totalPatientShare += allPatientShare;
         totalPatientVat += patientVat;
         // end patient share
 
         const creditReceivableVat = (creditReceivable / 100) * taxValue;
+        var creditVatExmpt = isExempt ? creditReceivableVat : 0;
 
         totalCreditReceivable += creditReceivable;
         totalCreditReceivableVat += creditReceivableVat;
         // end credit receivable
 
-        const netAmount = singlePriceBeforeVat + creditReceivableVat;
+        const combineVatExmpt = vatExmpt + creditVatExmpt;
+        const netAmount = singlePriceBeforeVat + vatAmount - combineVatExmpt;
         //  + patientVat - vatExmpt
 
         servicePkgObj = {
@@ -85,6 +89,7 @@ export const invoiceCreditServicesCalc = (arr, c_id, coinsurancePatientShare, co
           credit_insurance_share: creditReceivable,
           patient_share: allPatientShare,
           vat_exemption: vatExmpt,
+          ins_credit_vat_exempt: creditVatExmpt,
           before_vat: singlePriceBeforeVat,
         };
 
@@ -93,6 +98,7 @@ export const invoiceCreditServicesCalc = (arr, c_id, coinsurancePatientShare, co
         totalBeforeVat += singlePriceBeforeVat;
         totalVatAmount += vatAmount;
         totalVatExmpt += vatExmpt;
+        totalCreditVatExmpt += creditVatExmpt;
         totalQty += qtyValue;
       }
 
@@ -104,6 +110,7 @@ export const invoiceCreditServicesCalc = (arr, c_id, coinsurancePatientShare, co
         var pkgBeforeVat = 0;
         var pkgDiscAmt = 0;
         var pkgVatExmpt = 0;
+        var pkgCreditVatExmpt = 0;
         var pkgVatAmt = 0;
         var pkgCreditInsShare = 0;
         var pkgPatientShare = 0;
@@ -123,7 +130,7 @@ export const invoiceCreditServicesCalc = (arr, c_id, coinsurancePatientShare, co
 
           var grossAmount = getGrossAmount(newQty, grossValue);
           const discAmt = grossAmount * (Number(iDisc) / 100);
-          var sDiscAmt = isDamt ? iDiscAmt : parseFloat(discAmt?.toFixed(6));
+          var sDiscAmt = sI?.discount_type === 'AMT' ? iDiscAmt : parseFloat(discAmt?.toFixed(2));
 
           // single price before vat
           var singlePriceBeforeVat = grossAmount - sDiscAmt;
@@ -161,12 +168,14 @@ export const invoiceCreditServicesCalc = (arr, c_id, coinsurancePatientShare, co
           // end patient share
 
           const creditReceivableVat = (creditReceivable / 100) * taxValue;
+          var creditVatExmpt = isExempt ? creditReceivableVat : 0;
 
           totalCreditReceivable += creditReceivable;
           totalCreditReceivableVat += creditReceivableVat;
           // end credit receivable
 
-          const netAmount = singlePriceBeforeVat + creditReceivableVat;
+          const combineVatExmpt = vatExmpt + creditVatExmpt;
+          const netAmount = singlePriceBeforeVat + vatAmount - combineVatExmpt;
           //  + patientVat - vatExmpt
 
           var innerServiceObj = {
@@ -179,6 +188,7 @@ export const invoiceCreditServicesCalc = (arr, c_id, coinsurancePatientShare, co
             credit_insurance_share: creditReceivable,
             patient_share: allPatientShare,
             vat_exemption: vatExmpt,
+            ins_credit_vat_exempt: creditVatExmpt,
             before_vat: singlePriceBeforeVat,
           };
           pkgServices.push(innerServiceObj);
@@ -189,6 +199,7 @@ export const invoiceCreditServicesCalc = (arr, c_id, coinsurancePatientShare, co
           pkgBeforeVat += singlePriceBeforeVat;
           pkgDiscAmt += sDiscAmt;
           pkgVatExmpt += vatExmpt;
+          pkgCreditVatExmpt += creditVatExmpt;
           pkgVatAmt += vatAmount;
           pkgCreditInsShare += creditReceivable;
           pkgPatientShare += allPatientShare;
@@ -198,6 +209,7 @@ export const invoiceCreditServicesCalc = (arr, c_id, coinsurancePatientShare, co
           totalBeforeVat += pkgBeforeVat;
           totalVatAmount += pkgVatAmt;
           totalVatExmpt += pkgVatExmpt;
+          totalCreditVatExmpt += pkgCreditVatExmpt;
           totalQty += newQty;
         });
 
@@ -231,6 +243,7 @@ export const invoiceCreditServicesCalc = (arr, c_id, coinsurancePatientShare, co
     totalQty,
 
     totalPatientShare,
+    totalCreditVatExmpt,
     totalPatientVat,
     totalCreditReceivable,
     totalCreditReceivableVat,

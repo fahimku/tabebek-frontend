@@ -272,7 +272,7 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
     singleServiceOrderObj?.status === 'To Bill' ||
     singleServiceOrderObj?.status === 'To Deliver' ||
     singleServiceOrderObj?.status === 'To Deliver and Bill' ||
-    singleServiceOrderObj?.status === 'Complated';
+    singleServiceOrderObj?.status === 'Completed';
 
   useEffect(() => {
     setToggleClearRows(!toggledClearRows);

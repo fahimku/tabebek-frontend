@@ -34,7 +34,6 @@ const CreditSoAllPackages = ({ mainArrIndex }) => {
     },
   });
   const { billAllPackagesList } = useSelector((state) => state.AppointmentSlice);
-  const { fetchObj } = useSelector((state) => state.ServiceOrderSlice);
   const { practitionerList } = useSelector((state) => state.CreditServiceOrderSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);

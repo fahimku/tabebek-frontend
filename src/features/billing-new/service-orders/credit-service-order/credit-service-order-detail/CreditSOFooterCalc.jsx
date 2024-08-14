@@ -2,130 +2,88 @@ import { Grid } from '@mui/material';
 import React from 'react';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useSelector } from 'react-redux';
-import ModesOfPayment from 'src/features/billing-new/components/ModesOfPayment';
-import { fNumber } from 'src/utils/formatNumber';
 
-const CreditSOFooterCalc = ({ viewOnly, handleAdded, control, setValue, watch }) => {
+const CreditSOFooterCalc = () => {
   const { creditSOFooterObj } = useSelector((state) => state.CreditServiceOrderSlice);
 
   return (
     <>
-      <Grid item xs={6}></Grid>
-
-      <Grid item xs={12} md={6} xl={4}>
+      <Grid item xs={12} md={2} lg={5} xl={6}></Grid>
+      <Grid item xs={12} md={5} lg={3.5} xl={3}>
         <Grid container spacing={2}>
-          <Grid item xs={6}>
+          <Grid item xs={12}>
             <MuiTextField
-              label="Co Insurance with VAT"
+              label="Patient Share with VAT"
               disabled={true}
-              inputValue={fNumber(creditSOFooterObj?.co_insurance_with_vat)}
+              inputValue={creditSOFooterObj?.co_insurance_with_vat?.toFixed(2)}
             />
           </Grid>
-          <Grid item xs={6} lg={6}>
-            <MuiTextField label="Gross Amount" disabled={true} inputValue={fNumber(creditSOFooterObj?.gross_amount)} />
-          </Grid>
-          <Grid item xs={6}>
+          <Grid item xs={12}>
             <MuiTextField
               label="Citizen VAT Exemption"
               disabled={true}
-              inputValue={fNumber(creditSOFooterObj?.citizen_vat_exemption)}
+              inputValue={creditSOFooterObj?.citizen_vat_exemption?.toFixed(2)}
             />
           </Grid>
-          <Grid item xs={6} lg={6}>
-            <MuiTextField
-              label="Discount Amount"
-              disabled={true}
-              inputValue={fNumber(creditSOFooterObj?.discount_amount)}
-            />
-          </Grid>
-          <Grid item xs={6}>
+          <Grid item xs={12}>
             <MuiTextField
               label="Credit Receivable"
               disabled={true}
-              inputValue={fNumber(creditSOFooterObj?.credit_receivable)}
+              inputValue={creditSOFooterObj?.credit_receivable?.toFixed(2)}
             />
           </Grid>
-          <Grid item xs={6}>
+          <Grid item xs={12}>
             <MuiTextField
               label="VAT on Credit Receivable"
               disabled={true}
-              inputValue={fNumber(creditSOFooterObj?.vat_on_credit_receivable)}
+              inputValue={creditSOFooterObj?.vat_on_credit_receivable?.toFixed(2)}
             />
           </Grid>
-          <Grid item xs={6}>
+          <Grid item xs={12}>
             <MuiTextField
               label="Citizen VAT Exemption on Credit Receivable"
               disabled={true}
-              inputValue={fNumber(creditSOFooterObj?.citizen_vat_exemption)}
+              inputValue={creditSOFooterObj?.vat_exemption_credit_receivable?.toFixed(2)}
             />
           </Grid>
-          <Grid item xs={6}>
+          <Grid item xs={12}>
             <MuiTextField
               label="Net Credit Receivable"
               disabled={true}
-              inputValue={fNumber(creditSOFooterObj?.net_credit_receivable)}
+              inputValue={creditSOFooterObj?.net_credit_receivable?.toFixed(2)}
             />
           </Grid>
-
-          <Grid item xs={6} lg={6}>
+        </Grid>
+      </Grid>
+      <Grid item xs={12} md={5} lg={3.5} xl={3}>
+        <Grid container spacing={2}>
+          <Grid item xs={12}>
+            <MuiTextField
+              label="Gross Amount"
+              disabled={true}
+              inputValue={creditSOFooterObj?.gross_amount?.toFixed(2)}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <MuiTextField
+              label="Discount Amount"
+              disabled={true}
+              inputValue={creditSOFooterObj?.discount_amount?.toFixed(2)}
+            />
+          </Grid>
+          <Grid item xs={12}>
             <MuiTextField
               label="Total Before VAT"
               disabled={true}
-              inputValue={fNumber(creditSOFooterObj?.net_before_vat)}
+              inputValue={creditSOFooterObj?.net_before_vat?.toFixed(2)}
             />
           </Grid>
-          <Grid item xs={6} lg={6}>
-            <MuiTextField label="Total VAT" disabled={true} inputValue={fNumber(creditSOFooterObj?.tax)} />
+          <Grid item xs={12}>
+            <MuiTextField label="Total VAT" disabled={true} inputValue={creditSOFooterObj?.tax?.toFixed(2)} />
           </Grid>
-          <Grid item xs={6} lg={6}></Grid>
-          <Grid item xs={6} lg={6}>
-            <MuiTextField label="Net Amount" disabled={true} inputValue={fNumber(creditSOFooterObj?.net_amount)} />
+          <Grid item xs={12}>
+            <MuiTextField label="Net Amount" disabled={true} inputValue={creditSOFooterObj?.net_amount?.toFixed(2)} />
           </Grid>
-
-          {/* <Grid item xs={12} lg={6}>
-            <MuiTextField label="Care Points" disabled={true} inputValue="-" />
-          </Grid> */}
-          {/* <Grid item xs={12}>
-            <MuiTextField label="Available Credit" disabled={true} inputValue={fNumber(43)} />
-          </Grid> */}
-          {/* <Grid item xs={12} lg={6}>
-            <MuiTextField
-              name="advance_amount"
-              label="Advance Amount"
-              disabled={true}
-              inputValue="0"
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-
-          <Grid item xs={12} lg={6}>
-            <MuiTextField
-              name="receipt_amount"
-              label="Receipt Amount"
-              type="number"
-              disabled={creditSelectedItems && creditSelectedItems?.length === 0 ? true : viewOnly}
-              inputValue={watch('receipt_amount')}
-              changehandler={(newValue) => {
-                if (newValue <= creditSOFooterObj?.net_amount) {
-                  setValue('receipt_amount', newValue);
-                } else {
-                  setValue('receipt_amount', creditSOFooterObj?.net_amount);
-                }
-                handleAdded();
-              }}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid> */}
-
-          {/* <Grid item xs={12}>
-            <ModesOfPayment tableData={splitPaymentJson} viewOnly={viewOnly} handleAdded={handleAdded} />
-          </Grid> */}
         </Grid>
       </Grid>
     </>
