@@ -53,7 +53,7 @@ const ActiveServices = () => {
         if (data?.success) {
           setTotalRows(data?.total_rows);
           setLoading(false);
-          dispatch(handleActiveSFilter(body));
+          // dispatch(handleActiveSFilter(body));
         }
       });
   };

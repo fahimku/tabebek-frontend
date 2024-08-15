@@ -43,7 +43,7 @@ const Receipts = () => {
       insurance_credit_id: '',
       status: '',
       created_by_id: '',
-      approved_by_id: '',
+      approved_by_id: '',   
     },
   });
   const { receiptsList, receiptCustomersList } = useSelector((state) => state.BillingSlice);
