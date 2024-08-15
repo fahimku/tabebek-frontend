@@ -34,9 +34,9 @@ const ActiveServices = () => {
   const [totalRows, setTotalRows] = useState(0);
   const [subClassificationList, setSubClassificationList] = useState([]);
 
-  var body = {
+  const body = {
     start_point: 0,
-    limit: 10,
+    limit: rowsPerPage || 10,
     type: 'Active',
     search: '',
     classification_id: '',
@@ -47,13 +47,13 @@ const ActiveServices = () => {
 
   const fetchList = () => {
     setLoading(true);
-    dispatch(handleActiveSFilter(body));
     dispatch(GetServices(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
           setTotalRows(data?.total_rows);
           setLoading(false);
+          dispatch(handleActiveSFilter(body));
         }
       });
   };
@@ -83,18 +83,24 @@ const ActiveServices = () => {
       });
   };
 
-  const handlePageChange = (page) => {
-    body.start_point = page - 1;
-    fetchList();
-  };
+  const handlePageChange = useCallback(
+    (page) => {
+      body.start_point = page - 1;
+      fetchList();
+    },
+    []
+  );
 
-  const handlePerRowsChange = (newPerPage, page) => {
-    page = 0;
-    body.start_point = 0;
-    body.limit = newPerPage;
-    fetchList();
-    setRowsPerPage(newPerPage);
-  };
+  const handlePerRowsChange = useCallback(
+    (newPerPage, page) => {
+      // page = 0;
+      body.start_point = 0;
+      body.limit = newPerPage;
+      fetchList();
+      setRowsPerPage(newPerPage);
+    },
+    []
+  );
 
   const filters = (
     <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit((data) => handleFilters(data))}>
