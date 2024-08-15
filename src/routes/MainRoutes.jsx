@@ -340,6 +340,7 @@ import AppointmentGenSettingsMain from 'src/features/tabebek-settings/appointmen
 import ServiceOrderWhatsAppApprovePrint from 'src/features/billing-new/billing-prints/service-order-prints/ServiceOrderWhatsAppApprovePrint';
 import InvoiceWhatsAppCashPrint from 'src/features/billing/blocks/invoicesPrintFormates/InvoiceWhatsAppCashPrint';
 import ReceiptWhatsAppCashPrint from 'src/features/billing/blocks/invoicesPrintFormates/ReceiptWhatsAppCashPrint';
+import LaboratoryDashboard from 'src/features/laboratory/LaboratoryDashboard';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -1016,6 +1017,11 @@ const MainRoutes = () => {
             <Route path="/tabebek-settings/appointments" element={<AppointmentSettingsMain />} />
             <Route path="/tabebek-settings/appointments-settings" element={<AppointmentGenSettingsMain />} />
           </Route>
+
+          {/* laboratory module routes starts over here */}
+          <Route path="/laboratory" element={<LaboratoryDashboard />} />
+          <Route path="/laboratory/lab-test" element={<LaboratoryDashboard />} />
+          {/* laboratory module routes ends over here */}
         </Route>
 
         {/* others */}

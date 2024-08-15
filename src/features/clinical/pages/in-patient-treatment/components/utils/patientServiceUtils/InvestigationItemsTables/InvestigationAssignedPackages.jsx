@@ -27,13 +27,13 @@ const AssignedPackages = ({ isAdded, setIsDraft }) => {
   const [list, setList] = useState([]);
   const [displayData, setDisplayData] = useState([]);
   const [Classff, setClassff] = useState([]);
-  const [subClassff, setSubClassff] = useState([]);
 
   const body = {
     speciality_id: SingleAptClinicObj?.speciality_id,
     gender: SingleAptClinicObj?.gender,
-    sub_speciality_id: SingleAptClinicObj?.sub_speciality_id,
-    practitioner_id: SingleAptClinicObj?.staff_id,
+    sub_specialty_id: [SingleAptClinicObj?.sub_specialty_id],
+    practitioner_id: [SingleAptClinicObj?.staff_id],
+    is_group: false,
   };
 
   useEffect(() => {

@@ -31,11 +31,12 @@ const AssignedServices = ({ isAdded, setIsDraft, setModelData }) => {
   const [Classff, setClassff] = useState([]);
   const [subClassff, setSubClassff] = useState([]);
 
-  console.log('SingleAptClinicObj', SingleAptClinicObj);
+
   const body = {
     speciality_id: SingleAptClinicObj?.speciality_id,
-    sub_speciality_id: [SingleAptClinicObj?.sub_specialty_id],
-    practitioner_id: SingleAptClinicObj?.staff_id,
+    sub_specialty_id: [SingleAptClinicObj?.sub_specialty_id],
+    practitioner_id: [SingleAptClinicObj?.staff_id],
+    is_group: false,
   };
 
   useEffect(() => {
