@@ -31,9 +31,15 @@ const styles = StyleSheet.create({
   titleEng1: {
     color: '#354058',
     fontSize: 10,
-    fontWeight: 500,
+    fontWeight: 700,
     lineHeight: 1,
     marginBottom: 3,
+  },
+
+  secTitle: {
+    marginBottom: 3,
+    color: '#354058',
+    fontSize: 9,
   },
   titleArabic1: {
     color: '#8898B3',
@@ -118,6 +124,51 @@ const styles = StyleSheet.create({
     borderStyle: 'solid',
     borderColor: '#DFE3E8',
   },
+
+  radioOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    margin: 10,
+    margin: 10,
+  },
+  radioButton: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    borderWidth: 1,
+    borderColor: 'black',
+    marginRight: 5,
+    marginTop: -7,
+  },
+  radioButtonSelected: {
+    backgroundColor: 'black',
+  },
+  radioLabel: {
+    fontSize: 12,
+  },
+
+  checkBoxOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    margin: 10,
+    margin: 10,
+  },
+  checkBoxButton: {
+    width: 10,
+    height: 10,
+    // borderRadius: 5,
+    borderWidth: 1,
+    borderColor: 'black',
+    marginRight: 5,
+  },
+  checkBoxButtonSelected: {
+    backgroundColor: 'black',
+  },
+  checkBoxLabel: {
+    fontSize: 12,
+    marginBottom: -10,
+  },
+
   tableInnerRow: {
     flexDirection: 'row',
     marginRight: '5px',
@@ -253,23 +304,72 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
   const RenderQuestion = ({ questItem, qestIndex }) => {
     const showAns =
       questItem?.qType === 'Yes/No (Boolean)' ? (questItem?.questionAns ? 'Yes' : 'No') : questItem?.questionAns;
+    var checkedArr = questItem?.qType === 'Checkboxes' && questItem?.questionAns?.split(',');
     return (
       <>
         <View style={styles.table}>
           <>
-            {questItem?.questionAns && (
-              <View style={styles.tableRow} key={questItem?.id}>
-                <View style={styles.tableCell_2}>
-                  <Text style={styles.subtitle2}>{questItem?.questionTitle || ''}</Text>
-                  {questItem?.questionDescription && (
-                    <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
-                  )}
+            {questItem?.questionAns &&
+              (questItem?.qType === 'Radio Button Group' ? (
+                <>
+                  <View style={styles.tableRow} key={questItem?.id}>
+                    <View style={styles.tableCell_2}>
+                      <Text style={styles.subtitle2}>{questItem?.questionTitle || ''}</Text>
+                      {questItem?.questionDescription && (
+                        <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
+                      )}
+                    </View>
+                    <View style={styles.tableCell_2}>
+                      {questItem?.radioBtnContent?.map((radioItem, index) => {
+                        var isRadioAns = questItem?.questionAns === radioItem?.value;
+                        return (
+                          <View style={styles.radioOption} key={index}>
+                            <View style={[styles.radioButton, isRadioAns && styles.radioButtonSelected]} />
+                            <Text style={(styles.radioLabel, [{ fontWeight: !isRadioAns && 500 }])}>
+                              {radioItem?.value || ''}
+                            </Text>
+                          </View>
+                        );
+                      })}
+                    </View>
+                  </View>
+                </>
+              ) : questItem?.qType === 'Checkboxes' ? (
+                <View style={styles.tableRow} key={questItem?.id}>
+                  <View style={styles.tableCell_2}>
+                    <Text style={styles.subtitle2}>{questItem?.questionTitle || ''}</Text>
+                    {questItem?.questionDescription && (
+                      <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
+                    )}
+                  </View>
+
+                  <View style={styles.tableCell_2}>
+                    {questItem?.checkBoxContent?.map((checkBoxItem, index) => {
+                      var isCheckBoxAns = checkedArr?.find(i=> i ===  checkBoxItem?.value)
+                      return (
+                        <View style={styles.checkBoxOption} key={index}>
+                          <View style={[styles.checkBoxButton, isCheckBoxAns && styles.checkBoxButtonSelected]} />
+                          <Text style={[styles.checkBoxLabel, { fontWeight: !isCheckBoxAns && 500 }]}>
+                            {checkBoxItem?.value || ''}
+                          </Text>
+                        </View>
+                      );
+                    })}
+                  </View>
                 </View>
-                <View style={styles.tableCell_3}>
-                  <Text>{showAns || ''}</Text>
+              ) : (
+                <View style={styles.tableRow} key={questItem?.id}>
+                  <View style={styles.tableCell_2}>
+                    <Text style={styles.subtitle2}>{questItem?.questionTitle || ''}</Text>
+                    {questItem?.questionDescription && (
+                      <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
+                    )}
+                  </View>
+                  <View style={styles.tableCell_3}>
+                    <Text>{showAns || ''}</Text>
+                  </View>
                 </View>
-              </View>
-            )}
+              ))}
             {questItem?.bodyCharts && questItem?.bodyCharts?.length > 0 && (
               <>
                 <Text style={[styles.subtitle2, styles.mtb3]}>Body Charts</Text>
@@ -297,7 +397,7 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
         <View key={secItem?.id}>
           {isFound && (
             <>
-              <Text style={[styles.titleEng1, styles.mb8]}>{`${sIndex + 1}. ${secItem?.sectionTitle}` || '-----'}</Text>
+              <Text style={[styles.secTitle, styles.mb8]}>{`${sIndex + 1}. ${secItem?.sectionTitle}` || '-----'}</Text>
               {secItem?.sectionDescription && <Text style={styles.descStyle}>{secItem?.sectionDescription || ''}</Text>}
             </>
           )}
@@ -361,7 +461,7 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
             <View style={styles.mtb3}>
               <View style={styles.mtb3}>
                 <Text style={styles.titleEng1}>
-                  Specialist / Doctor Name / <Text style={styles.titleArabic1}>اسم الأخصائي / الدكتور</Text>
+                  Doctor Name / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
                 </Text>
                 <Text style={styles.subTitle}>{`${invoice?.staff_information?.name || '-'}`}</Text>
               </View>
@@ -418,7 +518,7 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
             <View key={secItem?.id}>
               {isFound && (
                 <>
-                  <Text style={[styles.titleEng1, styles.mb8]}>
+                  <Text style={[styles.secTitle, styles.mb8]}>
                     {`${sIndex + 1}. ${secItem?.sectionTitle}` || '-----'}
                   </Text>
                   {secItem?.sectionDescription && (
@@ -455,11 +555,11 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                 </View>
                 <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
                   <Text style={styles.subtitle2}>price</Text>
-                  <Text style={styles.titleArabic1}> السعر الواحده</Text>
+                  <Text style={styles.titleArabic1}> سعر الجلسة</Text>
                 </View>
                 <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
                   <Text style={styles.subtitle2}>Gross</Text>
-                  <Text style={styles.titleArabic1}> الإجمالي القيمة</Text>
+                  <Text style={styles.titleArabic1}> القيمة الاجمالية</Text>
                 </View>
 
                 <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
