@@ -367,7 +367,7 @@ export const GetApptType = createAsyncThunk('apptAddUpdate/GetApptType', async (
     });
 
   return result;
-});
+});   
 
 export const GetApptServiceType = createAsyncThunk('apptAddUpdate/GetApptServiceType', async () => {
   const body = {
