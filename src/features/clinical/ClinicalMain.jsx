@@ -137,7 +137,7 @@ const ClinicalMain = () => {
   useEffect(() => {
     if (dataFetchedRef.current) return;
     dataFetchedRef.current = true;
-    dispatch(GetApptStatus());
+    dispatch(GetApptStatus('Clinical'));
     dispatch(GetAptClinic(body));
   }, []);
 
@@ -394,7 +394,7 @@ const ClinicalMain = () => {
                         <TableCell>{item?.patient_information?.gender}</TableCell>
                         <TableCell>{ageCalculator(item?.patient_information?.date_of_birth)?.age?.years}</TableCell>
                         <TableCell>{isInvoiceType(item?.patient_type)}</TableCell>
-                        <TableCell>{item?.service_type}</TableCell>
+                        <TableCell>{item?.service_type_information?.name || ''}</TableCell>
 
                         <TableCell>{fTimeString(item?.appointment_time)}</TableCell>
                         <TableCell>{item?.duration}</TableCell>

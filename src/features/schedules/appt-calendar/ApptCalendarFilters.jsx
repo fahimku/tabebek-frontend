@@ -208,7 +208,7 @@ const ApptCalendarFilters = () => {
   };
 
   const handleApptStatusOpen = () => {
-    dispatch(GetApptStatus())
+    dispatch(GetApptStatus('Appointment Calendar Filter'))
       ?.unwrap()
       .then(({ data }) => {
         setApptStatusList([{ id: 0, name: 'All' }, ...data?.data]);

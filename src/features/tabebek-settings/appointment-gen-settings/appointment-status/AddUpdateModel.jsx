@@ -31,7 +31,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
   useEffect(() => {
     if (updateData) {
       setValue('name', updateData.name || '');
-      setValue('status', updateData.status || '');
+      setValue('status', !updateData.status || '');
       setValue('is_cancelled', updateData.is_cancelled);
       setValue('no_edit', updateData.no_edit);
       setValue('module', updateData?.module && updateData?.module.length > 0 ? updateData.module.split(',') : []);
@@ -45,7 +45,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       name: data?.name,
       colour: data?.color,
       font_colour: data?.font_colour,
-      status: data?.status,
+      status: !data?.status,
       no_edit: data?.no_edit,
       is_cancelled: data?.is_cancelled,
       module: data?.module.toString(),
@@ -100,7 +100,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
             limitTags={1}
             size="small"
             disableCloseOnSelect
-            options={['Clinical', 'Create Appointment', 'Update Appointment', 'Bulk Appointment', 'Class Appointment']}
+            options={statusModuleList}
             value={watch('module') || []}
             onChange={(_, newValue) => setValue('module', newValue)}
             isOptionEqualToValue={(option, value) => option === value}
@@ -182,3 +182,17 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
 };
 
 export default AddUpdateModel;
+
+const statusModuleList = [
+  'Create Appointment',
+  'Update Appointment',
+  'Appointment Calendar Filter',
+  'Appointment Listing',
+  'Class Appointment',
+  'Bulk Appointment',
+  'Clinical',
+  'Appointment Listing in Patient',
+  'All Appointments Report',
+  'Appointment Analytics',
+  'Appointment Daily Report',
+];

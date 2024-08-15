@@ -44,7 +44,7 @@ const ClassApptDetails = ({ id, close }) => {
             const newObj = data?.data;
             setValue('date', newObj?.appointment_date);
 
-            dispatch(GetApptStatus())
+            dispatch(GetApptStatus('Class Appointment'))
               ?.unwrap()
               .then(({ data }) => {
                 var selected = data?.data?.find((i) => i?.id === newObj?.appointment_status);
@@ -122,7 +122,7 @@ const ClassApptDetails = ({ id, close }) => {
         time: classApptObj?.end_time?.slice(0, 5),
         status: false,
       });
-      dispatch(GetApptStatus())
+      dispatch(GetApptStatus('Class Appointment'))
         ?.unwrap()
         .then(({ data }) => {
           var selected = data?.data?.find((i) => i?.id === classApptObj?.appointment_status);

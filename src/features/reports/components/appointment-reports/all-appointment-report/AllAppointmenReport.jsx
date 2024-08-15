@@ -116,7 +116,7 @@ const AllAppointmenReport = () => {
   };
 
   useEffect(() => {
-    dispatch(GetApptStatus());
+    dispatch(GetApptStatus('All Appointments Report'));
     dispatch(getCreatedApprovedList({ type: '', module: 'appointment' }))
       .unwrap()
       .then(({ data }) => {

@@ -138,7 +138,7 @@ const AddUpdateAppt = () => {
               var selected = data?.data?.find((i) => i?.id === newObj?.appointment_type);
               setValue('appointment_type', selected || null);
             });
-          dispatch(GetApptStatus())
+          dispatch(GetApptStatus('Update Appointment'))
             ?.unwrap()
             .then(({ data }) => {
               var selected = data?.data?.find((i) => i?.id === newObj?.appointment_status);
@@ -234,7 +234,7 @@ const AddUpdateAppt = () => {
       .then(({ data }) => {
         setValue('appointment_type', data?.data[0] || null);
       });
-    dispatch(GetApptStatus())
+    dispatch(GetApptStatus('Create Appointment'))
       ?.unwrap()
       .then(({ data }) => {
         setValue('appointment_status', data?.data[0] || null);

@@ -133,7 +133,7 @@ const AppointmenDailyReport = () => {
   };
 
   useEffect(() => {
-    dispatch(GetApptStatus());
+    dispatch(GetApptStatus('Appointment Daily Report'));
     dispatch(getCreatedApprovedList({ type: '', module: 'appointment' }))
       .unwrap()
       .then(({ data }) => {

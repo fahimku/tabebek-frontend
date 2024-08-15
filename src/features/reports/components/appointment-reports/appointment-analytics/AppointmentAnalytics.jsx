@@ -190,7 +190,7 @@ const AppointmentAnalytics = () => {
 
   useEffect(() => {
     dispatch(GetApptServiceType());
-    dispatch(GetApptStatus());
+    dispatch(GetApptStatus('Appointment Analytics'));
     if (userData?.id) {
       setLoading(true);
       dispatch(GetReportBUApi(userData?.id))

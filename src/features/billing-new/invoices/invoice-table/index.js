@@ -219,8 +219,8 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       name: 'Practitioner',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.staff_information?.name} />,
-      selector: (row) => <CustomTableCell value={row?.staff_information?.name} />,
+      cell: (row) => <CustomTableCell value={row?.practitioners?.map((i) => i?.staff_information?.name || '')} />,
+      selector: (row) => <CustomTableCell value={row?.practitioners?.map((i) => i?.staff_information?.name || '')} />,
     },
     {
       name: 'Customer',
@@ -295,7 +295,7 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
           </IconButton>
         </>
       ),
-        cell: (row) => <InvoiceTableActionNew size="small" row={row} />,
+      cell: (row) => <InvoiceTableActionNew size="small" row={row} />,
       allowOverflow: true,
       button: true,
     },
