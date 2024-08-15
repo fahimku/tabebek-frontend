@@ -15,6 +15,8 @@ import ServicesAndPackagesTable from './ServicesAndPackagesTable';
 import { useLocation, useRouteError } from 'react-router-dom';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { removeTreatmentSelectedServicesAndPackages } from 'src/features/clinical/config/ClinicalSlice';
+import { CalendarSpStaff, CalendarStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
+import moment from 'moment';
 
 const AddUpdateTreatmentServices = ({
   handleSubmit,
@@ -68,15 +70,40 @@ const AddUpdateTreatmentServices = ({
   }, [watch('staff_id')]);
 
   const handleSpOpen = () => {
-    const body = {
-      user_id: userData?.id,
-      business_unit_id: userData?.default_login_business_unit_id,
-    };
-    dispatch(GetClassSpeciality(body))
+    // const body = {
+    //   user_id: userData?.id,
+    //   business_unit_id: userData?.default_login_business_unit_id,
+    // };
+    // dispatch(GetClassSpeciality(body))
+    //   .unwrap()
+    //   .then(({ data }) => {
+    //     if (data?.success) {
+    //       setSpList(data?.data);
+    //     }
+    //   });
+
+    dispatch(CalendarStaff())
       .unwrap()
       .then(({ data }) => {
-        if (data?.success) {
-          setSpList(data?.data);
+        if (data.success) {
+          setDocList(data.data);
+          // const index = data?.data?.findIndex((i) => i?.id === singleBulkData?.staff_information?.id);
+          setValue('staff_id', data?.data[0] || '');
+          dispatch(
+            CalendarSpStaff({
+              date: watch('date') ? moment(watch('date')).format('DD-MM-YYYY') : moment().format('DD-MM-YYYY'),
+              practitioner_id: data?.data[0]?.id,
+              allow_multiple_appointments: data?.data[0]?.allow_multiple_appointments,
+            })
+          )
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                setSpList(data?.data);
+                setValue('speciality_id', data?.data[0] || '');
+                setValue('sub_speciality_id', data?.data[0]?.sub_specialities[0] || '');
+              }
+            });
         }
       });
   };
@@ -111,6 +138,56 @@ const AddUpdateTreatmentServices = ({
           <Grid container spacing={2} marginTop>
             <Grid item xs={12} sm={6}>
               <MuiAutoComplete
+                name="staff_id"
+                label={t('Practitioner')}
+                getOptionLabel={(option) => option.name || ''}
+                isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                disableClearable={true}
+                changehandler={(newValue) => {
+                  dispatch(
+                    CalendarSpStaff({
+                      date: watch('date') ? moment(watch('date')).format('DD-MM-YYYY') : moment().format('DD-MM-YYYY'),
+                      practitioner_id: newValue?.id,
+                      allow_multiple_appointments: newValue?.allow_multiple_appointments,
+                    })
+                  )
+                    .unwrap()
+                    .then(({ data, success }) => {
+                      if (success) setValue('speciality_id', data.data[0] || '');
+                    });
+                }}
+                list={docList || []}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+
+            <Grid item xs={12} sm={6}>
+              <MuiAutoComplete
+                name="speciality_id"
+                label={t('Speciality')}
+                disabled={!watch('staff_id')}
+                disableClearable={true}
+                list={spList || []}
+                isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                getOptionLabel={(option) => option?.speciality_name || ''}
+                // changehandler={(newValue) => {
+                //   dispatch(
+                //     handleTableChange({
+                //       check: 'removeAll',
+                //     })
+                //   );
+                // }}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            {/* <Grid item xs={12} sm={6}>
+              <MuiAutoComplete
                 name="speciality_id"
                 label={t('Speciality')}
                 isRequired={true}
@@ -125,8 +202,8 @@ const AddUpdateTreatmentServices = ({
                   required: true,
                 }}
               />
-            </Grid>
-            <Grid item xs={12} sm={6}>
+            </Grid> */}
+            {/* <Grid item xs={12} sm={6}>
               <MuiAutoComplete
                 name="sub_speciality_id"
                 isRequired={true}
@@ -141,8 +218,8 @@ const AddUpdateTreatmentServices = ({
                   required: true,
                 }}
               />
-            </Grid>
-            <Grid item xs={12}>
+            </Grid> */}
+            {/* <Grid item xs={12}>
               <MuiAutoComplete
                 name="staff_id"
                 label={t('Practitioner')}
@@ -157,7 +234,7 @@ const AddUpdateTreatmentServices = ({
                   required: true,
                 }}
               />
-            </Grid>
+            </Grid> */}
             <Grid item xs={12}>
               <MuiTextField
                 name="note"

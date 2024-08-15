@@ -36,12 +36,20 @@ const AssignedPackages = ({ isAdded }) => {
 
   const [list, setList] = useState([]);
 
+  // const body = {
+  //   specialty_id: SingleAptClinicObj?.specialty_id,
+  //   sub_specialty_id: SingleAptClinicObj?.sub_specialty_id,
+  //   practitioner_id: SingleAptClinicObj?.staff_id,
+  //   unique_id: aptUniqueId,
+  // };
+
   const body = {
     gender: SingleAptClinicObj?.gender || '',
     specialty_id: SingleAptClinicObj?.specialty_id,
-    sub_specialty_id: SingleAptClinicObj?.sub_specialty_id,
-    practitioner_id: SingleAptClinicObj?.staff_id,
+    sub_specialty_id: [SingleAptClinicObj?.sub_specialty_id],
+    practitioner_id: [SingleAptClinicObj?.staff_id],
     unique_id: aptUniqueId,
+    is_group: false,
   };
 
   const fetchList = () => {
