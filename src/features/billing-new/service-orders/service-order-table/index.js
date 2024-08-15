@@ -439,13 +439,7 @@ const SOTableAction = ({ row }) => {
                 setOpenPrint(false);
                 setPrintableObj(null);
               }}
-              child={
-                <ServiceOrderApprovedPrint
-                  printObj={printableObj}
-                  footerTotalObj={footerTotalObj}
-                  printedName={userData?.name}
-                />
-              }
+              child={<ServiceOrderApprovedPrint printObj={printableObj} printedName={userData?.name} />}
             />
           )}
         </>

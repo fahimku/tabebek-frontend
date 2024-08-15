@@ -472,8 +472,9 @@ export const cashSingleFooterCalc = (singleObj) => {
     if (item?.type === 'Service') {
       var singlePrice = parseFloat(item?.net_amount) / parseFloat(item?.quantity);
       // availed amount=> based on appointment invoice qty
-      availed_sess += Number(item?.consume_quantity || 0) - Number(item?.credit_note_qty || 0);
-      availed_amt += availed_sess * singlePrice;
+      const singleAvailAmt = Number(item?.consume_quantity || 0) - Number(item?.credit_note_qty || 0);
+      availed_sess += singleAvailAmt;
+      availed_amt += singleAvailAmt * singlePrice;
       // for patient balance => based on invoice (no link with appointment koi laan dan ni)
       var inv_availed_sess = Number(item?.inv_quantity || 0) - Number(item?.credit_note_qty || 0);
       inv_availed_amt += inv_availed_sess * singlePrice;
@@ -482,8 +483,9 @@ export const cashSingleFooterCalc = (singleObj) => {
         item?.services?.map((innerItem) => {
           var singlePrice = parseFloat(innerItem?.net_amount) / parseFloat(innerItem?.quantity);
           // availed amount=> based on appointment invoice qty
-          availed_sess += Number(innerItem?.consume_quantity || 0) - Number(innerItem?.credit_note_qty || 0);
-          availed_amt += availed_sess * singlePrice || 0;
+          const singleAvailAmt = Number(innerItem?.consume_quantity || 0) - Number(innerItem?.credit_note_qty || 0);
+          availed_sess += singleAvailAmt;
+          availed_amt += singleAvailAmt * singlePrice || 0;
           // for patient balance => based on invoice (no link with appointment koi laan dan ni)
           var inv_availed_sess = Number(innerItem?.inv_quantity || 0) - Number(innerItem?.credit_note_qty || 0);
           inv_availed_amt += inv_availed_sess * singlePrice || 0;

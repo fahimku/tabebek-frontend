@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 
-import { Autocomplete, Checkbox, Chip, FormControlLabel, Grid, TextField } from '@mui/material';
+import { Autocomplete, Checkbox, Chip, FormControlLabel, FormGroup, Grid, TextField } from '@mui/material';
 import { TwitterPicker } from 'react-color';
 
 import { useForm } from 'react-hook-form';
@@ -137,35 +137,33 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
             }}
           />
         </Grid>
-        <Grid item xs={12}>
-          <MuiCheckBox
-            name="status"
-            label={t('In-Active ?')}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <MuiCheckBox
-            name="no_edit"
-            label={t('No Edit ?')}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <MuiCheckBox
-            name="is_cancelled"
-            label={t('Is-Cancelled ?')}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
+        <Grid item xs={12} lg={3}>
+          <FormGroup>
+            <MuiCheckBox
+              name="status"
+              label={t('In-Active ?')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+            <MuiCheckBox
+              name="no_edit"
+              label={t('No Edit ?')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />{' '}
+            <MuiCheckBox
+              name="is_cancelled"
+              label={t('Is-Cancelled ?')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </FormGroup>
         </Grid>
         <Grid item xs={12} textAlign="right">
           <MuiSubmitBtn

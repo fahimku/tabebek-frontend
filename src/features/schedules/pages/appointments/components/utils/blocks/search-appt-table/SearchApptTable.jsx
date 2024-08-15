@@ -17,7 +17,7 @@ import {
   Typography,
 } from '@mui/material';
 import SettingsIcon from '@mui/icons-material/Settings';
-import { checkAptColor, statusArr } from 'src/features/clinical/ClinicalMain';
+import { statusArr } from 'src/features/clinical/ClinicalMain';
 import MuiSelect from 'src/components/form/MuiSelect';
 import { AppointmentStatus, MultiApptStatus, printPatientAppointment } from '../../../../config/AppointmentApi';
 import ServicesDetailsTable from '../appt-list-view/ServicesDetailsTable';
@@ -60,7 +60,6 @@ const TableApptStatus = ({ selectedItem, index }) => {
     selectedItem?.appt_status_information?.name === 'Completed';
 
   const handleStatus = (item) => {
-    console.log(item);
     setShow1(null);
     const body1 = {
       id: selectedItem?.id,
@@ -99,7 +98,7 @@ const TableApptStatus = ({ selectedItem, index }) => {
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          // width: '100%',
+          width: '10rem',
           height: '27px',
           fontSize: '11px',
           textTransform: 'capitalize',
@@ -120,12 +119,12 @@ const TableApptStatus = ({ selectedItem, index }) => {
       >
         {selectedItem?.appt_status_information?.name}
       </Button>
-      <DropDown control={show1} ddWidth="6rem" setcontrol={setShow1} mtop="1.7rem">
+      <DropDown control={show1} ddWidth="10rem" setcontrol={setShow1} mtop="1.7rem">
         {apptStatusList?.map((item) => (
           <MenuItem
             sx={{
               fontSize: '14px !important',
-              width: '6rem',
+              width: '10rem',
               color:
                 selectedItem?.appointment_status === item?.id
                   ? selectedItem?.appt_status_information?.font_colour
@@ -223,10 +222,17 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
   const ShowSvrc = ({ row }) => {
     const grandAmt = row?.so_receipt_information?.net_amount;
 
-    var receiptAmt = row?.so_receipt_information?.receipt_amount + row?.inv_receipt_information?.receipt_amount;
-    var paidAmt = row?.so_receipt_information?.credit_applied + row?.inv_receipt_information?.credit_applied;
+    var receiptAmt =
+      (row?.so_receipt_information?.receipt_amount || 0) + (row?.inv_receipt_information?.receipt_amount || 0);
+    var paidAmt =
+      (row?.so_receipt_information?.credit_applied || 0) + (row?.inv_receipt_information?.credit_applied || 0);
 
     var sumTotal = paidAmt + receiptAmt;
+    // console.log({
+    //   sumTotal,
+    //   paidAmt,
+    //   receiptAmt,
+    // });
 
     var newStatus =
       sumTotal === 0 ? 'Unpaid' : sumTotal < grandAmt ? 'Partially Paid' : sumTotal >= grandAmt ? 'Paid' : '';
@@ -547,10 +553,10 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
           start_date: getDateFormate(searchApptFilterObj.start_date) || null,
           end_date: getDateFormate(searchApptFilterObj.end_date) || null,
           patient_id: watch('patient_id')?.id || '',
-          appointment_status: watch('appointment_status') || '',
+          appointment_status: watch('appointment_status') === 'All' ? '' : watch('appointment_status') || '',
           sub_speciality_id: [],
           bill_type: '',
-          appointment_id: '',
+          appointment_id: selectedRows?.map((i) => i?.id),
         })
       )
         .unwrap()
@@ -655,6 +661,8 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
         onSelectedRowsChange={handleRowSelected}
         clearSelectedRows={toggledClearRows}
         customStyles={customStyles}
+        highlightOnHover
+        pointerOnHover
         expandableRows
         expandableRowDisabled={(row) => (row.services?.length > 0 ? false : true)}
         expandableRowsComponent={ExpandedComponent}

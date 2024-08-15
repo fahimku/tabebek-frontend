@@ -183,7 +183,7 @@ export default function CashPrint({ invoice }) {
             <Text style={[styles.titleEng, { marginTop: -5 }]}>Patient Details:</Text>
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Name / <Text style={styles.titleArabic1}>الاسم </Text>
+                Patient Name / <Text style={styles.titleArabic1}>الاسم </Text>
               </Text>
               <Text
                 style={styles.titleArabic1}
