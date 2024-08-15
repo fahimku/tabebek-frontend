@@ -1,6 +1,6 @@
 import React from 'react';
 import { useState } from 'react';
-import { Box, Grid, List, ListItem, ListItemButton, ListItemIcon, ListItemText } from '@mui/material';
+import { Box, Grid, List, ListItem, ListItemButton, ListItemIcon, ListItemText, useMediaQuery } from '@mui/material';
 import { t } from 'i18next';
 import SignLanguageIcon from '@mui/icons-material/SignLanguage';
 import RoomPreferencesIcon from '@mui/icons-material/RoomPreferences';
@@ -19,6 +19,7 @@ import ResponsiveLayout from 'src/components/ui/SubModuleLayout/ResponsiveLayout
 import AppointmentStatusMain from './appointment-status';
 import ServiceTypeMain from './service-type';
 import AppointmentTypeMain from './appointment-type';
+import SubModuleResMenu from 'src/components/ui/SubModuleLayout/SubModuleResMenu';
 
 const MenuList = [
   {
@@ -33,40 +34,11 @@ const MenuList = [
   },
 ];
 
-const ApptMenu = ({ active, handleClick, isSideBar }) => {
-  return (
-    <List>
-      {MenuList?.map((item) => (
-        <ListItem disablePadding key={item?.id}>
-          {isSideBar ? (
-            <ListSideBarStyle selected={item?.id === active} onClick={() => handleClick(item?.id)}>
-              <ListItemIcon>{item?.icon}</ListItemIcon>
-              <ListItemText primary={item?.name} />
-            </ListSideBarStyle>
-          ) : (
-            <ListSimpleStyle selected={item?.id === active} onClick={() => handleClick(item?.id)}>
-              <ListItemIcon>{item?.icon}</ListItemIcon>
-              <ListItemText primary={item?.name} />
-            </ListSimpleStyle>
-          )}
-        </ListItem>
-      ))}
-    </List>
-  );
-};
-
 const AppointmentGenSettingsMain = () => {
-  const dispatch = useDispatch();
-  const { hash } = useLocation();
-  // console.log(hash);
+  const MQ900 = useMediaQuery('(max-width:900px)');
 
-  const [active, setActive] = useState('#confirmation');
   const [tabIndex, setTabIndex] = useState(0);
 
-  const handleClick = (newValue) => {
-    setActive(newValue);
-    dispatch(handleApptFormType(''));
-  };
   const tabs = [
     {
       label: 'Appointment Status',
@@ -97,9 +69,10 @@ const AppointmentGenSettingsMain = () => {
         <HeadTitle>
           <GoBack to="/tabebek-settings" />
           Appointment General Settings
+          <Box ml={'auto'}>{MQ900 && <SubModuleResMenu {...{ tabs, tabIndex, setTabIndex }} />}</Box>
         </HeadTitle>
       </TitleWrapper>
-      <ResponsiveLayout {...{ tabs, tabIndex, setTabIndex }} />
+      <ResponsiveLayout {...{ tabs, tabIndex, setTabIndex, isHideLeftBar: MQ900 }} />
     </>
   );
 };

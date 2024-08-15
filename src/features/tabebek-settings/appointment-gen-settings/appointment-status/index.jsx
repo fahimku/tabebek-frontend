@@ -66,7 +66,6 @@ const AppointmentStatusMain = ({ setIsDraft }) => {
   const [open, setOpen] = useState(false);
   const [openClmn, setOpenClmn] = useState(false);
   const [clmn, setClmn] = useState(0);
-  
 
   const fetchList = () => {
     dispatch(
@@ -309,7 +308,9 @@ const AppointmentStatusMain = ({ setIsDraft }) => {
                                           border: '0.0625rem solid rgb(231, 231, 231)',
                                         }}
                                       >
-                                        {row.name}
+                                        <Box className="styledLink" onClick={() => handleEdit(row?.id)}>
+                                          {row.name}
+                                        </Box>
                                       </TableCell>
                                     )}
                                     {isShowColumn('color') && (

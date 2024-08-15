@@ -15,6 +15,7 @@ import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import PrintIcon from '@mui/icons-material/Print';
 import SendIcon from '@mui/icons-material/Send';
 import PrintComponent from 'src/components/ui/PrintComponent';
+import { handlePaymentReset } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 SendIcon;
 
 const ReceiptTableAction = ({ row, fetchList }) => {
@@ -53,18 +54,57 @@ const ReceiptTableAction = ({ row, fetchList }) => {
     }
   };
 
-  const handleView = () => {
-    if (row?.section === 'Service Order') {
-      navigate(`/billing/receipts/service-order-payment/${row?.id}`, {
-        state: {
-          isView: true,
-          id: row?.id,
-        },
-      });
+
+    const handleView = () => {
+    dispatch(handlePaymentReset());
+    if (row?.receipt_status === 'Draft') {
+      if (row?.type === 'Receive' && row?.section === 'Service Order') {
+        navigate(`/billing/receipts/service-order-payment/${row?.id}`, {
+          state: {
+            section: row?.section,
+            type: row?.type,
+          },
+        });
+      } else {
+        navigate(`/billing/receipts/simple-payment/${row?.id}`, {
+          state: {
+            type: row?.type,
+            status: 'Draft',
+          },
+        });
+      }
     } else {
-      navigate(`/billing/receipts/receipt/${row?.id}`);
+      if (row?.type === 'Receive' && row?.section === 'Service Order') {
+        navigate(`/billing/receipts/service-order-payment/${row?.id}`, {
+          state: {
+            isView: true,
+            section: row?.section,
+            type: row?.type,
+          },
+        });
+      } else {
+        navigate(`/billing/receipts/simple-payment/${row?.id}`, {
+          state: {
+            isView: true,
+            type: row?.type,
+            status: 'Approve',
+          },
+        });
+      }
     }
   };
+  // const handleView = () => {
+  //   if (row?.section === 'Service Order') {
+  //     navigate(`/billing/receipts/service-order-payment/${row?.id}`, {
+  //       state: {
+  //         isView: true,
+  //         id: row?.id,
+  //       },
+  //     });
+  //   } else {
+  //     navigate(`/billing/receipts/receipt/${row?.id}`);
+  //   }
+  // };
 
   const handleAmend = () => {
     navigate(`/billing/receipts/service-order-payment`, {
@@ -81,7 +121,7 @@ const ReceiptTableAction = ({ row, fetchList }) => {
 
   const handleWhatsappLink = () => {
     const pPhone = row?.patient_information?.phone || '966565625980';
-    const printLink = `${window.location.origin}/payment/${row?.id}`;
+    const printLink = `${window.location.origin}/${row?.section === 'Service Order' ? 'service-order-payment' : 'payment'}/${row?.hashId}`;
     window.open(`https://api.whatsapp.com/send?phone=+${pPhone}&text=${encodeURIComponent(printLink)}`);
   };
   return (
@@ -138,14 +178,14 @@ const ReceiptTableAction = ({ row, fetchList }) => {
               </MenuItem>
             </PermissionsGate>
 
-            <MenuItem>
+            <MenuItem onClick={() => handleView()}>
               <ListItemIcon>
                 <RemoveRedEyeIcon fontSize="small" />
               </ListItemIcon>
               <ListItemText> View</ListItemText>
             </MenuItem>
             {row?.receipt_status !== 'Draft' && (
-              <MenuItem disabled onClick={() => handleWhatsappLink()}>
+              <MenuItem onClick={() => handleWhatsappLink()}>
                 <ListItemIcon>
                   <SendIcon fontSize="small" />
                 </ListItemIcon>
@@ -161,7 +201,7 @@ const ReceiptTableAction = ({ row, fetchList }) => {
           onPrintOpen={() => {
             setOpenPrint(false);
           }}
-          child={<ReceiptPrint invoice={printAbleInvoice} />}
+          child={<ReceiptPrint invoice={printAbleInvoice} type={row?.section} />}
         />
       )}
     </>

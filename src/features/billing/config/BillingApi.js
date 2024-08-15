@@ -269,6 +269,17 @@ export const GenerateInvoicePdf = createAsyncThunk('billing/GenerateInvoicePdf',
 
   return result;
 });
+export const GenerateInvoiceWhatsappPdf = createAsyncThunk('billing/GenerateInvoiceWhatsappPdf', async (hashKey) => {
+  let result = await AsyncInstance.get(`inv-print?hashkey=${hashKey}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
 
 // receipts Apis
 
@@ -639,6 +650,28 @@ export const SingleReceipt = createAsyncThunk('billing/SingleReceipt', async (id
 
 export const PrintReceipt = createAsyncThunk('billing/PrintReceipt', async (id) => {
   let result = await AsyncInstance.get(`view-receipt/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+export const SoRecPrint = createAsyncThunk('billing/SoRecPrint', async (id) => {
+  let result = await AsyncInstance.get(`so-rec-print?hashkey=${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+export const RecPrint = createAsyncThunk('billing/RecPrint', async (id) => {
+  let result = await AsyncInstance.get(`rec-print?hashkey=${id}`)
     .then((response) => {
       return response;
     })

@@ -5,7 +5,10 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import PrintComponent from 'src/components/ui/PrintComponent';
 import ServiceOrderApprovedPrint from './ServiceOrderApprovedPrint';
-import { GetApprovedServiceOrderView } from '../../service-orders/config/ServiceOrderApi';
+import {
+  GetApprovedServiceOrderView,
+  GetApprovedServiceOrderWhatsappViewPrint,
+} from '../../service-orders/config/ServiceOrderApi';
 import { handlePrintObjectServiceOrderView, handleSOPatient } from '../../service-orders/config/ServiceOrderSlice';
 import WhatsAppPrint from 'src/components/ui/PrintComponent/WhatsAppPrint';
 import { cashSingleFooterCalc } from '../../service-orders/cash-service-order/cash-so-single-detail';
@@ -24,7 +27,8 @@ const ServiceOrderWhatsAppApprovePrint = () => {
 
   const handleSOView = () => {
     setLoading(true);
-    dispatch(GetApprovedServiceOrderView(id))
+    dispatch(GetApprovedServiceOrderWhatsappViewPrint(id))
+      // dispatch(GetApprovedServiceOrderView(id))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {

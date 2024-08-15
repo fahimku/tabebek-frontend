@@ -5,7 +5,7 @@ import { useDispatch } from 'react-redux';
 import { useParams } from 'react-router-dom';
 
 import WhatsAppPrint from 'src/components/ui/PrintComponent/WhatsAppPrint';
-import { GenerateInvoicePdf } from '../../config/BillingApi';
+import { GenerateInvoicePdf, GenerateInvoiceWhatsappPdf } from '../../config/BillingApi';
 import CashPrint from './CashPrint';
 
 const InvoiceWhatsAppCashPrint = () => {
@@ -22,7 +22,8 @@ const InvoiceWhatsAppCashPrint = () => {
       invoiceid: id,
       apiType: 'print-branch-invoice',
     };
-    dispatch(GenerateInvoicePdf(body))
+    // dispatch(GenerateInvoicePdf(body))
+    dispatch(GenerateInvoiceWhatsappPdf(id))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {

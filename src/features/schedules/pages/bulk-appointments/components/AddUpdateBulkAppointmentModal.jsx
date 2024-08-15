@@ -730,19 +730,22 @@ const AddUpdateBulkAppointmentModal = ({ selectedItem, value }) => {
               }}
             />
           </Grid>
-          <Grid item xs={6} md={3}>
-            <MuiTextField
+          <Grid item xs={12} sx={6} md={3}>
+            <MuiAutoComplete
               name="appointment_status"
-              label={t('appointment status')}
-              disabled={true}
-              inputValue="Scheduled"
-              required={false}
+              label={t('Appointment Status')}
+              isRequired={true}
+              disableClearable={true}
+              list={apptStatusListBulk || []}
+              isOptionEqualToValue={(option, value) => option.name === value.name}
+              getOptionLabel={(option) => option.name || ''}
               control={control}
               rules={{
-                required: false,
+                required: true,
               }}
             />
           </Grid>
+
           <Grid item xs={6} md={3}>
             <MuiTextField
               name="name"
