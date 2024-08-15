@@ -27,7 +27,7 @@ const ActiveServices = () => {
       created_by_id: '',
     },
   });
-
+  
   const [loading, setLoading] = useState(false);
   const [isShowFilter, setIsShowFilter] = useState(true);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -53,7 +53,7 @@ const ActiveServices = () => {
         if (data?.success) {
           setTotalRows(data?.total_rows);
           setLoading(false);
-          dispatch(handleActiveSFilter(body));
+          // dispatch(handleActiveSFilter(body));
         }
       });
   };

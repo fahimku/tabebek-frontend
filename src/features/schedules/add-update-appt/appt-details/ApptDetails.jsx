@@ -86,7 +86,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
     appointment_id: singleApptData?.id || '',
     appointment_date: moment(watch('date')).format('DD-MM-YYYY'),
     patient_id: watch('patient_id')?.id,
-  };
+  };  
 
   const isPatientavailed = () => {
     if (watch('date') && watch('start_time') && watch('patient_id')?.id) {

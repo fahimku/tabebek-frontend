@@ -111,7 +111,7 @@ const AddUpdateAppt = () => {
   const updateApptApi = () => {
     dispatch(ViewSingleAppt(calSlotObj?.id))
       .unwrap()
-      .then(({ data }) => {
+      .then(({ data }) => {   
         if (data?.success) {
           const newObj = data?.data;
           const spData = {
