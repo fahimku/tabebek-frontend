@@ -15,30 +15,42 @@ const ServiceOrderFooter = ({ footerCalc }) => {
     <>
       <Grid container spacing={2}>
         <Grid item xs={12} md={12} lg={6}>
-          <MuiTextField label="Gross Amount" disabled={true} inputValue={footerTotalObj?.gross_amount?.toFixed(2)} />
+          <MuiTextField
+            label="Gross Amount"
+            disabled={true}
+            inputValue={Number(footerTotalObj?.gross_amount)?.toFixed(2)}
+          />
         </Grid>
         <Grid item xs={12} md={12} lg={6}>
           <MuiTextField
             label="Discount Amount"
             disabled={true}
-            inputValue={footerTotalObj?.discount_amount?.toFixed(2)}
+            inputValue={Number(footerTotalObj?.discount_amount)?.toFixed(2)}
           />
         </Grid>
         <Grid item xs={12} md={12} lg={6}>
-          <MuiTextField label="Total Before VAT" disabled={true} inputValue={footerTotalObj?.before_vat?.toFixed(2)} />
+          <MuiTextField
+            label="Total Before VAT"
+            disabled={true}
+            inputValue={Number(footerTotalObj?.before_vat)?.toFixed(2)}
+          />
         </Grid>
         <Grid item xs={12} md={12} lg={6}>
-          <MuiTextField label="Total VAT" disabled={true} inputValue={footerTotalObj?.vat?.toFixed(2)} />
+          <MuiTextField label="Total VAT" disabled={true} inputValue={Number(footerTotalObj?.vat)?.toFixed(2)} />
         </Grid>
         <Grid item xs={12} md={12} lg={6}>
           <MuiTextField
             label="Citizen VAT Exemption"
             disabled={true}
-            inputValue={footerTotalObj?.citizen_vat_exemption?.toFixed(2)}
+            inputValue={Number(footerTotalObj?.citizen_vat_exemption)?.toFixed(2)}
           />
         </Grid>
         <Grid item xs={12} md={12} lg={6}>
-          <MuiTextField label="Net Amount" disabled={true} inputValue={footerTotalObj?.net_amount?.toFixed(2)} />
+          <MuiTextField
+            label="Net Amount"
+            disabled={true}
+            inputValue={Number(footerTotalObj?.net_amount)?.toFixed(2)}
+          />
         </Grid>
 
         {viewOnly && (
@@ -50,13 +62,17 @@ const ServiceOrderFooter = ({ footerCalc }) => {
               <AccordionDetails>
                 <Grid container spacing={2}>
                   <Grid item xs={12}>
-                    <MuiTextField label="Paid Amount" disabled={true} inputValue={footerCalc?.recPaid?.toFixed(2)} />
+                    <MuiTextField
+                      label="Paid Amount"
+                      disabled={true}
+                      inputValue={Number(footerCalc?.recPaid)?.toFixed(2)}
+                    />
                   </Grid>
                   <Grid item xs={12} md={12} lg={6}>
                     <MuiTextField
                       label="Outstanding Amount"
                       disabled={true}
-                      inputValue={footerCalc?.pendingTotal?.toFixed(2)}
+                      inputValue={Number(footerCalc?.pendingTotal)?.toFixed(2)}
                     />
                   </Grid>
                   <Grid item xs={12} md={12} lg={6}>
@@ -66,7 +82,7 @@ const ServiceOrderFooter = ({ footerCalc }) => {
                     <MuiTextField
                       label="Availed Session"
                       disabled={true}
-                      inputValue={footerCalc?.availed_sess?.toFixed(2) || 0}
+                      inputValue={Number(footerCalc?.availed_sess)?.toFixed(2) || 0}
                     />
                   </Grid>
                   <Grid item xs={12} md={12} lg={6}>
@@ -74,7 +90,8 @@ const ServiceOrderFooter = ({ footerCalc }) => {
                       label="Balance Session"
                       disabled={true}
                       inputValue={
-                        (singleServiceOrderObj?.quantity - parseFloat(footerCalc?.availed_sess))?.toFixed(2) || 0
+                        (singleServiceOrderObj?.quantity - parseFloat(Number(footerCalc?.availed_sess)))?.toFixed(2) ||
+                        0
                       }
                     />
                   </Grid>
@@ -82,14 +99,14 @@ const ServiceOrderFooter = ({ footerCalc }) => {
                     <MuiTextField
                       label="Availed Amount"
                       disabled={true}
-                      inputValue={footerCalc?.availed_amt?.toFixed(2)}
+                      inputValue={Number(footerCalc?.availed_amt)?.toFixed(2)}
                     />
                   </Grid>
                   <Grid item xs={12} md={12} lg={6}>
                     <MuiTextField
                       label="Balance Amount"
                       disabled={true}
-                      inputValue={footerCalc?.balance_amt?.toFixed(2)}
+                      inputValue={Number(footerCalc?.balance_amt)?.toFixed(2)}
                     />
                   </Grid>
                 </Grid>

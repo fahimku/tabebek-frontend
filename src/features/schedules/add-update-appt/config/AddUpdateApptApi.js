@@ -340,7 +340,7 @@ export const DeleteApptAttachedItem = createAsyncThunk('apptAddUpdate/DeleteAppt
 export const GetApptStatus = createAsyncThunk('apptAddUpdate/GetApptStatus', async () => {
   const body = {
     section: 'Appointment Status',
-    module: 'Create Appointment,Update Appointment',
+    module: 'Create Appointment',
   };
   let result = await AsyncInstance.post(`appointment-dropdown`, body)
     .then((response) => {
@@ -349,14 +349,14 @@ export const GetApptStatus = createAsyncThunk('apptAddUpdate/GetApptStatus', asy
     .catch((error) => {
       return error.response;
     });
- 
+
   return result;
 });
 
 export const GetApptType = createAsyncThunk('apptAddUpdate/GetApptType', async () => {
   const body = {
     section: 'Appointment Type',
-    module: 'Create Appointment,Update Appointment',
+    module: '',
   };
   let result = await AsyncInstance.post(`appointment-dropdown`, body)
     .then((response) => {
@@ -367,12 +367,12 @@ export const GetApptType = createAsyncThunk('apptAddUpdate/GetApptType', async (
     });
 
   return result;
-});   
+});
 
 export const GetApptServiceType = createAsyncThunk('apptAddUpdate/GetApptServiceType', async () => {
   const body = {
     section: 'Service Type',
-    module: 'Create Appointment,Update Appointment',
+    module: '',
   };
   let result = await AsyncInstance.post(`appointment-dropdown`, body)
     .then((response) => {

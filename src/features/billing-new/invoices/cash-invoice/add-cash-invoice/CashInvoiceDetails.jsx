@@ -89,6 +89,7 @@ const CashInvoiceDetails = () => {
       .then(({ data }) => {
         if (data?.success) {
           const newObj = data?.data;
+          dispatch(handleInvPkgServices({ check: 'calc', c_id: newObj?.patient_information?.country_id }));
 
           var pName = `${newObj?.patient_information?.patient_mrn || ''} ${
             newObj?.patient_information?.first_name || ''
@@ -105,9 +106,6 @@ const CashInvoiceDetails = () => {
           setValue('staff_id', newObj?.practitioners?.map((i) => i?.staff_information?.name)?.toString());
           setValue('business_unit_id', newObj?.business_unit_information || '');
 
-          dispatch(
-            handleInvPkgServices({ check: 'calc', c_id: newObj?.patient_information?.country_id, isDamt: false })
-          );
           const soArr = newObj?.services?.map((i) => i?.service_order_id);
 
           dispatch(
@@ -120,7 +118,9 @@ const CashInvoiceDetails = () => {
             .then(({ data }) => {
               if (data?.success) {
                 var newArr = [];
-                var netAmt = newObj?.cash_so_information?.net_amount?.toFixed(2) || 0;
+                const { footerObj } = cashItemsCalculation(newObj?.services, newObj?.patient_information?.country_id);
+                var netAmt = parseFloat(footerObj?.net_amount) || 0;
+                console.log({ netAmt });
                 data?.data?.map((item) => {
                   const indx = soArr?.findIndex((i) => i === item?.service_order_id);
                   if (indx > -1) {
@@ -167,9 +167,7 @@ const CashInvoiceDetails = () => {
       .then(({ data }) => {
         if (data?.success) {
           const newObj = data?.data;
-          dispatch(
-            handleInvPkgServices({ check: 'calc', c_id: newObj?.patient_information?.country_id, isDamt: false })
-          );
+          dispatch(handleInvPkgServices({ check: 'calc', c_id: newObj?.patient_information?.country_id }));
           var pName = `${newObj?.patient_information?.patient_mrn || ''} ${
             newObj?.patient_information?.first_name || ''
           } ${newObj?.patient_information?.middle_name || ''} ${newObj?.patient_information?.family_name || ''}`;
@@ -196,7 +194,8 @@ const CashInvoiceDetails = () => {
             .then(({ data }) => {
               if (data?.success) {
                 var newArr = [];
-                var netAmt = newObj?.cash_so_information?.net_amount?.toFixed(2) || 0;
+                const { footerObj } = cashItemsCalculation(newObj?.services, newObj?.patient_information?.country_id);
+                var netAmt = parseFloat(footerObj?.net_amount) || 0;
                 data?.data?.map((item) => {
                   const indx = soArr?.findIndex((i) => i === item?.service_order_id);
                   if (indx > -1) {

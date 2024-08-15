@@ -276,7 +276,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { service_order_qty, service_order_discount, service_order_add_item } = roleHasPermissionList;
   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
-
+  console.log(singleServiceOrderObj);
   const isChecked =
     singleServiceOrderObj?.status === 'To Bill' ||
     singleServiceOrderObj?.status === 'To Deliver' ||
@@ -699,7 +699,14 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
   const isStatus = (row) => {
     if (viewOnly) {
       if (row.type === 'Package') {
-        return false;
+        var pkgArr = [];
+        row?.services.map((item) => {
+          if (item?.bulk_status === 'Pending') {
+            pkgArr.push(item.id);
+          }
+        });
+        if (pkgArr?.length > 0) return false;
+        else return true;
       } else {
         if (row?.bulk_status === 'Pending') {
           return false;
@@ -794,7 +801,8 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
           onSelectedRowsChange={handleRowSelected}
           selectableRowDisabled={isSelectedRows}
           clearSelectedRows={toggledClearRows}
-          selectableRows={soPatient?.is_multiple ? false : viewOnly && isChecked}
+          selectableRows={viewOnly && isChecked}
+          // selectableRows={soPatient?.is_multiple ? false : viewOnly && isChecked}
           // selectableRowsVisibleOnly={false}
         />
       </Box>
