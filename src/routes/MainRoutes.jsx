@@ -341,6 +341,7 @@ import ServiceOrderWhatsAppApprovePrint from 'src/features/billing-new/billing-p
 import InvoiceWhatsAppCashPrint from 'src/features/billing/blocks/invoicesPrintFormates/InvoiceWhatsAppCashPrint';
 import ReceiptWhatsAppCashPrint from 'src/features/billing/blocks/invoicesPrintFormates/ReceiptWhatsAppCashPrint';
 import LaboratoryDashboard from 'src/features/laboratory/LaboratoryDashboard';
+import LabTestMain from 'src/features/laboratory/lab-test';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -1020,7 +1021,7 @@ const MainRoutes = () => {
 
           {/* laboratory module routes starts over here */}
           <Route path="/laboratory" element={<LaboratoryDashboard />} />
-          <Route path="/laboratory/lab-test" element={<LaboratoryDashboard />} />
+          <Route path="/laboratory/lab-test" element={<LabTestMain />} />
           {/* laboratory module routes ends over here */}
         </Route>
 
