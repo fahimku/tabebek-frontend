@@ -258,6 +258,7 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
           onChangeRowsPerPage={handlePerRowsChange}
           onChangePage={handlePageChange}
           direction="auto"
+          fixedHeaderScrollHeight="75vh"
           responsive
           subHeaderAlign="right"
           subHeaderWrap
