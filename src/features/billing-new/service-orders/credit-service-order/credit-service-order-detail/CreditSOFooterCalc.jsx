@@ -15,42 +15,42 @@ const CreditSOFooterCalc = () => {
             <MuiTextField
               label="Patient Share with VAT"
               disabled={true}
-              inputValue={creditSOFooterObj?.co_insurance_with_vat?.toFixed(2)}
+              inputValue={Number(creditSOFooterObj?.co_insurance_with_vat)?.toFixed(2)}
             />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
               label="Citizen VAT Exemption"
               disabled={true}
-              inputValue={creditSOFooterObj?.citizen_vat_exemption?.toFixed(2)}
+              inputValue={Number(creditSOFooterObj?.citizen_vat_exemption)?.toFixed(2)}
             />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
               label="Credit Receivable"
               disabled={true}
-              inputValue={creditSOFooterObj?.credit_receivable?.toFixed(2)}
+              inputValue={Number(creditSOFooterObj?.credit_receivable)?.toFixed(2)}
             />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
               label="VAT on Credit Receivable"
               disabled={true}
-              inputValue={creditSOFooterObj?.vat_on_credit_receivable?.toFixed(2)}
+              inputValue={Number(creditSOFooterObj?.vat_on_credit_receivable)?.toFixed(2)}
             />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
               label="Citizen VAT Exemption on Credit Receivable"
               disabled={true}
-              inputValue={creditSOFooterObj?.vat_exemption_credit_receivable?.toFixed(2)}
+              inputValue={Number(creditSOFooterObj?.vat_exemption_credit_receivable)?.toFixed(2)}
             />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
               label="Net Credit Receivable"
               disabled={true}
-              inputValue={creditSOFooterObj?.net_credit_receivable?.toFixed(2)}
+              inputValue={Number(creditSOFooterObj?.net_credit_receivable)?.toFixed(2)}
             />
           </Grid>
         </Grid>
@@ -61,28 +61,32 @@ const CreditSOFooterCalc = () => {
             <MuiTextField
               label="Gross Amount"
               disabled={true}
-              inputValue={creditSOFooterObj?.gross_amount?.toFixed(2)}
+              inputValue={Number(creditSOFooterObj?.gross_amount)?.toFixed(2)}
             />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
               label="Discount Amount"
               disabled={true}
-              inputValue={creditSOFooterObj?.discount_amount?.toFixed(2)}
+              inputValue={Number(creditSOFooterObj?.discount_amount)?.toFixed(2)}
             />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
               label="Total Before VAT"
               disabled={true}
-              inputValue={creditSOFooterObj?.net_before_vat?.toFixed(2)}
+              inputValue={Number(creditSOFooterObj?.net_before_vat)?.toFixed(2)}
             />
           </Grid>
           <Grid item xs={12}>
-            <MuiTextField label="Total VAT" disabled={true} inputValue={creditSOFooterObj?.tax?.toFixed(2)} />
+            <MuiTextField label="Total VAT" disabled={true} inputValue={Number(creditSOFooterObj?.tax)?.toFixed(2)} />
           </Grid>
           <Grid item xs={12}>
-            <MuiTextField label="Net Amount" disabled={true} inputValue={creditSOFooterObj?.net_amount?.toFixed(2)} />
+            <MuiTextField
+              label="Net Amount"
+              disabled={true}
+              inputValue={Number(creditSOFooterObj?.net_amount)?.toFixed(2)}
+            />
           </Grid>
         </Grid>
       </Grid>

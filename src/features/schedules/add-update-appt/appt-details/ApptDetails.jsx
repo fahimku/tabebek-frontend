@@ -86,7 +86,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
     appointment_id: singleApptData?.id || '',
     appointment_date: moment(watch('date')).format('DD-MM-YYYY'),
     patient_id: watch('patient_id')?.id,
-  };  
+  };
 
   const isPatientavailed = () => {
     if (watch('date') && watch('start_time') && watch('patient_id')?.id) {
@@ -532,15 +532,15 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
           ins_credit_vat_exempt: '',
         };
         servicePkgObj.service_type = i?.service_type;
-        grandQty += i?.quantity;
-        grandTotal += sNetAmt;
+        grandQty = grandQty + i?.quantity;
+        grandTotal = grandTotal + sNetAmt;
 
-        grossTotal += sGrossAmt;
-        discAmtTotal += sDiscAmt;
-        beforeVatAmtTotal += sNetBeforeVat;
-        vatAmtTotal += sVatAmt;
-        vatExmptAmtTotal += sVatExmpt;
-        grandTotal += sNetAmt;
+        grossTotal = grossTotal + sGrossAmt;
+        discAmtTotal = discAmtTotal + sDiscAmt;
+        beforeVatAmtTotal = beforeVatAmtTotal + sNetBeforeVat;
+        vatAmtTotal = vatAmtTotal + sVatAmt;
+        vatExmptAmtTotal = vatExmptAmtTotal + sVatExmpt;
+        // grandTotal = grandTotal + sNetAmt;
 
         sArr.push(servicePkgObj);
       }
@@ -698,7 +698,6 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
       if (recurringList?.length > 0) {
         recurringObj = watch('repeat_appt') ? handleRecurringArr() : null;
       }
-
       const subSpValue =
         data?.speciality_id?.sub_specialities?.length > 0 ? data?.speciality_id?.sub_specialities[0]?.id : '';
 
