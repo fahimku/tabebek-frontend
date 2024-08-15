@@ -6,6 +6,7 @@ import RotateLeftIcon from '@mui/icons-material/RotateLeft';
 import { logoFirstLatter } from 'src/constants/icons';
 import CloseIcon from '@mui/icons-material/Close';
 import { useDispatch } from 'react-redux';
+import { handleBodyCharts } from '../clinical/config/ClinicalSlice';
 
 const Transition = React.forwardRef(function Transition(props, ref) {
   return <Slide direction="up" ref={ref} {...props} />;
@@ -179,15 +180,15 @@ const BodyChart = ({ open, setOpen, setBase64Img }) => {
     if (setBase64Img) {
       setBase64Img(base64Data);
     }
-    // dispatch(
-    //   handleBodyCharts({
-    //     check: 'add',
-    //     imgObj: {
-    //       id: '',
-    //       chart: base64Data,
-    //     },
-    //   })
-    // );
+    dispatch(
+      handleBodyCharts({
+        check: 'add',
+        imgObj: {
+          id: '',
+          chart: base64Data,
+        },
+      })
+    );
     // You can use fetch or any other method to send the data to the server
     setOpen(false);
   };
