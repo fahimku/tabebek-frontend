@@ -349,7 +349,7 @@ export const GetApptStatus = createAsyncThunk('apptAddUpdate/GetApptStatus', asy
     .catch((error) => {
       return error.response;
     });
-
+ 
   return result;
 });
 
