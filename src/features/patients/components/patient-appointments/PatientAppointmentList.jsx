@@ -108,7 +108,7 @@ const PatientAppointmentList = () => {
   useEffect(() => {
     if (fetchData.current) return;
     fetchData.current = true;
-    dispatch(GetApptStatus());
+    dispatch(GetApptStatus('Appointment Listing in Patient'));
 
     dispatch(GetTreatmentNoteBUApi(userData?.id))
       .unwrap()

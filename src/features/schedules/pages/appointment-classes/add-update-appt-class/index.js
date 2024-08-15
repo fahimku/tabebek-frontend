@@ -149,7 +149,7 @@ const AddUpdateApptClass = () => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    dispatch(GetApptStatus());
+    dispatch(GetApptStatus('Class Appointment'));
     if (id) {
       dispatch(ViewApptClass(id))
         .unwrap()

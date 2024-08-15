@@ -337,10 +337,10 @@ export const DeleteApptAttachedItem = createAsyncThunk('apptAddUpdate/DeleteAppt
   return result;
 });
 
-export const GetApptStatus = createAsyncThunk('apptAddUpdate/GetApptStatus', async () => {
+export const GetApptStatus = createAsyncThunk('apptAddUpdate/GetApptStatus', async (mode) => {
   const body = {
     section: 'Appointment Status',
-    module: 'Create Appointment',
+    module: mode || 'Create Appointment',
   };
   let result = await AsyncInstance.post(`appointment-dropdown`, body)
     .then((response) => {

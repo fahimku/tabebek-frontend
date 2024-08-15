@@ -27,7 +27,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
   useEffect(() => {
     if (updateData) {
       setValue('name', updateData.name);
-      setValue('status', updateData.status);
+      setValue('status', !updateData.status);
       setValue('color', updateData.colour);
       setValue('font_colour', updateData.font_colour || '');
     }
@@ -37,7 +37,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
     const obj = {
       name: data?.name,
       colour: data?.color,
-      status: data?.status,
+      status: !data?.status,
       font_colour: data?.font_colour,
       section: 'Appointment Type',
     };

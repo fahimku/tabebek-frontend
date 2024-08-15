@@ -81,7 +81,7 @@ const ApptListView = () => {
     if (fetchRef.current) return;
     fetchRef.current = true;
     fetchList();
-    dispatch(GetApptStatus());
+    dispatch(GetApptStatus('Appointment Listing'));
   }, []);
 
   // const handleApptStatusOpen = () => {

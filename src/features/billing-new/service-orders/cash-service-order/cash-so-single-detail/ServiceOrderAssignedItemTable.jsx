@@ -276,7 +276,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { service_order_qty, service_order_discount, service_order_add_item } = roleHasPermissionList;
   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
-  console.log(singleServiceOrderObj);
+  // console.log(singleServiceOrderObj);
   const isChecked =
     singleServiceOrderObj?.status === 'To Bill' ||
     singleServiceOrderObj?.status === 'To Deliver' ||
