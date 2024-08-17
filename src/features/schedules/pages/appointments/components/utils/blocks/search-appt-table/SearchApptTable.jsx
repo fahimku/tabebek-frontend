@@ -200,6 +200,7 @@ const TableApptType = ({ row }) => {
 const SearchApptTable = ({ tableData, fetchList, watch }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
 
   const { billing_service_order } = roleHasPermissionList;
@@ -611,9 +612,9 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
           <Box sx={{ width: '10rem', ml: 'auto', mr: 1 }}>
             <MuiSelect label="Status" value={status} changeHandler={(newValue) => handleStatus(newValue)}>
               <MenuItem value="">Choose</MenuItem>
-              {statusArr.map((option, index) => (
-                <MenuItem key={`${option.title}_${index}`} value={option.title}>
-                  {option.title}
+              {apptStatusList?.map((option, index) => (
+                <MenuItem key={`${option?.id}_${index}`} value={option?.id}>
+                  {option?.name}
                 </MenuItem>
               ))}
             </MuiSelect>
@@ -628,7 +629,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
         </Box>
       </>
     );
-  }, [status, tableData, selectedRows, invoiceData, setInvoiceData]);
+  }, [status, tableData, selectedRows, invoiceData, setInvoiceData, apptStatusList]);
 
   const handleRowSelected = React.useCallback(
     (state) => {

@@ -33,6 +33,36 @@ const InnerPackageServices = ({ selectedItem }) => {
   const IsDisableDisc = !service_order_discount?.add;
   // const IsDisableDiscAmt = !service_order_discount?.add;
 
+  const handlePrice = (newValue, index) => {
+    if (newValue < 1) return;
+    var findone = selectedItemsList?.findIndex((i) => i?.id === selectedItem?.id);
+    dispatch(handleServiceOrderStatus(true));
+    dispatch(
+      handleSOSelectedItems({
+        check: 'innerPrice',
+        value: newValue,
+        index,
+        pkgIndex: findone,
+      })
+    );
+    if (singleServiceOrderObj?.bill_services[findone]?.code && id) {
+      dispatch(
+        handleSOCashLogs({
+          check: 'addUpdate',
+          id: `price_${findone}_${index}`,
+          newLog: `Changed Package PKG-${singleServiceOrderObj?.bill_services[findone]?.code}, service SER-${singleServiceOrderObj?.bill_services[findone]?.services[index]?.code} value of Price from ${singleServiceOrderObj?.bill_services[findone]?.services[index]?.price} to ${newValue}`,
+        })
+      );
+    }
+
+    dispatch(
+      handleSOSelectedItems({
+        check: 'calc',
+        c_id: soPatient?.patient_id?.country_id,
+      })
+    );
+  };
+
   const handleInnerDiscount = (newValue, row, index) => {
     if (newValue < 0) return;
     var itemMaxDisc = parseFloat(row?.max_discount) || 0;
@@ -158,7 +188,29 @@ const InnerPackageServices = ({ selectedItem }) => {
     {
       name: 'Price',
       sortable: false,
+      omit: false,
       selector: (row) => row?.price?.toFixed(2) || 0,
+      cell: (row, index) => {
+        return viewOnly ? (
+          row?.price
+        ) : (
+          <TableInputWrapper isStyle={false}>
+            <MuiTextField
+              inputValue={Number(getFixedAmount(row?.price)).toString()}
+              type="number"
+              changehandler={(newValue) => handlePrice(newValue, index)}
+            />
+          </TableInputWrapper>
+        );
+      },
+      conditionalCellStyles: [
+        {
+          when: (row) => row?.price && !viewOnly,
+          style: {
+            padding: '0',
+          },
+        },
+      ],
     },
     {
       name: 'Qty',
@@ -213,6 +265,7 @@ const InnerPackageServices = ({ selectedItem }) => {
           when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly,
           style: {
             padding: '0',
+            minWidth: '12rem',
           },
         },
       ],
@@ -614,7 +667,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
           when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly,
           style: {
             padding: '0',
-            minWidth: '10rem',
+            minWidth: '12rem',
           },
         },
       ],
