@@ -16,6 +16,7 @@ import CashSOStatus from './CashSOStatus';
 import ServiceOrderCancelModal from './ServiceOrderCancelModal';
 import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
 import PrintComponent from 'src/components/ui/PrintComponent';
+import { cashSingleFooterCalc } from '../cash-so-single-detail';
 
 const CashSOHeaderAction = () => {
   const dispatch = useDispatch();
@@ -75,20 +76,22 @@ const CashSOHeaderAction = () => {
   };
 
   const handleSOPreview = () => {
+    const fCalc = cashSingleFooterCalc(singleServiceOrderObj);
     if (singleServiceOrderObj?.so_section === 'Multiple') {
       const obj = {
         ...singleServiceOrderObj,
         bill_services: cashMultiStaffList,
+        fCalc,
       };
       setPrintableObj(obj);
       setTimeout(() => {
         setOpenPrint(true);
-        
       }, 1000); // 1 second delay
     } else {
       const obj = {
         ...singleServiceOrderObj,
         bill_services: selectedItemsList,
+        fCalc,
       };
       setPrintableObj(obj);
       setTimeout(() => {
@@ -104,7 +107,6 @@ const CashSOHeaderAction = () => {
     singleServiceOrderObj?.cash_so_information?.pending_amount > 0;
 
   const isInvCreate = (isStatus === 'To Deliver and Bill' || isStatus === 'To Bill') && service_order_invoice?.add;
-
 
   const isDraftPrint = isStatus === 'Draft' && draft_service_order_print?.view && !state?.isAmendSO;
   const isApprovePrint =
@@ -187,13 +189,7 @@ const CashSOHeaderAction = () => {
                 setOpenPrint(false);
                 setPrintableObj(null);
               }}
-              child={
-                <ServiceOrderApprovedPrint
-                  printObj={printableObj}
-                  footerTotalObj={footerTotalObj}
-                  printedName={userData?.name}
-                />
-              }
+              child={<ServiceOrderApprovedPrint printObj={printableObj} printedName={userData?.name} />}
             />
           )}
 

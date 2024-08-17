@@ -166,6 +166,12 @@ const CashServiceOrderSlice = createSlice({
         arr[payload.index].discount = (discPercent * 100).toFixed(2);
 
         state.selectedItemsList = arr;
+      } else if (payload?.check === 'innerPrice') {
+        var serviceArr = [...state?.selectedItemsList[payload?.pkgIndex].services];
+
+        serviceArr[payload.index].price = payload.value;
+
+        state.selectedItemsList[payload?.pkgIndex].services = serviceArr;
       } else if (payload?.check === 'innerDiscType') {
         var serviceArr = [...state?.selectedItemsList[payload?.pkgIndex].services];
 

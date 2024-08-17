@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 
-import { Grid } from '@mui/material';
+import { FormGroup, Grid } from '@mui/material';
 import { TwitterPicker } from 'react-color';
 
 import { useForm } from 'react-hook-form';
@@ -39,6 +39,9 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       colour: data?.color,
       status: !data?.status,
       font_colour: data?.font_colour,
+      no_edit: false,
+      is_cancelled: false,
+      module: '',
       section: 'Service Type',
     };
 
@@ -101,15 +104,17 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
             }}
           />
         </Grid>
-        <Grid item xs={12}>
-          <MuiCheckBox
-            name="status"
-            label={t('In-Active ?')}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
+        <Grid item xs={12} lg={3}>
+          <FormGroup>
+            <MuiCheckBox
+              name="status"
+              label={t('In-Active ?')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </FormGroup>
         </Grid>
         <Grid item xs={12} textAlign="right">
           <MuiSubmitBtn

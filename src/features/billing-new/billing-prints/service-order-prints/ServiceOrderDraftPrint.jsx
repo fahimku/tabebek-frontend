@@ -204,7 +204,7 @@ const SingleSODraft = ({ printObj, footerTotalObj }) => {
 };
 
 const MultiSODraft = ({ printObj, footerTotalObj }) => {
-  console.log('printObj?.bill_services', printObj?.bill_services)
+  console.log('printObj?.bill_services', printObj?.bill_services);
   return (
     <>
       {printObj?.bill_services?.map((multiItems) => {
@@ -466,7 +466,7 @@ export default function ServiceOrderDraftPrint({ printObj, footerTotalObj, print
               <Text style={printstyles.titleArabic1}>{`${printObj?.created_by_information?.name || '-'}`}</Text>
             </View>
           </View>
-          <View style={[{ marginTop: 20 }]}>
+          <View style={[printstyles.col3, { marginTop: 20 }]}>
             <Text style={printstyles.titleEng}>{printObj?.business_unit_information?.name}</Text>
             <Text style={printstyles.titleArabic1}>{`${printObj?.business_unit_information?.address}` || '-'}</Text>
             <Text style={printstyles.titleEng1}>Vat Registration No.</Text>

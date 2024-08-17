@@ -173,7 +173,7 @@ const CashSOMultiDetails = ({ control, watch, handleSODraft, handleSOView }) => 
 
     return { billArr, getUniqueOrderArr };
   };
-  console.log({ cashMultiStaffList });
+  // console.log({ cashMultiStaffList });
 
   const handleCashMultiSO = (type) => {
     var isBulkService = null;
@@ -419,24 +419,35 @@ export const cashMultipleFooterCalc = (singleObj) => {
   singleObj?.bill_services?.map((item) => {
     if (item?.type === 'Service') {
       var singlePrice = parseFloat(item?.net_amount) / parseFloat(item?.quantity);
-      availed_sess += Number(item?.consume_quantity || 0) - Number(item?.credit_note_qty || 0);
-      availed_amt += availed_sess * singlePrice;
-      // for patient balance
+      // availed amount=> based on appointment invoice qty
+      const singleAvailAmt = Number(item?.consume_quantity || 0) - Number(item?.credit_note_qty || 0);
+      availed_sess += singleAvailAmt;
+      availed_amt += singleAvailAmt * singlePrice;
+      // for patient balance => based on invoice (no link with appointment koi laan dan ni)
       var inv_availed_sess = Number(item?.inv_quantity || 0) - Number(item?.credit_note_qty || 0);
       inv_availed_amt += inv_availed_sess * singlePrice;
     } else {
       item?.services?.length > 0 &&
         item?.services?.map((innerItem) => {
           var singlePrice = parseFloat(innerItem?.net_amount) / parseFloat(innerItem?.quantity);
-          availed_sess += Number(innerItem?.consume_quantity || 0) - Number(innerItem?.credit_note_qty || 0);
-          availed_amt += availed_sess * singlePrice || 0;
-          // for patient balance
+          // availed amount=> based on appointment invoice qty
+          const singleAvailAmt = Number(innerItem?.consume_quantity || 0) - Number(innerItem?.credit_note_qty || 0);
+          availed_sess += singleAvailAmt;
+          availed_amt += singleAvailAmt * singlePrice || 0;
+          // for patient balance => based on invoice (no link with appointment koi laan dan ni)
           var inv_availed_sess = Number(innerItem?.inv_quantity || 0) - Number(innerItem?.credit_note_qty || 0);
           inv_availed_amt += inv_availed_sess * singlePrice || 0;
         });
     }
   });
   balance_amt = parseFloat(singleObj?.grand_total) - availed_amt;
+  // console.log({
+  //   balance_amt,
+  //   availed_amt,
+  //   gtoala: singleObj?.grand_total,
+  //   inv_availed_amt,
+  //   recPaid,
+  // });
 
   if (recPaid >= inv_availed_amt) {
     var pAmt = recPaid - inv_availed_amt;

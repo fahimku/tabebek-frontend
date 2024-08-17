@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Box, IconButton, MenuItem, Tooltip } from '@mui/material';
+import { Box, IconButton, MenuItem, Tooltip, Typography } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
 import { ViewSingleAppointmentPrint } from '../../../../config/AppointmentApi';
@@ -23,10 +23,12 @@ import {
 import { fTimeString } from 'src/utils/formatTime';
 import moment from 'moment';
 import { handleInvFilters } from 'src/features/billing-new/invoices/config/InvoiceSlice';
+import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 
 const SearchAppTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { userData } = useSelector((state) => state.AuthSlice);
 
   const [menu, setMenu] = useState(null);
   const [invoiceData, setInvoiceData] = useState(null);
@@ -84,11 +86,26 @@ const SearchAppTableAction = ({ selectedItem }) => {
     );
   };
 
-  // const handleViewClassAppt = () => {
-  //   dispatch(handleCleanData());
-  //   dispatch(handleClsObj());
-  //   setOpenClassAppt(true);
-  // };
+  const handleSinglePrint = () => {
+    setMenu(null);
+    dispatch(ViewSingleAppointmentPrint(selectedItem.id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          var newObj = data?.data;
+          const servicesArr = [
+            // ...(newObj?.draft_services || []),
+            // ...(newObj?.lock_services || []),
+            // ...(newObj?.bulk_service || []),
+            ...(newObj?.assign_services || []),
+          ];
+          setInvoiceData({
+            ...newObj,
+            services: servicesArr,
+          });
+        }
+      });
+  };
 
   const handleCreateInv = () => {
     if (isShowCreateInv) {
@@ -117,34 +134,9 @@ const SearchAppTableAction = ({ selectedItem }) => {
     });
   };
 
-  // const handleDeliveryNote = () => {
-  //   navigate(`/add-delivery-note`, {
-  //     state: {
-  //       serviceOrderId: selectedItem?.services[0]?.service_order_id,
-  //       apptId: selectedItem?.id,
-  //       type: 'ApptList',
-  //       section: selectedItem?.services[0]?.section,
-  //     },
-  //   });
-  // };
-
   const handleMenu = (event) => {
     setMenu(event?.currentTarget);
   };
-
-  // const confirmIconStyle = {
-  //   fontWeigth: 'bold',
-  //   '.MuiSvgIcon-root': {
-  //     fill: `#49d364 !important`,
-  //   },
-  //   '&:hover': {
-  //     backgroundColor: '#49d364',
-  //     '.MuiSvgIcon-root': {
-  //       fill: `#fff !important`,
-  //     },
-  //   },
-  // };
-  // console.log(paidStatus, paidStatusColor, 'color');
 
   const handleWhatsappLink = () => {
     var pName = `${selectedItem?.patient_information?.first_name || ''} ${
@@ -169,8 +161,14 @@ const SearchAppTableAction = ({ selectedItem }) => {
       <Box display="flex" justifyContent="center" alignItems="center">
         {/* invoice icon */}
 
-        {selectedItem?.services?.length > 0 && (
-          <Tooltip title={isShowCreateInv > 0 ? 'Create Invoice' : paidStatus}>
+        {selectedItem?.services?.length > 0 ? (
+          <HtmlTooltip
+            title={
+              <Typography variant="caption" color="inherit">
+                {isShowCreateInv > 0 ? 'Create Invoice' : paidStatus}
+              </Typography>
+            }
+          >
             <IconButton
               onClick={() => {
                 // isShowCreateInv--> need to check when credit note complete [need to manage form my side]
@@ -182,40 +180,12 @@ const SearchAppTableAction = ({ selectedItem }) => {
             >
               <AttachMoneyIcon />
             </IconButton>
-          </Tooltip>
-        )}
-
-        {/* <Tooltip title={isShowCreateInv ? 'Create Invoice' : paidStatus}>
-          <IconButton
-            disabled={selectedItem?.services?.length <= 0 || (!isShowCreateInv && !isShowInvList)}
-            onClick={() => {
-              if (isShowCreateInv) {
-                handleCreateInv();
-              } else if (isShowInvList) {
-                handleInvListing();
-              }
-            }}
-            sx={paidStatusStyle}
-          >
+          </HtmlTooltip>
+        ) : (
+          <IconButton disabled>
             <AttachMoneyIcon />
           </IconButton>
-        </Tooltip> */}
-
-        {/* delivery note icon */}
-        {/* <Tooltip title={isShowDNote?.id && deliveredQtySum < 1 ? 'Issue Delivery Note' : 'Delivery Note Issued'}>
-          <IconButton
-            disabled={!selectedItem?.services?.length > 0 && !isShowDNote?.id}
-            onClick={() => {
-              isShowDNote?.id && deliveredQtySum < 1 && handleDeliveryNote();
-            }}
-          >
-            {(isShowDNote?.id || selectedItem?.services?.length === 0) && deliveredQtySum < 1 ? (
-              <LowPriorityIcon />
-            ) : (
-              selectedItem?.services?.length > 0 && <AllInboxIcon />
-            )}
-          </IconButton>
-        </Tooltip> */}
+        )}
 
         {/* credit note icon */}
         {selectedItem?.credit_note_qty > 0 && (
@@ -235,53 +205,17 @@ const SearchAppTableAction = ({ selectedItem }) => {
       {/* three dot dropdown */}
       <DropDown ddlist={[]} control={menu} setcontrol={setMenu}>
         <MenuItem onClick={() => handleViewAppointment()}>View Appointment</MenuItem>
-        <MenuItem
-          onClick={() => {
-            setMenu(null);
-            dispatch(ViewSingleAppointmentPrint(selectedItem.id))
-              .unwrap()
-              .then(({ data }) => {
-                if (data.success) {
-                  setInvoiceData(data?.data);
-                  // dispatch(
-                  //   AppointmentServiceOrder({
-                  //     appointment_id: data?.data?.id,
-                  //     business_unit_id: data?.data?.business_unit_id,
-                  //     bill_type: data?.data?.patient_type,
-                  //     practitioner_id: data?.data?.staff_id?.id,
-                  //     patient_id: data?.data?.patient_id?.id,
-                  //     gender: data?.data?.patient_id?.gender,
-                  //   })
-                  // )
-                  //   .unwrap()
-                  //   .then(({ data: servicesData }) => {
-                  //     setInvoiceData({ ...data?.data, ...servicesData?.data });
-                  //   });
-                }
-              });
-          }}
-        >
+        <MenuItem onClick={() => handleSinglePrint()}>
           Print Appointment
           {invoiceData && (
             <PrintComponent
               text={'Print Appointment'}
               onPrintOpen={() => setInvoiceData(null)}
-              child={<PrintApt invoice={invoiceData} />}
+              child={<PrintApt invoice={invoiceData} printedName={userData?.name} />}
             />
           )}
         </MenuItem>
         <MenuItem onClick={() => handleWhatsappLink()}>Send WhatsApp</MenuItem>
-
-        {/* {selectedItem?.class_relation_id ? (
-          <MenuItem onClick={() => handleViewClassAppt()}>View Appointment</MenuItem>
-        ) : (
-          selectedItem?.appointment_status !== 'Cancelled' && (
-            <MenuItem onClick={() => handleViewAppointment()}>View Appointment</MenuItem>
-          )
-        )} */}
-        {/* {selectedItem?.services?.length > 0 && isShowDNote?.id && (
-          <MenuItem onClick={() => handleDeliveryNote()}>Create Delivery Note</MenuItem>
-        )} */}
         <MenuItem onClick={() => handleInvListing()}>View Invoice</MenuItem>
       </DropDown>
 
@@ -297,81 +231,3 @@ const SearchAppTableAction = ({ selectedItem }) => {
 };
 
 export default SearchAppTableAction;
-
-// {selectedItem?.appointment_information?.patient_confirmed && (
-//   <HtmlTooltip
-//     title={
-//       <Typography variant="caption" color="inherit">
-//         Patient Confirmed
-//       </Typography>
-//     }
-//   >
-//     <IconButton sx={confirmIconStyle}>
-//       <CheckIcon />
-//     </IconButton>
-//   </HtmlTooltip>
-// )}
-
-{
-  /* {selectedItem?.paid_status === 'Paid' && (
-                <AttachMoneyIcon color={paidStatusColor} onClick={() => createInvLink()} />
-              )}
-              {selectedItem?.paid_status === 'Unpaid' && (
-                <AttachMoneyIcon color={paidStatusColor} onClick={() => createInvLink()} />
-              )}
-              {selectedItem?.paid_status === 'Partially Paid' && (
-                <AttachMoneyIcon color={paidStatusColor} onClick={() => createInvLink()} />
-              )} */
-}
-
-{
-  /* <InvoiceToolbar
-          handleOpen={() => {
-            dispatch(ViewSingleAppointmentPrint(selectedItem.id))
-              .unwrap()
-              .then(({ data }) => {
-                if (data.success) {
-                  setInvoiceData(data?.data);
-                  // dispatch(
-                  //   AppointmentServiceOrder({
-                  //     appointment_id: data?.data?.id,
-                  //     business_unit_id: data?.data?.business_unit_id,
-                  //     bill_type: data?.data?.patient_type,
-                  //     practitioner_id: data?.data?.staff_id?.id,
-                  //     patient_id: data?.data?.patient_id?.id,
-                  //     gender: data?.data?.patient_id?.gender,
-                  //   })
-                  // )
-                  //   .unwrap()
-                  //   .then(({ data: servicesData }) => {
-                  //     setInvoiceData({ ...data?.data, ...servicesData?.data });
-                  //   });
-                }
-              });
-          }}
-        >
-          <PrintApt invoice={invoiceData} />
-        </InvoiceToolbar> */
-}
-
-{
-  /* <Box
-sx={{
-  display: 'flex',
-  marginTop: '7px',
-  padding: '6px',
-  width: '1.5rem',
-  '.MuiSvgIcon-root': {
-    fontSize: '1.2rem',
-  },
-}}
->
-</Box> */
-}
-
-// <Box
-// sx={{
-//   width: '1.5rem',
-// }}
-// >
-// </Box>

@@ -1011,8 +1011,9 @@ const MainRoutes = () => {
 
           <Route path="assets/assets-depreciation-ledger" element={<AssetDepreciationLedgerMain />} />
           <Route path="assets/assets-depreciations-and-balances" element={<AssetsDepreciationsAndBalancesMain />} />
-
-          {/* tabebek setting */}
+        </Route>
+        {/* tabebek setting */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.appointment} />}>
           <Route path="tabebek-settings" element={<TabebekSettings />} />
           <Route path="tabebek-settings" element={<TabebekSettingsOutlet />}>
             <Route path="/tabebek-settings/appointments" element={<AppointmentSettingsMain />} />
@@ -1028,7 +1029,7 @@ const MainRoutes = () => {
         {/* others */}
         {/* <Route path="*" element={<Navigate to="/dashboard" />} /> */}
         {/* <Route path="*" element={<PageNotFound />} /> */}
-        {/* <Route path="/unauthorized" element={<Unauthorized />} /> */}
+        <Route path="/unauthorized" element={<PageNotFound />} />
       </Routes>
     </>
   );

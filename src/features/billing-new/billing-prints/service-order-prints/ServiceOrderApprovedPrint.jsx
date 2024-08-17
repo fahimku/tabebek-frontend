@@ -11,9 +11,12 @@ import { printstyles } from '../style';
 const handleCQty = (item) => {
   var consumeSum = 0;
   if (item?.type === 'Service') {
-    consumeSum = Number(item?.consume_quantity);
+    consumeSum = Number(item?.consume_quantity) - Number(item?.credit_note_qty || 0);
   } else {
-    consumeSum = item?.services?.reduce((a, c) => a + Number(c?.consume_quantity || 0), 0);
+    consumeSum = item?.services?.reduce(
+      (a, c) => a + (Number(c?.consume_quantity || 0) - Number(item?.credit_note_qty || 0)),
+      0
+    );
   }
 
   return consumeSum || 0;
@@ -38,7 +41,7 @@ const SingleSODraft = ({ printObj }) => {
     <>
       {printObj?.practitioners?.map((docItem) => {
         return (
-          <View style={[printstyles.gridContainer, { marginTop: 3 }]}>
+          <View style={[printstyles.gridContainer, { marginTop: 20 }]}>
             <View style={printstyles.col3}>
               <View style={printstyles.mtb3}>
                 <Text style={printstyles.titleEng1}>
@@ -59,6 +62,11 @@ const SingleSODraft = ({ printObj }) => {
           </View>
         );
       })}
+      <View style={{ marginTop: 10 }}>
+        <Text style={printstyles.titleEng}>
+          Services And Packages / <Text style={printstyles.titleArabic1}>الخدمات والباقات </Text>
+        </Text>
+      </View>
       {/* items (services package) */}
       <View style={printstyles.table}>
         <View style={printstyles.tableHeader}>
@@ -159,7 +167,7 @@ const MultiSODraft = ({ printObj }) => {
   return printObj?.bill_services?.map((multiItems) => {
     return (
       <>
-        <View style={[printstyles.gridContainer, { marginTop: 3 }]}>
+        <View style={[printstyles.gridContainer, { marginTop: 20 }]}>
           <View style={printstyles.col3}>
             <View style={printstyles.mtb3}>
               <Text style={printstyles.titleEng1}>
@@ -177,6 +185,11 @@ const MultiSODraft = ({ printObj }) => {
             </View>
           </View>
           <View style={printstyles.col3} />
+        </View>
+        <View style={{ marginTop: 10 }}>
+          <Text style={printstyles.titleEng}>
+            Services And Packages / <Text style={printstyles.titleArabic1}>الخدمات والباقات </Text>
+          </Text>
         </View>
         {/* items (services package) */}
         <View style={printstyles.table}>
@@ -275,9 +288,9 @@ const MultiSODraft = ({ printObj }) => {
   });
 };
 
-export default function ServiceOrderApprovedPrint({ printObj, footerTotalObj, printedName }) {
+export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
   var fSODate = printObj?.create_date ? moment(printObj?.create_date).format('DD-MM-YYYY') : '-';
-  // console.log({ printObj, footerTotalObj });
+  // console.log({ printObj });
   return (
     <Document>
       <Page style={printstyles.page}>
@@ -292,10 +305,10 @@ export default function ServiceOrderApprovedPrint({ printObj, footerTotalObj, pr
         </View>
         <View style={[printstyles.gridContainer, { marginTop: -45 }]}>
           <View style={printstyles.col3}>
-            <Text style={[printstyles.titleEng, { marginTop: -5 }]}>Patient Details:</Text>
+            {/* <Text style={[printstyles.titleEng, { marginTop: -5 }]}>Patient Details:</Text> */}
             <View style={printstyles.mtb3}>
               <Text style={printstyles.titleEng1}>
-                Name / <Text style={printstyles.titleArabic1}>اسم </Text>
+                Patient Name / <Text style={printstyles.titleArabic1}>اسم </Text>
               </Text>
               <Text
                 style={printstyles.titleArabic1}
@@ -325,10 +338,10 @@ export default function ServiceOrderApprovedPrint({ printObj, footerTotalObj, pr
               <Text style={printstyles.titleArabic1}>{`${printObj?.patient_information?.iqama_id_no || '-'}`}</Text>
             </View>
           </View>
-          <View style={[printstyles.col3, { marginTop: 20 }]}>
+          <View style={printstyles.col3}>
             <View style={printstyles.mtb3}>
               <Text style={printstyles.titleEng1}>
-                Service Order Date / <Text style={printstyles.titleArabic1}></Text>
+                Date / <Text style={printstyles.titleArabic1}></Text>
               </Text>
               <Text style={printstyles.titleArabic1}>{fSODate || '-'}</Text>
             </View>
@@ -339,11 +352,9 @@ export default function ServiceOrderApprovedPrint({ printObj, footerTotalObj, pr
               <Text style={printstyles.titleArabic1}>{printObj?.created_by_information?.name || '-'}</Text>
             </View>
           </View>
-          <View style={[{ marginTop: 20 }]}>
+          <View style={printstyles.col3}>
             <Text style={printstyles.titleEng}>{printObj?.business_unit_information?.name}</Text>
-            <Text style={[printstyles.titleEng1, { paddingTop: 4 }]}>
-              {`${printObj?.business_unit_information?.address}` || '-'}
-            </Text>
+            <Text style={printstyles.titleArabic1}>{`${printObj?.business_unit_information?.address}` || '-'}</Text>
             <Text style={printstyles.titleEng1}>Vat Registration No.</Text>
             <Text style={printstyles.titleArabic1}>رقم تسجيل ضريبة القيمة المضافة</Text>
             <Text style={printstyles.titleArabic1}>{`${printObj?.business_unit_information?.tax_number}` || '-'}</Text>
@@ -354,6 +365,12 @@ export default function ServiceOrderApprovedPrint({ printObj, footerTotalObj, pr
           <MultiSODraft printObj={printObj} />
         ) : (
           <SingleSODraft printObj={printObj} />
+        )}
+
+        {printObj?.appointments?.length > 0 && (
+          <View style={{ marginTop: 10 }}>
+            <Text style={printstyles.titleEng}>Appointments /</Text>
+          </View>
         )}
 
         {/* appointments */}
@@ -442,7 +459,7 @@ export default function ServiceOrderApprovedPrint({ printObj, footerTotalObj, pr
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{footerTotalObj?.recPaid?.toFixed(2)}</Text>
+                <Text style={printstyles.titleArabic1}>{Number(printObj?.fCalc?.recPaid)?.toFixed(2)}</Text>
               </View>
             </View>
             <View style={[printstyles.tableRow1, printstyles.noBorder]}>
@@ -452,7 +469,7 @@ export default function ServiceOrderApprovedPrint({ printObj, footerTotalObj, pr
                 <Text style={printstyles.titleArabic1}>المبلغ المتبقي</Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{footerTotalObj?.pendingTotal?.toFixed(2)}</Text>
+                <Text style={printstyles.titleArabic1}>{Number(printObj?.fCalc?.pendingTotal)?.toFixed(2)}</Text>
               </View>
             </View>
 
@@ -463,7 +480,7 @@ export default function ServiceOrderApprovedPrint({ printObj, footerTotalObj, pr
                 <Text style={printstyles.titleArabic1}>المبلغ المستفاد من الباقة</Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{footerTotalObj?.availed_amt?.toFixed(2)}</Text>
+                <Text style={printstyles.titleArabic1}>{Number(printObj?.fCalc?.availed_amt)?.toFixed(2)}</Text>
               </View>
             </View>
 
@@ -474,7 +491,7 @@ export default function ServiceOrderApprovedPrint({ printObj, footerTotalObj, pr
                 <Text style={printstyles.titleArabic1}>المبلغ المتبقي من الباقة</Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{footerTotalObj?.balance_amt?.toFixed(2)}</Text>
+                <Text style={printstyles.titleArabic1}>{Number(printObj?.fCalc?.balance_amt)?.toFixed(2)}</Text>
               </View>
             </View>
           </View>
