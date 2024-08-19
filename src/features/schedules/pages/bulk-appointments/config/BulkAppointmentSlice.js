@@ -983,7 +983,7 @@ const BulkAppointmentSlice = createSlice({
     },
     ['bulkApt/CalendarBulkPatient/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.patientList = data;
+        state.patientList = data?.data;
       }
     },
     ['bulkApt/GetCompletedBulkApts/fulfilled']: (state, { payload: { data, status } }) => {
