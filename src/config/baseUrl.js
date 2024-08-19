@@ -9,7 +9,9 @@ const movepanel = 'https://movepanel.tabebek.com/public/apiV1/';
 const aocpanel = 'https://aocpanel.tabebek.com/public/apiV1/';
 const bhcfmspanel = 'https://bhcfmspanel.tabebek.com/public/apiV1/';
 const bellapanel = 'https://bellapanel.tabebek.com/public/apiV1/';
-const workingdirectory = movepanel;
+
+const workingdirectory = localWorking;
+
 
 const getSideImage = () => {
   var development = '';

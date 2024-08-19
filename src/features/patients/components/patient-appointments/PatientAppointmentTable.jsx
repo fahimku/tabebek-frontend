@@ -84,6 +84,7 @@ const PatientAppointmentTable = ({
   docIds,
   watch,
 }) => {
+  const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
   const dispatch = useDispatch();
 
   const [selectedRows, setSelectedRows] = useState([]);
@@ -167,6 +168,9 @@ const PatientAppointmentTable = ({
   const ExpandedComponent = ({ data }) => <PatientApptInfo selectedItem={data} />;
 
   const contextActions = React.useMemo(() => {
+    const isStatus = selectedRows?.find(
+      (i) => i?.appt_status_information?.is_cancelled || i?.appt_status_information?.no_edit
+    );
     const handleStatus = (newValue) => {
       setStatus(newValue);
 
@@ -192,6 +196,7 @@ const PatientAppointmentTable = ({
             fetchList();
             setSelectedRows([]);
             handleClearRows();
+            setStatus('');
           }
         });
     };
@@ -228,21 +233,23 @@ const PatientAppointmentTable = ({
       <>
         <Box sx={{ width: '30rem', display: 'flex', justifyContent: 'space-between' }}>
           <Box sx={{ width: '10rem', ml: 'auto', mr: 1 }}>
-            <MuiSelect label="Status" value={status} changeHandler={(newValue) => handleStatus(newValue)}>
-              <MenuItem value="">Choose</MenuItem>
-              {statusArr.map((option, index) => (
-                <MenuItem key={`${option.title}_${index}`} value={option.title}>
-                  {option.title}
-                </MenuItem>
-              ))}
-            </MuiSelect>
+            {!isStatus && (
+              <MuiSelect label="Status" value={status} changeHandler={(newValue) => handleStatus(newValue)}>
+                <MenuItem value="">Choose</MenuItem>
+                {apptStatusList.map((option, index) => (
+                  <MenuItem key={`${option?.id}_${index}`} value={option?.id}>
+                    {option?.name}
+                  </MenuItem>
+                ))}
+              </MuiSelect>
+            )}
           </Box>
           <MuiSubmitBtn type="button" text="Print All" variant="outlined" onClick={() => handlePrintAppt()}>
             Print All
           </MuiSubmitBtn>
-          <MuiSubmitBtn type="button" text="Cancel" variant="outlined" onClick={() => handleStatus('Cancelled')}>
+          {/* <MuiSubmitBtn type="button" text="Cancel" variant="outlined" onClick={() => handleStatus('Cancelled')}>
             Cancel
-          </MuiSubmitBtn>
+          </MuiSubmitBtn> */}
         </Box>
       </>
     );

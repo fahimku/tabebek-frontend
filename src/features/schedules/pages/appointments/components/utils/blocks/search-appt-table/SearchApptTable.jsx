@@ -57,8 +57,7 @@ const TableApptStatus = ({ selectedItem, index }) => {
   const [show1, setShow1] = useState(null);
 
   const isDisabled =
-    selectedItem?.appt_status_information?.name === 'Cancelled' ||
-    selectedItem?.appt_status_information?.name === 'Completed';
+    selectedItem?.appt_status_information?.is_cancelled || selectedItem?.appt_status_information?.no_edit;
 
   const handleStatus = (item) => {
     setShow1(null);
@@ -127,16 +126,20 @@ const TableApptStatus = ({ selectedItem, index }) => {
               fontSize: '14px !important',
               width: '10rem',
               color:
-                selectedItem?.appointment_status === item?.id
+                selectedItem?.appt_status_information?.id === item?.id
                   ? selectedItem?.appt_status_information?.font_colour
                   : '#000',
               backgroundColor:
-                selectedItem?.appointment_status === item?.id ? selectedItem?.appt_status_information?.colour : '',
+                selectedItem?.appt_status_information?.id === item?.id
+                  ? selectedItem?.appt_status_information?.colour
+                  : '',
               '&:hover': {
                 backgroundColor:
-                  selectedItem?.appointment_status === item?.id ? selectedItem?.appt_status_information?.colour : '',
+                  selectedItem?.appt_status_information?.id === item?.id
+                    ? selectedItem?.appt_status_information?.colour
+                    : '',
                 color:
-                  selectedItem?.appointment_status === item?.id
+                  selectedItem?.appt_status_information?.id === item?.id
                     ? selectedItem?.appt_status_information?.font_colour
                     : '#000',
               },
@@ -218,8 +221,6 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
   const [invoiceData, setInvoiceData] = useState(null);
 
   const [toggledClearRows, setToggleClearRows] = React.useState(false);
-
-  const isStatus = (row) => row?.appointment_status === 'Cancelled' || row?.appointment_status === 'Completed';
 
   const ShowSvrc = ({ row }) => {
     const grandAmt = row?.so_receipt_information?.net_amount;
@@ -468,7 +469,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
       omit: false,
       minWidth: '11rem',
       cell: (row, index) => <TableApptStatus selectedItem={row} index={index} />,
-      selector: (row) => row?.appointment_status || '-',
+      selector: (row) => row?.appt_status_information?.name || '-',
     },
     {
       name: (
@@ -501,6 +502,10 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
   const ExpandedComponent = React.useCallback(({ data }) => <ServicesDetailsTable selectedItem={data} />, [tableData]);
 
   const contextActions = React.useMemo(() => {
+    const isStatus = selectedRows?.find(
+      (i) => i?.appt_status_information?.is_cancelled || i?.appt_status_information?.no_edit
+    );
+
     const handleStatus = (newValue) => {
       setStatus(newValue);
 
@@ -526,6 +531,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
             fetchList();
             setSelectedRows([]);
             handleClearRows();
+            setStatus('');
           }
         });
     };
@@ -600,21 +606,23 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
       <>
         <Box sx={{ width: '30rem', display: 'flex', justifyContent: 'space-between' }}>
           <Box sx={{ width: '10rem', ml: 'auto', mr: 1 }}>
-            <MuiSelect label="Status" value={status} changeHandler={(newValue) => handleStatus(newValue)}>
-              <MenuItem value="">{t('choose')}</MenuItem>
-              {apptStatusList?.map((option, index) => (
-                <MenuItem key={`${option?.id}_${index}`} value={option?.id}>
-                  {option?.name}
-                </MenuItem>
-              ))}
-            </MuiSelect>
+            {!isStatus && (
+              <MuiSelect label="Status" value={status} changeHandler={(newValue) => handleStatus(newValue)}>
+                <MenuItem value="">{t('choose')}</MenuItem>
+                {apptStatusList?.map((option, index) => (
+                  <MenuItem key={`${option?.id}_${index}`} value={option?.id}>
+                    {option?.name}
+                  </MenuItem>
+                ))}
+              </MuiSelect>
+            )}
           </Box>
-          <MuiSubmitBtn type="button" text="Print All" variant="outlined" onClick={() => handlePrintAppt()}>
+          <MuiSubmitBtn type="button" text={t('print_all')} variant="outlined" onClick={() => handlePrintAppt()}>
             {t('print_all')}
           </MuiSubmitBtn>
-          <MuiSubmitBtn type="button" text="Cancel" variant="outlined" onClick={() => handleStatus('Cancelled')}>
+          {/* <MuiSubmitBtn type="button" text="Cancel" variant="outlined" onClick={() => handleStatus('Cancelled')}>
             {t('cancel')}
-          </MuiSubmitBtn>
+          </MuiSubmitBtn> */}
           {window.location.origin === 'https://bhcfms.tabebek.com' && (
             <MuiSubmitBtn type="button" text="Whatsapp" variant="outlined" onClick={() => handleWhatsappLink()} />
           )}
@@ -630,7 +638,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
     [selectedRows, invoiceData]
   );
 
-  const isSelectedRows = React.useCallback((row) => isStatus(row), []);
+  // const isSelectedRows = React.useCallback((row) => isStatus(row), []);
 
   return (
     <>
@@ -650,7 +658,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
         contextActions={contextActions}
         selectableRows
         // selectableRowSelected={isSelectedRows}
-        selectableRowDisabled={isSelectedRows}
+        // selectableRowDisabled={isSelectedRows}
         onSelectedRowsChange={handleRowSelected}
         clearSelectedRows={toggledClearRows}
         customStyles={customStyles}

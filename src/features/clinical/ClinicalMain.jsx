@@ -376,7 +376,7 @@ const ClinicalMain = () => {
                             },
                           }}
                           onClick={() => {
-                            if (clinical_section_module?.view && item?.appointment_status !== 'Cancelled') {
+                            if (clinical_section_module?.view && !item?.appt_status_information?.is_cancelled) {
                               dispatch(handleClinicalReset());
                               navigate(`patient-view/${item?.id}/${item?.patient_id}#invest-proced`);
                             }
@@ -407,8 +407,8 @@ const ClinicalMain = () => {
                           <Button
                             variant="outlined"
                             disabled={
-                              item?.appointment_status === 'Cancelled' ||
-                              item?.appointment_status === 'Completed' ||
+                              item?.appt_status_information?.is_cancelled ||
+                              item?.appt_status_information?.no_edit ||
                               !userData?.user_settings?.allow_status_change
                             }
                             sx={{
@@ -448,6 +448,9 @@ const ClinicalMain = () => {
                           >
                             <Checkbox
                               size="small"
+                              disabled={
+                                item?.appt_status_information?.is_cancelled || item?.appt_status_information?.no_edit
+                              }
                               checked={item?.appointment_information?.patient_confirmed}
                               onChange={(e) => handlePatientConfirm(e.target.checked, item, index)}
                             />
@@ -480,16 +483,20 @@ const ClinicalMain = () => {
               fontSize: '14px !important',
               width: '8rem',
               color:
-                selectedItem?.appointment_status === item?.id
+                selectedItem?.appt_status_information?.id === item?.id
                   ? selectedItem?.appt_status_information?.font_colour
                   : '#000',
               backgroundColor:
-                selectedItem?.appointment_status === item?.id ? selectedItem?.appt_status_information?.colour : '',
+                selectedItem?.appt_status_information?.id === item?.id
+                  ? selectedItem?.appt_status_information?.colour
+                  : '',
               '&:hover': {
                 backgroundColor:
-                  selectedItem?.appointment_status === item?.id ? selectedItem?.appt_status_information?.colour : '',
+                  selectedItem?.appt_status_information?.id === item?.id
+                    ? selectedItem?.appt_status_information?.colour
+                    : '',
                 color:
-                  selectedItem?.appointment_status === item?.id
+                  selectedItem?.appt_status_information?.id === item?.id
                     ? selectedItem?.appt_status_information?.font_colour
                     : '#000',
               },
