@@ -207,6 +207,7 @@ const PendingBulkApts = () => {
               // sx={doctorList}
 
               options={patientList || []}
+              // getOptionLabel={(option) => pName(option) || ''}
               getOptionLabel={(option) => pName(option) || ''}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
               value={filtersBulkApt?.patient_id || ''}

@@ -340,6 +340,10 @@ const ReportsSlice = createSlice({
       order_number: '',
       receipt_number: '',
     },
+    filtersPatientStatusReport: {
+      bill_type: '',
+      date: '',
+    },
   },
   reducers: {
     handleSelectedInsurance: (state, { payload }) => {
@@ -347,6 +351,9 @@ const ReportsSlice = createSlice({
     },
     handleFiltersPatientDemographics: (state, { payload }) => {
       state.filtersPatientDemographics[payload.check] = payload.value;
+    },
+    handleFiltersPatientStatusReport: (state, { payload }) => {
+      state.filtersPatientStatusReport[payload.check] = payload.value;
     },
     handleFiltersAppointmentDailyReport: (state, { payload }) => {
       state.filtersAppointmentDailyReport[payload.check] = payload.value;
@@ -652,6 +659,7 @@ export const {
   handleSelectedReceptionist,
   handleFiltersAppointmentDailyReport,
   handleFiltersPatientDemographics,
+  handleFiltersPatientStatusReport,
   handleFiltersAppointmentCancelationReport,
   handleFiltersAppointmentAnalytics,
   handleFiltersAllAppointmentReport,
