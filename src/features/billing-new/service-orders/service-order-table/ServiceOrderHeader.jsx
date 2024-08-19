@@ -37,13 +37,13 @@ const ServiceOrderHeader = ({ isShow, setIsShow, handleRefresh }) => {
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/billing" />
-          {t('Service Orders')}
+          {t('service_orders')}
         </HeadTitle>
         <Wrapper>
           <FilterGroupIcons isShow={isShow} handleFilter={handleFilter} handleRefresh={handleRefresh} />
           <PermissionsGate access={billing_service_orders?.add}>
             <MuiSubmitBtn
-              text="new"
+              text={t('new')}
               type="button"
               width="5rem"
               height="2rem"

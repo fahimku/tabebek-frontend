@@ -8,6 +8,7 @@ import { useSelector } from 'react-redux';
 import ModesOfPayment from 'src/features/billing-new/components/ModesOfPayment';
 import { useLocation } from 'react-router-dom';
 import { getFixedAmount } from 'src/constants/helper';
+import { t } from 'i18next';
 
 const AddCashInvoiceFooter = ({ control, watch, setValue, handleAdded }) => {
   const dispatch = useDispatch();
@@ -39,31 +40,39 @@ const AddCashInvoiceFooter = ({ control, watch, setValue, handleAdded }) => {
     <>
       <Grid container spacing={2}>
         <Grid item xs={12} md={12} lg={6}>
-          <MuiTextField label="Gross Amount" disabled={true} inputValue={fNumber(invFooterObj?.gross_amount)} />
-        </Grid>
-        <Grid item xs={12} md={12} lg={6}>
-          <MuiTextField label="Discount Amount" disabled={true} inputValue={fNumber(invFooterObj?.discount_amount)} />
-        </Grid>
-        <Grid item xs={12} md={12} lg={6}>
-          <MuiTextField label="Total Before VAT" disabled={true} inputValue={fNumber(invFooterObj?.before_vat)} />
-        </Grid>
-        <Grid item xs={12} md={12} lg={6}>
-          <MuiTextField label="Total VAT" disabled={true} inputValue={fNumber(invFooterObj?.vat)} />
+          <MuiTextField label={t('gross_amount')} disabled={true} inputValue={fNumber(invFooterObj?.gross_amount)} />
         </Grid>
         <Grid item xs={12} md={12} lg={6}>
           <MuiTextField
-            label="Citizen VAT Exemption"
+            label={t('discount_amount')}
+            disabled={true}
+            inputValue={fNumber(invFooterObj?.discount_amount)}
+          />
+        </Grid>
+        <Grid item xs={12} md={12} lg={6}>
+          <MuiTextField label={t('total_before_vat')} disabled={true} inputValue={fNumber(invFooterObj?.before_vat)} />
+        </Grid>
+        <Grid item xs={12} md={12} lg={6}>
+          <MuiTextField label={t('tota_vat')} disabled={true} inputValue={fNumber(invFooterObj?.vat)} />
+        </Grid>
+        <Grid item xs={12} md={12} lg={6}>
+          <MuiTextField
+            label={t('citizen_vat_exemption')}
             disabled={true}
             inputValue={fNumber(invFooterObj?.citizen_vat_exemption)}
           />
         </Grid>
         <Grid item xs={12} md={12} lg={6}>
-          <MuiTextField label="Net Amount" disabled={true} inputValue={Number(invFooterObj?.net_amount)?.toFixed(2)} />
+          <MuiTextField
+            label={t('net_amount')}
+            disabled={true}
+            inputValue={Number(invFooterObj?.net_amount)?.toFixed(2)}
+          />
         </Grid>
         <Grid item xs={12} md={12} lg={6}>
           <MuiTextField
             name="advance_amount"
-            label="Advance Amount"
+            label={t('advance_amount')}
             inputValue={fNumber(watch('advance_amount'))}
             disabled={true}
             control={control}
@@ -75,7 +84,7 @@ const AddCashInvoiceFooter = ({ control, watch, setValue, handleAdded }) => {
         <Grid item xs={12} md={12} lg={6}>
           <MuiTextField
             name="receipt_amount"
-            label="Receipt Amount"
+            label={t('receipt_amount')}
             type="number"
             disabled={viewOnly}
             changehandler={(newValue) => handleReceiptAmt(newValue)}

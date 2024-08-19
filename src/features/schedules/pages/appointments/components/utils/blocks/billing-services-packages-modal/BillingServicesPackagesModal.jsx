@@ -8,6 +8,7 @@ import AssignedServices from './AssignedServices';
 import AssignedPackages from './AssignedPackages';
 import { useSelector } from 'react-redux';
 import { tabBox } from 'src/services/shared/sharedStyle';
+import { t } from 'i18next';
 
 const BillingServicesPackagesModal = ({ open, close, pType, isAdded }) => {
   const { billAssignServicesList } = useSelector((state) => state.AppointmentSlice);
@@ -29,10 +30,10 @@ const BillingServicesPackagesModal = ({ open, close, pType, isAdded }) => {
     <MuiSideModal open={open} close={close} title="services & packages">
       <Box sx={tabBox}>
         <Tabs value={value} onChange={handleChange} aria-label="services & packages">
-          {pType === 'Cash' && <Tab label="assigned services" value={0} />}
-          {pType === 'Cash' && <Tab label="assigned packages" value={1} />}
-          {billAssignServicesList?.allow_service && <Tab label="services" value={2} />}
-          {billAssignServicesList?.allow_package && <Tab label="Packages" value={3} />}
+          {pType === 'Cash' && <Tab label={t('assigned_services')} value={0} />}
+          {pType === 'Cash' && <Tab label={t('assigned_packages')} value={1} />}
+          {billAssignServicesList?.allow_service && <Tab label={t('services')} value={2} />}
+          {billAssignServicesList?.allow_package && <Tab label={t('packages')} value={3} />}
         </Tabs>
       </Box>
       <TabPanel index={0} value={value}>

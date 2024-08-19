@@ -35,19 +35,17 @@ const AddCashInvoice = () => {
 
   const tabs = [
     {
-      label: 'Details',
+      label: t('details'),
       TabPanel: <CashInvoiceDetails />,
       isShow: true,
     },
     {
-      label: 'Payments',
-      TabPanel: (
-         <CashPayments />
-      ),
+      label: t('payments'),
+      TabPanel: <CashPayments />,
       isShow: true,
     },
     {
-      label: 'Contact & Address',
+      label: t('contact_and_address'),
       TabPanel: (
         <Box sx={boxWrapper}>
           <>Coming Soon</>
@@ -56,7 +54,7 @@ const AddCashInvoice = () => {
       isShow: true,
     },
     {
-      label: 'Terms',
+      label: t('terms'),
       TabPanel: (
         <Box sx={boxWrapper}>
           <>Coming Soon</>
@@ -65,7 +63,7 @@ const AddCashInvoice = () => {
       isShow: true,
     },
     {
-      label: 'More Info',
+      label: t('more_info'),
       TabPanel: (
         <Box sx={boxWrapper}>
           <>Coming Soon</>
@@ -79,8 +77,8 @@ const AddCashInvoice = () => {
       <TitleWrapper>
         <GoBack to="/billing/invoices" />
         <HeadTitle>
-          <Box marginRight={1}>{t(viewOnly ? 'View Cash Invoice' : id ? 'Update Cash Invoice' : 'Cash Invoice')}</Box>
-          {id || viewOnly ? SOInvData?.id && <StatusChip row={SOInvData} /> : <MuiChip label="New" />}
+          <Box marginRight={1}>{t(viewOnly ? t('cash_invoice') : id ? t('cash_invoice') : t('cash_invoice'))}</Box>
+          {id || viewOnly ? SOInvData?.id && <StatusChip row={SOInvData} /> : <MuiChip label={t('new')} />}
         </HeadTitle>
         <Wrapper>
           <CashInvoiceActions />

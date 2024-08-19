@@ -38,6 +38,7 @@ import { HeadTitle } from 'src/services/shared/sharedStyle';
 import moment from 'moment';
 import { LoadingButton } from '@mui/lab';
 import CashInvConnections from './CashInvConnections';
+import { t } from 'i18next';
 
 const CashInvoiceDetails = () => {
   const dispatch = useDispatch();
@@ -713,7 +714,7 @@ const CashInvoiceDetails = () => {
         {state?.section_type === 'Calendar' && SOInvData?.services[0]?.package_information?.code && (
           <Grid item xs={12}>
             <HeadTitle>
-              {`PKG - ${SOInvData?.services[0]?.package_information?.code || ''} [ ${
+              {`${t('pkg')} - ${SOInvData?.services[0]?.package_information?.code || ''} [ ${
                 SOInvData?.services[0]?.package_information?.english_description || ''
               } ]`}
             </HeadTitle>
@@ -737,7 +738,7 @@ const CashInvoiceDetails = () => {
                 variant="contained"
                 onClick={() => handleCreateCashInvoice('Approved')}
               >
-                Save as Approve
+                {t('save_as_approve')}
               </LoadingButton>
             ) : (
               (cashInvoiceStatus || draft_invoice?.add) && (
@@ -748,7 +749,7 @@ const CashInvoiceDetails = () => {
                   variant="contained"
                   onClick={() => handleCreateCashInvoice('Draft')}
                 >
-                  Save as Draft
+                  {t('save_as_draft')}
                 </LoadingButton>
               )
             )}
@@ -761,7 +762,7 @@ const CashInvoiceDetails = () => {
 
         {viewOnly && watch('show_time_date') && (
           <Grid item xs={12} align="right">
-            <MuiSubmitBtn variant="contained" width="9rem" text="save" onClick={() => handleApprovedSave()} />
+            <MuiSubmitBtn variant="contained" width="9rem" text={t('save')} onClick={() => handleApprovedSave()} />
           </Grid>
         )}
         <Grid item xs={12}>

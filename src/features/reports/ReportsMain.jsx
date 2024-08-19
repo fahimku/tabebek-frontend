@@ -185,6 +185,12 @@ const ReportsMain = () => {
         //   to: 'Patient-registration-summary',
         //   isShow: patient_clinic_note_summary_report?.view,
         // },
+        {
+          id: 3,
+          name: 'Patient Status Report',
+          to: 'patient-status-report',
+          isShow: true,
+        },
       ],
     },
     // {

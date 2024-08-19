@@ -11,13 +11,14 @@ import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getFixedAmount } from 'src/constants/helper';
 import { GetCIAdvancePayments } from '../config/CashInvoiceApi';
+import { t } from 'i18next';
 
 const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const handleAllocateAmt = (newValue, row, index) => {
-    if(newValue<0)return
+    if (newValue < 0) return;
     dispatch(handleCashInvoiceStatus(true));
     const advanceAmt = parseFloat(row?.unallocated_amount);
     const value = parseFloat(newValue);
@@ -66,7 +67,7 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
 
     if (row?.section === 'Service Order Amount' || row?.section === 'Unallocated Amount') {
       secString = `REC - ${row?.receipt_information?.receipt_number}`;
-    }else if (row?.section === 'Service Order Advance Amount') {
+    } else if (row?.section === 'Service Order Advance Amount') {
       secString = `SO - ${row?.service_order_information?.order_number}`;
     } else if (row?.section === 'Credit Note') {
       secString = `CREDIT - ${row?.credit_note_information?.credit_number}`;
@@ -111,32 +112,32 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
 
   const tableColums = [
     {
-      name: 'No.',
+      name: t('no'),
       sortable: false,
       omit: false,
       grow: 0,
       selector: (_, index) => index + 1 || '-',
     },
     {
-      name: 'Reference No.',
+      name: t('ref_no'),
       sortable: false,
       omit: false,
       selector: (row) => <RefName row={row} />,
     },
     {
-      name: 'Description',
+      name: t('desc'),
       sortable: false,
       omit: false,
       selector: (row) => <DescColumn row={row} />,
     },
     {
-      name: 'Advance Amt.',
+      name: t('advance_amt'),
       sortable: false,
       omit: false,
       selector: (row) => row?.unallocated_amount || '',
     },
     {
-      name: 'Allocated Amt.',
+      name: t('allocated_amt'),
       sortable: false,
       omit: false,
       cell: (row, index) => {
@@ -226,7 +227,7 @@ const CashInvoiceAdvancePayment = () => {
       >
         <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
           <HeadTitle>
-            Advance Payments
+            {t('advance_payment')}s
             <Typography
               component="span"
               sx={{
@@ -248,7 +249,7 @@ const CashInvoiceAdvancePayment = () => {
             {!viewOnly && (
               <Grid item xs={12}>
                 <MuiSubmitBtn
-                  text="Get Advance Amounts"
+                  text={t('get_advance_amt')}
                   type="button"
                   width="12rem"
                   height="2.3rem"

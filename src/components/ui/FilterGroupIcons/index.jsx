@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
+import { t } from 'i18next';
 
 const FilterGroupIcons = ({ isShow, handleFilter, handleRefresh }) => {
   return (
@@ -10,7 +11,7 @@ const FilterGroupIcons = ({ isShow, handleFilter, handleRefresh }) => {
       <HtmlTooltip
         title={
           <Typography variant="caption" color="inherit">
-            Filters
+            {t('filter')}
           </Typography>
         }
       >
@@ -27,7 +28,7 @@ const FilterGroupIcons = ({ isShow, handleFilter, handleRefresh }) => {
       <HtmlTooltip
         title={
           <Typography variant="caption" color="inherit">
-            Clear Filters
+            {t('clear_filter')}
           </Typography>
         }
       >

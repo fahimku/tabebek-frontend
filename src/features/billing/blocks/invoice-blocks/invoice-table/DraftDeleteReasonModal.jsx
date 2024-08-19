@@ -42,9 +42,9 @@ const DraftDeleteReasonModal = ({ billType, serviceid, fetchList }) => {
         <ListItemIcon>
           <DeleteIcon />
         </ListItemIcon>
-        <ListItemText>Delete</ListItemText>
+        <ListItemText>{t('delete')}</ListItemText>
       </MenuItem>
-      <MuiDialog close={() => setShow(false)} open={show} title={t('Delete Reason')} size="xs">
+      <MuiDialog close={() => setShow(false)} open={show} title={t('delete_reason')} size="xs">
         <Grid
           container
           spacing={2}
@@ -55,9 +55,9 @@ const DraftDeleteReasonModal = ({ billType, serviceid, fetchList }) => {
         >
           <Grid item xs={12}>
             <MuiAutoComplete
-              label="Reason"
+              label={t('reason')}
               name="delete_reason"
-              placeholder="select reason"
+              placeholder={t('select_reason')}
               isRequired={true}
               list={deleteReason}
               getOptionLabel={(option) => option?.title || ''}
@@ -76,7 +76,7 @@ const DraftDeleteReasonModal = ({ billType, serviceid, fetchList }) => {
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
-              label={t('Comment')}
+              label={t('comment')}
               name="delete_comments"
               multiline={true}
               rows={3}
@@ -88,7 +88,7 @@ const DraftDeleteReasonModal = ({ billType, serviceid, fetchList }) => {
             />
           </Grid>
           <Grid item xs={12} textAlign="right">
-            <MuiSubmitBtn variant="contained" text="Delete" />
+            <MuiSubmitBtn variant="contained" text={t('delete')} />
           </Grid>
         </Grid>
       </MuiDialog>

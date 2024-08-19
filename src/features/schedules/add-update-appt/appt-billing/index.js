@@ -17,6 +17,7 @@ import ApptBillingLockServices from './appt-assigned-items/ApptBillingLockServic
 // import BillingDiagnosisCode from './BillingDiagnosisCode';
 import InsApptSideModal from './insurance-appt-side-modal';
 import CreditApptSideModal from './credit-appt-side-modal';
+import { t } from 'i18next';
 
 const ApptBilling = ({ watch }) => {
   const dispatch = useDispatch();

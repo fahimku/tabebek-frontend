@@ -213,6 +213,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
   };
 
   const handleAddUpdateService = (data) => {
+    // console.log({ data });
     const body = {
       id,
       data: {
@@ -225,14 +226,14 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
         service_duration: toHoursAndMinutes(data?.service_duration * 60),
         price: data?.price,
         max_discount_type: data?.max_discount_type || '%',
-        max_discount: data?.max_discount?.toFixed(2),
-        max_discount_amount: data?.max_discount_amount?.toFixed(2),
+        max_discount: Number(data?.max_discount)?.toFixed(2),
+        max_discount_amount: Number(data?.max_discount_amount)?.toFixed(2),
         discount_type: data?.discount_type || '%',
-        discount: data?.discount?.toFixed(2),
-        discount_amount: data?.discount_amount?.toFixed(2),
-        minmum_price: data?.minmum_price?.toFixed(2),
-        net_amount: data?.net_amount?.toFixed(2),
-        cost_price: data?.cost_price?.toFixed(2),
+        discount: Number(data?.discount)?.toFixed(2),
+        discount_amount: Number(data?.discount_amount)?.toFixed(2),
+        minmum_price: Number(data?.minmum_price)?.toFixed(2),
+        net_amount: Number(data?.net_amount)?.toFixed(2),
+        cost_price: data?.cost_price || 0,
         tax_id: data?.tax_id?.id,
         no_of_session: data?.no_of_session || '',
         commission: data?.commission || '',
@@ -556,13 +557,20 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
               name="cost_price"
               label={t('Cost Price')}
               type="number"
+              changehandler={(newValue) => {
+                if (newValue < 0) {
+                  setValue('cost_price', 0);
+                } else {
+                  setValue('cost_price', newValue);
+                }
+              }}
               control={control}
               rules={{
                 required: false,
-                pattern: {
-                  value: /^(0|[1-9]\d*)(\.\d+)?$/,
-                  message: 'please add between 0 and 100',
-                },
+                // pattern: {
+                //   value: /^(0|[1-9]\d*)(\.\d+)?$/,
+                //   message: 'please add between 0 and 100',
+                // },
               }}
             />
           </Grid>

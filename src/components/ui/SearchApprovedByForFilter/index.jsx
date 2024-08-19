@@ -4,6 +4,7 @@ import { CircularProgress } from '@mui/material';
 import PropTypes from 'prop-types';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { GetApprovedBy } from 'src/features/billing/config/BillingApi';
+import { t } from 'i18next';
 
 const SearchApprovedByForFilter = ({ approveByObj, onObjChange, modName, isClear, handleKeyDown }) => {
   const dispatch = useDispatch();
@@ -47,8 +48,8 @@ const SearchApprovedByForFilter = ({ approveByObj, onObjChange, modName, isClear
       <MuiAutoComplete
         innerRef={searchRef}
         name="approved_by_id"
-        label="Approved By"
-        placeholder="Choose"
+        label={t('approved_by')}
+        placeholder={t('choose')}
         loading={loading}
         list={approveByList || []}
         isOptionEqualToValue={(option, value) => option?.id === value?.id}

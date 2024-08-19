@@ -148,15 +148,15 @@ const ImportFileModel = ({
 
   return (
     <>
-      <MuiDialog open={open} close={() => handleClose()} title={t('Import From Excel Sheet')} size="sm">
+      <MuiDialog open={open} close={() => handleClose()} title={t('import_from_excel_sheet')} size="sm">
         <Grid container spacing={3} justifyContent="space-between">
           <Grid item xs={4}>
             <List dense>
               <ListItem sx={listItemStyle}>
-                <ListItemText sx={infoStyle} primary={`Info:`} />
+                <ListItemText sx={infoStyle} primary={t('info:')} />
               </ListItem>
               <ListItem sx={listItemStyle}>
-                <ListItemText sx={listTextStyle} primary={`* Download xlsx format `} />
+                <ListItemText sx={listTextStyle} primary={t('download_xlsx_format')} />
                 <Typography
                   sx={clickHereStyle}
                   onClick={() =>
@@ -168,14 +168,14 @@ const ImportFileModel = ({
                     )
                   }
                 >
-                  here
+                  {t('here')}
                 </Typography>
               </ListItem>
               <ListItem sx={listItemStyle}>
-                <ListItemText sx={listTextStyle} primary="* Fill Data in Excel File" />
+                <ListItemText sx={listTextStyle} primary={t('fill_data_in_excel_file')} />
               </ListItem>
               <ListItem sx={listItemStyle}>
-                <ListItemText sx={listTextStyle} primary="* Upload Excel File" />
+                <ListItemText sx={listTextStyle} primary={t('upload_excel_file')} />
               </ListItem>
             </List>
           </Grid>
@@ -198,9 +198,9 @@ const ImportFileModel = ({
                 <Box className="innerBox">
                   <img src={uploadImg} alt="uploadImg" width={60} />
                   <Typography className="dropText">
-                    Drop to upload file or browse <br />
+                    {t('drop_to_upload_file_or_browse')} <br />
                     <Typography component="span" className="spanStyle">
-                      {`(${file?.name ? file?.name : 'No File'})`}
+                      {`(${file?.name ? file?.name : t('no_file')})`}
                     </Typography>
                   </Typography>
                 </Box>
@@ -214,7 +214,7 @@ const ImportFileModel = ({
                 variant="outlined"
                 disabled={successData.disabled}
               >
-                Success {successData?.data?.length}
+                {t('success')} {successData?.data?.length}
               </Button>
               <Button
                 sx={{
@@ -234,13 +234,13 @@ const ImportFileModel = ({
                 disabled={failedData.disabled}
                 endIcon={<DownloadingIcon />}
               >
-                Failed {failedData?.data?.length}
+                {t('failed')} {failedData?.data?.length}
               </Button>
             </Grid>
           </Grid>
 
           <Grid item xs={12} align="right">
-            <MuiSubmitBtn text="Submit" onClick={() => handleSubmit()} />
+            <MuiSubmitBtn text={t('submit')} onClick={() => handleSubmit()} />
           </Grid>
         </Grid>
       </MuiDialog>

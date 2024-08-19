@@ -104,36 +104,36 @@ const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
   const handleAdd = (item) => {
     dispatch(handleServiceOrderStatus(true));
     // if (soPatient?.is_group) isGroupSO(item);
-     if (soPatient?.is_multiple) isMultipleSO(item);
+    if (soPatient?.is_multiple) isMultipleSO(item);
     else isSingleSO(item);
   };
 
   const tableColums = [
     {
-      name: 'Code',
+      name: t('code'),
       sortable: false,
       grow: '0',
-      selector: (row) => `SER - ${row?.code}` || '',
+      selector: (row) => `${t('ser')} - ${row?.code}` || '',
     },
     {
-      name: 'Desc.',
+      name: t('desc'),
       sortable: false,
       grow: '3',
       cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || '',
     },
     {
-      name: 'Price',
+      name: t('price'),
       sortable: false,
       selector: (row) => row?.price || 0,
     },
     {
-      name: 'Net Amount',
+      name: t('net_amt'),
       sortable: false,
       selector: (row) => row?.net_amount || 0,
     },
     {
-      name: 'Action',
+      name: t('action'),
       cell: (row) => (
         <IconButton onClick={() => handleAdd(row)}>
           <AddBoxIcon />
@@ -181,7 +181,7 @@ const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
       <Grid item xs={12} md={3}>
         <MuiTextField
           name="search"
-          label={t('Search')}
+          label={t('search')}
           control={control}
           rules={{
             required: false,
@@ -191,7 +191,7 @@ const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
       <Grid item xs={12} md={3}>
         <MuiAutoComplete
           name="classification_id"
-          label={t('Classification')}
+          label={t('classification')}
           control={control}
           list={Classff}
           getOptionLabel={(option) => option?.classification_information?.name || ''}
@@ -217,7 +217,7 @@ const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
       <Grid item xs={12} md={3}>
         <MuiAutoComplete
           name="sub_classification_id"
-          label={t('Sub Classification')}
+          label={t('sub_classification')}
           control={control}
           list={subClassff}
           getOptionLabel={(option) => option.name || ''}

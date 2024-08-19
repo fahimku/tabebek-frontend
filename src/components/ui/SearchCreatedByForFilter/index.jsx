@@ -4,6 +4,7 @@ import { CircularProgress } from '@mui/material';
 import PropTypes from 'prop-types';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { GetCreateBy } from 'src/features/billing/config/BillingApi';
+import { t } from 'i18next';
 
 const SearchCreatedByForFilter = ({ createByObj, onObjChange, modName, isClear, handleKeyDown }) => {
   const dispatch = useDispatch();
@@ -47,8 +48,8 @@ const SearchCreatedByForFilter = ({ createByObj, onObjChange, modName, isClear, 
       <MuiAutoComplete
         innerRef={searchRef}
         name="created_by_id"
-        label="Created By"
-        placeholder="Choose"
+        label={t('created_by')}
+        placeholder={t('choose')}
         loading={loading}
         list={createByList || []}
         isOptionEqualToValue={(option, value) => option?.id === value?.id}

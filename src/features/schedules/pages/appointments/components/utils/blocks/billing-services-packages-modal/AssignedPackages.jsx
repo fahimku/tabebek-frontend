@@ -71,20 +71,20 @@ const AssignedPackages = ({ isAdded }) => {
 
   const tableColums = [
     {
-      name: 'Code',
+      name: t('code'),
       sortable: false,
       grow: '0',
       selector: (row) => `PKG - ${row?.code}` || '',
     },
     {
-      name: 'Desc.',
+      name: t('desc'),
       sortable: false,
       grow: '3',
       cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || '',
     },
     {
-      name: 'Price',
+      name: t('price'),
       sortable: false,
       selector: (row) => row?.price || 0,
     },
@@ -94,7 +94,7 @@ const AssignedPackages = ({ isAdded }) => {
     //   selector: (row) => row?.net_amount || 0,
     // },
     {
-      name: 'Action',
+      name: t('action'),
       cell: (row) => (
         <IconButton onClick={() => handleAdd(row)}>
           <AddBoxIcon />
@@ -126,7 +126,7 @@ const AssignedPackages = ({ isAdded }) => {
       <Grid item xs={12}>
         <MuiTextField
           name="search"
-          label={t('Search')}
+          label={t('search')}
           changehandler={(newValue) => handleSearch(newValue)}
           control={control}
           rules={{

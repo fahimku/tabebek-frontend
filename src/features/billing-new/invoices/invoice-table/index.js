@@ -21,6 +21,7 @@ import PrintComponent from 'src/components/ui/PrintComponent';
 import MultiInvoiceprint from '../../billing-prints/MultiInvoiceprint';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import InvoiceTableActionNew from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTableActionNew';
+import { t } from 'i18next';
 
 export const checkInvoiceType = (row) => {
   const type = row?.invoice_type;
@@ -177,23 +178,25 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
 
   const tableColums = [
     {
-      name: 'No.',
+      name: t('no'),
       sortable: false,
       omit: false,
       selector: (row) => (
         <Box className="styledLink" onClick={() => handleNavigate(row)}>
-          {row?.invoice_status !== 'Draft' ? `INV-${row?.invoice_number}` : `DRFT-${row?.draft_number}` || '-'}
+          {row?.invoice_status !== 'Draft'
+            ? `INV-${row?.invoice_number}`
+            : `${t('drft')} - ${row?.draft_number}` || '-'}
         </Box>
       ),
     },
     {
-      name: 'Date',
+      name: t('date'),
       sortable: false,
       omit: false,
       selector: (row) => (row?.create_date ? getDateFormate(new Date(row?.create_date)) : ''),
     },
     {
-      name: 'Patient',
+      name: t('patient'),
       sortable: false,
       omit: false,
       cell: (row) => {
@@ -208,7 +211,7 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
           </Box>
         );
         return (
-          <HtmlTooltip title="Go to file">
+          <HtmlTooltip title={t('go_to_file')}>
             <CustomTableCell value={iValue} />
           </HtmlTooltip>
         );
@@ -216,14 +219,14 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       selector: (row) => pName(row),
     },
     {
-      name: 'Practitioner',
+      name: t('practitioner'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.practitioners?.map((i) => i?.staff_information?.name || '')} />,
       selector: (row) => <CustomTableCell value={row?.practitioners?.map((i) => i?.staff_information?.name || '')} />,
     },
     {
-      name: 'Customer',
+      name: t('customer'),
       sortable: false,
       omit: false,
       cell: (row) => (
@@ -234,26 +237,26 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       selector: (row) => <CustomTableCell value={`${insuranceValue(row)?.newValue || ''} `} />,
     },
     {
-      name: 'Bill Type',
+      name: t('bill_type'),
       sortable: false,
       omit: false,
       selector: (row) => checkInvoiceType(row),
     },
     {
-      name: 'Net Amt.',
+      name: t('net_amt'),
       sortable: false,
       omit: false,
       selector: (row) => fNumber(insuranceValue(row)?.totalNet) || 0,
     },
     {
-      name: 'Receipt Amt',
+      name: t('receipt_amt'),
       sortable: false,
       omit: false,
       selector: (row) =>
         fNumber(row?.cash_invoice_information?.receipt_amount + row?.cash_invoice_information?.credit_applied) || 0,
     },
     {
-      name: 'Due Amt.',
+      name: t('due_amt'),
       sortable: false,
       omit: false,
       selector: (row) =>
@@ -262,7 +265,7 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
           : fNumber(insuranceValue(row)?.totalDue) || 0,
     },
     {
-      name: 'Status',
+      name: t('status'),
       sortable: false,
       omit: false,
       cell: (row) => (
@@ -272,7 +275,7 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
           </Box>
           <Box>
             {row?.credit_note_information?.length > 0 && (
-              <HtmlTooltip placement="left" title="Credit note issued">
+              <HtmlTooltip placement="left" title={t('credit_note_issued')}>
                 <IconButton>
                   <PaymentsIcon />
                 </IconButton>
@@ -329,8 +332,8 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
     return (
       <>
         <Box sx={{ width: '30rem', display: 'flex', justifyContent: 'flex-end' }}>
-          <MuiSubmitBtn type="button" text="Print All" variant="outlined" onClick={() => handlePrintAppt()}>
-            Print All
+          <MuiSubmitBtn type="button" text={t('print_all')} variant="outlined" onClick={() => handlePrintAppt()}>
+            {t('print_all')}
           </MuiSubmitBtn>
         </Box>
       </>
@@ -390,7 +393,7 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
         close={() => setOpen(false)}
         tableColums={tableColums}
         omittedColumns={omittedColumns}
-        preDisabled={['No.', 'Date', 'Patient', 'Bill Type', 'Due Amount']}
+        preDisabled={[t('no'), t('date'), t('patient'), t('bill_type'), t('due_amt')]}
         handleCheckboxChange={handleCheckboxChange}
       />
     </>

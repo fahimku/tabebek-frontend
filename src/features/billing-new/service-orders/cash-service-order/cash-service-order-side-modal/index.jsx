@@ -8,6 +8,7 @@ import SOAssignedPackages from './SOAssignedPackages';
 import { useSelector } from 'react-redux';
 import { tabBox } from 'src/services/shared/sharedStyle';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
+import { t } from 'i18next';
 
 const ServiceOrderSideModal = ({ open, close, doctorList, mainArrIndex = 0 }) => {
   const { billAssignServicesList } = useSelector((state) => state.AppointmentSlice);
@@ -20,29 +21,29 @@ const ServiceOrderSideModal = ({ open, close, doctorList, mainArrIndex = 0 }) =>
 
   const tabs = [
     {
-      label: 'Assigned Services',
+      label: t('assigned_services'),
       TabPanel: <SOAssignedServices valueChange={setValue} doctorList={doctorList} mainArrIndex={mainArrIndex} />,
       isShow: true,
     },
     {
-      label: 'Assigned Packages',
+      label: t('assigned_packages'),
       TabPanel: <SOAssignedPackages doctorList={doctorList} mainArrIndex={mainArrIndex} />,
       isShow: true,
     },
     {
-      label: 'Services',
+      label: t('services'),
       TabPanel: <SOAllServices doctorList={doctorList} mainArrIndex={mainArrIndex} />,
       isShow: billAssignServicesList?.allow_service,
     },
     {
-      label: 'Packages',
+      label: t('packages'),
       TabPanel: <SOAllPackages doctorList={doctorList} mainArrIndex={mainArrIndex} />,
       isShow: billAssignServicesList?.allow_package,
     },
   ];
 
   return (
-    <MuiSideModal open={open} close={close} title="services & packages">
+    <MuiSideModal open={open} close={close} title={t('services_packages')}>
       <Box sx={tabBox}>
         <Tabs value={value} onChange={handleChange} aria-label="basic-tabs-patient">
           {tabs?.map((v, i) => v?.isShow && <Tab label={v?.label} value={i} />)}

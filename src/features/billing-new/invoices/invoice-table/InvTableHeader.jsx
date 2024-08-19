@@ -28,7 +28,7 @@ const InvTableHeader = ({ isShow, setIsShow, handleRefresh }) => {
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/billing" />
-          {t('Invoices')}
+          {t('invoices')}
         </HeadTitle>
         <Wrapper>
           <FilterGroupIcons isShow={isShow} handleFilter={handleFilter} handleRefresh={handleRefresh} />

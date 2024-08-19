@@ -31,13 +31,13 @@ const CustomerDetails = ({ control, watch, amendTo, amendFrom }) => {
       <Grid container spacing={2}>
         <Grid item xs={12}>
           <TitleWrapper>
-            <HeadTitle>{t('Customer')}</HeadTitle>
+            <HeadTitle>{t('customers')}</HeadTitle>
           </TitleWrapper>
         </Grid>
         <Grid item xs={12} md={6}>
           <MuiAutoComplete
             name="customer_id"
-            label={t('Name')}
+            label={t('name')}
             disableClearable={true}
             disabled={viewOnly || true}
             list={serviceOrderCustomerList || []}
@@ -71,7 +71,7 @@ const CustomerDetails = ({ control, watch, amendTo, amendFrom }) => {
           <MuiCheckBox
             name="show_time_date"
             disabled={viewOnly}
-            label="Edit date and time?"
+            label={`${t('edit_date_and_time')} ?`}
             control={control}
             rules={{
               required: false,
@@ -81,7 +81,7 @@ const CustomerDetails = ({ control, watch, amendTo, amendFrom }) => {
         <Grid item xs={12} md={6}>
           <MuiDatePicker
             name="create_date"
-            label={t('Date')}
+            label={t('date')}
             readOnly={!watch('show_time_date') || viewOnly}
             inputFormat="dd-MM-yyyy"
             handleChange={() => {
@@ -96,7 +96,7 @@ const CustomerDetails = ({ control, watch, amendTo, amendFrom }) => {
         <Grid item xs={12} lg={6}>
           <MuiTextField
             name="create_time"
-            label={t('Time')}
+            label={t('time')}
             type="time"
             disabled={!watch('show_time_date') || viewOnly}
             changehandler={() => {
@@ -112,7 +112,7 @@ const CustomerDetails = ({ control, watch, amendTo, amendFrom }) => {
         <Grid item xs={12} md={6}>
           <MuiTextField
             name="customer_purchase_order"
-            label={t(`Customer's Purchase Order`)}
+            label={t(`customer_purchase_order`)}
             disabled={viewOnly}
             changehandler={() => {
               dispatch(handleServiceOrderStatus(true));
@@ -126,7 +126,7 @@ const CustomerDetails = ({ control, watch, amendTo, amendFrom }) => {
         <Grid item xs={12} md={6}>
           <MuiSelect
             name="order_type"
-            label={t('Order Type')}
+            label={t('order_type')}
             disabled={viewOnly}
             //  value={status} changeHandler={(newValue) => setStatus(newValue)}
             changeHandler={() => {
@@ -137,7 +137,7 @@ const CustomerDetails = ({ control, watch, amendTo, amendFrom }) => {
               required: false,
             }}
           >
-            <MenuItem value="">Choose</MenuItem>
+            <MenuItem value="">{t('choose')}</MenuItem>
             {orderTypeList?.map((item) => (
               <MenuItem value={item}>{item}</MenuItem>
             ))}
@@ -147,9 +147,11 @@ const CustomerDetails = ({ control, watch, amendTo, amendFrom }) => {
           <Grid item xs={12} lg={6}>
             <MuiTextField
               name="amend_to"
-              label={t('Amended To')}
+              label={t('amended_to')}
               inputValue={
-                amendTo?.order_number ? `Order - ${amendTo?.order_number}` : `DRFT - ${amendTo?.draft_number}`
+                amendTo?.order_number
+                  ? `${t('order')} - ${amendTo?.order_number}`
+                  : `${t('drft')} - ${amendTo?.draft_number}`
               }
               disabled={true}
             />
@@ -161,7 +163,9 @@ const CustomerDetails = ({ control, watch, amendTo, amendFrom }) => {
               name="amend_from"
               label={t('Amended From')}
               inputValue={
-                amendFrom?.order_number ? `Order - ${amendFrom?.order_number}` : `DRFT - ${amendFrom?.draft_number}`
+                amendFrom?.order_number
+                  ? `${t('order')} - ${amendFrom?.order_number}`
+                  : `${t('drft')} - ${amendFrom?.draft_number}`
               }
               disabled={true}
             />
@@ -174,7 +178,7 @@ const CustomerDetails = ({ control, watch, amendTo, amendFrom }) => {
 
 export default CustomerDetails;
 
-const orderTypeList = ['Sales'];
+const orderTypeList = [t('sales')];
 
 {
   /* <Link to={amendTo?.order_number ? `/order` : `/asfsad`}>

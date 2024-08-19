@@ -5,6 +5,7 @@ import PropTypes from 'prop-types';
 import { useSelector } from 'react-redux';
 import { debounceFunc } from 'src/constants/helper';
 import { CalendarPatient } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
+import { t } from 'i18next';
 
 const SearchPatientForFilter = ({ pObj, onObjChange, isClear, handleKeyDown }) => {
   const dispatch = useDispatch();
@@ -86,8 +87,8 @@ const SearchPatientForFilter = ({ pObj, onObjChange, isClear, handleKeyDown }) =
               variant="outlined"
               size="small"
               focused
-              label="Patient"
-              placeholder="Search patient by name/ MRN/ Phone/ ID"
+              label={t('patient')}
+              placeholder={t('search_patient_by_placeholder')}
             />
           );
         }}
