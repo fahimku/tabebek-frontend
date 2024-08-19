@@ -16,6 +16,7 @@ import {
   CalendarApptsWeekMonthView,
   GetStaffRoster,
 } from '../config/ApptCalendarApi';
+import { t } from 'i18next';
 
 const ApptCalendarToolBar = (props) => {
   const dispatch = useDispatch();
@@ -149,7 +150,7 @@ const ApptCalendarToolBar = (props) => {
             <ArrowBackIosNewIcon color="primary" />
           </IconButton>
           <Button sx={todayStyle} onClick={() => handleToday()}>
-            Today
+            {t('today')}
           </Button>
           <IconButton onClick={() => handleNxtDate()}>
             <ArrowForwardIosIcon color="primary" />
@@ -158,7 +159,7 @@ const ApptCalendarToolBar = (props) => {
             return (
               <MuiSubmitBtn
                 variant={viewType === i ? 'contained' : 'outlined'}
-                text={i === 'agenda' ? 'List' : i}
+                text={i === 'agenda' ? t('list') : t(i)}
                 width="4rem"
                 height="1.5rem"
                 onClick={() => handleView(i)}

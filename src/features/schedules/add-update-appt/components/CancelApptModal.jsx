@@ -81,7 +81,7 @@ const CancelApptModal = ({ open, close }) => {
   };
 
   return (
-    <MuiDialog close={close} open={open} title={t('Cancel reason')} size="xs">
+    <MuiDialog close={close} open={open} title={t('cancel_reason')} size="xs">
       <Grid
         container
         spacing={2}
@@ -92,9 +92,9 @@ const CancelApptModal = ({ open, close }) => {
       >
         <Grid item xs={12}>
           <MuiAutoComplete
-            label="Reason"
+            label={t('reason')}
             name="delete_reason"
-            placeholder="select reason"
+            placeholder={t('select_reason')}
             isRequired={true}
             // disableClearable={true}
             list={deleteReason}
@@ -114,7 +114,7 @@ const CancelApptModal = ({ open, close }) => {
         </Grid>
         <Grid item xs={12}>
           <MuiTextField
-            label={t('Comment')}
+            label={t('comment')}
             name="delete_comments"
             multiline={true}
             isRequired={isComment}
@@ -129,7 +129,7 @@ const CancelApptModal = ({ open, close }) => {
           <Grid item xs={12}>
             <MuiCheckBox
               name="is_delete_recurring"
-              label={t('Want to delete its all child Appointments?')}
+              label={t('want_to_delete_its_all_child_appt')}
               control={control}
               rules={{
                 required: false,
@@ -139,7 +139,7 @@ const CancelApptModal = ({ open, close }) => {
         )}
 
         <Grid item xs={12} textAlign="right">
-          <MuiSubmitBtn variant="contained" text="save" />
+          <MuiSubmitBtn variant="contained" text={t('save')} />
         </Grid>
       </Grid>
     </MuiDialog>

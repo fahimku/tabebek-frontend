@@ -116,8 +116,8 @@ const ApptPatientSearch = ({ control, setValue, watch }) => {
     <>
       <MuiAutoComplete
         name="patient_id"
-        label="Patient"
-        placeholder="Name/MRN/Phone/Iqama/ID"
+        label={t('patient')}
+        placeholder={t('search_patient_by_placeholder')}
         loading={loading}
         isRequired={true}
         disabled={singleApptData?.id}

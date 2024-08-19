@@ -227,14 +227,14 @@ const ClinicalTreatmentForm = ({
   );
 
   const saveAptTmpltNote = () => {
-    if (
-      watch('sub_speciality_id') &&
-      watch('speciality_id') &&
-      treatmentSelectedServicesAndPackages &&
-      treatmentSelectedServicesAndPackages.length === 0
-    ) {
-      return toast.warning('please select at least one service or package.');
-    }
+    // if (
+    //   watch('sub_speciality_id') &&
+    //   watch('speciality_id') &&
+    //   treatmentSelectedServicesAndPackages &&
+    //   treatmentSelectedServicesAndPackages.length === 0
+    // ) {
+    //   return toast.warning('please select at least one service or package.');
+    // }
     const packages = [];
     const services = treatmentSelectedServicesAndPackages.filter(({ type, quantity, id }) => {
       if (type === 'Package') {

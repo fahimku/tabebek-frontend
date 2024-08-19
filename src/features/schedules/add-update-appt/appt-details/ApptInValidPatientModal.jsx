@@ -7,7 +7,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 const ApptInValidPatientModal = ({ open, close, emptyPatientId }) => {
   return (
     <>
-      <MuiDialog open={open} title={t('Please Complete Patient File first..!')} size="xs">
+      <MuiDialog open={open} title={t('please_complete_patient_file_first')} size="xs">
         <Grid container>
           <Grid item xs={12}>
             <List
@@ -21,9 +21,9 @@ const ApptInValidPatientModal = ({ open, close, emptyPatientId }) => {
                 },
               }}
             >
-              <ListItem>- Patient id/iqama</ListItem>
-              <ListItem>- country name</ListItem>
-              <ListItem>- Phone number</ListItem>
+              <ListItem>- {t('patient_id_iqama')}</ListItem>
+              <ListItem>- {t('country_name')}</ListItem>
+              <ListItem>- {t('phone_number')}</ListItem>
             </List>
           </Grid>
           <Grid

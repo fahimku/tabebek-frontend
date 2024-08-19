@@ -77,7 +77,8 @@ export default createTheme({
     },
   },
   typography: {
-    fontFamily: ['Tajawal', 'sans-serif'].join(','),
+    fontFamily: ['IBM Plex Sans Arabic', 'sans-serif'].join(','),
+    fontStyle: 'normal',
     // fontSize: 12,
     // body1: {
     //   fontSize: 12,

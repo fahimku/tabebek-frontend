@@ -7,7 +7,7 @@ export const printstyles = StyleSheet.create({
     paddingHorizontal: 25,
     fontSize: 9,
     lineHeight: 1.6,
-    fontFamily: 'Tajawal',
+    fontFamily: 'IBM Plex Sans Arabic',
     backgroundColor: '#fff',
     textTransform: 'capitalize',
   },
@@ -51,7 +51,7 @@ export const printstyles = StyleSheet.create({
   subTitle: {
     color: '#354058',
     fontSize: 10,
-    fontFamily: 'Abel',
+    fontFamily: 'IBM Plex Sans Arabic',
   },
   lowerTitle: {
     color: '#354058',

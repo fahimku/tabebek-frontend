@@ -885,7 +885,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
           <Grid item xs={12} md={4}>
             <MuiAutoComplete
               name="speciality_id"
-              label={t('Speciality')}
+              label={t('speciality')}
               isRequired={true}
               disabled={viewOnly}
               disableClearable={true}
@@ -1003,7 +1003,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
           <Grid item xs={12} md={4}>
             <MuiAutoComplete
               name="service_type"
-              label={t('Service Type')}
+              label={t('service_type')}
               isRequired={true}
               disableClearable={true}
               disabled={viewOnly}
@@ -1040,7 +1040,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
           <Grid item xs={12}>
             <MuiTextField
               name="comment"
-              label={t('Notes')}
+              label={t('notes')}
               multiline={true}
               disabled={viewOnly}
               rows={2}
@@ -1056,7 +1056,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
           <Grid item xs={12}>
             {watch('patient_id')?.id && (
               <Box sx={apptPatientStyle}>
-                <Typography className="balanceText">Patient Balance:</Typography>
+                <Typography className="balanceText">{t('patient_balance')}:</Typography>
                 <Typography className="balanceText">
                   {pAdvance > pDue ? (
                     <span
@@ -1078,7 +1078,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
             )}
             <MuiCheckBox
               name="allow_sms"
-              label={t('Send SMS')}
+              label={t('send_sms')}
               disabled={viewOnly}
               control={control}
               rules={{
@@ -1087,7 +1087,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
             />
             <MuiCheckBox
               name="send_email"
-              label={t('Send E-mail')}
+              label={t('send_email')}
               disabled={viewOnly}
               control={control}
               rules={{
@@ -1096,7 +1096,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
             />
             <MuiCheckBox
               name="patient_confirmed"
-              label={t('Patient Confirmed')}
+              label={t('patient_confirmed')}
               disabled={viewOnly}
               control={control}
               rules={{
@@ -1106,7 +1106,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
             {watch('visit_type') !== 'Followup' && (
               <MuiCheckBox
                 name="charge_consultation"
-                label={t('Consultation Charge')}
+                label={t('charge_consultation')}
                 changehandler={(e) => handleChargeConsultation(e.target.checked)}
                 disabled={viewOnly}
                 control={control}
@@ -1117,7 +1117,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
             )}
             <MuiCheckBox
               name="repeat_appt"
-              label={t('Repeat this Appointment')}
+              label={t('repeate_this_Appt')}
               disabled={isRepeatAppt?.id || viewOnly}
               // changehandler={(e) => handleChargeConsultation(e.target.checked)}
               control={control}
@@ -1138,10 +1138,12 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               height="2.2rem"
               onClick={() => setCancelAppt(true)}
             >
-              Cancel
+              {t('cancel')}
             </Button>
           )}
-          {!viewOnly && <MuiSubmitBtn disabled={btnLoading} type="submit" width="6rem" height="2.2rem" text="Save" />}
+          {!viewOnly && (
+            <MuiSubmitBtn disabled={btnLoading} type="submit" width="6rem" height="2.2rem" text={t('save')} />
+          )}
         </Box>
         {/* {singleApptData?.id && <ApptLogs />} */}
       </Box>
@@ -1183,18 +1185,6 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
 export default ApptDetails;
 
 const pTypeList = ['Cash', 'Insurance', , 'Credit'];
-
-const serviceTypeList = [
-  'Consultation',
-  'Free Consultation',
-  'Treatment',
-  'Free Treatment',
-  'Functional',
-  'Home care',
-  'Yoga',
-  'Pilates',
-  'Splint',
-];
 
 const visitTypeList = ['Standard', 'Followup'];
 

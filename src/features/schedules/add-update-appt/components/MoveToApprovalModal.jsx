@@ -13,7 +13,7 @@ const MoveToApprovalModal = ({ open, close, reset }) => {
           reset();
         }}
         open={open}
-        title={t('This appointment required approval!')}
+        title={t('this_appt_requir_approval')}
         size="xs"
       >
         <Grid container spacing={2} component="form" marginTop noValidate>
@@ -27,7 +27,7 @@ const MoveToApprovalModal = ({ open, close, reset }) => {
             }}
           >
             <MuiSubmitBtn
-              text="Cancel"
+              text={t('cancel')}
               type="button"
               width="6rem"
               textSize="1rem"
@@ -36,7 +36,7 @@ const MoveToApprovalModal = ({ open, close, reset }) => {
               }}
             />
             <MuiSubmitBtn
-              text="Go to approval"
+              text={t('go_to_approval')}
               variant="contained"
               width="9rem"
               textSize="1rem"

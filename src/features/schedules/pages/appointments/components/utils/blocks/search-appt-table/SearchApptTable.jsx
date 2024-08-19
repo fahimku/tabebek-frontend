@@ -48,6 +48,7 @@ import ShortTextIcon from '@mui/icons-material/ShortText';
 import { ClassPatientConfirmed } from 'src/features/schedules/pages/appointment-classes/config/ApptClassApi';
 import { toast } from 'react-toastify';
 import { handleSOFilters } from 'src/features/billing-new/service-orders/config/ServiceOrderSlice';
+import { t } from 'i18next';
 
 const TableApptStatus = ({ selectedItem, index }) => {
   const dispatch = useDispatch();
@@ -149,7 +150,7 @@ const TableApptStatus = ({ selectedItem, index }) => {
       <HtmlTooltip
         title={
           <Typography variant="caption" color="inherit">
-            {selectedItem?.appointment_information?.patient_confirmed ? 'Patient confirmed' : 'Confirm patient'}
+            {selectedItem?.appointment_information?.patient_confirmed ? t('patient_confirmed') : t('confirm_patient')}
           </Typography>
         }
       >
@@ -229,11 +230,6 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
       (row?.so_receipt_information?.credit_applied || 0) + (row?.inv_receipt_information?.credit_applied || 0);
 
     var sumTotal = paidAmt + receiptAmt;
-    // console.log({
-    //   sumTotal,
-    //   paidAmt,
-    //   receiptAmt,
-    // });
 
     var newStatus =
       sumTotal === 0 ? 'Unpaid' : sumTotal < grandAmt ? 'Partially Paid' : sumTotal >= grandAmt ? 'Paid' : '';
@@ -405,14 +401,15 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
 
   const tableColums = [
     {
-      name: 'Date',
+      name: t('date'),
       sortable: false,
       omit: false,
       grow: 0,
+      cell: (row) => <CustomTableCell value={moment(row?.appointment_date).format('DD-MM-YYYY') || '-' || ''} />,
       selector: (row) => moment(row?.appointment_date).format('DD-MM-YYYY') || '-',
     },
     {
-      name: 'Appt. ID',
+      name: t('appt_id'),
       sortable: false,
       omit: false,
       grow: 0,
@@ -420,7 +417,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
       selector: (row) => row?.appointment_id,
     },
     {
-      name: 'Service',
+      name: t('service'),
       sortable: false,
       omit: false,
       minWidth: '13rem',
@@ -428,7 +425,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
       selector: (row) => (row?.services.length > 0 && row?.services[0]?.english_description) || '-',
     },
     {
-      name: 'Patient',
+      name: t('patient'),
       sortable: false,
       omit: false,
       grow: 4,
@@ -439,7 +436,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
         } ${row?.patient_information?.family_name || ''}`,
     },
     {
-      name: 'Practitioner',
+      name: t('practitioner'),
       sortable: false,
       omit: false,
       grow: 3,
@@ -448,7 +445,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
       selector: (row) => row?.staff_information?.name || '-',
     },
     {
-      name: 'Speciality',
+      name: t('speciality'),
       sortable: false,
       omit: false,
       grow: 2,
@@ -456,7 +453,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
       selector: (row) => row?.speciality_information?.speciality || '-',
     },
     {
-      name: 'Time',
+      name: t('time'),
       sortable: false,
       omit: false,
       grow: 3,
@@ -465,15 +462,8 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
       ),
       selector: (row) => `${row?.start_time || ''} - ${row?.end_time || ''}`,
     },
-    // {
-    //   name: 'Duration',
-    //   sortable: false,
-    //   omit: false,
-    //   grow: 0,
-    //   selector: (row) => row?.duration || '-',
-    // },
     {
-      name: 'Status',
+      name: t('status'),
       sortable: false,
       omit: false,
       minWidth: '11rem',
@@ -611,7 +601,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
         <Box sx={{ width: '30rem', display: 'flex', justifyContent: 'space-between' }}>
           <Box sx={{ width: '10rem', ml: 'auto', mr: 1 }}>
             <MuiSelect label="Status" value={status} changeHandler={(newValue) => handleStatus(newValue)}>
-              <MenuItem value="">Choose</MenuItem>
+              <MenuItem value="">{t('choose')}</MenuItem>
               {apptStatusList?.map((option, index) => (
                 <MenuItem key={`${option?.id}_${index}`} value={option?.id}>
                   {option?.name}
@@ -620,10 +610,10 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
             </MuiSelect>
           </Box>
           <MuiSubmitBtn type="button" text="Print All" variant="outlined" onClick={() => handlePrintAppt()}>
-            Print All
+            {t('print_all')}
           </MuiSubmitBtn>
           <MuiSubmitBtn type="button" text="Cancel" variant="outlined" onClick={() => handleStatus('Cancelled')}>
-            Cancel
+            {t('cancel')}
           </MuiSubmitBtn>
           <MuiSubmitBtn type="button" text="Whatsapp" variant="outlined" onClick={() => handleWhatsappLink()} />
         </Box>
@@ -673,7 +663,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
         close={() => setOpen(false)}
         tableColums={tableColums}
         omittedColumns={omittedColumns}
-        preDisabled={['Date', 'Appt. ID', 'Service', 'Patient', 'Time', 'Status']}
+        preDisabled={[t('date'), t('appt_id'), t('service'), t('patient'), t('time'), t('status')]}
         handleCheckboxChange={handleCheckboxChange}
       />
       <AddUpdateAppointment
@@ -692,7 +682,6 @@ export default SearchApptTable;
 const genderIconStyle = {
   marginLeft: '1rem',
   fontSize: '1.3rem',
-  // color: '#49d364 !important',
 };
 
 const menuPaperStyle = {
@@ -725,39 +714,3 @@ const menuPaperStyle = {
   //   width: '20ch',
   // },
 };
-
-// {row?.class_relation_id ? (
-//   row?.patient_information?.gender === 'Male' ? (
-//     <GroupsIcon
-//       sx={{
-//         marginLeft: '1rem',
-//         fontSize: '1.3rem',
-//         color: '#49d364 !important',
-//       }}
-//     />
-//   ) : (
-//     <Groups2Icon
-//       sx={{
-//         marginLeft: '1rem',
-//         fontSize: '1.3rem',
-//         color: '#f33cc7 !important',
-//       }}
-//     />
-//   )
-// ) : row?.patient_information?.gender === 'Male' ? (
-//   <PersonIcon
-//     sx={{
-//       marginLeft: '1rem',
-//       fontSize: '1.3rem',
-//       color: '#49d364 !important',
-//     }}
-//   />
-// ) : (
-//   <Person2Icon
-//     sx={{
-//       marginLeft: '1rem',
-//       fontSize: '1.3rem',
-//       color: '#f33cc7 !important',
-//     }}
-//   />
-// )}

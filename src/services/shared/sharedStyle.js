@@ -504,6 +504,35 @@ export const TableInputWrapper = styled(Box)(({ isStyle, theme }) => ({
   },
 }));
 
+export const InputWithDropDownWrapper = styled(Box)(({ isStyle, theme }) => ({
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+  width: '100%',
+  height: '100%',
+  backgroundColor: isStyle ? '#f3f3f3' : '',
+  fieldset: {
+    borderRadius: '4px 0 0 4px !important',
+  },
+  '.discDropDown': {
+    borderRadius: '4px !important',
+    background: '#eeeeee',
+    height: '100%',
+    display: 'flex',
+    justifycontent: 'center',
+    alignItems: 'center',
+    minWidth: '5rem',
+    '.MuiFormControl-root': {
+      borderRadius: '0 4px 4px 0 !important',
+      backgroundColor: '#f3f3f3',
+    },
+    '.MuiOutlinedInput-notchedOutline': {
+      borderRadius: '0 4px 4px 0 !important',
+      borderLeft: 'none',
+    },
+  },
+}));
+
 export const AccordionStyle = styled(Accordion)(({ theme }) => ({
   boxShadow: '0px 0px 2px rgba(25, 39, 52, .05), 0px 0px 2px rgba(25, 39, 52, .1) !important',
   // border: `1px solid ${theme.palette.gray.light}`,

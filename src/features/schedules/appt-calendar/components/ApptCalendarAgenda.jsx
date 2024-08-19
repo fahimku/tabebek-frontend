@@ -11,6 +11,7 @@ import { useDispatch } from 'react-redux';
 import { handleAptBlockList } from '../config/ApptCalendarSlice';
 import InsertCommentIcon from '@mui/icons-material/InsertComment';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
+import { t } from 'i18next';
 
 const AgendaTable = ({ tableData }) => {
   const dispatch = useDispatch();
@@ -49,7 +50,7 @@ const AgendaTable = ({ tableData }) => {
 
               const pText = (
                 <>
-                  {`${row?.appointment_status || ''}: ${pName}, Service Type: ${row?.service_type || ''}, `}
+                  {`${row?.appt_status_information?.name || ''}: ${pName}, ${t('service_type')}: ${row?.service_type_information?.name || ''}, `}
                   <span
                     style={{
                       color: row?.patient_information?.gender === 'Male' ? '#49d364' : '#f33cc7',
@@ -68,7 +69,7 @@ const AgendaTable = ({ tableData }) => {
                   <TableCell className="statusDot">
                     <span
                       style={{
-                        backgroundColor: checkAptColor(row?.appointment_status),
+                        backgroundColor: row?.appt_status_information?.colour,
                       }}
                     ></span>
                   </TableCell>

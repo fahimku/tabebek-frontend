@@ -9,6 +9,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { handleAptRecurring } from '../config/AddUpdateApptSlice';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import MuiChip from 'src/components/form/MuiChip';
+import { t } from 'i18next';
 // import MuiModal from 'src/components/ui/MuiModal';
 // import { t } from 'i18next';
 
@@ -77,7 +78,7 @@ const RecurringApptTable = ({ watch }) => {
 
   const tableColums = [
     {
-      name: 'No.',
+      name: t('no'),
       sortable: false,
       omit: false,
       grow: '0',
@@ -85,7 +86,7 @@ const RecurringApptTable = ({ watch }) => {
       selector: (_, index) => index + 1 || '-',
     },
     {
-      name: 'Practitioner',
+      name: t('practitioner'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.practitioner_name || '-'} />,
@@ -99,31 +100,31 @@ const RecurringApptTable = ({ watch }) => {
       selector: (row) => row?.practitioner_name || '-',
     },
     {
-      name: 'Date',
+      name: t('date'),
       sortable: false,
       omit: false,
       selector: (row) => moment(row?.date).format('DD-MM-YYYY') || '-',
     },
     {
-      name: 'Start Time',
+      name: t('start_time'),
       sortable: false,
       omit: false,
       selector: (row) => row?.start_time || '-',
     },
     {
-      name: 'End Time',
+      name: t('end_time'),
       sortable: false,
       omit: false,
       selector: (row) => row?.end_time || '-',
     },
     {
-      name: 'Status',
+      name: t('status'),
       sortable: false,
       omit: false,
       selector: (row) => <RecurringStatus row={row} />,
     },
     {
-      name: 'Action',
+      name: t('action'),
       sortable: false,
       omit: false,
       selector: (row, index) => <RecurringApptTableAction row={row} index={index} />,

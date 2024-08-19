@@ -18,7 +18,7 @@ const PatientAvailabilityModal = ({ open, close }) => {
           <Grid item xs={12}>
             <Typography align="center">
               {t(
-                `This patient have appointment with practitioner: '${patientApptAvailableObj?.staff_information?.name}' and time: '${fTimeString(patientApptAvailableObj?.start_time)}'.`
+                `${t('this_patient_have_appt_with_practitioner')}: '${patientApptAvailableObj?.staff_information?.name}' ${t('and_time')}: '${fTimeString(patientApptAvailableObj?.start_time)}'.`
               )}
             </Typography>
           </Grid>

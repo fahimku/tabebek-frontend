@@ -5,6 +5,7 @@ import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyl
 import DataTable from 'react-data-table-component';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
+import { t } from 'i18next';
 
 const handleNetAmt = (row) => {
   var sGrossAmt = getGrossAmount(row?.quantity, row?.price);
@@ -23,32 +24,32 @@ const InnerPackageServices = ({ selectedItem }) => {
   const { apptModalDetails } = useSelector((state) => state.AddUpdateApptSlice);
   const tableColums = [
     {
-      name: 'Code',
+      name: t('code'),
       sortable: false,
       selector: (row) => `SER - ${row?.code}` || '',
     },
     {
-      name: 'Qty',
+      name: t('qty'),
       sortable: false,
       selector: (row) => row?.quantity || '',
     },
     {
-      name: 'Desc.',
+      name: t('desc'),
       sortable: false,
       selector: (row) => row?.english_description || '',
     },
     {
-      name: 'Price',
+      name: t('price'),
       sortable: false,
       selector: (row) => row?.price || 0,
     },
     {
-      name: 'Net Amt.',
+      name: t('net_amt'),
       sortable: false,
       selector: (row) => row?.net_amount || 0,
     },
     {
-      name: 'Status',
+      name: t('status'),
       omit: apptModalDetails?.patient_type === 'Insurance' ? false : true,
       sortable: false,
       selector: (row) => row?.net_amount || 0,
@@ -89,30 +90,30 @@ const ApptBillingUsedServicesPackages = () => {
     //         : row?.draft_number || '-',
     // },
     {
-      name: 'Code',
+      name: t('code'),
       sortable: false,
       grow: 0,
       selector: (row) => (row?.type === 'Service' ? `SER - ${row?.code}` : `PKG - ${row?.code}` || ''),
     },
     {
-      name: 'Desc.',
+      name: t('desc'),
       sortable: false,
       grow: 3,
       cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || 0,
     },
     {
-      name: 'quantity',
+      name: t('qty'),
       sortable: false,
       selector: (row) => row?.quantity || 0,
     },
     {
-      name: 'Net Amt.',
+      name: t('net_amt'),
       sortable: false,
       selector: (row) => handleNetAmt(row) || 0,
     },
     {
-      name: 'Status',
+      name: t('status'),
       omit: apptModalDetails?.patient_type === 'Insurance' ? false : true,
       sortable: false,
       selector: (row) => row?.invoice_status || 0,

@@ -262,7 +262,7 @@ const ApptListView = () => {
       <Grid item xs={12} md={6} lg={3} xl={2}>
         <MuiAutoComplete
           name="staff_id"
-          label="Practitioner"
+          label={t('practitioner')}
           list={calendarStaffList}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
           getOptionLabel={(option) => option?.name || ''}
@@ -278,7 +278,7 @@ const ApptListView = () => {
         <MuiAutoComplete
           name="patient_id"
           label={t('patient_name')}
-          placeholder="Search patient by name/ MRN/ Phone/ ID"
+          placeholder={t('search_patient_by_placeholder')}
           list={aptPatientsList}
           getOptionLabel={(option) => option?.name || ''}
           onInputChange={(newValue) => handlePatientSearch(newValue)}
@@ -294,7 +294,7 @@ const ApptListView = () => {
       <Grid item xs={12} md={6} lg={3} xl={2}>
         <MuiSelect
           name="appointment_status"
-          label={t('Appointment Status')}
+          label={t('appointment_status')}
           changeHandler={(newValue) => handleApptStatus(newValue)}
           // onOpen={() => handleApptStatusOpen()}
           control={control}
@@ -302,7 +302,7 @@ const ApptListView = () => {
             required: false,
           }}
         >
-          <MenuItem value="">All</MenuItem>
+          <MenuItem value="">{t('all')}</MenuItem>
           {apptStatusList?.map((item) => (
             <MenuItem key={item?.id} value={item?.id}>
               {item?.name}
@@ -312,7 +312,7 @@ const ApptListView = () => {
       </Grid>
       <Grid item xs={12} md={6} lg={3} xl={2}>
         <CustomDatePicker
-          label={t('Start Date')}
+          label={t('start_date')}
           selected={searchApptFilterObj?.start_date}
           // maxDate={searchApptFilterObj?.end_date}
           onChange={(date) => {
@@ -323,7 +323,7 @@ const ApptListView = () => {
 
       <Grid item xs={12} md={6} lg={3} xl={2}>
         <CustomDatePicker
-          label={t('End Date')}
+          label={t('end_date')}
           selected={searchApptFilterObj?.end_date}
           // minDate={searchApptFilterObj?.start_date}
           onChange={(date) => {
@@ -337,7 +337,7 @@ const ApptListView = () => {
           marginLeft="0px"
           // width="5rem"
           // height="2rem"
-          text="Filter"
+          text={t('filter')}
           onClick={() => handleFilter()}
         />
       </Grid>
@@ -347,25 +347,6 @@ const ApptListView = () => {
   return (
     <>
       <Grid container>
-        {/* <Grid item xs={12}>
-          <TitleWrapper>
-            <HeadTitle>Appointments</HeadTitle>
-            <Wrapper>
-              <IconButton
-                sx={{
-                  backgroundColor: (t) => (isShowFilter ? t.palette.gray.lighter : ''),
-                  color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
-                }}
-                onClick={() => setIsShowFilter((o) => !o)}
-              >
-                <FilterAltIcon />
-              </IconButton>
-              <IconButton onClick={() => clearFilters()}>
-                <FilterAltOffIcon />
-              </IconButton>
-            </Wrapper>
-          </TitleWrapper>
-        </Grid> */}
         <Grid item xs={12}>
           {isShowApptFilter ? filters : ''}
         </Grid>

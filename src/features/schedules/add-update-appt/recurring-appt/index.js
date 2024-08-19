@@ -105,7 +105,7 @@ const RecurringAppt = ({ control, watch }) => {
         <Grid item xs={12} md={3.5}>
           <MuiDatePicker
             name="till_date"
-            label={t('Till Date')}
+            label={t('till_date')}
             minDate={minTillDate || watch('date')}
             inputFormat="dd-MM-yyyy"
             isRequired={watch('repeat_appt')}
@@ -126,7 +126,7 @@ const RecurringAppt = ({ control, watch }) => {
             }}
           >
             <MuiCheckBox
-              label="Want to see availability?"
+              label={t('want_to_see_availability')}
               value={show}
               changehandler={(newValue) => setShow(newValue)}
             />

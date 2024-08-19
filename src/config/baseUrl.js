@@ -1,7 +1,7 @@
 // const development = 'https://app.tabebek.com/public/apiV1/';
 
-const workingdirectory = 'https://bhcfmspanel.tabebek.com/public/apiV1/';
-// const workingdirectory = 'http://localhost/tabebek-workingdirectory/public/apiV1/';
+// const workingdirectory = 'https://bhcfmspanel.tabebek.com/public/apiV1/';
+const workingdirectory = 'http://localhost/tabebek-workingdirectory/public/apiV1/';
 // const workingdirectory = 'https://portal.tabebek.com/public/apiV1/';
 
 // const workingdirectory = 'https://movepanel.tabebek.com/public/apiV1/';

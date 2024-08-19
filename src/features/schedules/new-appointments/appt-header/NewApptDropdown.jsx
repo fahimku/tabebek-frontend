@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { handleAptFrom, setApptModal } from '../../add-update-appt/config/AddUpdateApptSlice';
 import { useDispatch } from 'react-redux';
+import { t } from 'i18next';
 
 const NewApptDropdown = ({}) => {
   const dispatch = useDispatch();
@@ -37,8 +38,8 @@ const NewApptDropdown = ({}) => {
       />
       {/* create new dropdown */}
       <DropDown ddlist={[]} ddWidth="8rem" control={newBtnShow} setcontrol={setNewBtnShow}>
-        {isShowAppt?.add && <MenuItem onClick={() => handleNewAppt()}>Appointment</MenuItem>}
-        {isShowPatient?.add && <MenuItem onClick={() => navigate('/patient/create')}>Patient</MenuItem>}
+        {isShowAppt?.add && <MenuItem onClick={() => handleNewAppt()}>{t('appointment')}</MenuItem>}
+        {isShowPatient?.add && <MenuItem onClick={() => navigate('/patient/create')}>{t('patient')}</MenuItem>}
       </DropDown>
     </>
   );

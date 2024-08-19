@@ -144,20 +144,20 @@ const ApptBillingNewServicesPackages = ({ billType }) => {
 
   const tableColums = [
     {
-      name: 'Code',
+      name: t('code'),
       sortable: false,
       grow: 0,
       selector: (row) => (row?.type === 'Service' ? `SER - ${row?.code}` : `PKG - ${row?.code}` || ''),
     },
     {
-      name: 'Desc.',
+      name: t('desc'),
       sortable: false,
       grow: 3,
       cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || '',
     },
     {
-      name: 'Qty',
+      name: t('qty'),
       sortable: false,
       cell: (row, index) => {
         return row?.type !== 'Consultation' ? (
@@ -200,18 +200,18 @@ const ApptBillingNewServicesPackages = ({ billType }) => {
       selector: (row) => row?.quantity || '',
     },
     {
-      name: 'Net Amt.',
+      name: t('net_amt'),
       sortable: false,
       selector: (row) => getFixedAmount(handleNetAmount(row)),
     },
     {
-      name: 'Approval Status',
+      name: t('approval_status'),
       omit: billType === 'Insurance' ? false : true,
       sortable: false,
       selector: (row) => row?.status || 0,
     },
     {
-      name: 'Action',
+      name: t('action'),
       cell: (row, index) => (
         <IconButton
           disabled={viewOnly}

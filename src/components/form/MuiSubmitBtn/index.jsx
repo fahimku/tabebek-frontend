@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { Button } from '@mui/material';
+import { t } from 'i18next';
 
 const MuiSubmitBtn = ({
   type,
@@ -56,7 +57,7 @@ MuiSubmitBtn.propTypes = {
 MuiSubmitBtn.defaultProps = {
   variant: 'outlined',
   text: 'submit',
-  type: 'submit',
+  type: t('submit'),
   width: '8rem',
   height: '2.5rem',
   textSize: '14px',
