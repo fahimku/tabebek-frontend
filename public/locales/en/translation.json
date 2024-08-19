@@ -682,4 +682,10 @@
   "ref_no": "Reference No.",
   "allocated_amt": "Allocated Amount",
   "cost_center": "Cost Center"
+ "sample_type": "Sample Type",
+  "add": "Add",
+  "unit_type": "Unit Type",
+  "loinc_code": "Loinc Code",
+  "specimen": "Specimen",
+  "specimen_storage": "Specimen Storage"
 }

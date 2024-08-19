@@ -1,10 +1,12 @@
-import { useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import {
   Autocomplete,
   Box,
+  CircularProgress,
   FormControl,
   Grid,
   IconButton,
+  InputAdornment,
   InputLabel,
   MenuItem,
   Select,
@@ -18,28 +20,26 @@ import { invoiceWrapper } from 'src/features/billing/components/Invoices';
 import PendingBulkTable from './components/PendingBulkTable';
 import { debounceFunc, getDateFormate, getToday } from 'src/constants/helper';
 import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
-import { GetPendingBulkApts } from '../config/BulkAppointmentApi';
+import { CalendarBulkPatient, GetPendingBulkApts } from '../config/BulkAppointmentApi';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiTextField from 'src/components/form/MuiTextField';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
-import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+
 import { handleFiltersBulkApt, handleResetFilters } from '../config/BulkAppointmentSlice';
-import DatePicker from 'react-datepicker';
+
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { GetReportBUCredit, GetReportBUInsurance } from 'src/features/reports/config/ReportsApi';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import CompanyProfileSlice from 'src/features/comapny-profile/config/CompanyProfileSlice';
+
 import moment from 'moment';
 import MuiSelect from 'src/components/form/MuiSelect';
+import { handleAptFilterBody } from 'src/features/schedules/appt-calendar/config/ApptCalendarSlice';
 
 const PendingBulkApts = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef();
-  const invNoRef = useRef();
-  const aprlNoRef = useRef();
-  const serviceOrderNumberRef = useRef();
-  const receiptNumberRef = useRef();
+
   const { userData } = useSelector((state) => state.AuthSlice);
   const { reportBUCreditList, reportBUInsuranceList } = useSelector((state) => state.ReportsSlice);
 
@@ -49,7 +49,7 @@ const PendingBulkApts = () => {
       limit: 10,
     },
   });
-  const { bulkAppoinmentList, filtersBulkApt } = useSelector((state) => state.BulkAppointmentSlice);
+  const { bulkAppoinmentList, filtersBulkApt, patientList } = useSelector((state) => state.BulkAppointmentSlice);
 
   // console.log(bulkAppoinmentList);
 
@@ -57,7 +57,11 @@ const PendingBulkApts = () => {
   const [isShowFilter, setIsShowFilter] = useState(true);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
+  const [patientName, setPatientName] = useState('');
 
+  const { apptFilterObj, calendarPatientList } = useSelector((state) => state.ApptCalendarSlice);
+
+  const patientRef = useRef();
   let body = {
     start_point: 0,
     limit: rowsPerPage,
@@ -121,6 +125,50 @@ const PendingBulkApts = () => {
     dispatch(handleFiltersBulkApt(args));
   };
 
+  const pName = (option) =>
+    option?.patient_mrn
+      ? `${option?.patient_mrn || ''} - ${option?.first_name || ''} ${option?.middle_name || ''} ${
+          option?.family_name || ''
+        } - ${option?.phone || ''} `
+      : '';
+  const handlePatientChange = (newValue) => {
+    dispatch(
+      handleAptFilterBody({
+        check: 'patient',
+        newValue,
+      })
+    );
+
+    // const body = {
+    //   date: apptFilterObj?.appt_date,
+    //   patient_id: newValue?.id || '',
+    //   appointment_status: apptFilterObj?.appt_status === 'All' ? '' : apptFilterObj?.appt_status,
+    //   practitioner_id: apptFilterObj?.staff_id || '',
+    //   sub_speciality_id: apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id,
+    // };
+    // handleCalendarApi(body);
+  };
+  // useEffect(() => {
+  //   // if (isClear) {
+  //     setSearch('');
+  //     patientRef.current = null;
+  //   // }
+  // }, []);
+  const handlePatientSearch = useCallback(
+    debounceFunc(() => {
+      if (patientRef.current) {
+        setLoading(true);
+        return dispatch(
+          CalendarBulkPatient({
+            text: patientRef.current,
+          })
+        ).then(() => {
+          setLoading(false);
+        });
+      }
+    }, 1000),
+    []
+  );
   const filters = (
     <>
       <Box display={'flex'} justifyContent={'flex-end'}>
@@ -152,11 +200,50 @@ const PendingBulkApts = () => {
           onSubmit={handleSubmit((data) => fetchList())}
         >
           <Grid item xs={6} md={4} lg={3}>
-            <SearchInvoicePatient
+            <Autocomplete
+              size="small"
+              ref={patientRef}
+              id="patient_id"
+              // sx={doctorList}
+
+              options={patientList || []}
+              getOptionLabel={(option) => pName(option) || ''}
+              isOptionEqualToValue={(option, value) => option?.id === value?.id}
+              value={filtersBulkApt?.patient_id || ''}
+              onChange={(_, value) => handleFilter({ check: 'patient_id', value })}
+              inputValue={patientName}
+              onInputChange={(_, value) => {
+                patientRef.current = value;
+                setPatientName(value);
+              }}
+              renderInput={(params) => {
+                params.inputProps.onKeyDown = (e) => handlePatientSearch(e);
+                params.InputProps.endAdornment = (
+                  <>
+                    <InputAdornment position="end">
+                      {loading && <CircularProgress color="inherit" size={20} />}
+                    </InputAdornment>
+                    {params.InputProps.endAdornment}
+                  </>
+                );
+                return (
+                  <TextField
+                    {...params}
+                    variant="outlined"
+                    size="small"
+                    focused
+                    label="Patient"
+                    placeholder="Search patient by name/ MRN/ Phone/ ID"
+                  />
+                );
+              }}
+            />
+
+            {/* <SearchInvoicePatient
               fetchData={(value) => {
                 handleFilter({ check: 'patient_id', value });
               }}
-            />
+            /> */}
           </Grid>
           <Grid item xs={6} md={4} lg={3}>
             <MuiTextField

@@ -37,6 +37,7 @@ const TableAction = ({ row, fetchList, setShow, show, setMode, mode, setValue, s
 
   const handleEdit = () => {
     setOpen(true);
+    setMenu(null);
     console.log('row', row);
 
     // setMode('Edit');
@@ -85,7 +86,6 @@ const TableAction = ({ row, fetchList, setShow, show, setMode, mode, setValue, s
             </ListItemIcon>
             <ListItemText>Delete</ListItemText>
           </MenuItem>
-          
         </DropDown>
       )}
       {openDelete && (
