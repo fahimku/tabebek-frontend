@@ -9,6 +9,7 @@ import { useSelector } from 'react-redux';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import BreakTimeModalNew from 'src/features/break-time-modal/BreakTimeModal';
+import { t } from 'i18next';
 
 const ApptMoreDropDown = () => {
   const dispatch = useDispatch();
@@ -32,22 +33,22 @@ const ApptMoreDropDown = () => {
       <DropDown ddlist={[]} ddWidth="13rem" control={show} setcontrol={setShow}>
         {isApptImport?.add && (
           <MenuItem disabled onClick={() => setImportShow(true)}>
-            Import
+            {t('import')}
           </MenuItem>
         )}
-        {isApptExport?.view && <MenuItem onClick={() => dispatch(ExportFile('appointment'))}>Export</MenuItem>}
-        <MenuItem onClick={() => navigate('/appointment-classes')}>Classes</MenuItem>
-        <MenuItem onClick={() => navigate('/bulk-appointment')}>Bulk Appointments</MenuItem>
+        {isApptExport?.view && <MenuItem onClick={() => dispatch(ExportFile('appointment'))}>{t('export')}</MenuItem>}
+        <MenuItem onClick={() => navigate('/appointment-classes')}>{t('classes')}</MenuItem>
+        <MenuItem onClick={() => navigate('/bulk-appointment')}>{t('bulk_appts')}</MenuItem>
         <MenuItem
           onClick={() => {
             setBreak(true);
             setShow(null);
           }}
         >
-          Break Time
+          {t('break_time')}
         </MenuItem>
-        <MenuItem onClick={() => navigate('/waiting-appointments')}>Waiting List</MenuItem>
-        <MenuItem onClick={() => navigate('/appointment-referrals')}>Referrals</MenuItem>
+        <MenuItem onClick={() => navigate('/waiting-appointments')}>{t('waiting_list')}</MenuItem>
+        <MenuItem onClick={() => navigate('/appointment-referrals')}>{t('referrals')}</MenuItem>
         {/* <MenuItem onClick={() => navigate('/new-appointment')}>Lite Calendar</MenuItem> */}
       </DropDown>
       {isBreak && <BreakTimeModalNew open={isBreak} close={() => setBreak(false)} />}

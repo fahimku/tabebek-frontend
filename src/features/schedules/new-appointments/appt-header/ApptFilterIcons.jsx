@@ -7,6 +7,7 @@ import { handleApptFilterIcons } from '../../appt-calendar/config/ApptCalendarSl
 import { useSelector } from 'react-redux';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import { handleSearchApptFilters } from '../../pages/appointments/config/AppointmentSlice';
+import { t } from 'i18next';
 
 const ApptFilterIcons = () => {
   const dispatch = useDispatch();
@@ -43,7 +44,7 @@ const ApptFilterIcons = () => {
       <HtmlTooltip
         title={
           <Typography color="inherit" variant="caption">
-            Filter
+            {t('filter')}
           </Typography>
         }
       >
@@ -60,7 +61,7 @@ const ApptFilterIcons = () => {
       <HtmlTooltip
         title={
           <Typography color="inherit" variant="caption">
-            Clear Filter
+            {t('clear_filter')}
           </Typography>
         }
       >

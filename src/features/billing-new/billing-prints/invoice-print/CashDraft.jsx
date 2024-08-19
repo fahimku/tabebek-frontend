@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
-import { pdfAbelFont, pdfTajawalFont } from 'src/fonts/fonts';
+import { iBMPlexRegularFont, pdfAbelFont, pdfTajawalFont } from 'src/fonts/fonts';
 import { currencyFormate, getDateFormate, getToday } from 'src/constants/helper';
 import { isInvoiceType } from 'src/features/billing/utils/UpdateCashInvoice';
 import { fNumber } from 'src/utils/formatNumber';
@@ -548,6 +548,7 @@ CashDraft.propTypes = {
   invoice: PropTypes.object.isRequired,
 };
 
+
 Font.register({
   family: 'Abel',
   src: pdfAbelFont,
@@ -555,6 +556,7 @@ Font.register({
 
 // Register Font
 Font.register({
-  family: 'Tajawal',
-  src: pdfTajawalFont,
+  family: 'IBM Plex Sans Arabic',
+  src: iBMPlexRegularFont,
 });
+

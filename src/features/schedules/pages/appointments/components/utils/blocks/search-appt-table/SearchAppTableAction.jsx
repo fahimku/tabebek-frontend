@@ -24,6 +24,7 @@ import { fTimeString } from 'src/utils/formatTime';
 import moment from 'moment';
 import { handleInvFilters } from 'src/features/billing-new/invoices/config/InvoiceSlice';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
+import { t } from 'i18next';
 
 const SearchAppTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
@@ -62,6 +63,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
         : paidStatus === 'Partially Paid'
           ? '#f8a103'
           : '';
+
   const paidStatusStyle = {
     '.MuiSvgIcon-root': {
       fill: `${paidStatusColor} !important`,
@@ -165,7 +167,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
           <HtmlTooltip
             title={
               <Typography variant="caption" color="inherit">
-                {isShowCreateInv > 0 ? 'Create Invoice' : paidStatus}
+                {isShowCreateInv > 0 ? t('create_invoice') : t(paidStatus)}
               </Typography>
             }
           >
@@ -189,7 +191,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
 
         {/* credit note icon */}
         {selectedItem?.credit_note_qty > 0 && (
-          <Tooltip placement="left" title="Credit note issued">
+          <Tooltip placement="left" title={t('credit_note_issued')}>
             <IconButton disabled={selectedItem?.credit_note_qty > 0}>
               <PaymentsIcon />
             </IconButton>
@@ -204,19 +206,19 @@ const SearchAppTableAction = ({ selectedItem }) => {
 
       {/* three dot dropdown */}
       <DropDown ddlist={[]} control={menu} setcontrol={setMenu}>
-        <MenuItem onClick={() => handleViewAppointment()}>View Appointment</MenuItem>
+        <MenuItem onClick={() => handleViewAppointment()}>{t('view_appt')}</MenuItem>
         <MenuItem onClick={() => handleSinglePrint()}>
-          Print Appointment
+          {t('print_appt')}
           {invoiceData && (
             <PrintComponent
-              text={'Print Appointment'}
+              text={t('print_appt')}
               onPrintOpen={() => setInvoiceData(null)}
               child={<PrintApt invoice={invoiceData} printedName={userData?.name} />}
             />
           )}
         </MenuItem>
-        <MenuItem onClick={() => handleWhatsappLink()}>Send WhatsApp</MenuItem>
-        <MenuItem onClick={() => handleInvListing()}>View Invoice</MenuItem>
+        <MenuItem onClick={() => handleWhatsappLink()}>{t('send_whatsapp')}</MenuItem>
+        <MenuItem onClick={() => handleInvListing()}>{t('view_invoice')}</MenuItem>
       </DropDown>
 
       {openClassAppt && (

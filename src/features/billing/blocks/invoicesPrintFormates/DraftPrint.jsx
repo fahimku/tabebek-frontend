@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
-import { pdfAbelFont, pdfTajawalFont } from 'src/fonts/fonts';
+import { iBMPlexRegularFont, pdfAbelFont, pdfTajawalFont } from 'src/fonts/fonts';
 import { currencyFormate, getDateFormate, getToday } from 'src/constants/helper';
 import { isInvoiceType } from '../../utils/UpdateCashInvoice';
 import { fNumber } from 'src/utils/formatNumber';
@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
   subTitle: {
     color: '#354058',
     fontSize: 10,
-    fontFamily: 'Abel',
+    fontFamily: 'IBM Plex Sans Arabic',
   },
   lowerTitle: {
     color: '#354058',
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 30,
     fontSize: 9,
     lineHeight: 1.6,
-    fontFamily: 'Tajawal',
+    fontFamily: 'IBM Plex Sans Arabic',
     backgroundColor: '#fff',
     textTransform: 'capitalize',
   },
@@ -731,6 +731,6 @@ Font.register({
 
 // Register Font
 Font.register({
-  family: 'Tajawal',
-  src: pdfTajawalFont,
+  family: 'IBM Plex Sans Arabic',
+  src: iBMPlexRegularFont,
 });

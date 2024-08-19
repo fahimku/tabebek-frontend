@@ -57,15 +57,13 @@ const BulkServicesModal = ({ open, close }) => {
     end_date: '',
     receipt_number: '',
     service_order_number: '',
-    "so_number": "",
-    "bill_type": "",
-    "credit_id": "",
-    "insurance_id": "",
-    "invoice_number": "",
-    "business_unit_id": buID
+    so_number: '',
+    bill_type: '',
+    credit_id: '',
+    insurance_id: '',
+    invoice_number: '',
+    business_unit_id: buID,
   };
-
-
 
   const fetchList = () => {
     dispatch(GetBulkAptsServices(body))
@@ -135,44 +133,44 @@ const BulkServicesModal = ({ open, close }) => {
 
   const tableColums = [
     {
-      name: 'Code',
+      name: t('code'),
       sortable: false,
       grow: '0',
       selector: (row) => `SER - ${row?.service_information?.code}` || '',
     },
     {
-      name: 'Description',
+      name: t('desc'),
       sortable: false,
       grow: '3',
       cell: (row) => <CustomTableCell value={row?.service_information?.english_description} />,
       selector: (row) => row?.service_information?.english_description || '',
     },
     {
-      name: 'Qty',
+      name: t('qty'),
       sortable: false,
       selector: (row) => row?.unallocate_qty || 0,
     },
     {
-      name: 'Practitioner',
+      name: t('practitioner'),
       sortable: false,
       grow: '3',
-      cell: (row) => <CustomTableCell value={row?.practitioners?.map(i=> i?.staff_information?.name)?.toString()} />,
-      selector: (row) => row?.practitioners?.map(i=> i?.staff_information?.name)?.toString() || 0,
+      cell: (row) => <CustomTableCell value={row?.practitioners?.map((i) => i?.staff_information?.name)?.toString()} />,
+      selector: (row) => row?.practitioners?.map((i) => i?.staff_information?.name)?.toString() || 0,
     },
     {
-      name: 'Date',
+      name: t('date'),
       sortable: false,
       selector: (row) => moment(row?.bulk_date).format('DD-MM-YYYY') || '-',
     },
     {
-      name: 'Status',
+      name: t('status'),
       sortable: false,
       grow: '3',
       cell: (row) => <MyPkgStatus row={row} />,
       selector: (row) => handleMyPkgStatus(row?.service_order_information?.paid_status),
     },
     {
-      name: 'Action',
+      name: t('action'),
       cell: (row, index) => (
         <IconButton
           // disabled={
@@ -219,7 +217,7 @@ const BulkServicesModal = ({ open, close }) => {
       <Grid item xs={12}>
         <MuiTextField
           name="search"
-          label={t('Search')}
+          label={t('search')}
           changehandler={(newValue) => handleSearch(newValue)}
           control={control}
           rules={{
@@ -232,7 +230,7 @@ const BulkServicesModal = ({ open, close }) => {
 
   return (
     <>
-      <MuiSideModal open={open} close={close} title="services & packages">
+      <MuiSideModal open={open} close={close} title={t('services_packages')}>
         <DataTable
           title=""
           columns={tableColums}
@@ -250,8 +248,8 @@ const BulkServicesModal = ({ open, close }) => {
       </MuiSideModal>
       {cOpen && (
         <MuiModal open={cOpen} text1="No" text2="Yes" close={() => setCOpen(false)} isdelete={setIsConfirm}>
-          <Typography align="center">{t('There is Difference in price for this service / package.')}</Typography>
-          <Typography align="center">{t('You want to proceed?')}</Typography>
+          <Typography align="center">{t('there_is_diff_in_price_for_this_ser_or_pkg')}</Typography>
+          <Typography align="center">{t('you_want_to_proceed')}</Typography>
         </MuiModal>
       )}
     </>

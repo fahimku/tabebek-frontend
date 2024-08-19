@@ -1,4 +1,5 @@
 import { Box } from '@mui/material';
+import { t } from 'i18next';
 import DataTable from 'react-data-table-component';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
@@ -14,37 +15,40 @@ const ServicesDetailsTable = ({ selectedItem }) => {
   };
   const tableColums = [
     {
-      name: 'Code',
+      name: t('code'),
       sortable: false,
       grow: 0,
-      selector: (row) => (row?.type === 'Service' ? `SER - ${row?.code}` : `PKG - ${row?.code}` || '-'),
+      selector: (row) => (row?.type === 'Service' ? `${t('ser')} - ${row?.code}` : `${t('pkg')} - ${row?.code}` || '-'),
     },
     {
-      name: 'Desc.',
+      name: t('desc'),
       sortable: false,
       grow: 3,
-      cell: (row) => <CustomTableCell value={row?.english_description} />,
+      cell: (row) => <CustomTableCell value={row?.english_description || ''} />,
       selector: (row) => row?.english_description || '-',
     },
     {
+      name: t('type'),
       name: 'Type',
       sortable: false,
+      cell: (row) => <CustomTableCell value={row?.service_type || ''} />,
       selector: (row) => row?.service_type || '-',
     },
     {
-      name: 'Classification',
+      name: t('classification'),
       sortable: false,
       grow: 3,
+      cell: (row) => <CustomTableCell value={row?.classification || ''} />,
       selector: (row) => row?.classification || '-',
       minWidth: '9.375rem',
     },
     {
-      name: 'Qty',
+      name: t('qty'),
       sortable: false,
       selector: (row) => row?.quantity || 0,
     },
     {
-      name: 'Delivered Qty',
+      name: t('delivered_qty'),
       sortable: false,
       selector: (row) => {
         // var v1 = Number(row?.delivery_note_quantity?.completed_note || 0);
@@ -55,22 +59,23 @@ const ServicesDetailsTable = ({ selectedItem }) => {
       },
     },
     {
-      name: 'Gross Amt.',
+      name: t('gross_amt'),
       sortable: false,
       selector: (row) => fNumber(getGrossAmount(row?.quantity, row?.price)) || '0',
     },
     {
+      name: t('discount_amt'),
       name: 'Discount Amt.',
       sortable: false,
       selector: (row) => getDiscountAmount(row?.discount, row?.quantity, row?.price) || '0',
     },
     {
-      name: 'Vat Amt.',
+      name: t('vat_amt'),
       sortable: false,
       selector: (row) => fNumber(row?.vat - row?.vat_exemption) || '0',
     },
     {
-      name: 'Net Amount',
+      name: t('net_amt'),
       sortable: false,
       cell: (row) => handleNetAmt(row) || '0',
       selector: (row) => handleNetAmt(row) || '0',

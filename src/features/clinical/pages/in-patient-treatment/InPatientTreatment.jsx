@@ -172,7 +172,7 @@ const InPatientTreatment = () => {
         classification: i?.classification_information?.name,
         sub_classification: i?.sub_classification_information?.name,
         price: i?.price,
-        gross_amount: sGrossAmt,
+        gross_amt: sGrossAmt,
         discount: i?.discount,
         discount_amount: sDiscAmt,
         before_vat: sNetBeforeVat,
@@ -229,7 +229,7 @@ const InPatientTreatment = () => {
             classification: sI?.classification_information?.name,
             sub_classification: sI?.sub_classification_information?.name,
             price: sIPrice,
-            gross_amount: newGrossAmount,
+            gross_amt: newGrossAmount,
             discount: sI?.discount,
             discount_amount: newDiscAmt,
             before_vat: newBeforeVat,
@@ -262,7 +262,7 @@ const InPatientTreatment = () => {
         const uniqueArray = [...new Set(orderTypeList)];
         servicePkgObj.price = pkgPrice;
         servicePkgObj.net_amount = pkgNetAmt;
-        servicePkgObj.gross_amount = pkgGross;
+        servicePkgObj.gross_amt = pkgGross;
         servicePkgObj.before_vat = pkgBeforeVat;
         servicePkgObj.discount_amount = pkgDiscAmt;
         servicePkgObj.vat_exemption = pkgVatExmpt;

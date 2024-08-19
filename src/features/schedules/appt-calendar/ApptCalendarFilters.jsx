@@ -1,11 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Autocomplete,
-  Box,
   CircularProgress,
   FormControl,
   Grid,
-  IconButton,
   InputAdornment,
   InputLabel,
   MenuItem,
@@ -13,9 +11,6 @@ import {
   TextField,
 } from '@mui/material';
 import { t } from 'i18next';
-import FilterAltIcon from '@mui/icons-material/FilterAlt';
-import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
-import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { handleApptCalDate, handleAptFilterBody } from './config/ApptCalendarSlice';
@@ -31,12 +26,9 @@ import {
   CalendarStaff,
   GetStaffRoster,
 } from './config/ApptCalendarApi';
-import { doctorList, spClasStyle } from '../styles';
 import moment from 'moment';
 import { debounceFunc } from 'src/constants/helper';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
-import { toast } from 'react-toastify';
-import DatePicker from 'react-datepicker';
 import { handleSearchApptFilters } from '../pages/appointments/config/AppointmentSlice';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { GetApptStatus } from '../add-update-appt/config/AddUpdateApptApi';
@@ -289,7 +281,14 @@ const ApptCalendarFilters = () => {
           inputValue={staff}
           onInputChange={(_, value) => setStaff(value)}
           renderInput={(params) => (
-            <TextField {...params} id="staff_id" label="Practitioner" placeholder="Choose" focused variant="outlined" />
+            <TextField
+              {...params}
+              id="staff_id"
+              label={t('practitioner')}
+              placeholder={t('choose')}
+              focused
+              variant="outlined"
+            />
           )}
         />
       </Grid>
@@ -299,9 +298,9 @@ const ApptCalendarFilters = () => {
           fullWidth
           //  sx={spClasStyle}
         >
-          <InputLabel>Speciality</InputLabel>
+          <InputLabel>{t('speciality')}</InputLabel>
           <Select
-            label="speciality"
+            label={t('speciality')}
             size="small"
             disabled={!apptFilterObj?.staff_id?.id}
             value={apptFilterObj?.sp_id}
@@ -315,7 +314,7 @@ const ApptCalendarFilters = () => {
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <CustomDatePicker
-          label="Date"
+          label={t('date')}
           selected={apptFilterObj?.appt_date}
           onChange={(date) => handleDateChange(date)}
           disabled={!apptFilterObj?.staff_id?.id}
@@ -327,9 +326,9 @@ const ApptCalendarFilters = () => {
           fullWidth
           // sx={spClasStyle}
         >
-          <InputLabel>{t('Appointment Status')}</InputLabel>
+          <InputLabel>{t('appointment_status')}</InputLabel>
           <Select
-            label={t('Appointment Status')}
+            label={t('appointment_status')}
             size="small"
             disabled={!apptFilterObj?.staff_id?.id}
             value={apptFilterObj?.appt_status}
@@ -375,15 +374,15 @@ const ApptCalendarFilters = () => {
                 variant="outlined"
                 size="small"
                 focused
-                label="Patient"
-                placeholder="Search patient by name/ MRN/ Phone/ ID"
+                label={t('patient')}
+                placeholder={t('search_patient_by_placeholder')}
               />
             );
           }}
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <MuiTextField label="" disabled={true} inputValue={`Waiting Appointments: ${waitingApptCount || 0}`} />
+        <MuiTextField label="" disabled={true} inputValue={`{${t('waiting_appt')}}: ${waitingApptCount || 0}`} />
       </Grid>
     </>
   );

@@ -13,7 +13,7 @@ const MoveToServiceOrderModal = ({ open, close, newApt, reset }) => {
           reset();
         }}
         open={open}
-        title={t('Do You Want to Create Service Order?')}
+        title={t('do_you_want_to_create_service_order')}
         size="xs"
       >
         <Grid container spacing={2} component="form" marginTop noValidate>
@@ -28,7 +28,7 @@ const MoveToServiceOrderModal = ({ open, close, newApt, reset }) => {
           >
             <MuiSubmitBtn
               type="button"
-              text="No"
+              text={t('no')}
               width="6rem"
               textSize="1rem"
               onClick={() => {
@@ -36,7 +36,7 @@ const MoveToServiceOrderModal = ({ open, close, newApt, reset }) => {
               }}
             />
             <MuiSubmitBtn
-              text="Yes"
+              text={t('yes')}
               variant="contained"
               width="6rem"
               textSize="1rem"

@@ -13,7 +13,7 @@ const ApptHeader = () => {
   return (
     <>
       <TitleWrapper>
-        <HeadTitle>{t('Schedules')}</HeadTitle>
+        <HeadTitle>{t('schedules')}</HeadTitle>
         <Wrapper>
           {!isCalendarView && <ApptRefreshIcon />}
           <ApptFilterIcons />

@@ -20,7 +20,7 @@ import { RandomGeneratedCode } from '../../../../../services/shared/SharedApi';
 import MuiSelect from '../../../../../components/form/MuiSelect';
 import { toast } from 'react-toastify';
 import { getFixedAmount, toHoursAndMinutes, toSeconds } from 'src/constants/helper';
-import { boxWrapper } from 'src/services/shared/sharedStyle';
+import { boxWrapper, InputWithDropDownWrapper } from 'src/services/shared/sharedStyle';
 // import { urlPattern } from 'src/utils/urlValidation';
 // import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import ShowInfoIcon from 'src/components/ui/ShowInfoIcon';
@@ -39,11 +39,13 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
       sub_classification_id: '',
       service_duration: '',
       price: '',
-      max_discount: 0,
-      max_discount_amount: '',
-      minmum_price: '',
+      discount_type: '%',
       discount: '',
       discount_amount: '',
+      minmum_price: '',
+      max_discount_type: '%',
+      max_discount: 0,
+      max_discount_amount: '',
       net_amount: '',
       cost_price: '',
       tax_id: '',
@@ -73,12 +75,14 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
             setValue('arabic_description', dataObj?.arabic_description);
             setValue('service_duration', toSeconds(dataObj?.service_duration) / 60);
             setValue('price', dataObj?.price);
+            setValue('max_discount_type', dataObj?.max_discount_type || '%');
+            setValue('max_discount', dataObj?.max_discount);
+            setValue('max_discount_amount', dataObj?.max_discount_amount);
+            setValue('minmum_price', dataObj?.minmum_price);
+            setValue('discount_type', dataObj?.discount_type || '%');
             setValue('discount', dataObj?.discount);
             setValue('discount_amount', dataObj?.discount_amount);
-            setValue('max_discount_amount', dataObj?.max_discount_amount);
             setValue('net_amount', dataObj?.net_amount);
-            setValue('max_discount', dataObj?.max_discount);
-            setValue('minmum_price', dataObj?.minmum_price);
             setValue('cost_price', dataObj?.cost_price);
             setValue('no_of_session', dataObj?.no_of_session);
             setValue('commission', dataObj?.commission);
@@ -119,6 +123,95 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
     }
   }, []);
 
+  const handleMaxDiscount = (newValue) => {
+    var val = parseInt(newValue);
+    //&& newValue.charAt(0) !== '-'
+    if (val <= 100 && val > 0 && watch('price') > 0) {
+      setValue('max_discount', newValue);
+      handleServiceCal('max_disc_percent');
+    } else {
+      setValue('max_discount', 0);
+      handleServiceCal('max_disc_percent');
+    }
+  };
+
+  const handleMaxDiscAmount = (newValue) => {
+    var val = parseInt(newValue);
+    var priceVal = parseInt(watch('price'));
+    if (val <= priceVal) {
+      setValue('max_discount_amount', newValue);
+      handleServiceCal('max_disc_amt');
+    } else {
+      setValue('max_discount_amount', priceVal);
+      handleServiceCal('max_disc_amt');
+    }
+  };
+
+  const handleMaxDiscValue = (newValue) => {
+    if (watch('max_discount_type') === '%') {
+      handleMaxDiscount(newValue);
+    } else if (watch('max_discount_type') === 'AMT') {
+      handleMaxDiscAmount(newValue);
+    } else {
+      console.log('Something went wrong.');
+    }
+  };
+
+  const handleMaxDiscType = (type) => {
+    if (type === '%') {
+      handleServiceCal('max_disc_percent');
+    } else if (type === 'AMT') {
+      handleServiceCal('max_disc_amt');
+    } else {
+      console.log('Something went wrong.');
+    }
+  };
+
+  const handleDiscount = (newValue) => {
+    let val = parseInt(newValue);
+    let maxDisc = parseInt(watch('max_discount'));
+    //&& newValue.charAt(0) !== '-'
+    if (val > 0 && val <= maxDisc) {
+      setValue('discount', newValue);
+      handleServiceCal('disc_percent');
+    } else {
+      setValue('discount', 0);
+      handleServiceCal('disc_percent');
+    }
+  };
+
+  const handleDiscAmount = (newValue) => {
+    var val = parseInt(newValue);
+    var maxDiscAmt = parseInt(watch('max_discount_amount'));
+    if (val <= maxDiscAmt) {
+      setValue('discount_amount', newValue);
+      handleServiceCal('disc_amt');
+    } else {
+      setValue('discount_amount', 0);
+      handleServiceCal('disc_amt');
+    }
+  };
+
+  const handleDiscValue = (newValue) => {
+    if (watch('discount_type') === '%') {
+      handleDiscount(newValue);
+    } else if (watch('discount_type') === 'AMT') {
+      handleDiscAmount(newValue);
+    } else {
+      console.log('Something went wrong.');
+    }
+  };
+
+  const handleDiscType = (type) => {
+    if (type === '%') {
+      handleServiceCal('disc_percent');
+    } else if (type === 'AMT') {
+      handleServiceCal('disc_amt');
+    } else {
+      console.log('Something went wrong.');
+    }
+  };
+
   const handleAddUpdateService = (data) => {
     const body = {
       id,
@@ -131,13 +224,15 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
         sub_classification_id: data?.sub_classification_id?.id,
         service_duration: toHoursAndMinutes(data?.service_duration * 60),
         price: data?.price,
-        max_discount: data?.max_discount,
-        max_discount_amount: data?.max_discount_amount,
-        minmum_price: data?.minmum_price,
-        discount: data?.discount,
-        discount_amount: data?.discount_amount,
-        net_amount: data?.net_amount,
-        cost_price: data?.cost_price,
+        max_discount_type: data?.max_discount_type || '%',
+        max_discount: data?.max_discount?.toFixed(2),
+        max_discount_amount: data?.max_discount_amount?.toFixed(2),
+        discount_type: data?.discount_type || '%',
+        discount: data?.discount?.toFixed(2),
+        discount_amount: data?.discount_amount?.toFixed(2),
+        minmum_price: data?.minmum_price?.toFixed(2),
+        net_amount: data?.net_amount?.toFixed(2),
+        cost_price: data?.cost_price?.toFixed(2),
         tax_id: data?.tax_id?.id,
         no_of_session: data?.no_of_session || '',
         commission: data?.commission || '',
@@ -187,27 +282,31 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
       switch (type) {
         case 'max_disc_percent':
           var newDiscAmt = (maxDisc / 100) * maxPrice;
-          setValue('minmum_price', maxPrice - getFixedAmount(newDiscAmt));
-          setValue('max_discount_amount', getFixedAmount(newDiscAmt));
+          var minValue = maxPrice - parseFloat(newDiscAmt);
+          setValue('minmum_price', minValue?.toFixed(2));
+          setValue('max_discount_amount', newDiscAmt?.toFixed(2));
           setValue('discount', 0);
           setValue('discount_amount', 0);
           break;
         case 'max_disc_amt':
           var newMaxDisc = (maxDicAmt / maxPrice) * 100;
-          setValue('minmum_price', maxPrice - maxDicAmt);
-          setValue('max_discount', getFixedAmount(newMaxDisc));
+          var minValue = maxPrice - maxDicAmt;
+          setValue('minmum_price', minValue?.toFixed(2));
+          setValue('max_discount', newMaxDisc?.toFixed(2));
           setValue('discount', 0);
           setValue('discount_amount', 0);
           break;
         case 'disc_percent':
           var newDiscAmt = (maxPrice * discInPercent) / 100;
-          setValue('discount_amount', getFixedAmount(newDiscAmt));
-          setValue('net_amount', maxPrice - getFixedAmount(newDiscAmt));
+          var netValue = maxPrice - parseFloat(newDiscAmt);
+          setValue('discount_amount', newDiscAmt?.toFixed(2));
+          setValue('net_amount', netValue?.toFixed(2));
           break;
         case 'disc_amt':
           var newDiscount = (discAmt / maxPrice) * 100;
-          setValue('discount', getFixedAmount(newDiscount));
-          setValue('net_amount', maxPrice - discAmt);
+          var netValue = maxPrice - discAmt;
+          setValue('discount', newDiscount?.toFixed(2));
+          setValue('net_amount', netValue?.toFixed(2));
           break;
       }
     } else {
@@ -348,56 +447,44 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
             />
           </Grid>
           <Grid item xs={12} md={3}>
-            <MuiTextField
-              name="max_discount"
-              label={t('Max Discount(%)')}
-              type="number"
-              changehandler={(newValue) => {
-                console.log(newValue);
-                var val = parseInt(newValue);
-                //&& newValue.charAt(0) !== '-'
-                if (val <= 100 && val > 0 && watch('price') > 0) {
-                  setValue('max_discount', newValue);
-                  handleServiceCal('max_disc_percent');
-                } else {
-                  setValue('max_discount', 0);
-                  handleServiceCal('max_disc_percent');
-                }
-              }}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            >
-              <ShowInfoIcon title="Maximum 100% discount can be used on this service, which shall be added as per the user's permission." />
-              {/* <Tooltip title="Max Discount" enterDelay={500} leaveDelay={200}>
-                <IconButton>
-                  <InfoOutlinedIcon fontSize="12px" />
-                </IconButton>
-              </Tooltip> */}
-            </MuiTextField>
-          </Grid>
-          <Grid item xs={12} md={3}>
-            <MuiTextField
-              name="max_discount_amount"
-              label={t('Max Discount Amount')}
-              type="number"
-              changehandler={(newValue) => {
-                var val = parseInt(newValue);
-                var priceVal = parseInt(watch('price'));
-                if (val <= priceVal) {
-                  setValue('max_discount_amount', newValue);
-                  handleServiceCal('max_disc_amt');
-                } else {
-                  setValue('max_discount_amount', priceVal);
-                  handleServiceCal('max_disc_amt');
-                }
-              }}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
+            <InputWithDropDownWrapper isStyle={false}>
+              <MuiTextField
+                name="discount"
+                label={`${t('max_discount')}(${watch('max_discount_type')})`}
+                inputValue={Number(
+                  getFixedAmount(
+                    watch('max_discount_type') === '%' ? watch('max_discount') : watch('max_discount_amount')
+                  )
+                ).toString()}
+                type="number"
+                changehandler={(newValue) => handleMaxDiscValue(newValue)}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              >
+                {watch('max_discount_type') === '%' && (
+                  <ShowInfoIcon title="Maximum 100% discount can be used on this service, which shall be added as per the user's permission." />
+                )}
+              </MuiTextField>
+              <Box className="discDropDown">
+                <MuiSelect
+                  label=""
+                  name="max_discount_type"
+                  changeHandler={(newValue) => handleMaxDiscType(newValue)}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                >
+                  {['%', 'AMT'].map((option) => (
+                    <MenuItem key={option} value={option}>
+                      {option}
+                    </MenuItem>
+                  ))}
+                </MuiSelect>
+              </Box>
+            </InputWithDropDownWrapper>
           </Grid>
           <Grid item xs={12} md={3}>
             <MuiTextField
@@ -411,51 +498,42 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
             />
           </Grid>
           <Grid item xs={12} md={3}>
-            <MuiTextField
-              name="discount"
-              label={t('Discount(%)')}
-              type="number"
-              changehandler={(newValue) => {
-                let val = parseInt(newValue);
-                let maxDisc = parseInt(watch('max_discount'));
-                //&& newValue.charAt(0) !== '-'
-                if (val > 0 && val <= maxDisc) {
-                  setValue('discount', newValue);
-                  handleServiceCal('disc_percent');
-                } else {
-                  setValue('discount', 0);
-                  handleServiceCal('disc_percent');
-                }
-              }}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            >
-              <ShowInfoIcon title="This discount is a default discount If you add this service to the bill, by default, this discount will be applied." />
-            </MuiTextField>
-          </Grid>
-          <Grid item xs={12} md={3}>
-            <MuiTextField
-              name="discount_amount"
-              label={t('Discount Amount')}
-              type="number"
-              changehandler={(newValue) => {
-                var val = parseInt(newValue);
-                var maxDiscAmt = parseInt(watch('max_discount_amount'));
-                if (val <= maxDiscAmt) {
-                  setValue('discount_amount', newValue);
-                  handleServiceCal('disc_amt');
-                } else {
-                  setValue('discount_amount', 0);
-                  handleServiceCal('disc_amt');
-                }
-              }}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
+            <InputWithDropDownWrapper isStyle={false}>
+              <MuiTextField
+                name="discount"
+                label={`${t('discount')}(${watch('discount_type')})`}
+                inputValue={Number(
+                  getFixedAmount(watch('discount_type') === '%' ? watch('discount') : watch('discount_amount'))
+                ).toString()}
+                type="number"
+                changehandler={(newValue) => handleDiscValue(newValue)}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              >
+                {watch('discount_type') === '%' && (
+                  <ShowInfoIcon title="This discount is a default discount If you add this service to the bill, by default, this discount will be applied." />
+                )}
+              </MuiTextField>
+              <Box className="discDropDown">
+                <MuiSelect
+                  label=""
+                  name="discount_type"
+                  changeHandler={(newValue) => handleDiscType(newValue)}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                >
+                  {['%', 'AMT'].map((option) => (
+                    <MenuItem key={option} value={option}>
+                      {option}
+                    </MenuItem>
+                  ))}
+                </MuiSelect>
+              </Box>
+            </InputWithDropDownWrapper>
           </Grid>
           <Grid item xs={12} md={3}>
             <MuiTextField
@@ -550,3 +628,59 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
 export default ServiceDetails;
 
 const durationList = [15, 30, 45, 60, 75, 90, 105, 120];
+
+// <Grid item xs={12} md={3}>
+// <MuiTextField
+//   name="discount"
+//   label={t('Discount(%)')}
+//   type="number"
+//   changehandler={(newValue) => handleDiscount(newValue)}
+//   control={control}
+//   rules={{
+//     required: false,
+//   }}
+// >
+//   <ShowInfoIcon title="This discount is a default discount If you add this service to the bill, by default, this discount will be applied." />
+// </MuiTextField>
+// </Grid>
+// <Grid item xs={12} md={3}>
+// <MuiTextField
+//   name="discount_amount"
+//   label={t('Discount Amount')}
+//   type="number"
+//   changehandler={(newValue) => handleDiscountAmt(newValue)}
+//   control={control}
+//   rules={{
+//     required: false,
+//   }}
+// />
+// </Grid>
+
+{
+  /* <Grid item xs={12} md={3}>
+<MuiTextField
+  name="max_discount"
+  label={t('Max Discount(%)')}
+  type="number"
+  changehandler={(newValue) => handleMaxDiscount(newValue)}
+  control={control}
+  rules={{
+    required: false,
+  }}
+>
+  <ShowInfoIcon title="Maximum 100% discount can be used on this service, which shall be added as per the user's permission." />
+</MuiTextField>
+</Grid>
+<Grid item xs={12} md={3}>
+<MuiTextField
+  name="max_discount_amount"
+  label={t('Max Discount Amount')}
+  type="number"
+  changehandler={(newValue) => handleMaxDiscAmount(newValue)}
+  control={control}
+  rules={{
+    required: false,
+  }}
+/>
+</Grid> */
+}

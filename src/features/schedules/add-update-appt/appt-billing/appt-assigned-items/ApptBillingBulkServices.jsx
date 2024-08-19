@@ -61,24 +61,25 @@ const ApptBillingBulkServices = ({ billType }) => {
 
   const tableColums = [
     {
-      name: 'Code',
+      name: t('code'),
       sortable: false,
       grow: '0',
       selector: (row) => row?.code || '',
     },
     {
-      name: 'Desc.',
+      name: t('desc'),
       sortable: false,
       grow: '3',
       selector: (row) => row?.english_description || '',
     },
     {
+      name: t('code'),
       name: 'Available Qty',
       sortable: false,
       selector: (row) => row?.unallocate_qty || '',
     },
     {
-      name: 'Qty',
+      name: t('qty'),
       sortable: false,
       cell: (row, index) => (
         <Box
@@ -111,13 +112,13 @@ const ApptBillingBulkServices = ({ billType }) => {
       selector: (row) => row?.quantity || '',
     },
     {
-      name: 'Approval Status',
+      name: t('approval_status'),
       omit: billType === 'Insurance' ? false : true,
       sortable: false,
       selector: (row) => row?.status || 0,
     },
     {
-      name: 'Action',
+      name: t('action'),
       cell: (row, index) => (
         <IconButton
           disabled={viewOnly || Number(row?.credit_note_qty) > 0}

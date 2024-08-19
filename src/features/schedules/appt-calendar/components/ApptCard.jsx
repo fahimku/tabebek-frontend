@@ -4,6 +4,7 @@ import { Box, IconButton, Typography } from '@mui/material';
 // import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import Groups2Icon from '@mui/icons-material/Groups2';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
+import { t } from 'i18next';
 
 const ApptCard = ({ event }) => {
   // console.log(event, 'ASF');
@@ -13,7 +14,7 @@ const ApptCard = ({ event }) => {
   const lName = event?.patient_information?.family_name || '';
   const pName = `${pMRN} - ${fName} ${mName} ${lName}`;
   const sType = event?.service_type_information?.id
-    ? `Service Type: ${event?.service_type_information?.name || ''},`
+    ? `${t('service_type')}: ${event?.service_type_information?.name || ''},`
     : '';
   const pString = (
     <Box sx={pStrStyle}>

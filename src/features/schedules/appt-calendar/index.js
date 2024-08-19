@@ -3,6 +3,7 @@ import React from 'react';
 import ApptCalendarFilters from './ApptCalendarFilters';
 import { useSelector } from 'react-redux';
 import ApptDndCalendar from './ApptDndCalendar';
+import { t } from 'i18next';
 
 const ApptCalendarLayout = () => {
   const { isShowApptFilter, apptFilterObj } = useSelector((state) => state.ApptCalendarSlice);
@@ -14,7 +15,7 @@ const ApptCalendarLayout = () => {
           <ApptDndCalendar />
         ) : (
           <>
-            <Box className="spanStyle">*Please select practitioner to view appointments.</Box>
+            <Box className="spanStyle">{t('please_select_practitioner_to_view_appointments')}</Box>
             <Box className="vectorStyle">
               <img src="/assets/calendar_vector.png" />
             </Box>

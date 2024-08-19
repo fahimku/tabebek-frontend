@@ -7,6 +7,7 @@ import { useDispatch } from 'react-redux';
 import { ApptDragDrop } from '../config/ApptCalendarApi';
 import { fTime24, fTimeString } from 'src/utils/formatTime';
 import moment from 'moment';
+import { t } from 'i18next';
 
 const ApptDragDropModal = ({ open, close, movedEvent, setMovedEvent }) => {
   const dispatch = useDispatch();
@@ -77,7 +78,9 @@ const ApptDragDropModal = ({ open, close, movedEvent, setMovedEvent }) => {
             width: '80%',
             margin: 'auto',
           }}
-        >{`Are you sure to update appointment ?`}</Typography>
+        >
+          {t('are_you_sure_to_update_appt')}
+        </Typography>
         <Typography
           align="center"
           sx={{

@@ -4,6 +4,7 @@ import { Autocomplete, InputAdornment, TextField } from '@mui/material';
 import { Controller } from 'react-hook-form';
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import theme from 'src/theme';
+import { t } from 'i18next';
 
 const MuiAutoComplete = ({
   list,
@@ -81,7 +82,7 @@ const MuiAutoComplete = ({
                   {...params}
                   id={`autocomplete-${name}`}
                   label={label}
-                  placeholder={placeholder}
+                  placeholder={t(placeholder)}
                   required={isRequired}
                   focused
                   variant="outlined"
@@ -139,7 +140,7 @@ const MuiAutoComplete = ({
             {...params}
             id={`autocomplete-${name}`}
             label={label}
-            placeholder={placeholder}
+            placeholder={t(placeholder)}
             focused
             variant="outlined"
           />
@@ -169,7 +170,7 @@ MuiAutoComplete.defaultProps = {
   isRequired: false,
   list: [],
   label: '',
-  placeholder: 'Choose',
+  placeholder: t('choose'),
 };
 
 export default MuiAutoComplete;

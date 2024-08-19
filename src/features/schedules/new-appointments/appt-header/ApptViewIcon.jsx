@@ -7,6 +7,7 @@ import { useSelector } from 'react-redux';
 import { handleApptView } from '../config/ApptSlice';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import { handleApptFilterIcons } from '../../appt-calendar/config/ApptCalendarSlice';
+import { t } from 'i18next';
 
 const ApptViewIcon = () => {
   const dispatch = useDispatch();
@@ -34,7 +35,7 @@ const ApptViewIcon = () => {
         <HtmlTooltip
           title={
             <Typography color="inherit" variant="caption">
-              View Clendar
+              {t('view_calendar')}
             </Typography>
           }
         >
@@ -46,7 +47,7 @@ const ApptViewIcon = () => {
         <HtmlTooltip
           title={
             <Typography color="inherit" variant="caption">
-              View List
+              {t('view_list')}
             </Typography>
           }
         >

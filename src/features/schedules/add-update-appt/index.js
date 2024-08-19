@@ -34,20 +34,21 @@ import PatientInsuranceInfo from 'src/features/patients/components/PatientInsura
 import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 import PatientCreditInfo from 'src/features/patients/components/PatientCreditInfo';
 import ApptLogs from './components/ApptLogs';
+import { t } from 'i18next';
 
 const BillOkayStatusModal = ({ open, close, pType }) => {
   return (
     <DoubleCheckModal open={open} close={close}>
       <Grid item xs={12}>
         <List sx={checkListStyle}>
-          <ListItem>- Service Code</ListItem>
-          <ListItem>- Quantity</ListItem>
-          <ListItem>- Description</ListItem>
-          <ListItem>- Net Price</ListItem>
+          <ListItem>- {t('service_code')}</ListItem>
+          <ListItem>- {t('quantity')}</ListItem>
+          <ListItem>- {t('description')}</ListItem>
+          <ListItem>- {t('net_price')}</ListItem>
           {pType !== 'Cash' && (
             <>
-              <ListItem>- Cheif Complaints</ListItem>
-              <ListItem>- ICD Code</ListItem>
+              <ListItem>- {t('cheif_complaints')}</ListItem>
+              <ListItem>- {t('icd_code')}</ListItem>
             </>
           )}
         </List>
@@ -111,7 +112,7 @@ const AddUpdateAppt = () => {
   const updateApptApi = () => {
     dispatch(ViewSingleAppt(calSlotObj?.id))
       .unwrap()
-      .then(({ data }) => {   
+      .then(({ data }) => {
         if (data?.success) {
           const newObj = data?.data;
           const spData = {
@@ -393,7 +394,7 @@ const AddUpdateAppt = () => {
 
   const tabs = [
     {
-      label: 'Details',
+      label: t('details'),
       TabPanel: (
         <ApptDetails
           handleSubmit={handleSubmit}
@@ -409,17 +410,17 @@ const AddUpdateAppt = () => {
       isShow: true,
     },
     {
-      label: 'Billing',
+      label: t('billing'),
       TabPanel: <ApptBilling watch={watch} />,
       isShow: watch('patient_id')?.id,
     },
     {
-      label: watch('patient_type'),
+      label: t(watch('patient_type')),
       TabPanel: <PatientInsuranceInfo pId={watch('patient_id')?.id} />,
       isShow: watch('patient_type') === 'Insurance',
     },
     {
-      label: watch('patient_type'),
+      label: t(watch('patient_type')),
       TabPanel: <PatientCreditInfo pId={watch('patient_id')?.id} />,
       isShow: watch('patient_type') === 'Credit',
     },
@@ -439,17 +440,17 @@ const AddUpdateAppt = () => {
     //   isShow: false,
     // },
     {
-      label: 'Activity Logs',
+      label: t('activity_logs'),
       TabPanel: <ApptLogs />,
       isShow: true,
     },
   ];
 
   const apptTitle = viewOnly
-    ? `Appointment - ${singleApptData?.appointment_id ? singleApptData?.appointment_id : ''}`
+    ? `${t('appointment')} - ${singleApptData?.appointment_id ? singleApptData?.appointment_id : ''}`
     : singleApptData?.id
-      ? `Update Appointment - ${singleApptData?.appointment_id ? singleApptData?.appointment_id : ''}`
-      : `Add Appointment`;
+      ? `${t('update_appointment')} - ${singleApptData?.appointment_id ? singleApptData?.appointment_id : ''}`
+      : `${t('add_appointment')}`;
 
   return (
     <>

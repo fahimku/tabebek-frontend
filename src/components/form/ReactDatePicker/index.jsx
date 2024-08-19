@@ -4,6 +4,7 @@ import 'src/assets/ReactDatePicker.css';
 import moment from 'moment';
 import DatePicker from 'react-datepicker';
 import InsertInvitationIcon from '@mui/icons-material/InsertInvitation';
+import { t } from 'i18next';
 
 const CustomDatePicker = (props) => {
   const { label, ...other } = props;
@@ -36,7 +37,7 @@ CustomDatePicker.propTypes = {
 };
 
 CustomDatePicker.defaultProps = {
-  label: 'Date',
+  label: t('date'),
   sDate: moment(),
   onChange: () => null,
   onBlur: () => null,

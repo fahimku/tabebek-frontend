@@ -98,8 +98,8 @@ const ApptBilling = ({ watch }) => {
           {appointment_services?.view && (
             <Box sx={tabBox}>
               <Tabs value={value} onChange={handleChange} aria-label="aptservices">
-                <Tab label="New services" value={0} />
-                <Tab label="Used services" value={1} />
+                <Tab label={t('new_services')} value={0} />
+                <Tab label={t('used_services')} value={1} />
               </Tabs>
             </Box>
           )}
@@ -107,7 +107,7 @@ const ApptBilling = ({ watch }) => {
         <Grid item xs={12} md={8.7} display="flex" justifyContent="flex-end" alignItems="end">
           {!viewOnly && (
             <MuiSubmitBtn
-              text="My Packages"
+              text={t('my_packages')}
               variant="contained"
               type="button"
               width="9rem"
@@ -118,7 +118,7 @@ const ApptBilling = ({ watch }) => {
           )}
           {appointment_services?.view && appointment_services?.add && !viewOnly && (
             <MuiSubmitBtn
-              text="Add Item"
+              text={t('add_item')}
               variant="contained"
               type="button"
               width="7rem"
@@ -135,7 +135,7 @@ const ApptBilling = ({ watch }) => {
                 {selectedBulkServices?.length > 0 && (
                   <>
                     <Typography component="h4" sx={{ mt: 3 }}>
-                      My Packages
+                      {t('my_packages')}
                     </Typography>
                     <ApptBillingBulkServices />
                   </>
@@ -143,7 +143,7 @@ const ApptBilling = ({ watch }) => {
                 {singlePackageServicesList?.length > 0 && (
                   <>
                     <Typography component="h4" sx={{ mt: 3 }}>
-                      Services
+                      {t('services')}
                     </Typography>
                     <ApptBillingNewServicesPackages billType={pType} />
                   </>
@@ -151,7 +151,7 @@ const ApptBilling = ({ watch }) => {
                 {singlebillApptLockList?.length > 0 && (
                   <>
                     <Typography component="h4" sx={{ mt: 3 }}>
-                      SO Services
+                      {t('so_services')}
                     </Typography>
                     <ApptBillingLockServices billType={pType} />
                   </>

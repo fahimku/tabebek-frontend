@@ -3,10 +3,10 @@ import React from 'react';
 import CachedIcon from '@mui/icons-material/Cached';
 import { useDispatch } from 'react-redux';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
-import { toast } from 'react-toastify';
 import { useSelector } from 'react-redux';
 import { CalendarApptsDayView, CalendarApptsListView } from '../../appt-calendar/config/ApptCalendarApi';
 import moment from 'moment';
+import { t } from 'i18next';
 
 const ApptRefreshIcon = () => {
   const dispatch = useDispatch();
@@ -42,7 +42,7 @@ const ApptRefreshIcon = () => {
       <HtmlTooltip
         title={
           <Typography color="inherit" variant="caption">
-            Refresh
+            {t('refresh')}
           </Typography>
         }
       >

@@ -26,10 +26,7 @@ const AssignedServices = ({ isAdded }) => {
   const [list, setList] = useState([]);
   var spId = apptModalDetails?.speciality_id?.sub_specialities;
 
-  
   const fetchList = () => {
-     
-   
     const body = {
       specialty_id: [apptModalDetails?.speciality_id?.id],
       sub_specialty_id: spId?.length > 0 ? [spId[0]?.id] : '',
@@ -66,30 +63,30 @@ const AssignedServices = ({ isAdded }) => {
 
   const tableColums = [
     {
-      name: 'Code',
+      name: t('code'),
       sortable: false,
       grow: '0',
       selector: (row) => `SER - ${row?.code}` || '',
     },
     {
-      name: 'Desc.',
+      name: t('desc'),
       sortable: false,
       grow: '3',
       cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || '',
     },
     {
-      name: 'Price',
+      name: t('price'),
       sortable: false,
       selector: (row) => row?.price || 0,
     },
     {
-      name: 'Net Amount',
+      name: t('net_amt'),
       sortable: false,
       selector: (row) => row?.net_amount || 0,
     },
     {
-      name: 'Action',
+      name: t('action'),
       cell: (row, index) => (
         <IconButton onClick={() => handleAdd(row)}>
           <AddBoxIcon />
@@ -121,7 +118,7 @@ const AssignedServices = ({ isAdded }) => {
       <Grid item xs={12}>
         <MuiTextField
           name="search"
-          label={t('Search')}
+          label={t('search')}
           changehandler={(newValue) => handleSearch(newValue)}
           control={control}
           rules={{
