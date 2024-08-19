@@ -9,6 +9,7 @@ import { getDateFormate } from 'src/constants/helper';
 import { invoiceExport } from '../config/InvoiceApi';
 import moment from 'moment';
 import { useSelector } from 'react-redux';
+import { t } from 'i18next';
 
 const ImportExportDropdown = () => {
   const dispatch = useDispatch();
@@ -152,7 +153,7 @@ const ImportExportDropdown = () => {
 
       {/* three dot dropdown */}
       <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-        <MenuItem onClick={() => downloadExcel()}>Export</MenuItem>
+        <MenuItem onClick={() => downloadExcel()}>{t('export')}</MenuItem>
       </DropDown>
     </>
   );

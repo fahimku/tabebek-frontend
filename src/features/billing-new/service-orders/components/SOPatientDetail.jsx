@@ -275,7 +275,7 @@ const SOPatientDetail = ({ setValue }) => {
       <Grid container spacing={2}>
         <Grid item xs={12}>
           <TitleWrapper>
-            <HeadTitle>{t('Patient')}</HeadTitle>
+            <HeadTitle>{t('patient')}</HeadTitle>
           </TitleWrapper>
         </Grid>
         <Grid item xs={12} md={6}>
@@ -283,10 +283,10 @@ const SOPatientDetail = ({ setValue }) => {
             ref={patientRef}
             name="patient_id"
             disabled={viewOnly || id}
-            label={t('Name')}
+            label={t('name')}
             // disableClearable={true}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
-            placeholder="Search patient by Name/ MRN/ Phone/ ID"
+            placeholder={t('search_patient_by_placeholder')}
             list={serviceOrderPatientList || []}
             getOptionLabel={(option) => fPatientName(option)}
             inputValue={pSearch || ''}
@@ -303,7 +303,7 @@ const SOPatientDetail = ({ setValue }) => {
         <Grid item xs={12} md={6}>
           <MuiAutoComplete
             name="bill_type"
-            label={t('Bill Type')}
+            label={t('bill_type')}
             isRequired={false}
             list={billTypeList || []}
             disabled={!soPatient?.patient_id?.id || viewOnly || id}
@@ -316,24 +316,28 @@ const SOPatientDetail = ({ setValue }) => {
           />
         </Grid>
         <Grid item xs={12} md={6}>
-          <MuiTextField label={t('Gender')} disabled={true} inputValue={soPatient?.patient_id?.gender || ''} />
-        </Grid>
-        <Grid item xs={12} md={6}>
-          <MuiTextField label={t('Iqama/ID')} disabled={true} inputValue={soPatient?.patient_id?.iqama_id_no || ''} />
+          <MuiTextField label={t('gender')} disabled={true} inputValue={soPatient?.patient_id?.gender || ''} />
         </Grid>
         <Grid item xs={12} md={6}>
           <MuiTextField
-            label={t('Advance Amount')}
+            label={t('id_iqama_no')}
+            disabled={true}
+            inputValue={soPatient?.patient_id?.iqama_id_no || ''}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField
+            label={t('advance_amt')}
             disabled={true}
             inputValue={soPatient?.patient_id?.advance_amount || 0}
           />
         </Grid>
         <Grid item xs={12} md={6}>
-          <MuiTextField label={t('Due Amount')} disabled={true} inputValue={soPatient?.patient_id?.due_amount || 0} />
+          <MuiTextField label={t('due_amt')} disabled={true} inputValue={soPatient?.patient_id?.due_amount || 0} />
         </Grid>
         <Grid item xs={12} md={6}>
           <MuiTextField
-            label={t('Country')}
+            label={t('country')}
             disabled={true}
             inputValue={soPatient?.patient_id?.country_information?.name || soPatient?.patient_id?.name || ''}
           />
@@ -341,7 +345,7 @@ const SOPatientDetail = ({ setValue }) => {
         <Grid item xs={12} md={3}>
           <MuiCheckBox
             name="is_group"
-            label={t('Is Group ?')}
+            label={`${t('is_group')} ?`}
             disabled={!soPatient?.patient_id?.id || viewOnly || true}
             value={soPatient?.is_group}
             changehandler={(newValue) => handleSOGroup(newValue)}
@@ -351,7 +355,7 @@ const SOPatientDetail = ({ setValue }) => {
           <MuiCheckBox
             name="is_multiple"
             disabled={!soPatient?.patient_id?.id || viewOnly}
-            label={t('Is Multiple ?')}
+            label={`${t('is_multiple')} ?`}
             value={soPatient?.is_multiple}
             changehandler={(newValue) => handleSOMultiple(newValue)}
           />
@@ -360,7 +364,7 @@ const SOPatientDetail = ({ setValue }) => {
       <PatientFileCheckModal open={show2} close={() => setShow2(false)} emptyPatientId={emptyPatientId} />
       <MuiModal text2="Confirm" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
         <Typography align="center" fontSize={18}>
-          By changing type will be removed below data.
+          {t('by_changing_typ_will_be_remove_below_data')}
         </Typography>
       </MuiModal>
     </>
@@ -369,4 +373,4 @@ const SOPatientDetail = ({ setValue }) => {
 
 export default SOPatientDetail;
 
-const billTypeList = ['Cash', 'Credit', 'Insurance'];
+const billTypeList = [t('cash'), t('credit'), t('insurance')];

@@ -22,6 +22,7 @@ import {
   handleCIAdvance,
 } from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceSlice';
 import PrintComponent from 'src/components/ui/PrintComponent';
+import { t } from 'i18next';
 
 const InvoiceTableActionNew = ({ row, fetchList }) => {
   const dispatch = useDispatch();
@@ -205,7 +206,7 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
                 <ListItemIcon>
                   <EditIcon fontSize="small" />
                 </ListItemIcon>
-                <ListItemText> Edit</ListItemText>
+                <ListItemText>{t('edit')}</ListItemText>
               </MenuItem>
             )}
             {row?.invoice_status !== 'Draft' && approve_invoice?.view && (
@@ -213,7 +214,7 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
                 <ListItemIcon>
                   <RemoveRedEyeIcon fontSize="small" />
                 </ListItemIcon>
-                <ListItemText> View</ListItemText>
+                <ListItemText>{t('view')}</ListItemText>
               </MenuItem>
             )}
 
@@ -226,7 +227,7 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
               <ListItemIcon>
                 <PrintIcon fontSize="small" />
               </ListItemIcon>
-              <ListItemText> Print</ListItemText>
+              <ListItemText> {t('print')}</ListItemText>
             </MenuItem>
 
             {row?.invoice_status !== 'Draft' && approve_invoice?.view && (
@@ -234,7 +235,7 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
                 <ListItemIcon>
                   <SendIcon fontSize="small" />
                 </ListItemIcon>
-                <ListItemText> Whatsapp</ListItemText>
+                <ListItemText>{t('whatsapp')}</ListItemText>
               </MenuItem>
             )}
             {row?.invoice_status !== 'Approved' && draft_invoice?.delete && (
@@ -256,7 +257,7 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
         <>
           {openPrint && (
             <PrintComponent
-              text={'Visit summary'}
+              text={t('visit_summary')}
               onPrintOpen={() => {
                 setOpenPrint(false);
               }}

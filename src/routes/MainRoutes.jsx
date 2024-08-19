@@ -342,6 +342,7 @@ import InvoiceWhatsAppCashPrint from 'src/features/billing/blocks/invoicesPrintF
 import ReceiptWhatsAppCashPrint from 'src/features/billing/blocks/invoicesPrintFormates/ReceiptWhatsAppCashPrint';
 import LaboratoryDashboard from 'src/features/laboratory/LaboratoryDashboard';
 import LabTestMain from 'src/features/laboratory/lab-test';
+import PatientStatusReport from 'src/features/reports/components/patient-reports/patient-status-report/PatientStatusReport';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -809,6 +810,7 @@ const MainRoutes = () => {
             <Route path="patient-clinic-summary" element={<PatientClinicNoteReport />} />
 
             <Route path="patient-demographics" element={<PatientDemographics />} />
+            <Route path="patient-status-report" element={<PatientStatusReport />} />
 
             <Route path="Patient-registration-summary" element={<PatientRegistrationSummary />} />
             <Route path="approval-sale-summary" element={<ApprovalSaleReport />} />

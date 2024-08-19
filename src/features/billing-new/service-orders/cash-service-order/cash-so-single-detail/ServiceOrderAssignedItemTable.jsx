@@ -175,18 +175,18 @@ const InnerPackageServices = ({ selectedItem }) => {
 
   const tableColums = [
     {
-      name: 'Code',
+      name: t('code'),
       sortable: false,
       selector: (row) => `SER - ${row?.code}` || '',
     },
     {
-      name: 'Desc.',
+      name: t('desc'),
       sortable: false,
       cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || '',
     },
     {
-      name: 'Price',
+      name: t('price'),
       sortable: false,
       omit: false,
       selector: (row) => row?.price?.toFixed(2) || 0,
@@ -213,17 +213,17 @@ const InnerPackageServices = ({ selectedItem }) => {
       ],
     },
     {
-      name: 'Qty',
+      name: t('qty'),
       sortable: false,
       selector: (row) => row?.quantity || 0,
     },
     {
-      name: 'Gross',
+      name: t('gross_amt'),
       sortable: false,
       selector: (row) => row?.gross_amount?.toFixed(2) || 0,
     },
     {
-      name: 'Discount',
+      name: t('discount'),
       sortable: false,
       omit: false,
       selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || 0),
@@ -271,23 +271,23 @@ const InnerPackageServices = ({ selectedItem }) => {
       ],
     },
     {
-      name: 'VAT(%)',
+      name: `${t('vat')}(%)`,
       sortable: false,
       selector: (row) => row?.tax?.toFixed(2) || 0,
     },
     {
-      name: 'VAT Amt.',
+      name: t('vat_amt'),
       sortable: false,
       selector: (row) => row?.vat?.toFixed(2) || 0,
     },
     {
-      name: 'Citizen VAT Exempt.',
+      name: t('citizen_vat_exempt'),
       sortable: false,
       omit: false,
       selector: (row) => row?.vat_exemption?.toFixed(2) || 0,
     },
     {
-      name: 'Net Amt.',
+      name: t('net_amt'),
       sortable: false,
       selector: (row) => row?.net_amount?.toFixed(2) || 0,
     },
@@ -484,7 +484,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
       console.log('AMT');
       handleDiscAmount(newValue, row, index);
     } else {
-      console.log('Something went wrong.');
+      console.log(t('something_went_wrong'));
     }
   };
 
@@ -544,25 +544,27 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
 
   const tableColums = [
     {
-      name: 'Code',
+      name: t('code'),
       sortable: false,
       omit: false,
       cell: (row) => (
         <CustomTableCell
-          value={row?.type === 'Service' ? `SER - ${row?.code || ''}` : `PKG - ${row?.code || ''}` || ''}
+          value={
+            row?.type === 'Service' ? `${t('ser')} - ${row?.code || ''}` : `${t('pkg')} - ${row?.code || ''}` || ''
+          }
         />
       ),
-      selector: (row) => (row?.type === 'Service' ? `SER - ${row?.code}` : `PKG - ${row?.code}` || ''),
+      selector: (row) => (row?.type === 'Service' ? `${t('ser')} - ${row?.code}` : `${t('pkg')} - ${row?.code}` || ''),
     },
     {
-      name: 'Desc.',
+      name: t('desc'),
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.english_description} />,
+      cell: (row) => <CustomTableCell value={row?.english_description || ''} />,
       selector: (row) => row?.english_description || '',
     },
     {
-      name: 'Price',
+      name: t('price'),
       sortable: false,
       omit: false,
       selector: (row) => (row?.type === 'Service' ? row?.price?.toFixed(2) : row?.gross_amount?.toFixed(2) || 0),
@@ -590,7 +592,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
       ],
     },
     {
-      name: 'Qty',
+      name: t('qty'),
       sortable: false,
       omit: false,
       selector: (row) => row?.quantity || 0,
@@ -617,13 +619,13 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
       ],
     },
     {
-      name: 'Gross',
+      name: t('gross_amt'),
       sortable: false,
       omit: false,
       selector: (row) => row?.gross_amount?.toFixed(2) || 0,
     },
     {
-      name: 'Discount',
+      name: t('discount'),
       sortable: false,
       omit: false,
       selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || 0),
@@ -673,7 +675,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
       ],
     },
     {
-      name: 'VAT(%)',
+      name: `${t('vat')}(%)`,
       sortable: false,
       omit: false,
       selector: (row) => {
@@ -682,19 +684,19 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
       },
     },
     {
-      name: 'VAT Amt.',
+      name: t('vat_amt'),
       sortable: false,
       omit: false,
       selector: (row) => row?.vat?.toFixed(2) || 0,
     },
     {
-      name: 'Citizen VAT Exempt.',
+      name: t('citizen_vat_exempt'),
       sortable: false,
       omit: false,
       selector: (row) => row?.vat_exemption?.toFixed(2) || 0,
     },
     {
-      name: 'Net Amt.',
+      name: t('net_amt'),
       sortable: false,
       omit: false,
       selector: (row) => row?.net_amount?.toFixed(2) || 0,
@@ -821,11 +823,11 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
               <HtmlTooltip
                 title={
                   <Typography variant="caption" color="inherit">
-                    Move selected services to my package or Bulk.
+                    {t('move_selected_services_to_my_package_or_bulk')}
                   </Typography>
                 }
               >
-                Move Items ({selectedRows.length || 0})
+                {t('move_items')} ({selectedRows.length || 0})
               </HtmlTooltip>
             }
             variant="outlined"
@@ -869,7 +871,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
         close={() => setOpen(false)}
         tableColums={tableColums}
         omittedColumns={omittedColumns}
-        preDisabled={['Code', 'Desc.', 'Qty', 'Price', 'Disc.(%)']}
+        preDisabled={[t('code'), t('desc'), t('qty'), t('price'), t('discount')]}
         handleCheckboxChange={handleCheckboxChange}
       />
     </>

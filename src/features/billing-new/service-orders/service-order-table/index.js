@@ -33,6 +33,7 @@ import {
 import ServiceOrderDraftPrint from '../../billing-prints/service-order-prints/ServiceOrderDraftPrint';
 import { GetApprovedServiceOrderView, GetSingleServiceOrder, GetSOStaff, SOStaffSp } from '../config/ServiceOrderApi';
 import ServiceOrderApprovedPrint from '../../billing-prints/service-order-prints/ServiceOrderApprovedPrint';
+import { t } from 'i18next';
 
 export const handleStatus = (status) => {
   var color = '';
@@ -68,7 +69,11 @@ export const handleStatus = (status) => {
 
   return (
     <>
-      {status ? <MuiChip color={color} bgColor={bgColor} label={status === 'Approved' ? 'Completed' : status} /> : ''}
+      {status ? (
+        <MuiChip color={color} bgColor={bgColor} label={status === 'Approved' ? t('completed') : t(status)} />
+      ) : (
+        ''
+      )}
     </>
   );
 };
@@ -191,7 +196,7 @@ const SOTableAction = ({ row }) => {
           }
         } else {
           dispatch(setSOLoading(false));
-          toast.error('Something went wrong.');
+          toast.error(t('something_went_wrong'));
         }
       });
   };
@@ -392,20 +397,20 @@ const SOTableAction = ({ row }) => {
             <ListItemIcon>
               <PrintIcon fontSize="small" sx={{ fontSize: '1.1rem' }} />
             </ListItemIcon>
-            <ListItemText>Print</ListItemText>
+            <ListItemText>{t('print')}</ListItemText>
           </MenuItem>
           <MenuItem onClick={() => handleNavigate()}>
             <ListItemIcon>
               <RemoveRedEyeIcon fontSize="small" />
             </ListItemIcon>
-            <ListItemText>View</ListItemText>
+            <ListItemText>{t('view')}</ListItemText>
           </MenuItem>
           {row?.status !== 'Draft' && (
             <MenuItem onClick={() => handleWhatsappLink()}>
               <ListItemIcon>
                 <SendIcon fontSize="small" sx={{ fontSize: '1.1rem' }} />
               </ListItemIcon>
-              <ListItemText>WhatsApp</ListItemText>
+              <ListItemText>{t('whatsApp')}</ListItemText>
             </MenuItem>
           )}
         </DropDown>
@@ -480,7 +485,7 @@ const ServiceOrderTable = ({ tableData, loading, totalRows, handlePageChange, ha
 
   const tableColums = [
     {
-      name: 'No.',
+      name: t('no'),
       sortable: false,
       omit: false,
       cell: (row) => {
@@ -492,7 +497,7 @@ const ServiceOrderTable = ({ tableData, loading, totalRows, handlePageChange, ha
       },
     },
     {
-      name: 'Date',
+      name: t('date'),
       sortable: false,
       omit: false,
       selector: (row) => (row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-'),
@@ -502,20 +507,20 @@ const ServiceOrderTable = ({ tableData, loading, totalRows, handlePageChange, ha
       //     : '-',
     },
     {
-      name: 'Appt. ID',
+      name: t('appt_id'),
       sortable: false,
       omit: false,
       cell: (row) => row?.appt_class_information?.appointment_id || '-',
       selector: (row) => row?.appt_class_information?.appointment_id,
     },
     {
-      name: 'Qty',
+      name: t('qty'),
       sortable: false,
       omit: false,
       selector: (row) => row?.quantity || '-',
     },
     {
-      name: 'Patient',
+      name: t('patient'),
       sortable: false,
       omit: false,
       cell: (row) => {
@@ -523,7 +528,7 @@ const ServiceOrderTable = ({ tableData, loading, totalRows, handlePageChange, ha
           <HtmlTooltip
             title={
               <Typography variant="caption" color="inherit">
-                Go to file
+                {t('go_to_file')}
               </Typography>
             }
           >
@@ -543,13 +548,13 @@ const ServiceOrderTable = ({ tableData, loading, totalRows, handlePageChange, ha
       },
     },
     {
-      name: 'Practitioner',
+      name: t('practitioner'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={`${row?.practitioners?.map((i) => i?.name)?.toString() || ''} `} />,
     },
     {
-      name: 'Bill Type',
+      name: t('bill_type'),
       sortable: false,
       omit: false,
       cell: (row) => row?.bill_type,
@@ -559,7 +564,7 @@ const ServiceOrderTable = ({ tableData, loading, totalRows, handlePageChange, ha
       },
     },
     {
-      name: 'Order Type',
+      name: t('order_type'),
       sortable: false,
       omit: false,
       cell: (row) => (row?.so_section ? row?.so_section : 'Single'),
@@ -569,7 +574,7 @@ const ServiceOrderTable = ({ tableData, loading, totalRows, handlePageChange, ha
       },
     },
     {
-      name: 'Status',
+      name: t('status'),
       sortable: false,
       omit: false,
       cell: (row) => handleStatus(row?.status) || '',
@@ -638,7 +643,7 @@ const ServiceOrderTable = ({ tableData, loading, totalRows, handlePageChange, ha
         close={() => setOpen(false)}
         tableColums={tableColums}
         omittedColumns={omittedColumns}
-        preDisabled={['No.', 'Date', 'Appt. ID', 'Patient', 'Bill Type']}
+        preDisabled={[t('no'), t('date'), t('appt_id'), t('patient'), t('bill_type')]}
         handleCheckboxChange={handleCheckboxChange}
       />
     </>

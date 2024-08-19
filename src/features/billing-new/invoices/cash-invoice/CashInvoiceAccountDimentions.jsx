@@ -10,12 +10,12 @@ const CashInvoiceAccountDimentions = ({ viewOnly }) => {
     <>
       <AccordionStyle>
         <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-          <HeadTitle>Accounting Dimentions</HeadTitle>
+          <HeadTitle>{t('accounting_dimentions')}</HeadTitle>
         </AccordionSummary>
         <AccordionDetails>
           <Grid container spacing={2}>
             <Grid item xs={12} md={6}>
-              <MuiTextField name="cost_center" disabled={viewOnly} label={t('Cost Center')} rows={3} />
+              <MuiTextField name="cost_center" disabled={viewOnly} label={t('cost_center')} rows={3} />
             </Grid>
           </Grid>
         </AccordionDetails>

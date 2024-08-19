@@ -18,6 +18,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { provider_types } from 'src/services/shared/SharedObjects';
 import { toast } from 'react-toastify';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
+import { t } from 'i18next';
 
 const CashStaff = ({ row, index }) => {
   const dispatch = useDispatch();
@@ -215,7 +216,7 @@ const CashSOPractitioners = () => {
 
   const handleAddStaff = () => {
     const uniqueValues = new Set(practitionerList.map((v) => v?.staff_id?.id));
-    if (uniqueValues.size < practitionerList.length) return toast.warn('Duplicate or empty row found.');
+    if (uniqueValues.size < practitionerList.length) return toast.warn(t('duplicate_or_empty_row_found'));
     else {
       dispatch(handleServiceOrderStatus(true));
       dispatch(
@@ -238,20 +239,20 @@ const CashSOPractitioners = () => {
 
   const tableColums = [
     {
-      name: '#',
+      name: t('no'),
       sortable: false,
       omit: false,
       width: '4rem',
       cell: (_, index) => `${index + 1}.`,
     },
     {
-      name: 'Practitioner',
+      name: t('practitioner'),
       sortable: false,
       omit: false,
       cell: (row, index) => <CashStaff row={row} index={index} />,
     },
     {
-      name: 'Speciality',
+      name: t('speciality'),
       sortable: false,
       omit: false,
       cell: (row, index) => <CashSpeciality row={row} index={index} />,
@@ -263,7 +264,7 @@ const CashSOPractitioners = () => {
     //   cell: (row, index) => <CashStaffType row={row} index={index} />,
     // },
     {
-      name: 'Action',
+      name: t('action'),
       omit: !soPatient?.is_group,
       cell: (row, index) =>
         practitionerList?.length > 1 && (
@@ -285,7 +286,7 @@ const CashSOPractitioners = () => {
         {soPatient?.is_group && (
           <Grid item xs={12}>
             <MuiSubmitBtn
-              text="Add Practitioner"
+              text={t('add_practitioner')}
               variant="text"
               type="button"
               width="9rem"

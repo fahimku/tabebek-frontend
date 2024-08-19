@@ -71,7 +71,6 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
     );
   };
 
-  
   const handleApptIDChange = (newValue) => {
     dispatch(
       handleInvFilters({
@@ -81,7 +80,6 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
       })
     );
   };
-
 
   const handleInvStatus = (newValue) => {
     dispatch(
@@ -184,14 +182,16 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
             value={invFilterObj?.staff_id}
             onChange={(e, newValue) => handleDoctorChange(newValue)}
             onOpen={() => handleDocOpen()}
-            renderInput={(params) => <TextField focused {...params} label="Practitioner" placeholder="Choose" />}
+            renderInput={(params) => (
+              <TextField focused {...params} label={t('practitioner')} placeholder={t('choose')} />
+            )}
             onKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <MuiTextField
             name="draft_number"
-            label={t('Draft Number')}
+            label={t('draft_number')}
             placeholder="123456"
             required={false}
             inputValue={invFilterObj?.draft_number}
@@ -202,7 +202,7 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <MuiTextField
             name="appointment_number"
-            label={t('Appointment ID')}
+            label={t('appointment_id')}
             placeholder="123456"
             required={false}
             inputValue={invFilterObj?.appointment_number}
@@ -213,7 +213,7 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <MuiTextField
             name="invoice_number"
-            label={t('Invoice Number')}
+            label={t('invoice_number')}
             placeholder="123456"
             required={false}
             inputValue={invFilterObj?.invoice_number}
@@ -224,12 +224,12 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <MuiSelect
             name="invoice_status"
-            label="Status"
+            label={t('status')}
             value={invFilterObj?.invoice_status}
             changeHandler={(newValue) => handleInvStatus(newValue)}
             handleKeyDown={handleKeyPress}
           >
-            <MenuItem value="">All</MenuItem>
+            <MenuItem value="">{t('all')}</MenuItem>
             {invoiceTypeList.map((item) => (
               <MenuItem key={item} value={item}>
                 {item}
@@ -240,12 +240,12 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <MuiSelect
             name="bill_type"
-            label="Bill Type"
+            label={t('bill_type')}
             value={invFilterObj?.bill_type}
             changeHandler={(newValue) => handleBillType(newValue)}
             handleKeyDown={handleKeyPress}
           >
-            <MenuItem value="">All</MenuItem>
+            <MenuItem value="">{t('all')}</MenuItem>
             {billTypeList.map((item) => (
               <MenuItem key={item} value={item}>
                 {item}
@@ -273,7 +273,7 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <CustomDatePicker
-            label={t('Start Date')}
+            label={t('start_date')}
             selected={invFilterObj?.start_date}
             onChange={(date) => handleStartDate(date)}
             onKeyDown={handleKeyPress}
@@ -281,14 +281,14 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <CustomDatePicker
-            label={t('End Date')}
+            label={t('end_date')}
             selected={invFilterObj?.end_date}
             onChange={(date) => handleEndDate(date)}
             onKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-          <MuiSubmitBtn marginLeft="0" variant="outlined" text="Filter" onClick={() => handleFilter()} />
+          <MuiSubmitBtn marginLeft="0" variant="outlined" text={t('filter')} onClick={() => handleFilter()} />
         </Grid>
       </Grid>
     </>

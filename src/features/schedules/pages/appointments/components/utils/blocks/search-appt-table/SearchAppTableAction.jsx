@@ -217,7 +217,9 @@ const SearchAppTableAction = ({ selectedItem }) => {
             />
           )}
         </MenuItem>
-        <MenuItem onClick={() => handleWhatsappLink()}>{t('send_whatsapp')}</MenuItem>
+        {window.location.origin === 'https://bhcfms.tabebek.com' && (
+          <MenuItem onClick={() => handleWhatsappLink()}>{t('send_whatsapp')}</MenuItem>
+        )}
         <MenuItem onClick={() => handleInvListing()}>{t('view_invoice')}</MenuItem>
       </DropDown>
 

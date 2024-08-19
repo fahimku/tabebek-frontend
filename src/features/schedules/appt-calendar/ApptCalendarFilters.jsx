@@ -382,7 +382,7 @@ const ApptCalendarFilters = () => {
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <MuiTextField label="" disabled={true} inputValue={`{${t('waiting_appt')}}: ${waitingApptCount || 0}`} />
+        <MuiTextField label="" disabled={true} inputValue={`${t('waiting_appt')}: ${waitingApptCount || 0}`} />
       </Grid>
     </>
   );

@@ -91,20 +91,20 @@ const AllPackages = ({ isAdded }) => {
 
   const tableColums = [
     {
-      name: 'Code',
+      name: t('code'),
       sortable: false,
       grow: '0',
       selector: (row) => `PKG - ${row?.code}` || '',
     },
     {
-      name: 'Desc.',
+      name: t('desc'),
       sortable: false,
       grow: '3',
       cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || '',
     },
     {
-      name: 'Price',
+      name: t('price'),
       sortable: false,
       selector: (row) => row?.price || 0,
     },
@@ -114,7 +114,7 @@ const AllPackages = ({ isAdded }) => {
     //   selector: (row) => row?.price || 0,
     // },
     {
-      name: 'Action',
+      name: t('action'),
       cell: (row) => (
         <IconButton onClick={() => handleAdd(row)}>
           <AddBoxIcon />
@@ -162,7 +162,7 @@ const AllPackages = ({ isAdded }) => {
       <Grid item xs={12} md={3}>
         <MuiTextField
           name="search"
-          label={t('Search')}
+          label={t('search')}
           control={control}
           rules={{
             required: false,
@@ -172,7 +172,7 @@ const AllPackages = ({ isAdded }) => {
       <Grid item xs={12} md={3}>
         <MuiAutoComplete
           name="classification_id"
-          label={t('Classification')}
+          label={t('classification')}
           control={control}
           list={Classff}
           getOptionLabel={(option) => option?.classification_information?.name || ''}
@@ -198,7 +198,7 @@ const AllPackages = ({ isAdded }) => {
       <Grid item xs={12} md={3}>
         <MuiAutoComplete
           name="sub_classification_id"
-          label={t('Sub Classification')}
+          label={t('sub_classification')}
           control={control}
           list={subClassff}
           getOptionLabel={(option) => option.name || ''}

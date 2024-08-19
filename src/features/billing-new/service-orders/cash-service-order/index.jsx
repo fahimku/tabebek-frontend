@@ -8,6 +8,7 @@ import CashSODetails from './cash-service-order-detail/CashSODetails';
 import CashSOHeader from './cash-service-order-header/CashSOHeader';
 import { useSelector } from 'react-redux';
 import CashSOMultiDetails from './cash-so-multi-detail';
+import { t } from 'i18next';
 
 const CashServiceOrder = () => {
   const [value, setValue] = useState(0);
@@ -19,12 +20,12 @@ const CashServiceOrder = () => {
 
   const tabs = [
     {
-      label: 'Details',
+      label: t('details'),
       TabPanel: <CashSODetails />,
       isShow: true,
     },
     {
-      label: 'Address & Contact',
+      label: t('address_and_contact'),
       TabPanel: (
         <Box sx={boxWrapper}>
           <>Coming Soon</>
@@ -33,7 +34,7 @@ const CashServiceOrder = () => {
       isShow: true,
     },
     {
-      label: 'Terms',
+      label: t('terms'),
       TabPanel: (
         <Box sx={boxWrapper}>
           <>Coming Soon</>
@@ -42,7 +43,7 @@ const CashServiceOrder = () => {
       isShow: true,
     },
     {
-      label: 'More Info',
+      label: t('more_info'),
       TabPanel: (
         <Box sx={boxWrapper}>
           <>Coming Soon</>
@@ -51,7 +52,7 @@ const CashServiceOrder = () => {
       isShow: true,
     },
     {
-      label: 'Connections',
+      label: t('connections'),
       TabPanel: (
         <Box sx={boxWrapper}>
           <>Coming Soon</>

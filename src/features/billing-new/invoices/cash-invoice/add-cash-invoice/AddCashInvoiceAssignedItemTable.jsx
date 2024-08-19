@@ -211,7 +211,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue }) => {
 
   const tableColums = [
     {
-      name: 'Code',
+      name: t('code'),
       sortable: false,
       omit: false,
       cell: (row) => (
@@ -225,20 +225,20 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue }) => {
       ),
     },
     {
-      name: 'Desc.',
+      name: t('desc'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || '',
     },
     {
-      name: 'Price',
+      name: t('price'),
       sortable: false,
       omit: false,
       selector: (row) => (row?.service_type === 'Service' ? fNumber(row?.price) : fNumber(row?.gross_amount) || 0),
     },
     {
-      name: 'Qty',
+      name: t('qty'),
       sortable: false,
       omit: false,
       selector: (row) => row?.quantity || 0,
@@ -265,13 +265,13 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue }) => {
       ],
     },
     {
-      name: 'Gross',
+      name: t('gross_amt'),
       sortable: false,
       omit: false,
       selector: (row) => fNumber(row?.gross_amount) || 0,
     },
     {
-      name: 'Disc.(%)',
+      name: t('discount'),
       sortable: false,
       omit: false,
       selector: (row) => row?.discount || 0,
@@ -298,7 +298,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue }) => {
       ],
     },
     {
-      name: 'Disc. Amt.',
+      name: t('discount_amt'),
       sortable: false,
       omit: false,
       selector: (row) => row?.discount_amount || 0,
@@ -325,7 +325,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue }) => {
       ],
     },
     {
-      name: 'VAT(%)',
+      name: `${t('vat')}(%)`,
       sortable: false,
       omit: false,
       selector: (row) => {
@@ -334,25 +334,25 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue }) => {
       },
     },
     {
-      name: 'VAT Amt.',
+      name: t('vat_amt'),
       sortable: false,
       omit: false,
       selector: (row) => fNumber(row?.vat) || 0,
     },
     {
-      name: 'Citizen VAT Exempt.',
+      name: t('citizen_vat_exempt'),
       sortable: false,
       omit: false,
       selector: (row) => fNumber(row?.vat_exemption) || 0,
     },
     {
-      name: 'Net Amt.',
+      name: t('net_amt'),
       sortable: false,
       omit: false,
       selector: (row) => fNumber(row?.net_amount) || 0,
     },
     {
-      name: 'Approval Status',
+      name: t('approval_status'),
       omit: SOInvData?.patient_type === 'Insurance' ? false : true,
       sortable: false,
       selector: (row) => row?.status || 0,
@@ -435,7 +435,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue }) => {
         close={() => setOpen(false)}
         tableColums={tableColums}
         omittedColumns={omittedColumns}
-        preDisabled={['Code', 'Desc.', 'Qty', 'Price', 'Disc.(%)']}
+        preDisabled={[t('code'), t('desc'), t('qty'), t('price'), t('discount')]}
         handleCheckboxChange={handleCheckboxChange}
       />
     </>

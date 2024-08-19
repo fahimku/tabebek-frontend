@@ -164,14 +164,16 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
             value={soFilterObj?.staff_id}
             onChange={(e, newValue) => handleDoctorChange(newValue)}
             onOpen={() => handleDocOpen()}
-            renderInput={(params) => <TextField focused {...params} label="Practitioner" placeholder="Choose" />}
+            renderInput={(params) => (
+              <TextField focused {...params} label={t('practitioner')} placeholder={t('choose')} />
+            )}
             onKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <MuiTextField
             name="draft_number"
-            label={t('Draft Number')}
+            label={t('draft_number')}
             required={false}
             placeholder="123456"
             handleKeyDown={handleKeyPress}
@@ -182,7 +184,7 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <MuiTextField
             name="order_number"
-            label={t('Order Number')}
+            label={t('order_number')}
             required={false}
             placeholder="123456"
             inputValue={soFilterObj?.order_number}
@@ -193,7 +195,7 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <MuiTextField
             name="appointment_number"
-            label={t('Appointment ID')}
+            label={t('appointment_id')}
             required={false}
             placeholder="123456"
             inputValue={soFilterObj?.appointment_number}
@@ -204,12 +206,12 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <MuiSelect
             name="status"
-            label={t('Status')}
+            label={t('status')}
             value={soFilterObj?.status}
             changeHandler={(newValue) => handleStatus(newValue)}
             handleKeyDown={handleKeyPress}
           >
-            <MenuItem value="">Choose</MenuItem>
+            <MenuItem value="">{t('choose')}</MenuItem>
             {statusList.map((item) => (
               <MenuItem value={item}>{item}</MenuItem>
             ))}
@@ -218,12 +220,12 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <MuiSelect
             name="bill_type"
-            label={t('Bill Type')}
+            label={t('bill_type')}
             value={soFilterObj?.bill_type}
             changeHandler={(newValue) => handleBillType(newValue)}
             handleKeyDown={handleKeyPress}
           >
-            <MenuItem value="">Choose</MenuItem>
+            <MenuItem value="">{t('choose')}</MenuItem>
             {billTypeList.map((item) => (
               <MenuItem value={item}>{item}</MenuItem>
             ))}
@@ -240,7 +242,7 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <CustomDatePicker
-            label={t('Start Date')}
+            label={t('start_date')}
             selected={soFilterObj?.start_date}
             onChange={(date) => handleStartDate(date)}
             onKeyDown={handleKeyPress}
@@ -248,14 +250,14 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <CustomDatePicker
-            label={t('End Date')}
+            label={t('end_date')}
             selected={soFilterObj?.end_date}
             onChange={(date) => handleEndDate(date)}
             onKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-          <MuiSubmitBtn marginLeft="0" variant="outlined" text="Filter" onClick={() => handleFilter()} />
+          <MuiSubmitBtn marginLeft="0" variant="outlined" text={t('filter')} onClick={() => handleFilter()} />
         </Grid>
       </Grid>
     </>
@@ -264,14 +266,14 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
 
 export default ServiceOrderFilters;
 
-const billTypeList = ['Cash', 'Insurance', 'Credit'];
+const billTypeList = [t('cash'), t('insurance'), t('credit')];
 const statusList = [
-  'Draft',
-  'Cancelled',
-  'To Deliver and Bill',
-  'To Deliver',
-  'To Bill',
-  'Completed',
-  'On Hold',
-  'Closed',
+  t('draft'),
+  t('cancelled'),
+  t('to_deliver_and_bill'),
+  t('to_deliver'),
+  t('to_bill'),
+  t('completed'),
+  t('on_hold'),
+  t('colsed'),
 ];

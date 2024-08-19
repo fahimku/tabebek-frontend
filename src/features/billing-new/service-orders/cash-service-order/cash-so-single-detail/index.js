@@ -373,7 +373,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
       </Grid>
       <Grid item xs={12}>
         <TitleWrapper>
-          <HeadTitle>{t('Items')}</HeadTitle>
+          <HeadTitle>{t('items')}</HeadTitle>
         </TitleWrapper>
       </Grid>
       {/* <Grid item xs={12} md={3}>
@@ -396,7 +396,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
       <Grid item xs={12}>
         {!viewOnly && service_order_add_item?.add && (
           <MuiSubmitBtn
-            text="Add Item"
+            text={t('add_item')}
             variant="text"
             type="button"
             width="7rem"
@@ -421,7 +421,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
               variant="contained"
               onClick={() => handleServiceOrder('Approved')}
             >
-              Save as Approve
+              {t('save_as_approve')}
             </LoadingButton>
           ) : (
             (serviceOrderStatus || draft_service_order?.add) && (
@@ -433,7 +433,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
                 variant="contained"
                 onClick={() => handleServiceOrder('Draft')}
               >
-                Save as Draft
+                {t('save_as_draft')}
               </LoadingButton>
             )
           )}

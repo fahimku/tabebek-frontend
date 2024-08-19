@@ -121,31 +121,31 @@ const AssignedPackages = ({ doctorList, mainArrIndex = 0 }) => {
 
   const tableColums = [
     {
-      name: 'Code',
+      name: t('code'),
       sortable: false,
       grow: '0',
-      selector: (row) => `PKG - ${row?.code}` || '',
+      selector: (row) => `${t('pkg')} - ${row?.code}` || '',
     },
     {
-      name: 'Desc.',
+      name: t('desc'),
       sortable: false,
       grow: '3',
-      cell: (row) => <CustomTableCell value={row?.english_description} />,
+      cell: (row) => <CustomTableCell value={row?.english_description || ''} />,
       selector: (row) => row?.english_description || '',
     },
     {
-      name: 'Practitioner',
+      name: t('practitioner'),
       sortable: false,
       cell: (row) => <CustomTableCell value={row?.doctor_name} />,
       selector: (row) => row?.doctor_name || '',
     },
     {
-      name: 'Price',
+      name: t('price'),
       sortable: false,
       selector: (row) => row?.price || 0,
     },
     {
-      name: 'Action',
+      name: t('action'),
       cell: (row) => (
         <IconButton onClick={() => handleAdd(row)}>
           <AddBoxIcon />
@@ -177,7 +177,7 @@ const AssignedPackages = ({ doctorList, mainArrIndex = 0 }) => {
       <Grid item xs={12}>
         <MuiTextField
           name="search"
-          label={t('Search')}
+          label={t('search')}
           changehandler={(newValue) => handleSearch(newValue)}
           control={control}
           rules={{

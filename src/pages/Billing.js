@@ -14,16 +14,18 @@ import { handleCashSOReset } from 'src/features/billing-new/service-orders/cash-
 import { handleInsSOReset } from 'src/features/billing-new/service-orders/insurance-service-order/config/ServiceOrderInsuranceSlice';
 import { handleCreditSOReset } from 'src/features/billing-new/service-orders/credit-service-order/config/CreditServiceOrderSlice';
 import { useDispatch } from 'react-redux';
+import { t } from 'i18next';
 
 const Billing = () => {
   const dispatch = useDispatch();
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  const { billings, packages } = roleHasPermissionList;
+  const { billings, billing_service_orders, billing_receipts, billing_credit_notes, billing_invoices } =
+    roleHasPermissionList;
 
   const navigate = useNavigate();
 
   const handleNavigate = (item) => {
-    var lable = item?.label || item?.title
+    var lable = item?.label || item?.title;
     if (lable === 'Service Orders' || lable === 'Service Orders') {
       dispatch(handleSOReset());
       dispatch(handleCashSOReset());
@@ -37,12 +39,12 @@ const Billing = () => {
 
   const data = {
     shortCuts: {
-      title: 'Quick Access',
+      title: t('quick_access'),
       data: [
         {
-          label: 'Service Orders',
+          label: t('service_orders'),
           redirect: '/billing/service-orders',
-          hasPermission: billings?.view,
+          hasPermission: billing_service_orders?.view,
           navigate: '/billing/add-service-order',
         },
         // {
@@ -51,15 +53,15 @@ const Billing = () => {
         //   hasPermission: packages?.view,
         // },
         {
-          label: 'Invoices',
+          label: t('invoices'),
           redirect: '/billing/invoices',
-          hasPermission: billings?.view,
+          hasPermission: billing_invoices?.view,
           navigate: '',
         },
         {
-          label: 'Payments',
+          label: t('payments'),
           redirect: '/billing/receipts',
-          hasPermission: billings?.view,
+          hasPermission: billing_receipts?.view,
           navigate: '/billing/receipts/simple-payment',
         },
         // {
@@ -70,16 +72,16 @@ const Billing = () => {
       ],
     },
     reportsAndMasters: {
-      title: 'Bills & Payments',
+      title: t('bill_and_payments'),
       data: [
         {
-          label: 'Bills',
+          label: t('bills'),
           hasPermission: billings?.view,
           child: [
             {
-              title: 'Service Orders',
+              title: t('service_orders'),
               redirect: '/billing/service-orders',
-              hasPermission: billings?.view,
+              hasPermission: billing_service_orders?.view,
               navigate: '/billing/add-service-order',
             },
             // {
@@ -89,27 +91,27 @@ const Billing = () => {
             // },
 
             {
-              title: 'Invoices',
+              title: t('invoices'),
               redirect: '/billing/invoices',
-              hasPermission: billings?.view,
+              hasPermission: billing_invoices?.view,
               navigate: '',
             },
           ],
         },
         {
-          label: 'Payments',
+          label: t('payments'),
           hasPermission: billings?.view,
           child: [
             {
-              title: 'Payments',
+              title: t('payments'),
               redirect: '/billing/receipts',
-              hasPermission: billings?.view,
+              hasPermission: billing_receipts?.view,
               navigate: '/billing/receipts/simple-payment',
             },
             {
-              title: 'Credit Notes',
+              title: t('credit_notes'),
               redirect: '/billing/credit-notes',
-              hasPermission: billings?.view,
+              hasPermission: billing_credit_notes?.view,
               navigate: '/billing/credit-note/create-credit-note',
             },
           ],
@@ -119,7 +121,7 @@ const Billing = () => {
   };
   return (
     <>
-      <Page title="Billing">
+      <Page title={t('billing')}>
         <Box sx={boxWrapper}>
           <Grid container spacing={2}>
             <Grid item xs={12}>

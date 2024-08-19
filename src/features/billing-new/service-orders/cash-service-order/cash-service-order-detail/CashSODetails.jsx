@@ -477,7 +477,7 @@ const CashSODetails = () => {
         <Grid item xs={12}>
           <AccordionStyle>
             <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-              <HeadTitle>Accounting Dimentions</HeadTitle>
+              <HeadTitle>{t('accounting_dimentions')}</HeadTitle>
             </AccordionSummary>
             <AccordionDetails>
               <MuiTextField name="cost_center" disabled={viewOnly} label={t('Cost Center')} rows={3} />
@@ -487,13 +487,13 @@ const CashSODetails = () => {
         <Grid item xs={12}>
           <AccordionStyle>
             <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-              <HeadTitle>Comments & Logs</HeadTitle>
+              <HeadTitle>{t('comments_and_logs')}</HeadTitle>
             </AccordionSummary>
             <AccordionDetails>
               {!viewOnly && (
                 <MuiTextField
                   name="comment"
-                  label={t('Comment')}
+                  label={t('comment')}
                   rows={3}
                   disabled={viewOnly}
                   multiline={true}

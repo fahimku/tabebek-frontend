@@ -963,7 +963,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
           </Grid>
           <Grid item xs={12} md={4}>
             <CustomTimePicker
-              label={t('From')}
+              label={t('from')}
               timeValue={watch('start_time')}
               getValue={handleStartTime}
               disabled={viewOnly}
@@ -987,7 +987,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
             />
           </Grid>
           <Grid item xs={12} md={4}>
-            <CustomTimePicker label={t('To')} disabled={true} timeValue={watch('end_time')} />
+            <CustomTimePicker label={t('to')} disabled={true} timeValue={watch('end_time')} />
           </Grid>
           <Grid item xs={12} md={4} display="none">
             <MuiTextField

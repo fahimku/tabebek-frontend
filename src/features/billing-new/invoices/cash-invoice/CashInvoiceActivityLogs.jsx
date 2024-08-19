@@ -77,13 +77,13 @@ const CashInvoiceActivityLogs = ({ control, viewOnly }) => {
     <>
       <AccordionStyle>
         <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-          <HeadTitle>Comments & Logs</HeadTitle>
+          <HeadTitle>{t('comments_and_logs')}</HeadTitle>
         </AccordionSummary>
         <AccordionDetails>
           {!viewOnly && (
             <MuiTextField
               name="comment"
-              label={t('Comment')}
+              label={t('comment')}
               rows={3}
               multiline={true}
               changehandler={() => {

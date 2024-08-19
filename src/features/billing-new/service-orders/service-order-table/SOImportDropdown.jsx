@@ -9,6 +9,7 @@ import { OpeningBalanceApi, serviceOrderExport } from '../config/ServiceOrderApi
 import { getDateFormate } from 'src/constants/helper';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import moment from 'moment';
+import { t } from 'i18next';
 
 const SOImportDropdown = () => {
   const dispatch = useDispatch();
@@ -328,8 +329,8 @@ const SOImportDropdown = () => {
 
       {/* three dot dropdown */}
       <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-        <MenuItem onClick={() => setImportShow(true)}>Import</MenuItem>
-        <MenuItem onClick={() => downloadExcel()}>Export</MenuItem>
+        <MenuItem onClick={() => setImportShow(true)}>{t('import')}</MenuItem>
+        <MenuItem onClick={() => downloadExcel()}>{t('export')}</MenuItem>
       </DropDown>
       {importShow && (
         <ImportFileModel
