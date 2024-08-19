@@ -26,7 +26,7 @@ const Billing = () => {
 
   const handleNavigate = (item) => {
     var lable = item?.label || item?.title;
-    if (lable === 'Service Orders' || lable === 'Service Orders') {
+    if (lable === 'service_orders') {
       dispatch(handleSOReset());
       dispatch(handleCashSOReset());
       dispatch(handleInsSOReset());
@@ -42,7 +42,7 @@ const Billing = () => {
       title: t('quick_access'),
       data: [
         {
-          label: t('service_orders'),
+          label: 'service_orders',
           redirect: '/billing/service-orders',
           hasPermission: billing_service_orders?.view,
           navigate: '/billing/add-service-order',
@@ -53,13 +53,13 @@ const Billing = () => {
         //   hasPermission: packages?.view,
         // },
         {
-          label: t('invoices'),
+          label: 'invoices',
           redirect: '/billing/invoices',
           hasPermission: billing_invoices?.view,
           navigate: '',
         },
         {
-          label: t('payments'),
+          label: 'payments',
           redirect: '/billing/receipts',
           hasPermission: billing_receipts?.view,
           navigate: '/billing/receipts/simple-payment',
@@ -72,14 +72,14 @@ const Billing = () => {
       ],
     },
     reportsAndMasters: {
-      title: t('bill_and_payments'),
+      title: 'bill_and_payments',
       data: [
         {
-          label: t('bills'),
+          label: 'bills',
           hasPermission: billings?.view,
           child: [
             {
-              title: t('service_orders'),
+              title: 'service_orders',
               redirect: '/billing/service-orders',
               hasPermission: billing_service_orders?.view,
               navigate: '/billing/add-service-order',
@@ -91,7 +91,7 @@ const Billing = () => {
             // },
 
             {
-              title: t('invoices'),
+              title: 'invoices',
               redirect: '/billing/invoices',
               hasPermission: billing_invoices?.view,
               navigate: '',
@@ -99,17 +99,17 @@ const Billing = () => {
           ],
         },
         {
-          label: t('payments'),
+          label: 'payments',
           hasPermission: billings?.view,
           child: [
             {
-              title: t('payments'),
+              title: 'payments',
               redirect: '/billing/receipts',
               hasPermission: billing_receipts?.view,
               navigate: '/billing/receipts/simple-payment',
             },
             {
-              title: t('credit_notes'),
+              title: 'credit_notes',
               redirect: '/billing/credit-notes',
               hasPermission: billing_credit_notes?.view,
               navigate: '/billing/credit-note/create-credit-note',
@@ -132,14 +132,14 @@ const Billing = () => {
             {data?.shortCuts?.data?.map((item, index) => (
               <PermissionsGate access={item.hasPermission}>
                 <Grid item xs={12} sm={6} md={4} lg={3} key={index} sx={{ display: 'flex' }}>
-                  <Link to={item.redirect} style={{ textDecoration: 'none' }}>
+                  <Link to={item?.redirect} style={{ textDecoration: 'none' }}>
                     <Box
                       sx={{
                         color: '#7f7f7f',
                         '&:hover': { color: '#0e8fa9' },
                       }}
                     >
-                      <Typography variant="p">{item.label}</Typography>
+                      <Typography variant="p">{t(item?.label)}</Typography>
                       {!item?.navigate && <ArrowOutwardIcon fontSize="1rem" color="primary" />}
                     </Box>
                   </Link>
@@ -161,11 +161,11 @@ const Billing = () => {
           <Grid container marginTop spacing={2}>
             <Grid item xs={12}>
               <TitleWrapper>
-                <HeadTitle>{data.reportsAndMasters.title}</HeadTitle>
+                <HeadTitle>{t(data.reportsAndMasters.title)}</HeadTitle>
               </TitleWrapper>
             </Grid>
             {data.reportsAndMasters?.data.map((item, index) => (
-              <PermissionsGate access={item.hasPermission}>
+              <PermissionsGate access={item?.hasPermission}>
                 <Grid item xs={12} sm={6} md={4} lg={3} key={index}>
                   <Box
                     sx={{
@@ -182,10 +182,10 @@ const Billing = () => {
                     }}
                   >
                     <DescriptionIcon color="primary" />
-                    <Typography variant="p">{item.label}</Typography>
+                    <Typography variant="p">{t(item?.label)}</Typography>
                   </Box>
                   <Box component={'ul'}>
-                    {item.child.map((val) =>
+                    {item?.child?.map((val) =>
                       val.hasPermission ? (
                         <Box display={'flex'}>
                           <Link to={val?.redirect} style={{ textDecoration: 'none' }}>
@@ -207,7 +207,7 @@ const Billing = () => {
                               }}
                             >
                               <StarBorderIcon color={'primary'} />
-                              <Typography variant="p">{val.title}</Typography>
+                              <Typography variant="p">{t(val?.title)}</Typography>
                             </Box>
                           </Link>
                           {val?.navigate && (

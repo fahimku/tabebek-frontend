@@ -344,7 +344,17 @@ export const GetApptStatus = createAsyncThunk('apptAddUpdate/GetApptStatus', asy
   };
   let result = await AsyncInstance.post(`appointment-dropdown`, body)
     .then((response) => {
-      return response;
+      const fList = response?.data?.data?.filter((i) => !i?.is_cancelled);
+      if (mode === 'Create Appointment' || mode === 'Update Appointment') {
+        return {
+          ...response,
+          data: {
+            data: fList,
+          },
+        };
+      } else {
+        return response;
+      }
     })
     .catch((error) => {
       return error.response;
