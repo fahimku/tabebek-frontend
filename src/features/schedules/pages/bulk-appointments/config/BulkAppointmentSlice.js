@@ -41,6 +41,7 @@ const BulkAppointmentSlice = createSlice({
       so_number: '',
       bill_type: 'Choose',
     },
+    patientList: [],
 
     weekDaysList: [
       {
@@ -978,6 +979,11 @@ const BulkAppointmentSlice = createSlice({
     ['bulkApt/GetPendingBulkApts/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.bulkAppoinmentList = data;
+      }
+    },
+    ['bulkApt/CalendarBulkPatient/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.patientList = data;
       }
     },
     ['bulkApt/GetCompletedBulkApts/fulfilled']: (state, { payload: { data, status } }) => {
