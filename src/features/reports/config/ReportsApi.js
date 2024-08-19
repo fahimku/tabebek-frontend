@@ -64,7 +64,6 @@ export const GetPackageRefundSummary = createAsyncThunk(
       .catch((error) => error.response)
 );
 
-
 export const ExportPackageAssignment = createAsyncThunk(
   'reports/ExportPackageAssignment',
   async (body) =>
@@ -439,6 +438,13 @@ export const getPatientRegistrationFileExport = createAsyncThunk(
   'reports/getPatientRegistrationFileExport',
   async (body) =>
     await AsyncInstance.post(`patient-registration-file-export`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+export const getPatientsStatusReport = createAsyncThunk(
+  'reports/getPatientsStatusReport',
+  async (body) =>
+    await AsyncInstance.post(`patients-status-report`, body)
       .then((response) => response)
       .catch((error) => error.response)
 );
