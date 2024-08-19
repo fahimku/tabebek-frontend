@@ -215,6 +215,18 @@ export const GetApptStatusBulk = createAsyncThunk('bulkApt/GetApptStatusBulk', a
   return result;
 });
 
+export const CalendarBulkPatient = createAsyncThunk('bulkApt/CalendarBulkPatient', async (body) => {
+  let result = await AsyncInstance.get(`find-patient?search=${body?.text}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const GetApptServiceTypeBulk = createAsyncThunk('bulkApt/GetApptServiceTypeBulk', async (mode) => {
   const body = {
     section: 'Service Type',

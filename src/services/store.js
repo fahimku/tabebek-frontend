@@ -65,6 +65,7 @@ import CustomerGroupSlice from 'src/features/sales/pages/customer-groups/config/
 import ServiceOrderInsuranceSlice from 'src/features/billing-new/service-orders/insurance-service-order/config/ServiceOrderInsuranceSlice';
 import CreditServiceOrderSlice from 'src/features/billing-new/service-orders/credit-service-order/config/CreditServiceOrderSlice';
 import CashServiceOrderSlice from 'src/features/billing-new/service-orders/cash-service-order/config/CashServiceOrderSlice';
+import LaboratorySettingSliceSlice from 'src/features/laboratory/config/LaboratorySettingSliceSlice';
 
 const reducers = combineReducers({
   SharedSlice,
@@ -128,6 +129,7 @@ const reducers = combineReducers({
   AddUpdateApptSlice,
   ServiceOrderInsuranceSlice,
   CreditServiceOrderSlice,
+  LaboratorySettingSliceSlice,
 });
 
 const persistConfig = {

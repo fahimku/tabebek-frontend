@@ -52,7 +52,7 @@ const AddUpdateLabTestModel = ({ open, setOpen, setUpdateData, updateData, fetch
         setOpen(false);
         setUpdateData(null);
       }}
-      title={`${updateData ? 'Update' : 'Add'} Lab Test`}
+      title={`${updateData ? 'update' : 'Add'} Lab Test`}
       size="sm"
     >
       <Grid
@@ -82,7 +82,7 @@ const AddUpdateLabTestModel = ({ open, setOpen, setUpdateData, updateData, fetch
             type="submit"
             width="5.5rem"
             height="2.2rem"
-            text={updateData ? t('Update') : t('Save')}
+            text={updateData ? t('update') : t('Save')}
           />
         </Grid>
       </Grid>
