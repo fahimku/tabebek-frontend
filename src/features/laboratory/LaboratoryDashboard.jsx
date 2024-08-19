@@ -63,7 +63,7 @@ const LaboratoryDashboard = () => {
             },
             {
               title: 'Loinc Code',
-              redirect: '/laboratory/loinc',
+              redirect: '/laboratory/loinc-code',
               hasPermission: services?.view,
             },
             {

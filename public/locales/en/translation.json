@@ -586,5 +586,11 @@
   "there_is_diff_in_price_for_this_ser_or_pkg": "There is Difference in price for this service / package.",
   "you_want_to_proceed": "You want to proceed?",
   "assigned_services": "assigned services",
-  "assigned_packages": "assigned packages"
+  "assigned_packages": "assigned packages",
+  "sample_type": "Sample Type",
+  "add": "Add",
+  "unit_type": "Unit Type",
+  "loinc_code": "Loinc Code",
+  "specimen": "Specimen",
+  "specimen_storage": "Specimen Storage"
 }

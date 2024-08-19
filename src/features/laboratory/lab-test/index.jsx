@@ -35,12 +35,14 @@ import GoBack from 'src/components/ui/GoBack';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import MuiChip from 'src/components/form/MuiChip';
 import AddUpdateLabTestModel from './AddUpdateLabTestModel';
+import { handleLabTestFilters, handleResetLabTestFilters } from '../config/LaboratorySettingSliceSlice';
 
 const LabTestMain = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { handleSubmit, control, reset, setValue, watch } = useForm();
-  const { customersList, customerFilters } = useSelector((state) => state.CustomerSlice);
+  const { customersList } = useSelector((state) => state.CustomerSlice);
+  const { labTestFilters } = useSelector((state) => state.LaboratorySettingSliceSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { customers } = roleHasPermissionList;
   // console.log(customersList);
@@ -72,12 +74,12 @@ const LabTestMain = () => {
   const fetchList = () => {
     const args = {
       ...body,
-      search: customerFilters?.search || '',
-      customer_code: customerFilters?.customer_code || '',
-      status: customerFilters?.status || '', // pending from rizwan bhai
+      search: labTestFilters?.search || '',
+      customer_code: labTestFilters?.customer_code || '',
+      status: labTestFilters?.status || '', // pending from rizwan bhai
       customer_status: '', // empty for the time
-      customer_type: customerFilters?.customer_type || '',
-      customer_group_id: customerFilters?.customer_group_id?.id || '',
+      customer_type: labTestFilters?.customer_type || '',
+      customer_group_id: labTestFilters?.customer_group_id?.id || '',
     };
     dispatch(GetCustomers(args))
       .unwrap()
@@ -88,7 +90,7 @@ const LabTestMain = () => {
       });
   };
   const handleFilter = (args) => {
-    dispatch(handleCustomerFilters(args));
+    dispatch(handleLabTestFilters(args));
   };
   useEffect(() => {
     dispatch(SearchCustomerGroup())
@@ -137,8 +139,8 @@ const LabTestMain = () => {
   };
 
   const TableNameField = ({ row }) => {
-    const handlePatientNavigate = () => {
-      navigate(`update/${row?.id}`);
+    const handleModelUpdate = () => {
+      setOpenAddUpdMdl(true);
     };
     const name = (
       <Typography
@@ -151,7 +153,7 @@ const LabTestMain = () => {
             cursor: 'pointer',
           },
         }}
-        onClick={() => handlePatientNavigate()}
+        onClick={() => handleModelUpdate()}
       >
         <Tooltip placement="left" title={`${row?.name}`}>
           <span>{`${row?.name} `}</span>
@@ -232,7 +234,7 @@ const LabTestMain = () => {
                 mx: 0.5,
               }}
               onClick={() => {
-                dispatch(resetFilters());
+                dispatch(handleResetLabTestFilters());
               }}
             >
               <FilterAltOffIcon />
@@ -276,18 +278,18 @@ const LabTestMain = () => {
                 <MuiTextField
                   name="search"
                   label={t('Search')}
-                  inputValue={customerFilters.search}
+                  inputValue={labTestFilters.search}
                   changehandler={(value) => {
                     handleFilter({ check: 'search', value });
                   }}
-                  placeholder="Code/Name/Org. Name/Email.."
+                  placeholder="Search Here..."
                 />
               </Grid>
-              <Grid item xs={6} md={3}>
+              {/* <Grid item xs={6} md={3}>
                 <MuiTextField
                   name="customer_code"
                   label={t('Customer Code')}
-                  inputValue={customerFilters.customer_code}
+                  inputValue={labTestFilters.customer_code}
                   changehandler={(value) => {
                     handleFilter({ check: 'customer_code', value });
                   }}
@@ -299,7 +301,7 @@ const LabTestMain = () => {
                   options={['Active', 'Inactive']}
                   getOptionLabel={(option) => option || ''}
                   fullWidth
-                  value={customerFilters?.status || ''}
+                  value={labTestFilters?.status || ''}
                   size="small"
                   onChange={(_, value) => {
                     handleFilter({ check: 'status', value });
@@ -310,7 +312,7 @@ const LabTestMain = () => {
               <Grid item xs={6} md={3}>
                 <Autocomplete
                   getOptionLabel={(option) => option || ''}
-                  value={customerFilters?.customer_type || ''}
+                  value={labTestFilters?.customer_type || ''}
                   options={['TPA', 'Credit', 'Insurance', 'Company', 'Individual', 'Proprietorship', 'Partnership']}
                   fullWidth
                   size="small"
@@ -328,7 +330,7 @@ const LabTestMain = () => {
                   options={customerGroups || []}
                   fullWidth
                   size="small"
-                  value={customerFilters?.customer_group_id || ''}
+                  value={labTestFilters?.customer_group_id || ''}
                   onChange={(_, value) => {
                     handleFilter({ check: 'customer_group_id', value });
                   }}
@@ -336,7 +338,7 @@ const LabTestMain = () => {
                     <TextField {...params} label="Select Customer Group" variant="outlined" focused />
                   )}
                 />
-              </Grid>
+              </Grid> */}
               <Grid item xs={2}>
                 <MuiSubmitBtn marginLeft={'0rem'} text={t('filter')} />
               </Grid>

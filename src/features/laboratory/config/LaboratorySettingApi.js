@@ -1,6 +1,6 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
-import apiInstance from '../../../../../config/AxiosInstance';
-import { baseUrl } from '../../../../../config/baseUrl';
+import apiInstance from 'src/config/AxiosInstance';
+import { baseUrl } from 'src/config/baseUrl';
 import AsyncInstance from 'src/config/AsyncAxiosInstance';
 
 export const AssignInsuranceCreditorServices = createAsyncThunk(

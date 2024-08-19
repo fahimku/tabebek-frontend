@@ -342,6 +342,11 @@ import InvoiceWhatsAppCashPrint from 'src/features/billing/blocks/invoicesPrintF
 import ReceiptWhatsAppCashPrint from 'src/features/billing/blocks/invoicesPrintFormates/ReceiptWhatsAppCashPrint';
 import LaboratoryDashboard from 'src/features/laboratory/LaboratoryDashboard';
 import LabTestMain from 'src/features/laboratory/lab-test';
+import SampleTypeMain from 'src/features/laboratory/sample-type';
+import UnitTypeMain from 'src/features/laboratory/unit-type';
+import LoincCodeMain from 'src/features/laboratory/loinc-code';
+import SpecimenMain from 'src/features/laboratory/specimen';
+import SpecimenStorageMain from 'src/features/laboratory/specimen-storage';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -1023,6 +1028,11 @@ const MainRoutes = () => {
           {/* laboratory module routes starts over here */}
           <Route path="/laboratory" element={<LaboratoryDashboard />} />
           <Route path="/laboratory/lab-test" element={<LabTestMain />} />
+          <Route path="/laboratory/sample-type" element={<SampleTypeMain />} />
+          <Route path="/laboratory/unit-type" element={<UnitTypeMain />} />
+          <Route path="/laboratory/loinc-code" element={<LoincCodeMain />} />
+          <Route path="/laboratory/specimen" element={<SpecimenMain />} />
+          <Route path="/laboratory/specimen-storage" element={<SpecimenStorageMain />} />
           {/* laboratory module routes ends over here */}
         </Route>
 
