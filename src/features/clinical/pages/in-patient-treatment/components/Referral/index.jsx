@@ -1,30 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Box, Button, Grid, IconButton, MenuItem, TextField, Typography } from '@mui/material';
+import { Button, Grid, IconButton, ListItemIcon, ListItemText, MenuItem, Typography } from '@mui/material';
 import { t } from 'i18next';
-import MuiTextField from 'src/components/form/MuiTextField';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
-import { handleChangeDocument, handleClinicalReset, handleSoapNote } from 'src/features/clinical/config/ClinicalSlice';
-import {
-  DeleteClinicDocument,
-  DeleteReferral,
-  GetClinicDocument,
-  ReferralList,
-  UploadClinicDocument,
-  ViewAppointmentReferral,
-} from 'src/features/clinical/config/ClinicalApi';
-import { Controller, useForm } from 'react-hook-form';
-import { toast } from 'react-toastify';
+import { DeleteReferral, ReferralList, ViewAppointmentReferral } from 'src/features/clinical/config/ClinicalApi';
+import { useForm } from 'react-hook-form';
 import DataTable from 'react-data-table-component';
 import CustomTablePagination from 'src/features/billing-new/invoices/invoice-table/CustomTablePagination';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import MuiModal from 'src/components/ui/MuiModal';
 import DropDown from 'src/components/ui/DropDown';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-
+import DeleteIcon from '@mui/icons-material/Delete';
 import ReferralForm from './ReferralForm';
-
 import AddIcon from '@mui/icons-material/Add';
+import EditIcon from '@mui/icons-material/Edit';
 
 const Referral = ({}) => {
   const dispatch = useDispatch();
@@ -35,8 +25,6 @@ const Referral = ({}) => {
   const { userData } = useSelector((state) => state.AuthSlice);
 
   const [showForm, setShowForm] = useState(false);
-
-  const { watch } = useForm({});
 
   useEffect(() => {
     if (dataFetchRef.current) return;
@@ -135,8 +123,18 @@ const Referral = ({}) => {
 
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-            <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>
-            <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>
+            <MenuItem onClick={() => handleEdit()}>
+              <ListItemIcon>
+                <EditIcon fontSize="small" sx={{ fontSize: '1.1rem' }} />
+              </ListItemIcon>
+              <ListItemText>{t('Edit')}</ListItemText>
+            </MenuItem>
+            <MenuItem onClick={() => handleDelete()}>
+              <ListItemIcon>
+                <DeleteIcon fontSize="small" sx={{ fontSize: '1.1rem' }} />
+              </ListItemIcon>
+              <ListItemText>{t('Delete')}</ListItemText>
+            </MenuItem>
           </DropDown>
         )}
 
