@@ -38,7 +38,7 @@ import { SendAppointmentReferral, UpdateAppointmentReferral } from 'src/features
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import i18n from 'src/i18n/i18n';
-import { CalendarSpStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
+import { CalendarSpStaff, CalendarStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 import moment from 'moment';
 
 const ReferralForm = ({ setShowForm, ReferralList }) => {
@@ -188,6 +188,55 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
       });
   };
 
+  useEffect(() => {
+    dispatch(CalendarStaff())
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          setDocList(data.data);
+          if (referralObject.staff_id) {
+            setValue('staff_id', data?.data[0] || '');
+            handleReferralObjectRdx({
+              type: 'staff_id',
+              value: data?.data.find((v) => v?.id === referralObject?.staff_id?.id),
+            });
+          } else {
+            setValue('staff_id', data?.data[0] || '');
+            handleReferralObjectRdx({ type: 'business_unit_id', value: logedinBusinessunitList[0] });
+            handleReferralObjectRdx({ type: 'staff_id', value: data?.data[0] });
+            handleReferralObjectRdx({ type: 'speciality_id', value: null });
+            handleReferralObjectRdx({ type: 'sub_speciality_id', value: null });
+          }
+          // const index = data?.data?.findIndex((i) => i?.id === singleBulkData?.staff_information?.id);
+          dispatch(
+            CalendarSpStaff({
+              date: moment().format('DD-MM-YYYY'),
+              practitioner_id: data?.data[0]?.id,
+              allow_multiple_appointments: data?.data[0]?.allow_multiple_appointments,
+            })
+          )
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                setSpList(data?.data);
+                if (referralObject.staff_id) {
+                  const selectedSp = data?.data.find((v) => v?.id === referralObject?.speciality_id?.id);
+                  handleReferralObjectRdx({ type: 'speciality_id', value: selectedSp });
+                  handleReferralObjectRdx({ type: 'sub_speciality_id', value: selectedSp?.sub_specialities[0] });
+                  setValue('speciality_id', selectedSp || '');
+                  setValue('sub_speciality_id', selectedSp?.sub_specialities[0] || '');
+                } else {
+                  handleReferralObjectRdx({ type: 'sub_speciality_id', value: data?.data[0]?.sub_specialities[0] });
+                  setValue('speciality_id', data?.data[0] || '');
+                  setValue('sub_speciality_id', data?.data[0]?.sub_specialities[0] || '');
+                  handleReferralObjectRdx({ type: 'speciality_id', value: data?.data[0] });
+                }
+              }
+            });
+        }
+      });
+  }, []);
+
   return (
     <>
       <Grid container spacing={2}>
@@ -242,7 +291,58 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
             )}
           />
         </Grid>
-        <Grid item xs={12} md={6}>
+        <Grid item xs={12} sm={6}>
+          <MuiAutoComplete
+            name="staff_id"
+            label={t('Practitioner')}
+            getOptionLabel={(option) => option.name || ''}
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            disableClearable={true}
+            changehandler={(newValue) => {
+              dispatch(
+                CalendarSpStaff({
+                  date: moment().format('DD-MM-YYYY'),
+                  practitioner_id: newValue?.id,
+                  allow_multiple_appointments: newValue?.allow_multiple_appointments,
+                })
+              )
+                .unwrap()
+                .then(({ data, success }) => {
+                  if (success) setValue('speciality_id', data.data[0] || '');
+                });
+            }}
+            list={docList || []}
+            control={control}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+
+        <Grid item xs={12} sm={6}>
+          <MuiAutoComplete
+            name="speciality_id"
+            label={t('Speciality')}
+            disabled={!watch('staff_id')}
+            disableClearable={true}
+            list={spList || []}
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            getOptionLabel={(option) => option?.speciality_name || ''}
+            // changehandler={(newValue) => {
+            //   dispatch(
+            //     handleTableChange({
+            //       check: 'removeAll',
+            //     })
+            //   );
+            // }}
+            control={control}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+
+        {/* <Grid item xs={12} md={6}>
           <Autocomplete
             name="speciality_id"
             options={spList || []}
@@ -308,7 +408,7 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
               />
             )}
           />
-        </Grid>
+        </Grid> */}
 
         <Grid item xs={12}>
           <TextField
