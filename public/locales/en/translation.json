@@ -687,5 +687,7 @@
   "unit_type": "Unit Type",
   "loinc_code": "Loinc Code",
   "specimen": "Specimen",
-  "specimen_storage": "Specimen Storage"
+  "specimen_storage": "Specimen Storage",
+  "add_referral": "Add Referral",
+  "update_referral": "Update Referral"
 }

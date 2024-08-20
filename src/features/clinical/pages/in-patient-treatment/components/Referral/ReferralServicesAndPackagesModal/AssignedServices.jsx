@@ -21,14 +21,14 @@ const AssignedServices = ({ modelData, setModelData }) => {
     },
   });
   const { billAssignServicesList, aptUniqueId } = useSelector((state) => state.AppointmentSlice);
-  const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+  const { SingleAptClinicObj, referralObject } = useSelector((state) => state.ClinicalSlice);
 
   const [list, setList] = useState([]);
 
   const body = {
     specialty_id: SingleAptClinicObj?.specialty_id,
     sub_specialty_id: [SingleAptClinicObj?.sub_specialty_id],
-    practitioner_id: [SingleAptClinicObj?.staff_id],
+    practitioner_id: referralObject?.staff_id?.id && [referralObject?.staff_id?.id],
     unique_id: aptUniqueId,
     is_group: false,
   };
