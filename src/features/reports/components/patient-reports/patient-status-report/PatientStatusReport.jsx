@@ -258,8 +258,9 @@ const PatientStatusReport = () => {
 
       <Grid item xs={6} md={3}>
         <TextField
-          label=""
+          label="Interval"
           focused
+          fullWidth
           size="small"
           placeholder=""
           type="number"

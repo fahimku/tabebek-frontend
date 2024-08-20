@@ -34,6 +34,7 @@ const PackagesSlice = createSlice({
           arr.push({
             ...payload.item,
             quantity: 1,
+            discount_type: '%',
           });
         } else {
           arr[index].quantity++;
@@ -53,6 +54,8 @@ const PackagesSlice = createSlice({
         arr[payload.index].price = payload.newValue;
       } else if (payload.check === 'quantity') {
         arr[payload.index].quantity = payload.newValue;
+      } else if (payload.check === 'discType') {
+        arr[payload.index].discount_type = payload.newValue;
       } else if (payload.check === 'discount') {
         arr[payload.index].discount = payload.newValue;
       } else if (payload.check === 'amount') {

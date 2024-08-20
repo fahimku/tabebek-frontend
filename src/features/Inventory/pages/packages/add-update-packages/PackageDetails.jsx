@@ -15,7 +15,7 @@ import MuiSelect from '../../../../../components/form/MuiSelect';
 import { BUServiceClassification } from '../../services/config/ServicesApi';
 import MuiDatePicker from '../../../../../components/form/MuiDatePicker';
 import { RandomGeneratedCode } from '../../../../../services/shared/SharedApi';
-import { getDateFormate, getToday } from '../../../../../constants/helper';
+import { getDateFormate, getFixedAmount, getToday } from '../../../../../constants/helper';
 import ServicesInPackageSideModal from './package-detail/ServicesInPackageSideModal';
 import AssignedServiceToPackageTable from './package-detail/AssignedServiceToPackageTable';
 
@@ -113,15 +113,16 @@ const PackageDetails = ({ handleChange }) => {
         id: i?.id,
         discount: i?.discount,
         discount_amount: i?.discount_amount,
-        net_amount: i?.net_amount,
+        net_amount: getFixedAmount(i?.net_amount || 0),
         quantity: i?.quantity,
+        discount_type: i?.discount_type || '%',
       });
     });
     data.classification_id = data?.classification_id?.id;
     data.sub_classification_id = data?.sub_classification_id?.id;
     data.services = newArr;
     data.status = data?.status === 'Enabled' ? true : false;
-    data.price = totalNetAmount || watch('price');
+    data.price = getFixedAmount(totalNetAmount || 0) || watch('price');
     data.start_date = getDateFormate(data?.start_date);
     data.end_date = getDateFormate(data?.end_date);
     const body = {
@@ -317,7 +318,7 @@ const PackageDetails = ({ handleChange }) => {
               label={t('Price')}
               type="number"
               disabled={true}
-              inputValue={totalNetAmount}
+              inputValue={getFixedAmount(totalNetAmount || 0)}
               control={control}
               rules={{
                 required: false,

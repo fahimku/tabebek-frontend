@@ -1,6 +1,6 @@
-import { Box, IconButton } from '@mui/material';
+import { Box, IconButton, MenuItem } from '@mui/material';
 import React from 'react';
-import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
+import { StyledDataTable, tableInputStyle, TableInputWrapper } from 'src/services/shared/sharedStyle';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useDispatch } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
@@ -8,6 +8,9 @@ import { useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { handlePackageSingleServices } from '../../config/PackagesSlice';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import MuiSelect from 'src/components/form/MuiSelect';
+import { t } from 'i18next';
+import { getFixedAmount } from 'src/constants/helper';
 
 const AssignedServiceToPackageTable = ({ tableData }) => {
   const dispatch = useDispatch();
@@ -55,6 +58,35 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
     //   toast.warn(`maximum service discount amount is ${item?.max_discount_amount || 0}`);
     // }
     // need to be open here in future need to keep in setting (waheed sir)
+  };
+
+  const handleDiscountWithType = (newValue, row, index) => {
+    if (row?.discount_type === '%') {
+      // console.log('%');
+      handleServiceDiscount(row, index, newValue);
+    } else if (row?.discount_type === 'AMT') {
+      // console.log('AMT');
+      handleServiceDiscountAmount(row, index, newValue);
+    } else {
+      console.log(t('something_went_wrong'));
+    }
+  };
+
+  const handleDiscType = (newValue, index) => {
+    dispatch(
+      handlePackageSingleServices({
+        check: 'discType',
+        newValue,
+        index,
+      })
+    );
+
+    dispatch(
+      handlePackageSingleServices({
+        check: 'calc',
+        discAmt: newValue === '%' ? false : true,
+      })
+    );
   };
 
   const handlePrice = (item, index, newValue) => {
@@ -148,33 +180,52 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
       ),
     },
     {
-      name: 'Discount',
+      name: t('discount'),
       sortable: false,
+      omit: false,
+      selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || 0),
       cell: (row, index) => (
-        <MuiTextField
-          label=""
-          type="number"
-          inputValue={row?.discount}
-          changehandler={(newValue) => handleServiceDiscount(row, index, newValue)}
-        />
+        <TableInputWrapper isStyle={false}>
+          <MuiTextField
+            inputValue={Number(
+              getFixedAmount(row?.discount_type === '%' ? row?.discount : row?.discount_amount)
+            ).toString()}
+            type="number"
+            disabled={false}
+            changehandler={(newValue) => handleDiscountWithType(newValue, row, index)}
+          />
+          {row?.type !== 'Package' && (
+            <Box className="discDropDown">
+              <MuiSelect
+                label=""
+                name="discountType"
+                value={row?.discount_type || '%'}
+                changeHandler={(newValue) => handleDiscType(newValue, index)}
+              >
+                {['%', 'AMT'].map((option) => (
+                  <MenuItem key={option} value={option}>
+                    {option}
+                  </MenuItem>
+                ))}
+              </MuiSelect>
+            </Box>
+          )}
+        </TableInputWrapper>
       ),
-    },
-    {
-      name: 'Disc. Amt.',
-      sortable: false,
-      cell: (row, index) => (
-        <MuiTextField
-          label=""
-          type="number"
-          inputValue={row?.discount_amount}
-          changehandler={(newValue) => handleServiceDiscountAmount(row, index, newValue)}
-        />
-      ),
+      conditionalCellStyles: [
+        {
+          when: (row) => row?.discount >= 0 || !row?.discount,
+          style: {
+            padding: '0',
+            minWidth: '12rem',
+          },
+        },
+      ],
     },
     {
       name: 'Net Amt.',
       sortable: false,
-      selector: (row) => row?.net_amount || 0,
+      selector: (row) => getFixedAmount(row?.net_amount || 0) || 0,
     },
     {
       name: 'Action',
@@ -209,3 +260,28 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
 };
 
 export default AssignedServiceToPackageTable;
+
+// {
+//   name: 'Discount',
+//   sortable: false,
+//   cell: (row, index) => (
+//     <MuiTextField
+//       label=""
+//       type="number"
+//       inputValue={row?.discount}
+//       changehandler={(newValue) => handleServiceDiscount(row, index, newValue)}
+//     />
+//   ),
+// },
+// {
+//   name: 'Disc. Amt.',
+//   sortable: false,
+//   cell: (row, index) => (
+//     <MuiTextField
+//       label=""
+//       type="number"
+//       inputValue={row?.discount_amount}
+//       changehandler={(newValue) => handleServiceDiscountAmount(row, index, newValue)}
+//     />
+//   ),
+// },
