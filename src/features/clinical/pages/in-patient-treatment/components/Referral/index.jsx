@@ -15,6 +15,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import ReferralForm from './ReferralForm';
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const Referral = ({}) => {
   const dispatch = useDispatch();
@@ -37,32 +38,44 @@ const Referral = ({}) => {
       sortable: false,
       minWidth: '200px',
       selector: (row) =>
-        `${row?.patient_information?.patient_mrn} - ${row?.patient_information?.first_name} ${row?.patient_information?.middle_name} ${row?.patient_information?.family_name}` ||
+        `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}` ||
         '-',
+      cell: (row) => (
+        <CustomTableCell
+          value={
+            `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}` ||
+            '-'
+          }
+        />
+      ),
     },
     {
       name: 'Speciality ',
       sortable: false,
       minWidth: '200px',
       selector: (row) => row?.speciality_information?.name || '-',
+      cell: (row) => <CustomTableCell value={row?.speciality_information?.name || '-'} />,
     },
     {
       name: 'Sub Speciality',
       sortable: false,
       minWidth: '200px',
       selector: (row) => row?.sub_speciality_information?.name || '-',
+      cell: (row) => <CustomTableCell value={row?.sub_speciality_information?.name || '-'} />,
     },
     {
       name: 'Practitioner',
       sortable: false,
       minWidth: '180px',
       selector: (row) => row?.to_staff_information?.name || '-',
+      cell: (row) => <CustomTableCell value={row?.to_staff_information?.name || '-'} />,
     },
     {
       name: 'Referred To Business Unit',
       minWidth: '220px',
       sortable: false,
       selector: (row) => row?.to_business_unit_information?.name || '-',
+      cell: (row) => <CustomTableCell value={row?.to_business_unit_information?.name || '-'} />,
     },
     {
       name: 'Status',
@@ -74,6 +87,7 @@ const Referral = ({}) => {
       sortable: false,
       minWidth: '180px',
       selector: (row) => row?.note || '-',
+      cell: (row) => <CustomTableCell value={row?.note || '-'} />,
     },
     {
       name: 'Action',

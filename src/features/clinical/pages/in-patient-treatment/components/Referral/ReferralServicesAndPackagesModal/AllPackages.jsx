@@ -31,11 +31,10 @@ const AllPackages = ({ isAdded }) => {
       sub_classification_id: '',
     },
   });
-  const { serviceClassificationList } = useSelector((state) => state.ServiceSlice);
+
   const { billAllPackagesList, aptUniqueId } = useSelector((state) => state.AppointmentSlice);
-  const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+  const { SingleAptClinicObj, referralObject } = useSelector((state) => state.ClinicalSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
-  // console.log(billAllPackagesList);
 
   const [list, setList] = useState([]);
   const [Classff, setClassff] = useState([]);
@@ -47,7 +46,7 @@ const AllPackages = ({ isAdded }) => {
       search: '',
       classification_id: '',
       sub_classification_id: '',
-      practitioner_id: SingleAptClinicObj?.staff_id,
+      practitioner_id: referralObject?.staff_id?.id || '',
       unique_id: aptUniqueId,
       gender: SingleAptClinicObj?.gender || '',
     },

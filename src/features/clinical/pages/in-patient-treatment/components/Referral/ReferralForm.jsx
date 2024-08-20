@@ -1,60 +1,35 @@
-import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Autocomplete,
-  Button,
-  Grid,
-  IconButton,
-  TextField,
-} from '@mui/material';
+import { Autocomplete, Button, Grid, TextField } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
-
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
-import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { sectionAccStyle } from 'src/features/patients/utils/patient-treatmentnotes/add-update-patient-treatment-note/AddPatientTreatmentNote';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { useSelector } from 'react-redux';
-import { GetClassDocs, GetClassSpeciality } from 'src/features/schedules/pages/appointment-classes/config/ApptClassApi';
 import { useDispatch } from 'react-redux';
-import { getDateFormate, getToday } from 'src/constants/helper';
-import BillingServicesPackagesModal from 'src/features/schedules/pages/appointments/components/utils/blocks/billing-services-packages-modal/BillingServicesPackagesModal';
 import ReferralServicesAndPackagesModal from './ReferralServicesAndPackagesModal';
 import ReferralServicesAndPackagesTable from './ReferralServicesAndPackagesTable';
 import { useLocation } from 'react-router-dom';
-import MuiTextField from 'src/components/form/MuiTextField';
 import {
   handleReferralObject,
   removeTreatmentSelectedServicesAndPackages,
   resetReferral,
 } from 'src/features/clinical/config/ClinicalSlice';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
-import GoBack from 'src/components/ui/GoBack';
 import { toast } from 'react-toastify';
-import { SendAppointmentReferral, UpdateAppointmentReferral } from 'src/features/clinical/config/ClinicalApi';
+import {
+  BranchSpeciality,
+  BranchSpecialityUser,
+  SendAppointmentReferral,
+  UpdateAppointmentReferral,
+} from 'src/features/clinical/config/ClinicalApi';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import i18n from 'src/i18n/i18n';
-import { CalendarSpStaff, CalendarStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
-import moment from 'moment';
 
 const ReferralForm = ({ setShowForm, ReferralList }) => {
   const dispatch = useDispatch();
 
-  const {
-    handleSubmit,
-    control: formControl,
-    setValue,
-    watch,
-    control,
-    reset,
-    setError,
-    clearErrors,
-    formState: { errors },
-  } = useForm({
+  const { watch } = useForm({
     defaultValues: {
       speciality_id: '',
       sub_speciality_id: '',
@@ -72,21 +47,19 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
 
   const [show, setShow] = useState(false);
   const [spList, setSpList] = useState([]);
-  const [subSpList, setSubSpList] = useState([]);
   const [docList, setDocList] = useState([]);
 
-  const handleSubSpChange = (newValue) => {
-    handleReferralObjectRdx({ type: 'sub_speciality_id', value: newValue });
+  const handleDoctor = (newValue) => {
     const body = {
-      sub_speciality_id: newValue?.id,
-      appointment_date: getDateFormate(getToday()),
-      section: 'Referral',
+      speciality_id: newValue?.id || '',
+      business_unit_id: referralObject.business_unit_id?.id || '',
     };
-    dispatch(GetClassDocs(body))
+    dispatch(BranchSpecialityUser(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          setDocList(data?.data);
+          setDocList(data?.data && data?.data.length > 0 && data?.data.filter((doc) => doc.id !== userData.id));
+          // setDocList(data?.data);
         }
       });
   };
@@ -94,36 +67,27 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
   useEffect(() => {
     if (!watch('staff_id')) {
       dispatch(removeTreatmentSelectedServicesAndPackages({ isReset: true }));
+    } else {
+      handleSpOpen(referralObject.business_unit_id);
+      handleDoctor(referralObject.speciality_id);
     }
   }, [watch('staff_id')]);
 
-  const handleSpOpen = (bData) => {
-    if (!userData.user_settings.across_specialty_referral) {
-      const body = {
-        practitioner_id: userData?.id,
-        allow_multiple_appointments: 0,
-        date: moment().format('DD-MM-YYYY'),
-      };
-      dispatch(CalendarSpStaff(body))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            setSpList(data?.data);
-          }
-        });
-    } else {
-      const body = {
-        user_id: userData?.id,
-        business_unit_id: bData && bData?.id,
-      };
-      dispatch(GetClassSpeciality(body))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            setSpList(data?.data);
-          }
-        });
+  useEffect(() => {
+    if (referralObject.business_unit_id) {
+      handleSpOpen(referralObject.business_unit_id);
+      handleDoctor(referralObject.speciality_id);
     }
+  }, []);
+
+  const handleSpOpen = (bData) => {
+    dispatch(BranchSpeciality(bData && bData?.id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setSpList(data?.data);
+        }
+      });
   };
 
   const handleAssignServices = () => {
@@ -139,18 +103,8 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
   };
 
   const handleSubmitForm = () => {
-    if (
-      !referralObject.business_unit_id ||
-      !referralObject.speciality_id ||
-      !referralObject.sub_speciality_id ||
-      !referralObject.staff_id
-    ) {
-      return toast.warn('please fill all fields.');
-    } else if (
-      referralObject?.referralServicesAndPackages &&
-      referralObject?.referralServicesAndPackages.length === 0
-    ) {
-      return toast.warn('please Select Services and packages.');
+    if (!referralObject.business_unit_id) {
+      return toast.warn('please Select Business Unit.');
     }
     const packages = [];
     const services =
@@ -188,62 +142,12 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
       });
   };
 
-  useEffect(() => {
-    dispatch(CalendarStaff())
-      .unwrap()
-      .then(({ data }) => {
-        if (data.success) {
-          setDocList(data.data);
-          if (referralObject.staff_id) {
-            setValue('staff_id', data?.data[0] || '');
-            handleReferralObjectRdx({
-              type: 'staff_id',
-              value: data?.data.find((v) => v?.id === referralObject?.staff_id?.id),
-            });
-          } else {
-            setValue('staff_id', data?.data[0] || '');
-            handleReferralObjectRdx({ type: 'business_unit_id', value: logedinBusinessunitList[0] });
-            handleReferralObjectRdx({ type: 'staff_id', value: data?.data[0] });
-            handleReferralObjectRdx({ type: 'speciality_id', value: null });
-            handleReferralObjectRdx({ type: 'sub_speciality_id', value: null });
-          }
-          // const index = data?.data?.findIndex((i) => i?.id === singleBulkData?.staff_information?.id);
-          dispatch(
-            CalendarSpStaff({
-              date: moment().format('DD-MM-YYYY'),
-              practitioner_id: data?.data[0]?.id,
-              allow_multiple_appointments: data?.data[0]?.allow_multiple_appointments,
-            })
-          )
-            .unwrap()
-            .then(({ data }) => {
-              if (data?.success) {
-                setSpList(data?.data);
-                if (referralObject.staff_id) {
-                  const selectedSp = data?.data.find((v) => v?.id === referralObject?.speciality_id?.id);
-                  handleReferralObjectRdx({ type: 'speciality_id', value: selectedSp });
-                  handleReferralObjectRdx({ type: 'sub_speciality_id', value: selectedSp?.sub_specialities[0] });
-                  setValue('speciality_id', selectedSp || '');
-                  setValue('sub_speciality_id', selectedSp?.sub_specialities[0] || '');
-                } else {
-                  handleReferralObjectRdx({ type: 'sub_speciality_id', value: data?.data[0]?.sub_specialities[0] });
-                  setValue('speciality_id', data?.data[0] || '');
-                  setValue('sub_speciality_id', data?.data[0]?.sub_specialities[0] || '');
-                  handleReferralObjectRdx({ type: 'speciality_id', value: data?.data[0] });
-                }
-              }
-            });
-        }
-      });
-  }, []);
-
   return (
     <>
       <Grid container spacing={2}>
         <Grid item xs={12}>
           <TitleWrapper>
             <HeadTitle>
-              {/* <GoBack to="/services/list" /> */}
               {i18n.dir() === 'ltr' ? (
                 <ArrowBackIcon
                   onClick={() => {
@@ -260,8 +164,8 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
                   }}
                 />
               )}
-              {/* {id ? t('Update Service') : t('Add Service')} */}
-              {t(referralObject?.id ? 'Update Referral' : 'Add Referral')}
+
+              {t(referralObject?.id ? 'update_referral' : 'add_referral')}
             </HeadTitle>
           </TitleWrapper>
         </Grid>
@@ -291,58 +195,7 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
             )}
           />
         </Grid>
-        <Grid item xs={12} sm={6}>
-          <MuiAutoComplete
-            name="staff_id"
-            label={t('Practitioner')}
-            getOptionLabel={(option) => option.name || ''}
-            isOptionEqualToValue={(option, value) => option?.id === value?.id}
-            disableClearable={true}
-            changehandler={(newValue) => {
-              dispatch(
-                CalendarSpStaff({
-                  date: moment().format('DD-MM-YYYY'),
-                  practitioner_id: newValue?.id,
-                  allow_multiple_appointments: newValue?.allow_multiple_appointments,
-                })
-              )
-                .unwrap()
-                .then(({ data, success }) => {
-                  if (success) setValue('speciality_id', data.data[0] || '');
-                });
-            }}
-            list={docList || []}
-            control={control}
-            rules={{
-              required: true,
-            }}
-          />
-        </Grid>
-
-        <Grid item xs={12} sm={6}>
-          <MuiAutoComplete
-            name="speciality_id"
-            label={t('Speciality')}
-            disabled={!watch('staff_id')}
-            disableClearable={true}
-            list={spList || []}
-            isOptionEqualToValue={(option, value) => option?.id === value?.id}
-            getOptionLabel={(option) => option?.speciality_name || ''}
-            // changehandler={(newValue) => {
-            //   dispatch(
-            //     handleTableChange({
-            //       check: 'removeAll',
-            //     })
-            //   );
-            // }}
-            control={control}
-            rules={{
-              required: true,
-            }}
-          />
-        </Grid>
-
-        {/* <Grid item xs={12} md={6}>
+        <Grid item xs={12} md={6}>
           <Autocomplete
             name="speciality_id"
             options={spList || []}
@@ -353,42 +206,16 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
             value={referralObject.speciality_id}
             onChange={(_, newValue) => {
               handleReferralObjectRdx({ type: 'speciality_id', value: newValue });
+              handleReferralObjectRdx({ type: 'sub_speciality_id', value: newValue?.sub_specialities[0] });
               handleReferralObjectRdx({ type: 'staff_id', value: null });
-              handleReferralObjectRdx({ type: 'sub_speciality_id', value: null });
-              setSubSpList(newValue?.sub_specialities);
+              if (newValue) {
+                handleDoctor(newValue);
+              }
             }}
-            renderInput={(params) => (
-              <TextField
-                label={t('Speciality')}
-                focused
-                InputLabelProps={{ shrink: true }}
-                {...params}
-                placeholder="Choose"
-              />
-            )}
+            renderInput={(params) => <TextField label={t('Speciality')} focused {...params} placeholder="Choose" />}
           />
         </Grid>
-        <Grid item xs={12} md={6}>
-          <Autocomplete
-            name="sub_speciality_id"
-            options={subSpList || []}
-            size="small"
-            disabled={!referralObject.speciality_id}
-            getOptionLabel={(option) => option?.name || ''}
-            isOptionEqualToValue={(option, value) => option?.id === value?.id}
-            value={referralObject.sub_speciality_id}
-            onChange={(_, newValue) => handleSubSpChange(newValue)}
-            renderInput={(params) => (
-              <TextField
-                label={t('Sub Speciality')}
-                focused
-                InputLabelProps={{ shrink: true }}
-                {...params}
-                placeholder="Choose"
-              />
-            )}
-          />
-        </Grid>
+
         <Grid item xs={12} md={6}>
           <Autocomplete
             name="staff_id"
@@ -396,6 +223,7 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
             size="small"
             getOptionLabel={(option) => option?.name || ''}
             value={referralObject.staff_id}
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
             disabled={!referralObject.sub_speciality_id}
             onChange={(_, newValue) => handleReferralObjectRdx({ type: 'staff_id', value: newValue })}
             renderInput={(params) => (
@@ -408,7 +236,7 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
               />
             )}
           />
-        </Grid> */}
+        </Grid>
 
         <Grid item xs={12}>
           <TextField

@@ -14,6 +14,8 @@ import {
   removeReferralServicesAndPackages,
 } from 'src/features/clinical/config/ClinicalSlice';
 import { fNumber } from 'src/utils/formatNumber';
+import i18n from 'src/i18n/i18n';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const handleServiceNetAmt = (row, nQty, c_id) => {
   var taxCountryId = row?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
@@ -38,7 +40,10 @@ const InnerPackageServices = ({ selectedItem, billType }) => {
     {
       name: 'Desc.',
       sortable: false,
-      selector: (row) => row?.english_description || '-',
+      selector: (row) => row[i18n.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
+      cell: (row) => (
+        <CustomTableCell value={row[i18n.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-'} />
+      ),
     },
     {
       name: 'Qty',
@@ -135,10 +140,14 @@ const ServicesAndPackagesTable = ({ billType, loading }) => {
       sortable: false,
       selector: (row) => row?.code || '',
     },
+
     {
       name: 'Desc.',
       sortable: false,
-      selector: (row) => row?.english_description || '',
+      selector: (row) => row[i18n.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
+      cell: (row) => (
+        <CustomTableCell value={row[i18n.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-'} />
+      ),
     },
     {
       name: 'Qty',

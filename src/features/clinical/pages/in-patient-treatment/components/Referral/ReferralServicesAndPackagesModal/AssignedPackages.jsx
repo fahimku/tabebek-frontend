@@ -31,17 +31,17 @@ const AssignedPackages = ({ isAdded }) => {
     },
   });
   const { billAssignPackagesList, aptUniqueId } = useSelector((state) => state.AppointmentSlice);
-  const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+  const { SingleAptClinicObj, referralObject } = useSelector((state) => state.ClinicalSlice);
 
   // console.log(billAssignPackagesList);
 
   const [list, setList] = useState([]);
 
   const body = {
+    practitioner_id: referralObject?.staff_id?.id && [referralObject?.staff_id?.id],
     gender: SingleAptClinicObj?.gender || '',
     specialty_id: SingleAptClinicObj?.specialty_id,
     sub_specialty_id: [SingleAptClinicObj?.sub_specialty_id],
-    practitioner_id: [SingleAptClinicObj?.staff_id],
     unique_id: aptUniqueId,
     is_group: false,
   };

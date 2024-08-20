@@ -698,4 +698,7 @@
   "are_you_sure_to_unlink_payment": "Are you sure to UNLINK Payment?",
   "amount": "Amount",
   "linked_transactions": "Linked Transactions"
+  "add_referral": "Add Referral",
+  "update_referral": "Update Referral"
+
 }
