@@ -1,27 +1,17 @@
 import React, { useRef, useState } from 'react';
 import { useEffect } from 'react';
-import { useLocation, useParams } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { Box } from '@mui/material';
-import Tab from '@mui/material/Tab';
-import TabContext from '@mui/lab/TabContext';
-import TabList from '@mui/lab/TabList';
-import TabPanel from '@mui/lab/TabPanel';
 import { useDispatch, useSelector } from 'react-redux';
-import {
-  GetServicesClinicNotes,
-  GetServicesOfPackage,
-  GetSingleServiceOrderAppointment,
-} from 'src/features/clinical/config/ClinicalApi';
-import { handleClinicalReset, handleServicePackageList } from 'src/features/clinical/config/ClinicalSlice';
+import { GetSingleServiceOrderAppointment } from 'src/features/clinical/config/ClinicalApi';
 import InvestigationNewServicesPackages from './InvestigationServicesAndPackagesTables/InvestigationNewServicesPackages';
-import InvestigationUsedServicesPackages from './InvestigationServicesAndPackagesTables/InvestigationUsedServicesPackages';
 
 const SelectedPatientService = ({ setIsDraft }) => {
   const dispatch = useDispatch();
   const dataFetchedRef = useRef();
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
-  const { selectedServicesAndPackages, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+  const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   const [loading, setLoading] = useState(true);
   const [value, setValue] = React.useState('1');
@@ -50,7 +40,7 @@ const SelectedPatientService = ({ setIsDraft }) => {
         business_unit_id: userData?.default_login_business_unit_id,
         bill_type: SingleAptClinicObj?.patient_type,
         practitioner_id: SingleAptClinicObj?.staff_id,
-        patient_id: SingleAptClinicObj?.id, 
+        patient_id: SingleAptClinicObj?.id,
         gender: SingleAptClinicObj?.gender,
         type: SingleAptClinicObj?.class_relation_id ? 'Class' : 'Appointment',
       })
