@@ -139,6 +139,11 @@ const InPatientTreatment = () => {
   const makeBillingObject = () => {
     var sArr = [];
     var grandQty = 0;
+    var grandGross = 0;
+    var grandDiscAmt = 0;
+    var grandBeforeVatAmt = 0;
+    var grandVatAmt = 0;
+    var grandVatExmptAmt = 0;
     var grandTotal = 0;
     selectedServicesAndPackages?.map((i) => {
       if (i.status == 'Approved') {
@@ -182,14 +187,21 @@ const InPatientTreatment = () => {
         service_duration: i?.service_duration || '',
         tax: i?.tax_information?.precentage || '',
         no_of_session: i?.no_of_session || '',
+        discount_type: i?.discount_type || '%',
         quantity: i?.quantity,
         type: i?.type || '',
         approval: 'No',
+        ins_credit_vat_exempt: '',
         allow_bulk: i?.inventory_setting_information?.allow_bulk || false,
       };
       if (i?.type === 'Service') {
         servicePkgObj.service_type = i?.service_type;
         grandQty += i?.quantity;
+        grandGross += sGrossAmt;
+        grandDiscAmt += sDiscAmt;
+        grandBeforeVatAmt += sNetBeforeVat;
+        grandVatAmt += sVatAmt;
+        grandVatExmptAmt += sVatExmpt;
         grandTotal += sNetAmt;
       } else {
         var pkgPrice = 0;
@@ -241,6 +253,7 @@ const InPatientTreatment = () => {
             no_of_session: sI?.no_of_session || '',
             quantity: newQty,
             type: sI?.type || '',
+            discount_type: sI?.discount_type || '%',
             approval: 'No',
             allow_bulk: sI?.inventory_setting_information?.allow_bulk || false,
           };
@@ -256,6 +269,11 @@ const InPatientTreatment = () => {
           pkgVatAmt += newVatAmount;
 
           grandQty += newQty;
+          grandGross += newGrossAmount;
+          grandDiscAmt += newDiscAmt;
+          grandBeforeVatAmt += newBeforeVat;
+          grandVatAmt += newVatAmount;
+          grandVatExmptAmt += newVatExmpt;
           grandTotal += newNetAmt;
           return sI?.service_type;
         });
@@ -278,9 +296,40 @@ const InPatientTreatment = () => {
     var mainOrderTypeList = sArr?.map((sI) => sI?.service_type);
     const getUniqueOrderArr = [...new Set(mainOrderTypeList)];
     return {
+      service_type: getUniqueOrderArr?.toString(),
+
+      gross_amt: grandGross,
+      discount_amt: grandDiscAmt,
+      before_vat_amt: grandBeforeVatAmt,
+      vat_amt: grandVatAmt,
+      vat_exempt_amt: grandVatExmptAmt,
       grand_total: grandTotal,
       quantity: grandQty,
-      service_type: getUniqueOrderArr?.toString(),
+      so_type: 'Cash',
+      paid_status: 'Unpaid',
+      pending_total: 0,
+      paid_total: 0,
+      so_section: 'Single',
+      so_information: {
+        net_before_vat: grandBeforeVatAmt,
+        tax: grandVatAmt,
+        citizen_vat_exemption: grandVatExmptAmt,
+        net_amount: grandTotal,
+        credit_applied: 0,
+        receipt_amount: 0,
+        pending_amount: grandTotal,
+        insurance_credit_receivable: 0,
+        vat_on_insurance_credit_receivable: 0,
+        net_insurance_credit_receivable: 0,
+        coInsurance: 0,
+        policy_id: '',
+        coInsuranceMax: 0,
+        class_id: '',
+        insurance_id: '',
+        credit_by_id: '',
+        credit_company_id: '',
+        credit_id: '',
+      },
       bill_services: sArr,
     };
   };
@@ -623,7 +672,6 @@ const InPatientTreatment = () => {
                 text="Save as draft"
                 // disabled={!isDraft}
                 disabled={disabledStatus}
-                width="7.5rem"
                 height="2rem"
                 onClick={() => handleSave('Save')}
               />
@@ -631,7 +679,6 @@ const InPatientTreatment = () => {
                 text="Save as finalize"
                 // disabled={isDraft}
                 disabled={disabledStatus}
-                width="8.5rem"
                 height="2rem"
                 onClick={() => setOpen(true)}
               />
