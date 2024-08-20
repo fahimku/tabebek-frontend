@@ -348,7 +348,7 @@ import UnitTypeMain from 'src/features/laboratory/unit-type';
 import LoincCodeMain from 'src/features/laboratory/loinc-code';
 import SpecimenMain from 'src/features/laboratory/specimen';
 import SpecimenStorageMain from 'src/features/laboratory/specimen-storage';
-
+import AddUpdateReferral from 'src/features/schedules/pages/appointments/components/utils/appt-referrals/AddUpdateReferral';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -675,6 +675,8 @@ const MainRoutes = () => {
           {/* <Route path="new-appointment" element={<NewApptDashboard />} /> */}
 
           <Route path="appointment-referrals" element={<AptReferrals />} />
+          <Route path="appointment-referrals-add" element={<AddUpdateReferral />} />
+          {/* <Route path="appointment-referrals-" element={<AddUpdateReferral />} /> */}
 
           <Route path="appointment" element={<AppointmentsOutlet />}>
             <Route path="create" element={<AddUpdatePatient />} />

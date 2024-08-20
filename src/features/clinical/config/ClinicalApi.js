@@ -696,6 +696,33 @@ export const clinicChartDelete = createAsyncThunk('clinical/clinicChartDelete', 
 
   return result;
 });
+
+export const BranchSpeciality = createAsyncThunk('clinical/BranchSpeciality', async (id) => {
+  let result = await apiInstance
+    .get(`branch-speciality/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const BranchSpecialityUser = createAsyncThunk('clinical/BranchSpecialityUser', async (body) => {
+  let result = await apiInstance
+    .post(`branch-speciality-user`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const getDoctorClinicComment = createAsyncThunk('clinical/getDoctorClinicComment', async (id) => {
   let result = await apiInstance
     .get(`doctor-clinic-comment/${id}`)

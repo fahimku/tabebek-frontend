@@ -623,7 +623,7 @@ const InPatientTreatment = () => {
                 text="Save as draft"
                 // disabled={!isDraft}
                 disabled={disabledStatus}
-                width="7.1rem"
+                width="7.5rem"
                 height="2rem"
                 onClick={() => handleSave('Save')}
               />
@@ -631,7 +631,7 @@ const InPatientTreatment = () => {
                 text="Save as finalize"
                 // disabled={isDraft}
                 disabled={disabledStatus}
-                width="8rem"
+                width="8.5rem"
                 height="2rem"
                 onClick={() => setOpen(true)}
               />

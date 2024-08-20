@@ -30,8 +30,10 @@ const AllServices = ({ setIsDraft }) => {
       sub_classification_id: '',
     },
   });
-  const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+  
   const { userData } = useSelector((state) => state.AuthSlice);
+  const { referralObject } = useSelector((state) => state.ClinicalSlice);
+
 
   const [list, setList] = useState([]);
   const [displayData, setDisplayData] = useState([]);
@@ -44,7 +46,8 @@ const AllServices = ({ setIsDraft }) => {
       search: '',
       classification_id: '',
       sub_classification_id: '',
-      practitioner_id: SingleAptClinicObj?.staff_id,
+
+      practitioner_id: referralObject?.staff_id?.id || '',
     },
   };
 

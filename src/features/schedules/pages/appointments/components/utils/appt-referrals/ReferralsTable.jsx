@@ -34,8 +34,6 @@ const ReferralsTable = ({
   handlePageChange,
   fetchList,
 }) => {
-  const navigate = useNavigate();
-  const [clmn, setClmn] = useState(0);
   const [open, setOpen] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
   const [omittedColumns, setOmittedColumns] = useState(['Referred By Business Unit', 'Note', 'Sub Speciality']);
@@ -49,7 +47,8 @@ const ReferralsTable = ({
   const [row, setRow] = useState(null);
 
   const { logedinBusinessunitList } = useSelector((s) => s.HeaderSlice);
-  const dispatch = useDispatch();
+  
+  // const dispatch = useDispatch();
 
   // useEffect(() => {
   //   if (isConfirmMD) {
@@ -109,45 +108,58 @@ const ReferralsTable = ({
     {
       name: 'Date',
       sortable: false,
-      selector: (row) => moment(row.referral_date).format('DD-MM-YYYY') || '-',
+      selector: (row) => (row.referral_date ? moment(row.referral_date).format('DD-MM-YYYY') : '-'),
     },
     {
       name: 'Patient',
       sortable: false,
       minWidth: '200px',
       selector: (row) =>
-        `${row?.patient_information?.patient_mrn} - ${row?.patient_information?.first_name} ${row?.patient_information?.middle_name} ${row?.patient_information?.family_name}` ||
+        `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}` ||
         '-',
+      cell: (row) => (
+        <CustomTableCell
+          value={
+            `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}` ||
+            '-'
+          }
+        />
+      ),
     },
     {
       name: 'Speciality ',
       sortable: false,
       minWidth: '200px',
       selector: (row) => row?.speciality_information?.name || '-',
+      cell: (row) => <CustomTableCell value={row?.speciality_information?.name || '-'} />,
     },
     {
       name: 'Sub Speciality',
       sortable: false,
       minWidth: '200px',
       selector: (row) => row?.sub_speciality_information?.name || '-',
+      cell: (row) => <CustomTableCell value={row?.sub_speciality_information?.name || '-'} />,
     },
     {
       name: 'Practitioner',
       sortable: false,
       minWidth: '180px',
       selector: (row) => row?.to_staff_information?.name || '-',
+      cell: (row) => <CustomTableCell value={row?.to_staff_information?.name || '-'} />,
     },
     {
       name: 'Referred By',
       minWidth: '180px',
       sortable: false,
       selector: (row) => row?.from_staff_information?.name || '-',
+      cell: (row) => <CustomTableCell value={row?.from_staff_information?.name || '-'} />,
     },
     {
       name: 'Referred By Business Unit',
       minWidth: '220px',
       sortable: false,
       selector: (row) => row?.from_business_unit_information?.name || '-',
+      cell: (row) => <CustomTableCell value={row?.from_business_unit_information?.name || '-'} />,
     },
     {
       name: 'Status',
@@ -159,6 +171,7 @@ const ReferralsTable = ({
       sortable: false,
       minWidth: '180px',
       selector: (row) => row?.note || '-',
+      cell: (row) => <CustomTableCell value={row?.note || '-'} />,
     },
     {
       name: (

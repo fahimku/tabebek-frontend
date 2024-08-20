@@ -359,31 +359,31 @@ const AptReferrals = () => {
 
   return (
     <>
+      <Box sx={{ display: 'flex', justifyContent: 'end' }}>
+        <TitleWrapper>
+          <HeadTitle>
+            <GoBack to="/appointment" />
+            {t('Referrals')}
+          </HeadTitle>
+        </TitleWrapper>
+        <IconButton
+          sx={{
+            backgroundColor: (t) => (isShowFilter ? t.palette.gray.lighter : ''),
+            color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
+          }}
+          onClick={() => setIsShowFilter((o) => !o)}
+        >
+          <FilterAltIcon />
+        </IconButton>
+        <IconButton
+          onClick={() => {
+            formik.resetForm();
+          }}
+        >
+          <FilterAltOffIcon />
+        </IconButton>
+      </Box>
       <Box sx={boxWrapper}>
-        <Box sx={{ display: 'flex', justifyContent: 'end', mb: '0.25rem' }}>
-          <TitleWrapper>
-            <HeadTitle>
-              <GoBack to="/appointment" />
-              {t('Referrals')}
-            </HeadTitle>
-          </TitleWrapper>
-          <IconButton
-            sx={{
-              backgroundColor: (t) => (isShowFilter ? t.palette.gray.lighter : ''),
-              color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
-            }}
-            onClick={() => setIsShowFilter((o) => !o)}
-          >
-            <FilterAltIcon />
-          </IconButton>
-          <IconButton
-            onClick={() => {
-              formik.resetForm();
-            }}
-          >
-            <FilterAltOffIcon />
-          </IconButton>
-        </Box>
         <ReferralsTable
           tableData={data || []}
           filters={isShowFilter ? filters : <></>}
