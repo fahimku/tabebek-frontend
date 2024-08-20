@@ -44,16 +44,16 @@ const SOLinkedTransactionsModal = ({ open, close }) => {
     };
     return (
       <Box sx={boxStyle}>
-        <span>Invoice:</span>
+        <span>{t('invoice')}:</span>
         <HtmlTooltip
           title={
             <Typography variant="caption" color="inherit">
-              cancel invoice
+              {t('cancel_invoice')}
             </Typography>
           }
         >
           <Box className="styledLink" onClick={() => handleInvMove()}>
-            {`INV-${item?.invoice_number || ''}.`}
+            {`${t('inv')} - ${item?.invoice_number || ''}.`}
           </Box>
         </HtmlTooltip>
       </Box>
@@ -91,14 +91,14 @@ const SOLinkedTransactionsModal = ({ open, close }) => {
     return (
       <>
         <Box sx={boxStyle}>
-          <span>Payment:</span>
-          <Typography>{`REC-${item?.receipt_number || ''}, Amount: ${item?.paid_amount} .`}</Typography>
+          <span>{t('payment')}:</span>
+          <Typography>{`${t('rec')} - ${item?.receipt_number || ''}, ${t('amount')}: ${item?.paid_amount} .`}</Typography>
           <Typography className="unlinkStyle" onClick={() => handleUnLinkPayment()}>
-            Do you want to unlink?
+            {t('do_you_want_to_unlink')}
           </Typography>
         </Box>
         <MuiModal size="xs" text2="Unlink" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
-          <Typography align="center">Are you sure to UNLINK Payment?</Typography>
+          <Typography align="center">{t('are_you_sure_to_unlink_payment')}</Typography>
         </MuiModal>
       </>
     );
@@ -149,14 +149,14 @@ const SOLinkedTransactionsModal = ({ open, close }) => {
     return (
       <>
         <Box sx={boxStyle}>
-          <span>Advance Payment:</span>
+          <span>{t('advance_amount')}:</span>
           <Typography>{`${secString || ''}, Amount: ${item?.amount} .`}</Typography>
           <Typography className="unlinkStyle" onClick={() => handleUnLinkPayment()}>
-            Do you want to unlink?
+            {t('do_you_want_to_unlink')}
           </Typography>
         </Box>
         <MuiModal size="xs" text2="Unlink" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
-          <Typography align="center">Are you sure to UNLINK Payment?</Typography>
+          <Typography align="center">{t('are_you_sure_to_unlink_payment')}</Typography>
         </MuiModal>
       </>
     );
@@ -164,7 +164,7 @@ const SOLinkedTransactionsModal = ({ open, close }) => {
 
   return (
     <>
-      <MuiDialog close={close} open={open} title={t('linked transactions:')} size="xs" height="20rem">
+      <MuiDialog close={close} open={open} title={`${t('linked_transactions')}:`} size="xs" height="20rem">
         <List dense="dense" sx={transcListStyle}>
           {soLinkedTrancObj?.invoices?.length > 0 &&
             soLinkedTrancObj?.invoices?.map((item) => {

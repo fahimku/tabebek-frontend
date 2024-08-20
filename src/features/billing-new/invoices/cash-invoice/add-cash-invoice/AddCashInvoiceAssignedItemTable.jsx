@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Box, IconButton, Typography } from '@mui/material';
+import { Box, IconButton, MenuItem, Typography } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { StyledDataTable, tableInputStyle, TableInputWrapper } from 'src/services/shared/sharedStyle';
@@ -15,6 +15,7 @@ import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { getDiscountAmount, getDiscountPercent, getFixedAmount } from 'src/constants/helper';
 import { toast } from 'react-toastify';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import MuiSelect from 'src/components/form/MuiSelect';
 
 const InnerPackageServices = ({ selectedItem }) => {
   const { SOInvData } = useSelector((state) => state.CashInvoiceSlice);
@@ -136,7 +137,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue }) => {
         index,
       })
     );
-    dispatch(handleInvPkgServices({ check: 'calc', c_id: SOInvData?.patient_information?.country_id, isDamt: false }));
+    dispatch(handleInvPkgServices({ check: 'calc', c_id: SOInvData?.patient_information?.country_id }));
   };
 
   const handleDiscount = (newValue, row, index) => {
@@ -157,9 +158,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue }) => {
           index,
         })
       );
-      dispatch(
-        handleInvPkgServices({ check: 'calc', c_id: SOInvData?.patient_information?.country_id, isDamt: false })
-      );
+      dispatch(handleInvPkgServices({ check: 'calc', c_id: SOInvData?.patient_information?.country_id }));
     }
   };
 
@@ -181,10 +180,38 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue }) => {
           index,
         })
       );
-      dispatch(
-        handleInvPkgServices({ check: 'calc', c_id: SOInvData?.patient_information?.country_id, isDamt: false })
-      );
+      dispatch(handleInvPkgServices({ check: 'calc', c_id: SOInvData?.patient_information?.country_id }));
     }
+  };
+
+  const handleDiscountWithType = (newValue, row, index) => {
+    if (row?.discount_type === '%') {
+      // console.log('%');
+      handleDiscount(newValue, row, index);
+    } else if (row?.discount_type === 'AMT') {
+      // console.log('AMT');
+      handleDiscAmount(newValue, row, index);
+    } else {
+      console.log(t('something_went_wrong'));
+    }
+  };
+
+  const handleDiscType = (newValue, index) => {
+    dispatch(handleCashInvoiceStatus(true));
+    dispatch(
+      handleInvPkgServices({
+        check: 'discType',
+        value: newValue,
+        index,
+      })
+    );
+
+    dispatch(
+      handleInvPkgServices({
+        check: 'calc',
+        c_id: SOInvData?.patient_information?.country_id,
+      })
+    );
   };
 
   useEffect(() => {
@@ -195,9 +222,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue }) => {
           index: actionId?.index,
         })
       );
-      dispatch(
-        handleInvPkgServices({ check: 'calc', c_id: SOInvData?.patient_information?.country_id, isDamt: false })
-      );
+      dispatch(handleInvPkgServices({ check: 'calc', c_id: SOInvData?.patient_information?.country_id }));
       dispatch(handleCashInvoiceStatus(true));
       setIsConfirm(false);
       setOpenDelete(false);
@@ -216,11 +241,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue }) => {
       omit: false,
       cell: (row) => (
         <CustomTableCell
-          value={
-            row?.service_type === 'Service' || row?.service_type === 'Consultation'
-              ? `SER - ${row?.code || ''}`
-              : `PKG - ${row?.code || ''}` || ''
-          }
+          value={row?.type === 'Service' ? `SER - ${row?.code || ''}` : `PKG - ${row?.code || ''}` || ''}
         />
       ),
     },
@@ -235,7 +256,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue }) => {
       name: t('price'),
       sortable: false,
       omit: false,
-      selector: (row) => (row?.service_type === 'Service' ? fNumber(row?.price) : fNumber(row?.gross_amount) || 0),
+      selector: (row) => (row?.type === 'Service' ? fNumber(row?.price) : fNumber(row?.gross_amount) || 0),
     },
     {
       name: t('qty'),
@@ -274,18 +295,40 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue }) => {
       name: t('discount'),
       sortable: false,
       omit: false,
-      selector: (row) => row?.discount || 0,
+      selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || 0),
       cell: (row, index) =>
         viewOnly ? (
-          row?.discount
+          row?.discount_type === '%' ? (
+            `${row?.discount}(%)`
+          ) : (
+            `${row?.discount_amount}(AMT)`
+          )
         ) : (
-          <TableInputWrapper isStyle={row?.service_type === 'Package'}>
+          <TableInputWrapper isStyle={row?.type === 'Package'}>
             <MuiTextField
-              inputValue={Number(getFixedAmount(row?.discount)).toString()}
+              inputValue={Number(
+                getFixedAmount(row?.discount_type === '%' ? row?.discount : row?.discount_amount)
+              ).toString()}
               type="number"
-              disabled={row?.service_type === 'Package'}
-              changehandler={(newValue) => handleDiscount(newValue, row, index)}
+              disabled={row?.type === 'Package'}
+              changehandler={(newValue) => handleDiscountWithType(newValue, row, index)}
             />
+            {row?.type !== 'Package' && (
+              <Box className="discDropDown">
+                <MuiSelect
+                  label=""
+                  name="discountType"
+                  value={row?.discount_type || '%'}
+                  changeHandler={(newValue) => handleDiscType(newValue, index)}
+                >
+                  {['%', 'AMT'].map((option) => (
+                    <MenuItem key={option} value={option}>
+                      {option}
+                    </MenuItem>
+                  ))}
+                </MuiSelect>
+              </Box>
+            )}
           </TableInputWrapper>
         ),
       conditionalCellStyles: [
@@ -293,33 +336,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue }) => {
           when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly,
           style: {
             padding: '0',
-          },
-        },
-      ],
-    },
-    {
-      name: t('discount_amt'),
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.discount_amount || 0,
-      cell: (row, index) =>
-        viewOnly ? (
-          row?.discount_amount
-        ) : (
-          <TableInputWrapper isStyle={row?.service_type === 'Package'}>
-            <MuiTextField
-              inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
-              type="number"
-              disabled={row?.service_type === 'Package'}
-              changehandler={(newValue) => handleDiscAmount(newValue, row, index)}
-            />
-          </TableInputWrapper>
-        ),
-      conditionalCellStyles: [
-        {
-          when: (row) => (row?.discount_amount >= 0 || !row?.discount_amount) && !viewOnly,
-          style: {
-            padding: '0',
+            minWidth: '12rem',
           },
         },
       ],
@@ -330,7 +347,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue }) => {
       omit: false,
       selector: (row) => {
         var tax = row?.tax ? row?.tax : row?.tax_information?.precentage || row?.vat;
-        return row?.service_type === 'Service' ? tax : '-';
+        return row?.type === 'Service' ? tax : '-';
       },
     },
     {
@@ -443,3 +460,58 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue }) => {
 };
 
 export default AddCashInvoiceAssignedItemTable;
+
+// {
+//   name: t('discount'),
+//   sortable: false,
+//   omit: false,
+//   selector: (row) => row?.discount || 0,
+//   cell: (row, index) =>
+//     viewOnly ? (
+//       row?.discount
+//     ) : (
+//       <TableInputWrapper isStyle={row?.type === 'Package'}>
+//         <MuiTextField
+//           inputValue={Number(getFixedAmount(row?.discount)).toString()}
+//           type="number"
+//           disabled={row?.type === 'Package'}
+//           changehandler={(newValue) => handleDiscount(newValue, row, index)}
+//         />
+//       </TableInputWrapper>
+//     ),
+//   conditionalCellStyles: [
+//     {
+//       when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly,
+//       style: {
+//         padding: '0',
+//       },
+//     },
+//   ],
+// },
+// {
+//   name: t('discount_amt'),
+//   sortable: false,
+//   omit: false,
+//   selector: (row) => row?.discount_amount || 0,
+//   cell: (row, index) =>
+//     viewOnly ? (
+//       row?.discount_amount
+//     ) : (
+//       <TableInputWrapper isStyle={row?.type === 'Package'}>
+//         <MuiTextField
+//           inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
+//           type="number"
+//           disabled={row?.type === 'Package'}
+//           changehandler={(newValue) => handleDiscAmount(newValue, row, index)}
+//         />
+//       </TableInputWrapper>
+//     ),
+//   conditionalCellStyles: [
+//     {
+//       when: (row) => (row?.discount_amount >= 0 || !row?.discount_amount) && !viewOnly,
+//       style: {
+//         padding: '0',
+//       },
+//     },
+//   ],
+// },

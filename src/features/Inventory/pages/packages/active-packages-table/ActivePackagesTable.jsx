@@ -47,9 +47,11 @@ const ActivePackagesTable = ({ tableData, fetchList, totalRows, loading, handleP
           setToggleCleared(!toggleCleared);
           setSelectedRows([]);
           fetchList();
+          setIsConfirmMD(false);
         });
     }
   }, [isConfirmMD]);
+
   useEffect(() => {
     if (isConfirmBU) {
       dispatch(
@@ -66,7 +68,11 @@ const ActivePackagesTable = ({ tableData, fetchList, totalRows, loading, handleP
         .unwrap()
         .then(({ data: { success } }) => {
           setToggleCleared(!toggleCleared);
-          if (success) setOpenBU(false);
+          if (success) {
+            setOpenBU(false);
+            setSelectedOption('');
+          }
+          setIsConfirmBU(false);
         });
     }
   }, [isConfirmBU]);
@@ -87,7 +93,7 @@ const ActivePackagesTable = ({ tableData, fetchList, totalRows, loading, handleP
       sortable: false,
       omit: false,
       selector: (row) => row?.nphies_code || '',
-    },  
+    },
     {
       name: 'Description',
       sortable: false,
@@ -137,6 +143,7 @@ const ActivePackagesTable = ({ tableData, fetchList, totalRows, loading, handleP
       button: true,
     },
   ];
+
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
 
   const handleCheckboxChange = (columnName) => {
@@ -168,12 +175,12 @@ const ActivePackagesTable = ({ tableData, fetchList, totalRows, loading, handleP
             }
           }}
           options={logedinBusinessunitList}
-          getOptionLabel={(option) => option.name}
+          getOptionLabel={(option) => option?.name || ''}
           renderInput={(params) => (
-            <TextField {...params} label="Select Business Unit" InputLabelProps={{ shrink: true }} />
+            <TextField {...params} label="Assigned To Business Unit" InputLabelProps={{ shrink: true }} />
           )}
         />
-        <Button sx={{ widht: '15rem' }} variant="outlined" onClick={handleDeleteAll}>
+        <Button sx={{ width: '15rem' }} variant="outlined" onClick={handleDeleteAll}>
           Delete All
         </Button>
       </Box>

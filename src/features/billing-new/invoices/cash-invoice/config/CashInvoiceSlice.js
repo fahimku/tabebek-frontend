@@ -45,6 +45,7 @@ const CashInvoiceSlice = createSlice({
             quantity: 1,
             actual_quantity: 1,
             type: 'Service',
+            discount_type: '%',
           });
         }
         state.selectedInvServices = arr;
@@ -58,7 +59,7 @@ const CashInvoiceSlice = createSlice({
         } else {
           var serviceArr = [];
           state?.servicesFromPackagesList?.map((si) => {
-            serviceArr.push({ ...si, actual_quantity: si?.quantity });
+            serviceArr.push({ ...si, actual_quantity: si?.quantity, discount_type: '%' });
           });
           arr.push({
             ...payload?.item,
@@ -72,6 +73,10 @@ const CashInvoiceSlice = createSlice({
         var arr = [...state?.selectedInvServices];
 
         arr[payload?.index].quantity = Number(payload?.value);
+        state.selectedInvServices = arr;
+      } else if (payload?.check === 'discType') {
+        var arr = [...(state?.selectedInvServices || [])];
+        arr[payload?.index].discount_type = payload?.value;
         state.selectedInvServices = arr;
       } else if (payload?.check === 'discPercent') {
         var arr = [...(state?.selectedInvServices || [])];

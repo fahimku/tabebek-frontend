@@ -260,9 +260,7 @@ const CashInvoiceDetails = () => {
           setValue('receipt_amount', newObj?.cash_invoice_information?.receipt_amount);
           setValue('staff_id', newObj?.practitioners?.map((i) => i?.staff_information?.name)?.toString());
           setValue('business_unit_id', newObj?.business_unit_information || '');
-          dispatch(
-            handleInvPkgServices({ check: 'calc', c_id: newObj?.patient_information?.country_id, isDamt: false })
-          );
+          dispatch(handleInvPkgServices({ check: 'calc', c_id: newObj?.patient_information?.country_id }));
 
           var pArr = [];
           newObj?.payment_method?.map((i) => {

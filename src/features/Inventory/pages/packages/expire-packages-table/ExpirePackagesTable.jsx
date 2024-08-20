@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { useDispatch, useSelector } from 'react-redux';
-import { Autocomplete, Box, IconButton, TextField, Button, Typography } from '@mui/material';
+import { useDispatch } from 'react-redux';
+import { Box, IconButton, Button, Typography } from '@mui/material';
 import {
   LinearIndeterminate,
   customStyles,
@@ -15,22 +15,17 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import i18next from 'i18next';
 import { t } from 'i18next';
 import MuiModal from 'src/components/ui/MuiModal';
-import { DeleteMultiplePackage, assignMultipleInventoryPackages } from '../config/PackagesApi';
+import { DeleteMultiplePackage } from '../config/PackagesApi';
 
 const ExpirePackagesTable = ({ tableData, fetchList, totalRows, loading, handlePerRowsChange, handlePageChange }) => {
+  const dispatch = useDispatch();
+
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [open, setOpen] = useState(false);
-
   const [selectedRows, setSelectedRows] = useState([]);
-  const [selectedOption, setSelectedOption] = useState(null);
-  const [isConfirmBU, setIsConfirmBU] = useState(false);
-  const [openBU, setOpenBU] = useState(false);
   const [isConfirmMD, setIsConfirmMD] = useState(false);
   const [openMD, setOpenMD] = useState(false);
   const [toggleCleared, setToggleCleared] = useState(false);
-
-  const dispatch = useDispatch();
-  const { logedinBusinessunitList } = useSelector((s) => s.HeaderSlice);
 
   useEffect(() => {
     if (isConfirmMD) {
@@ -46,29 +41,10 @@ const ExpirePackagesTable = ({ tableData, fetchList, totalRows, loading, handleP
           setToggleCleared(!toggleCleared);
           setSelectedRows([]);
           fetchList();
+          setIsConfirmMD(false);
         });
     }
   }, [isConfirmMD]);
-  useEffect(() => {
-    if (isConfirmBU) {
-      dispatch(
-        assignMultipleInventoryPackages({
-          packages: selectedRows.map(({ id, classification_id }) => {
-            return {
-              id,
-              classification_id,
-            };
-          }),
-          business_unit_id: [selectedOption.id],
-        })
-      )
-        .unwrap()
-        .then(({ data: { success } }) => {
-          setToggleCleared(!toggleCleared);
-          if (success) setOpenBU(false);
-        });
-    }
-  }, [isConfirmBU]);
 
   const tableColums = [
     {
@@ -152,29 +128,13 @@ const ExpirePackagesTable = ({ tableData, fetchList, totalRows, loading, handleP
 
   const contextActions = useMemo(
     () => (
-      <Box sx={{ width: '20rem', display: 'flex', justifyContent: 'space-between' }}>
-        <Autocomplete
-          size="small"
-          value={selectedOption}
-          sx={{ width: '13rem' }}
-          onChange={(event, newValue) => {
-            setSelectedOption(newValue);
-            if (newValue) {
-              setOpenBU(true);
-            }
-          }}
-          options={logedinBusinessunitList}
-          getOptionLabel={(option) => option.name}
-          renderInput={(params) => (
-            <TextField {...params} label="Select Business Unit" InputLabelProps={{ shrink: true }} />
-          )}
-        />
-        <Button sx={{ widht: '15rem' }} variant="outlined" onClick={handleDeleteAll}>
+      <Box sx={{ width: '7rem', display: 'flex', justifyContent: 'space-between' }}>
+        <Button sx={{ width: '15rem' }} variant="outlined" onClick={handleDeleteAll}>
           Delete All
         </Button>
       </Box>
     ),
-    [selectedRows, selectedOption]
+    [selectedRows]
   );
 
   return (
@@ -214,11 +174,6 @@ const ExpirePackagesTable = ({ tableData, fetchList, totalRows, loading, handleP
         preDisabled={['Package Code', 'Other Code']}
         handleCheckboxChange={handleCheckboxChange}
       />
-      {openBU && (
-        <MuiModal text2={'Assign'} size="xs" open={openBU} close={() => setOpenBU(false)} isdelete={setIsConfirmBU}>
-          <Typography align="center">{t('Are you sure to assign selected packages to this business unit?')}</Typography>
-        </MuiModal>
-      )}
       {openMD && (
         <MuiModal size="xs" open={openMD} close={() => setOpenMD(false)} isdelete={setIsConfirmMD}>
           <Typography align="center">{t('Are you sure you want to delete selected packages ?')}</Typography>

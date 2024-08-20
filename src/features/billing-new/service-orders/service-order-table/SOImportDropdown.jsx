@@ -299,7 +299,7 @@ const SOImportDropdown = () => {
             // Add speciality to the result array
             result.push([
               row?.order_number ? `Order - ${row?.order_number || ''}` : `DRFT - ${row?.draft_number || ''}` || '-',
-              getDateFormate(new Date(row?.create_date)) || '',
+              row?.create_date ? moment(row?.create_date) : '',
               row?.appt_class_information?.appointment_id || '',
               row?.quantity || '',
               `${row?.patient_mrn || '-'} - ${row?.first_name || ''} ${row?.family_name || ''} `,

@@ -17,6 +17,7 @@ import ServiceOrderCancelModal from './ServiceOrderCancelModal';
 import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
 import PrintComponent from 'src/components/ui/PrintComponent';
 import { cashSingleFooterCalc } from '../cash-so-single-detail';
+import { t } from 'i18next';
 
 const CashSOHeaderAction = () => {
   const dispatch = useDispatch();
@@ -213,8 +214,8 @@ const CashSOHeaderAction = () => {
 
       {anchorEl && isStatus !== 'Completed' && (
         <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
-          {isPaymentCreate && <MenuItem onClick={() => handleSOPayment()}>Create Payment</MenuItem>}
-          {isInvCreate && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>}
+          {isPaymentCreate && <MenuItem onClick={() => handleSOPayment()}>{t('create_payment')}</MenuItem>}
+          {isInvCreate && <MenuItem onClick={() => createInvLink()}>{t('create_invoice')}</MenuItem>}
           {/* <MenuItem onClick={() => handleConsents()}>Attached Consents</MenuItem> */}
           {isCancelSO && (
             <ServiceOrderCancelModal
@@ -223,7 +224,7 @@ const CashSOHeaderAction = () => {
               setAnchorEl={setAnchorEl}
             />
           )}
-          {isAmendSO && <MenuItem onClick={() => handleSOAmend()}>Amend</MenuItem>}
+          {isAmendSO && <MenuItem onClick={() => handleSOAmend()}>{t('amend')}</MenuItem>}
         </DropDown>
       )}
     </Box>

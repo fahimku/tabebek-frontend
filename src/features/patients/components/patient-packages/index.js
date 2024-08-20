@@ -41,6 +41,7 @@ const PatientPackages = () => {
   const { userData } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { reportBUList, packageAssignmentList } = useSelector((state) => state.ReportsSlice);
+  console.log({ packageAssignmentList });
 
   const [show, setShow] = useState(false);
   const [doctors, setDoctors] = useState([]);

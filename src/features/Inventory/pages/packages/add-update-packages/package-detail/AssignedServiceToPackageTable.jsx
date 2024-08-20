@@ -90,7 +90,7 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
   };
 
   const handlePrice = (item, index, newValue) => {
-    if (newValue < 0) return;
+    if (newValue < 1) return;
 
     dispatch(
       handlePackageSingleServices({
@@ -161,7 +161,7 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
         <MuiTextField
           label=""
           type="number"
-          disabled={true}
+          // disabled={true}
           inputValue={row?.price}
           changehandler={(newValue) => handlePrice(row, index, newValue)}
         />
