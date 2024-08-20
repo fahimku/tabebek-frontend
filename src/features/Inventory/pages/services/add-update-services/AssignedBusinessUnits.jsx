@@ -1,6 +1,6 @@
-import { Box, Grid, IconButton } from '@mui/material';
+import { Box, Grid, IconButton, MenuItem } from '@mui/material';
 import React, { useCallback, useEffect, useState } from 'react';
-import { StyledDataTable, boxWrapper } from 'src/services/shared/sharedStyle';
+import { StyledDataTable, TableInputWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useDispatch } from 'react-redux';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
@@ -18,8 +18,9 @@ import {
   ViewSingleSharedService,
 } from '../config/ServicesApi';
 import { useParams } from 'react-router-dom';
-import { getDiscountAmount, getDiscountPercent } from 'src/constants/helper';
+import { getDiscountAmount, getDiscountPercent, getFixedAmount } from 'src/constants/helper';
 import { toast } from 'react-toastify';
+import MuiSelect from 'src/components/form/MuiSelect';
 
 const BranchSelect = ({ row, index, branchList, handleData, data }) => {
   const [search, setSearch] = useState('');
@@ -113,11 +114,6 @@ const AssignedBusinessUnits = () => {
   // console.log(singleService);
   var findTax = null;
 
-  // useEffect(() => {
-  //   if (id) {
-  //     dispatch(ViewSingleService(id || isServiceClone));
-  //   }
-  // }, []);
   useEffect(() => {
     // if (id || singleService?.id) {
     //   dispatch(ViewSingleService(id || isServiceClone)).then((data) => {});
@@ -185,6 +181,42 @@ const AssignedBusinessUnits = () => {
     }
   }, []);
 
+  const handledisc = (row, index, newValue) => {
+    if (Number(newValue) <= singleService?.max_discount) {
+      handleData({ check: 'discount', newValue, index });
+    } else {
+      handleData({ check: 'discount', newValue: singleService?.max_discount, index });
+    }
+  };
+  const handlediscAmt = (row, index, newValue) => {
+    if (Number(newValue) <= singleService?.max_discount_amount) {
+      handleData({ check: 'disc_amt', newValue, index });
+    } else {
+      handleData({ check: 'disc_amt', newValue: singleService?.max_discount_amount, index });
+    }
+  };
+
+  const handleDiscountWithType = (newValue, row, index) => {
+    if (row?.discount_type === '%') {
+      // console.log('%');
+      handledisc(row, index, newValue);
+    } else if (row?.discount_type === 'AMT') {
+      // console.log('AMT');
+      handlediscAmt(row, index, newValue);
+    } else {
+      console.log(t('something_went_wrong'));
+    }
+  };
+
+  const handleDiscType = (row, newValue, index) => {
+    handleData({ check: 'discType', newValue, index });
+    if (newValue === '%') {
+      handleData({ check: 'discount', newValue: row?.discount, index });
+    } else {
+      handleData({ check: 'disc_amt', newValue: row?.discount_amount, index });
+    }
+  };
+
   const handleData = useCallback(
     (payload) => {
       const arr = [...data];
@@ -218,6 +250,9 @@ const AssignedBusinessUnits = () => {
           break;
         case 'tax':
           arr[payload?.index].tax_information = payload?.newValue;
+          break;
+        case 'discType':
+          arr[payload?.index].discount_type = payload?.newValue;
           break;
         default:
         // code block
@@ -261,40 +296,47 @@ const AssignedBusinessUnits = () => {
       ),
     },
     {
-      name: 'Discount',
+      name: t('discount'),
       sortable: false,
+      omit: false,
+      selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || 0),
       cell: (row, index) => (
-        <MuiTextField
-          label=""
-          type="number"
-          inputValue={row?.discount}
-          changehandler={(newValue) => {
-            if (Number(newValue) <= singleService?.max_discount) {
-              handleData({ check: 'discount', newValue, index });
-            } else {
-              handleData({ check: 'discount', newValue: singleService?.max_discount, index });
-            }
-          }}
-        />
+        <TableInputWrapper isStyle={false}>
+          <MuiTextField
+            inputValue={Number(
+              getFixedAmount(row?.discount_type === '%' ? row?.discount : row?.discount_amount)
+            ).toString()}
+            type="number"
+            disabled={false}
+            changehandler={(newValue) => handleDiscountWithType(newValue, row, index)}
+          />
+          {row?.type !== 'Package' && (
+            <Box className="discDropDown">
+              <MuiSelect
+                label=""
+                name="discountType"
+                value={row?.discount_type || '%'}
+                changeHandler={(newValue) => handleDiscType(row, newValue, index)}
+              >
+                {['%', 'AMT'].map((option) => (
+                  <MenuItem key={option} value={option}>
+                    {option}
+                  </MenuItem>
+                ))}
+              </MuiSelect>
+            </Box>
+          )}
+        </TableInputWrapper>
       ),
-    },
-    {
-      name: 'Disc. Amt.',
-      sortable: false,
-      cell: (row, index) => (
-        <MuiTextField
-          label=""
-          type="number"
-          inputValue={row?.discount_amount}
-          changehandler={(newValue) => {
-            if (Number(newValue) <= singleService?.max_discount_amount) {
-              handleData({ check: 'disc_amt', newValue, index });
-            } else {
-              handleData({ check: 'disc_amt', newValue: singleService?.max_discount_amount, index });
-            }
-          }}
-        />
-      ),
+      conditionalCellStyles: [
+        {
+          when: (row) => row?.discount >= 0 || !row?.discount,
+          style: {
+            padding: '0',
+            minWidth: '12rem',
+          },
+        },
+      ],
     },
     {
       name: 'Net Amt.',
@@ -380,6 +422,7 @@ const AssignedBusinessUnits = () => {
           discount_amount: i?.discount_amount,
           net_amount: i?.net_amount,
           tax_id: i?.tax_information?.id,
+          discount_type: i?.discount_type || '%',
         });
       });
       const body = {
@@ -464,3 +507,28 @@ export const inputStyle = {
     border: 'none',
   },
 };
+
+// {
+//   name: 'Discount',
+//   sortable: false,
+//   cell: (row, index) => (
+//     <MuiTextField
+//       label=""
+//       type="number"
+//       inputValue={row?.discount}
+//       changehandler={(newValue) => handledisc(row, index, newValue)}
+//     />
+//   ),
+// },
+// {
+//   name: 'Disc. Amt.',
+//   sortable: false,
+//   cell: (row, index) => (
+//     <MuiTextField
+//       label=""
+//       type="number"
+//       inputValue={row?.discount_amount}
+//       changehandler={(newValue) => handlediscAmt(row, index, newValue)}
+//     />
+//   ),
+// },

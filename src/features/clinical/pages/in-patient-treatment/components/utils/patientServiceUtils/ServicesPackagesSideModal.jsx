@@ -176,14 +176,13 @@ const ServicesPackagesSideModal = ({ setIsDraft }) => {
 
   return (
     <>
-      {/* <MuiSubmitBtn
-        width={'7rem'}
+      <MuiSubmitBtn
         variant="contained"
         type="submit"
         startIcon={<AddIcon />}
         text={t('Add Item')}
         onClick={() => handleAddService()}
-      /> */}
+      />
       <MuiSideModal open={open} close={() => setOpen(false)} title="services & packages">
         <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
           <Tabs value={tabvalue} onChange={handleChange} aria-label="basic tabs example">

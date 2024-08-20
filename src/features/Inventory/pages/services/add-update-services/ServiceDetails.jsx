@@ -24,6 +24,8 @@ import { boxWrapper, InputWithDropDownWrapper } from 'src/services/shared/shared
 // import { urlPattern } from 'src/utils/urlValidation';
 // import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import ShowInfoIcon from 'src/components/ui/ShowInfoIcon';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import moment from 'moment';
 
 const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnableForClService }) => {
   const dispatch = useDispatch();
@@ -50,6 +52,8 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
       cost_price: '',
       tax_id: '',
       no_of_session: '1',
+      start_date: '',
+      end_date: '',
       commission: '',
       special_code: '',
     },
@@ -85,6 +89,8 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
             setValue('net_amount', dataObj?.net_amount);
             setValue('cost_price', dataObj?.cost_price);
             setValue('no_of_session', dataObj?.no_of_session);
+            setValue('start_date', dataObj?.start_date);
+            setValue('end_date', dataObj?.end_date);
             setValue('commission', dataObj?.commission);
             setValue('special_code', dataObj?.special_code || '');
             setValue('classification_id', dataObj?.classification_information);
@@ -236,6 +242,8 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
         cost_price: data?.cost_price || 0,
         tax_id: data?.tax_id?.id,
         no_of_session: data?.no_of_session || '',
+        start_date: data?.start_date ? moment(data?.start_date).format('DD-MM-YYYY') : '',
+        end_date: data?.end_date ? moment(data?.end_date).format('DD-MM-YYYY') : '',
         commission: data?.commission || '',
         special_code: data?.special_code || '',
         special_url: data?.special_url || '',
@@ -599,6 +607,26 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
                   value: /^(0|[1-9]\d*)(\.\d+)?$/,
                   message: 'please add between 0 and 100',
                 },
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={3}>
+            <CustomDatePicker
+              label={t('start_date')}
+              selected={watch('start_date')}
+              // maxDate={searchApptFilterObj?.end_date}
+              onChange={(date) => {
+                setValue('start_date', date);
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={3}>
+            <CustomDatePicker
+              label={t('end_date')}
+              selected={watch('end_date')}
+              // maxDate={searchApptFilterObj?.end_date}
+              onChange={(date) => {
+                setValue('end_date', date);
               }}
             />
           </Grid>

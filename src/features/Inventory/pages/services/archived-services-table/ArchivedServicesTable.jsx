@@ -59,9 +59,11 @@ const ArchivedServicesTable = ({
             setSelectedRows([]);
             fetchList();
           }
+          setIsConfirmMD(false);
         });
     }
   }, [isConfirmMD]);
+
   useEffect(() => {
     if (isConfirmMR) {
       dispatch(
@@ -78,9 +80,11 @@ const ArchivedServicesTable = ({
             setSelectedRows([]);
             fetchList();
           }
+          setIsConfirmMR(false);
         });
     }
   }, [isConfirmMR]);
+
   useEffect(() => {
     if (isConfirmBU) {
       dispatch(
@@ -106,7 +110,9 @@ const ArchivedServicesTable = ({
           if (success) {
             setToggleCleared(!toggleCleared);
             setOpenBU(false);
+            setSelectedOption('');
           }
+          setIsConfirmBU(false);
         });
     }
   }, [isConfirmBU]);
@@ -244,9 +250,9 @@ const ArchivedServicesTable = ({
             }
           }}
           options={logedinBusinessunitList}
-          getOptionLabel={(option) => option.name}
+          getOptionLabel={(option) => option?.name || ''}
           renderInput={(params) => (
-            <TextField {...params} label="Select Business Unit" InputLabelProps={{ shrink: true }} />
+            <TextField {...params} label="Assign To Business Unit" InputLabelProps={{ shrink: true }} />
           )}
         />
         <Button variant="outlined" onClick={handleRestoreAll}>

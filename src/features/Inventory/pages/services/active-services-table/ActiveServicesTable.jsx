@@ -61,6 +61,7 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
               );
             });
           }
+          setIsConfirmMD(false);
         });
     }
   }, [isConfirmMD]);
@@ -90,7 +91,9 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
           if (success) {
             setOpenBU(false);
             setToggleCleared(!toggleCleared);
+            setSelectedOption('');
           }
+          setIsConfirmBU(false);
         });
     }
   }, [isConfirmBU]);
@@ -229,9 +232,9 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
             }
           }}
           options={logedinBusinessunitList}
-          getOptionLabel={(option) => option.name}
+          getOptionLabel={(option) => option?.name || ''}
           renderInput={(params) => (
-            <TextField {...params} label="Select Business Unit" InputLabelProps={{ shrink: true }} />
+            <TextField {...params} label="Assign To Business Unit" InputLabelProps={{ shrink: true }} />
           )}
         />
         <Button variant="outlined" onClick={handleDeleteAll}>

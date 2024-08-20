@@ -61,8 +61,8 @@ const ServiceOrderCancelModal = ({ selectedId, billType, setAnchorEl }) => {
 
   return (
     <>
-      <MenuItem onClick={() => setShow(true)}>Cancel</MenuItem>
-      <MuiDialog close={() => setShow(false)} open={show} title={t('Cancel Service Order')} size="xs">
+      <MenuItem onClick={() => setShow(true)}>{t('cancel')}</MenuItem>
+      <MuiDialog close={() => setShow(false)} open={show} title={t('cancel_service_order')} size="xs">
         <Grid
           container
           spacing={2}
@@ -73,7 +73,7 @@ const ServiceOrderCancelModal = ({ selectedId, billType, setAnchorEl }) => {
         >
           <Grid item xs={12}>
             <MuiTextField
-              label={t('Comment')}
+              label={t('comment')}
               name="comment"
               multiline={true}
               rows={3}
@@ -85,7 +85,7 @@ const ServiceOrderCancelModal = ({ selectedId, billType, setAnchorEl }) => {
             />
           </Grid>
           <Grid item xs={12} textAlign="right">
-            <MuiSubmitBtn variant="contained" text="Cancel" />
+            <MuiSubmitBtn variant="contained" text={t('cancel')} />
           </Grid>
         </Grid>
       </MuiDialog>

@@ -82,8 +82,8 @@ const ImportExportDropdown = () => {
 
     const body = {
       ...invFilterObj,
-      start_point: sPoint,
-      limit: limit,
+      start_point: 0,
+      limit: 1000000,
       invoice_number: invFilterObj?.invoice_number || '',
       search: invFilterObj?.search || '',
       bill_type: invFilterObj?.bill_type || '',

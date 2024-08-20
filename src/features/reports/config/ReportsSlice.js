@@ -68,11 +68,11 @@ export const handlePkgRptData = (data) => {
         // var price = parseFloat(i?.gross_amount) / parseFloat(i?.quantity) - parseFloat(i?.discount_amount);
         var discAmt = (i?.price * i?.discount) / 100;
         var calcPrice = i?.price - discAmt;
-        var invQty = parseFloat(i?.invoice_qty || 0) - parseFloat(i?.credit_note_qty || 0);
+        var invQty = parseFloat(i?.inv_quantity || 0) - parseFloat(i?.credit_note_qty || 0);
         availed_with_inv_qty += invQty * calcPrice;
         var singleVat = (parseFloat(i?.vat) / parseFloat(i?.quantity)) * invQty;
         availed_with_inv_qty = taxE > 0 ? availed_with_inv_qty : availed_with_inv_qty + singleVat;
-        invQtyTotal += parseFloat(i?.invoice_qty || 0);
+        invQtyTotal += parseFloat(i?.inv_quantity || 0);
         // total receipt amt
         i?.invoice_amount?.map((invItem) => {
           receiptTotal += invItem?.receipt_amount;
@@ -107,11 +107,11 @@ export const handlePkgRptData = (data) => {
             // with tax calc
             var discAmt = (j?.price * j?.discount) / 100;
             var calcPrice = j?.price - discAmt;
-            var invQty = parseFloat(j?.invoice_qty || 0) - parseFloat(j?.credit_note_qty || 0);
+            var invQty = parseFloat(j?.inv_quantity || 0) - parseFloat(j?.credit_note_qty || 0);
             availed_with_inv_qty += invQty * calcPrice;
             var singleVat = (parseFloat(j?.vat) / parseFloat(j?.quantity)) * invQty;
             availed_with_inv_qty = taxE > 0 ? availed_with_inv_qty : availed_with_inv_qty + singleVat;
-            invQtyTotal += parseFloat(j?.invoice_qty || 0);
+            invQtyTotal += parseFloat(j?.inv_quantity || 0);
 
             // total receipt amt
             j?.invoice_amount?.map((invItem) => {
@@ -124,7 +124,8 @@ export const handlePkgRptData = (data) => {
 
     const { methodString, transIDString } = handlePayModesValues(row);
     pkgPriceWithoutTax = getFixedAmount(grossAmount) - getFixedAmount(discountAmount);
-    receiptPlusPaidTotal = receiptTotal + parseFloat(row?.paid_total);
+    var pTotal = parseFloat(row?.receipt_amount) + parseFloat(row?.credit_applied);
+    receiptPlusPaidTotal = receiptTotal + pTotal;
     balance_amt = parseFloat(row?.grand_total) - availed_amt;
     balance_amt_without_tax = parseFloat(row?.grand_total) - availed_amt_without_tax;
 
@@ -141,29 +142,31 @@ export const handlePkgRptData = (data) => {
       patient_balance = pAmt > 0 ? `${fNumber(pAmt)}` : '-';
     }
     // pending total
-    var value1 = parseFloat(row?.pending_total || 0) - receiptTotal;
-    pending_total = receiptTotal >= parseFloat(row?.pending_total || 0) ? 0 : fNumber(value1);
+    var value1 = parseFloat(row?.pending_amount || 0) - receiptTotal;
+    pending_total = receiptTotal >= parseFloat(row?.pending_amount || 0) ? 0 : fNumber(value1);
 
     var newRow = {
       id: row?.id,
       invoice_qty: invQtyTotal,
       create_date: row?.create_date,
-      first_name: row?.first_name,
-      middle_name: row?.middle_name,
-      family_name: row?.family_name,
-      reference_mrn: row?.reference_mrn,
-      patient_mrn: row?.patient_mrn,
-      patient_id: row?.patient_id,
-      iqama_id_no: row?.iqama_id_no,
-      country_name: row?.country_id ? row?.country?.country_name : 'N/A',
-      speciality_name: row?.speciality_name || '',
+      first_name: row?.patient_information?.first_name || '',
+      middle_name: row?.patient_information?.middle_name || '',
+      family_name: row?.patient_information?.family_name || '',
+      reference_mrn: row?.patient_information?.reference_mrn || '',
+      patient_mrn: row?.patient_information?.patient_mrn || '',
+      patient_id: row?.patient_information?.patient_id || '',
+      iqama_id_no: row?.patient_information?.iqama_id_no || '',
+      country_name: row?.patient_information?.country_information?.name || 'N/A',
+      // speciality_name: row?.speciality_name || '',
+      speciality_name: row?.practitioners?.map((i) => i?.speciality_information?.name)?.toString() || 'N/A',
       staff_id: row?.staff_id,
-      practitioner_name: row?.staff_id ? row?.pract?.practitioner_name : 'N/A',
+      // practitioner_name: row?.staff_id ? row?.pract?.practitioner_name : 'N/A',
+      practitioner_name: row?.practitioners?.map((i) => i?.staff_information?.name)?.toString() || 'N/A',
       paid_status: row?.paid_status,
       status: row?.status,
       grand_total: row?.grand_total,
-      paid_total: row?.paid_total,
-      pending_total: row?.pending_total,
+      paid_total: pTotal,
+      // pending_total: row?.pending_total,
       quantity: row?.quantity,
       credit_note_qty: row?.credit_note_qty,
       consumed_qty: row?.consumed_qty,
@@ -174,11 +177,11 @@ export const handlePkgRptData = (data) => {
       pkgDescStr: pkgDescArr.toString(),
       methodString,
       transIDString,
-      tax,
-      taxE,
-      grossAmount,
-      discountAmount,
-      pkgPriceWithoutTax,
+      tax: row?.vat_amt,
+      taxE: row?.vat_exempt_amt,
+      grossAmount: row?.gross_amt,
+      discountAmount: row?.discount_amt,
+      pkgPriceWithoutTax: row?.before_vat_amt,
       receiptTotal,
       receiptPlusPaidTotal,
       availed_sess,

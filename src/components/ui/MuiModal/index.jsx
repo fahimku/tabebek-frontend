@@ -70,4 +70,10 @@ const footerWrapper = {
 
 const contentWrapper = {
   padding: '1rem 0',
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+  '.MuiTypography-root': {
+    maxWidth: '20rem',
+  },
 };

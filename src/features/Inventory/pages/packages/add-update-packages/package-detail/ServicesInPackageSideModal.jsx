@@ -29,7 +29,7 @@ const ServicesInPackageSideModal = ({ tableData, open, close }) => {
       sortable: false,
       fixed: true,
       width: '10%',
-      selector: (row) => row?.code,
+      selector: (row) => `SER - ${row?.code || ''}` || '-',
     },
     {
       name: 'Desc.',

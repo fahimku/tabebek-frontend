@@ -251,7 +251,6 @@ const CashSODetails = () => {
                     handleSOSelectedItems({
                       check: 'calc',
                       c_id: newObj?.patient_information?.country_id,
-                      isDamt: false,
                     })
                   );
                   dispatch(setSOLoading(false));
@@ -344,7 +343,6 @@ const CashSODetails = () => {
                     handleCashMultiStaffServices({
                       check: 'CASH_MULTI_CALC',
                       c_id: newObj?.patient_information?.country_id,
-                      isDamt: false,
                     })
                   );
                 }

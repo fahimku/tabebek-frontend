@@ -27,7 +27,7 @@ export const PkgAssignmentStatus = (row) => {
     statusString = 'Paid and Completed';
   } else if (Number(row?.receiptPlusPaidTotal) === 0 && balanceSess > 0 && Number(row?.availed_sess) > 0) {
     statusString = 'Unpaid and Partial';
-  } else if (Number(row?.receiptPlusPaidTotal) === 0 && balanceSess === 0 && Number(row?.invoice_qty) > 0) {
+  } else if (Number(row?.receiptPlusPaidTotal) === 0 && balanceSess === 0 && Number(row?.inv_qty) > 0) {
     statusString = 'Unpaid and Completed';
   } else if (Number(row?.receiptPlusPaidTotal) === 0 && balanceSess === 0) {
     statusString = 'Unpaid and Delivered';
@@ -46,7 +46,10 @@ export const PkgAssignmentStatus = (row) => {
     statusString = 'Partially paid & Completed';
   } else if (Number(row?.receiptPlusPaidTotal) === 0) {
     statusString = 'Unpaid';
-  } else if (Number(row?.receiptPlusPaidTotal) > 0 && Number(row?.receiptPlusPaidTotal) < Number(row?.pkgPriceWithoutTax)) {
+  } else if (
+    Number(row?.receiptPlusPaidTotal) > 0 &&
+    Number(row?.receiptPlusPaidTotal) < Number(row?.pkgPriceWithoutTax)
+  ) {
     statusString = 'Partially paid';
   } else if (Number(row?.receiptPlusPaidTotal) === Number(row?.pkgPriceWithoutTax)) {
     statusString = 'Paid';
@@ -65,6 +68,7 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
       name: 'From Date',
       sortable: false,
       omit: false,
+      cell: (row) => <CustomTableCell value={moment(row?.create_date).format('DD-MM-YYYY') || '-'} />,
       selector: (row) => moment(row?.create_date).format('DD-MM-YYYY') || '-',
     },
     {
@@ -86,7 +90,8 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
       sortable: false,
       omit: false,
       minWidth: '120px',
-      selector: (row) => row?.patient_reference || '-',
+      cell: (row) => <CustomTableCell value={row?.reference_mrn || ''} />,
+      selector: (row) => row?.reference_mrn || '-',
     },
     {
       name: 'ID / Iqama',
