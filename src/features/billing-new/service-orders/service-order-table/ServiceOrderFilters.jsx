@@ -211,7 +211,7 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
             changeHandler={(newValue) => handleStatus(newValue)}
             handleKeyDown={handleKeyPress}
           >
-            <MenuItem value="">{t('choose')}</MenuItem>
+            <MenuItem value="">Choose</MenuItem>
             {statusList.map((item) => (
               <MenuItem value={item}>{item}</MenuItem>
             ))}
@@ -225,7 +225,7 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
             changeHandler={(newValue) => handleBillType(newValue)}
             handleKeyDown={handleKeyPress}
           >
-            <MenuItem value="">{t('choose')}</MenuItem>
+            <MenuItem value="">Choose</MenuItem>
             {billTypeList.map((item) => (
               <MenuItem value={item}>{item}</MenuItem>
             ))}
@@ -266,14 +266,14 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
 
 export default ServiceOrderFilters;
 
-const billTypeList = [t('cash'), t('insurance'), t('credit')];
+const billTypeList = ['Cash', 'Insurance', 'Credit'];
 const statusList = [
-  t('draft'),
-  t('cancelled'),
-  t('to_deliver_and_bill'),
-  t('to_deliver'),
-  t('to_bill'),
-  t('completed'),
-  t('on_hold'),
-  t('colsed'),
+  'Draft',
+  'Cancelled',
+  'To Deliver and Bill',
+  'To Deliver',
+  'To Bill',
+  'Completed',
+  'On Hold',
+  'Closed',
 ];

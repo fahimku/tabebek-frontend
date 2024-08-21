@@ -13,7 +13,6 @@ import { handleSearchApptFilters } from '../../../../config/AppointmentSlice';
 import { LoadingButton } from '@mui/lab';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import moment from 'moment';
-import 'src/assets/ReactDatePicker.css';
 import { CalendarStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 import { handleApptFilterIcons } from 'src/features/schedules/appt-calendar/config/ApptCalendarSlice';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';

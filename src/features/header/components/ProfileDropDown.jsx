@@ -119,7 +119,7 @@ const ProfileDropDown = ({ control, setcontrol }) => {
           </ProfileBody>
           <Box sx={{ width: '90%', margin: '1rem auto .5rem auto' }}>
             <MuiAutoComplete
-              label={t('Select Business Unit')}
+              label={t('select_business_unit')}
               disableClearable={true}
               defaultValue={logedinBusinessunitList[0] || []}
               inputValue={buSearch}
@@ -172,12 +172,12 @@ const ProfileDropDown = ({ control, setcontrol }) => {
           <Divider sx={{ margin: '0 !important' }} />
           <MenuItem component={Link} to="#" onClick={() => setcontrol(null)}>
             <AutoStoriesOutlinedIcon />
-            <Typography>{t('User Manual')}</Typography>
+            <Typography>{t('user_manual')}</Typography>
           </MenuItem>
           <Divider sx={{ margin: '0 !important' }} />
           <MenuItem component={Link} to="#" onClick={() => setShow(true)}>
             <ChangeCircleIcon />
-            <Typography>{t('Change Password')}</Typography>
+            <Typography>{t('change_password')}</Typography>
           </MenuItem>
           <Divider sx={{ margin: '0 !important' }} />
           <MenuItem
@@ -187,7 +187,7 @@ const ProfileDropDown = ({ control, setcontrol }) => {
             }}
           >
             <ExitToAppIcon />
-            <Typography>{t('Logout')}</Typography>
+            <Typography>{t('logout')}</Typography>
           </MenuItem>
         </ProfileMenu>
       )}

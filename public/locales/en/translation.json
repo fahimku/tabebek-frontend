@@ -341,9 +341,8 @@
   "select_a_country": "select a country",
   "payers": "Insurance",
   "policies": "policies",
-  "classes": "classes",
-  "shared": "shared",
-  "dfgvdsg": "dfgvdsg",
+  "classes": "Classes",
+  "shared": "Shared",
   "reg": "Registeration Number",
   "business_unit_create_yet": "Business Unit Not Created Yet",
   "add_tax": "Add Tax",
@@ -352,7 +351,7 @@
   "pub_holidays": "Public Holidays",
   "permissions": "Permissions",
   "room": "Room",
-  "Role": "role",
+  "Role": "Role",
   "is_inclusive": "Is Inclusive",
   "day_after": "Day After",
   "actions": "Actions",
@@ -697,8 +696,11 @@
   "do_you_want_to_unlink": "Do you want to unlink?",
   "are_you_sure_to_unlink_payment": "Are you sure to UNLINK Payment?",
   "amount": "Amount",
-  "linked_transactions": "Linked Transactions"
+  "linked_transactions": "Linked Transactions",
   "add_referral": "Add Referral",
-  "update_referral": "Update Referral"
-
+  "update_referral": "Update Referral",
+  "user_manual": "User Manual",
+  "change_password": "Change Password",
+  "loading": "Loading...",
+  "day": "Day"
 }

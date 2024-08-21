@@ -17,7 +17,6 @@ import {
   Typography,
 } from '@mui/material';
 import SettingsIcon from '@mui/icons-material/Settings';
-import { statusArr } from 'src/features/clinical/ClinicalMain';
 import MuiSelect from 'src/components/form/MuiSelect';
 import { AppointmentStatus, MultiApptStatus, printPatientAppointment } from '../../../../config/AppointmentApi';
 import ServicesDetailsTable from '../appt-list-view/ServicesDetailsTable';
@@ -608,7 +607,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
           <Box sx={{ width: '10rem', ml: 'auto', mr: 1 }}>
             {!isStatus && (
               <MuiSelect label="Status" value={status} changeHandler={(newValue) => handleStatus(newValue)}>
-                <MenuItem value="">{t('choose')}</MenuItem>
+                <MenuItem value="">Choose</MenuItem>
                 {apptStatusList?.map((option, index) => (
                   <MenuItem key={`${option?.id}_${index}`} value={option?.id}>
                     {option?.name}
