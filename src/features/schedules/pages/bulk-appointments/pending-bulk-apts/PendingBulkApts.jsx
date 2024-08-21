@@ -3,13 +3,10 @@ import {
   Autocomplete,
   Box,
   CircularProgress,
-  FormControl,
   Grid,
   IconButton,
   InputAdornment,
-  InputLabel,
   MenuItem,
-  Select,
   TextField,
 } from '@mui/material';
 import { t } from 'i18next';
@@ -18,10 +15,9 @@ import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { invoiceWrapper } from 'src/features/billing/components/Invoices';
 import PendingBulkTable from './components/PendingBulkTable';
-import { debounceFunc, getDateFormate, getToday } from 'src/constants/helper';
-import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
+import { debounceFunc } from 'src/constants/helper';
+
 import { CalendarBulkPatient, GetPendingBulkApts } from '../config/BulkAppointmentApi';
-import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiTextField from 'src/components/form/MuiTextField';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
@@ -34,7 +30,6 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 
 import moment from 'moment';
 import MuiSelect from 'src/components/form/MuiSelect';
-import { handleAptFilterBody } from 'src/features/schedules/appt-calendar/config/ApptCalendarSlice';
 
 const PendingBulkApts = () => {
   const dispatch = useDispatch();
@@ -43,7 +38,7 @@ const PendingBulkApts = () => {
   const { userData } = useSelector((state) => state.AuthSlice);
   const { reportBUCreditList, reportBUInsuranceList } = useSelector((state) => state.ReportsSlice);
 
-  const { control, setValue, watch, reset, handleSubmit } = useForm({
+  const { control, handleSubmit } = useForm({
     defaultValues: {
       start_point: 0,
       limit: 10,
@@ -51,15 +46,11 @@ const PendingBulkApts = () => {
   });
   const { bulkAppoinmentList, filtersBulkApt, patientList } = useSelector((state) => state.BulkAppointmentSlice);
 
-  // console.log(bulkAppoinmentList);
-
   const [loading, setLoading] = useState(false);
   const [isShowFilter, setIsShowFilter] = useState(true);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
   const [patientName, setPatientName] = useState('');
-
-  const { apptFilterObj, calendarPatientList } = useSelector((state) => state.ApptCalendarSlice);
 
   const patientRef = useRef();
   let body = {
@@ -84,10 +75,7 @@ const PendingBulkApts = () => {
         filtersBulkApt?.bill_type === 'Insurance'
           ? filtersBulkApt?.insurance_id && filtersBulkApt?.insurance_id?.id
           : '',
-      // insurance_id:
-      //   filtersBulkApt?.bill_type === 'Insurance' || filtersBulkApt?.bill_type === ''
-      //     ? filtersBulkApt?.insurance_id && filtersBulkApt?.insurance_id?.id
-      //     : '',
+
       invoice_number: filtersBulkApt?.invoice_number || '',
       business_unit_id: userData?.default_login_business_unit_id,
     };
@@ -115,7 +103,7 @@ const PendingBulkApts = () => {
     fetchList();
   };
 
-  const handlePerRowsChange = (newPerPage, page) => {
+  const handlePerRowsChange = (newPerPage) => {
     body.start_point = 0;
     body.limit = newPerPage;
     fetchList();
@@ -131,29 +119,7 @@ const PendingBulkApts = () => {
           option?.family_name || ''
         } - ${option?.phone || ''} `
       : '';
-  const handlePatientChange = (newValue) => {
-    dispatch(
-      handleAptFilterBody({
-        check: 'patient',
-        newValue,
-      })
-    );
 
-    // const body = {
-    //   date: apptFilterObj?.appt_date,
-    //   patient_id: newValue?.id || '',
-    //   appointment_status: apptFilterObj?.appt_status === 'All' ? '' : apptFilterObj?.appt_status,
-    //   practitioner_id: apptFilterObj?.staff_id || '',
-    //   sub_speciality_id: apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id,
-    // };
-    // handleCalendarApi(body);
-  };
-  // useEffect(() => {
-  //   // if (isClear) {
-  //     setSearch('');
-  //     patientRef.current = null;
-  //   // }
-  // }, []);
   const handlePatientSearch = useCallback(
     debounceFunc(() => {
       if (patientRef.current) {
@@ -204,10 +170,7 @@ const PendingBulkApts = () => {
               size="small"
               ref={patientRef}
               id="patient_id"
-              // sx={doctorList}
-
               options={patientList || []}
-              // getOptionLabel={(option) => pName(option) || ''}
               getOptionLabel={(option) => pName(option) || ''}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
               value={filtersBulkApt?.patient_id || ''}
@@ -239,12 +202,6 @@ const PendingBulkApts = () => {
                 );
               }}
             />
-
-            {/* <SearchInvoicePatient
-              fetchData={(value) => {
-                handleFilter({ check: 'patient_id', value });
-              }}
-            /> */}
           </Grid>
           <Grid item xs={6} md={4} lg={3}>
             <MuiTextField
@@ -295,7 +252,6 @@ const PendingBulkApts = () => {
             <Grid item xs={6} md={4} lg={3}>
               <Autocomplete
                 name="insurance_id"
-                // disableClearable={true}
                 value={filtersBulkApt?.insurance_id || ''}
                 options={reportBUInsuranceList}
                 onChange={(_, value) => {

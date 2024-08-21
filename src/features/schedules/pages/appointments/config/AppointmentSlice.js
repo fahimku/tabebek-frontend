@@ -177,8 +177,78 @@ const AppointmentSlice = createSlice({
       end_date: '',
       from_staff_id: '',
     },
+    apptReferralObject: {
+      referralServicesAndPackages: [],
+      patientList: [],
+      patientAptList: [],
+    },
   },
   reducers: {
+    handleReferralServicesAndPackagesApt: (state, { payload }) => {
+      if (payload?.check === 'addService') {
+        var arr = [...state?.apptReferralObject.referralServicesAndPackages];
+        const sIndex = arr.findIndex(
+          (item) => !item?.service_order_id && item?.code === payload?.item?.code && item?.type === 'Service'
+        );
+        if (sIndex > -1) arr[sIndex].quantity++;
+        else {
+          arr.push({
+            ...payload?.item,
+            quantity: 1,
+            actual_quantity: 1,
+            type: 'Service',
+          });
+        }
+        state.apptReferralObject.referralServicesAndPackages = arr;
+      } else if (payload?.check === 'addPackage') {
+        var arr = [...state?.apptReferralObject.referralServicesAndPackages];
+        const pIndex = arr.findIndex(
+          (item) => !item?.service_order_id && item?.code === payload?.item?.code && item?.type === 'Package'
+        );
+        if (pIndex > -1) {
+          arr[pIndex].quantity++;
+        } else {
+          arr.push({
+            ...payload?.item,
+            quantity: 1,
+            type: 'Package',
+          });
+        }
+        state.apptReferralObject.referralServicesAndPackages = arr;
+      } else if (payload?.check === 'qty') {
+        var arr = [...state?.apptReferralObject.referralServicesAndPackages];
+        var qtyValue = payload?.value > 0 ? Number(payload?.value) : 1;
+
+        arr[payload?.index].quantity = qtyValue;
+        state.apptReferralObject.referralServicesAndPackages = arr;
+      } else if (payload?.check === 'remove') {
+        var arr = [...state?.apptReferralObject.referralServicesAndPackages];
+        if (payload?.item?.type === 'Consultation') {
+          state.appointmentData.charge_consultation = false;
+        }
+        var newArr = arr?.filter((_, index) => index !== payload?.index);
+
+        state.apptReferralObject.referralServicesAndPackages = newArr;
+      } else if (payload?.check === 'removeConst') {
+        var arr = [...state?.apptReferralObject.referralServicesAndPackages];
+        var newArr = arr?.filter((item) => item?.type !== 'consultation');
+
+        state.apptReferralObject.referralServicesAndPackages = newArr;
+      } else if (payload?.check === 'empty') {
+        state.apptReferralObject.referralServicesAndPackages = [];
+      } else if (payload?.check === 'list') {
+        state.apptReferralObject.referralServicesAndPackages = payload?.newList;
+      }
+    },
+
+    removeReferralServicesAndPackagesApt: (state, { payload }) => {
+      if (payload.isReset) {
+        state.apptReferralObject.referralServicesAndPackages = [];
+        return;
+      }
+      state.apptReferralObject.referralServicesAndPackages =
+        state.apptReferralObject.referralServicesAndPackages.filter((_, index) => index !== payload.index);
+    },
     handleAppointmentReferralFilters: (state, { payload }) => {
       state.appointmentReferralFilters[payload.check] = payload.value;
     },
@@ -967,6 +1037,16 @@ const AppointmentSlice = createSlice({
         state.createAptStaffList = data?.data; // for create appt modal
       }
     },
+    ['appointments/CalendarReferralPatient/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.apptReferralObject.patientList = data?.data;
+      }
+    },
+    ['appointment/PatientApptSearch/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.apptReferralObject.patientAptList = data?.data;
+      }
+    },
     ['appointment/GetCreateAptStaff/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.createAptStaffList = data?.data;
@@ -1154,113 +1234,8 @@ export const {
   handleAptTimeList,
   handleSubSpecList,
   handleApptBulkServices,
+  handleReferralServicesAndPackagesApt,
+  removeReferralServicesAndPackagesApt,
 } = AppointmentSlice.actions;
 
 export default AppointmentSlice.reducer;
-
-// const arr = [...state.practitionerList];
-// for (var i = 0; i <= arr.length; i++) {
-//   for (var j = 0; j <= data?.data.length; j++) {
-//     if (arr[j]?.staff_information?.id === arr[i]?.id) {
-//       arr[i].appointment_count += 1;
-//     }
-//   }
-// }
-// arr?.forEach((staffItem, index) => {
-//   data?.data?.forEach((item) => {
-//     if (item?.staff_information?.id === staffItem?.id) {
-//       arr[index].appointment_count += 1;
-//     }
-//   });
-// });
-// state.practitionerList = arr;
-
-// else if (payload?.check === 'addPackage') {
-//   var arr = [...state?.singlePackageServicesList];
-
-//   state?.servicesFromPackagesList?.map((pService) => {
-//     const pIndex = arr.findIndex((item) => item?.code === pService?.code && item?.package_id === pService?.id);
-//     if (pIndex > -1) arr[pIndex].quantity = arr[pIndex].quantity + Number(pService?.quantity);
-//     else {
-//       arr.push({
-//         ...pService,
-//         id: pService?.id,
-//         package_id: payload?.item?.id,
-//         type: 'Package',
-//       });
-//     }
-//   });
-//   state.singlePackageServicesList = arr;
-// }
-// else if (payload?.check === 'pkgQty') {
-//   var arr = [...state?.singlePackageServicesList];
-//   var qtyValue = payload?.value > 0 ? Number(payload?.value) : 1;
-//   arr[payload?.index].quantity = qtyValue;
-
-//   var sArr = [];
-//   payload?.selectedArr?.map((pService) => {
-//     var qty = Number(pService?.quantity) * qtyValue;
-//     var newPrice = qtyValue * pService?.price;
-//     var gAmt = getNetAmount(qty, newPrice, pService?.discount_amount);
-//     sArr.push({
-//       ...pService,
-//       id: pService?.id,
-//       quantity: qty,
-//       price: newPrice,
-//       net_amount: gAmt,
-//       package_id: payload?.item?.id,
-//     });
-//   });
-//   arr[payload?.index].services = sArr;
-
-//   state.singlePackageServicesList = arr;
-// }
-
-// const indexCheck = prevArr.findIndex((item) => item?.id === newList?.id);
-// if (indexCheck > -1) {
-//   prevArr[indexCheck] = newList;
-// } else {
-//   var date1 = new Date(newList?.appointment_date).toLocaleDateString('en-CA');
-//   var date2 = new Date(state.aptFilters?.date).toLocaleDateString('en-CA');
-//   if (date1 === date2) {
-//     prevArr.push(newList);
-//   }
-// }
-// const res = prevArr?.slice(0).sort((a, b) => a.start_time.localeCompare(b.start_time));
-
-// calanderArr?.forEach((i) => {
-//   if (toSeconds(i?.time) === toSeconds(newList?.start_time)) {
-//     i?.docArr?.forEach((docI) => {
-//       if (docI?.staff_id?.id === newList?.staff_id) {
-//         const findOne = [...docI?.aptArr];
-//         const indexCheck = findOne?.findIndex((item) => item?.id === newList?.id);
-//         if (indexCheck > -1) {
-//           findOne[indexCheck] = newList;
-//         } else {
-//           var date1 = new Date(newList?.appointment_date).toLocaleDateString('en-CA');
-//           var date2 = new Date(state.aptFilters?.date).toLocaleDateString('en-CA');
-//           if (date1 === date2) {
-//             findOne.push(newList);
-//           }
-//         }
-//         const res = findOne?.slice(0).sort((a, b) => a.start_time.localeCompare(b.start_time));
-//         docI.aptArr = res;
-//       }
-//     });
-//   }
-// });
-// state.dataSet = calanderArr;
-// state.aptList = res;
-// calanderArr?.forEach((i) => {
-//   if (toSeconds(i?.time) === toSeconds(newList?.start_time?.start_time)) {
-//     // console.log(1);
-//     i?.docArr?.forEach((docI) => {
-//       if (docI?.staff_id?.id === newList?.staff_id?.id) {
-//         const copyArr = [...docI?.aptArr];
-//         const fArr = copyArr?.filter((item) => item?.id === newList?.id);
-//         const res = fArr?.slice(0).sort((a, b) => a.start_time.localeCompare(b.start_time));
-//         docI.aptArr = res;
-//       }
-//     });
-//   }
-// });

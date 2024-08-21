@@ -15,13 +15,12 @@ import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { GetClassification } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
-import {
-  handleSelectedServicesAndPackages,
-  handleReferralServicesAndPackages,
-} from 'src/features/clinical/config/ClinicalSlice';
+import { handleReferralServicesAndPackagesApt } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
 import DataTable from 'react-data-table-component';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import i18n from 'src/i18n/i18n';
 
-const AllPackages = ({ isAdded }) => {
+const AllPackages = ({ isAdded, watch }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue } = useForm({
@@ -31,7 +30,7 @@ const AllPackages = ({ isAdded }) => {
       sub_classification_id: '',
     },
   });
-  const { serviceClassificationList } = useSelector((state) => state.ServiceSlice);
+
   const { billAllPackagesList, aptUniqueId } = useSelector((state) => state.AppointmentSlice);
   const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -47,9 +46,9 @@ const AllPackages = ({ isAdded }) => {
       search: '',
       classification_id: '',
       sub_classification_id: '',
-      practitioner_id: SingleAptClinicObj?.staff_id,
+      practitioner_id: watch('staff_id'),
       unique_id: aptUniqueId,
-      gender: SingleAptClinicObj?.gender || '',
+      gender: watch('patient_id')?.gender || '',
     },
   };
 
@@ -78,7 +77,7 @@ const AllPackages = ({ isAdded }) => {
     dispatch(handleConsentApiCall(false));
     isAdded(true);
     const body = {
-      practitioner_id: SingleAptClinicObj?.staff_id,
+      practitioner_id: watch('staff_id')?.id,
       package_id: item.id,
     };
     dispatch(SingleBillingPackageServices(body))
@@ -86,7 +85,7 @@ const AllPackages = ({ isAdded }) => {
       .then(({ data }) => {
         if (data?.success) {
           dispatch(
-            handleReferralServicesAndPackages({
+            handleReferralServicesAndPackagesApt({
               item: { type: 'Package', services: data?.data || [], ...item },
               listType: 'Package',
               check: 'addPackage',
@@ -105,7 +104,11 @@ const AllPackages = ({ isAdded }) => {
     {
       name: 'Description',
       sortable: false,
-      selector: (row) => row?.english_description || '',
+
+      selector: (row) => row[i18n.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
+      cell: (row) => (
+        <CustomTableCell value={row[i18n.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-'} />
+      ),
     },
     {
       name: 'Price',

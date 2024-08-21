@@ -10,19 +10,15 @@ import {
   ApptAssignedPackages,
   SingleBillingPackageServices,
 } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
-import {
-  handleBillPackageService,
-  handleConsentApiCall,
-} from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
+import { handleConsentApiCall } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
 import DataTable from 'react-data-table-component';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import {
-  handleSelectedServicesAndPackages,
-  handleReferralServicesAndPackages,
-} from 'src/features/clinical/config/ClinicalSlice';
+import { handleReferralServicesAndPackagesApt } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import i18n from 'src/i18n/i18n';
 
-const AssignedPackages = ({ isAdded }) => {
+const AssignedPackages = ({ isAdded, watch }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef();
   const { control, setValue } = useForm({
@@ -30,20 +26,18 @@ const AssignedPackages = ({ isAdded }) => {
       search: '',
     },
   });
-  const { billAssignPackagesList, aptUniqueId } = useSelector((state) => state.AppointmentSlice);
+  const { billAssignPackagesList } = useSelector((state) => state.AppointmentSlice);
   const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
-
-  // console.log(billAssignPackagesList);
 
   const [list, setList] = useState([]);
 
   const body = {
-    gender: SingleAptClinicObj?.gender || '',
-    specialty_id: SingleAptClinicObj?.specialty_id,
-    sub_specialty_id: [SingleAptClinicObj?.sub_specialty_id],
-    practitioner_id: [SingleAptClinicObj?.staff_id],
-    unique_id: aptUniqueId,
+    specialty_id: [watch('speciality_id')?.id],
+    sub_specialty_id: [watch('sub_speciality_id')?.id],
+    practitioner_id: [watch('staff_id')?.id],
+    gender: watch('patient_id')?.gender || '',
     is_group: false,
+    // unique_id: aptUniqueId,
   };
 
   const fetchList = () => {
@@ -67,16 +61,15 @@ const AssignedPackages = ({ isAdded }) => {
     dispatch(handleConsentApiCall(false));
     isAdded(true);
     const body = {
-      // patient_id: SingleAptClinicObj?.patient_id,
-      // bill_type: SingleAptClinicObj?.patient_type,
-      practitioner_id: SingleAptClinicObj?.staff_id,
+      practitioner_id: watch('staff_id')?.id,
       package_id: item.id,
     };
+
     dispatch(SingleBillingPackageServices(body))
       .unwrap()
       .then((data) => {
         dispatch(
-          handleReferralServicesAndPackages({
+          handleReferralServicesAndPackagesApt({
             item: { type: 'Package', services: data?.data?.data || [], ...item },
             listType: 'Package',
             check: 'addPackage',
@@ -94,7 +87,11 @@ const AssignedPackages = ({ isAdded }) => {
     {
       name: 'Description',
       sortable: false,
-      selector: (row) => row?.english_description || '',
+
+      selector: (row) => row[i18n.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
+      cell: (row) => (
+        <CustomTableCell value={row[i18n.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-'} />
+      ),
     },
     {
       name: 'Price',

@@ -9,7 +9,7 @@ import AssignedPackages from './AssignedPackages';
 import { useSelector } from 'react-redux';
 import { tabBox } from 'src/services/shared/sharedStyle';
 
-const ReferralServicesAndPackagesModal = ({ open, close, pType, isAdded }) => {
+const ReferralServicesAndPackagesModal = ({ open, close, pType, isAdded, watch }) => {
   const { billAssignServicesList } = useSelector((state) => state.AppointmentSlice);
   const [modelData, setModelData] = useState(null);
 
@@ -18,7 +18,11 @@ const ReferralServicesAndPackagesModal = ({ open, close, pType, isAdded }) => {
   const [value, setValue] = useState(0);
 
   useEffect(() => {
-    if (pType !== 'Cash' && billAssignServicesList?.allow_service && billAssignServicesList?.allow_package) {
+    if (
+      watch('patient_id')?.bill_type !== 'Cash' &&
+      billAssignServicesList?.allow_service &&
+      billAssignServicesList?.allow_package
+    ) {
       setValue(2);
     }
   }, [billAssignServicesList]);
@@ -39,16 +43,16 @@ const ReferralServicesAndPackagesModal = ({ open, close, pType, isAdded }) => {
       </Box>
 
       <TabPanel index={0} value={value}>
-        <AssignedServices setModelData={setModelData} isAdded={isAdded} />
+        <AssignedServices watch={watch} setModelData={setModelData} isAdded={isAdded} />
       </TabPanel>
       <TabPanel index={1} value={value}>
-        <AssignedPackages isAdded={isAdded} />
+        <AssignedPackages watch={watch} isAdded={isAdded} />
       </TabPanel>
       <TabPanel index={2} value={value}>
-        <AllServices isAdded={isAdded} />
+        <AllServices watch={watch} isAdded={isAdded} />
       </TabPanel>
       <TabPanel index={3} value={value}>
-        <AllPackages isAdded={isAdded} />
+        <AllPackages watch={watch} isAdded={isAdded} />
       </TabPanel>
     </MuiSideModal>
   );

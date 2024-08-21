@@ -13,14 +13,11 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { GetClassification } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
 import { GetAllServices } from 'src/features/clinical/config/ClinicalApi';
-import {
-  handleSelectedServicesAndPackages,
-  handleServicePackageList,
-  handleReferralServicesAndPackages,
-  selectedServicesAndPackages,
-} from 'src/features/clinical/config/ClinicalSlice';
+import { handleReferralServicesAndPackagesApt } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import i18n from 'src/i18n/i18n';
 
-const AllServices = ({ setIsDraft }) => {
+const AllServices = ({ watch }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue } = useForm({
@@ -30,7 +27,6 @@ const AllServices = ({ setIsDraft }) => {
       sub_classification_id: '',
     },
   });
-  const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
 
   const [list, setList] = useState([]);
@@ -44,7 +40,7 @@ const AllServices = ({ setIsDraft }) => {
       search: '',
       classification_id: '',
       sub_classification_id: '',
-      practitioner_id: SingleAptClinicObj?.staff_id,
+      practitioner_id: watch('staff_id'),
     },
   };
 
@@ -83,7 +79,7 @@ const AllServices = ({ setIsDraft }) => {
 
   const handleAdd = (listType, item) => {
     dispatch(
-      handleReferralServicesAndPackages({
+      handleReferralServicesAndPackagesApt({
         check: 'addService',
         item: { type: 'Service', ...item },
         listType,
@@ -100,7 +96,10 @@ const AllServices = ({ setIsDraft }) => {
     {
       name: 'Description',
       sortable: false,
-      selector: (row) => row[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
+      selector: (row) => row[i18n.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
+      cell: (row) => (
+        <CustomTableCell value={row[i18n.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-'} />
+      ),
     },
     {
       name: 'Price',

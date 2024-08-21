@@ -14,7 +14,8 @@ export const GetBusinessUnitStaff = createAsyncThunk('appointment/GetBusinessUni
   return result;
 });
 export const printPatientAppointment = createAsyncThunk('appointment/printPatientAppointment', async (body) => {
-  let result = await apiInstance.post(`print-patient-appointment`, body)
+  let result = await apiInstance
+    .post(`print-patient-appointment`, body)
     .then((response) => {
       return response;
     })
@@ -280,7 +281,29 @@ export const ApptPackages = createAsyncThunk('appointment/ApptPackages', async (
 
   return result;
 });
+export const PatientApptSearch = createAsyncThunk('appointment/PatientApptSearch', async (body) => {
+  let result = await apiInstance
+    .post(`patient-appt-search`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
 
+  return result;
+});
+export const CalendarReferralPatient = createAsyncThunk('appointments/CalendarReferralPatient', async (body) => {
+  let result = await AsyncInstance.get(`find-patient?search=${body?.text}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
 export const ApptAssignedServices = createAsyncThunk('appointment/ApptAssignedServices', async (body) => {
   let result = await apiInstance
     .post(`practitioner-assign-services`, body)
