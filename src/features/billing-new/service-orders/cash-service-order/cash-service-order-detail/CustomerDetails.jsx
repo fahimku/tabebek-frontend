@@ -137,7 +137,7 @@ const CustomerDetails = ({ control, watch, amendTo, amendFrom }) => {
               required: false,
             }}
           >
-            <MenuItem value="">{t('choose')}</MenuItem>
+            <MenuItem value="">Choose</MenuItem>
             {orderTypeList?.map((item) => (
               <MenuItem value={item}>{item}</MenuItem>
             ))}

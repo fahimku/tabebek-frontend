@@ -153,11 +153,11 @@ const InPatientTreatment = () => {
         ?.split(',')
         ?.find((x) => x == SingleAptClinicObj?.country_id);
       var servicePkgObj = { ...i };
-      var iPrice = parseFloat(i?.price);
-      var iQty = parseFloat(i?.quantity);
-      var iDisc = parseFloat(i?.discount);
+      var iPrice = parseFloat(i?.price) || 0;
+      var iQty = parseFloat(i?.quantity) || 0;
+      var iDisc = parseFloat(i?.discount) || 0;
       // var iDiscAmt = parseFloat(i?.discount_amount);
-      var iTax = parseFloat(i?.tax_information?.precentage);
+      var iTax = parseFloat(i?.tax_information?.precentage) || 0;
 
       var sGrossAmt = getGrossAmount(iQty, iPrice);
       var sDiscAmt = getDiscountAmount(iDisc, iQty, iPrice);
@@ -177,7 +177,7 @@ const InPatientTreatment = () => {
         classification: i?.classification_information?.name,
         sub_classification: i?.sub_classification_information?.name,
         price: i?.price,
-        gross_amt: sGrossAmt,
+        gross_amount: sGrossAmt,
         discount: i?.discount,
         discount_amount: sDiscAmt,
         before_vat: sNetBeforeVat,
@@ -241,7 +241,7 @@ const InPatientTreatment = () => {
             classification: sI?.classification_information?.name,
             sub_classification: sI?.sub_classification_information?.name,
             price: sIPrice,
-            gross_amt: newGrossAmount,
+            gross_amount: newGrossAmount,
             discount: sI?.discount,
             discount_amount: newDiscAmt,
             before_vat: newBeforeVat,
@@ -280,7 +280,7 @@ const InPatientTreatment = () => {
         const uniqueArray = [...new Set(orderTypeList)];
         servicePkgObj.price = pkgPrice;
         servicePkgObj.net_amount = pkgNetAmt;
-        servicePkgObj.gross_amt = pkgGross;
+        servicePkgObj.gross_amount = pkgGross;
         servicePkgObj.before_vat = pkgBeforeVat;
         servicePkgObj.discount_amount = pkgDiscAmt;
         servicePkgObj.vat_exemption = pkgVatExmpt;
@@ -296,28 +296,27 @@ const InPatientTreatment = () => {
     var mainOrderTypeList = sArr?.map((sI) => sI?.service_type);
     const getUniqueOrderArr = [...new Set(mainOrderTypeList)];
     return {
-      service_type: getUniqueOrderArr?.toString(),
-
-      gross_amt: grandGross,
-      discount_amt: grandDiscAmt,
-      before_vat_amt: grandBeforeVatAmt,
-      vat_amt: grandVatAmt,
-      vat_exempt_amt: grandVatExmptAmt,
-      grand_total: grandTotal,
-      quantity: grandQty,
+      gross_amt: grandGross || 0,
+      discount_amt: grandDiscAmt || 0,
+      before_vat_amt: grandBeforeVatAmt || 0,
+      vat_amt: grandVatAmt || 0,
+      vat_exempt_amt: grandVatExmptAmt || 0,
+      grand_total: grandTotal || 0,
+      quantity: grandQty || 0,
       so_type: 'Cash',
       paid_status: 'Unpaid',
       pending_total: 0,
       paid_total: 0,
       so_section: 'Single',
+      service_type: getUniqueOrderArr?.toString(),
       so_information: {
-        net_before_vat: grandBeforeVatAmt,
-        tax: grandVatAmt,
-        citizen_vat_exemption: grandVatExmptAmt,
-        net_amount: grandTotal,
+        net_before_vat: grandBeforeVatAmt || 0,
+        tax: grandVatAmt || 0,
+        citizen_vat_exemption: grandVatExmptAmt || 0,
+        net_amount: grandTotal || 0,
         credit_applied: 0,
         receipt_amount: 0,
-        pending_amount: grandTotal,
+        pending_amount: grandTotal || 0,
         insurance_credit_receivable: 0,
         vat_on_insurance_credit_receivable: 0,
         net_insurance_credit_receivable: 0,
@@ -679,6 +678,7 @@ const InPatientTreatment = () => {
                 text="Save as finalize"
                 // disabled={isDraft}
                 disabled={disabledStatus}
+                width="9rem"
                 height="2rem"
                 onClick={() => setOpen(true)}
               />

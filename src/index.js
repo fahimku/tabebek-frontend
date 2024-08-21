@@ -9,9 +9,6 @@ import App from './App';
 // index scss
 import './index.scss';
 
-// ReactDatePicker
-import './assets/ReactDatePicker.css';
-
 // react date picker
 import 'react-datepicker/dist/react-datepicker.css';
 
@@ -66,15 +63,15 @@ root.render(
   <HelmetProvider>
     <Suspense fallback={loadingMarkup}>
       {/* <React.StrictMode> */}
-        <BrowserRouter>
-          <Provider {...{ store }}>
-            <PersistGate loading={null} persistor={persistor}>
-              <AuthProvider>
-                <App />
-              </AuthProvider>
-            </PersistGate>
-          </Provider>
-        </BrowserRouter>
+      <BrowserRouter>
+        <Provider {...{ store }}>
+          <PersistGate loading={null} persistor={persistor}>
+            <AuthProvider>
+              <App />
+            </AuthProvider>
+          </PersistGate>
+        </Provider>
+      </BrowserRouter>
       {/* </React.StrictMode> */}
     </Suspense>
   </HelmetProvider>

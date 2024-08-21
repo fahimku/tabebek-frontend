@@ -17,6 +17,7 @@ import {
   GetStaffRoster,
 } from '../config/ApptCalendarApi';
 import { t } from 'i18next';
+import i18n from 'src/i18n/i18n';
 
 const ApptCalendarToolBar = (props) => {
   const dispatch = useDispatch();
@@ -147,13 +148,23 @@ const ApptCalendarToolBar = (props) => {
           }}
         >
           <IconButton onClick={() => handlePrevDate()}>
-            <ArrowBackIosNewIcon color="primary" />
+            <ArrowBackIosNewIcon
+              sx={{
+                transform: i18n.dir() === 'ltr' ? '' : 'rotate(180deg)',
+              }}
+              color="primary"
+            />
           </IconButton>
           <Button sx={todayStyle} onClick={() => handleToday()}>
             {t('today')}
           </Button>
           <IconButton onClick={() => handleNxtDate()}>
-            <ArrowForwardIosIcon color="primary" />
+            <ArrowForwardIosIcon
+              sx={{
+                transform: i18n.dir() === 'ltr' ? '' : 'rotate(-180deg)',
+              }}
+              color="primary"
+            />
           </IconButton>
           {props?.views?.map((i) => {
             return (

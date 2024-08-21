@@ -28,7 +28,7 @@ const NewApptDropdown = ({}) => {
   return (
     <>
       <MuiSubmitBtn
-        text="new"
+        text={t('new')}
         type="button"
         width="5rem"
         height="2rem"

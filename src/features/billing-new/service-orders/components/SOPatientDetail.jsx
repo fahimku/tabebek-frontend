@@ -373,4 +373,4 @@ const SOPatientDetail = ({ setValue }) => {
 
 export default SOPatientDetail;
 
-const billTypeList = [t('cash'), t('credit'), t('insurance')];
+const billTypeList = ['Cash', 'Insurance', 'Credit'];

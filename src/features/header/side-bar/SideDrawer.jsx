@@ -239,12 +239,12 @@ export default function MiniDrawer() {
       icon: icon('ic_gen_setting'),
       role: true,
     },
-    {
-      name: t('lab'),
-      to: '/laboratory',
-      icon: icon('ic_gen_setting'),
-      role: insurance?.view,
-    },
+    // {
+    //   name: t('lab'),
+    //   to: '/laboratory',
+    //   icon: icon('ic_gen_setting'),
+    //   role: insurance?.view,
+    // },
     {
       name: t('accounts'),
       to: '/accounts',

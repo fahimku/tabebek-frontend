@@ -1134,15 +1134,28 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               variant="outlined"
               color="error"
               type="button"
-              width="6rem"
-              height="2.2rem"
+              sx={{
+                width: '6rem',
+                height: '2.2rem',
+              }}
               onClick={() => setCancelAppt(true)}
             >
               {t('cancel')}
             </Button>
           )}
           {!viewOnly && (
-            <MuiSubmitBtn disabled={btnLoading} type="submit" width="6rem" height="2.2rem" text={t('save')} />
+            <Button
+              variant="outlined"
+              disabled={btnLoading}
+              type="submit"
+              sx={{
+                width: '6rem',
+                height: '2.2rem',
+                marginLeft: '12px',
+              }}
+            >
+              {t('save')}
+            </Button>
           )}
         </Box>
         {/* {singleApptData?.id && <ApptLogs />} */}
