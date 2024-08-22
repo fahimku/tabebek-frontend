@@ -181,6 +181,7 @@ const AppointmentSlice = createSlice({
       referralServicesAndPackages: [],
       patientList: [],
       patientAptList: [],
+      apptReferralSingleObject: null,
     },
   },
   reducers: {
@@ -996,6 +997,15 @@ const AppointmentSlice = createSlice({
     ['appointment/GetICDCode/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.icdList = data?.data;
+      }
+    },
+    ['appointment/ViewApptReferral/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.apptReferralObject.apptReferralSingleObject = data?.data;
+        state.apptReferralObject.referralServicesAndPackages = [
+          ...(data?.data.services || []),
+          ...(data?.data.packages || []),
+        ];
       }
     },
     ['appointment/AptSpecialities/fulfilled']: (state, { payload: { data, status } }) => {

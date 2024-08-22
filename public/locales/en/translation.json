@@ -709,5 +709,9 @@
   "to_business_unit": "To Business Unit",
   "from_business_unit": "From Business Unit",
   "appointment_search": "Appointment Search",
-  "speciality_from": "From Speciality"
+  "speciality_from": "From Speciality",
+  "select_appointment": "Select Appointment",
+   "view_referral": "View Referral",
+   "create_appointment": "Create Appointment",
+   "create_service_order": "Create Service Order"
 }

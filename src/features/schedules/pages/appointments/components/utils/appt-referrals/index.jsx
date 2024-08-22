@@ -122,12 +122,7 @@ const AptReferrals = () => {
       : '';
 
   const fetchList = (limitRecords) => {
-    const {
-      sub_speciality_id,
-
-      limit,
-      start_point,
-    } = formik.values;
+    const { limit, start_point } = formik.values;
     setLoading(true);
     dispatch(
       AppointmentReferral({
@@ -391,7 +386,7 @@ const AptReferrals = () => {
           textSize="16px"
           startIcon={<AddIcon />}
           onClick={() => {
-            navigate('/appointment-referrals-add');
+            navigate('add');
           }}
         />
       </Box>

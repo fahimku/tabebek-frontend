@@ -1,18 +1,17 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Grid } from '@mui/material';
-import { HeadTitle, AccordionStyle } from 'src/services/shared/sharedStyle';
+
 import { t } from 'i18next';
 import { useDispatch } from 'react-redux';
-import { useNavigate, useParams } from 'react-router-dom';
+
 import { useForm } from 'react-hook-form';
 
 import MuiDialog from 'src/components/form/MuiDialog';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { AccordionDetails, AccordionSummary } from '@mui/material';
+
 import MuiTextField from 'src/components/form/MuiTextField';
-import MuiCheckBox from 'src/components/form/MuiCheckBox';
+
 import { GetRefrralServiceOrder } from 'src/features/billing-new/service-orders/config/ServiceOrderApi';
-import { getDateFormate } from 'src/constants/helper';
+
 import moment from 'moment';
 import ServicesAndPackagesTbl from './ServicesAndPackagesTbl';
 
@@ -20,10 +19,8 @@ const ReferralViewModel = ({ open, setOpen, row }) => {
   console.log(' open, setOpen, row ', open, row);
   const [data, setData] = useState(null);
   const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const cleanUp = useRef(true);
-  const { id } = useParams();
-  const { handleSubmit, control, setValue, watch } = useForm({
+
+  const { handleSubmit } = useForm({
     defaultValues: {
       vendor_name: '',
       vendor_group: '',
@@ -58,7 +55,6 @@ const ReferralViewModel = ({ open, setOpen, row }) => {
         close={() => {
           setOpen(!open);
         }}
-        // isdelete={setIsConfirm}
         text2={t('save')}
         size="lg"
       >
@@ -137,85 +133,6 @@ const ReferralViewModel = ({ open, setOpen, row }) => {
               country_id={data && data?.patient_information?.country_id}
             />
           </Grid>
-
-          {/* <Grid item xs={12}>
-            <AccordionStyle>
-              <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-                <HeadTitle sx={{ fontSize: '.9rem' }}>Primary Contact Details</HeadTitle>
-              </AccordionSummary>
-              <AccordionDetails>
-                <Grid container spacing={2}>
-                  <Grid item xs={12} sm={6}>
-                    <MuiTextField
-                      name="address_1"
-                      label={t('Address 1')}
-                      isRequired={true}
-                      control={control}
-                      rules={{
-                        required: false,
-                      }}
-                    />
-                  </Grid>
-                  <Grid item xs={12} sm={6}>
-                    <MuiTextField
-                      name="city"
-                      label={t('City')}
-                      isRequired={true}
-                      control={control}
-                      rules={{
-                        required: false,
-                      }}
-                    />
-                  </Grid>
-                  <Grid item xs={12} sm={6}>
-                    <MuiTextField
-                      name="address_2"
-                      label={t('Address 2')}
-                      isRequired={true}
-                      control={control}
-                      rules={{
-                        required: false,
-                      }}
-                    />
-                  </Grid>
-                  <Grid item xs={12} sm={6}>
-                    <MuiTextField
-                      name="state"
-                      label={t('state')}
-                      isRequired={true}
-                      control={control}
-                      rules={{
-                        required: false,
-                      }}
-                    />
-                  </Grid>
-                  <Grid item xs={12} sm={6}>
-                    <MuiTextField
-                      name="zip_code"
-                      label={t('Zip Code')}
-                      isRequired={true}
-                      control={control}
-                      rules={{
-                        required: false,
-                      }}
-                    />
-                  </Grid>
-                  <Grid item xs={12} sm={6}>
-                    <MuiAutoComplete
-                      name="country"
-                      label={t('Select A Country')}
-                      list={country_list}
-                      getOptionLabel={(option) => option.label || ''}
-                      control={control}
-                      rules={{
-                        required: false,
-                      }}
-                    />
-                  </Grid>
-                </Grid>
-              </AccordionDetails>
-            </AccordionStyle>
-          </Grid> */}
         </Grid>
       </MuiDialog>
     </>

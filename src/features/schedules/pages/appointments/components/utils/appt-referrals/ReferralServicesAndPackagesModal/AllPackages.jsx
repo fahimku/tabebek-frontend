@@ -32,9 +32,7 @@ const AllPackages = ({ isAdded, watch }) => {
   });
 
   const { billAllPackagesList, aptUniqueId } = useSelector((state) => state.AppointmentSlice);
-  const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
-  // console.log(billAllPackagesList);
 
   const [list, setList] = useState([]);
   const [Classff, setClassff] = useState([]);
@@ -46,7 +44,7 @@ const AllPackages = ({ isAdded, watch }) => {
       search: '',
       classification_id: '',
       sub_classification_id: '',
-      practitioner_id: watch('staff_id'),
+      practitioner_id: watch('staff_id')?.id || '',
       unique_id: aptUniqueId,
       gender: watch('patient_id')?.gender || '',
     },

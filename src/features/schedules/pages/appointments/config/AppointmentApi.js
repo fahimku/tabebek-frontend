@@ -281,6 +281,18 @@ export const ApptPackages = createAsyncThunk('appointment/ApptPackages', async (
 
   return result;
 });
+export const ViewApptReferral = createAsyncThunk('appointment/ViewApptReferral', async (id) => {
+  let result = await apiInstance
+    .get(`view-appointment-referral/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
 export const PatientApptSearch = createAsyncThunk('appointment/PatientApptSearch', async (body) => {
   let result = await apiInstance
     .post(`patient-appt-search`, body)

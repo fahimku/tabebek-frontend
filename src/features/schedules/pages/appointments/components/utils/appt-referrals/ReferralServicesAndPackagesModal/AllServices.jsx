@@ -40,7 +40,7 @@ const AllServices = ({ watch }) => {
       search: '',
       classification_id: '',
       sub_classification_id: '',
-      practitioner_id: watch('staff_id'),
+      practitioner_id: watch('staff_id')?.id || '',
     },
   };
 

@@ -674,9 +674,17 @@ const MainRoutes = () => {
           <Route path="waiting-appointments" element={<WaitingAppointmentMain />} />
           {/* <Route path="new-appointment" element={<NewApptDashboard />} /> */}
 
-          <Route path="appointment-referrals" element={<AptReferrals />} />
+          {/* <Route path="appointment-referrals" element={<AptReferrals />} />
           <Route path="appointment-referrals-add" element={<AddUpdateReferral />} />
+          <Route path="appointment-referrals-update/:id" element={<AddUpdateReferral />} /> */}
           {/* <Route path="appointment-referrals-" element={<AddUpdateReferral />} /> */}
+
+          <Route path="appointment-referrals" element={<AppointmentsOutlet />}>
+            <Route path="" element={<AptReferrals />} />
+            <Route path="add" element={<AddUpdateReferral />} />
+            <Route path="update/:id" element={<AddUpdateReferral />} />
+            <Route path="view/:id" element={<AddUpdateReferral />} />
+          </Route>
 
           <Route path="appointment" element={<AppointmentsOutlet />}>
             <Route path="create" element={<AddUpdatePatient />} />

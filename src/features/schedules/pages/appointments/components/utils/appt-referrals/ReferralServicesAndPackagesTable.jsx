@@ -91,9 +91,9 @@ const InnerPackageServices = ({ selectedItem, billType, watch }) => {
   );
 };
 
-const ReferralServicesAndPackagesTable = ({ watch, billType, loading }) => {
+const ReferralServicesAndPackagesTable = ({ watch, billType, disabledForView }) => {
   const dispatch = useDispatch();
-  const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+
   const { apptReferralObject } = useSelector((state) => state.AppointmentSlice);
 
   const [actionId, setActionId] = useState('');
@@ -158,7 +158,7 @@ const ReferralServicesAndPackagesTable = ({ watch, billType, loading }) => {
           <MuiTextField
             inputValue={Math.round(row?.quantity)}
             type="number"
-            disabled={IsDisableQty(row)}
+            disabled={disabledForView ? true : IsDisableQty(row)}
             changehandler={(newValue) => handleQty(newValue, row, index)}
           />
         ) : (
@@ -190,6 +190,7 @@ const ReferralServicesAndPackagesTable = ({ watch, billType, loading }) => {
       name: 'Action',
       cell: (row, index) => (
         <IconButton
+          disabled={disabledForView}
           onClick={() => {
             setActionId(index);
             setOpenDelete(true);
