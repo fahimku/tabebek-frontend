@@ -280,7 +280,7 @@ export default function InvoiceCommonHeader({ invoice, titleEng, titleArab, chil
               </View>
               <View style={styles.mtb3}>
                 <Text style={styles.titleEng1}>
-                  Speciality / <Text style={styles.titleArabic1}>تخصص </Text>
+                  Speciality / <Text style={styles.titleArabic1}>التخصص </Text>
                 </Text>
                 <Text style={styles.titleArabic1}>{invoice?.speciality_information?.speciality_name || '-'}</Text>
               </View>

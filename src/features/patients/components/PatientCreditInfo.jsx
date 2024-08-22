@@ -121,7 +121,7 @@ const PatientCreditInfo = ({ pId }) => {
             required: false,
           }}
         >
-          <ShowInfoIcon title="Maximum patient Payable" type="hover" />
+          <ShowInfoIcon title="Maximum Creditor Payable" type="hover" />
         </MuiTextField>
       </Grid>
       <Grid item xs={12} md={4}>

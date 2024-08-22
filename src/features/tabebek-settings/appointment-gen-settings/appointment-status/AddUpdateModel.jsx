@@ -12,6 +12,7 @@ import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import { AddAppointmentSettings, UpdateAppointmentSettings } from '../../appointment-settings/config/ApptSettingApi';
 import { t } from 'i18next';
 import { dropDownStyle } from 'src/features/clinical/pages/in-patient-treatment/components/clinical-forms/patient-progress-notes-history/PatientProgressNoteHistory';
+import MultiSelectDropDown from 'src/components/ui/MuiMultiSelect';
 
 const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList }) => {
   const dispatch = useDispatch();
@@ -94,6 +95,12 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
           />
         </Grid>
         <Grid item xs={12}>
+          {/* <MultiSelectDropDown
+            lebel={t('Module')}
+            options={statusModuleList}
+            selected={watch('module')}
+            setSelected={(newValue) => setValue('module', newValue)}
+          /> */}
           <Autocomplete
             multiple
             sx={dropDownStyle}
@@ -154,7 +161,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
               rules={{
                 required: false,
               }}
-            />{' '}
+            />
             <MuiCheckBox
               name="is_cancelled"
               label={t('Is-Cancelled ?')}

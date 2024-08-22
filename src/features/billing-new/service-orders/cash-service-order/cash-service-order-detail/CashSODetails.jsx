@@ -72,6 +72,7 @@ const CashSODetails = () => {
           setValue('customer_purchase_order', '');
           setValue('order_type', '');
           setValue('warehouses_id', '');
+          setValue('comment', '');
 
           dispatch(
             handleSOPatient({
@@ -175,12 +176,6 @@ const CashSODetails = () => {
   };
 
   const handleIsSingleData = (newObj) => {
-    // dispatch(
-    //   handleSOSelectedItems({
-    //     check: 'calc',
-    //     c_id: newObj?.patient_information?.country_id,
-    //   })
-    // );
     dispatch(GetSOStaff())
       .unwrap()
       .then(({ data }) => {

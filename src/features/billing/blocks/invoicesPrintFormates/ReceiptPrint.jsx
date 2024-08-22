@@ -1,8 +1,8 @@
 import PropTypes from 'prop-types';
-import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
-import { currencyFormate, getDateFormate, getFixedAmount, getToday } from 'src/constants/helper';
-import { pdfAbelFont, pdfTajawalFont } from 'src/fonts/fonts';
+import { Page, View, Text, Image, Document, StyleSheet } from '@react-pdf/renderer';
+import { currencyFormate, getDateFormate, getToday } from 'src/constants/helper';
 import { fNumber } from 'src/utils/formatNumber';
+import moment from 'moment';
 // utils
 
 const styles = StyleSheet.create({
@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
   mtb3: { marginBottom: 2, marginTop: 2 },
   headEng: {
     color: '#354058',
-    fontSize: 20,
+    fontSize: 16,
     fontWeight: 700,
   },
   headArabic: {
@@ -42,12 +42,12 @@ const styles = StyleSheet.create({
   subTitleArabic: {
     color: '#354058',
     fontSize: 9,
-    fontFamily: 'Tajawal',
+    fontFamily: 'IBM Plex Sans Arabic',
   },
   subTitle: {
     color: '#354058',
     fontSize: 10,
-    fontFamily: 'Abel',
+    fontFamily: 'IBM Plex Sans Arabic',
   },
   lowerTitle: {
     color: '#354058',
@@ -82,10 +82,10 @@ const styles = StyleSheet.create({
   page: {
     paddingTop: 20,
     paddingBottom: 30,
-    paddingHorizontal: 25,
+    paddingHorizontal: 10,
     fontSize: 9,
     lineHeight: 1.6,
-    fontFamily: 'Tajawal',
+    fontFamily: 'IBM Plex Sans Arabic',
     backgroundColor: '#fff',
     textTransform: 'capitalize',
   },
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function ReceiptPrint({ invoice }) {
+export default function ReceiptPrint({ invoice, printedName = '' }) {
   // console.log(invoice);
 
   const simpleReceiptTable = invoice?.receipt_invoice?.length > 0 && (
@@ -181,11 +181,11 @@ export default function ReceiptPrint({ invoice }) {
           </View>
           <View style={[styles.tableCell_3, styles.tableBorder]}>
             <Text style={styles.subtitle2}>Code</Text>
-            <Text style={styles.titleArabic1}>رمز</Text>
+            <Text style={styles.titleArabic1}>الرمز</Text>
           </View>
           <View style={[styles.tableCell_5, styles.tableBorder]}>
             <Text style={styles.subtitle2}>Desc.</Text>
-            <Text style={styles.titleArabic1}> وصف</Text>
+            <Text style={styles.titleArabic1}> الوصف</Text>
           </View>
           <View style={[styles.tableCell_3, styles.tableBorder]}>
             <Text style={styles.subtitle2}>Qty</Text>
@@ -197,7 +197,7 @@ export default function ReceiptPrint({ invoice }) {
           </View>
           <View style={[styles.tableCell_3, styles.alignCenter, styles.tableBorder]}>
             <Text style={styles.subtitle2}>Outstanding (Amt)</Text>
-            <Text style={styles.titleArabic1}> متبقي </Text>
+            <Text style={styles.titleArabic1}> المتبقي </Text>
           </View>
           <View style={[styles.tableCell_3, styles.alignCenter, styles.tableBorder]}>
             <Text style={styles.subtitle2}>Allocated (Amt)</Text>
@@ -250,7 +250,7 @@ export default function ReceiptPrint({ invoice }) {
           </View>
           <View style={[styles.tableCell_5, styles.tableBorder]}>
             <Text style={styles.subtitle2}>Desc.</Text>
-            <Text style={styles.titleArabic1}> وصف الخدمات</Text>
+            <Text style={styles.titleArabic1}>الوصف</Text>
           </View>
           <View style={[styles.tableCell_3, styles.alignCenter, styles.tableBorder]}>
             <Text style={styles.subtitle2}>Net(Amt)</Text>
@@ -301,11 +301,11 @@ export default function ReceiptPrint({ invoice }) {
           </View>
           <View style={[styles.tableCell_3, styles.tableBorder]}>
             <Text style={styles.subtitle2}>Code</Text>
-            <Text style={styles.titleArabic1}>رمز</Text>
+            <Text style={styles.titleArabic1}>الرمز</Text>
           </View>
           <View style={[styles.tableCell_5, styles.tableBorder]}>
             <Text style={styles.subtitle2}>Desc.</Text>
-            <Text style={styles.titleArabic1}> وصف الخدمات</Text>
+            <Text style={styles.titleArabic1}> الوصف</Text>
           </View>
           <View style={[styles.tableCell_3, styles.tableBorder]}>
             <Text style={styles.subtitle2}>Qty</Text>
@@ -317,7 +317,7 @@ export default function ReceiptPrint({ invoice }) {
           </View>
           <View style={[styles.tableCell_3, styles.alignCenter, styles.tableBorder]}>
             <Text style={styles.subtitle2}>Outstanding (Amt)</Text>
-            <Text style={styles.titleArabic1}> متبقي </Text>
+            <Text style={styles.titleArabic1}> المتبقي </Text>
           </View>
           <View style={[styles.tableCell_3, styles.alignCenter, styles.tableBorder]}>
             <Text style={styles.subtitle2}>Allocated (Amt)</Text>
@@ -372,12 +372,11 @@ export default function ReceiptPrint({ invoice }) {
           </View>
           <Image source={invoice?.business_unit_information?.image} style={{ height: 70 }} alt="business Unit Image" />
         </View>
-        <View style={[styles.gridContainer, { marginTop: -40 }]}>
+        <View style={[styles.gridContainer, { marginTop: -30 }]}>
           <View style={styles.col3}>
-            <Text style={[styles.titleEng, { marginTop: -5 }]}>Patient Detail:</Text>
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Name / <Text style={styles.titleArabic1}>اسم </Text>
+                Patient Name / <Text style={styles.titleArabic1}>اسم المريض </Text>
               </Text>
               <Text
                 style={styles.titleArabic1}
@@ -404,11 +403,12 @@ export default function ReceiptPrint({ invoice }) {
               <Text style={styles.titleEng1}>
                 Nationality / <Text style={styles.titleArabic1}>الجنسية</Text>
               </Text>
-              <Text style={styles.titleArabic1}>{`${invoice?.patient_information?.name || '-'}`}</Text>
+              <Text
+                style={styles.titleArabic1}
+              >{`${invoice?.patient_information?.country_information?.name || '-'}`}</Text>
             </View>
           </View>
-
-          <View style={[styles.col3, { marginTop: 20 }]}>
+          <View style={styles.col3}>
             {/* <Text style={[styles.titleEng, { marginTop: -5 }]}>Receipt Detail:</Text> */}
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
@@ -437,9 +437,7 @@ export default function ReceiptPrint({ invoice }) {
               }`}</Text>
             </View>
           </View>
-
-          <View style={[styles.col3, { textAlign: 'right', marginTop: 30 }]}>
-            {/* <Text style={[styles.titleEng, { marginTop: -5 }]}>Business Unit Detail:</Text> */}
+          <View style={styles.col3}>
             <Text style={styles.titleEng}>{invoice?.business_unit_information?.name}</Text>
             <Text style={styles.subTitleArabic}>{`${invoice?.business_unit_information?.address}` || '-'}</Text>
             <Text style={styles.titleEng1}>Vat Registration No.</Text>
@@ -535,6 +533,9 @@ export default function ReceiptPrint({ invoice }) {
         </View>
 
         {/* page numbering */}
+        {/* <Text style={styles.createdBy} fixed>
+          {`Printed by: | ${printedName || ''} ${moment.format('lll')}`}
+        </Text> */}
         <Text
           style={styles.pageNumber}
           render={({ pageNumber, totalPages }) => `Page ${pageNumber || ''} of ${totalPages || ''}`}
@@ -548,14 +549,3 @@ export default function ReceiptPrint({ invoice }) {
 ReceiptPrint.propTypes = {
   invoice: PropTypes.object.isRequired,
 };
-
-Font.register({
-  family: 'Abel',
-  src: pdfAbelFont,
-});
-
-// Register Font
-Font.register({
-  family: 'Tajawal',
-  src: pdfTajawalFont,
-});

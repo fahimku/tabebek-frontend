@@ -388,7 +388,12 @@ const SOTableAction = ({ row }) => {
 
       {anchorEl && (
         <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
-          {isDelete && <ServiceOrderDeleteReasonModal selectedId={row?.id} setAnchorEl={setAnchorEl} />}
+          <MenuItem onClick={() => handleNavigate()}>
+            <ListItemIcon>
+              <RemoveRedEyeIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>{t('view')}</ListItemText>
+          </MenuItem>
           <MenuItem
             onClick={() => {
               row.status === 'Draft' ? handleSODraft(row.id) : handleSOView(row.id);
@@ -399,12 +404,6 @@ const SOTableAction = ({ row }) => {
             </ListItemIcon>
             <ListItemText>{t('print')}</ListItemText>
           </MenuItem>
-          <MenuItem onClick={() => handleNavigate()}>
-            <ListItemIcon>
-              <RemoveRedEyeIcon fontSize="small" />
-            </ListItemIcon>
-            <ListItemText>{t('view')}</ListItemText>
-          </MenuItem>
           {row?.status !== 'Draft' && (
             <MenuItem onClick={() => handleWhatsappLink()}>
               <ListItemIcon>
@@ -413,6 +412,7 @@ const SOTableAction = ({ row }) => {
               <ListItemText>{t('whatsApp')}</ListItemText>
             </MenuItem>
           )}
+          {isDelete && <ServiceOrderDeleteReasonModal selectedId={row?.id} setAnchorEl={setAnchorEl} />}
         </DropDown>
       )}
 

@@ -1,0 +1,91 @@
+import React, { useState } from 'react';
+import Checkbox from '@material-ui/core/Checkbox';
+import InputLabel from '@material-ui/core/InputLabel';
+import ListItemIcon from '@material-ui/core/ListItemIcon';
+import ListItemText from '@material-ui/core/ListItemText';
+import MenuItem from '@material-ui/core/MenuItem';
+import FormControl from '@material-ui/core/FormControl';
+import Select from '@material-ui/core/Select';
+
+import { MenuProps, useStyles } from './utils.js';
+import { Box } from '@mui/material';
+import MuiTextField from 'src/components/form/MuiTextField/index.jsx';
+import { t } from 'i18next';
+
+function MultiSelectDropDown({ label, options, selected, setSelected }) {
+  const classes = useStyles();
+  const isAllSelected = options.length > 0 && selected.length === options.length;
+
+  const handleChange = (event) => {
+    const value = event.target.value;
+    console.log({ value });
+    if (value[value.length - 1] === 'all') {
+      setSelected(selected.length === options.length ? [] : options);
+      return;
+    }
+    setSelected(value);
+  };
+
+  const handleSearch = (newValue) => {
+    var newlist = options?.filter((i) => i?.toLowerCase().includes(newValue?.toLowerCase()));
+    setSelected(newlist);
+  };
+
+  return (
+    <FormControl
+      focused
+      className={classes.formControl}
+      sx={{
+        '.MuiInputBase-root-MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline': {
+          borderColor: (t) => `${t.palette.gray.contrastText} !important`,
+          borderWidth: `1px !important`,
+        },
+      }}
+    >
+      <InputLabel id="mutiple-select-label" className={classes.inputLabel}>
+        {label}
+      </InputLabel>
+      <Select
+        labelId="mutiple-select-label"
+        multiple
+        size="small"
+        value={selected}
+        onChange={handleChange}
+        renderValue={(selected) => selected?.map((i) => i?.name).join(', ')}
+        MenuProps={MenuProps}
+      >
+        <MenuItem
+          disableRipple
+          onMouseDown={(e) => e.preventDefault()} // prevent blur
+        >
+          <MuiTextField name="name" label="" changehandler={(newValue) => handleSearch(newValue)} />
+        </MenuItem>
+        <MenuItem
+          value="all"
+          classes={{
+            root: isAllSelected ? classes.selectedAll : '',
+          }}
+        >
+          <ListItemIcon>
+            <Checkbox
+              classes={{ indeterminate: classes.indeterminateColor }}
+              checked={isAllSelected}
+              indeterminate={selected.length > 0 && selected.length < options.length}
+            />
+          </ListItemIcon>
+          <ListItemText classes={{ primary: classes.selectAllText }} primary="Select All" />
+        </MenuItem>
+        {options.map((option) => (
+          <MenuItem key={option} value={option}>
+            <ListItemIcon>
+              <Checkbox checked={selected.indexOf(option) > -1} />
+            </ListItemIcon>
+            <ListItemText primary={option} />
+          </MenuItem>
+        ))}
+      </Select>
+    </FormControl>
+  );
+}
+
+export default MultiSelectDropDown;

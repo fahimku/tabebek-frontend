@@ -189,7 +189,7 @@ export default function VitalSignsPrint({ invoice, tableData, isPrintAll, index,
             <View style={styles.tableRow}>
               <View style={[styles.tableCell_5, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>AVPU</Text>
-                <Text style={styles.titleArabic1}>الكود</Text>
+                <Text style={styles.titleArabic1}>الرمز</Text>
               </View>
               <View style={[styles.tableCell_3, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>Blo. Group</Text>

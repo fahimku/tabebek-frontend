@@ -4,7 +4,7 @@ export const printstyles = StyleSheet.create({
   page: {
     paddingTop: 20,
     paddingBottom: 30,
-    paddingHorizontal: 25,
+    paddingHorizontal: 10,
     fontSize: 9,
     lineHeight: 1.6,
     fontFamily: 'IBM Plex Sans Arabic',

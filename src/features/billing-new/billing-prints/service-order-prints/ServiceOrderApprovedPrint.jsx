@@ -1,6 +1,5 @@
 import PropTypes from 'prop-types';
-import { Page, View, Text, Font, Image, Document } from '@react-pdf/renderer';
-import { pdfAbelFont, pdfTajawalMediumFont } from 'src/fonts/fonts';
+import { Page, View, Text, Image, Document } from '@react-pdf/renderer';
 import { fNumber } from 'src/utils/formatNumber';
 import moment from 'moment';
 import { fTimeString } from 'src/utils/formatTime';
@@ -36,32 +35,133 @@ const handleRQty = (item) => {
   return remainingSum || 0;
 };
 
-const SingleSODraft = ({ printObj }) => {
+const singleTablePrintCell = (item) => {
+  var iCodeColor = '';
+  var iCodeStr = '';
+
+  if (item?.type === 'Service' && (item?.service_type === 'Service' || item?.service_type === 'Consultation')) {
+    iCodeStr = 'SER';
+    iCodeColor = '';
+  } else if (item?.services?.length > 0 && item?.type === 'Package') {
+    iCodeStr = 'PKG';
+    iCodeColor = '#d9d9d9';
+  } else {
+    iCodeStr = 'SER';
+    iCodeColor = '#eaeaea3d';
+  }
   return (
     <>
-      {printObj?.practitioners?.map((docItem) => {
-        return (
-          <View style={[printstyles.gridContainer, { marginTop: 20 }]}>
-            <View style={printstyles.col3}>
-              <View style={printstyles.mtb3}>
-                <Text style={printstyles.titleEng1}>
-                  Practitioner / <Text style={printstyles.titleArabic1}>اسم الأخصائي / الدكتور </Text>
-                </Text>
-                <Text style={printstyles.titleArabic1}>{docItem?.staff_information?.name || ''}</Text>
-              </View>
-            </View>
-            <View style={printstyles.col3}>
-              <View style={printstyles.mtb3}>
-                <Text style={printstyles.titleEng1}>
-                  Speciality / <Text style={printstyles.titleArabic1}>تخصص </Text>
-                </Text>
-                <Text style={printstyles.titleArabic1}>{docItem?.speciality_information?.name || ''}</Text>
-              </View>
-            </View>
-            <View style={printstyles.col3} />
+      <View style={printstyles.tableRow} key={item?.id}>
+        <View style={[printstyles.tableCell_2, printstyles.tableBorder, { backgroundColor: iCodeColor }]}>
+          <Text style={printstyles.titleArabic1}>{`${iCodeStr} - ${item?.code}`}</Text>
+        </View>
+        <View style={[printstyles.tableCell_5, printstyles.tableBorder]}>
+          <Text style={printstyles.titleArabic1}>{item?.english_description || '-'}</Text>
+        </View>
+        <View style={[printstyles.tableCell_6, printstyles.alignCenter, printstyles.tableBorder]}>
+          <Text style={printstyles.titleArabic1}>{item?.quantity}</Text>
+        </View>
+        <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
+          <Text style={printstyles.titleArabic1}>{fNumber(item?.price)}</Text>
+        </View>
+        <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
+          <Text style={printstyles.titleArabic1}>{fNumber(item?.gross_amount)}</Text>
+        </View>
+        <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
+          <Text style={printstyles.titleArabic1}>{fNumber(item?.discount_amount)}</Text>
+        </View>
+        <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
+          <Text style={printstyles.titleArabic1}>{fNumber(item?.vat_amount)}</Text>
+        </View>
+        <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
+          <Text style={printstyles.titleArabic1}>{fNumber(item?.net_amount)}</Text>
+        </View>
+        <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
+          <Text style={printstyles.titleArabic1}>{handleCQty(item)}</Text>
+        </View>
+        <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
+          <Text style={printstyles.titleArabic1}>{handleRQty(item)}</Text>
+        </View>
+      </View>
+      {item?.services?.length > 0 && item?.services?.map((sItem) => singleTablePrintCell(sItem))}
+    </>
+  );
+};
+
+const multiTablePrintCell = (item) => {
+  var iCodeColor = '';
+  var iCodeStr = '';
+
+  if (item?.type === 'Service' && (item?.service_type === 'Service' || item?.service_type === 'Consultation')) {
+    iCodeStr = 'SER';
+    iCodeColor = '';
+  } else if (item?.services?.length > 0 && item?.type === 'Package') {
+    iCodeStr = 'PKG';
+    iCodeColor = '#d9d9d9';
+  } else {
+    iCodeStr = 'SER';
+    iCodeColor = '#eaeaea3d';
+  }
+  return (
+    <>
+      <View style={printstyles.tableRow} key={item?.id}>
+        <View style={[printstyles.tableCell_2, printstyles.tableBorder, { backgroundColor: iCodeColor }]}>
+          <Text style={printstyles.titleArabic1}>{`${iCodeStr} - ${item?.code}`}</Text>
+        </View>
+        <View style={[printstyles.tableCell_5, printstyles.tableBorder]}>
+          <Text style={printstyles.titleArabic1}>{item?.english_description || '-'}</Text>
+        </View>
+        <View style={[printstyles.tableCell_6, printstyles.alignCenter, printstyles.tableBorder]}>
+          <Text style={printstyles.titleArabic1}>{fNumber(item?.quantity)}</Text>
+        </View>
+        <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
+          <Text style={printstyles.titleArabic1}>
+            {item?.type === 'Service' ? fNumber(item?.price) : fNumber(item?.gross_amount)}
+          </Text>
+        </View>
+        <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
+          <Text style={printstyles.titleArabic1}>{fNumber(item?.gross_amount)}</Text>
+        </View>
+        <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
+          <Text style={printstyles.titleArabic1}>{fNumber(item?.discount_amount)}</Text>
+        </View>
+        <View style={[printstyles.tableCell_6, printstyles.alignCenter, printstyles.tableBorder]}>
+          <Text style={printstyles.titleArabic1}>{item?.type === 'Service' ? fNumber(item?.tax) : ''}</Text>
+        </View>
+        <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
+          <Text style={printstyles.titleArabic1}>{fNumber(item?.vat)}</Text>
+        </View>
+        <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
+          <Text style={printstyles.titleArabic1}>{fNumber(item?.net_amount)}</Text>
+        </View>
+      </View>
+      {item?.services?.length > 0 && item?.services?.map((sItem) => multiTablePrintCell(sItem))}
+    </>
+  );
+};
+
+const MultiSODraft = ({ printObj }) => {
+  return printObj?.bill_services?.map((multiItems) => (
+    <>
+      <View style={[printstyles.gridContainer, { marginTop: 20 }]}>
+        <View style={printstyles.col3}>
+          <View style={printstyles.mtb3}>
+            <Text style={printstyles.titleEng1}>
+              Practitioner / <Text style={printstyles.titleArabic1}>اسم الأخصائي / الدكتور </Text>
+            </Text>
+            <Text style={printstyles.titleArabic1}>{multiItems?.staff_id?.name || ''}</Text>
           </View>
-        );
-      })}
+        </View>
+        <View style={printstyles.col3}>
+          <View style={printstyles.mtb3}>
+            <Text style={printstyles.titleEng1}>
+              Speciality / <Text style={printstyles.titleArabic1}>التخصص </Text>
+            </Text>
+            <Text style={printstyles.titleArabic1}>{multiItems?.specialty_id?.speciality_name || ''}</Text>
+          </View>
+        </View>
+        <View style={printstyles.col3} />
+      </View>
       <View style={{ marginTop: 10 }}>
         <Text style={printstyles.titleEng}>
           Services And Packages / <Text style={printstyles.titleArabic1}>الخدمات والباقات </Text>
@@ -71,9 +171,9 @@ const SingleSODraft = ({ printObj }) => {
       <View style={printstyles.table}>
         <View style={printstyles.tableHeader}>
           <View style={printstyles.tableRow}>
-            <View style={[printstyles.tableCell_3, printstyles.tableBorder]}>
+            <View style={[printstyles.tableCell_2, printstyles.tableBorder]}>
               <Text style={printstyles.subtitle2}>Code</Text>
-              <Text style={printstyles.titleArabic1}>الكود</Text>
+              <Text style={printstyles.titleArabic1}>الرمز</Text>
             </View>
             <View style={[printstyles.tableCell_5, printstyles.tableBorder]}>
               <Text style={printstyles.subtitle2}>Desc.</Text>
@@ -85,11 +185,11 @@ const SingleSODraft = ({ printObj }) => {
             </View>
             <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
               <Text style={printstyles.subtitle2}>price</Text>
-              <Text style={printstyles.titleArabic1}> السعر الواحده</Text>
+              <Text style={printstyles.titleArabic1}> سعر الجلسة</Text>
             </View>
             <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
               <Text style={printstyles.subtitle2}>Gross</Text>
-              <Text style={printstyles.titleArabic1}> الإجمالي القيمة</Text>
+              <Text style={printstyles.titleArabic1}> اجمالي القيمة</Text>
             </View>
 
             <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
@@ -105,187 +205,20 @@ const SingleSODraft = ({ printObj }) => {
               <Text style={printstyles.titleArabic1}> الصافي المبلغ</Text>
             </View>
 
-            <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
+            <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
               <Text style={printstyles.subtitle2}>Consumed (sess.)</Text>
               <Text style={printstyles.titleArabic1}> ض ق م</Text>
             </View>
-            <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
+            <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
               <Text style={printstyles.subtitle2}>Remaining (sess.)</Text>
               <Text style={printstyles.titleArabic1}> الصافي المبلغ</Text>
             </View>
           </View>
         </View>
-        <View style={printstyles.tableBody}>
-          {printObj?.bill_services?.map((item) => {
-            return (
-              <View style={printstyles.tableRow} key={item?.id}>
-                <View style={[printstyles.tableCell_3, printstyles.tableBorder]}>
-                  <Text style={printstyles.titleArabic1}>
-                    {item?.type === 'Service'
-                      ? // || item?.service_type === 'Service'
-                        `SER - ${item?.code}`
-                      : `PKG - ${item?.code}` || '-'}
-                  </Text>
-                </View>
-                <View style={[printstyles.tableCell_5, printstyles.tableBorder]}>
-                  <Text style={printstyles.titleArabic1}>{item?.english_description || '-'}</Text>
-                </View>
-                <View style={[printstyles.tableCell_6, printstyles.alignCenter, printstyles.tableBorder]}>
-                  <Text style={printstyles.titleArabic1}>{item?.quantity}</Text>
-                </View>
-                <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
-                  <Text style={printstyles.titleArabic1}>{fNumber(item?.price)}</Text>
-                </View>
-                <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
-                  <Text style={printstyles.titleArabic1}>{fNumber(item?.gross_amount)}</Text>
-                </View>
-                <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                  <Text style={printstyles.titleArabic1}>{fNumber(item?.discount_amount)}</Text>
-                </View>
-                <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                  <Text style={printstyles.titleArabic1}>{fNumber(item?.vat_amount)}</Text>
-                </View>
-                <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                  <Text style={printstyles.titleArabic1}>{fNumber(item?.net_amount)}</Text>
-                </View>
-                <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                  <Text style={printstyles.titleArabic1}>{handleCQty(item)}</Text>
-                </View>
-                <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                  <Text style={printstyles.titleArabic1}>{handleRQty(item)}</Text>
-                </View>
-              </View>
-            );
-          })}
-        </View>
+        <View style={printstyles.tableBody}>{multiItems?.srAndPkgList?.map((item) => singleTablePrintCell(item))}</View>
       </View>
     </>
-  );
-};
-
-const MultiSODraft = ({ printObj }) => {
-  return printObj?.bill_services?.map((multiItems) => {
-    return (
-      <>
-        <View style={[printstyles.gridContainer, { marginTop: 20 }]}>
-          <View style={printstyles.col3}>
-            <View style={printstyles.mtb3}>
-              <Text style={printstyles.titleEng1}>
-                Practitioner / <Text style={printstyles.titleArabic1}>اسم الأخصائي / الدكتور </Text>
-              </Text>
-              <Text style={printstyles.titleArabic1}>{multiItems?.staff_id?.name || ''}</Text>
-            </View>
-          </View>
-          <View style={printstyles.col3}>
-            <View style={printstyles.mtb3}>
-              <Text style={printstyles.titleEng1}>
-                Speciality / <Text style={printstyles.titleArabic1}>تخصص </Text>
-              </Text>
-              <Text style={printstyles.titleArabic1}>{multiItems?.specialty_id?.speciality_name || ''}</Text>
-            </View>
-          </View>
-          <View style={printstyles.col3} />
-        </View>
-        <View style={{ marginTop: 10 }}>
-          <Text style={printstyles.titleEng}>
-            Services And Packages / <Text style={printstyles.titleArabic1}>الخدمات والباقات </Text>
-          </Text>
-        </View>
-        {/* items (services package) */}
-        <View style={printstyles.table}>
-          <View style={printstyles.tableHeader}>
-            <View style={printstyles.tableRow}>
-              <View style={[printstyles.tableCell_3, printstyles.tableBorder]}>
-                <Text style={printstyles.subtitle2}>Code</Text>
-                <Text style={printstyles.titleArabic1}>الكود</Text>
-              </View>
-              <View style={[printstyles.tableCell_5, printstyles.tableBorder]}>
-                <Text style={printstyles.subtitle2}>Desc.</Text>
-                <Text style={printstyles.titleArabic1}> وصف الخدمات</Text>
-              </View>
-              <View style={[printstyles.tableCell_6, printstyles.alignCenter, printstyles.tableBorder]}>
-                <Text style={printstyles.subtitle2}>Qty</Text>
-                <Text style={printstyles.titleArabic1}> العدد</Text>
-              </View>
-              <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
-                <Text style={printstyles.subtitle2}>price</Text>
-                <Text style={printstyles.titleArabic1}> السعر الواحده</Text>
-              </View>
-              <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
-                <Text style={printstyles.subtitle2}>Gross</Text>
-                <Text style={printstyles.titleArabic1}> الإجمالي القيمة</Text>
-              </View>
-
-              <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                <Text style={printstyles.subtitle2}>Dis.(Amt)</Text>
-                <Text style={printstyles.titleArabic1}> الخصم</Text>
-              </View>
-              <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                <Text style={printstyles.subtitle2}>VAT(Amt)</Text>
-                <Text style={printstyles.titleArabic1}> ض ق م</Text>
-              </View>
-              <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                <Text style={printstyles.subtitle2}>Net(Amt)</Text>
-                <Text style={printstyles.titleArabic1}> الصافي المبلغ</Text>
-              </View>
-
-              <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                <Text style={printstyles.subtitle2}>Consumed (sess.)</Text>
-                <Text style={printstyles.titleArabic1}> ض ق م</Text>
-              </View>
-              <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                <Text style={printstyles.subtitle2}>Remaining (sess.)</Text>
-                <Text style={printstyles.titleArabic1}> الصافي المبلغ</Text>
-              </View>
-            </View>
-          </View>
-          <View style={printstyles.tableBody}>
-            {multiItems?.srAndPkgList?.map((item) => {
-              return (
-                <View style={printstyles.tableRow} key={item?.id}>
-                  <View style={[printstyles.tableCell_3, printstyles.tableBorder]}>
-                    <Text style={printstyles.titleArabic1}>
-                      {item?.type === 'Service'
-                        ? // || item?.service_type === 'Service'
-                          `SER - ${item?.code}`
-                        : `PKG - ${item?.code}` || '-'}
-                    </Text>
-                  </View>
-                  <View style={[printstyles.tableCell_5, printstyles.tableBorder]}>
-                    <Text style={printstyles.titleArabic1}>{item?.english_description || '-'}</Text>
-                  </View>
-                  <View style={[printstyles.tableCell_6, printstyles.alignCenter, printstyles.tableBorder]}>
-                    <Text style={printstyles.titleArabic1}>{item?.quantity}</Text>
-                  </View>
-                  <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
-                    <Text style={printstyles.titleArabic1}>{fNumber(item?.price)}</Text>
-                  </View>
-                  <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
-                    <Text style={printstyles.titleArabic1}>{fNumber(item?.gross_amount)}</Text>
-                  </View>
-                  <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                    <Text style={printstyles.titleArabic1}>{fNumber(item?.discount_amount)}</Text>
-                  </View>
-                  <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                    <Text style={printstyles.titleArabic1}>{fNumber(item?.vat_amount)}</Text>
-                  </View>
-                  <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                    <Text style={printstyles.titleArabic1}>{fNumber(item?.net_amount)}</Text>
-                  </View>
-                  <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                    <Text style={printstyles.titleArabic1}>{handleCQty(item)}</Text>
-                  </View>
-                  <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                    <Text style={printstyles.titleArabic1}>{handleRQty(item)}</Text>
-                  </View>
-                </View>
-              );
-            })}
-          </View>
-        </View>
-      </>
-    );
-  });
+  ));
 };
 
 export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
@@ -303,12 +236,11 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
           </View>
           <Image source={printObj?.business_unit_information?.image} style={{ height: 70 }} alt="business unit image" />
         </View>
-        <View style={[printstyles.gridContainer, { marginTop: -45 }]}>
+        <View style={[printstyles.gridContainer, { marginTop: -30 }]}>
           <View style={printstyles.col3}>
-            {/* <Text style={[printstyles.titleEng, { marginTop: -5 }]}>Patient Details:</Text> */}
             <View style={printstyles.mtb3}>
               <Text style={printstyles.titleEng1}>
-                Patient Name / <Text style={printstyles.titleArabic1}>اسم </Text>
+                Patient Name / <Text style={printstyles.titleArabic1}>اسم المريض </Text>
               </Text>
               <Text
                 style={printstyles.titleArabic1}
@@ -328,7 +260,9 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
               <Text style={printstyles.titleEng1}>
                 Nationality / <Text style={printstyles.titleArabic1}>الجنسية</Text>
               </Text>
-              <Text style={printstyles.titleArabic1}>{`${printObj?.patient_information?.name || '-'}`}</Text>
+              <Text style={printstyles.titleArabic1}>{`${
+                printObj?.patient_information?.country_information?.name || '-'
+              }`}</Text>
             </View>
 
             <View style={printstyles.mtb3}>
@@ -341,13 +275,13 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
           <View style={printstyles.col3}>
             <View style={printstyles.mtb3}>
               <Text style={printstyles.titleEng1}>
-                Date / <Text style={printstyles.titleArabic1}></Text>
+                Date / <Text style={printstyles.titleArabic1}>تاريخ</Text>
               </Text>
               <Text style={printstyles.titleArabic1}>{fSODate || '-'}</Text>
             </View>
             <View style={printstyles.mtb3}>
               <Text style={printstyles.titleEng1}>
-                Created By / <Text style={printstyles.titleArabic1}></Text>
+                Created By / <Text style={printstyles.titleArabic1}>أنشأه</Text>
               </Text>
               <Text style={printstyles.titleArabic1}>{printObj?.created_by_information?.name || '-'}</Text>
             </View>
@@ -362,9 +296,91 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
         </View>
 
         {printObj?.so_section === 'Multiple' ? (
-          <MultiSODraft printObj={printObj} />
+          <>
+            <MultiSODraft printObj={printObj} />
+          </>
         ) : (
-          <SingleSODraft printObj={printObj} />
+          <>
+            {printObj?.practitioners?.map((docItem) => {
+              return (
+                <View style={[printstyles.gridContainer, { marginTop: 20 }]}>
+                  <View style={printstyles.col3}>
+                    <View style={printstyles.mtb3}>
+                      <Text style={printstyles.titleEng1}>
+                        Practitioner / <Text style={printstyles.titleArabic1}>اسم الأخصائي / الدكتور </Text>
+                      </Text>
+                      <Text style={printstyles.titleArabic1}>{docItem?.staff_information?.name || ''}</Text>
+                    </View>
+                  </View>
+                  <View style={printstyles.col3}>
+                    <View style={printstyles.mtb3}>
+                      <Text style={printstyles.titleEng1}>
+                        Speciality / <Text style={printstyles.titleArabic1}>التخصص </Text>
+                      </Text>
+                      <Text style={printstyles.titleArabic1}>{docItem?.speciality_information?.name || ''}</Text>
+                    </View>
+                  </View>
+                  <View style={printstyles.col3} />
+                </View>
+              );
+            })}
+            <View style={{ marginTop: 10 }}>
+              <Text style={printstyles.titleEng}>
+                Services And Packages / <Text style={printstyles.titleArabic1}>الخدمات والباقات </Text>
+              </Text>
+            </View>
+            <View style={printstyles.table}>
+              <View style={printstyles.tableHeader}>
+                <View style={printstyles.tableRow}>
+                  <View style={[printstyles.tableCell_2, printstyles.tableBorder]}>
+                    <Text style={printstyles.subtitle2}>Code</Text>
+                    <Text style={printstyles.titleArabic1}>الرمز</Text>
+                  </View>
+                  <View style={[printstyles.tableCell_5, printstyles.tableBorder]}>
+                    <Text style={printstyles.subtitle2}>Desc.</Text>
+                    <Text style={printstyles.titleArabic1}> وصف الخدمات</Text>
+                  </View>
+                  <View style={[printstyles.tableCell_6, printstyles.alignCenter, printstyles.tableBorder]}>
+                    <Text style={printstyles.subtitle2}>Qty</Text>
+                    <Text style={printstyles.titleArabic1}> العدد</Text>
+                  </View>
+                  <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
+                    <Text style={printstyles.subtitle2}>price</Text>
+                    <Text style={printstyles.titleArabic1}> سعر الجلسة</Text>
+                  </View>
+                  <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
+                    <Text style={printstyles.subtitle2}>Gross</Text>
+                    <Text style={printstyles.titleArabic1}> اجمالي القيمة</Text>
+                  </View>
+
+                  <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
+                    <Text style={printstyles.subtitle2}>Dis.(Amt)</Text>
+                    <Text style={printstyles.titleArabic1}> الخصم</Text>
+                  </View>
+                  <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
+                    <Text style={printstyles.subtitle2}>VAT(Amt)</Text>
+                    <Text style={printstyles.titleArabic1}> ض ق م</Text>
+                  </View>
+                  <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
+                    <Text style={printstyles.subtitle2}>Net(Amt)</Text>
+                    <Text style={printstyles.titleArabic1}> الصافي المبلغ</Text>
+                  </View>
+
+                  <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
+                    <Text style={printstyles.subtitle2}>Consumed (sess.)</Text>
+                    <Text style={printstyles.titleArabic1}>الجلسات المستخدمة</Text>
+                  </View>
+                  <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
+                    <Text style={printstyles.subtitle2}>Remaining (sess.)</Text>
+                    <Text style={printstyles.titleArabic1}> الجلسات المتبقية</Text>
+                  </View>
+                </View>
+              </View>
+              <View style={printstyles.tableBody}>
+                {printObj?.bill_services?.map((item) => singleTablePrintCell(item))}
+              </View>
+            </View>
+          </>
         )}
 
         {printObj?.appointments?.length > 0 && (
@@ -381,7 +397,7 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
               <View style={printstyles.tableRow}>
                 <View style={[printstyles.tableCell_2, printstyles.tableBorder]}>
                   <Text style={printstyles.subtitle2}>Appt. Id</Text>
-                  <Text style={printstyles.titleArabic1}>الكود</Text>
+                  <Text style={printstyles.titleArabic1}>رقم الموعد</Text>
                 </View>
                 <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
                   <Text style={printstyles.subtitle2}>Dr. Name</Text>
@@ -514,33 +530,3 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
 ServiceOrderApprovedPrint.propTypes = {
   printObj: PropTypes.object.isRequired,
 };
-
-Font.register({
-  family: 'Abel',
-  src: pdfAbelFont,
-});
-
-// Register Font
-Font.register({
-  family: 'Tajawal',
-  src: pdfTajawalMediumFont,
-});
-//  useEffect(() => {
-//     var main_qty = parseFloat(printObj?.quantity);
-//     var totalValue = parseFloat(printObj?.grand_total);
-//     var t_consumed_qty = 0;
-//     var t_remaining_qty = 0; // paid + receipt
-//     printObj?.bill_services?.forEach((i) => {
-//       t_consumed_qty += Number(i?.consume_quantity) || 0;
-//       t_remaining_qty += Number(i?.quantity) - Number(i?.consume_quantity) || 0;
-//       i?.services?.length > 0 &&
-//         i?.services?.forEach((j) => {
-//           t_consumed_qty += Number(j?.consume_quantity) || 0;
-//           t_remaining_qty += Number(j?.quantity) - Number(j?.consume_quantity) || 0;
-//         });
-//     });
-
-//     var singleItemValue = totalValue / main_qty;
-//     // setTotalConsumed(singleItemValue * t_consumed_qty);
-//     setTotalOutStanding(singleItemValue * t_remaining_qty);
-//   }, [printObj]);

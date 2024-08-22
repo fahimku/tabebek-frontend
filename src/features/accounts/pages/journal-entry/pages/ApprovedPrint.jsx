@@ -233,7 +233,7 @@ export default function ApprovedPrint({ invoice, userName }) {
             <View style={styles.tableRow}>
               <View style={[styles.tableCell_3, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>Account</Text>
-                <Text style={styles.titleArabic1}>الكود</Text>
+                <Text style={styles.titleArabic1}>الرمز</Text>
               </View>
               <View style={[styles.tableCell_3, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>Description</Text>

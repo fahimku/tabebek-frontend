@@ -1,7 +1,6 @@
-import PropTypes from 'prop-types';
-import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
+import { Page, View, Text, Image, Document, StyleSheet } from '@react-pdf/renderer';
+import moment from 'moment';
 import { currencyFormate, getDateFormate, getToday } from 'src/constants/helper';
-import { pdfAbelFont, pdfTajawalMediumFont } from 'src/fonts/fonts';
 import { fNumber } from 'src/utils/formatNumber';
 // utils
 
@@ -15,7 +14,7 @@ const styles = StyleSheet.create({
   mtb3: { marginBottom: 2, marginTop: 2 },
   headEng: {
     color: '#354058',
-    fontSize: 20,
+    fontSize: 16,
     fontWeight: 700,
   },
   headArabic: {
@@ -42,7 +41,7 @@ const styles = StyleSheet.create({
   subTitle: {
     color: '#354058',
     fontSize: 10,
-    fontFamily: 'Abel',
+    fontFamily: 'IBM Plex Sans Arabic',
   },
   lowerTitle: {
     color: '#354058',
@@ -77,10 +76,10 @@ const styles = StyleSheet.create({
   page: {
     paddingTop: 20,
     paddingBottom: 30,
-    paddingHorizontal: 25,
+    paddingHorizontal: 10,
     fontSize: 9,
     lineHeight: 1.6,
-    fontFamily: 'Tajawal',
+    fontFamily: 'IBM Plex Sans Arabic',
     backgroundColor: '#fff',
     textTransform: 'capitalize',
   },
@@ -163,7 +162,7 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function CashPrint({ invoice }) {
+export default function CashPrint({ invoice, printedName }) {
   // console.log(invoice);
   const buInfo = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
   const aptInfo = JSON.parse(invoice?.invoice_information?.appointment_info || null);
@@ -178,12 +177,11 @@ export default function CashPrint({ invoice }) {
           </View>
           <Image source={invoice?.business_unit_image} style={{ height: 70 }} alt="sdfsdg" />
         </View>
-        <View style={[styles.gridContainer, { marginTop: -45 }]}>
+        <View style={[styles.gridContainer, { marginTop: -30 }]}>
           <View style={styles.col3}>
-            <Text style={[styles.titleEng, { marginTop: -5 }]}>Patient Details:</Text>
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Patient Name / <Text style={styles.titleArabic1}>الاسم </Text>
+                Patient Name / <Text style={styles.titleArabic1}>اسم المريض </Text>
               </Text>
               <Text
                 style={styles.titleArabic1}
@@ -220,7 +218,7 @@ export default function CashPrint({ invoice }) {
               <Text style={styles.titleArabic1}>{`${aptInfo?.visit_id || '-'}`}</Text>
             </View>
           </View>
-          <View style={[styles.col3, { marginTop: 20 }]}>
+          <View style={styles.col3}>
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
                 Invoice No. / <Text style={styles.titleArabic1}>رقم الفاتورة</Text>
@@ -236,38 +234,57 @@ export default function CashPrint({ invoice }) {
                 {getDateFormate(new Date(invoice?.create_date || getToday())) || '-'}
               </Text>
             </View>
-
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Specialist / Doctor Name / <Text style={styles.titleArabic1}>اسم الأخصائي / الدكتور</Text>
+                Created By / <Text style={styles.titleArabic1}>أنشأه</Text>
               </Text>
-              <Text style={styles.titleArabic1}>{`${invoice?.invoice_information?.practitioner_info || '-'}`}</Text>
+              <Text style={styles.titleArabic1}>{invoice?.invoice_information?.created_by || '-'}</Text>
             </View>
           </View>
-          <View style={[{ marginTop: 20 }]}>
+          <View style={styles.col3}>
             <Text style={styles.titleEng}>{buInfo?.name}</Text>
             <Text style={styles.titleArabic1}>{`${buInfo?.address}` || '-'}</Text>
             <Text style={styles.titleEng1}>Vat Registration No.</Text>
             <Text style={styles.titleArabic1}>رقم تسجيل ضريبة القيمة المضافة</Text>
             <Text style={styles.titleArabic1}>{`${buInfo?.tax_number}` || '-'}</Text>
-            <View style={[{ marginTop: 20 }]}>
+            <View style={[{ marginTop: 5 }]}>
               <Text style={styles.titleEng}>
-                Total due. / <Text style={styles.titleArabic1}>المبلغ اﻻﺟﻤﺎﻟﻲ اﻟﻤﺴﺘﺤﻖ </Text>
+                Total due. / <Text style={styles.titleArabic1}>المبلغ اﻟﻤﺴﺘﺤﻖ </Text>
               </Text>
-
-              <Text style={[styles.headEng, { marginTop: 2 }]}>
-                SAR. {invoice?.cash_invoice_information?.pending_amount}
-              </Text>
+              <Text style={styles.headEng}>SAR. {invoice?.cash_invoice_information?.pending_amount}</Text>
             </View>
           </View>
         </View>
+        {invoice?.practitioners?.map((docItem) => {
+          return (
+            <View style={[styles.gridContainer, { marginTop: 5, marginBottom: 5 }]}>
+              <View style={styles.col3}>
+                <View style={styles.mtb3}>
+                  <Text style={styles.titleEng1}>
+                    Practitioner / <Text style={styles.titleArabic1}>اسم الأخصائي / الدكتور </Text>
+                  </Text>
+                  <Text style={styles.titleArabic1}>{docItem?.staff_information?.name || ''}</Text>
+                </View>
+              </View>
+              <View style={styles.col3}>
+                <View style={styles.mtb3}>
+                  <Text style={styles.titleEng1}>
+                    Speciality / <Text style={styles.titleArabic1}>التخصص </Text>
+                  </Text>
+                  <Text style={styles.titleArabic1}>{docItem?.speciality_information?.name || ''}</Text>
+                </View>
+              </View>
+              <View style={styles.col3} />
+            </View>
+          );
+        })}
 
         <View style={styles.table}>
           <View style={styles.tableHeader}>
             <View style={styles.tableRow}>
               <View style={[styles.tableCell_3, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>Code</Text>
-                <Text style={styles.titleArabic1}>الكود</Text>
+                <Text style={styles.titleArabic1}>الرمز</Text>
               </View>
               <View style={[styles.tableCell_5, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>Desc.</Text>
@@ -294,7 +311,7 @@ export default function CashPrint({ invoice }) {
                 <>
                   <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
                     <Text style={styles.subtitle2}>VAT(%)</Text>
-                    <Text style={styles.titleArabic1}> ض ق م النسبة</Text>
+                    <Text style={styles.titleArabic1}>نسبة ض ق م</Text>
                   </View>
                   <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
                     <Text style={styles.subtitle2}>VAT(Amt)</Text>
@@ -386,10 +403,6 @@ export default function CashPrint({ invoice }) {
         <View style={[styles.tableRow1, styles.noBorder]}>
           <View style={styles.tableCell_4}>
             <Image source={invoice?.cash_barcode} style={{ marginBottom: 10 }} />
-            <View style={[styles.mtb3, { marginLeft: 9 }]}>
-              <Text style={styles.titleEng1}>Invoice Created by:</Text>
-              <Text style={styles.titleArabic1}>{`${invoice?.invoice_information?.created_by || '-'}`}</Text>
-            </View>
           </View>
           {/* inv Calc */}
           <View style={styles.tableCell_5}>
@@ -595,7 +608,22 @@ export default function CashPrint({ invoice }) {
           </View>
         </View>
 
-        {/* <View style={[styles.gridContainer, { marginTop: 5 }]}>
+        {/* page numbering */}
+        <Text style={styles.createdBy} fixed>
+          {`Printed by: | ${printedName || ''} ${moment().format('lll')}`}
+        </Text>
+        <Text
+          style={styles.pageNumber}
+          render={({ pageNumber, totalPages }) => `Page ${pageNumber || ''} of ${totalPages || ''}`}
+          fixed
+        />
+      </Page>
+    </Document>
+  );
+}
+
+{
+  /* <View style={[styles.gridContainer, { marginTop: 5 }]}>
           <View>
             {invoice?.receipt_info?.length !== 0 && <Text style={[styles.titleEng]}>Payment Details:</Text>}
             {invoice?.receipt_info?.slice(0, 2)?.map((receiptInfo) => {
@@ -650,56 +678,5 @@ export default function CashPrint({ invoice }) {
               );
             })}
           </View>
-        </View> */}
-
-        {/* <View style={[styles.gridContainer, { marginTop: 5 }]}>
-          <View>
-          
-          </View>
-        </View> */}
-
-        {/* page numbering */}
-        <Text
-          style={styles.pageNumber}
-          render={({ pageNumber, totalPages }) => `Page ${pageNumber || ''} of ${totalPages || ''}`}
-          fixed
-        />
-      </Page>
-    </Document>
-  );
-}
-
-CashPrint.propTypes = {
-  invoice: PropTypes.object.isRequired,
-};
-
-Font.register({
-  family: 'Abel',
-  src: pdfAbelFont,
-});
-
-// Register Font
-Font.register({
-  family: 'Tajawal',
-  src: pdfTajawalMediumFont,
-});
-{
-  /* <Image source={invoice?.barcode} style={{ height: 100 }} /> */
-}
-
-{
-  /* <View
-          style={[
-            styles.tableCell_5,
-            {
-              borderBottom: '1px solid #DFE3E8',
-              paddingBottom: 5,
-            },
-          ]}
-        >
-          <Text style={styles.titleEng1}>
-            <Text style={styles.subTitle}>Invoice Created By: </Text>
-            {invoice?.created_by}
-          </Text>
         </View> */
 }

@@ -2,8 +2,7 @@ import { createSlice } from '@reduxjs/toolkit';
 import { invoiceCreditServicesCalc } from '../credit-service-order-detail/utils';
 import { toast } from 'react-toastify';
 import { getFixedAmount } from 'src/constants/helper';
-import { cashApproveItemsCalc, cashItemsCalculation } from 'src/utils/billingCalculations';
-import { map } from 'jquery';
+import { cashApproveItemsCalc } from 'src/utils/billingCalculations';
 import { addOrReplace } from 'src/utils/removeDuplicateValue';
 
 const staffObj = {
@@ -32,8 +31,12 @@ const CreditServiceOrderSlice = createSlice({
     practitionerList: [staffObj],
     multiPractitionerList: [staffObjMulti],
     creditSOLogsArr: [],
+    soCreditLoading: false,
   },
   reducers: {
+    setSOCreditLoading: (state, { payload }) => {
+      state.soCreditLoading = payload;
+    },
     handleCreditMultiPractitioners: (state, { payload }) => {
       if (payload?.check === 'STAFF_ID') {
         state.multiPractitionerList[payload?.index].staff_id = payload?.staff_id || null;
@@ -77,7 +80,6 @@ const CreditServiceOrderSlice = createSlice({
         state.multiPractitionerList = payload;
       }
     },
-
     handleSOCreditMultiDocSelectedItems: (state, { payload }) => {
       if (payload?.check === 'addService') {
         var arr = [...state.multiPractitionerSrAndPkgList];
@@ -95,6 +97,7 @@ const CreditServiceOrderSlice = createSlice({
             staff_id: payload.docId,
             actual_quantity: 1,
             appt_qty: 0,
+            bill_type: '%',
             type: 'Service',
           });
         }
@@ -109,7 +112,7 @@ const CreditServiceOrderSlice = createSlice({
         } else {
           var serviceArr = [];
           payload?.packageServices?.map((si) => {
-            serviceArr.push({ ...si, actual_quantity: si?.quantity, appt_qty: 0 });
+            serviceArr.push({ ...si, actual_quantity: si?.quantity, appt_qty: 0, bill_type: '%' });
           });
           arr.push({
             ...payload?.item,
@@ -266,8 +269,7 @@ const CreditServiceOrderSlice = createSlice({
         );
         state.footerTotalObj = footerObj;
         state.multiPractitionerList[payload.docIndex].srAndPkgList = newArr;
-      }
-      if (payload?.check === 'remove') {
+      } else if (payload?.check === 'remove') {
         var arr = [...state.multiPractitionerSrAndPkgList];
 
         let index = arr.findIndex((v) => v.staff_id === payload?.docId && v.id === payload?.itemId);
@@ -291,7 +293,6 @@ const CreditServiceOrderSlice = createSlice({
         console.log('something went wrong.');
       }
     },
-
     handleCreditPractitioners: (state, { payload }) => {
       if (payload?.check === 'STAFF_ID') {
         state.practitionerList[payload?.index].staff_id = payload?.staff_id || null;
@@ -310,7 +311,6 @@ const CreditServiceOrderSlice = createSlice({
         state.practitionerList = payload.value;
       }
     },
-
     handleCreditSOSelectedItems: (state, { payload }) => {
       const logArr = [...state.creditSOLogsArr];
 
@@ -509,15 +509,7 @@ const CreditServiceOrderSlice = createSlice({
   extraReducers: {
     ['CreditServiceOrder/GetCreditSingleServiceOrder/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        const newObj = data?.data;
-        if (state.singleCreditSOObj?.status === 'Amend') {
-          state.singleCreditSOObj = {
-            ...newObj,
-            status: 'Amend',
-          };
-        } else {
-          state.singleCreditSOObj = newObj;
-        }
+        state.singleCreditSOObj = data?.data;
       }
     },
     ['CreditServiceOrder/GetSOCreditServices/fulfilled']: (state, { payload: { data, status } }) => {
@@ -525,7 +517,7 @@ const CreditServiceOrderSlice = createSlice({
         state.soCreditServices = data;
       }
     },
-    ['CreditServiceOrder/CreateServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {
+    ['CreditServiceOrder/CreateCreditServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
@@ -548,6 +540,7 @@ export const {
   handleCreditSOSelectedItems,
   handleCreditPractitioners,
   handleCreditMultiPractitioners,
+  setSOCreditLoading,
   handleCreditMultiDocServices,
   handleCreditSOReset,
 } = CreditServiceOrderSlice.actions;

@@ -226,12 +226,9 @@ export const invoiceCreditServicesCalc = (arr, c_id, coinsurancePatientShare, co
           before_vat: pkgBeforeVat,
           services: pkgServices,
         };
-        console.log('packF');
       }
       newArr.push(servicePkgObj);
     });
-
-  console.log({ newArr });
 
   return {
     newArr,

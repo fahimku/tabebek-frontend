@@ -243,7 +243,7 @@ export default function PrintApt({ invoice, printedName }) {
               </View>
               <View style={styles.mtb3}>
                 <Text style={styles.titleEng1}>
-                  Speciality / <Text style={styles.titleArabic1}>تخصص </Text>
+                  Speciality / <Text style={styles.titleArabic1}>التخصص </Text>
                 </Text>
                 <Text style={styles.titleArabic1}>{invoice?.speciality_information?.speciality_name || '-'}</Text>
               </View>
@@ -329,7 +329,7 @@ export default function PrintApt({ invoice, printedName }) {
                     <View style={styles.tableRow}>
                       <View style={[styles.tableCell_3, styles.tableBorder]}>
                         <Text style={styles.subtitle2}>Code</Text>
-                        <Text style={styles.titleArabic1}>الكود</Text>
+                        <Text style={styles.titleArabic1}>الرمز</Text>
                       </View>
                       <View style={[styles.tableCell_5, styles.tableBorder]}>
                         <Text style={styles.subtitle2}>Desc.</Text>
@@ -354,7 +354,7 @@ export default function PrintApt({ invoice, printedName }) {
                       </View>
                       <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
                         <Text style={styles.subtitle2}>VAT(%)</Text>
-                        <Text style={styles.titleArabic1}> ض ق م النسبة</Text>
+                        <Text style={styles.titleArabic1}>نسبة ض ق م</Text>
                       </View>
                       <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
                         <Text style={styles.subtitle2}>VAT(Amt)</Text>

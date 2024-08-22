@@ -306,7 +306,7 @@ export default function CashDraft({ invoice }) {
             <View style={printstyles.tableRow}>
               <View style={[printstyles.tableCell_3, printstyles.tableBorder]}>
                 <Text style={printstyles.subtitle2}>Code</Text>
-                <Text style={printstyles.titleArabic1}>الكود</Text>
+                <Text style={printstyles.titleArabic1}>الرمز</Text>
               </View>
               <View style={[printstyles.tableCell_5, printstyles.tableBorder]}>
                 <Text style={printstyles.subtitle2}>Description</Text>
@@ -333,7 +333,7 @@ export default function CashDraft({ invoice }) {
                 <>
                   <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
                     <Text style={printstyles.subtitle2}>VAT(%)</Text>
-                    <Text style={printstyles.titleArabic1}> ض ق م النسبة</Text>
+                    <Text style={printstyles.titleArabic1}>نسبة ض ق م</Text>
                   </View>
                   <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
                     <Text style={printstyles.subtitle2}>VAT(Amt)</Text>

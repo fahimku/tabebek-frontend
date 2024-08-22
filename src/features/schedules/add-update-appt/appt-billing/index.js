@@ -122,7 +122,7 @@ const ApptBilling = ({ watch }) => {
               text={t('add_item')}
               variant="contained"
               type="button"
-              width="7rem"
+              // width="7rem"
               height="2.3rem"
               startIcon={<AddIcon />}
               onClick={() => handleAddserviceBtn()}

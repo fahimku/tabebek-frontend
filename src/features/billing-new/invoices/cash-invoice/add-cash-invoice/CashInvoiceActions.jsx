@@ -17,7 +17,7 @@ const CashInvoiceActions = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const { SOInvData } = useSelector((state) => state.CashInvoiceSlice);
-  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { approve_invoice, draft_invoice, invoice_print, billing_draft_payment, invoice_credit_note } =
     roleHasPermissionList;
 
@@ -145,7 +145,7 @@ const CashInvoiceActions = () => {
                 onPrintOpen={() => {
                   setOpenPrint(false);
                 }}
-                child={<CashPrint invoice={printAbleInvoice} />}
+                child={<CashPrint invoice={printAbleInvoice} printedName={userData?.name} />}
               />
             )}
           </>

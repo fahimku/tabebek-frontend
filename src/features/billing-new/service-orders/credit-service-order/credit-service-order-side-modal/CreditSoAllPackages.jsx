@@ -103,8 +103,8 @@ const CreditSoAllPackages = ({ mainArrIndex }) => {
             handleCreditSOSelectedItems({
               check: 'calc',
               c_id: soPatient?.patient_id?.country_id,
-              coInsPatientShare: soPatient?.patient_share,
-              coInsMax: soPatient?.maximum_payable,
+              coInsPatientShare: selectedPatientCredit?.patient_share,
+              coInsMax: selectedPatientCredit?.maximum_payable,
             })
           );
         }
