@@ -281,7 +281,7 @@ export default function PerformaInsurancePrint({ invoice }) {
             <View style={styles.tableRow}>
               <View style={[styles.tableCell_6, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>Code</Text>
-                <Text style={styles.titleArabic1}>الكود</Text>
+                <Text style={styles.titleArabic1}>الرمز</Text>
               </View>
               <View style={[styles.tableCell_5, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>Description</Text>
@@ -310,7 +310,7 @@ export default function PerformaInsurancePrint({ invoice }) {
               </View>
               <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>VAT(%)</Text>
-                <Text style={styles.titleArabic1}> ض ق م النسبة</Text>
+                <Text style={styles.titleArabic1}>نسبة ض ق م</Text>
               </View>
               <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>VAT(Amt)</Text>

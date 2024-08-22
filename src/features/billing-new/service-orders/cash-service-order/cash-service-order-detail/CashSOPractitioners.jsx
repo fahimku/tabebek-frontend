@@ -105,7 +105,7 @@ const CashStaff = ({ row, index }) => {
         isRequired={true}
         disableClearable={true}
         list={soStaffList || []}
-        disabled={viewOnly}
+        disabled={viewOnly || id}
         isOptionEqualToValue={(option, value) => option?.id === value?.id}
         getOptionLabel={(option) => option?.name || ''}
         inputValue={staffSearch || ''}

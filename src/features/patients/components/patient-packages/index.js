@@ -3,7 +3,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
-import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { getDateFormate, getToday } from 'src/constants/helper';
 import DropDown from 'src/components/ui/DropDown';
@@ -22,6 +21,7 @@ import { useParams } from 'react-router-dom';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import { pWrapper } from '../AddUpdatePatient';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const PatientPackages = () => {
   const dispatch = useDispatch();
@@ -34,14 +34,14 @@ const PatientPackages = () => {
       order_number: '',
       staff_id: '',
       patient_id: '',
-      start_date: getToday(),
-      end_date: getToday(),
+      start_date: '',
+      end_date: '',
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { reportBUList, packageAssignmentList } = useSelector((state) => state.ReportsSlice);
-  console.log({ packageAssignmentList });
+  // console.log({ packageAssignmentList });
 
   const [show, setShow] = useState(false);
   const [doctors, setDoctors] = useState([]);
@@ -56,8 +56,8 @@ const PatientPackages = () => {
     start_point: 0,
     limit: rowsPerPage,
     patient_id: id,
-    start_date: getDateFormate(watch('start_date')),
-    end_date: getDateFormate(watch('end_date')),
+    start_date: getDateFormate(watch('start_date')) || '',
+    end_date: getDateFormate(watch('end_date')) || '',
   };
 
   const fetchList = () => {
@@ -66,8 +66,8 @@ const PatientPackages = () => {
     body.business_unit_id = watch('business_unit_id').id || '';
     body.patient_id = id;
     body.staff_id = watch('staff_id').id || '';
-    body.start_date = getDateFormate(watch('start_date'));
-    body.end_date = getDateFormate(watch('end_date'));
+    body.start_date = getDateFormate(watch('start_date')) || '';
+    body.end_date = getDateFormate(watch('end_date')) || '';
     body.order_number = watch('order_number') || '';
 
     dispatch(GetPackageAssignment(body))
@@ -256,14 +256,7 @@ const PatientPackages = () => {
   };
 
   const filters = (
-    <Grid
-      container
-      spacing={2}
-      marginTop
-      component="form"
-      noValidate
-      onSubmit={handleSubmit((data) => handleFilters(data))}
-    >
+    <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit((data) => handleFilters(data))}>
       <Grid item xs={12} md={3}>
         <Autocomplete
           sx={insuranceStyle}
@@ -298,28 +291,21 @@ const PatientPackages = () => {
           }}
         />
       </Grid>
-      <Grid item xs={6} md={3}>
-        <MuiDatePicker
-          name="start_date"
-          label={t('Start date')}
-          maxDate={watch('end_date')}
-          inputFormat="dd-MM-yyyy"
-          control={control}
-          rules={{
-            required: false,
-          }}
+      <Grid item xs={12} md={3}>
+        <CustomDatePicker
+          label={t('start_date')}
+          selected={watch('start_date')}
+          // maxDate={searchApptFilterObj?.end_date}
+          onChange={(date) => setValue('start_date', date)}
         />
       </Grid>
-      <Grid item xs={6} md={3}>
-        <MuiDatePicker
-          name="end_date"
-          label={t('End Date')}
-          minDate={watch('start_date')}
-          inputFormat="dd-MM-yyyy"
-          control={control}
-          rules={{
-            required: false,
-          }}
+
+      <Grid item xs={12} md={3}>
+        <CustomDatePicker
+          label={t('end_date')}
+          selected={watch('end_date')}
+          // minDate={searchApptFilterObj?.start_date}
+          onChange={(date) => setValue('end_date', date)}
         />
       </Grid>
       <Grid item xs={12} md={2}>
@@ -331,22 +317,30 @@ const PatientPackages = () => {
   return (
     <>
       <Box sx={pWrapper}>
-        <TitleWrapper>
-          <HeadTitle></HeadTitle>
-          <Wrapper>
-            <IconButton onClick={(event) => setShow(event.currentTarget)}>
-              <MoreVertIcon />
-            </IconButton>
-          </Wrapper>
-        </TitleWrapper>
-        <PatientPackagesTable
-          tableData={packageAssignmentList?.data}
-          filters={filters}
-          loading={loading}
-          totalRows={totalRows}
-          handlePerRowsChange={handlePerRowsChange}
-          handlePageChange={handlePageChange}
-        />
+        <Grid container spacing={2}>
+          <Grid item xs={12}>
+            <TitleWrapper>
+              <HeadTitle></HeadTitle>
+              <Wrapper>
+                <IconButton onClick={(event) => setShow(event.currentTarget)}>
+                  <MoreVertIcon />
+                </IconButton>
+              </Wrapper>
+            </TitleWrapper>
+          </Grid>
+          <Grid item xs={12}>
+            {filters}
+          </Grid>
+          <Grid item xs={12}>
+            <PatientPackagesTable
+              tableData={packageAssignmentList?.data}
+              loading={loading}
+              totalRows={totalRows}
+              handlePerRowsChange={handlePerRowsChange}
+              handlePageChange={handlePageChange}
+            />
+          </Grid>
+        </Grid>
       </Box>
       {show && (
         <DropDown ddlist={[]} control={show} setcontrol={setShow}>

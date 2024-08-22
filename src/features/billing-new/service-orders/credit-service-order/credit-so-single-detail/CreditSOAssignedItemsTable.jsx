@@ -19,8 +19,11 @@ import MuiSelect from 'src/components/form/MuiSelect';
 
 const InnerPackageServices = ({ selectedItem, isEdit }) => {
   const dispatch = useDispatch();
+  const { state } = useLocation();
+  const viewOnly = state?.isView;
   const { soPatient, selectedItemsList } = useSelector((state) => state.ServiceOrderSlice);
-  const { userData } = useSelector((state) => state.AuthSlice);
+  const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
+  const { service_order_discount } = roleHasPermissionList;
   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
 
   const handleInnerDiscount = (newValue, row, index) => {
@@ -120,6 +123,7 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
       })
     );
   };
+  const IsDisableDisc = !service_order_discount?.add;
 
   const tableColums = [
     {
@@ -551,7 +555,10 @@ const CreditSOAssignedItemsTable = ({ tableData }) => {
       name: 'Citizen VAT Exempt.',
       sortable: false,
       omit: false,
-      selector: (row) => (row?.vat_exemption + row?.ins_credit_vat_exempt)?.toFixed(2) || 0,
+      selector: (row) => {
+        console.log({ row });
+        return (row?.vat_exemption + row?.ins_credit_vat_exempt)?.toFixed(2) || 0;
+      },
     },
     {
       name: 'Net Amt.',

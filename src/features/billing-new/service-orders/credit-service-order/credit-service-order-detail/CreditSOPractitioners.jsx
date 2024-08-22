@@ -93,8 +93,8 @@ const CashStaff = ({ row, index }) => {
         disabled={viewOnly || id}
         isOptionEqualToValue={(option, value) => option?.id === value?.id}
         getOptionLabel={(option) => option?.name || ''}
-        inputValue={staffSearch.name || ''}
-        // onInputChange={(newValue) => setStaffSearch(newValue)}
+        inputValue={staffSearch || ''}
+        onInputChange={(newValue) => setStaffSearch(newValue)}
         value={row?.staff_id}
         changehandler={(newValue) => handleStaffChange(newValue)}
         onOpen={() => handleOpenStaff()}
@@ -145,7 +145,7 @@ const CashSpeciality = ({ row, index }) => {
         label=""
         isRequired={true}
         disableClearable={true}
-        // disabled={viewOnly || id || !row?.staff_id?.id}
+        disabled={viewOnly || id || !row?.staff_id?.id}
         list={row?.spList}
         isOptionEqualToValue={(option, value) => option?.id === value?.id}
         getOptionLabel={(option) => option?.speciality_name || option?.name || ''}

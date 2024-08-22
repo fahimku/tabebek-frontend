@@ -72,7 +72,7 @@ const AddCashInvoiceFooter = ({ control, watch, setValue, handleAdded }) => {
         <Grid item xs={12} md={12} lg={6}>
           <MuiTextField
             name="advance_amount"
-            label={t('advance_amount')}
+            label={t('advance_amt')}
             inputValue={fNumber(watch('advance_amount'))}
             disabled={true}
             control={control}
@@ -84,7 +84,7 @@ const AddCashInvoiceFooter = ({ control, watch, setValue, handleAdded }) => {
         <Grid item xs={12} md={12} lg={6}>
           <MuiTextField
             name="receipt_amount"
-            label={t('receipt_amount')}
+            label={t('receipt_amt')}
             type="number"
             disabled={viewOnly}
             changehandler={(newValue) => handleReceiptAmt(newValue)}

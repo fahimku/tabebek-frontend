@@ -12,7 +12,7 @@ import { fNumber } from 'src/utils/formatNumber';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 
-const PatientPackagesTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+const PatientPackagesTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const [open, setOpen] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
 
@@ -265,7 +265,7 @@ const PatientPackagesTable = ({ tableData, filters, loading, totalRows, handlePe
   return (
     <>
       <DataTable
-        title={filters}
+        title=""
         columns={visibleColumns}
         data={tableData}
         pagination

@@ -309,7 +309,7 @@ const CashSOMultiPractitioners = ({ handleSOView }) => {
               text="Add Practitioner"
               variant="text"
               type="button"
-              width="9rem"
+              width="10rem"
               height="2.3rem"
               startIcon={<AddIcon />}
               onClick={() => handleAddStaff()}
