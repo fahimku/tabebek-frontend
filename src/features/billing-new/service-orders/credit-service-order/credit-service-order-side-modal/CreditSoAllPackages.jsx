@@ -12,16 +12,11 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { GetClassification } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import MuiTextField from 'src/components/form/MuiTextField';
-import {
-  ApptPackages,
-  SingleBillingPackageServices,
-} from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import { handleServiceOrderStatus } from 'src/features/billing-new/service-orders/config/ServiceOrderSlice';
-// import { BranchCreditPackages, branchInsurancePackagesServices } from '../../../config/CreditServiceOrderApi';
 import { BranchCreditPackages, branchInsurancePackagesServices } from '../config/CreditServiceOrderApi';
 import { handleCreditSOSelectedItems } from '../config/CreditServiceOrderSlice';
 
-const CreditSoAllPackages = ({ mainArrIndex }) => {
+const CreditSoAllPackages = ({ doctorList, mainArrIndex }) => {
   const dispatch = useDispatch();
   const { soPatient } = useSelector((state) => state?.ServiceOrderSlice);
 
@@ -34,10 +29,9 @@ const CreditSoAllPackages = ({ mainArrIndex }) => {
     },
   });
   const { billAllPackagesList } = useSelector((state) => state.AppointmentSlice);
-  const { practitionerList } = useSelector((state) => state.CreditServiceOrderSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
-  // console.log(billAllPackagesList);
+  // console.log({ selectedPatientCredit });
 
   const [list, setList] = useState([]);
   const [Classff, setClassff] = useState([]);
@@ -91,11 +85,9 @@ const CreditSoAllPackages = ({ mainArrIndex }) => {
             handleCreditSOSelectedItems({
               check: 'addPackage',
               item,
-              docId:
-                practitionerList &&
-                practitionerList.length > 0 &&
-                practitionerList.map((item) => item?.staff_id?.id).toString(),
+              docId: doctorList && doctorList.length > 0 && doctorList.map((item) => item?.staff_id?.id).toString(),
               packageServices: data?.data,
+              bill_type: 'Credit',
             })
           );
 

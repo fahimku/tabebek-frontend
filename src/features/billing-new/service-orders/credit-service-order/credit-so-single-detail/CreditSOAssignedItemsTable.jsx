@@ -21,7 +21,9 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
   const dispatch = useDispatch();
   const { state } = useLocation();
   const viewOnly = state?.isView;
-  const { soPatient, selectedItemsList } = useSelector((state) => state.ServiceOrderSlice);
+  const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
+  const { creditSelectedItems } = useSelector((state) => state.CreditServiceOrderSlice);
+  const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { service_order_discount } = roleHasPermissionList;
   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
@@ -33,7 +35,7 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
 
     if (newValue > totalDisc) toast.warn(`Maximum discount limit on this Item is ${totalDisc}%.`);
     else {
-      // var findone = selectedItemsList?.findIndex((i) => i?.id === selectedItem?.id);
+      var findone = creditSelectedItems?.findIndex((i) => i?.id === selectedItem?.id);
       dispatch(handleServiceOrderStatus(true));
 
       dispatch(
@@ -42,6 +44,7 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
           newValue: newValue,
           index,
           itemId: selectedItem?.id,
+          pkgIndex: findone,
         })
       );
 
@@ -49,8 +52,8 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
         handleCreditSOSelectedItems({
           check: 'calc',
           c_id: soPatient?.patient_id?.country_id,
-          coInsPatientShare: soPatient?.patient_share,
-          coInsMax: soPatient?.maximum_payable,
+          coInsPatientShare: selectedPatientCredit?.patient_share,
+          coInsMax: selectedPatientCredit?.maximum_payable,
         })
       );
     }
@@ -68,7 +71,7 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
     if (parseFloat(newValue) > totalDiscAmt)
       toast.warn(`Maximum discount Amount limit on this Item is ${totalDiscAmt}.`);
     else {
-      // var findone = selectedItemsList?.findIndex((i) => i?.id === selectedItem?.id);
+      var findone = creditSelectedItems?.findIndex((i) => i?.id === selectedItem?.id);
       dispatch(handleServiceOrderStatus(true));
       dispatch(
         handleCreditSOSelectedItems({
@@ -76,6 +79,7 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
           newValue: parseFloat(newValue),
           index,
           itemId: selectedItem?.id,
+          pkgIndex: findone,
         })
       );
 
@@ -83,8 +87,8 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
         handleCreditSOSelectedItems({
           check: 'calc',
           c_id: soPatient?.patient_id?.country_id,
-          coInsPatientShare: soPatient?.patient_share,
-          coInsMax: soPatient?.maximum_payable,
+          coInsPatientShare: selectedPatientCredit?.patient_share,
+          coInsMax: selectedPatientCredit?.maximum_payable,
         })
       );
     }
@@ -92,10 +96,10 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
 
   const handleDiscountWithType = (newValue, row, index) => {
     if (row?.discount_type === '%') {
-      console.log('%');
+      // console.log('%');
       handleInnerDiscount(newValue, row, index);
     } else if (row?.discount_type === 'AMT') {
-      console.log('AMT');
+      // console.log('AMT');
       handleInnerDiscountAmt(newValue, row, index);
     } else {
       console.log('Something went wrong.');
@@ -103,14 +107,16 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
   };
 
   const handleInnerDiscType = (newValue, index) => {
+    var findone = creditSelectedItems?.findIndex((i) => i?.id === selectedItem?.id);
+    console.log({ findone });
     dispatch(handleServiceOrderStatus(true));
 
     dispatch(
       handleCreditSOSelectedItems({
         check: 'innerDiscType',
-        newValue: parseFloat(newValue),
+        newValue: newValue,
         index,
-        itemId: selectedItem?.id,
+        pkgIndex: findone,
       })
     );
 
@@ -118,8 +124,8 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
       handleCreditSOSelectedItems({
         check: 'calc',
         c_id: soPatient?.patient_id?.country_id,
-        coInsPatientShare: soPatient?.patient_share,
-        coInsMax: soPatient?.maximum_payable,
+        coInsPatientShare: selectedPatientCredit?.patient_share,
+        coInsMax: selectedPatientCredit?.maximum_payable,
       })
     );
   };
@@ -129,13 +135,11 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
     {
       name: 'Code',
       sortable: false,
-      grow: '0',
       selector: (row) => `SER - ${row?.code}` || '',
     },
     {
       name: 'Desc.',
       sortable: false,
-      grow: '3',
       selector: (row) => row?.english_description || '',
     },
     {
@@ -346,10 +350,10 @@ const CreditSOAssignedItemsTable = ({ tableData }) => {
 
   const handleDiscountWithType = (newValue, row, index) => {
     if (row?.discount_type === '%') {
-      console.log('%');
+      // console.log('%');
       handleDiscount(newValue, row, index);
     } else if (row?.discount_type === 'AMT') {
-      console.log('AMT');
+      // console.log('AMT');
       handleDiscAmount(newValue, row, index);
     } else {
       console.log('Something went wrong.');
@@ -424,6 +428,11 @@ const CreditSOAssignedItemsTable = ({ tableData }) => {
       omit: false,
       cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || '',
+    },
+    {
+      name: 'Bill Type',
+      sortable: false,
+      selector: (row) => row?.bill_type || '',
     },
     {
       name: 'Price',

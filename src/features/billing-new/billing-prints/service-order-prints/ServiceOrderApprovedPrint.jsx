@@ -55,7 +55,7 @@ const singleTablePrintCell = (item) => {
         <View style={[printstyles.tableCell_2, printstyles.tableBorder, { backgroundColor: iCodeColor }]}>
           <Text style={printstyles.titleArabic1}>{`${iCodeStr} - ${item?.code}`}</Text>
         </View>
-        <View style={[printstyles.tableCell_5, printstyles.tableBorder]}>
+        <View style={[printstyles.tableCell_3, printstyles.tableBorder]}>
           <Text style={printstyles.titleArabic1}>{item?.english_description || '-'}</Text>
         </View>
         <View style={[printstyles.tableCell_6, printstyles.alignCenter, printstyles.tableBorder]}>
@@ -79,7 +79,7 @@ const singleTablePrintCell = (item) => {
         <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
           <Text style={printstyles.titleArabic1}>{handleCQty(item)}</Text>
         </View>
-        <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
+        <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
           <Text style={printstyles.titleArabic1}>{handleRQty(item)}</Text>
         </View>
       </View>
@@ -336,7 +336,7 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
                     <Text style={printstyles.subtitle2}>Code</Text>
                     <Text style={printstyles.titleArabic1}>الرمز</Text>
                   </View>
-                  <View style={[printstyles.tableCell_5, printstyles.tableBorder]}>
+                  <View style={[printstyles.tableCell_3, printstyles.tableBorder]}>
                     <Text style={printstyles.subtitle2}>Desc.</Text>
                     <Text style={printstyles.titleArabic1}> وصف الخدمات</Text>
                   </View>
@@ -370,7 +370,7 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
                     <Text style={printstyles.subtitle2}>Consumed (sess.)</Text>
                     <Text style={printstyles.titleArabic1}>الجلسات المستخدمة</Text>
                   </View>
-                  <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
+                  <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
                     <Text style={printstyles.subtitle2}>Remaining (sess.)</Text>
                     <Text style={printstyles.titleArabic1}> الجلسات المتبقية</Text>
                   </View>

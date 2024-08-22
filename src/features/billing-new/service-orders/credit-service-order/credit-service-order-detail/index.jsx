@@ -7,11 +7,9 @@ import CreditCustomerDetails from './CreditCustomerDetails';
 import { useSelector } from 'react-redux';
 import { AccordionStyle, HeadTitle } from 'src/services/shared/sharedStyle';
 import {
-  handleFetchObj,
   handlePrintObjectServiceOrderView,
   handleServiceOrderStatus,
   handleSOPatient,
-  handleUnallocateAmount,
 } from '../../config/ServiceOrderSlice';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { t } from 'i18next';
@@ -20,7 +18,6 @@ import { toast } from 'react-toastify';
 import { useDispatch } from 'react-redux';
 import { GetApprovedServiceOrderView, GetCreditSingleServiceOrder } from '../config/CreditServiceOrderApi';
 import {
-  handleCreditMultiDocServices,
   handleCreditPractitioners,
   handleCreditSOSelectedItems,
   setSOCreditLoading,
@@ -41,7 +38,6 @@ const CreditServiceOrderMain = () => {
   const { soPatient } = useSelector((state) => state?.ServiceOrderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { approve_service_order } = roleHasPermissionList;
-
   const { control, reset, setValue, watch } = useForm({
     defaultValues: {
       customer_id: '',
@@ -75,6 +71,7 @@ const CreditServiceOrderMain = () => {
           setValue('order_type', '');
           setValue('warehouses_id', '');
           setValue('comment', '');
+          dispatch(PatientCredit(newObj?.patient_id));
 
           dispatch(
             handleSOPatient({
@@ -156,12 +153,12 @@ const CreditServiceOrderMain = () => {
               };
               doctorList.push(obj);
             });
-            // dispatch(
-            //   handlePractitioners({
-            //     check: 'REPLACE_ARR',
-            //     value: doctorList,
-            //   })
-            // );
+            dispatch(
+              handleCreditPractitioners({
+                check: 'REPLACE_ARR',
+                value: doctorList,
+              })
+            );
 
             var fValue = {
               quantity: newObj?.quantity,
@@ -173,13 +170,13 @@ const CreditServiceOrderMain = () => {
               net_amount: newObj?.cash_so_information?.net_amount,
             };
 
-            dispatch(
-              handleSOSelectedItems({
-                check: 'list',
-                newList: newObj?.bill_services,
-                fValue,
-              })
-            );
+            // dispatch(
+            //   handleSOSelectedItems({
+            //     check: 'list',
+            //     newList: newObj?.bill_services,
+            //     fValue,
+            //   })
+            // );
           }
         }
         dispatch(setSOCreditLoading(false));
@@ -421,6 +418,8 @@ const CreditServiceOrderMain = () => {
         }
       });
   };
+
+  // console.log({ state });
 
   useEffect(() => {
     reset();
