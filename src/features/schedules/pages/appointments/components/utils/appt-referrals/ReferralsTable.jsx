@@ -47,7 +47,7 @@ const ReferralsTable = ({
   const [row, setRow] = useState(null);
 
   const { logedinBusinessunitList } = useSelector((s) => s.HeaderSlice);
-  
+
   // const dispatch = useDispatch();
 
   // useEffect(() => {
@@ -103,6 +103,7 @@ const ReferralsTable = ({
   const handleRowSelected = useCallback((state) => {
     setSelectedRows(state.selectedRows);
   }, []);
+  const navigate = useNavigate();
 
   const tableColums = [
     {
@@ -114,16 +115,24 @@ const ReferralsTable = ({
       name: 'Patient',
       sortable: false,
       minWidth: '200px',
-      selector: (row) =>
-        `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}` ||
-        '-',
+      selector: (row) => (
+        <Box className="styledLink" onClick={() => navigate(`view/${row?.id}`)}>
+          {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}` ||
+            '-'}
+        </Box>
+      ),
+
       cell: (row) => (
-        <CustomTableCell
-          value={
-            `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}` ||
-            '-'
-          }
-        />
+        <Box className="styledLink" onClick={() => navigate(`view/${row?.id}`)}>
+          <CustomTableCell
+            value={
+              <Box className="styledLink" onClick={() => navigate(`view/${row?.id}`)}>
+                {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}` ||
+                  '-'}
+              </Box>
+            }
+          />
+        </Box>
       ),
     },
     {
@@ -186,7 +195,14 @@ const ReferralsTable = ({
         </>
       ),
       cell: (row, index) => (
-        <RefrralTableAction setRow={setRow} open={mdlOpen} setOpen={setMdlOpen} index={index} selectedItem={row} />
+        <RefrralTableAction
+          setRow={setRow}
+          fetchList={fetchList}
+          open={mdlOpen}
+          setOpen={setMdlOpen}
+          index={index}
+          selectedItem={row}
+        />
       ),
       allowOverflow: true,
       button: true,

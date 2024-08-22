@@ -18,6 +18,7 @@ const PatientAppointmentAction = ({ row }) => {
   const [menu, setMenu] = useState(null);
 
   const handlePatientApptEdit = () => {
+    console.log('row', row)
     setMenu(null);
     dispatch(setApptModal(true));
     dispatch(handleAptFrom('apptList'));

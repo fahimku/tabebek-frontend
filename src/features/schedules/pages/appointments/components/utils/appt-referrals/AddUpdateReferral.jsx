@@ -23,11 +23,18 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import i18n from 'src/i18n/i18n';
 import { debounceFunc } from 'src/constants/helper';
-import { CalendarReferralPatient, PatientApptSearch } from '../../../config/AppointmentApi';
+import { CalendarReferralPatient, PatientApptSearch, ViewApptReferral } from '../../../config/AppointmentApi';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import GoBack from 'src/components/ui/GoBack';
+import { GetRefrralServiceOrder } from 'src/features/billing-new/service-orders/config/ServiceOrderApi';
+import { handleReferralServicesAndPackagesApt } from '../../../config/AppointmentSlice';
+import { reset } from 'numeral';
 
-const AddUpdateReferral = ({ setShowForm, ReferralList }) => {
+const AddUpdateReferral = () => {
+  const location = useLocation();
+  const pathSegments = location.pathname.split('/');
+  const disabledForView = pathSegments[2] === 'view';
+
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -43,7 +50,6 @@ const AddUpdateReferral = ({ setShowForm, ReferralList }) => {
   });
   const { pathname } = useLocation();
   const { id } = useParams();
-  const aptId = pathname?.split('/')[3];
 
   const { apptReferralObject } = useSelector((state) => state.AppointmentSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
@@ -98,12 +104,10 @@ const AddUpdateReferral = ({ setShowForm, ReferralList }) => {
   };
 
   const handleSubmitForm = () => {
-    if (!watch('business_unit_id')) {
-      return toast.warn('please Select Business Unit.');
+    if (!watch('patient_id') || !watch('business_unit_id') || !watch('appt_id')) {
+      return toast.warn('Please fill all fields.');
     }
-    if (!watch('patient_id')) {
-      return toast.warn('please Select Patient.');
-    }
+
     const packages = [];
     const services =
       apptReferralObject?.referralServicesAndPackages &&
@@ -128,42 +132,64 @@ const AddUpdateReferral = ({ setShowForm, ReferralList }) => {
       services: services,
       packages: packages,
     };
-    dispatch(
-      SendAppointmentReferral(obj)
-      // apptReferralObject.id
-      //   ? UpdateAppointmentReferral({ id: apptReferralObject?.id, ...obj })
-      //   : SendAppointmentReferral(obj)
-    )
+    dispatch(id ? UpdateAppointmentReferral({ id, ...obj }) : SendAppointmentReferral(obj))
       .unwrap()
       .then(({ data }) => {
         if (data.success) {
           navigate('/appointment-referrals');
-          // dispatch(ReferralList(aptId));
-          // dispatch(resetReferral());
-          // setShowForm(false);
         }
       });
   };
 
   useEffect(() => {
     if (id) {
-      handleSpOpen(apptReferralObject.business_unit_id);
-      handleDoctor(apptReferralObject.speciality_id);
+      dispatch(ViewApptReferral(id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data.success) {
+            let apptObj = {
+              speciality: data?.data?.speciality_information?.name || '',
+              doctor_name: data?.data?.from_staff_information?.name || '',
+              business_unit: data?.data?.from_business_unit_information?.name || '',
+              business_unit: data?.data?.from_business_unit_information?.name || '',
+              staff_id: data?.data?.from_staff_information?.id || '',
+              ...data?.data?.parent_appointment_information,
+            };
+
+            handleSpOpen(data?.data?.to_business_unit_information);
+            handleDoctor(data?.data?.speciality_information);
+
+            setValue('business_unit_id', data?.data?.to_business_unit_information || '');
+            setValue('staff_id', data?.data?.to_staff_information || '');
+            setValue('speciality_id', {
+              id: data?.data?.speciality_information?.id || '',
+              speciality_name: data?.data?.speciality_information?.name || '',
+            });
+            setValue('sub_speciality_id', data?.data?.sub_speciality_information || '');
+            setValue('note', data?.data?.note);
+            setValue('appt_id', apptObj);
+            setValue('patient_id', data?.data?.patient_information);
+            // handlePatientSearch();
+            handleAptSearch();
+            // services: services,
+            // packages: packages,
+          }
+        });
     }
   }, []);
 
   const handlePatientSearch = useCallback(
     debounceFunc(() => {
-      if (patientRef.current) {
-        setLoading(true);
-        return dispatch(
-          CalendarReferralPatient({
-            text: patientRef.current,
-          })
-        ).then(() => {
-          setLoading(false);
-        });
-      }
+      // if (patientRef.current) {
+      setLoading(true);
+      return dispatch(
+        CalendarReferralPatient({
+          text: patientRef.current || '',
+        })
+      ).then(() => {
+        setLoading(false);
+      });
+      // }
     }, 1000),
     []
   );
@@ -199,8 +225,7 @@ const AddUpdateReferral = ({ setShowForm, ReferralList }) => {
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/appointment-referrals" />
-          {/* {id ? t('Update Service') : t('Add Service')} */}
-          {t(apptReferralObject?.id ? 'update_referral' : 'add_referral')}
+          {t(id ? (disabledForView ? 'view_referral' : 'update_referral') : 'add_referral')}
         </HeadTitle>
       </TitleWrapper>
       <Box sx={boxWrapper}>
@@ -210,12 +235,22 @@ const AddUpdateReferral = ({ setShowForm, ReferralList }) => {
               size="small"
               ref={patientRef}
               id="patient_id"
+              disableClearable
+              disabled={disabledForView}
               options={apptReferralObject?.patientList || []}
               getOptionLabel={(option) => pName(option) || ''}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
               value={watch('patient_id') || ''}
               onChange={(_, value) => {
                 setValue('patient_id', value);
+                setValue('appt_id', '');
+                setValue('business_unit_id', '');
+                setValue('note', '');
+                setValue('speciality_id', '');
+                setValue('sub_speciality_id', '');
+                setValue('staff_id', '');
+                dispatch(handleReferralServicesAndPackagesApt({ check: 'empty' }));
+
                 handleAptSearch(true);
               }}
               inputValue={patientName}
@@ -239,7 +274,7 @@ const AddUpdateReferral = ({ setShowForm, ReferralList }) => {
                     variant="outlined"
                     size="small"
                     focused
-                    label="Patient"
+                    label={`${t('patient')}*`}
                     placeholder="Search patient by name/ MRN/ Phone/ ID"
                   />
                 );
@@ -250,8 +285,8 @@ const AddUpdateReferral = ({ setShowForm, ReferralList }) => {
             <MuiAutoComplete
               innerRef={aptSearchRef}
               name="appt_id"
-              disabled={!watch('patient_id')}
-              label={t('Select Appointment')}
+              disabled={disabledForView || !watch('patient_id')}
+              label={`${t('select_appointment')}*`}
               placeholder="search..."
               loading={aptLoading}
               list={apptReferralObject.patientAptList || ''}
@@ -334,19 +369,25 @@ const AddUpdateReferral = ({ setShowForm, ReferralList }) => {
               <Grid item xs={12}>
                 <Autocomplete
                   name="Business Unit"
+                  disabled={disabledForView}
                   options={logedinBusinessunitList || []}
                   size="small"
                   getOptionLabel={(option) => option?.name || ''}
+                  disableClearable
                   isOptionEqualToValue={(option, value) => option?.id === value?.id}
                   value={watch('business_unit_id')}
                   onChange={(_, newValue) => {
                     // reset();
                     setValue('business_unit_id', newValue);
+                    setValue('speciality_id', '');
+                    setValue('sub_speciality_id', '');
+                    setValue('staff_id', '');
+                    dispatch(handleReferralServicesAndPackagesApt({ check: 'empty' }));
                     handleSpOpen(newValue);
                   }}
                   renderInput={(params) => (
                     <TextField
-                      label={t('to_business_unit')}
+                      label={`${t('to_business_unit')}*`}
                       InputLabelProps={{ shrink: true }}
                       {...params}
                       placeholder="Choose"
@@ -359,7 +400,7 @@ const AddUpdateReferral = ({ setShowForm, ReferralList }) => {
                   name="speciality_id"
                   options={spList || []}
                   size="small"
-                  disabled={!watch('business_unit_id')}
+                  disabled={disabledForView || !watch('business_unit_id')}
                   getOptionLabel={(option) => option?.speciality_name || ''}
                   isOptionEqualToValue={(option, value) => option?.id === value?.id}
                   value={watch('speciality_id')}
@@ -367,6 +408,8 @@ const AddUpdateReferral = ({ setShowForm, ReferralList }) => {
                     setValue('speciality_id', newValue || '');
                     setValue('sub_speciality_id', newValue ? newValue?.sub_specialities[0] : '');
 
+                    setValue('staff_id', '');
+                    dispatch(handleReferralServicesAndPackagesApt({ check: 'empty' }));
                     if (newValue) {
                       handleDoctor(newValue);
                     }
@@ -384,8 +427,11 @@ const AddUpdateReferral = ({ setShowForm, ReferralList }) => {
                   getOptionLabel={(option) => option?.name || ''}
                   value={watch('staff_id')}
                   isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                  disabled={!watch('sub_speciality_id')}
-                  onChange={(_, newValue) => setValue('staff_id', newValue)}
+                  disabled={disabledForView || !watch('sub_speciality_id')}
+                  onChange={(_, newValue) => {
+                    setValue('staff_id', newValue);
+                    dispatch(handleReferralServicesAndPackagesApt({ check: 'empty' }));
+                  }}
                   renderInput={(params) => (
                     <TextField
                       label={t('to_practitioner')}
@@ -404,6 +450,7 @@ const AddUpdateReferral = ({ setShowForm, ReferralList }) => {
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <MuiTextField
+              disabled={disabledForView}
               name="note"
               label={t('note')}
               required={false}
@@ -416,34 +463,37 @@ const AddUpdateReferral = ({ setShowForm, ReferralList }) => {
               }}
             />
           </Grid>
-          <Grid item xs={12} display={'flex'}>
-            <MuiSubmitBtn
-              disabled={!watch('staff_id')}
-              variant="text"
-              textSize="1rem"
-              marginLeft="0px"
-              width="7rem"
-              type="button"
-              startIcon={<AddIcon />}
-              text={t('Item')}
-              onClick={() => handleAssignServices()}
-            />
-          </Grid>
+          {!disabledForView && (
+            <Grid item xs={12} display={'flex'}>
+              <MuiSubmitBtn
+                disabled={!watch('staff_id')}
+                variant="text"
+                textSize="1rem"
+                marginLeft="0px"
+                width="7rem"
+                type="button"
+                startIcon={<AddIcon />}
+                text={t('Item')}
+                onClick={() => handleAssignServices()}
+              />
+            </Grid>
+          )}
           <Grid item xs={12}>
-            <ReferralServicesAndPackagesTable watch={watch} />
+            <ReferralServicesAndPackagesTable disabledForView={disabledForView} watch={watch} />
           </Grid>
-
-          <Grid item xs={12} display={'flex'} mt={2}>
-            <MuiSubmitBtn
-              text="Save"
-              variant="contained"
-              // disabled={!watch('staff_id')}
-              width="6rem"
-              type="button"
-              marginLeft="auto"
-              onClick={() => handleSubmitForm()}
-            />
-          </Grid>
+          {!disabledForView && (
+            <Grid item xs={12} display={'flex'} mt={2}>
+              <MuiSubmitBtn
+                text={t(id ? 'update' : 'save')}
+                variant="contained"
+                // disabled={!watch('staff_id')}
+                width="6rem"
+                type="button"
+                marginLeft="auto"
+                onClick={() => handleSubmitForm()}
+              />
+            </Grid>
+          )}
         </Grid>
         {show && (
           <ReferralServicesAndPackagesModal

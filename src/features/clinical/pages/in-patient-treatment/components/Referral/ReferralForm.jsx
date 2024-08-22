@@ -10,6 +10,7 @@ import ReferralServicesAndPackagesTable from './ReferralServicesAndPackagesTable
 import { useLocation } from 'react-router-dom';
 import {
   handleReferralObject,
+  handleReferralServicesAndPackages,
   removeTreatmentSelectedServicesAndPackages,
   resetReferral,
 } from 'src/features/clinical/config/ClinicalSlice';
@@ -182,6 +183,7 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
               handleReferralObjectRdx({ type: 'staff_id', value: null });
               handleReferralObjectRdx({ type: 'sub_speciality_id', value: null });
               handleReferralObjectRdx({ type: 'business_unit_id', value: newValue });
+              dispatch(handleReferralServicesAndPackages({ type: 'empty' }));
               handleSpOpen(newValue);
             }}
             renderInput={(params) => (
@@ -208,6 +210,7 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
               handleReferralObjectRdx({ type: 'speciality_id', value: newValue });
               handleReferralObjectRdx({ type: 'sub_speciality_id', value: newValue?.sub_specialities[0] });
               handleReferralObjectRdx({ type: 'staff_id', value: null });
+              dispatch(handleReferralServicesAndPackages({ type: 'empty' }));
               if (newValue) {
                 handleDoctor(newValue);
               }
@@ -225,7 +228,10 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
             value={referralObject.staff_id}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             disabled={!referralObject.sub_speciality_id}
-            onChange={(_, newValue) => handleReferralObjectRdx({ type: 'staff_id', value: newValue })}
+            onChange={(_, newValue) => {
+              handleReferralObjectRdx({ type: 'staff_id', value: newValue });
+              dispatch(handleReferralServicesAndPackages({ type: 'empty' }));
+            }}
             renderInput={(params) => (
               <TextField
                 label={t('Practitioner')}
