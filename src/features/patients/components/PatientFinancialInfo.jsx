@@ -19,6 +19,10 @@ import DropDown from 'src/components/ui/DropDown';
 import TransferBalanceModal from './transfer-balance-modal/TransferBalanceModal';
 import { fNumber } from 'src/utils/formatNumber';
 import { pWrapper } from './AddUpdatePatient';
+import { handleDownloadXLSX } from 'src/utils/fileFunctions';
+import PrintComponent from 'src/components/ui/PrintComponent';
+
+import PatientFinanceInfoPrint from './ParientFinanceInfoPrint';
 
 const PatientFinancialInfo = () => {
   const dispatch = useDispatch();
@@ -39,9 +43,12 @@ const PatientFinancialInfo = () => {
 
   // const [showDropDown, setShowDropDown] = useState(null);
   const [showOpeningPopup, setShowOpeningPopup] = useState(false);
+  const [openPrint, setOpenPrint] = useState(false);
+  const [printableObj, setPrintableObj] = useState(null);
   const [loading, setLoading] = useState(false);
   const [menu, setMenu] = useState(null);
   const [show, setShow] = useState(false);
+  const { singlePatientView } = useSelector((state) => state.PatientSlice);
 
   const body = {
     patient_id: id,
@@ -87,6 +94,31 @@ const PatientFinancialInfo = () => {
     setMenu(null);
   };
 
+  const downloadExcel = async () => {
+    const flattenedArray =
+      patientFinantialInfoList &&
+      patientFinantialInfoList?.length > 0 &&
+      patientFinantialInfoList?.reduce((result, row) => {
+        debitTotal = debitTotal + row?.debit === '' ? 0 : row?.debit;
+        balanceTotal = balanceTotal + row?.balance === '' ? 0 : row?.balance;
+        creditTotal = creditTotal + row?.credit === '' ? 0 : row?.credit;
+        result.push([
+          row?.business_unit || '',
+          row?.date || '',
+          row?.transaction || '',
+          fNumber(row?.debit) || '',
+          fNumber(row?.credit) || '',
+          row?.balance || 0,
+        ]);
+
+        return result;
+      }, []);
+
+    await handleDownloadXLSX(
+      [['Business Unit', 'Date', 'Transaction', 'Debit', 'Credit', 'Balance'], ...(flattenedArray || [])],
+      'Financial-Information'
+    );
+  };
   return (
     <>
       <Box sx={pWrapper}>
@@ -95,7 +127,7 @@ const PatientFinancialInfo = () => {
             <TitleWrapper>
               <HeadTitle>
                 {/* <GoBack to={`/patient/update-view/${id}`} /> */}
-                {t('Financial Information')}
+                {t('financial_information')}
               </HeadTitle>
               <Wrapper>
                 <MuiSubmitBtn
@@ -225,10 +257,29 @@ const PatientFinancialInfo = () => {
       {menu && (
         <DropDown ddlist={[]} ddWidth="9rem" control={menu} setcontrol={setMenu}>
           <MenuItem onClick={() => handleTransferBalance()}>Transfer Balance</MenuItem>
+          <MenuItem onClick={() => downloadExcel()}>Export</MenuItem>
+          <MenuItem
+            onClick={() => {
+              setOpenPrint(true);
+              setPrintableObj({ ...singlePatientView, tableData: patientFinantialInfoList || [] });
+            }}
+          >
+            Print
+          </MenuItem>
         </DropDown>
       )}
 
       {show && <TransferBalanceModal open={show} close={() => setShow(false)} fetchList={fetchList} />}
+      {openPrint && (
+        <PrintComponent
+          text={''}
+          onPrintOpen={() => {
+            setOpenPrint(false);
+            setPrintableObj(null);
+          }}
+          child={<PatientFinanceInfoPrint printObj={printableObj} printedName={userData?.name} />}
+        />
+      )}
     </>
   );
 };

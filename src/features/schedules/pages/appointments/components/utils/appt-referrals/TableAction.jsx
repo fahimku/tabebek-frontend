@@ -12,9 +12,14 @@ import EditIcon from '@mui/icons-material/Edit';
 import { t } from 'i18next';
 import { DeleteReferral } from 'src/features/clinical/config/ClinicalApi';
 import MuiModal from 'src/components/ui/MuiModal';
-import { handleAptFrom, setApptModal } from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
+import {
+  handleAptFrom,
+  handleCalSlot,
+  setApptModal,
+} from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
 
 const RefrralTableAction = ({ selectedItem, setOpen, setRow, fetchList }) => {
+  console.log('selectedItem', selectedItem);
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -48,9 +53,25 @@ const RefrralTableAction = ({ selectedItem, setOpen, setRow, fetchList }) => {
     setOpenDelete(true);
     setMenu(null);
   };
+
   const handlePatientNewAppt = () => {
+    console.log('selectedItem -->', selectedItem);
+    setMenu(null);
     dispatch(setApptModal(true));
     dispatch(handleAptFrom('apptList'));
+    dispatch(
+      handleCalSlot({
+        check: 'event',
+        sObj: selectedItem,
+      })
+    );
+    // we can also do this with redux and can open new tab below one
+    // navigate('/appointment', {
+    //   state: {
+    //     isApptFromPatientEdit: true,
+    //     apptId: row?.id,
+    //   },
+    // });
   };
   return (
     <>
@@ -60,54 +81,63 @@ const RefrralTableAction = ({ selectedItem, setOpen, setRow, fetchList }) => {
 
       {menu && (
         <DropDown ddlist={[]} ddWidth="11rem" control={menu} setcontrol={setMenu}>
-          {' '}
-          <MenuItem
-            onClick={() => {
-              handlePatientNewAppt();
-            }}
-          >
-            <ListItemIcon>
-              <BorderColorIcon fontSize="small" />
-            </ListItemIcon>
-            <ListItemText>{t('create_appointment')}</ListItemText>
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              handleRefrralServiceOrder();
-            }}
-          >
-            <ListItemIcon>
-              <BorderColorIcon fontSize="small" />
-            </ListItemIcon>
-            <ListItemText>{t('create_service_order')}</ListItemText>
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              navigate(`view/${selectedItem.id}`);
-            }}
-          >
-            <ListItemIcon>
-              <VisibilityIcon fontSize="small" />
-            </ListItemIcon>
-            <ListItemText>{t('view')}</ListItemText>
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              navigate(`update/${selectedItem.id}`);
-            }}
-          >
-            <ListItemIcon>
-              <EditIcon fontSize="small" />
-            </ListItemIcon>
-            <ListItemText>{t('edit')}</ListItemText>
-          </MenuItem>
-          {selectedItem?.status === 'Draft' || selectedItem?.status === 'Pending' ? (
-            <MenuItem onClick={() => handleDelete()}>
+          {/* {selectedItem?.status !== 'Draft' && selectedItem?.status !== 'Pending' && ( */}
+          {1 && (
+            <>
+              <MenuItem
+                onClick={() => {
+                  handlePatientNewAppt();
+                }}
+              >
+                <ListItemIcon>
+                  <BorderColorIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText>{t('create_appointment')}</ListItemText>
+              </MenuItem>
+              <MenuItem
+                onClick={() => {
+                  handleRefrralServiceOrder();
+                }}
+              >
+                <ListItemIcon>
+                  <BorderColorIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText>{t('create_service_order')}</ListItemText>
+              </MenuItem>
+            </>
+          )}
+          {selectedItem?.status === 'Approved' && (
+            <MenuItem
+              onClick={() => {
+                navigate(`view/${selectedItem.id}`);
+              }}
+            >
               <ListItemIcon>
-                <DeleteIcon fontSize="small" />
+                <VisibilityIcon fontSize="small" />
               </ListItemIcon>
-              <ListItemText>{t('delete')}</ListItemText>
+              <ListItemText>{t('view')}</ListItemText>
             </MenuItem>
+          )}
+          {selectedItem?.status === 'Draft' || selectedItem?.status === 'Pending' ? (
+            <>
+              <MenuItem
+                onClick={() => {
+                  navigate(`update/${selectedItem.id}`);
+                }}
+              >
+                <ListItemIcon>
+                  <EditIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText>{t('edit')}</ListItemText>
+              </MenuItem>
+
+              <MenuItem onClick={() => handleDelete()}>
+                <ListItemIcon>
+                  <DeleteIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText>{t('delete')}</ListItemText>
+              </MenuItem>
+            </>
           ) : (
             <></>
           )}
