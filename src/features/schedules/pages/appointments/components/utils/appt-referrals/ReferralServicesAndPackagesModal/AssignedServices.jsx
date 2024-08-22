@@ -10,27 +10,28 @@ import { ApptAssignedServices } from 'src/features/schedules/pages/appointments/
 import DataTable from 'react-data-table-component';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import { handleReferralServicesAndPackages } from 'src/features/clinical/config/ClinicalSlice';
+import { handleReferralServicesAndPackagesApt } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import i18n from 'src/i18n/i18n';
 
-const AssignedServices = ({ modelData, setModelData }) => {
+const AssignedServices = ({ setModelData, watch }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
-  const { control, setValue, watch } = useForm({
+  const { control, setValue } = useForm({
     defaultValues: {
       search: '',
     },
   });
   const { billAssignServicesList, aptUniqueId } = useSelector((state) => state.AppointmentSlice);
-  const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
 
   const [list, setList] = useState([]);
 
   const body = {
-    specialty_id: SingleAptClinicObj?.specialty_id,
-    sub_specialty_id: [SingleAptClinicObj?.sub_specialty_id],
-    practitioner_id: [SingleAptClinicObj?.staff_id],
-    unique_id: aptUniqueId,
+    specialty_id: [watch('speciality_id')?.id],
+    sub_specialty_id: [watch('sub_speciality_id')?.id],
+    practitioner_id: [watch('staff_id')?.id],
     is_group: false,
+    // unique_id: aptUniqueId,
   };
 
   const fetchList = () => {
@@ -53,7 +54,7 @@ const AssignedServices = ({ modelData, setModelData }) => {
 
   const handleAdd = (listType, item) => {
     dispatch(
-      handleReferralServicesAndPackages({
+      handleReferralServicesAndPackagesApt({
         check: 'addService',
         item: { type: 'Service', ...item },
         listType,
@@ -70,7 +71,10 @@ const AssignedServices = ({ modelData, setModelData }) => {
     {
       name: 'Description',
       sortable: false,
-      selector: (row) => row?.english_description || '',
+      selector: (row) => row[i18n.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
+      cell: (row) => (
+        <CustomTableCell value={row[i18n.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-'} />
+      ),
     },
     {
       name: 'Price',

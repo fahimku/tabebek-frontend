@@ -698,9 +698,16 @@
   "amount": "Amount",
   "linked_transactions": "Linked Transactions",
   "add_referral": "Add Referral",
+  "referral": "Referral",
   "update_referral": "Update Referral",
   "user_manual": "User Manual",
   "change_password": "Change Password",
   "loading": "Loading...",
-  "day": "Day"
+  "day": "Day",
+  "from_practitioner": "From Practitioner",
+  "to_practitioner": "To Practitioner",
+  "to_business_unit": "To Business Unit",
+  "from_business_unit": "From Business Unit",
+  "appointment_search": "Appointment Search",
+  "speciality_from": "From Speciality"
 }

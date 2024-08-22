@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import ReferralsTable from './ReferralsTable';
 import { AppointmentReferral } from '../../../config/AppointmentApi';
 import { useDispatch } from 'react-redux';
-
+import AddIcon from '@mui/icons-material/Add';
 import { Autocomplete, Box, CircularProgress, Grid, IconButton, InputAdornment, TextField } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { t } from 'i18next';
@@ -11,11 +11,10 @@ import { HeadTitle, TitleWrapper, boxWrapper, insuranceStyle } from 'src/service
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import GoBack from 'src/components/ui/GoBack';
-
 import { useFormik } from 'formik';
 import moment from 'moment';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
-import DatePicker from 'react-datepicker';
+
 import { handleAppointmentReferralFilters } from '../../../config/AppointmentSlice';
 import { debounceFunc } from 'src/constants/helper';
 import {
@@ -23,10 +22,12 @@ import {
   CalendarSpStaff,
   CalendarStaff,
 } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
+import { useNavigate } from 'react-router-dom';
 
 const AptReferrals = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
+  const navigate = useNavigate();
 
   const { appointmentReferralFilters } = useSelector((state) => state.AppointmentSlice);
   const { calendarPatientList, calendarStaffList, calendarSpList } = useSelector((state) => state.ApptCalendarSlice);
@@ -363,7 +364,7 @@ const AptReferrals = () => {
         <TitleWrapper>
           <HeadTitle>
             <GoBack to="/appointment" />
-            {t('Referrals')}
+            {t('referral')}
           </HeadTitle>
         </TitleWrapper>
         <IconButton
@@ -382,6 +383,17 @@ const AptReferrals = () => {
         >
           <FilterAltOffIcon />
         </IconButton>
+        <MuiSubmitBtn
+          text={t('new')}
+          type="button"
+          width="5rem"
+          height="2rem"
+          textSize="16px"
+          startIcon={<AddIcon />}
+          onClick={() => {
+            navigate('/appointment-referrals-add');
+          }}
+        />
       </Box>
       <Box sx={boxWrapper}>
         <ReferralsTable

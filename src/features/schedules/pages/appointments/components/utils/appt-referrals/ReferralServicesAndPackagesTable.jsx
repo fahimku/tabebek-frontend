@@ -9,11 +9,13 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import DataTable from 'react-data-table-component';
 import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 import {
-  handleSelectedServicesAndPackages,
-  handleReferralServicesAndPackages,
-  removeReferralServicesAndPackages,
-} from 'src/features/clinical/config/ClinicalSlice';
+  handleReferralServicesAndPackagesApt,
+  removeReferralServicesAndPackagesApt,
+} from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
+
 import { fNumber } from 'src/utils/formatNumber';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import i18n from 'src/i18n/i18n';
 
 const handleServiceNetAmt = (row, nQty, c_id) => {
   var taxCountryId = row?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
@@ -26,7 +28,7 @@ const handleServiceNetAmt = (row, nQty, c_id) => {
   return sNetAmt;
 };
 
-const InnerPackageServices = ({ selectedItem, billType }) => {
+const InnerPackageServices = ({ selectedItem, billType, watch }) => {
   const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
 
   const tableColums = [
@@ -38,7 +40,10 @@ const InnerPackageServices = ({ selectedItem, billType }) => {
     {
       name: 'Desc.',
       sortable: false,
-      selector: (row) => row?.english_description || '-',
+      selector: (row) => row[i18n.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
+      cell: (row) => (
+        <CustomTableCell value={row[i18n.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-'} />
+      ),
     },
     {
       name: 'Qty',
@@ -50,7 +55,7 @@ const InnerPackageServices = ({ selectedItem, billType }) => {
       sortable: false,
       selector: (row) => {
         const nQty = row?.quantity * selectedItem?.quantity;
-        return handleServiceNetAmt(row, nQty, SingleAptClinicObj?.country_id);
+        return handleServiceNetAmt(row, nQty, watch('patient_id')?.country_id);
       },
     },
     {
@@ -86,9 +91,10 @@ const InnerPackageServices = ({ selectedItem, billType }) => {
   );
 };
 
-const ServicesAndPackagesTable = ({ billType, loading }) => {
+const ReferralServicesAndPackagesTable = ({ watch, billType, loading }) => {
   const dispatch = useDispatch();
-  const { referralObject, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+  const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+  const { apptReferralObject } = useSelector((state) => state.AppointmentSlice);
 
   const [actionId, setActionId] = useState('');
   const [isConfirm, setIsConfirm] = useState(false);
@@ -96,7 +102,7 @@ const ServicesAndPackagesTable = ({ billType, loading }) => {
 
   const handleQty = (newValue, row, index) => {
     dispatch(
-      handleReferralServicesAndPackages({
+      handleReferralServicesAndPackagesApt({
         check: 'qty',
         index,
         item: row,
@@ -107,7 +113,7 @@ const ServicesAndPackagesTable = ({ billType, loading }) => {
 
   useEffect(() => {
     if (isConfirm) {
-      dispatch(removeReferralServicesAndPackages({ index: actionId }));
+      dispatch(removeReferralServicesAndPackagesApt({ index: actionId }));
       setIsConfirm(false);
       setOpenDelete(false);
     }
@@ -116,12 +122,12 @@ const ServicesAndPackagesTable = ({ billType, loading }) => {
   const handleNetAmount = (row) => {
     if (row?.type === 'Service') {
       var nQty = row?.quantity;
-      return handleServiceNetAmt(row, nQty, SingleAptClinicObj?.country_id);
+      return handleServiceNetAmt(row, nQty, watch('patient_id')?.country_id);
     } else {
       var newNetAmt = 0;
       row?.services?.forEach((i) => {
         var nQty = row?.quantity * i?.quantity;
-        newNetAmt += handleServiceNetAmt(i, nQty, SingleAptClinicObj?.country_id);
+        newNetAmt += handleServiceNetAmt(i, nQty, watch('patient_id')?.country_id);
       });
       return newNetAmt;
     }
@@ -138,8 +144,12 @@ const ServicesAndPackagesTable = ({ billType, loading }) => {
     {
       name: 'Desc.',
       sortable: false,
-      selector: (row) => row?.english_description || '',
+      selector: (row) => row[i18n.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
+      cell: (row) => (
+        <CustomTableCell value={row[i18n.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-'} />
+      ),
     },
+
     {
       name: 'Qty',
       sortable: false,
@@ -194,8 +204,8 @@ const ServicesAndPackagesTable = ({ billType, loading }) => {
   ];
 
   const ExpandedComponent = useCallback(
-    ({ data }) => <InnerPackageServices selectedItem={data} billType={billType} />,
-    [referralObject.referralServicesAndPackages]
+    ({ data }) => <InnerPackageServices selectedItem={data} billType={billType} watch={watch} />,
+    [apptReferralObject.referralServicesAndPackages]
   );
 
   return (
@@ -204,7 +214,7 @@ const ServicesAndPackagesTable = ({ billType, loading }) => {
         <StyledDataTable
           title=""
           columns={tableColums}
-          data={referralObject.referralServicesAndPackages || []}
+          data={apptReferralObject.referralServicesAndPackages || []}
           direction="auto"
           responsive
           subHeaderAlign="right"
@@ -225,4 +235,4 @@ const ServicesAndPackagesTable = ({ billType, loading }) => {
   );
 };
 
-export default ServicesAndPackagesTable;
+export default ReferralServicesAndPackagesTable;
