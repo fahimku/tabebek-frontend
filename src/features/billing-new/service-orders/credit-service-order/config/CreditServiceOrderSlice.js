@@ -316,15 +316,17 @@ const CreditServiceOrderSlice = createSlice({
 
       if (payload?.check === 'addService') {
         var arr = [...state?.creditSelectedItems];
-        const sIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Service');
+        const sIndex = arr.findIndex(
+          (item) =>
+            item?.code === payload?.item?.code && item?.bill_type === payload?.bill_type && item?.type === 'Service'
+        );
         if (sIndex > -1) {
-          // arr[sIndex].quantity++;
-          var newValue = arr[sIndex].quantity + 1;
+          arr[sIndex].quantity = arr[sIndex].quantity + 1;
 
           state.creditSOLogsArr = addOrReplace(logArr, {
             check: 'addUpdate',
             id: `item_${sIndex}`,
-            newLog: `Changed service SER-${payload?.item?.code} value of quantity from ${state.singleCreditSOObj?.bill_services[sIndex]?.quantity} to ${newValue}`,
+            newLog: `Changed service SER-${payload?.item?.code} value of quantity from ${state.singleCreditSOObj?.bill_services[sIndex]?.quantity} to ${arr[sIndex].quantity}`,
           });
         } else {
           arr.push({
@@ -335,6 +337,7 @@ const CreditServiceOrderSlice = createSlice({
             discount_type: '%',
             appt_qty: 0,
             type: 'Service',
+            bill_type: payload?.bill_type,
           });
           state.creditSOLogsArr = addOrReplace(logArr, {
             check: 'addUpdate',
@@ -345,20 +348,28 @@ const CreditServiceOrderSlice = createSlice({
         state.creditSelectedItems = arr;
       } else if (payload?.check === 'addPackage') {
         var arr = [...state?.creditSelectedItems];
-        const pIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Package');
+        const pIndex = arr.findIndex(
+          (item) =>
+            item?.code === payload?.item?.code && item?.bill_type === payload?.bill_type && item?.type === 'Package'
+        );
         if (pIndex > -1) {
-          // arr[pIndex].quantity++;
-          var newValue = arr[pIndex].quantity + 1;
+          arr[pIndex].quantity = arr[pIndex].quantity + 1;
           state.creditSOLogsArr = addOrReplace(logArr, {
             check: 'addUpdate',
             id: `item_${pIndex}`,
-            newLog: `Changed Package PKG-${payload?.item?.code} value of quantity from ${state.singleCreditSOObj?.bill_services[pIndex]?.quantity} to ${newValue}`,
+            newLog: `Changed Package PKG-${payload?.item?.code} value of quantity from ${state.singleCreditSOObj?.bill_services[pIndex]?.quantity} to ${arr[pIndex].quantity}`,
           });
         } else {
           var serviceArr = [];
 
           payload?.packageServices?.map((si) => {
-            serviceArr.push({ ...si, actual_quantity: si?.quantity, appt_qty: 0, type: 'Service', discount_type: '%' });
+            serviceArr.push({
+              ...si,
+              actual_quantity: si?.quantity,
+              appt_qty: 0,
+              type: 'Service',
+              discount_type: '%',
+            });
           });
 
           arr.push({
@@ -367,6 +378,7 @@ const CreditServiceOrderSlice = createSlice({
             type: 'Package',
             services: serviceArr,
             staff_id: payload.docId,
+            bill_type: payload?.bill_type,
           });
           state.creditSOLogsArr = addOrReplace(logArr, {
             check: 'addUpdate',
@@ -463,7 +475,7 @@ const CreditServiceOrderSlice = createSlice({
         coInsWithVat = totalPatientShare + totalPatientVat;
         netAmount = Number(coInsWithVat) - Number(totalVatExmpt);
         net_credit_receivable = totalCreditReceivable + (totalCreditReceivableVat - totalCreditVatExmpt);
-
+        console.log({ totalVatExmpt, coInsWithVat });
         state.creditSOFooterObj = {
           ...state.creditSOFooterObj,
           gross_amount: totalGrossAmount,
@@ -529,6 +541,7 @@ const CreditServiceOrderSlice = createSlice({
     },
     ['CreditServiceOrder/GetApprovedServiceOrderView/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
+        state.singleCreditSOObj = data?.data;
         state.creditSelectedItems = data?.data?.bill_services;
       }
     },

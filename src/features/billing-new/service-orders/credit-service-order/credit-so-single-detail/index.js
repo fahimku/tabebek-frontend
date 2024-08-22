@@ -81,6 +81,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
         allow_bulk: false,
         ins_credit_vat_exempt: i?.ins_credit_vat_exempt,
         staff_id: i?.staff_id,
+        bill_type: i?.bill_type,
       };
       if (i?.type === 'Service') {
         var bulkStatus = false;
@@ -150,6 +151,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
             discount_type: sI?.discount_type || '%',
             ins_credit_vat_exempt: i?.ins_credit_vat_exempt,
             staff_id: i?.staff_id,
+            bill_type: i?.bill_type,
           };
 
           pkgServices.push(innerServiceObj);
@@ -266,8 +268,8 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
       advance_use: 0,
       bill_services: billArr,
     };
+    setSOCreditLoading(true);
     if (id) {
-      setSOCreditLoading(true);
       const updateBody = {
         id: id || singleCreditSOObj?.id,
         obj: {
@@ -314,7 +316,6 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
           }
         });
     } else {
-      setSOCreditLoading(true);
       const createBody = {
         ...body,
         is_so: true,
@@ -409,7 +410,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
           )}
         </Grid>
       )}
-      {show && <CreditSOSideModal open={show} close={() => setShow(false)} />}
+      {show && <CreditSOSideModal open={show} close={() => setShow(false)} doctorList={practitionerList} />}
     </>
   );
 };

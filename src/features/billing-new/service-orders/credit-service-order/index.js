@@ -16,7 +16,8 @@ const CreditServiceOrder = () => {
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
-  const { singleServiceOrderObj } = useSelector((state) => state.CreditServiceOrderSlice);
+  const { singleCreditSOObj } = useSelector((state) => state.CreditServiceOrderSlice);
+  // console.log({singleCreditSOObj})
 
   const [value, setValue] = useState(0);
 
@@ -68,11 +69,10 @@ const CreditServiceOrder = () => {
     },
   ];
 
-  const soTitle = id
-    ? `Update Service Order - ${singleServiceOrderObj?.order_number || singleServiceOrderObj?.draft_number}`
-    : viewOnly
-      ? `Service Order - ${singleServiceOrderObj?.order_number || singleServiceOrderObj?.draft_number}`
-      : 'New Service Order';
+  const soTitle =
+    viewOnly || id
+      ? `${t('service_order')} - ${singleCreditSOObj?.order_number || singleCreditSOObj?.draft_number || ''}`
+      : t('service_order');
 
   return (
     <>
@@ -80,7 +80,7 @@ const CreditServiceOrder = () => {
         <GoBack to="/billing/service-orders" />
         <HeadTitle>
           <Box marginRight={1}>{t(soTitle)}</Box>
-          {handleStatus(id || viewOnly ? singleServiceOrderObj?.status : 'New')}
+          {handleStatus(id || viewOnly ? singleCreditSOObj?.status : 'New')}
         </HeadTitle>
       </TitleWrapper>
       <Box sx={boxWrapper}>

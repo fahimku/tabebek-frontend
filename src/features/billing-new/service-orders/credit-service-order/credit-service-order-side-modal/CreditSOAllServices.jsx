@@ -16,7 +16,7 @@ import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import { GetSOCreditServices } from '../config/CreditServiceOrderApi';
 import { handleCreditSOSelectedItems } from '../config/CreditServiceOrderSlice';
 
-const CreditSOAllServices = () => {
+const CreditSOAllServices = ({ doctorList }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue, watch } = useForm({
@@ -30,7 +30,7 @@ const CreditSOAllServices = () => {
   const { userData } = useSelector((state) => state.AuthSlice);
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
 
-  const { soCreditServices, practitionerList } = useSelector((state) => state.CreditServiceOrderSlice);
+  const { soCreditServices } = useSelector((state) => state.CreditServiceOrderSlice);
 
   const [list, setList] = useState([]);
   const [Classff, setClassff] = useState([]);
@@ -67,10 +67,8 @@ const CreditSOAllServices = () => {
       handleCreditSOSelectedItems({
         check: 'addService',
         item,
-        docId:
-          practitionerList &&
-          practitionerList.length > 0 &&
-          practitionerList.map((item) => item?.staff_id?.id).toString(),
+        docId: doctorList && doctorList.length > 0 && doctorList.map((item) => item?.staff_id?.id).toString(),
+        bill_type: 'Credit',
       })
     );
     dispatch(
