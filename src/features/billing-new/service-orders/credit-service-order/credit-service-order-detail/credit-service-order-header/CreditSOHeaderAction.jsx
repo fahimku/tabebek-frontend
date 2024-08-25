@@ -1,0 +1,218 @@
+import * as React from 'react';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import { Box, IconButton, MenuItem, Stack } from '@mui/material';
+import { useDispatch, useSelector } from 'react-redux';
+import { useLocation, useNavigate } from 'react-router-dom';
+import DropDown from 'src/components/ui/DropDown';
+import { handleCIAdvance } from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceSlice';
+// import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
+import ServiceOrderDraftPrint from 'src/features/billing-new/billing-prints/service-order-prints/ServiceOrderDraftPrint';
+// import ServiceOrderApprovedPrint from 'src/features/billing-new/billing-prints/service-order-prints/ServiceOrderApprovedPrint';
+import { handleServiceOrderStatus } from '../../../config/ServiceOrderSlice';
+import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
+import PrintComponent from 'src/components/ui/PrintComponent';
+import { t } from 'i18next';
+import { cashSingleFooterCalc } from '../../../cash-service-order/cash-so-single-detail';
+import CreditSOCancelModal from './CreditSOCancelModal';
+import CreditSOStatus from './CreditSOStatus';
+
+const CreditSOHeaderAction = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { state } = useLocation();
+  const { footerTotalObj, selectedItemsList, cashMultiStaffList } = useSelector((state) => state.CashServiceOrderSlice);
+  const { singleCreditSOObj } = useSelector((state) => state.CreditServiceOrderSlice);
+  const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
+  const {
+    billing_service_order,
+    service_order_invoice,
+    draft_service_order_print,
+    approve_service_order_print,
+    service_order_payment,
+  } = roleHasPermissionList;
+  const amendTo = singleCreditSOObj?.ahmed_to_information;
+  // const amendFrom = singleCreditSOObj?.ahmed_from_information;
+
+  const isStatus = singleCreditSOObj?.status;
+
+  const [anchorEl, setAnchorEl] = React.useState(null);
+  const [printableObj, setPrintableObj] = React.useState(null);
+  const [openPrint, setOpenPrint] = React.useState(false);
+
+  const handleOpen = (event) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleSOPayment = () => {
+    navigate(`/billing/receipts/service-order-payment`, {
+      state: {
+        id: singleCreditSOObj?.id,
+      },
+    });
+  };
+
+  const handleSOAmend = () => {
+    dispatch(handleServiceOrderStatus(true));
+    navigate(`/billing/add-service-order`, {
+      state: {
+        isAmendSO: true,
+      },
+    });
+    setAnchorEl(null);
+  };
+
+  const createInvLink = () => {
+    dispatch(handleCIAdvance());
+    dispatch(handleServiceOrderStatus(false));
+    navigate(`/billing/invoice/credit-invoice`, {
+      state: {
+        soId: singleCreditSOObj?.id,
+        aptType: singleCreditSOObj?.type,
+      },
+    });
+  };
+
+  const handleSOPreview = () => {
+    const fCalc = cashSingleFooterCalc(singleCreditSOObj);
+    if (singleCreditSOObj?.so_section === 'Multiple') {
+      const obj = {
+        ...singleCreditSOObj,
+        bill_services: cashMultiStaffList,
+        fCalc,
+      };
+      setPrintableObj(obj);
+      setTimeout(() => {
+        setOpenPrint(true);
+      }, 1000); // 1 second delay
+    } else {
+      const obj = {
+        ...singleCreditSOObj,
+        bill_services: selectedItemsList,
+        fCalc,
+      };
+      setPrintableObj(obj);
+      setTimeout(() => {
+        setOpenPrint(true);
+      }, 1000); // 1 second delay
+    }
+  };
+
+  //  state?.status ||
+  const isPaymentCreate =
+    service_order_payment?.add &&
+    isStatus === 'To Deliver and Bill' &&
+    singleCreditSOObj?.cash_so_information?.pending_amount > 0;
+
+  const isInvCreate = (isStatus === 'To Deliver and Bill' || isStatus === 'To Bill') && service_order_invoice?.add;
+
+  const isDraftPrint = isStatus === 'Draft' && draft_service_order_print?.view && !state?.isAmendSO;
+  const isApprovePrint =
+    isStatus !== 'Amend' && approve_service_order_print?.view && isStatus !== 'Draft' && !state?.isAmendSO;
+  const isHoldClose =
+    isStatus !== 'Completed' &&
+    isStatus !== 'Cancelled' &&
+    isStatus !== 'Draft' &&
+    isStatus !== 'Amend' &&
+    !state?.isAmendSO;
+
+  const isCancelSO =
+    (isStatus === 'To Bill' ||
+      isStatus === 'To Deliver' ||
+      isStatus === 'To Deliver and Bill' ||
+      isStatus === 'Completed') &&
+    billing_service_order?.delete;
+  const isAmendSO = isStatus === 'Cancelled' && !amendTo?.id && !state?.isAmendSO;
+
+  console.log({ singleCreditSOObj });
+
+  return (
+    <Box display="flex">
+      {isDraftPrint && (
+        <>
+          <Stack direction="row" justifyContent="center" spacing={1.5}>
+            <IconButton
+              onClick={() => handleSOPreview()}
+              sx={{
+                ':hover': {
+                  color: (t) => t.palette.primary.main,
+                },
+              }}
+            >
+              <LocalPrintshopTwoToneIcon />
+            </IconButton>
+          </Stack>
+          {printableObj && openPrint && (
+            <PrintComponent
+              text={'Visit summary'}
+              onPrintOpen={() => {
+                setOpenPrint(false);
+                setPrintableObj(null);
+              }}
+              child={
+                <ServiceOrderDraftPrint
+                  printObj={printableObj}
+                  footerTotalObj={footerTotalObj}
+                  printedName={userData?.name}
+                />
+              }
+            />
+          )}
+        </>
+      )}
+      {/* {isApprovePrint && (
+        <>
+          <Stack direction="row" justifyContent="center" spacing={1.5}>
+            <IconButton
+              onClick={() => handleSOPreview()}
+              sx={{
+                ':hover': {
+                  color: (t) => t.palette.primary.main,
+                },
+              }}
+            >
+              <LocalPrintshopTwoToneIcon />
+            </IconButton>
+          </Stack>
+          {printableObj && openPrint && (
+            <PrintComponent
+              text={'Visit summary'}
+              onPrintOpen={() => {
+                setOpenPrint(false);
+                setPrintableObj(null);
+              }}
+              child={<ServiceOrderApprovedPrint printObj={printableObj} printedName={userData?.name} />}
+            />
+          )}
+        </>
+      )} */}
+
+      {isHoldClose && <CreditSOStatus />}
+
+      {(isPaymentCreate || isInvCreate || isCancelSO || isAmendSO) && (
+        <IconButton onClick={(event) => handleOpen(event)}>
+          <MoreVertIcon />
+        </IconButton>
+      )}
+
+      {anchorEl && isStatus !== 'Completed' && (
+        <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
+          {isPaymentCreate && <MenuItem onClick={() => handleSOPayment()}>{t('create_payment')}</MenuItem>}
+          {isInvCreate && (
+            <MenuItem disabled onClick={() => createInvLink()}>
+              {t('create_invoice')}
+            </MenuItem>
+          )}
+          {isCancelSO && (
+            <CreditSOCancelModal
+              selectedId={singleCreditSOObj?.id}
+              billType={singleCreditSOObj?.bill_type}
+              setAnchorEl={setAnchorEl}
+            />
+          )}
+          {isAmendSO && <MenuItem onClick={() => handleSOAmend()}>{t('amend')}</MenuItem>}
+        </DropDown>
+      )}
+    </Box>
+  );
+};
+export default CreditSOHeaderAction;

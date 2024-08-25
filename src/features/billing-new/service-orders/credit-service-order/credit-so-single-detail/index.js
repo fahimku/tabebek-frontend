@@ -4,7 +4,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import CreditSOAssignedItemsTable from './CreditSOAssignedItemsTable';
 import { useSelector } from 'react-redux';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
-import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
+import { handleServiceOrderStatus, handleSOReset } from '../../config/ServiceOrderSlice';
 import { t } from 'i18next';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';
@@ -21,6 +21,7 @@ import CreditSOFooterCalc from '../credit-service-order-detail/CreditSOFooterCal
 import CreditSOPractitioners from '../credit-service-order-detail/CreditSOPractitioners';
 import { LoadingButton } from '@mui/lab';
 import CreditSOSideModal from '../credit-service-order-side-modal';
+import { AmendServiceOrder } from '../../config/ServiceOrderApi';
 
 const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOView }) => {
   const dispatch = useDispatch();
@@ -40,6 +41,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
   var isDoc = practitionerList?.find((i) => i?.staff_id?.id);
   var isSp = practitionerList?.find((i) => i?.specialty_id?.id);
   var isSaveDisable = !isDoc || !soPatient?.patient_id?.id || !creditSelectedItems || creditSelectedItems?.length === 0;
+  // console.log({ soCreditLoading, serviceOrderStatus });
 
   const [show, setShow] = useState(false);
 
@@ -83,6 +85,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
         staff_id: i?.staff_id,
         bill_type: i?.bill_type,
       };
+
       if (i?.type === 'Service') {
         var bulkStatus = false;
         if (id && singleCreditSOObj?.appt_class_id) {
@@ -268,8 +271,42 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
       advance_use: 0,
       bill_services: billArr,
     };
-    setSOCreditLoading(true);
-    if (id) {
+    dispatch(setSOCreditLoading(true));
+
+    if (singleCreditSOObj?.id && state?.isAmendSO) {
+      const amendBody = {
+        id: id || singleCreditSOObj?.id,
+        obj: {
+          ...body,
+          master_order_id: id || singleCreditSOObj?.id,
+          status: type,
+          cost_center_id: watch('cost_center_id') || '',
+          warehouses_id: watch('warehouses_id') || '',
+          appt_class_id: singleCreditSOObj?.appt_class_id || '',
+          type: singleCreditSOObj?.type || '',
+          activity_log: [],
+          ins_credit_customer_id: '',
+          cash_invoice_id: singleCreditSOObj?.cash_so_information?.id || '',
+          customer_id: singleCreditSOObj?.cash_customer?.id || watch('cash_customer')?.id,
+        },
+      };
+      dispatch(AmendServiceOrder(amendBody))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            dispatch(handleCreditSOReset());
+            handleSODraft(data?.data);
+            navigate(`/billing/update-service-order/${data?.data}`, {
+              state: {
+                status: 'Draft',
+              },
+            });
+            setValue('comment', '');
+          } else {
+            dispatch(setSOCreditLoading(false));
+          }
+        });
+    } else if (id) {
       const updateBody = {
         id: id || singleCreditSOObj?.id,
         obj: {
@@ -290,26 +327,15 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
         .then(({ data }) => {
           if (data?.success) {
             if (type === 'Draft') {
+              setValue('comment', '');
               handleSODraft(id);
-              if (approve_service_order?.add) {
-                dispatch(handleServiceOrderStatus(false));
-              } else {
-                dispatch(handleServiceOrderStatus(true));
-              }
             } else {
-              dispatch(
-                handleCreditSOSelectedItems({
-                  check: 'empty',
-                })
-              );
               dispatch(handleCreditSOReset());
+              dispatch(handleSOReset());
               handleSOView(id);
-              dispatch(handleServiceOrderStatus(false));
               navigate(`/billing/view-service-order/${id}`, {
                 state: {
                   isView: true,
-                  id: id,
-                  status: 'To Deliver and Bill',
                 },
               });
             }
@@ -356,7 +382,6 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
                 label={t('Warehouse')}
                 disabled={viewOnly}
                 changehandler={() => {
-                  dispatch(handleServiceOrderStatus(true));
                 }}
                 control={control}
                 rules={{

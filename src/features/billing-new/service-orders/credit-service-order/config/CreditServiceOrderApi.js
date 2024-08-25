@@ -30,8 +30,7 @@ export const CreateCreditServiceOrder = createAsyncThunk(
 export const CreditUpdateServiceOrder = createAsyncThunk(
   'CreditServiceOrder/CreditUpdateServiceOrder',
   async (body) => {
-    let result = await apiInstance
-      .post(`update-service-order/${body.id}`, body?.obj)
+    let result = await AsyncInstance.post(`update-service-order/${body.id}`, body?.obj)
       .then((response) => {
         return response;
       })

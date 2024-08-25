@@ -28,7 +28,7 @@ const DraftDeleteReasonModal = ({ billType, serviceid, fetchList }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          fetchList();
+          fetchList(0, 10);
           setValue('delete_reason', { title: '' });
           setValue('delete_comments', '');
           setShow(false);

@@ -54,8 +54,7 @@ const ReceiptTableAction = ({ row, fetchList }) => {
     }
   };
 
-
-    const handleView = () => {
+  const handleView = () => {
     dispatch(handlePaymentReset());
     if (row?.receipt_status === 'Draft') {
       if (row?.type === 'Receive' && row?.section === 'Service Order') {
@@ -155,7 +154,7 @@ const ReceiptTableAction = ({ row, fetchList }) => {
             {row?.receipt_status === 'Draft' && billing_payment?.view && (
               <MenuItem onClick={() => handleAmend()}>Amend</MenuItem>
             )} */}
-            {!isDelete && (
+            {isDelete && (
               <ReceiptDeleteReasonModal isAdvance={row?.create_advance_receipt} row={row} fetchList={fetchList} />
             )}
 

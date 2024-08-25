@@ -67,6 +67,7 @@ const CashSOMultiDetails = ({ control, watch, handleSODraft, handleSOView }) => 
         ins_credit_vat_exempt: '',
         discount_type: i?.discount_type || '%',
         staff_id: `${selectedItem?.staff_id?.id}` || '',
+        bill_type: 'Cash',
       };
       if (i?.type === 'Service') {
         var bulkStatus = false;
@@ -136,6 +137,7 @@ const CashSOMultiDetails = ({ control, watch, handleSODraft, handleSOView }) => 
             ins_credit_vat_exempt: '',
             discount_type: sI?.discount_type || '%',
             staff_id: `${selectedItem?.staff_id?.id}` || '',
+            bill_type: 'Cash',
           };
 
           pkgServices.push(innerServiceObj);

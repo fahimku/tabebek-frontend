@@ -103,7 +103,7 @@ const insuranceValue = (row) => {
   return { newValue, totalNet, totalDue };
 };
 
-const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange, fetchList }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
@@ -298,7 +298,7 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
           </IconButton>
         </>
       ),
-      cell: (row) => <InvoiceTableActionNew size="small" row={row} />,
+      cell: (row) => <InvoiceTableActionNew size="small" row={row} fetchList={fetchList} />,
       allowOverflow: true,
       button: true,
     },

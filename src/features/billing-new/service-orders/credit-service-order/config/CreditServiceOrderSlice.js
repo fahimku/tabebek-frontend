@@ -172,8 +172,6 @@ const CreditServiceOrderSlice = createSlice({
         let arr = [...state.multiPractitionerSrAndPkgList];
         let index = arr.findIndex((v) => v.staff_id === payload.docId && v.id === payload.itemId);
 
-        console.log('serviceArr israil gular', arr[index], payload);
-
         arr[index].services[payload.index].discount = payload.newValue;
         state.multiPractitionerSrAndPkgList = arr;
       } else if (payload?.check === 'discInnerAmt') {
@@ -475,7 +473,6 @@ const CreditServiceOrderSlice = createSlice({
         coInsWithVat = totalPatientShare + totalPatientVat;
         netAmount = Number(coInsWithVat) - Number(totalVatExmpt);
         net_credit_receivable = totalCreditReceivable + (totalCreditReceivableVat - totalCreditVatExmpt);
-        console.log({ totalVatExmpt, coInsWithVat });
         state.creditSOFooterObj = {
           ...state.creditSOFooterObj,
           gross_amount: totalGrossAmount,
@@ -504,6 +501,7 @@ const CreditServiceOrderSlice = createSlice({
       } else if (payload?.check === 'empty') {
         state.creditSelectedItems = [];
         state.creditSOFooterObj = [];
+        state.practitionerList = [staffObj];
       } else if (payload?.check === 'list') {
         state.creditSelectedItems = payload?.newList;
 
@@ -513,8 +511,13 @@ const CreditServiceOrderSlice = createSlice({
       }
     },
     handleCreditSOReset: (state, _) => {
+      state.singleCreditSOObj = null;
       state.creditSOFooterObj = null;
       state.creditSelectedItems = [];
+      state.practitionerList = [staffObj];
+      state.multiPractitionerList = [staffObjMulti];
+      state.footerTotalObj = null;
+      state.creditSOLogsArr = [];
     },
   },
 

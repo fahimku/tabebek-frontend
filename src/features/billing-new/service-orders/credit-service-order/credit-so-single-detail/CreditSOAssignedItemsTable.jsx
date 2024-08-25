@@ -108,7 +108,6 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
 
   const handleInnerDiscType = (newValue, index) => {
     var findone = creditSelectedItems?.findIndex((i) => i?.id === selectedItem?.id);
-    console.log({ findone });
     dispatch(handleServiceOrderStatus(true));
 
     dispatch(
@@ -503,9 +502,9 @@ const CreditSOAssignedItemsTable = ({ tableData }) => {
       cell: (row, index) =>
         viewOnly ? (
           row?.discount_type === '%' ? (
-            `${row?.discount}(%)`
+            `${row?.discount || 0}(%)`
           ) : (
-            `${row?.discount_amount}(AMT)`
+            `${row?.discount_amount || 0}(AMT)`
           )
         ) : (
           <TableInputWrapper isStyle={IsDisableDisc || row?.type === 'Package'}>
@@ -565,7 +564,6 @@ const CreditSOAssignedItemsTable = ({ tableData }) => {
       sortable: false,
       omit: false,
       selector: (row) => {
-        console.log({ row });
         return (row?.vat_exemption + row?.ins_credit_vat_exempt)?.toFixed(2) || 0;
       },
     },

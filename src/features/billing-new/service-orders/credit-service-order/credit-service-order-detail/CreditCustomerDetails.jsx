@@ -9,8 +9,9 @@ import { t } from 'i18next';
 import MuiSelect from 'src/components/form/MuiSelect';
 import { useSelector } from 'react-redux';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
-const CreditCustomerDetails = ({ control, viewOnly, watch }) => {
+const CreditCustomerDetails = ({ control, viewOnly, watch, setValue }) => {
   const dispatch = useDispatch();
   const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
   const { singleServiceOrderObj } = useSelector((state) => state.CreditServiceOrderSlice);
@@ -35,17 +36,13 @@ const CreditCustomerDetails = ({ control, viewOnly, watch }) => {
           />
         </Grid>
         <Grid item xs={12} md={6}>
-          <MuiDatePicker
-            name="delivery_date"
-            label={t('Delivery Date')}
-            readOnly={viewOnly}
-            inputFormat="dd-MM-yyyy"
-            handleChange={() => {
+          <CustomDatePicker
+            label={t('delivery_date')}
+            selected={watch('delivery_date')}
+            disabled={viewOnly}
+            onChange={(date) => {
+              setValue('delivery_date', date);
               dispatch(handleServiceOrderStatus(true));
-            }}
-            control={control}
-            rules={{
-              required: false,
             }}
           />
         </Grid>
@@ -61,17 +58,13 @@ const CreditCustomerDetails = ({ control, viewOnly, watch }) => {
           />
         </Grid>
         <Grid item xs={12} md={6}>
-          <MuiDatePicker
-            name="create_date"
-            label={t('Date')}
-            readOnly={!watch('show_time_date') || viewOnly}
-            inputFormat="dd-MM-yyyy"
-            handleChange={() => {
+          <CustomDatePicker
+            label={t('date')}
+            selected={watch('create_date')}
+            disabled={!watch('show_time_date') || viewOnly}
+            onChange={(date) => {
+              setValue('create_date', date);
               dispatch(handleServiceOrderStatus(true));
-            }}
-            control={control}
-            rules={{
-              required: false,
             }}
           />
         </Grid>

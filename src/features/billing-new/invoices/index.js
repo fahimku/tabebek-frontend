@@ -148,6 +148,7 @@ const Invoices = () => {
             totalRows={totalRows}
             handlePerRowsChange={handlePerRowsChange}
             handlePageChange={handlePageChange}
+            fetchList={fetchList}
           />
         </Grid>
       </Box>

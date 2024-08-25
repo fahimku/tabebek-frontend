@@ -321,7 +321,7 @@ export default function CashPrint({ invoice, printedName }) {
               )}
               <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>Net(Amt)</Text>
-                <Text style={styles.titleArabic1}> الصافي المبلغ</Text>
+                <Text style={styles.titleArabic1}> المبلغ الصافي</Text>
               </View>
             </View>
           </View>
