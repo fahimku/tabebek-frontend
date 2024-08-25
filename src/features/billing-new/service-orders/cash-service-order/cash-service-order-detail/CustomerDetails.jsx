@@ -12,8 +12,9 @@ import { useSelector } from 'react-redux';
 import { ServiceOrderCustomers } from '../../config/ServiceOrderApi';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import { useLocation } from 'react-router-dom';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
-const CustomerDetails = ({ control, watch, amendTo, amendFrom }) => {
+const CustomerDetails = ({ control, watch, setValue, amendTo, amendFrom }) => {
   const dispatch = useDispatch();
   const fetchData = useRef(false);
   const { state } = useLocation();
@@ -53,17 +54,13 @@ const CustomerDetails = ({ control, watch, amendTo, amendFrom }) => {
           />
         </Grid>
         <Grid item xs={12} md={6}>
-          <MuiDatePicker
-            name="delivery_date"
-            label={t('Delivery Date')}
-            readOnly={viewOnly}
-            inputFormat="dd-MM-yyyy"
-            handleChange={() => {
+          <CustomDatePicker
+            label={t('delivery_date')}
+            selected={watch('delivery_date')}
+            disabled={viewOnly}
+            onChange={(date) => {
+              setValue('delivery_date', date);
               dispatch(handleServiceOrderStatus(true));
-            }}
-            control={control}
-            rules={{
-              required: false,
             }}
           />
         </Grid>
@@ -79,17 +76,13 @@ const CustomerDetails = ({ control, watch, amendTo, amendFrom }) => {
           />
         </Grid>
         <Grid item xs={12} md={6}>
-          <MuiDatePicker
-            name="create_date"
+          <CustomDatePicker
             label={t('date')}
-            readOnly={!watch('show_time_date') || viewOnly}
-            inputFormat="dd-MM-yyyy"
-            handleChange={() => {
+            selected={watch('create_date')}
+            disabled={!watch('show_time_date') || viewOnly}
+            onChange={(date) => {
+              setValue('create_date', date);
               dispatch(handleServiceOrderStatus(true));
-            }}
-            control={control}
-            rules={{
-              required: false,
             }}
           />
         </Grid>

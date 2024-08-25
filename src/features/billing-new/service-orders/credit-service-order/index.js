@@ -3,14 +3,12 @@ import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import { useLocation, useParams } from 'react-router-dom';
 import Box from '@mui/material/Box';
-import { HeadTitle, TitleWrapper, boxWrapper, tabBox } from 'src/services/shared/sharedStyle';
+import { boxWrapper, tabBox } from 'src/services/shared/sharedStyle';
 import { TabPanel } from 'src/components/ui/TabPanel';
-import { t } from 'i18next';
-import GoBack from 'src/components/ui/GoBack';
 import { useSelector } from 'react-redux';
-import { handleStatus } from '../service-order-table';
 
 import CreditServiceOrderMain from './credit-service-order-detail';
+import CreditSOHeader from './credit-service-order-detail/credit-service-order-header/CreditSOHeader';
 
 const CreditServiceOrder = () => {
   const { id } = useParams();
@@ -69,20 +67,9 @@ const CreditServiceOrder = () => {
     },
   ];
 
-  const soTitle =
-    viewOnly || id
-      ? `${t('service_order')} - ${singleCreditSOObj?.order_number || singleCreditSOObj?.draft_number || ''}`
-      : t('service_order');
-
   return (
     <>
-      <TitleWrapper>
-        <GoBack to="/billing/service-orders" />
-        <HeadTitle>
-          <Box marginRight={1}>{t(soTitle)}</Box>
-          {handleStatus(id || viewOnly ? singleCreditSOObj?.status : 'New')}
-        </HeadTitle>
-      </TitleWrapper>
+      <CreditSOHeader />
       <Box sx={boxWrapper}>
         <Box sx={tabBox}>
           <Tabs value={value} onChange={handleChange} aria-label="service order">

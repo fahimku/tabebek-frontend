@@ -83,6 +83,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
         allow_bulk: false,
         ins_credit_vat_exempt: '',
         staff_id: staffIDs || '',
+        bill_type: 'Cash',
       };
       if (i?.type === 'Service') {
         var bulkStatus = false;
@@ -152,6 +153,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
             discount_type: sI?.discount_type || '%',
             ins_credit_vat_exempt: '',
             staff_id: staffIDs,
+            bill_type: 'Cash',
           };
 
           pkgServices.push(innerServiceObj);
@@ -318,6 +320,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
           if (data?.success) {
             setValue('comment', '');
             if (type === 'Draft') {
+              setValue('comment', '');
               handleSODraft(id);
             } else {
               dispatch(handleCashSOReset());
@@ -364,6 +367,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
         <CustomerDetails
           control={control}
           watch={watch}
+          setValue={setValue}
           amendTo={singleServiceOrderObj?.ahmed_to_information}
           amendFrom={singleServiceOrderObj?.ahmed_from_information}
         />

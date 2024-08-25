@@ -42,7 +42,6 @@ export const invoiceCreditServicesCalc = (arr, c_id, coinsurancePatientShare, co
         var singlePriceBeforeVat = grossAmount - sDiscAmt;
 
         var vatAmount = (singlePriceBeforeVat / 100) * taxValue;
-        console.log(item?.bill_type);
 
         if (item?.bill_type === 'Cash') {
           vatExmpt = isExempt ? vatAmount : 0;
@@ -225,18 +224,6 @@ export const invoiceCreditServicesCalc = (arr, c_id, coinsurancePatientShare, co
             ins_credit_vat_exempt: creditVatExmpt,
             before_vat: singlePriceBeforeVat,
           };
-          console.log({
-            quantity: newQty,
-            gross_amount: grossAmount,
-            discount_amount: sDiscAmt,
-            vat_amount: vatAmount,
-            net_amount: netAmount,
-            credit_insurance_share: creditReceivable,
-            patient_share: allPatientShare,
-            vat_exemption: vatExmpt,
-            ins_credit_vat_exempt: creditVatExmpt,
-            before_vat: singlePriceBeforeVat,
-          });
           pkgServices.push(innerServiceObj);
 
           pkgPrice += sIPrice;

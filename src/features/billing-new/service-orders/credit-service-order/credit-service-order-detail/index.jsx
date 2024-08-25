@@ -189,6 +189,7 @@ const CreditServiceOrderMain = () => {
       .then(({ data }) => {
         if (data?.success) {
           var doctorList = [];
+          var docIds = newObj?.practitioners?.map((i) => i?.id);
 
           newObj?.practitioners?.map((docItem) => {
             const findDoc = data?.data?.find((i) => i?.id === docItem?.staff_id);
@@ -228,6 +229,7 @@ const CreditServiceOrderMain = () => {
                         ...i,
                         discount: i?.implement_discount,
                         discount_amount: i?.implement_discount_amount,
+                        staff_id: docIds,
                       });
                     } else {
                       var pArr = [];
@@ -236,11 +238,13 @@ const CreditServiceOrderMain = () => {
                           ...pItem,
                           discount: pItem?.implement_discount,
                           discount_amount: pItem?.implement_discount_amount,
+                          staff_id: docIds,
                         });
                       });
                       billArr.push({
                         ...i,
                         services: pArr,
+                        staff_id: docIds,
                       });
                     }
                   });
@@ -264,7 +268,7 @@ const CreditServiceOrderMain = () => {
                   );
 
                   dispatch(setSOCreditLoading(false));
-                  if (approve_service_order?.add) {
+                  if (approve_service_order?.add && !state?.isAmendSO) {
                     dispatch(handleServiceOrderStatus(false));
                   } else {
                     dispatch(handleServiceOrderStatus(true));
@@ -453,7 +457,7 @@ const CreditServiceOrderMain = () => {
           <SOPatientDetail setValue={setValue} viewOnly={viewOnly} />
         </Grid>
         <Grid item xs={12} lg={6}>
-          <CreditCustomerDetails control={control} viewOnly={viewOnly} watch={watch} />
+          <CreditCustomerDetails control={control} viewOnly={viewOnly} watch={watch} setValue={setValue} />
         </Grid>
         {!soPatient.is_multiple ? (
           <CreditSOSingleDetail

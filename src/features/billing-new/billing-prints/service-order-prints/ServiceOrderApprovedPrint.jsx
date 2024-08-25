@@ -115,23 +115,26 @@ const multiTablePrintCell = (item) => {
           <Text style={printstyles.titleArabic1}>{fNumber(item?.quantity)}</Text>
         </View>
         <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
+          <Text style={printstyles.titleArabic1}>{fNumber(item?.price)}</Text>
+        </View>
+        <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
           <Text style={printstyles.titleArabic1}>
             {item?.type === 'Service' ? fNumber(item?.price) : fNumber(item?.gross_amount)}
           </Text>
         </View>
-        <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
+        <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
           <Text style={printstyles.titleArabic1}>{fNumber(item?.gross_amount)}</Text>
         </View>
         <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
           <Text style={printstyles.titleArabic1}>{fNumber(item?.discount_amount)}</Text>
         </View>
-        <View style={[printstyles.tableCell_6, printstyles.alignCenter, printstyles.tableBorder]}>
+        <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
           <Text style={printstyles.titleArabic1}>{item?.type === 'Service' ? fNumber(item?.tax) : ''}</Text>
         </View>
         <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
           <Text style={printstyles.titleArabic1}>{fNumber(item?.vat)}</Text>
         </View>
-        <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
+        <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
           <Text style={printstyles.titleArabic1}>{fNumber(item?.net_amount)}</Text>
         </View>
       </View>
@@ -207,15 +210,15 @@ const MultiSODraft = ({ printObj }) => {
 
             <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
               <Text style={printstyles.subtitle2}>Consumed (sess.)</Text>
-              <Text style={printstyles.titleArabic1}> ض ق م</Text>
+              <Text style={printstyles.titleArabic1}> الجلسات المنفذة</Text>
             </View>
-            <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
+            <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
               <Text style={printstyles.subtitle2}>Remaining (sess.)</Text>
-              <Text style={printstyles.titleArabic1}> الصافي المبلغ</Text>
+              <Text style={printstyles.titleArabic1}> الجلسات المتبقية</Text>
             </View>
           </View>
         </View>
-        <View style={printstyles.tableBody}>{multiItems?.srAndPkgList?.map((item) => singleTablePrintCell(item))}</View>
+        <View style={printstyles.tableBody}>{multiItems?.srAndPkgList?.map((item) => multiTablePrintCell(item))}</View>
       </View>
     </>
   ));
@@ -368,7 +371,7 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
 
                   <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
                     <Text style={printstyles.subtitle2}>Consumed (sess.)</Text>
-                    <Text style={printstyles.titleArabic1}>الجلسات المستخدمة</Text>
+                    <Text style={printstyles.titleArabic1}>الجلسات المنفذة</Text>
                   </View>
                   <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
                     <Text style={printstyles.subtitle2}>Remaining (sess.)</Text>
