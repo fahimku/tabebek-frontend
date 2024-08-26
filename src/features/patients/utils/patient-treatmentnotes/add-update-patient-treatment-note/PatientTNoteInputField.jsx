@@ -16,11 +16,11 @@ const PatientTNoteInputField = ({ index, questionCard, setQuestionCards, control
         label=""
         inputValue={questionCard?.questionAns || ''}
         changehandler={(newValue) => handleInputChange(newValue)}
-        // isRequired={questionCard?.isRequired || false}
+        isRequired={questionCard?.isRequired || false}
         control={control}
         rules={{
           required: false,
-          // required: questionCard?.isRequired || false,
+          required: questionCard?.isRequired || false,
         }}
       />
     </Grid>
