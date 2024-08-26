@@ -57,13 +57,16 @@ const ServiceOrderInsuranceSlice = createSlice({
       const logArr = [...state.insSOLogsArr];
       if (payload?.check === 'addService') {
         var arr = [...(state?.insSelectedItems || [])];
-        const sIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Service');
+        const sIndex = arr.findIndex(
+          (item) =>
+            item?.code === payload?.item?.code && item?.bill_type === payload?.bill_type && item?.type === 'Service'
+        );
         if (sIndex > -1) {
-          arr[sIndex].quantity++;
+          arr[sIndex].quantity = arr[sIndex].quantity + 1;
           state.insSOLogsArr = addOrReplace(logArr, {
             check: 'addUpdate',
             id: `item_${sIndex}`,
-            newLog: `Changed service SER-${payload?.item?.code} value of quantity from ${state.insSOObj?.bill_services[sIndex]?.quantity} to ${newValue}`,
+            newLog: `Changed service SER-${payload?.item?.code} value of quantity from ${state.insSOObj?.bill_services[sIndex]?.quantity} to ${arr[sIndex].quantity}`,
           });
         } else {
           arr.push({
@@ -74,6 +77,7 @@ const ServiceOrderInsuranceSlice = createSlice({
             type: 'Service',
             vat_exemption: 0,
             before_vat: 0,
+            bill_type: payload?.bill_type,
           });
           state.insSOLogsArr = addOrReplace(logArr, {
             check: 'addUpdate',
@@ -84,13 +88,16 @@ const ServiceOrderInsuranceSlice = createSlice({
         state.insSelectedItems = arr;
       } else if (payload?.check === 'addPackage') {
         var arr = [...(state?.insSelectedItems || [])];
-        const pIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Package');
+        const pIndex = arr.findIndex(
+          (item) =>
+            item?.code === payload?.item?.code && item?.bill_type === payload?.bill_type && item?.type === 'Package'
+        );
         if (pIndex > -1) {
-          var newValue = arr[pIndex].quantity + 1;
+          arr[pIndex].quantity = arr[pIndex].quantity + 1;
           state.insSOLogsArr = addOrReplace(logArr, {
             check: 'addUpdate',
             id: `item_${pIndex}`,
-            newLog: `Changed Package PKG-${payload?.item?.code} value of quantity from ${state.insSOObj?.bill_services[pIndex]?.quantity} to ${newValue}`,
+            newLog: `Changed Package PKG-${payload?.item?.code} value of quantity from ${state.insSOObj?.bill_services[pIndex]?.quantity} to ${arr[pIndex].quantity}`,
           });
         } else {
           var serviceArr = [];
@@ -102,6 +109,7 @@ const ServiceOrderInsuranceSlice = createSlice({
             quantity: 1,
             type: 'Package',
             services: serviceArr,
+            bill_type: payload?.bill_type,
           });
           state.insSOLogsArr = addOrReplace(logArr, {
             check: 'addUpdate',
@@ -152,7 +160,6 @@ const ServiceOrderInsuranceSlice = createSlice({
         var c_id = payload?.c_id || '';
         var coInsMax = payload?.coInsMax || 0;
         var coInsPatientShare = payload?.coInsPatientShare;
-        var isDamt = payload?.isDamt || false;
 
         const {
           newArr,
@@ -167,7 +174,7 @@ const ServiceOrderInsuranceSlice = createSlice({
           totalPatientVat,
           totalInsuranceReceivable,
           totalInsuranceReceivableVat,
-        } = serviceOrderInsCalc(arr, c_id, coInsPatientShare, coInsMax, isDamt);
+        } = serviceOrderInsCalc(arr, c_id, coInsPatientShare, coInsMax);
         console.log({
           newArr,
           totalGrossAmount,

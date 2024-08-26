@@ -70,6 +70,7 @@ const InsSOAllServices = () => {
       handleInsSOSelectedItems({
         check: 'addService',
         item,
+        bill_type: 'Insurance',
       })
     );
     dispatch(

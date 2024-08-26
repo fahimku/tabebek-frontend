@@ -549,14 +549,14 @@ export const StyledTimeLine = styled(Timeline)(({ theme }) => ({
     minHeight: '35px',
   },
   '.MuiTimelineContent-root': {
-    fontSize: '14px',
+    fontSize: '13px',
     paddingLeft: '13px',
     paddingTop: '0',
     paddingBottom: '0',
-    marginTop: '-5px',
+    marginTop: '-4px',
     marginBottom: '10px',
-    // color: theme?.palette.gray.light,
-    color: '#c8c7c7',
+    color: theme?.palette.gray.dark,
+    // color: '#909090',
   },
   '.MuiTimelineDot-root': {
     marginTop: '0',

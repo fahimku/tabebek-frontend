@@ -97,7 +97,8 @@ const CreditServiceOrderSlice = createSlice({
             staff_id: payload.docId,
             actual_quantity: 1,
             appt_qty: 0,
-            bill_type: '%',
+            discount_type: '%',
+            bill_type: 'Credit',
             type: 'Service',
           });
         }
@@ -112,7 +113,7 @@ const CreditServiceOrderSlice = createSlice({
         } else {
           var serviceArr = [];
           payload?.packageServices?.map((si) => {
-            serviceArr.push({ ...si, actual_quantity: si?.quantity, appt_qty: 0, bill_type: '%' });
+            serviceArr.push({ ...si, actual_quantity: si?.quantity, appt_qty: 0, discount_type: '%' });
           });
           arr.push({
             ...payload?.item,
@@ -120,6 +121,7 @@ const CreditServiceOrderSlice = createSlice({
             staff_id: payload.docId,
             type: 'Package',
             services: serviceArr,
+            bill_type: 'Credit',
           });
         }
         state.multiPractitionerSrAndPkgList = arr;

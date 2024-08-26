@@ -3,7 +3,7 @@ import { Page, View, Text, Image, Document } from '@react-pdf/renderer';
 import { currencyFormate } from 'src/constants/helper';
 import { fNumber } from 'src/utils/formatNumber';
 import moment from 'moment';
-import { printstyles } from 'src/features/billing-new/billing-prints/style';
+import { printstyles } from 'src/assets/printStyles';
 // utils
 
 // ----------------------------------------------------------------------

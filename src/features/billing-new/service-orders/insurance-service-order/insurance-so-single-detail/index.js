@@ -50,7 +50,6 @@ const InsuranceSOSingleDetail = ({ control, watch, handleInsSODraft, handleInsSO
   const handleSelectedItems = () => {
     var staffIDs = insStaffList?.length > 0 && insStaffList?.map((i) => i?.staff_id?.id)?.toString();
     var billArr = [];
-    var Apptdate = new Date(insSOObj?.appointment_information?.appointment_date) > new Date('2012-01-01');
     insSelectedItems?.map((i) => {
       var servicePkgObj = {
         id: insSOObj?.status === 'Amend' ? i?.service_package_id : i?.id,
@@ -66,6 +65,7 @@ const InsuranceSOSingleDetail = ({ control, watch, handleInsSODraft, handleInsSO
         gross_amount: i?.gross_amount,
         discount: i?.discount,
         discount_amount: i?.discount_amount,
+        discount_type: i?.discount_type || '%',
         before_vat: i?.before_vat,
         vat: i?.vat,
         vat_exemption: i?.vat_exemption,
@@ -79,25 +79,106 @@ const InsuranceSOSingleDetail = ({ control, watch, handleInsSODraft, handleInsSO
         allow_bulk: i?.inventory_setting_information?.allow_bulk || false,
         ins_credit_vat_exempt: i?.vat_exemption,
         staff_id: staffIDs || '',
+        bill_type: i?.bill_type,
       };
       if (i?.type === 'Service' || i?.type === 'Consultation') {
         var bulkStatus = false;
-        if (id && Apptdate) {
+        if (id && insSOObj?.appt_class_id) {
           if (i?.quantity === i?.appt_qty || i?.quantity <= 1) {
             bulkStatus = false;
           } else {
             bulkStatus = i?.inventory_setting_information?.allow_bulk || false;
           }
         } else {
-          bulkStatus = i?.inventory_setting_information?.allow_bulk || false;
+          bulkStatus = true;
         }
         servicePkgObj.order_item_id = i?.order_item_id;
         servicePkgObj.service_order_id = i?.service_order_id;
         servicePkgObj.service_type = i?.service_type;
         servicePkgObj.allow_bulk = bulkStatus;
         servicePkgObj.appt_qty = i?.appt_qty || 0;
-      }
-      if (i?.type === 'Package') {
+      } else {
+        var pkgPrice = 0;
+        var pkgNetAmt = 0;
+        var pkgGross = 0;
+        var pkgBeforeVat = 0;
+        var pkgDiscAmt = 0;
+        var pkgVatExmpt = 0;
+        var pkgVatAmt = 0;
+        var pkgServices = [];
+        var orderTypeList = i?.services?.map((sI) => {
+          var bStatus = false;
+          if (id && insSOObj?.appt_class_id) {
+            if (sI?.quantity === sI?.appt_qty || sI?.quantity <= 1) {
+              bStatus = false;
+            } else {
+              bStatus = sI?.inventory_setting_information?.allow_bulk || false;
+            }
+          } else {
+            bStatus = true;
+          }
+          var innerServiceObj = {
+            id: insSOObj?.status === 'Amend' ? sI?.service_package_id : sI?.id,
+            code: sI?.code,
+            order_item_id: sI?.order_item_id,
+            service_order_id: sI?.service_order_id,
+            nphies_code: sI?.nphies_code,
+            other_code: sI?.other_code || '',
+            service_type: sI?.service_type,
+            english_description: sI?.english_description,
+            arabic_description: sI?.arabic_description,
+            classification: sI?.classification_information?.name || sI?.classification,
+            sub_classification: sI?.sub_classification_information?.name || sI?.sub_classification,
+            price: sI?.price,
+            gross_amount: sI?.gross_amount,
+            discount: sI?.discount,
+            discount_amount: sI?.discount_amount,
+            before_vat: sI?.before_vat,
+            vat: sI?.vat_amount,
+            vat_exemption: sI?.vat_exemption,
+            net_amount: sI?.net_amount,
+            service_duration: sI?.service_duration,
+            tax: sI?.tax_information?.precentage || sI?.tax,
+            no_of_session: sI?.no_of_session || '',
+            quantity: sI?.quantity,
+            type: sI?.type,
+            approval: 'No',
+            allow_bulk: bStatus,
+            service_type: sI?.service_type,
+            appt_qty: sI?.appt_qty || 0,
+            discount_type: sI?.discount_type || '%',
+            ins_credit_vat_exempt: i?.ins_credit_vat_exempt,
+            staff_id: i?.staff_id,
+            bill_type: i?.bill_type,
+          };
+
+          pkgServices.push(innerServiceObj);
+
+          pkgPrice += sI?.price;
+          pkgNetAmt += sI?.net_amount;
+          pkgGross += sI?.gross_amount;
+          pkgBeforeVat += sI?.before_vat;
+          pkgDiscAmt += sI?.discount_amount;
+          pkgVatExmpt += sI?.vat_exemption;
+          pkgVatAmt += sI?.vat;
+
+          return sI?.service_type;
+        });
+        const uniqueArray = [...new Set(orderTypeList)];
+        servicePkgObj.id = insSOObj?.status === 'Amend' ? i?.package_id : i?.id;
+        servicePkgObj.order_package_id = i?.order_package_id;
+        servicePkgObj.service_order_id = i?.service_order_id;
+        servicePkgObj.price = pkgPrice;
+        servicePkgObj.net_amount = pkgNetAmt;
+        servicePkgObj.gross_amount = pkgGross;
+        servicePkgObj.before_vat = pkgBeforeVat;
+        servicePkgObj.discount_amount = pkgDiscAmt;
+        servicePkgObj.vat_exemption = pkgVatExmpt;
+        servicePkgObj.vat = pkgVatAmt;
+        servicePkgObj.services = pkgServices;
+        servicePkgObj.start_date = i?.start_date || '';
+        servicePkgObj.end_date = i?.end_date || '';
+        servicePkgObj.service_type = uniqueArray?.toString();
       }
       billArr.push(servicePkgObj);
     });
