@@ -115,7 +115,23 @@ const PatientFinancialInfo = () => {
       }, []);
 
     await handleDownloadXLSX(
-      [['Business Unit', 'Date', 'Transaction', 'Debit', 'Credit', 'Balance'], ...(flattenedArray || [])],
+      [
+        ['Account Statements'],
+        [],
+        ['From Date', watch('start_date') || ''],
+        ['To Date', watch('end_date') || ''],
+        [
+          'Patient Name',
+          `${singlePatientView?.first_name || ''} ${singlePatientView?.middle_name || ''} ${singlePatientView?.family_name || ''}` ||
+            '',
+        ],
+        ['Patient MRN', `${singlePatientView?.patient_mrn || ''}`],
+        ['Nationality', `${singlePatientView?.country_id?.label || ''}`],
+        [],
+        [],
+        ['Business Unit', 'Date', 'Transaction', 'Debit', 'Credit', 'Balance'],
+        ...(flattenedArray || []),
+      ],
       'Financial-Information'
     );
   };
