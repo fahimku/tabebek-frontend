@@ -202,7 +202,7 @@ export const CalendarStaffBlkAppt = createAsyncThunk('bulkApt/CalendarStaffBlkAp
 export const GetApptStatusBulk = createAsyncThunk('bulkApt/GetApptStatusBulk', async (mode) => {
   const body = {
     section: 'Appointment Status',
-    mode,
+    module: mode,
   };
   let result = await AsyncInstance.post(`appointment-dropdown`, body)
     .then((response) => {
@@ -230,7 +230,7 @@ export const CalendarBulkPatient = createAsyncThunk('bulkApt/CalendarBulkPatient
 export const GetApptServiceTypeBulk = createAsyncThunk('bulkApt/GetApptServiceTypeBulk', async (mode) => {
   const body = {
     section: 'Service Type',
-    mode,
+    module: '', // mode
   };
   let result = await AsyncInstance.post(`appointment-dropdown`, body)
     .then((response) => {
