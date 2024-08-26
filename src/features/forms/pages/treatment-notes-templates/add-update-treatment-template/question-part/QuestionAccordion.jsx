@@ -22,6 +22,8 @@ import { v4 as uuidv4 } from 'uuid';
 import update from 'immutability-helper';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { DropdownDragDrop } from '../choosetype-components/DropdownDragDrop';
+import TermsAndConditions from '../TermsAndConditions';
+import StarRating from '../StarRating';
 
 const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, questionCard }) => {
   const ref = useRef(null);
@@ -174,15 +176,6 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
     setQuestionCards((prevCards) => {
       return update(prevCards, { [index]: { $merge: { qType: value } } });
     });
-    // setQuestionCards((prevCards) => {
-    //   return update(prevCards, {
-    //     [index]: {
-    //       $merge: {
-    //         questionAns: questionCard?.qType === 'Radio Button Group' ? questionCard?.radioBtnContent[0]?.value : '',
-    //       },
-    //     },
-    //   });
-    // });
   };
 
   const toggleQueDescription = (value) => {
@@ -261,6 +254,20 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
               setQuestionCards={setQuestionCards}
               questionCard={questionCard}
             />
+          ) : questionCard?.qType === 'Terms and Conditions' ? (
+            <TermsAndConditions
+              index={index}
+              questionCards={questionCards}
+              setQuestionCards={setQuestionCards}
+              questionCard={questionCard}
+            />
+          ) : questionCard?.qType === 'Star Rating' ? (
+            <StarRating
+              index={index}
+              questionCards={questionCards}
+              setQuestionCards={setQuestionCards}
+              questionCard={questionCard}
+            />
           ) : (
             ''
           )}
@@ -291,7 +298,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
             />
             {/* {(questionCard?.qType === 'Single-Line Input' ||
               questionCard?.qType === 'Date' ||
-              questionCard?.qType === 'Long Text') && (
+              questionCard?.qType === 'Long Text') && ( */}
               <MuiSubmitBtn
                 type="button"
                 text="Required"
@@ -300,7 +307,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
                 variant="text"
                 onClick={() => handleRequiredQuestion()}
               />
-            )} */}
+            {/* )} */}
             {index !== 0 && (
               <MuiSubmitBtn
                 type="button"
@@ -326,6 +333,8 @@ const typeList = [
   'Checkboxes',
   'Yes/No (Boolean)',
   'Drop Down',
+  'Terms and Conditions',
+  'Star Rating',
 ];
 
 const style = {

@@ -11,7 +11,7 @@ import { useEffect } from 'react';
 
 const RootStyle = styled('div')(({ theme, error, dirClass }) => ({
   borderRadius: '5px',
-  border: `1px solid ${error ? 'red' : theme.palette.gray.contrastText}`,
+  border: `1px solid ${error ? 'red' : theme.palette.gray.light}`,
   '& .ql-container.ql-snow': {
     borderColor: 'transparent',
     ...theme.typography.body1,

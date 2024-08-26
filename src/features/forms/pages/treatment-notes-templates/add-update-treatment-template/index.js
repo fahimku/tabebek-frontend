@@ -32,6 +32,8 @@ export const newTempQstObj = () => ({
   questionAns: '',
   isShowDetail: false,
   details: '',
+  termsAndConditions: '',
+  
   isAttachBodyChart: false,
   bodyCharts: [],
   radioBtnContent: [
@@ -129,6 +131,8 @@ const AddTemplate = () => {
       include_patient_medicare: false,
       include_patient_occupation: false,
       include_patient_reference_number: false,
+      want_to_attach_service: false,
+      want_to_attach_body_charts: false,
     },
   });
   const [sectionContent, setSectionContent] = useState([]);
@@ -216,7 +220,7 @@ const AddTemplate = () => {
         content: sectionContent,
         section_count: sectionContent?.length || 0,
         question_count: qCount,
-        print_title: 'Treatment note Template',
+        print_title: 'Treatment note Template 111',
         template_code: data?.template_code,
         version_code: data?.template_ver,
 
@@ -225,6 +229,8 @@ const AddTemplate = () => {
         include_patient_medicare: data?.include_patient_medicare,
         include_patient_occupation: data?.include_patient_occupation,
         include_patient_reference_number: data?.include_patient_reference_number,
+        want_to_attach_service: data?.want_to_attach_service,
+        want_to_attach_body_charts: data?.want_to_attach_body_charts,
       },
     };
 

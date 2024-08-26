@@ -406,7 +406,7 @@ const ClinicalTreatmentForm = ({
                     <MuiSubmitBtn
                       disabled={disabledStatus}
                       text="Copy Previous Note"
-                      width="11rem"
+                      width="12rem"       
                       marginLeft="0px"
                       startIcon={<ContentCopyIcon />}
                       onClick={() => handleCopyPrevious()}
