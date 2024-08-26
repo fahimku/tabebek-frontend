@@ -257,7 +257,6 @@ const SOTableAction = ({ row }) => {
                     handleSOSelectedItems({
                       check: 'calc',
                       c_id: newObj?.patient_information?.country_id,
-                      isDamt: false,
                     })
                   );
                   dispatch(setSOLoading(false));
@@ -340,7 +339,6 @@ const SOTableAction = ({ row }) => {
                     handleCashMultiStaffServices({
                       check: 'CASH_MULTI_CALC',
                       c_id: newObj?.patient_information?.country_id,
-                      isDamt: false,
                     })
                   );
                   console.log('newObj', newObj);

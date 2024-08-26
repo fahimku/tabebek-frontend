@@ -1,6 +1,6 @@
 import { getGrossAmount } from 'src/constants/helper';
 
-export const serviceOrderInsCalc = (arr, c_id, coInsPatientShare, coInsMax, isDamt) => {
+export const serviceOrderInsCalc = (arr, c_id, coInsPatientShare, coInsMax) => {
   var newArr = [];
   let totalGrossAmount = 0;
   let totalDiscountAmount = 0;
@@ -15,72 +15,76 @@ export const serviceOrderInsCalc = (arr, c_id, coInsPatientShare, coInsMax, isDa
 
   arr?.length > 0 &&
     arr?.forEach((item, index) => {
-      const isExempt = item?.vat_exemption
-        ? item?.vat_exemption > 0
-        : item?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
       var servicePkgObj = { ...item };
-      var iDiscAmt = parseFloat(item?.discount_amount || 0);
-      var iPrice = parseFloat(item?.price || 0);
-      var iQty = parseFloat(item?.quantity || 0);
-      var iDisc = parseFloat(item?.discount || 0);
-      var iTax = parseFloat(item?.tax ? item?.tax : item?.tax_information?.precentage);
-      var patientExtraValue = 0;
 
       if (item?.type === 'Service' || item?.type === 'Consultation') {
+        const isExempt = item?.vat_exemption
+          ? item?.vat_exemption > 0
+          : item?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
+        var iDiscAmt = parseFloat(item?.discount_amount || 0);
+        var iPrice = parseFloat(item?.price || 0);
+        var iQty = parseFloat(item?.quantity || 0);
+        var iDisc = parseFloat(item?.discount || 0);
+        var iTax = parseFloat(item?.tax ? item?.tax : item?.tax_information?.precentage);
         var sGrossAmt = getGrossAmount(iQty, iPrice);
         var discAmt = sGrossAmt * (iDisc / 100);
-        var sDiscAmt = isDamt ? iDiscAmt : parseFloat(discAmt?.toFixed(6));
+        var sDiscAmt = item?.discount_type === 'AMT' ? iDiscAmt : parseFloat(discAmt?.toFixed(2));
         var sNetBeforeVat = sGrossAmt - sDiscAmt;
-        // patient share one by one and total
-        var spatientShare = (sNetBeforeVat * coInsPatientShare) / 100;
-        if (coInsMax > spatientShare) {
-          coInsMax -= spatientShare;
+        var patientExtraValue = 0;
+
+        if (item?.bill_type === 'Cash') {
         } else {
-          patientExtraValue = spatientShare - coInsMax;
-          spatientShare = coInsMax;
-          coInsMax = 0;
+          // patient share one by one and total
+          var spatientShare = (sNetBeforeVat * coInsPatientShare) / 100;
+          if (coInsMax > spatientShare) {
+            coInsMax -= spatientShare;
+          } else {
+            patientExtraValue = spatientShare - coInsMax;
+            spatientShare = coInsMax;
+            coInsMax = 0;
+          }
+
+          var spatientVat = (spatientShare / 100) * iTax;
+          var svatExmpt = isExempt ? (spatientShare / 100) * iTax : 0;
+          // console.log(isExempt, item?.vat_exemption);
+
+          totalPatientShare += spatientShare;
+          totalPatientVat += spatientVat;
+          // end patient share
+
+          // insurance receivable one by one in table and total
+          var sInsShare = 100 - coInsPatientShare;
+          var sInsReceivable = (sNetBeforeVat * sInsShare) / 100 + patientExtraValue;
+
+          var sInsReceivableVat = (sInsReceivable / 100) * iTax;
+
+          totalInsuranceReceivable += sInsReceivable;
+          totalInsuranceReceivableVat += sInsReceivableVat;
+          // end insurance receivable
+
+          var sNetAmt = sNetBeforeVat + sInsReceivableVat + spatientVat - svatExmpt;
+          var svatAmt = spatientVat + sInsReceivableVat;
+          servicePkgObj = {
+            ...item,
+            gross_amount: sGrossAmt,
+            discount: iDisc,
+            discount_amount: sDiscAmt,
+            before_vat: sNetBeforeVat,
+            tax: iTax,
+            vat: svatAmt,
+            net_amount: sNetAmt,
+            vat_exemption: svatExmpt,
+            order_type: item?.service_type,
+            credit_insurance_share: sInsReceivable,
+            patient_share: spatientShare,
+          };
+          totalGrossAmount += sGrossAmt;
+          totalDiscountAmount += Number(sDiscAmt);
+          totalBeforeVat += sNetBeforeVat;
+          totalVatAmount += svatAmt;
+          totalVatExmpt += svatExmpt;
+          totalQty += iQty;
         }
-
-        var spatientVat = (spatientShare / 100) * iTax;
-        var svatExmpt = isExempt ? (spatientShare / 100) * iTax : 0;
-        // console.log(isExempt, item?.vat_exemption);
-
-        totalPatientShare += spatientShare;
-        totalPatientVat += spatientVat;
-        // end patient share
-
-        // insurance receivable one by one in table and total
-        var sInsShare = 100 - coInsPatientShare;
-        var sInsReceivable = (sNetBeforeVat * sInsShare) / 100 + patientExtraValue;
-
-        var sInsReceivableVat = (sInsReceivable / 100) * iTax;
-
-        totalInsuranceReceivable += sInsReceivable;
-        totalInsuranceReceivableVat += sInsReceivableVat;
-        // end insurance receivable
-
-        var sNetAmt = sNetBeforeVat + sInsReceivableVat + spatientVat - svatExmpt;
-        var svatAmt = spatientVat + sInsReceivableVat;
-        servicePkgObj = {
-          ...item,
-          gross_amount: sGrossAmt,
-          discount: iDisc,
-          discount_amount: sDiscAmt,
-          before_vat: sNetBeforeVat,
-          tax: iTax,
-          vat: svatAmt,
-          net_amount: sNetAmt,
-          vat_exemption: svatExmpt,
-          order_type: item?.service_type,
-          credit_insurance_share: sInsReceivable,
-          patient_share: spatientShare,
-        };
-        totalGrossAmount += sGrossAmt;
-        totalDiscountAmount += Number(sDiscAmt);
-        totalBeforeVat += sNetBeforeVat;
-        totalVatAmount += svatAmt;
-        totalVatExmpt += svatExmpt;
-        totalQty += iQty;
       }
       if (item?.type === 'Package') {
         var pkgServices = [];
@@ -107,7 +111,7 @@ export const serviceOrderInsCalc = (arr, c_id, coInsPatientShare, coInsMax, isDa
 
           var sGrossAmt = getGrossAmount(newQty, sIPrice);
           var discAmt = sGrossAmt * (sIDisc / 100);
-          var sDiscAmt = isDamt ? sIDiscAmt : parseFloat(discAmt?.toFixed(6));
+          var sDiscAmt = sI?.discount_type === 'AMT' ? sIDiscAmt : parseFloat(discAmt?.toFixed(2));
           var sNetBeforeVat = sGrossAmt - sDiscAmt;
           // patient share one by one and total
           var spatientShare = (sNetBeforeVat * coInsPatientShare) / 100;

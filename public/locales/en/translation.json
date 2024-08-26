@@ -711,8 +711,10 @@
   "appointment_search": "Appointment Search",
   "speciality_from": "From Speciality",
   "select_appointment": "Select Appointment",
-   "view_referral": "View Referral",
-   "create_appointment": "Create Appointment",
-   "create_service_order": "Create Service Order",
-   "financial_information": "Financial Information"
+  "view_referral": "View Referral",
+  "create_appointment": "Create Appointment",
+  "create_service_order": "Create Service Order",
+  "financial_information": "Financial Information",
+  "insurance_services": "Insurance Services",
+  "insurance_packages": "Insurance Packages"
 }

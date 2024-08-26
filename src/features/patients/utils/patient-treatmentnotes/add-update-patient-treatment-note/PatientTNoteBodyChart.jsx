@@ -42,7 +42,7 @@ const PatientTNoteBodyChart = ({ index, questionCard, setQuestionCards }) => {
 
   useEffect(() => {
     if (base64Img) {
-      var newArr = [...questionCard?.bodyCharts];
+      var newArr = [...(questionCard?.bodyCharts || [])];
       newArr.push(base64Img);
       // console.log(newArr);
       if (newArr?.length > 0) {

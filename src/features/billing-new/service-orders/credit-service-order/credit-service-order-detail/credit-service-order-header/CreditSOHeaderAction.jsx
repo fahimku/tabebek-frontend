@@ -6,7 +6,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import DropDown from 'src/components/ui/DropDown';
 import { handleCIAdvance } from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceSlice';
 // import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
-import ServiceOrderDraftPrint from 'src/features/billing-new/billing-prints/service-order-prints/ServiceOrderDraftPrint';
 // import ServiceOrderApprovedPrint from 'src/features/billing-new/billing-prints/service-order-prints/ServiceOrderApprovedPrint';
 import { handleServiceOrderStatus } from '../../../config/ServiceOrderSlice';
 import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
@@ -15,13 +14,15 @@ import { t } from 'i18next';
 import { cashSingleFooterCalc } from '../../../cash-service-order/cash-so-single-detail';
 import CreditSOCancelModal from './CreditSOCancelModal';
 import CreditSOStatus from './CreditSOStatus';
+import CreditSODraftPrint from 'src/features/billing-new/billing-prints/service-order-prints/CreditSODraftPrint';
 
 const CreditSOHeaderAction = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { state } = useLocation();
-  const { footerTotalObj, selectedItemsList, cashMultiStaffList } = useSelector((state) => state.CashServiceOrderSlice);
-  const { singleCreditSOObj } = useSelector((state) => state.CreditServiceOrderSlice);
+  const { singleCreditSOObj, creditSelectedItems, creditSOFooterObj, multiPractitionerSrAndPkgList } = useSelector(
+    (state) => state.CreditServiceOrderSlice
+  );
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const {
     billing_service_order,
@@ -77,7 +78,7 @@ const CreditSOHeaderAction = () => {
     if (singleCreditSOObj?.so_section === 'Multiple') {
       const obj = {
         ...singleCreditSOObj,
-        bill_services: cashMultiStaffList,
+        bill_services: multiPractitionerSrAndPkgList,
         fCalc,
       };
       setPrintableObj(obj);
@@ -87,7 +88,7 @@ const CreditSOHeaderAction = () => {
     } else {
       const obj = {
         ...singleCreditSOObj,
-        bill_services: selectedItemsList,
+        bill_services: creditSelectedItems,
         fCalc,
       };
       setPrintableObj(obj);
@@ -143,15 +144,15 @@ const CreditSOHeaderAction = () => {
           </Stack>
           {printableObj && openPrint && (
             <PrintComponent
-              text={'Visit summary'}
+              text={'Credit Service Order'}
               onPrintOpen={() => {
                 setOpenPrint(false);
                 setPrintableObj(null);
               }}
               child={
-                <ServiceOrderDraftPrint
+                <CreditSODraftPrint
                   printObj={printableObj}
-                  footerTotalObj={footerTotalObj}
+                  footerTotalObj={creditSOFooterObj}
                   printedName={userData?.name}
                 />
               }
