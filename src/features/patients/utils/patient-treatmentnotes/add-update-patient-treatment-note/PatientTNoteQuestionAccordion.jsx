@@ -10,6 +10,8 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import update from 'immutability-helper';
 import PatientTNoteDropDown from './PatientTNoteDropDown';
 import PatientTNoteBodyChart from './PatientTNoteBodyChart';
+import PatientTNoteTermsAndConditions from './PatientTNoteTermsAndConditions';
+import PatientTNoteStarsRating from './PatientTNoteStarsRating';
 
 const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, setQuestionCards, control }) => {
   return (
@@ -21,7 +23,10 @@ const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, set
           marginBottom: '10px',
         }}
       >
-        <Typography>{`${questionCard?.questionTitle || ''}`}</Typography>
+        <Typography>
+          {`${questionCard?.questionTitle || ''}`}
+          <Typography color={'red'} component={'span'}>{`${questionCard?.isRequired ? ' *' : ''}`}</Typography>
+        </Typography>
         <Typography variant="caption">{`${questionCard?.questionDescription || ''}`}</Typography>
       </Grid>
       {questionCard?.qType === 'Single-Line Input' && (
@@ -32,6 +37,7 @@ const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, set
           control={control}
         />
       )}
+
       {questionCard?.qType === 'Long Text' && (
         <PatientTNoteTextArea
           index={index}
@@ -70,6 +76,22 @@ const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, set
       )}
       {questionCard?.qType === 'Drop Down' && (
         <PatientTNoteDropDown
+          index={index}
+          questionCard={questionCard}
+          setQuestionCards={setQuestionCards}
+          control={control}
+        />
+      )}
+      {questionCard?.qType === 'Terms and Conditions' && (
+        <PatientTNoteTermsAndConditions
+          index={index}
+          questionCard={questionCard}
+          setQuestionCards={setQuestionCards}
+          control={control}
+        />
+      )}
+      {questionCard?.qType === 'Star Rating' && (
+        <PatientTNoteStarsRating
           index={index}
           questionCard={questionCard}
           setQuestionCards={setQuestionCards}

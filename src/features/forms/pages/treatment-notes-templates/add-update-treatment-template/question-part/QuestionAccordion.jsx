@@ -207,7 +207,11 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
                 value={questionCard?.questionTitle}
                 onChange={(e) => handleQstTitle(e)}
               />
-              <Typography variant="overline" sx={{ textDecoration: 'underline' }} color={'#757575'}>
+              <Typography
+                variant="overline"
+                sx={{ textDecoration: 'underline', fontStyle: 'italic' }}
+                color={'#757575'}
+              >
                 <span onClick={() => toggleQueDescription(!questionCard.isShowQuestionDesc)}>
                   {!questionCard.isShowQuestionDesc ? 'Show' : 'Hide'} Description
                 </span>
@@ -296,9 +300,10 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
               variant="text"
               onClick={() => handleDuplicate()}
             />
-            {/* {(questionCard?.qType === 'Single-Line Input' ||
+            {(questionCard?.qType === 'Single-Line Input' ||
               questionCard?.qType === 'Date' ||
-              questionCard?.qType === 'Long Text') && ( */}
+              questionCard?.qType === 'Terms and Conditions' ||
+              questionCard?.qType === 'Long Text') && (
               <MuiSubmitBtn
                 type="button"
                 text="Required"
@@ -307,7 +312,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
                 variant="text"
                 onClick={() => handleRequiredQuestion()}
               />
-            {/* )} */}
+            )}
             {index !== 0 && (
               <MuiSubmitBtn
                 type="button"

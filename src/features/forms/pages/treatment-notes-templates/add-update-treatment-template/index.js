@@ -33,7 +33,7 @@ export const newTempQstObj = () => ({
   isShowDetail: false,
   details: '',
   termsAndConditions: '',
-  
+
   isAttachBodyChart: false,
   bodyCharts: [],
   radioBtnContent: [
@@ -268,7 +268,7 @@ const AddTemplate = () => {
         <Grid item xs={12}>
           <HeadTitle>
             <GoBack to="/forms/treatment-note-templates" />
-            New treatment note template
+            {!id ? 'New treatment note template' : 'Update treatment note template'}
           </HeadTitle>
         </Grid>
         <Grid item xs={12} md={4}>

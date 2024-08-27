@@ -61,6 +61,9 @@ const TreatmentFormPrintSettings = ({ control }) => {
         />
       </Grid>
       <Grid item xs={12}>
+        <HeadTitle>{t('form_settings')}</HeadTitle>
+      </Grid>
+      <Grid item xs={12}>
         <MuiCheckBox
           name="want_to_attach_body_charts"
           label="Want to attach body charts?"

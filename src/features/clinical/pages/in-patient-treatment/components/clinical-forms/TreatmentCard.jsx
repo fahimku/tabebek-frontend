@@ -71,6 +71,7 @@ const TreatmentCard = ({ singleNote, setSelectedTemplate, setLoading, handleEdit
 
   const actionBtns = (
     <Box className="btnWrapper">
+      
       <InvoiceToolbar handleOpen={handleOpen}>
         <TreatmentNoteInvoicePDF invoice={invoiceData} printedName={userData?.name} />
       </InvoiceToolbar>

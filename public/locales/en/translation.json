@@ -715,6 +715,13 @@
   "create_appointment": "Create Appointment",
   "create_service_order": "Create Service Order",
   "financial_information": "Financial Information",
+
+  "form_settings": "Form Settings",
+  "add_sub_section": "Add Sub Section",
+  "add_question": "Add Question",
+  "sub_sec_title": "What is your sub section title?"
+
   "insurance_services": "Insurance Services",
   "insurance_packages": "Insurance Packages"
+
 }

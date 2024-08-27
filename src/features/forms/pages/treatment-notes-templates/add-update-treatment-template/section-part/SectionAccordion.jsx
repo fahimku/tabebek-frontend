@@ -16,6 +16,7 @@ import { useEffect } from 'react';
 import { newTempObj, newTempQstObj } from '..';
 import MuiTextField from 'src/components/form/MuiTextField';
 import SubSectionAccordion from './SubSectionAccordion';
+import { t } from 'i18next';
 
 export default function SectionAccordion({ index, sectionItem, sectionContent, setSectionContent, moveCard }) {
   const ref = useRef(null);
@@ -160,7 +161,11 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
                 value={sectionItem?.sectionTitle}
                 onChange={(e) => handleSecTitle(e)}
               />
-              <Typography variant="overline" sx={{ textDecoration: 'underline' }} color={'#757575'}>
+              <Typography
+                variant="overline"
+                sx={{ textDecoration: 'underline', fontStyle: 'italic' }}
+                color={'#757575'}
+              >
                 <span onClick={() => toggleSectionDescription(!sectionItem.isShowSectionDesc)}>
                   {!sectionItem.isShowSectionDesc ? 'Show' : 'Hide'} Description
                 </span>
@@ -193,14 +198,14 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
         <AccordionDetails sx={sectionFooter}>
           <MuiSubmitBtn
             type="button"
-            text="add question"
+            text={t('add_question')}
             width="15rem"
             variant="contained"
             onClick={() => handleAddQuestion()}
           />
           <MuiSubmitBtn
             type="button"
-            text="add Section"
+            text={t('add_sub_section')}
             width="15rem"
             variant="contained"
             onClick={() => handleAddTemp()}
