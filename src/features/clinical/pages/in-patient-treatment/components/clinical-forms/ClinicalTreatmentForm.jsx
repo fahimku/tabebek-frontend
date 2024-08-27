@@ -227,14 +227,32 @@ const ClinicalTreatmentForm = ({
   );
 
   const saveAptTmpltNote = () => {
-    // if (
-    //   watch('sub_speciality_id') &&
-    //   watch('speciality_id') &&
-    //   treatmentSelectedServicesAndPackages &&
-    //   treatmentSelectedServicesAndPackages.length === 0
-    // ) {
-    //   return toast.warning('please select at least one service or package.');
-    // }
+    let err = false;
+
+    const hasEmptyRequiredField = selectedTemplate?.find((value) => {
+      if (err) {
+        return;
+      }
+      value?.questionsContent &&
+        value?.questionsContent.length > 0 &&
+        value?.questionsContent.find((item) => {
+          if (err) {
+            return;
+          }
+          const isRelevantType = ['Single-Line Input', 'Date', 'Long Text', 'Terms and Conditions'].includes(
+            item?.qType
+          );
+          if (isRelevantType && item?.isRequired && !item?.questionAns) {
+            err = true;
+            return;
+          }
+        });
+    });
+
+    if (err) {
+      return toast.warning('Please fill up required fields.');
+    }
+
     const packages = [];
     const services = treatmentSelectedServicesAndPackages.filter(({ type, quantity, id }) => {
       if (type === 'Package') {
@@ -406,7 +424,7 @@ const ClinicalTreatmentForm = ({
                     <MuiSubmitBtn
                       disabled={disabledStatus}
                       text="Copy Previous Note"
-                      width="12rem"       
+                      width="12rem"
                       marginLeft="0px"
                       startIcon={<ContentCopyIcon />}
                       onClick={() => handleCopyPrevious()}

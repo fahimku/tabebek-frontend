@@ -15,6 +15,7 @@ import update from 'immutability-helper';
 import { useEffect } from 'react';
 import { newTempObj, newTempQstObj } from '../AddTemplate';
 import MuiTextField from 'src/components/form/MuiTextField';
+import { t } from 'i18next';
 
 export default function SubSectionAccordion({ index, sectionItem, sectionContent, setSectionContent, moveCard }) {
   const ref = useRef(null);
@@ -154,12 +155,16 @@ export default function SubSectionAccordion({ index, sectionItem, sectionContent
             </IconButton>
             <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
               <input
-                placeholder="What is your Section Title?"
+                placeholder={t('sub_sec_title')}
                 className="secTitleStyle"
                 value={sectionItem?.sectionTitle}
                 onChange={(e) => handleSecTitle(e)}
               />
-              <Typography variant="overline" sx={{ textDecoration: 'underline' }} color={'#757575'}>
+              <Typography
+                variant="overline"
+                sx={{ textDecoration: 'underline', fontStyle: 'italic' }}
+                color={'#757575'}
+              >
                 <span onClick={() => toggleSectionDescription(!sectionItem.isShowSectionDesc)}>
                   {!sectionItem.isShowSectionDesc ? 'Show' : 'Hide'} Description
                 </span>
@@ -180,6 +185,7 @@ export default function SubSectionAccordion({ index, sectionItem, sectionContent
         <AccordionDetails>
           {sectionItem.isShowSectionDesc && (
             <MuiTextField
+              sx={{ fontStyle: 'italic' }}
               placeholder="What is your Section Description ?"
               className="secTitleStyle"
               inputValue={sectionItem?.sectionDescription}

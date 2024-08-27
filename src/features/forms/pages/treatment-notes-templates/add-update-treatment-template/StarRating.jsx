@@ -1,34 +1,26 @@
-import React, { useRef } from 'react';
-import { Checkbox, Grid } from '@mui/material';
-
-import update from 'immutability-helper';
-
-import { QuillEditor } from 'src/components/form/editor';
+import React from 'react';
 import { Rating } from 'react-simple-star-rating';
 import styled from '@emotion/styled';
 import { Box } from '@material-ui/core';
 
-const StarRating = ({ index, questionCards, setQuestionCards, questionCard }) => {
-  const reactQuillRef = useRef();
-
-  const changeValue = (value) => {
-    setQuestionCards((prevCards) => {
-      return update(prevCards, { [index]: { $merge: { termsAndConditions: value } } });
-    });
-  };
-
+const StarRating = () => {
   const StyledRating = styled(Rating)({
     '& .MuiRating-iconFilled': {
       color: '#ff6d75',
     },
     '& .MuiRating-iconHover': {
-      color: '#ff3d47',
+      color: '#ff6d75', // Same color as filled, no visible hover effect
+      pointerEvents: 'none', // Disable pointer events to prevent any hover action
+    },
+    '& .MuiRating-iconEmpty': {
+      color: '#ff6d75', // Ensure empty icons also match the filled color
+      pointerEvents: 'none', // Disable pointer events to ensure consistency
     },
   });
 
   return (
-    <Box display={'flex'} justifyContent={'center'}>
-      <StyledRating name="customized-color" defaultValue={2} />
+    <Box display="flex" justifyContent="center">
+      <StyledRating disableFillHover={true} disabled name="customized-color" />
     </Box>
   );
 };

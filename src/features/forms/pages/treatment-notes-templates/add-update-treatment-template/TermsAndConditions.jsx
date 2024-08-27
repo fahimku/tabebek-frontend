@@ -14,6 +14,7 @@ const TermsAndConditions = ({ index, questionCards, setQuestionCards, questionCa
     });
   };
 
+
   return (
     <Grid container spacing={2}>
       <Grid item xs={12} md={1}>
@@ -21,7 +22,7 @@ const TermsAndConditions = ({ index, questionCards, setQuestionCards, questionCa
       </Grid>
       <Grid item xs={12} md={11}>
         <QuillEditor
-          id={`terms_and_conditions_${questionCards[index]?.id}_${index}`}
+          id={`terms_and_conditions_${questionCards[index]?.id}_${index}_`}
           reactQuillRef={reactQuillRef}
           //   dirClass=""
           value={questionCards[index]?.termsAndConditions || ''}

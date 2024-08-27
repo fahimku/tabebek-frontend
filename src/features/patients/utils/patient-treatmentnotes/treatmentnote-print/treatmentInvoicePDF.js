@@ -3,6 +3,7 @@ import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/
 import { pdfAbelFont, pdfTajawalFont } from 'src/fonts/fonts';
 import { getDateFormate, getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 import { fNumber } from 'src/utils/formatNumber';
+import { extractContent } from 'src/utils/formatString';
 // utils
 
 const styles = StyleSheet.create({
@@ -345,7 +346,7 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
 
                   <View style={styles.tableCell_2}>
                     {questItem?.checkBoxContent?.map((checkBoxItem, index) => {
-                      var isCheckBoxAns = checkedArr?.find(i=> i ===  checkBoxItem?.value)
+                      var isCheckBoxAns = checkedArr?.find((i) => i === checkBoxItem?.value);
                       return (
                         <View style={styles.checkBoxOption} key={index}>
                           <View style={[styles.checkBoxButton, isCheckBoxAns && styles.checkBoxButtonSelected]} />
@@ -356,6 +357,24 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                       );
                     })}
                   </View>
+                </View>
+              ) : questItem?.qType === 'Terms and Conditions' ? (
+                <View style={styles.tableRow} key={questItem?.id}>
+                  <View style={styles.tableCell_2}>
+                    <Text style={styles.subtitle2}>{questItem?.questionTitle || ''}</Text>
+                    {questItem?.questionDescription && (
+                      <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
+                    )}
+                  </View>
+                  <View style={styles.checkBoxOption}>
+                    <View style={[styles.checkBoxButton, Boolean(questItem?.questionAns) && styles.checkBoxButtonSelected]} />
+                    <Text style={[styles.checkBoxLabel, { fontWeight: !Boolean(questItem?.questionAns) && 500 }]}>
+                      {extractContent(questItem?.termsAndConditions) || ''}
+                    </Text>
+                  </View>
+                  {/* <View style={styles.tableCell_3}>
+                    <Text>{extractContent(questItem?.termsAndConditions) || ''}</Text>
+                  </View> */}
                 </View>
               ) : (
                 <View style={styles.tableRow} key={questItem?.id}>

@@ -1,27 +1,24 @@
 import { Grid } from '@mui/material';
-import React from 'react';
-import MuiTextField from 'src/components/form/MuiTextField';
+import React, { useRef } from 'react';
+
 import update from 'immutability-helper';
+import { QuillEditor } from 'src/components/form/editor';
 
 const PatientTNoteTextArea = ({ index, questionCard, setQuestionCards, control }) => {
+  const reactQuillRef = useRef();
   const handleInputAreaChange = (newValue) => {
     setQuestionCards((prevCards) => {
       return update(prevCards, { [index]: { $merge: { questionAns: newValue } } });
     });
   };
+
   return (
     <Grid item xs={12}>
-      <MuiTextField
-        name={`textarea_${questionCard?.id}`}
-        label=""
-        rows={3}
-        multiline={true}
-        inputValue={questionCard?.questionAns || ''}
-        changehandler={(newValue) => handleInputAreaChange(newValue)}
-        control={control}
-        rules={{
-          required: false,
-        }}
+      <QuillEditor
+        id={`textarea_${questionCard?.id}`}
+        reactQuillRef={reactQuillRef}
+        value={questionCard?.questionAns || ''}
+        onChange={(val) => handleInputAreaChange(val)}
       />
     </Grid>
   );
