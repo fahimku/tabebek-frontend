@@ -21,7 +21,7 @@ const OpeningBalanceModal = ({ open, close, fetchList }) => {
   const [opening_balance_amount, setOpening_balance_amount] = useState(null);
   const [opening_balance_type, setOpening_balance_type] = useState(null);
 
-  const handleFilter = () => {
+  const handleOpeningBalance = () => {
     const body = {
       patient_id: id,
       opening_balance_date,
@@ -35,6 +35,10 @@ const OpeningBalanceModal = ({ open, close, fetchList }) => {
         if (data?.success) {
           fetchList();
           close();
+          setOpening_balance_date(getToday());
+          setOpening_balance_description('');
+          setOpening_balance_amount(0);
+          setOpening_balance_type(0);
         }
       });
   };
@@ -79,7 +83,7 @@ const OpeningBalanceModal = ({ open, close, fetchList }) => {
             />
           </Grid>
           <Grid item xs={12} textAlign="right">
-            <MuiSubmitBtn type="button" text={t('Add')} onClick={() => handleFilter()} />
+            <MuiSubmitBtn type="button" text={t('Add')} onClick={() => handleOpeningBalance()} />
           </Grid>
           {/* <Grid item xs={12}>
             {[]?.length !== 0 ? (

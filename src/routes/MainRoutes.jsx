@@ -161,7 +161,6 @@ import AddupdateCreditNote from 'src/features/billing/utils/add-update-credit-no
 import TabebekSettings from 'src/pages/TabebekSettings';
 import TabebekSettingsOutlet from 'src/outlet/TabebekSettingsOutlet';
 import AddSimpleInvoice from 'src/features/billing/utils/add-update-performa/AddSimpleInvoice';
-import ReceiptView from 'src/features/billing/utils/add-update-receipt/receipt-view/ReceiptView';
 import AccountLevels from 'src/features/accounts/pages/chart-of-account/accountsLevels/AccountLevels';
 import AccountsCategory from 'src/features/accounts/pages/chart-of-account/account-category/AccountsCategory';
 import AccountCostCenter from 'src/features/accounts/pages/cost-center/AccountCostCenter';
@@ -752,7 +751,6 @@ const MainRoutes = () => {
             <Route path="receipts" element={<Receipts />} />
             <Route path="receipts/create-receipts" element={<AddReceipt />} />
             <Route path="receipts/draft-receipt/:id" element={<AddReceipt />} />
-            <Route path="receipts/receipt/:id" element={<ReceiptView />} />
             {/* receipt from service order */}
             <Route path="receipts/service-order-payment" element={<AddUpdateServiceOrderPayment />} />
             <Route path="receipts/service-order-payment/:id" element={<AddUpdateServiceOrderPayment />} />

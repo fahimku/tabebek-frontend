@@ -32,6 +32,7 @@ const SOUnLinkPaymentsActions = ({ row, tableData, setTableData }) => {
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
+              console.log(tableData?.filter((i) => i?.id === row?.id));
               setTableData(tableData?.filter((i) => i?.id === row?.id));
               setOpenDelete(false);
             }

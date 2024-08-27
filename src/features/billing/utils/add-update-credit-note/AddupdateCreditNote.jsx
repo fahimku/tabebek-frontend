@@ -346,7 +346,7 @@ const AddupdateCreditNote = () => {
       <Box marginBottom={4}>
         <TitleWrapper>
           <HeadTitle>
-            <GoBack to="/billing" />
+            <GoBack to="/billing//credit-notes" />
             {id ? (viewOnly ? t('View Credit Note') : t('Update Credit Note')) : t('New Credit Note')}
           </HeadTitle>
         </TitleWrapper>

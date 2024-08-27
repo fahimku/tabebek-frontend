@@ -7,15 +7,15 @@ import DropDown from 'src/components/ui/DropDown';
 import { useLocation, useNavigate } from 'react-router-dom';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
-import ReceiptPrint from 'src/features/billing/blocks/invoicesPrintFormates/ReceiptPrint';
 import SimplePaymentCancelModal from './SimplePaymentCancelModal';
+import PaymentPrint from '../../billing-prints/payment-prints/PaymentPrint';
 
 const SimplePaymentHeader = ({ watch }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { state } = useLocation();
   const { singlePaymentObj } = useSelector((state) => state?.BillsPaymentSlice);
-  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { billing_print_payment, billing_print_advance_payment } = roleHasPermissionList;
   const amendTo = singlePaymentObj?.ahmed_to_information || null;
 
@@ -37,7 +37,7 @@ const SimplePaymentHeader = ({ watch }) => {
   };
 
   const handleAmend = () => {
-    navigate('/receipts/simple-payment', {
+    navigate('/billing/receipts/simple-payment', {
       state: {
         isAmend: true,
         type: watch('payment_type'),
@@ -65,7 +65,7 @@ const SimplePaymentHeader = ({ watch }) => {
       >
         <PermissionsGate access={printPermission}>
           <InvoiceToolbar handleOpen={() => handleOpenPreview()}>
-            <ReceiptPrint invoice={printAbleInvoice} />
+            <PaymentPrint invoice={printAbleInvoice} printedName={userData?.name} />
           </InvoiceToolbar>
         </PermissionsGate>
 

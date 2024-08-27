@@ -1,18 +1,16 @@
 import React, { useEffect, useState } from 'react';
-
 import { useDispatch } from 'react-redux';
 import { useLocation, useParams } from 'react-router-dom';
-
 import WhatsAppPrint from 'src/components/ui/PrintComponent/WhatsAppPrint';
-import { PrintReceipt, RecPrint, SoRecPrint } from '../../config/BillingApi';
-
-import ReceiptPrint from './ReceiptPrint';
+import { RecPrint, SoRecPrint } from '../../config/BillingApi';
+import PaymentPrint from 'src/features/billing-new/billing-prints/payment-prints/PaymentPrint';
 
 const ReceiptWhatsAppCashPrint = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const location = useLocation();
   const type = location.pathname.split('/')[1];
+  const { userData } = useSelector((state) => state.AuthSlice);
 
   const [printAbleInvoice, setPrintAbleInvoice] = useState(null);
 
@@ -37,7 +35,10 @@ const ReceiptWhatsAppCashPrint = () => {
 
   return (
     <>
-      <WhatsAppPrint child={<ReceiptPrint invoice={printAbleInvoice} />} loading={loading} />
+      <WhatsAppPrint
+        child={<PaymentPrint invoice={printAbleInvoice} printedName={userData?.name} />}
+        loading={loading}
+      />
     </>
   );
 };

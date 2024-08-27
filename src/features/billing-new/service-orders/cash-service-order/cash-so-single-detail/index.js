@@ -279,7 +279,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
           activity_log: cashSOLogsArr,
           ins_credit_customer_id: '',
           cash_invoice_id: singleServiceOrderObj?.cash_so_information?.id || '',
-          customer_id: singleServiceOrderObj?.cash_customer?.id || watch('cash_customer')?.id,
+          customer_id: singleServiceOrderObj?.cash_customer?.id || watch('cash_customer')?.id || '',
         },
       };
       dispatch(AmendCashServiceOrder(amendBody))

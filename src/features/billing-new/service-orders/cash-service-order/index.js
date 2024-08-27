@@ -9,6 +9,7 @@ import CashSOHeader from './cash-service-order-header/CashSOHeader';
 import { useSelector } from 'react-redux';
 import CashSOMultiDetails from './cash-so-multi-detail';
 import { t } from 'i18next';
+import ServiceOrderConnections from '../service-order-connections';
 
 const CashServiceOrder = () => {
   const [value, setValue] = useState(0);
@@ -53,11 +54,7 @@ const CashServiceOrder = () => {
     },
     {
       label: t('connections'),
-      TabPanel: (
-        <Box sx={boxWrapper}>
-          <>Coming Soon</>
-        </Box>
-      ),
+      TabPanel: <ServiceOrderConnections />,
       isShow: true,
     },
   ];

@@ -34,6 +34,9 @@ const BillsPaymentSlice = createSlice({
     paymentLoading: false,
   },
   reducers: {
+    emptyPaymentLogs: (state, { payload }) => {
+      state.singleSOPaymentObj.receipt_log = [];
+    },
     setPaymentLoading: (state, { payload }) => {
       state.paymentLoading = payload;
     },
@@ -513,10 +516,16 @@ const BillsPaymentSlice = createSlice({
         toast?.success(data?.message);
       }
     },
+    ['billspayment/AmendReceipt/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast?.success(data?.message);
+      }
+    },
   },
 });
 
 export const {
+  emptyPaymentLogs,
   setPaymentLoading,
   handleSOPaymentStatus,
   handleCheckedIdsArr,

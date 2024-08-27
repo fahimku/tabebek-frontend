@@ -9,20 +9,13 @@ import ReceiptTableAccordion from './ReceiptTableAccordion';
 import { fNumber } from 'src/utils/formatNumber';
 import MuiChip from 'src/components/form/MuiChip';
 import { useNavigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';   
+import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
 import { handlePaymentReset } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
-
-export const receiptStatus = (status) => (
-  <MuiChip
-    color={status === 'Approved' ? 'rgb(17, 141, 87)' : 'rgb(99, 115, 129)'}
-    bgColor={status === 'Approved' ? 'rgba(34, 197, 94, 0.16)' : 'rgba(145, 158, 171, 0.16)'}
-    label={status}
-  />
-);
+import { handlePaymentStatus } from 'src/features/billing-new/payments/service-order-payment/SOPaymentHeader';
 
 const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handlePerRowsChange, handlePageChange }) => {
   const dispatch = useDispatch();
@@ -87,7 +80,7 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
             //You don't have permission
           >
             <Box className="styledLink" onClick={() => handleNavigate(row)}>
-              {row?.receipt_status === 'Approved'
+              {row?.receipt_status === 'Approved' || row?.receipt_status === 'Cancelled'
                 ? `REC - ${row?.receipt_number || ''}`
                 : `DRFT - ${row?.draft_number || ''}` || '-'}
             </Box>
@@ -204,8 +197,7 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
       name: 'Status',
       sortable: false,
       omit: false,
-      cell: (row) => receiptStatus(row?.receipt_status) || '',
-      // selector: (row) => row?.receipt_status || '-',
+      cell: (row) => handlePaymentStatus(row?.receipt_status) || '',
       style: {
         minWidth: '0 !important',
       },

@@ -451,3 +451,16 @@ export const CreateInvAdvanceReceipt = createAsyncThunk('billspayment/CreateInvA
 
   return result;
 });
+
+export const AmendReceipt = createAsyncThunk('billspayment/AmendReceipt', async (body) => {
+  let result = await apiInstance
+    .post(`amend-receipt/${body?.id}`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
