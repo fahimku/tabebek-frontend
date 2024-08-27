@@ -3,7 +3,7 @@ import { Page, View, Text, Image, Document } from '@react-pdf/renderer';
 import { fNumber } from 'src/utils/formatNumber';
 import moment from 'moment';
 import { fTimeString } from 'src/utils/formatTime';
-import { printstyles } from '../style';
+import { printstyles } from 'src/assets/printStyles';
 
 // ----------------------------------------------------------------------
 

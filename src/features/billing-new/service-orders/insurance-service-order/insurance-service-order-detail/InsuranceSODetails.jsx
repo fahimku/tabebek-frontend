@@ -320,20 +320,21 @@ const InsuranceSODetails = () => {
               <HeadTitle>Comments & Logs</HeadTitle>
             </AccordionSummary>
             <AccordionDetails>
-              <MuiTextField
-                name="comment"
-                label={t('Comment')}
-                rows={3}
-                disabled={viewOnly}
-                multiline={true}
-                changehandler={() => {
-                  dispatch(handleServiceOrderStatus(true));
-                }}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
+              {!viewOnly && (
+                <MuiTextField
+                  name="comment"
+                  label={t('Comment')}
+                  rows={3}
+                  multiline={true}
+                  changehandler={() => {
+                    dispatch(handleServiceOrderStatus(true));
+                  }}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              )}
               <ServiceOrderActivityLogs logsData={insSOObj?.service_order_log} />
             </AccordionDetails>
           </AccordionStyle>
