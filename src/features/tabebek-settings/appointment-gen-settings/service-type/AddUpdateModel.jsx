@@ -20,7 +20,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       name: '',
       color: '#000000',
       font_colour: '#000000',
-      status: true,
+      status: false,
     },
   });
 

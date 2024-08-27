@@ -343,12 +343,13 @@ const CashSODetails = () => {
                 }
               });
           });
-          dispatch(setSOLoading(false));
+          if (state?.isAmendSO) dispatch(EmptyLogs());
           if (approve_service_order?.add && !state?.isAmendSO) {
             dispatch(handleServiceOrderStatus(false));
           } else {
             dispatch(handleServiceOrderStatus(true));
           }
+          dispatch(setSOLoading(false));
         } else {
           dispatch(setSOLoading(false));
           if (approve_service_order?.add) {

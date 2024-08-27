@@ -9,8 +9,6 @@ import { useDispatch } from 'react-redux';
 import moment from 'moment';
 
 import { getDateFormate, getFixedAmount } from 'src/constants/helper';
-
-import { receiptStatus } from './ReceiptTable';
 import { fNumber } from 'src/utils/formatNumber';
 import { receiptExport } from '../../config/BillingApi';
 

@@ -36,7 +36,7 @@ const SOLinkedTransactionsModal = ({ open, close }) => {
     const handleInvMove = () => {
       //   dispatch(handleCIAdvance());
       //   dispatch(handleCashInvoiceStatus(false));
-      navigate(`/invoice/view-invoice/${item?.brach_invoice_id}`, {
+      navigate(`/billing/invoice/view-invoice/${item?.brach_invoice_id}`, {
         state: {
           isView: true,
         },
@@ -91,7 +91,7 @@ const SOLinkedTransactionsModal = ({ open, close }) => {
     return (
       <>
         <Box sx={boxStyle}>
-          <span>{t('payment')}:</span>
+          <span>{t('Payment')}:</span>
           <Typography>{`${t('rec')} - ${item?.receipt_number || ''}, ${t('amount')}: ${item?.paid_amount} .`}</Typography>
           <Typography className="unlinkStyle" onClick={() => handleUnLinkPayment()}>
             {t('do_you_want_to_unlink')}
@@ -164,7 +164,7 @@ const SOLinkedTransactionsModal = ({ open, close }) => {
 
   return (
     <>
-      <MuiDialog close={close} open={open} title={`${t('linked_transactions')}:`} size="xs" height="20rem">
+      <MuiDialog close={close} open={open} title={`${t('linked_transactions')}:`} size="sm" height="20rem">
         <List dense="dense" sx={transcListStyle}>
           {soLinkedTrancObj?.invoices?.length > 0 &&
             soLinkedTrancObj?.invoices?.map((item) => {
@@ -210,6 +210,7 @@ const transcListStyle = {
 const boxStyle = {
   display: 'flex',
   justifyContent: 'flex-start',
+  flexWrap: 'wrap',
   alignItems: 'center',
   span: {
     fontSize: '1rem',

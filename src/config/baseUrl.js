@@ -10,7 +10,7 @@ const aocpanel = 'https://aocpanel.tabebek.com/public/apiV1/';
 const bhcfmspanel = 'https://bhcfmspanel.tabebek.com/public/apiV1/';
 const bellapanel = 'https://bellapanel.tabebek.com/public/apiV1/';
 
-const workingdirectory = portal;
+const workingdirectory = localWorking;
 
 
 const getSideImage = () => {

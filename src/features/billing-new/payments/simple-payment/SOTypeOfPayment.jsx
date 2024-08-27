@@ -17,8 +17,6 @@ import {
 } from '../config/BillsPaymentSlice';
 import { useLocation, useParams } from 'react-router-dom';
 import { GetRefundPayments, PaymentPendingInvoices } from '../config/BillsPaymentApi';
-import PrintComponent from 'src/components/ui/PrintComponent';
-import ReceiptPrint from 'src/features/billing/blocks/invoicesPrintFormates/ReceiptPrint';
 
 const SOTypeOfPayment = ({ control, setValue, watch }) => {
   const dispatch = useDispatch();

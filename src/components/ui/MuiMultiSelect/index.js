@@ -36,8 +36,8 @@ function MultiSelectDropDown({ label, options, selected, setSelected }) {
       focused
       className={classes.formControl}
       sx={{
-        '.MuiInputBase-root-MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline': {
-          borderColor: (t) => `${t.palette.gray.contrastText} !important`,
+        '.MuiOutlinedInput-notchedOutline': {
+          borderColor: (t) => `${t.palette.gray.light} !important`,
           borderWidth: `1px !important`,
         },
       }}
@@ -51,15 +51,15 @@ function MultiSelectDropDown({ label, options, selected, setSelected }) {
         size="small"
         value={selected}
         onChange={handleChange}
-        renderValue={(selected) => selected?.map((i) => i?.name).join(', ')}
+        renderValue={(selected) => selected?.map((i) => i?.name || i).join(', ')}
         MenuProps={MenuProps}
       >
-        <MenuItem
+        {/* <MenuItem
           disableRipple
           onMouseDown={(e) => e.preventDefault()} // prevent blur
         >
           <MuiTextField name="name" label="" changehandler={(newValue) => handleSearch(newValue)} />
-        </MenuItem>
+        </MenuItem> */}
         <MenuItem
           value="all"
           classes={{
@@ -80,7 +80,7 @@ function MultiSelectDropDown({ label, options, selected, setSelected }) {
             <ListItemIcon>
               <Checkbox checked={selected.indexOf(option) > -1} />
             </ListItemIcon>
-            <ListItemText primary={option} />
+            <ListItemText primary={option || option?.name || ''} />
           </MenuItem>
         ))}
       </Select>
@@ -89,3 +89,4 @@ function MultiSelectDropDown({ label, options, selected, setSelected }) {
 }
 
 export default MultiSelectDropDown;
+// .css-9ddj71-MuiInputBase-root-MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline
