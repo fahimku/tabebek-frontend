@@ -95,7 +95,7 @@ const ApptBilling = ({ watch }) => {
         <Grid item xs={12} md={6}>
           {appointment_diagnosis_code?.view && <BillingDiagnosisCode dataloading={loading} />}
         </Grid> */}
-        <Grid item xs={12} md={3.3}>
+        <Grid item xs={12} md={3.6}>
           {appointment_services?.view && (
             <Box sx={tabBox}>
               <Tabs value={value} onChange={handleChange} aria-label="aptservices">
@@ -105,7 +105,7 @@ const ApptBilling = ({ watch }) => {
             </Box>
           )}
         </Grid>
-        <Grid item xs={12} md={8.7} display="flex" justifyContent="flex-end" alignItems="end">
+        <Grid item xs={12} md={8.4} display="flex" justifyContent="flex-end" alignItems="end">
           {!viewOnly && (
             <MuiSubmitBtn
               text={t('my_packages')}

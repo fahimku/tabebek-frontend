@@ -114,6 +114,9 @@ const AddUpdateApptSlice = createSlice({
     apptServiceTypeList: [],
   },
   reducers: {
+    handleDeleteUsedServiceInAppt: (state, { payload }) => {
+      state.singlebillApptUsedList = state.singlebillApptUsedList?.filter((_, index) => index !== payload);
+    },
     handleApptType: (state, { payload }) => {
       state.singlebillApptLockList = [];
       state.singlebillApptUsedList = [];
@@ -781,10 +784,16 @@ const AddUpdateApptSlice = createSlice({
         state.apptServiceTypeList = data?.data;
       }
     },
+    ['apptAddUpdate/CancelApptUsedService/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
   },
 });
 
 export const {
+  handleDeleteUsedServiceInAppt,
   handleApptType,
   setApptModal,
   handleApptStaff,

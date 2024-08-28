@@ -7,7 +7,6 @@ import { TabPanel } from 'src/components/ui/TabPanel';
 import CashSODetails from './cash-service-order-detail/CashSODetails';
 import CashSOHeader from './cash-service-order-header/CashSOHeader';
 import { useSelector } from 'react-redux';
-import CashSOMultiDetails from './cash-so-multi-detail';
 import { t } from 'i18next';
 import ServiceOrderConnections from '../service-order-connections';
 

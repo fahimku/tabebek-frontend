@@ -14,16 +14,16 @@ import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 
-const SOPaymentCancelModal = () => {
+const SOPaymentCancelModal = ({tableData}) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { singleSOPaymentObj, paymentPendingInvoiceList } = useSelector((state) => state?.BillsPaymentSlice);
+  const { singleSOPaymentObj } = useSelector((state) => state?.BillsPaymentSlice);
   const { handleSubmit, control, setValue } = useForm();
 
   const [show, setShow] = useState(false);
 
   const handleCancel = (data) => {
-    if (paymentPendingInvoiceList?.length > 0) toast.warn('Please unlink all transactions.');
+    if (tableData?.length > 0) toast.warn('Please unlink all transactions.');
     else {
       const body = {
         id: singleSOPaymentObj?.id,

@@ -11,7 +11,11 @@ const CashInvoiceSlice = createSlice({
     selectedInvServices: [],
     invFooterObj: null,
     isInvLoading: false,
-    paymentConnections: [],
+    invPaymentConnections: [],
+    invSOConnections: [],
+    invAdvanceConnections: [],
+    invApptConnections: [],
+    invLinkedTrancObj: null,
   },
   reducers: {
     setInvLoading: (state, { payload }) => {
@@ -110,6 +114,21 @@ const CashInvoiceSlice = createSlice({
         state.invFooterObj = payload?.newObj;
       }
     },
+    handleInvConnections: (state, { payload }) => {
+      if (payload?.check === 'empty') {
+        state.invPaymentConnections = [];
+        state.invSOConnections = [];
+        state.invAdvanceConnections = [];
+        state.invApptConnections = [];
+      }
+    },
+    handleInvLinkedTranc: (state, { payload }) => {
+      if (payload?.check === 'linkTrancObj') {
+        state.invLinkedTrancObj = payload.newObj;
+      } else if (payload?.check === 'reset') {
+        state.invLinkedTrancObj = null;
+      }
+    },
   },
   extraReducers: {
     ['cashInvoice/GetServiceOrderInvData/fulfilled']: (state, { payload: { data, status } }) => {
@@ -157,7 +176,7 @@ const CashInvoiceSlice = createSlice({
     },
     ['cashInvoice/GetPaymentConnections/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.paymentConnections = data?.data;
+        // state.paymentConnections = data?.data;
       }
     },
     ['cashInvoice/InvAdvanceUnlink/fulfilled']: (state, { payload: { data, status } }) => {
@@ -170,10 +189,29 @@ const CashInvoiceSlice = createSlice({
         toast.success(data.message);
       }
     },
+    ['cashInvoice/GetInvConnections/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.invPaymentConnections = data?.rec_conn;
+        state.invSOConnections = data?.so_conn;
+        state.invAdvanceConnections = data?.advance_conn;
+        state.invApptConnections = data?.appt_conn;
+      }
+    },
+    ['cashInvoice/CancelInvoice/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
   },
 });
 
-export const { setInvLoading, handleCashInvoiceStatus, handleCIAdvance, handleInvPkgServices } =
-  CashInvoiceSlice.actions;
+export const {
+  setInvLoading,
+  handleCashInvoiceStatus,
+  handleCIAdvance,
+  handleInvPkgServices,
+  handleInvConnections,
+  handleInvLinkedTranc,
+} = CashInvoiceSlice.actions;
 
 export default CashInvoiceSlice.reducer;

@@ -19,7 +19,7 @@ const ServiceOrderSlice = createSlice({
       draft_number: '',
       order_number: '',
       status: '',
-      appointment_number:''
+      appointment_number: '',
     },
     serviceOrderList: [],
     singlebillAppointmentList: [],
@@ -131,6 +131,14 @@ const ServiceOrderSlice = createSlice({
     handleSODeleteItem: (state, { payload }) => {
       var newArr = state.serviceOrderList?.data?.filter((i) => i?.id !== payload?.soId);
       state.serviceOrderList.data = newArr;
+    },
+    handleSOConnections: (state, payload) => {
+      if (payload?.check === 'empty') {
+        state.soAdvanceConnections = [];
+        state.soApptConnections = [];
+        state.soInvConnections = [];
+        state.soPaymentsConnections = [];
+      }
     },
   },
 
@@ -289,6 +297,14 @@ const ServiceOrderSlice = createSlice({
     ['serviceorder/SOUnlinkAdvancePayment/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
+      }
+    },
+    ['cashso/GetSOConnections/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.soAdvanceConnections = data?.advance_conn;
+        state.soApptConnections = data?.appt_conn;
+        state.soInvConnections = data?.inv_conn;
+        state.soPaymentsConnections = data?.rec_conn;
       }
     },
   },

@@ -149,7 +149,7 @@ const SOLinkedTransactionsModal = ({ open, close }) => {
     return (
       <>
         <Box sx={boxStyle}>
-          <span>{t('advance_amount')}:</span>
+          <span>{t('advance_amt')}:</span>
           <Typography>{`${secString || ''}, Amount: ${item?.amount} .`}</Typography>
           <Typography className="unlinkStyle" onClick={() => handleUnLinkPayment()}>
             {t('do_you_want_to_unlink')}

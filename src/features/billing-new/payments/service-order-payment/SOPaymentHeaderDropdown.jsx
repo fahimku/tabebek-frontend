@@ -7,7 +7,7 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import SOPaymentCancelModal from './SOPaymentCancelModal';
 
-const SOPaymentHeaderDropdown = ({ watch }) => {
+const SOPaymentHeaderDropdown = ({ watch,tableData }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
@@ -55,7 +55,7 @@ const SOPaymentHeaderDropdown = ({ watch }) => {
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
             {isAmendRct && <MenuItem onClick={() => handleAmend()}>Amend</MenuItem>}
-            {isCancelRct && <SOPaymentCancelModal watch={watch} />}
+            {isCancelRct && <SOPaymentCancelModal watch={watch}tableData={tableData} />}
           </DropDown>
         )}
       </Box>
