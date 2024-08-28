@@ -32,7 +32,7 @@ export const handlePaymentStatus = (status) => {
   return <>{status ? <MuiChip color={color} bgColor={bgColor} label={status} /> : ''}</>;
 };
 
-const SOPaymentHeader = ({ watch }) => {
+const SOPaymentHeader = ({ watch,tableData }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { state } = useLocation();
@@ -97,7 +97,7 @@ const SOPaymentHeader = ({ watch }) => {
             />
           )}
         </>
-        <Wrapper>{singleSOPaymentObj?.id && <SOPaymentHeaderDropdown watch={watch} />}</Wrapper>
+        <Wrapper>{singleSOPaymentObj?.id && <SOPaymentHeaderDropdown watch={watch}tableData={tableData} />}</Wrapper>
       </TitleWrapper>
     </>
   );

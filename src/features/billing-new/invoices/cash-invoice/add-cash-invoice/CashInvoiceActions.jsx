@@ -11,6 +11,7 @@ import CashPrint from 'src/features/billing/blocks/invoicesPrintFormates/CashPri
 import CashDraft from 'src/features/billing-new/billing-prints/invoice-print/CashDraft';
 import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
 import PrintComponent from 'src/components/ui/PrintComponent';
+import CashInvoiceCancelModal from './CashInvoiceCancelModal';
 
 const CashInvoiceActions = () => {
   const dispatch = useDispatch();
@@ -74,6 +75,15 @@ const CashInvoiceActions = () => {
     setMenu(null);
   };
 
+  const handleInvAmend = () => {
+    navigate(`/invoice/cash-invoice`, {
+      state: {
+        isAmendInv: true,
+      },
+    });
+    setMenu(null);
+  };
+
   const isDraftPrint = SOInvData?.invoice_status === 'Draft';
 
   const isApprovePrint =
@@ -85,6 +95,8 @@ const CashInvoiceActions = () => {
     SOInvData?.cash_invoice_information?.pending_amount > 0;
 
   const isCreditNote = Number(SOInvData?.invoice_qty) > Number(SOInvData?.credit_note_qty) && invoice_credit_note?.add;
+  const isCancelInv = SOInvData?.invoice_status !== 'Draft' && SOInvData?.invoice_status !== 'Cancelled';
+  const isAmendInv = SOInvData?.invoice_status === 'Cancelled' && !amendTo?.id;
 
   return (
     <>
@@ -160,6 +172,8 @@ const CashInvoiceActions = () => {
           <DropDown ddlist={[]} ddWidth="9.5rem" control={menu} setcontrol={setMenu}>
             {isPayment && <MenuItem onClick={() => handleMoveToPayment()}>Create Payment</MenuItem>}
             {isCreditNote && <MenuItem onClick={() => handleMoveToCreditNote()}>Create Credit Note</MenuItem>}
+            {isCancelInv && <CashInvoiceCancelModal selectedId={SOInvData?.id} billType="Cash" />}
+            {isAmendInv && <MenuItem onClick={() => handleInvAmend()}>Amend</MenuItem>}
           </DropDown>
         )}
       </Box>

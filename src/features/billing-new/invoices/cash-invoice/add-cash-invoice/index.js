@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useDispatch } from 'react-redux';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
@@ -9,12 +9,11 @@ import { TabPanel } from 'src/components/ui/TabPanel';
 import { t } from 'i18next';
 import GoBack from 'src/components/ui/GoBack';
 import CashInvoiceDetails from './CashInvoiceDetails';
-import { handleCashInvoiceStatus } from '../config/CashInvoiceSlice';
 import StatusChip from '../../invoice-table/StatusChip';
 import MuiChip from 'src/components/form/MuiChip';
 import { useSelector } from 'react-redux';
 import CashInvoiceActions from './CashInvoiceActions';
-import CashPayments from '../cash-payments';
+import CashInvoiceConnections from '../cash-invoice-connections';
 
 const AddCashInvoice = () => {
   const { id } = useParams();
@@ -25,10 +24,6 @@ const AddCashInvoice = () => {
 
   const [value, setValue] = useState(0);
 
-  // useEffect(() => {
-  //   dispatch(handleCashInvoiceStatus(false));
-  // }, []);
-
   const handleChange = (_, newValue) => {
     setValue(newValue);
   };
@@ -37,11 +32,6 @@ const AddCashInvoice = () => {
     {
       label: t('details'),
       TabPanel: <CashInvoiceDetails />,
-      isShow: true,
-    },
-    {
-      label: t('payments'),
-      TabPanel: <CashPayments />,
       isShow: true,
     },
     {
@@ -63,12 +53,26 @@ const AddCashInvoice = () => {
       isShow: true,
     },
     {
+      label: t('forms'),
+      TabPanel: (
+        <Box sx={boxWrapper}>
+          <>Coming Soon</>
+        </Box>
+      ),
+      isShow: true,
+    },
+    {
       label: t('more_info'),
       TabPanel: (
         <Box sx={boxWrapper}>
           <>Coming Soon</>
         </Box>
       ),
+      isShow: true,
+    },
+    {
+      label: t('connections'),
+      TabPanel: <CashInvoiceConnections />,
       isShow: true,
     },
   ];

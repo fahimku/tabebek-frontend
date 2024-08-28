@@ -552,6 +552,7 @@ export const {
   handleSOCashLogs,
   handleCashSOReset,
   handleSOAmendObj,
+  handleSOConnections,
 } = CashServiceOrderSlice.actions;
 
 export default CashServiceOrderSlice.reducer;

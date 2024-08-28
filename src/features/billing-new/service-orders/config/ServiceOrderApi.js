@@ -305,3 +305,17 @@ export const SOUnlinkAdvancePayment = createAsyncThunk('serviceorder/SOUnlinkAdv
 
   return result;
 });
+
+
+export const GetSOConnections = createAsyncThunk('cashso/GetSOConnections', async (id) => {
+  let result = await apiInstance
+    .get(`so-connection/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
