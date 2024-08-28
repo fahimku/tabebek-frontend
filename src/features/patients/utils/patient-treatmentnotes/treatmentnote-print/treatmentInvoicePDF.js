@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
+import { Page, Svg, Path, View, Polygon, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
 import { pdfAbelFont, pdfTajawalFont } from 'src/fonts/fonts';
 import { getDateFormate, getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 import { fNumber } from 'src/utils/formatNumber';
@@ -250,7 +250,7 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
     });
     return fNumber(newNetAmt);
   };
-
+  [{ rowName: '' }];
   const tablePrintCell = (item) => {
     return (
       <>
@@ -367,14 +367,39 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                     )}
                   </View>
                   <View style={styles.checkBoxOption}>
-                    <View style={[styles.checkBoxButton, Boolean(questItem?.questionAns) && styles.checkBoxButtonSelected]} />
+                    <View
+                      style={[styles.checkBoxButton, Boolean(questItem?.questionAns) && styles.checkBoxButtonSelected]}
+                    />
                     <Text style={[styles.checkBoxLabel, { fontWeight: !Boolean(questItem?.questionAns) && 500 }]}>
                       {extractContent(questItem?.termsAndConditions) || ''}
                     </Text>
                   </View>
-                  {/* <View style={styles.tableCell_3}>
-                    <Text>{extractContent(questItem?.termsAndConditions) || ''}</Text>
-                  </View> */}
+                </View>
+              ) : questItem?.qType === 'Star Rating' ? (
+                <View style={styles.tableRow} key={questItem?.id}>
+                  <View style={styles.tableCell_2}>
+                    <Text style={styles.subtitle2}>{questItem?.questionTitle || ''}</Text>
+                    {questItem?.questionDescription && (
+                      <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
+                    )}
+                  </View>
+                  <View style={styles.checkBoxOption}>
+                    {/* <Text style={[styles.checkBoxLabel]}> */}
+
+                    {Array(5)
+                      .fill('')
+                      .map((_, i) => (
+                        <Svg width="25" height="25" viewBox="0 0 100 100">
+                          <Polygon
+                            points="50,10 61,35 88,35 66,50 76,76 50,60 24,76 34,50 12,35 39,35"
+                            fill={questItem?.questionAns >= i + 1 ? '#000' : '#fff'}
+                            stroke={questItem?.questionAns >= i + 1 ? '#fff' : '#000'}
+                            strokeWidth={'1'}
+                          />
+                        </Svg>
+                      ))}
+                    {/* </Text> */}
+                  </View>
                 </View>
               ) : (
                 <View style={styles.tableRow} key={questItem?.id}>
@@ -385,7 +410,9 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                     )}
                   </View>
                   <View style={styles.tableCell_3}>
-                    <Text>{showAns || ''}</Text>
+                    <Text style={{ paddingLeft: 10 }}>
+                      {questItem?.qType === 'Long Text' ? extractContent(showAns) : showAns || ''}
+                    </Text>
                   </View>
                 </View>
               ))}
