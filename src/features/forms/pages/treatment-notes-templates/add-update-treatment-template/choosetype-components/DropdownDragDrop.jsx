@@ -58,13 +58,13 @@ export const DropdownDragDrop = ({ index, questionCards, setQuestionCards, quest
   return (
     <div>
       {dropDownCards?.map((card, i) => renderCard(card, i))}
-      <Box style={{ fontSize: '.2rem' }}>
+      <Box style={{ fontSize: '.15rem' }}>
         <FormControlLabel
           control={<Checkbox size="small" checked={questionCards[index]?.isShowDetail} onChange={toggleCheckBox} />}
           label="Want to show detail?"
         />
       </Box>
-      <Box style={{ fontSize: '.2rem' }}>
+      <Box style={{ fontSize: '.15rem' }}>
         <FormControlLabel
           control={
             <Checkbox

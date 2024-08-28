@@ -36,6 +36,9 @@ export const newTempQstObj = () => ({
 
   isAttachBodyChart: false,
   bodyCharts: [],
+  matrixColumnsArr: ['Column 1', 'Column 2', 'Column 3'],
+  matrixRowsArr: [{ id: 1, columns: Array(3).fill(false), name: '' }],
+
   radioBtnContent: [
     {
       id: uuidv4(),

@@ -109,7 +109,7 @@ const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, set
             }}
             inputValue={questionCard?.details || ''}
             name=""
-            label={'Enter Description'}
+            label={'Description'}
             multiline
             rows={2}
           />

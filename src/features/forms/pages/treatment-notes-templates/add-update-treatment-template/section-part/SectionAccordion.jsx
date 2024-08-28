@@ -186,6 +186,7 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
         <AccordionDetails>
           {sectionItem.isShowSectionDesc && (
             <MuiTextField
+              sx={{ fontStyle: 'italic' }}
               placeholder="What is your Section Description ?"
               className="secTitleStyle"
               inputValue={sectionItem?.sectionDescription}
