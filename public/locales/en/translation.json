@@ -109,7 +109,7 @@
   "default_view_calendar": "Default View Calendar",
   "clinic_timings": "Clinic Timings",
   "special_timing": "Special Timing",
-  "description": "Description",
+
   "start_time": "Start Time",
   "end_time": "End Time",
   "account_sid": "Account SID",
@@ -721,5 +721,8 @@
   "sub_sec_title": "What is your sub section title?",
   "insurance_services": "Insurance Services",
   "insurance_packages": "Insurance Packages",
-  "to": "To"
+  "to": "To",
+  "description": "Description",
+  "insurance_services": "Insurance Services",
+  "insurance_packages": "Insurance Packages"
 }

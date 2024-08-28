@@ -24,6 +24,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { DropdownDragDrop } from '../choosetype-components/DropdownDragDrop';
 import TermsAndConditions from '../TermsAndConditions';
 import StarRating from '../StarRating';
+import SelectMatrix from '../SelectMatrix';
 
 const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, questionCard }) => {
   const ref = useRef(null);
@@ -154,6 +155,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
       isShowQuestionDesc: questionCard?.isShowQuestionDesc,
       qType: questionCard?.qType,
       questionAns: '',
+      termsAndConditions: questionCard?.termsAndConditions,
       isRequired: questionCard?.isRequired,
       isShowDetail: questionCard?.isShowDetail,
       details: questionCard?.details,
@@ -162,6 +164,8 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
       radioBtnContent: questionCard?.radioBtnContent,
       checkBoxContent: questionCard?.checkBoxContent,
       dropDownContent: questionCard?.dropDownContent,
+      matrixColumnsArr: questionCard?.matrixColumnsArr,
+      matrixRowsArr: questionCard?.matrixRowsArr,
     };
 
     setQuestionCards((prevCards) => {
@@ -272,6 +276,13 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
               setQuestionCards={setQuestionCards}
               questionCard={questionCard}
             />
+          ) : questionCard?.qType === 'Select Matrix' ? (
+            <SelectMatrix
+              index={index}
+              questionCards={questionCards}
+              setQuestionCards={setQuestionCards}
+              questionCard={questionCard}
+            />
           ) : (
             ''
           )}
@@ -281,7 +292,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
             <Select
               size="small"
               sx={{
-                width: '12rem',
+                width: '13rem',
               }}
               value={questionCard?.qType}
               onChange={(e) => handleChoosType(e)}
@@ -340,6 +351,7 @@ const typeList = [
   'Drop Down',
   'Terms and Conditions',
   'Star Rating',
+  'Select Matrix',
 ];
 
 const style = {
