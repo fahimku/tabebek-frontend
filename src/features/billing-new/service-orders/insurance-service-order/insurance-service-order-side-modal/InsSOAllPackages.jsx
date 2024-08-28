@@ -80,6 +80,7 @@ const InsSOAllPackages = ({ doctorList }) => {
         check: 'addPackage',
         item,
         packageServices,
+        bill_type: 'Insurance',
       })
     );
 

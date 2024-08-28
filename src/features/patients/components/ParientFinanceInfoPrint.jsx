@@ -4,7 +4,7 @@ import { currencyFormate } from 'src/constants/helper';
 import { pdfAbelFont, pdfTajawalMediumFont } from 'src/fonts/fonts';
 import { fNumber } from 'src/utils/formatNumber';
 import moment from 'moment';
-import { printstyles } from 'src/features/billing-new/billing-prints/style';
+import { printstyles } from 'src/assets/printStyles';
 
 export default function PatientFinanceInfoPrint({ printObj, printedName }) {
   let debitTotal = 0;

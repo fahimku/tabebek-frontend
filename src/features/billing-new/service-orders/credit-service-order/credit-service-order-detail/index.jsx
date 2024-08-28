@@ -27,6 +27,7 @@ import { GetSOStaff, SOStaffSp } from '../../config/ServiceOrderApi';
 import { currentTime } from 'src/constants/helper';
 import CreditSOMultiPractitioners from './CreditSOMultiPractitioners';
 import CreditSOSingleDetail from '../credit-so-single-detail';
+import ServiceOrderActivityLogs from '../../components/ServiceOrderActivityLogs';
 
 const CreditServiceOrderMain = () => {
   const dispatch = useDispatch();
@@ -261,7 +262,6 @@ const CreditServiceOrderMain = () => {
                     handleCreditSOSelectedItems({
                       check: 'calc',
                       c_id: newObj?.patient_information?.country_id,
-                      isDamt: false,
                       coInsMax: newObj?.patient_credit_information?.maximum_payable,
                       coInsPatientShare: newObj?.patient_credit_information?.patient_share,
                     })
@@ -356,7 +356,6 @@ const CreditServiceOrderMain = () => {
                   //   handleCashMultiStaffServices({
                   //     check: 'CASH_MULTI_CALC',
                   //     c_id: newObj?.patient_information?.country_id,
-                  //     isDamt: false,
                   //   })
                   // );
                 }
@@ -480,21 +479,22 @@ const CreditServiceOrderMain = () => {
             <HeadTitle>Comments & Logs</HeadTitle>
           </AccordionSummary>
           <AccordionDetails>
-            <MuiTextField
-              name="comment"
-              label={t('Comment')}
-              rows={3}
-              disabled={viewOnly}
-              multiline={true}
-              changehandler={() => {
-                dispatch(handleServiceOrderStatus(true));
-              }}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-            {/* <ServiceOrderActivityLogs /> */}
+            {!viewOnly && (
+              <MuiTextField
+                name="comment"
+                label={t('Comment')}
+                rows={3}
+                multiline={true}
+                changehandler={() => {
+                  dispatch(handleServiceOrderStatus(true));
+                }}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            )}
+            <ServiceOrderActivityLogs logsData={singleCreditSOObj?.service_order_log} />
           </AccordionDetails>
         </AccordionStyle>
       </Grid>

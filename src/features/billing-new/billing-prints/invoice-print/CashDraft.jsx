@@ -4,7 +4,7 @@ import { iBMPlexRegularFont, pdfAbelFont, pdfTajawalFont } from 'src/fonts/fonts
 import { currencyFormate, getDateFormate, getToday } from 'src/constants/helper';
 import { isInvoiceType } from 'src/features/billing/utils/UpdateCashInvoice';
 import { fNumber } from 'src/utils/formatNumber';
-import { printstyles } from '../style';
+import { printstyles } from 'src/assets/printStyles';
 // utils
 
 // const printstyles = StyleSheet.create({

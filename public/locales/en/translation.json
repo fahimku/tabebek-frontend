@@ -109,7 +109,7 @@
   "default_view_calendar": "Default View Calendar",
   "clinic_timings": "Clinic Timings",
   "special_timing": "Special Timing",
-  "description": "Description",
+
   "start_time": "Start Time",
   "end_time": "End Time",
   "account_sid": "Account SID",
@@ -715,9 +715,12 @@
   "create_appointment": "Create Appointment",
   "create_service_order": "Create Service Order",
   "financial_information": "Financial Information",
+
   "form_settings": "Form Settings",
   "add_sub_section": "Add Sub Section",
   "add_question": "Add Question",
   "sub_sec_title": "What is your sub section title?",
-  "description": "Description"
+  "description": "Description",
+  "insurance_services": "Insurance Services",
+  "insurance_packages": "Insurance Packages"
 }

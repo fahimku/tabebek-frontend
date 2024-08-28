@@ -65,7 +65,6 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
           c_id: soPatient?.patient_id?.country_id,
           coInsMax: selectedPatientInsurance?.coinsurance_maximum,
           coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
-          isDamt: false,
         })
       );
     }
@@ -110,7 +109,6 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
           c_id: soPatient?.patient_id?.country_id,
           coInsMax: selectedPatientInsurance?.coinsurance_maximum,
           coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
-          isDamt: true,
         })
       );
     }
@@ -289,7 +287,6 @@ const InsuranceSOAssignedItemsTable = ({ tableData }) => {
         c_id: soPatient?.patient_id?.country_id,
         coInsMax: selectedPatientInsurance?.coinsurance_maximum,
         coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
-        isDamt: false,
       })
     );
   };
@@ -322,7 +319,6 @@ const InsuranceSOAssignedItemsTable = ({ tableData }) => {
         c_id: soPatient?.patient_id?.country_id,
         coInsMax: selectedPatientInsurance?.coinsurance_maximum,
         coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
-        isDamt: false,
       })
     );
   };
@@ -359,7 +355,6 @@ const InsuranceSOAssignedItemsTable = ({ tableData }) => {
           c_id: soPatient?.patient_id?.country_id,
           coInsMax: selectedPatientInsurance?.coinsurance_maximum,
           coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
-          isDamt: false,
         })
       );
     }
@@ -400,7 +395,6 @@ const InsuranceSOAssignedItemsTable = ({ tableData }) => {
           c_id: soPatient?.patient_id?.country_id,
           coInsMax: selectedPatientInsurance?.coinsurance_maximum,
           coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
-          isDamt: true,
         })
       );
     }
@@ -462,6 +456,13 @@ const InsuranceSOAssignedItemsTable = ({ tableData }) => {
       omit: false,
       cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || '',
+    },
+    {
+      name: 'Type',
+      sortable: false,
+      omit: false,
+      cell: (row) => <CustomTableCell value={row?.bill_type || ''} />,
+      selector: (row) => row?.bill_type || '',
     },
     {
       name: 'Price',
