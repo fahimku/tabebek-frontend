@@ -10,7 +10,7 @@ import { handleTreatmentNoteObj } from '../config/TreatmentNotesTemplatesSlice';
 
 const DropdownFormate = ({ control, questionObj, questionIndex, sectionIndex }) => {
   const dispatch = useDispatch();
-  // console.log(questionObj);
+
 
   const handleAddAnswer = (type) => {
     dispatch(

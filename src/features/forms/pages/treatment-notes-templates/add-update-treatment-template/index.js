@@ -1,7 +1,7 @@
 import React from 'react';
 import { useState, useCallback } from 'react';
 import update from 'immutability-helper';
-import { Grid } from '@mui/material';
+import { Grid, MenuItem } from '@mui/material';
 import { HeadTitle } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
 import MuiTextField from 'src/components/form/MuiTextField';
@@ -21,6 +21,7 @@ import TreatmentFormPrintSettings from './TreatmentFormPrintSettings';
 import { useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useRef } from 'react';
+import MuiSelect from 'src/components/form/MuiSelect';
 
 export const newTempQstObj = () => ({
   id: uuidv4(),
@@ -128,14 +129,16 @@ const AddTemplate = () => {
   const { handleSubmit, control, watch, setValue } = useForm({
     defaultValues: {
       template_name: '',
+      template_type: '',
       template_code: null,
       include_patient_address: false,
       include_patient_dob: false,
       include_patient_medicare: false,
       include_patient_occupation: false,
       include_patient_reference_number: false,
-      want_to_attach_service: false,
-      want_to_attach_body_charts: false,
+      attach_service: false,
+      attach_diagnosis: false,
+      attach_body_charts: false,
     },
   });
   const [sectionContent, setSectionContent] = useState([]);
@@ -152,11 +155,15 @@ const AddTemplate = () => {
           setValue('template_code', data?.template_code);
           setValue('template_ver', data?.version_code);
           setValue('template_name', data?.name);
+          setValue('template_type', data?.template_type);
           setValue('include_patient_address', data?.include_patient_address);
           setValue('include_patient_dob', data?.include_patient_dob);
           setValue('include_patient_medicare', data?.include_patient_medicare);
           setValue('include_patient_occupation', data?.include_patient_occupation);
           setValue('include_patient_reference_number', data?.include_patient_reference_number);
+          setValue('attach_service', data?.attach_service);
+          setValue('attach_diagnosis', data?.attach_diagnosis);
+          setValue('attach_body_charts', data?.attach_body_charts);
         });
     } else {
       if (fetchRef.current) return;
@@ -214,12 +221,13 @@ const AddTemplate = () => {
       qCount += item?.questionsContent?.length;
     });
 
-    // console.log('sectionContent :::', sectionContent);
+    console.log('sectionContent :::', data);
 
     const body = {
       id,
       obj: {
         name: data?.template_name,
+        template_type: data?.template_type,
         content: sectionContent,
         section_count: sectionContent?.length || 0,
         question_count: qCount,
@@ -232,8 +240,10 @@ const AddTemplate = () => {
         include_patient_medicare: data?.include_patient_medicare,
         include_patient_occupation: data?.include_patient_occupation,
         include_patient_reference_number: data?.include_patient_reference_number,
-        want_to_attach_service: data?.want_to_attach_service,
-        want_to_attach_body_charts: data?.want_to_attach_body_charts,
+
+        attach_service: data?.attach_service,
+        attach_diagnosis: data?.attach_diagnosis,
+        attach_body_charts: data?.attach_body_charts,
       },
     };
 
@@ -257,6 +267,17 @@ const AddTemplate = () => {
         });
     }
   };
+
+  const templateTypeArr = [
+    'For Intake Forms',
+    'For Progress Notes',
+    'For Template Planes',
+    'For Other Documents',
+    'For Summary',
+    'For Policy',
+    'For Assessment Form',
+    'For Attendance',
+  ];
 
   return (
     <>
@@ -297,18 +318,44 @@ const AddTemplate = () => {
           />
         </Grid>
         <Grid item xs={12} md={8}>
-          <MuiTextField
-            name="template_name"
-            label={t('Template Name')}
-            isRequired={true}
-            control={control}
-            rules={{
-              required: true,
-            }}
-          />
+          <Grid container spacing={2}>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                name="template_name"
+                label={t('Template Name')}
+                isRequired={true}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiSelect
+                name="template_type"
+                label={t('Template Type')}
+                isRequired={true}
+                changeHandler={(newValue) => setValue('template_type', newValue)}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              >
+                <MenuItem disabled value="">
+                  Choose
+                </MenuItem>
+                {templateTypeArr?.map((item) => (
+                  <MenuItem key={item} value={item}>
+                    {item}
+                  </MenuItem>
+                ))}
+              </MuiSelect>
+            </Grid>
+          </Grid>
         </Grid>
+
         <Grid item xs={12} md={8}>
-          {sectionContent?.map((card, i) => renderCard(card, i))}
+          {sectionContent && sectionContent?.length > 0 && sectionContent?.map((card, i) => renderCard(card, i))}
         </Grid>
         <Grid item xs={12} md={8}>
           <MuiSubmitBtn
@@ -331,20 +378,3 @@ const AddTemplate = () => {
 };
 
 export default AddTemplate;
-// var newQstArr = [];
-// item?.questionsContent?.map((qstItem) => {
-//   newQstArr.push({
-//     id: qstItem?.id,
-//     questionTitle: qstItem?.questionTitle,
-//     questionAns: qstItem?.qType === 'Radio Button Group' ? qstItem?.radioBtnContent[0]?.value : '',
-//     qType: qstItem?.qType,
-//     isRequired: qstItem?.isRequired,
-//     radioBtnContent: qstItem?.radioBtnContent,
-//     checkBoxContent: qstItem?.checkBoxContent,
-//   });
-// });
-// newSecArr.push({
-//   id: item?.id,
-//   sectionTitle: item?.sectionTitle,
-//   questionsContent: sectionContent,
-// });

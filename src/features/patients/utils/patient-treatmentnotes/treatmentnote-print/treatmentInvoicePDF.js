@@ -251,6 +251,60 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
     return fNumber(newNetAmt);
   };
   [{ rowName: '' }];
+
+  const MatrixTableCols = ({ questItem }) => {
+    console.log('questItem?.matrixRowsArr', questItem?.matrixRowsArr);
+    console.log('questItem?.matrixColumnsArr', questItem?.matrixColumnsArr);
+    return (
+      <>
+        <View style={styles.table}>
+          <View style={styles.tableHeader}>
+            <View style={styles.tableRow}>
+              <View style={[styles.tableCell_3, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>{''}</Text>
+              </View>
+              {questItem &&
+                questItem?.matrixColumnsArr &&
+                questItem?.matrixColumnsArr.length > 0 &&
+                questItem?.matrixColumnsArr.map((value, i) => {
+                  return (
+                    <View style={[styles.tableCell_3, styles.tableBorder]}>
+                      <Text style={styles.subtitle2}>{value || ''}</Text>
+                    </View>
+                  );
+                })}
+            </View>
+          </View>
+        </View>
+        <View style={styles.table}>
+          {questItem &&
+            questItem?.matrixRowsArr &&
+            questItem?.matrixRowsArr?.length > 0 &&
+            questItem?.matrixRowsArr.map((item, i) => {
+              return (
+                <View style={styles.tableRow} index={i}>
+                  <View style={[styles.tableCell_3, styles.tableBorder]}>
+                    <Text style={styles.subtitle2}>{item?.name || ''}</Text>
+                  </View>
+                  {item &&
+                    item?.columns &&
+                    item?.columns.length > 0 &&
+                    item?.columns.map((value, i) => {
+                      return (
+                        <View style={[styles.tableCell_3, styles.tableBorder]}>
+                          <View style={styles.checkBoxOption}>
+                            <View style={[styles.checkBoxButton, value && styles.checkBoxButtonSelected]} />
+                          </View>
+                        </View>
+                      );
+                    })}
+                </View>
+              );
+            })}
+        </View>
+      </>
+    );
+  };
   const tablePrintCell = (item) => {
     return (
       <>
@@ -310,7 +364,7 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
       <>
         <View style={styles.table}>
           <>
-            {questItem?.questionAns &&
+            {(questItem?.questionAns || questItem.qType === 'Select Matrix') &&
               (questItem?.qType === 'Radio Button Group' ? (
                 <>
                   <View style={styles.tableRow} key={questItem?.id}>
@@ -401,6 +455,8 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                     {/* </Text> */}
                   </View>
                 </View>
+              ) : questItem?.qType === 'Select Matrix' ? (
+                <MatrixTableCols questItem={questItem} />
               ) : (
                 <View style={styles.tableRow} key={questItem?.id}>
                   <View style={styles.tableCell_2}>
@@ -438,6 +494,7 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
 
   const RenderSection = ({ secItem, sIndex }) => {
     const isFound = secItem?.questionsContent?.some((element) => element?.questionAns);
+
     return (
       <>
         <View key={secItem?.id}>
@@ -559,13 +616,15 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
         </View>
 
         {invoice?.content?.sections?.map((secItem, sIndex) => {
-          const isFound = secItem?.questionsContent?.some((element) => element?.questionAns);
+          const isFound = secItem?.questionsContent?.some(
+            (element) => element?.questionAns || element.qType === 'Select Matrix'
+          );
           return (
             <View key={secItem?.id}>
               {isFound && (
                 <>
                   <Text style={[styles.secTitle, styles.mb8]}>
-                    {`${sIndex + 1}. ${secItem?.sectionTitle}` || '-----'}
+                    {`${sIndex + 1}. ${secItem?.sectionTitle || ''}` || '-----'}
                   </Text>
                   {secItem?.sectionDescription && (
                     <Text style={styles.descStyle}>{secItem?.sectionDescription || ''}</Text>

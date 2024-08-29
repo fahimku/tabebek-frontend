@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   Table,
   TableBody,
@@ -29,9 +29,6 @@ const cellStyles = {
 };
 
 function SelectMatrix({ index, questionCards, setQuestionCards, questionCard }) {
-  // const [tableData, setTableData] = useState([{ id: 1, columns: Array(3).fill(false), name: '' }]);
-  // const [columns, setColumns] = useState(['Column 1', 'Column 2', 'Column 3']);
-
   const addRow = (rowIndex) => {
     const newRow = { id: Date.now(), columns: Array(questionCard?.matrixColumnsArr.length).fill(false), name: '' };
 
@@ -120,18 +117,7 @@ function SelectMatrix({ index, questionCards, setQuestionCards, questionCard }) 
     }
   };
 
-  // const handleCellChange = (rowId, colIndex, value) => {
-  //   setTableData(
-  //     tableData.map((row) =>
-  //       row.id === rowId
-  //         ? {
-  //             ...row,
-  //             columns: row.columns.map((col, index) => (index === colIndex ? value : col)),
-  //           }
-  //         : row
-  //     )
-  //   );
-  // };
+
 
   const handleColumnTitleChange = (colIndex, value) => {
     setQuestionCards((prevCards) => {

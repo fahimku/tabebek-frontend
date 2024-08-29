@@ -7,11 +7,7 @@ import Typography from '@mui/material/Typography';
 import { Box } from '@mui/material';
 import { useDispatch } from 'react-redux';
 import BorderColorIcon from '@mui/icons-material/BorderColor';
-import {
-  handleTreatmentNote,
-  handleTreatmentNoteList,
-  handleTreatmentSelectedServicesAndPackages,
-} from 'src/features/clinical/config/ClinicalSlice';
+import { handleTreatmentNoteList } from 'src/features/clinical/config/ClinicalSlice';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import TreatmentNoteInvoicePDF from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print/treatmentInvoicePDF';
 import { getDateFormate } from 'src/constants/helper';
@@ -19,25 +15,20 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { useState } from 'react';
 import MuiModal from 'src/components/ui/MuiModal';
 import { t } from 'i18next';
-import {
-  DeleteTreatmentNote,
-  getSingleAppointmentTemplateNote,
-  viewAppointmentTemplateNote,
-} from 'src/features/clinical/config/ClinicalApi';
+import { DeleteTreatmentNote, viewAppointmentTemplateNote } from 'src/features/clinical/config/ClinicalApi';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import { extractContent } from 'src/utils/formatString';
 
-const TreatmentCard = ({ singleNote, setSelectedTemplate, setLoading, handleEdit, disabledStatus }) => {
+const TreatmentCard = ({ singleNote, handleEdit, disabledStatus }) => {
   const dispatch = useDispatch();
-  const { pathname } = useLocation();
-  const aptId = pathname?.split('/')[3];
-  const patientId = pathname?.split('/')[4];
+
   const { userData } = useSelector((state) => state.AuthSlice);
 
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
-  const [open, setOpen] = useState(false);
+
   const [invoiceData, setInvoiceData] = useState(null);
 
   useEffect(() => {
@@ -59,7 +50,6 @@ const TreatmentCard = ({ singleNote, setSelectedTemplate, setLoading, handleEdit
       .then(({ data }) => {
         if (data.success) {
           setInvoiceData(data.data);
-          // console.log('data.data', data.data);
         }
       });
   };
@@ -71,7 +61,6 @@ const TreatmentCard = ({ singleNote, setSelectedTemplate, setLoading, handleEdit
 
   const actionBtns = (
     <Box className="btnWrapper">
-      
       <InvoiceToolbar handleOpen={handleOpen}>
         <TreatmentNoteInvoicePDF invoice={invoiceData} printedName={userData?.name} />
       </InvoiceToolbar>
@@ -115,7 +104,7 @@ const TreatmentCard = ({ singleNote, setSelectedTemplate, setLoading, handleEdit
 
   return (
     <>
-      <Card sx={tnotecard}>
+      <Card sx={{ ...tnotecard, height: '15.0625rem' }}>
         <CardHeader
           className="tnoteCardheader"
           action={actionBtns}
@@ -126,6 +115,21 @@ const TreatmentCard = ({ singleNote, setSelectedTemplate, setLoading, handleEdit
         <CardContent>
           {singleNote?.content?.sections?.slice(0, 1)?.map((item) => {
             const isFound = item?.questionsContent?.some((element) => element?.questionAns);
+            const showAns =
+              item?.questionsContent &&
+              item?.questionsContent.length &&
+              item?.questionsContent.length > 0 &&
+              item?.questionsContent[0]?.qType === 'Yes/No (Boolean)'
+                ? item?.questionsContent &&
+                  item?.questionsContent.length &&
+                  item?.questionsContent.length > 0 &&
+                  item?.questionsContent[0]?.questionAns
+                  ? 'Yes'
+                  : 'No'
+                : item?.questionsContent &&
+                  item?.questionsContent.length &&
+                  item?.questionsContent.length > 0 &&
+                  item?.questionsContent[0]?.questionAns;
             return (
               <>
                 {isFound && (
@@ -141,7 +145,69 @@ const TreatmentCard = ({ singleNote, setSelectedTemplate, setLoading, handleEdit
                   </Typography>
                 )}
 
-                {item?.questionsContent?.slice(0, 3)?.map((questItem, index) => {
+                <>
+                  {item?.questionsContent &&
+                    item?.questionsContent.length &&
+                    item?.questionsContent.length > 0 &&
+                    item?.questionsContent[0]?.questionAns && (
+                      <Typography
+                        key={
+                          item?.questionsContent &&
+                          item?.questionsContent.length &&
+                          item?.questionsContent.length > 0 &&
+                          item?.questionsContent[0]?.id
+                        }
+                        variant="body2"
+                        sx={{
+                          fontSize: '1rem',
+                          fontWeight: 'bold',
+                          color: '#2591B0',
+                          width: '100%',
+                          display: '-webkit-box',
+                          WebkitBoxOrient: 'vertical',
+                          WebkitLineClamp: '2',
+                          overflow: 'hidden',
+                        }}
+                      >
+                        {item?.questionsContent &&
+                          item?.questionsContent.length &&
+                          item?.questionsContent.length > 0 &&
+                          item?.questionsContent[0]?.questionTitle}
+                      </Typography>
+                    )}
+                  <Typography
+                    sx={{
+                      fontSize: 14,
+                      width: '100%',
+                      display: '-webkit-box',
+                      WebkitBoxOrient: 'vertical',
+                      WebkitLineClamp: '3',
+                      overflow: 'hidden',
+                    }}
+                    color="text.primary"
+                    component="p"
+                    gutterBottom
+                  >
+                    {item?.questionsContent &&
+                    item?.questionsContent.length > 0 &&
+                    item?.questionsContent[0]?.qType === 'Long Text'
+                      ? extractContent(showAns)
+                      : showAns || ''}
+                  </Typography>
+                </>
+
+                {/* {item?.questionsContent?.slice(0, 3)?.map((questItem, index) => {
+                  const showAns =
+                    item?.questionsContent && item?.questionsContent.length && item?.questionsContent.length > 0 && item?.questionsContent[0]?.qType === 'Yes/No (Boolean)'
+                      ? item?.questionsContent && item?.questionsContent.length && item?.questionsContent.length > 0 && item?.questionsContent[0]?.questionAns
+                        ? 'Yes'
+                        : 'No'
+                      : item?.questionsContent && item?.questionsContent.length && item?.questionsContent.length > 0 && item?.questionsContent[0]?.questionAns;
+                  return (
+                   
+                  );
+                })} */}
+                {/* {item?.questionsContent?.slice(0, 3)?.map((questItem, index) => {
                   const showAns =
                     questItem?.qType === 'Yes/No (Boolean)'
                       ? questItem?.questionAns
@@ -164,11 +230,11 @@ const TreatmentCard = ({ singleNote, setSelectedTemplate, setLoading, handleEdit
                         </Typography>
                       )}
                       <Typography sx={{ fontSize: 14 }} color="text.primary" gutterBottom key={index + 4}>
-                        {showAns}
+                        {questItem?.qType === 'Long Text' ? extractContent(showAns) : showAns || ''}
                       </Typography>
                     </>
                   );
-                })}
+                })} */}
               </>
             );
           })}

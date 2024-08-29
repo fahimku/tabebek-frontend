@@ -8,6 +8,7 @@ import {
 import ActiveTempNoteAction from './ActiveTempNoteAction';
 import { useNavigate } from 'react-router-dom';
 import { Box } from '@mui/material';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const ActiveTempNoteTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange, fetchList }) => {
   const navigate = useNavigate();
@@ -23,6 +24,21 @@ const ActiveTempNoteTable = ({ tableData, loading, totalRows, handlePerRowsChang
           {row?.name}
         </Box>
       ),
+      cell: (row) => (
+        <CustomTableCell
+          value={
+            <Box className="styledLink" onClick={() => navigate(`/forms/update-treatement-note/${row.id}`)}>
+              {row?.name}
+            </Box>
+          }
+        />
+      ),
+    },
+    {
+      name: 'Template Type',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.template_type || '-',
     },
     {
       name: 'No. of sections',

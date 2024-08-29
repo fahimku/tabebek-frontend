@@ -12,6 +12,7 @@ import PatientTNoteDropDown from './PatientTNoteDropDown';
 import PatientTNoteBodyChart from './PatientTNoteBodyChart';
 import PatientTNoteTermsAndConditions from './PatientTNoteTermsAndConditions';
 import PatientTNoteStarsRating from './PatientTNoteStarsRating';
+import PatientTNoteMatrix from './PatientTNoteMatrix';
 
 const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, setQuestionCards, control }) => {
   return (
@@ -92,6 +93,14 @@ const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, set
       )}
       {questionCard?.qType === 'Star Rating' && (
         <PatientTNoteStarsRating
+          index={index}
+          questionCard={questionCard}
+          setQuestionCards={setQuestionCards}
+          control={control}
+        />
+      )}
+      {questionCard?.qType === 'Select Matrix' && (
+        <PatientTNoteMatrix
           index={index}
           questionCard={questionCard}
           setQuestionCards={setQuestionCards}

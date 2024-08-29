@@ -65,8 +65,8 @@ const TreatmentFormPrintSettings = ({ control }) => {
       </Grid>
       <Grid item xs={12}>
         <MuiCheckBox
-          name="want_to_attach_body_charts"
-          label="Want to attach body charts?"
+          name="attach_body_charts"
+          label={t('attach_body_charts')}
           control={control}
           rules={{
             required: false,
@@ -75,8 +75,18 @@ const TreatmentFormPrintSettings = ({ control }) => {
       </Grid>
       <Grid item xs={12}>
         <MuiCheckBox
-          name="want_to_attach_service"
-          label="Want To Attach Service?"
+          name="attach_service"
+          label={t('attach_service')}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12}>
+        <MuiCheckBox
+          name="attach_diagnosis"
+          label={t('attach_diagnosis')}
           control={control}
           rules={{
             required: false,
