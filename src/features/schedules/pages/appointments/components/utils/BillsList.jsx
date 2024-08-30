@@ -15,9 +15,9 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from '../../../../../../components/ui/DropDown';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
-import ReceiptPrint from 'src/features/billing/blocks/invoicesPrintFormates/ReceiptPrint';
 import { PrintReceipt } from 'src/features/billing/config/BillingApi';
 import moment from 'moment';
+import PaymentPrint from 'src/features/billing-new/billing-prints/payment-prints/PaymentPrint';
 
 const BillsList = () => {
   const dispatch = useDispatch();
@@ -28,6 +28,7 @@ const BillsList = () => {
       end_date: getToday(),
     },
   });
+  const { userData } = useSelector((state) => state.AuthSlice);
   const { appointmentData, aptBillsList } = useSelector((state) => state.AppointmentSlice);
 
   const [page1, setPage1] = useState(0);
@@ -143,7 +144,7 @@ const BillsList = () => {
                     <TableCell>{item?.receipt_amount}</TableCell>
                     <TableCell align="center">
                       <InvoiceToolbar handleOpen={() => handleOpenPreview(item)}>
-                        <ReceiptPrint invoice={printAbleInvoice} />
+                        <PaymentPrint invoice={printAbleInvoice} printedName={userData?.name} />
                       </InvoiceToolbar>
                       {/* <IconButton onClick={(event) => setMenu1(event.currentTarget)}>
                         <MoreVertIcon />

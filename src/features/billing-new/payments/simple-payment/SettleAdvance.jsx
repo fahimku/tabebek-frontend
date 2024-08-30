@@ -15,7 +15,7 @@ import ShowInfoIcon from 'src/components/ui/ShowInfoIcon';
 
 const SettleAdvance = ({ viewOnly, control, watch, setValue }) => {
   const dispatch = useDispatch();
-  const { advancePaymentList } = useSelector((state) => state?.BillsPaymentSlice);
+  const { advancePaymentList, singlePaymentObj } = useSelector((state) => state?.BillsPaymentSlice);
   const [loading, setLoading] = useState(false);
 
   const handleAllocateAmt = (newValue, row, index) => {
@@ -158,6 +158,8 @@ const SettleAdvance = ({ viewOnly, control, watch, setValue }) => {
     dispatch(
       GetAdvancePayments({
         patient_id: watch('patient_id')?.id,
+        branch_receipt_id: '',
+        service_order_id: singlePaymentObj?.serivce_order_ids || [],
       })
     ).then(() => {
       setLoading(false);

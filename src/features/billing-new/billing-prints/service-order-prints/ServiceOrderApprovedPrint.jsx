@@ -160,7 +160,9 @@ const MultiSODraft = ({ printObj }) => {
             <Text style={printstyles.titleEng1}>
               Speciality / <Text style={printstyles.titleArabic1}>التخصص </Text>
             </Text>
-            <Text style={printstyles.titleArabic1}>{multiItems?.specialty_id?.speciality_name || ''}</Text>
+            <Text style={printstyles.titleArabic1}>
+              {multiItems?.specialty_id?.speciality_name || multiItems?.specialty_id?.name || ''}
+            </Text>
           </View>
         </View>
         <View style={printstyles.col3} />

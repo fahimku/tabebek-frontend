@@ -394,3 +394,16 @@ export const GetApptServiceType = createAsyncThunk('apptAddUpdate/GetApptService
 
   return result;
 });
+
+export const CancelApptUsedService = createAsyncThunk('apptAddUpdate/CancelApptUsedService', async (body) => {
+  let result = await apiInstance
+    .post(`appt-inv-ser-delete`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

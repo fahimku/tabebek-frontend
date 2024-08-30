@@ -43,8 +43,8 @@ const TransferBalanceModal = ({ open, close, fetchList }) => {
   };
 
   const handleSendOtp = (data) => {
-    setLoading(true);
     if (data?.amount > 0) {
+      setLoading(true);
       const body = {
         from_patient_id: id,
         to_patient_id: data?.to_patient_id?.id,

@@ -1,10 +1,7 @@
 import { Box, IconButton, ListItemIcon, ListItemText, MenuItem } from '@mui/material';
 import React, { useState } from 'react';
-
 import { useDispatch, useSelector } from 'react-redux';
 import { PrintReceipt } from 'src/features/billing/config/BillingApi';
-
-import ReceiptPrint from '../invoicesPrintFormates/ReceiptPrint';
 import DropDown from 'src/components/ui/DropDown';
 import ReceiptDeleteReasonModal from './ReceiptDeleteReasonModal';
 import { useNavigate } from 'react-router-dom';
@@ -16,12 +13,13 @@ import PrintIcon from '@mui/icons-material/Print';
 import SendIcon from '@mui/icons-material/Send';
 import PrintComponent from 'src/components/ui/PrintComponent';
 import { handlePaymentReset } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
+import PaymentPrint from 'src/features/billing-new/billing-prints/payment-prints/PaymentPrint';
 SendIcon;
 
 const ReceiptTableAction = ({ row, fetchList }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { billing_draft_payment, billing_payment, billing_print_payment, billing_print_advance_payment } =
     roleHasPermissionList;
 
@@ -101,7 +99,6 @@ const ReceiptTableAction = ({ row, fetchList }) => {
   //       },
   //     });
   //   } else {
-  //     navigate(`/billing/receipts/receipt/${row?.id}`);
   //   }
   // };
 
@@ -117,6 +114,8 @@ const ReceiptTableAction = ({ row, fetchList }) => {
     ? billing_print_advance_payment?.view
     : billing_print_payment?.view;
   const isDelete = row?.receipt_status !== 'Approved' && billing_draft_payment?.delete;
+
+  console.log(row?.receipt_status);
 
   const handleWhatsappLink = () => {
     const pPhone = row?.patient_information?.phone || '966565625980';
@@ -135,7 +134,7 @@ const ReceiptTableAction = ({ row, fetchList }) => {
         {/* row?.receipt_status !== 'Draft' && */}
         {/* <PermissionsGate access={printPermission}>
           <InvoiceToolbar handleOpen={() => handleOpenPreview()}>
-            <ReceiptPrint invoice={printAbleInvoice} />
+            <PaymentPrint invoice={printAbleInvoice} />
           </InvoiceToolbar>
         </PermissionsGate> */}
 
@@ -200,7 +199,7 @@ const ReceiptTableAction = ({ row, fetchList }) => {
           onPrintOpen={() => {
             setOpenPrint(false);
           }}
-          child={<ReceiptPrint invoice={printAbleInvoice} type={row?.section} />}
+          child={<PaymentPrint invoice={printAbleInvoice} printedName={userData?.name} />}
         />
       )}
     </>

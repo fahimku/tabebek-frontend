@@ -265,7 +265,8 @@ const AddUpdateServiceOrderPayment = () => {
             dObj?.connection?.map((item) => {
               advanceTotal += parseFloat(item?.pay_amount || 0);
               var invNo = '';
-              if (item?.section === 'Invoice') invNo = `SO - ${item?.order_number}`;
+              if (item?.section === 'Invoice') invNo = `INV - ${item?.order_number}`;
+              if (item?.section === 'Service Order') invNo = `SO - ${item?.order_number}`;
               needToSaveObj.id = item?.main_id;
               needToSaveObj.type = item?.section;
               needToSaveObj.settle_id = item?.settle_id;
@@ -558,7 +559,8 @@ const AddUpdateServiceOrderPayment = () => {
 
   return (
     <>
-      <SOPaymentHeader watch={watch} />
+      <SOPaymentHeader watch={watch}
+            tableData={tableData} />
       <Box sx={boxWrapper}>
         <Grid container spacing={2}>
           <Grid item xs={12} md={6}>

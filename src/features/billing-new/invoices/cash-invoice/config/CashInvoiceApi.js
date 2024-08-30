@@ -117,7 +117,7 @@ export const GetPaymentConnections = createAsyncThunk('cashInvoice/GetPaymentCon
 
 export const InvAdvanceUnlink = createAsyncThunk('cashInvoice/InvAdvanceUnlink', async (body) => {
   let result = await apiInstance
-    .post(`inv-advance-unlink`,body)
+    .post(`inv-advance-unlink`, body)
     .then((response) => {
       return response;
     })
@@ -130,7 +130,33 @@ export const InvAdvanceUnlink = createAsyncThunk('cashInvoice/InvAdvanceUnlink',
 
 export const InvPaymentUnlink = createAsyncThunk('cashInvoice/InvPaymentUnlink', async (body) => {
   let result = await apiInstance
-    .post(`inv-payment-unlink`,body)
+    .post(`inv-payment-unlink`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetInvConnections = createAsyncThunk('cashInvoice/GetInvConnections', async (id) => {
+  let result = await apiInstance
+    .get(`invoice-connection/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const CancelInvoice = createAsyncThunk('cashInvoice/CancelInvoice', async (id) => {
+  let result = await apiInstance
+    .get(`cancel-invoice/${id}`)
     .then((response) => {
       return response;
     })

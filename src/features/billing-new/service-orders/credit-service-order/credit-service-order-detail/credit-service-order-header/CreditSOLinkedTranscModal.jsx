@@ -149,7 +149,7 @@ const CreditSOLinkedTranscModal = ({ open, close }) => {
     return (
       <>
         <Box sx={boxStyle}>
-          <span>{t('advance_amount')}:</span>
+          <span>{t('advance_amt')}:</span>
           <Typography>{`${secString || ''}, Amount: ${item?.amount} .`}</Typography>
           <Typography className="unlinkStyle" onClick={() => handleUnLinkPayment()}>
             {t('do_you_want_to_unlink')}
@@ -164,7 +164,7 @@ const CreditSOLinkedTranscModal = ({ open, close }) => {
 
   return (
     <>
-      <MuiDialog close={close} open={open} title={`${t('linked_transactions')}:`} size="xs" height="20rem">
+      <MuiDialog close={close} open={open} title={`${t('linked_transactions')}:`} size="sm" height="20rem">
         <List dense="dense" sx={transcListStyle}>
           {soLinkedTrancObj?.invoices?.length > 0 &&
             soLinkedTrancObj?.invoices?.map((item) => {

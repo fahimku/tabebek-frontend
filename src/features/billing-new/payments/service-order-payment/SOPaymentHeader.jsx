@@ -7,11 +7,13 @@ import { useSelector } from 'react-redux';
 import { t } from 'i18next';
 // import SimplePaymentHeader from './SimplePaymentHeader';
 import MuiChip from 'src/components/form/MuiChip';
-import ReceiptPrint from 'src/features/billing/blocks/invoicesPrintFormates/ReceiptPrint';
 import PrintComponent from 'src/components/ui/PrintComponent';
 import { PrintReceipt } from 'src/features/billing/config/BillingApi';
 import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
 import { useDispatch } from 'react-redux';
+import PaymentPrint from '../../billing-prints/payment-prints/PaymentPrint';
+import SOPaymentHeaderDropdown from './SOPaymentHeaderDropdown';
+import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 
 export const handlePaymentStatus = (status) => {
   var color = '';
@@ -30,12 +32,14 @@ export const handlePaymentStatus = (status) => {
   return <>{status ? <MuiChip color={color} bgColor={bgColor} label={status} /> : ''}</>;
 };
 
-const SOPaymentHeader = ({ watch }) => {
+const SOPaymentHeader = ({ watch,tableData }) => {
+  const dispatch = useDispatch();
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { singleSOPaymentObj } = useSelector((state) => state.BillsPaymentSlice);
-  const dispatch = useDispatch();
+  const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
+  const { billing_print_payment } = roleHasPermissionList;
 
   const [printAbleInvoice, setPrintAbleInvoice] = useState({});
   const [openPrint, setOpenPrint] = useState(false);
@@ -58,6 +62,8 @@ const SOPaymentHeader = ({ watch }) => {
       });
   };
 
+  const printPermission = billing_print_payment?.view;
+
   return (
     <>
       <TitleWrapper>
@@ -67,30 +73,31 @@ const SOPaymentHeader = ({ watch }) => {
           {handlePaymentStatus(id || viewOnly ? singleSOPaymentObj?.receipt_status : 'New')}
         </HeadTitle>
         <>
-          {' '}
-          <Stack direction="row" justifyContent="center" spacing={1.5}>
-            <IconButton
-              onClick={() => handleOpenPreview()}
-              sx={{
-                ':hover': {
-                  color: (t) => t.palette.primary.main,
-                },
-              }}
-            >
-              <LocalPrintshopTwoToneIcon />
-            </IconButton>
-          </Stack>
+          <PermissionsGate access={printPermission}>
+            <Stack direction="row" justifyContent="center" spacing={1.5}>
+              <IconButton
+                onClick={() => handleOpenPreview()}
+                sx={{
+                  ':hover': {
+                    color: (t) => t.palette.primary.main,
+                  },
+                }}
+              >
+                <LocalPrintshopTwoToneIcon />
+              </IconButton>
+            </Stack>
+          </PermissionsGate>
           {openPrint && (
             <PrintComponent
               text={''}
               onPrintOpen={() => {
                 setOpenPrint(false);
               }}
-              child={<ReceiptPrint invoice={printAbleInvoice} />}
+              child={<PaymentPrint invoice={printAbleInvoice} />}
             />
           )}
         </>
-        {/* <Wrapper>{singleSOPaymentObj?.id && <SimplePaymentHeader watch={watch} />}</Wrapper> */}
+        <Wrapper>{singleSOPaymentObj?.id && <SOPaymentHeaderDropdown watch={watch}tableData={tableData} />}</Wrapper>
       </TitleWrapper>
     </>
   );

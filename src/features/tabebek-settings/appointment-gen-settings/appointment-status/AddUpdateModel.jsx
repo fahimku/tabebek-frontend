@@ -22,7 +22,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       name: '',
       color: '#000000',
       font_colour: '#000000',
-      status: true,
+      status: false,
       no_edit: false,
       is_cancelled: false,
       module: [],
@@ -95,34 +95,11 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
           />
         </Grid>
         <Grid item xs={12}>
-          {/* <MultiSelectDropDown
-            lebel={t('Module')}
+          <MultiSelectDropDown
+            label={t('Module')}
             options={statusModuleList}
             selected={watch('module')}
             setSelected={(newValue) => setValue('module', newValue)}
-          /> */}
-          <Autocomplete
-            multiple
-            sx={dropDownStyle}
-            limitTags={1}
-            size="small"
-            disableCloseOnSelect
-            options={statusModuleList}
-            value={watch('module') || []}
-            onChange={(_, newValue) => setValue('module', newValue)}
-            isOptionEqualToValue={(option, value) => option === value}
-            getOptionLabel={(option) => option || ''}
-            renderTags={(tagValue, getTagProps) =>
-              tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option} />)
-            }
-            renderOption={(props, option, { selected }) => (
-              <li {...props}>
-                <FormControlLabel label={option} control={<Checkbox size="sm" checked={selected} />} />
-              </li>
-            )}
-            renderInput={(params) => (
-              <TextField focused {...params} label={t('Module')} placeholder="Select multiple..." />
-            )}
           />
         </Grid>
 
@@ -201,3 +178,29 @@ const statusModuleList = [
   'Appointment Analytics',
   'Appointment Daily Report',
 ];
+
+{
+  /* <Autocomplete
+multiple
+sx={dropDownStyle}
+limitTags={1}
+size="small"
+disableCloseOnSelect
+options={statusModuleList}
+value={watch('module') || []}
+onChange={(_, newValue) => setValue('module', newValue)}
+isOptionEqualToValue={(option, value) => option === value}
+getOptionLabel={(option) => option || ''}
+renderTags={(tagValue, getTagProps) =>
+  tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option} />)
+}
+renderOption={(props, option, { selected }) => (
+  <li {...props}>
+    <FormControlLabel label={option} control={<Checkbox size="sm" checked={selected} />} />
+  </li>
+)}
+renderInput={(params) => (
+  <TextField focused {...params} label={t('Module')} placeholder="Select multiple..." />
+)}
+/> */
+}

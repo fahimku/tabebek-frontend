@@ -25,6 +25,7 @@ import {
   UpdateDraftInvPayment,
   ApproveDraftInvPayment,
   CreateInvAdvanceReceipt,
+  AmendReceipt,
 } from '../config/BillsPaymentApi';
 import SOTypeOfPayment from './SOTypeOfPayment';
 import PaymentMode from './PaymentMode';
@@ -356,7 +357,7 @@ const AddUpdateSimplePayment = () => {
             })
           );
           dispatch(setPaymentLoading(false));
-          if (billing_approve_payment?.add) {
+          if (billing_approve_payment?.add && !state?.isAmend) {
             dispatch(handleSOPaymentStatus(false));
           } else {
             dispatch(handleSOPaymentStatus(true));
@@ -596,6 +597,7 @@ const AddUpdateSimplePayment = () => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
+    if (state?.isAmend && state?.type === 'Receive') GetDataTypeReceive(state?.id);
     console.log({ state });
     if (state?.status === 'Draft') {
       if (state?.type === 'Receive') GetDataTypeReceive(id);
@@ -728,7 +730,32 @@ const AddUpdateSimplePayment = () => {
           advance_use: advanceArr,
         },
       };
-      if (id) {
+      if (singlePaymentObj?.id && state?.isAmend) {
+        const amendBody = {
+          id: id || singlePaymentObj?.id,
+          obj: {
+            ...body?.obj,
+            master_receipt_id: id || singlePaymentObj?.id,
+          },
+        };
+        dispatch(AmendReceipt(amendBody))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              setValue('comment', '');
+              GetDataTypeReceive(data?.data?.id);
+              navigate(`/billing/receipts/simple-payment/${data?.data?.id}`, {
+                state: {
+                  type: watch('payment_type'),
+                  status: 'Draft',
+                  type: 'Receive',
+                },
+              });
+            } else {
+              dispatch(setPaymentLoading(false));
+            }
+          });
+      } else if (id) {
         if (type === 'Draft') {
           dispatch(UpdateSimpleDraftPayment(body))
             .unwrap()
@@ -793,7 +820,11 @@ const AddUpdateSimplePayment = () => {
         if (data?.success) {
           setValue('comment', '');
           dispatch(handleSOPaymentStatus(false));
-          navigate('/billing/receipts');
+          navigate(`/billing/invoice/view-invoice/${singlePaymentObj?.brach_invoice_id}`, {
+            state: {
+              isView: true,
+            },
+          });
         }
         dispatch(setPaymentLoading(false));
       });

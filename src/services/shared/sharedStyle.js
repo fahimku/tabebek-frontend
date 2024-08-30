@@ -34,6 +34,28 @@ export const SvgIconStyle = {
   },
 };
 
+export const connectionListStyle = {
+  display: 'flex',
+  justifyContent: 'flex-start',
+  alignItems: 'center',
+  span: {
+    fontSize: '1rem',
+    fontWeight: 'bold',
+    marginRight: '5px',
+  },
+  a: {
+    ':hover': {
+      textDecoration: 'underline',
+    },
+  },
+  '.unlinkStyle': {
+    cursor: 'pointer',
+    ':hover': {
+      textDecoration: 'underline',
+    },
+  },
+};
+
 // styled
 
 export const MainContainer = styled(Container)(() => ({
@@ -41,6 +63,15 @@ export const MainContainer = styled(Container)(() => ({
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
+}));
+
+export const UlDot = styled(Box)(() => ({
+  display: 'inline-block',
+  width: '4px',
+  height: '4px',
+  borderRadius: '50%',
+  margin: '0 5px',
+  backgroundColor: '#000',
 }));
 
 export const ViewPageGrid = styled(Grid)(({ theme }) => ({

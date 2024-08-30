@@ -100,6 +100,15 @@ const CreditNoteListTable = ({
     if (row?.credit_note_status !== 'Approved' && billing_credit_note_draft?.edit) {
       navigate(`/billing/credit-note/update-credit-note/${row?.id}`);
     }
+    if (row?.credit_note_status === 'Approved' && billing_credit_note_draft?.view) {
+      navigate(`/billing/credit-note/update-credit-note/${row?.id}`, {
+        state: {
+          isInvoiceCreditNote: false,
+          isView: true,
+          invId: row?.id,
+        },
+      });
+    }
   };
 
   const tableColums = [

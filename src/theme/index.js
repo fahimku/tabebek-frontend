@@ -110,6 +110,7 @@ export default createTheme({
         root: () => ({
           '.MuiTypography-root': {
             fontSize: '14px',
+            fontWeight: '500',
           },
         }),
       },

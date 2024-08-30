@@ -82,7 +82,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
         approval: 'No',
         allow_bulk: false,
         ins_credit_vat_exempt: i?.ins_credit_vat_exempt,
-        staff_id: i?.staff_id,
+        staff_id: i?.staff_id?.toString() || '',
         bill_type: i?.bill_type,
       };
 
@@ -153,7 +153,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
             appt_qty: sI?.appt_qty || 0,
             discount_type: sI?.discount_type || '%',
             ins_credit_vat_exempt: i?.ins_credit_vat_exempt,
-            staff_id: i?.staff_id,
+            staff_id: i?.staff_id?.toString() || '',
             bill_type: i?.bill_type,
           };
 

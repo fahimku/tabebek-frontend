@@ -133,7 +133,9 @@ const MultiSODraft = ({ printObj, footerTotalObj }) => {
                   <Text style={printstyles.titleEng1}>
                     Speciality / <Text style={printstyles.titleArabic1}>التخصص </Text>
                   </Text>
-                  <Text style={printstyles.titleArabic1}>{multiItems?.specialty_id?.speciality_name || ''}</Text>
+                  <Text style={printstyles.titleArabic1}>
+                    {multiItems?.specialty_id?.speciality_name || multiItems?.specialty_id?.name || ''}
+                  </Text>
                 </View>
               </View>
               <View style={printstyles.col3} />
@@ -269,7 +271,7 @@ const MultiSODraft = ({ printObj, footerTotalObj }) => {
 };
 
 export default function ServiceOrderDraftPrint({ printObj, footerTotalObj, printedName }) {
-  // console.log({ printObj });
+  // console.log({ footerTotalObj });
   var fSODate = printObj?.create_date ? moment(printObj?.create_date).format('DD-MM-YYYY') : '-';
   return (
     <Document>
@@ -373,6 +375,11 @@ export default function ServiceOrderDraftPrint({ printObj, footerTotalObj, print
                 </View>
               );
             })}
+            <View style={{ marginTop: 10 }}>
+              <Text style={printstyles.titleEng}>
+                Services And Packages / <Text style={printstyles.titleArabic1}>الخدمات والباقات </Text>
+              </Text>
+            </View>
             <View style={printstyles.table}>
               <View style={printstyles.tableHeader}>
                 <View style={printstyles.tableRow}>
