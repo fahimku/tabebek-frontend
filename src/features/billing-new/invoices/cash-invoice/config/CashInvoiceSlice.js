@@ -18,6 +18,9 @@ const CashInvoiceSlice = createSlice({
     invLinkedTrancObj: null,
   },
   reducers: {
+    emptyInvLogs: (state, { payload }) => {
+      state.SOInvData.invoice_log = [];
+    },
     setInvLoading: (state, { payload }) => {
       state.isInvLoading = payload;
     },
@@ -206,6 +209,7 @@ const CashInvoiceSlice = createSlice({
 });
 
 export const {
+  emptyInvLogs,
   setInvLoading,
   handleCashInvoiceStatus,
   handleCIAdvance,

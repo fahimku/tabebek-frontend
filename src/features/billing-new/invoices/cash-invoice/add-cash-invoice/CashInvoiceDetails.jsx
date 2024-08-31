@@ -25,6 +25,7 @@ import BillingServicesPackagesModal from 'src/features/schedules/pages/appointme
 import CashInvoicePatient from './CashInvoicePatient';
 import CashInvoiceCustomer from './CashInvoiceCustomer';
 import {
+  emptyInvLogs,
   handleCIAdvance,
   handleCashInvoiceStatus,
   handleInvPkgServices,
@@ -311,8 +312,9 @@ const CashInvoiceDetails = () => {
                   })
                 );
               }
+              if (state?.isAmend) dispatch(emptyInvLogs());
               dispatch(setInvLoading(false));
-              if (approve_invoice?.add) {
+              if (approve_invoice?.add && !state?.isAmend) {
                 dispatch(handleCashInvoiceStatus(false));
               } else {
                 dispatch(handleCashInvoiceStatus(true));
@@ -387,6 +389,12 @@ const CashInvoiceDetails = () => {
   };
 
   useEffect(() => {
+    if (state?.id && !state?.isAmend) {
+      GetViewInv(state?.id);
+    }
+    // if (state?.isAmend && state?.id) {
+    //   GetSingleDrftInv(state?.id);
+    // }
     if (fetchRef.current) return;
     fetchRef.current = true;
     if (state?.section_type === 'Calendar') {
@@ -400,7 +408,7 @@ const CashInvoiceDetails = () => {
         GetSingleDrftInv(id);
       }
     }
-  }, []);
+  }, [state]);
 
   const handleSelectedInvItems = (netAmt) => {
     var soArr = [];
@@ -663,6 +671,7 @@ const CashInvoiceDetails = () => {
         }
       } else {
         body.obj.appointment_id = SOInvData?.appointment_id || '';
+        if (state.isAmend) body.obj.invoice_parent_id = SOInvData?.id || '';
         dispatch(CreateCashInvoice(body?.obj))
           .unwrap()
           .then(({ data }) => {

@@ -20,11 +20,15 @@ const CashInvoiceConnections = () => {
 
   const [tabIndex, setTabIndex] = useState(0);
 
+  const fetchData = () => {
+    dispatch(GetInvConnections(id));
+  };
+
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
     if (id) {
-      dispatch(GetInvConnections(id));
+      fetchData();
     } else {
       dispatch(
         handleInvConnections({
@@ -37,7 +41,7 @@ const CashInvoiceConnections = () => {
   const tabs = [
     {
       label: 'Payments',
-      content: <InvPaymentConn />,
+      content: <InvPaymentConn fetchData={fetchData} />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },

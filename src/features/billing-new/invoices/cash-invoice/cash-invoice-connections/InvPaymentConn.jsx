@@ -7,7 +7,7 @@ import { Box, Grid, List, ListItem, ListItemText, Typography } from '@mui/materi
 import MuiModal from 'src/components/ui/MuiModal';
 import { connectionListStyle, UlDot } from 'src/services/shared/sharedStyle';
 
-const InvPaymentConn = () => {
+const InvPaymentConn = ({ fetchData }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { invPaymentConnections, SOInvData } = useSelector((state) => state.CashInvoiceSlice);
@@ -21,7 +21,7 @@ const InvPaymentConn = () => {
       if (isConfirm) {
         const body = {
           invoice_id: id,
-          branch_receipt_id: item?.branch_receipt_id,
+          branch_receipt_id: item?.id,
           patient_id: SOInvData?.patient_id,
           business_unit_id: buId,
         };
@@ -29,6 +29,7 @@ const InvPaymentConn = () => {
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
+              fetchData();
               setOpenDelete(false);
             }
             setIsConfirm(false);
@@ -37,7 +38,7 @@ const InvPaymentConn = () => {
     }, [isConfirm]);
 
     const handleUnLinkPayment = () => {
-      // setOpenDelete(true);
+      setOpenDelete(true);
     };
 
     return (

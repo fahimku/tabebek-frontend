@@ -85,7 +85,7 @@ const AddCashInvoice = () => {
           {id || viewOnly ? SOInvData?.id && <StatusChip row={SOInvData} /> : <MuiChip label={t('new')} />}
         </HeadTitle>
         <Wrapper>
-          <CashInvoiceActions />
+          <CashInvoiceActions setValue={setValue} />
         </Wrapper>
       </TitleWrapper>
       <Box sx={boxWrapper}>

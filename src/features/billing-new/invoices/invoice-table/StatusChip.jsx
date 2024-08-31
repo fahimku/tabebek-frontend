@@ -9,8 +9,8 @@ export const statusColor = (row) => {
   if (row?.invoice_status === 'Approved') {
     statusType = row?.paid_status || 'Overdue';
     if (row?.paid_status === 'Unpaid') {
-      color = 'rgb(183 0 0)'; //yellow
-      bgColor = 'rgb(255 101 0 / 16%)';
+      color = 'rgb(193 176 60)'; //yellow
+      bgColor = 'rgb(255 242 0 / 31%)';
     } else if (row?.paid_status === 'Partially Paid') {
       color = 'rgb(183, 110, 0)';
       bgColor = 'rgba(255, 171, 0, 0.16)';
@@ -22,6 +22,10 @@ export const statusColor = (row) => {
       color = 'rgb(183, 29, 24)';
       bgColor = 'rgba(255, 86, 48, 0.16)'; //red
     }
+  } else if (row?.invoice_status === 'Cancelled') {
+    //Overdue
+    color = 'rgb(183, 29, 24)';
+    bgColor = 'rgba(255, 86, 48, 0.16)'; //red
   } else {
     color = 'rgb(99, 115, 129)';
     bgColor = 'rgba(145, 158, 171, 0.16)'; //gray

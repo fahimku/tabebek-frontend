@@ -45,13 +45,13 @@ const InvSOConn = () => {
         <Box sx={connectionListStyle}>
           {/* <span>Service Order:</span> */}
           <Typography>{`${secString || ''}, Created at: ${item?.create_date ? moment(item?.create_date).format('lll') : ''} . `}</Typography>
-          <Typography className="unlinkStyle" onClick={() => setOpenDelete(true)}>
+          {/* <Typography className="unlinkStyle" onClick={() => setOpenDelete(true)}>
             {` Do you want to unlink ?`}
-          </Typography>
+          </Typography> */}
         </Box>
-        <MuiModal size="xs" text2="Unlink" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+        {/* <MuiModal size="xs" text2="Unlink" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
           <Typography align="center">Are you sure to UNLINK Payment?</Typography>
-        </MuiModal>
+        </MuiModal> */}
       </>
     );
   };
