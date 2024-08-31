@@ -132,7 +132,7 @@ export default function ConsentFormPdf({ invoice }) {
   const contentName = contentData?.name?.split('/') || [];
   const englishContent = extractContent(contentData?.english_content);
   const arabiContent = extractContent(contentData?.arabic_content);
-  // console.log({ invoice, contentData });
+  
   return (
     <Document>
       <Page style={styles.page}>

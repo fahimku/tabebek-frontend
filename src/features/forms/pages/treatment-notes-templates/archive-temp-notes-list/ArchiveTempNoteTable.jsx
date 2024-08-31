@@ -6,22 +6,25 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import ArchiveTempNoteAction from './ArchiveTempNoteAction';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
-const ArchiveTempNoteTable = ({
-  tableData,
-  loading,
-  totalRows,
-  handlePerRowsChange,
-  handlePageChange,
-  fetchList,
-}) => {
+const ArchiveTempNoteTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange, fetchList }) => {
   const tableColums = [
     {
       name: 'Name',
       sortable: false,
       omit: false,
-      selector: (row) => row?.name || '',
+
+      selector: (row) => row?.name,
+      cell: (row) => <CustomTableCell value={row?.name} />,
     },
+    {
+      name: 'Template Type',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.template_type || '-',
+    },
+
     {
       name: 'No. of sections',
       sortable: false,

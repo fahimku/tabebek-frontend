@@ -11,6 +11,8 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import update from 'immutability-helper';
 import SubPatientTNoteDropDown from './SubPatientTNoteDropDown';
 import SubPatientTNoteBodyChart from './SubPatientTNoteBodyChart';
+import SubPatientTNoteTermsAndConditions from './SubPatientTNoteTermsAndConditions';
+import SubPatientTNoteMatrix from './SubPatientTNoteMatrix';
 
 const SubPatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, setQuestionCards, control }) => {
   console.log({ questionCard });
@@ -72,6 +74,30 @@ const SubPatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, 
       )}
       {questionCard?.qType === 'Drop Down' && (
         <SubPatientTNoteDropDown
+          index={index}
+          questionCard={questionCard}
+          setQuestionCards={setQuestionCards}
+          control={control}
+        />
+      )}
+      {questionCard?.qType === 'Terms and Conditions' && (
+        <SubPatientTNoteTermsAndConditions
+          index={index}
+          questionCard={questionCard}
+          setQuestionCards={setQuestionCards}
+          control={control}
+        />
+      )}
+      {questionCard?.qType === 'Star Rating' && (
+        <SubPatientTNoteStarsRating
+          index={index}
+          questionCard={questionCard}
+          setQuestionCards={setQuestionCards}
+          control={control}
+        />
+      )}
+      {questionCard?.qType === 'Select Matrix' && (
+        <SubPatientTNoteMatrix
           index={index}
           questionCard={questionCard}
           setQuestionCards={setQuestionCards}

@@ -5,7 +5,7 @@ import update from 'immutability-helper';
 
 import { QuillEditor } from 'src/components/form/editor';
 
-const TermsAndConditions = ({ index, questionCards, setQuestionCards, questionCard }) => {
+const TermsAndConditions = ({ index, questionCards, setQuestionCards }) => {
   const reactQuillRef = useRef();
 
   const changeValue = (value) => {
@@ -13,7 +13,6 @@ const TermsAndConditions = ({ index, questionCards, setQuestionCards, questionCa
       return update(prevCards, { [index]: { $merge: { termsAndConditions: value } } });
     });
   };
-
 
   return (
     <Grid container spacing={2}>
@@ -23,11 +22,9 @@ const TermsAndConditions = ({ index, questionCards, setQuestionCards, questionCa
       <Grid item xs={12} md={11}>
         <QuillEditor
           id={`terms_and_conditions_${questionCards[index]?.id}_${index}_`}
-          reactQuillRef={reactQuillRef}
-          //   dirClass=""
+          reactQuillRef={reactQuillRef}s
           value={questionCards[index]?.termsAndConditions || ''}
           onChange={(val) => changeValue(val)}
-          // error={error}
         />
       </Grid>
     </Grid>
@@ -35,14 +32,3 @@ const TermsAndConditions = ({ index, questionCards, setQuestionCards, questionCa
 };
 
 export default TermsAndConditions;
-
-const answersWrapper = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-};
-
-const buttonWrapper = {
-  display: 'flex',
-  alignItems: 'center',
-};

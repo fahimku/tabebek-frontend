@@ -724,5 +724,9 @@
   "to": "To",
   "description": "Description",
   "insurance_services": "Insurance Services",
-  "insurance_packages": "Insurance Packages"
+  "insurance_packages": "Insurance Packages",
+  "attach_diagnosis": "want to attach diagnosis?",
+  "attach_service": "Want to attach services?",
+  "attach_body_charts": "Want to attach body charts?"
+  
 }
