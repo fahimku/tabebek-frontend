@@ -13,7 +13,7 @@ import { Box, Button, IconButton, TextField, Typography } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import update from 'immutability-helper';
 import { useEffect } from 'react';
-import { newTempObj, newTempQstObj } from '..';
+import { newTempObj, newTempQstObj } from '../AddUpdateTreatmentForm';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { t } from 'i18next';
 

@@ -723,10 +723,8 @@
   "insurance_packages": "Insurance Packages",
   "to": "To",
   "description": "Description",
-  "insurance_services": "Insurance Services",
-  "insurance_packages": "Insurance Packages",
   "attach_diagnosis": "want to attach diagnosis?",
   "attach_service": "Want to attach services?",
-  "attach_body_charts": "Want to attach body charts?"
-  
+  "attach_body_charts": "Want to attach body charts?",
+  "assign_business_units": "Assign Business Units"
 }
