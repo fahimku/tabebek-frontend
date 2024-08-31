@@ -49,13 +49,13 @@ const InvApptConn = () => {
       <>
         <Box sx={connectionListStyle}>
           <Typography>{`${secString || ''}, Created at: ${cDate ? moment(cDate).format('DD-MM-YYYY') : ''} .`}</Typography>
-          <Typography className="unlinkStyle" onClick={() => handleUnLinkPayment()}>
+          {/* <Typography className="unlinkStyle" onClick={() => handleUnLinkPayment()}>
             {` Do you want to unlink ?`}
-          </Typography>
+          </Typography> */}
         </Box>
-        <MuiModal size="xs" text2="Unlink" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+        {/* <MuiModal size="xs" text2="Unlink" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
           <Typography align="center">Are you sure to UNLINK Payment?</Typography>
-        </MuiModal>
+        </MuiModal> */}
       </>
     );
   };

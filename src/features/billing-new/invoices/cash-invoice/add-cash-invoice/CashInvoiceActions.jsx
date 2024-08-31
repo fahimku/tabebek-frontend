@@ -1,7 +1,7 @@
 import { Box, IconButton, MenuItem, Stack } from '@mui/material';
 import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { DraftPDF, GenerateInvoicePdf } from 'src/features/billing/config/BillingApi';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import DraftPrint from 'src/features/billing/blocks/invoicesPrintFormates/DraftPrint';
@@ -13,14 +13,17 @@ import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone
 import PrintComponent from 'src/components/ui/PrintComponent';
 import CashInvoiceCancelModal from './CashInvoiceCancelModal';
 
-const CashInvoiceActions = () => {
+const CashInvoiceActions = ({ setValue }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
+  const { state } = useLocation();
   const { SOInvData } = useSelector((state) => state.CashInvoiceSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { approve_invoice, draft_invoice, invoice_print, billing_draft_payment, invoice_credit_note } =
     roleHasPermissionList;
+  // const isEdit = approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit;
+  const amendTo = SOInvData?.ahmed_to_information;
 
   const [printAbleInvoice, setPrintAbleInvoice] = useState({});
   const [openPrint, setOpenPrint] = useState(false);
@@ -76,9 +79,10 @@ const CashInvoiceActions = () => {
   };
 
   const handleInvAmend = () => {
-    navigate(`/invoice/cash-invoice`, {
+    navigate(`/billing/invoice/cash-invoice`, {
       state: {
-        isAmendInv: true,
+        isAmend: true,
+        id,
       },
     });
     setMenu(null);
@@ -95,8 +99,8 @@ const CashInvoiceActions = () => {
     SOInvData?.cash_invoice_information?.pending_amount > 0;
 
   const isCreditNote = Number(SOInvData?.invoice_qty) > Number(SOInvData?.credit_note_qty) && invoice_credit_note?.add;
-  const isCancelInv = SOInvData?.invoice_status !== 'Draft' && SOInvData?.invoice_status !== 'Cancelled';
-  const isAmendInv = SOInvData?.invoice_status === 'Cancelled' && !amendTo?.id;
+  const isCancelInv = SOInvData && SOInvData?.invoice_status !== 'Draft' && SOInvData?.invoice_status !== 'Cancelled';
+  const isAmendInv = SOInvData && SOInvData?.invoice_status === 'Cancelled' && !amendTo?.id && !state?.isAmend;
 
   return (
     <>
@@ -163,7 +167,7 @@ const CashInvoiceActions = () => {
           </>
         )}
 
-        {(isPayment || isCreditNote) && (
+        {(isPayment || isCreditNote || isCancelInv) && (
           <IconButton onClick={(event) => setMenu(event.currentTarget)}>
             <MoreVertIcon />
           </IconButton>
@@ -172,8 +176,15 @@ const CashInvoiceActions = () => {
           <DropDown ddlist={[]} ddWidth="9.5rem" control={menu} setcontrol={setMenu}>
             {isPayment && <MenuItem onClick={() => handleMoveToPayment()}>Create Payment</MenuItem>}
             {isCreditNote && <MenuItem onClick={() => handleMoveToCreditNote()}>Create Credit Note</MenuItem>}
-            {isCancelInv && <CashInvoiceCancelModal selectedId={SOInvData?.id} billType="Cash" />}
-            {isAmendInv && <MenuItem onClick={() => handleInvAmend()}>Amend</MenuItem>}
+            {isCancelInv && (
+              <CashInvoiceCancelModal
+                selectedId={SOInvData?.id}
+                billType="Cash"
+                setMenu={setMenu}
+                changeTab={setValue}
+              />
+            )}
+            {/* {isAmendInv && <MenuItem onClick={() => handleInvAmend()}>Amend</MenuItem>} */}
           </DropDown>
         )}
       </Box>

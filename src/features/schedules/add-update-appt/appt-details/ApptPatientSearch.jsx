@@ -109,7 +109,7 @@ const ApptPatientSearch = ({ control, setValue, watch }) => {
 
   const pName = (i) =>
     i?.patient_mrn
-      ? `${i?.patient_mrn} - ${i?.first_name || ''} ${i?.middle_name || ''} ${i?.family_name || ''} | ${i?.iqama_id_no} | ${i?.phone}`
+      ? `${i?.patient_mrn} - ${i?.first_name || ''} ${i?.middle_name || ''} ${i?.family_name || ''} | ${i?.iqama_id_no || ''} | ${i?.phone || ''}`
       : '';
 
   return (

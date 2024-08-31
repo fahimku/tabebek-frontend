@@ -6,14 +6,16 @@ import { useForm } from 'react-hook-form';
 import MuiDialog from 'src/components/form/MuiDialog';
 import { useDispatch } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import CashInvLinkedTransactionsModal from './CashInvLinkedTransactionsModal';
 import { CancelInvoice } from '../config/CashInvoiceApi';
 import { handleInvLinkedTranc } from '../config/CashInvoiceSlice';
+import { toast } from 'react-toastify';
 
-const CashInvoiceCancelModal = ({ selectedId, billType }) => {
+const CashInvoiceCancelModal = ({ selectedId, billType, setMenu, changeTab }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { id } = useParams();
   const { handleSubmit, control, setValue } = useForm();
 
   const [show, setShow] = useState(false);
@@ -23,7 +25,6 @@ const CashInvoiceCancelModal = ({ selectedId, billType }) => {
     const body = {
       id: selectedId || '',
       obj: {
-        bill_type: billType,
         comment: data?.comment,
       },
     };
@@ -31,22 +32,30 @@ const CashInvoiceCancelModal = ({ selectedId, billType }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          dispatch(
-            handleInvLinkedTranc({
-              check: 'reset',
-            })
-          );
-          navigate('/billings/2');
+          // dispatch(
+          //   handleInvLinkedTranc({
+          //     check: 'reset',
+          //   })
+          // );
+          // navigate(`/billing/invoice/view-invoice/${id}`, {
+          //   state: {
+          //     id,
+          //   },
+          // });
           setValue('comment', '');
           setShow(false);
+          setMenu(null);
         } else {
-          dispatch(
-            handleInvLinkedTranc({
-              check: 'linkTrancObj',
-              newObj: data,
-            })
-          );
-          setTransc(true);
+          // dispatch(
+          //   handleInvLinkedTranc({
+          //     check: 'linkTrancObj',
+          //     newObj: data,
+          //   })
+          // );
+          // setTransc(true);
+          changeTab(5);
+          setShow(false);
+          setMenu(null);
         }
       });
   };

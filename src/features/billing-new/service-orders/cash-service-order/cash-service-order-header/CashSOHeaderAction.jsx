@@ -105,9 +105,13 @@ const CashSOHeaderAction = () => {
   const isPaymentCreate =
     service_order_payment?.add &&
     isStatus === 'To Deliver and Bill' &&
+    isStatus !== 'Completed' &&
     singleServiceOrderObj?.cash_so_information?.pending_amount > 0;
 
-  const isInvCreate = (isStatus === 'To Deliver and Bill' || isStatus === 'To Bill') && service_order_invoice?.add;
+  const isInvCreate =
+    (isStatus === 'To Deliver and Bill' || isStatus === 'To Bill') &&
+    isStatus !== 'Completed' &&
+    service_order_invoice?.add;
 
   const isDraftPrint = isStatus === 'Draft' && draft_service_order_print?.view && !state?.isAmendSO;
   const isApprovePrint =
@@ -212,7 +216,7 @@ const CashSOHeaderAction = () => {
         </IconButton>
       )}
 
-      {anchorEl && isStatus !== 'Completed' && (
+      {anchorEl && (
         <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
           {isPaymentCreate && <MenuItem onClick={() => handleSOPayment()}>{t('create_payment')}</MenuItem>}
           {isInvCreate && <MenuItem onClick={() => createInvLink()}>{t('create_invoice')}</MenuItem>}

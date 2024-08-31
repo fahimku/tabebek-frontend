@@ -154,9 +154,9 @@ export const GetInvConnections = createAsyncThunk('cashInvoice/GetInvConnections
   return result;
 });
 
-export const CancelInvoice = createAsyncThunk('cashInvoice/CancelInvoice', async (id) => {
+export const CancelInvoice = createAsyncThunk('cashInvoice/CancelInvoice', async (body) => {
   let result = await apiInstance
-    .get(`cancel-invoice/${id}`)
+    .post(`cancel-invoice/${body?.id}`, body?.obj)
     .then((response) => {
       return response;
     })
