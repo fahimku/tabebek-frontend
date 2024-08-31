@@ -119,7 +119,8 @@ import UcafMedicalForm from 'src/features/approvals/utils/UcafMedicalForm';
 import PatientRegistrationSummary from 'src/features/reports/components/patient-reports/PatientRegistrationSummary';
 import { useEffect } from 'react';
 import ConsentFormsMain from 'src/features/forms/pages/consent-forms-templates/ConsentFormsMain';
-import AddTemplate from 'src/features/forms/pages/treatment-notes-templates/add-update-treatment-template';
+// import AddTemplate from 'src/features/forms/pages/treatment-notes-templates/add-update-treatment-template/AddUpdateTreatmentForm';
+import AddTemplate from 'src/features/forms/pages/treatment-notes-templates/add-update-treatment-template/AddUpdateTreatmentForm';
 import UpdateCashInvoice from '../features/billing/utils/UpdateCashInvoice';
 import UpdateCreditInvoice from 'src/features/billing/utils/UpdateCreditInvoice';
 import UpdateInsuranceInvoice from 'src/features/billing/utils/UpdateInsuranceInvoice';
@@ -348,6 +349,7 @@ import LoincCodeMain from 'src/features/laboratory/loinc-code';
 import SpecimenMain from 'src/features/laboratory/specimen';
 import SpecimenStorageMain from 'src/features/laboratory/specimen-storage';
 import AddUpdateReferral from 'src/features/schedules/pages/appointments/components/utils/appt-referrals/AddUpdateReferral';
+import AddUpdateTreatmentFormMain from 'src/features/forms/pages/treatment-notes-templates/add-update-treatment-template';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -420,8 +422,8 @@ const MainRoutes = () => {
           <Route path="forms" element={<FormsOutlet />}>
             <Route path="treatment-note-templates" element={<TreatmentNotesTemplatesMain />} />
             <Route path="patient-form-templates" element={<PatientFormsTemplatesMain />} />
-            <Route path="Add-treatement-note" element={<AddTemplate />} />
-            <Route path="update-treatement-note/:id" element={<AddTemplate />} />
+            <Route path="Add-treatement-note" element={<AddUpdateTreatmentFormMain />} />
+            <Route path="update-treatement-note/:id" element={<AddUpdateTreatmentFormMain />} />
             <Route path="consent-forms" element={<ConsentFormsMain />} />
             <Route path="add-update-consent-forms" element={<AddConsentMain />} />
             <Route path="add-update-consent-forms/:id" element={<AddConsentMain />} />

@@ -121,7 +121,7 @@ export const newTempObj = (type) => {
 
 const tempState = [newTempObj()];
 
-const AddTemplate = () => {
+const AddUpdateTreatmentForm = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -377,4 +377,4 @@ const AddTemplate = () => {
   );
 };
 
-export default AddTemplate;
+export default AddUpdateTreatmentForm;
