@@ -170,7 +170,7 @@ const PatientCommentList = () => {
       <Grid container spacing={2}>
         <Grid item xs={12}>
           <TitleWrapper>
-            <HeadTitle>{t('Patient Comments')}</HeadTitle>
+            <HeadTitle>{t('Admin Notes')}</HeadTitle>
             <Wrapper>
               {/* <IconButton
                 sx={{

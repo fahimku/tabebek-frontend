@@ -31,12 +31,12 @@ const ApptListView = () => {
     defaultValues: {
       start_date: searchApptFilterObj?.start_date,
       end_date: searchApptFilterObj?.end_date || '',
-      appointment_status: searchApptFilterObj?.appointment_status || 'All',
+      appointment_status: searchApptFilterObj?.appointment_status || '',
       patient_id: searchApptFilterObj?.patient_id,
       staff_id: searchApptFilterObj?.staff_id,
     },
   });
-  // console.log(searchAppointmentList);
+  // console.log(searchApptFilterObj);
 
   const [isPatient, setIsPatient] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -47,8 +47,7 @@ const ApptListView = () => {
   var body = {
     start_date: moment(searchApptFilterObj?.start_date || '2020-01-01').format('DD-MM-YYYY'),
     end_date: searchApptFilterObj?.end_date ? moment(searchApptFilterObj?.end_date).format('DD-MM-YYYY') : '',
-    appointment_status:
-      searchApptFilterObj?.appointment_status === 'All' ? '' : searchApptFilterObj?.appointment_status,
+    appointment_status: searchApptFilterObj?.appointment_status,
     patient_id: searchApptFilterObj?.patient_id?.id || '',
     staff_id: searchApptFilterObj?.staff_id?.id || '',
     specialty_id: searchApptFilterObj?.specialty_id || '',
@@ -301,8 +300,8 @@ const ApptListView = () => {
             required: false,
           }}
         >
-          <MenuItem value="">{t('all')}</MenuItem>
-          {apptStatusList?.map((item) => (
+          {/* <MenuItem value="">{t('all')}</MenuItem> */}
+          {[{ id: '', name: 'All' }, ...apptStatusList]?.map((item) => (
             <MenuItem key={item?.id} value={item?.id}>
               {item?.name}
             </MenuItem>

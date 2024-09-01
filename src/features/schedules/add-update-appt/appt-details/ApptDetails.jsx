@@ -11,6 +11,7 @@ import CreateIcon from '@mui/icons-material/Create';
 import {
   AppointmentConsCharges,
   CreateAppt,
+  CreateTempAppt,
   GetApptStaffSp,
   PatientApptCheck,
   StaffRosterBreaks,
@@ -41,6 +42,7 @@ import CustomTimePicker from 'src/components/ui/CustomTimePicker';
 import RecurringAppt from '../recurring-appt';
 import { fNumber } from 'src/utils/formatNumber';
 import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
+import ApptTempPatientFields from './ApptTempPatientFields';
 
 const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues, setError, clearErrors }) => {
   const dispatch = useDispatch();
@@ -79,6 +81,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
   const [btnLoading, setBtnLoading] = useState(false);
   // const [isConsultOpen, setConsultOpen] = useState(false);
   const [newApt, setNewApt] = useState(null);
+  const [tempPatient, setTempPatient] = useState(false);
 
   var availableBody = {
     start_time: fTime24(watch('start_time')),
@@ -785,30 +788,77 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
             }
           });
       } else {
-        dispatch(CreateAppt(body.apptObj))
-          .unwrap()
-          .then(({ data }) => {
-            if (data?.success) {
-              setNewApt(data?.data);
-              if (watch('staff_id')?.allow_multiple_appointments === 0) {
-                dispatch(handleAptBlockList({ type: 'add', newAptObj: data?.data }));
-              }
-              if (singlePackageServicesList?.length !== 0 && draft_invoice?.add) {
-                if (watch('patient_type') === 'Insurance') setApprovalOpen(true);
-                else if (!consultArr) setServiceOrderOpen(true);
-                // else if (consultArr?.bill_services?.length > 0) {
-                //   setConsultOpen(true);
-                // }
-                else handleReset();
-              } else {
-                handleReset();
-              }
+        if (tempPatient) {
+          var tempObj = {
+            iqama_id_no: watch('iqama_id_no') || '',
+            name: watch('name') || '',
+            phone: watch('phone') || '',
+            country_id: watch('country_id')?.value || '',
+            visit_type: data?.visit_type || '',
+            appointment_status: data?.appointment_status?.id || '',
+            appointment_date: moment(data?.date).format('DD-MM-YYYY') || '',
+            start_time: fTime24(data?.start_time) || '',
+            duration: data?.duration || '',
+            end_time: fTime24(data?.end_time) || '',
+            service_type: data?.service_type?.id || '',
+            appointment_type: data?.appointment_type?.id || '',
+            staff_id: data?.staff_id?.id || '',
+            specialty_id: data?.speciality_id?.id || '',
+            sub_specialty_id: subSpValue,
+            comment: data?.comment || '',
+            appointment_unique_id: '',
+            patient_confirmed: data?.patient_confirmed || false,
+          };
+          dispatch(CreateTempAppt(tempObj))
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                setNewApt(data?.data);
+                if (watch('staff_id')?.allow_multiple_appointments === 0) {
+                  dispatch(handleAptBlockList({ type: 'add', newAptObj: data?.data }));
+                }
+                if (singlePackageServicesList?.length !== 0 && draft_invoice?.add) {
+                  if (watch('patient_type') === 'Insurance') setApprovalOpen(true);
+                  else if (!consultArr) setServiceOrderOpen(true);
+                  // else if (consultArr?.bill_services?.length > 0) {
+                  //   setConsultOpen(true);
+                  // }
+                  else handleReset();
+                } else {
+                  handleReset();
+                }
 
-              if (date1.isSame(date2, 'day') || viewType === 'week') {
-                dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));
+                if (date1.isSame(date2, 'day') || viewType === 'week') {
+                  dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));
+                }
               }
-            }
-          });
+            });
+        } else {
+          dispatch(CreateAppt(body.apptObj))
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                setNewApt(data?.data);
+                if (watch('staff_id')?.allow_multiple_appointments === 0) {
+                  dispatch(handleAptBlockList({ type: 'add', newAptObj: data?.data }));
+                }
+                if (singlePackageServicesList?.length !== 0 && draft_invoice?.add) {
+                  if (watch('patient_type') === 'Insurance') setApprovalOpen(true);
+                  else if (!consultArr) setServiceOrderOpen(true);
+                  // else if (consultArr?.bill_services?.length > 0) {
+                  //   setConsultOpen(true);
+                  // }
+                  else handleReset();
+                } else {
+                  handleReset();
+                }
+
+                if (date1.isSame(date2, 'day') || viewType === 'week') {
+                  dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));
+                }
+              }
+            });
+        }
       }
     }
   };
@@ -831,7 +881,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
       <Box sx={detailStyle} component="form" noValidate onSubmit={handleSubmit(handleAppointment)}>
         <Grid container spacing={2} className="section1">
           <Grid item xs={12} md={8}>
-            <ApptPatientSearch control={control} setValue={setValue} watch={watch} />
+            <ApptPatientSearch tempPatient={tempPatient} control={control} setValue={setValue} watch={watch} />
           </Grid>
           <Grid item xs={12} md={4} sx={apptPatientStyle}>
             {watch('patient_id')?.id ? (
@@ -842,7 +892,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
                 <CreateIcon />
               </IconButton>
             ) : (
-              <IconButton className="addPatient" variant="contained">
+              <IconButton className="addPatient" variant="contained" onClick={() => setTempPatient(!tempPatient)}>
                 <AddIcon />
               </IconButton>
             )}
@@ -864,6 +914,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               />
             </Box>
           </Grid>
+          {tempPatient && <ApptTempPatientFields control={control} setValue={setValue} watch={watch} />}
           <Grid item xs={12} md={4}>
             <MuiAutoComplete
               name="staff_id"
@@ -1108,7 +1159,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
                 name="charge_consultation"
                 label={t('charge_consultation')}
                 changehandler={(e) => handleChargeConsultation(e.target.checked)}
-                disabled={viewOnly}
+                disabled={viewOnly || singleApptData?.patient_file_type === 'Temporary'}
                 control={control}
                 rules={{
                   required: false,
@@ -1158,7 +1209,6 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
             </Button>
           )}
         </Box>
-        {/* {singleApptData?.id && <ApptLogs />} */}
       </Box>
 
       {isCancelAppt && <CancelApptModal open={isCancelAppt} close={() => setCancelAppt(false)} />}

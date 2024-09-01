@@ -97,7 +97,7 @@ const TableApptStatus = ({ selectedItem, index }) => {
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          width: '10rem',
+          width: '11rem',
           height: '27px',
           fontSize: '11px',
           textTransform: 'capitalize',
@@ -118,12 +118,12 @@ const TableApptStatus = ({ selectedItem, index }) => {
       >
         {selectedItem?.appt_status_information?.name}
       </Button>
-      <DropDown control={show1} ddWidth="10rem" setcontrol={setShow1} mtop="1.7rem">
+      <DropDown control={show1} ddWidth="11rem" setcontrol={setShow1} mtop="1.7rem">
         {apptStatusList?.map((item) => (
           <MenuItem
             sx={{
               fontSize: '14px !important',
-              width: '10rem',
+              width: '11rem',
               color:
                 selectedItem?.appt_status_information?.id === item?.id
                   ? selectedItem?.appt_status_information?.font_colour
@@ -466,7 +466,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
       name: t('status'),
       sortable: false,
       omit: false,
-      minWidth: '11rem',
+      minWidth: '14rem',
       cell: (row, index) => <TableApptStatus selectedItem={row} index={index} />,
       selector: (row) => row?.appt_status_information?.name || '-',
     },

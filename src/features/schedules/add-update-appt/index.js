@@ -98,6 +98,9 @@ const AddUpdateAppt = () => {
       charge_consultation: false,
       patient_confirmed: false,
       repeat_appt: false,
+      name: '',
+      phone: '',
+      iqama_id_no: '',
     },
   });
 
@@ -108,6 +111,7 @@ const AddUpdateAppt = () => {
     status: false,
     type: 2,
   });
+  console.log(watch('patient_id'));
 
   const updateApptApi = () => {
     dispatch(ViewSingleAppt(calSlotObj?.id))
@@ -120,7 +124,13 @@ const AddUpdateAppt = () => {
             speciality_name: newObj?.speciality_information?.speciality_name,
             sub_specialities: [newObj?.sub_specialty_id],
           };
-          setValue('patient_id', newObj?.patient_information);
+          var pInfo = newObj?.patient_information?.patient_mrn
+            ? newObj?.patient_information
+            : {
+                ...newObj?.patient_information,
+                patient_mrn: newObj?.patient_information?.patient_temp_mrn,
+              };
+          setValue('patient_id', pInfo);
           setValue('patient_type', newObj?.patient_type);
           setValue('staff_id', newObj?.staff_id);
           setValue('speciality_id', spData);
@@ -412,7 +422,7 @@ const AddUpdateAppt = () => {
     {
       label: t('billing'),
       TabPanel: <ApptBilling watch={watch} />,
-      isShow: watch('patient_id')?.id,
+      isShow: watch('patient_id')?.id && singleApptData?.patient_file_type !== 'Temporary',
     },
     {
       label: t(watch('patient_type')),

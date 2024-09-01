@@ -74,9 +74,9 @@ export const handlePkgRptData = (data) => {
         availed_with_inv_qty = taxE > 0 ? availed_with_inv_qty : availed_with_inv_qty + singleVat;
         invQtyTotal += parseFloat(i?.inv_quantity || 0);
         // total receipt amt
-        i?.invoice_amount?.map((invItem) => {
-          receiptTotal += invItem?.receipt_amount;
-        });
+        // i?.invoice_amount?.map((invItem) => {
+        //   receiptTotal += invItem?.receipt_amount;
+        // });
       } else {
         pkgCodeArr.push(`PKG - ${i?.code}`);
         pkgOtherCodeArr.push(`${i?.nphies_code}`);
@@ -114,14 +114,15 @@ export const handlePkgRptData = (data) => {
             invQtyTotal += parseFloat(j?.inv_quantity || 0);
 
             // total receipt amt
-            j?.invoice_amount?.map((invItem) => {
-              receiptTotal += invItem?.receipt_amount;
-            });
+            // j?.invoice_amount?.map((invItem) => {
+            //   receiptTotal += invItem?.receipt_amount;
+            // });
           });
         }
       }
     });
 
+    receiptTotal = parseFloat(row?.invoice_receipt || 0);
     const { methodString, transIDString } = handlePayModesValues(row);
     pkgPriceWithoutTax = getFixedAmount(grossAmount) - getFixedAmount(discountAmount);
     var pTotal = parseFloat(row?.receipt_amount) + parseFloat(row?.credit_applied);
@@ -182,7 +183,7 @@ export const handlePkgRptData = (data) => {
       grossAmount: row?.gross_amt,
       discountAmount: row?.discount_amt,
       pkgPriceWithoutTax: row?.before_vat_amt,
-      receiptTotal,
+      receiptTotal: row?.invoice_receipt,
       receiptPlusPaidTotal,
       availed_sess,
       availed_amt,
@@ -207,7 +208,7 @@ const ReportsSlice = createSlice({
   initialState: {
     approvalSummaryList: [],
     dailyCashSummaryList: [],
-    dailyCashSummaryTotalObj: {},
+    dailyCashSummaryTotalObj: [],
     packageSummaryList: [],
     packageAssignmentList: [],
     pkgRefundSummaryList: [],
@@ -379,28 +380,6 @@ const ReportsSlice = createSlice({
     handleFiltersPatientClinicNotes: (state, { payload }) => {
       state.filtersPatientClinicNotes[payload.check] = payload.value;
     },
-    handleCashReportTotal: (state, { payload }) => {
-      if (payload.check === 'total') {
-        var modeObj = {};
-        var finalTotal = 0;
-        payload.arr?.forEach((item) => {
-          item?.payment_method.forEach(function (d) {
-            var value = d?.mode ? d?.mode : d?.payment_method;
-            if (modeObj.hasOwnProperty(value)) {
-              modeObj[value] = modeObj[value] + d.amount;
-            } else {
-              modeObj[value] = d.amount;
-            }
-          });
-        });
-        Object?.keys(modeObj).map((key, index) => {
-          finalTotal += modeObj[key];
-        });
-        state.dailyCashSummaryTotalObj = { ...modeObj, final: finalTotal };
-      } else {
-        state.dailyCashSummaryTotalObj = {};
-      }
-    },
     handleSelectedPolicy: (state, { payload }) => {
       state.selectedPolicy = payload;
     },
@@ -444,36 +423,54 @@ const ReportsSlice = createSlice({
     ['reports/GetDailyCashSummary/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.dailyCashSummaryList = data;
-        var modeObj = {};
-        var modeCount = 0;
-        var finalTotal = 0;
-        data?.data?.forEach((item) => {
-          var modeLen = item?.payment_method?.length;
-          modeCount = modeLen > modeCount ? modeLen : modeCount;
-          item?.payment_method.forEach(function (d) {
-            var isVale = d.mode ? d?.mode : d?.payment_method;
-            if (modeObj.hasOwnProperty(isVale)) {
-              modeObj[isVale] = modeObj[isVale] + d?.amount;
-            } else {
-              modeObj[isVale] = d.amount;
-            }
-          });
-        });
-        var array = [];
-        for (var i = 0; i < modeCount; i++) {
-          array.push(i);
-        }
-        state.paymentMethodCounts = array;
+        // var modeObj = {};
+        // var vatTotal = 0;
+        // var beforeVatTotal = 0;
+        // var finalTotal = 0;
+        // data?.data?.forEach((item) => {
+        //   if (item?.receipt_status !== 'Cancelled') {
+        //     var isVale = item?.mode ? item?.mode : item?.payment_method;
+        //     if (modeObj.hasOwnProperty(isVale)) {
+        //       modeObj[isVale] = modeObj[isVale] + item?.amount;
+        //     } else {
+        //       modeObj[isVale] = item?.amount;
+        //     }
+        //     var vatAmt = 0;
+        //     if (item?.country_id !== 191) {
+        //       vatAmt = (item?.amount / 100) * 15;
+        //     }
+        //     beforeVatTotal += item?.amount - vatAmt;
+        //     vatTotal += vatAmt;
+        //   }
+        // });
 
-        Object?.keys(modeObj).map((key, index) => {
-          finalTotal += modeObj[key];
-        });
-        state.dailyCashSummaryTotalObj = { ...modeObj, final: finalTotal };
+        // Object?.keys(modeObj).map((key, index) => {
+        //   finalTotal += modeObj[key];
+        // });
+        // state.dailyCashSummaryTotalObj = {
+        //   ...modeObj,
+        //   'Before Vat': beforeVatTotal.toFixed(2),
+        //   Vat: vatTotal.toFixed(2),
+        //   Receipt: finalTotal,
+        // };
+        state.dailyCashSummaryTotalObj = data?.calculation;
       }
     },
     ['reports/GetPackageSummary/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.packageSummaryList = data;
+        var newList = [];
+        data?.data?.map((i) => {
+          newList.push({
+            ...i,
+            docStr: i?.practitioners?.map((i) => i?.staff_information?.name)?.toString(),
+            specialityStr: i?.practitioners?.map((i) => i?.speciality_information?.name)?.toString(),
+            pkgQty: i?.services?.reduce((a, c) => a + Number(c?.quantity || 0), 0),
+          });
+        });
+        state.packageSummaryList = {
+          ...data,
+          data: newList,
+        };
       }
     },
     ['reports/GetPackageAssignment/fulfilled']: (state, { payload: { data, status } }) => {
@@ -657,7 +654,6 @@ const ReportsSlice = createSlice({
 
 export const {
   handleSelectedInsurance,
-  handleCashReportTotal,
   handleSelectedPolicy,
   handleSelectedReceptionist,
   handleFiltersAppointmentDailyReport,

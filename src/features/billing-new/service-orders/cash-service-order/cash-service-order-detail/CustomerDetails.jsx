@@ -57,7 +57,7 @@ const CustomerDetails = ({ control, watch, setValue, amendTo, amendFrom }) => {
           <CustomDatePicker
             label={t('delivery_date')}
             selected={watch('delivery_date')}
-            disabled={viewOnly}
+            disabled={viewOnly || true}
             onChange={(date) => {
               setValue('delivery_date', date);
               dispatch(handleServiceOrderStatus(true));

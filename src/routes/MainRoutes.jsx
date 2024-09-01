@@ -143,7 +143,6 @@ import CreditInvoiceReport from 'src/features/reports/components/billing-reports
 import InsuranceSalesReport from 'src/features/reports/components/billing-reports/insurance-sales-report/InsuranceSalesReport';
 import InvServiceSalesReport from 'src/features/reports/components/billing-reports/invoice-service-sales-report/InvServiceSalesReport';
 import InvSalesReport from 'src/features/reports/components/billing-reports/invoice-sales-report/InvSalesReport';
-import PackageReport from 'src/features/reports/components/package-report/PackageReport';
 import PackageAssignment from 'src/features/reports/components/package-report/package-assignment/PackageAssignment';
 import DiscountReport from 'src/features/reports/components/billing-reports/discount-report/DiscountReport';
 import SalesReport from 'src/features/reports/components/billing-reports/sales-report/SalesReport';
@@ -350,6 +349,7 @@ import SpecimenMain from 'src/features/laboratory/specimen';
 import SpecimenStorageMain from 'src/features/laboratory/specimen-storage';
 import AddUpdateReferral from 'src/features/schedules/pages/appointments/components/utils/appt-referrals/AddUpdateReferral';
 import AddUpdateTreatmentFormMain from 'src/features/forms/pages/treatment-notes-templates/add-update-treatment-template';
+import PackageRpt from 'src/features/reports/components/package-report/Package-summary/PackageRpt';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -795,7 +795,7 @@ const MainRoutes = () => {
           <Route path="reports" element={<ReportsOutlet />}>
             <Route path="approval-summary" element={<ApprovalReport />} />
             <Route path="daily-cash-collection-summary" element={<CashCollectionReport />} />
-            <Route path="package-summary" element={<PackageReport />} />
+            <Route path="package-summary" element={<PackageRpt />} />
             <Route path="package-assignment" element={<PackageAssignment />} />
             <Route path="package-refund-summary" element={<PackageRefundReport />} />
             <Route path="credit-company-invoice-summary" element={<CreditInvoiceReport />} />

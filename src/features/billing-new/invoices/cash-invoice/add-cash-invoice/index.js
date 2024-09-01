@@ -53,15 +53,6 @@ const AddCashInvoice = () => {
       isShow: true,
     },
     {
-      label: t('forms'),
-      TabPanel: (
-        <Box sx={boxWrapper}>
-          <>Coming Soon</>
-        </Box>
-      ),
-      isShow: true,
-    },
-    {
       label: t('more_info'),
       TabPanel: (
         <Box sx={boxWrapper}>
@@ -73,6 +64,15 @@ const AddCashInvoice = () => {
     {
       label: t('connections'),
       TabPanel: <CashInvoiceConnections />,
+      isShow: true,
+    },
+    {
+      label: t('forms'),
+      TabPanel: (
+        <Box sx={boxWrapper}>
+          <>Coming Soon</>
+        </Box>
+      ),
       isShow: true,
     },
   ];

@@ -1,36 +1,15 @@
-import { Box, IconButton, Tooltip } from '@mui/material';
-import React, { useEffect, useState } from 'react';
+import { Box, Tooltip } from '@mui/material';
+import React from 'react';
 import DataTable from 'react-data-table-component';
-import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
-import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { getDateFormate } from 'src/constants/helper';
+import { handlePaymentStatus } from 'src/features/billing-new/payments/service-order-payment/SOPaymentHeader';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
-import SettingsIcon from '@mui/icons-material/Settings';
-
 import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-
-export const showDoctorString = (row) => {
-  var dString = [];
-  if (row?.doctor) {
-    dString.push(row?.doctor);
-  } else if (row?.receipt_invoice?.length > 0) {
-    row?.receipt_invoice?.map((i) => {
-      dString.push(i?.staff_information?.name);
-    });
-  } else if (row?.service_order?.length > 0) {
-    row?.service_order?.map((i) => {
-      dString.push(i?.staff_information?.name);
-    });
-  } else {
-    dString = [];
-  }
-  return dString?.toString();
-};
 
 const formatInvoiceOrServiceOrder = (items, prefix) => {
   return items
@@ -41,23 +20,12 @@ const formatInvoiceOrServiceOrder = (items, prefix) => {
     .join('');
 };
 
-const CashCollectionRptTable = ({ tableData, filters, loading }) => {
+const CashCollectionRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const navigate = useNavigate();
-  const { paymentMethodCounts } = useSelector((state) => state.ReportsSlice);
 
-  const [newValue, setNewValue] = useState([]);
-  const [omittedColumns, setOmittedColumns] = useState([]);
-  const [open, setOpen] = useState(false);
-
-  const staticArr1 = [
+  const tableColumns = [
     {
-      name: 'Patient MRN',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.patient_mrn || '-',
-    },
-    {
-      name: 'Patient Name',
+      name: 'Patient',
       sortable: false,
       omit: false,
       cell: (row) => {
@@ -68,7 +36,7 @@ const CashCollectionRptTable = ({ tableData, filters, loading }) => {
               navigate(`/patient/update/${row?.patient_id}`);
             }}
           >
-            {`${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''} `}
+            {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''} `}
           </Box>
         );
         return (
@@ -77,19 +45,27 @@ const CashCollectionRptTable = ({ tableData, filters, loading }) => {
           </Tooltip>
         );
       },
-      selector: (row) => `${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`,
+      selector: (row) =>
+        `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''} `,
     },
     {
       name: 'Patient ID',
       sortable: false,
       omit: false,
-      selector: (row) => row?.iqama_id_no || '-',
+      selector: (row) => row?.patient_information?.iqama_id_no || '-',
     },
     {
       name: 'Date',
       sortable: false,
       omit: false,
       selector: (row) => (row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-'),
+    },
+    {
+      name: 'Nationality',
+      sortable: false,
+      omit: false,
+      cell: (row) => <CustomTableCell value={row?.patient_information?.country_information?.name} /> || '',
+      selector: (row) => row?.patient_information?.country_information?.name || '',
     },
     {
       name: 'Section',
@@ -120,30 +96,69 @@ const CashCollectionRptTable = ({ tableData, filters, loading }) => {
       name: 'Practitioner',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={showDoctorString(row)} />,
+      cell: (row) => <CustomTableCell value={row?.practitioners?.map((i) => i?.staff_information?.name)?.toString()} />,
       selector: (row) => row?.doctor || '-',
     },
+    // {
+    //   name: 'Receipt Type',
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => row?.receipt_type || '-',
+    // },
     {
-      name: 'Receipt Type',
+      name: 'Before Vat Amt.',
       sortable: false,
       omit: false,
-      selector: (row) => row?.receipt_type || '-',
+      selector: (row) => {
+        var vatAmt = 0;
+        if (row?.country_id !== 191) {
+          vatAmt = (row?.amount / 100) * 15;
+        }
+        return (row?.amount - vatAmt).toFixed(2) || '-';
+      },
+    },
+    {
+      name: 'Vat Amt.',
+      sortable: false,
+      omit: false,
+      selector: (row) => {
+        return row?.country_id !== 191 ? ((row?.amount / 100) * 15).toFixed(2) || '-' : 0;
+      },
     },
     {
       name: 'Receipt Amount',
       sortable: false,
       omit: false,
-      selector: (row) => {
-        let amount = 0;
-        row?.payment_method.map((v) => {
-          amount += v.amount;
-        });
-        return amount || '-';
-      },
+      selector: (row) => row?.amount,
     },
-  ];
-
-  const staticArr2 = [
+    {
+      name: 'Payment Method',
+      sortable: false,
+      omit: false,
+      cell: (row) => (row?.mode ? row?.mode : row?.payment_method || ''),
+      selector: (row) => (row?.mode ? row?.mode : row?.payment_method || '-'),
+    },
+    // {
+    //   name: 'Amount',
+    //   sortable: false,
+    //   omit: false,
+    //   cell: (row) => row?.amount || '',
+    //   selector: (row) => row?.amount || '-',
+    // },
+    {
+      name: 'Payment Ref. No.',
+      sortable: false,
+      omit: false,
+      cell: (row) => row?.payment_transaction_id || '',
+      selector: (row) => row?.payment_transaction_id || '-',
+    },
+    {
+      name: 'Status',
+      sortable: false,
+      omit: false,
+      cell: (row) => handlePaymentStatus(row?.receipt_status) || '',
+      selector: (row) => row?.receipt_status || '-',
+    },
     {
       name: 'Create By',
       sortable: false,
@@ -153,99 +168,29 @@ const CashCollectionRptTable = ({ tableData, filters, loading }) => {
     },
   ];
 
-  useEffect(() => {
-    var newArr = [];
-    paymentMethodCounts?.map((_, i) => {
-      newArr.push({
-        name: `Payment Method ${i + 1}`,
-        sortable: false,
-        omit: false,
-        selector: (row) => {
-          var modeIndex = row?.payment_method[i];
-          return modeIndex?.mode ? modeIndex?.mode : modeIndex?.payment_method || '-';
-        },
-      });
-      newArr.push({
-        name: `Amount`,
-        sortable: false,
-        omit: false,
-        selector: (row) => {
-          var modeIndex = row?.payment_method[i];
-          return modeIndex?.amount || '-';
-        },
-      });
-      newArr.push({
-        name: `Payment Ref. No.`,
-        sortable: false,
-        omit: false,
-        selector: (row) => {
-          var modeIndex = row?.payment_method[i];
-          return modeIndex?.payment_transaction_id || '-';
-        },
-      });
-    });
-
-    setNewValue([
-      ...staticArr1,
-      ...newArr,
-      ...staticArr2,
-      {
-        name: (
-          <>
-            <IconButton
-              onClick={() => {
-                setOpen(!open);
-              }}
-            >
-              <SettingsIcon />
-            </IconButton>
-          </>
-        ),
-
-        cell: (row) => <></>,
-        allowOverflow: true,
-        button: true,
-      },
-    ]);
-  }, [paymentMethodCounts]);
-
-  const handleCheckboxChange = (columnName) => {
-    setOmittedColumns((prevColumns) =>
-      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
-    );
-  };
-  const visibleColumns = newValue.filter((column) => !omittedColumns?.includes(column?.name));
-
   return (
     <>
-      {filters}
-      <Box pt="1rem">
-        <DataTable
-          title={''}
-          columns={visibleColumns}
-          data={tableData}
-          pagination
-          paginationComponent={CustomTablePagination}
-          progressPending={loading}
-          progressComponent={<LinearIndeterminate />}
-          direction="auto"
-          fixedHeaderScrollHeight="75vh"
-          responsive
-          subHeaderAlign="right"
-          subHeaderWrap
-          fixedHeader
-          highlightOnHover
-          pointerOnHover
-          customStyles={customStyles}
-        />
-      </Box>
-      <DataTableSettingModal
-        open={open}
-        close={() => setOpen(false)}
-        tableColums={newValue}
-        omittedColumns={omittedColumns}
-        preDisabled={['']}
-        handleCheckboxChange={handleCheckboxChange}
+      <DataTable
+        title=""
+        columns={tableColumns}
+        data={tableData}
+        pagination
+        paginationComponent={CustomTablePagination}
+        progressPending={loading}
+        progressComponent={<LinearIndeterminate />}
+        paginationServer
+        paginationTotalRows={totalRows}
+        onChangeRowsPerPage={handlePerRowsChange}
+        onChangePage={handlePageChange}
+        direction="auto"
+        fixedHeaderScrollHeight="75vh"
+        responsive
+        subHeaderAlign="right"
+        subHeaderWrap
+        fixedHeader
+        highlightOnHover
+        pointerOnHover
+        customStyles={customStyles}
       />
     </>
   );

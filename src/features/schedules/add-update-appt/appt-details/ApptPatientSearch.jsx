@@ -12,7 +12,7 @@ import moment from 'moment';
 import { toast } from 'react-toastify';
 import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 
-const ApptPatientSearch = ({ control, setValue, watch }) => {
+const ApptPatientSearch = ({ tempPatient, control, setValue, watch }) => {
   const dispatch = useDispatch();
   const searchRef = useRef('');
   const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
@@ -119,8 +119,8 @@ const ApptPatientSearch = ({ control, setValue, watch }) => {
         label={t('patient')}
         placeholder={t('search_patient_by_placeholder')}
         loading={loading}
-        isRequired={true}
-        disabled={singleApptData?.id}
+        isRequired={!tempPatient}
+        disabled={singleApptData?.id || tempPatient}
         list={apptPatientSearchList}
         isOptionEqualToValue={(option, value) => option?.id === value?.id}
         getOptionLabel={(option) => pName(option) || ''}
@@ -131,7 +131,7 @@ const ApptPatientSearch = ({ control, setValue, watch }) => {
         endIcon={loading && <CircularProgress color="inherit" size={20} />}
         control={control}
         rules={{
-          required: true,
+          required: !tempPatient,
         }}
       />
 

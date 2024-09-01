@@ -19,7 +19,7 @@ import PrintComponent from 'src/components/ui/PrintComponent';
 import { cashSingleFooterCalc } from '../cash-so-single-detail';
 import { t } from 'i18next';
 
-const CashSOHeaderAction = () => {
+const CashSOHeaderAction = ({ setValue }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { state } = useLocation();
@@ -226,9 +226,10 @@ const CashSOHeaderAction = () => {
               selectedId={singleServiceOrderObj?.id}
               billType={singleServiceOrderObj?.bill_type}
               setAnchorEl={setAnchorEl}
+              changeTab={setValue}
             />
           )}
-          {isAmendSO && <MenuItem onClick={() => handleSOAmend()}>{t('amend')}</MenuItem>}
+          {isAmendSO && <MenuItem onClick={() => handleSOAmend()}>{t('Amend')}</MenuItem>}
         </DropDown>
       )}
     </Box>

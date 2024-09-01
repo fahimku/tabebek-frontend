@@ -47,12 +47,13 @@ const ApptCalendarFilters = () => {
     viewType,
     waitingApptCount,
   } = useSelector((state) => state.ApptCalendarSlice);
+  const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
 
   const [isShow, setIsShow] = useState(true);
   const [staff, setStaff] = useState('');
   const [patientName, setPatientName] = useState('');
   const [loading, setLoading] = useState(false);
-  const [apptStatusList, setApptStatusList] = useState([]);
+  // const [apptStatusList, setApptStatusList] = useState([]);
 
   useEffect(() => {
     if (fetchRef.current) return;
@@ -72,6 +73,7 @@ const ApptCalendarFilters = () => {
           }
         });
     }
+    dispatch(GetApptStatus('Appointment Calendar Filter'));
   }, []);
 
   const handleCalendarApi = (dObj) => {
@@ -115,7 +117,7 @@ const ApptCalendarFilters = () => {
           const body = {
             date: apptFilterObj?.appt_date,
             patient_id: apptFilterObj?.patient_id,
-            appointment_status: apptFilterObj?.appt_status === 'All' ? '' : apptFilterObj?.appt_status,
+            appointment_status: apptFilterObj?.appt_status === 999 ? '' : apptFilterObj?.appt_status,
             practitioner_id: newValue,
             sub_speciality_id: '',
           };
@@ -157,7 +159,7 @@ const ApptCalendarFilters = () => {
       const body = {
         date: apptFilterObj?.appt_date,
         patient_id: apptFilterObj?.patient_id,
-        appointment_status: apptFilterObj?.appt_status === 'All' ? '' : apptFilterObj?.appt_status,
+        appointment_status: apptFilterObj?.appt_status === 999 ? '' : apptFilterObj?.appt_status,
         practitioner_id: apptFilterObj?.staff_id || '',
         sub_speciality_id: subSpValue,
       };
@@ -192,7 +194,7 @@ const ApptCalendarFilters = () => {
     const body = {
       date: apptFilterObj?.appt_date,
       patient_id: newValue?.id || '',
-      appointment_status: apptFilterObj?.appt_status === 'All' ? '' : apptFilterObj?.appt_status,
+      appointment_status: apptFilterObj?.appt_status === 999 ? '' : apptFilterObj?.appt_status,
       practitioner_id: apptFilterObj?.staff_id || '',
       sub_speciality_id: apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id,
     };
@@ -200,11 +202,11 @@ const ApptCalendarFilters = () => {
   };
 
   const handleApptStatusOpen = () => {
-    dispatch(GetApptStatus('Appointment Calendar Filter'))
-      ?.unwrap()
-      .then(({ data }) => {
-        setApptStatusList([{ id: 0, name: 'All' }, ...data?.data]);
-      });
+    // dispatch(GetApptStatus('Appointment Calendar Filter'))
+    //   ?.unwrap()
+    //   .then(({ data }) => {
+    //     setApptStatusList([{ id: 0, name: 'All' }, ...data?.data]);
+    //   });
   };
 
   const handleApptStatus = (newValue) => {
@@ -217,7 +219,7 @@ const ApptCalendarFilters = () => {
     const body = {
       date: apptFilterObj?.appt_date,
       patient_id: apptFilterObj?.patient_id,
-      appointment_status: newValue === 'All' ? '' : newValue,
+      appointment_status: newValue === 999 ? '' : newValue,
       practitioner_id: apptFilterObj?.staff_id || '',
       sub_speciality_id: apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id,
     };
@@ -246,7 +248,7 @@ const ApptCalendarFilters = () => {
           const body = {
             date: dateValue,
             patient_id: apptFilterObj?.patient_id,
-            appointment_status: apptFilterObj?.appt_status === 'All' ? '' : apptFilterObj?.appt_status,
+            appointment_status: apptFilterObj?.appt_status === 999 ? '' : apptFilterObj?.appt_status,
             practitioner_id: apptFilterObj?.staff_id || '',
             sub_speciality_id: apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id,
           };
@@ -335,7 +337,7 @@ const ApptCalendarFilters = () => {
             onChange={(e) => handleApptStatus(e.target.value)}
             onOpen={() => handleApptStatusOpen()}
           >
-            {apptStatusList?.map((item) => (
+            {[{ id: 999, name: 'All' }, ...apptStatusList]?.map((item) => (
               <MenuItem value={item?.id}>{item?.name}</MenuItem>
             ))}
           </Select>

@@ -41,7 +41,7 @@ export const GetDailyCashSummary = createAsyncThunk(
 export const GetPackageSummary = createAsyncThunk(
   'reports/GetPackageSummary',
   async (body) =>
-    await AsyncInstance.post(`package-sumamry-report`, body)
+    await AsyncInstance.post(`so-package-report`, body)
       .then((response) => response)
       .catch((error) => error.response)
 );

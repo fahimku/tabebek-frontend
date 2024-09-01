@@ -141,13 +141,7 @@ const ReportsMain = () => {
           isShow: package_summary_report?.view,
         },
         {
-          id: 3,
-          name: 'Packages By Doctors',
-          to: '',
-          isShow: true,
-        },
-        {
-          id: 4,
+          id: 5,
           name: 'Package Refund Summary',
           to: 'package-refund-summary',
           isShow: true,

@@ -24,7 +24,7 @@ const CustomDatePicker = (props) => {
         showYearDropdown
         dropdownMode="select"
         todayButton="Today"
-        // isClearable
+        isClearable
         icon={<InsertInvitationIcon />}
       />
     </CustomDPWrapper>
@@ -93,12 +93,13 @@ export const CustomDPWrapper = styled(Box)(({ theme }) => ({
     paddingTop: '8px !important',
   },
   '.react-datepicker__current-month,\n.react-datepicker-time__header': {
+    display: 'none',
     fontSize: '16px !important',
     color: '#fff !important',
     marginTop: '5px !important',
     marginBottom: '5px !important',
   },
-  '.react-datepicker__navigation': { top: '10px !important' },
+  // '.react-datepicker__navigation': { top: '10px !important' },
   '.react-datepicker__day-name,\n.react-datepicker__time-name': {
     fontSize: '14px !important',
     color: '#fff !important',

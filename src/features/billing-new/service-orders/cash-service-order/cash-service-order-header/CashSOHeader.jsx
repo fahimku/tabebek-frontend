@@ -8,7 +8,7 @@ import { useSelector } from 'react-redux';
 import { t } from 'i18next';
 import CashSOHeaderAction from './CashSOHeaderAction';
 
-const CashSOHeader = () => {
+const CashSOHeader = ({ setValue }) => {
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
@@ -28,7 +28,7 @@ const CashSOHeader = () => {
           <Box marginRight={1}>{t(soTitle)}</Box>
           {handleStatus(id || viewOnly ? singleServiceOrderObj?.status : t('new'))}
         </HeadTitle>
-        <Wrapper>{singleServiceOrderObj?.id && <CashSOHeaderAction />}</Wrapper>
+        <Wrapper>{singleServiceOrderObj?.id && <CashSOHeaderAction setValue={setValue} />}</Wrapper>
       </TitleWrapper>
     </>
   );
