@@ -10,14 +10,16 @@ const CashTableFooter = () => {
   return (
     <>
       <Box sx={calcWrapper}>
-        {Object?.keys(dailyCashSummaryTotalObj)?.map((key, index) => (
+        {dailyCashSummaryTotalObj?.map((item, index) => (
           <Box className="calclbl" key={index}>
             <Box
               sx={{
                 textTransform: 'capitalize',
               }}
-            >{`${key !== 'null' ? key : 'No Payment Method'} Total`}</Box>
-            <Box className="calcvalue">{fNumber(dailyCashSummaryTotalObj[key]) || 0}</Box>
+            >
+              {item?.mode || ''}
+            </Box>
+            <Box className="calcvalue">{fNumber(item?.amount) || 0}</Box>
           </Box>
         ))}
       </Box>
@@ -26,3 +28,14 @@ const CashTableFooter = () => {
 };
 
 export default CashTableFooter;
+
+// {Object?.keys(dailyCashSummaryTotalObj)?.map((key, index) => (
+//   <Box className="calclbl" key={index}>
+//     <Box
+//       sx={{
+//         textTransform: 'capitalize',
+//       }}
+//     >{`${key !== 'null' ? key : 'No Payment Method'} Total`}</Box>
+//     <Box className="calcvalue">{fNumber(dailyCashSummaryTotalObj[key]) || 0}</Box>
+//   </Box>
+// ))}

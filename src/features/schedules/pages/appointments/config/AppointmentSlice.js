@@ -152,7 +152,7 @@ const AppointmentSlice = createSlice({
     isCalendarView: 'Calendar',
     selectedStaffPrice: 0,
     searchApptFilterObj: {
-      appointment_status: 'All',
+      appointment_status: '',
       patient_id: '',
       staff_id: '',
       specialty_id: '',

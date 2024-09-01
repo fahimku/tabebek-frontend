@@ -17,7 +17,7 @@ import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { handlePaymentStatus } from 'src/features/billing-new/payments/service-order-payment/SOPaymentHeader';
 
-const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handlePerRowsChange, handlePageChange }) => {
+const ReceiptTable = ({ tableData, loading, totalRows, fetchList, handlePerRowsChange, handlePageChange }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -237,7 +237,7 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
   return (
     <>
       <DataTable
-        title={filters}
+        title=""
         columns={visibleColumns}
         data={tableData}
         pagination

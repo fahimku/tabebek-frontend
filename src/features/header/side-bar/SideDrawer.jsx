@@ -237,7 +237,7 @@ export default function MiniDrawer() {
       name: t('gen_settings'),
       to: '/tabebek-settings',
       icon: icon('ic_gen_setting'),
-      role: true,
+      role: organization?.view,
     },
     {
       name: t('lab'),

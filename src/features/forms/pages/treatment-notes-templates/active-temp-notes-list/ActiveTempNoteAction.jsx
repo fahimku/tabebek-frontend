@@ -55,14 +55,14 @@ const ActiveTempNoteAction = ({ selectedId }) => {
           >
             Archive
           </MenuItem>
-          <MenuItem
+          {/* <MenuItem
             onClick={() => {
               setOpenModal(true);
               setMenu(null);
             }}
           >
             Permissions
-          </MenuItem>
+          </MenuItem> */}
           <MenuItem
             onClick={() => {
               setOpenDelete(true);

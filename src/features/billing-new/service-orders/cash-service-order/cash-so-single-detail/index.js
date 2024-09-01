@@ -80,26 +80,26 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
         discount_type: i?.discount_type || '%',
         type: i?.type,
         approval: 'No',
-        allow_bulk: false,
+        allow_bulk: true,
         ins_credit_vat_exempt: '',
         staff_id: staffIDs || '',
         bill_type: 'Cash',
       };
       if (i?.type === 'Service') {
-        var bulkStatus = false;
-        if (id && singleServiceOrderObj?.appt_class_id) {
-          if (i?.quantity === i?.appt_qty || i?.quantity <= 1) {
-            bulkStatus = false;
-          } else {
-            bulkStatus = i?.inventory_setting_information?.allow_bulk || false;
-          }
-        } else {
-          bulkStatus = true;
-        }
+        // var bulkStatus = false;
+        // if (id && singleServiceOrderObj?.appt_class_id) {
+        //   if (i?.quantity === i?.appt_qty || i?.quantity <= 1) {
+        //     bulkStatus = false;
+        //   } else {
+        //     bulkStatus = i?.inventory_setting_information?.allow_bulk || false;
+        //   }
+        // } else {
+        //   bulkStatus = true;
+        // }
         servicePkgObj.order_item_id = i?.order_item_id;
         servicePkgObj.service_order_id = i?.service_order_id;
         servicePkgObj.service_type = i?.service_type;
-        servicePkgObj.allow_bulk = bulkStatus;
+        // servicePkgObj.allow_bulk = bulkStatus;
         servicePkgObj.appt_qty = i?.appt_qty || 0;
       } else {
         var pkgPrice = 0;
@@ -111,16 +111,16 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
         var pkgVatAmt = 0;
         var pkgServices = [];
         var orderTypeList = i?.services?.map((sI) => {
-          var bStatus = false;
-          if (id && singleServiceOrderObj?.appt_class_id) {
-            if (sI?.quantity === sI?.appt_qty || sI?.quantity <= 1) {
-              bStatus = false;
-            } else {
-              bStatus = sI?.inventory_setting_information?.allow_bulk || false;
-            }
-          } else {
-            bStatus = true;
-          }
+          // var bStatus = false;
+          // if (id && singleServiceOrderObj?.appt_class_id) {
+          //   if (sI?.quantity === sI?.appt_qty || sI?.quantity <= 1) {
+          //     bStatus = false;
+          //   } else {
+          //     bStatus = sI?.inventory_setting_information?.allow_bulk || false;
+          //   }
+          // } else {
+          //   bStatus = true;
+          // }
           var innerServiceObj = {
             id: singleServiceOrderObj?.status === 'Amend' ? sI?.service_package_id : sI?.id,
             code: sI?.code,
@@ -147,7 +147,8 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
             quantity: sI?.quantity,
             type: sI?.type,
             approval: 'No',
-            allow_bulk: bStatus,
+            allow_bulk: true,
+            // allow_bulk: bStatus,
             service_type: sI?.service_type,
             appt_qty: sI?.appt_qty || 0,
             discount_type: sI?.discount_type || '%',
@@ -286,13 +287,14 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
+            console.log('data?.data', data?.data);
             dispatch(handleCashSOReset());
-            handleSODraft(data?.data);
             navigate(`/billing/update-service-order/${data?.data}`, {
               state: {
                 status: 'Draft',
               },
             });
+            handleSODraft(data?.data);
             setValue('comment', '');
           } else {
             dispatch(setSOLoading(false));

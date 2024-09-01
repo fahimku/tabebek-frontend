@@ -8,8 +8,8 @@ import SOPaymentConn from './SOPaymentConn';
 import SOInvConn from './SOInvConn';
 import SOAdvanceConn from './SOAdvanceConn';
 import SOApptConn from './SOApptConn';
-import { handleSOConnections } from '../cash-service-order/config/CashServiceOrderSlice';
 import { GetSOConnections } from '../config/ServiceOrderApi';
+import { handleSOConnections } from '../config/ServiceOrderSlice';
 
 const ServiceOrderConnections = () => {
   const dispatch = useDispatch();

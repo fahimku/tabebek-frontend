@@ -344,10 +344,14 @@ const CashSODetails = () => {
               });
           });
           if (state?.isAmendSO) dispatch(EmptyLogs());
-          if (approve_service_order?.add && !state?.isAmendSO) {
-            dispatch(handleServiceOrderStatus(false));
-          } else {
+          if (state?.isAmendSO) {
             dispatch(handleServiceOrderStatus(true));
+          } else {
+            if (approve_service_order?.add && !state?.isAmendSO) {
+              dispatch(handleServiceOrderStatus(false));
+            } else {
+              dispatch(handleServiceOrderStatus(true));
+            }
           }
           dispatch(setSOLoading(false));
         } else {
@@ -362,6 +366,7 @@ const CashSODetails = () => {
   };
 
   const handleSODraft = (dId) => {
+    console.log({ dId });
     dispatch(GetSingleServiceOrder(dId))
       .unwrap()
       .then(({ data }) => {
@@ -412,7 +417,7 @@ const CashSODetails = () => {
     if (state?.fromStatus) {
       handleSOView(id);
     }
-    if (state?.isAmendSO) {
+    if (state?.isAmendSO && (id || singleServiceOrderObj?.id)) {
       handleSODraft(id || singleServiceOrderObj?.id);
     }
     if (fetchRef.current) return;

@@ -322,6 +322,7 @@ export const {
   handleSOAmendObj,
   handleSOLinkedTranc,
   handleSODeleteItem,
+  handleSOConnections,
 } = ServiceOrderSlice.actions;
 
 export default ServiceOrderSlice.reducer;

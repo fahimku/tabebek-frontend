@@ -14,13 +14,13 @@ import { t } from 'i18next';
 
 function MultiSelectDropDown({ label, options, selected, setSelected }) {
   const classes = useStyles();
-  const isAllSelected = options.length > 0 && selected.length === options.length;
+  const isAllSelected = options?.length > 0 && selected?.length === options?.length;
 
   const handleChange = (event) => {
     const value = event.target.value;
-    console.log({ value });
+    // console.log({ value });
     if (value[value.length - 1] === 'all') {
-      setSelected(selected.length === options.length ? [] : options);
+      setSelected(selected?.length === options?.length ? [] : options);
       return;
     }
     setSelected(value);
@@ -49,7 +49,7 @@ function MultiSelectDropDown({ label, options, selected, setSelected }) {
         labelId="mutiple-select-label"
         multiple
         size="small"
-        value={selected}
+        value={selected || ''}
         onChange={handleChange}
         renderValue={(selected) => selected?.map((i) => i?.name || i).join(', ')}
         MenuProps={MenuProps}
@@ -70,7 +70,7 @@ function MultiSelectDropDown({ label, options, selected, setSelected }) {
             <Checkbox
               classes={{ indeterminate: classes.indeterminateColor }}
               checked={isAllSelected}
-              indeterminate={selected.length > 0 && selected.length < options.length}
+              indeterminate={selected?.length > 0 && selected?.length < options?.length}
             />
           </ListItemIcon>
           <ListItemText classes={{ primary: classes.selectAllText }} primary="Select All" />
@@ -78,7 +78,7 @@ function MultiSelectDropDown({ label, options, selected, setSelected }) {
         {options.map((option) => (
           <MenuItem key={option} value={option}>
             <ListItemIcon>
-              <Checkbox checked={selected.indexOf(option) > -1} />
+              <Checkbox checked={selected?.indexOf(option) > -1} />
             </ListItemIcon>
             <ListItemText primary={option || option?.name || ''} />
           </MenuItem>

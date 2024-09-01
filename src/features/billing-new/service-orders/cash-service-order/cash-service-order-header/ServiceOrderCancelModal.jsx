@@ -12,7 +12,7 @@ import { handleSOLinkedTranc } from '../../config/ServiceOrderSlice';
 import { CancelServiceOrder } from '../../config/ServiceOrderApi';
 import { useSelector } from 'react-redux';
 
-const ServiceOrderCancelModal = ({ selectedId, billType, setAnchorEl }) => {
+const ServiceOrderCancelModal = ({ selectedId, billType, setAnchorEl, changeTab }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { handleSubmit, control, setValue } = useForm();
@@ -33,11 +33,11 @@ const ServiceOrderCancelModal = ({ selectedId, billType, setAnchorEl }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          dispatch(
-            handleSOLinkedTranc({
-              check: 'reset',
-            })
-          );
+          // dispatch(
+          //   handleSOLinkedTranc({
+          //     check: 'reset',
+          //   })
+          // );
           navigate(`/billing/view-service-order/${singleServiceOrderObj?.id}`, {
             state: {
               fromStatus: true,
@@ -48,13 +48,17 @@ const ServiceOrderCancelModal = ({ selectedId, billType, setAnchorEl }) => {
           setShow(false);
           setAnchorEl(null);
         } else {
-          dispatch(
-            handleSOLinkedTranc({
-              check: 'linkTrancObj',
-              newObj: data,
-            })
-          );
-          setTransc(true);
+          setValue('comment', '');
+          setShow(false);
+          setAnchorEl(null);
+          changeTab(4);
+          // dispatch(
+          //   handleSOLinkedTranc({
+          //     check: 'linkTrancObj',
+          //     newObj: data,
+          //   })
+          // );
+          // setTransc(true);
         }
       });
   };

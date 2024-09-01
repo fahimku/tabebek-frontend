@@ -64,7 +64,7 @@ const Invoices = () => {
     dispatch(handleInvoiceStatus(false));
   }, []);
 
-  const handlePageChange = useCallback((page) => {
+  const handlePageChange = (page) => {
     dispatch(
       handleInvFilters({
         check: 'CHANGE_VALUE',
@@ -73,9 +73,9 @@ const Invoices = () => {
       })
     );
     fetchList(page - 1, 10);
-  }, []);
+  };
 
-  const handlePerRowsChange = useCallback((newPerPage, page) => {
+  const handlePerRowsChange = (newPerPage, page) => {
     page = 0;
     dispatch(
       handleInvFilters({
@@ -92,7 +92,7 @@ const Invoices = () => {
       })
     );
     fetchList(0, newPerPage);
-  }, []);
+  };
 
   const handleRefresh = () => {
     setIsShow(true);

@@ -9,9 +9,9 @@ const movepanel = 'https://movepanel.tabebek.com/public/apiV1/';
 const aocpanel = 'https://aocpanel.tabebek.com/public/apiV1/';
 const bhcfmspanel = 'https://bhcfmspanel.tabebek.com/public/apiV1/';
 const bellapanel = 'https://bellapanel.tabebek.com/public/apiV1/';
+const sowtpanel = 'https://sowtpanel.tabebek.com/public/apiV1/';
 
-const workingdirectory = portal;
-
+const workingdirectory = localWorking;
 
 const getSideImage = () => {
   var development = '';
@@ -25,6 +25,8 @@ const getSideImage = () => {
     development = movepanel;
   } else if (location === 'https://aoc.tabebek.com') {
     development = aocpanel;
+  } else if (location === 'https://sowt.tabebek.com') {
+    development = sowtpanel;
   } else {
     development = workingdirectory;
   }

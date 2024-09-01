@@ -28,6 +28,7 @@ import BhcfmsImage from '../../assets/images/bhcfms-logo.png';
 import BellaImage from '../../assets/images/bella-logo.png';
 import MoveImage from '../../assets/images/move-logo.png';
 import AocImage from '../../assets/images/aoc-logo.png';
+import SowtImage from '../../assets/images/sowt-logo.png';
 import { handleSelectedBU } from '../business-unit/Users/config/UsersSlice';
 import { GetLogedinBusinessUnits } from '../header/config/HeaderApi';
 // import { getMessaging, getToken } from 'firebase/messaging';
@@ -44,6 +45,8 @@ const getSideImage = () => {
     imgSource = MoveImage;
   } else if (location === 'https://aoc.tabebek.com') {
     imgSource = AocImage;
+  } else if (location === 'https://sowt.tabebek.com') {
+    imgSource = SowtImage;
   } else {
     imgSource = SideImage;
   }

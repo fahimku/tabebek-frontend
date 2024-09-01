@@ -190,6 +190,17 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <MuiTextField
+            name="invoice_number"
+            label={t('invoice_number')}
+            placeholder="123456"
+            required={false}
+            inputValue={invFilterObj?.invoice_number}
+            changehandler={(newValue) => handleInvChange(newValue)}
+            handleKeyDown={handleKeyPress}
+          />
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <MuiTextField
             name="draft_number"
             label={t('draft_number')}
             placeholder="123456"
@@ -207,17 +218,6 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
             required={false}
             inputValue={invFilterObj?.appointment_number}
             changehandler={(newValue) => handleApptIDChange(newValue)}
-            handleKeyDown={handleKeyPress}
-          />
-        </Grid>
-        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-          <MuiTextField
-            name="invoice_number"
-            label={t('invoice_number')}
-            placeholder="123456"
-            required={false}
-            inputValue={invFilterObj?.invoice_number}
-            changehandler={(newValue) => handleInvChange(newValue)}
             handleKeyDown={handleKeyPress}
           />
         </Grid>
@@ -298,4 +298,4 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
 export default InvTableFilters;
 
 const billTypeList = ['Cash', 'Insurance', 'Credit'];
-const invoiceTypeList = ['Draft', 'Discount', 'Paid', 'Unpaid', 'Partially Paid', 'Cancelled', 'Deleted'];
+const invoiceTypeList = ['Draft', 'Paid', 'Unpaid', 'Partially Paid', 'Cancelled', 'Deleted'];

@@ -56,11 +56,20 @@ const CashServiceOrder = () => {
       TabPanel: <ServiceOrderConnections />,
       isShow: true,
     },
+    {
+      label: t('Forms'),
+      TabPanel: (
+        <Box sx={boxWrapper}>
+          <>Coming Soon</>
+        </Box>
+      ),
+      isShow: true,
+    },
   ];
 
   return (
     <>
-      <CashSOHeader />
+      <CashSOHeader setValue={setValue} />
       <Box sx={boxWrapper}>
         <Box sx={tabBox}>
           <Tabs value={value} onChange={handleChange} aria-label="service order">

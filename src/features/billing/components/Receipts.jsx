@@ -26,6 +26,7 @@ import ImportExportDropdownReceipt from '../blocks/receipts-block/ImportExportDr
 import GoBack from 'src/components/ui/GoBack';
 import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const Receipts = () => {
   const dispatch = useDispatch();
@@ -43,7 +44,7 @@ const Receipts = () => {
       insurance_credit_id: '',
       status: '',
       created_by_id: '',
-      approved_by_id: '',   
+      approved_by_id: '',
     },
   });
   const { receiptsList, receiptCustomersList } = useSelector((state) => state.BillingSlice);
@@ -136,10 +137,12 @@ const Receipts = () => {
   };
 
   const handleStartDate = (newValue) => {
+    setValue('start_date', newValue);
     body.start_date = getDateFormate(newValue);
   };
 
   const handleEndDate = (newValue) => {
+    setValue('end_date', newValue);
     body.end_date = getDateFormate(newValue);
   };
 
@@ -234,30 +237,18 @@ const Receipts = () => {
         <SearchApprovedBy fetchData={handleApprovedByName} modName="receipt" isClear={isClear} />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <MuiDatePicker
-          name="start_date"
+        <CustomDatePicker
           label={t('Start Date')}
-          maxDate={watch('end_date')}
-          handleChange={(newValue) => handleStartDate(newValue)}
-          inputFormat="dd-MM-yyyy"
-          control={control}
-          rules={{
-            required: false,
-          }}
+          selected={watch('start_date')}
+          onChange={(newValue) => handleStartDate(newValue)}
         />
       </Grid>
+
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <MuiDatePicker
-          name="end_date"
+        <CustomDatePicker
           label={t('End Date')}
-          minDate={watch('start_date')}
-          isfuture={true}
-          handleChange={(newValue) => handleEndDate(newValue)}
-          inputFormat="dd-MM-yyyy"
-          control={control}
-          rules={{
-            required: false,
-          }}
+          selected={watch('end_date')}
+          onChange={(newValue) => handleEndDate(newValue)}
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -311,10 +302,10 @@ const Receipts = () => {
           <ImportExportDropdownReceipt watch={watch} />
         </Wrapper>
       </TitleWrapper>
+      <Box mb={2}>{isShow ? filters : ''}</Box>
       <Box sx={invoiceWrapper}>
         <ReceiptTable
           tableData={receiptsList?.data}
-          filters={isShow ? filters : ''}
           loading={loading}
           totalRows={totalRows}
           fetchList={fetchData}

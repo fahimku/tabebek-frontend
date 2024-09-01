@@ -18,7 +18,7 @@ const fObj = {
   sub_sp_id: null,
   appt_date: new Date(),
   patient_id: null,
-  appt_status: 'All',
+  appt_status: 999,
 };
 
 const ApptCalendarSlice = createSlice({

@@ -789,6 +789,11 @@ const AddUpdateApptSlice = createSlice({
         toast.success(data.message);
       }
     },
+    ['apptAddUpdate/CreateTempAppt/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
   },
 });
 

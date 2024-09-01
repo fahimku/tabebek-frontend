@@ -407,3 +407,16 @@ export const CancelApptUsedService = createAsyncThunk('apptAddUpdate/CancelApptU
 
   return result;
 });
+
+export const CreateTempAppt = createAsyncThunk('apptAddUpdate/CreateTempAppt', async (body) => {
+  let result = await apiInstance
+    .post(`create-temp-appointment`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
