@@ -80,7 +80,7 @@ function MultiSelectDropDown({ label, options, selected, setSelected }) {
             <ListItemIcon>
               <Checkbox checked={selected?.indexOf(option) > -1} />
             </ListItemIcon>
-            <ListItemText primary={option || option?.name || ''} />
+            <ListItemText primary={option?.name || option || ''} />
           </MenuItem>
         ))}
       </Select>

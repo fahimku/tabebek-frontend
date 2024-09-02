@@ -46,10 +46,80 @@ const TreatmentNotesTemplatesSlice = createSlice({
         ],
       },
     ],
+    businessUnitPermissions: [
+      {
+        business_unit_information: null,
+        status: 'Active',
+        speciality: [
+          {
+            speciality_id: null,
+            doctor_id: [],
+            docList: [],
+            spList: [],
+          },
+        ],
+      },
+    ],
     activeTemplateNotesList: [],
     archivedTemplateNotesList: [],
   },
   reducers: {
+    handleBsPermissions: (state, { payload }) => {
+      const { check, index, value } = payload;
+
+      if (check === 'add') {
+        // Add a new permission object
+        state.businessUnitPermissions.push({
+          business_unit_information: null,
+          status: 'Active',
+          speciality: [
+            {
+              speciality_id: null,
+              doctor_id: [],
+              docList: [],
+              spList: [],
+            },
+          ],
+        });
+      } else if (check === 'remove') {
+        // Remove the element at the specified index
+        if (index >= 0 && index < state.businessUnitPermissions.length) {
+          state.businessUnitPermissions.splice(index, 1); // Properly remove the element
+        } else {
+          console.error('Invalid index:', index); // Log an error if the index is out of bounds
+        }
+      } else {
+        // Update a specific property within the permission object
+        state.businessUnitPermissions[payload.index][check] = value;
+      }
+    },
+
+    handleBsPermissionsSubTbl: (state, { payload }) => {
+      let mainIdx = -1;
+      state.businessUnitPermissions.map((val, i) => {
+        if (payload.mainItem.business_unit_information?.id === val?.business_unit_information?.id) {
+          mainIdx = i;
+        }
+      });
+      if (payload.check === 'add') {
+        state.businessUnitPermissions[mainIdx].speciality.push({
+          speciality_id: null,
+          doctor_id: [],
+          docList: [],
+          spList: [],
+        });
+      } else if (payload.check === 'remove') {
+        const { index } = payload;
+
+        state.businessUnitPermissions[mainIdx].speciality = state.businessUnitPermissions[mainIdx].speciality.filter(
+          (_, i) => i !== index
+        );
+      } else {
+        state.businessUnitPermissions[mainIdx].speciality[payload.index][payload.check] = payload.value;
+      }
+    },
+    removeBsPermissions: (state, { payload }) => {},
+
     handleTNSection: (state, { payload }) => {
       state.treatmentNoteContent = payload.newSecArr;
     },
@@ -297,6 +367,11 @@ const TreatmentNotesTemplatesSlice = createSlice({
         toast.success(data?.message);
       }
     },
+    ['treatmentNotesTemplates/AssignTemplateNotePermisson/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
     ['treatmentNotesTemplates/GetTreatmentNoteBUApi/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.buNotesList = data?.data;
@@ -315,6 +390,9 @@ export const {
   handleTNQuestion,
   handleTN,
   handleTreatmentNoteObj,
+  removeBsPermissions,
+  handleBsPermissions,
+  handleBsPermissionsSubTbl,
   handleArchivedList,
   handleActiveList,
 } = TreatmentNotesTemplatesSlice.actions;

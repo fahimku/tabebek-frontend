@@ -11,7 +11,7 @@ const bhcfmspanel = 'https://bhcfmspanel.tabebek.com/public/apiV1/';
 const bellapanel = 'https://bellapanel.tabebek.com/public/apiV1/';
 const sowtpanel = 'https://sowtpanel.tabebek.com/public/apiV1/';
 
-const workingdirectory = localWorking;
+const workingdirectory = portal;
 
 const getSideImage = () => {
   var development = '';
