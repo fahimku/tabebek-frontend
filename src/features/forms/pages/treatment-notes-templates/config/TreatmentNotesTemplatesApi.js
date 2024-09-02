@@ -121,6 +121,17 @@ export const MultiBranchSpDoc = createAsyncThunk('treatmentNotesTemplates/MultiB
 
   return result;
 });
+export const AssignTemplateNotePermisson = createAsyncThunk('treatmentNotesTemplates/AssignTemplateNotePermisson', async (body) => {
+  let result = await AsyncInstance.post(`/assign-template-note-permisson`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
 
 export const TempNotePermission = createAsyncThunk('treatmentNotesTemplates/TempNotePermission', async (body) => {
   let result = await apiInstance.post(`template-note-permisson/${body.id}`, body.pObj)

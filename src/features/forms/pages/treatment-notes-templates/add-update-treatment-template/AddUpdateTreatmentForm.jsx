@@ -254,7 +254,7 @@ const AddUpdateTreatmentForm = () => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            navigate('/forms/treatment-note-templates');
+            // navigate(`/forms/update-treatement-note/${id}`, { replace: true });
           }
         });
     } else {
@@ -262,7 +262,8 @@ const AddUpdateTreatmentForm = () => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            navigate('/forms/treatment-note-templates');
+            // navigate(`/forms/update-treatement-note/${id}`, { replace: true });
+            
           }
         });
     }
