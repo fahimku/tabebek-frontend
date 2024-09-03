@@ -4,6 +4,7 @@ import { fNumber } from 'src/utils/formatNumber';
 import { printstyles } from 'src/assets/printStyles';
 
 const AdvancePaymentPrintTable = ({ invoice }) => {
+  console.log('advance');
   return (
     <>
       <View style={printstyles?.table}>

@@ -302,8 +302,8 @@ const Receipts = () => {
           <ImportExportDropdownReceipt watch={watch} />
         </Wrapper>
       </TitleWrapper>
-      <Box mb={2}>{isShow ? filters : ''}</Box>
       <Box sx={invoiceWrapper}>
+        <Box mb={2}>{isShow ? filters : ''}</Box>
         <ReceiptTable
           tableData={receiptsList?.data}
           loading={loading}

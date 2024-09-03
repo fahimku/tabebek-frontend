@@ -553,44 +553,46 @@ export default function CashPrint({ invoice, printedName }) {
               //   </View>
               // </View>
 
-              invoice?.payment_method?.map((modeItem) => {
-                return (
-                  <>
-                    <View style={[styles.tableRow1, styles.noBorder]}>
-                      <View style={styles.tableCell_3} />
-                      <View style={styles.tableCell_2}>
-                        <Text style={[styles.lowerTitle]}>
-                          Payment Mode / <Text style={styles.titleArabic1}>طريقة الدفع</Text>
-                        </Text>
+              invoice?.receipt_info?.map((recptItem) => {
+                return recptItem?.payment_method?.map((modeItem) => {
+                  return (
+                    <>
+                      <View style={[styles.tableRow1, styles.noBorder]}>
+                        <View style={styles.tableCell_3} />
+                        <View style={styles.tableCell_2}>
+                          <Text style={[styles.lowerTitle]}>
+                            Payment Mode / <Text style={styles.titleArabic1}>طريقة الدفع</Text>
+                          </Text>
+                        </View>
+                        <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
+                          <Text style={styles.titleArabic1}>{modeItem?.payment_method || '-'}</Text>
+                        </View>
                       </View>
-                      <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
-                        <Text style={styles.titleArabic1}>{modeItem?.payment_method || '-'}</Text>
+                      <View style={[styles.tableRow1, styles.noBorder]}>
+                        <View style={styles.tableCell_3} />
+                        <View style={styles.tableCell_2}>
+                          <Text style={[styles.lowerTitle]}>
+                            Amount / <Text style={styles.titleArabic1}>الإجمالي</Text>
+                          </Text>
+                        </View>
+                        <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
+                          <Text style={styles.titleArabic1}>{modeItem?.amount || '-'}</Text>
+                        </View>
                       </View>
-                    </View>
-                    <View style={[styles.tableRow1, styles.noBorder]}>
-                      <View style={styles.tableCell_3} />
-                      <View style={styles.tableCell_2}>
-                        <Text style={[styles.lowerTitle]}>
-                          Amount / <Text style={styles.titleArabic1}>الإجمالي</Text>
-                        </Text>
+                      <View style={[styles.tableRow1, styles.noBorder]}>
+                        <View style={styles.tableCell_3} />
+                        <View style={styles.tableCell_2}>
+                          <Text style={[styles.lowerTitle]}>
+                            Reference ID / <Text style={styles.titleArabic1}> الرقم المرجعي</Text>
+                          </Text>
+                        </View>
+                        <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
+                          <Text style={styles.titleArabic1}>{modeItem?.payment_transaction_id || '-'}</Text>
+                        </View>
                       </View>
-                      <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
-                        <Text style={styles.titleArabic1}>{modeItem?.amount || '-'}</Text>
-                      </View>
-                    </View>
-                    <View style={[styles.tableRow1, styles.noBorder]}>
-                      <View style={styles.tableCell_3} />
-                      <View style={styles.tableCell_2}>
-                        <Text style={[styles.lowerTitle]}>
-                          Reference ID / <Text style={styles.titleArabic1}> الرقم المرجعي</Text>
-                        </Text>
-                      </View>
-                      <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
-                        <Text style={styles.titleArabic1}>{modeItem?.payment_transaction_id || '-'}</Text>
-                      </View>
-                    </View>
-                  </>
-                );
+                    </>
+                  );
+                });
               })
             )}
 

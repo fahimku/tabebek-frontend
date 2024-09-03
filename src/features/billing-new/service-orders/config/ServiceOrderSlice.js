@@ -132,8 +132,12 @@ const ServiceOrderSlice = createSlice({
       var newArr = state.serviceOrderList?.data?.filter((i) => i?.id !== payload?.soId);
       state.serviceOrderList.data = newArr;
     },
-    handleSOConnections: (state, payload) => {
-      if (payload?.check === 'empty') {
+    handleSOConnections: (state, { payload }) => {
+      if (payload?.check === 'unlink_so_receipt') {
+        state.soPaymentsConnections = state.soPaymentsConnections?.filter((i) => i?.branch_receipt_id !== payload?.id);
+      } else if (payload?.check === 'unlink_so_advance') {
+        state.soAdvanceConnections = state.soAdvanceConnections?.filter((i) => i?.settle_id !== payload?.id);
+      } else if (payload?.check === 'empty') {
         state.soAdvanceConnections = [];
         state.soApptConnections = [];
         state.soInvConnections = [];

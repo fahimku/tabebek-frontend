@@ -41,7 +41,7 @@ const CashInvoiceConnections = () => {
   const tabs = [
     {
       label: 'Payments',
-      content: <InvPaymentConn fetchData={fetchData} />,
+      content: <InvPaymentConn />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },

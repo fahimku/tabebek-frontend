@@ -1,10 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useDispatch } from 'react-redux';
-import { InvAdvanceUnlink } from '../../invoices/cash-invoice/config/CashInvoiceApi';
 import { useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { Box, Grid, List, ListItem, ListItemText, Typography } from '@mui/material';
-import MuiModal from 'src/components/ui/MuiModal';
 import { connectionListStyle, UlDot } from 'src/services/shared/sharedStyle';
 import moment from 'moment';
 
@@ -18,44 +16,14 @@ const SOApptConn = () => {
   // console.log({ soApptConnections });
 
   const InvText = ({ item }) => {
-    const [openDelete, setOpenDelete] = useState(false);
-    const [isConfirm, setIsConfirm] = useState(false);
-    var cDate = item?.appointment_date ? `Created at: ${moment(item?.appointment_date).format('DD-MM-YYYY')}` : '';
-
-    useEffect(() => {
-      if (isConfirm) {
-        const body = {
-          invoice_id: id,
-          settle_id: item?.settle_id,
-        };
-        dispatch(InvAdvanceUnlink(body))
-          .unwrap()
-          .then(({ data }) => {
-            if (data?.success) {
-              setOpenDelete(false);
-            }
-            setIsConfirm(false);
-          });
-      }
-    }, [isConfirm]);
-
-    const handleUnLinkPayment = () => {
-      setOpenDelete(true);
-    };
-
     var secString = `APPT - ${item?.appointment_id}`;
+    var cDate = item?.appointment_date ? `Created at: ${moment(item?.appointment_date).format('DD-MM-YYYY')}` : '';
 
     return (
       <>
         <Box sx={connectionListStyle}>
           <Typography>{`${secString || ''}, ${cDate} .`}</Typography>
-          <Typography className="unlinkStyle" onClick={() => handleUnLinkPayment()}>
-            {` Do you want to unlink ?`}
-          </Typography>
         </Box>
-        <MuiModal size="xs" text2="Unlink" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
-          <Typography align="center">Are you sure to UNLINK Payment?</Typography>
-        </MuiModal>
       </>
     );
   };
@@ -82,3 +50,15 @@ const SOApptConn = () => {
 };
 
 export default SOApptConn;
+
+// <HtmlTooltip
+// title={
+//   <Typography variant="caption" color="inherit">
+//     {t('Open appointment')}
+//   </Typography>
+// }
+// >
+// <Box className="styledLink" onClick={() => handleInvMove()}>
+//   {`${secString || ''}, ${cDate} .`}
+// </Box>
+// </HtmlTooltip>

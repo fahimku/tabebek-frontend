@@ -7,6 +7,7 @@ import { Box, Grid, List, ListItem, ListItemText, Typography } from '@mui/materi
 import MuiModal from 'src/components/ui/MuiModal';
 import { connectionListStyle, UlDot } from 'src/services/shared/sharedStyle';
 import moment from 'moment';
+import { handleInvConnections } from '../config/CashInvoiceSlice';
 
 const InvAdvanceConn = () => {
   const dispatch = useDispatch();
@@ -33,6 +34,12 @@ const InvAdvanceConn = () => {
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
+              dispatch(
+                handleInvConnections({
+                  check: 'unlink_inv_advance',
+                  id: item?.settle_id,
+                })
+              );
               setOpenDelete(false);
             }
             setIsConfirm(false);

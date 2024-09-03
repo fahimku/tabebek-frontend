@@ -1,16 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useDispatch } from 'react-redux';
-import { InvAdvanceUnlink } from '../../invoices/cash-invoice/config/CashInvoiceApi';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { Box, Grid, List, ListItem, ListItemText, Typography } from '@mui/material';
-import MuiModal from 'src/components/ui/MuiModal';
-import { connectionListStyle, UlDot } from 'src/services/shared/sharedStyle';
-import moment from 'moment';
+import { connectionListStyle, HtmlTooltip, UlDot } from 'src/services/shared/sharedStyle';
+import { t } from 'i18next';
 
 const SOInvConn = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
+  const navigate = useNavigate();
   const { soInvConnections } = useSelector((state) => state.ServiceOrderSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const buId = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.id;
@@ -18,43 +17,29 @@ const SOInvConn = () => {
   //   console.log({ soInvConnections });
 
   const InvText = ({ item }) => {
-    const [openDelete, setOpenDelete] = useState(false);
-    const [isConfirm, setIsConfirm] = useState(false);
-    const cDate = item?.create_date
-      ? `Created at: ${item?.create_date ? moment(item?.create_date).format('lll') : ''}`
-      : '';
-
-    useEffect(() => {
-      if (isConfirm) {
-        const body = {
-          invoice_id: id,
-          settle_id: item?.settle_id,
-        };
-        dispatch(InvAdvanceUnlink(body))
-          .unwrap()
-          .then(({ data }) => {
-            if (data?.success) {
-              setOpenDelete(false);
-            }
-            setIsConfirm(false);
-          });
-      }
-    }, [isConfirm]);
-
-    var secString = `INV - ${item?.order_number || item?.draft_number || ''}`;
+    const handleInvMove = () => {
+      navigate(`/billing/invoice/view-invoice/${item?.brach_invoice_id}`, {
+        state: {
+          isView: true,
+        },
+      });
+    };
 
     return (
       <>
         <Box sx={connectionListStyle}>
-          {/* <span>Service Order:</span> */}
-          <Typography>{`${secString || ''}, ${cDate} . `}</Typography>
-          <Typography className="unlinkStyle" onClick={() => setOpenDelete(true)}>
-            {` Do you want to unlink ?`}
-          </Typography>
+          <HtmlTooltip
+            title={
+              <Typography variant="caption" color="inherit">
+                {t('Move to invoice')}
+              </Typography>
+            }
+          >
+            <Box className="styledLink" onClick={() => handleInvMove()}>
+              {`${t('inv')} - ${item?.invoice_number || ''}.`}
+            </Box>
+          </HtmlTooltip>
         </Box>
-        <MuiModal size="xs" text2="Unlink" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
-          <Typography align="center">Are you sure to UNLINK Payment?</Typography>
-        </MuiModal>
       </>
     );
   };

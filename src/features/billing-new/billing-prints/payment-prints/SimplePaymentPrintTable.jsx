@@ -4,27 +4,21 @@ import { fNumber } from 'src/utils/formatNumber';
 import { printstyles } from 'src/assets/printStyles';
 
 const SimplePaymentPrintTable = ({ invoice }) => {
+  console.log('simple');
+  var invArr =
+    invoice?.receipt_invoice && invoice?.receipt_status === 'Draft' && invoice?.section === 'Invoice'
+      ? [invoice?.receipt_invoice]
+      : invoice?.receipt_invoice;
+
   return (
     <>
-      {invoice?.receipt_invoice?.length > 0 && (
+      {invArr?.length > 0 && (
         <View style={printstyles?.table}>
           <View style={printstyles?.tableHeader}>
             <View style={printstyles?.tableRow}>
               <View style={[printstyles?.tableCell_3, printstyles?.tableBorder]}>
                 <Text style={printstyles?.subtitle2}>No.</Text>
                 <Text style={printstyles?.titleArabic1}>رقم الفاتورة</Text>
-              </View>
-              <View style={[printstyles?.tableCell_3, printstyles?.tableBorder]}>
-                <Text style={printstyles?.subtitle2}>Code</Text>
-                <Text style={printstyles?.titleArabic1}>الرمز</Text>
-              </View>
-              <View style={[printstyles?.tableCell_5, printstyles?.tableBorder]}>
-                <Text style={printstyles?.subtitle2}>Desc.</Text>
-                <Text style={printstyles?.titleArabic1}> الوصف</Text>
-              </View>
-              <View style={[printstyles?.tableCell_3, printstyles?.tableBorder]}>
-                <Text style={printstyles?.subtitle2}>Qty</Text>
-                <Text style={printstyles?.titleArabic1}>العدد</Text>
               </View>
               <View style={[printstyles?.tableCell_3, printstyles?.alignCenter, printstyles?.tableBorder]}>
                 <Text style={printstyles?.subtitle2}>Grand Total (Amt)</Text>
@@ -42,35 +36,20 @@ const SimplePaymentPrintTable = ({ invoice }) => {
           </View>
 
           <View style={printstyles?.tableBody}>
-            {invoice?.receipt_invoice?.map((item) => {
+            {invArr?.map((item) => {
               return (
                 <View style={printstyles?.tableRow} key={item.id}>
                   <View style={[printstyles?.tableCell_3, printstyles?.tableBorder]}>
-                    <Text
-                      style={printstyles?.titleArabic1}
-                    >{`INV - ${item?.invoice_information?.invoice_number}`}</Text>
-                  </View>
-                  <View style={[printstyles?.tableCell_3, printstyles?.tableBorder]}>
-                    <Text style={printstyles?.titleArabic1}>{item?.code}</Text>
-                  </View>
-                  <View style={[printstyles?.tableCell_5, printstyles?.tableBorder]}>
-                    <Text style={printstyles?.titleArabic1}>{item?.service_description_english}</Text>
-                  </View>
-                  <View style={[printstyles?.tableCell_3, printstyles?.tableBorder]}>
-                    <Text style={printstyles?.titleArabic1}>{item?.quantity}</Text>
+                    <Text style={printstyles?.titleArabic1}>{`INV - ${item?.receipt_invoice?.invoice_number}`}</Text>
                   </View>
                   <View style={[printstyles?.tableCell_3, printstyles?.alignCenter, printstyles?.tableBorder]}>
-                    <Text style={printstyles?.titleArabic1}>{fNumber(item?.cash_invoice_information?.net_amount)}</Text>
+                    <Text style={printstyles?.titleArabic1}>{fNumber(item?.receipt_invoice?.net_amount)}</Text>
                   </View>
                   <View style={[printstyles?.tableCell_3, printstyles?.alignCenter, printstyles?.tableBorder]}>
-                    <Text style={printstyles?.titleArabic1}>
-                      {fNumber(item?.cash_invoice_information?.pending_amount)}
-                    </Text>
+                    <Text style={printstyles?.titleArabic1}>{fNumber(item?.receipt_invoice?.pending_amount)}</Text>
                   </View>
                   <View style={[printstyles?.tableCell_3, printstyles?.alignCenter, printstyles?.tableBorder]}>
-                    <Text style={printstyles?.titleArabic1}>
-                      {fNumber(item?.cash_invoice_information?.credit_applied + item?.paid_amount)}
-                    </Text>
+                    <Text style={printstyles?.titleArabic1}>{fNumber(item?.receipt_invoice?.pay_amount)}</Text>
                   </View>
                 </View>
               );
@@ -85,11 +64,11 @@ const SimplePaymentPrintTable = ({ invoice }) => {
             <View style={printstyles?.tableCell_3} />
             <View style={printstyles?.tableCell_5}>
               <Text style={[printstyles?.lowerTitle]}>
-                Total Paid Amount / <Text style={printstyles?.titleArabic1}>المبلغ الإجمالي المدفوع</Text>
+                Total Allocated Amount / <Text style={printstyles?.titleArabic1}>المبلغ الإجمالي المدفوع</Text>
               </Text>
             </View>
             <View style={[printstyles?.tableCell_1, printstyles?.alignRight, printstyles?.lowerTitle]}>
-              <Text style={printstyles?.titleArabic1}>{currencyFormate(invoice?.receipt_amount) || 0}</Text>
+              {/* <Text style={printstyles?.titleArabic1}>{currencyFormate(allocatedTotal) || 0}</Text> */}
             </View>
           </View>
 
@@ -97,25 +76,11 @@ const SimplePaymentPrintTable = ({ invoice }) => {
             <View style={printstyles?.tableCell_3} />
             <View style={printstyles?.tableCell_5}>
               <Text style={[printstyles?.lowerTitle]}>
-                Total Use Credit / <Text style={printstyles?.titleArabic1}>إجمالي الرصيد المستخدم </Text>
+                Total Unallocated Amount / <Text style={printstyles?.titleArabic1}>إجمالي الرصيد المستخدم </Text>
               </Text>
             </View>
             <View style={[printstyles?.tableCell_1, printstyles?.alignRight, printstyles?.lowerTitle]}>
-              <Text style={printstyles?.titleArabic1}>{currencyFormate(invoice?.allocated_amount) || 0}</Text>
-            </View>
-          </View>
-
-          <View style={[printstyles?.tableRow1, printstyles?.noBorder]}>
-            <View style={printstyles?.tableCell_3} />
-            <View style={printstyles?.tableCell_5}>
-              <Text style={[printstyles?.lowerTitle]}>
-                Net Receipt / <Text style={printstyles?.titleArabic1}>المبلغ المستلم</Text>
-              </Text>
-            </View>
-            <View style={[printstyles?.tableCell_1, printstyles?.alignRight, printstyles?.lowerTitle]}>
-              <Text style={printstyles?.titleArabic1}>
-                {currencyFormate(invoice?.receipt_amount + invoice?.allocated_amount) || 0}
-              </Text>
+              {/* <Text style={printstyles?.titleArabic1}>{currencyFormate(unAllocatedTotal) || 0}</Text> */}
             </View>
           </View>
 
