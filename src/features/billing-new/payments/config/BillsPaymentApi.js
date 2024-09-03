@@ -365,6 +365,19 @@ export const ViewPayment = createAsyncThunk('billspayment/ViewPayment', async (i
   return result;
 });
 
+export const ViewApprovePayReceipt = createAsyncThunk('billspayment/ViewApprovePayReceipt', async (id) => {
+  let result = await apiInstance
+    .get(`view-approve-pay-receipt/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const PaymentDataFromInvSection = createAsyncThunk('billspayment/PaymentDataFromInvSection', async (id) => {
   let result = await apiInstance
     .get(`create-inv-receipt/${id}`)

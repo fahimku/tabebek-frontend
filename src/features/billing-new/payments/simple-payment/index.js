@@ -26,6 +26,7 @@ import {
   ApproveDraftInvPayment,
   CreateInvAdvanceReceipt,
   AmendReceipt,
+  ViewApprovePayReceipt,
 } from '../config/BillsPaymentApi';
 import SOTypeOfPayment from './SOTypeOfPayment';
 import PaymentMode from './PaymentMode';
@@ -301,7 +302,7 @@ const AddUpdateSimplePayment = () => {
           setValue('receipt_date', dObj?.create_date);
           setValue('business_unit_id', dObj?.business_unit_information?.name);
           setValue('receipt_amount', dObj?.receipt_amount);
-          setValue('patient_id', dObj?.patient_information);
+          setValue('patient_id', dObj?.patient_informations);
           setValue('staff_id', dObj?.staff_information);
           setValue('payment_type', 'Receive');
           setValue('party_type', 'Customer');
@@ -379,7 +380,7 @@ const AddUpdateSimplePayment = () => {
           setValue('receipt_date', dObj?.create_date);
           setValue('business_unit_id', dObj?.business_unit_information?.name);
           setValue('receipt_amount', dObj?.receipt_amount);
-          setValue('patient_id', dObj?.patient_information);
+          setValue('patient_id', dObj?.patient_informations);
           setValue('staff_id', dObj?.staff_information);
           setValue('payment_type', dObj?.type);
           setValue('party_type', 'Customer');
@@ -452,7 +453,7 @@ const AddUpdateSimplePayment = () => {
           setValue('receipt_date', dObj?.create_date);
           setValue('business_unit_id', dObj?.business_unit_information?.name);
           setValue('receipt_amount', dObj?.receipt_amount);
-          setValue('patient_id', dObj?.patient_information);
+          setValue('patient_id', dObj?.patient_informations);
           setValue('staff_id', dObj?.staff_information);
           setValue('payment_type', 'Receive');
           setValue('party_type', 'Customer');
@@ -493,7 +494,7 @@ const AddUpdateSimplePayment = () => {
                 invoice_number: `INV - ${i?.invoice_information?.invoice_number}`,
                 net_amount: i?.cash_invoice_information?.net_amount,
                 pending_amount: i?.cash_invoice_information?.pending_amount,
-                patient_information: dObj?.patient_information,
+                patient_information: dObj?.patient_informations,
               });
             });
 
@@ -508,7 +509,7 @@ const AddUpdateSimplePayment = () => {
                 net_amount: i?.net_amount,
                 pending_amount: i?.pending_amount,
                 paid_amount: i?.pay_amount,
-                patient_information: dObj?.patient_information,
+                patient_information: dObj?.patient_informations,
               });
             });
 
@@ -536,7 +537,7 @@ const AddUpdateSimplePayment = () => {
 
   const handleViewPay = (id) => {
     dispatch(handlePaymentReset());
-    dispatch(ViewPayment(id))
+    dispatch(ViewApprovePayReceipt(id))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -545,7 +546,7 @@ const AddUpdateSimplePayment = () => {
           setValue('receipt_date', dObj?.create_date);
           setValue('business_unit_id', dObj?.business_unit_information?.name);
           setValue('receipt_amount', dObj?.receipt_amount);
-          setValue('patient_id', dObj?.patient_information);
+          setValue('patient_id', dObj?.patient_informations);
           setValue('staff_id', dObj?.staff_information);
           setValue('payment_type', 'Pay');
           setValue('party_type', 'Customer');
@@ -599,7 +600,6 @@ const AddUpdateSimplePayment = () => {
     if (fetchRef.current) return;
     fetchRef.current = true;
     if (state?.isAmend && state?.type === 'Receive') GetDataTypeReceive(state?.id);
-    console.log({ state });
     if (state?.status === 'Draft') {
       if (state?.type === 'Receive' && state?.section === 'Receipt') GetDataTypeReceive(id);
       if (state?.type === 'Pay' && state?.section === 'Pay') GetDataTypePay(id);
@@ -1062,7 +1062,8 @@ const AddUpdateSimplePayment = () => {
               navigate(`/billing/receipts/simple-payment/${data?.data?.id}`, {
                 state: {
                   status: 'Draft',
-                  type: 'Invoice',
+                  type: 'Pay',
+                  section: 'Pay',
                 },
               });
             } else {
