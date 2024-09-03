@@ -10,7 +10,14 @@ import moment from 'moment';
 // ----------------------------------------------------------------------
 
 export default function PaymentPrint({ invoice, printedName = '' }) {
-  // console.log(invoice);
+  var SOArr =
+    invoice?.service_order && invoice?.receipt_status === 'Draft' ? [invoice?.service_order] : invoice?.service_order;
+  var invArr =
+    invoice?.receipt_invoice && invoice?.receipt_status === 'Draft' && invoice?.section === 'Invoice'
+      ? [invoice?.receipt_invoice]
+      : invoice?.receipt_invoice;
+  // console.log({ invoice });
+  console.log(SOArr);
 
   const paymentType = invoice?.receipt_status === 'Approved' ? 'Payment' : 'Draft';
 
@@ -34,8 +41,8 @@ export default function PaymentPrint({ invoice, printedName = '' }) {
               </Text>
               <Text
                 style={printstyles?.titleArabic1}
-              >{`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${
-                invoice?.patient_information?.family_name || ''
+              >{`${invoice?.patient_informations?.first_name || ''} ${invoice?.patient_informations?.middle_name || ''} ${
+                invoice?.patient_informations?.family_name || ''
               } `}</Text>
             </View>
 
@@ -43,14 +50,14 @@ export default function PaymentPrint({ invoice, printedName = '' }) {
               <Text style={printstyles?.titleEng1}>
                 MRN / <Text style={printstyles?.titleArabic1}>رقم الملف </Text>
               </Text>
-              <Text style={printstyles?.titleArabic1}>{`${invoice?.patient_information?.patient_mrn || '-'}`}</Text>
+              <Text style={printstyles?.titleArabic1}>{`${invoice?.patient_informations?.patient_mrn || '-'}`}</Text>
             </View>
 
             <View style={printstyles?.mtb3}>
               <Text style={printstyles?.titleEng1}>
                 Identification No / <Text style={printstyles?.titleArabic1}>رقم الهوية / الاقامة</Text>
               </Text>
-              <Text style={printstyles?.titleArabic1}>{`${invoice?.patient_information?.iqama_id_no || '-'}`}</Text>
+              <Text style={printstyles?.titleArabic1}>{`${invoice?.patient_informations?.iqama_id_no || '-'}`}</Text>
             </View>
 
             <View style={printstyles?.mtb3}>
@@ -59,7 +66,7 @@ export default function PaymentPrint({ invoice, printedName = '' }) {
               </Text>
               <Text
                 style={printstyles?.titleArabic1}
-              >{`${invoice?.patient_information?.country_information?.name || '-'}`}</Text>
+              >{`${invoice?.patient_informations?.country_information?.name || '-'}`}</Text>
             </View>
           </View>
           <View style={printstyles?.col3}>
@@ -93,19 +100,42 @@ export default function PaymentPrint({ invoice, printedName = '' }) {
           </View>
           <View style={printstyles?.col3}>
             <Text style={printstyles?.titleEng}>{invoice?.business_unit_information?.name}</Text>
-            <Text style={printstyles?.subTitleArabic}>{`${invoice?.business_unit_information?.address}` || '-'}</Text>
+            <Text style={printstyles?.titleArabic1}>{`${invoice?.business_unit_information?.address}` || '-'}</Text>
             <Text style={printstyles?.titleEng1}>Vat Registration No.</Text>
             <Text style={printstyles?.titleArabic1}>رقم تسجيل ضريبة القيمة المضافة</Text>
             <Text style={printstyles?.titleArabic1}>{`${invoice?.business_unit_information?.tax_number}` || '-'}</Text>
           </View>
         </View>
+        {invoice?.practitioners?.map((docItem) => {
+          return (
+            <View style={[printstyles.gridContainer, { marginTop: 3, marginBottom: 3 }]}>
+              <View style={printstyles.col3}>
+                <View style={printstyles.mtb3}>
+                  <Text style={printstyles.titleEng1}>
+                    Practitioner / <Text style={printstyles.titleArabic1}>اسم الأخصائي / الدكتور </Text>
+                  </Text>
+                  <Text style={printstyles.titleArabic1}>{docItem?.staff_information?.name || ''}</Text>
+                </View>
+              </View>
+              {/* <View style={printstyles.col3}>
+                <View style={printstyles.mtb3}>
+                  <Text style={printstyles.titleEng1}>
+                    Speciality / <Text style={printstyles.titleArabic1}>التخصص </Text>
+                  </Text>
+                  <Text style={printstyles.titleArabic1}>{docItem?.speciality_information?.name || ''}</Text>
+                </View>
+              </View> */}
+              <View style={printstyles.col3} />
+              <View style={printstyles.col3} />
+            </View>
+          );
+        })}
 
-        {invoice?.create_advance_receipt ? (
-          invoice?.advance_service?.length > 0 && <AdvancePaymentPrintTable invoice={invoice} />
-        ) : (
-          <SimplePaymentPrintTable invoice={invoice} />
+        {!invoice?.create_advance_receipt && invArr?.length > 0 && <SimplePaymentPrintTable invoice={invoice} />}
+        {invoice?.create_advance_receipt && invoice?.advance_service?.length > 0 && (
+          <AdvancePaymentPrintTable invoice={invoice} />
         )}
-        {invoice?.service_order?.length > 0 && <SOPaymentPrintTable invoice={invoice} />}
+        {SOArr && SOArr?.length > 0 && <SOPaymentPrintTable invoice={invoice} />}
 
         {/* page numbering */}
         <Text style={printstyles?.createdBy} fixed>

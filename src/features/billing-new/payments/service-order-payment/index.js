@@ -290,7 +290,7 @@ const AddUpdateServiceOrderPayment = () => {
               dObj?.service_order?.map((item) => {
                 needToSaveObj.id = item?.id;
                 needToSaveObj.type = 'Service Order';
-                needToSaveObj.name = item?.order_number;
+                needToSaveObj.name = `SO - ${item?.order_number}`;
                 needToSaveObj.grand_total = item?.net_amount;
                 needToSaveObj.pending_amount = item?.pending_amount;
                 needToSaveObj.allocated = item?.pay_amount;
@@ -559,8 +559,7 @@ const AddUpdateServiceOrderPayment = () => {
 
   return (
     <>
-      <SOPaymentHeader watch={watch}
-            tableData={tableData} />
+      <SOPaymentHeader watch={watch} tableData={tableData} />
       <Box sx={boxWrapper}>
         <Grid container spacing={2}>
           <Grid item xs={12} md={6}>

@@ -1,18 +1,24 @@
 import { Box, IconButton, MenuItem } from '@mui/material';
 import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { PrintReceipt } from 'src/features/billing/config/BillingApi';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import DropDown from 'src/components/ui/DropDown';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import SimplePaymentCancelModal from './SimplePaymentCancelModal';
 import PaymentPrint from '../../billing-prints/payment-prints/PaymentPrint';
+import {
+  GetDraftRefundPayment,
+  GetSingleSimplePayment,
+  ViewDraftInvPayment,
+  ViewPayment,
+} from '../config/BillsPaymentApi';
 
 const SimplePaymentHeader = ({ watch }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { id } = useParams();
   const { state } = useLocation();
   const { singlePaymentObj } = useSelector((state) => state?.BillsPaymentSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
@@ -23,13 +29,55 @@ const SimplePaymentHeader = ({ watch }) => {
   const [menu, setMenu] = useState(null);
 
   const handleOpenPreview = () => {
-    dispatch(PrintReceipt(singlePaymentObj?.id))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setPrintAbleInvoice(data?.data);
-        }
-      });
+    if (singlePaymentObj?.receipt_status === 'Draft') {
+      if (singlePaymentObj?.section === 'Receive') {
+        dispatch(GetSingleSimplePayment(id))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              setPrintAbleInvoice(data?.data);
+              // setTimeout(() => {
+              //   setOpenPrint(true);
+              // }, 500);
+            }
+          });
+      }
+      if (singlePaymentObj?.section === 'Pay') {
+        dispatch(GetDraftRefundPayment(id))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              setPrintAbleInvoice(data?.data);
+              // setTimeout(() => {
+              //   setOpenPrint(true);
+              // }, 500);
+            }
+          });
+      }
+      if (singlePaymentObj?.section === 'Invoice') {
+        dispatch(ViewDraftInvPayment(id))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              setPrintAbleInvoice(data?.data);
+              // setTimeout(() => {
+              //   setOpenPrint(true);
+              // }, 500);
+            }
+          });
+      }
+    } else {
+      dispatch(ViewPayment(id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setPrintAbleInvoice(data?.data);
+            // setTimeout(() => {
+            //   setOpenPrint(true);
+            // }, 500);
+          }
+        });
+    }
   };
 
   const handleMenu = (event) => {

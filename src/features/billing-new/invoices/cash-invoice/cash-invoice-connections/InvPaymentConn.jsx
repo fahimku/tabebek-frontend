@@ -6,8 +6,9 @@ import { useSelector } from 'react-redux';
 import { Box, Grid, List, ListItem, ListItemText, Typography } from '@mui/material';
 import MuiModal from 'src/components/ui/MuiModal';
 import { connectionListStyle, UlDot } from 'src/services/shared/sharedStyle';
+import { handleInvConnections } from '../config/CashInvoiceSlice';
 
-const InvPaymentConn = ({ fetchData }) => {
+const InvPaymentConn = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { invPaymentConnections, SOInvData } = useSelector((state) => state.CashInvoiceSlice);
@@ -17,6 +18,7 @@ const InvPaymentConn = ({ fetchData }) => {
   const RecText = ({ item }) => {
     const [openDelete, setOpenDelete] = useState(false);
     const [isConfirm, setIsConfirm] = useState(false);
+
     useEffect(() => {
       if (isConfirm) {
         const body = {
@@ -29,7 +31,12 @@ const InvPaymentConn = ({ fetchData }) => {
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
-              fetchData();
+              dispatch(
+                handleInvConnections({
+                  check: 'unlink_inv_receipt',
+                  id: item?.id,
+                })
+              );
               setOpenDelete(false);
             }
             setIsConfirm(false);

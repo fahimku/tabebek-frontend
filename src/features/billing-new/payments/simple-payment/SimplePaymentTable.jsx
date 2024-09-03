@@ -68,21 +68,21 @@ const SimplePaymentTable = ({ control, watch, setValue }) => {
 
   const tableColums = [
     {
-      name: 'Invoice No.',
+      name: '#',
       sortable: false,
       omit: false,
       width: '7rem',
       selector: (row) => `${row?.invoice_number}` || '-',
     },
-    {
-      name: 'Name',
-      sortable: false,
-      omit: false,
-      selector: (row) =>
-        `${row?.patient_information?.patient_mrn || ''} ${row?.patient_information?.first_name || ''} ${
-          row?.patient_information?.family_name || ''
-        }` || '-',
-    },
+    // {
+    //   name: 'Name',
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) =>
+    //     `${row?.patient_information?.patient_mrn || ''} ${row?.patient_information?.first_name || ''} ${
+    //       row?.patient_information?.family_name || ''
+    //     }` || '-',
+    // },
     {
       name: 'Grand Total',
       sortable: false,

@@ -1,57 +1,40 @@
-import React, { useEffect, useState } from 'react';
-import { useDispatch } from 'react-redux';
-import { InvAdvanceUnlink } from '../config/CashInvoiceApi';
-import { useParams } from 'react-router-dom';
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { Box, Grid, List, ListItem, ListItemText, Typography } from '@mui/material';
-import MuiModal from 'src/components/ui/MuiModal';
-import { connectionListStyle, UlDot } from 'src/services/shared/sharedStyle';
+import { connectionListStyle, HtmlTooltip, UlDot } from 'src/services/shared/sharedStyle';
 import moment from 'moment';
+import { t } from 'i18next';
 
 const InvSOConn = () => {
-  const dispatch = useDispatch();
-  const { id } = useParams();
+  const navigate = useNavigate();
   const { invSOConnections } = useSelector((state) => state.CashInvoiceSlice);
-  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const buId = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.id;
-
-  //   console.log({ invSOConnections });
 
   const InvText = ({ item }) => {
-    const [openDelete, setOpenDelete] = useState(false);
-    const [isConfirm, setIsConfirm] = useState(false);
-
-    useEffect(() => {
-      if (isConfirm) {
-        const body = {
-          invoice_id: id,
-          settle_id: item?.settle_id,
-        };
-        dispatch(InvAdvanceUnlink(body))
-          .unwrap()
-          .then(({ data }) => {
-            if (data?.success) {
-              setOpenDelete(false);
-            }
-            setIsConfirm(false);
-          });
-      }
-    }, [isConfirm]);
-
     var secString = `SO - ${item?.order_number || item?.draft_number || ''}`;
+    const handleSOMove = () => {
+      navigate(`/billing/view-service-order/${item?.id}`, {
+        state: {
+          isView: true,
+        },
+      });
+    };
 
     return (
       <>
         <Box sx={connectionListStyle}>
-          {/* <span>Service Order:</span> */}
-          <Typography>{`${secString || ''}, Created at: ${item?.create_date ? moment(item?.create_date).format('lll') : ''} . `}</Typography>
-          {/* <Typography className="unlinkStyle" onClick={() => setOpenDelete(true)}>
-            {` Do you want to unlink ?`}
-          </Typography> */}
+          <HtmlTooltip
+            title={
+              <Typography variant="caption" color="inherit">
+                {t('Move to service order')}
+              </Typography>
+            }
+          >
+            <Box className="styledLink" onClick={() => handleSOMove()}>
+              {`${secString || ''}, Created at: ${item?.create_date ? moment(item?.create_date).format('lll') : ''} . `}
+            </Box>
+          </HtmlTooltip>
         </Box>
-        {/* <MuiModal size="xs" text2="Unlink" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
-          <Typography align="center">Are you sure to UNLINK Payment?</Typography>
-        </MuiModal> */}
       </>
     );
   };

@@ -54,7 +54,7 @@ const CashInvoiceCancelModal = ({ selectedId, billType, setMenu, changeTab }) =>
           //   })
           // );
           // setTransc(true);
-          changeTab(5);
+          changeTab(4);
           setShow(false);
           setMenu(null);
         }

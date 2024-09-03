@@ -8,12 +8,13 @@ import { t } from 'i18next';
 // import SimplePaymentHeader from './SimplePaymentHeader';
 import MuiChip from 'src/components/form/MuiChip';
 import PrintComponent from 'src/components/ui/PrintComponent';
-import { PrintReceipt } from 'src/features/billing/config/BillingApi';
+// import { PrintReceipt } from 'src/features/billing/config/BillingApi';
 import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
 import { useDispatch } from 'react-redux';
 import PaymentPrint from '../../billing-prints/payment-prints/PaymentPrint';
 import SOPaymentHeaderDropdown from './SOPaymentHeaderDropdown';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
+import { GetDraftSOPayment, ServiceOrderPaymentView } from '../config/BillsPaymentApi';
 
 export const handlePaymentStatus = (status) => {
   var color = '';
@@ -32,7 +33,7 @@ export const handlePaymentStatus = (status) => {
   return <>{status ? <MuiChip color={color} bgColor={bgColor} label={status} /> : ''}</>;
 };
 
-const SOPaymentHeader = ({ watch,tableData }) => {
+const SOPaymentHeader = ({ watch, tableData }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { state } = useLocation();
@@ -49,17 +50,31 @@ const SOPaymentHeader = ({ watch,tableData }) => {
     : id && !viewOnly
       ? `Payment - ${singleSOPaymentObj?.draft_number || ''}`
       : 'Payment';
+
   const handleOpenPreview = () => {
-    dispatch(PrintReceipt(id))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setPrintAbleInvoice(data?.data);
-          setTimeout(() => {
-            setOpenPrint(true);
-          }, 500);
-        }
-      });
+    if (singleSOPaymentObj?.receipt_status === 'Draft') {
+      dispatch(GetDraftSOPayment(id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setPrintAbleInvoice(data?.data);
+            setTimeout(() => {
+              setOpenPrint(true);
+            }, 500);
+          }
+        });
+    } else {
+      dispatch(ServiceOrderPaymentView(id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setPrintAbleInvoice(data?.data);
+            setTimeout(() => {
+              setOpenPrint(true);
+            }, 500);
+          }
+        });
+    }
   };
 
   const printPermission = billing_print_payment?.view;
@@ -97,7 +112,7 @@ const SOPaymentHeader = ({ watch,tableData }) => {
             />
           )}
         </>
-        <Wrapper>{singleSOPaymentObj?.id && <SOPaymentHeaderDropdown watch={watch}tableData={tableData} />}</Wrapper>
+        <Wrapper>{singleSOPaymentObj?.id && <SOPaymentHeaderDropdown watch={watch} tableData={tableData} />}</Wrapper>
       </TitleWrapper>
     </>
   );

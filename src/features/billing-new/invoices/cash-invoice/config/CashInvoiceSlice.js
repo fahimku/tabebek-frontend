@@ -118,7 +118,11 @@ const CashInvoiceSlice = createSlice({
       }
     },
     handleInvConnections: (state, { payload }) => {
-      if (payload?.check === 'empty') {
+      if (payload?.check === 'unlink_inv_receipt') {
+        state.invPaymentConnections = state.invPaymentConnections?.filter((i) => i?.id !== payload?.id);
+      } else if (payload?.check === 'unlink_inv_advance') {
+        state.invAdvanceConnections = state.invAdvanceConnections?.filter((i) => i?.settle_id !== payload?.id);
+      } else if (payload?.check === 'empty') {
         state.invPaymentConnections = [];
         state.invSOConnections = [];
         state.invAdvanceConnections = [];

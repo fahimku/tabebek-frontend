@@ -1,34 +1,44 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { InvPaymentUnlink } from '../../invoices/cash-invoice/config/CashInvoiceApi';
 import { useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { Box, Grid, List, ListItem, ListItemText, Typography } from '@mui/material';
 import MuiModal from 'src/components/ui/MuiModal';
 import { connectionListStyle, UlDot } from 'src/services/shared/sharedStyle';
+import { SOUnlinkReceipt } from '../config/ServiceOrderApi';
+import { handleSOConnections } from '../config/ServiceOrderSlice';
 
 const SOPaymentConn = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
-  const { soPaymentsConnections, SOInvData } = useSelector((state) => state.ServiceOrderSlice);
+  const { soPaymentsConnections } = useSelector((state) => state.ServiceOrderSlice);
+  const { singleServiceOrderObj } = useSelector((state) => state.CashServiceOrderSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const buId = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.id;
+  console.log({ singleServiceOrderObj });
 
   const RecText = ({ item }) => {
     const [openDelete, setOpenDelete] = useState(false);
     const [isConfirm, setIsConfirm] = useState(false);
+
     useEffect(() => {
       if (isConfirm) {
         const body = {
-          invoice_id: id,
+          service_order_id: id,
           branch_receipt_id: item?.branch_receipt_id,
-          patient_id: SOInvData?.patient_id,
+          patient_id: singleServiceOrderObj?.patient_id,
           business_unit_id: buId,
         };
-        dispatch(InvPaymentUnlink(body))
+        dispatch(SOUnlinkReceipt(body))
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
+              dispatch(
+                handleSOConnections({
+                  check: 'unlink_so_receipt',
+                  id: item?.branch_receipt_id,
+                })
+              );
               setOpenDelete(false);
             }
             setIsConfirm(false);
@@ -37,7 +47,7 @@ const SOPaymentConn = () => {
     }, [isConfirm]);
 
     const handleUnLinkPayment = () => {
-      // setOpenDelete(true);
+      setOpenDelete(true);
     };
 
     return (

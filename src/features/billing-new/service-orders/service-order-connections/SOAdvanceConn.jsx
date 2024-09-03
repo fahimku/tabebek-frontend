@@ -7,6 +7,8 @@ import { Box, Grid, List, ListItem, ListItemText, Typography } from '@mui/materi
 import MuiModal from 'src/components/ui/MuiModal';
 import { connectionListStyle, UlDot } from 'src/services/shared/sharedStyle';
 import moment from 'moment';
+import { SOUnlinkAdvancePayment } from '../config/ServiceOrderApi';
+import { handleSOConnections } from '../config/ServiceOrderSlice';
 
 const SOAdvanceConn = () => {
   const dispatch = useDispatch();
@@ -26,13 +28,20 @@ const SOAdvanceConn = () => {
     useEffect(() => {
       if (isConfirm) {
         const body = {
-          invoice_id: id,
+          service_order_id: id,
+          advance_id: item?.advance_id,
           settle_id: item?.settle_id,
         };
-        dispatch(InvAdvanceUnlink(body))
+        dispatch(SOUnlinkAdvancePayment(body))
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
+              dispatch(
+                handleSOConnections({
+                  check: 'unlink_so_advance',
+                  id: item?.settle_id,
+                })
+              );
               setOpenDelete(false);
             }
             setIsConfirm(false);

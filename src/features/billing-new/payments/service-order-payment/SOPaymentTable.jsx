@@ -58,17 +58,17 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
 
   const tableColums = [
     {
-      name: 'Type',
+      name: '#',
       sortable: false,
       omit: false,
-      selector: (row) => row?.type || '-',
+      selector: (row) => row?.name || '-',
     },
-    {
-      name: 'Name',
-      sortable: false,
-      omit: false,
-      selector: (row) => `${row?.name}` || '-',
-    },
+    // {
+    //   name: 'Name',
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => `${row?.name}` || '-',
+    // },
     {
       name: 'Grand Total',
       sortable: false,
