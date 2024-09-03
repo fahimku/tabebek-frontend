@@ -7,6 +7,7 @@ import DropDownBtnGroup from './DropDownBtnGroup';
 import { Box, Checkbox, FormControlLabel } from '@mui/material';
 
 export const DropdownDragDrop = ({ index, questionCards, setQuestionCards, questionCard }) => {
+  console.log(index, questionCards, setQuestionCards, questionCard)
   const [dropDownCards, setDropDownCards] = useState(questionCard?.dropDownContent);
 
   const toggleCheckBox = (e) => {

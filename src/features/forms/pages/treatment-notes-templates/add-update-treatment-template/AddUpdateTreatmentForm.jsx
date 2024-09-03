@@ -103,6 +103,7 @@ export const newTempQstObj = () => ({
       id: uuidv4(),
       isAdd: true,
       value: '',
+      subDropDownContent: [],
     },
   ],
 });
@@ -144,8 +145,6 @@ const AddUpdateTreatmentForm = () => {
 
   useEffect(() => {
     if (id) {
-      // if (fetchRef.current) return;
-      // fetchRef.current = true;
       dispatch(ViewSingleTreatmentNote(id))
         .unwrap()
         .then(({ data: { data } }) => {

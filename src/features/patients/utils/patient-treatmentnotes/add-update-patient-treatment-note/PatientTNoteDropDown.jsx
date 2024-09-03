@@ -1,30 +1,31 @@
-import styled from '@emotion/styled';
-import { Grid, Stack, Switch, TextField, Typography } from '@mui/material';
+import { Grid, TextField } from '@mui/material';
 import React from 'react';
 import update from 'immutability-helper';
 import Autocomplete from '@mui/material/Autocomplete';
 
-const PatientTNoteDropDown = ({ index, questionCard, setQuestionCards }) => {
-  const handleBooleanChange = (newValue) => {
+const SubPatientTNoteDropDown = ({ index, questionCard, setQuestionCards }) => {
+  const handleDropDownChange = (newValue, type) => {
+    const obj = { ...(type === 1 ? newValue : { ...questionCard?.questionAns, subValue: newValue.value }) };
     setQuestionCards((prevCards) => {
-      return update(prevCards, { [index]: { $merge: { questionAns: newValue } } });
+      return update(prevCards, { [index]: { $merge: { questionAns: obj } } });
     });
   };
 
   return (
-    <>
-      <Grid item xs={12} mb={2}>
+    <Grid container spacing={2}>
+      <Grid
+        item
+        xs={questionCard?.questionAns && questionCard?.questionAns.subDropDownContent.length > 0 ? 6 : 12}
+        mb={2}
+      >
         <Autocomplete
           size="small"
           value={questionCard?.questionAns || ''}
-          onChange={(_, newValue) =>
-            setQuestionCards((prevCards) => {
-              return update(prevCards, { [index]: { $merge: { questionAns: newValue } } });
-            })
-          }
-          options={questionCard?.dropDownContent?.map(({ value }) => value) || []}
-          getOptionLabel={(option) => option || ''}
-          getOptionValue={(option) => option}
+          onChange={(_, newValue) => handleDropDownChange(newValue, 1)}
+          // options={questionCard?.dropDownContent?.map(({ value }) => value) || []}
+          options={questionCard?.dropDownContent}
+          getOptionLabel={(option) => option.value || ''}
+          getOptionValue={(option) => option.value}
           renderInput={(params) => (
             <TextField
               {...params}
@@ -38,60 +39,41 @@ const PatientTNoteDropDown = ({ index, questionCard, setQuestionCards }) => {
             />
           )}
         />
-        {/* <Stack direction="row" spacing={1} alignItems="center">
-          <Typography>No</Typography>
-          <AntSwitch
-            defaultChecked={questionCard?.questionAns}
-            inputProps={{ 'aria-label': 'ant design' }}
-            value={questionCard?.questionAns}
-            onChange={(e) => handleBooleanChange(e.target.checked)}
-          />
-          <Typography>Yes</Typography>
-        </Stack> */}
       </Grid>
-    </>
+      {questionCard?.questionAns && questionCard?.questionAns.subDropDownContent.length > 0 && (
+        <Grid item xs={6} mb={2}>
+          <Autocomplete
+            size="small"
+            value={questionCard?.questionAns || ''}
+            onChange={(_, newValue) => handleDropDownChange(newValue, 2)}
+            options={
+              (questionCard?.questionAns?.subDropDownContent &&
+                questionCard?.questionAns?.subDropDownContent.length > 0 &&
+                questionCard?.questionAns?.subDropDownContent?.map((value) => {
+                  return { ...value, subValue: value.value };
+                })) ||
+              []
+            }
+            // options={questionCard?.questionAns.subDropDownContent}
+            getOptionLabel={(option) => option.subValue || ''}
+            getOptionValue={(option) => option.subValue || ''}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                variant="outlined"
+                fullWidth
+                focused
+                placeholder="Choose"
+                InputLabelProps={{
+                  shrink: true,
+                }}
+              />
+            )}
+          />
+        </Grid>
+      )}
+    </Grid>
   );
 };
 
-export default PatientTNoteDropDown;
-
-const AntSwitch = styled(Switch)(({ theme }) => ({
-  width: 28,
-  height: 16,
-  padding: 0,
-  display: 'flex',
-  '&:active': {
-    '& .MuiSwitch-thumb': {
-      width: 15,
-    },
-    '& .MuiSwitch-switchBase.Mui-checked': {
-      transform: 'translateX(9px)',
-    },
-  },
-  '& .MuiSwitch-switchBase': {
-    padding: 2,
-    '&.Mui-checked': {
-      transform: 'translateX(12px)',
-      color: '#fff',
-      '& + .MuiSwitch-track': {
-        opacity: 1,
-        backgroundColor: theme.palette.mode === 'dark' ? '#177ddc' : '#1890ff',
-      },
-    },
-  },
-  '& .MuiSwitch-thumb': {
-    boxShadow: '0 2px 4px 0 rgb(0 35 11 / 20%)',
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    transition: theme.transitions.create(['width'], {
-      duration: 200,
-    }),
-  },
-  '& .MuiSwitch-track': {
-    borderRadius: 16 / 2,
-    opacity: 1,
-    backgroundColor: theme.palette.mode === 'dark' ? 'rgba(255,255,255,.35)' : 'rgba(0,0,0,.25)',
-    boxSizing: 'border-box',
-  },
-}));
+export default SubPatientTNoteDropDown;
