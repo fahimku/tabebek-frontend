@@ -29,12 +29,13 @@ const PaymentHeader = ({ watch }) => {
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
-  const { singlePaymentObj } = useSelector((state) => state.BillsPaymentSlice);
+  const { singlePaymentObj, draftRefundSinglePayment } = useSelector((state) => state.BillsPaymentSlice);
+  const DataValue = state?.type === 'Pay' ? draftRefundSinglePayment : singlePaymentObj;
 
   const PaymentTitle = viewOnly
-    ? `Payment - ${singlePaymentObj?.receipt_number || ''}`
+    ? `Payment - ${DataValue?.receipt_number || ''}`
     : id && !viewOnly
-      ? `Payment - ${singlePaymentObj?.draft_number || ''}`
+      ? `Payment - ${DataValue?.draft_number || ''}`
       : 'Payment';
 
   return (
@@ -43,9 +44,9 @@ const PaymentHeader = ({ watch }) => {
         <GoBack to="/billing/receipts" />
         <HeadTitle>
           <Box marginRight={1}>{t(PaymentTitle)}</Box>
-          {handlePaymentStatus(id || viewOnly ? singlePaymentObj?.receipt_status : 'New')}
+          {handlePaymentStatus(id || viewOnly ? DataValue?.receipt_status : 'New')}
         </HeadTitle>
-        <Wrapper>{singlePaymentObj?.id && <SimplePaymentHeader watch={watch} />}</Wrapper>
+        <Wrapper>{DataValue?.id && <SimplePaymentHeader watch={watch} />}</Wrapper>
       </TitleWrapper>
     </>
   );

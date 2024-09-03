@@ -16,6 +16,8 @@ const RefundPaymentTable = ({ control, watch, setValue }) => {
   const { refundPaymentsList, paymentFooterCalc, checkedIdsArr } = useSelector((state) => state?.BillsPaymentSlice);
   const viewOnly = state?.isView;
 
+  console.log({ refundPaymentsList });
+
   const handleAllocatedAmt = (newValue, row, index) => {
     dispatch(handleSOPaymentStatus(true));
     var x = parseFloat(newValue);
@@ -45,13 +47,25 @@ const RefundPaymentTable = ({ control, watch, setValue }) => {
   //   [checkedIdsArr]
   // );
 
+  const secNo = (row) => {
+    var section_number = '';
+    if (row?.receipt_information) {
+      section_number = `REC - ${row?.receipt_information?.receipt_number}`;
+    } else if (row?.service_order_information) {
+      section_number = `Order - ${row?.service_order_information?.order_number}`;
+    } else if (row?.invoice_information) {
+      section_number = `INV - ${row?.invoice_information?.invoice_number}`;
+    }
+    return section_number;
+  };
+
   const tableColums = [
     {
       name: 'No.',
       sortable: false,
       omit: false,
       width: '7rem',
-      selector: (row) => row?.section_number || '-',
+      selector: (row) => secNo(row) || '',
     },
     {
       name: 'Desc.',

@@ -5,14 +5,16 @@ import { printstyles } from 'src/assets/printStyles';
 
 const SimplePaymentPrintTable = ({ invoice }) => {
   console.log('simple');
-  var invArr =
-    invoice?.receipt_invoice && invoice?.receipt_status === 'Draft' && invoice?.section === 'Invoice'
-      ? [invoice?.receipt_invoice]
-      : invoice?.receipt_invoice;
+  // var invArr =
+  //   invoice?.receipt_invoice && invoice?.receipt_status === 'Draft' && invoice?.section === 'Invoice'
+  //     ? [invoice?.receipt_invoice]
+  //     : invoice?.receipt_invoice;
+
+  // console.log({ invoice });
 
   return (
     <>
-      {invArr?.length > 0 && (
+      {invoice?.receipt_invoice?.length > 0 && (
         <View style={printstyles?.table}>
           <View style={printstyles?.tableHeader}>
             <View style={printstyles?.tableRow}>
@@ -36,20 +38,20 @@ const SimplePaymentPrintTable = ({ invoice }) => {
           </View>
 
           <View style={printstyles?.tableBody}>
-            {invArr?.map((item) => {
+            {invoice?.receipt_invoice?.map((item) => {
               return (
                 <View style={printstyles?.tableRow} key={item.id}>
                   <View style={[printstyles?.tableCell_3, printstyles?.tableBorder]}>
-                    <Text style={printstyles?.titleArabic1}>{`INV - ${item?.receipt_invoice?.invoice_number}`}</Text>
+                    <Text style={printstyles?.titleArabic1}>{`INV - ${item?.invoice_number}`}</Text>
                   </View>
                   <View style={[printstyles?.tableCell_3, printstyles?.alignCenter, printstyles?.tableBorder]}>
-                    <Text style={printstyles?.titleArabic1}>{fNumber(item?.receipt_invoice?.net_amount)}</Text>
+                    <Text style={printstyles?.titleArabic1}>{fNumber(item?.net_amount)}</Text>
                   </View>
                   <View style={[printstyles?.tableCell_3, printstyles?.alignCenter, printstyles?.tableBorder]}>
-                    <Text style={printstyles?.titleArabic1}>{fNumber(item?.receipt_invoice?.pending_amount)}</Text>
+                    <Text style={printstyles?.titleArabic1}>{fNumber(item?.pending_amount)}</Text>
                   </View>
                   <View style={[printstyles?.tableCell_3, printstyles?.alignCenter, printstyles?.tableBorder]}>
-                    <Text style={printstyles?.titleArabic1}>{fNumber(item?.receipt_invoice?.pay_amount)}</Text>
+                    <Text style={printstyles?.titleArabic1}>{fNumber(item?.paid_amount)}</Text>
                   </View>
                 </View>
               );
@@ -68,7 +70,9 @@ const SimplePaymentPrintTable = ({ invoice }) => {
               </Text>
             </View>
             <View style={[printstyles?.tableCell_1, printstyles?.alignRight, printstyles?.lowerTitle]}>
-              {/* <Text style={printstyles?.titleArabic1}>{currencyFormate(allocatedTotal) || 0}</Text> */}
+              <Text style={printstyles?.titleArabic1}>
+                {currencyFormate(invoice?.paymentFooterCalc?.allowcated_amt) || 0}
+              </Text>
             </View>
           </View>
 
@@ -80,7 +84,23 @@ const SimplePaymentPrintTable = ({ invoice }) => {
               </Text>
             </View>
             <View style={[printstyles?.tableCell_1, printstyles?.alignRight, printstyles?.lowerTitle]}>
-              {/* <Text style={printstyles?.titleArabic1}>{currencyFormate(unAllocatedTotal) || 0}</Text> */}
+              <Text style={printstyles?.titleArabic1}>
+                {currencyFormate(invoice?.paymentFooterCalc?.unAllowcated_amt) || 0}
+              </Text>
+            </View>
+          </View>
+
+          <View style={[printstyles?.tableRow1, printstyles?.noBorder]}>
+            <View style={printstyles?.tableCell_3} />
+            <View style={printstyles?.tableCell_5}>
+              <Text style={[printstyles?.lowerTitle]}>
+                Difference / <Text style={printstyles?.titleArabic1}>إجمالي الرصيد المستخدم </Text>
+              </Text>
+            </View>
+            <View style={[printstyles?.tableCell_1, printstyles?.alignRight, printstyles?.lowerTitle]}>
+              <Text style={printstyles?.titleArabic1}>
+                {currencyFormate(invoice?.paymentFooterCalc?.diff_amt) || 0}
+              </Text>
             </View>
           </View>
 

@@ -150,7 +150,8 @@ const AddUpdateTreatmentForm = () => {
       dispatch(ViewSingleTreatmentNote(id))
         .unwrap()
         .then(({ data: { data } }) => {
-          setSectionContent(data?.content);
+          console.log(JSON.parse(data?.content));
+          setSectionContent(JSON.parse(data?.content));
 
           setValue('template_code', data?.template_code);
           setValue('template_ver', data?.version_code);
@@ -263,7 +264,6 @@ const AddUpdateTreatmentForm = () => {
         .then(({ data }) => {
           if (data?.success) {
             // navigate(`/forms/update-treatement-note/${id}`, { replace: true });
-            
           }
         });
     }
@@ -354,6 +354,7 @@ const AddUpdateTreatmentForm = () => {
             </Grid>
           </Grid>
         </Grid>
+        {console.log({ sectionContent })}
 
         <Grid item xs={12} md={8}>
           {sectionContent && sectionContent?.length > 0 && sectionContent?.map((card, i) => renderCard(card, i))}
