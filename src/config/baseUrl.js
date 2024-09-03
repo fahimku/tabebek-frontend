@@ -13,6 +13,7 @@ const sowtpanel = 'https://sowtpanel.tabebek.com/public/apiV1/';
 
 const workingdirectory = movepanel;
 
+
 const getSideImage = () => {
   var development = '';
   const location = window.location.origin;
