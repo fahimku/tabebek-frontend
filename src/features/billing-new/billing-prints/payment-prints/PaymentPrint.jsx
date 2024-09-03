@@ -3,9 +3,9 @@ import { Page, View, Text, Image, Document } from '@react-pdf/renderer';
 import { getDateFormate, getToday } from 'src/constants/helper';
 import { printstyles } from 'src/assets/printStyles';
 import SOPaymentPrintTable from './SOPaymentPrintTable';
-import AdvancePaymentPrintTable from './AdvancePaymentPrintTable';
 import SimplePaymentPrintTable from './SimplePaymentPrintTable';
 import moment from 'moment';
+import PaymentTypePayPrintTable from './PaymentTypePayPrintTable';
 
 // ----------------------------------------------------------------------
 
@@ -16,7 +16,7 @@ export default function PaymentPrint({ invoice, printedName = '' }) {
   //   invoice?.receipt_invoice && invoice?.receipt_status === 'Draft' && invoice?.section === 'Invoice'
   //     ? [invoice?.receipt_invoice]
   //     : invoice?.receipt_invoice;
-  // console.log({ invoice });
+  console.log({ invoice });
 
   const paymentType = invoice?.receipt_status === 'Approved' ? 'Payment' : 'Draft';
 
@@ -130,11 +130,15 @@ export default function PaymentPrint({ invoice, printedName = '' }) {
           );
         })}
 
-        {!invoice?.create_advance_receipt && invoice?.receipt_invoice?.length > 0 && <SimplePaymentPrintTable invoice={invoice} />}
-        {invoice?.create_advance_receipt && invoice?.advance_service?.length > 0 && (
-          <AdvancePaymentPrintTable invoice={invoice} />
+        {(invoice?.type === 'Receipt' || invoice?.type === 'Invoice') && invoice?.receipt_invoice?.length > 0 && (
+          <SimplePaymentPrintTable invoice={invoice} />
         )}
-        {SOArr && SOArr?.length > 0 && <SOPaymentPrintTable invoice={invoice} />}
+        
+        {invoice?.type === 'Pay' && invoice?.advance_service?.length > 0 && (
+          <PaymentTypePayPrintTable invoice={invoice} />
+        )}
+
+        {invoice?.type === 'Service Order' && SOArr && SOArr?.length > 0 && <SOPaymentPrintTable invoice={invoice} />}
 
         {/* page numbering */}
         <Text style={printstyles?.createdBy} fixed>

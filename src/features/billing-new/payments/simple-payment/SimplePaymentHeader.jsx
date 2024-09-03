@@ -24,14 +24,17 @@ const SimplePaymentHeader = ({ watch }) => {
   const navigate = useNavigate();
   const { id } = useParams();
   const { state } = useLocation();
-  const { singlePaymentObj, paymentPendingInvoiceList, paymentFooterCalc } = useSelector(
-    (state) => state?.BillsPaymentSlice
-  );
+  const {
+    singlePaymentObj,
+    paymentPendingInvoiceList,
+    draftRefundSinglePayment,
+    refundPaymentsList,
+    paymentFooterCalc,
+  } = useSelector((state) => state?.BillsPaymentSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { billing_print_payment, billing_print_advance_payment } = roleHasPermissionList;
   const amendTo = singlePaymentObj?.ahmed_to_information || null;
-
-  console.log({ singlePaymentObj });
+  const DataValue = state?.type === 'Pay' ? draftRefundSinglePayment : singlePaymentObj;
 
   const [printAbleInvoice, setPrintAbleInvoice] = useState({});
   const [menu, setMenu] = useState(null);
@@ -39,28 +42,26 @@ const SimplePaymentHeader = ({ watch }) => {
 
   const handleOpenPreview = () => {
     // if (singlePaymentObj?.receipt_status === 'Draft') {
-    // if (singlePaymentObj?.section === 'Receive') {
-    // section === 'Receive' and  type === 'Receipt' ||  type === 'Invoice'
+    if (state?.type === 'Receive' || state?.type === 'Invoice') {
+      // section === 'Receive' and  type === 'Receipt' ||  type === 'Invoice'
       setPrintAbleInvoice({
-        ...singlePaymentObj,
+        ...DataValue,
         receipt_invoice: paymentPendingInvoiceList,
         paymentFooterCalc,
       });
       setTimeout(() => {
         setOpenPrint(true);
       }, 500);
-    // }
-    if (singlePaymentObj?.section === 'Pay') {
-      dispatch(GetDraftRefundPayment(id))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            setPrintAbleInvoice(data?.data);
-            // setTimeout(() => {
-            //   setOpenPrint(true);
-            // }, 500);
-          }
-        });
+    }
+    if (state?.type === 'Pay') {
+      setPrintAbleInvoice({
+        ...DataValue,
+        advance_service: refundPaymentsList,
+        paymentFooterCalc,
+      });
+      setTimeout(() => {
+        setOpenPrint(true);
+      }, 500);
     }
     // } else {
     //   dispatch(ViewPayment(id))

@@ -9,6 +9,7 @@ import { fNumber } from 'src/utils/formatNumber';
 import { handleCheckedIdsArr, handlePaymentReceiveTable, handleSOPaymentStatus } from '../config/BillsPaymentSlice';
 import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const RefundPaymentTable = ({ control, watch, setValue }) => {
   const dispatch = useDispatch();
@@ -55,8 +56,16 @@ const RefundPaymentTable = ({ control, watch, setValue }) => {
       section_number = `Order - ${row?.service_order_information?.order_number}`;
     } else if (row?.invoice_information) {
       section_number = `INV - ${row?.invoice_information?.invoice_number}`;
+    } else if (row?.opening_balance_information) {
+      section_number = `${row?.opening_balance_information?.opening_balance_description} - ${row?.opening_balance_information?.opening_balance_id}`;
+    } else if (row?.credit_note_information) {
+      section_number = `CREDIT - ${row?.credit_note_information?.credit_number}`;
+    } else if (row?.transfer_balance_information) {
+      const rValue = row?.transfer_balance_information[0];
+      const pName = `${rValue?.patient_mrn || ''} - ${rValue?.first_name || ''} ${rValue?.middle_name || ''} ${rValue?.family_name || ''}`;
+      section_number = pName;
     }
-    return section_number;
+    return <CustomTableCell value={section_number || row?.section_number || ''} />;
   };
 
   const tableColums = [
@@ -65,6 +74,7 @@ const RefundPaymentTable = ({ control, watch, setValue }) => {
       sortable: false,
       omit: false,
       width: '7rem',
+      cell: (row) => secNo(row) || '',
       selector: (row) => secNo(row) || '',
     },
     {

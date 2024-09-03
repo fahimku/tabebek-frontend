@@ -481,6 +481,11 @@ const BillsPaymentSlice = createSlice({
         state.singlePaymentObj = data?.data;
       }
     },
+    ['billspayment/ViewApprovePayReceipt/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.draftRefundSinglePayment = data?.data;
+      }
+    },
     ['billspayment/PaymentDataFromInvSection/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singlePaymentObj = data?.data;
@@ -582,32 +587,61 @@ export const handleRefundArrs = (arr1, arr2, arr3) => {
 export const handleViewPaymentArrs = (arr1) => {
   const mainArr = [];
   arr1?.forEach((item) => {
-    if (item?.reference_section === 'Credit Note') {
+    if (item?.reference_section === 'Service Order' || item?.reference_section === 'Service Order Amount') {
       mainArr.push({
         id: item?.id,
-        section_number: `REC - ${item?.reference_information?.credit_number}`,
-        section: item?.reference_section,
-        unallocated_amount: item?.reference_information?.outstanding,
+        section_number: `REC - ${item?.connection?.receipt_information?.receipt_number}`,
+        section: `SO - ${item?.connection?.service_order_information?.order_number}`,
+        unallocated_amount: item?.connection?.unallocated_amount,
         allocated_amount: item?.paid_amount || 0,
-        entry_id: item?.reference_information?.id || '',
+        entry_id: item?.reference_id || '',
       });
-    } else if (item?.reference_section === 'Service Order') {
+    } else if (item?.reference_section === 'Credit Note') {
       mainArr.push({
         id: item?.id,
-        section_number: `REC - ${item?.reference_information?.order_number}`,
-        section: item?.reference_section,
-        unallocated_amount: item?.reference_information?.outstanding,
+        section_number: `REC - ${item?.connection?.receipt_information?.receipt_number}`,
+        section: `CREDIT - ${item?.connection?.credit_note_information?.credit_number}`,
+        unallocated_amount: item?.connection?.unallocated_amount,
         allocated_amount: item?.paid_amount || 0,
-        entry_id: item?.reference_information?.id || '',
+        entry_id: item?.reference_id || '',
+      });
+    } else if (item?.reference_section === 'Unallocated Amount') {
+      mainArr.push({
+        id: item?.id,
+        section_number: `REC - ${item?.connection?.receipt_information?.receipt_number || ''}`,
+        section: `${item?.connection?.section || ''}`,
+        unallocated_amount: item?.connection?.unallocated_amount,
+        allocated_amount: item?.paid_amount || 0,
+        entry_id: item?.reference_id || '',
+      });
+    } else if (item?.reference_section === 'Transfer Balance') {
+      const rValue = item?.connection?.transfer_balance_information[0];
+      const pName = `${rValue?.patient_mrn || ''} - ${rValue?.first_name || ''} ${rValue?.middle_name || ''} ${rValue?.family_name || ''}`;
+      mainArr.push({
+        id: item?.id,
+        section_number: `Patient - ${pName}`,
+        section: `${item?.reference_section || ''}`,
+        unallocated_amount: item?.connection?.unallocated_amount,
+        allocated_amount: item?.paid_amount || 0,
+        entry_id: item?.reference_id || '',
+      });
+    } else if (item?.reference_section === 'Opening Balance') {
+      mainArr.push({
+        id: item?.id,
+        section_number: `${item?.reference_section || ''}`,
+        section: `${item?.connection?.opening_balance_information?.opening_balance_description || ''}`,
+        unallocated_amount: item?.connection?.unallocated_amount,
+        allocated_amount: item?.paid_amount || 0,
+        entry_id: item?.reference_id || '',
       });
     } else if (item?.reference_section === 'Receipt') {
       mainArr.push({
         id: item?.id,
-        section_number: `REC - ${item?.reference_information?.receipt_number}`,
-        section: item?.reference_section,
-        unallocated_amount: item?.reference_information?.outstanding,
+        section_number: `REC - ${item?.connection?.receipt_information?.receipt_number || ''}`,
+        section: `REC - ${item?.connection?.reference_information?.receipt_number}`,
+        unallocated_amount: item?.connection?.unallocated_amount,
         allocated_amount: item?.paid_amount || 0,
-        entry_id: item?.reference_information?.id || '',
+        entry_id: item?.reference_id || '',
       });
     }
   });
