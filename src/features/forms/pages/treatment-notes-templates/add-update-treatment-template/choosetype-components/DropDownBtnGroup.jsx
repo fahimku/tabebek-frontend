@@ -9,6 +9,8 @@ import { useDrag, useDrop } from 'react-dnd';
 import update from 'immutability-helper';
 import { v4 as uuidv4 } from 'uuid';
 
+import MoveDownIcon from '@mui/icons-material/MoveDown';
+
 const DropDownBtnGroup = ({ dropDownCards, setDropDownCards, item, index, moveCard }) => {
   const ref = useRef(null);
 
@@ -62,6 +64,7 @@ const DropDownBtnGroup = ({ dropDownCards, setDropDownCards, item, index, moveCa
       id: uuidv4(),
       isAdd: false,
       value: '',
+      subDropDownContent: [],
     };
     setDropDownCards((prevCards = []) => {
       if (isAdd) {
@@ -86,6 +89,50 @@ const DropDownBtnGroup = ({ dropDownCards, setDropDownCards, item, index, moveCa
 
     // setDropDownCards((prevCards) => update(prevCards, { [index]: { $merge: { isAdd: !item?.isAdd } } }));
   };
+  const handleAddRemoveSignSub = (isAdd) => {
+    const radioObjSub = {
+      id: uuidv4(),
+      isAdd: false,
+      value: '',
+      // subDropDownContent: [], // Add a sub-list to each sub-item
+    };
+
+    setDropDownCards((prevCards = []) => {
+      // Ensure the current item exists and has the subDropDownContent array initialized
+      const currentItem = prevCards[index] || {};
+      const currentSubDropDownContent = currentItem.subDropDownContent || [];
+
+      if (isAdd) {
+        // Add the new sub-item to the current item's subDropDownContent
+        return update(prevCards, {
+          [index]: {
+            subDropDownContent: { $set: [...currentSubDropDownContent, radioObjSub] }, // Ensure the array exists, then append
+          },
+        });
+      } else {
+        // Remove the last sub-item from the current item's subDropDownContent if it exists
+        if (currentSubDropDownContent.length > 0) {
+          return update(prevCards, {
+            [index]: {
+              subDropDownContent: { $splice: [[currentSubDropDownContent.length - 1, 1]] }, // Remove sub-item
+            },
+          });
+        }
+        return prevCards; // If no sub-items exist, return the current state without changes
+      }
+    });
+  };
+
+  const handleSubItemChange = (e, parentIndex, subIndex) => {
+    const { value } = e.target;
+    setDropDownCards((prevCards) => {
+      return update(prevCards, {
+        [parentIndex]: {
+          subDropDownContent: { [subIndex]: { $merge: { value } } },
+        },
+      });
+    });
+  };
 
   const handleBoxInputChange = (e) => {
     const { value } = e.target;
@@ -95,7 +142,7 @@ const DropDownBtnGroup = ({ dropDownCards, setDropDownCards, item, index, moveCa
   };
 
   return (
-    <>
+    <Box>
       <Box ref={preview} sx={{ ...checkboxGroupStyle, opacity }} data-handler-id={handlerId}>
         <IconButton ref={drag(drop(ref))} className="dragIcon">
           <DragIndicatorIcon />
@@ -123,6 +170,17 @@ const DropDownBtnGroup = ({ dropDownCards, setDropDownCards, item, index, moveCa
           onChange={(e) => handleBoxInputChange(e)}
         />
         <IconButton
+          sx={{
+            '.MuiSvgIcon-root': {
+              color: (t) => t.palette.primary.main,
+            },
+          }}
+          onClick={() => handleAddRemoveSignSub(true)}
+        >
+          {/* {item?.isAdd ? <RemoveCircleOutlineIcon /> : <AddCircleOutlineIcon />} */}
+          {<MoveDownIcon />}
+        </IconButton>
+        <IconButton
           disabled={dropDownCards?.length === 1}
           sx={{
             '.MuiSvgIcon-root': {
@@ -134,7 +192,31 @@ const DropDownBtnGroup = ({ dropDownCards, setDropDownCards, item, index, moveCa
           {<RemoveCircleOutlineIcon />}
         </IconButton>
       </Box>
-    </>
+      <Box>
+        {item.subDropDownContent?.map((subItem, subIndex) => (
+          <Box marginX={'10%'} width={'80%'} key={subItem.id} sx={{ ...checkboxGroupStyle }}>
+            <IconButton onClick={() => handleAddRemoveSignSub(true)}>{<AddCircleOutlineIcon />}</IconButton>
+            <input
+              type="text"
+              className="secTitleStyle"
+              placeholder="Sub item text..."
+              value={subItem.value}
+              onChange={(e) => handleSubItemChange(e, index, subIndex)} // You can define a function to handle changes for sub-items
+            />
+            <IconButton
+              sx={{
+                '.MuiSvgIcon-root': {
+                  color: 'red',
+                },
+              }}
+              onClick={() => handleAddRemoveSignSub(false)}
+            >
+              {<RemoveCircleOutlineIcon />}
+            </IconButton>
+          </Box>
+        ))}
+      </Box>
+    </Box>
   );
 };
 

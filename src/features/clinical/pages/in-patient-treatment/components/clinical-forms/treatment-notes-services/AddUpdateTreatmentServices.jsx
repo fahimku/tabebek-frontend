@@ -29,8 +29,6 @@ const AddUpdateTreatmentServices = ({
   formState: { errors },
 }) => {
   const dispatch = useDispatch();
-  const { pathname } = useLocation();
-  const { userData } = useSelector((state) => state.AuthSlice);
   const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
 
   //   console.log(SingleAptClinicObj);

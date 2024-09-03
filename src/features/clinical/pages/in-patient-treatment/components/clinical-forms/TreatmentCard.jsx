@@ -115,6 +115,7 @@ const TreatmentCard = ({ singleNote, handleEdit, disabledStatus }) => {
         <CardContent>
           {singleNote?.content?.sections?.slice(0, 1)?.map((item) => {
             const isFound = item?.questionsContent?.some((element) => element?.questionAns);
+            console.log('item?.questionsContent[0]?.questionAns.value', item?.questionsContent[0]?.questionAns.value)
             const showAns =
               item?.questionsContent &&
               item?.questionsContent.length &&
@@ -126,10 +127,14 @@ const TreatmentCard = ({ singleNote, handleEdit, disabledStatus }) => {
                   item?.questionsContent[0]?.questionAns
                   ? 'Yes'
                   : 'No'
-                : item?.questionsContent &&
-                  item?.questionsContent.length &&
-                  item?.questionsContent.length > 0 &&
-                  item?.questionsContent[0]?.questionAns;
+                : item?.questionsContent[0]?.qType === 'Drop Down'
+                  ? item?.questionsContent.length &&
+                    item?.questionsContent.length > 0 &&
+                    `${item?.questionsContent[0]?.questionAns.value} ${item?.questionsContent[0]?.questionAns.subValue && ' - ' + item?.questionsContent[0]?.questionAns.subValue}`
+                  : item?.questionsContent &&
+                    item?.questionsContent.length &&
+                    item?.questionsContent.length > 0 &&
+                    item?.questionsContent[0]?.questionAns;
             return (
               <>
                 {isFound && (
