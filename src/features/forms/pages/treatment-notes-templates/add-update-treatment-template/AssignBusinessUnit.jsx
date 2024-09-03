@@ -1,6 +1,6 @@
-import { Autocomplete, Box, Grid, IconButton, MenuItem, TextField } from '@mui/material';
+import { Autocomplete, Box, Grid, IconButton, MenuItem, TextField, Typography } from '@mui/material';
 import React, { useCallback, useEffect, useState } from 'react';
-import { StyledDataTable, boxWrapper } from 'src/services/shared/sharedStyle';
+import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useDispatch } from 'react-redux';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
@@ -8,23 +8,22 @@ import { useSelector } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';
 import { t } from 'i18next';
-import { SubClassificationBranchWise } from 'src/features/Inventory/pages/services/config/ServicesApi';
-import {
-  AssignPackageToBranch,
-  GetAssignPackageToBranch,
-} from 'src/features/Inventory/pages/packages/config/PackagesApi';
 import { useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { AssignTemplateNotePermisson, GetTreatmentNoteBUApi } from '../config/TreatmentNotesTemplatesApi';
+import {
+  AssignTemplateNotePermisson,
+  DeleteTreatmentNoteBU,
+  GetTreatmentNoteBUApi,
+  TemplateNotePermisson,
+} from '../config/TreatmentNotesTemplatesApi';
 import DataTable from 'react-data-table-component';
 import { BranchSpeciality, BranchSpecialityUser } from 'src/features/clinical/config/ClinicalApi';
 import MultiSelectDropDown from 'src/components/ui/MuiMultiSelect';
 import MuiSelect from 'src/components/form/MuiSelect';
 import { handleBsPermissions, handleBsPermissionsSubTbl } from '../config/TreatmentNotesTemplatesSlice';
-import { Dialpad } from '@mui/icons-material';
-import { displayName } from 'react-quill';
+import MuiModal from 'src/components/ui/MuiModal';
 
-const BranchSelect = ({ row, index, branchList, handleData, data }) => {
+const BranchSelect = ({ row, index, branchList, data }) => {
   const [search, setSearch] = useState('');
   const [newList, setNewList] = useState([]);
   const dispatch = useDispatch();
@@ -79,11 +78,64 @@ const AssignBusinessUnit = () => {
   const { id } = useParams();
   const { businessUnitPermissions: data } = useSelector((state) => state.TreatmentNotesTemplatesSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
-
-  const [, setData] = useState([]);
   const [branchList, setBranchList] = useState([]);
 
+  const [openDelete, setOpenDelete] = useState(false);
+  const [isConfirm, setIsConfirm] = useState(false);
+  const [deleteRow, setDeleteRow] = useState('');
+
+  const [openDeleteSub, setOpenDeleteSub] = useState(false);
+  const [isConfirmSub, setIsConfirmSub] = useState(false);
+  const [deleteRowSub, setDeleteRowSub] = useState('');
+
   useEffect(() => {
+    if (isConfirm) {
+      const body = {
+        business_unit_id: deleteRow?.business_unit_information?.id || '',
+        speciality_id: '',
+        template_note_id: id || '',
+      };
+      dispatch(DeleteTreatmentNoteBU(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data.success) {
+            dispatch(handleBsPermissions({ check: 'remove', index: deleteRow.index }));
+            setIsConfirm(false);
+            setOpenDelete(false);
+            setDeleteRow('');
+          }
+        });
+    }
+  }, [isConfirm]);
+  useEffect(() => {
+    if (isConfirmSub) {
+      const body = {
+        business_unit_id: deleteRowSub.selectedItem.business_unit_information.id || '',
+        speciality_id: deleteRowSub?.speciality_id?.id || '',
+        template_note_id: id || '',
+      };
+      dispatch(DeleteTreatmentNoteBU(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data.success) {
+            dispatch(
+              handleBsPermissionsSubTbl({
+                check: 'remove',
+                mainItem: deleteRowSub.selectedItem,
+                index: deleteRowSub.index,
+              })
+            );
+            setIsConfirmSub(false);
+            setOpenDeleteSub(false);
+            setDeleteRowSub('');
+          }
+        });
+    }
+  }, [isConfirmSub]);
+
+  useEffect(() => {
+    dispatch(TemplateNotePermisson(id));
+
     dispatch(GetTreatmentNoteBUApi(userData?.id))
       .unwrap()
       .then(({ data }) => {
@@ -93,23 +145,13 @@ const AssignBusinessUnit = () => {
       });
   }, []);
 
-  // const handleData = useCallback(
-  //   (payload) => {
-  //     const arr = [...data];
-  //     switch (payload?.check) {
-  //       case 'bu':
-  //         arr[payload?.index].business_unit_information = payload?.newValue;
-  //         break;
-  //       default:
-  //       // code block
-  //     }
-  //     setData(arr);
-  //   },
-  //   [data]
-  // );
-
-  const handleDeleteRow = (index) => {
-    dispatch(handleBsPermissions({ check: 'remove', index }));
+  const handleDeleteRow = (row, index) => {
+    if (row.id) {
+      setDeleteRow({ ...row, index });
+      setOpenDelete(true);
+    } else {
+      dispatch(handleBsPermissions({ check: 'remove', index }));
+    }
   };
 
   const tableColums = [
@@ -144,8 +186,8 @@ const AssignBusinessUnit = () => {
 
     {
       name: 'Action',
-      cell: (_, index) => (
-        <IconButton onClick={() => handleDeleteRow(index)}>
+      cell: (row, index) => (
+        <IconButton disabled={data.length === 1} onClick={() => handleDeleteRow(row, index)}>
           <DeleteIcon />
         </IconButton>
       ),
@@ -156,49 +198,12 @@ const AssignBusinessUnit = () => {
 
   const handleAddMore = () => {
     var lastObj = data[data?.length - 1];
-    if (lastObj?.business_unit_information?.id) {
+
+    if (!data || lastObj?.business_unit_information?.id) {
       dispatch(handleBsPermissions({ check: 'add' }));
-      // setData([
-      //   ...data,
-      //   {
-      //     business_unit_information: null,
-      //     status: 'Active',
-      //     speciality: [
-      //       {
-      //         speciality_id: null,
-      //         doctor_id: [],
-      //         docList: [],
-      //         spList: [],
-      //       },
-      //     ],
-      //   },
-      // ]);
     } else {
       toast.warn('Please fill previous data first.');
     }
-
-    // else {
-    //   if (data?.length === 0) {
-    //     setData([
-    //       ...data,
-    //       {
-    //         business_unit_information: null,
-    //         status: 'Active',
-
-    //         speciality: [
-    //           {
-    //             speciality_id: null,
-    //             doctor_id: [],
-    //             docList: [],
-    //             spList: [],
-    //           },
-    //         ],
-    //       },
-    //     ]);
-    //   } else {
-    //     toast.warn('Please fill previous data first.');
-    //   }
-    // }
   };
 
   const handleSave = () => {
@@ -209,8 +214,6 @@ const AssignBusinessUnit = () => {
     if (lastObj?.business_unit_information?.id) {
       // Create an array to store the processed business units
       const arr = data.map((i) => {
-        console.log('Processing Speciality Array:', i.speciality);
-
         // Return the formatted object for each business unit
         return {
           business_unit_id: i?.business_unit_information?.id,
@@ -225,14 +228,13 @@ const AssignBusinessUnit = () => {
                   // Filter the doctor IDs and include only those after the first one
                   const docIds =
                     val.doctor_id && val.doctor_id.length > 0
-                      ? val.doctor_id
-                          .filter((_, idx) => idx > 1) // Keep doctors only if their index is greater than 1
-                          .map((doc) => doc.id) // Map to include only doctor IDs
+                      ? // ? val.doctor_id.filter((_, idx) => idx > 1).map((doc) => doc.id)
+                        val?.doctor_id.map((doc) => doc.id)
                       : [];
 
                   return {
-                    speciality_id: val.speciality_id?.id, // Use the speciality_id property if it exists
-                    doctor_id: docIds.toString(), // Convert the array of IDs to a comma-separated string
+                    speciality_id: val.speciality_id?.id,
+                    doctor_id: docIds.toString(),
                   };
                 })
               : [],
@@ -245,22 +247,15 @@ const AssignBusinessUnit = () => {
         business_units: arr,
       };
 
-      // Dispatch the API call with the prepared body
       dispatch(AssignTemplateNotePermisson(body));
     } else {
-      // Show a warning if the data is incomplete
       toast.warn('Please fill data first.');
     }
   };
 
-  const InnerTable = ({ selectedItem }) => {
+  const InnerTable = ({ selectedItem, setIsConfirmSub, setDeleteRowSub, setOpenDeleteSub }) => {
     const bId = selectedItem?.business_unit_information?.id;
 
-    // data.map((val, i) => {
-    //   if (bId === val?.business_unit_information?.id) {
-    //     mainIdx = i;
-    //   }
-    // });
     const handleAddSpDoc = () => {
       var lastObj = selectedItem.speciality[selectedItem.speciality.length - 1];
 
@@ -284,8 +279,11 @@ const AssignBusinessUnit = () => {
             options={row?.spList || []}
             size="small"
             disableClearable
-            getOptionLabel={(option) => option?.speciality_name || ''}
+            getOptionLabel={(option) => option?.speciality_name || option?.name || ''}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            getOptionDisabled={(option) => {
+              return selectedItem.speciality.some((value) => value?.speciality_id?.id === option.id);
+            }}
             value={row.speciality_id || ''}
             onOpen={() => {
               if (row?.spList.length == 0) {
@@ -314,18 +312,6 @@ const AssignBusinessUnit = () => {
           <MultiSelectDropDown
             label={t('')}
             options={row.docList || []}
-            // options={
-            //   [
-            //     {
-            //       id: 279945,
-            //       name: 'DR Zaid',
-            //     },
-            //     {
-            //       id: 21491,
-            //       name: 'Dr. Test',
-            //     },
-            //   ] || []
-            // }
             selected={row.doctor_id || ''}
             setSelected={(value) => {
               dispatch(handleBsPermissionsSubTbl({ check: 'doctor_id', mainItem: selectedItem, index, value }));
@@ -338,11 +324,17 @@ const AssignBusinessUnit = () => {
         name: 'Action',
         width: '20%',
 
-        cell: (_, index) => (
+        cell: (row, index) => (
           <IconButton
             disabled={selectedItem?.speciality.length === 1}
             onClick={() => {
-              dispatch(handleBsPermissionsSubTbl({ check: 'remove', mainItem: selectedItem, index }));
+              console.log('row', row);
+              if (row.id) {
+                setDeleteRowSub({ ...row, selectedItem, index });
+                setOpenDeleteSub(true);
+              } else {
+                dispatch(handleBsPermissionsSubTbl({ check: 'remove', mainItem: selectedItem, index }));
+              }
             }}
           >
             <DeleteIcon />
@@ -352,23 +344,6 @@ const AssignBusinessUnit = () => {
         button: true,
       },
     ];
-
-    // const handleDoctor = (newValue) => {
-    //   const body = {
-    //     speciality_id: newValue?.id || '',
-    //     business_unit_id: bId || '',
-    //   };
-    //   dispatch(BranchSpecialityUser(body))
-    //     .unwrap()
-    //     .then(({ data }) => {
-    //       if (data?.success) {
-    //         console.log('data?.data', data?.data);
-    //         // setDocList(data?.data && data?.data.length > 0 && data?.data.filter((doc) => doc.id !== userData.id));
-    //         setDocList(data?.data);
-    //         console.log('; docList ;', docList);
-    //       }
-    //     });
-    // };
 
     const handleDoctor = (newValue, index) => {
       const body = {
@@ -433,62 +408,67 @@ const AssignBusinessUnit = () => {
     );
   };
 
-  const ExpandedComponent = useCallback(({ data }) => <InnerTable selectedItem={data} />, [data]);
+  const ExpandedComponent = useCallback(
+    ({ data }) => <InnerTable selectedItem={data} {...{ setIsConfirmSub, setDeleteRowSub, setOpenDeleteSub }} />,
+    [data]
+  );
 
   return (
-    <Grid container spacing={2}>
-      <Grid item xs={12}>
-        <Box sx={inputStyle}>
-          <StyledDataTable
-            title=""
-            columns={tableColums}
-            data={data}
-            direction="auto"
-            responsive
-            subHeaderAlign="right"
-            subHeaderWrap
-            fixedHeader
-            highlightOnHover
-            pointerOnHover
-            expandableRows
-            expandableRowDisabled={(row) => !row?.business_unit_information}
-            expandableRowsComponent={ExpandedComponent}
+    <>
+      <Grid container spacing={2}>
+        <Grid item xs={12}>
+          <Box sx={inputStyle}>
+            <StyledDataTable
+              title=""
+              columns={tableColums}
+              data={data}
+              direction="auto"
+              responsive
+              subHeaderAlign="right"
+              subHeaderWrap
+              fixedHeader
+              highlightOnHover
+              pointerOnHover
+              expandableRows
+              expandableRowDisabled={(row) => !row?.business_unit_information}
+              expandableRowsComponent={ExpandedComponent}
+            />
+          </Box>
+        </Grid>
+        <Grid item xs={12}>
+          <MuiSubmitBtn
+            variant="text"
+            textSize="1rem"
+            marginLeft="0px"
+            width="8rem"
+            type="button"
+            startIcon={<AddIcon />}
+            text={t('Add More')}
+            onClick={() => handleAddMore()}
           />
-        </Box>
+        </Grid>
+        <Grid item xs={12} textAlign="right">
+          <MuiSubmitBtn
+            variant="contained"
+            textSize="1rem"
+            marginLeft="0px"
+            type="button"
+            text={t('Save')}
+            onClick={() => handleSave()}
+          />
+        </Grid>
       </Grid>
-      <Grid item xs={12}>
-        <MuiSubmitBtn
-          variant="text"
-          textSize="1rem"
-          marginLeft="0px"
-          width="8rem"
-          type="button"
-          startIcon={<AddIcon />}
-          text={t('Add More')}
-          onClick={() => handleAddMore()}
-        />
-      </Grid>
-      <Grid item xs={12} textAlign="right">
-        {/* <MuiSubmitBtn
-              variant="contained"
-              textSize="1rem"
-              marginLeft="0px"
-              width="8rem"
-              type="button"
-              startIcon={<AddIcon />}
-              text={t('Refresh')}
-              onClick={() => handleAddMore()}
-            /> */}
-        <MuiSubmitBtn
-          variant="contained"
-          textSize="1rem"
-          marginLeft="0px"
-          type="button"
-          text={t('Save')}
-          onClick={() => handleSave()}
-        />
-      </Grid>
-    </Grid>
+      {openDelete && (
+        <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+          <Typography align="center">{t('delete_confirmation_msg')}</Typography>
+        </MuiModal>
+      )}
+      {openDeleteSub && (
+        <MuiModal size="xs" open={openDeleteSub} close={() => setOpenDeleteSub(false)} isdelete={setIsConfirmSub}>
+          <Typography align="center">{t('delete_confirmation_msg')}</Typography>
+        </MuiModal>
+      )}
+    </>
   );
 };
 

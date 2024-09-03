@@ -109,6 +109,26 @@ export const GetTreatmentNoteBUApi = createAsyncThunk(
       .then((response) => response)
       .catch((error) => error.response)
 );
+export const TemplateNotePermisson = createAsyncThunk(
+  'treatmentNotesTemplates/TemplateNotePermisson',
+  async (id) =>
+    await AsyncInstance.post(`template-note-permisson/${id}`)
+
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const DeleteTreatmentNoteBU = createAsyncThunk('treatmentNotesTemplates/DeleteTreatmentNoteBU', async (body) => {
+  let result = await AsyncInstance.post(`delete-template-note-permisson`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
 
 export const MultiBranchSpDoc = createAsyncThunk('treatmentNotesTemplates/MultiBranchSpDoc', async (body) => {
   let result = await AsyncInstance.post(`multi-branch-speciality-doctor`, body)
@@ -121,20 +141,25 @@ export const MultiBranchSpDoc = createAsyncThunk('treatmentNotesTemplates/MultiB
 
   return result;
 });
-export const AssignTemplateNotePermisson = createAsyncThunk('treatmentNotesTemplates/AssignTemplateNotePermisson', async (body) => {
-  let result = await AsyncInstance.post(`/assign-template-note-permisson`, body)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
 
-  return result;
-});
+export const AssignTemplateNotePermisson = createAsyncThunk(
+  'treatmentNotesTemplates/AssignTemplateNotePermisson',
+  async (body) => {
+    let result = await AsyncInstance.post(`/assign-template-note-permisson`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+);
 
 export const TempNotePermission = createAsyncThunk('treatmentNotesTemplates/TempNotePermission', async (body) => {
-  let result = await apiInstance.post(`template-note-permisson/${body.id}`, body.pObj)
+  let result = await apiInstance
+    .post(`template-note-permisson/${body.id}`, body.pObj)
     .then((response) => {
       return response;
     })
