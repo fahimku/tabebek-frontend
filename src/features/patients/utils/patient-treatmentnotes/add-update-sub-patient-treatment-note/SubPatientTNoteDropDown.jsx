@@ -15,7 +15,7 @@ const SubPatientTNoteDropDown = ({ index, questionCard, setQuestionCards }) => {
     <Grid container spacing={2}>
       <Grid
         item
-        xs={questionCard?.questionAns && questionCard?.questionAns.subDropDownContent.length > 0 ? 6 : 12}
+        xs={questionCard?.questionAns && questionCard?.questionAns?.subDropDownContent?.length > 0 ? 6 : 12}
         mb={2}
       >
         <Autocomplete

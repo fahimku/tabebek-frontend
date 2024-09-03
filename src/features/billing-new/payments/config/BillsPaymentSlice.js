@@ -101,19 +101,25 @@ const BillsPaymentSlice = createSlice({
         var allowAmt = 0;
         var unallowAmt = 0;
         var diff = 0;
+
         if (arr?.length > 0) {
           arr?.map((item) => {
-            var y = parseFloat(item?.pending_amount);
-            if (totalRecvAmt >= y) {
-              item.paid_amount = y;
-              allowAmt += y;
-              unallowAmt = totalRecvAmt - y;
-              totalRecvAmt = totalRecvAmt - y;
+            var isChecked = payload?.selectedRows.includes(item?.id);
+            if (isChecked) {
+              var y = parseFloat(item?.pending_amount);
+              if (totalRecvAmt >= y) {
+                item.paid_amount = y;
+                allowAmt += y;
+                unallowAmt = totalRecvAmt - y;
+                totalRecvAmt = totalRecvAmt - y;
+              } else {
+                item.paid_amount = totalRecvAmt;
+                allowAmt += totalRecvAmt;
+                unallowAmt = 0;
+                totalRecvAmt = 0;
+              }
             } else {
-              item.paid_amount = totalRecvAmt;
-              allowAmt += totalRecvAmt;
-              unallowAmt = 0;
-              totalRecvAmt = 0;
+              item.paid_amount = 0;
             }
           });
           state.paymentFooterCalc = {

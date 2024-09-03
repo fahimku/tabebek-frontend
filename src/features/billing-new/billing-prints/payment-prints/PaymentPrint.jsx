@@ -130,7 +130,7 @@ export default function PaymentPrint({ invoice, printedName = '' }) {
           );
         })}
 
-        {(invoice?.type === 'Receipt' || invoice?.type === 'Invoice') && invoice?.receipt_invoice?.length > 0 && (
+        {(invoice?.type === 'Receive' || invoice?.type === 'Invoice') && invoice?.receipt_invoice?.length > 0 && (
           <SimplePaymentPrintTable invoice={invoice} />
         )}
         

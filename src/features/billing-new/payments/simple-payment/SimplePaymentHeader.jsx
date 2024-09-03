@@ -1,7 +1,6 @@
 import { Box, IconButton, MenuItem } from '@mui/material';
 import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import DropDown from 'src/components/ui/DropDown';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
@@ -9,14 +8,6 @@ import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import SimplePaymentCancelModal from './SimplePaymentCancelModal';
 import PaymentPrint from '../../billing-prints/payment-prints/PaymentPrint';
 import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
-import {
-  GetAdvancePayments,
-  GetDraftRefundPayment,
-  GetSingleSimplePayment,
-  ViewDraftInvPayment,
-  ViewPayment,
-} from '../config/BillsPaymentApi';
-import { handleAdvancePayment } from '../config/BillsPaymentSlice';
 import PrintComponent from 'src/components/ui/PrintComponent';
 
 const SimplePaymentHeader = ({ watch }) => {
@@ -41,7 +32,6 @@ const SimplePaymentHeader = ({ watch }) => {
   const [openPrint, setOpenPrint] = useState(false);
 
   const handleOpenPreview = () => {
-    // if (singlePaymentObj?.receipt_status === 'Draft') {
     if (state?.type === 'Receive' || state?.type === 'Invoice') {
       // section === 'Receive' and  type === 'Receipt' ||  type === 'Invoice'
       setPrintAbleInvoice({
@@ -63,18 +53,6 @@ const SimplePaymentHeader = ({ watch }) => {
         setOpenPrint(true);
       }, 500);
     }
-    // } else {
-    //   dispatch(ViewPayment(id))
-    //     .unwrap()
-    //     .then(({ data }) => {
-    //       if (data?.success) {
-    //         setPrintAbleInvoice(data?.data);
-    //         // setTimeout(() => {
-    //         //   setOpenPrint(true);
-    //         // }, 500);
-    //       }
-    //     });
-    // }
   };
 
   const handleMenu = (event) => {

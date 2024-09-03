@@ -338,6 +338,7 @@ const AddUpdateSimplePayment = () => {
             invArr.push({
               ...i,
               paid_amount: i?.total_paid_amount,
+              invoice_number: `INV - ${i?.invoice_number}`,
             });
           });
 

@@ -23,6 +23,7 @@ const SimplePaymentTable = ({ control, watch, setValue }) => {
   const [actionId, setActionId] = useState('');
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
+  const [selectedRows, setSelectedRows] = useState([]);
 
   const handleAllocatedAmt = (newValue, row, index) => {
     dispatch(handleSOPaymentStatus(true));
@@ -73,15 +74,6 @@ const SimplePaymentTable = ({ control, watch, setValue }) => {
       width: '7rem',
       selector: (row) => `${row?.invoice_number}` || '-',
     },
-    // {
-    //   name: 'Name',
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) =>
-    //     `${row?.patient_information?.patient_mrn || ''} ${row?.patient_information?.first_name || ''} ${
-    //       row?.patient_information?.family_name || ''
-    //     }` || '-',
-    // },
     {
       name: 'Grand Total',
       sortable: false,
@@ -165,9 +157,18 @@ const SimplePaymentTable = ({ control, watch, setValue }) => {
       handlePaymentInv({
         check: 'paymentInvCalc',
         receiptAmt: newValue || 0,
+        selectedRows,
       })
     );
   };
+
+  const handleRowSelected = React.useCallback(
+    (state) => {
+      const selectedRowIds = state.selectedRows.map((row) => row.id);
+      setSelectedRows(selectedRowIds);
+    },
+    [selectedRows, setSelectedRows]
+  );
 
   return (
     <>
@@ -195,6 +196,10 @@ const SimplePaymentTable = ({ control, watch, setValue }) => {
             subHeaderWrap
             fixedHeader
             pointerOnHover
+            selectableRows
+            onSelectedRowsChange={handleRowSelected}
+            // selectableRowDisabled={isSelectedRows}
+            // clearSelectedRows={toggledClearRows}
           />
         </Box>
       </Grid>
