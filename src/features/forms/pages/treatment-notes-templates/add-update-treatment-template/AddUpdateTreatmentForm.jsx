@@ -148,8 +148,12 @@ const AddUpdateTreatmentForm = () => {
       dispatch(ViewSingleTreatmentNote(id))
         .unwrap()
         .then(({ data: { data } }) => {
-          console.log(JSON.parse(data?.content));
-          setSectionContent(JSON.parse(data?.content));
+          // console.log(data?.content);
+          if (data?.content) {
+            setSectionContent(JSON.parse(data?.content));
+          } else {
+            setSectionContent([]);
+          }
 
           setValue('template_code', data?.template_code);
           setValue('template_ver', data?.version_code);
