@@ -2,8 +2,7 @@ import React from 'react';
 import { useState, useCallback } from 'react';
 import update from 'immutability-helper';
 import { Grid, MenuItem } from '@mui/material';
-import { HeadTitle } from 'src/services/shared/sharedStyle';
-import GoBack from 'src/components/ui/GoBack';
+
 import MuiTextField from 'src/components/form/MuiTextField';
 import { t } from 'i18next';
 import SectionAccordion from './section-part/SectionAccordion';
@@ -263,7 +262,6 @@ const AddUpdateTreatmentForm = () => {
         .then(({ data }) => {
           if (data?.success) {
             // navigate(`/forms/update-treatement-note/${id}`, { replace: true });
-            
           }
         });
     }
@@ -290,12 +288,6 @@ const AddUpdateTreatmentForm = () => {
         marginBottom="2rem"
         onSubmit={handleSubmit((data) => handleSubmitForm(data))}
       >
-        <Grid item xs={12}>
-          <HeadTitle>
-            <GoBack to="/forms/treatment-note-templates" />
-            {!id ? 'New treatment note template' : 'Update treatment note template'}
-          </HeadTitle>
-        </Grid>
         <Grid item xs={12} md={4}>
           <MuiTextField
             name="template_ver"

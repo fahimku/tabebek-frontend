@@ -726,5 +726,7 @@
   "attach_diagnosis": "want to attach diagnosis?",
   "attach_service": "Want to attach services?",
   "attach_body_charts": "Want to attach body charts?",
-  "assign_business_units": "Assign Business Units"
+  "assign_business_units": "Assign Business Units",
+  "new_treatment_note": "New Treatment Note Template",
+  "update_treatment_note": "Update treatment Note Template"
 }

@@ -69,18 +69,33 @@ const TreatmentNotesTemplatesSlice = createSlice({
 
       if (check === 'add') {
         // Add a new permission object
-        state.businessUnitPermissions.push({
-          business_unit_information: null,
-          status: 'Active',
-          speciality: [
-            {
-              speciality_id: null,
-              doctor_id: [],
-              docList: [],
-              spList: [],
-            },
-          ],
-        });
+        state.businessUnitPermissions.length
+          ? state.businessUnitPermissions.push({
+              business_unit_information: null,
+              status: 'Active',
+              speciality: [
+                {
+                  speciality_id: null,
+                  doctor_id: [],
+                  docList: [],
+                  spList: [],
+                },
+              ],
+            })
+          : (state.businessUnitPermissions = [
+              {
+                business_unit_information: null,
+                status: 'Active',
+                speciality: [
+                  {
+                    speciality_id: null,
+                    doctor_id: [],
+                    docList: [],
+                    spList: [],
+                  },
+                ],
+              },
+            ]);
       } else if (check === 'remove') {
         // Remove the element at the specified index
         if (index >= 0 && index < state.businessUnitPermissions.length) {
@@ -372,6 +387,11 @@ const TreatmentNotesTemplatesSlice = createSlice({
         toast.success(data?.message);
       }
     },
+    ['treatmentNotesTemplates/DeleteTreatmentNoteBU/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
     ['treatmentNotesTemplates/GetTreatmentNoteBUApi/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.buNotesList = data?.data;
@@ -380,6 +400,30 @@ const TreatmentNotesTemplatesSlice = createSlice({
     ['treatmentNotesTemplates/TempNotePermissionView/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.tempNotePermissionObj = data?.data;
+      }
+    },
+    ['treatmentNotesTemplates/TemplateNotePermisson/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        const newArr =
+          data?.data &&
+          data?.data.length > 0 &&
+          data?.data?.map((value) => {
+            return {
+              id: value?.id || '',
+              business_unit_information: value?.business_unit_information || null,
+              status: value?.status ? 'Active' : ' InActive',
+              speciality: value?.speciality.map((item) => {
+                return {
+                  id: item.id || '',
+                  speciality_id: item?.speciality_information || null,
+                  doctor_id: item?.practitioner || [],
+                  docList: item?.practitioner || [],
+                  spList: [],
+                };
+              }),
+            };
+          });
+        state.businessUnitPermissions = newArr;
       }
     },
   },
