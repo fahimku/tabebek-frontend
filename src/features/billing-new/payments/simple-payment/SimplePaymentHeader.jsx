@@ -8,66 +8,50 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import SimplePaymentCancelModal from './SimplePaymentCancelModal';
 import PaymentPrint from '../../billing-prints/payment-prints/PaymentPrint';
+import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
 import {
+  GetAdvancePayments,
   GetDraftRefundPayment,
   GetSingleSimplePayment,
   ViewDraftInvPayment,
   ViewPayment,
 } from '../config/BillsPaymentApi';
+import { handleAdvancePayment } from '../config/BillsPaymentSlice';
+import PrintComponent from 'src/components/ui/PrintComponent';
 
 const SimplePaymentHeader = ({ watch }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
   const { state } = useLocation();
-  const { singlePaymentObj } = useSelector((state) => state?.BillsPaymentSlice);
+  const { singlePaymentObj, paymentPendingInvoiceList, paymentFooterCalc } = useSelector(
+    (state) => state?.BillsPaymentSlice
+  );
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { billing_print_payment, billing_print_advance_payment } = roleHasPermissionList;
   const amendTo = singlePaymentObj?.ahmed_to_information || null;
 
+  console.log({ singlePaymentObj });
+
   const [printAbleInvoice, setPrintAbleInvoice] = useState({});
   const [menu, setMenu] = useState(null);
+  const [openPrint, setOpenPrint] = useState(false);
 
   const handleOpenPreview = () => {
-    if (singlePaymentObj?.receipt_status === 'Draft') {
-      if (singlePaymentObj?.section === 'Receive') {
-        dispatch(GetSingleSimplePayment(id))
-          .unwrap()
-          .then(({ data }) => {
-            if (data?.success) {
-              setPrintAbleInvoice(data?.data);
-              // setTimeout(() => {
-              //   setOpenPrint(true);
-              // }, 500);
-            }
-          });
-      }
-      if (singlePaymentObj?.section === 'Pay') {
-        dispatch(GetDraftRefundPayment(id))
-          .unwrap()
-          .then(({ data }) => {
-            if (data?.success) {
-              setPrintAbleInvoice(data?.data);
-              // setTimeout(() => {
-              //   setOpenPrint(true);
-              // }, 500);
-            }
-          });
-      }
-      if (singlePaymentObj?.section === 'Invoice') {
-        dispatch(ViewDraftInvPayment(id))
-          .unwrap()
-          .then(({ data }) => {
-            if (data?.success) {
-              setPrintAbleInvoice(data?.data);
-              // setTimeout(() => {
-              //   setOpenPrint(true);
-              // }, 500);
-            }
-          });
-      }
-    } else {
-      dispatch(ViewPayment(id))
+    // if (singlePaymentObj?.receipt_status === 'Draft') {
+    // if (singlePaymentObj?.section === 'Receive') {
+    // section === 'Receive' and  type === 'Receipt' ||  type === 'Invoice'
+      setPrintAbleInvoice({
+        ...singlePaymentObj,
+        receipt_invoice: paymentPendingInvoiceList,
+        paymentFooterCalc,
+      });
+      setTimeout(() => {
+        setOpenPrint(true);
+      }, 500);
+    // }
+    if (singlePaymentObj?.section === 'Pay') {
+      dispatch(GetDraftRefundPayment(id))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
@@ -78,6 +62,18 @@ const SimplePaymentHeader = ({ watch }) => {
           }
         });
     }
+    // } else {
+    //   dispatch(ViewPayment(id))
+    //     .unwrap()
+    //     .then(({ data }) => {
+    //       if (data?.success) {
+    //         setPrintAbleInvoice(data?.data);
+    //         // setTimeout(() => {
+    //         //   setOpenPrint(true);
+    //         // }, 500);
+    //       }
+    //     });
+    // }
   };
 
   const handleMenu = (event) => {
@@ -112,9 +108,16 @@ const SimplePaymentHeader = ({ watch }) => {
         }}
       >
         <PermissionsGate access={printPermission}>
-          <InvoiceToolbar handleOpen={() => handleOpenPreview()}>
-            <PaymentPrint invoice={printAbleInvoice} printedName={userData?.name} />
-          </InvoiceToolbar>
+          <IconButton
+            onClick={handleOpenPreview}
+            sx={{
+              ':hover': {
+                color: (t) => t.palette.primary.main,
+              },
+            }}
+          >
+            <LocalPrintshopTwoToneIcon />
+          </IconButton>
         </PermissionsGate>
 
         <PermissionsGate access={isCancelRct || isAmendRct}>
@@ -130,6 +133,15 @@ const SimplePaymentHeader = ({ watch }) => {
           </DropDown>
         )}
       </Box>
+      {openPrint && (
+        <PrintComponent
+          text={''}
+          onPrintOpen={() => {
+            setOpenPrint(false);
+          }}
+          child={<PaymentPrint invoice={printAbleInvoice} printedName={userData?.name} />}
+        />
+      )}
     </>
   );
 };

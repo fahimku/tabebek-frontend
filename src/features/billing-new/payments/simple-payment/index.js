@@ -595,14 +595,15 @@ const AddUpdateSimplePayment = () => {
   };
 
   useEffect(() => {
+    console.log({ state });
     if (fetchRef.current) return;
     fetchRef.current = true;
     if (state?.isAmend && state?.type === 'Receive') GetDataTypeReceive(state?.id);
     console.log({ state });
     if (state?.status === 'Draft') {
-      if (state?.type === 'Receive') GetDataTypeReceive(id);
-      if (state?.type === 'Pay') GetDataTypePay(id);
-      if (state?.type === 'Invoice') InvDraftViewPayment(id);
+      if (state?.type === 'Receive' && state?.section === 'Receipt') GetDataTypeReceive(id);
+      if (state?.type === 'Pay' && state?.section === 'Pay') GetDataTypePay(id);
+      if (state?.type === 'Receive' && state?.section === 'Invoice') InvDraftViewPayment(id);
     } else if (state?.status === 'Approve') {
       if (state?.type === 'Receive') handleViewReceive(id);
       else handleViewPay(id);
@@ -1001,6 +1002,7 @@ const AddUpdateSimplePayment = () => {
             paid_amount: item?.allocated_amount,
             section: item?.section,
             entry_id: item?.entry_id,
+            branch_receipt_id: item?.branch_receipt_id,
           });
         }
       });
@@ -1073,7 +1075,7 @@ const AddUpdateSimplePayment = () => {
 
   const handlePaymentSubmit = (type) => {
     if (watch('payment_type') === 'Receive') {
-      if (state?.invId) {
+      if (state?.section === 'Invoice' || state?.invId) {
         handleInvPaymentSubmit(type);
       } else {
         handleSimplePayment(type);
@@ -1116,7 +1118,7 @@ const AddUpdateSimplePayment = () => {
           <Grid item xs={12} md={6}>
             <PaymentFromTo watch={watch} control={control} setValue={setValue} />
           </Grid>
-          {state?.invId && (
+          {(state?.invId || state?.section === 'Invoice') && (
             <Grid item xs={12}>
               <SettleAdvance control={control} watch={watch} setValue={setValue} viewOnly={viewOnly} />
             </Grid>

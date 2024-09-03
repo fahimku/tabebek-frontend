@@ -41,6 +41,7 @@ const ReceiptTable = ({ tableData, loading, totalRows, fetchList, handlePerRowsC
           state: {
             type: row?.type,
             status: 'Draft',
+            section: row?.section,
           },
         });
       }

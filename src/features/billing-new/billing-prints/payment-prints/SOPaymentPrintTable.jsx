@@ -12,7 +12,6 @@ const SOPaymentPrintTable = ({ invoice }) => {
   if (invoice?.connection?.length > 0) {
     allocatedTotal = invoice?.connection?.reduce((a, o) => a + parseFloat(o?.pay_amount || 0), 0);
     unAllocatedTotal = parseFloat(invoice?.receipt_amount || 0) - allocatedTotal;
-    console.log('123');
   } else {
     SOArr?.map((i) => {
       if (invoice?.receipt_amount > i?.pending_amount) {

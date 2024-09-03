@@ -12,12 +12,11 @@ import moment from 'moment';
 export default function PaymentPrint({ invoice, printedName = '' }) {
   var SOArr =
     invoice?.service_order && invoice?.receipt_status === 'Draft' ? [invoice?.service_order] : invoice?.service_order;
-  var invArr =
-    invoice?.receipt_invoice && invoice?.receipt_status === 'Draft' && invoice?.section === 'Invoice'
-      ? [invoice?.receipt_invoice]
-      : invoice?.receipt_invoice;
+  // var invArr =
+  //   invoice?.receipt_invoice && invoice?.receipt_status === 'Draft' && invoice?.section === 'Invoice'
+  //     ? [invoice?.receipt_invoice]
+  //     : invoice?.receipt_invoice;
   // console.log({ invoice });
-  console.log(SOArr);
 
   const paymentType = invoice?.receipt_status === 'Approved' ? 'Payment' : 'Draft';
 
@@ -131,7 +130,7 @@ export default function PaymentPrint({ invoice, printedName = '' }) {
           );
         })}
 
-        {!invoice?.create_advance_receipt && invArr?.length > 0 && <SimplePaymentPrintTable invoice={invoice} />}
+        {!invoice?.create_advance_receipt && invoice?.receipt_invoice?.length > 0 && <SimplePaymentPrintTable invoice={invoice} />}
         {invoice?.create_advance_receipt && invoice?.advance_service?.length > 0 && (
           <AdvancePaymentPrintTable invoice={invoice} />
         )}
