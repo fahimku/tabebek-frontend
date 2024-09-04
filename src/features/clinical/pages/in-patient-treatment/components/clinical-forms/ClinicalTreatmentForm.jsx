@@ -150,8 +150,8 @@ const ClinicalTreatmentForm = ({
       dispatch(GetSingleTreatmentNote(newValue?.id))
         .unwrap()
         .then(({ data: { data } }) => {
-          setSelectedTemplate(data?.content);
-          // setSelectedTemplate(JSON.parse(data?.content));
+          // setSelectedTemplate(data?.content);
+          setSelectedTemplate(JSON.parse(data?.content));
 
           // setSelectedTemplate(data?.content);
           setMainObject(data);
