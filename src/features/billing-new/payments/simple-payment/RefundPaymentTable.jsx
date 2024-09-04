@@ -1,9 +1,8 @@
 import { Box, Checkbox, Grid } from '@mui/material';
 import { t } from 'i18next';
-import React, { useCallback } from 'react';
-import { useDispatch } from 'react-redux';
+import React, { useCallback, useEffect, useMemo } from 'react';
+import { shallowEqual, useDispatch } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
-import { calcWrapper } from 'src/features/billing/create-invoice/cash-create/CreateCashInvoice';
 import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
 import { fNumber } from 'src/utils/formatNumber';
 import { handleCheckedIdsArr, handlePaymentReceiveTable, handleSOPaymentStatus } from '../config/BillsPaymentSlice';
@@ -11,44 +10,37 @@ import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
-const RefundPaymentTable = ({ control, watch, setValue }) => {
+const RefundPaymentTable = ({ tableData, control, watch, setValue }) => {
   const dispatch = useDispatch();
   const { state } = useLocation();
-  const { refundPaymentsList, paymentFooterCalc, checkedIdsArr } = useSelector((state) => state?.BillsPaymentSlice);
+  const { paymentFooterCalc, checkedIdsArr } = useSelector((state) => state?.BillsPaymentSlice, shallowEqual);
   const viewOnly = state?.isView;
 
-  console.log({ refundPaymentsList });
+  const handleAllocatedAmt = useCallback(
+    (newValue, row, index) => {
+      dispatch(handleSOPaymentStatus(true));
+      var x = parseFloat(newValue);
+      var y = parseFloat(row?.unallocated_amount);
 
-  const handleAllocatedAmt = (newValue, row, index) => {
-    dispatch(handleSOPaymentStatus(true));
-    var x = parseFloat(newValue);
-    var y = parseFloat(row?.unallocated_amount);
+      dispatch(
+        handlePaymentReceiveTable({
+          check: 'allocatedRecvInput',
+          newValue: x <= y ? x : row?.unallocated_amount,
+          index,
+        })
+      );
 
-    dispatch(
-      handlePaymentReceiveTable({
-        check: 'allocatedRecvInput',
-        newValue: x <= y ? x : row?.unallocated_amount,
-        index,
-      })
-    );
+      dispatch(
+        handlePaymentReceiveTable({
+          check: 'paymentRecvCalcFromAdvance',
+          receiptAmt: watch('receipt_amount'),
+        })
+      );
+    },
+    [dispatch, watch]
+  );
 
-    dispatch(
-      handlePaymentReceiveTable({
-        check: 'paymentRecvCalcFromAdvance',
-        receiptAmt: watch('receipt_amount'),
-      })
-    );
-  };
-
-  // const allocatedDisable = useCallback(
-  //   (sID) => {
-  //     var isTrue = checkedIdsArr?.find((i) => i === sID);
-  //     return isTrue ? false : true;
-  //   },
-  //   [checkedIdsArr]
-  // );
-
-  const secNo = (row) => {
+  const secNo = useCallback((row) => {
     var section_number = '';
     if (row?.receipt_information) {
       section_number = `REC - ${row?.receipt_information?.receipt_number}`;
@@ -66,101 +58,124 @@ const RefundPaymentTable = ({ control, watch, setValue }) => {
       section_number = pName;
     }
     return <CustomTableCell value={section_number || row?.section_number || ''} />;
-  };
+  }, []);
 
-  const tableColums = [
-    {
-      name: 'No.',
-      sortable: false,
-      omit: false,
-      width: '7rem',
-      cell: (row) => secNo(row) || '',
-      selector: (row) => secNo(row) || '',
-    },
-    {
-      name: 'Desc.',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.section || '-',
-    },
-    {
-      name: 'Outstanding',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.unallocated_amount || 0,
-    },
-    {
-      name: 'Allocated',
-      sortable: false,
-      omit: false,
-      cell: (row, index) => {
-        return (
-          <Box
-            sx={{
-              width: '100%',
-              ':hover': {
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                border: viewOnly ? '' : '.3px solid #c5c5c5',
-                // || allocatedDisable(row?.id)
-                height: '100%',
-              },
-            }}
-          >
-            <MuiTextField
-              type="number"
-              disabled={viewOnly}
-              //  || allocatedDisable(row?.id)
-              inputValue={row?.allocated_amount}
-              changehandler={(newValue) => handleAllocatedAmt(newValue, row, index)}
-            />
-          </Box>
-        );
+  const tableColums = useMemo(
+    () => [
+      {
+        name: 'No.',
+        sortable: false,
+        omit: false,
+        width: '7rem',
+        cell: (row) => secNo(row) || '',
+        selector: (row) => secNo(row) || '',
       },
-      conditionalCellStyles: [
-        {
-          when: (row) => row?.allocated_amount >= 0 || '',
-          style: {
-            padding: '0',
-          },
+      {
+        name: 'Desc.',
+        sortable: false,
+        omit: false,
+        selector: (row) => row?.section || '-',
+      },
+      {
+        name: 'Outstanding',
+        sortable: false,
+        omit: false,
+        selector: (row) => row?.unallocated_amount || 0,
+      },
+      {
+        name: 'Allocated',
+        sortable: false,
+        omit: false,
+        cell: (row, index) => {
+          return (
+            <Box
+              sx={{
+                width: '100%',
+                ':hover': {
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  border: viewOnly ? '' : '.3px solid #c5c5c5',
+                  // || allocatedDisable(row?.id)
+                  height: '100%',
+                },
+              }}
+            >
+              <MuiTextField
+                type="number"
+                disabled={viewOnly || !checkedIdsArr?.includes(row?.id)}
+                inputValue={row?.allocated_amount}
+                changehandler={(newValue) => handleAllocatedAmt(newValue, row, index)}
+              />
+            </Box>
+          );
         },
-      ],
-      selector: (row) => row?.allocated_amount || '',
+        conditionalCellStyles: [
+          {
+            when: (row) => row?.allocated_amount >= 0 || '',
+            style: {
+              padding: '0',
+            },
+          },
+        ],
+        selector: (row) => row?.allocated_amount || '',
+      },
+    ],
+    [checkedIdsArr, viewOnly]
+  );
+
+  // console.log({ refundPaymentsList });
+
+  const handlePaidAmt = useCallback(
+    (newValue) => {
+      dispatch(handleSOPaymentStatus(true));
+      setValue('receipt_amount', newValue);
+      dispatch(
+        handlePaymentReceiveTable({
+          check: 'paymentRecvCalc',
+          receiptAmt: newValue > 0 ? newValue : 0,
+          selectedIds: checkedIdsArr,
+        })
+      );
     },
-  ];
+    [dispatch, setValue, checkedIdsArr]
+  );
 
-  const handlePaidAmt = (newValue) => {
-    dispatch(handleSOPaymentStatus(true));
-    setValue('receipt_amount', newValue);
-    dispatch(
-      handlePaymentReceiveTable({
-        check: 'paymentRecvCalc',
-        receiptAmt: newValue > 0 ? newValue : 0,
-      })
-    );
-  };
+  const handleRowSelected = useCallback(
+    (state) => {
+      // if (state?.selectedRows?.length > 0) {
+        var idsArr = state?.selectedRows?.map((i) => i?.id);
+        dispatch(handleCheckedIdsArr(idsArr));
+        dispatch(
+          handlePaymentReceiveTable({
+            check: 'paymentRecvCalc',
+            receiptAmt: watch('receipt_amount'),
+            selectedIds: idsArr,
+          })
+        );
+      // }
+    },
+    [dispatch, watch]
+  );
 
-  // const handleRowSelected = useCallback((state) => {
-  //   if (state?.selectedRows?.length > 0) {
-  //     dispatch(handleCheckedIdsArr(state?.selectedRows?.map((i) => i?.id)));
-  //     dispatch(
-  //       handlePaymentReceiveTable({
-  //         check: 'paymentRecvCalc',
-  //         receiptAmt: watch('receipt_amount'),
-  //       })
-  //     );
-  //   }
-  // }, []);
-  // const selectProps = { indeterminate: (isIndeterminate) => isIndeterminate, size: 'small' };
+  // console.log({ checkedIdsArr });
 
-  // const isSelectedRows = useCallback(
-  //   (row) => {
-  //     const isTrue = checkedIdsArr?.find((i) => i === row?.id);
-  //     return isTrue;
-  //   },
-  //   [checkedIdsArr]
-  // );
+  const isSelectedRows = useCallback(
+    (row) => {
+      // console.log({ row: row?.id });
+      return checkedIdsArr?.includes(row?.id);
+    },
+    [checkedIdsArr]
+  );
+
+  // Memoize the props for selectable rows component
+  const selectProps = useMemo(
+    () => ({
+      indeterminate: (isIndeterminate) => isIndeterminate,
+      size: 'small',
+    }),
+    []
+  );
 
   return (
     <>
@@ -181,18 +196,18 @@ const RefundPaymentTable = ({ control, watch, setValue }) => {
         <Box sx={tableInputStyle}>
           <StyledDataTable
             columns={tableColums}
-            data={refundPaymentsList}
+            data={tableData}
             direction="auto"
             responsive
             subHeaderAlign="right"
             subHeaderWrap
             fixedHeader
             pointerOnHover
-            // selectableRows
-            // selectableRowSelected={isSelectedRows}
-            // onSelectedRowsChange={handleRowSelected}
-            // selectableRowsComponent={Checkbox}
-            // selectableRowsComponentProps={selectProps}
+            selectableRows
+            selectableRowSelected={isSelectedRows}
+            onSelectedRowsChange={handleRowSelected}
+            selectableRowsComponent={Checkbox}
+            selectableRowsComponentProps={selectProps}
           />
         </Box>
       </Grid>
