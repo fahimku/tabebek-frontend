@@ -115,27 +115,27 @@ const multiTablePrintCell = (item) => {
           <Text style={printstyles.titleArabic1}>{fNumber(item?.quantity)}</Text>
         </View>
         <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
-          <Text style={printstyles.titleArabic1}>{fNumber(item?.price)}</Text>
-        </View>
-        <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
           <Text style={printstyles.titleArabic1}>
             {item?.type === 'Service' ? fNumber(item?.price) : fNumber(item?.gross_amount)}
           </Text>
         </View>
-        <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
+        <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
           <Text style={printstyles.titleArabic1}>{fNumber(item?.gross_amount)}</Text>
         </View>
         <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
           <Text style={printstyles.titleArabic1}>{fNumber(item?.discount_amount)}</Text>
         </View>
         <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-          <Text style={printstyles.titleArabic1}>{item?.type === 'Service' ? fNumber(item?.tax) : ''}</Text>
+          <Text style={printstyles.titleArabic1}>{item?.type === 'Service' ? fNumber(item?.tax) : '15.00'}</Text>
         </View>
-        <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
-          <Text style={printstyles.titleArabic1}>{fNumber(item?.vat)}</Text>
-        </View>
-        <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
+        <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
           <Text style={printstyles.titleArabic1}>{fNumber(item?.net_amount)}</Text>
+        </View>
+        <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
+          <Text style={printstyles.titleArabic1}>{handleCQty(item)}</Text>
+        </View>
+        <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
+          <Text style={printstyles.titleArabic1}>{handleRQty(item)}</Text>
         </View>
       </View>
       {item?.services?.length > 0 && item?.services?.map((sItem) => multiTablePrintCell(sItem))}

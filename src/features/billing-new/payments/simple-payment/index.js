@@ -37,6 +37,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import SOPaymentActivityLogs from './SOPaymentActivityLogs';
 import {
   handleAdvancePayment,
+  handleCheckedIdsArr,
   handlePaymentInv,
   handlePaymentReceiveTable,
   handlePaymentReset,
@@ -412,12 +413,6 @@ const AddUpdateSimplePayment = () => {
               }
             });
 
-          // const { mainArr } = handleRefundArrs(
-          //   dObj?.unallocate_receipt,
-          //   dObj?.service_order_receipt,
-          //   dObj?.credit_note_receipt
-          // );
-
           dispatch(
             handlePaymentReceiveTable({
               check: 'recvlist',
@@ -430,6 +425,13 @@ const AddUpdateSimplePayment = () => {
               receiptAmt: dObj?.receipt_amount,
             })
           );
+          var idsArr = [];
+          dObj?.advance_entry?.map((i) => {
+            if (i?.allocated_amount > 0) {
+              idsArr.push(i?.id);
+            }
+          });
+          dispatch(handleCheckedIdsArr(idsArr));
 
           dispatch(setPaymentLoading(false));
           if (billing_approve_payment?.add) {
@@ -1133,10 +1135,15 @@ const AddUpdateSimplePayment = () => {
             </Grid>
           )}
           {(watch('payment_type') === 'Receive' || watch('payment_type') === '') && (
-            <SimplePaymentTable control={control} watch={watch} setValue={setValue} />
+            <SimplePaymentTable
+              tableData={paymentPendingInvoiceList}
+              control={control}
+              watch={watch}
+              setValue={setValue}
+            />
           )}
           {watch('payment_type') === 'Pay' && (
-            <RefundPaymentTable control={control} watch={watch} setValue={setValue} />
+            <RefundPaymentTable tableData={refundPaymentsList} control={control} watch={watch} setValue={setValue} />
           )}
           {watch('receipt_amount') > 0 && (
             <>

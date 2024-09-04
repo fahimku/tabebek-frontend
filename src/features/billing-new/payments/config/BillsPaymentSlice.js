@@ -104,7 +104,13 @@ const BillsPaymentSlice = createSlice({
 
         if (arr?.length > 0) {
           arr?.map((item) => {
-            var isChecked = payload?.selectedRows.includes(item?.id);
+            var isChecked = payload?.selectedIds?.includes(item?.brach_invoice_id);
+            // console.log({ isChecked });
+            if (payload?.selectedIds?.length === 0) {
+              item.paid_amount = 0;
+              allowAmt = 0;
+              unallowAmt = rAmt;
+            }
             if (isChecked) {
               var y = parseFloat(item?.pending_amount);
               if (totalRecvAmt >= y) {
@@ -214,23 +220,27 @@ const BillsPaymentSlice = createSlice({
         var allowAmt = 0;
         var unallowAmt = 0;
         arr?.map((item) => {
-          // var findId = state.checkedIdsArr?.find((i) => i === item?.id);
-          // if (findId) {
-          var y = parseFloat(item?.unallocated_amount);
-          if (rAmt >= y) {
-            item.allocated_amount = y;
-            allowAmt += y;
-            unallowAmt = rAmt - y;
-            rAmt = rAmt - y;
-          } else {
-            item.allocated_amount = rAmt;
-            allowAmt += rAmt;
-            unallowAmt = 0;
-            rAmt = 0;
+          var isChecked = payload?.selectedIds?.includes(item?.id);
+          if (payload?.selectedIds?.length === 0) {
+            item.allocated_amount = 0;
+            unallowAmt = rAmt;
           }
-          // } else {
-          //   item.allocated_amount = 0;
-          // }
+          if (isChecked) {
+            var y = parseFloat(item?.unallocated_amount);
+            if (rAmt >= y) {
+              item.allocated_amount = y;
+              allowAmt += y;
+              unallowAmt = rAmt - y;
+              rAmt = rAmt - y;
+            } else {
+              item.allocated_amount = rAmt;
+              allowAmt += rAmt;
+              unallowAmt = 0;
+              rAmt = 0;
+            }
+          } else {
+            item.allocated_amount = 0;
+          }
         });
         state.paymentFooterCalc = {
           allowcated_amt: allowAmt,

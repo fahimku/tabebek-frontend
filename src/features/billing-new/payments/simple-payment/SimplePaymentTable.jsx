@@ -1,50 +1,56 @@
-import { Box, Grid, IconButton, Typography } from '@mui/material';
+import { Box, Checkbox, Grid, IconButton, Typography } from '@mui/material';
 import { t } from 'i18next';
-import React, { useEffect, useState } from 'react';
-import { useDispatch } from 'react-redux';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { shallowEqual, useDispatch } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
 import { fNumber } from 'src/utils/formatNumber';
-import { handlePaymentInv, handleSOPaymentStatus } from '../config/BillsPaymentSlice';
+import { handleCheckedIdsArr, handlePaymentInv, handleSOPaymentStatus } from '../config/BillsPaymentSlice';
 import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import DeleteIcon from '@mui/icons-material/Delete';
 import MuiModal from 'src/components/ui/MuiModal';
 import { SOUnlinkAdvancePayment } from '../../service-orders/config/ServiceOrderApi';
 
-const SimplePaymentTable = ({ control, watch, setValue }) => {
+const SimplePaymentTable = ({ tableData, control, watch, setValue }) => {
   const dispatch = useDispatch();
   const { state } = useLocation();
-  const { paymentPendingInvoiceList, paymentFooterCalc, advanceGrandTotal } = useSelector(
-    (state) => state?.BillsPaymentSlice
+  const { paymentFooterCalc, advanceGrandTotal, checkedIdsArr } = useSelector(
+    (state) => state?.BillsPaymentSlice,
+    shallowEqual
   );
   const viewOnly = state?.isView;
+
+  console.log({ checkedIdsArr, tableData });
 
   const [actionId, setActionId] = useState('');
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
-  const [selectedRows, setSelectedRows] = useState([]);
+  // const [selectedRows, setSelectedRows] = useState([]);
 
-  const handleAllocatedAmt = (newValue, row, index) => {
-    dispatch(handleSOPaymentStatus(true));
-    var x = parseFloat(newValue) || 0;
-    var y = parseFloat(row?.pending_amount);
+  const handleAllocatedAmt = useCallback(
+    (newValue, row, index) => {
+      dispatch(handleSOPaymentStatus(true));
+      var x = parseFloat(newValue) || 0;
+      var y = parseFloat(row?.pending_amount);
 
-    dispatch(
-      handlePaymentInv({
-        check: 'allocatedInput',
-        newValue: x <= y ? newValue || 0 : row?.pending_amount,
-        index,
-      })
-    );
+      dispatch(
+        handlePaymentInv({
+          check: 'allocatedInput',
+          newValue: x <= y ? newValue || 0 : row?.pending_amount,
+          index,
+        })
+      );
 
-    dispatch(
-      handlePaymentInv({
-        check: 'paymentCalcFromAdvance',
-        receiptAmt: watch('receipt_amount'),
-      })
-    );
-  };
+      dispatch(
+        handlePaymentInv({
+          check: 'paymentCalcFromAdvance',
+          receiptAmt: watch('receipt_amount'),
+        })
+      );
+    },
+    [dispatch, watch]
+  );
 
   useEffect(() => {
     if (isConfirm) {
@@ -66,108 +72,141 @@ const SimplePaymentTable = ({ control, watch, setValue }) => {
     }
   }, [isConfirm]);
 
-  const tableColums = [
-    {
-      name: '#',
-      sortable: false,
-      omit: false,
-      width: '7rem',
-      selector: (row) => `${row?.invoice_number}` || '-',
-    },
-    {
-      name: 'Grand Total',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.net_amount || 0,
-    },
-    {
-      name: 'Outstanding',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.pending_amount || 0,
-    },
-    {
-      name: 'Allocated',
-      sortable: false,
-      omit: false,
-      cell: (row, index) => {
-        return (
-          <Box
-            sx={{
-              width: '100%',
-              ':hover': {
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                border: viewOnly ? '' : '.3px solid #c5c5c5',
-                height: '100%',
-              },
+  const tableColums = useMemo(
+    () => [
+      {
+        name: '#',
+        sortable: false,
+        omit: false,
+        width: '7rem',
+        selector: (row) => `${row?.invoice_number}` || '-',
+      },
+      {
+        name: 'Grand Total',
+        sortable: false,
+        omit: false,
+        selector: (row) => row?.net_amount || 0,
+      },
+      {
+        name: 'Outstanding',
+        sortable: false,
+        omit: false,
+        selector: (row) => row?.pending_amount || 0,
+      },
+      {
+        name: 'Allocated',
+        sortable: false,
+        omit: false,
+        cell: (row, index) => {
+          return (
+            <Box
+              sx={{
+                width: '100%',
+                ':hover': {
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  border: viewOnly ? '' : '.3px solid #c5c5c5',
+                  height: '100%',
+                },
+              }}
+            >
+              <MuiTextField
+                type="number"
+                disabled={viewOnly}
+                inputValue={row?.paid_amount}
+                changehandler={(newValue) => handleAllocatedAmt(newValue, row, index)}
+              />
+            </Box>
+          );
+        },
+        conditionalCellStyles: [
+          {
+            when: (row) => row?.paid_amount >= 0 || '',
+            style: {
+              padding: '0',
+            },
+          },
+        ],
+        selector: (row) => row?.paid_amount || '',
+      },
+      {
+        name: 'Action',
+        sortable: false,
+        omit: !viewOnly,
+        cell: (row) => (
+          <IconButton
+            onClick={() => {
+              setActionId(row);
+              setOpenDelete(true);
             }}
           >
-            <MuiTextField
-              type="number"
-              disabled={viewOnly}
-              inputValue={row?.paid_amount}
-              changehandler={(newValue) => handleAllocatedAmt(newValue, row, index)}
-            />
-          </Box>
-        );
+            <DeleteIcon />
+          </IconButton>
+        ),
       },
-      conditionalCellStyles: [
-        {
-          when: (row) => row?.paid_amount >= 0 || '',
-          style: {
-            padding: '0',
-          },
-        },
-      ],
-      selector: (row) => row?.paid_amount || '',
-    },
-    {
-      name: 'Action',
-      sortable: false,
-      omit: !viewOnly,
-      cell: (row) => (
-        <IconButton
-          onClick={() => {
-            setActionId(row);
-            setOpenDelete(true);
-          }}
-        >
-          <DeleteIcon />
-        </IconButton>
-      ),
-    },
-  ];
+    ],
+    [checkedIdsArr, viewOnly]
+  );
 
-  const handlePaidAmt = (value) => {
-    var newValue = value;
-    if (!newValue || newValue < 0) {
-      newValue = 0;
-    }
+  const handlePaidAmt = useCallback(
+    (value) => {
+      var newValue = value;
+      if (!newValue || newValue < 0) {
+        newValue = 0;
+      }
 
-    dispatch(handleSOPaymentStatus(true));
-    setValue('receipt_amount', newValue);
-    if (newValue <= 0 && advanceGrandTotal > 0) {
-      dispatch(handleSOPaymentStatus(false));
-    } else {
       dispatch(handleSOPaymentStatus(true));
-    }
-    dispatch(
-      handlePaymentInv({
-        check: 'paymentInvCalc',
-        receiptAmt: newValue || 0,
-        selectedRows,
-      })
-    );
-  };
-
-  const handleRowSelected = React.useCallback(
-    (state) => {
-      const selectedRowIds = state.selectedRows.map((row) => row.id);
-      setSelectedRows(selectedRowIds);
+      setValue('receipt_amount', newValue);
+      if (newValue <= 0 && advanceGrandTotal > 0) {
+        dispatch(handleSOPaymentStatus(false));
+      } else {
+        dispatch(handleSOPaymentStatus(true));
+      }
+      dispatch(
+        handlePaymentInv({
+          check: 'paymentInvCalc',
+          receiptAmt: newValue || 0,
+          selectedIds: checkedIdsArr,
+        })
+      );
     },
-    [selectedRows, setSelectedRows]
+    [dispatch, setValue]
+  );
+
+  const handleRowSelected = useCallback(
+    (state) => {
+      if (state?.selectedRows?.length > 0) {
+        var idsArr = state?.selectedRows?.map((i) => i?.brach_invoice_id);
+        dispatch(handleCheckedIdsArr(idsArr));
+
+        dispatch(
+          handlePaymentInv({
+            check: 'paymentInvCalc',
+            receiptAmt: watch('receipt_amount') || 0,
+            selectedIds: idsArr,
+          })
+        );
+      }
+    },
+    [dispatch, watch]
+  );
+
+  const isSelectedRows = useCallback(
+    (row) => {
+      // console.log({ row: row?.id });
+      return checkedIdsArr?.includes(row?.brach_invoice_id);
+    },
+    [checkedIdsArr]
+  );
+
+  // Memoize the props for selectable rows component
+  const selectProps = useMemo(
+    () => ({
+      indeterminate: (isIndeterminate) => isIndeterminate,
+      size: 'small',
+    }),
+    []
   );
 
   return (
@@ -189,7 +228,7 @@ const SimplePaymentTable = ({ control, watch, setValue }) => {
         <Box sx={tableInputStyle}>
           <StyledDataTable
             columns={tableColums}
-            data={paymentPendingInvoiceList}
+            data={tableData}
             direction="auto"
             responsive
             subHeaderAlign="right"
@@ -197,9 +236,10 @@ const SimplePaymentTable = ({ control, watch, setValue }) => {
             fixedHeader
             pointerOnHover
             selectableRows
+            selectableRowSelected={isSelectedRows}
             onSelectedRowsChange={handleRowSelected}
-            // selectableRowDisabled={isSelectedRows}
-            // clearSelectedRows={toggledClearRows}
+            selectableRowsComponent={Checkbox}
+            selectableRowsComponentProps={selectProps}
           />
         </Box>
       </Grid>
