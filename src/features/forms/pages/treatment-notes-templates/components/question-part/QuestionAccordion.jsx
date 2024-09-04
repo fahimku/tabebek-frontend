@@ -194,7 +194,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
           </Box>
         </AccordionSummary>
         <AccordionDetails>
-          {questionCard?.qType === 'Single-Line Input' ? (
+          {questionCard?.qType === 'Short Text' ? (
             <SingleLineInput type="text" />
           ) : questionCard?.qType === 'Date' ? (
             <SingleLineInput type="date" />
@@ -244,7 +244,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
               variant="text"
               onClick={() => handleDuplicate()}
             />
-            {/* {(questionCard?.qType === 'Single-Line Input' ||
+            {/* {(questionCard?.qType === 'Short Text' ||
               questionCard?.qType === 'Date' ||
               questionCard?.qType === 'Long Text') && (
               <MuiSubmitBtn
@@ -273,7 +273,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
   );
 };
 export default QuestionAccordion;
-const typeList = ['Single-Line Input', 'Date', 'Long Text', 'Radio Button Group', 'Checkboxes', 'Yes/No (Boolean)'];
+const typeList = ['Short Text', 'Date', 'Long Text', 'Radio Button Group', 'Checkboxes', 'Yes/No (Boolean)'];
 
 const style = {
   border: '1px dashed gray',
@@ -334,7 +334,7 @@ const sectionFooter = {
 // const typeList = [
 //   {
 //     id: 0,
-//     value: 'Single-Line Input',
+//     value: 'Short Text',
 //   },
 //   {
 //     id: 1,

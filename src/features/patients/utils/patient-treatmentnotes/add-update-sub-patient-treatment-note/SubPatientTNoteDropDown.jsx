@@ -40,38 +40,40 @@ const SubPatientTNoteDropDown = ({ index, questionCard, setQuestionCards }) => {
           )}
         />
       </Grid>
-      {questionCard?.questionAns && questionCard?.questionAns.subDropDownContent.length > 0 && (
-        <Grid item xs={6} mb={2}>
-          <Autocomplete
-            size="small"
-            value={questionCard?.questionAns || ''}
-            onChange={(_, newValue) => handleDropDownChange(newValue, 2)}
-            options={
-              (questionCard?.questionAns?.subDropDownContent &&
-                questionCard?.questionAns?.subDropDownContent.length > 0 &&
-                questionCard?.questionAns?.subDropDownContent?.map((value) => {
-                  return { ...value, subValue: value.value };
-                })) ||
-              []
-            }
-            // options={questionCard?.questionAns.subDropDownContent}
-            getOptionLabel={(option) => option.subValue || ''}
-            getOptionValue={(option) => option.subValue || ''}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                variant="outlined"
-                fullWidth
-                focused
-                placeholder="Choose"
-                InputLabelProps={{
-                  shrink: true,
-                }}
-              />
-            )}
-          />
-        </Grid>
-      )}
+      {questionCard?.questionAns &&
+        questionCard?.questionAns.subDropDownContent &&
+        questionCard?.questionAns.subDropDownContent.length > 0 && (
+          <Grid item xs={6} mb={2}>
+            <Autocomplete
+              size="small"
+              value={questionCard?.questionAns || ''}
+              onChange={(_, newValue) => handleDropDownChange(newValue, 2)}
+              options={
+                (questionCard?.questionAns?.subDropDownContent &&
+                  questionCard?.questionAns?.subDropDownContent.length > 0 &&
+                  questionCard?.questionAns?.subDropDownContent?.map((value) => {
+                    return { ...value, subValue: value.value };
+                  })) ||
+                []
+              }
+              // options={questionCard?.questionAns.subDropDownContent}
+              getOptionLabel={(option) => option.subValue || ''}
+              getOptionValue={(option) => option.subValue || ''}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  variant="outlined"
+                  fullWidth
+                  focused
+                  placeholder="Choose"
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
+                />
+              )}
+            />
+          </Grid>
+        )}
     </Grid>
   );
 };

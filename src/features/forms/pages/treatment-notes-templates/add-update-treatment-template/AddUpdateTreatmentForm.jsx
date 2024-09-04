@@ -27,7 +27,7 @@ export const newTempQstObj = () => ({
   questionTitle: '',
   questionDescription: '',
   isShowQuestionDesc: false,
-  qType: 'Single-Line Input',
+  qType: 'Short Text',
   isRequired: false,
   questionAns: '',
   isShowDetail: false,
@@ -150,6 +150,7 @@ const AddUpdateTreatmentForm = () => {
         .then(({ data: { data } }) => {
           // console.log(data?.content);
           if (data?.content) {
+            // setSectionContent(data?.content);
             setSectionContent(JSON.parse(data?.content));
           } else {
             setSectionContent([]);

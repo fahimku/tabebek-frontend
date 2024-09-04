@@ -5,9 +5,10 @@ import { useState } from 'react';
 import { useEffect } from 'react';
 import DropDownBtnGroup from './DropDownBtnGroup';
 import { Box, Checkbox, FormControlLabel } from '@mui/material';
+import { t } from 'i18next';
 
 export const DropdownDragDrop = ({ index, questionCards, setQuestionCards, questionCard }) => {
-  console.log(index, questionCards, setQuestionCards, questionCard)
+  console.log(index, questionCards, setQuestionCards, questionCard);
   const [dropDownCards, setDropDownCards] = useState(questionCard?.dropDownContent);
 
   const toggleCheckBox = (e) => {
@@ -62,7 +63,7 @@ export const DropdownDragDrop = ({ index, questionCards, setQuestionCards, quest
       <Box style={{ fontSize: '.15rem' }}>
         <FormControlLabel
           control={<Checkbox size="small" checked={questionCards[index]?.isShowDetail} onChange={toggleCheckBox} />}
-          label="Want to show detail?"
+          label={t('add_note')}
         />
       </Box>
       <Box style={{ fontSize: '.15rem' }}>
@@ -74,7 +75,7 @@ export const DropdownDragDrop = ({ index, questionCards, setQuestionCards, quest
               onChange={toggleBodyChartCheckBox}
             />
           }
-          label="Want to attach body charts?"
+          label={t('add_body_charts')}
         />
       </Box>
     </div>

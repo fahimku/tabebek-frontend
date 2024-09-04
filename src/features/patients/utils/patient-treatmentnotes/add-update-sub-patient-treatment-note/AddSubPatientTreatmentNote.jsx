@@ -37,18 +37,28 @@ const AddSubPatientTreatmentNote = ({
   const [isExpand, setIsExpand] = useState(false);
 
   useEffect(() => {
-    var newArr = sectionContent?.map((item, secIndex) =>
-      secIndex === index ? { ...item, questionsContent: questionCards } : item
-    );
+    var newArr = sectionContent?.map((item, secIndex) => {
+      // console.log('secIndex === index', item, secIndex, index, secIndex === index ? item : '12321321');
+      return secIndex === index ? { ...item, questionsContent: questionCards } : item;
+    });
+    console.log('newArr questionCards', sectionContent);
     setSectionContent(newArr);
+
+    //  useEffect(() => {
+    //   var newArr = sectionContent?.map((item, secIndex) =>
+    //     secIndex === index ? { ...item, questionsContent: questionCards } : item
+    //   );
+    //   setSectionContent(newArr);
+    // }, [questionCards]);
   }, [questionCards]);
 
   const renderQuestions = useCallback(
-    (card, index) => {
+    (card, index, mainIndex) => {
       return (
         <SubPatientTNoteQuestionAccordion
           key={card?.id}
           index={index}
+          mainIndex={mainIndex}
           questionCard={card}
           questionCards={questionCards}
           setQuestionCards={setQuestionCards}
@@ -81,7 +91,7 @@ const AddSubPatientTreatmentNote = ({
       </Box>
       <Box>
         <Typography variant="caption">{sectionCard?.sectionDescription || ''}</Typography>
-        {questionCards?.map((card, i) => renderQuestions(card, i))}
+        {questionCards?.map((card, i) => renderQuestions(card, i, index))}
       </Box>
 
       {/* <Accordion sx={sectionAccStyle} expanded={isExpand}>

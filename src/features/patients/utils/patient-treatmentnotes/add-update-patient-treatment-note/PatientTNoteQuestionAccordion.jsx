@@ -5,7 +5,7 @@ import PatientTNoteDate from './PatientTNoteDate';
 import PatientTNoteRadioBtn from './PatientTNoteRadioBtn';
 import PatientTNoteCheckBox from './PatientTNoteCheckBox';
 import PatientTNoteBoolean from './PatientTNoteBoolean';
-import { Box, Grid, Typography } from '@mui/material';
+import { Box, Checkbox, FormControlLabel, Grid, Typography } from '@mui/material';
 import MuiTextField from 'src/components/form/MuiTextField';
 import update from 'immutability-helper';
 import PatientTNoteDropDown from './PatientTNoteDropDown';
@@ -13,8 +13,14 @@ import PatientTNoteBodyChart from './PatientTNoteBodyChart';
 import PatientTNoteTermsAndConditions from './PatientTNoteTermsAndConditions';
 import PatientTNoteStarsRating from './PatientTNoteStarsRating';
 import PatientTNoteMatrix from './PatientTNoteMatrix';
+import PatientTNoteSignature from './PatientTNoteSignature';
 
 const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, setQuestionCards, control }) => {
+  const handleInputAreaChange = (newValue) => {
+    setQuestionCards((prevCards) => {
+      return update(prevCards, { [index]: { $merge: { questionAns: newValue } } });
+    });
+  };
   return (
     <>
       <Grid
@@ -25,12 +31,26 @@ const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, set
         }}
       >
         <Typography>
-          {`${questionCard?.questionTitle || ''}`}
+          {questionCard.qType === 'Terms and Conditions' ? (
+            <FormControlLabel
+              control={
+                <Checkbox
+                  size="small"
+                  checked={Boolean(questionCard?.questionAns)}
+                  onChange={(e) => handleInputAreaChange(e.target.checked)}
+                />
+              }
+              label={`${questionCard?.questionTitle || ''}`}
+            />
+          ) : (
+            <>{`${questionCard?.questionTitle || ''}`}</>
+          )}
+
           <Typography color={'red'} component={'span'}>{`${questionCard?.isRequired ? ' *' : ''}`}</Typography>
         </Typography>
         <Typography variant="caption">{`${questionCard?.questionDescription || ''}`}</Typography>
       </Grid>
-      {questionCard?.qType === 'Single-Line Input' && (
+      {questionCard?.qType === 'Short Text' && (
         <PatientTNoteInputField
           index={index}
           questionCard={questionCard}
@@ -75,6 +95,7 @@ const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, set
           control={control}
         />
       )}
+
       {questionCard?.qType === 'Drop Down' && (
         <PatientTNoteDropDown
           index={index}
@@ -108,6 +129,14 @@ const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, set
         />
       )}
 
+      {questionCard?.qType === 'Signature' && (
+        <PatientTNoteSignature
+          index={index}
+          questionCard={questionCard}
+          setQuestionCards={setQuestionCards}
+          control={control}
+        />
+      )}
       {questionCard?.isShowDetail && (
         <Box mt="1rem">
           <MuiTextField

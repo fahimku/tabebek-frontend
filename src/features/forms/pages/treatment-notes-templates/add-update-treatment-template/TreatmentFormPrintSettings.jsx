@@ -66,7 +66,7 @@ const TreatmentFormPrintSettings = ({ control }) => {
       <Grid item xs={12}>
         <MuiCheckBox
           name="attach_body_charts"
-          label={t('attach_body_charts')}
+          label={t('add_body_charts')}
           control={control}
           rules={{
             required: false,

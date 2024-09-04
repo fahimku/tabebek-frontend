@@ -86,6 +86,7 @@ const ClinicalTreatmentForm = ({
   const [loading, setLoading] = useState(false);
   const [tempLoading, setTempLoading] = useState(false);
   const [tempSearch, setTempSearch] = useState('');
+  const [mainObject, setMainObject] = useState('');
 
   useEffect(() => {
     if (dataFetchedRef.current) return;
@@ -149,8 +150,12 @@ const ClinicalTreatmentForm = ({
       dispatch(GetSingleTreatmentNote(newValue?.id))
         .unwrap()
         .then(({ data: { data } }) => {
+          setSelectedTemplate(data?.content);
+          // setSelectedTemplate(JSON.parse(data?.content));
+
           // setSelectedTemplate(data?.content);
-          setSelectedTemplate(JSON.parse(data?.content));
+          setMainObject(data);
+
           setLoading(false);
           dispatch(
             GetPrevTreatmentNote({
@@ -228,6 +233,8 @@ const ClinicalTreatmentForm = ({
   );
 
   const saveAptTmpltNote = () => {
+    console.log('selectedTemplate main form api', selectedTemplate)
+    // return
     let err = false;
 
     const hasEmptyRequiredField = selectedTemplate?.find((value) => {
@@ -446,21 +453,25 @@ const ClinicalTreatmentForm = ({
               {/* {selectedTemplate && <AddUpdateTreatmentServices />} */}
 
               {singleNoteId || tempObj ? (
-                <AddUpdateTreatmentServices
-                  control={formControl}
-                  reset={formReset}
-                  {...{
-                    handleSubmit,
-                    setValue,
-                    watch,
-                    setError,
-                    clearErrors,
-                    formState: { errors },
-                  }}
-                />
+                <>
+                  {mainObject.attach_service && (
+                    <AddUpdateTreatmentServices
+                      control={formControl}
+                      reset={formReset}
+                      {...{
+                        handleSubmit,
+                        setValue,
+                        watch,
+                        setError,
+                        clearErrors,
+                        formState: { errors },
+                      }}
+                    />
+                  )}
+                </>
               ) : null}
               {loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))}
-              {singleNoteId || tempObj ? <BodyCharts /> : null}
+              {singleNoteId || tempObj ? <>{mainObject.attach_body_charts && <BodyCharts />} </> : null}
               <Grid xs={12} display={'flex'} justifyContent={'flex-end'}>
                 <Button
                   disabled={singleNoteId ? false : !Boolean(tempSearch)}
