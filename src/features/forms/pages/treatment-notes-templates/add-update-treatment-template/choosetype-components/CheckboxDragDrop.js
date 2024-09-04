@@ -4,6 +4,7 @@ import CheckboxBtnGroup from './CheckboxBtnGroup';
 import { useState } from 'react';
 import { useEffect } from 'react';
 import { Box, Checkbox, FormControlLabel } from '@mui/material';
+import { t } from 'i18next';
 
 export const CheckboxDragDrop = ({ index, questionCards, setQuestionCards, questionCard }) => {
   const [checkboxCards, setCheckboxCards] = useState(questionCard?.checkBoxContent);
@@ -63,7 +64,7 @@ export const CheckboxDragDrop = ({ index, questionCards, setQuestionCards, quest
       <Box style={{ fontSize: '.15rem' }}>
         <FormControlLabel
           control={<Checkbox size="small" checked={questionCards[index]?.isShowDetail} onChange={toggleCheckBox} />}
-          label="Want to show detail?"
+          label={t('add_note')}
         />
       </Box>
       <Box style={{ fontSize: '.15rem' }}>
@@ -75,7 +76,7 @@ export const CheckboxDragDrop = ({ index, questionCards, setQuestionCards, quest
               onChange={toggleBodyChartCheckBox}
             />
           }
-          label="Want to attach body charts?"
+          label={t('add_body_charts')}
         />
       </Box>
     </div>

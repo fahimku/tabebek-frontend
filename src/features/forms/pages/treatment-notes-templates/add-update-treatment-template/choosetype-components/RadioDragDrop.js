@@ -4,6 +4,7 @@ import RadioBtnGroup from './RadioBtnGroup';
 import { useState } from 'react';
 import { useEffect } from 'react';
 import { Box, Checkbox, FormControlLabel } from '@mui/material';
+import { t } from 'i18next';
 
 export const RadioDragDrop = ({ index, questionCards, setQuestionCards, questionCard }) => {
   const [radioCards, setRadioCards] = useState(questionCard?.radioBtnContent);
@@ -59,7 +60,7 @@ export const RadioDragDrop = ({ index, questionCards, setQuestionCards, question
       <Box style={{ fontSize: '.15rem' }}>
         <FormControlLabel
           control={<Checkbox size="small" checked={questionCards[index]?.isShowDetail} onChange={toggleCheckBox} />}
-          label="Want to show detail?"
+          label={t('add_note')}
         />
       </Box>
       <Box style={{ fontSize: '.15rem' }}>
@@ -71,7 +72,7 @@ export const RadioDragDrop = ({ index, questionCards, setQuestionCards, question
               onChange={toggleBodyChartCheckBox}
             />
           }
-          label="Want to attach body charts?"
+          label={t('add_body_charts')}
         />
       </Box>
     </>

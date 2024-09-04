@@ -467,7 +467,11 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                   </View>
                   <View style={styles.tableCell_3}>
                     <Text style={{ paddingLeft: 10 }}>
-                      {questItem?.qType === 'Long Text' ? extractContent(showAns) : showAns || ''}
+                      {questItem?.qType === 'Long Text'
+                        ? extractContent(showAns)
+                        : questItem?.qType === 'Drop Down'
+                          ? `${showAns.value || ''} ${showAns.subValue ? ' - ' + showAns.subValue : ''}`
+                          : showAns || ''}
                     </Text>
                   </View>
                 </View>

@@ -221,7 +221,7 @@ const AddupdateTreatmentNoteTemp = () => {
           newquesarr.push({
             id: uuidv4(),
             questionTitle: watch(`question_title_${sectionIndex}_${quesindex}`),
-            qType: 'Single-Line Input',
+            qType: 'Short Text',
             isRequired: false,
             questionAns: null,
             radioBtnContent: radioBtnContent,

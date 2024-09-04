@@ -61,7 +61,7 @@ export default FormsMain;
 const noteList = [
   {
     id: 1,
-    name: 'Treatment note templates ',
+    name: 'Templates Library',
     icon: <FormatListBulletedIcon />,
     to: 'treatment-note-templates',
   },

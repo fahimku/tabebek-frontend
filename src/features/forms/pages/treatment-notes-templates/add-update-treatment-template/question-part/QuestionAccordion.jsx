@@ -25,6 +25,7 @@ import { DropdownDragDrop } from '../choosetype-components/DropdownDragDrop';
 import TermsAndConditions from '../TermsAndConditions';
 import StarRating from '../StarRating';
 import SelectMatrix from '../SelectMatrix';
+import Signature from '../Signature';
 
 const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, questionCard }) => {
   const ref = useRef(null);
@@ -233,7 +234,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
               />
             </Box>
           )}
-          {questionCard?.qType === 'Single-Line Input' ? (
+          {questionCard?.qType === 'Short Text' ? (
             <SingleLineInput type="text" />
           ) : questionCard?.qType === 'Date' ? (
             <SingleLineInput type="date" />
@@ -283,6 +284,13 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
               setQuestionCards={setQuestionCards}
               questionCard={questionCard}
             />
+          ) : questionCard?.qType === 'Signature' ? (
+            <Signature
+              index={index}
+              questionCards={questionCards}
+              setQuestionCards={setQuestionCards}
+              questionCard={questionCard}
+            />
           ) : (
             ''
           )}
@@ -311,7 +319,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
               variant="text"
               onClick={() => handleDuplicate()}
             />
-            {(questionCard?.qType === 'Single-Line Input' ||
+            {(questionCard?.qType === 'Short Text' ||
               questionCard?.qType === 'Date' ||
               questionCard?.qType === 'Terms and Conditions' ||
               questionCard?.qType === 'Long Text') && (
@@ -342,7 +350,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
 };
 export default QuestionAccordion;
 const typeList = [
-  'Single-Line Input',
+  'Short Text',
   'Date',
   'Long Text',
   'Radio Button Group',
@@ -352,6 +360,7 @@ const typeList = [
   'Terms and Conditions',
   'Star Rating',
   'Select Matrix',
+  'Signature',
 ];
 
 const style = {
@@ -413,7 +422,7 @@ const sectionFooter = {
 // const typeList = [
 //   {
 //     id: 0,
-//     value: 'Single-Line Input',
+//     value: 'Short Text',
 //   },
 //   {
 //     id: 1,

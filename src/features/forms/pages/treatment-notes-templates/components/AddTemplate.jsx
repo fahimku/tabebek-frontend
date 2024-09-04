@@ -25,7 +25,7 @@ import { useRef } from 'react';
 export const newTempQstObj = () => ({
   id: uuidv4(),
   questionTitle: '',
-  qType: 'Single-Line Input',
+  qType: 'Short Text',
   isRequired: false,
   questionAns: '',
   radioBtnContent: [
