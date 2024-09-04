@@ -16,8 +16,8 @@ const Signature = ({ control, sectionIndex, questIndex }) => {
           
           // name={`signature-options-${index}`}
         >
-          <FormControlLabel  value="signature" control={<Radio size='small' />} label="Signature" />
-          <FormControlLabel value="signatureManually" control={<Radio size='small' />} label="Signature Manually" />
+          <FormControlLabel  value="signature" control={<Radio size='small' />} label="Draw" />
+          <FormControlLabel value="signatureManually" control={<Radio size='small' />} label="Type" />
         </RadioGroup>
       </Grid>
     </>
