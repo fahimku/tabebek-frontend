@@ -7,10 +7,11 @@ import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import { t } from 'i18next';
 
-const ServiceOrderFooter = ({ footerCalc }) => {
+const ServiceOrderFooter = () => {
   const { state } = useLocation();
   const viewOnly = state?.isView;
-  const { singleServiceOrderObj, footerTotalObj } = useSelector((state) => state.CashServiceOrderSlice);
+  const { singleServiceOrderObj, footerTotalObj, cashPkgDetails } = useSelector((state) => state.CashServiceOrderSlice);
+  // console.log({ cashPkgDetails });
 
   return (
     <>
@@ -70,24 +71,24 @@ const ServiceOrderFooter = ({ footerCalc }) => {
                     <MuiTextField
                       label={t('paid_amount')}
                       disabled={true}
-                      inputValue={Number(footerCalc?.recPaid || 0)?.toFixed(2)}
+                      inputValue={Number(cashPkgDetails?.recPaid || 0)?.toFixed(2)}
                     />
                   </Grid>
                   <Grid item xs={12} md={12} lg={6}>
                     <MuiTextField
                       label={t('outstanding_amount')}
                       disabled={true}
-                      inputValue={Number(footerCalc?.pendingTotal || 0)?.toFixed(2)}
+                      inputValue={Number(cashPkgDetails?.pendingTotal || 0)?.toFixed(2)}
                     />
                   </Grid>
                   <Grid item xs={12} md={12} lg={6}>
-                    <MuiTextField label={t('patient_balance')} disabled={true} inputValue={footerCalc?.amtnew} />
+                    <MuiTextField label={t('patient_balance')} disabled={true} inputValue={cashPkgDetails?.amtnew} />
                   </Grid>
                   <Grid item xs={12} md={12} lg={6}>
                     <MuiTextField
                       label={t('availed_session')}
                       disabled={true}
-                      inputValue={Number(footerCalc?.availed_sess || 0)?.toFixed(2) || 0}
+                      inputValue={Number(cashPkgDetails?.availed_sess || 0)?.toFixed(2) || 0}
                     />
                   </Grid>
                   <Grid item xs={12} md={12} lg={6}>
@@ -95,9 +96,9 @@ const ServiceOrderFooter = ({ footerCalc }) => {
                       label={t('balance_session')}
                       disabled={true}
                       inputValue={
-                        (singleServiceOrderObj?.quantity - parseFloat(Number(footerCalc?.availed_sess)) || 0)?.toFixed(
-                          2
-                        ) || 0
+                        (
+                          singleServiceOrderObj?.quantity - parseFloat(Number(cashPkgDetails?.availed_sess)) || 0
+                        )?.toFixed(2) || 0
                       }
                     />
                   </Grid>
@@ -105,14 +106,14 @@ const ServiceOrderFooter = ({ footerCalc }) => {
                     <MuiTextField
                       label={t('availed_amount')}
                       disabled={true}
-                      inputValue={Number(footerCalc?.availed_amt || 0)?.toFixed(2)}
+                      inputValue={Number(cashPkgDetails?.availed_amt || 0)?.toFixed(2)}
                     />
                   </Grid>
                   <Grid item xs={12} md={12} lg={6}>
                     <MuiTextField
                       label={t('balance_amount')}
                       disabled={true}
-                      inputValue={Number(footerCalc?.balance_amt || 0)?.toFixed(2)}
+                      inputValue={Number(cashPkgDetails?.balance_amt || 0)?.toFixed(2)}
                     />
                   </Grid>
                 </Grid>

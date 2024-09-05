@@ -462,6 +462,7 @@ export const cashSingleFooterCalc = (singleObj) => {
   var availed_amt = 0;
   var balance_amt = 0;
   var availed_sess = 0;
+  var discInvArr = [];
   var amtnew = '';
   var inv_availed_amt = 0;
   var pTotal = parseFloat(singleObj?.invoice_receipt || 0);
@@ -484,6 +485,8 @@ export const cashSingleFooterCalc = (singleObj) => {
       // for patient balance => based on invoice (no link with appointment koi laan dan ni)
       var inv_availed_sess = Number(item?.inv_quantity || 0) - Number(item?.credit_note_qty || 0);
       inv_availed_amt += inv_availed_sess * singlePrice;
+
+      if (Number(item?.inv_quantity || 0) > 0 && item?.discount > 0) discInvArr.push(1);
     } else {
       item?.services?.length > 0 &&
         item?.services?.map((innerItem) => {
@@ -495,6 +498,7 @@ export const cashSingleFooterCalc = (singleObj) => {
           // for patient balance => based on invoice (no link with appointment koi laan dan ni)
           var inv_availed_sess = Number(innerItem?.inv_quantity || 0) - Number(innerItem?.credit_note_qty || 0);
           inv_availed_amt += inv_availed_sess * singlePrice || 0;
+          if (Number(innerItem?.inv_quantity || 0) > 0 && innerItem?.discount > 0) discInvArr.push(1);
         });
     }
   });
@@ -514,5 +518,6 @@ export const cashSingleFooterCalc = (singleObj) => {
     var pAmt = parseFloat(inv_availed_amt) - recPaid;
     amtnew = pAmt > 0 ? `${pAmt}` : '-';
   }
-  return { availed_sess, availed_amt, balance_amt, amtnew, pendingTotal, recPaid };
+  var isDiscInv = discInvArr?.length > 0;
+  return { availed_sess, availed_amt, balance_amt, amtnew, pendingTotal, recPaid, isDiscInv };
 };

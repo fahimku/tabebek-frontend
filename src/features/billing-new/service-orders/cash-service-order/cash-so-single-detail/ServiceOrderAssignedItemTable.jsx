@@ -340,7 +340,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
   const [isConfirm, setIsConfirm] = useState(false);
   const [open, setOpen] = useState(false);
   const [toggledClearRows, setToggleClearRows] = useState(false);
-  const [selectedRows, setSelectedRows] = useState(false);
+  const [selectedRows, setSelectedRows] = useState([]);
   const [openDelete, setOpenDelete] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
 

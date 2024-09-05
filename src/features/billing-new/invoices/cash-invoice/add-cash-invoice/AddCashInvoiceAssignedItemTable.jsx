@@ -233,6 +233,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue }) => {
     (SOInvData?.patient_type === 'Insurance' && row?.approval_status === 'Completed') ||
     viewOnly ||
     !invoice_service_qty?.add;
+  var is_so_return = state?.inv_section === 'So Return' || SOInvData?.section === 'So Return';
 
   const tableColums = [
     {
@@ -264,7 +265,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue }) => {
       omit: false,
       selector: (row) => row?.quantity || 0,
       cell: (row, index) =>
-        viewOnly ? (
+        viewOnly || is_so_return ? (
           row?.quantity
         ) : (
           <TableInputWrapper isStyle={IsDisableQty(row)}>
@@ -278,7 +279,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue }) => {
         ),
       conditionalCellStyles: [
         {
-          when: (row) => row?.quantity && !viewOnly,
+          when: (row) => row?.quantity && !viewOnly && is_so_return,
           style: {
             padding: '0',
           },
@@ -297,7 +298,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue }) => {
       omit: false,
       selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || 0),
       cell: (row, index) =>
-        viewOnly ? (
+        viewOnly || is_so_return ? (
           row?.discount_type === '%' ? (
             `${row?.discount}(%)`
           ) : (
@@ -333,7 +334,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue }) => {
         ),
       conditionalCellStyles: [
         {
-          when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly,
+          when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly && is_so_return,
           style: {
             padding: '0',
             minWidth: '12rem',

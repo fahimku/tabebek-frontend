@@ -2,22 +2,24 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Box, IconButton, MenuItem, Typography } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
-import { StyledDataTable, tableInputStyle, TableInputWrapper } from 'src/services/shared/sharedStyle';
+import { HtmlTooltip, StyledDataTable, tableInputStyle, TableInputWrapper } from 'src/services/shared/sharedStyle';
 import DeleteIcon from '@mui/icons-material/Delete';
 import MuiModal from 'src/components/ui/MuiModal';
 import MuiTextField from 'src/components/form/MuiTextField';
 import DataTable from 'react-data-table-component';
 import SettingsIcon from '@mui/icons-material/Settings';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
-import { useLocation, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { getDiscountAmount, getFixedAmount } from 'src/constants/helper';
 import { toast } from 'react-toastify';
 import { handleCreditSOSelectedItems } from '../config/CreditServiceOrderSlice';
 import MuiSelect from 'src/components/form/MuiSelect';
+import { SoItemMoveBulk } from '../../cash-service-order/config/CashServiceOrderApi';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 
-const InnerPackageServices = ({ selectedItem, isEdit }) => {
+const InnerPackageServices = ({ selectedItem }) => {
   const dispatch = useDispatch();
   const { state } = useLocation();
   const viewOnly = state?.isView;
@@ -251,22 +253,36 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
   );
 };
 
-const CreditSOAssignedItemsTable = ({ tableData }) => {
+const CreditSOAssignedItemsTable = ({ tableData, handleSOView }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
+  const { singleCreditSOObj } = useSelector((state) => state.CreditServiceOrderSlice);
   const { service_order_qty, service_order_discount, service_order_add_item } = roleHasPermissionList;
   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
+
+  const isChecked =
+    singleCreditSOObj?.status === 'To Bill' ||
+    singleCreditSOObj?.status === 'To Deliver' ||
+    singleCreditSOObj?.status === 'To Deliver and Bill' ||
+    singleCreditSOObj?.status === 'Completed';
 
   const [actionId, setActionId] = useState(null);
   const [isConfirm, setIsConfirm] = useState(false);
   const [open, setOpen] = useState(false);
+  const [toggledClearRows, setToggleClearRows] = useState(false);
+  const [selectedRows, setSelectedRows] = useState([]);
   const [openDelete, setOpenDelete] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
+
+  useEffect(() => {
+    setToggleClearRows(!toggledClearRows);
+  }, [viewOnly && isChecked]);
 
   const handleQty = (newValue, row, index) => {
     if (newValue < 1) return;
@@ -606,11 +622,6 @@ const CreditSOAssignedItemsTable = ({ tableData }) => {
     },
   ];
 
-  // const handleRowSelected = useCallback((state) => {
-  //   // console.log(state.selectedRows);
-  //   // setSelectedRows(state.selectedRows);
-  // }, []);
-
   const handleCheckboxChange = (columnName) => {
     // Toggle the visibility of the column
     setOmittedColumns((prevColumns) =>
@@ -618,19 +629,110 @@ const CreditSOAssignedItemsTable = ({ tableData }) => {
     );
   };
 
-  const ExpandedComponent = useCallback(
-    ({ data }) => <InnerPackageServices selectedItem={data} isEdit={viewOnly || !service_order_discount?.add} />,
-    [viewOnly, service_order_discount?.add]
-  );
+  const ExpandedComponent = useCallback(({ data }) => <InnerPackageServices selectedItem={data} />, [viewOnly]);
 
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
   // const selectProps = { indeterminate: (isIndeterminate) => isIndeterminate, size: 'small' };
+
+  const handleRowSelected = React.useCallback(
+    (state) => {
+      setSelectedRows(state.selectedRows);
+    },
+    [selectedRows, setSelectedRows]
+  );
+
+  const isStatus = (row) => {
+    if (viewOnly) {
+      if (row.type === 'Package') {
+        var pkgArr = [];
+        row?.services.map((item) => {
+          if (item?.bulk_status === 'Pending') {
+            pkgArr.push(item.id);
+          }
+        });
+        if (pkgArr?.length > 0) return false;
+        else return true;
+      } else {
+        if (row?.bulk_status === 'Pending') {
+          return false;
+        } else {
+          return true;
+        }
+      }
+    } else {
+      return true;
+    }
+  };
+  const isSelectedRows = React.useCallback((row) => isStatus(row), [tableData]);
+
+  const contextActions = React.useMemo(() => {
+    const handleClearRows = () => {
+      setToggleClearRows(!toggledClearRows);
+    };
+
+    const handleMoveItemToBulk = () => {
+      setToggleClearRows(!toggledClearRows);
+      let arr = [];
+      selectedRows.length > 0 &&
+        selectedRows.map((v) => {
+          if (v.type === 'Package') {
+            v.services.map((item) => {
+              arr.push(item.id);
+            });
+          } else {
+            arr.push(v.id);
+          }
+        });
+
+      dispatch(
+        SoItemMoveBulk({
+          service_order_id: id,
+          items: arr,
+        })
+      )
+        .unwrap()
+        .then(({ data }) => {
+          if (data.success) {
+            handleClearRows();
+            handleSOView(id);
+            navigate(`/billing/view-service-order/${id}`, {
+              state: {
+                isView: true,
+              },
+            });
+          }
+        });
+    };
+
+    return (
+      <>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <MuiSubmitBtn
+            type="button"
+            text={
+              <HtmlTooltip
+                title={
+                  <Typography variant="caption" color="inherit">
+                    {t('move_selected_services_to_my_package_or_bulk')}
+                  </Typography>
+                }
+              >
+                {t('move_items')} ({selectedRows.length || 0})
+              </HtmlTooltip>
+            }
+            variant="outlined"
+            onClick={() => handleMoveItemToBulk()}
+          />
+        </Box>
+      </>
+    );
+  }, [tableData, selectedRows]);
 
   return (
     <>
       <Box sx={tableInputStyle}>
         <StyledDataTable
-          title=""
+          title=" "
           columns={visibleColumns}
           data={tableData || []}
           direction="auto"
@@ -640,6 +742,11 @@ const CreditSOAssignedItemsTable = ({ tableData }) => {
           expandableRows
           expandableRowDisabled={(row) => (row.services?.length > 0 ? false : true)}
           expandableRowsComponent={ExpandedComponent}
+          contextActions={contextActions}
+          onSelectedRowsChange={handleRowSelected}
+          selectableRowDisabled={isSelectedRows}
+          clearSelectedRows={toggledClearRows}
+          selectableRows={viewOnly && isChecked}
         />
       </Box>
       <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
@@ -660,70 +767,3 @@ const CreditSOAssignedItemsTable = ({ tableData }) => {
 };
 
 export default CreditSOAssignedItemsTable;
-
-// {
-//   name: 'Disc.(%)',
-//   sortable: false,
-//   omit: false,
-//   cell: (row, index) => (
-//     <Box
-//       sx={{
-//         ':hover': {
-//           display: 'flex',
-//           justifyContent: 'center',
-//           alignItems: 'center',
-//           border: IsDisableDisc || row?.type === 'Package' ? '' : '.3px solid #c5c5c5',
-//           height: '100%',
-//         },
-//       }}
-//     >
-//       <MuiTextField
-//         inputValue={Number(getFixedAmount(row?.discount)).toString()}
-//         type="number"
-//         disabled={IsDisableDisc || row?.type === 'Package'}
-//         changehandler={(newValue) => handleDiscount(newValue, row, index)}
-//       />
-//     </Box>
-//   ),
-//   conditionalCellStyles: [
-//     {
-//       when: (row) => row?.discount_amount >= 0 || row?.discount >= 0,
-//       style: {
-//         padding: '0',
-//       },
-//     },
-//   ],
-// },
-// {
-//   name: 'Disc. Amt.',
-//   sortable: false,
-//   omit: false,
-//   cell: (row, index) => (
-//     <Box
-//       sx={{
-//         ':hover': {
-//           display: 'flex',
-//           justifyContent: 'center',
-//           alignItems: 'center',
-//           border: IsDisableDiscAmt || row?.type === 'Package' ? '' : '.3px solid #c5c5c5',
-//           height: '100%',
-//         },
-//       }}
-//     >
-//       <MuiTextField
-//         inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
-//         type="number"
-//         disabled={IsDisableDiscAmt || row?.type === 'Package'}
-//         changehandler={(newValue) => handleDiscAmount(newValue, row, index)}
-//       />
-//     </Box>
-//   ),
-//   conditionalCellStyles: [
-//     {
-//       when: (row) => row?.discount_amount >= 0,
-//       style: {
-//         padding: '0',
-//       },
-//     },
-//   ],
-// },

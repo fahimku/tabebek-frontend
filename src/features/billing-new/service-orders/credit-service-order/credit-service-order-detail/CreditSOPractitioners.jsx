@@ -7,7 +7,7 @@ import { useSelector } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';
 import { GetSOStaff, SOStaffSp } from '../../config/ServiceOrderApi';
-import { handleCreditPractitioners } from '../config/CreditServiceOrderSlice';
+import { handleCreditPractitioners, handleCreditSOSelectedItems } from '../config/CreditServiceOrderSlice';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import { inputStyle } from 'src/features/Inventory/pages/services/add-update-services/AssignedBusinessUnits';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -73,13 +73,15 @@ const CashStaff = ({ row, index }) => {
           );
         });
     }
-    setStaffSearch(newValue);
+    setStaffSearch(newValue?.name || '');
 
-    // dispatch(
-    //   handleSOSelectedItems({
-    //     check: 'empty',
-    //   })
-    // );
+    dispatch(
+      handleCreditSOSelectedItems({
+        check: 'list',
+        newList: [],
+        fValue: null,
+      })
+    );
   };
 
   return (
@@ -132,11 +134,13 @@ const CashSpeciality = ({ row, index }) => {
         })
       );
     }
-    // dispatch(
-    //   handleSOSelectedItems({
-    //     check: 'empty',
-    //   })
-    // );
+    dispatch(
+      handleCreditSOSelectedItems({
+        check: 'list',
+        newList: [],
+        fValue: null,
+      })
+    );
   };
   return (
     <Box sx={inputStyle}>

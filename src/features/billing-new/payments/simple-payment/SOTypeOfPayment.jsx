@@ -24,9 +24,8 @@ const SOTypeOfPayment = ({ control, setValue, watch }) => {
   const { id } = useParams();
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const buObj = logedinBusinessunitList[0];
-  
-  const viewOnly = state?.isView;
 
+  const viewOnly = state?.isView;
 
   const handlePaymentType = (newValue) => {
     dispatch(handleSOPaymentStatus(true));
@@ -62,7 +61,6 @@ const SOTypeOfPayment = ({ control, setValue, watch }) => {
       dispatch(handleAdvancePayment());
     }
   };
-
 
   return (
     <>
@@ -133,7 +131,7 @@ const SOTypeOfPayment = ({ control, setValue, watch }) => {
           <MuiDatePicker
             name="receipt_date"
             label={t('Payment Date')}
-            disabled={!watch('show_time_date')}
+            readOnly={!watch('show_time_date')}
             inputFormat="dd-MM-yyyy"
             handleChange={() => {
               dispatch(handleSOPaymentStatus(true));

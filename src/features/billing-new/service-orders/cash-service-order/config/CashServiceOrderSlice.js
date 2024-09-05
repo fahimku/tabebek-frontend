@@ -2,6 +2,7 @@ import { createSlice, current } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 import { cashApproveItemsCalc, cashItemsCalculation } from 'src/utils/billingCalculations';
 import { addOrReplace } from 'src/utils/removeDuplicateValue';
+import { cashSingleFooterCalc } from '../cash-so-single-detail';
 
 const staffObj = {
   staff_id: null,
@@ -42,6 +43,15 @@ const CashServiceOrderSlice = createSlice({
     cashMultiStaffList: [cashMultiStaffObj],
     soLoading: false,
     cashSOLogsArr: [],
+    cashPkgDetails: {
+      availed_sess: 0,
+      availed_amt: 0,
+      balance_amt: 0,
+      amtnew: 0,
+      pendingTotal: 0,
+      recPaid: 0,
+      invAvailedSess: 0,
+    },
   },
   reducers: {
     /*
@@ -484,6 +494,18 @@ const CashServiceOrderSlice = createSlice({
     ['cashso/GetApprovedServiceOrderView/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singleServiceOrderObj = data?.data;
+        const { availed_sess, availed_amt, balance_amt, amtnew, pendingTotal, recPaid, isDiscInv } =
+          cashSingleFooterCalc(data?.data);
+
+        state.cashPkgDetails = {
+          availed_sess,
+          availed_amt,
+          balance_amt,
+          amtnew,
+          pendingTotal,
+          recPaid,
+          isDiscInv,
+        };
       }
     },
     ['cashso/UpdateCashServiceOrder/fulfilled']: (state, { payload: { data, status } }) => {

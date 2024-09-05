@@ -116,6 +116,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
           appointment_id: selectedItem?.id,
           aptType: selectedItem?.class_relation_id ? 'Class' : 'Appointment',
           section_type: selectedItem?.invoice_section === 'Parent' ? '' : 'Calendar',
+          inv_section: 'Invoice',
         },
       });
     }

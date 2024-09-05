@@ -111,7 +111,7 @@ const AddUpdateAppt = () => {
     status: false,
     type: 2,
   });
-  console.log(watch('patient_id'));
+  // console.log(watch('patient_id'));
 
   const updateApptApi = () => {
     dispatch(ViewSingleAppt(calSlotObj?.id))
@@ -402,6 +402,8 @@ const AddUpdateAppt = () => {
     }
   };
 
+  console.log(watch('patient_id')?.patient_mrn);
+
   const tabs = [
     {
       label: t('details'),
@@ -422,7 +424,10 @@ const AddUpdateAppt = () => {
     {
       label: t('billing'),
       TabPanel: <ApptBilling watch={watch} />,
-      isShow: watch('patient_id')?.id && singleApptData?.patient_file_type !== 'Temporary',
+      // isShow: watch('patient_id')?.id,
+      isShow:
+        (watch('patient_id')?.id && watch('patient_id')?.patient_mrn > 0) ||
+        (singleApptData?.patient_file_type === 'Temporary' && watch('patient_id')?.patient_mrn === 0),
     },
     {
       label: t(watch('patient_type')),
