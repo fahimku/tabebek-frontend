@@ -167,6 +167,8 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
       dropDownContent: questionCard?.dropDownContent,
       matrixColumnsArr: questionCard?.matrixColumnsArr,
       matrixRowsArr: questionCard?.matrixRowsArr,
+      signatureType: questionCard?.signatureType,
+      signature: questionCard?.signature,
     };
 
     setQuestionCards((prevCards) => {

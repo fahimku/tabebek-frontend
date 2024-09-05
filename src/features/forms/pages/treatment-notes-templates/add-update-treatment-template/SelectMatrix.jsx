@@ -11,7 +11,6 @@ import {
   TextField,
   Checkbox,
   Box,
-  Typography,
 } from '@mui/material';
 import { Add, Remove } from '@mui/icons-material';
 
@@ -116,8 +115,6 @@ function SelectMatrix({ index, questionCards, setQuestionCards, questionCard }) 
       });
     }
   };
-
-
 
   const handleColumnTitleChange = (colIndex, value) => {
     setQuestionCards((prevCards) => {

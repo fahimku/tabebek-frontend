@@ -37,10 +37,13 @@ const AddPatientTreatmentNote = ({
   const [questionCards, setQuestionCards] = useState(sectionCard?.questionsContent);
   const [isExpand, setIsExpand] = useState(false);
 
+  console.log('sectionCard?.questionsContent', sectionCard?.questionsContent);
+
   useEffect(() => {
-    var newArr = sectionContent?.map((item, secIndex) =>
-      secIndex === index ? { ...item, questionsContent: questionCards } : item
-    );
+    var newArr = sectionContent?.map((item, secIndex) => {
+      console.log('item=>', item);
+      return secIndex === index && item.type === 'question' ? { ...item, questionsContent: questionCards } : item;
+    });
     setSectionContent(newArr);
   }, [questionCards]);
 
@@ -57,6 +60,8 @@ const AddPatientTreatmentNote = ({
             setSectionContent,
             setLoading,
             control,
+            mainQuestionCards: questionCards,
+            setMainQuestionCards: setQuestionCards,
           }}
         />
       ) : (
@@ -74,7 +79,7 @@ const AddPatientTreatmentNote = ({
   );
   const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
 
-  // console.log('questionCard:::::s', questionCards);
+  console.log('questionCard:::::s', questionCards);
   return (
     <>
       <Accordion sx={sectionAccStyle} expanded={isExpand}>
@@ -90,7 +95,7 @@ const AddPatientTreatmentNote = ({
           className="summaryStyle"
         >
           <Box display={'flex'} width={'100%'} justifyContent={'space-between'}>
-            <Box>{sectionCard?.sectionTitle}</Box>
+            <Box>{index + 1 + ' - ' + sectionCard?.sectionTitle}</Box>
 
             {prevNote && prevNote?.id && (
               <Button
@@ -109,6 +114,7 @@ const AddPatientTreatmentNote = ({
         </AccordionSummary>
         <AccordionDetails>
           <Typography variant="caption">{sectionCard?.sectionDescription || ''}</Typography>
+
           {questionCards?.map((card, i) => renderQuestions(card, i))}
         </AccordionDetails>
       </Accordion>
