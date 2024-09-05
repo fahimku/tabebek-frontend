@@ -28,29 +28,24 @@ const AddSubPatientTreatmentNote = ({
   prevNote,
   setSectionContent,
   setLoading,
+  setMainQuestionCards,
+  mainQuestionCards,
   control,
 }) => {
   const dispatch = useDispatch();
   const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
 
   const [questionCards, setQuestionCards] = useState(sectionCard?.questionsContent);
-  const [isExpand, setIsExpand] = useState(false);
+  console.log('sectionCard?.questionsContent::', index);
 
-  useEffect(() => {
-    var newArr = sectionContent?.map((item, secIndex) => {
-      // console.log('secIndex === index', item, secIndex, index, secIndex === index ? item : '12321321');
-      return secIndex === index ? { ...item, questionsContent: questionCards } : item;
-    });
-    console.log('newArr questionCards', sectionContent);
-    setSectionContent(newArr);
-
-    //  useEffect(() => {
-    //   var newArr = sectionContent?.map((item, secIndex) =>
-    //     secIndex === index ? { ...item, questionsContent: questionCards } : item
-    //   );
-    //   setSectionContent(newArr);
-    // }, [questionCards]);
-  }, [questionCards]);
+  // useEffect(() => {
+  //   var newArr = sectionContent?.map((item, secIndex) => {
+  //     console.log('sectionContent--->', sectionContent, secIndex , index);
+  //     return secIndex === index ? { ...item, questionsContent: questionCards } : item;
+  //   });
+  //   console.log('newArr questionCards', sectionContent);
+  //   setSectionContent(newArr);
+  // }, [questionCards]);
 
   const renderQuestions = useCallback(
     (card, index, mainIndex) => {
@@ -62,7 +57,11 @@ const AddSubPatientTreatmentNote = ({
           questionCard={card}
           questionCards={questionCards}
           setQuestionCards={setQuestionCards}
+          setMainQuestionCards={setMainQuestionCards}
+          mainQuestionCards={mainQuestionCards}
           control={control}
+          setSectionContent={setSectionContent}
+          sectionContent={sectionContent}
         />
       );
     },
@@ -73,7 +72,7 @@ const AddSubPatientTreatmentNote = ({
   return (
     <Box sx={{ border: '1px dashed #ccc', p: '0.75rem', m: 1, borderRadius: '.5rem' }}>
       <Box display={'flex'} width={'100%'} justifyContent={'space-between'}>
-        <Box>{sectionCard?.sectionTitle}</Box>
+        <Box>{`${index + 1} - ${sectionCard?.sectionTitle}`}</Box>
 
         {prevNote && prevNote?.id && (
           <Button

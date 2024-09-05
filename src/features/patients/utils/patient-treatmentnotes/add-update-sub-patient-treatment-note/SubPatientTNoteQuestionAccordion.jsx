@@ -21,8 +21,11 @@ const SubPatientTNoteQuestionAccordion = ({
   questionCards,
   setQuestionCards,
   control,
+  mainQuestionCards,
+  setMainQuestionCards,
+  setSectionContent,
+  sectionContent
 }) => {
-  console.log('iam questionCards', questionCards);
   // useEffect(() => {
   //   var newArr = questionCards?.map((item, secIndex) => {
   //     if (secIndex === index) {
@@ -60,6 +63,11 @@ const SubPatientTNoteQuestionAccordion = ({
           setQuestionCards={setQuestionCards}
           control={control}
           mainIndex={mainIndex}
+          mainQuestionCards={mainQuestionCards}
+          setMainQuestionCards={setMainQuestionCards}
+          setSectionContent={setSectionContent}
+          sectionContent={sectionContent}
+          
         />
       )}
       {questionCard?.qType === 'Long Text' && (

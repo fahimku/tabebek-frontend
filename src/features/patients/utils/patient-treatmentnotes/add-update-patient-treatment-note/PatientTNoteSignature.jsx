@@ -1,30 +1,92 @@
-import styled from '@emotion/styled';
-import { FormControlLabel, Grid, Radio, RadioGroup, Stack, Switch, Typography } from '@mui/material';
-import React from 'react';
+import { Box, Button, Grid, IconButton } from '@mui/material';
+import React, { useRef } from 'react';
+import MuiTextField from '../../../../../components/form/MuiTextField';
+import SignatureCanvas from 'react-signature-canvas';
 import update from 'immutability-helper';
+import { t } from 'i18next';
+import CloseIcon from '@mui/icons-material/Close';
 
 const PatientTNoteSignature = ({ index, questionCard, setQuestionCards }) => {
-  console.log('icmginikjiji')
-  const handleBooleanChange = (newValue) => {
+  const sigCanvasRef = useRef(null);
+  const changeValueSignature = (value) => {
     setQuestionCards((prevCards) => {
-      return update(prevCards, { [index]: { $merge: { questionAns: newValue } } });
+      return update(prevCards, { [index]: { $merge: { signature: value } } });
     });
+  };
+
+  const handleSaveSignature = () => {
+    if (sigCanvasRef.current) {
+      const signatureDataUrl = sigCanvasRef.current.getTrimmedCanvas().toDataURL('image/png');
+      changeValueSignature(signatureDataUrl);
+    }
+  };
+
+  const handleClearSignature = () => {
+    if (sigCanvasRef.current) {
+      sigCanvasRef.current.clear();
+      changeValueSignature('');
+    }
   };
 
   return (
     <>
       <Grid item xs={12}>
-        <Typography variant="h6">Please select a signature method:</Typography>
-        <RadioGroup
-          row
-          value={questionCard?.questionAns || ''}
-          onChange={handleRadioChange}
-          aria-label="signature options"
-          name={`signature-options-${index}`}
-        >
-          <FormControlLabel value="signature" control={<Radio />} label="Signature" />
-          <FormControlLabel value="signatureManually" control={<Radio />} label="Signature Manually" />
-        </RadioGroup>
+        {questionCard?.signatureType === 'Type' ? (
+          <MuiTextField
+            inputValue={questionCard?.signature}
+            changehandler={changeValueSignature}
+            name="signature"
+            label={''}
+            // isRequired={true}
+          />
+        ) : (
+          <>
+            {questionCard?.signature ? (
+              <Box
+                sx={{
+                  position: 'relative',
+                  width: 500,
+                  height: 200,
+                  borderRadius: '5px',
+                  border: '1px solid #c1c1c1',
+                  display: 'flex',
+                }}
+              >
+                <IconButton
+                  onClick={() => {
+                    setQuestionCards((prevCards) => {
+                      return update(prevCards, { [index]: { $merge: { signature: '' } } });
+                    });
+                  }}
+                  sx={{ position: 'absolute', right: '0.625rem', top: '0.625rem' }}
+                >
+                  <CloseIcon />
+                </IconButton>
+                <img
+                  style={{ margin: 'auto' }}
+                  src={questionCard?.signature || ''}
+                  alt={questionCard?.signature || ''}
+                />
+              </Box>
+            ) : (
+              <>
+                <Box sx={{ width: 500, height: 200, borderRadius: '5px', border: '1px solid #c1c1c1' }}>
+                  <SignatureCanvas
+                    ref={sigCanvasRef}
+                    penColor="Black"
+                    canvasProps={{ width: 500, height: 200, className: 'sigCanvas' }}
+                  />
+                </Box>
+                <Button onClick={handleSaveSignature} variant="outlined" color="primary" sx={{ mt: 2 }}>
+                  {t('save')}
+                </Button>
+                <Button onClick={handleClearSignature} variant="outlined" color="secondary" sx={{ mt: 2, ml: 2 }}>
+                  {t('clear')}
+                </Button>
+              </>
+            )}
+          </>
+        )}
       </Grid>
     </>
   );

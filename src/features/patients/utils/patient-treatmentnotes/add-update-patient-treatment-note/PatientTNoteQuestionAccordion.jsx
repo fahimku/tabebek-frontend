@@ -28,6 +28,7 @@ const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, set
         xs={12}
         sx={{
           marginBottom: '10px',
+          marginTop: index === 0 ? '5px' : '10px',
         }}
       >
         <Typography>
@@ -43,7 +44,7 @@ const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, set
               label={`${questionCard?.questionTitle || ''}`}
             />
           ) : (
-            <>{`${questionCard?.questionTitle || ''}`}</>
+            <>{`${index + 1} - ${questionCard?.questionTitle || ''}`}</>
           )}
 
           <Typography color={'red'} component={'span'}>{`${questionCard?.isRequired ? ' *' : ''}`}</Typography>
@@ -147,7 +148,8 @@ const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, set
             }}
             inputValue={questionCard?.details || ''}
             name=""
-            label={'Description'}
+            // label={'Description'} // need to ask A.Wheed Sir
+            label={'Note'}
             multiline
             rows={2}
           />

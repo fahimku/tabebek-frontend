@@ -1,27 +1,32 @@
-import { FormControlLabel, Grid, Radio, RadioGroup, Typography } from '@mui/material';
-import { t } from 'i18next';
-import React from 'react';
-import MuiTextField from '../../../../../components/form/MuiTextField';
+import { FormControlLabel, Grid, Radio, RadioGroup, Typography, Button, Box } from '@mui/material';
+import React, { useRef } from 'react';
+import update from 'immutability-helper';
 
-const Signature = ({ control, sectionIndex, questIndex }) => {
+function Signature({ index, questionCards, setQuestionCards, questionCard }) {
+  const changeValue = (event) => {
+    const value = event.target.value; // Extract the value from the event
+    setQuestionCards((prevCards) => {
+      return update(prevCards, { [index]: { $merge: { signatureType: value } } });
+    });
+  };
+
   return (
     <>
       <Grid item xs={12}>
-        <Typography variant="p">Please select a signature method:</Typography>
+        <Typography variant="body1">Please select a signature method:</Typography>
         <RadioGroup
           row
-          // value={questionCard?.questionAns || ''}
-          // onChange={handleRadioChange}
+          value={questionCard?.signatureType || ''}
+          onChange={changeValue}
           aria-label="signature options"
-          
-          // name={`signature-options-${index}`}
+          name={`signature-options-${index}`}
         >
-          <FormControlLabel  value="signature" control={<Radio size='small' />} label="Draw" />
-          <FormControlLabel value="signatureManually" control={<Radio size='small' />} label="Type" />
+          <FormControlLabel value="Type" control={<Radio size="small" />} label="Type" />
+          <FormControlLabel value="Draw" control={<Radio size="small" />} label="Draw" />
         </RadioGroup>
       </Grid>
     </>
   );
-};
+}
 
 export default Signature;

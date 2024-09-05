@@ -33,11 +33,12 @@ export const newTempQstObj = () => ({
   isShowDetail: false,
   details: '',
   termsAndConditions: '',
-
   isAttachBodyChart: false,
   bodyCharts: [],
   matrixColumnsArr: ['Column 1', 'Column 2', 'Column 3'],
   matrixRowsArr: [{ id: 1, columns: Array(3).fill(false), name: '' }],
+  signatureType: 'Type',
+  signature: '',
 
   radioBtnContent: [
     {
@@ -150,8 +151,8 @@ const AddUpdateTreatmentForm = () => {
         .then(({ data: { data } }) => {
           // console.log(data?.content);
           if (data?.content) {
-            // setSectionContent(data?.content);
-            setSectionContent(JSON.parse(data?.content));
+            setSectionContent(data?.content);
+            // setSectionContent(JSON.parse(data?.content));
           } else {
             setSectionContent([]);
           }
