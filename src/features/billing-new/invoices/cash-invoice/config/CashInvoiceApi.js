@@ -4,9 +4,10 @@ import apiInstance from 'src/config/AxiosInstance';
 
 // invoice Apis
 
-export const GetServiceOrderInvData = createAsyncThunk('cashInvoice/GetServiceOrderInvData', async (soId) => {
+export const GetServiceOrderInvData = createAsyncThunk('cashInvoice/GetServiceOrderInvData', async (body) => {
+  var url = body?.secType === 'So Return' ? 'so-return-service' : 'so-inv-create';
   let result = await apiInstance
-    .get(`/so-inv-create/${soId}`)
+    .get(`/${url}/${body?.id}`)
     .then((response) => {
       return response;
     })

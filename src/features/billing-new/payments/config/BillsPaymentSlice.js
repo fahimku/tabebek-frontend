@@ -104,29 +104,29 @@ const BillsPaymentSlice = createSlice({
 
         if (arr?.length > 0) {
           arr?.map((item) => {
-            var isChecked = payload?.selectedIds?.includes(item?.brach_invoice_id);
+            // var isChecked = payload?.selectedIds?.includes(item?.brach_invoice_id);
             // console.log({ isChecked });
-            if (payload?.selectedIds?.length === 0) {
-              item.paid_amount = 0;
-              allowAmt = 0;
-              unallowAmt = rAmt;
-            }
-            if (isChecked) {
-              var y = parseFloat(item?.pending_amount);
-              if (totalRecvAmt >= y) {
-                item.paid_amount = y;
-                allowAmt += y;
-                unallowAmt = totalRecvAmt - y;
-                totalRecvAmt = totalRecvAmt - y;
-              } else {
-                item.paid_amount = totalRecvAmt;
-                allowAmt += totalRecvAmt;
-                unallowAmt = 0;
-                totalRecvAmt = 0;
-              }
+            // if (payload?.selectedIds?.length === 0) {
+            //   item.paid_amount = 0;
+            //   allowAmt = 0;
+            //   unallowAmt = rAmt;
+            // }
+            // if (isChecked) {
+            var y = parseFloat(item?.pending_amount);
+            if (totalRecvAmt >= y) {
+              item.paid_amount = y;
+              allowAmt += y;
+              unallowAmt = totalRecvAmt - y;
+              totalRecvAmt = totalRecvAmt - y;
             } else {
-              item.paid_amount = 0;
+              item.paid_amount = totalRecvAmt;
+              allowAmt += totalRecvAmt;
+              unallowAmt = 0;
+              totalRecvAmt = 0;
             }
+            // } else {
+            //   item.paid_amount = 0;
+            // }
           });
           state.paymentFooterCalc = {
             allowcated_amt: allowAmt,

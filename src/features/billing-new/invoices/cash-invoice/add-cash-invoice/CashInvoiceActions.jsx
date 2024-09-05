@@ -99,7 +99,11 @@ const CashInvoiceActions = ({ setValue }) => {
     SOInvData?.cash_invoice_information?.pending_amount > 0;
 
   const isCreditNote = Number(SOInvData?.invoice_qty) > Number(SOInvData?.credit_note_qty) && invoice_credit_note?.add;
-  const isCancelInv = SOInvData && SOInvData?.invoice_status !== 'Draft' && SOInvData?.invoice_status !== 'Cancelled';
+  const isCancelInv =
+    SOInvData &&
+    SOInvData?.invoice_status &&
+    SOInvData?.invoice_status !== 'Draft' &&
+    SOInvData?.invoice_status !== 'Cancelled';
   const isAmendInv = SOInvData && SOInvData?.invoice_status === 'Cancelled' && !amendTo?.id && !state?.isAmend;
 
   return (

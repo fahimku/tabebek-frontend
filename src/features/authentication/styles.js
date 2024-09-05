@@ -9,7 +9,7 @@ export const FormWrapper = styled(Box)(({ theme }) => ({
     margin: "7% 2rem",
   },
   [theme.breakpoints.up("xl")]: {
-    margin: "25% 2rem",
+    margin: "25% 20rem",
   },
 }));
 
