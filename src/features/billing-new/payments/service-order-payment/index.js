@@ -390,6 +390,9 @@ const AddUpdateServiceOrderPayment = () => {
       receipt_date: watch('receipt_date') ? getDateFormate(new Date(watch('receipt_date'))) : '',
       receipt_time: watch('receipt_time'),
       advance_use: usedAdvance,
+      customer_id: '',
+      customer_advance_account: '',
+      customer_receivable_account: '',
     };
     dispatch(ServiceOrderDirectPayment(body))
       .unwrap()
@@ -489,6 +492,9 @@ const AddUpdateServiceOrderPayment = () => {
           service_order: soObj,
           activity_log: '',
           practitioners: docArr,
+          customer_id: '',
+          customer_advance_account: '',
+          customer_receivable_account: '',
         },
       };
 

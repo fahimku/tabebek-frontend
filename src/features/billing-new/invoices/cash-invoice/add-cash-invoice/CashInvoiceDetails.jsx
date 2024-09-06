@@ -164,7 +164,12 @@ const CashInvoiceDetails = () => {
     );
     reset();
     dispatch(handleCashInvoiceStatus(true));
-    dispatch(GetServiceOrderInvData(state?.soId))
+    dispatch(
+      GetServiceOrderInvData({
+        id: state?.soId,
+        secType: state?.inv_section,
+      })
+    )
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -432,6 +437,7 @@ const CashInvoiceDetails = () => {
           delivery_note_id: i?.delivery_note_id || '',
           patient_share: i?.before_vat,
           credit_insurance_share: '',
+          ins_credit_vat_exempt: '',
         });
       } else {
         if (i?.type === 'Service') {
@@ -468,6 +474,7 @@ const CashInvoiceDetails = () => {
             allow_bulk: i?.inventory_setting_information?.bulk_status || false,
             staff_id: i?.staff_id,
             delivery_note_id: i?.delivery_note_id || '', // this will come when invoice create from appt seciton [bagicha sir]
+            ins_credit_vat_exempt: '',
           });
         } else {
           var pkgServices = [];
@@ -503,6 +510,7 @@ const CashInvoiceDetails = () => {
               allow_bulk: true,
               staff_id: sI?.staff_id,
               delivery_note_id: sI?.delivery_note_id || '', // this will come when invoice create from appt seciton  [bagicha sir]
+              ins_credit_vat_exempt: '',
             });
             return sI?.service_type;
           });
@@ -624,6 +632,14 @@ const CashInvoiceDetails = () => {
             credit_applied: advanceAmt,
             credit_by_id: null,
             paid_status: '',
+            credit_id: '',
+            insurance_id: '',
+            credit_id: '',
+            insurance_id: '',
+            policy_id: '',
+            class_id: '',
+            coInsurance: '',
+            coInsuranceMax: '',
           },
           comment: watch('comment') || '',
           payment_method: modeArr,
@@ -633,6 +649,7 @@ const CashInvoiceDetails = () => {
           allow_bulk: logedInBUObj?.setting?.allow_bulk,
           type: state?.aptType || SOInvData?.type,
           practitioners: docArr,
+          section: state?.inv_section || SOInvData?.section || '',
         },
       };
       // console.log(body);

@@ -18,12 +18,14 @@ import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone
 import PrintComponent from 'src/components/ui/PrintComponent';
 import { cashSingleFooterCalc } from '../cash-so-single-detail';
 import { t } from 'i18next';
+import { GetServiceOrderInvData } from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceApi';
+import { toast } from 'react-toastify';
 
 const CashSOHeaderAction = ({ setValue }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { state } = useLocation();
-  const { singleServiceOrderObj, footerTotalObj, selectedItemsList, cashMultiStaffList } = useSelector(
+  const { singleServiceOrderObj, footerTotalObj, selectedItemsList, cashMultiStaffList, cashPkgDetails } = useSelector(
     (state) => state.CashServiceOrderSlice
   );
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
@@ -36,6 +38,8 @@ const CashSOHeaderAction = ({ setValue }) => {
   } = roleHasPermissionList;
   const amendTo = singleServiceOrderObj?.ahmed_to_information;
   // const amendFrom = singleServiceOrderObj?.ahmed_from_information;
+  var paidTotal = singleServiceOrderObj?.service_order_receipt || 0;
+  // console.log({ singleServiceOrderObj });
 
   const isStatus = singleServiceOrderObj?.status;
 
@@ -72,8 +76,36 @@ const CashSOHeaderAction = ({ setValue }) => {
       state: {
         soId: singleServiceOrderObj?.id,
         aptType: singleServiceOrderObj?.type,
+        inv_section: 'Invoice',
       },
     });
+  };
+
+  const ReturnSO = () => {
+    dispatch(handleCIAdvance());
+    dispatch(handleCashInvoiceStatus(false));
+
+    dispatch(
+      GetServiceOrderInvData({
+        id: singleServiceOrderObj?.id,
+        secType: 'So Return',
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          console.log(data);
+          navigate(`/billing/invoice/${singleServiceOrderObj?.bill_type?.toLowerCase()}-invoice`, {
+            state: {
+              soId: singleServiceOrderObj?.id,
+              aptType: singleServiceOrderObj?.type,
+              inv_section: 'So Return',
+            },
+          });
+        } else {
+          toast?.warn(data?.message);
+        }
+      });
   };
 
   const handleSOPreview = () => {
@@ -117,6 +149,7 @@ const CashSOHeaderAction = ({ setValue }) => {
   const isApprovePrint =
     isStatus !== 'Amend' && approve_service_order_print?.view && isStatus !== 'Draft' && !state?.isAmendSO;
   const isHoldClose =
+    isStatus !== 'Returned' &&
     isStatus !== 'Completed' &&
     isStatus !== 'Cancelled' &&
     isStatus !== 'Draft' &&
@@ -130,6 +163,17 @@ const CashSOHeaderAction = ({ setValue }) => {
       isStatus === 'Completed') &&
     billing_service_order?.delete;
   const isAmendSO = isStatus === 'Cancelled' && !amendTo?.id && !state?.isAmendSO;
+  const isReturnSO =
+    isStatus !== 'Returned' &&
+    isStatus !== 'Draft' &&
+    isStatus !== 'Completed' &&
+    cashPkgDetails?.isDiscInv &&
+    paidTotal > 0;
+  // console.log({
+  //   isStatus,
+  //   sdf: cashPkgDetails?.isDiscInv,
+  //   paidTotal,
+  // });
 
   return (
     <Box display="flex">
@@ -210,7 +254,7 @@ const CashSOHeaderAction = ({ setValue }) => {
 
       {isHoldClose && <CashSOStatus />}
 
-      {(isPaymentCreate || isInvCreate || isCancelSO || isAmendSO) && (
+      {(isPaymentCreate || isInvCreate || isCancelSO || isAmendSO || isReturnSO) && (
         <IconButton onClick={(event) => handleOpen(event)}>
           <MoreVertIcon />
         </IconButton>
@@ -220,6 +264,7 @@ const CashSOHeaderAction = ({ setValue }) => {
         <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
           {isPaymentCreate && <MenuItem onClick={() => handleSOPayment()}>{t('create_payment')}</MenuItem>}
           {isInvCreate && <MenuItem onClick={() => createInvLink()}>{t('create_invoice')}</MenuItem>}
+          {isReturnSO && <MenuItem onClick={() => ReturnSO()}>{t('Return')}</MenuItem>}
           {/* <MenuItem onClick={() => handleConsents()}>Attached Consents</MenuItem> */}
           {isCancelSO && (
             <ServiceOrderCancelModal

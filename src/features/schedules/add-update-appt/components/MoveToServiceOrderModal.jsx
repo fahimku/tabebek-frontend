@@ -28,7 +28,7 @@ const MoveToServiceOrderModal = ({ open, close, newApt, reset }) => {
           >
             <MuiSubmitBtn
               type="button"
-              text={t('no')}
+              text={t('No')}
               width="6rem"
               textSize="1rem"
               onClick={() => {

@@ -150,6 +150,7 @@ const ClinicalTreatmentForm = ({
       dispatch(GetSingleTreatmentNote(newValue?.id))
         .unwrap()
         .then(({ data: { data } }) => {
+
           console.log('typeof data?.content', typeof data?.content)
           if (typeof data?.content === 'object' && typeof data?.content !== 'string') {
             setSelectedTemplate(data?.content);

@@ -15,7 +15,8 @@ const AddCashInvoiceFooter = ({ control, watch, setValue, handleAdded }) => {
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { splitPaymentJson } = useSelector((state) => state?.BillsPaymentSlice);
-  const { ciAdvancePaymentsList, invFooterObj } = useSelector((state) => state.CashInvoiceSlice);
+  const { ciAdvancePaymentsList, invFooterObj, SOInvData } = useSelector((state) => state.CashInvoiceSlice);
+  const is_so_return = state?.inv_section === 'So Return' || SOInvData?.section === 'So Return';
 
   useEffect(() => {
     const newAdvance = ciAdvancePaymentsList.reduce((a, item) => a + parseFloat(item?.allocate_amount), 0);
@@ -81,23 +82,27 @@ const AddCashInvoiceFooter = ({ control, watch, setValue, handleAdded }) => {
             }}
           />
         </Grid>
-        <Grid item xs={12} md={12} lg={6}>
-          <MuiTextField
-            name="receipt_amount"
-            label={t('receipt_amt')}
-            type="number"
-            disabled={viewOnly}
-            changehandler={(newValue) => handleReceiptAmt(newValue)}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        {!viewOnly && (
-          <Grid item xs={12}>
-            <ModesOfPayment tableData={splitPaymentJson} viewOnly={viewOnly} handleAdded={handleAdded} />
-          </Grid>
+        {!is_so_return && (
+          <>
+            <Grid item xs={12} md={12} lg={6}>
+              <MuiTextField
+                name="receipt_amount"
+                label={t('receipt_amt')}
+                type="number"
+                disabled={viewOnly}
+                changehandler={(newValue) => handleReceiptAmt(newValue)}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            {!viewOnly && (
+              <Grid item xs={12}>
+                <ModesOfPayment tableData={splitPaymentJson} viewOnly={viewOnly} handleAdded={handleAdded} />
+              </Grid>
+            )}
+          </>
         )}
       </Grid>
     </>
