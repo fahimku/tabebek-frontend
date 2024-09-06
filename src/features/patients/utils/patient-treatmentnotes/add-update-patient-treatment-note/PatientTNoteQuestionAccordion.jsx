@@ -14,6 +14,7 @@ import PatientTNoteTermsAndConditions from './PatientTNoteTermsAndConditions';
 import PatientTNoteStarsRating from './PatientTNoteStarsRating';
 import PatientTNoteMatrix from './PatientTNoteMatrix';
 import PatientTNoteSignature from './PatientTNoteSignature';
+import { t } from 'i18next';
 
 const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, setQuestionCards, control }) => {
   const handleInputAreaChange = (newValue) => {
@@ -28,7 +29,7 @@ const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, set
         xs={12}
         sx={{
           marginBottom: '10px',
-          marginTop: index === 0 ? '5px' : '10px',
+          marginTop: index === 0 ? '6px' : '1rem',
         }}
       >
         <Typography>
@@ -148,8 +149,7 @@ const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, set
             }}
             inputValue={questionCard?.details || ''}
             name=""
-            // label={'Description'} // need to ask A.Wheed Sir
-            label={'Note'}
+            label={t('details')}
             multiline
             rows={2}
           />

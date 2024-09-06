@@ -1,7 +1,9 @@
 import React from 'react';
 import { useState, useCallback } from 'react';
 import update from 'immutability-helper';
-import { Grid, MenuItem } from '@mui/material';
+
+import { Grid, MenuItem, Fab, Zoom } from '@mui/material';
+import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 
 import MuiTextField from 'src/components/form/MuiTextField';
 import { t } from 'i18next';
@@ -143,6 +145,29 @@ const AddUpdateTreatmentForm = () => {
     },
   });
   const [sectionContent, setSectionContent] = useState([]);
+
+  const [isVisible, setIsVisible] = useState(false);
+
+  // Handle scrolling
+  const toggleVisibility = () => {
+    if (window.pageYOffset > 300) {
+      setIsVisible(true);
+    } else {
+      setIsVisible(false);
+    }
+  };
+
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    });
+  };
+
+  useEffect(() => {
+    window.addEventListener('scroll', toggleVisibility);
+    return () => window.removeEventListener('scroll', toggleVisibility);
+  }, []);
 
   useEffect(() => {
     if (id) {
@@ -294,7 +319,7 @@ const AddUpdateTreatmentForm = () => {
         marginBottom="2rem"
         onSubmit={handleSubmit((data) => handleSubmitForm(data))}
       >
-        <Grid item xs={12} md={4}>
+        <Grid item xs={12} md={5}>
           <MuiTextField
             name="template_ver"
             label={t('Template Version')}
@@ -305,7 +330,7 @@ const AddUpdateTreatmentForm = () => {
             }}
           />
         </Grid>
-        <Grid item xs={12} md={4}>
+        <Grid item xs={12} md={5}>
           <MuiTextField
             name="template_code"
             label={t('Template Code')}
@@ -316,7 +341,7 @@ const AddUpdateTreatmentForm = () => {
             }}
           />
         </Grid>
-        <Grid item xs={12} md={8}>
+        <Grid item xs={12} md={10}>
           <Grid container spacing={2}>
             <Grid item xs={12} md={6}>
               <MuiTextField
@@ -354,10 +379,10 @@ const AddUpdateTreatmentForm = () => {
         </Grid>
         {console.log({ sectionContent })}
 
-        <Grid item xs={12} md={8}>
+        <Grid item xs={12} md={10}>
           {sectionContent && sectionContent?.length > 0 && sectionContent?.map((card, i) => renderCard(card, i))}
         </Grid>
-        <Grid item xs={12} md={8}>
+        <Grid item xs={12} md={10}>
           <MuiSubmitBtn
             type="button"
             variant="contained"
@@ -366,13 +391,29 @@ const AddUpdateTreatmentForm = () => {
             onClick={() => handleAddTemp()}
           />
         </Grid>
-        <Grid item xs={12} md={8}>
+        <Grid item xs={12} md={10}>
           <TreatmentFormPrintSettings control={control} />
         </Grid>
-        <Grid item xs={12} md={8} textAlign="right">
+        <Grid item xs={12} md={10} textAlign="right">
           <MuiSubmitBtn type="submit" variant="contained" marginLeft="0" text="Save Form" />
         </Grid>
       </Grid>
+      {/* Scroll to Top Button */}
+      <Zoom in={isVisible}>
+        <Fab
+          color="primary"
+          size="medium"
+          onClick={scrollToTop}
+          sx={{
+            position: 'fixed',
+            bottom: 20,
+            right: 20,
+            zIndex: 1000,
+          }}
+        >
+          <KeyboardArrowUpIcon sx={{ fontSize: '2rem' }} />
+        </Fab>
+      </Zoom>
     </>
   );
 };

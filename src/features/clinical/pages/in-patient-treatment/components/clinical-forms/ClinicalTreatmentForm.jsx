@@ -150,8 +150,12 @@ const ClinicalTreatmentForm = ({
       dispatch(GetSingleTreatmentNote(newValue?.id))
         .unwrap()
         .then(({ data: { data } }) => {
-          setSelectedTemplate(data?.content);
-          // setSelectedTemplate(JSON.parse(data?.content));
+          console.log('typeof data?.content', typeof data?.content)
+          if (typeof data?.content === 'object' && typeof data?.content !== 'string') {
+            setSelectedTemplate(data?.content);
+          } else {
+            setSelectedTemplate(JSON.parse(data?.content));
+          }
 
           // setSelectedTemplate(data?.content);
           setMainObject(data);
@@ -233,7 +237,7 @@ const ClinicalTreatmentForm = ({
   );
 
   const saveAptTmpltNote = () => {
-    console.log('selectedTemplate main form api', selectedTemplate)
+    console.log('selectedTemplate main form api', selectedTemplate);
     // return
     let err = false;
 

@@ -22,6 +22,7 @@ const AddSubPatientTreatmentNote = ({
   // questionCards,
   // setQuestionCards,
   index,
+  grandIndex,
   sectionCard,
   sectionContent,
   handleCopyPrevious,
@@ -36,24 +37,25 @@ const AddSubPatientTreatmentNote = ({
   const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
 
   const [questionCards, setQuestionCards] = useState(sectionCard?.questionsContent);
-  console.log('sectionCard?.questionsContent::', index);
+  console.log('sectionCard?.questionsContent::', index, sectionContent[index]);
 
-  // useEffect(() => {
-  //   var newArr = sectionContent?.map((item, secIndex) => {
-  //     console.log('sectionContent--->', sectionContent, secIndex , index);
-  //     return secIndex === index ? { ...item, questionsContent: questionCards } : item;
-  //   });
-  //   console.log('newArr questionCards', sectionContent);
-  //   setSectionContent(newArr);
-  // }, [questionCards]);
+  useEffect(() => {
+    var newArr = sectionContent?.map((item, secIndex) => {
+      console.log('sectionContent--->', sectionContent, secIndex, index);
+      return secIndex === index ? { ...item, questionsContent: questionCards } : item;
+    });
+    console.log('newArr questionCards', sectionContent);
+    setSectionContent(newArr);
+  }, [questionCards]);
 
   const renderQuestions = useCallback(
-    (card, index, mainIndex) => {
+    (card, index, mainIndex, grandIndex) => {
       return (
         <SubPatientTNoteQuestionAccordion
           key={card?.id}
           index={index}
           mainIndex={mainIndex}
+          grandIndex={grandIndex}
           questionCard={card}
           questionCards={questionCards}
           setQuestionCards={setQuestionCards}
@@ -90,7 +92,7 @@ const AddSubPatientTreatmentNote = ({
       </Box>
       <Box>
         <Typography variant="caption">{sectionCard?.sectionDescription || ''}</Typography>
-        {questionCards?.map((card, i) => renderQuestions(card, i, index))}
+        {questionCards?.map((card, i) => renderQuestions(card, i, index, grandIndex))}
       </Box>
 
       {/* <Accordion sx={sectionAccStyle} expanded={isExpand}>

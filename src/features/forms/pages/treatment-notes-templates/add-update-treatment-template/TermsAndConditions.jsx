@@ -19,10 +19,20 @@ const TermsAndConditions = ({ index, questionCards, setQuestionCards }) => {
       <Grid item xs={12} md={1}>
         <Checkbox size="small" checked disabled={true} />
       </Grid>
-      <Grid item xs={12} md={11}>
+      <Grid
+        item
+        xs={12}
+        md={11}
+        sx={{
+          '& > div > div:nth-child(2)': {
+            bgcolor: '#efefef',
+            borderTop: '1px solid #cfcfcf',
+          },
+        }}
+      >
         <QuillEditor
           id={`terms_and_conditions_${questionCards[index]?.id}_${index}_`}
-          reactQuillRef={reactQuillRef}s
+          reactQuillRef={reactQuillRef}
           value={questionCards[index]?.termsAndConditions || ''}
           onChange={(val) => changeValue(val)}
         />

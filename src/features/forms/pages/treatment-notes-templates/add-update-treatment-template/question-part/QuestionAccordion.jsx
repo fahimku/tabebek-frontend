@@ -353,15 +353,15 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
 export default QuestionAccordion;
 const typeList = [
   'Short Text',
-  'Date',
   'Long Text',
-  'Radio Button Group',
+  'Radio Button', // condition name is this 'Radio Button Group'
   'Checkboxes',
+  'Date',
   'Yes/No (Boolean)',
   'Drop Down',
-  'Terms and Conditions',
   'Star Rating',
   'Select Matrix',
+  'Terms and Conditions',
   'Signature',
 ];
 

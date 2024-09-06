@@ -311,6 +311,7 @@ const AssignBusinessUnit = () => {
         cell: (row, index) => (
           <MultiSelectDropDown
             label={t('')}
+            hideAfter={4}
             options={row.docList || []}
             selected={row.doctor_id || ''}
             setSelected={(value) => {

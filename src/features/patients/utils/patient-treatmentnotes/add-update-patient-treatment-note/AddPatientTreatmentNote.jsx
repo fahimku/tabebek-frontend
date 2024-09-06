@@ -42,17 +42,18 @@ const AddPatientTreatmentNote = ({
   useEffect(() => {
     var newArr = sectionContent?.map((item, secIndex) => {
       console.log('item=>', item);
-      return secIndex === index && item.type === 'question' ? { ...item, questionsContent: questionCards } : item;
+      return secIndex === index ? { ...item, questionsContent: questionCards } : item;
     });
     setSectionContent(newArr);
   }, [questionCards]);
 
   const renderQuestions = useCallback(
-    (card, index) => {
+    (card, index, grandIndex) => {
       return card?.type === 'section' ? (
         <AddSubPatientTreatmentNote
           {...{
             index,
+            grandIndex,
             sectionCard: card,
             sectionContent,
             handleCopyPrevious,
@@ -79,7 +80,6 @@ const AddPatientTreatmentNote = ({
   );
   const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
 
-  console.log('questionCard:::::s', questionCards);
   return (
     <>
       <Accordion sx={sectionAccStyle} expanded={isExpand}>
@@ -115,7 +115,10 @@ const AddPatientTreatmentNote = ({
         <AccordionDetails>
           <Typography variant="caption">{sectionCard?.sectionDescription || ''}</Typography>
 
-          {questionCards?.map((card, i) => renderQuestions(card, i))}
+          {questionCards?.map((card, i) => {
+            console.log('card, i', card, i);
+            return renderQuestions(card, i, index);
+          })}
         </AccordionDetails>
       </Accordion>
     </>
