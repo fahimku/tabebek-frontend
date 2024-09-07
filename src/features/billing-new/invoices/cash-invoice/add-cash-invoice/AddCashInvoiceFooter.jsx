@@ -8,7 +8,7 @@ import { useSelector } from 'react-redux';
 import ModesOfPayment from 'src/features/billing-new/components/ModesOfPayment';
 import { useLocation } from 'react-router-dom';
 import { getFixedAmount } from 'src/constants/helper';
-import { t } from 'i18next';
+import { t } from 'i18next';  
 
 const AddCashInvoiceFooter = ({ control, watch, setValue, handleAdded }) => {
   const dispatch = useDispatch();
