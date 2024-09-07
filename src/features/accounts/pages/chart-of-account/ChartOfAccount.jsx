@@ -16,6 +16,13 @@ const ChartOfAccount = () => {
 
   const [menu1, setMenu1] = useState(null);
   const [show, setShow] = useState(false);
+  const [triggerDownload, setTriggerDownload] = useState(false);
+
+  // Function to trigger download in the child component
+  const handleDownload = () => {
+    setTriggerDownload(true); 
+  };
+
   return (
     <>
       <Box sx={boxWrapper}>
@@ -41,7 +48,7 @@ const ChartOfAccount = () => {
               </Wrapper>
             </TitleWrapper>
           </Grid>
-          <ChartOfAccountsTable />
+          <ChartOfAccountsTable triggerDownload={triggerDownload} setTriggerDownload={setTriggerDownload}/>
         </Grid>
       </Box>
       {show && <AddUpdateChartOfAccount open={show} close={() => setShow(false)} mode="Add" item={null} />}
@@ -50,6 +57,7 @@ const ChartOfAccount = () => {
         <MenuItem onClick={() => navigate('/accounts/accounts-levels')}>Levels</MenuItem>
         <MenuItem onClick={() => navigate('/accounts/accounts-category')}>Types</MenuItem>
         <MenuItem onClick={() => navigate('/accounts/accounts-settings')}>Settings</MenuItem>
+        <MenuItem onClick={handleDownload}>Export as excel</MenuItem>
       </DropDown>
     </>
   );
