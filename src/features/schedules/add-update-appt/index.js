@@ -402,7 +402,10 @@ const AddUpdateAppt = () => {
     }
   };
 
-  console.log(watch('patient_id')?.patient_mrn);
+  const is_billing =
+    (watch('patient_id')?.id && singleApptData?.patient_information?.patient_mrn > 0) ||
+    (singleApptData?.patient_file_type === 'Temporary' && singleApptData?.patient_information?.patient_mrn === 0);
+  console.log(is_billing);
 
   const tabs = [
     {
@@ -425,9 +428,7 @@ const AddUpdateAppt = () => {
       label: t('billing'),
       TabPanel: <ApptBilling watch={watch} />,
       // isShow: watch('patient_id')?.id,
-      isShow:
-        (watch('patient_id')?.id && watch('patient_id')?.patient_mrn > 0) ||
-        (singleApptData?.patient_file_type === 'Temporary' && watch('patient_id')?.patient_mrn === 0),
+      isShow: is_billing,
     },
     {
       label: t(watch('patient_type')),
