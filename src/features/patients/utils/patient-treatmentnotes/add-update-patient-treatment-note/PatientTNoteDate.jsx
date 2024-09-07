@@ -3,6 +3,7 @@ import React from 'react';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import update from 'immutability-helper';
 import { getDateFormate } from 'src/constants/helper';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const PatientTNoteDate = ({ index, questionCard, setQuestionCards, control }) => {
   // selector: (row) => new Date(row?.approval_information?.approval_date)?.toLocaleDateString() || '-'
@@ -25,7 +26,15 @@ const PatientTNoteDate = ({ index, questionCard, setQuestionCards, control }) =>
 
   return (
     <Grid item xs={12}>
-      <MuiDatePicker
+      <CustomDatePicker
+        name={`tn_date_${questionCard?.id}`}
+        label={''}
+        value={questionCard?.questionAns}
+        onChange={(date) => handleDateChange(date)}
+
+        // onKeyDown={handleKeyPress}
+      />
+      {/* <MuiDatePicker
         name={`tn_date_${questionCard?.id}`}
         label=""
         inputFormat="dd-MM-yyyy"
@@ -36,7 +45,7 @@ const PatientTNoteDate = ({ index, questionCard, setQuestionCards, control }) =>
         // rules={{
         //   required: false,
         // }}
-      />
+      /> */}
     </Grid>
   );
 };

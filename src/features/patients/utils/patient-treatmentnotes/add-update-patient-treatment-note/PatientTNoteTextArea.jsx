@@ -13,7 +13,16 @@ const PatientTNoteTextArea = ({ index, questionCard, setQuestionCards, control }
   };
 
   return (
-    <Grid item xs={12}>
+    <Grid
+      item
+      xs={12}
+      sx={{
+        '& > div > div:nth-child(2)': {
+          bgcolor: '#efefef',
+          borderTop: '1px solid #cfcfcf',
+        },
+      }}
+    >
       <QuillEditor
         id={`textarea_${questionCard?.id}`}
         reactQuillRef={reactQuillRef}
