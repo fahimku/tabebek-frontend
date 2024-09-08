@@ -175,11 +175,18 @@ const AddUpdateTreatmentForm = () => {
         .unwrap()
         .then(({ data: { data } }) => {
           // console.log(data?.content);
-          if (data?.content) {
+          // if (data?.content) {
+          //   setSectionContent(data?.content);
+          //   // setSectionContent(JSON.parse(data?.content));
+          // } else {
+          //   setSectionContent([]);
+          // }
+
+          console.log('typeof data?.content', typeof data?.content)
+          if (typeof data?.content === 'object' && typeof data?.content !== 'string') {
             setSectionContent(data?.content);
-            // setSectionContent(JSON.parse(data?.content));
           } else {
-            setSectionContent([]);
+            setSectionContent(JSON.parse(data?.content));
           }
 
           setValue('template_code', data?.template_code);
