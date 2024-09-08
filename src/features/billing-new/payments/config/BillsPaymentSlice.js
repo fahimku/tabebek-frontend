@@ -1,4 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit';
+import Decimal from 'decimal.js';
 import { toast } from 'react-toastify';
 
 const BillsPaymentSlice = createSlice({
@@ -214,41 +215,85 @@ const BillsPaymentSlice = createSlice({
     },
 
     handlePaymentReceiveTable: (state, { payload }) => {
+      // if (payload?.check === 'paymentRecvCalc') {
+      //   var arr = [...state.refundPaymentsList];
+      //   var rAmt = parseFloat(payload.receiptAmt);
+      //   var allowAmt = 0;
+      //   var unallowAmt = 0;
+      //   arr?.map((item) => {
+      //     // var isChecked = payload?.selectedIds?.includes(item?.id);
+      //     // if (payload?.selectedIds?.length === 0) {
+      //     //   item.allocated_amount = 0;
+      //     //   unallowAmt = rAmt;
+      //     // }
+      //     // if (isChecked) {
+      //     var y = parseFloat(item?.unallocated_amount);
+      //     console.log({ y, rAmt });
+      //     if (rAmt >= y) {
+      //       item.allocated_amount = y;
+      //       allowAmt += y;
+      //       unallowAmt = rAmt - y;
+      //       rAmt = rAmt - y;
+      //     } else {
+      //       item.allocated_amount = rAmt;
+      //       allowAmt += rAmt;
+      //       unallowAmt = 0;
+      //       rAmt = 0;
+      //     }
+      //     // } else {
+      //     //   item.allocated_amount = 0;
+      //     // }
+      //   });
+      //   state.paymentFooterCalc = {
+      //     allowcated_amt: allowAmt,
+      //     unAllowcated_amt: 0,
+      //     diff_amt: unallowAmt,
+      //   };
+
+      //   state.refundPaymentsList = arr;
+      // }
       if (payload?.check === 'paymentRecvCalc') {
         var arr = [...state.refundPaymentsList];
-        var rAmt = parseFloat(payload.receiptAmt);
-        var allowAmt = 0;
-        var unallowAmt = 0;
-        arr?.map((item) => {
-          var isChecked = payload?.selectedIds?.includes(item?.id);
-          if (payload?.selectedIds?.length === 0) {
-            item.allocated_amount = 0;
-            unallowAmt = rAmt;
-          }
-          if (isChecked) {
-            var y = parseFloat(item?.unallocated_amount);
-            if (rAmt >= y) {
-              item.allocated_amount = y;
-              allowAmt += y;
-              unallowAmt = rAmt - y;
-              rAmt = rAmt - y;
-            } else {
-              item.allocated_amount = rAmt;
-              allowAmt += rAmt;
-              unallowAmt = 0;
-              rAmt = 0;
-            }
-          } else {
-            item.allocated_amount = 0;
-          }
-        });
-        state.paymentFooterCalc = {
-          allowcated_amt: allowAmt,
-          unAllowcated_amt: 0,
-          diff_amt: unallowAmt,
-        };
+        var rAmt = new Decimal(payload.receiptAmt); // Use Decimal for precision
+        var allowAmt = new Decimal(0);
+        var unallowAmt = new Decimal(0);
 
-        state.refundPaymentsList = arr;
+        arr?.forEach((item) => {
+          var y = new Decimal(item?.unallocated_amount || 0); // Use Decimal for precision
+
+          if (rAmt.greaterThanOrEqualTo(y)) {
+            item.allocated_amount = y.toNumber(); // Store as a number if needed
+            allowAmt = allowAmt.plus(y);
+            rAmt = rAmt.minus(y);
+          } else {
+            item.allocated_amount = rAmt.toNumber(); // Store as a number if needed
+            allowAmt = allowAmt.plus(rAmt);
+            rAmt = new Decimal(0);
+          }
+
+          // Calculate unallocated amount
+          unallowAmt = rAmt;
+        });
+
+        // Update the state with precise calculations
+        state.paymentFooterCalc = {
+          allocated_amt: allowAmt?.toNumber(), // Convert to number if needed
+          unallocated_amt: 0, // Based on your logic, this is always 0
+          diff_amt: unallowAmt?.toNumber(), // Convert to number if needed
+        };
+        console.log({
+          obj: {
+            allocated_amt: allowAmt?.toNumber(), // Convert to number if needed
+            unallocated_amt: 0, // Based on your logic, this is always 0
+            diff_amt: unallowAmt?.toNumber(), // Convert to number if needed
+          },
+          arr,
+        });
+
+        state.refundPaymentsList = arr?.map((item) => ({
+          ...item,
+          allocated_amount: new Decimal(item.allocated_amount || 0).toNumber(), // Convert to number if needed
+        }));
       } else if (payload?.check === 'allocatedRecvInput') {
         var arr = [...state.refundPaymentsList];
         arr[payload.index].allocated_amount = payload.newValue;

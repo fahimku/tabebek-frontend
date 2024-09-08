@@ -36,7 +36,8 @@ const AppointmentsMain = () => {
   const { state } = useLocation();
   const dataFetchedRef = useRef(false);
   const { aptFilters, staffdurationList, staffTimeSlotList } = useSelector((state) => state.AppointmentSlice);
-  const { userData } = useSelector((state) => state.AuthSlice);
+  const { userData, roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { appointment_information } = roleHasPermissionList;
 
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);

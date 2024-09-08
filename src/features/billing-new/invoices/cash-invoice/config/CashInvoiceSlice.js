@@ -1,4 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, current } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 import { cashItemsCalculation } from 'src/utils/billingCalculations';
 
@@ -101,6 +101,7 @@ const CashInvoiceSlice = createSlice({
       } else if (payload?.check === 'calc') {
         var arr = [...state?.selectedInvServices];
         const { newArr, footerObj } = cashItemsCalculation(arr, payload?.c_id);
+        console.log(newArr, footerObj, current(state?.selectedInvServices));
 
         state.selectedInvServices = newArr;
         state.invFooterObj = footerObj;

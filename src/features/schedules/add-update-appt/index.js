@@ -69,7 +69,16 @@ const AddUpdateAppt = () => {
   );
   const viewOnly = singleApptData?.appointment_status === 'Cancelled';
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
-  const { appointment, appointment_invoice, appointment_receipt } = roleHasPermissionList;
+  const {
+    appointment,
+    appointment_invoice,
+    appointment_receipt,
+    appointment_billing,
+    appointment_activity_log,
+    appointment_information,
+    patient_creditor_information,
+    patient_insurance_information,
+  } = roleHasPermissionList;
   const { handleSubmit, control, reset, setValue, watch, getValues, formState, setError, clearErrors } = useForm({
     defaultValues: {
       appt_id: '',
@@ -402,10 +411,17 @@ const AddUpdateAppt = () => {
     }
   };
 
-  const is_billing =
-    (watch('patient_id')?.id && singleApptData?.patient_information?.patient_mrn > 0) ||
-    (singleApptData?.patient_file_type === 'Temporary' && singleApptData?.patient_information?.patient_mrn === 0);
-  console.log(is_billing);
+  let isapptEdit = !appointment_information?.edit;
+  let is_billing = false;
+  if (singleApptData?.id) {
+    is_billing =
+      watch('patient_id')?.id && singleApptData?.patient_information?.patient_mrn > 0 && appointment_billing?.view;
+  } else {
+    is_billing = watch('patient_id')?.id && appointment_billing?.view;
+  }
+  let isInsPatient = watch('patient_type') === 'Insurance' && patient_insurance_information?.view;
+  let isCreditPatient = watch('patient_type') === 'Credit' && patient_creditor_information?.view;
+  let isActivityLog = appointment_activity_log?.view;
 
   const tabs = [
     {
@@ -420,6 +436,7 @@ const AddUpdateAppt = () => {
           getValues={getValues}
           setError={setError}
           clearErrors={clearErrors}
+          isapptEdit={isapptEdit}
         />
       ),
       isShow: true,
@@ -428,17 +445,17 @@ const AddUpdateAppt = () => {
       label: t('billing'),
       TabPanel: <ApptBilling watch={watch} />,
       // isShow: watch('patient_id')?.id,
-      isShow: is_billing,
+      isShow: true,
     },
     {
       label: t(watch('patient_type')),
       TabPanel: <PatientInsuranceInfo pId={watch('patient_id')?.id} />,
-      isShow: watch('patient_type') === 'Insurance',
+      isShow: isInsPatient,
     },
     {
       label: t(watch('patient_type')),
       TabPanel: <PatientCreditInfo pId={watch('patient_id')?.id} />,
-      isShow: watch('patient_type') === 'Credit',
+      isShow: isCreditPatient,
     },
     // {
     //   label: 'Invoices',
@@ -458,7 +475,7 @@ const AddUpdateAppt = () => {
     {
       label: t('activity_logs'),
       TabPanel: <ApptLogs />,
-      isShow: true,
+      isShow: isActivityLog,
     },
   ];
 

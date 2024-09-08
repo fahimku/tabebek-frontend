@@ -44,7 +44,17 @@ import { fNumber } from 'src/utils/formatNumber';
 import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 import ApptTempPatientFields from './ApptTempPatientFields';
 
-const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues, setError, clearErrors }) => {
+const ApptDetails = ({
+  handleSubmit,
+  control,
+  reset,
+  setValue,
+  watch,
+  getValues,
+  setError,
+  clearErrors,
+  isapptEdit,
+}) => {
   const dispatch = useDispatch();
   const {
     apptModalDetails,
@@ -71,8 +81,10 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
   const { selectedPatientInsurance, selectedPatientCredit } = useSelector((state) => state.PatientSlice);
   const { apptFilterObj, calSlotObj, selectedDay, viewType } = useSelector((state) => state.ApptCalendarSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  const { appointment, draft_invoice } = roleHasPermissionList;
-  const viewOnly = singleApptData?.appointment_status === 'Cancelled';
+  const { appointment, draft_invoice, appointment_status, patient_advance_balance, patient_due_balance } =
+    roleHasPermissionList;
+  const statusObj = apptStatusList?.find((i) => i?.id === singleApptData?.appointment_status);
+  const viewOnly = statusObj?.is_cancelled || statusObj?.no_edit || isapptEdit;
 
   const [isCancelAppt, setCancelAppt] = useState(false);
   const [isServiceOrderOpen, setServiceOrderOpen] = useState(false);
@@ -881,7 +893,13 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
       <Box sx={detailStyle} component="form" noValidate onSubmit={handleSubmit(handleAppointment)}>
         <Grid container spacing={2} className="section1">
           <Grid item xs={12} md={8}>
-            <ApptPatientSearch tempPatient={tempPatient} control={control} setValue={setValue} watch={watch} />
+            <ApptPatientSearch
+              tempPatient={tempPatient}
+              control={control}
+              setValue={setValue}
+              watch={watch}
+              isapptEdit={isapptEdit}
+            />
           </Grid>
           <Grid item xs={12} md={4} sx={apptPatientStyle}>
             {watch('patient_id')?.id ? (
@@ -1002,7 +1020,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               label={t('appointment_status')}
               isRequired={true}
               disableClearable={true}
-              disabled={viewOnly}
+              disabled={viewOnly || !appointment_status?.edit}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
               list={apptStatusList}
               getOptionLabel={(option) => option?.name || ''}
@@ -1105,7 +1123,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
         <Divider orientation="vertical" variant="middle" flexItem className="ddStyle" />
         <Grid container spacing={2} className="section2">
           <Grid item xs={12}>
-            {watch('patient_id')?.id && (
+            {(patient_due_balance?.view || patient_advance_balance?.view) && watch('patient_id')?.id && (
               <Box sx={apptPatientStyle}>
                 <Typography className="balanceText">{t('patient_balance')}:</Typography>
                 <Typography className="balanceText">

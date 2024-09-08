@@ -18,6 +18,7 @@ import ApptBillingLockServices from './appt-assigned-items/ApptBillingLockServic
 import InsApptSideModal from './insurance-appt-side-modal';
 import CreditApptSideModal from './credit-appt-side-modal';
 import { t } from 'i18next';
+import MyServicesAndPackages from './my-items-modal/MyServicesAndPackages';
 
 const ApptBilling = ({ watch }) => {
   const dispatch = useDispatch();
@@ -165,7 +166,7 @@ const ApptBilling = ({ watch }) => {
           )}
         </Grid>
       </Grid>
-      {show1 && <BulkServicesModal open={show1} close={() => setShow1(false)} pType={pType} />}
+      {show1 && <MyServicesAndPackages open={show1} close={() => setShow1(false)} pType={pType} />}
       {show && (
         <BillingServicesPackagesModal open={show} close={() => setShow(false)} pType={pType} isAdded={handleAdded} />
       )}

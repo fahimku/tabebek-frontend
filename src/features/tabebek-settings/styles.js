@@ -31,6 +31,7 @@ export const ListSideBarStyle = styled(ListItemButton)(({ theme, selected }) => 
   paddingBottom: '8px',
   backgroundColor: selected ? `#0e90a90a !important` : '#fff',
   color: selected ? `${theme.palette.primary.main} !important` : '',
+  borderLeft: selected && `2px solid ${theme.palette.primary.main} !important`,
   '&:hover': {
     borderLeft: `2px solid ${theme.palette.primary.main} !important`,
     backgroundColor: '#0e90a90a',

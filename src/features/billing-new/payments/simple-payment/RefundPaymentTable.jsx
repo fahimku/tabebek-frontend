@@ -103,7 +103,8 @@ const RefundPaymentTable = ({ tableData, control, watch, setValue }) => {
             >
               <MuiTextField
                 type="number"
-                disabled={viewOnly || !checkedIdsArr?.includes(row?.id)}
+                disabled={viewOnly}
+                // disabled={viewOnly || !checkedIdsArr?.includes(row?.id)}
                 inputValue={row?.allocated_amount}
                 changehandler={(newValue) => handleAllocatedAmt(newValue, row, index)}
               />
@@ -144,15 +145,15 @@ const RefundPaymentTable = ({ tableData, control, watch, setValue }) => {
   const handleRowSelected = useCallback(
     (state) => {
       // if (state?.selectedRows?.length > 0) {
-        var idsArr = state?.selectedRows?.map((i) => i?.id);
-        dispatch(handleCheckedIdsArr(idsArr));
-        dispatch(
-          handlePaymentReceiveTable({
-            check: 'paymentRecvCalc',
-            receiptAmt: watch('receipt_amount'),
-            selectedIds: idsArr,
-          })
-        );
+      var idsArr = state?.selectedRows?.map((i) => i?.id);
+      dispatch(handleCheckedIdsArr(idsArr));
+      dispatch(
+        handlePaymentReceiveTable({
+          check: 'paymentRecvCalc',
+          receiptAmt: watch('receipt_amount'),
+          selectedIds: idsArr,
+        })
+      );
       // }
     },
     [dispatch, watch]
@@ -203,11 +204,11 @@ const RefundPaymentTable = ({ tableData, control, watch, setValue }) => {
             subHeaderWrap
             fixedHeader
             pointerOnHover
-            selectableRows
-            selectableRowSelected={isSelectedRows}
-            onSelectedRowsChange={handleRowSelected}
-            selectableRowsComponent={Checkbox}
-            selectableRowsComponentProps={selectProps}
+            // selectableRows
+            // selectableRowSelected={isSelectedRows}
+            // onSelectedRowsChange={handleRowSelected}
+            // selectableRowsComponent={Checkbox}
+            // selectableRowsComponentProps={selectProps}
           />
         </Box>
       </Grid>

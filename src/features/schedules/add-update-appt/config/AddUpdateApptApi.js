@@ -178,6 +178,30 @@ export const GetBulkAptsServices = createAsyncThunk('apptAddUpdate/GetBulkAptsSe
   return result;
 });
 
+export const GetApptMyServices = createAsyncThunk('apptAddUpdate/GetApptMyServices', async (body) => {
+  let result = await AsyncInstance.post(`pt-my-service/${body?.patient_id}`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetApptMyPackages = createAsyncThunk('apptAddUpdate/GetApptMyPackages', async (body) => {
+  let result = await AsyncInstance.post(`pt-my-packages/${body?.patient_id}`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 // appt staff price
 export const ApptStaffPrice = createAsyncThunk('apptAddUpdate/ApptStaffPrice', async (body) => {
   let result = await AsyncInstance.post(`appointment-staff-price`, body)
