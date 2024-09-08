@@ -8,7 +8,7 @@ import { useSelector } from 'react-redux';
 import ModesOfPayment from 'src/features/billing-new/components/ModesOfPayment';
 import { useLocation } from 'react-router-dom';
 import { getFixedAmount } from 'src/constants/helper';
-import { t } from 'i18next';  
+import { t } from 'i18next';
 
 const AddCashInvoiceFooter = ({ control, watch, setValue, handleAdded }) => {
   const dispatch = useDispatch();
@@ -29,10 +29,12 @@ const AddCashInvoiceFooter = ({ control, watch, setValue, handleAdded }) => {
   }, [ciAdvancePaymentsList]);
 
   const handleReceiptAmt = (newValue) => {
+    // inputValue={Number(getFixedAmount(row?.amount)).toString()}
+    var netAmt = Number(invFooterObj?.net_amount)?.toFixed(0);
     if (!newValue || newValue < 0) setValue('receipt_amount', 0);
     else {
       dispatch(handleCashInvoiceStatus(true));
-      if (newValue >= Number(invFooterObj?.net_amount)) setValue('receipt_amount', invFooterObj?.net_amount);
+      if (newValue >= netAmt) setValue('receipt_amount', netAmt );
       else setValue('receipt_amount', newValue);
     }
   };
