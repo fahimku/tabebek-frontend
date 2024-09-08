@@ -22,8 +22,9 @@ import { t } from 'i18next';
 import ChartOfAccountsFilter from './ChartOfAccountsFilter';
 import { accountTableStyle } from 'src/features/accounts/styles';
 import ChartOfAccountSearch from './ChartOfAccountSearch';
+import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 
-const ChartOfAccountsTable = () => {
+const ChartOfAccountsTable = ({ triggerDownload, setTriggerDownload }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef();
   const { accountsTreeList } = useSelector((state) => state.AccountsSlice);
@@ -179,7 +180,74 @@ const ChartOfAccountsTable = () => {
           node?.children_recursive.map((child) => renderTree(child, level + 1))}
       </>
     );
+  };  
+  const downloadExcel = async () => {
+    console.log(accountsTreeList, "accountsTreeList");
+  
+    const getChildrenRecursive = (children, level = 0) => {
+      let result = [];
+      children.forEach((child) => {
+        result.push({
+          account: `${'  '.repeat(level)}${child?.account_code} - ${child?.english_name}`,
+          type: child?.account_category_information?.account_category,
+          description: child?.description,
+          acceptPayments: child?.accept_payments ? 'Yes' : 'No',
+          arabicName: child?.arabic_name,
+        });
+        if (child?.children_recursive?.length > 0) {
+          result = result.concat(getChildrenRecursive(child?.children_recursive, level + 1));
+        }
+      });
+      return result;
+    };
+  
+    let flattenedArray = [];
+    if (accountsTreeList?.length > 0) {
+      accountsTreeList.forEach((row) => {
+        // Add parent account row
+        flattenedArray.push({
+          account: `${row?.account_code} - ${row?.english_name}`,
+          type: row?.account_category_information?.account_category,
+          description: row?.description,
+          acceptPayments: row?.accept_payments ? 'Yes' : 'No',
+          arabicName: row?.arabic_name,
+        });
+  
+        if (row?.children_recursive?.length > 0) {
+          flattenedArray = flattenedArray.concat(getChildrenRecursive(row?.children_recursive, 1));
+        }
+      });
+    }
+  
+    const mainTitles = [
+      'Account Name',
+      'Type',
+      'Description',
+      'Accept Payments',
+      'Arabic Name',
+    ];
+  
+    const excelData = [mainTitles];
+    flattenedArray.forEach((item) => {
+      excelData.push([
+        item.account,
+        item.type || '-',
+        item.description || '-',
+        item.acceptPayments || '-',
+        item.arabicName || '-',
+      ]);
+    });
+  
+    await handleDownloadXLSX(excelData, 'ChartOfAccount');
   };
+
+  useEffect(() => {
+    if (triggerDownload) {
+      downloadExcel();
+      setTriggerDownload(false);
+    }
+  }, [triggerDownload, setTriggerDownload]);
+  
 
   return (
     <>
