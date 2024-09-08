@@ -12,7 +12,7 @@ import { Box } from '@mui/material';
 import MuiTextField from 'src/components/form/MuiTextField/index.jsx';
 import { t } from 'i18next';
 
-function MultiSelectDropDown({ label, options, selected, setSelected }) {
+function MultiSelectDropDown({ label, options, selected, setSelected, hideAfter }) {
   const classes = useStyles();
   const isAllSelected = options?.length > 0 && selected?.length === options?.length;
 
@@ -51,7 +51,20 @@ function MultiSelectDropDown({ label, options, selected, setSelected }) {
         size="small"
         value={selected || ''}
         onChange={handleChange}
-        renderValue={(selected) => selected?.map((i) => i?.name || i).join(', ')}
+        // renderValue={(selected) => selected?.map((i) => i?.name || i).join(', ')}
+        renderValue={(selected) => {
+          const displayCount = hideAfter || 0; // Number of items to display initially
+          const totalSelected = selected.length;
+
+          if (totalSelected > displayCount) {
+            return `${selected
+              .slice(0, displayCount)
+              .map((item, index) => `${index + 1}. ${item?.name || item}`)
+              .join(', ')} and ${totalSelected - displayCount} +`;
+          }
+
+          return selected.map((item, index) => `${index + 1}. ${item?.name || item}`).join(', ');
+        }}
         MenuProps={MenuProps}
       >
         {/* <MenuItem

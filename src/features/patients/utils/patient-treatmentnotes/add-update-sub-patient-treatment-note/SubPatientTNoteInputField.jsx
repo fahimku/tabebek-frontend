@@ -11,33 +11,40 @@ const SubPatientTNoteInputField = ({
   setMainQuestionCards,
   mainQuestionCards,
   control,
+  grandIndex,
   sectionContent,
   setSectionContent,
 }) => {
   console.log('questionCard:::::', questionCard);
   const handleInputChange = (newValue) => {
-    console.log('index, mainIndex', index, mainIndex);
+    // Validate the structure before proceeding to avoid errors.
+    if (
+      !sectionContent[grandIndex] ||
+      !sectionContent[grandIndex].questionsContent ||
+      !sectionContent[grandIndex].questionsContent[mainIndex] ||
+      !sectionContent[grandIndex].questionsContent[mainIndex].questionsContent ||
+      !sectionContent[grandIndex].questionsContent[mainIndex].questionsContent[index]
+    ) {
+      console.error('Invalid structure or indices.');
+      return;
+    }
 
+    // Perform a deep update using immutability-helper to update the specific question's answer.
     setSectionContent((prevCards) => {
       return update(prevCards, {
-        [mainIndex]: {
+        [grandIndex]: {
           questionsContent: {
-            [index]: {
-              $merge: { questionAns: newValue },
+            [mainIndex]: {
+              questionsContent: {
+                [index]: {
+                  $merge: { questionAns: newValue },
+                },
+              },
             },
           },
         },
       });
     });
-
-    // setMainQuestionCards((prevCards) => {
-    //   console.log('prevCardsINNER', prevCards);
-    //   return update(prevCards, {
-    //     [index]: {
-    //       $merge: { questionAns: newValue },
-    //     },
-    //   });
-    // });
   };
 
   return (
@@ -47,8 +54,8 @@ const SubPatientTNoteInputField = ({
         fullWidth
         // name={`inputField_${questionCard?.id}`}
         label=""
-        inputValue={questionCard?.questionAns || ''}
-        // value={sectionContent[mainIndex].questionsContent[index]?.questionAns || ''}
+        value={questionCard?.questionAns || ''}
+        // value={sectionContent[grandIndex]?.questionsContent[mainIndex]?.questionsContent[index]?.questionAns || ''}
         onChange={(e) => handleInputChange(e.target.value)}
         // isRequired={questionCard?.isRequired || false}
 

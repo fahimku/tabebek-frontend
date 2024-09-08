@@ -340,6 +340,13 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue }) => {
             minWidth: '12rem',
           },
         },
+        {
+          when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly,
+          style: {
+            padding: !is_so_return && '0',
+            minWidth: '12rem',
+          },
+        },
       ],
     },
     {
