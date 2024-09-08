@@ -26,7 +26,7 @@ const AddUpdateChartOfAccount = ({ open, close, item, mode }) => {
       account_id: '',
       account_type_id: '',
       english_name: '',
-      arabic_name: '',
+      other_name: '',
       account_code: '',
       opening_balance: 0,
       balance_type: 'Credit',
@@ -49,7 +49,7 @@ const AddUpdateChartOfAccount = ({ open, close, item, mode }) => {
             setValue('account_id', item?.parent_account_information);
             setValue('account_type_id', typeData[typeIndex]);
             setValue('english_name', item?.english_name);
-            setValue('arabic_name', item?.arabic_name);
+            setValue('other_name', item?.other_name);
             setValue('account_code', item?.account_code);
             setValue('opening_balance', item?.opening_balance);
             setValue('balance_type', item?.balance_type);
@@ -68,6 +68,8 @@ const AddUpdateChartOfAccount = ({ open, close, item, mode }) => {
   };
 
   const handleAddUpdateAccount = (data) => {
+    console.log(data,"dataupdate");
+    
     const body = {
       id: item?.id,
       obj: {
@@ -75,7 +77,7 @@ const AddUpdateChartOfAccount = ({ open, close, item, mode }) => {
         account_type_id: data?.account_type_id || data?.account_id?.account_type_id || addChildAccount?.account_type_id,
         account_code: data?.account_code,
         english_name: data?.english_name,
-        arabic_name: data?.arabic_name,
+        other_name: data?.other_name,
         description: data?.description || '',
         accept_payments: data?.accept_payments ?? false,
         opening_balance: data?.opening_balance || 0,
@@ -203,16 +205,16 @@ const AddUpdateChartOfAccount = ({ open, close, item, mode }) => {
           </Grid>
           <Grid item xs={12} md={6}>
             <MuiTextField
-              name="arabic_name"
-              label={t('Arabic Name')}
-              isRequired={true}
+              name="other_name"
+              label={t('Other Name')}
+              // isRequired={true}
               control={control}
-              rules={{
-                required: true,
-                validate: (value) => {
-                  return !!value.trim();
-                },
-              }}
+              // rules={{
+              //   required: false,
+              //   validate: (value) => {
+              //     return !!value.trim();
+              //   },
+              // }}
             />
           </Grid>
           <Grid item xs={12} md={6}>
