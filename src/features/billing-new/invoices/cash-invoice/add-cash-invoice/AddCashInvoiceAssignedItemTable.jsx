@@ -279,7 +279,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue }) => {
         ),
       conditionalCellStyles: [
         {
-          when: (row) => row?.quantity && !viewOnly && is_so_return,
+          when: (row) => row?.quantity && !viewOnly && !is_so_return,
           style: {
             padding: '0',
           },

@@ -48,6 +48,8 @@ const ApptCalendarFilters = () => {
     waitingApptCount,
   } = useSelector((state) => state.ApptCalendarSlice);
   const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { appointment_information } = roleHasPermissionList;
 
   const [isShow, setIsShow] = useState(true);
   const [staff, setStaff] = useState('');

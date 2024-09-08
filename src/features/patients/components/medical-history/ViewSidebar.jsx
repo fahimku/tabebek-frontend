@@ -187,7 +187,7 @@ const ViewSidebar = ({ active, handleClick, isSideBar, SingleAptClinicObj }) => 
               >
                 {isSideBar ? (
                   <ListSideBarStyle
-                    sx={{ borderRadius: !mq1200 ? '1.875rem' : '', pl: 1 }}
+                    sx={{ borderRadius: !mq1200 ? '5px' : '', pl: 1 }}
                     selected={to === active}
                     onClick={() => handleClick(to)}
                   >

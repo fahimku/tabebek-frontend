@@ -7,6 +7,9 @@ import { t } from 'i18next';
 
 const ApptCalendarLayout = () => {
   const { isShowApptFilter, apptFilterObj } = useSelector((state) => state.ApptCalendarSlice);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { appointment_information } = roleHasPermissionList;
+
   return (
     <>
       <Box sx={apptWrapper}>

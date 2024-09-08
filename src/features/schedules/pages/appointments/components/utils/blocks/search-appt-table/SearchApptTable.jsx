@@ -52,11 +52,15 @@ import { t } from 'i18next';
 const TableApptStatus = ({ selectedItem, index }) => {
   const dispatch = useDispatch();
   const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const apptStatus = roleHasPermissionList?.appointment_status || null;
 
   const [show1, setShow1] = useState(null);
 
   const isDisabled =
-    selectedItem?.appt_status_information?.is_cancelled || selectedItem?.appt_status_information?.no_edit;
+    selectedItem?.appt_status_information?.is_cancelled ||
+    selectedItem?.appt_status_information?.no_edit ||
+    !apptStatus?.view;
 
   const handleStatus = (item) => {
     setShow1(null);
@@ -205,9 +209,12 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
   const navigate = useNavigate();
   const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
+  const { searchApptFilterObj } = useSelector((state) => state.AppointmentSlice);
 
   const { billing_service_order } = roleHasPermissionList;
-  const { searchApptFilterObj } = useSelector((state) => state.AppointmentSlice);
+  const apptStatus = roleHasPermissionList?.appointment_status || null;
+  const apptPrints = roleHasPermissionList?.appointment_print || null;
+  const apptSendWhatsapp = roleHasPermissionList?.appointment_send_whatsapp || null;
 
   const [selectedRows, setSelectedRows] = useState([]);
   const [status, setStatus] = useState('');
@@ -564,38 +571,46 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
     };
 
     const handleWhatsappLink = async () => {
-      var totalStr = '';
-      const firstItem = selectedRows[0];
-      var isArr = [];
-      var pName = `${firstItem?.patient_information?.first_name || ''} ${
-        firstItem?.patient_information?.middle_name || ''
-      } ${firstItem?.patient_information?.family_name || ''}`;
-      var a1 = `  عميلنا العزيز ${pName} `;
-      var a2 = ` مرحباً بك في مركز الأفق المشرق للخدمات الطبية`;
-      var a5 = `  مع أطيب التحيات - مركز الأفق المشرق`;
-      var a4 = ` الساعة نذكركم بوجود موعد`;
-      // totalStr += a1 + a2 + a4;
-      selectedRows?.map((i) => {
-        if (i?.patient_information?.phone !== firstItem?.patient_information?.phone) isArr.push(true);
-        else {
-          var ApptTime = fTimeString(i?.start_time) || '';
-          var apptDate = moment(i?.appointment_date).format('DD-MM-YYYY');
-          var a3 = `  لجلسة في ${apptDate} ${i?.duration}m  ${i?.service_type || ''} ${ApptTime}..... `;
-          // totalStr += a3;
+      if (selectedRows.length === 0) {
+        return toast.warn('No patients selected.');
+      }
 
-          totalStr += `عميلنا العزيز ${pName} 
-    مرحباً بك في مركز الأفق المشرق للخدمات الطبية.
-    نذكركم بوجود موعد لجلسة في ${apptDate}
-    جلسة    ${i?.service_type || ''} ${i?.duration}m
-  مع أطيب التحيات - مركز الأفق المشرق الساعة ${ApptTime}
-           `;
+      const firstItem = selectedRows[0];
+      if (!firstItem?.patient_information?.phone) {
+        return toast.warn('Selected patient has no phone number.');
+      }
+
+      const pName = [
+        firstItem?.patient_information?.first_name || '',
+        firstItem?.patient_information?.middle_name || '',
+        firstItem?.patient_information?.family_name || '',
+      ]
+        .filter(Boolean)
+        .join(' ');
+
+      let totalStr = `عميلنا العزيز ${pName}\n`;
+      totalStr += 'مرحبا بك في مركز الأفق المشرق للخدمات الطبية\n';
+      totalStr += 'نذكركم بوجود موعد\n';
+
+      let hasMultiplePatients = false;
+
+      selectedRows.forEach((item) => {
+        if (item?.patient_information?.phone !== firstItem?.patient_information?.phone) {
+          hasMultiplePatients = true;
+        } else {
+          const ApptTime = fTimeString(item?.start_time) || '';
+          const apptDate = moment(item?.appointment_date).format('DD-MM-YYYY');
+          totalStr += `جلسة في ${apptDate} ${item?.duration}m ${item?.service_type || ''} ${ApptTime}\n`;
         }
       });
-      // totalStr += a5;
-      if (isArr?.length > 0) return toast.warn('Please select one patient at a time.');
-      else {
+
+      totalStr += 'مع أطيب التحيات - مركز الأفق المشرق';
+
+      if (hasMultiplePatients) {
+        return toast.warn('Please select one patient at a time.');
+      } else {
         window.open(
-          `https://api.whatsapp.com/send?phone=${firstItem?.patient_information?.phone}&text=${encodeURIComponent(totalStr)}`
+          `https://api.whatsapp.com/send?phone=${firstItem.patient_information.phone}&text=${encodeURIComponent(totalStr)}`
         );
         handleClearRows();
       }
@@ -605,7 +620,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
       <>
         <Box sx={{ width: '30rem', display: 'flex', justifyContent: 'space-between' }}>
           <Box sx={{ width: '10rem', ml: 'auto', mr: 1 }}>
-            {!isStatus && (
+            {!isStatus && apptStatus?.view && (
               <MuiSelect label="Status" value={status} changeHandler={(newValue) => handleStatus(newValue)}>
                 <MenuItem value="">Choose</MenuItem>
                 {apptStatusList?.map((option, index) => (
@@ -616,15 +631,19 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
               </MuiSelect>
             )}
           </Box>
-          <MuiSubmitBtn type="button" text={t('print_all')} variant="outlined" onClick={() => handlePrintAppt()}>
-            {t('print_all')}
-          </MuiSubmitBtn>
+          {apptPrints?.view && (
+            <MuiSubmitBtn type="button" text={t('print_all')} variant="outlined" onClick={() => handlePrintAppt()}>
+              {t('print_all')}
+            </MuiSubmitBtn>
+          )}
           {/* <MuiSubmitBtn type="button" text="Cancel" variant="outlined" onClick={() => handleStatus('Cancelled')}>
             {t('cancel')}
           </MuiSubmitBtn> */}
-          {window.location.origin === 'https://bhcfms.tabebek.com' && (
-            <MuiSubmitBtn type="button" text="Whatsapp" variant="outlined" onClick={() => handleWhatsappLink()} />
-          )}
+          {/* <MuiSubmitBtn type="button" text="Whatsapp" variant="outlined" onClick={() => handleWhatsappLink()} /> */}
+          {window.location.origin === 'https://bhcfms.tabebek.com' ||
+            (apptSendWhatsapp?.view && (
+              <MuiSubmitBtn type="button" text="Whatsapp" variant="outlined" onClick={() => handleWhatsappLink()} />
+            ))}
         </Box>
       </>
     );
@@ -723,3 +742,41 @@ const menuPaperStyle = {
   //   width: '20ch',
   // },
 };
+
+// const handleWhatsappLink = async () => {
+//   var totalStr = '';
+//   const firstItem = selectedRows[0];
+//   var isArr = [];
+//   var pName = `${firstItem?.patient_information?.first_name || ''} ${
+//     firstItem?.patient_information?.middle_name || ''
+//   } ${firstItem?.patient_information?.family_name || ''}`;
+//   var a1 = `  عميلنا العزيز ${pName} `;
+//   var a2 = ` مرحباً بك في مركز الأفق المشرق للخدمات الطبية`;
+//   var a5 = `  مع أطيب التحيات - مركز الأفق المشرق`;
+//   var a4 = ` الساعة نذكركم بوجود موعد`;
+//   totalStr += a1 + a2 + a4;
+//   selectedRows?.map((i) => {
+//     if (i?.patient_information?.phone !== firstItem?.patient_information?.phone) isArr.push(true);
+//     else {
+//       var ApptTime = fTimeString(i?.start_time) || '';
+//       var apptDate = moment(i?.appointment_date).format('DD-MM-YYYY');
+//       var a3 = `  لجلسة في ${apptDate} ${i?.duration}m  ${i?.service_type || ''} ${ApptTime}..... `;
+//       totalStr += a3;
+
+//       //         totalStr += `عميلنا العزيز ${pName}
+//       //   مرحباً بك في مركز الأفق المشرق للخدمات الطبية.
+//       //   نذكركم بوجود موعد لجلسة في ${apptDate}
+//       //   جلسة    ${i?.service_type || ''} ${i?.duration}m
+//       // مع أطيب التحيات - مركز الأفق المشرق الساعة ${ApptTime}
+//       //          `;
+//     }
+//   });
+//   totalStr += a5;
+//   if (isArr?.length > 0) return toast.warn('Please select one patient at a time.');
+//   else {
+//     window.open(
+//       `https://api.whatsapp.com/send?phone=${firstItem?.patient_information?.phone}&text=${encodeURIComponent(totalStr)}`
+//     );
+//     handleClearRows();
+//   }
+// };

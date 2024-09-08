@@ -29,7 +29,11 @@ import { t } from 'i18next';
 const SearchAppTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { userData } = useSelector((state) => state.AuthSlice);
+  const { userData, roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const apptPermissions = roleHasPermissionList?.appointment_information || null;
+  const apptPrints = roleHasPermissionList?.appointment_print || null;
+  const apptSendWhatsapp = roleHasPermissionList?.appointment_send_whatsapp || null;
+  const apptInvoices = roleHasPermissionList?.appointment_invoice || null;
 
   const [menu, setMenu] = useState(null);
   const [invoiceData, setInvoiceData] = useState(null);
@@ -142,22 +146,32 @@ const SearchAppTableAction = ({ selectedItem }) => {
   };
 
   const handleWhatsappLink = () => {
-    var pName = `${selectedItem?.patient_information?.first_name || ''} ${
-      selectedItem?.patient_information?.middle_name || ''
-    } ${selectedItem?.patient_information?.family_name || ''}`;
-    var pPhone = selectedItem?.patient_information?.phone || '';
-    var ApptTime = fTimeString(selectedItem?.start_time) || '';
-    var apptDate = moment(selectedItem?.appointment_date).format('DD-MM-YYYY');
-    var arabicPart = `عميلنا العزيز ${pName} 
-مرحباً بك في مركز الأفق المشرق للخدمات الطبية.
-نذكركم بوجود موعد لجلسة في ${apptDate}
-جلسة    ${selectedItem?.service_type || ''} ${selectedItem?.duration}m
-الساعة ${ApptTime}
-مع أطيب التحيات - مركز الأفق المشرق`;
+    const pName = [
+      selectedItem?.patient_information?.first_name || '',
+      selectedItem?.patient_information?.middle_name || '',
+      selectedItem?.patient_information?.family_name || '',
+    ]
+      .filter(Boolean)
+      .join(' ');
 
-    // window.open(`https://api.whatsapp.com/send?phone=+966565625980&text=${encodeURIComponent(arabicPart)}`);
-    window.open(`https://api.whatsapp.com/send?phone=+${pPhone}&text=${encodeURIComponent(arabicPart)}`);
+    const pPhone = selectedItem?.patient_information?.phone || '';
+    const ApptTime = fTimeString(selectedItem?.start_time) || '';
+    const apptDate = moment(selectedItem?.appointment_date).format('DD-MM-YYYY');
+
+    const arabicPart = `عميلنا العزيز ${pName}\n
+  مرحباً بك في مركز الأفق المشرق للخدمات الطبية.\n
+  نذكركم بوجود موعد لجلسة في ${apptDate}\n
+  جلسة    ${selectedItem?.service_type || ''} ${selectedItem?.duration}m\n
+  الساعة ${ApptTime}\n
+  مع أطيب التحيات - مركز الأفق المشرق`;
+
+    window.open(`https://api.whatsapp.com/send?phone=${pPhone}&text=${encodeURIComponent(arabicPart)}`);
   };
+
+  const isViewAppt = apptPermissions?.view;
+  const isViewPrint = apptPrints?.view;
+  const isViewWhtsap = apptSendWhatsapp?.view;
+  const isViewInv = apptInvoices?.view;
 
   return (
     <>
@@ -200,28 +214,32 @@ const SearchAppTableAction = ({ selectedItem }) => {
         )}
 
         {/* three dot icon */}
-        <IconButton onClick={(event) => handleMenu(event)}>
-          <MoreVertIcon />
-        </IconButton>
+        {(isViewAppt || isViewPrint || isViewWhtsap || isViewInv) && (
+          <IconButton onClick={(event) => handleMenu(event)}>
+            <MoreVertIcon />
+          </IconButton>
+        )}
       </Box>
 
       {/* three dot dropdown */}
       <DropDown ddlist={[]} control={menu} setcontrol={setMenu}>
-        <MenuItem onClick={() => handleViewAppointment()}>{t('view_appt')}</MenuItem>
-        <MenuItem onClick={() => handleSinglePrint()}>
-          {t('print_appt')}
-          {invoiceData && (
-            <PrintComponent
-              text={t('print_appt')}
-              onPrintOpen={() => setInvoiceData(null)}
-              child={<PrintApt invoice={invoiceData} printedName={userData?.name} />}
-            />
-          )}
-        </MenuItem>
-        {window.location.origin === 'https://bhcfms.tabebek.com' && (
-          <MenuItem onClick={() => handleWhatsappLink()}>{t('send_whatsapp')}</MenuItem>
+        {isViewAppt && <MenuItem onClick={() => handleViewAppointment()}>{t('view_appt')}</MenuItem>}
+        {isViewPrint && (
+          <MenuItem onClick={() => handleSinglePrint()}>
+            {t('print_appt')}
+            {invoiceData && (
+              <PrintComponent
+                text={t('print_appt')}
+                onPrintOpen={() => setInvoiceData(null)}
+                child={<PrintApt invoice={invoiceData} printedName={userData?.name} />}
+              />
+            )}
+          </MenuItem>
         )}
-        <MenuItem onClick={() => handleInvListing()}>{t('view_invoice')}</MenuItem>
+        {window.location.origin === 'https://bhcfms.tabebek.com' ||
+          (isViewWhtsap && <MenuItem onClick={() => handleWhatsappLink()}>{t('send_whatsapp')}</MenuItem>)}
+        {/* <MenuItem onClick={() => handleWhatsappLink()}>{t('send_whatsapp')}</MenuItem> */}
+        {isViewInv && <MenuItem onClick={() => handleInvListing()}>{t('view_invoice')}</MenuItem>}
       </DropDown>
 
       {openClassAppt && (
@@ -236,3 +254,21 @@ const SearchAppTableAction = ({ selectedItem }) => {
 };
 
 export default SearchAppTableAction;
+
+// const handleWhatsappLink = () => {
+//   var pName = `${selectedItem?.patient_information?.first_name || ''} ${
+//     selectedItem?.patient_information?.middle_name || ''
+//   } ${selectedItem?.patient_information?.family_name || ''}`;
+//   var pPhone = selectedItem?.patient_information?.phone || '';
+//   var ApptTime = fTimeString(selectedItem?.start_time) || '';
+//   var apptDate = moment(selectedItem?.appointment_date).format('DD-MM-YYYY');
+//   var arabicPart = `عميلنا العزيز ${pName}
+// مرحباً بك في مركز الأفق المشرق للخدمات الطبية.
+// نذكركم بوجود موعد لجلسة في ${apptDate}
+// جلسة    ${selectedItem?.service_type || ''} ${selectedItem?.duration}m
+// الساعة ${ApptTime}
+// مع أطيب التحيات - مركز الأفق المشرق`;
+
+//   // window.open(`https://api.whatsapp.com/send?phone=+966565625980&text=${encodeURIComponent(arabicPart)}`);
+//   window.open(`https://api.whatsapp.com/send?phone=+${pPhone}&text=${encodeURIComponent(arabicPart)}`);
+// };

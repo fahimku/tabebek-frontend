@@ -580,6 +580,16 @@ const AddUpdateApptSlice = createSlice({
         state.bulkAptsServicesList = data?.data;
       }
     },
+    ['apptAddUpdate/GetApptMyServices/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        // state.bulkAptsServicesList = data?.data;
+      }
+    },
+    ['apptAddUpdate/GetApptMyPackages/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        // state.bulkAptsServicesList = data?.data;
+      }
+    },
     ['apptAddUpdate/ApptStaffPrice/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         state.selectedStaffPrice = data?.data;

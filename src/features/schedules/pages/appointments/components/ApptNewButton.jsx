@@ -15,7 +15,7 @@ const ApptNewButton = ({ isTempPatient, setIsTempPatient, tempAptData, setTempAp
   const navigate = useNavigate();
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { aptFilters } = useSelector((state) => state.AppointmentSlice);
-  const { appointment, patient } = roleHasPermissionList;
+  const { appointment, patient, appointment_information } = roleHasPermissionList;
 
   const [newBtnShow, setNewBtnShow] = useState(false);
   const [openSimpleAppt, setOpenSimpleAppt] = useState(false);
@@ -35,7 +35,7 @@ const ApptNewButton = ({ isTempPatient, setIsTempPatient, tempAptData, setTempAp
 
       {/* create new dropdown */}
       <DropDown ddlist={[]} ddWidth="8rem" control={newBtnShow} setcontrol={setNewBtnShow}>
-        {appointment?.add && (
+        {appointment_information?.add && (
           <MenuItem
             onClick={() => {
               setNewBtnShow(null);

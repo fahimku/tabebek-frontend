@@ -555,12 +555,12 @@ const CashInvoiceDetails = () => {
 
   const handleCreateCashInvoice = (type) => {
     var advanceAmt = getFixedAmount(watch('advance_amount')) || 0;
-    var netAmt = Number(invFooterObj?.net_amount)?.toFixed(0) || 0;
+    var netAmt = Number(invFooterObj?.net_amount)?.toFixed(2) || 0;
     var receiptAmt = getFixedAmount(watch('receipt_amount')) || 0;
     var diffAmt = netAmt - receiptAmt;
     var totalReceived = receiptAmt + advanceAmt;
     var pendingAmt = netAmt - totalReceived;
-    console.log(diffAmt, advanceAmt);
+    // console.log(diffAmt, advanceAmt);
 
     var modeArr = [];
     var isFilled = [];

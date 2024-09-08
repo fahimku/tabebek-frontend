@@ -77,9 +77,9 @@ const MuiTextField = (props) => {
               }}
               inputProps={{
                 autocomplete: 'new-password',
-                form: {
-                  autocomplete: 'off',
-                },
+                // form: {
+                //   autocomplete: 'off',
+                // },
               }}
               sx={{
                 paddingRight: disabled ? 0 : '14px',
@@ -136,9 +136,9 @@ const MuiTextField = (props) => {
         }}
         inputProps={{
           autocomplete: 'new-password',
-          form: {
-            autocomplete: 'off',
-          },
+          // form: {
+          //   autocomplete: 'off',
+          // },
         }}
         onKeyDown={(event) => {
           if (handleKeyDown) {
