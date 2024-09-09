@@ -2,7 +2,7 @@ import { AccordionDetails, AccordionSummary, Grid } from '@mui/material';
 import React, { useEffect, useRef } from 'react';
 import { useDispatch } from 'react-redux';
 import { AccordionStyle, HeadTitle } from 'src/services/shared/sharedStyle';
-import { GetSOStaff, SOStaffSp } from '../../config/ServiceOrderApi';
+import { GetCashCustomers, GetSOStaff, SOStaffSp } from '../../config/ServiceOrderApi';
 import { useLocation, useParams } from 'react-router-dom';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useForm } from 'react-hook-form';
@@ -377,7 +377,7 @@ const CashSODetails = () => {
           // setValue('delivery_date', new Date(newObj?.delivery_date) || new Date());
           setValue('create_date', new Date(cdate) || new Date());
           setValue('create_time', ctime || currentTime());
-          setValue('customer_id', newObj?.cash_customer);
+          setValue('customer_id', newObj?.cash_customer_information);
           setValue('customer_purchase_order', '');
           setValue('order_type', '');
           setValue('warehouses_id', '');
@@ -430,16 +430,20 @@ const CashSODetails = () => {
     } else if (id && !state?.status) {
       // console.log(1);
       handleSODraft(id || singleServiceOrderObj?.id);
+    } else {
+      dispatch(GetCashCustomers())
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setValue('customer_id', data?.data);
+          }
+        });
     }
 
     // if (state?.refrral_so_id) {
     //   handleRefrralApi(state?.refrral_so_id);
     // }
     setValue('order_type', 'Sales');
-    setValue('customer_id', {
-      id: 106,
-      name: 'Cash',
-    });
   }, [state, id, singleServiceOrderObj?.id]);
 
   return (

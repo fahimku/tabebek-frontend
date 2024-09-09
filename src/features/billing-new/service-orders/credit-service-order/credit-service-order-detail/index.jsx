@@ -23,7 +23,7 @@ import {
   setSOCreditLoading,
 } from '../config/CreditServiceOrderSlice';
 import { PatientCredit } from 'src/features/patients/config/PatientApi';
-import { GetSOStaff, SOStaffSp } from '../../config/ServiceOrderApi';
+import { GetCashCustomers, GetSOStaff, SOStaffSp } from '../../config/ServiceOrderApi';
 import { currentTime } from 'src/constants/helper';
 import CreditSOMultiPractitioners from './CreditSOMultiPractitioners';
 import CreditSOSingleDetail from '../credit-so-single-detail';
@@ -441,6 +441,8 @@ const CreditServiceOrderMain = () => {
     } else if (id && !state?.status) {
       // console.log(1);
       handleSODraft(id || singleCreditSOObj?.id);
+    } else {
+      dispatch(GetCashCustomers());
     }
     setValue('order_type', 'Sales');
   }, [state, id, singleCreditSOObj?.id]);

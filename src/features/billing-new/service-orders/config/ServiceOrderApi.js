@@ -306,10 +306,22 @@ export const SOUnlinkAdvancePayment = createAsyncThunk('serviceorder/SOUnlinkAdv
   return result;
 });
 
-
-export const GetSOConnections = createAsyncThunk('cashso/GetSOConnections', async (id) => {
+export const GetSOConnections = createAsyncThunk('serviceorder/GetSOConnections', async (id) => {
   let result = await apiInstance
     .get(`so-connection/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetCashCustomers = createAsyncThunk('serviceorder/GetCashCustomers', async () => {
+  let result = await apiInstance
+    .get(`cash-type-customer`)
     .then((response) => {
       return response;
     })

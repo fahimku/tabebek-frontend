@@ -39,6 +39,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
   var isSp = practitionerList?.find((i) => i?.specialty_id?.id);
   var isSaveDisable = !isDoc || !soPatient?.patient_id?.id || !selectedItemsList || selectedItemsList?.length === 0;
   // console.log({ practitionerList });
+  console.log(watch('customer_id'));
 
   const [show, setShow] = useState(false);
   const [bulkServiceModal, setBulkServiceModal] = useState(false);
@@ -242,7 +243,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
       pending_total: footerTotalObj?.net_amount,
       paid_total: 0,
       so_section: staffArr?.length > 1 ? 'Group' : 'Single',
-      cash_customer_id: '',
+      cash_customer_id: singleServiceOrderObj?.cash_customer_information?.id || watch('customer_id')?.id || '',
       ins_credit_customer_id: '',
       so_information: {
         net_before_vat: footerTotalObj?.before_vat,
@@ -280,9 +281,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
           appt_class_id: singleServiceOrderObj?.appt_class_id || '',
           type: singleServiceOrderObj?.type || '',
           activity_log: cashSOLogsArr,
-          ins_credit_customer_id: '',
           cash_invoice_id: singleServiceOrderObj?.cash_so_information?.id || '',
-          customer_id: singleServiceOrderObj?.cash_customer?.id || watch('cash_customer')?.id || '',
         },
       };
       dispatch(AmendCashServiceOrder(amendBody))
@@ -313,9 +312,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
           appt_class_id: singleServiceOrderObj?.appt_class_id || '',
           type: singleServiceOrderObj?.type || '',
           activity_log: cashSOLogsArr,
-          ins_credit_customer_id: '',
           cash_invoice_id: singleServiceOrderObj?.cash_so_information?.id || '',
-          customer_id: singleServiceOrderObj?.cash_customer?.id || watch('cash_customer')?.id,
         },
       };
       dispatch(UpdateCashServiceOrder(updateBody))
