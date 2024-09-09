@@ -111,8 +111,6 @@ const LabTestMain = () => {
   // };
   const handleFilter = useCallback(
     (data) => {
-      console.log('data', data);
-      console.log('list', list);
       const newArr = list?.filter((item) => {
         // Check if the status matches
         const isStatus = (data?.status === 'Active' ? true : false) === item.status;
@@ -128,8 +126,6 @@ const LabTestMain = () => {
     },
     [list]
   );
-
-  console.log(displayData,"displayData");
   
   // useEffect(() => {
   //   dispatch(SearchCustomerGroup())
@@ -266,7 +262,7 @@ const LabTestMain = () => {
 
   const handlePageChange = useCallback((page) => {
     body.start_point = page - 1;
-    fetchList();
+    // fetchList();
   }, []);
 
   const handlePerRowsChange = useCallback((newPerPage, page) => {
@@ -274,7 +270,7 @@ const LabTestMain = () => {
     body.start_point = 0;
     body.limit = newPerPage;
     setRowsPerPage1(newPerPage);
-    fetchList();
+    // fetchList();
   }, []);
 
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
@@ -453,7 +449,7 @@ const LabTestMain = () => {
             data={displayData}
             pagination
             paginationServer
-            paginationTotalRows={customersList?.total_rows}
+            paginationTotalRows={displayData?.length}
             paginationComponent={CustomTablePagination}
             progressPending={loading}
             progressComponent={<LinearIndeterminate />}
