@@ -242,6 +242,8 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
       pending_total: footerTotalObj?.net_amount,
       paid_total: 0,
       so_section: staffArr?.length > 1 ? 'Group' : 'Single',
+      cash_customer_id: '',
+      ins_credit_customer_id: '',
       so_information: {
         net_before_vat: footerTotalObj?.before_vat,
         tax: footerTotalObj?.vat,
@@ -287,7 +289,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            console.log('data?.data', data?.data);
+            // console.log('data?.data', data?.data);
             dispatch(handleCashSOReset());
             navigate(`/billing/update-service-order/${data?.data}`, {
               state: {

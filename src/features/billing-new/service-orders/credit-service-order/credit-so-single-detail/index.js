@@ -245,6 +245,8 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
       paid_total: 0,
       credit_invoice_id: singleCreditSOObj?.creidt_so_information?.id,
       so_section: staffArr?.length > 1 ? 'Group' : 'Single',
+      cash_customer_id: '',
+      ins_credit_customer_id: '',
       so_information: {
         net_before_vat: creditSOFooterObj?.net_before_vat,
         tax: creditSOFooterObj?.vat || 0,

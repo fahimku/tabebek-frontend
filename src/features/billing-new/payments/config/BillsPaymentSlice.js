@@ -277,18 +277,10 @@ const BillsPaymentSlice = createSlice({
 
         // Update the state with precise calculations
         state.paymentFooterCalc = {
-          allocated_amt: allowAmt?.toNumber(), // Convert to number if needed
-          unallocated_amt: 0, // Based on your logic, this is always 0
+          allowcated_amt: allowAmt?.toNumber(), // Convert to number if needed
+          unAllowcated_amt: 0, // Based on your logic, this is always 0
           diff_amt: unallowAmt?.toNumber(), // Convert to number if needed
         };
-        console.log({
-          obj: {
-            allocated_amt: allowAmt?.toNumber(), // Convert to number if needed
-            unallocated_amt: 0, // Based on your logic, this is always 0
-            diff_amt: unallowAmt?.toNumber(), // Convert to number if needed
-          },
-          arr,
-        });
 
         state.refundPaymentsList = arr?.map((item) => ({
           ...item,

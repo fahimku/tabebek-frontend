@@ -248,9 +248,7 @@ const AddUpdateApptSlice = createSlice({
     handleApptBulkServices: (state, { payload }) => {
       const bulkArr = [...state.selectedBulkServices];
       if (payload?.check === 'addBulkService') {
-        const findOne = bulkArr?.find(
-          (i) => i?.id === payload?.item?.id || i?.id === payload?.item?.service_information?.id
-        );
+        const findOne = bulkArr?.find((i) => i?.id === payload?.item?.id || i?.id === payload?.item?.id);
         if (findOne?.id) {
           if (findOne.quantity < findOne.unallocate_qty) {
             const index = bulkArr?.findIndex((i) => i?.id === payload?.item?.id);
@@ -262,8 +260,10 @@ const AddUpdateApptSlice = createSlice({
         } else {
           bulkArr.push({
             ...payload?.item,
-            code: payload?.item?.service_information?.code,
-            english_description: payload?.item?.service_information?.english_description,
+            // code: payload?.item?.service_information?.code,
+            // english_description: payload?.item?.service_information?.english_description,
+            code: payload?.item?.code,
+            english_description: payload?.item?.english_description,
             quantity: 1,
             unallocate_qty: payload?.item?.unallocate_qty,
           });

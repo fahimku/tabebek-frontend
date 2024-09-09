@@ -219,15 +219,11 @@ const RefundPaymentTable = ({ tableData, control, watch, setValue }) => {
             <MuiTextField
               label="Total Allocated Amount"
               disabled={true}
-              inputValue={fNumber(paymentFooterCalc?.allowcated_amt || 0)}
+              inputValue={paymentFooterCalc?.allowcated_amt || 0}
             />
           </Grid>
           <Grid item xs={12}>
-            <MuiTextField
-              label="Difference Amount"
-              disabled={true}
-              inputValue={fNumber(paymentFooterCalc?.diff_amt || 0)}
-            />
+            <MuiTextField label="Difference Amount" disabled={true} inputValue={paymentFooterCalc?.diff_amt || 0} />
           </Grid>
         </Grid>
       </Grid>

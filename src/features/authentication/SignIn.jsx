@@ -136,7 +136,7 @@ const SignIn = () => {
 
   return (
     <Grid container component="main" sx={{ height: '100vh' }}>
-      <Grid item xs={12} sm={8} md={5} component={Paper} elevation={6} square>
+      <Grid item xs={12} sm={12} md={5} component={Paper} elevation={6} square>
         <FormWrapper>
           <MainLogo src={orgLogo} />
           {/* <img
@@ -229,7 +229,7 @@ const SignIn = () => {
       <FormRightImage
         item
         xs={false}
-        sm={4}
+        sm={false}
         md={7}
         bgimg={getSideImage()?.imgSource}
         // bgimg="https://source.unsplash.com/random"

@@ -41,6 +41,8 @@ const MyApptServices = ({ open, close }) => {
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const buID = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.id;
 
+  // console.log({ apptModalDetails });
+
   const [list, setList] = useState([]);
   const [cOpen, setCOpen] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
@@ -55,6 +57,8 @@ const MyApptServices = ({ open, close }) => {
     credit_id: '',
     insurance_id: '',
     business_unit_id: buID,
+    staff_id: apptModalDetails?.staff_id?.id || '',
+    speciality_id: apptModalDetails?.speciality_id?.id || '',
   };
 
   const fetchList = () => {
@@ -150,8 +154,19 @@ const MyApptServices = ({ open, close }) => {
       selector: (row) => row?.practitioners?.map((i) => i?.staff_information?.name)?.toString() || 0,
     },
     {
+      name: t('Order No.'),
+      sortable: false,
+      selector: (row) => `SO - ${row?.order_number || ''}` || '-',
+    },
+    {
+      name: t('Bill Type'),
+      sortable: false,
+      selector: (row) => row?.bill_type || '-',
+    },
+    {
       name: t('date'),
       sortable: false,
+      cell: (row) => <CustomTableCell value={moment(row?.bulk_date).format('DD-MM-YYYY')} />,
       selector: (row) => moment(row?.bulk_date).format('DD-MM-YYYY') || '-',
     },
     {

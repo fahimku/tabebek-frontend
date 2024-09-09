@@ -21,7 +21,7 @@ const SimplePaymentTable = ({ tableData, control, watch, setValue }) => {
   );
   const viewOnly = state?.isView;
 
-  console.log({ checkedIdsArr, tableData });
+  // console.log({ checkedIdsArr, tableData });
 
   const [actionId, setActionId] = useState('');
   const [openDelete, setOpenDelete] = useState(false);

@@ -5,11 +5,12 @@ export const FormWrapper = styled(Box)(({ theme }) => ({
   display: "flex",
   flexDirection: "column",
   alignItems: "center",
-  [theme.breakpoints.up("xs")]: {
+  margin: "7% 2rem",
+  [theme.breakpoints.up("md")]: {
     margin: "7% 2rem",
   },
   [theme.breakpoints.up("xl")]: {
-    margin: "25% 20rem",
+    margin: "25% 10rem",
   },
 }));
 

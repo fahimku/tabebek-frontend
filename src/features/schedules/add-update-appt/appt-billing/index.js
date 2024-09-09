@@ -8,7 +8,6 @@ import { TabPanel } from 'src/components/ui/TabPanel';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { GetCodeAndComplaints } from '../config/AddUpdateApptApi';
 import BillingServicesPackagesModal from './appt-items-side-modal';
-import BulkServicesModal from './my-items-modal';
 import ApptBillingBulkServices from './appt-assigned-items/ApptBillingBulkServices';
 import ApptBillingNewServicesPackages from './appt-assigned-items/ApptBillingNewServicesPackages';
 import ApptBillingUsedServicesPackages from './appt-assigned-items/ApptBillingUsedServicesPackages';
@@ -18,7 +17,7 @@ import ApptBillingLockServices from './appt-assigned-items/ApptBillingLockServic
 import InsApptSideModal from './insurance-appt-side-modal';
 import CreditApptSideModal from './credit-appt-side-modal';
 import { t } from 'i18next';
-import MyServicesAndPackages from './my-items-modal/MyServicesAndPackages';
+import BulkServicesModal from './my-items-modal';
 
 const ApptBilling = ({ watch }) => {
   const dispatch = useDispatch();
@@ -166,7 +165,7 @@ const ApptBilling = ({ watch }) => {
           )}
         </Grid>
       </Grid>
-      {show1 && <MyServicesAndPackages open={show1} close={() => setShow1(false)} pType={pType} />}
+      {show1 && <BulkServicesModal open={show1} close={() => setShow1(false)} pType={pType} />}
       {show && (
         <BillingServicesPackagesModal open={show} close={() => setShow(false)} pType={pType} isAdded={handleAdded} />
       )}

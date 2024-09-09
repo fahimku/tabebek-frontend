@@ -35,6 +35,7 @@ const QuickSettings = () => {
       allow_delete_assesment_forms: false,
       allow_edit_assesment_forms: false,
       allow_all_speciality_packages: false,
+      allow_same_speciality_packages: false,
       allow_edit_assesment_forms: false,
     },
   });
@@ -59,6 +60,7 @@ const QuickSettings = () => {
     setValue('is_tele_health', data?.is_tele_health || false);
     setValue('inactive_user', data?.inactive_user === 'Active' ? false : true);
     setValue('allow_all_speciality_packages', data?.allow_all_speciality_packages || false);
+    setValue('allow_same_speciality_packages', data?.allow_same_speciality_packages || false);
   };
 
   useEffect(() => {
@@ -94,6 +96,7 @@ const QuickSettings = () => {
       send_daily_appointment_email: data?.send_daily_appointment_email,
       inactive_user: data?.inactive_user ? 'InActive' : 'Active',
       allow_all_speciality_packages: data?.allow_all_speciality_packages,
+      allow_same_speciality_packages: data?.allow_same_speciality_packages,
       comment: '',
       activity_log: quick_setting_activity_log,
     };
@@ -287,6 +290,14 @@ const QuickSettings = () => {
             <MuiCheckBox
               label={t('Print Stamp and Signs?')}
               name="print_stamp_signs"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+            <MuiCheckBox
+              label={t('Allow same speciality packages?')}
+              name="allow_same_speciality_packages"
               control={control}
               rules={{
                 required: false,
