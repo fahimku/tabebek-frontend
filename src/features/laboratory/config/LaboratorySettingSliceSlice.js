@@ -157,6 +157,39 @@ const LaboratorySettingSlice = createSlice({
         toast.success(data.message);
       }
     },
+    ['laboratorySetting/GetLabSettings/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.labTestList = data;
+      }
+    },
+    ['laboratorySetting/AddLabSettings/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['laboratorySetting/DeleteLabSettings/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['laboratorySetting/ViewLabSettings/fulfilled']: (
+      state,
+      {
+        payload: {
+          data: { data },
+          status,
+        },
+      }
+    ) => {
+      if (status === 200) {
+        state.singleLabTestObj = data;
+      }
+    },
+    ['laboratorySetting/UpdateLabSettings/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
   },
 });
 

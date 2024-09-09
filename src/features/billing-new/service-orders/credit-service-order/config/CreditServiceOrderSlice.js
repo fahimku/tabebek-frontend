@@ -35,6 +35,7 @@ const CreditServiceOrderSlice = createSlice({
   },
   reducers: {
     setSOCreditLoading: (state, { payload }) => {
+      console.log({ payload });
       state.soCreditLoading = payload;
     },
     handleCreditMultiPractitioners: (state, { payload }) => {

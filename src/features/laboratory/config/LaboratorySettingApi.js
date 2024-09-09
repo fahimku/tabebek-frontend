@@ -84,3 +84,70 @@ export const AssignCreditCreditorPackages = createAsyncThunk('credit/AssignCredi
 
   return result;
 });
+
+export const GetLabSettings = createAsyncThunk('laboratorySetting/GetLabSettings', async (body) => {
+  let result = await apiInstance
+    .post(`lab-settings`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const AddLabSettings = createAsyncThunk('laboratorySetting/AddLabSettings', async (body) => {
+  let result = await apiInstance
+    .post(`add-lab-setting`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const DeleteLabSettings = createAsyncThunk('laboratorySetting/DeleteLabSettings', async (data) => {  
+  let result = await apiInstance
+    .get(`delete-lab-setting/${data.id}/${data.type}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ViewLabSettings = createAsyncThunk('laboratorySetting/ViewLabSettings', async (id) => {
+  let result = await apiInstance
+    .get(`view-lab-setting/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const UpdateLabSettings = createAsyncThunk('laboratorySetting/UpdateLabSettings', async (body) => {
+  console.log(body,"body");
+  
+  let result = await apiInstance
+    .post(`update-lab-setting/${body.id}`, body.data)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
