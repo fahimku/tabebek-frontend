@@ -599,7 +599,7 @@ const AddUpdateSimplePayment = () => {
   };
 
   useEffect(() => {
-    console.log({ state });
+    // console.log({ state });
     if (fetchRef.current) return;
     fetchRef.current = true;
     if (state?.isAmend && state?.type === 'Receive') GetDataTypeReceive(state?.id);

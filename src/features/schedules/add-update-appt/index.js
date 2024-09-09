@@ -121,6 +121,19 @@ const AddUpdateAppt = () => {
     type: 2,
   });
   // console.log(watch('patient_id'));
+  const is_billing = () => {
+    if (singleApptData?.id) {
+      return (
+        watch('patient_id')?.id && singleApptData?.patient_information?.patient_mrn > 0 && appointment_billing?.view
+      );
+    } else {
+      return watch('patient_id')?.id && appointment_billing?.view;
+    }
+  };
+
+  useEffect(() => {
+    is_billing();
+  }, [watch('patient_id')?.id]);
 
   const updateApptApi = () => {
     dispatch(ViewSingleAppt(calSlotObj?.id))
@@ -412,13 +425,6 @@ const AddUpdateAppt = () => {
   };
 
   let isapptEdit = !appointment_information?.edit;
-  let is_billing = false;
-  if (singleApptData?.id) {
-    is_billing =
-      watch('patient_id')?.id && singleApptData?.patient_information?.patient_mrn > 0 && appointment_billing?.view;
-  } else {
-    is_billing = watch('patient_id')?.id && appointment_billing?.view;
-  }
   let isInsPatient = watch('patient_type') === 'Insurance' && patient_insurance_information?.view;
   let isCreditPatient = watch('patient_type') === 'Credit' && patient_creditor_information?.view;
   let isActivityLog = appointment_activity_log?.view;
@@ -445,7 +451,7 @@ const AddUpdateAppt = () => {
       label: t('billing'),
       TabPanel: <ApptBilling watch={watch} />,
       // isShow: watch('patient_id')?.id,
-      isShow: true,
+      isShow: is_billing(),
     },
     {
       label: t(watch('patient_type')),

@@ -238,6 +238,8 @@ const InsuranceSOSingleDetail = ({ control, watch, handleInsSODraft, handleInsSO
         pending_total: 0,
         paid_total: 0,
         so_section: staffArr?.length > 1 ? 'Group' : 'Single',
+        cash_customer_id: '',
+        ins_credit_customer_id: '',
         so_information: {
           net_before_vat: insSOFooterObj?.net_before_vat,
           tax: insSOFooterObj?.tax,

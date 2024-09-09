@@ -10,9 +10,9 @@ import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice
 import moment from 'moment';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { ApptStaffPrice, GetApptMyPackages } from '../../config/AddUpdateApptApi';
-import { handleMyPkgStatus } from '.';
 import { handleApptBulkServices } from '../../config/AddUpdateApptSlice';
 import MuiModal from 'src/components/ui/MuiModal';
+import { handleMyPkgStatus } from './MyApptServices';
 
 const InnerPackageServices = ({ selectedItem }) => {
   const dispatch = useDispatch();
@@ -182,6 +182,8 @@ const MyApptPackages = () => {
     credit_id: '',
     insurance_id: '',
     business_unit_id: buID,
+    staff_id: apptModalDetails?.staff_id?.id || '',
+    speciality_id: apptModalDetails?.speciality_id?.id || '',
   };
 
   const fetchList = () => {
@@ -201,15 +203,6 @@ const MyApptPackages = () => {
     fetchRef.current = true;
     fetchList();
   }, []);
-
-  const MyPkgStatus = ({ row }) => {
-    var grandAmt = Number(row?.net_amount); // cash service order net amt
-    var sumTotal = Number(row?.paid_amount); // cash so receipt + advance
-    var newStatus =
-      sumTotal === 0 ? 'Unpaid' : sumTotal < grandAmt ? 'Partially Paid' : sumTotal >= grandAmt ? 'Paid' : '';
-    // return 'need to work';
-    return <CustomTableCell value={handleMyPkgStatus(newStatus)} />;
-  };
 
   const tableColums = [
     {
@@ -231,24 +224,28 @@ const MyApptPackages = () => {
       selector: (row) => row?.unallocate_qty || 0,
     },
     {
-      name: t('practitioner'),
+      name: t('Order No.'),
       sortable: false,
-      grow: '3',
-      cell: (row) => <CustomTableCell value={row?.practitioners?.map((i) => i?.staff_information?.name)?.toString()} />,
-      selector: (row) => row?.practitioners?.map((i) => i?.staff_information?.name)?.toString() || 0,
+      selector: (row) => `SO - ${row?.order_number || ''}` || '-',
+    },
+    {
+      name: t('Bill Type'),
+      sortable: false,
+      selector: (row) => row?.bill_type || '-',
     },
     {
       name: t('date'),
       sortable: false,
+      cell: (row) => <CustomTableCell value={moment(row?.bulk_date).format('DD-MM-YYYY')} />,
       selector: (row) => moment(row?.bulk_date).format('DD-MM-YYYY') || '-',
     },
-    {
-      name: t('status'),
-      sortable: false,
-      grow: '3',
-      cell: (row) => <MyPkgStatus row={row} />,
-      selector: (row) => handleMyPkgStatus(row?.service_order_information?.paid_status),
-    },
+    // {
+    //   name: t('status'),
+    //   sortable: false,
+    //   grow: '3',
+    //   cell: (row) => <MyPkgStatus row={row} />,
+    //   selector: (row) => handleMyPkgStatus(row?.service_order_information?.paid_status),
+    // },
   ];
 
   const ExpandedComponent = useCallback(({ data }) => <InnerPackageServices selectedItem={data} />, [list]);

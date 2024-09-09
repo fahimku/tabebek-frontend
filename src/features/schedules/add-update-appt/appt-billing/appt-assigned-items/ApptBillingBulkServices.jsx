@@ -65,7 +65,6 @@ const ApptBillingBulkServices = ({ billType }) => {
       sortable: false,
       grow: '0',
       selector: (row) => {
-        console.log({ row });
         return row?.code;
       },
     },
@@ -79,7 +78,7 @@ const ApptBillingBulkServices = ({ billType }) => {
       name: t('code'),
       name: 'Available Qty',
       sortable: false,
-      selector: (row) => row?.unallocate_qty || '',
+      selector: (row) => row?.unallocate_qty || 0,
     },
     {
       name: t('qty'),

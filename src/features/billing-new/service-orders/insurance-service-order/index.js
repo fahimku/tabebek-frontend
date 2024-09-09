@@ -64,6 +64,15 @@ const InsuranceServiceOrder = () => {
       ),
       isShow: true,
     },
+    {
+      label: 'Diagnosis',
+      TabPanel: (
+        <Box sx={boxWrapper}>
+          <>Coming Soon</>
+        </Box>
+      ),
+      isShow: true,
+    },
   ];
 
   return (
