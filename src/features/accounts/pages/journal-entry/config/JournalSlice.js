@@ -3,6 +3,18 @@ import { toast } from 'react-toastify';
 
 const initialState = {
   journalList: [],
+  journalListFilters: {
+    start_date: null,
+    end_date: null,
+    entry_number: '',
+    draft_number: '',
+    business_unit_id: null,
+    entry_status: 'All',
+    sort_order: {
+      order_by: 'posting_date',
+      order_by_type: 'desc',
+    },
+  },
   editJournalData: null,
   costCenterList: [],
   accountsList: [],
@@ -23,6 +35,10 @@ const JournalSlice = createSlice({
   name: 'Journals',
   initialState,
   reducers: {
+    handleFilters(state, { payload }) {
+      // state.journalListFilters[payload.check] = payload.value;
+      state.journalListFilters = payload;
+    },
     hideShowTableColumns(state, action) {
       localStorage.setItem(action.payload, !state.tableColumns[action.payload]);
       state.tableColumns[action.payload] = !state.tableColumns[action.payload];
@@ -96,6 +112,6 @@ const JournalSlice = createSlice({
   },
 });
 
-export const { hideShowTableColumns, resetReduxSlice } = JournalSlice.actions;
+export const { hideShowTableColumns, handleFilters, resetReduxSlice } = JournalSlice.actions;
 
 export default JournalSlice.reducer;

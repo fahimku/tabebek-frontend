@@ -731,5 +731,9 @@
   "add_note": "Add Note",
   "assign_business_units": "Assign Business Units",
   "new_treatment_note": "New Treatment Note Template",
-  "update_treatment_note": "Update treatment Note Template"
+  "update_treatment_note": "Update treatment Note Template",
+  "present_complaint": "Present Complaint",
+  "provisional_diagnosis": "Provisional Diagnosis",
+  "diagnosis_code": "Diagnosis Code",
+  "journal_entry": "Journal Entry"
 }

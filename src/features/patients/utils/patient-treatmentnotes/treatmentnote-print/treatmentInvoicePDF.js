@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import { Page, Svg, Path, View, Polygon, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
+import { Page, Svg,  View, Polygon, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
 import { pdfAbelFont, pdfTajawalFont } from 'src/fonts/fonts';
 import { getDateFormate, getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 import { fNumber } from 'src/utils/formatNumber';
@@ -373,17 +373,18 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
     const showAns =
       questItem?.qType === 'Yes/No (Boolean)' ? (questItem?.questionAns ? 'Yes' : 'No') : questItem?.questionAns;
     var checkedArr = questItem?.qType === 'Checkboxes' && questItem?.questionAns?.split(',');
+    console.log('questItem?.qType ', questItem?.qType);
     return (
       <>
         <View style={styles.table}>
           <>
-            {(questItem?.questionAns || questItem.qType === 'Select Matrix') &&
+            {(questItem?.questionAns || questItem.qType === 'Select Matrix' || questItem.qType === 'Signature') &&
               (questItem?.qType === 'Radio Button Group' ? (
                 <>
                   <View style={styles.tableRow} key={questItem?.id}>
                     <View style={styles.tableCell_2}>
                       <Text style={styles.subtitle2}>
-                        {`${sIndex + 1} - ${qestIndex + 1}. ${questItem?.questionTitle}` || ''}
+                        {`${sIndex + 1} - ${qestIndex + 1}. ${questItem?.questionTitle || ''}` || ''}
                       </Text>
                       {questItem?.questionDescription && (
                         <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
@@ -411,7 +412,7 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                 >
                   <View style={styles.tableCell_2}>
                     <Text style={styles.subtitle2}>
-                      {`${sIndex + 1} - ${qestIndex + 1}. ${questItem?.questionTitle}` || ''}
+                      {`${sIndex + 1} - ${qestIndex + 1}. ${questItem?.questionTitle || ''}` || ''}
                     </Text>
 
                     {questItem?.questionDescription && (
@@ -456,7 +457,7 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                         Boolean(questItem?.questionAns) && styles.checkBoxButtonSelected,
                       ]}
                     />
-                    <Text style={styles.subtitle2}>{`${questItem?.questionTitle}` || ''}</Text>
+                    <Text style={styles.subtitle2}>{`${questItem?.questionTitle || ''}` || ''}</Text>
 
                     {questItem?.questionDescription && (
                       <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
@@ -484,7 +485,7 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                 >
                   <View style={styles.tableCell_2}>
                     <Text style={styles.subtitle2}>
-                      {`${sIndex + 1} - ${qestIndex + 1}. ${questItem?.questionTitle}` || ''}
+                      {`${sIndex + 1} - ${qestIndex + 1}. ${questItem?.questionTitle || ''}` || ''}
                     </Text>
                     {questItem?.questionDescription && (
                       <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
@@ -509,6 +510,31 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                 </View>
               ) : questItem?.qType === 'Select Matrix' ? (
                 <MatrixTableCols questItem={questItem} qestIndex={qestIndex} sIndex={sIndex} />
+              ) : questItem?.qType === 'Signature' ? (
+                <View
+                  style={styles[qestIndex === length - 1 ? 'tableRow' : 'tableRowDashedBorder']}
+                  key={questItem?.id}
+                >
+                  <View style={styles.tableCell_2}>
+                    <Text style={styles.subtitle2}>
+                      {`${sIndex + 1} - ${qestIndex + 1}. ${questItem?.questionTitle || ''}` || ''}
+                    </Text>
+                    {questItem?.questionDescription && (
+                      <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
+                    )}
+                  </View>
+                  <View style={styles.tableCell_3}>
+                    {questItem?.signatureType === 'Draw' ? (
+                      <Image
+                        style={[styles.image, { width: '75px !important', height: '75px !important' }]}
+                        source={questItem?.signature}
+                        alt={questItem?.signature}
+                      />
+                    ) : (
+                      <Text style={{ paddingLeft: 10 }}>{questItem?.signature}</Text>
+                    )}
+                  </View>
+                </View>
               ) : (
                 <View
                   style={styles[qestIndex === length - 1 ? 'tableRow' : 'tableRowDashedBorder']}
@@ -516,7 +542,7 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                 >
                   <View style={styles.tableCell_2}>
                     <Text style={styles.subtitle2}>
-                      {`${sIndex + 1} - ${qestIndex + 1}. ${questItem?.questionTitle}` || ''}
+                      {`${sIndex + 1} - ${qestIndex + 1}. ${questItem?.questionTitle || ''}` || ''}
                     </Text>
                     {questItem?.questionDescription && (
                       <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
@@ -681,8 +707,9 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
         <View style={[styles.boxingView, { paddingBottom: 30 }]}>
           {invoice?.content?.sections?.map((secItem, sIndex) => {
             const isFound = secItem?.questionsContent?.some(
-              (element) => element?.questionAns || element.qType === 'Select Matrix'
+              (element) => element?.questionAns || element.qType === 'Select Matrix' || element.qType === 'Signature'
             );
+
             return (
               <View key={secItem?.id}>
                 {isFound && (

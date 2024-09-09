@@ -30,8 +30,29 @@ const ServiceOrderInsuranceSlice = createSlice({
     insStaffList: [staffObj],
     soInsLoading: false,
     insSOLogsArr: [],
+    presentComplaintArr: [],
+    provisionalDiagnosisArr: [],
   },
   reducers: {
+    handleInsurancePresentComplaints: (state, { payload }) => {
+      if (payload.check === 'add') {
+        state.presentComplaintArr.push({ chief_complaint: payload.value });
+      } else if (payload.check === 'remove') {
+        state.presentComplaintArr = [
+          ...state.presentComplaintArr.slice(0, payload.index),
+          ...state.presentComplaintArr.slice(payload.index + 1),
+        ];
+      }
+    },
+    handleInsuranceProvisionalDiagnosis: (state, { payload }) => {
+      const { check, value } = payload;
+      if (check === 'add') {
+        state.provisionalDiagnosisArr = [...state.provisionalDiagnosisArr, value];
+      } else if (check === 'remove') {
+        const newArr = state.provisionalDiagnosisArr?.filter((item) => item?.icd_code !== value?.icd_code);
+        state.provisionalDiagnosisArr = newArr;
+      }
+    },
     setInsSOLoading: (state, { payload }) => {
       state.soInsLoading = payload;
     },
@@ -292,7 +313,14 @@ const ServiceOrderInsuranceSlice = createSlice({
   },
 });
 
-export const { setInsSOLoading, handleSOStaffList, handleInsSOSelectedItems, handleInsSOReset, handleSOInsLogs } =
-  ServiceOrderInsuranceSlice.actions;
+export const {
+  setInsSOLoading,
+  handleInsurancePresentComplaints,
+  handleSOStaffList,
+  handleInsSOSelectedItems,
+  handleInsSOReset,
+  handleSOInsLogs,
+  handleInsuranceProvisionalDiagnosis,
+} = ServiceOrderInsuranceSlice.actions;
 
 export default ServiceOrderInsuranceSlice.reducer;

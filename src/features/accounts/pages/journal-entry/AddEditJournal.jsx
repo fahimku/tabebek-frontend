@@ -26,6 +26,7 @@ import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedS
 import { codeGenerate, getSingleJournal } from './config/JournalApi';
 import GoBack from 'src/components/ui/GoBack';
 import CustomSwitch from 'src/components/form/CustomSwitch';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 export default function AddEditJournal({ isAdd }) {
   const dispatch = useDispatch();
@@ -123,48 +124,21 @@ export default function AddEditJournal({ isAdd }) {
                   setIsDraft(true);
                 }}
               />
-              {/* <CustomSwitch
-                disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
-                labelJSX={<Box mb={0.75}>Edit date and time? </Box>}
-                value={formik.values.hasDateAccess}
-                onChange={() => {
-                  formik.setFieldValue('hasDateAccess', !formik.values.hasDateAccess);
-                  setIsDraft(true);
-                }}
-              /> */}
             </Grid>
             <Grid item xs={12} md={6} lg={3}>
-              <LocalizationProvider dateAdapter={AdapterDateFns}>
-                <DesktopDatePicker
-                  disabled={
-                    !formik.values.hasDateAccess || (editJournalData && editJournalData?.entry_status === 'Approved')
-                  }
-                  label={t('Date')}
-                  name="create_date"
-                  inputFormat="dd-MM-yyyy"
-                  views={['year', 'month', 'day']}
-                  value={formik.values.create_date}
-                  onChange={(newValue) => {
-                    formik.setFieldValue('create_date', newValue);
-                    setIsDraft(true);
-                  }}
-                  sx={{
-                    '& .css-7w1q46-MuiSvgIcon-root': {
-                      // transform: "rotate(180deg)",
-                      transform: 'scaleX(-1) !important',
-                    },
-                  }}
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      variant="outlined"
-                      fullWidth
-                      size="small"
-                      InputLabelProps={{ shrink: true }}
-                    />
-                  )}
-                />
-              </LocalizationProvider>
+              <CustomDatePicker
+                label={t('date')}
+                isClearable={false}
+                disabled={
+                  !formik.values.hasDateAccess || (editJournalData && editJournalData?.entry_status === 'Approved')
+                }
+                name="create_date"
+                selected={formik.values.create_date}
+                onChange={(newValue) => {
+                  formik.setFieldValue('create_date', newValue);
+                  setIsDraft(true);
+                }}
+              />
             </Grid>
             <Grid item xs={12} md={6} lg={3}>
               <TextField
