@@ -17,6 +17,8 @@ import ApprovedPrint from './ApprovedPrint';
 import { getDateFormate } from 'src/constants/helper';
 import { approveJournal, getSingleJournal, updateJournal } from '../config/JournalApi';
 import MuiDialog from 'src/components/form/MuiDialog';
+import SettingsIcon from '@mui/icons-material/Settings';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 
 const EntryListActions = ({ row, setItem, fetchList }) => {
   const navigate = useNavigate();
@@ -83,6 +85,8 @@ const EntryListTable = ({
   const [isConfirm, setIsConfirm] = useState(false);
   const [item, setItem] = useState({});
   const [printAbleInvoice, setPrintAbleInvoice] = useState({});
+  const [open, setOpen] = useState(false);
+  const [omittedColumns, setOmittedColumns] = useState([]);
 
   useEffect(() => {
     if (isConfirm) {
@@ -116,32 +120,31 @@ const EntryListTable = ({
       sortable: false,
       omit: false,
       selector: (row) => (
-        <Typography
-          sx={{
-            ':hover': {
-              color: (t) => t.palette.primary.main,
-            },
-          }}
-          onClick={() => {
-            navigate(`/accounts/journal-entry/${row?.id}`);
-            setMenu(null);
-          }}
-        >
-          {row.entry_status === 'Draft' ? row.draft_number : row.entry_status === 'Approved' ? row.entry_number : ''}
-        </Typography>
+        <Box>
+          <Typography
+            className={'styledLink'}
+            onClick={() => {
+              navigate(`/accounts/journal-entry/${row?.id}`);
+              setMenu(null);
+            }}
+          >
+            {row.entry_status === 'Draft' ? row.draft_number : row.entry_status === 'Approved' ? row.entry_number : ''}{' '}
+            {' - JE'}
+          </Typography>
+        </Box>
       ),
     },
 
     {
       name: 'Date',
-      sortable: true,
+      // sortable: true,
       omit: false,
       fieldName: 'posting_date',
       selector: (row) => (row.posting_date ? getDateFormate(new Date(row.posting_date)) : '-'),
     },
     {
       name: 'Debit',
-      sortable: true,
+      // sortable: true,
       fieldName: 'debit',
       omit: false,
       selector: (row) =>
@@ -150,7 +153,7 @@ const EntryListTable = ({
     {
       name: 'Credit',
       fieldName: 'credit',
-      sortable: true,
+      // sortable: true,
       omit: false,
       selector: (row) =>
         row?.credit.toLocaleString('en-US', { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 }),
@@ -182,7 +185,17 @@ const EntryListTable = ({
       selector: (row) => row?.entry_status,
     },
     {
-      name: 'Action',
+      name: (
+        <>
+          <IconButton
+            onClick={() => {
+              setOpen(!open);
+            }}
+          >
+            <SettingsIcon />
+          </IconButton>
+        </>
+      ),
       cell: (row) => (
         <>
           <InvoiceToolbar handleOpen={() => handleDraftPreview(row?.id)}>
@@ -201,12 +214,19 @@ const EntryListTable = ({
   };
 
   const ExpandedCmpnt = ({ data }) => <ExpandedComponent selectedItem={data} />;
-
+  
+  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
   return (
     <>
       <DataTable
         title={filters}
-        columns={tableColums}
+        columns={visibleColumns}
         data={journalList}
         pagination
         progressPending={loading}
@@ -274,6 +294,14 @@ const EntryListTable = ({
           </Button>
         </Box>
       </MuiDialog>
+      <DataTableSettingModal
+        open={open}
+        close={() => setOpen(false)}
+        tableColums={tableColums}
+        omittedColumns={omittedColumns}
+        preDisabled={[]}
+        handleCheckboxChange={handleCheckboxChange}
+      />
     </>
   );
 };

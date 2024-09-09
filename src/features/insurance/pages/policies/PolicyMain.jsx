@@ -131,6 +131,7 @@ const PolicyMain = () => {
           value={policyFilters?.business_unit_id}
           onChange={(_, value) => {
             handleFilter({ check: 'business_unit_id', value });
+
             if (value) {
               dispatch(FindInsurance(value?.id))
                 .unwrap()
@@ -139,6 +140,8 @@ const PolicyMain = () => {
                     setInsuranceList(data?.data);
                   }
                 });
+            } else {
+              handleFilter({ check: 'insruance_id', value: '' });
             }
           }}
           renderInput={(params) => (
@@ -335,7 +338,7 @@ const PolicyMain = () => {
       search: policyFilters?.search || '',
       code: policyFilters?.code || '',
       type: policyFilters?.type || '',
-      insruance_id: policyFilters?.business_unit_id?.id ? policyFilters?.insruance_id?.id : '',
+      insruance_id: policyFilters?.business_unit_id?.id ? policyFilters?.insruance_id?.id || '' : '',
       business_unit_id: policyFilters?.business_unit_id?.id || '',
       sort_column: policyFilters?.sort_column || '',
       sort_type: policyFilters?.sort_type || '',
@@ -373,26 +376,41 @@ const PolicyMain = () => {
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
 
   return (
-    <Box sx={boxWrapper}>
+    <>
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/insurance-dashboard" />
           {t('policies')}
         </HeadTitle>
         <Wrapper>
-          <IconButton
-            sx={{
-              backgroundColor: (t) => (isShow ? t.palette.gray.lighter : ''),
-              color: (t) => (isShow ? t.palette.secondary.main : ''),
-            }}
-            onClick={() => setIsShow(!isShow)}
+          <HtmlTooltip
+            title={
+              <Typography variant="caption" color="inherit">
+                {t('filter')}
+              </Typography>
+            }
           >
-            <FilterAltIcon />
-          </IconButton>
-          <IconButton onClick={() => dispatch(resetPolicyFilters())}>
-            <FilterAltOffIcon />
-          </IconButton>
-
+            <IconButton
+              sx={{
+                backgroundColor: (t) => (isShow ? t.palette.gray.lighter : ''),
+                color: (t) => (isShow ? t.palette.secondary.main : ''),
+              }}
+              onClick={() => setIsShow(!isShow)}
+            >
+              <FilterAltIcon />
+            </IconButton>
+          </HtmlTooltip>
+          <HtmlTooltip
+            title={
+              <Typography variant="caption" color="inherit">
+                {t('clear_filter')}
+              </Typography>
+            }
+          >
+            <IconButton onClick={() => dispatch(resetPolicyFilters())}>
+              <FilterAltOffIcon />
+            </IconButton>
+          </HtmlTooltip>
           <MuiSubmitBtn
             text={t('new')}
             type="button"
@@ -408,49 +426,50 @@ const PolicyMain = () => {
           </IconButton>
         </Wrapper>
       </TitleWrapper>
+      <Box sx={boxWrapper}>
+        {/* menu */}
+        <DropDown ddlist={[]} control={show} setcontrol={setShow}>
+          <MenuItem onClick={() => setShow1(true)}>import</MenuItem>
+          <MenuItem onClick={() => dispatch(ExportFile('insurance_policy'))}>export</MenuItem>
+        </DropDown>
 
-      {/* menu */}
-      <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-        <MenuItem onClick={() => setShow1(true)}>import</MenuItem>
-        <MenuItem onClick={() => dispatch(ExportFile('insurance_policy'))}>export</MenuItem>
-      </DropDown>
+        {isShow && filters}
+        <Box pt={2}>
+          <DataTable
+            title=""
+            columns={visibleColumns}
+            data={policiesList?.data}
+            pagination
+            progressPending={loading}
+            paginationComponent={DataTablePagination}
+            progressComponent={<LinearIndeterminate />}
+            paginationServer
+            paginationTotalRows={totalRows}
+            onChangeRowsPerPage={handlePerRowsChange}
+            onChangePage={handlePageChange}
+            direction="auto"
+            fixedHeaderScrollHeight="75vh"
+            responsive
+            subHeaderAlign="right"
+            subHeaderWrap
+            fixedHeader
+            highlightOnHover
+            pointerOnHover
+            customStyles={dataTableStyle}
+          />
+          <DataTableSettingModal
+            open={open}
+            close={() => setOpen(false)}
+            tableColums={tableColums}
+            omittedColumns={omittedColumns}
+            preDisabled={['Policy Code']}
+            handleCheckboxChange={handleCheckboxChange}
+          />
+        </Box>
 
-      {isShow && filters}
-      <Box pt={2}>
-        <DataTable
-          title=""
-          columns={visibleColumns}
-          data={policiesList?.data}
-          pagination
-          progressPending={loading}
-          paginationComponent={DataTablePagination}
-          progressComponent={<LinearIndeterminate />}
-          paginationServer
-          paginationTotalRows={totalRows}
-          onChangeRowsPerPage={handlePerRowsChange}
-          onChangePage={handlePageChange}
-          direction="auto"
-          fixedHeaderScrollHeight="75vh"
-          responsive
-          subHeaderAlign="right"
-          subHeaderWrap
-          fixedHeader
-          highlightOnHover
-          pointerOnHover
-          customStyles={dataTableStyle}
-        />
-        <DataTableSettingModal
-          open={open}
-          close={() => setOpen(false)}
-          tableColums={tableColums}
-          omittedColumns={omittedColumns}
-          preDisabled={['Policy Code']}
-          handleCheckboxChange={handleCheckboxChange}
-        />
+        <ImportModal open={show1} close={() => setShow1(false)} name="policy" type="insurance_policy" />
       </Box>
-
-      <ImportModal open={show1} close={() => setShow1(false)} name="policy" type="insurance_policy" />
-    </Box>
+    </>
   );
 };
 

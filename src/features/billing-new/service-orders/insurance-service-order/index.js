@@ -8,6 +8,7 @@ import InsuranceSODetails from './insurance-service-order-detail/InsuranceSODeta
 import InsuranceSOHeader from './insurance-service-order-header/InsuranceSOHeader';
 import PatientInsuranceInfo from 'src/features/patients/components/PatientInsuranceInfo';
 import { useSelector } from 'react-redux';
+import InsuranceSoDiagnosis from './insurance-service-order-diagnosis';
 
 const InsuranceServiceOrder = () => {
   const { fetchObj } = useSelector((state) => state?.ServiceOrderSlice);
@@ -66,11 +67,7 @@ const InsuranceServiceOrder = () => {
     },
     {
       label: 'Diagnosis',
-      TabPanel: (
-        <Box sx={boxWrapper}>
-          <>Coming Soon</>
-        </Box>
-      ),
+      TabPanel: <InsuranceSoDiagnosis />,
       isShow: true,
     },
   ];

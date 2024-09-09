@@ -235,10 +235,10 @@ const Details = () => {
           id
             ? addJournal(obj)
             : isDraft
-            ? updateJournal(obj)
-            : approveJournal({
-                journal_entry_id: [id],
-              })
+              ? updateJournal(obj)
+              : approveJournal({
+                  journal_entry_id: [id],
+                })
         )
           .unwrap()
           .then(({ data }) => {
@@ -270,7 +270,7 @@ const Details = () => {
       date: '',
       customer_id: '',
       company_tax_id: '',
-      
+
       customer: '',
       posting_time: '',
       edit_posting_date_and_time: '',
@@ -473,7 +473,7 @@ const Details = () => {
             }}
           />
         </Grid>
-        
+
         <Grid item xs={6} md={3}>
           <MuiDatePicker
             name="payment_due_date"
@@ -707,7 +707,7 @@ const Details = () => {
         <Grid item xs={12}>
           <AccordionStyle>
             <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-              <HeadTitle sx={{ fontSize: '.9rem' }}>Journal Entry </HeadTitle>
+              <HeadTitle sx={{ fontSize: '.9rem' }}>{t('journal_entry')} </HeadTitle>
             </AccordionSummary>
             <AccordionDetails>
               <Grid container spacing={2}>

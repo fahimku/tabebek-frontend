@@ -210,10 +210,10 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
           isAdd
             ? addJournal(obj)
             : isDraft
-            ? updateJournal(obj)
-            : approveJournal({
-                journal_entry_id: [id],
-              })
+              ? updateJournal(obj)
+              : approveJournal({
+                  journal_entry_id: [id],
+                })
         )
           .unwrap()
           .then(({ data }) => {
@@ -330,10 +330,10 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
               val?.dimension_type && val?.dimension_type === 'Department'
                 ? val?.department_information
                 : val?.dimension_type === 'Project'
-                ? val?.project_information
-                : val?.dimension_type === 'Location'
-                ? val.location_information
-                : val.employee_information || '';
+                  ? val?.project_information
+                  : val?.dimension_type === 'Location'
+                    ? val.location_information
+                    : val.employee_information || '';
 
             const row = {
               account: val.account_information,
@@ -437,7 +437,8 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
 
   const accountCategoriesToCheck = ['Accounts Receivable', 'Accounts Payable', 'Employees Advances'];
 
-  console.log('formik', formik.errors, formikMain.errors);
+  // console.log('formik', formik.errors, formikMain.errors, formik.values);
+  console.log('formik formik.valuesformik.values', formik.values);
 
   return (
     <>
@@ -489,7 +490,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                         {formik.values &&
                           formik.values.rows &&
                           formik.values.rows.length > 0 &&
-                           ((row, index) => (
+                          ((row, index) => (
                             <Draggable key={index} draggableId={index.toString()} index={index}>
                               {(provided) => (
                                 <TableRow
@@ -571,9 +572,9 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                                 'Accounts Receivable'
                                                 ? 'Customer'
                                                 : newValue?.account_category_information?.account_category ===
-                                                  'Accounts Payable'
-                                                ? 'Vendors'
-                                                : 'Employee'
+                                                    'Accounts Payable'
+                                                  ? 'Vendors'
+                                                  : 'Employee'
                                             );
                                           }
                                         }}
@@ -990,7 +991,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
             type="button"
             variant="outlined"
             color="primary"
-            onClick={handleAddRow}
+            onClick={() => handleAddRow()}
             size="small"
             startIcon={<AddIcon sx={{ fontSize: '1.25rem' }} />}
           >
