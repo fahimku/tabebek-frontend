@@ -9,23 +9,15 @@ import { t } from 'i18next';
 import MuiSelect from 'src/components/form/MuiSelect';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { useSelector } from 'react-redux';
-import { ServiceOrderCustomers } from '../../config/ServiceOrderApi';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import { useLocation } from 'react-router-dom';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const CustomerDetails = ({ control, watch, setValue, amendTo, amendFrom }) => {
   const dispatch = useDispatch();
-  const fetchData = useRef(false);
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { serviceOrderCustomerList } = useSelector((state) => state.ServiceOrderSlice);
-
-  useEffect(() => {
-    if (fetchData.current) return;
-    fetchData.current = true;
-    // dispatch(ServiceOrderCustomers());
-  }, []);
 
   return (
     <>

@@ -47,6 +47,11 @@ const ServiceOrderSlice = createSlice({
     totalUnallocatedAmt: 0,
     amendSOId: null,
     soLinkedTrancObj: null,
+    cashCustomerObj: [],
+    soAdvanceConnections: [],
+    soApptConnections: [],
+    soInvConnections: [],
+    soPaymentsConnections: [],
   },
   reducers: {
     handleSOFilters: (state, { payload }) => {
@@ -303,12 +308,17 @@ const ServiceOrderSlice = createSlice({
         toast.success(data.message);
       }
     },
-    ['cashso/GetSOConnections/fulfilled']: (state, { payload: { data, status } }) => {
+    ['serviceorder/GetSOConnections/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.soAdvanceConnections = data?.advance_conn;
         state.soApptConnections = data?.appt_conn;
         state.soInvConnections = data?.inv_conn;
         state.soPaymentsConnections = data?.rec_conn;
+      }
+    },
+    ['serviceorder/GetCashCustomers/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.cashCustomerObj = data?.data;
       }
     },
   },

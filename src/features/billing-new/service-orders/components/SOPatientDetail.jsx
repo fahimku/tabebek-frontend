@@ -69,7 +69,7 @@ const SOPatientDetail = ({ setValue }) => {
   );
 
   const pCash = () => {
-    dispatch(ServiceOrderCustomers());
+    // dispatch(ServiceOrderCustomers());
   };
 
   const pIns = (pID) => {

@@ -32,7 +32,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
   const { creditSelectedItems, creditSOFooterObj, practitionerList, singleCreditSOObj, soCreditLoading } = useSelector(
     (state) => state.CreditServiceOrderSlice
   );
-  const { serviceOrderStatus, soPatient } = useSelector((state) => state?.ServiceOrderSlice);
+  const { serviceOrderStatus, soPatient, cashCustomerObj } = useSelector((state) => state?.ServiceOrderSlice);
   const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
@@ -245,8 +245,8 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
       paid_total: 0,
       credit_invoice_id: singleCreditSOObj?.creidt_so_information?.id,
       so_section: staffArr?.length > 1 ? 'Group' : 'Single',
-      cash_customer_id: '',
-      ins_credit_customer_id: '',
+      cash_customer_id: singleCreditSOObj?.cash_customer?.id || cashCustomerObj?.credit_id,
+      ins_credit_customer_id: selectedPatientCredit?.id,
       so_information: {
         net_before_vat: creditSOFooterObj?.net_before_vat,
         tax: creditSOFooterObj?.vat || 0,
@@ -287,9 +287,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
           appt_class_id: singleCreditSOObj?.appt_class_id || '',
           type: singleCreditSOObj?.type || '',
           activity_log: [],
-          ins_credit_customer_id: '',
           cash_invoice_id: singleCreditSOObj?.cash_so_information?.id || '',
-          customer_id: singleCreditSOObj?.cash_customer?.id || watch('cash_customer')?.id,
         },
       };
       dispatch(AmendServiceOrder(amendBody))
@@ -319,9 +317,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
           appt_class_id: singleCreditSOObj?.appt_class_id || '',
           type: singleCreditSOObj?.type || '',
           activity_log: [],
-          ins_credit_customer_id: selectedPatientCredit?.id,
           cash_invoice_id: singleCreditSOObj?.cash_so_information?.id || '',
-          customer_id: singleCreditSOObj?.cash_customer?.id || watch('cash_customer')?.id,
         },
       };
       dispatch(CreditUpdateServiceOrder(updateBody))
@@ -361,12 +357,15 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
             });
             handleSODraft(data?.data);
           } else {
+            console.log('ASF');
             setSOCreditLoading(false);
           }
         });
     }
     // }
   };
+
+  console.log({ soCreditLoading });
 
   return (
     <>
