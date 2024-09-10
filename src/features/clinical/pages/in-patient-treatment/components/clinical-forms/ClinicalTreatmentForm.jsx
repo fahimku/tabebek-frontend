@@ -199,10 +199,13 @@ const ClinicalTreatmentForm = ({
 
   const handleCopyPrevious = (indx) => {
     setLoading(true);
+    console.log('indx', indx)
     if (typeof indx !== 'undefined' && indx !== -1) {
       const newArr = selectedTemplate;
       newArr[indx] = prevNote?.content?.sections[indx];
 
+      console.log('come iff', newArr)
+      
       setSelectedTemplate(newArr);
     } else {
       setSelectedTemplate(prevNote?.content?.sections);
