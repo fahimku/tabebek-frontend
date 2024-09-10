@@ -53,7 +53,7 @@ function MultiSelectDropDown({ label, options, selected, setSelected, hideAfter 
         onChange={handleChange}
         // renderValue={(selected) => selected?.map((i) => i?.name || i).join(', ')}
         renderValue={(selected) => {
-          const displayCount = hideAfter || 0; // Number of items to display initially
+          const displayCount = hideAfter || 10; // Number of items to display initially
           const totalSelected = selected.length;
 
           if (totalSelected > displayCount) {

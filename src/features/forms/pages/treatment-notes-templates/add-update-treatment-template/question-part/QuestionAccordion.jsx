@@ -356,7 +356,7 @@ export default QuestionAccordion;
 const typeList = [
   'Short Text',
   'Long Text',
-  'Radio Button', // condition name is this 'Radio Button'
+  'Radio Button', 
   'Checkboxes',
   'Date',
   'Yes/No (Boolean)',

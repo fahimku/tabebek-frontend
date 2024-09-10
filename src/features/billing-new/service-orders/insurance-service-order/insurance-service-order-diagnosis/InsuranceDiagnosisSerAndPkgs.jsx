@@ -16,6 +16,7 @@ import { getDiscountAmount, getFixedAmount } from 'src/constants/helper';
 import { toast } from 'react-toastify';
 import { handleInsSOSelectedItems, handleSOInsLogs } from '../config/ServiceOrderInsuranceSlice';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
+import MultiSelectDropDown from 'src/components/ui/MuiMultiSelect';
 
 const InnerPackageServices = ({ selectedItem, isEdit }) => {
   const dispatch = useDispatch();
@@ -126,95 +127,95 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
       cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || '',
     },
-    {
-      name: 'Price',
-      sortable: false,
-      selector: (row) => fNumber(row?.price) || 0,
-    },
-    {
-      name: 'Qty',
-      sortable: false,
-      selector: (row) => row?.quantity || 0,
-    },
-    {
-      name: 'Gross',
-      sortable: false,
-      selector: (row) => fNumber(row?.gross_amount) || 0,
-    },
-    {
-      name: 'Disc.(%)',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.discount || 0,
-      cell: (row, index) =>
-        viewOnly ? (
-          row?.discount
-        ) : (
-          <TableInputWrapper isStyle={IsDisableDisc}>
-            <MuiTextField
-              inputValue={Number(getFixedAmount(row?.discount)).toString()}
-              type="number"
-              disabled={IsDisableDisc}
-              changehandler={(newValue) => handleInnerDiscount(newValue, row, index)}
-            />
-          </TableInputWrapper>
-        ),
-      conditionalCellStyles: [
-        {
-          when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly,
-          style: {
-            padding: '0',
-          },
-        },
-      ],
-    },
-    {
-      name: 'Disc. Amt.',
-      sortable: false,
-      selector: (row) => fNumber(row?.discount_amount) || 0,
-      cell: (row, index) =>
-        viewOnly ? (
-          row?.discount_amount
-        ) : (
-          <TableInputWrapper isStyle={IsDisableDiscAmt}>
-            <MuiTextField
-              inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
-              type="number"
-              disabled={IsDisableDiscAmt}
-              changehandler={(newValue) => handleInnerDiscountAmt(newValue, row, index)}
-            />
-          </TableInputWrapper>
-        ),
-      conditionalCellStyles: [
-        {
-          when: (row) => (row?.discount_amount >= 0 || !row?.discount_amount) && !viewOnly,
-          style: {
-            padding: '0',
-          },
-        },
-      ],
-    },
-    {
-      name: 'VAT(%)',
-      sortable: false,
-      selector: (row) => fNumber(row?.tax) || 0,
-    },
-    {
-      name: 'VAT Amt.',
-      sortable: false,
-      selector: (row) => fNumber(row?.vat) || 0,
-    },
-    {
-      name: 'Citizen VAT Exempt.',
-      sortable: false,
-      omit: false,
-      selector: (row) => fNumber(row?.vat_exemption) || 0,
-    },
-    {
-      name: 'Net Amt.',
-      sortable: false,
-      selector: (row) => fNumber(row?.net_amount) || 0,
-    },
+    // {
+    //   name: 'Price',
+    //   sortable: false,
+    //   selector: (row) => fNumber(row?.price) || 0,
+    // },
+    // {
+    //   name: 'Qty',
+    //   sortable: false,
+    //   selector: (row) => row?.quantity || 0,
+    // },
+    // {
+    //   name: 'Gross',
+    //   sortable: false,
+    //   selector: (row) => fNumber(row?.gross_amount) || 0,
+    // },
+    // {
+    //   name: 'Disc.(%)',
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => row?.discount || 0,
+    //   cell: (row, index) =>
+    //     viewOnly ? (
+    //       row?.discount
+    //     ) : (
+    //       <TableInputWrapper isStyle={IsDisableDisc}>
+    //         <MuiTextField
+    //           inputValue={Number(getFixedAmount(row?.discount)).toString()}
+    //           type="number"
+    //           disabled={IsDisableDisc}
+    //           changehandler={(newValue) => handleInnerDiscount(newValue, row, index)}
+    //         />
+    //       </TableInputWrapper>
+    //     ),
+    //   conditionalCellStyles: [
+    //     {
+    //       when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly,
+    //       style: {
+    //         padding: '0',
+    //       },
+    //     },
+    //   ],
+    // },
+    // {
+    //   name: 'Disc. Amt.',
+    //   sortable: false,
+    //   selector: (row) => fNumber(row?.discount_amount) || 0,
+    //   cell: (row, index) =>
+    //     viewOnly ? (
+    //       row?.discount_amount
+    //     ) : (
+    //       <TableInputWrapper isStyle={IsDisableDiscAmt}>
+    //         <MuiTextField
+    //           inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
+    //           type="number"
+    //           disabled={IsDisableDiscAmt}
+    //           changehandler={(newValue) => handleInnerDiscountAmt(newValue, row, index)}
+    //         />
+    //       </TableInputWrapper>
+    //     ),
+    //   conditionalCellStyles: [
+    //     {
+    //       when: (row) => (row?.discount_amount >= 0 || !row?.discount_amount) && !viewOnly,
+    //       style: {
+    //         padding: '0',
+    //       },
+    //     },
+    //   ],
+    // },
+    // {
+    //   name: 'VAT(%)',
+    //   sortable: false,
+    //   selector: (row) => fNumber(row?.tax) || 0,
+    // },
+    // {
+    //   name: 'VAT Amt.',
+    //   sortable: false,
+    //   selector: (row) => fNumber(row?.vat) || 0,
+    // },
+    // {
+    //   name: 'Citizen VAT Exempt.',
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => fNumber(row?.vat_exemption) || 0,
+    // },
+    // {
+    //   name: 'Net Amt.',
+    //   sortable: false,
+    //   selector: (row) => fNumber(row?.net_amount) || 0,
+    // },
   ];
   return (
     <>
@@ -248,7 +249,9 @@ const InsuranceDiagnosisSerAndPkgs = () => {
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
-  const { insSOObj, insSelectedItems } = useSelector((state) => state.ServiceOrderInsuranceSlice);
+  const { provisionalDiagnosisArr, insSOObj, insSelectedItems } = useSelector(
+    (state) => state.ServiceOrderInsuranceSlice
+  );
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
   const { service_order_discount, service_order_add_item } = roleHasPermissionList;
@@ -319,6 +322,27 @@ const InsuranceDiagnosisSerAndPkgs = () => {
       omit: false,
       cell: (row) => <CustomTableCell value={row?.bill_type || ''} />,
       selector: (row) => row?.bill_type || '',
+    },
+    {
+      name: 'Diagnosis',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.provisionalDiagnosis || '',
+      cell: (row, index) => (
+        <MultiSelectDropDown
+          label={''}
+          options={
+            provisionalDiagnosisArr && provisionalDiagnosisArr.length > 0
+              ? provisionalDiagnosisArr.map(({ code_description }) => code_description)
+              : []
+          }
+          selected={row.provisionalDiagnosis || []}
+          setSelected={(value) => {
+            dispatch(handleInsSOSelectedItems({ index, value, check: 'provisionalDiagnosis' }));
+            // setValue('module', newValue);
+          }}
+        />
+      ),
     },
 
     // {
