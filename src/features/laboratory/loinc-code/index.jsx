@@ -35,22 +35,19 @@ import GoBack from 'src/components/ui/GoBack';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import MuiChip from 'src/components/form/MuiChip';
 import AddUpdateLoincCodeModel from './AddUpdateLoincCodeModel';
-import {
-  handleLoincCodeFilters,
-  handleResetLoincCodeFilters,
-  handleResetUnitTypeFilters,
-  handleSampleTypeFilters,
-} from '../config/LaboratorySettingSliceSlice';
+import { handleLabTestFilters, handleResetLabTestFilters } from '../config/LaboratorySettingSliceSlice';
+import { GetLabSettings, ViewLabSettings } from '../config/LaboratorySettingApi';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 
 const LoincCodeMain = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { handleSubmit, control, reset, setValue, watch } = useForm();
   const { customersList } = useSelector((state) => state.CustomerSlice);
-  const { loincCodeFilters } = useSelector((state) => state.LaboratorySettingSliceSlice);
+  const { labTestFilters, labTestList } = useSelector((state) => state.LaboratorySettingSliceSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { customers } = roleHasPermissionList;
-  // console.log(customersList);
+  console.log(labTestList,"labTestList");  
 
   const [open, setOpen] = useState(false);
   const [openAddUpdMdl, setOpenAddUpdMdl] = useState(false);
@@ -69,6 +66,9 @@ const LoincCodeMain = () => {
   const [loading, setLoading] = useState(true);
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [customerGroups, setCustomerGroups] = useState([]);
+  const [list, setList] = useState([]);
+  const [displayData, setDisplayData] = useState([]);
+
 
   const body = {
     start_point: page1,
@@ -78,36 +78,71 @@ const LoincCodeMain = () => {
 
   const fetchList = () => {
     const args = {
-      ...body,
-      search: loincCodeFilters?.search || '',
-      customer_code: loincCodeFilters?.customer_code || '',
-      status: loincCodeFilters?.status || '', // pending from rizwan bhai
-      customer_status: '', // empty for the time
-      customer_type: loincCodeFilters?.customer_type || '',
-      customer_group_id: loincCodeFilters?.customer_group_id?.id || '',
+      section: "Loinc Code",
     };
-    dispatch(GetCustomers(args))
-      .unwrap()
-      .then(({ data }) => {
-        if (data.success) {
-          setLoading(false);
-        }
+    dispatch(GetLabSettings(args))
+    .unwrap()
+    .then(({ data }) => {
+      if (data.success) {
+        setDisplayData(data?.data);
+        setList(data?.data);
+        setLoading(false);
+      }
+    });
+    // const args = {
+    //   ...body,
+    //   search: labTestFilters?.search || '',
+    //   customer_code: labTestFilters?.customer_code || '',
+    //   status: labTestFilters?.status || '', // pending from rizwan bhai
+    //   customer_status: '', // empty for the time
+    //   customer_type: labTestFilters?.customer_type || '',
+    //   customer_group_id: labTestFilters?.customer_group_id?.id || '',
+    // };
+    // dispatch(GetCustomers(args))
+    //   .unwrap()
+    //   .then(({ data }) => {
+    //     if (data.success) {
+    //       setLoading(false);
+    //     }
+    //   });
+  };
+  // const handleFilter = (args) => {
+  //   dispatch(handleLabTestFilters(args));    
+  // };
+  const handleFilter = useCallback(
+    (data) => {
+      const newArr = list?.filter((item) => {
+        // Check if the status matches
+        const isStatus = (data?.status === 'Active' ? true : false) === item.status;
+
+        // Check if the name matches the search query
+        const isSearchDesc =
+          !data?.search || item['title'].toString().toLowerCase().includes(data.search.toString().toLowerCase());
+
+        return !data?.status ? isSearchDesc : isSearchDesc && isStatus;
       });
-  };
-  const handleFilter = (args) => {
-    dispatch(handleLoincCodeFilters(args));
-  };
+
+      setDisplayData(newArr);
+    },
+    [list]
+  );
+  
+  // useEffect(() => {
+  //   dispatch(SearchCustomerGroup())
+  //     .unwrap()
+  //     .then(({ data }) => {
+  //       if (data?.success) {
+  //         setCustomerGroups(data?.data);
+  //       }
+  //     });
+  //   setLoading(true);
+  //   fetchList();
+  // }, [page1, rowsPerPage1]);
+
   useEffect(() => {
-    dispatch(SearchCustomerGroup())
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setCustomerGroups(data?.data);
-        }
-      });
     setLoading(true);
     fetchList();
-  }, [page1, rowsPerPage1]);
+  }, []);
 
   useEffect(() => {
     if (isConfirm) {
@@ -146,8 +181,15 @@ const LoincCodeMain = () => {
   const TableNameField = ({ row }) => {
     const handleModelUpdate = () => {
       setOpenAddUpdMdl(true);
+      dispatch(ViewLabSettings(row?.id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          setUpdateData(data.data);
+        }
+      });
     };
-    const name = (
+    const code = (
       <Typography
         component="p"
         sx={{
@@ -160,20 +202,41 @@ const LoincCodeMain = () => {
         }}
         onClick={() => handleModelUpdate()}
       >
-        <Tooltip placement="left" title={`${row?.name}`}>
-          <span>{`${row?.name} `}</span>
+        <Tooltip placement="left" title={`${row?.code}`}>
+          <span>{`${row?.code} `}</span>
         </Tooltip>
       </Typography>
     );
-    return <CustomTableCell value={name} />;
+    return <CustomTableCell value={code} />;
   };
 
   const tableColums = [
     {
+      name: 'Code',
+      sortable: false,
+      selector: (row) => row?.code || '-',
+      cell: (row, index) => <TableNameField row={row} />,
+      minWidth: '12.5rem',
+    },
+    {
       name: 'Name',
       sortable: false,
-      selector: (row) => row?.name || '-',
-      cell: (row, index) => <TableNameField row={row} />,
+      selector: (row) => row?.title || '-',
+      cell: (row, index) => row?.title || '-',
+      minWidth: '12.5rem',
+    },
+    {
+      name: 'Other Name',
+      sortable: false,
+      selector: (row) => row?.sub_title || '-',
+      cell: (row, index) => row?.sub_title || '-',
+      minWidth: '12.5rem',
+    },
+    {
+      name: 'Status',
+      sortable: false,
+      selector: (row) => row?.status || '-',
+      cell: (row, index) => row?.status ? "Active" : "In-Active" || '-',
       minWidth: '12.5rem',
     },
 
@@ -190,16 +253,16 @@ const LoincCodeMain = () => {
         </>
       ),
       cell: (row, index) => (
-        <TableAction fetchList={fetchList} index={index} selectedItem={row} setOpen={setOpenAddUpdMdl} />
+        <TableAction fetchList={fetchList} index={index} row={row} setOpen={setOpenAddUpdMdl} setUpdateData={setUpdateData} />
       ),
       allowOverflow: true,
       button: true,
     },
-  ];
+  ];  
 
   const handlePageChange = useCallback((page) => {
     body.start_point = page - 1;
-    fetchList();
+    // fetchList();
   }, []);
 
   const handlePerRowsChange = useCallback((newPerPage, page) => {
@@ -207,7 +270,7 @@ const LoincCodeMain = () => {
     body.start_point = 0;
     body.limit = newPerPage;
     setRowsPerPage1(newPerPage);
-    fetchList();
+    // fetchList();
   }, []);
 
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
@@ -217,12 +280,13 @@ const LoincCodeMain = () => {
       prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
     );
   };
+  
 
   return (
     <>
       <TitleWrapper>
         <GoBack to="/laboratory" />
-        <HeadTitle>{t('loinc_code')}</HeadTitle>
+        <HeadTitle>{t('Loinc Code')}</HeadTitle>
         <Wrapper>
           <Box sx={{ display: 'flex', justifyContent: 'end', ml: 1 }}>
             <IconButton
@@ -239,7 +303,7 @@ const LoincCodeMain = () => {
                 mx: 0.5,
               }}
               onClick={() => {
-                dispatch(handleResetLoincCodeFilters());
+                dispatch(handleResetLabTestFilters());
               }}
             >
               <FilterAltOffIcon />
@@ -270,93 +334,122 @@ const LoincCodeMain = () => {
       <PermissionsGate access={customers?.view}>
         <Box sx={boxWrapper}>
           {isShowFilter && (
-            <Grid
-              container
-              spacing={2}
-              marginTop={0}
-              marginBottom={1}
-              component="form"
-              noValidate
-              onSubmit={handleSubmit(fetchList)}
-            >
-              <Grid item xs={6} md={3}>
-                <MuiTextField
-                  name="search"
-                  label={t('Search')}
-                  inputValue={loincCodeFilters.search}
-                  changehandler={(value) => {
-                    handleFilter({ check: 'search', value });
-                  }}
-                  placeholder="Search here..."
-                />
-              </Grid>
-              {/* <Grid item xs={6} md={3}>
-                <MuiTextField
-                  name="customer_code"
-                  label={t('Customer Code')}
-                  inputValue={loincCodeFilters.customer_code}
-                  changehandler={(value) => {
-                    handleFilter({ check: 'customer_code', value });
-                  }}
-                  placeholder="Search code..."
-                />
-              </Grid>
-              <Grid item xs={6} md={3}>
-                <Autocomplete
-                  options={['Active', 'Inactive']}
-                  getOptionLabel={(option) => option || ''}
-                  fullWidth
-                  value={loincCodeFilters?.status || ''}
-                  size="small"
-                  onChange={(_, value) => {
-                    handleFilter({ check: 'status', value });
-                  }}
-                  renderInput={(params) => <TextField {...params} label="Select Status" variant="outlined" focused />}
-                />
-              </Grid>
-              <Grid item xs={6} md={3}>
-                <Autocomplete
-                  getOptionLabel={(option) => option || ''}
-                  value={loincCodeFilters?.customer_type || ''}
-                  options={['TPA', 'Credit', 'Insurance', 'Company', 'Individual', 'Proprietorship', 'Partnership']}
-                  fullWidth
-                  size="small"
-                  onChange={(_, value) => {
-                    handleFilter({ check: 'customer_type', value });
-                  }}
-                  renderInput={(params) => (
-                    <TextField {...params} label="Select Customer Type" variant="outlined" focused />
-                  )}
-                />
-              </Grid>
-              <Grid item xs={6} md={3}>
-                <Autocomplete
-                  getOptionLabel={(option) => option.name || ''}
-                  options={customerGroups || []}
-                  fullWidth
-                  size="small"
-                  value={loincCodeFilters?.customer_group_id || ''}
-                  onChange={(_, value) => {
-                    handleFilter({ check: 'customer_group_id', value });
-                  }}
-                  renderInput={(params) => (
-                    <TextField {...params} label="Select Customer Group" variant="outlined" focused />
-                  )}
-                />
-              </Grid> */}
-              <Grid item xs={2}>
-                <MuiSubmitBtn marginLeft={'0rem'} text={t('filter')} />
-              </Grid>
+            // <Grid
+            //   container
+            //   spacing={2}
+            //   marginTop={0}
+            //   marginBottom={1}
+            //   component="form"
+            //   noValidate
+            //   onSubmit={handleSubmit(handleFilter)}
+            // >
+            //   <Grid item xs={6} md={3}>
+            //     <MuiTextField
+            //       name="search"
+            //       label={t('Search')}
+            //       inputValue={labTestFilters.search}
+            //       changehandler={(value) => {
+            //         handleFilter({ check: 'search', value });
+            //       }}
+            //       placeholder="Search Here..."
+            //     />
+            //   </Grid>
+            //   {/* <Grid item xs={6} md={3}>
+            //     <MuiTextField
+            //       name="customer_code"
+            //       label={t('Customer Code')}
+            //       inputValue={labTestFilters.customer_code}
+            //       changehandler={(value) => {
+            //         handleFilter({ check: 'customer_code', value });
+            //       }}
+            //       placeholder="Search code..."
+            //     />
+            //   </Grid>
+            //   <Grid item xs={6} md={3}>
+            //     <Autocomplete
+            //       options={['Active', 'Inactive']}
+            //       getOptionLabel={(option) => option || ''}
+            //       fullWidth
+            //       value={labTestFilters?.status || ''}
+            //       size="small"
+            //       onChange={(_, value) => {
+            //         handleFilter({ check: 'status', value });
+            //       }}
+            //       renderInput={(params) => <TextField {...params} label="Select Status" variant="outlined" focused />}
+            //     />
+            //   </Grid>
+            //   <Grid item xs={6} md={3}>
+            //     <Autocomplete
+            //       getOptionLabel={(option) => option || ''}
+            //       value={labTestFilters?.customer_type || ''}
+            //       options={['TPA', 'Credit', 'Insurance', 'Company', 'Individual', 'Proprietorship', 'Partnership']}
+            //       fullWidth
+            //       size="small"
+            //       onChange={(_, value) => {
+            //         handleFilter({ check: 'customer_type', value });
+            //       }}
+            //       renderInput={(params) => (
+            //         <TextField {...params} label="Select Customer Type" variant="outlined" focused />
+            //       )}
+            //     />
+            //   </Grid>
+            //   <Grid item xs={6} md={3}>
+            //     <Autocomplete
+            //       getOptionLabel={(option) => option.name || ''}
+            //       options={customerGroups || []}
+            //       fullWidth
+            //       size="small"
+            //       value={labTestFilters?.customer_group_id || ''}
+            //       onChange={(_, value) => {
+            //         handleFilter({ check: 'customer_group_id', value });
+            //       }}
+            //       renderInput={(params) => (
+            //         <TextField {...params} label="Select Customer Group" variant="outlined" focused />
+            //       )}
+            //     />
+            //   </Grid> */}
+            //   <Grid item xs={2}>
+            //     <MuiSubmitBtn marginLeft={'0rem'} text={t('filter')} />
+            //   </Grid>
+            // </Grid>
+            <Grid container spacing={2} marginBottom={1} marginTop component="form" noValidate onSubmit={handleSubmit(handleFilter)}>
+            <Grid item xs={12} md={3}>
+              <MuiTextField
+                name="search"
+                placeholder="Search"
+                label={t('Search')}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
             </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiAutoComplete
+                name="status"
+                label={t('Status')}
+                control={control}
+                list={['Active', 'Inactive']}
+                getOptionLabel={(option) => option || ''}
+                changehandler={(data) => {
+                  setValue('status', data);
+                }}
+              />
+            </Grid>
+
+            <Grid item xs={12} md={2} textAlign="left">
+              <MuiSubmitBtn variant="outlined" marginLeft="0" text={t('filter')} />
+            </Grid>
+          </Grid>
           )}
 
           <DataTable
             // title={' '}
             columns={visibleColumns}
-            data={customersList?.data}
+            data={displayData}
             pagination
             paginationServer
-            paginationTotalRows={customersList?.total_rows}
+            paginationTotalRows={displayData?.length}
             paginationComponent={CustomTablePagination}
             progressPending={loading}
             progressComponent={<LinearIndeterminate />}
@@ -384,7 +477,7 @@ const LoincCodeMain = () => {
         close={() => setOpen(false)}
         tableColums={tableColums}
         omittedColumns={omittedColumns}
-        preDisabled={['Name']}
+        preDisabled={['Code', 'Name']}
         handleCheckboxChange={handleCheckboxChange}
       />
       {openDlg && <QuickAddCustomerModel setOpen={setOpenDlg} open={openDlg} />}
