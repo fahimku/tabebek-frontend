@@ -11,7 +11,7 @@ import { useSelector } from 'react-redux';
 import InsuranceSoDiagnosis from './insurance-service-order-diagnosis';
 
 const InsuranceServiceOrder = () => {
-  const { fetchObj } = useSelector((state) => state?.ServiceOrderSlice);
+  const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const [value, setValue] = useState(0);
 
   const handleChange = (_, newValue) => {
@@ -26,8 +26,8 @@ const InsuranceServiceOrder = () => {
     },
     {
       label: 'Insurance',
-      TabPanel: <PatientInsuranceInfo pId={fetchObj?.patient_id?.id} />,
-      isShow: fetchObj?.patient_id?.bill_type === 'Insurance',
+      TabPanel: <PatientInsuranceInfo pId={soPatient?.patient_id?.id} />,
+      isShow: true,
     },
     {
       label: 'Address & Contact',

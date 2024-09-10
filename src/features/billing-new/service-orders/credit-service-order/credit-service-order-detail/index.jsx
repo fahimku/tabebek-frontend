@@ -190,7 +190,7 @@ const CreditServiceOrderMain = () => {
       .then(({ data }) => {
         if (data?.success) {
           var doctorList = [];
-          var docIds = newObj?.practitioners?.map((i) => i?.id);
+          var docIds = newObj?.practitioners?.map((i) => i?.staff_id);
 
           newObj?.practitioners?.map((docItem) => {
             const findDoc = data?.data?.find((i) => i?.id === docItem?.staff_id);

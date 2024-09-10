@@ -73,7 +73,6 @@ const InvoiceTableAction = () => {
   };
 
   const handleMoveToPayment = () => {
-    console.log(SOInvData);
     if (SOInvData?.id) {
       navigate(`/billing/receipts/simple-payment`, {
         state: {
