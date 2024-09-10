@@ -35,7 +35,6 @@ const CreditServiceOrderSlice = createSlice({
   },
   reducers: {
     setSOCreditLoading: (state, { payload }) => {
-      console.log({ payload });
       state.soCreditLoading = payload;
     },
     handleCreditMultiPractitioners: (state, { payload }) => {
@@ -451,7 +450,7 @@ const CreditServiceOrderSlice = createSlice({
         var c_id = payload?.c_id || '';
         var coInsMax = payload?.coInsMax || 0;
         var coInsPatientShare = payload?.coInsPatientShare;
-        // console.log({ arr, c_id, coInsMax, coInsPatientShare });
+        console.log({ arr, c_id, coInsMax, coInsPatientShare });
 
         var coInsWithVat = 0;
         var netAmount = 0;

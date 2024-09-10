@@ -41,7 +41,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
   var isDoc = practitionerList?.find((i) => i?.staff_id?.id);
   var isSp = practitionerList?.find((i) => i?.specialty_id?.id);
   var isSaveDisable = !isDoc || !soPatient?.patient_id?.id || !creditSelectedItems || creditSelectedItems?.length === 0;
-  // console.log({ soCreditLoading, serviceOrderStatus });
+  console.log({ cashCustomerObj });
 
   const [show, setShow] = useState(false);
 
@@ -194,6 +194,8 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
     return { billArr, getUniqueOrderArr };
   };
 
+  console.log({ selectedPatientCredit });
+
   const handleCreditSO = (type) => {
     // var isBulkService = null;
     if (creditSelectedItems?.length <= 0) return toast.warn('Please select at least one Item.');
@@ -245,8 +247,8 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
       paid_total: 0,
       credit_invoice_id: singleCreditSOObj?.creidt_so_information?.id,
       so_section: staffArr?.length > 1 ? 'Group' : 'Single',
-      cash_customer_id: singleCreditSOObj?.cash_customer?.id || cashCustomerObj?.credit_id,
-      ins_credit_customer_id: selectedPatientCredit?.id,
+      cash_customer_id: singleCreditSOObj?.cash_customer_information?.id || cashCustomerObj?.id,
+      ins_credit_customer_id: selectedPatientCredit?.customer_id,
       so_information: {
         net_before_vat: creditSOFooterObj?.net_before_vat,
         tax: creditSOFooterObj?.vat || 0,
@@ -357,15 +359,12 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
             });
             handleSODraft(data?.data);
           } else {
-            console.log('ASF');
-            setSOCreditLoading(false);
+            dispatch(setSOCreditLoading(false));
           }
         });
     }
     // }
   };
-
-  console.log({ soCreditLoading });
 
   return (
     <>
