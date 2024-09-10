@@ -1,12 +1,42 @@
 import PropTypes from 'prop-types';
-import { Page, Svg,  View, Polygon, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
+import React from 'react';
+import { Page, Svg, View, Polygon, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
 import { pdfAbelFont, pdfTajawalFont } from 'src/fonts/fonts';
 import { getDateFormate, getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 import { fNumber } from 'src/utils/formatNumber';
 import { extractContent } from 'src/utils/formatString';
+import parse from 'html-react-parser';
+import Html from 'react-pdf-html';
+
+import html2canvas from 'html2canvas';
+
 // utils
 
 const styles = StyleSheet.create({
+  paragraph: {
+    marginBottom: 10,
+    fontSize: 12,
+  },
+  bold: {
+    fontWeight: 'bold',
+  },
+  italic: {
+    fontStyle: 'italic',
+  },
+  list: {
+    marginLeft: 10,
+  },
+  listItem: {
+    marginBottom: 5,
+  },
+  orderedListItem: {
+    marginBottom: 5,
+  },
+  link: {
+    textDecoration: 'underline',
+    color: 'blue',
+  },
+  // ------------------------------------
   col3: { width: '33.33%' },
   col4: { width: '25%' },
   col8: { width: '100%' },
@@ -93,6 +123,10 @@ const styles = StyleSheet.create({
     fontFamily: 'Tajawal',
     backgroundColor: '#fff',
     textTransform: 'capitalize',
+    // paddingTop: 10,
+    // paddingRight: 0,
+    // paddingLeft: 0,
+    padding: 10,
   },
   boxingView: {
     paddingHorizontal: 25,
@@ -239,6 +273,38 @@ TreatmentNoteInvoicePDF.propTypes = {
 };
 
 export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
+  const convertHtmlStringToImage = async (htmlString) => {
+    // Create a temporary div to hold the HTML
+    const tempDiv = document.createElement('div');
+    tempDiv.style.position = 'absolute';
+    tempDiv.style.left = '-9999px'; // Hide it off-screen
+    tempDiv.style.width = '100vw'; // Set width to full viewport width
+    tempDiv.style.height = '100vh'; // Set height to auto to accommodate content
+    tempDiv.style.maxWidth = '100vw'; // Ensure it doesn't exceed viewport width
+    tempDiv.innerHTML = htmlString;
+
+    // Append the div to the body
+    document.body.appendChild(tempDiv);
+
+    // Wait for the styles to be applied
+    await new Promise((resolve) => setTimeout(resolve, 100)); // Allow time for rendering
+
+    // Use html2canvas to capture the rendered HTML as an image
+    const canvas = await html2canvas(tempDiv, {
+      useCORS: true, // Handle cross-origin images
+      scale: window.devicePixelRatio, // Scale for higher resolution
+      backgroundColor: null, // Transparent background
+    });
+
+    const image = canvas.toDataURL('image/png');
+
+    // Remove the temporary div from the DOM
+    document.body.removeChild(tempDiv);
+
+    return image;
+  };
+  // Convert HTML string to image and store in state
+
   const newServices = invoice?.referral_appointment?.services.map((value) => {
     return { flag: 'SER', ...value };
   });
@@ -373,7 +439,19 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
     const showAns =
       questItem?.qType === 'Yes/No (Boolean)' ? (questItem?.questionAns ? 'Yes' : 'No') : questItem?.questionAns;
     var checkedArr = questItem?.qType === 'Checkboxes' && questItem?.questionAns?.split(',');
-    console.log('questItem?.qType ', questItem?.qType);
+    const [imageData, setImageData] = React.useState(null);
+
+    React.useEffect(() => {
+      if (questItem?.qType !== 'Long Text') {
+        return;
+      }
+      const generateImage = async () => {
+        const image = await convertHtmlStringToImage(showAns);
+        setImageData(image);
+      };
+
+      generateImage();
+    }, [questItem?.qType === 'Long Text']);
     return (
       <>
         <View style={styles.table}>
@@ -406,34 +484,56 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                   </View>
                 </>
               ) : questItem?.qType === 'Checkboxes' ? (
-                <View
-                  style={styles[qestIndex === length - 1 ? 'tableRow' : 'tableRowDashedBorder']}
-                  key={questItem?.id}
-                >
-                  <View style={styles.tableCell_2}>
-                    <Text style={styles.subtitle2}>
-                      {`${sIndex + 1} - ${qestIndex + 1}. ${questItem?.questionTitle || ''}` || ''}
-                    </Text>
+                <>
+                  <View
+                    style={styles[qestIndex === length - 1 ? 'tableRow' : 'tableRowDashedBorder']}
+                    key={questItem?.id}
+                  >
+                    <View style={styles.tableCell_2}>
+                      <Text style={styles.subtitle2}>
+                        {`${sIndex + 1} - ${qestIndex + 1}. ${questItem?.questionTitle || ''}` || ''}
+                      </Text>
 
-                    {questItem?.questionDescription && (
-                      <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
-                    )}
-                  </View>
+                      {questItem?.questionDescription && (
+                        <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
+                      )}
+                    </View>
 
-                  <View style={styles.tableCell_2}>
-                    {questItem?.checkBoxContent?.map((checkBoxItem, index) => {
-                      var isCheckBoxAns = checkedArr?.find((i) => i === checkBoxItem?.value);
-                      return (
-                        <View style={styles.checkBoxOption} key={index}>
-                          <View style={[styles.checkBoxButton, isCheckBoxAns && styles.checkBoxButtonSelected]} />
-                          <Text style={[styles.checkBoxLabel, { fontWeight: !isCheckBoxAns && 500 }]}>
-                            {checkBoxItem?.value || ''}
-                          </Text>
-                        </View>
-                      );
-                    })}
+                    <View style={styles.tableCell_2}>
+                      {questItem?.checkBoxContent?.map((checkBoxItem, index) => {
+                        var isCheckBoxAns = checkedArr?.find((i) => i === checkBoxItem?.value);
+                        return (
+                          checkBoxItem?.isAdd && (
+                            <View style={styles.checkBoxOption} key={index}>
+                              <View style={[styles.checkBoxButton, isCheckBoxAns && styles.checkBoxButtonSelected]} />
+                              <Text style={[styles.checkBoxLabel, { fontWeight: !isCheckBoxAns && 500 }]}>
+                                {checkBoxItem?.value || ''}
+                              </Text>
+                            </View>
+                          )
+                        );
+                      })}
+                    </View>
                   </View>
-                </View>
+                  <View
+                    style={{
+                      padding: '8px 0',
+                      flexDirection: 'row',
+                      width: '100%',
+                    }}
+                  >
+                    <Text style={styles.body1}>{'Details' || ''}</Text>
+                  </View>
+                  <View
+                    style={{
+                      padding: '8px 0',
+                      flexDirection: 'row',
+                      width: '100%',
+                    }}
+                  >
+                    <Text style={styles.subtitle2}>{questItem?.details || ''}</Text>
+                  </View>
+                </>
               ) : questItem?.qType === 'Terms and Conditions' ? (
                 // <View
                 //   style={
@@ -552,7 +652,23 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                     <Text style={{ paddingLeft: 10 }}>
                       {questItem?.qType === 'Long Text'
                         ? extractContent(showAns)
-                        : questItem?.qType === 'Drop Down'
+                        : // convertHtmlStringToImage(showAns)
+                          // imageData ? (
+                          //   <Image
+                          //     src={
+                          //       'data:text/html;base64,PHA+PHNwYW4gc3R5bGU9ImZvbnQtc2l6ZTogNTRweDsgY29sb3I6IHJnYigyMzAsIDAsIDApOyI+VEVTVElORzwvc3Bhbj48L3A+PHA+PHN0cm9uZz5XRSBhPC9zdHJvbmc+cmUgbzxlbT52ZSBoZXJlPC9lbT48L3A+PHA+PGJyPjwvcD48dWw+PGxpPmhlbGxvPC9saT48bGk+dGVzdGluZzwvbGk+PGxpPm92ZXIgaGVyZTwvbGk+PC91bD48cD48YnI+PC9wPg=='
+                          //     }
+                          //   />
+                          // ) : (
+                          //   <></>
+                          // )
+                          //                         <Html>{`<html>
+                          //   <body>
+                          //    ${showAns}
+                          //   </body>
+                          // </html>
+                          // `}</Html>
+                          questItem?.qType === 'Drop Down'
                           ? `${showAns.value || ''} ${showAns.subValue ? ' - ' + showAns.subValue : ''}`
                           : showAns || ''}
                     </Text>
