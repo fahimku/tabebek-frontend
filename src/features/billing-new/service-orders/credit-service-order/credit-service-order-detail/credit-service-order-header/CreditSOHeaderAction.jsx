@@ -65,7 +65,7 @@ const CreditSOHeaderAction = () => {
   const createInvLink = () => {
     dispatch(handleCIAdvance());
     dispatch(handleServiceOrderStatus(false));
-    navigate(`/billing/invoice/credit-invoice`, {
+    navigate(`/billing/invoice/cash-invoice`, {
       state: {
         soId: singleCreditSOObj?.id,
         aptType: singleCreditSOObj?.type,
@@ -123,8 +123,6 @@ const CreditSOHeaderAction = () => {
       isStatus === 'Completed') &&
     billing_service_order?.delete;
   const isAmendSO = isStatus === 'Cancelled' && !amendTo?.id && !state?.isAmendSO;
-
-  console.log({ singleCreditSOObj });
 
   return (
     <Box display="flex">
@@ -198,11 +196,7 @@ const CreditSOHeaderAction = () => {
       {anchorEl && isStatus !== 'Completed' && (
         <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
           {isPaymentCreate && <MenuItem onClick={() => handleSOPayment()}>{t('create_payment')}</MenuItem>}
-          {isInvCreate && (
-            <MenuItem disabled onClick={() => createInvLink()}>
-              {t('create_invoice')}
-            </MenuItem>
-          )}
+          {isInvCreate && <MenuItem onClick={() => createInvLink()}>{t('create_invoice')}</MenuItem>}
           {isCancelSO && (
             <CreditSOCancelModal
               selectedId={singleCreditSOObj?.id}

@@ -102,7 +102,7 @@ const CashServiceOrderSlice = createSlice({
             quantity: 1,
             actual_quantity: 1,
             appt_qty: 0,
-            discount_type: '%',
+            discount_type: payload?.item?.discount_type || '%',
             type: 'Service',
           });
           state.cashSOLogsArr = addOrReplace(logArr, {
@@ -125,7 +125,14 @@ const CashServiceOrderSlice = createSlice({
         } else {
           var serviceArr = [];
           payload?.packageServices?.map((si) => {
-            serviceArr.push({ ...si, actual_quantity: si?.quantity, appt_qty: 0, discount_type: '%' });
+            serviceArr.push({
+              ...si,
+              actual_quantity: si?.quantity,
+              appt_qty: 0,
+              discount_type: si?.discount_type || '%',
+              max_discount: si?.discount,
+              max_discount_amount: si?.discount_amount,
+            });
           });
           arr.push({
             ...payload?.item,
@@ -301,7 +308,7 @@ const CashServiceOrderSlice = createSlice({
             quantity: 1,
             actual_quantity: 1,
             appt_qty: 0,
-            discount_type: '%',
+            discount_type: payload?.newValue?.discount_type || '%',
             type: 'Service',
           });
         }
@@ -314,7 +321,14 @@ const CashServiceOrderSlice = createSlice({
         } else {
           var serviceArr = [];
           payload?.packageServices?.map((si) => {
-            serviceArr.push({ ...si, actual_quantity: si?.quantity, appt_qty: 0, discount_type: '%' });
+            serviceArr.push({
+              ...si,
+              actual_quantity: si?.quantity,
+              appt_qty: 0,
+              discount_type: si?.discount_type || '%',
+              max_discount: si?.discount,
+              max_discount_amount: si?.discount_amount,
+            });
           });
           arr.push({
             ...payload?.newValue,

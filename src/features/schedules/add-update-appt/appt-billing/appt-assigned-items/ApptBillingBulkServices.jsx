@@ -65,14 +65,14 @@ const ApptBillingBulkServices = ({ billType }) => {
       sortable: false,
       grow: '0',
       selector: (row) => {
-        return row?.code;
+        return row?.code || row?.service_information?.code;
       },
     },
     {
       name: t('desc'),
       sortable: false,
       grow: '3',
-      selector: (row) => row?.english_description || '',
+      selector: (row) => row?.english_description || row?.service_information?.english_description || '',
     },
     {
       name: t('code'),

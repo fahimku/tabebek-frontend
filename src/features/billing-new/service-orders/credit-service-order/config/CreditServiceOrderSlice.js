@@ -448,9 +448,8 @@ const CreditServiceOrderSlice = createSlice({
       } else if (payload?.check === 'calc') {
         const arr = [...state.creditSelectedItems];
         var c_id = payload?.c_id || '';
-        var coInsMax = payload?.coInsMax || 0;
+        var coInsMax = parseFloat(payload?.coInsMax) || 0;
         var coInsPatientShare = payload?.coInsPatientShare;
-        console.log({ arr, c_id, coInsMax, coInsPatientShare });
 
         var coInsWithVat = 0;
         var netAmount = 0;

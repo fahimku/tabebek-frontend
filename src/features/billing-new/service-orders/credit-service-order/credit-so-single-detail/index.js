@@ -41,7 +41,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
   var isDoc = practitionerList?.find((i) => i?.staff_id?.id);
   var isSp = practitionerList?.find((i) => i?.specialty_id?.id);
   var isSaveDisable = !isDoc || !soPatient?.patient_id?.id || !creditSelectedItems || creditSelectedItems?.length === 0;
-  console.log({ cashCustomerObj });
+  // console.log({ cashCustomerObj });
 
   const [show, setShow] = useState(false);
 
@@ -193,8 +193,6 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
 
     return { billArr, getUniqueOrderArr };
   };
-
-  console.log({ selectedPatientCredit });
 
   const handleCreditSO = (type) => {
     // var isBulkService = null;
