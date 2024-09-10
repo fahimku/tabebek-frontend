@@ -77,7 +77,7 @@ const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, set
           control={control}
         />
       )}
-      {questionCard?.qType === 'Radio Button Group' && (
+      {questionCard?.qType === 'Radio Button' && (
         <PatientTNoteRadioBtn index={index} questionCard={questionCard} setQuestionCards={setQuestionCards} />
       )}
       {questionCard?.qType === 'Checkboxes' && (

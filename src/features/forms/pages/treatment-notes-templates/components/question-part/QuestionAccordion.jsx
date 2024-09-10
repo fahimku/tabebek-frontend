@@ -141,7 +141,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
       questionTitle: questionCard?.questionTitle,
       qType: questionCard?.qType,
       questionAns: '',
-      // questionAns: questionCard?.qType === 'Radio Button Group' ? questionCard?.radioBtnContent[0]?.value : '',
+      // questionAns: questionCard?.qType === 'Radio Button' ? questionCard?.radioBtnContent[0]?.value : '',
       isRequired: questionCard?.isRequired,
       radioBtnContent: questionCard?.radioBtnContent,
       checkBoxContent: questionCard?.checkBoxContent,
@@ -163,7 +163,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
     //   return update(prevCards, {
     //     [index]: {
     //       $merge: {
-    //         questionAns: questionCard?.qType === 'Radio Button Group' ? questionCard?.radioBtnContent[0]?.value : '',
+    //         questionAns: questionCard?.qType === 'Radio Button' ? questionCard?.radioBtnContent[0]?.value : '',
     //       },
     //     },
     //   });
@@ -200,7 +200,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
             <SingleLineInput type="date" />
           ) : questionCard?.qType === 'Long Text' ? (
             <SingleLineInput type="textarea" rows="4" multiline={true} />
-          ) : questionCard?.qType === 'Radio Button Group' ? (
+          ) : questionCard?.qType === 'Radio Button' ? (
             <RadioDragDrop
               index={index}
               questionCards={questionCards}
@@ -273,7 +273,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
   );
 };
 export default QuestionAccordion;
-const typeList = ['Short Text', 'Date', 'Long Text', 'Radio Button Group', 'Checkboxes', 'Yes/No (Boolean)'];
+const typeList = ['Short Text', 'Date', 'Long Text', 'Radio Button', 'Checkboxes', 'Yes/No (Boolean)'];
 
 const style = {
   border: '1px dashed gray',
@@ -346,7 +346,7 @@ const sectionFooter = {
 //   },
 //   {
 //     id: 3,
-//     value: 'Radio Button Group',
+//     value: 'Radio Button',
 //   },
 //   {
 //     id: 4,

@@ -89,7 +89,7 @@ const SubPatientTNoteQuestionAccordion = ({
           control={control}
         />
       )}
-      {questionCard?.qType === 'Radio Button Group' && (
+      {questionCard?.qType === 'Radio Button' && (
         <SubPatientTNoteRadioBtn
           mainIndex={mainIndex}
           index={index}
