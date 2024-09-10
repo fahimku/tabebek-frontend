@@ -5,10 +5,6 @@ import { pdfAbelFont, pdfTajawalFont } from 'src/fonts/fonts';
 import { getDateFormate, getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 import { fNumber } from 'src/utils/formatNumber';
 import { extractContent } from 'src/utils/formatString';
-import parse from 'html-react-parser';
-import Html from 'react-pdf-html';
-
-import html2canvas from 'html2canvas';
 
 // utils
 
@@ -290,18 +286,19 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
     await new Promise((resolve) => setTimeout(resolve, 100)); // Allow time for rendering
 
     // Use html2canvas to capture the rendered HTML as an image
-    const canvas = await html2canvas(tempDiv, {
-      useCORS: true, // Handle cross-origin images
-      scale: window.devicePixelRatio, // Scale for higher resolution
-      backgroundColor: null, // Transparent background
-    });
+    const canvas = null;
+    // await html2canvas(tempDiv, {
+    //   useCORS: true, // Handle cross-origin images
+    //   scale: window.devicePixelRatio, // Scale for higher resolution
+    //   backgroundColor: null, // Transparent background
+    // });
 
-    const image = canvas.toDataURL('image/png');
+    // const image = canvas.toDataURL('image/png');
 
     // Remove the temporary div from the DOM
-    document.body.removeChild(tempDiv);
+    // document.body.removeChild(tempDiv);
 
-    return image;
+    return null;
   };
   // Convert HTML string to image and store in state
 
@@ -441,17 +438,17 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
     var checkedArr = questItem?.qType === 'Checkboxes' && questItem?.questionAns?.split(',');
     const [imageData, setImageData] = React.useState(null);
 
-    React.useEffect(() => {
-      if (questItem?.qType !== 'Long Text') {
-        return;
-      }
-      const generateImage = async () => {
-        const image = await convertHtmlStringToImage(showAns);
-        setImageData(image);
-      };
+    // React.useEffect(() => {
+    //   if (questItem?.qType !== 'Long Text') {
+    //     return;
+    //   }
+    //   const generateImage = async () => {
+    //     const image = await convertHtmlStringToImage(showAns);
+    //     setImageData(image);
+    //   };
 
-      generateImage();
-    }, [questItem?.qType === 'Long Text']);
+    //   generateImage();
+    // }, [questItem?.qType === 'Long Text']);
     return (
       <>
         <View style={styles.table}>
