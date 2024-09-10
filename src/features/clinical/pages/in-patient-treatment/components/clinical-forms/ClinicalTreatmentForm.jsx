@@ -150,14 +150,13 @@ const ClinicalTreatmentForm = ({
       dispatch(GetSingleTreatmentNote(newValue?.id))
         .unwrap()
         .then(({ data: { data } }) => {
-
-          console.log('typeof data?.content', typeof data?.content)
+          console.log('typeof data?.content', typeof data?.content);
           if (typeof data?.content === 'object' && typeof data?.content !== 'string') {
             setSelectedTemplate(data?.content);
           } else {
             setSelectedTemplate(JSON.parse(data?.content));
           }
-
+          console.log('data?.template_note_id', data?.template_note_id, patientId);
           // setSelectedTemplate(data?.content);
           setMainObject(data);
 
@@ -199,13 +198,13 @@ const ClinicalTreatmentForm = ({
 
   const handleCopyPrevious = (indx) => {
     setLoading(true);
-    console.log('indx', indx)
+    console.log('indx', indx, prevNote);
     if (typeof indx !== 'undefined' && indx !== -1) {
       const newArr = selectedTemplate;
       newArr[indx] = prevNote?.content?.sections[indx];
 
-      console.log('come iff', newArr)
-      
+      console.log('come iff', newArr);
+
       setSelectedTemplate(newArr);
     } else {
       setSelectedTemplate(prevNote?.content?.sections);

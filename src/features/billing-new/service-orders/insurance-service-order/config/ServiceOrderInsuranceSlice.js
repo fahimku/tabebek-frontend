@@ -252,6 +252,8 @@ const ServiceOrderInsuranceSlice = createSlice({
       } else if (payload?.check === 'list') {
         state.insSelectedItems = payload?.newList;
         state.insSOFooterObj = payload?.fValue;
+      } else if (payload?.check === 'provisionalDiagnosis') {
+        state.insSelectedItems[payload.index][payload.check] = payload?.value;
       } else {
         console.log('something went wrong.');
       }
