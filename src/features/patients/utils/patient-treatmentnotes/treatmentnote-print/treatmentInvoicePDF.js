@@ -457,7 +457,7 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
         <View style={styles.table}>
           <>
             {(questItem?.questionAns || questItem.qType === 'Select Matrix' || questItem.qType === 'Signature') &&
-              (questItem?.qType === 'Radio Button Group' ? (
+              (questItem?.qType === 'Radio Button' ? (
                 <>
                   <View style={styles.tableRow} key={questItem?.id}>
                     <View style={styles.tableCell_2}>

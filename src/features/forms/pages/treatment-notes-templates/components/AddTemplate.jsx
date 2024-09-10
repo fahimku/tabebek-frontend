@@ -306,7 +306,7 @@ export default AddTemplate;
 //   newQstArr.push({
 //     id: qstItem?.id,
 //     questionTitle: qstItem?.questionTitle,
-//     questionAns: qstItem?.qType === 'Radio Button Group' ? qstItem?.radioBtnContent[0]?.value : '',
+//     questionAns: qstItem?.qType === 'Radio Button' ? qstItem?.radioBtnContent[0]?.value : '',
 //     qType: qstItem?.qType,
 //     isRequired: qstItem?.isRequired,
 //     radioBtnContent: qstItem?.radioBtnContent,

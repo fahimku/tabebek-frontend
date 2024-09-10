@@ -501,6 +501,7 @@ const InPatientTreatment = () => {
       dispatch(handleTreatmentNote({ type: 'empty', singleObj: {} }));
       setSelectedTemplate(null);
       setTempObj(null);
+      console.log('com3e here :::')
       setPrevNote(null);
       reset();
       if (active === 'vital-signs') {

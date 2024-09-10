@@ -242,7 +242,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
             <SingleLineInput type="date" />
           ) : questionCard?.qType === 'Long Text' ? (
             <SingleLineInput type="textarea" rows="4" multiline={true} />
-          ) : questionCard?.qType === 'Radio Button Group' ? (
+          ) : questionCard?.qType === 'Radio Button' ? (
             <RadioDragDrop
               index={index}
               questionCards={questionCards}
@@ -305,7 +305,9 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
                 width: '13rem',
               }}
               value={questionCard?.qType}
-              onChange={(e) => handleChoosType(e)}
+              onChange={(e) => {
+                handleChoosType(e);
+              }}
             >
               {typeList?.map((item) => (
                 <MenuItem value={item}>{item}</MenuItem>
@@ -354,7 +356,7 @@ export default QuestionAccordion;
 const typeList = [
   'Short Text',
   'Long Text',
-  'Radio Button', // condition name is this 'Radio Button Group'
+  'Radio Button', // condition name is this 'Radio Button'
   'Checkboxes',
   'Date',
   'Yes/No (Boolean)',
@@ -436,7 +438,7 @@ const sectionFooter = {
 //   },
 //   {
 //     id: 3,
-//     value: 'Radio Button Group',
+//     value: 'Radio Button',
 //   },
 //   {
 //     id: 4,
