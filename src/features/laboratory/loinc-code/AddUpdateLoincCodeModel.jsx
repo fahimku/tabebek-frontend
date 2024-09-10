@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 
-import { Grid } from '@mui/material';
+import { FormGroup, Grid } from '@mui/material';
 
 import { useForm } from 'react-hook-form';
 import { useDispatch } from 'react-redux';
@@ -13,6 +13,7 @@ import {
   UpdateAppointmentSettings,
 } from 'src/features/tabebek-settings/appointment-settings/config/ApptSettingApi';
 import { t } from 'i18next';
+import { AddLabSettings, UpdateLabSettings } from '../config/LaboratorySettingApi';
 
 const AddUpdateLoincCodeModel = ({ open, setOpen, setUpdateData, updateData, fetchList }) => {
   const dispatch = useDispatch();
@@ -20,21 +21,28 @@ const AddUpdateLoincCodeModel = ({ open, setOpen, setUpdateData, updateData, fet
   const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
       name: '',
+      other_name: '',
+      status: false,
     },
   });
 
   useEffect(() => {
     if (updateData) {
-      setValue('name', updateData.name);
+      setValue('name', updateData.title);
+      setValue('other_name', updateData.sub_title);
+      setValue('status', !updateData.status);
     }
   }, [updateData]);
 
   const handleAddUpdate = (data) => {
     const obj = {
-      name: data?.name,
-    };
+      title: data?.name,
+      section: "Loinc Code",
+      status: !data?.status,
+      sub_title: data?.other_name,
+    };    
 
-    dispatch(!updateData ? AddAppointmentSettings(obj) : UpdateAppointmentSettings({ id: updateData?.id, body: obj }))
+    dispatch(!updateData ? AddLabSettings(obj) : UpdateLabSettings({ id: updateData?.id, data: obj }))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -52,7 +60,7 @@ const AddUpdateLoincCodeModel = ({ open, setOpen, setUpdateData, updateData, fet
         setOpen(false);
         setUpdateData(null);
       }}
-      title={`${updateData ? t('update') : t('add')} ${t('loinc_code')}`}
+      title={`${updateData ? 'update' : 'Add'} Loinc Code`}
       size="sm"
     >
       <Grid
@@ -74,6 +82,29 @@ const AddUpdateLoincCodeModel = ({ open, setOpen, setUpdateData, updateData, fet
               required: true,
             }}
           />
+        </Grid>
+        <Grid item xs={12}>
+          <MuiTextField
+            name="other_name"
+            label={t('Other Name')}
+            control={control}
+            isRequired={false}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} lg={3}>
+          <FormGroup>
+            <MuiCheckBox
+              name="status"
+              label={t('In-Active')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </FormGroup>
         </Grid>
 
         <Grid item xs={12} textAlign="right">

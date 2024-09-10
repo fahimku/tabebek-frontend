@@ -12,8 +12,9 @@ import moment from 'moment';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import { deleteApptWaiting } from 'src/features/waiting/configs/WaitingAppointmentApi';
+import { DeleteLabSettings, ViewLabSettings } from '../config/LaboratorySettingApi';
 
-const TableAction = ({ row, fetchList, setOpen }) => {
+const TableAction = ({ row, fetchList, setShow, show, setMode, mode, setValue, setOpen, setUpdateData }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -23,7 +24,11 @@ const TableAction = ({ row, fetchList, setOpen }) => {
 
   useEffect(() => {
     if (isConfirm) {
-      dispatch(deleteApptWaiting(row?.id))
+      let data = {
+        id: row?.id,
+        type : "Specimen"
+      }
+      dispatch(DeleteLabSettings(data))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
@@ -34,13 +39,23 @@ const TableAction = ({ row, fetchList, setOpen }) => {
         });
     }
   }, [isConfirm]);
+  
 
   const handleEdit = () => {
     setOpen(true);
     setMenu(null);
-    console.log('row', row);
 
     // setMode('Edit');
+    dispatch(ViewLabSettings(row?.id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          setUpdateData(data.data);
+        }
+      });
+    // setValue('name', row.title || '');
+    // setValue('other_name', row.sub_title || '');
+    // setValue('status', row.status || '');
     // setValue('appointment_date', moment(row.appointment_date, 'DD-MM-YYYY'));
     // setValue('patient_id', row.patient_information);
     // setValue('speciality_id', {
