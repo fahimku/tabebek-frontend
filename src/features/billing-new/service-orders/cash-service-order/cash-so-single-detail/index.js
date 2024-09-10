@@ -39,7 +39,6 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
   var isSp = practitionerList?.find((i) => i?.specialty_id?.id);
   var isSaveDisable = !isDoc || !soPatient?.patient_id?.id || !selectedItemsList || selectedItemsList?.length === 0;
   // console.log({ practitionerList });
-  console.log(watch('customer_id'));
 
   const [show, setShow] = useState(false);
   const [bulkServiceModal, setBulkServiceModal] = useState(false);
@@ -243,6 +242,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
       pending_total: footerTotalObj?.net_amount,
       paid_total: 0,
       so_section: staffArr?.length > 1 ? 'Group' : 'Single',
+      customer_id: '',
       cash_customer_id: singleServiceOrderObj?.cash_customer_information?.id || watch('customer_id')?.id || '',
       ins_credit_customer_id: '',
       so_information: {

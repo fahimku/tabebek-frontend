@@ -262,8 +262,8 @@ const CreditServiceOrderMain = () => {
                     handleCreditSOSelectedItems({
                       check: 'calc',
                       c_id: newObj?.patient_information?.country_id,
-                      coInsMax: newObj?.patient_credit_information?.maximum_payable,
-                      coInsPatientShare: newObj?.patient_credit_information?.patient_share,
+                      coInsMax: newObj?.credit_customer_information?.maximum_payable,
+                      coInsPatientShare: newObj?.credit_customer_information?.patient_share,
                     })
                   );
 
@@ -441,9 +441,10 @@ const CreditServiceOrderMain = () => {
     } else if (id && !state?.status) {
       // console.log(1);
       handleSODraft(id || singleCreditSOObj?.id);
-    } else {
-      dispatch(GetCashCustomers());
-    }
+    } 
+    // else {
+    //   dispatch(GetCashCustomers());
+    // }
     setValue('order_type', 'Sales');
   }, [state, id, singleCreditSOObj?.id]);
 

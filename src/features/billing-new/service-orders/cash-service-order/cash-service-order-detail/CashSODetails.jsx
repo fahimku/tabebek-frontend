@@ -224,6 +224,8 @@ const CashSODetails = () => {
                       i?.services?.map((pItem) => {
                         pArr.push({
                           ...pItem,
+                          max_discount: pItem?.discount,
+                          max_discount_amount: pItem?.discount_amount,
                           discount: pItem?.implement_discount,
                           discount_amount: pItem?.implement_discount_amount,
                         });
@@ -305,6 +307,8 @@ const CashSODetails = () => {
                         i?.services?.map((pItem) => {
                           pArr.push({
                             ...pItem,
+                            max_discount: pItem?.discount,
+                            max_discount_amount: pItem?.discount_amount,
                             discount: pItem?.implement_discount,
                             discount_amount: pItem?.implement_discount_amount,
                           });
@@ -430,20 +434,25 @@ const CashSODetails = () => {
     } else if (id && !state?.status) {
       // console.log(1);
       handleSODraft(id || singleServiceOrderObj?.id);
-    } else {
-      dispatch(GetCashCustomers())
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            setValue('customer_id', data?.data);
-          }
-        });
     }
+    // else {
+    //   dispatch(GetCashCustomers())
+    //     .unwrap()
+    //     .then(({ data }) => {
+    //       if (data?.success) {
+    //         setValue('customer_id', data?.data);
+    //       }
+    //     });
+    // }
 
     // if (state?.refrral_so_id) {
     //   handleRefrralApi(state?.refrral_so_id);
     // }
     setValue('order_type', 'Sales');
+    setValue('customer_id', {
+      id: 106,
+      name: 'Cash',
+    });
   }, [state, id, singleServiceOrderObj?.id]);
 
   return (

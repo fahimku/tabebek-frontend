@@ -166,7 +166,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue }) => {
     if (newValue < 0) return;
     var itemMaxDiscAmt = parseFloat(row?.actual_discount_amount) || 0;
     var totalDiscAmt = getDiscountAmount(userMaxDisc, row?.quantity, row?.price);
-    if (itemMaxDiscAmt < userMaxDisc) totalDiscAmt = itemMaxDiscAmt;
+    if (itemMaxDiscAmt < totalDiscAmt) totalDiscAmt = itemMaxDiscAmt;
 
     if (newValue > totalDiscAmt) toast.warn(`Maximum discount Amount limit is ${totalDiscAmt}.`);
     else {

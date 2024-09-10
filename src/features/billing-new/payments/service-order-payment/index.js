@@ -477,7 +477,7 @@ const AddUpdateServiceOrderPayment = () => {
           business_unit_id: singleSOPaymentObj?.business_unit_id,
           receipt_date: watch('receipt_date') ? getDateFormate(new Date(watch('receipt_date'))) : '',
           receipt_time: watch('receipt_time'),
-          cash_customer_id: singleSOPaymentObj?.cusotmers?.cash_customer_id || singleSOPaymentObj?.customer_id,
+          cash_customer_id: singleSOPaymentObj?.cusotmers?.cash_customer_id || singleSOPaymentObj?.customer_id || '',
           patient_id: singleSOPaymentObj?.patient_id,
           staff_id: singleSOPaymentObj?.staff_id,
           advance_amount: 0,
