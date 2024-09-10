@@ -20,6 +20,7 @@ import ServiceOrderAssignedItemTable from './ServiceOrderAssignedItemTable';
 import CustomerDetails from '../cash-service-order-detail/CustomerDetails';
 import { LoadingButton } from '@mui/lab';
 import { handleCashSOReset, setSOLoading } from '../config/CashServiceOrderSlice';
+import TestPrint from '../../credit-service-order/credit-so-single-detail/TestPrint';
 
 const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOView }) => {
   const dispatch = useDispatch();
@@ -364,6 +365,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
 
   return (
     <>
+      <TestPrint />
       <Grid item xs={12} lg={6}>
         <CustomerDetails
           control={control}

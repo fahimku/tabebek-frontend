@@ -320,8 +320,7 @@ export const GetSOConnections = createAsyncThunk('serviceorder/GetSOConnections'
 });
 
 export const GetCashCustomers = createAsyncThunk('serviceorder/GetCashCustomers', async () => {
-  let result = await apiInstance
-    .get(`cash-type-customer`)
+  let result = await AsyncInstance.get(`cash-type-customer`)
     .then((response) => {
       return response;
     })

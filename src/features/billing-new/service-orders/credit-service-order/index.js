@@ -9,12 +9,14 @@ import { useSelector } from 'react-redux';
 
 import CreditServiceOrderMain from './credit-service-order-detail';
 import CreditSOHeader from './credit-service-order-detail/credit-service-order-header/CreditSOHeader';
+import PatientCreditInfo from 'src/features/patients/components/PatientCreditInfo';
 
 const CreditServiceOrder = () => {
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { singleCreditSOObj } = useSelector((state) => state.CreditServiceOrderSlice);
+  const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   // console.log({singleCreditSOObj})
 
   const [value, setValue] = useState(0);
@@ -27,6 +29,11 @@ const CreditServiceOrder = () => {
     {
       label: 'Details',
       TabPanel: <CreditServiceOrderMain />,
+      isShow: true,
+    },
+    {
+      label: 'Credit',
+      TabPanel: <PatientCreditInfo pId={soPatient?.patient_id?.id} />,
       isShow: true,
     },
     {
