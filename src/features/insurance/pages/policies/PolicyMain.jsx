@@ -113,12 +113,6 @@ const PolicyMain = () => {
     dispatch(handlePolicyFilters(data));
   };
 
-  //   const handleCustomerStatus = (statusId) => {
-  //     dispatch(ChangeCustomerStatus(statusId)).then(() => {
-  //       dispatch(GetCustomers(body));
-  //     });
-  //   };
-
   const filters = (
     <Grid container spacing={2} component="form" marginTop noValidate onSubmit={handleSubmit((data) => fetchList())}>
       <Grid item xs={12} sm={6} md={3}>
@@ -330,7 +324,7 @@ const PolicyMain = () => {
     fetchList();
   }, []);
 
-  const fetchList = () => {
+  const fetchList = (BuID) => {
     setLoading(true);
 
     const body = {
@@ -339,7 +333,7 @@ const PolicyMain = () => {
       code: policyFilters?.code || '',
       type: policyFilters?.type || '',
       insruance_id: policyFilters?.business_unit_id?.id ? policyFilters?.insruance_id?.id || '' : '',
-      business_unit_id: policyFilters?.business_unit_id?.id || '',
+      business_unit_id: BuID || policyFilters?.business_unit_id?.id || '',
       sort_column: policyFilters?.sort_column || '',
       sort_type: policyFilters?.sort_type || '',
 
@@ -362,16 +356,25 @@ const PolicyMain = () => {
     );
   };
   useEffect(() => {
-    if (policyFilters?.business_unit_id?.id) {
-      dispatch(FindInsurance(policyFilters?.business_unit_id?.id))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            setInsuranceList(data?.data);
-          }
-        });
+    if (logedinBusinessunitList.length > 0 && !policyFilters?.business_unit_id?.id) {
+      const firstBusinessUnit = logedinBusinessunitList[0] || '';
+
+      // Call the filter and dispatch the API only if a valid business unit is found
+      if (firstBusinessUnit) {
+        handleFilter({ check: 'business_unit_id', value: firstBusinessUnit });
+
+        dispatch(FindInsurance(firstBusinessUnit.id))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              setInsuranceList(data.data);
+              fetchList(firstBusinessUnit.id);
+              
+            }
+          });
+      }
     }
-  }, []);
+  }, [logedinBusinessunitList]);
 
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
 
