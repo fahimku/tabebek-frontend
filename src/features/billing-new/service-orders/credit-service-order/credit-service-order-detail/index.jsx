@@ -441,10 +441,9 @@ const CreditServiceOrderMain = () => {
     } else if (id && !state?.status) {
       // console.log(1);
       handleSODraft(id || singleCreditSOObj?.id);
-    } 
-    // else {
-    //   dispatch(GetCashCustomers());
-    // }
+    } else {
+      dispatch(GetCashCustomers());
+    }
     setValue('order_type', 'Sales');
   }, [state, id, singleCreditSOObj?.id]);
 

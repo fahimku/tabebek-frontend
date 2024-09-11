@@ -5,14 +5,35 @@ import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
-import { handleCashInvoiceStatus } from '../config/CashInvoiceSlice';
+import { handleCashInvoiceStatus, handleInvPkgServices } from '../config/CashInvoiceSlice';
 import { useDispatch } from 'react-redux';
 import { useLocation } from 'react-router-dom';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import { useSelector } from 'react-redux';
 
 const CashInvoiceCustomer = ({ control, watch }) => {
   const dispatch = useDispatch();
   const { state } = useLocation();
   const viewOnly = state?.isView;
+  const { invCustomers, allInvServices, SOInvData } = useSelector((state) => state.CashInvoiceSlice);
+
+  const handleInvCustomer = (newValue) => {
+    dispatch(handleCashInvoiceStatus(true));
+    var list = allInvServices?.filter((i) => i?.bill_type === newValue?.bill_type);
+    dispatch(
+      handleInvPkgServices({
+        check: 'onlyList',
+        newList: list,
+      })
+    );
+    dispatch(
+      handleInvPkgServices({
+        check: 'calc',
+        c_id: SOInvData?.patient_information?.country_id,
+        billType: newValue?.bill_type,
+      })
+    );
+  };
 
   return (
     <>
@@ -23,10 +44,15 @@ const CashInvoiceCustomer = ({ control, watch }) => {
           </TitleWrapper>
         </Grid>
         <Grid item xs={12} lg={6}>
-          <MuiTextField
+          <MuiAutoComplete
             name="customer_id"
             label={t('name')}
-            disabled={true}
+            disableClearable={true}
+            disabled={viewOnly}
+            list={invCustomers || []}
+            isOptionEqualToValue={(option, value) => option?.customer_id === value?.customer_id}
+            getOptionLabel={(option) => option?.customer_information?.name || ''}
+            changehandler={(newValue) => handleInvCustomer(newValue)}
             control={control}
             rules={{
               required: false,

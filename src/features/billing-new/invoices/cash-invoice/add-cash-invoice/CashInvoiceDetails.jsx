@@ -29,6 +29,7 @@ import {
   handleCIAdvance,
   handleCashInvoiceStatus,
   handleInvPkgServices,
+  setInvCustomers,
   setInvLoading,
 } from '../config/CashInvoiceSlice';
 import CashInvoiceAdvancePayment from './CashInvoiceAdvancePayment';
@@ -40,6 +41,7 @@ import moment from 'moment';
 import { LoadingButton } from '@mui/lab';
 import CashInvConnections from './CashInvConnections';
 import { t } from 'i18next';
+import InvCreditFooter from './InvCreditFooter';
 
 const CashInvoiceDetails = () => {
   const dispatch = useDispatch();
@@ -76,8 +78,6 @@ const CashInvoiceDetails = () => {
   const { draft_invoice, approve_invoice } = roleHasPermissionList;
   const logedInBUObj = logedinBusinessunitList[0];
 
-  const [show, setShow] = useState(false);
-
   const handleInvFromAppt = (apptId) => {
     dispatch(
       handleSplitPaymentMode({
@@ -91,12 +91,17 @@ const CashInvoiceDetails = () => {
       .then(({ data }) => {
         if (data?.success) {
           const newObj = data?.data;
-          dispatch(handleInvPkgServices({ check: 'calc', c_id: newObj?.patient_information?.country_id }));
+          dispatch(
+            handleInvPkgServices({
+              check: 'calc',
+              c_id: newObj?.patient_information?.country_id,
+              billType: newObj?.bill_type,
+            })
+          );
 
           var pName = `${newObj?.patient_information?.patient_mrn || ''} ${
             newObj?.patient_information?.first_name || ''
           } ${newObj?.patient_information?.middle_name || ''} ${newObj?.patient_information?.family_name || ''}`;
-          setValue('customer_id', newObj?.cash_customer?.name);
           setValue('patient_id', pName);
           setValue('bill_type', newObj?.patient_information?.bill_type);
           setValue('patient_gender', newObj?.patient_information?.gender);
@@ -109,6 +114,15 @@ const CashInvoiceDetails = () => {
           setValue('business_unit_id', newObj?.business_unit_information || '');
 
           const soArr = newObj?.services?.map((i) => i?.service_order_id);
+
+          if (newObj?.bill_type === 'Cash') {
+            setValue('customer_id', newObj?.cusotmers[0]);
+          } else if (newObj?.bill_type === 'Credit') {
+            setValue('customer_id', newObj?.patient_credit_information);
+          } else if (newObj?.bill_type === 'Insurance') {
+            setValue('customer_id', newObj?.patient_insurance_information);
+          }
+          dispatch(setInvCustomers(newObj?.cusotmers));
 
           dispatch(
             GetCIAdvancePayments({
@@ -174,11 +188,16 @@ const CashInvoiceDetails = () => {
       .then(({ data }) => {
         if (data?.success) {
           const newObj = data?.data;
-          dispatch(handleInvPkgServices({ check: 'calc', c_id: newObj?.patient_information?.country_id }));
+          dispatch(
+            handleInvPkgServices({
+              check: 'calc',
+              c_id: newObj?.patient_information?.country_id,
+              billType: newObj?.bill_type,
+            })
+          );
           var pName = `${newObj?.patient_information?.patient_mrn || ''} ${
             newObj?.patient_information?.first_name || ''
           } ${newObj?.patient_information?.middle_name || ''} ${newObj?.patient_information?.family_name || ''}`;
-          setValue('customer_id', newObj?.cash_customer?.name);
           setValue('patient_id', pName);
           setValue('bill_type', newObj?.patient_information?.bill_type);
           setValue('patient_gender', newObj?.patient_information?.gender);
@@ -189,7 +208,26 @@ const CashInvoiceDetails = () => {
           setValue('receipt_amount', newObj?.cash_invoice_information?.receipt_amount);
           setValue('staff_id', newObj?.practitioners?.map((i) => i?.staff_information?.name)?.toString());
           setValue('business_unit_id', newObj?.business_unit_information || '');
+
           const soArr = newObj?.services?.map((i) => i?.service_order_id);
+          var isCashType = newObj?.services?.find((i) => i?.bill_type === 'Cash');
+
+          if (newObj?.bill_type === 'Cash') {
+            setValue('customer_id', newObj?.cusotmers[0]);
+          } else if (newObj?.bill_type === 'Credit') {
+            var customerObj = newObj?.cusotmers?.find(
+              (i) => i?.customer_id === newObj?.patient_credit_information?.customer_id
+            );
+            setValue('customer_id', customerObj);
+          } else if (newObj?.bill_type === 'Insurance') {
+            setValue('customer_id', newObj?.patient_insurance_information);
+          }
+
+          if (isCashType) {
+            dispatch(setInvCustomers(newObj?.cusotmers));
+          } else {
+            dispatch(setInvCustomers(newObj?.cusotmers?.filter((i) => i?.bill_type !== 'Cash')));
+          }
 
           dispatch(
             GetCIAdvancePayments({
@@ -266,7 +304,13 @@ const CashInvoiceDetails = () => {
           setValue('receipt_amount', newObj?.cash_invoice_information?.receipt_amount);
           setValue('staff_id', newObj?.practitioners?.map((i) => i?.staff_information?.name)?.toString());
           setValue('business_unit_id', newObj?.business_unit_information || '');
-          dispatch(handleInvPkgServices({ check: 'calc', c_id: newObj?.patient_information?.country_id }));
+          dispatch(
+            handleInvPkgServices({
+              check: 'calc',
+              c_id: newObj?.patient_information?.country_id,
+              billType: newObj?.bill_type,
+            })
+          );
 
           var pArr = [];
           newObj?.payment_method?.map((i) => {
@@ -722,6 +766,17 @@ const CashInvoiceDetails = () => {
     dispatch(handleCashInvoiceStatus(value));
   };
 
+  const handleReceiptAmt = (newValue) => {
+    // inputValue={Number(getFixedAmount(row?.amount)).toString()}
+    var netAmt = Number(invFooterObj?.net_amount)?.toFixed(0);
+    if (!newValue || newValue < 0) setValue('receipt_amount', 0);
+    else {
+      dispatch(handleCashInvoiceStatus(true));
+      if (newValue >= netAmt) setValue('receipt_amount', netAmt);
+      else setValue('receipt_amount', newValue);
+    }
+  };
+
   return (
     <>
       <Grid container marginTop spacing={2}>
@@ -746,12 +801,26 @@ const CashInvoiceDetails = () => {
           </Grid>
         )}
         <Grid item xs={12}>
-          <AddCashInvoiceAssignedItemTable tableData={selectedInvServices} setValue={setValue} />
+          <AddCashInvoiceAssignedItemTable tableData={selectedInvServices} setValue={setValue} watch={watch} />
         </Grid>
-        <Grid item xs={12} md={6} lg={8} xl={9}></Grid>
-        <Grid item xs={12} md={6} lg={4} xl={3}>
-          <AddCashInvoiceFooter control={control} watch={watch} setValue={setValue} handleAdded={handleAdded} />
-        </Grid>
+        {watch('customer_id')?.bill_type === 'Cash' && (
+          <AddCashInvoiceFooter
+            control={control}
+            watch={watch}
+            setValue={setValue}
+            handleAdded={handleAdded}
+            handleReceiptAmt={handleReceiptAmt}
+          />
+        )}
+        {watch('customer_id')?.bill_type === 'Credit' && (
+          <InvCreditFooter
+            control={control}
+            watch={watch}
+            setValue={setValue}
+            handleAdded={handleAdded}
+            handleReceiptAmt={handleReceiptAmt}
+          />
+        )}
 
         {!viewOnly && (
           <Grid item xs={12} align="right">
@@ -781,10 +850,6 @@ const CashInvoiceDetails = () => {
           </Grid>
         )}
 
-        {/* <Grid item xs={12}>
-          <CashInvConnections />
-        </Grid> */}
-
         {viewOnly && watch('show_time_date') && (
           <Grid item xs={12} align="right">
             <MuiSubmitBtn variant="contained" width="9rem" text={t('save')} onClick={() => handleApprovedSave()} />
@@ -797,14 +862,14 @@ const CashInvoiceDetails = () => {
           <CashInvoiceActivityLogs control={control} viewOnly={viewOnly} />
         </Grid>
       </Grid>
-      {show && (
+      {/* {show && (
         <BillingServicesPackagesModal
           open={show}
           close={() => setShow(false)}
           pType={SOInvData?.patient_type}
           isAdded={handleAdded}
         />
-      )}
+      )} */}
     </>
   );
 };

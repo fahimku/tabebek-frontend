@@ -434,16 +434,15 @@ const CashSODetails = () => {
     } else if (id && !state?.status) {
       // console.log(1);
       handleSODraft(id || singleServiceOrderObj?.id);
+    } else {
+      dispatch(GetCashCustomers())
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setValue('customer_id', data?.data);
+          }
+        });
     }
-    // else {
-    //   dispatch(GetCashCustomers())
-    //     .unwrap()
-    //     .then(({ data }) => {
-    //       if (data?.success) {
-    //         setValue('customer_id', data?.data);
-    //       }
-    //     });
-    // }
 
     // if (state?.refrral_so_id) {
     //   handleRefrralApi(state?.refrral_so_id);

@@ -2,7 +2,6 @@ import { createSlice } from '@reduxjs/toolkit';
 import { invoiceCreditServicesCalc } from '../credit-service-order-detail/utils';
 import { toast } from 'react-toastify';
 import { getFixedAmount } from 'src/constants/helper';
-import { cashApproveItemsCalc } from 'src/utils/billingCalculations';
 import { addOrReplace } from 'src/utils/removeDuplicateValue';
 
 const staffObj = {
@@ -252,23 +251,6 @@ const CreditServiceOrderSlice = createSlice({
         };
 
         state.multiPractitionerSrAndPkgList = newArr;
-      }
-      // else if (payload?.check === 'calc') {
-      //   const { newArr, footerObj } = cashApproveItemsCalc(
-      //     state.multiPractitionerList[payload.docIndex].srAndPkgList,
-      //     payload?.c_id,
-      //   );
-      //   state.footerTotalObj = footerObj;
-      //   console.log('newArr', newArr, payload);
-      //   state.multiPractitionerList[payload.docIndex].srAndPkgList = newArr;
-      // }
-      else if (payload?.check === 'aproveCalc') {
-        const { newArr, footerObj } = cashApproveItemsCalc(
-          state.multiPractitionerList[payload.docIndex].srAndPkgList,
-          payload?.c_id
-        );
-        state.footerTotalObj = footerObj;
-        state.multiPractitionerList[payload.docIndex].srAndPkgList = newArr;
       } else if (payload?.check === 'remove') {
         var arr = [...state.multiPractitionerSrAndPkgList];
 

@@ -251,12 +251,12 @@ export default function MiniDrawer() {
       icon: icon('ic_account'),
       role: inventory?.view,
     },
-    // {
-    //   name: t('Assets'),
-    //   to: '/assets',
-    //   icon: icon('ic_account'),
-    //   role: inventory?.view,
-    // },
+    {
+      name: t('Assets'),
+      to: '/assets',
+      icon: icon('ic_customer'),
+      role: inventory?.view,
+    },
     {
       name: t('inventory'),
       to: '/services',

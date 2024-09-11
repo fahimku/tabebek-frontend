@@ -1,6 +1,6 @@
 import { createSlice, current } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
-import { cashItemsCalculation } from 'src/utils/billingCalculations';
+import { cashItemsCalculation, invoiceCreditItemsCalc } from 'src/utils/billingCalculations';
 
 const CashInvoiceSlice = createSlice({
   name: 'cashInvoice',
@@ -9,6 +9,7 @@ const CashInvoiceSlice = createSlice({
     cashInvoiceStatus: false,
     ciAdvancePaymentsList: [],
     selectedInvServices: [],
+    allInvServices: [],
     invFooterObj: null,
     isInvLoading: false,
     invPaymentConnections: [],
@@ -16,10 +17,14 @@ const CashInvoiceSlice = createSlice({
     invAdvanceConnections: [],
     invApptConnections: [],
     invLinkedTrancObj: null,
+    invCustomers: [],
   },
   reducers: {
     emptyInvLogs: (state, { payload }) => {
       state.SOInvData.invoice_log = [];
+    },
+    setInvCustomers: (state, { payload }) => {
+      state.invCustomers = payload;
     },
     setInvLoading: (state, { payload }) => {
       state.isInvLoading = payload;
@@ -100,11 +105,61 @@ const CashInvoiceSlice = createSlice({
         state.selectedInvServices = arr;
       } else if (payload?.check === 'calc') {
         var arr = [...state?.selectedInvServices];
-        const { newArr, footerObj } = cashItemsCalculation(arr, payload?.c_id);
-        console.log(newArr, footerObj, current(state?.selectedInvServices));
+        if (payload?.billType === 'Cash') {
+          console.log(payload?.billType);
+          const { newArr, footerObj } = cashItemsCalculation(arr, payload?.c_id);
+          state.selectedInvServices = newArr;
+          state.invFooterObj = footerObj;
+        } else if (payload?.billType === 'Credit') {
+          console.log(payload?.billType);
+          var c_id = payload?.c_id || '';
+          var coInsMax = parseFloat(state.SOInvData?.patient_credit_information?.maximum_payable || 0);
+          var coInsPatientShare = parseFloat(state.SOInvData?.patient_credit_information?.patient_share || 0);
+          console.log(state.SOInvData);
+          var coInsWithVat = 0;
+          var netAmount = 0;
+          var net_credit_receivable = 0;
+          const {
+            newArr,
+            totalGrossAmount,
+            totalDiscountAmount,
+            totalBeforeVat,
+            totalVatAmount,
+            totalPatientShare,
+            totalVatExmpt,
+            totalQty,
 
-        state.selectedInvServices = newArr;
-        state.invFooterObj = footerObj;
+            totalCreditReceivable,
+            totalCreditVatExmpt,
+            totalCreditReceivableVat,
+            totalPatientVat,
+          } = invoiceCreditItemsCalc(arr, c_id, coInsPatientShare, coInsMax);
+
+          coInsWithVat = totalPatientShare + totalPatientVat;
+          netAmount = Number(coInsWithVat) - Number(totalVatExmpt);
+          net_credit_receivable = totalCreditReceivable + (totalCreditReceivableVat - totalCreditVatExmpt);
+          state.selectedInvServices = newArr;
+          state.invFooterObj = {
+            ...state.invFooterObj,
+            gross_amount: totalGrossAmount,
+            discount_amount: totalDiscountAmount,
+            net_before_vat: totalBeforeVat,
+            tax: totalVatAmount,
+            // cash_invoice_information
+            citizen_vat_exemption: totalVatExmpt,
+            net_amount: netAmount,
+            quantity: totalQty,
+            co_insurance_with_vat: coInsWithVat,
+            co_insurance: totalPatientShare,
+            vat_on_co_insurance: totalPatientVat,
+            // credit invoice info
+            credit_receivable: totalCreditReceivable,
+            vat_on_credit_receivable: totalCreditReceivableVat,
+            vat_exemption_credit_receivable: totalCreditVatExmpt,
+            net_credit_receivable: net_credit_receivable,
+          };
+        }
+        // console.log(newArr, footerObj, current(state?.selectedInvServices));
       } else if (payload?.check === 'remove') {
         var arr = [...state?.selectedInvServices];
         var newArr = arr?.filter((_, index) => index !== payload?.index);
@@ -116,6 +171,8 @@ const CashInvoiceSlice = createSlice({
       } else if (payload?.check === 'list') {
         state.selectedInvServices = payload?.newList;
         state.invFooterObj = payload?.newObj;
+      } else if (payload?.check === 'onlyList') {
+        state.selectedInvServices = payload?.newList;
       }
     },
     handleInvConnections: (state, { payload }) => {
@@ -142,7 +199,8 @@ const CashInvoiceSlice = createSlice({
     ['cashInvoice/GetServiceOrderInvData/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.SOInvData = data?.data;
-        state.selectedInvServices = data?.data?.services;
+        state.selectedInvServices = data?.data?.services?.filter((i) => i?.bill_type === data?.data?.bill_type);
+        state.allInvServices = data?.data?.services;
       }
     },
     ['cashInvoice/CreateCashInvoice/fulfilled']: (_, { payload: { data, status } }) => {
@@ -164,6 +222,7 @@ const CashInvoiceSlice = createSlice({
       if (status === 200) {
         state.SOInvData = data?.data;
         state.selectedInvServices = data?.data?.services;
+        state.allInvServices = data?.data?.services;
       }
     },
     ['cashInvoice/ViewInvoice/fulfilled']: (state, { payload: { data, status } }) => {
@@ -180,6 +239,7 @@ const CashInvoiceSlice = createSlice({
       if (status === 200) {
         state.SOInvData = data?.data;
         state.selectedInvServices = data?.data?.services;
+        state.allInvServices = data?.data?.services;
       }
     },
     ['cashInvoice/GetPaymentConnections/fulfilled']: (state, { payload: { data, status } }) => {
@@ -215,6 +275,7 @@ const CashInvoiceSlice = createSlice({
 
 export const {
   emptyInvLogs,
+  setInvCustomers,
   setInvLoading,
   handleCashInvoiceStatus,
   handleCIAdvance,
