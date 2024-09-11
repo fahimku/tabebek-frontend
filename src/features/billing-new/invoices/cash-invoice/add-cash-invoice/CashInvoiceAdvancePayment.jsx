@@ -227,7 +227,7 @@ const CashInvoiceAdvancePayment = () => {
       >
         <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
           <HeadTitle>
-            {t('advance_payment')}s
+            {t('advance_payments')}
             <Typography
               component="span"
               sx={{

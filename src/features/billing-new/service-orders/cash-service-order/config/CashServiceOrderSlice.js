@@ -1,6 +1,6 @@
 import { createSlice, current } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
-import { cashApproveItemsCalc, cashItemsCalculation } from 'src/utils/billingCalculations';
+import {  cashItemsCalculation } from 'src/utils/billingCalculations';
 import { addOrReplace } from 'src/utils/removeDuplicateValue';
 import { cashSingleFooterCalc } from '../cash-so-single-detail';
 
@@ -224,10 +224,6 @@ const CashServiceOrderSlice = createSlice({
         state.selectedItemsList[payload?.pkgIndex].services = serviceArr;
       } else if (payload?.check === 'calc') {
         const { newArr, footerObj } = cashItemsCalculation(state?.selectedItemsList, payload?.c_id);
-        state.footerTotalObj = footerObj;
-        state.selectedItemsList = newArr;
-      } else if (payload?.check === 'aproveCalc') {
-        const { newArr, footerObj } = cashApproveItemsCalc(state?.selectedItemsList, payload?.c_id);
         state.footerTotalObj = footerObj;
         state.selectedItemsList = newArr;
       } else if (payload?.check === 'remove') {

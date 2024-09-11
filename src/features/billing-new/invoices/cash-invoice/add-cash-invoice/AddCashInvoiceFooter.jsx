@@ -10,7 +10,7 @@ import { useLocation } from 'react-router-dom';
 import { getFixedAmount } from 'src/constants/helper';
 import { t } from 'i18next';
 
-const AddCashInvoiceFooter = ({ control, watch, setValue, handleAdded }) => {
+const AddCashInvoiceFooter = ({ control, watch, setValue, handleAdded, handleReceiptAmt }) => {
   const dispatch = useDispatch();
   const { state } = useLocation();
   const viewOnly = state?.isView;
@@ -28,84 +28,90 @@ const AddCashInvoiceFooter = ({ control, watch, setValue, handleAdded }) => {
     }
   }, [ciAdvancePaymentsList]);
 
-  const handleReceiptAmt = (newValue) => {
-    // inputValue={Number(getFixedAmount(row?.amount)).toString()}
-    var netAmt = Number(invFooterObj?.net_amount)?.toFixed(0);
-    if (!newValue || newValue < 0) setValue('receipt_amount', 0);
-    else {
-      dispatch(handleCashInvoiceStatus(true));
-      if (newValue >= netAmt) setValue('receipt_amount', netAmt );
-      else setValue('receipt_amount', newValue);
-    }
-  };
+  // const handleReceiptAmt = (newValue) => {
+  //   var netAmt = Number(invFooterObj?.net_amount)?.toFixed(0);
+  //   if (!newValue || newValue < 0) setValue('receipt_amount', 0);
+  //   else {
+  //     dispatch(handleCashInvoiceStatus(true));
+  //     if (newValue >= netAmt) setValue('receipt_amount', netAmt);
+  //     else setValue('receipt_amount', newValue);
+  //   }
+  // };
 
   return (
     <>
-      <Grid container spacing={2}>
-        <Grid item xs={12} md={12} lg={6}>
-          <MuiTextField label={t('gross_amount')} disabled={true} inputValue={fNumber(invFooterObj?.gross_amount)} />
-        </Grid>
-        <Grid item xs={12} md={12} lg={6}>
-          <MuiTextField
-            label={t('discount_amount')}
-            disabled={true}
-            inputValue={fNumber(invFooterObj?.discount_amount)}
-          />
-        </Grid>
-        <Grid item xs={12} md={12} lg={6}>
-          <MuiTextField label={t('total_before_vat')} disabled={true} inputValue={fNumber(invFooterObj?.before_vat)} />
-        </Grid>
-        <Grid item xs={12} md={12} lg={6}>
-          <MuiTextField label={t('tota_vat')} disabled={true} inputValue={fNumber(invFooterObj?.vat)} />
-        </Grid>
-        <Grid item xs={12} md={12} lg={6}>
-          <MuiTextField
-            label={t('citizen_vat_exemption')}
-            disabled={true}
-            inputValue={fNumber(invFooterObj?.citizen_vat_exemption)}
-          />
-        </Grid>
-        <Grid item xs={12} md={12} lg={6}>
-          <MuiTextField
-            label={t('net_amount')}
-            disabled={true}
-            inputValue={Number(invFooterObj?.net_amount)?.toFixed(2)}
-          />
-        </Grid>
-        <Grid item xs={12} md={12} lg={6}>
-          <MuiTextField
-            name="advance_amount"
-            label={t('advance_amt')}
-            inputValue={fNumber(watch('advance_amount'))}
-            disabled={true}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        {!is_so_return && (
-          <>
-            <Grid item xs={12} md={12} lg={6}>
-              <MuiTextField
-                name="receipt_amount"
-                label={t('receipt_amt')}
-                type="number"
-                disabled={viewOnly}
-                changehandler={(newValue) => handleReceiptAmt(newValue)}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            {!viewOnly && (
-              <Grid item xs={12}>
-                <ModesOfPayment tableData={splitPaymentJson} viewOnly={viewOnly} handleAdded={handleAdded} />
+      <Grid item xs={12} md={4} lg={5} xl={7}></Grid>
+      <Grid item xs={12} md={8} lg={7} xl={5}>
+        <Grid container spacing={2}>
+          <Grid item xs={12} md={12} lg={6}>
+            <MuiTextField label={t('gross_amount')} disabled={true} inputValue={fNumber(invFooterObj?.gross_amount)} />
+          </Grid>
+          <Grid item xs={12} md={12} lg={6}>
+            <MuiTextField
+              label={t('discount_amount')}
+              disabled={true}
+              inputValue={fNumber(invFooterObj?.discount_amount)}
+            />
+          </Grid>
+          <Grid item xs={12} md={12} lg={6}>
+            <MuiTextField
+              label={t('total_before_vat')}
+              disabled={true}
+              inputValue={fNumber(invFooterObj?.before_vat)}
+            />
+          </Grid>
+          <Grid item xs={12} md={12} lg={6}>
+            <MuiTextField label={t('tota_vat')} disabled={true} inputValue={fNumber(invFooterObj?.vat)} />
+          </Grid>
+          <Grid item xs={12} md={12} lg={6}>
+            <MuiTextField
+              label={t('citizen_vat_exemption')}
+              disabled={true}
+              inputValue={fNumber(invFooterObj?.citizen_vat_exemption)}
+            />
+          </Grid>
+          <Grid item xs={12} md={12} lg={6}>
+            <MuiTextField
+              label={t('net_amount')}
+              disabled={true}
+              inputValue={Number(invFooterObj?.net_amount)?.toFixed(2)}
+            />
+          </Grid>
+          <Grid item xs={12} md={12} lg={6}>
+            <MuiTextField
+              name="advance_amount"
+              label={t('advance_amt')}
+              inputValue={fNumber(watch('advance_amount'))}
+              disabled={true}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          {!is_so_return && (
+            <>
+              <Grid item xs={12} md={12} lg={6}>
+                <MuiTextField
+                  name="receipt_amount"
+                  label={t('receipt_amt')}
+                  type="number"
+                  disabled={viewOnly}
+                  changehandler={(newValue) => handleReceiptAmt(newValue)}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
               </Grid>
-            )}
-          </>
-        )}
+              {!viewOnly && (
+                <Grid item xs={12}>
+                  <ModesOfPayment tableData={splitPaymentJson} viewOnly={viewOnly} handleAdded={handleAdded} />
+                </Grid>
+              )}
+            </>
+          )}
+        </Grid>
       </Grid>
     </>
   );

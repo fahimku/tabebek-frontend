@@ -269,6 +269,16 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
     };
 
     const upperQty = qty1 - qty2;
+    const sBox = (
+      <Box
+        sx={{
+          display: 'flex',
+        }}
+      >
+        <div>{row?.service_type_information?.name}</div>
+        &nbsp; <div>{` ${row?.duration}m`}</div>
+      </Box>
+    );
     return (
       <>
         <Box
@@ -285,7 +295,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
         {/* <CustomTableCell
           value={`${row?.services.length > 0 ? fi?.english_description : row?.service_type || ''} ${row?.duration}m`}
         /> */}
-        <CustomTableCell value={`${row?.service_type_information?.name || ''} ${row?.duration}m`} />
+        <CustomTableCell value={sBox} />
         {row?.comment && (
           <HtmlTooltip
             title={

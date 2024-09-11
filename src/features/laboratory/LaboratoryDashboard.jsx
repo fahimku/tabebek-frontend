@@ -37,7 +37,7 @@ const LaboratoryDashboard = () => {
           child: [
             {
               title: 'laboratory',
-              redirect: '/assets/assets',
+              redirect: '',
               hasPermission: services?.view,
             },
           ],
