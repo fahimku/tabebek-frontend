@@ -53,9 +53,8 @@ const TreatmentCard = ({ singleNote, handleEdit, disabledStatus }) => {
         }
       });
   };
-
   const cardSubheader =
-    `Apt No.${singleNote?.appointment_id}, ${
+    `Apt No.${singleNote?.appointment_number}, ${
       singleNote?.appointment_date ? getDateFormate(new Date(singleNote?.appointment_date)) : ''
     }, ${singleNote?.start_time}` || '';
 

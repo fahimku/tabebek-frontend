@@ -331,6 +331,7 @@ const InsuranceDiagnosisSerAndPkgs = () => {
       cell: (row, index) => (
         <MultiSelectDropDown
           label={''}
+          disabled={!provisionalDiagnosisArr?.length}
           options={
             provisionalDiagnosisArr && provisionalDiagnosisArr.length > 0
               ? provisionalDiagnosisArr.map(({ code_description }) => code_description)
@@ -339,7 +340,6 @@ const InsuranceDiagnosisSerAndPkgs = () => {
           selected={row.provisionalDiagnosis || []}
           setSelected={(value) => {
             dispatch(handleInsSOSelectedItems({ index, value, check: 'provisionalDiagnosis' }));
-            // setValue('module', newValue);
           }}
         />
       ),

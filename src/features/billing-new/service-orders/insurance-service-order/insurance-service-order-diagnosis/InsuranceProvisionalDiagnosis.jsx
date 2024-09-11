@@ -10,7 +10,8 @@ import { SearchICDCode } from 'src/services/shared/SharedApi';
 import MuiSelect from 'src/components/form/MuiSelect';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { useForm } from 'react-hook-form';
-import { handleInsuranceProvisionalDiagnosis } from '../config/ServiceOrderInsuranceSlice';
+import { handleInsSOSelectedItems, handleInsuranceProvisionalDiagnosis } from '../config/ServiceOrderInsuranceSlice';
+import { toast } from 'react-toastify';
 
 function sleep(delay = 0) {
   return new Promise((resolve) => {
@@ -20,8 +21,8 @@ function sleep(delay = 0) {
 
 const InsuranceProvisionalDiagnosis = () => {
   const dispatch = useDispatch();
-  const { provisionalDiagnosisArr } = useSelector((state) => state.ServiceOrderInsuranceSlice);
-  const { control, handleSubmit, setValue } = useForm({
+  const { provisionalDiagnosisArr, insSelectedItems } = useSelector((state) => state.ServiceOrderInsuranceSlice);
+  const { control, handleSubmit, setValue, reset } = useForm({
     defaultValues: {
       search: '',
       status: '',
@@ -36,6 +37,19 @@ const InsuranceProvisionalDiagnosis = () => {
 
   const handleRemove = (deleteItem) => {
     dispatch(handleInsuranceProvisionalDiagnosis({ check: 'remove', value: deleteItem }));
+    const newArr = insSelectedItems.map((value) => {
+      const obj = { ...value };
+      obj.provisionalDiagnosis =
+        !value?.provisionalDiagnosis || value?.provisionalDiagnosis.length === 0
+          ? []
+          : value?.provisionalDiagnosis.filter((item) => {
+              return deleteItem.code_description !== item;
+            });
+      return obj;
+    });
+    dispatch(handleInsSOSelectedItems({ value: newArr, check: 'provisionalDiagnosisRemoveItem' }));
+
+    console.log('deleteItem', deleteItem);
   };
 
   React.useEffect(() => {
@@ -68,6 +82,9 @@ const InsuranceProvisionalDiagnosis = () => {
   }, [open]);
 
   const handleCode = (data) => {
+    if (!codeObj || !data.status) {
+      return toast.warn('please fill all fields.');
+    }
     const value = {
       icd_code: codeObj?.icd_code,
       icd_description: codeObj?.icd_description,
@@ -78,8 +95,11 @@ const InsuranceProvisionalDiagnosis = () => {
     setCodeObj(null);
     setSearch('');
     setValue('');
+    reset();
   };
-
+  const checkIsEnable = (item) => {
+    return item === 'Principal Diagnosis' && provisionalDiagnosisArr.some((v) => v.status === 'Principal Diagnosis');
+  };
   return (
     <PatientHistoryBox>
       <Box className="head">{t('provisional_diagnosis')}</Box>
@@ -102,6 +122,10 @@ const InsuranceProvisionalDiagnosis = () => {
               inputValue={search}
               onInputChange={(newValue) => setSearch(newValue)}
               value={codeObj}
+              isRequired={true}
+              rules={{
+                required: true,
+              }}
               changehandler={(newValue) => setCodeObj(newValue)}
               endIcon={loading && <CircularProgress color="inherit" size={20} />}
             />
@@ -116,8 +140,14 @@ const InsuranceProvisionalDiagnosis = () => {
                 required: true,
               }}
             >
-              {['primary', 'secondary'].map((item) => (
-                <MenuItem value={item} key={item}>
+              {[
+                'Principal Diagnosis',
+                'Admitting Diagnosis',
+                'Differential Diagnosis',
+                'Secondary Diagnosis',
+                'Discharge Diagnosis',
+              ].map((item) => (
+                <MenuItem value={item} disabled={checkIsEnable(item)} key={item}>
                   {item}
                 </MenuItem>
               ))}
@@ -127,18 +157,28 @@ const InsuranceProvisionalDiagnosis = () => {
             <MuiSubmitBtn text={t('add')} width="5rem" />
           </Grid>
           <Grid item xs={12} xl={6}>
-            {provisionalDiagnosisArr?.map((item) => (
-              <Box className="listStyle">
-                <Typography>{item?.icd_description}</Typography>
-                <Typography>{item?.diagnosis_status}</Typography>
-                <Box className="btnsStyle">
-                  {/* <IconButton>
+            {provisionalDiagnosisArr?.map((item, i) => (
+              <Box
+                sx={{
+                  bgcolor: '#eaecf1',
+                  display: 'flex',
+                  maxWidth: '900px',
+                  width: '100%',
+                  justifyContent: 'space-between',
+                  borderRadius: '0.3125rem',
+                  p: '.5rem',
+                  pb: '.2rem',
+                  mb: i === provisionalDiagnosisArr.length ? '0' : '.2rem',
+                }}
+              >
+                <Typography>{`${item?.icd_code || ''} ${item?.icd_description || ''}  |  ${item?.status || ''} `}</Typography>
+
+                {/* <IconButton>
                 <EditIcon />
               </IconButton> */}
-                  <IconButton>
-                    <DeleteIcon onClick={() => handleRemove(item)} />
-                  </IconButton>
-                </Box>
+                <IconButton sx={{ marginTop: '-0.3125rem' }}>
+                  <DeleteIcon onClick={() => handleRemove(item)} />
+                </IconButton>
               </Box>
             ))}
           </Grid>

@@ -51,13 +51,25 @@ const InsuranceSoDiagnosis = () => {
             </IconButton>
           </MuiTextField>
           {presentComplaintArr?.map((item, i) => (
-            <Box className="listStyle">
+            <Box
+              sx={{
+                bgcolor: '#eaecf1',
+                display: 'flex',
+                maxWidth: '800px',
+                width: '100%',
+                justifyContent: 'space-between',
+                borderRadius: '0.3125rem',
+                p: '.5rem',
+                pb: '.2rem',
+                my: '.2rem',
+              }}
+            >
               <Typography>{item?.chief_complaint}</Typography>
               <Box className="btnsStyle">
                 {/* <IconButton>
                 <EditIcon />
               </IconButton> */}
-                <IconButton>
+                <IconButton sx={{ marginTop: '-0.3125rem' }}>
                   <DeleteIcon onClick={() => handleRemove(i)} />
                 </IconButton>
               </Box>

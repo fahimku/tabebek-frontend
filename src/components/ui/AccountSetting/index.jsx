@@ -45,7 +45,7 @@ const AccountSettingDynamicFields = ({ formik, data, dropDownData }) => {
             </Grid>
           ))}
         <Grid item xs={12} md={12} sx={{ display: 'flex' }}>
-          <Button sx={{ ml: 'auto', textTransform:'normal' }} type="submit" variant="contained" disabled={formik.isSubmitting}>
+          <Button sx={{ ml: 'auto', textTransform:'capitalize' }} type="submit" variant="contained" disabled={formik.isSubmitting}>
             {!id ? 'Save' : 'Update'}
           </Button>
         </Grid>

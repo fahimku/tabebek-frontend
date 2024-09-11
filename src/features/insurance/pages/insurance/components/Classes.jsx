@@ -27,6 +27,7 @@ import DataTable from 'react-data-table-component';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import CustomTablePagination from 'src/features/billing-new/invoices/invoice-table/CustomTablePagination';
 import ClassTableActions from './ClassTableActions';
+import MuiDialog from 'src/components/form/MuiDialog';
 
 const Classes = () => {
   const dispatch = useDispatch();
@@ -41,6 +42,8 @@ const Classes = () => {
   const [actionId, setActionId] = useState('');
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [updateData, setUpdateData] = useState(null);
 
   const body = {
     start_point: page1,
@@ -112,45 +115,54 @@ const Classes = () => {
       button: true,
     },
   ];
-  
+
   return (
     <>
-      <Grid container spacing={3} component="form" noValidate onSubmit={handleSubmit(handleClass)}>
-        <Grid item xs={12} md={6}>
-          <MuiTextField
-            isRequired={true}
-            name="class"
-            label={t('select_class')}
-            control={control}
-            rules={{
-              required: true,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} md={6}>
-          <MuiSubmitBtn text={actionId ? t('update') : t('save')} />
-        </Grid>
+      <Box></Box>
+      <DataTable
+        title={''}
+        columns={tableColums}
+        data={(insuranceClassesList && insuranceClassesList?.data) || []}
+        pagination
+        paginationComponent={CustomTablePagination}
+        direction="auto"
+        responsive
+        subHeaderAlign="right"
+        fixedHeader
+        highlightOnHover
+        pointerOnHover
+        customStyles={customStyles}
+      />
 
-        <Grid item xs={12}>
-          <DataTable
-            title={''}
-            columns={tableColums}
-            data={(insuranceClassesList && insuranceClassesList?.data) || []}
-            pagination
-            paginationComponent={CustomTablePagination}
-            direction="auto"
-            responsive
-            subHeaderAlign="right"
-            fixedHeader
-            highlightOnHover
-            pointerOnHover
-            customStyles={customStyles}
-          />
-        </Grid>
-      </Grid>
       <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
         <Typography align="center">{t('delete_confirmation_msg')}</Typography>
       </MuiModal>
+      <MuiDialog
+        open={open}
+        close={() => {
+          setOpen(false);
+          setUpdateData(null);
+        }}
+        title={`${updateData ? 'Update' : 'Add'} Class`}
+        size="sm"
+      >
+        <Grid container spacing={3} component="form" noValidate onSubmit={handleSubmit(handleClass)}>
+          <Grid item xs={12} md={6}>
+            <MuiTextField
+              isRequired={true}
+              name="class"
+              label={t('select_class')}
+              control={control}
+              rules={{
+                required: true,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={6}>
+            <MuiSubmitBtn text={actionId ? t('update') : t('save')} />
+          </Grid>
+        </Grid>
+      </MuiDialog>
     </>
   );
 };
