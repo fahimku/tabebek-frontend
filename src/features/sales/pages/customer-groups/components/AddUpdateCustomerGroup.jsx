@@ -264,15 +264,7 @@ const AddUpdateCustomerGroup = () => {
             />
           </Grid>
           <Grid item xs={6} md={3}>
-            <MuiTextField
-              name="other_name"
-              label={t('Other Name')}
-              isRequired={true}
-              control={control}
-              rules={{
-                required: true,
-              }}
-            />
+            <MuiTextField name="other_name" label={t('Other Name')} control={control} />
           </Grid>
 
           <Grid item xs={6} md={3}>

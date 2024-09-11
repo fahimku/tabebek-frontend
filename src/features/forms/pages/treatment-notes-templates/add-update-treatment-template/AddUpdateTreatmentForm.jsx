@@ -182,7 +182,7 @@ const AddUpdateTreatmentForm = () => {
           //   setSectionContent([]);
           // }
 
-          console.log('typeof data?.content', typeof data?.content)
+          console.log('typeof data?.content', typeof data?.content);
           if (typeof data?.content === 'object' && typeof data?.content !== 'string') {
             setSectionContent(data?.content);
           } else {
@@ -214,8 +214,6 @@ const AddUpdateTreatmentForm = () => {
       setSectionContent(tempState);
     }
   }, []);
-
-  // console.log('IGGGG', sectionContent);
 
   const renderCard = useCallback(
     (card, index) => {
@@ -258,8 +256,8 @@ const AddUpdateTreatmentForm = () => {
       qCount += item?.questionsContent?.length;
     });
 
-    console.log('sectionContent :::', data);
-
+    console.log('sectionContent', sectionContent);
+    
     const body = {
       id,
       obj: {

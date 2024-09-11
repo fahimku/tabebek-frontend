@@ -12,7 +12,7 @@ import { Box } from '@mui/material';
 import MuiTextField from 'src/components/form/MuiTextField/index.jsx';
 import { t } from 'i18next';
 
-function MultiSelectDropDown({ label, options, selected, setSelected, hideAfter }) {
+function MultiSelectDropDown({ label, options, selected, setSelected, hideAfter, disabled }) {
   const classes = useStyles();
   const isAllSelected = options?.length > 0 && selected?.length === options?.length;
 
@@ -49,6 +49,7 @@ function MultiSelectDropDown({ label, options, selected, setSelected, hideAfter 
         labelId="mutiple-select-label"
         multiple
         size="small"
+        disabled={disabled}
         value={selected || ''}
         onChange={handleChange}
         // renderValue={(selected) => selected?.map((i) => i?.name || i).join(', ')}

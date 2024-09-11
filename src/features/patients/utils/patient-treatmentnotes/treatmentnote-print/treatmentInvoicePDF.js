@@ -163,6 +163,20 @@ const styles = StyleSheet.create({
     borderStyle: 'solid',
     borderColor: '#DFE3E8',
   },
+  tableRowAns: {
+    padding: '8px 0',
+    display: 'flex',
+    borderBottomWidth: 1,
+    borderStyle: 'solid',
+    borderColor: '#DFE3E8',
+  },
+  tableRowDashedBorderAns: {
+    padding: '8px 0',
+    display: 'flex',
+    borderBottomWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: '#DFE3E8',
+  },
 
   radioOption: {
     flexDirection: 'row',
@@ -301,11 +315,20 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
   const MatrixTableCols = ({ questItem, qestIndex, sIndex }) => {
     return (
       <>
+        <View style={{ width: '100%' }}>
+          <Text style={styles.subtitle2}>
+            {`${sIndex + 1} - ${qestIndex + 1}. ${questItem?.questionTitle || ''}` || ''}
+          </Text>
+          {questItem?.questionDescription && (
+            <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
+          )}
+        </View>
+
         <View style={styles.table}>
           <View style={styles.tableHeader}>
             <View style={styles.tableRow}>
               <View style={[styles.tableCell_3, styles.tableBorder]}>
-                <Text style={styles.subtitle2}> {`${sIndex + 1} - ${qestIndex + 1}` || ''}</Text>
+                {/* <Text style={styles.subtitle2}> {`${sIndex + 1} - ${qestIndex + 1}` || ''}</Text> */}
               </View>
               {questItem &&
                 questItem?.matrixColumnsArr &&
@@ -624,10 +647,15 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                 </View>
               ) : (
                 <View
-                  style={styles[qestIndex === length - 1 ? 'tableRow' : 'tableRowDashedBorder']}
+                  style={styles[qestIndex === length - 1 ? 'tableRowAns' : 'tableRowDashedBorderAns']}
                   key={questItem?.id}
                 >
-                  <View style={styles.tableCell_2}>
+                  <View
+                    style={{
+                      padding: '0px 0',
+                      flexDirection: 'row',
+                    }}
+                  >
                     <Text style={styles.subtitle2}>
                       {`${sIndex + 1} - ${qestIndex + 1}. ${questItem?.questionTitle || ''}` || ''}
                     </Text>
@@ -635,8 +663,13 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                       <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
                     )}
                   </View>
-                  <View style={styles.tableCell_3}>
-                    <Text style={{ paddingLeft: 10 }}>
+                  <View
+                    style={{
+                      padding: '0px 0',
+                      flexDirection: 'row',
+                    }}
+                  >
+                    <Text style={{ paddingLeft: 10, fontWeight: 'medium' }}>
                       {questItem?.qType === 'Long Text'
                         ? htmlToPdfComponents(showAns)
                         : questItem?.qType === 'Drop Down'

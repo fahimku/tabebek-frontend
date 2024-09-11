@@ -136,6 +136,7 @@ const InsuranceTable = ({ isShow }) => {
           value={payersFilters?.customer_id || ''}
           onChange={(_, value) => {
             handleFilter({ check: 'customer_id', value });
+            handleFilter({ check: 'tpa_id', value: '' });
 
             if (value?.customer_type === 'TPA')
               dispatch(TpaInsurances(value?.id))

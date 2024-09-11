@@ -4,18 +4,17 @@ import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import { Box } from '@mui/system';
-import MuiToggle from '../../../../../components/ui/MuiToggle';
+
 import InsuranceServices from './InsuranceServices';
-import { Tabs, Tab, Typography } from '@mui/material';
+import { Tabs, Tab } from '@mui/material';
 
 import Classes from './Classes';
-import CustomerDetail from './CustomerDetail';
 import InsuranceCompanyDetails from './InsuranceCompanyDetails';
 import InsurancePackages from './InsurancePackages';
 import InsuranceMedicines from './InsuranceMedicines';
 import InsuranceOthers from './InsuranceOthers';
 import GeneralDocuments from '../../../../../components/ui/GeneralDocuments';
-import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
+import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
 import TabViewComponent from 'src/components/ui/TabViewComponent';
 

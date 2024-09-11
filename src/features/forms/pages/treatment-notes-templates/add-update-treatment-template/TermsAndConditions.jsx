@@ -1,8 +1,6 @@
 import React, { useRef } from 'react';
-import { Checkbox, Grid } from '@mui/material';
-
+import { Box, Checkbox } from '@mui/material';
 import update from 'immutability-helper';
-
 import { QuillEditor } from 'src/components/form/editor';
 
 const TermsAndConditions = ({ index, questionCards, setQuestionCards }) => {
@@ -15,15 +13,13 @@ const TermsAndConditions = ({ index, questionCards, setQuestionCards }) => {
   };
 
   return (
-    <Grid container spacing={2}>
-      <Grid item xs={12} md={1}>
+    <Box sx={{ width: '100%', display: 'flex' }}>
+      <Box mr={2}>
         <Checkbox size="small" checked disabled={true} />
-      </Grid>
-      <Grid
-        item
-        xs={12}
-        md={11}
+      </Box>
+      <Box
         sx={{
+          width: '100%',
           '& > div > div:nth-child(2)': {
             bgcolor: '#efefef',
             borderTop: '1px solid #cfcfcf',
@@ -31,13 +27,14 @@ const TermsAndConditions = ({ index, questionCards, setQuestionCards }) => {
         }}
       >
         <QuillEditor
+          style={{ width: '100%' }}
           id={`terms_and_conditions_${questionCards[index]?.id}_${index}_`}
           reactQuillRef={reactQuillRef}
           value={questionCards[index]?.termsAndConditions || ''}
           onChange={(val) => changeValue(val)}
         />
-      </Grid>
-    </Grid>
+      </Box>
+    </Box>
   );
 };
 

@@ -273,7 +273,9 @@ const InsuranceServiceActiveTable = () => {
               if (!value) {
                 newValue = 0;
               }
-              if (Number(value) > Number(row?.max_discount_amount)) {
+              if (Number(value) > Number(row?.price)) {
+                newValue = row?.price;
+              } else if (Number(value) > Number(row?.max_discount_amount)) {
                 newValue = row?.max_discount_amount;
               }
               dispatch(
