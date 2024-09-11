@@ -412,7 +412,19 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
               (questItem?.qType === 'Radio Button' ? (
                 <>
                   <View
-                    style={styles[qestIndex === length - 1 ? 'tableRow' : 'tableRowDashedBorder']}
+                    style={
+                      styles[
+                        questItem?.details
+                          ? {
+                              padding: '8px 0',
+                              flexDirection: 'row',
+                              width: '100%',
+                            }
+                          : qestIndex === length - 1
+                            ? 'tableRow'
+                            : 'tableRowDashedBorder'
+                      ]
+                    }
                     key={questItem?.id}
                   >
                     <View style={styles.tableCell_2}>
@@ -438,30 +450,36 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                         );
                       })}
                     </View>
-                    <View
-                      style={{
-                        padding: '8px 0',
-                        flexDirection: 'row',
-                        width: '100%',
-                      }}
-                    >
-                      <Text style={styles.body1}>{'Details' || ''}</Text>
-                    </View>
-                    <View
-                      style={{
-                        padding: '8px 0',
-                        flexDirection: 'row',
-                        width: '100%',
-                      }}
-                    >
-                      <Text style={styles.subtitle2}>{questItem?.details || ''}</Text>
-                    </View>
+                  </View>
+                  <View
+                    style={{
+                      padding: '8px 0',
+                      flexDirection: 'row',
+                      width: '100%',
+                    }}
+                  >
+                    <Text style={styles.body1}>{'Details' || ''}</Text>
+                  </View>
+                  <View style={styles[qestIndex === length - 1 ? 'tableRow' : 'tableRowDashedBorder']}>
+                    <Text style={styles.subtitle2}>{questItem?.details || ''}</Text>
                   </View>
                 </>
               ) : questItem?.qType === 'Checkboxes' ? (
                 <>
                   <View
-                    style={styles[qestIndex === length - 1 ? 'tableRow' : 'tableRowDashedBorder']}
+                    style={
+                      styles[
+                        questItem?.details
+                          ? {
+                              padding: '8px 0',
+                              flexDirection: 'row',
+                              width: '100%',
+                            }
+                          : qestIndex === length - 1
+                            ? 'tableRow'
+                            : 'tableRowDashedBorder'
+                      ]
+                    }
                     key={questItem?.id}
                   >
                     <View style={styles.tableCell_2}>
@@ -499,13 +517,7 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                   >
                     <Text style={styles.body1}>{'Details' || ''}</Text>
                   </View>
-                  <View
-                    style={{
-                      padding: '8px 0',
-                      flexDirection: 'row',
-                      width: '100%',
-                    }}
-                  >
+                  <View style={styles[qestIndex === length - 1 ? 'tableRow' : 'tableRowDashedBorder']}>
                     <Text style={styles.subtitle2}>{questItem?.details || ''}</Text>
                   </View>
                 </>
