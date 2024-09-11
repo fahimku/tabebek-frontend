@@ -137,9 +137,7 @@ export const ViewLabSettings = createAsyncThunk('laboratorySetting/ViewLabSettin
   return result;
 });
 
-export const UpdateLabSettings = createAsyncThunk('laboratorySetting/UpdateLabSettings', async (body) => {
-  console.log(body,"body");
-  
+export const UpdateLabSettings = createAsyncThunk('laboratorySetting/UpdateLabSettings', async (body) => {  
   let result = await apiInstance
     .post(`update-lab-setting/${body.id}`, body.data)
     .then((response) => {
@@ -151,3 +149,16 @@ export const UpdateLabSettings = createAsyncThunk('laboratorySetting/UpdateLabSe
 
   return result;
 });
+
+export const GetInvestigationSettings = createAsyncThunk('laboratorySetting/GetInvestigationList', async (body) =>
+    await apiInstance
+      .post(`lab-investigations`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const GetInvestigationSearchList = createAsyncThunk('laboratorySetting/GetInvestigationSearchList',async (data) =>
+    await AsyncInstance.get(`lab-setting-serach/${data}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
