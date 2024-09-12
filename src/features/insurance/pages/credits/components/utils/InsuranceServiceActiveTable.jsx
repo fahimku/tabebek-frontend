@@ -1,44 +1,25 @@
 import React, { useEffect, useState } from 'react';
 import { t } from 'i18next';
 import { useSelector } from 'react-redux';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  MenuItem,
-  FormControl,
-  Select,
-  InputLabel,
-  TextField,
-  Paper,
-  IconButton,
-  Box,
-  Typography,
-  Tooltip,
-} from '@mui/material';
+import { MenuItem, FormControl, Select, IconButton, Box, Typography } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
-import NoData from '../../../../../../components/ui/NoData';
-import { accountTableStyle } from 'src/features/accounts/styles';
-import CustomSwitch from 'src/components/form/CustomSwitch';
+
 import MuiModal from 'src/components/ui/MuiModal';
-import SettingsIcon from '@mui/icons-material/Settings';
-import CustomTableColumnsDialog, { useForceUpdate } from 'src/components/ui/CustomTableColumnsDialog';
-import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
+
+import { StyledDataTable, tableInputStyle, TableInputWrapper } from 'src/services/shared/sharedStyle';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { useDispatch } from 'react-redux';
 import { handlePayersSelectedServices } from '../../config/CreditSlice';
+import MuiSelect from 'src/components/form/MuiSelect';
+import { getDiscountAmount, getFixedAmount } from 'src/constants/helper';
+import { toast } from 'react-toastify';
 
 const InsuranceServiceActiveTable = () => {
   const [actionIndex, setActionIndex] = useState(null);
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
-  const [open, setOpen] = useState(false);
 
-  const forceUpdate = useForceUpdate();
   const { creditActiveServicesList } = useSelector((state) => state.CreditSlice);
   const dispatch = useDispatch();
 
@@ -56,6 +37,68 @@ const InsuranceServiceActiveTable = () => {
   const handleRemoveRow = (index) => {
     setActionIndex(index);
     setOpenDelete(true);
+  };
+
+  const handleDiscType = (newValue, index) => {
+    dispatch(
+      handlePayersSelectedServices({
+        check: 'discType',
+        newValue: newValue,
+        index,
+      })
+    );
+  };
+
+  const handleDiscount = (newValue, row, index) => {
+    if (newValue < 0) return;
+    var itemMaxDisc = parseFloat(row?.max_discount) || 0;
+
+    if (newValue > itemMaxDisc) toast.warn(`Maximum discount limit on this Item is ${itemMaxDisc}%.`);
+    else {
+      dispatch(
+        handlePayersSelectedServices({
+          check: 'disc',
+          index,
+          newValue: newValue,
+          price: row?.price,
+        })
+      );
+    }
+  };
+
+  const handleDiscAmount = (newValue, row, index) => {
+    if (newValue < 0) return;
+    var itemMaxDisc = parseFloat(row?.max_discount) || 0;
+    var itemMaxDiscAmt = getDiscountAmount(itemMaxDisc, row?.quantity || 1, row?.price);
+
+    // parseFloat(row?.max_discount_amount) || 0;
+    var totalDiscAmt = getDiscountAmount(row?.max_discount, row?.quantity || 1, row?.price);
+    console.log('totalDiscAmt', totalDiscAmt);
+    if (itemMaxDiscAmt < row?.max_discount) totalDiscAmt = itemMaxDiscAmt;
+
+    if (newValue > totalDiscAmt) toast.warn(`Maximum discount Amount limit on this Item is ${totalDiscAmt}.`);
+    else {
+      dispatch(
+        handlePayersSelectedServices({
+          check: 'discAmt',
+          index,
+          newValue: newValue,
+          price: row?.price,
+        })
+      );
+    }
+  };
+
+  const handleDiscountWithType = (newValue, row, index) => {
+    if (row?.discount_type === '%') {
+      console.log('%');
+      handleDiscount(newValue, row, index);
+    } else if (row?.discount_type === 'AMT') {
+      console.log('AMT');
+      handleDiscAmount(newValue, row, index);
+    } else {
+      console.log(t('something_went_wrong'));
+    }
   };
 
   const tableColums = [
@@ -133,6 +176,49 @@ const InsuranceServiceActiveTable = () => {
           />
         </Box>
       ),
+    },
+    {
+      name: t('IG discount'),
+      sortable: false,
+      omit: false,
+      selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || 0),
+      cell: (row, index) => (
+        <TableInputWrapper isStyle={row?.type === 'Package'}>
+          <MuiTextField
+            inputValue={Number(
+              getFixedAmount(row?.discount_type === '%' ? row?.discount : row?.discount_amount)
+            ).toString()}
+            type="number"
+            disabled={row?.type === 'Package'}
+            changehandler={(newValue) => handleDiscountWithType(newValue, row, index)}
+          />
+          {row?.type !== 'Package' && (
+            <Box className="discDropDown">
+              <MuiSelect
+                label=""
+                name="discountType"
+                value={row?.discount_type || '%'}
+                changeHandler={(newValue) => handleDiscType(newValue, index)}
+              >
+                {['%', 'AMT'].map((option) => (
+                  <MenuItem key={option} value={option}>
+                    {option}
+                  </MenuItem>
+                ))}
+              </MuiSelect>
+            </Box>
+          )}
+        </TableInputWrapper>
+      ),
+      conditionalCellStyles: [
+        {
+          when: (row) => row?.discount >= 0 || !row?.discount,
+          style: {
+            padding: '0',
+            minWidth: '12rem',
+          },
+        },
+      ],
     },
     {
       name: 'Discount',

@@ -51,7 +51,7 @@ const Insurance = () => {
               hasPermission: packages?.view,
             },
             {
-              title: 'Credit',
+              title: 'creditors',
               redirect: '/credits',
               hasPermission: packages?.view,
             },

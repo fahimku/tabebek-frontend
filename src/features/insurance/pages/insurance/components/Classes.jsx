@@ -1,14 +1,10 @@
-import { Grid, TableCell, TableRow, Typography } from '@mui/material';
+import { Box, Button, Grid, TableCell, TableRow, Typography } from '@mui/material';
 import React, { useEffect, useState } from 'react';
-import MuiPagination from '../../../../../components/form/MuiPagination';
+
 import MuiTextField from '../../../../../components/form/MuiTextField';
-import MuiIcon from '../../../../../components/ui/MuiIcon';
-import MuiTable from '../../../../../components/ui/MuiTable';
-import NoData from '../../../../../components/ui/NoData';
-import SystemUpdateAltIcon from '@mui/icons-material/SystemUpdateAlt';
-import { HeadTitle, TitleWrapper } from '../../../../../services/shared/sharedStyle';
-import BorderColorIcon from '@mui/icons-material/BorderColor';
-import DeleteIcon from '@mui/icons-material/Delete';
+
+import AddIcon from '@mui/icons-material/Add';
+
 import { t } from 'i18next';
 import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -19,10 +15,9 @@ import {
   DeleteInsuranceClasses,
   GetInsuranceClasses,
   UpdateInsuranceClasses,
-  ViewSingleInsuranceClasses,
 } from '../config/InsuranceApi';
 import MuiModal from '../../../../../components/ui/MuiModal';
-import GoBack from 'src/components/ui/GoBack';
+
 import DataTable from 'react-data-table-component';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import CustomTablePagination from 'src/features/billing-new/invoices/invoice-table/CustomTablePagination';
@@ -103,6 +98,7 @@ const Classes = () => {
       cell: (row) => (
         <ClassTableActions
           selectedItem={row}
+          setOpen={setOpen}
           setValue={setValue}
           setActionId={setActionId}
           handleReset={() => {
@@ -118,7 +114,19 @@ const Classes = () => {
 
   return (
     <>
-      <Box></Box>
+      <Box sx={{ display: 'flex', mb: '0.5rem' }}>
+        <Button
+          onClick={() => {
+            setOpen(true);
+          }}
+          size="small"
+          variant="outlined"
+          sx={{ textTransform: 'capitalize', ml: 'auto' }}
+          startIcon={<AddIcon />}
+        >
+          {t('New')}
+        </Button>
+      </Box>
       <DataTable
         title={''}
         columns={tableColums}
@@ -143,11 +151,11 @@ const Classes = () => {
           setOpen(false);
           setUpdateData(null);
         }}
-        title={`${updateData ? 'Update' : 'Add'} Class`}
+        title={`${actionId ? 'Update' : 'Add'} Class`}
         size="sm"
       >
-        <Grid container spacing={3} component="form" noValidate onSubmit={handleSubmit(handleClass)}>
-          <Grid item xs={12} md={6}>
+        <Grid mt={0.5} container spacing={3} component="form" noValidate onSubmit={handleSubmit(handleClass)}>
+          <Grid item xs={12}>
             <MuiTextField
               isRequired={true}
               name="class"
@@ -158,8 +166,8 @@ const Classes = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} md={6}>
-            <MuiSubmitBtn text={actionId ? t('update') : t('save')} />
+          <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <MuiSubmitBtn variant="contained" text={actionId ? t('update') : t('save')} />
           </Grid>
         </Grid>
       </MuiDialog>

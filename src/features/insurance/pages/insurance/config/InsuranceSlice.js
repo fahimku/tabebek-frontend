@@ -179,7 +179,7 @@ const InsuranceSlice = createSlice({
       if (payload.check === 'add') {
         arr.push({
           ...payload.selectedItem,
-
+          discount_type: '%',
           service_id: payload.selectedItem?.id,
         });
         state.insuranceActiveServicesList = arr;
@@ -188,6 +188,10 @@ const InsuranceSlice = createSlice({
         var newDiscountAmt = getDiscountAmount(payload?.disc, 1, payload.newValue);
         arr[payload.index].discount_amount = newDiscountAmt;
         arr[payload.index].net_amount = Number(payload.newValue) - (newDiscountAmt || 0);
+        state.insuranceActiveServicesList = arr;
+      } else if (payload?.check === 'discType') {
+        var arr = [...(state?.insuranceActiveServicesList || [])];
+        arr[payload?.index].discount_type = payload?.value;
         state.insuranceActiveServicesList = arr;
       } else if (payload?.check === 'disc') {
         arr[payload.index].discount = payload.newValue;
@@ -320,7 +324,7 @@ const InsuranceSlice = createSlice({
       if (payload.check === 'add') {
         const index = active.findIndex((item) => item.id === payload.item.id);
         if (index === -1) {
-          active.push(payload.item);
+          active.push({ ...payload.item, discount_type: '%' });
         } else {
           active[index].quantity++;
         }
@@ -335,6 +339,10 @@ const InsuranceSlice = createSlice({
         active[payload.index].net_amount = payload.newValue;
       } else if (payload.check === 'discount_amount') {
         active[payload.index].discount_amount = payload.newValue;
+      } else if (payload?.check === 'discType') {
+        var arr = [...(state?.insuranceActiveServicesList || [])];
+        arr[payload?.index].discount_type = payload?.value;
+        state.insuranceActiveServicesList = arr;
       } else if (payload.check === 'delete') {
         let filteredList = active?.filter((item) => item.id !== payload.actionId);
         active?.map((item) => {

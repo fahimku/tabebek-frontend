@@ -2,21 +2,23 @@ import * as React from 'react';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { Box, IconButton, MenuItem, Typography } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import DropDown from 'src/components/ui/DropDown';
 import MuiModal from 'src/components/ui/MuiModal';
 import { t } from 'i18next';
-import {
-  DeleteInsuranceClasses,
-  DeleteInsuranceCompany,
-  GetInsuranceClasses,
-  GetInsuranceCompanies,
-} from '../config/InsuranceApi';
-import { handleSinglePayerObject } from '../config/InsuranceSlice';
+import { DeleteInsuranceClasses, GetInsuranceClasses } from '../config/InsuranceApi';
 
-const ClassTableActions = ({ selectedItem, setValue, setActionId, handleReset }) => {
+const ClassTableActions = ({ selectedItem, setValue, setActionId, handleReset, setOpen }) => {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
+  
+  const handleUpdateInsurance = () => {
+    setOpen(true);
+
+    setActionId(selectedItem?.id);
+    setValue('class', selectedItem?.class);
+    setAnchorEl(null);
+  };
+
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { insurance_companies } = roleHasPermissionList;
 
@@ -24,14 +26,6 @@ const ClassTableActions = ({ selectedItem, setValue, setActionId, handleReset })
   const [openDelete, setOpenDelete] = React.useState(false);
   const [isConfirm, setIsConfirm] = React.useState(false);
   const { id: ID } = useParams();
-
-  const body = {
-    start_point: 0,
-    limit: 10,
-    type: 'Active',
-    search: '',
-    corporate_type: '',
-  };
 
   React.useEffect(() => {
     if (isConfirm) {
@@ -49,12 +43,6 @@ const ClassTableActions = ({ selectedItem, setValue, setActionId, handleReset })
 
   const handleOpen = (event) => {
     setAnchorEl(event.currentTarget);
-  };
-
-  const handleUpdateInsurance = () => {
-    setActionId(selectedItem?.id);
-    setValue('class', selectedItem?.class);
-    setAnchorEl(null);
   };
 
   const handleDeleteInsurance = () => {

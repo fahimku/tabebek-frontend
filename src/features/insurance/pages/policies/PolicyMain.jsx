@@ -369,12 +369,23 @@ const PolicyMain = () => {
             if (data?.success) {
               setInsuranceList(data.data);
               fetchList(firstBusinessUnit.id);
-              
             }
           });
       }
     }
   }, [logedinBusinessunitList]);
+  useEffect(() => {
+    if (policyFilters?.business_unit_id?.id) {
+      dispatch(FindInsurance(policyFilters?.business_unit_id?.id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setInsuranceList(data.data);
+            fetchList(policyFilters?.business_unit_id?.id);
+          }
+        });
+    }
+  }, []);
 
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
 

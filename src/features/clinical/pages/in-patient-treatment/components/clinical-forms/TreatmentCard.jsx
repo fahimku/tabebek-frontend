@@ -21,7 +21,7 @@ import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { extractContent } from 'src/utils/formatString';
 
-const TreatmentCard = ({ singleNote, handleEdit, disabledStatus }) => {
+const TreatmentCard = ({ singleNote, handleEdit, disabledStatus, handleRefresh, singleNoteId }) => {
   const dispatch = useDispatch();
 
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -37,6 +37,9 @@ const TreatmentCard = ({ singleNote, handleEdit, disabledStatus }) => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
+            if (singleNoteId) {
+              handleRefresh();
+            }
             dispatch(handleTreatmentNoteList({ type: 'delete', id: singleNote?.id }));
             setOpenDelete(false);
           }

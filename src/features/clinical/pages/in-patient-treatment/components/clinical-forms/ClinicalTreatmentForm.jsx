@@ -518,6 +518,8 @@ const ClinicalTreatmentForm = ({
                 setLoading={setLoading}
                 handleEdit={handleEdit}
                 disabledStatus={disabledStatus}
+                handleRefresh={handleRefresh}
+                singleNoteId={singleNoteId}
               />
             );
           })}
