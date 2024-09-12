@@ -1,5 +1,5 @@
 import { Grid } from '@mui/material';
-import React from 'react';
+import React, { useEffect } from 'react';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
@@ -10,14 +10,22 @@ import ModesOfPayment from 'src/features/billing-new/components/ModesOfPayment';
 const InvCreditFooter = ({ control, watch, setValue, handleAdded, handleReceiptAmt }) => {
   const { state } = useLocation();
   const viewOnly = state?.isView;
-  const { invFooterObj, SOInvData } = useSelector((state) => state.CashInvoiceSlice);
+  const { invFooterObj, SOInvData, ciAdvancePaymentsList } = useSelector((state) => state.CashInvoiceSlice);
   const { splitPaymentJson } = useSelector((state) => state?.BillsPaymentSlice);
   const is_so_return = state?.inv_section === 'So Return' || SOInvData?.section === 'So Return';
 
+  useEffect(() => {
+    const newAdvance = ciAdvancePaymentsList.reduce((a, item) => a + parseFloat(item?.allocate_amount), 0);
+    if (ciAdvancePaymentsList?.length > 0 && !viewOnly) {
+      setValue('advance_amount', newAdvance || 0);
+    }
+    if (state?.section_type === 'Calendar' || state?.section_type === 'CalendarScreen') {
+      setValue('receipt_amount', newAdvance > 0 ? 0 : invFooterObj?.net_amount);
+    }
+  }, [ciAdvancePaymentsList]);
+
   return (
     <>
-      {/* <Grid item xs={12} md={6} lg={5} xl={8}></Grid> */}
-      {/* <Grid item xs={12} md={6} lg={7} xl={4}> */}
       <Grid item xs={12} md={4} lg={5} xl={7}></Grid>
       <Grid item xs={12} md={4} lg={3.5} xl={2.5}>
         <Grid container spacing={2}>
@@ -46,28 +54,28 @@ const InvCreditFooter = ({ control, watch, setValue, handleAdded, handleReceiptA
             <MuiTextField
               label="Credit Receivable"
               disabled={true}
-              inputValue={Number(invFooterObj?.credit_receivable || 0)?.toFixed(2)}
+              inputValue={Number(invFooterObj?.insurance_credit_receivable || 0)?.toFixed(2)}
             />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
               label="VAT on Credit Receivable"
               disabled={true}
-              inputValue={Number(invFooterObj?.vat_on_credit_receivable || 0)?.toFixed(2)}
+              inputValue={Number(invFooterObj?.vat_on_insurance_credit_receivable || 0)?.toFixed(2)}
             />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
               label="Citizen VAT Exemption on Credit Receivable"
               disabled={true}
-              inputValue={Number(invFooterObj?.vat_exemption_credit_receivable || 0)?.toFixed(2)}
+              inputValue={Number(invFooterObj?.citizen_vat_exemption_insurance_credit_receivable || 0)?.toFixed(2)}
             />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
               label="Net Credit Receivable"
               disabled={true}
-              inputValue={Number(invFooterObj?.net_credit_receivable || 0)?.toFixed(2)}
+              inputValue={Number(invFooterObj?.net_insurance_credit_receivable || 0)?.toFixed(2)}
             />
           </Grid>
         </Grid>

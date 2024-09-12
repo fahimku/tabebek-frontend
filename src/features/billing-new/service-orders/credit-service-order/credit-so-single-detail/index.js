@@ -152,9 +152,9 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
             service_type: sI?.service_type,
             appt_qty: sI?.appt_qty || 0,
             discount_type: sI?.discount_type || '%',
-            ins_credit_vat_exempt: i?.ins_credit_vat_exempt,
-            staff_id: i?.staff_id?.toString() || '',
-            bill_type: i?.bill_type,
+            ins_credit_vat_exempt: sI?.ins_credit_vat_exempt,
+            staff_id: sI?.staff_id?.toString() || '',
+            bill_type: sI?.bill_type,
           };
 
           pkgServices.push(innerServiceObj);
@@ -234,7 +234,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
       gross_amt: creditSOFooterObj?.gross_amount,
       discount_amt: creditSOFooterObj?.discount_amount,
       before_vat_amt: creditSOFooterObj?.net_before_vat,
-      vat_amt: creditSOFooterObj?.vat || 0,
+      vat_amt: creditSOFooterObj?.tax || 0,
       vat_exempt_amt: creditSOFooterObj?.citizen_vat_exemption,
       grand_total: creditSOFooterObj?.net_amount,
       quantity: creditSOFooterObj?.quantity,
@@ -249,7 +249,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
       ins_credit_customer_id: selectedPatientCredit?.customer_id,
       so_information: {
         net_before_vat: creditSOFooterObj?.net_before_vat,
-        tax: creditSOFooterObj?.vat || 0,
+        tax: creditSOFooterObj?.tax || 0,
         citizen_vat_exemption: creditSOFooterObj?.citizen_vat_exemption,
         net_amount: creditSOFooterObj?.net_amount,
         credit_applied: 0,
@@ -269,6 +269,8 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
         insurance_id: '',
         credit_by_id: '',
         credit_company_id: '',
+        co_insurance: creditSOFooterObj?.co_insurance || '',
+        vat_on_co_insurance: creditSOFooterObj?.vat_on_co_insurance || '',
       },
       advance_use: 0,
       bill_services: billArr,

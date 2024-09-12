@@ -69,6 +69,7 @@ const CreditSOHeaderAction = () => {
       state: {
         soId: singleCreditSOObj?.id,
         aptType: singleCreditSOObj?.type,
+        inv_section: 'Invoice',
       },
     });
   };

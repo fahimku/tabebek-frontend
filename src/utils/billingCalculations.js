@@ -1,4 +1,4 @@
-import { getGrossAmount } from 'src/constants/helper';
+import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 
 export const cashItemsCalculation = (mainArr, c_id) => {
   var newArr = [];
@@ -30,7 +30,14 @@ export const cashItemsCalculation = (mainArr, c_id) => {
       var sVatAmt = (sNetBeforeVat / 100) * iTax;
       var sVatExmpt = isExempt ? sVatAmt : 0;
       var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
-
+      // console.log(
+      //   {
+      //     iDisc,
+      //     iDiscAmt,
+      //     sDiscAmt,
+      //   },
+      //   discAmt?.toFixed(6)
+      // );
       servicePkgObj = {
         ...i,
         gross_amount: sGrossAmt,
@@ -51,6 +58,80 @@ export const cashItemsCalculation = (mainArr, c_id) => {
       grandVat += sVatAmt;
       grandVatExempt += sVatExmpt;
       grandNetAmt += sNetAmt;
+    } else {
+      var pkgPrice = 0;
+      var pkgNetAmt = 0;
+      var pkgGross = 0;
+      var pkgBeforeVat = 0;
+      var pkgDiscAmt = 0;
+      var pkgVatExmpt = 0;
+      var pkgVatAmt = 0;
+      var pkgServices = [];
+      i?.services?.map((sI) => {
+        const isExempt = sI?.vat_exemption
+          ? sI?.vat_exemption > 0
+          : sI?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
+        var sIPrice = parseFloat(sI?.price || 0);
+        var sIQty = parseFloat(sI?.actual_quantity || 0);
+        var sIDisc = parseFloat(sI?.discount || 0);
+        var sIDiscAmt = parseFloat(sI?.discount_amount || 0);
+        var iTax = parseFloat(sI?.tax ? sI?.tax : sI?.tax_information?.precentage);
+
+        var newQty = iQty * sIQty;
+        var newGrossAmount = getGrossAmount(newQty, sIPrice);
+        const nDiscAmt = newGrossAmount * (Number(sIDisc) / 100);
+        // var newDiscAmt = iQty * sI?.discount_amount;
+        var newDiscAmt = sI?.discount_type === 'AMT' ? sIDiscAmt : parseFloat(nDiscAmt?.toFixed(2));
+        var newBeforeVat = newGrossAmount - newDiscAmt;
+        var newVatAmount = (newBeforeVat / 100) * iTax;
+        var newVatExmpt = isExempt ? newVatAmount : 0;
+        var newNetAmt = newBeforeVat + newVatAmount - newVatExmpt;
+
+        var innerServiceObj = {
+          ...sI,
+          price: sIPrice,
+          gross_amount: newGrossAmount,
+          discount: sI?.discount || 0,
+          discount_amount: newDiscAmt,
+          before_vat: newBeforeVat,
+          tax: iTax,
+          vat: newVatAmount,
+          vat_exemption: newVatExmpt,
+          net_amount: newNetAmt,
+          quantity: newQty,
+        };
+
+        pkgServices.push(innerServiceObj);
+
+        pkgPrice += sIPrice;
+        pkgNetAmt += newNetAmt;
+        pkgGross += newGrossAmount;
+        pkgBeforeVat += newBeforeVat;
+        pkgDiscAmt += newDiscAmt;
+        pkgVatExmpt += newVatExmpt;
+        pkgVatAmt += newVatAmount;
+
+        grandQty += newQty;
+        grandGross += newGrossAmount;
+        grandDiscAmt += newDiscAmt;
+        grandBeforeVat += newBeforeVat;
+        grandVat += newVatAmount;
+        grandVatExempt += newVatExmpt;
+        grandNetAmt += newNetAmt;
+        return sI?.service_type;
+      });
+
+      servicePkgObj = {
+        ...i,
+        gross_amount: pkgGross,
+        discount_amount: pkgDiscAmt,
+        before_vat: pkgBeforeVat,
+        vat: pkgVatAmt,
+        vat_exemption: pkgVatExmpt,
+        net_amount: pkgNetAmt,
+        price: pkgPrice,
+        services: pkgServices,
+      };
     }
     newArr.push(servicePkgObj);
   });
@@ -59,8 +140,8 @@ export const cashItemsCalculation = (mainArr, c_id) => {
     quantity: grandQty,
     gross_amount: grandGross,
     discount_amount: grandDiscAmt,
-    before_vat: grandBeforeVat,
-    vat: grandVat,
+    net_before_vat: grandBeforeVat,
+    tax: grandVat,
     citizen_vat_exemption: grandVatExempt,
     net_amount: grandNetAmt,
   };

@@ -61,7 +61,7 @@ const AddCashInvoiceFooter = ({ control, watch, setValue, handleAdded, handleRec
             />
           </Grid>
           <Grid item xs={12} md={12} lg={6}>
-            <MuiTextField label={t('tota_vat')} disabled={true} inputValue={fNumber(invFooterObj?.vat)} />
+            <MuiTextField label={t('tota_vat')} disabled={true} inputValue={fNumber(invFooterObj?.tax)} />
           </Grid>
           <Grid item xs={12} md={12} lg={6}>
             <MuiTextField

@@ -1,6 +1,6 @@
 import { createSlice, current } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
-import {  cashItemsCalculation } from 'src/utils/billingCalculations';
+import { cashItemsCalculation } from 'src/utils/billingCalculations';
 import { addOrReplace } from 'src/utils/removeDuplicateValue';
 import { cashSingleFooterCalc } from '../cash-so-single-detail';
 

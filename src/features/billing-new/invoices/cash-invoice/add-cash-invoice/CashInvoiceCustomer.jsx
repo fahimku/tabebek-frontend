@@ -17,6 +17,8 @@ const CashInvoiceCustomer = ({ control, watch }) => {
   const viewOnly = state?.isView;
   const { invCustomers, allInvServices, SOInvData } = useSelector((state) => state.CashInvoiceSlice);
 
+  // console.log(watch('customer_id'), SOInvData);
+
   const handleInvCustomer = (newValue) => {
     dispatch(handleCashInvoiceStatus(true));
     var list = allInvServices?.filter((i) => i?.bill_type === newValue?.bill_type);
