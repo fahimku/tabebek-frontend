@@ -194,7 +194,7 @@ const CreditSlice = createSlice({
       if (payload.check === 'add') {
         arr.push({
           ...payload.selectedItem,
-
+          discount_type: '%',
           service_id: payload.selectedItem?.id,
         });
         state.creditActiveServicesList = arr;
@@ -217,6 +217,9 @@ const CreditSlice = createSlice({
         arr[payload.index].discount = newDiscount;
         arr[payload.index].net_amount = payload.price - (payload.newValue || 0);
 
+        state.creditActiveServicesList = arr;
+      } else if (payload?.check === 'discType') {
+        arr[payload.index].discount_type = payload?.newValue;
         state.creditActiveServicesList = arr;
       } else if (payload?.check === 'delete') {
         const newItem = arr[payload.index];

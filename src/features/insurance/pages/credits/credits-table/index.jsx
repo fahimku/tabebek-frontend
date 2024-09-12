@@ -53,8 +53,8 @@ const CreditTable = ({ tableData, loading, totalRows, handlePageChange, fetchLis
         }}
         onClick={() => handlePatientNavigate()}
       >
-        <HtmlTooltip title={<Typography> {`${` ${row?.code}` || '-'}`} </Typography>}>
-          <span>{`${`${row?.code}` || '-'} `}</span>
+        <HtmlTooltip title={<Typography> {`CDT - ${` ${row?.code}` || '-'}`} </Typography>}>
+          <span>{`CDT - ${`${row?.code}` || '-'} `}</span>
         </HtmlTooltip>
       </Typography>
     );
@@ -67,7 +67,7 @@ const CreditTable = ({ tableData, loading, totalRows, handlePageChange, fetchLis
       sortable: false,
       omit: false,
       cell: (row) => <TableNameField row={row} />,
-      selector: (row) => `${row?.code}` || '-',
+      selector: (row) => `CDT - ${row?.code}` || '-',
     },
     {
       name: 'Name',

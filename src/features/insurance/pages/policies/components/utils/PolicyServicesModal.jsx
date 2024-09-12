@@ -29,18 +29,12 @@ const PolicyServicesModal = ({ title, open, close }) => {
   const { allServicesList, singlePolicy } = useSelector((state) => state.PolicySlice);
   // console.log(allServicesList);
 
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [forceUpdate, setForceUpdate] = useState(1);
-  const [hideShowOpen, setHideShowOpen] = useState(false);
+
   const [originalData, setOriginalData] = useState([]);
   const [displayedData, setDisplayedData] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
-  const [search, setSearch] = useState();
-  const [classification, setClassification] = useState({});
-  const [subClassification, setsubClassification] = useState({});
-  const [classificationName, setClassificationName] = useState('');
-  const [subClassificationName, setsubClassificationName] = useState('');
+
   const [serviceClassificationList, setServiceClassificationList] = useState([]);
   const [clearSelectedRows, setClearSelectedRows] = useState(false);
 

@@ -26,17 +26,23 @@ import CustomSwitch from 'src/components/form/CustomSwitch';
 import MuiModal from 'src/components/ui/MuiModal';
 import SettingsIcon from '@mui/icons-material/Settings';
 import CustomTableColumnsDialog, { useForceUpdate } from 'src/components/ui/CustomTableColumnsDialog';
-import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
+import { StyledDataTable, tableInputStyle, TableInputWrapper } from 'src/services/shared/sharedStyle';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { useDispatch } from 'react-redux';
 import { handlePayersSelectedServices } from '../../config/InsuranceSlice';
+import MuiSelect from 'src/components/form/MuiSelect';
+import { getDiscountAmount, getFixedAmount } from 'src/constants/helper';
+import { toast } from 'react-toastify';
 
 const InsuranceServiceActiveTable = () => {
   const [actionIndex, setActionIndex] = useState(null);
   const [openDelete, setOpenDelete] = useState(false);
+  const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const [isConfirm, setIsConfirm] = useState(false);
   const [open, setOpen] = useState(false);
+
+  const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
 
   const forceUpdate = useForceUpdate();
   const { insuranceActiveServicesList } = useSelector((state) => state.InsuranceSlice);
@@ -56,6 +62,58 @@ const InsuranceServiceActiveTable = () => {
   const handleRemoveRow = (index) => {
     setActionIndex(index);
     setOpenDelete(true);
+  };
+
+  const handleDiscount = (newValue, row, index) => {
+    if (newValue < 0) return;
+    var itemMaxDisc = parseFloat(row?.max_discount) || 0;
+
+    if (newValue > itemMaxDisc) toast.warn(`Maximum discount limit on this Item is ${itemMaxDisc}%.`);
+    else {
+      dispatch(
+        handlePayersSelectedServices({
+          check: 'disc',
+          index,
+          newValue: newValue,
+          price: row?.price,
+        })
+      );
+    }
+  };
+
+  const handleDiscAmount = (newValue, row, index) => {
+    if (newValue < 0) return;
+    var itemMaxDisc = parseFloat(row?.max_discount) || 0;
+    var itemMaxDiscAmt = getDiscountAmount(itemMaxDisc, row?.quantity || 1, row?.price);
+
+    // parseFloat(row?.max_discount_amount) || 0;
+    var totalDiscAmt = getDiscountAmount(row?.max_discount, row?.quantity || 1, row?.price);
+    console.log('totalDiscAmt', totalDiscAmt);
+    if (itemMaxDiscAmt < row?.max_discount) totalDiscAmt = itemMaxDiscAmt;
+
+    if (newValue > totalDiscAmt) toast.warn(`Maximum discount Amount limit on this Item is ${totalDiscAmt}.`);
+    else {
+      dispatch(
+        handlePayersSelectedServices({
+          check: 'discAmt',
+          index,
+          newValue: newValue,
+          price: row?.price,
+        })
+      );
+    }
+  };
+
+  const handleDiscountWithType = (newValue, row, index) => {
+    if (row?.discount_type === '%') {
+      console.log('%');
+      handleDiscount(newValue, row, index);
+    } else if (row?.discount_type === 'AMT') {
+      console.log('AMT');
+      handleDiscAmount(newValue, row, index);
+    } else {
+      console.log(t('something_went_wrong'));
+    }
   };
 
   const columns = [
@@ -98,6 +156,17 @@ const InsuranceServiceActiveTable = () => {
       })
     );
   }
+
+  const handleDiscType = (newValue, index) => {
+    // dispatch(handleServiceOrderStatus(true));
+    dispatch(
+      handlePayersSelectedServices({
+        check: 'discType',
+        value: newValue,
+        index,
+      })
+    );
+  };
 
   const tableColums = [
     {
@@ -212,85 +281,129 @@ const InsuranceServiceActiveTable = () => {
       ),
     },
     {
-      name: 'Max Discount',
+      name: 'Max Discount (%)',
       sortable: false,
       omit: false,
-      selector: (row) => row?.max_discount,
+      selector: (row) => row?.max_discount + '%',
     },
+    // {
+    //   name: 'Discount',
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => row?.discount,
+    //   cell: (row, index) => (
+    //     <Box sx={tableInputStyle}>
+    //       <MuiTextField
+    //         size="small"
+    //         type="number"
+    //         inputValue={Number(row?.discount)}
+    //         changehandler={(value) => {
+    //           let newValue = parseInt(value);
+    //           if (!value) {
+    //             newValue = 0;
+    //           }
+    //           // if (!value) {
+    //           //   newValue = 0;
+    //           // }
+    //           if (Number(value) > Number(row?.max_discount)) {
+    //             newValue = row?.max_discount;
+    //           }
+    //           dispatch(
+    //             handlePayersSelectedServices({
+    //               check: 'disc',
+    //               index,
+    //               newValue: newValue,
+    //               price: row?.price,
+    //             })
+    //           );
+    //         }}
+    //       />
+    //     </Box>
+    //   ),
+    // },
+
     {
-      name: 'Discount',
+      name: t('discount'),
       sortable: false,
       omit: false,
-      selector: (row) => row?.discount,
+      selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || 0),
       cell: (row, index) => (
-        <Box sx={tableInputStyle}>
+        <TableInputWrapper isStyle={row?.type === 'Package'}>
           <MuiTextField
-            size="small"
+            inputValue={Number(
+              getFixedAmount(row?.discount_type === '%' ? row?.discount : row?.discount_amount)
+            ).toString()}
             type="number"
-            inputValue={Number(row?.discount)}
-            changehandler={(value) => {
-              let newValue = parseInt(value);
-              if (!value) {
-                newValue = 0;
-              }
-              if (!value) {
-                newValue = 0;
-              }
-              if (Number(value) > Number(row?.max_discount)) {
-                newValue = row?.max_discount;
-              }
-              dispatch(
-                handlePayersSelectedServices({
-                  check: 'disc',
-                  index,
-                  newValue: newValue,
-                  price: row?.price,
-                })
-              );
-            }}
+            disabled={row?.type === 'Package'}
+            changehandler={(newValue) => handleDiscountWithType(newValue, row, index)}
           />
-        </Box>
+          {row?.type !== 'Package' && (
+            <Box className="discDropDown">
+              <MuiSelect
+                label=""
+                name="discountType"
+                value={row?.discount_type || '%'}
+                changeHandler={(newValue) => handleDiscType(newValue, index)}
+              >
+                {['%', 'AMT'].map((option) => (
+                  <MenuItem key={option} value={option}>
+                    {option}
+                  </MenuItem>
+                ))}
+              </MuiSelect>
+            </Box>
+          )}
+        </TableInputWrapper>
       ),
+      conditionalCellStyles: [
+        {
+          when: (row) => row?.discount >= 0 || !row?.discount,
+          style: {
+            padding: '0',
+            minWidth: '12rem',
+          },
+        },
+      ],
     },
-    {
-      name: 'Max Discount Amount',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.max_discount_amount,
-    },
-    {
-      name: 'Discount Amount',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.discount_amount,
-      cell: (row, index) => (
-        <Box sx={tableInputStyle}>
-          <MuiTextField
-            size="small"
-            inputValue={row?.discount_amount}
-            changehandler={(value) => {
-              let newValue = value;
-              if (!value) {
-                newValue = 0;
-              }
-              if (Number(value) > Number(row?.price)) {
-                newValue = row?.price;
-              } else if (Number(value) > Number(row?.max_discount_amount)) {
-                newValue = row?.max_discount_amount;
-              }
-              dispatch(
-                handlePayersSelectedServices({
-                  check: 'discAmt',
-                  index,
-                  newValue: newValue,
-                  price: row?.price,
-                })
-              );
-            }}
-          />
-        </Box>
-      ),
-    },
+    // {
+    //   name: 'Max Discount Amount',
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => row?.max_discount_amount,
+    // },
+    // {
+    //   name: 'Discount Amount',
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => row?.discount_amount,
+    //   cell: (row, index) => (
+    //     <Box sx={tableInputStyle}>
+    //       <MuiTextField
+    //         size="small"
+    //         inputValue={row?.discount_amount}
+    //         changehandler={(value) => {
+    //           let newValue = value;
+    //           if (!value) {
+    //             newValue = 0;
+    //           }
+    //           if (Number(value) > Number(row?.price)) {
+    //             newValue = row?.price;
+    //           } else if (Number(value) > Number(row?.max_discount_amount)) {
+    //             newValue = row?.max_discount_amount;
+    //           }
+    //           dispatch(
+    //             handlePayersSelectedServices({
+    //               check: 'discAmt',
+    //               index,
+    //               newValue: newValue,
+    //               price: row?.price,
+    //             })
+    //           );
+    //         }}
+    //       />
+    //     </Box>
+    //   ),
+    // },
     {
       name: 'Service Duration',
       sortable: false,

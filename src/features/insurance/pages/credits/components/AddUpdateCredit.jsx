@@ -84,7 +84,7 @@ const AddUpdateCredit = () => {
         <TitleWrapper>
           <HeadTitle>
             <GoBack to="/credits" />
-            {t(id ? 'Update Credit' : 'Add Credit')}
+            {t(id ? 'update_creditors' : 'add_creditors')}
           </HeadTitle>
         </TitleWrapper>
       </Box>

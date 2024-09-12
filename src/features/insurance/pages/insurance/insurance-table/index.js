@@ -52,6 +52,7 @@ const InsuranceTable = ({ isShow }) => {
             payersFilters?.customer_id?.customer_type === 'TPA' ? payersFilters?.customer_id?.customer_type : '',
           status: payersFilters?.status || '',
           code: payersFilters?.code || '',
+          customer_type: '',
           tpa_id: payersFilters?.tpa_id?.insurance_information?.id || '',
           customer_id: payersFilters?.customer_id?.id || '',
         },

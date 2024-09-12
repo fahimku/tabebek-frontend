@@ -170,7 +170,7 @@ const CreditMain = () => {
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/insurance-dashboard" />
-          {t('Credits')}
+          {t('creditors')}
         </HeadTitle>
         <Wrapper>
           <IconButton
@@ -224,8 +224,6 @@ const CreditMain = () => {
         <DropDown ddlist={[]} ddWidth="7rem" control={menu1} setcontrol={setMenu1}>
           <MenuItem onClick={() => navigate('/insurance/policy')}>{t('Policies')}</MenuItem>
 
-          {/* <MenuItem onClick={() => setShow1(true)}>classes</MenuItem>
-        <MenuItem onClick={() => setShow1(true)}>share</MenuItem> */}
           <MenuItem onClick={() => setShow1(true)}>Import</MenuItem>
           <MenuItem onClick={() => dispatch(ExportFile('insurance'))}>Export</MenuItem>
         </DropDown>
@@ -235,18 +233,3 @@ const CreditMain = () => {
 };
 
 export default CreditMain;
-
-const corporateTypeList = [
-  {
-    id: 1,
-    title: 'Insurance',
-  },
-  {
-    id: 2,
-    title: 'TPA',
-  },
-  {
-    id: 3,
-    title: 'Creditor',
-  },
-];

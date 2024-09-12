@@ -238,15 +238,15 @@ const InnerPackageServices = ({ selectedItem }) => {
           )
         ) : (
           <TableInputWrapper isStyle={IsDisableDisc}>
-            <MuiTextField
+            {/* <MuiTextField
               inputValue={Number(
                 getFixedAmount(row?.discount_type === '%' ? row?.discount : row?.discount_amount)
               ).toString()}
               type="number"
               disabled={IsDisableDisc}
               changehandler={(newValue) => handleDiscountWithType(newValue, row, index)}
-            />
-            <Box className="discDropDown">
+            /> */}
+            {/* <Box className="discDropDown">
               <MuiSelect
                 label=""
                 name="discountType"
@@ -259,7 +259,7 @@ const InnerPackageServices = ({ selectedItem }) => {
                   </MenuItem>
                 ))}
               </MuiSelect>
-            </Box>
+            </Box> */}
           </TableInputWrapper>
         ),
       conditionalCellStyles: [
