@@ -16,34 +16,38 @@ import DropDown from 'src/components/ui/DropDown';
 import { useNavigate } from 'react-router-dom';
 import MuiModal from 'src/components/ui/MuiModal';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import { DeleteInvestigation } from 'src/features/laboratory/config/LaboratorySettingApi';
 
 export default function ActiveTable({ loading, totalRows, setPage, page, rowsPerPage, setRowsPerPage, fetchList }) {
   const { investigationList } = useSelector((state) => state.LaboratorySettingSliceSlice);
 
-  const [isConfirm, setIsConfirm] = useState(false);
-  const [deleteID, setDeleteID] = useState('');
+  
   const [clmn, setClmn] = useState(0);
   const [open, setOpen] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
 
   const dispatch = useDispatch();
 
-  useEffect(() => {
-    if (isConfirm) {
-      dispatch(deleteProduct({ id: deleteID, type: 0 })).then(({ payload: { status } }) => {
-        if (status) {
-          fetchList();
-          setIsConfirm(false);
-          setDeleteID('');
-        }
-      });
-    }
-  }, [isConfirm]);
+  
 
-  const Actions = ({ row }) => {
+  const Actions = ({ row, fetchList }) => {
     const [menu, setMenu] = useState(false);
     const [openDelete, setOpenDelete] = useState(false);
+    const [isConfirm, setIsConfirm] = useState(false);
+    const [deleteID, setDeleteID] = useState('');
     const navigate = useNavigate();
+
+    useEffect(() => {
+      if (isConfirm) {
+        dispatch(DeleteInvestigation({ id: deleteID})).then(({ payload: { status } }) => {
+          if (status) {
+            fetchList();
+            setIsConfirm(false);
+            setDeleteID('');
+          }
+        });
+      }
+    }, [isConfirm]);
 
     return (
       <div>
@@ -54,7 +58,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
             <MenuItem
               onClick={() => {
-                navigate(`/services/product-edit/${row?.id}`);
+                navigate(`/laboratory/edit-investigation/${row?.id}`);
                 setMenu(null);
               }}
             >
@@ -135,7 +139,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
           </IconButton>
         </>
       ),
-      cell: (row) => <Actions {...{ row }} />,
+      cell: (row) => <Actions {...{ row }} fetchList={fetchList} />,
       allowOverflow: true,
       button: true,
       width: '3.5rem',

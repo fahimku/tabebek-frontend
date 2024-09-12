@@ -35,14 +35,14 @@ import ActiveTable from './Components/Tables/ActiveTable';
 // import ArchivedTable from './Components/Tables/ArchivedTable';
 import { useNavigate } from 'react-router-dom';
 import OptionsDropdown from './Components/OptionsDropdown';
-import { GetInvestigationSettings } from '../config/LaboratorySettingApi';
+import { GetInvestigationSearchList, GetInvestigationSettings } from '../config/LaboratorySettingApi';
 
 const InvestigationMain = () => {
   const dispatch = useDispatch();
   const { inventoryCategories, inventoryUnitTypes } = useSelector((s) => s.InventoryProductsSlice);
   const { investigationList } = useSelector((state) => state.LaboratorySettingSliceSlice);
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(2);
   const [loading, setLoading] = useState(false);
   const [totalRows, setTotalRows] = useState(0);
   const [isShowFilter, setIsShowFilter] = useState(true);
@@ -50,9 +50,8 @@ const InvestigationMain = () => {
   const [parentCatList, setParentCatList] = useState([]);
   const [value, setValue] = useState(0);
   const [search, setSearch] = useState('');
-
-  console.log(investigationList,"investigationList");
-  
+  const [labTestListOptions, setLabTestListOptions] = useState([]);
+  const [unitTestListOptions, setUnitTestListOptions] = useState([]);  
 
   const navigate = useNavigate();
 
@@ -62,15 +61,8 @@ const InvestigationMain = () => {
 
   const formik = useFormik({
     initialValues: {
-      category_id: null,
       unit_type_id: null,
-      product_type: 'Product',
-    },
-    validationSchema: Yup.object({
-      category_id: Yup.mixed().nullable(),
-      unit_type_id: Yup.mixed().nullable(),
-      product_type: Yup.string(),
-    }),
+    }
   });
 
   useEffect(() => {
@@ -78,15 +70,27 @@ const InvestigationMain = () => {
   }, [page, rowsPerPage, formik.values, value]);
 
   useEffect(() => {
-    dispatch(categoriesList());
-    dispatch(unitTypesList());
+    dispatch(GetInvestigationSearchList("Lab Test"))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          setLabTestListOptions(data)
+        }
+      });
+      dispatch(GetInvestigationSearchList("Unit Type"))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          setUnitTestListOptions(data)
+        }
+      });
   }, []);
 
   const fetchList = (query = '') => {
     setLoading(true);
     dispatch(
       GetInvestigationSettings({
-        search: query,
+        search: query || search || "",
         start_point: page,
         limit: rowsPerPage,
         lab_test_id: formik?.values?.lab_test_id?.id || '',
@@ -101,36 +105,7 @@ const InvestigationMain = () => {
         }
       });
   };
-
-  // const fetchList = (query = '') => {
-  //   setLoading(true);
-  //   dispatch(
-  //     getInventoryProductList({
-  //       search: query,
-  //       start_point: page,
-  //       limit: rowsPerPage,
-  //       product_type: formik?.values?.product_type,
-  //       type: value === 0 ? 'Active' : 'Archived',
-  //       category_id: formik.values.category_id?.id || '',
-  //       unit_type_id: formik.values.unit_type_id?.id || '',
-  //     })
-  //   )
-  //     .unwrap()
-  //     .then(({ data }) => {
-  //       if (data?.success) {
-  //         setLoading(false);
-  //         setTotalRows(data?.total_rows);
-  //       }
-  //     });
-  //   dispatch(getInventoryParentCategories())
-  //     .unwrap()
-  //     .then(({ data: { data, success } }) => {
-  //       if (success) {
-  //         setParentCatList(data);
-  //       }
-  //     });
-  // };
-
+  
   return (
     <>
       <TitleWrapper>
@@ -151,7 +126,7 @@ const InvestigationMain = () => {
             >
               New
             </Button>
-            <OptionsDropdown
+            {/* <OptionsDropdown
               args={{
                 search,
                 product_type: formik?.values?.product_type,
@@ -159,17 +134,11 @@ const InvestigationMain = () => {
                 category_id: formik.values.category_id?.id || '',
                 unit_type_id: formik.values.unit_type_id?.id || '',
               }}
-            />
+            /> */}
           </Box>
         </Wrapper>
       </TitleWrapper>
 
-      {/* <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-        <Tabs value={value} onChange={handleChange}>
-          <Tab label="Active" />
-          <Tab label="Archived" />
-        </Tabs>
-      </Box> */}
       <Box sx={boxWrapper}>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'flex-end' }}>
           <Box>
@@ -206,32 +175,34 @@ const InvestigationMain = () => {
                   setSearch(q);
                 }}
                 clearQuery={clearedQuery}
-                label="Search Products"
+                label="Search Investigation"
                 sx={{ width: { xs: '100%' } }}
+                placeholder="Search Investigation"
+                
               />
             </Grid>
             <Grid item xs={12} sm={8}>
               <Grid container spacing={2}>
                 <Grid item spacing={2} sm={4} xs={12}>
                   <Autocomplete
-                    id="category_id"
-                    name="category_id"
-                    options={inventoryCategories}
+                    id="lab_test_id"
+                    name="lab_test_id"
+                    options={labTestListOptions?.data || []}
                     getOptionLabel={(option) =>
-                      `${option.code} - ${i18n.dir() === 'ltr' ? option.name : option.other_name}`
+                      `${option.code} - ${i18n.dir() === 'ltr' ? option.title : option.lab_test_arabic}`
                     }
-                    onChange={(event, newValue) => formik.setFieldValue('category_id', newValue)}
-                    value={formik.values.category_id}
+                    onChange={(event, newValue) => formik.setFieldValue('lab_test_id', newValue)}
+                    value={formik.values.lab_test_id}
                     size="small"
                     renderInput={(params) => (
                       <TextField
-                        placeholder="chose"
+                        placeholder="Select Lab Test"
                         size="small"
                         {...params}
                         InputLabelProps={{ shrink: true }}
                         fullWidth
-                        label="Product Category"
-                        error={formik.touched.category_id && Boolean(formik.errors.category_id)}
+                        label="Lab Test"
+                        error={formik.touched.lab_test_id && Boolean(formik.errors.lab_test_id)}
                       />
                     )}
                   />
@@ -240,8 +211,8 @@ const InvestigationMain = () => {
                   <Autocomplete
                     id="unit_type_id"
                     name="unit_type_id"
-                    options={inventoryUnitTypes}
-                    getOptionLabel={(option) => `${i18n.dir() === 'ltr' ? option.unit_type : option.unit_type_arabic}`}
+                    options={unitTestListOptions?.data || []}
+                    getOptionLabel={(option) => `${i18n.dir() === 'ltr' ? option.title : option.unit_type_arabic}`}
                     onChange={(event, newValue) => {
                       formik.setFieldValue('unit_type_id', newValue);
                     }}
@@ -249,7 +220,7 @@ const InvestigationMain = () => {
                     size="small"
                     renderInput={(params) => (
                       <TextField
-                        placeholder="chose"
+                        placeholder="Select Unit Type"
                         size="small"
                         {...params}
                         InputLabelProps={{ shrink: true }}
@@ -259,26 +230,6 @@ const InvestigationMain = () => {
                       />
                     )}
                   />
-                </Grid>
-                <Grid item spacing={2} sm={4} xs={12}>
-                  <FormControl fullWidth variant="outlined" sx={{ mb: 2 }}>
-                    <InputLabel htmlFor="product_type">Product Type</InputLabel>
-                    <Select
-                      id="product_type"
-                      name="product_type"
-                      label="Product Type"
-                      size="small"
-                      InputLabelProps={{ shrink: true }}
-                      value={formik.values.product_type}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={formik.touched.product_type && Boolean(formik.errors.product_type)}
-                    >
-                      <MenuItem value="Product">Product</MenuItem>
-                      <MenuItem value="Consumable">Consumable</MenuItem>
-                      <MenuItem value="Finish Product">Finish Product</MenuItem>
-                    </Select>
-                  </FormControl>
                 </Grid>
               </Grid>
             </Grid>

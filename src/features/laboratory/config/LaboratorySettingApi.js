@@ -162,3 +162,43 @@ export const GetInvestigationSearchList = createAsyncThunk('laboratorySetting/Ge
       .then((response) => response)
       .catch((error) => error.response)
 );
+
+export const AddInvestigation = createAsyncThunk('laboratorySetting/AddInvestigation',async (body) =>
+    await apiInstance
+      .post(`add-lab-investigation`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const UpdateInvestigation = createAsyncThunk('laboratorySetting/UpdateInvestigation', async (body) =>
+  await apiInstance
+      .post(`update-lab-investigation/${body.id}`, body.data)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const DeleteInvestigation = createAsyncThunk('laboratorySetting/DeleteInvestigation', async (data) => {  
+  let result = await apiInstance
+    .get(`delete-lab-investigation/${data.id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ViewInvestigation = createAsyncThunk('laboratorySetting/ViewInvestigation', async (id) => {
+  let result = await apiInstance
+    .get(`view-lab-investigation/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

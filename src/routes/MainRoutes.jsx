@@ -1050,7 +1050,7 @@ const MainRoutes = () => {
           <Route path="/laboratory/specimen-storage" element={<SpecimenStorageMain />} />
           <Route path="/laboratory/investigation" element={<InvestigationMain />} />
           <Route path="/laboratory/investigation/add" element={<AddEditInvestigation />} />
-          <Route path="laboratory/investigation/:id" element={<AddEditInvestigation />} />
+          <Route path="/laboratory/edit-investigation/:id" element={<AddEditInvestigation />} />
 
           {/* laboratory module routes ends over here */}
         </Route>

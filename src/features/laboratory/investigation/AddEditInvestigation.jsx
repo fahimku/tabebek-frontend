@@ -46,10 +46,13 @@ import DragableTable from './Components/DragableTable';
 // import SellAndBuyProductComponent from './Components/SellAndBuyProductComponent';
 import { randomFixedInteger } from 'src/constants/helper';
 import i18n from 'src/i18n/i18n';
-import { GetInvestigationSearchList } from '../config/LaboratorySettingApi';
+import { AddInvestigation, GetInvestigationSearchList, UpdateInvestigation, ViewInvestigation } from '../config/LaboratorySettingApi';
+import { accountTableStyle } from 'src/features/accounts/styles';
 
 const AddEditInvestigation = ({ show, mode }) => {
-  const { id: productID } = useParams();
+  const { id: investigationID } = useParams();
+  console.log(investigationID,"investigationID");
+  
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const [parentCatList, setParentCatList] = useState([]);
@@ -59,13 +62,15 @@ const AddEditInvestigation = ({ show, mode }) => {
   const [unitTestListOptions, setUnitTestListOptions] = useState([]);
 
 
-  const {
-    editSingleCategory: singleCategory,
-  } = useSelector((s) => s.InventoryProductsSlice);
+  // const {
+  //   editSingleCategory: singleCategory,
+  // } = useSelector((s) => s.InventoryProductsSlice);
 
-  const { investigationSearchList } = useSelector((state) => state.LaboratorySettingSliceSlice);
+  const { 
+    investigationSearchList,
+    investigationSingleObj : singleInvestigation
+  } = useSelector((state) => state.LaboratorySettingSliceSlice);
 
-  console.log(investigationSearchList,"investigationSearchList");
   
   const navigate = useNavigate();
 
@@ -106,122 +111,76 @@ const AddEditInvestigation = ({ show, mode }) => {
             const { age_start_range } = this.parent;
             return value > age_start_range;
           }),
-        value_start_range: Yup.number().min(0).max(200).required('Value start is required'),
+        value_start_range: Yup.number().min(0).max(100).required('Value start is required'),
         value_end_range: Yup.number()
           .min(0)
-          .max(200)
+          .max(100)
           .required('Value end is required')
           .test('value-end-greater', 'Value end must be greater than start', function (value) {
             const { value_start_range } = this.parent;
             return value > value_start_range;
           }),
       })
-    ).required('At least one variation is required'),
+    ),
   });
   const formik = useFormik({
     initialValues,
     validationSchema,
     onSubmit: async (values) => {
+      console.log(values,"values");
+      
       if (formikTable.isValid) {
-        const convertFilesToBase64 = async (filesWithUrl) => {
-          try {
-            const base64Promises = filesWithUrl.map(async (fileObject) => {
-              const base64String = await new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.onloadend = () => resolve(reader.result.split(',')[1]);
-                reader.readAsDataURL(fileObject.file);
-              });
-              return base64String;
-            });
-
-            return await Promise.all(base64Promises);
-
-            // If you need to do something with the base64Strings array, you can do it here
-          } catch (error) {
-            console.error('Error converting files to base64:', error);
-          }
-        };
-
-        let barcodeBase64 = '';
-        let svg = document.getElementById('barcodeId')?.children[0].outerHTML;
-        convertSvgToBase64(svg, (base64String) => {
-          console.log('heolo', base64String);
-        });
-
+      
         const obj = {
-          barcode: barCodeValue,
-          product_sku: values?.product_sku,
-          product_name: values?.product_name,
-          other_name: values?.product_other_name,
-          generic_name: values?.generic_name,
-          sfda_code: values?.sfda_code,
-          category_id: values?.product_category?.id,
+          title: values?.title,
+          sub_title: values?.sub_title,
+          lab_test_id: values?.lab_test?.id,
           unit_type_id: values?.unit_type?.id,
-          valuation_method: values?.valuation_method,
-          tax_id: values?.tax?.id,
-          mininum_item_level: values?.mininum_item_level,
-          mininum_order_level: values?.mininum_order_level,
-          inventory_item: values?.inventory_item,
-          selling_product: values?.is_selling_product,
-          selling_price: values?.selling_price,
-          seles_account: values?.selling_account?.value || '',
-          purchase_account: values?.inventory_item
-            ? !values?.buying_account
-              ? ''
-              : values?.buying_account?.value?.value
-            : '',
-          // cogs_account: !values.inventory_item ? values?.cogs_account.value?.value : '',
-          cogs_account: '',
-          buying_product: values?.is_buying_product,
-          buying_price: values?.buying_price,
-          buying_include_vat: values?.buying_price_include_VAT,
-          selling_include_vat: values?.selling_price_include_VAT,
-          product_type: values?.product_type, //'Product', 'Consumable', 'Finish Product'
-          description: values?.description,
-          pos_product: values?.POS_product,
-          status: productID ? 'Draft' : 'Draft',
-          // product_image: await convertFilesToBase64(values.product_logos),
-          product_image: '',
-          barcode_image: barcodeBase64,
-          product_variation: formikTable.values.rows.map(
-            ({
-              unit_purchase_price,
-              number,
-              unit_selling_price,
-              of_unit,
-              unit_of,
-              barcode,
-              purchase_price_includes_vat,
-              selling_price_includes_vat,
-              id,
-            }) => {
-              return {
-                id: id || '',
-                unit_of_id: of_unit?.id || '',
-                number,
-                of_unit_id: values?.unit_type?.id,
-                unit_purchase_price,
-                purchase_price_include_vat: purchase_price_includes_vat,
-                unit_selling_price,
-                selling_price_include_vat: selling_price_includes_vat,
-                barcode,
-              };
-            }
-          ),
-          product_recipe: [],
+          price: values.price,
+          status: values?.status,
+          variation: values?.variation,
+
+        
+          // product_variation: formikTable.values.rows.map(
+          //   ({
+          //     unit_purchase_price,
+          //     number,
+          //     unit_selling_price,
+          //     of_unit,
+          //     unit_of,
+          //     barcode,
+          //     purchase_price_includes_vat,
+          //     selling_price_includes_vat,
+          //     id,
+          //   }) => {
+          //     return {
+          //       id: id || '',
+          //       unit_of_id: of_unit?.id || '',
+          //       number,
+          //       of_unit_id: values?.unit_type?.id,
+          //       unit_purchase_price,
+          //       purchase_price_include_vat: purchase_price_includes_vat,
+          //       unit_selling_price,
+          //       selling_price_include_vat: selling_price_includes_vat,
+          //       barcode,
+          //     };
+          //   }
+          // ),
+          
         };
-        // dispatch(!productID ? addProduct(obj) : updateInventoryCategory({ id: singleCategory?.id, ...values }))
-        //   .unwrap()
-        //   .then(({ data: { success } }) => {
-        //     if (success) {
-        //       if (isRedirect) {
-        //         return navigate('/services/products');
-        //       }
-        //       formik.resetForm();
-        //       formikTable.resetForm();
-        //       setBarCodeValue(randomFixedInteger(16));
-        //     }
-        //   });
+        console.log(obj,"obj");
+        
+        dispatch(!investigationID ? AddInvestigation(obj) : UpdateInvestigation({ id: singleInvestigation?.id, data: obj }))
+          .unwrap()
+          .then(({ data: { success } }) => {
+            if (success) {
+              // if (isRedirect) {
+                return navigate('/laboratory/investigation');
+              // }
+              formik.resetForm();
+              formikTable.resetForm();
+            }
+          });
       }
     },
   });
@@ -272,27 +231,27 @@ const AddEditInvestigation = ({ show, mode }) => {
   });
  
 
-  useEffect(() => {
-    if (mode === 'Add') {
-      dispatch(inventoryGenerateCode())
-        .unwrap()
-        .then(({ data }) => {
-          if (data.success) {
-            formik.setFieldValue('code', data.data.code || '0');
-          }
-        });
-    }
+  // useEffect(() => {
+  //   if (mode === 'Add') {
+  //     dispatch(inventoryGenerateCode())
+  //       .unwrap()
+  //       .then(({ data }) => {
+  //         if (data.success) {
+  //           formik.setFieldValue('code', data.data.code || '0');
+  //         }
+  //       });
+  //   }
 
-    if (show) {
-      dispatch(getInventoryParentCategories())
-        .unwrap()
-        .then(({ data: { data, success } }) => {
-          if (success) {
-            setParentCatList(data);
-          }
-        });
-    }
-  }, [show]);
+  //   if (show) {
+  //     dispatch(getInventoryParentCategories())
+  //       .unwrap()
+  //       .then(({ data: { data, success } }) => {
+  //         if (success) {
+  //           setParentCatList(data);
+  //         }
+  //       });
+  //   }
+  // }, [show]);
 
   useEffect(() => {
     dispatch(GetInvestigationSearchList("Lab Test"))
@@ -309,48 +268,75 @@ const AddEditInvestigation = ({ show, mode }) => {
           setUnitTestListOptions(data)
         }
       });
+      if (investigationID) {
+        dispatch(ViewInvestigation(investigationID));
+      }
   }, []);
 
   useEffect(() => {
-    if (productID) {
-      formik.setFieldValue('parent_id', singleCategory?.parent_category_information || null);
-      formik.setFieldValue('code', singleCategory?.code || '0');
-      formik.setFieldValue('name', singleCategory?.name || '');
-      formik.setFieldValue('other_name', singleCategory?.other_name || '');
-      formik.setFieldValue('description', singleCategory?.description || '');
-      formik.setFieldValue('other_description', singleCategory?.other_description || '');
+    if (investigationID) {        
+      formik.setFieldValue('title', singleInvestigation?.title || '');
+      formik.setFieldValue('sub_title', singleInvestigation?.sub_title || '');
+      formik.setFieldValue('unit_type', singleInvestigation?.unit_type_information || null);
+      formik.setFieldValue('lab_test', singleInvestigation?.lab_test_information || null);
+      formik.setFieldValue('price', singleInvestigation?.price || '');
+      formik.setFieldValue('status', singleInvestigation?.status);
+      formik.setFieldValue('variation', singleInvestigation?.variation || [
+        {
+          gender: '',
+          age_start_range: 0,
+          age_end_range: 100,
+          value_start_range: 0,
+          value_end_range: 100
+        }
+      ]);
     }
-  }, [singleCategory]);
+  }, [singleInvestigation]);
 
   console.log(formik,"formik");
 
-
-  function convertSvgToBase64(svgString, callback) {
-    // Create a Blob from the SVG string
-    const blob = new Blob([svgString], { type: 'image/svg+xml' });
-
-    // Read the Blob as Data URL
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      if (typeof callback === 'function') {
-        callback(reader.result);
+  const handleAddRow = () => {
+    formik.validateForm().then((errors) => {
+      if (!errors.variation || Object.keys(errors?.variation)?.length === 0) {
+        // Add new row only if there are no validation errors
+        formik.setFieldValue('variation', [
+          ...formik.values.variation,
+          {
+            gender: '',
+            age_start_range: 0,
+            age_end_range: 100,
+            value_start_range: 0,
+            value_end_range: 100,
+          },
+        ]);
+      } else {
+        // Touch all fields if validation fails before adding row
+        formik.setTouched({
+          ...formik.touched,
+          variation: formik.values?.variation?.map((_, index) => ({
+            gender: true,
+            age_start_range: true,
+            age_end_range: true,
+            value_start_range: true,
+            value_end_range: true,
+          })),
+        });
       }
-    };
-    reader.readAsDataURL(blob);
-  }
+    });
+  };
 
   return (
     <>
       <Box sx={boxWrapper}>
       <FormikProvider value={formik}>
-        <form onSubmit={formik.handleSubmit}>
+        <form onSubmit={formik?.handleSubmit}>
           <Grid container spacing={2}>
             <Grid item md={12} xs={12} spacing={2}>
               <Grid item xs={12} pb={2}>
                 <TitleWrapper>
                   <HeadTitle>
                     <GoBack to="/laboratory/investigation" />
-                    {productID ? 'update investigation' : 'add investigation'}
+                    {investigationID ? 'update investigation' : 'add investigation'}
                   </HeadTitle>
                 </TitleWrapper>
               </Grid>
@@ -363,9 +349,9 @@ const AddEditInvestigation = ({ show, mode }) => {
                     id="title"
                     name="title"
                     label="Name"
-                    value={formik.values.title}
-                    onChange={formik.handleChange}
-                    error={formik.touched.title && Boolean(formik.errors.title)}
+                    value={formik?.values?.title}
+                    onChange={formik?.handleChange}
+                    error={formik?.touched?.title && Boolean(formik?.errors?.title)}
                   />
                 </Grid>
                 <Grid item xs={12} md={6}>
@@ -376,9 +362,9 @@ const AddEditInvestigation = ({ show, mode }) => {
                     id="sub_title"
                     name="sub_title"
                     label="Other Name"
-                    value={formik.values.product_other_name}
-                    onChange={formik.handleChange}
-                    error={formik.touched.product_other_name && Boolean(formik.errors.product_other_name)}
+                    value={formik?.values?.sub_title}
+                    onChange={formik?.handleChange}
+                    error={formik?.touched?.sub_title && Boolean(formik?.errors?.sub_title)}
                   />
                 </Grid>
                 
@@ -386,22 +372,12 @@ const AddEditInvestigation = ({ show, mode }) => {
                   <Autocomplete
                     id="lab_test"
                     name="lab_test"
-                    options={labTestListOptions?.data}
-                    getOptionLabel={(option) => `${i18n.dir() === 'ltr' ? option.title : option.lab_test_arabic}`}
+                    options={labTestListOptions?.data || []}
+                    getOptionLabel={(option) => `${i18n.dir() === 'ltr' ? option?.title : option?.lab_test_arabic}`}
                     onChange={(event, newValue) => {
                       formik.setFieldValue('lab_test', newValue);
-                      // formikTable.setFieldValue(
-                      //   'rows',
-                      //   formikTable.values.rows &&
-                      //     formikTable.values.rows?.length > 0 &&
-                      //     formikTable.values.rows.map((row) => {
-                      //       row.of_unit = newValue;
-                      //       row.unit_of = null;
-                      //       return row;
-                      //     })
-                      // );
                     }}
-                    value={formik.values.lab_test}
+                    value={formik?.values?.lab_test}
                     size="small"
                     renderInput={(params) => (
                       <TextField
@@ -411,7 +387,7 @@ const AddEditInvestigation = ({ show, mode }) => {
                         InputLabelProps={{ shrink: true }}
                         fullWidth
                         label="Lab Test"
-                        error={formik.touched.lab_test && Boolean(formik.errors.lab_test)}
+                        error={formik?.touched?.lab_test && Boolean(formik?.errors?.lab_test)}
                       />
                     )}
                   />
@@ -420,22 +396,12 @@ const AddEditInvestigation = ({ show, mode }) => {
                   <Autocomplete
                     id="unit_type"
                     name="unit_type"
-                    options={unitTestListOptions?.data}
-                    getOptionLabel={(option) => `${i18n.dir() === 'ltr' ? option.title : option.unit_type_arabic}`}
+                    options={unitTestListOptions?.data || []}
+                    getOptionLabel={(option) => `${i18n.dir() === 'ltr' ? option?.title : option?.unit_type_arabic}`}
                     onChange={(event, newValue) => {
                       formik.setFieldValue('unit_type', newValue);
-                      // formikTable.setFieldValue(
-                      //   'rows',
-                      //   formikTable.values.rows &&
-                      //     formikTable.values.rows?.length > 0 &&
-                      //     formikTable.values.rows.map((row) => {
-                      //       row.of_unit = newValue;
-                      //       row.unit_of = null;
-                      //       return row;
-                      //     })
-                      // );
                     }}
-                    value={formik.values.unit_type}
+                    value={formik?.values?.unit_type}
                     size="small"
                     renderInput={(params) => (
                       <TextField
@@ -445,7 +411,7 @@ const AddEditInvestigation = ({ show, mode }) => {
                         InputLabelProps={{ shrink: true }}
                         fullWidth
                         label="Unit Type"
-                        error={formik.touched.unit_type && Boolean(formik.errors.unit_type)}
+                        error={formik?.touched?.unit_type && Boolean(formik?.errors?.unit_type)}
                       />
                     )}
                   />
@@ -459,12 +425,12 @@ const AddEditInvestigation = ({ show, mode }) => {
                     name="price"
                     label="Price"
                     // value={formik.values?.price?.replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',')}
-                    value={formik.values?.price}
+                    value={formik?.values?.price}
                     onChange={(e) => {
                       e.target.value = e.target.value.replace(/[^0-9.]/g, '');
                       formik.setFieldValue(`price`, e.target.value);
                     }}
-                    error={formik.touched.price && Boolean(formik.errors.price)}
+                    error={formik?.touched.price && Boolean(formik?.errors.price)}
                   />
                 </Grid>
                 <Grid item xs={12} md={6}>
@@ -474,7 +440,7 @@ const AddEditInvestigation = ({ show, mode }) => {
                     options={[true, false]}          
                     getOptionLabel={(option) => option ? "Active" : "In-Active"}
                     onChange={(event, newValue) => formik.setFieldValue('status', newValue)}
-                    value={formik.values.status}
+                    value={formik?.values?.status}
                     size="small"
                     renderInput={(params) => (
                       <TextField
@@ -484,7 +450,7 @@ const AddEditInvestigation = ({ show, mode }) => {
                         InputLabelProps={{ shrink: true }}
                         fullWidth
                         label="Status"
-                        error={formik.touched.status && Boolean(formik.errors.status)}
+                        error={formik?.touched?.status && Boolean(formik.errors.status)}
                       />
                     )}
                   />
@@ -494,122 +460,209 @@ const AddEditInvestigation = ({ show, mode }) => {
             </Grid>
 
             <Grid item xs={12} md={12}>
-              <FieldArray name="variation">
-              {({ push, remove }) => (
-                <TableContainer component={Paper} sx={{ maxHeight: 440, py: 1 }} size="small">
-                  <Table>
+          <FieldArray name="variation">
+            {({ remove }) => (
+              <TableContainer component={Paper} sx={accountTableStyle}>
+                <Table stickyHeader>
                   <TableHead>
-                  <TableRow>
-                  <TableCell>No</TableCell>
-                  <TableCell style={{ width: '31.25rem', padding: '0' }}>Gender</TableCell>
-                  <TableCell style={{ width: '6.25rem', padding: '0' }}>Age</TableCell>
-                  <TableCell style={{ width: '6.25rem', padding: '0' }}>Value</TableCell>
-                </TableRow>
-              </TableHead>
-                    <TableBody>
-                      {formik.values.variation.map((_, index) => (
-                        <TableRow key={index}>
-                          <TableCell>
-                            <Select
-                              fullWidth
-                              value={formik.values.variation[index].gender}
-                              onChange={formik.handleChange}
+                    <TableRow>
+                      <TableCell style={{ width: '1rem' }}>No</TableCell>
+                      <TableCell>Gender</TableCell>
+                      <TableCell>Age</TableCell>
+                      <TableCell>Value</TableCell>
+                      <TableCell>Actions</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {formik.values?.variation?.map((_, index) => (
+                      <TableRow key={index}>
+                        <TableCell
+                          style={{
+                            width: '1rem',
+                            borderRight: '0px',
+                            border: '0.0625rem solid rgb(231, 231, 231)',
+                            padding: '6 10px',
+                          }}
+                          align="center"
+                        >
+                          {index + 1}
+                        </TableCell>
+                        <TableCell
+                          style={{
+                            borderRight: '0px',
+                            border: '0.0625rem solid rgb(231, 231, 231)',
+                            padding: '6 10px',
+                          }}
+                          align="center"
+                        >
+                          <Autocomplete
+                              id="lab_test"
                               name={`variation[${index}].gender`}
-                            >
-                              <MenuItem value="Male">Male</MenuItem>
-                              <MenuItem value="Female">Female</MenuItem>
-                              <MenuItem value="Other">Other</MenuItem>
-                            </Select>
-                          </TableCell>
-                          <TableCell>
-                            <Slider
-                              value={[formik.values.variation[index].age_start_range, formik.values.variation[index].age_end_range]}
-                              onChange={(e, newValue) =>
-                                formik.setFieldValue(`variation[${index}].age_start_range`, newValue[0]) &&
-                                formik.setFieldValue(`variation[${index}].age_end_range`, newValue[1])
+                              options={["Male", "Female", "Other"]}
+                              getOptionLabel={(option) => option}
+                              value={formik.values.variation[index].gender}
+                              onChange={(e,newValue) => {
+                                formik.setFieldValue(`variation[${index}].gender`, newValue);
+                                formik.handleChange(e);
+                                formik.setFieldTouched(`variation[${index}].gender`, true);
+                              }}
+                              size="small"
+                              renderInput={(params) => (
+                                <TextField
+                                  placeholder="Select Gender"
+                                  size="small"
+                                  {...params}
+                                  InputLabelProps={{ shrink: true }}
+                                  fullWidth
+                                  label="Gender"
+                                  error={formik.touched.variation?.[index]?.gender && Boolean(formik.errors.variation?.[index]?.gender)}
+                                />
+                              )}
+                            />
+                          {/* {formik.touched.variation?.[index]?.gender &&
+                            formik.errors.variation?.[index]?.gender && (
+                              <div style={{ color: 'red', display: 'inline-block' }}>
+                                {formik.errors.variation?.[index]?.gender}
+                              </div>
+                            )} */}
+                        </TableCell>
+                        <TableCell
+                          style={{
+                            borderRight: '0px',
+                            border: '0.0625rem solid rgb(231, 231, 231)',
+                            padding: '6 10px',
+                          }}
+                          align="center"
+                        >
+                          <Slider
+                            disableSwap
+                            style={{
+                              zIndex:'9999',
+                              width: '90%',
+                            }}
+                            size="small"
+                            value={[
+                              Math.min(formik.values.variation[index].age_start_range, formik.values.variation[index].age_end_range),
+                              Math.max(formik.values.variation[index].age_start_range, formik.values.variation[index].age_end_range)
+                            ]}
+                            step={5}
+                            min={0}
+                            max={100}
+                            onChange={(e, newValue) => {
+                              const [start, end] = newValue;
+                              if (start <= end) {
+                                formik.setFieldValue(
+                                  `variation[${index}].age_start_range`,
+                                  start
+                                );
+                                formik.setFieldValue(
+                                  `variation[${index}].age_end_range`,
+                                  end
+                                );
                               }
-                              valueLabelDisplay="auto"
-                              min={0}
-                              max={100}
-                            />
-                            <TextField
-                              label="Age Range"
-                              fullWidth
-                              value={`${formik.values.variation[index].age_start_range} - ${formik.values.variation[index].age_end_range}`}
-                              disabled
-                            />
-                          </TableCell>
-                          <TableCell>
-                            <Slider
-                              value={[formik.values.variation[index].value_start_range, formik.values.variation[index].value_end_range]}
-                              onChange={(e, newValue) =>
-                                formik.setFieldValue(`variation[${index}].value_start_range`, newValue[0]) &&
-                                formik.setFieldValue(`variation[${index}].value_end_range`, newValue[1])
+                            }}
+                            valueLabelDisplay="auto"
+                            getOptionLabel={(option) => `${i18n.dir() === 'ltr' ? option?.title : option?.lab_test_arabic}`}
+                          />
+                          <TextField
+                            size="small"
+                            label="Age Range"
+                            fullWidth
+                            value={`${formik.values.variation[index].age_start_range} - ${formik.values.variation[index].age_end_range}`}
+                            disabled
+                          />
+                        </TableCell>
+                        <TableCell
+                          style={{
+                            borderRight: '0px',
+                            border: '0.0625rem solid rgb(231, 231, 231)',
+                            padding: '6 10px',
+                          }}
+                          align="center"
+                        >
+                          <Slider
+                            disableSwap
+                            style={{
+                              zIndex:'9999',
+                              width: '90%',
+                            }}
+                            size="small"
+                            value={[
+                              Math.min(formik.values.variation[index].value_start_range, formik.values.variation[index].value_end_range),
+                              Math.max(formik.values.variation[index].value_start_range, formik.values.variation[index].value_end_range)
+                            ]}
+                            step={5}
+                            min={0}
+                            max={100}
+                            onChange={(e, newValue) => {
+                              const [start, end] = newValue;
+                              if (start <= end) {
+                                formik.setFieldValue(
+                                  `variation[${index}].value_start_range`,
+                                  start
+                                );
+                                formik.setFieldValue(
+                                  `variation[${index}].value_end_range`,
+                                  end
+                                );
                               }
-                              valueLabelDisplay="auto"
-                              min={0}
-                              max={200}
-                            />
-                            <TextField
-                              label="Value Range"
-                              fullWidth
-                              value={`${formik.values.variation[index].value_start_range} - ${formik.values.variation[index].value_end_range}`}
-                              disabled
-                            />
-                          </TableCell>
-                          <TableCell>
-                            <Button
-                              variant="outlined"
-                              color="secondary"
-                              onClick={() => remove(index)}
-                              disabled={formik.values.variation.length === 1} // Disable remove button if there's only one row
-                            >
-                              Remove
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
+                            }}
+                            valueLabelDisplay="auto"
+                          />
+                          <TextField
+                            size="small"
+                            label="Value Range"
+                            fullWidth
+                            value={`${formik.values.variation[index].value_start_range} - ${formik.values.variation[index].value_end_range}`}
+                            disabled
+                          />
+                        </TableCell>
+                        <TableCell
+                          style={{
+                            border: '0.0625rem solid rgb(231, 231, 231)',
+                            padding: '6 10px',
+                          }}
+                          align="center"
+                        >
+                          <IconButton 
+                            onClick={() => remove(index)}
+                            disabled={formik.values?.variation?.length === 1}
+                          >
+                            <DeleteIcon fontSize="small" />
+                          </IconButton>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
 
-                  <Grid item xs={12} mt={2}>
-                    <Button
-                      variant="contained"
-                      onClick={() =>
-                        push({
-                          gender: '',
-                          age_start_range: 0,
-                          age_end_range: 100,
-                          value_start_range: 0,
-                          value_end_range: 100,
-                        })
-                      }
-                    >
-                      Add More
-                    </Button>
-                  </Grid>
-                </TableContainer>
-              )}
-            </FieldArray>
+                <Grid
+                  item
+                  xs={12}
+                  mt={2}
+                  sx={{ display: 'flex', justifyContent: 'flex-start' }}
+                >
+                  <Button variant="contained" onClick={handleAddRow}>
+                    + Add Row
+                  </Button>
+                </Grid>
+              </TableContainer>
+            )}
+          </FieldArray>
             </Grid>
 
-          <Grid item xs={12}>
-            <Button type="submit" variant="contained" color="primary">
-              Submit
-            </Button>
-          </Grid>
             <Grid item xs={12} pt={2} display={'flex'} justifyContent={'end'}>
               <Button
                 sx={{ textTransform: 'none' }}
                 variant="outlined"
                 color="primary"
                 onClick={() => {
-                  navigate('/services/products');
+                  navigate('/laboratory/investigation');
                 }}
               >
                 Cancel
               </Button>
-              <Button
+              {/* <Button
                 sx={{ textTransform: 'none', ml: 1 }}
                 type="submit"
                 variant="contained"
@@ -619,25 +672,25 @@ const AddEditInvestigation = ({ show, mode }) => {
                   formikTable.handleSubmit();
                 }}
               >
-                {productID ? 'Save' : 'Save And Close'}
-              </Button>
-              {!productID && (
+                {investigationID ? 'Save' : 'Save And Close'}
+              </Button> */}
+              {/* {!investigationID && ( */}
                 <Button
                   sx={{ textTransform: 'none', ml: 1 }}
                   type="submit"
                   variant="contained"
                   color="primary"
                   onClick={() => {
-                    formikTable.handleSubmit();
+                    formikTable?.handleSubmit();
                   }}
                 >
-                  Save
+                  {!investigationID ? "Save" : "Update"}
                 </Button>
-              )}  
+              {/* )}   */}
             </Grid>
           </Grid>
         </form>
-        </FormikProvider>
+      </FormikProvider>
       </Box>
     </>
   );
