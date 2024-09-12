@@ -1,0 +1,76 @@
+import { createSlice } from '@reduxjs/toolkit';
+import { toast } from 'react-toastify';
+
+const InventoryProductsSlice = createSlice({
+  name: 'InventoryProducts',
+  initialState: {
+    inventoryCategories: [],
+    inventoryUnitTypes: [],
+    inventoryProducts: [],
+    inventoryBusinessUnitTax: [],
+    recipeProductList: [],
+    accountsList: [],
+    singleProduct: null,
+  },
+  reducers: {
+    clearRecipeProductList: (state) => {
+      state.recipeProductList = [];
+    },
+  },
+  extraReducers: {
+    ['inventory/productAccounts/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.accountsList = data?.data;
+      }
+    },
+    ['inventory/addProduct/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['inventory/deleteProduct/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['inventory/productList/fulfilled']: (state, action) => {
+      if (action.payload.status === 200) {
+        state.inventoryProducts = action.payload.data.data;
+      }
+    },
+    ['inventory/categoriesList/fulfilled']: (state, action) => {
+      if (action.payload.status === 200) {
+        state.inventoryCategories = action.payload.data.data;
+      }
+    },
+    ['inventory/unitTypesList/fulfilled']: (state, action) => {
+      if (action.payload.status === 200) {
+        state.inventoryUnitTypes = action.payload.data.data;
+      }
+    },
+    ['inventory/businessUnitTax/fulfilled']: (state, action) => {
+      if (action.payload.status === 200) {
+        state.inventoryBusinessUnitTax = action.payload.data.data;
+      }
+    },
+    ['inventory/category/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.inventoryCategories = data?.data;
+      }
+    },
+    ['inventory/viewProduct/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.singleProduct = data?.data;
+      }
+    },
+    ['inventory/recipeProductList/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.recipeProductList = data?.data;
+      }
+    },
+  },
+});
+
+export const { clearRecipeProductList } = InventoryProductsSlice.actions;
+
+export default InventoryProductsSlice.reducer;

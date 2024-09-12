@@ -65,6 +65,9 @@ const LaboratorySettingSlice = createSlice({
       status: '',
       company_type: '',
     },
+    investigationList: [],
+    investigationSearchList: [],
+    investigationSingleObj: null,
   },
   reducers: {
     handleSpecimenStorageFilters: (state, action) => {
@@ -172,15 +175,7 @@ const LaboratorySettingSlice = createSlice({
         toast.success(data.message);
       }
     },
-    ['laboratorySetting/ViewLabSettings/fulfilled']: (
-      state,
-      {
-        payload: {
-          data: { data },
-          status,
-        },
-      }
-    ) => {
+    ['laboratorySetting/ViewLabSettings/fulfilled']: (state,{payload: {data: { data },status,}}) => {
       if (status === 200) {
         state.singleLabTestObj = data;
       }
@@ -188,6 +183,36 @@ const LaboratorySettingSlice = createSlice({
     ['laboratorySetting/UpdateLabSettings/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
+      }
+    },
+    ['laboratorySetting/GetInvestigationList/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.investigationList = data;
+      }
+    },
+    ['laboratorySetting/GetInvestigationSearchList/fulfilled']: (state,{ payload: { data, status } }) => {
+      if (status === 200) {
+        state.investigationSearchList = data;
+      }
+    },
+    ['laboratorySetting/AddInvestigation/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['laboratorySetting/UpdateInvestigation/fulfilled']: (state, { payload: { data, status } }) => {
+      if (data.success) {
+        toast.success(data?.message);
+      }
+    },
+    ['laboratorySetting/DeleteInvestigation/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['laboratorySetting/ViewInvestigation/fulfilled']: (state,{payload: {data: { data },status,}}) => {
+      if (status === 200) {
+        state.investigationSingleObj = data;
       }
     },
   },

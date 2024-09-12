@@ -350,6 +350,8 @@ import SpecimenStorageMain from 'src/features/laboratory/specimen-storage';
 import AddUpdateReferral from 'src/features/schedules/pages/appointments/components/utils/appt-referrals/AddUpdateReferral';
 import AddUpdateTreatmentFormMain from 'src/features/forms/pages/treatment-notes-templates/add-update-treatment-template';
 import PackageRpt from 'src/features/reports/components/package-report/Package-summary/PackageRpt';
+import InvestigationMain from 'src/features/laboratory/investigation';
+import AddEditInvestigation from 'src/features/laboratory/investigation/AddEditInvestigation';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -1046,6 +1048,10 @@ const MainRoutes = () => {
           <Route path="/laboratory/loinc-code" element={<LoincCodeMain />} />
           <Route path="/laboratory/specimen" element={<SpecimenMain />} />
           <Route path="/laboratory/specimen-storage" element={<SpecimenStorageMain />} />
+          <Route path="/laboratory/investigation" element={<InvestigationMain />} />
+          <Route path="/laboratory/investigation/add" element={<AddEditInvestigation />} />
+          <Route path="/laboratory/edit-investigation/:id" element={<AddEditInvestigation />} />
+
           {/* laboratory module routes ends over here */}
         </Route>
 
