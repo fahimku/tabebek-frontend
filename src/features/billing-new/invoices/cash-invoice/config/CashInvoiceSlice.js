@@ -106,16 +106,13 @@ const CashInvoiceSlice = createSlice({
       } else if (payload?.check === 'calc') {
         var arr = [...state?.selectedInvServices];
         if (payload?.billType === 'Cash') {
-          console.log(payload?.billType);
           const { newArr, footerObj } = cashItemsCalculation(arr, payload?.c_id);
           state.selectedInvServices = newArr;
           state.invFooterObj = footerObj;
         } else if (payload?.billType === 'Credit') {
-          console.log(payload?.billType);
           var c_id = payload?.c_id || '';
           var coInsMax = parseFloat(state.SOInvData?.patient_credit_information?.maximum_payable || 0);
           var coInsPatientShare = parseFloat(state.SOInvData?.patient_credit_information?.patient_share || 0);
-          console.log(state.SOInvData);
           var coInsWithVat = 0;
           var netAmount = 0;
           var net_credit_receivable = 0;
@@ -153,10 +150,10 @@ const CashInvoiceSlice = createSlice({
             co_insurance: totalPatientShare,
             vat_on_co_insurance: totalPatientVat,
             // credit invoice info
-            credit_receivable: totalCreditReceivable,
-            vat_on_credit_receivable: totalCreditReceivableVat,
-            vat_exemption_credit_receivable: totalCreditVatExmpt,
-            net_credit_receivable: net_credit_receivable,
+            insurance_credit_receivable: totalCreditReceivable,
+            vat_on_insurance_credit_receivable: totalCreditReceivableVat,
+            citizen_vat_exemption_insurance_credit_receivable: totalCreditVatExmpt,
+            net_insurance_credit_receivable: net_credit_receivable,
           };
         }
         // console.log(newArr, footerObj, current(state?.selectedInvServices));

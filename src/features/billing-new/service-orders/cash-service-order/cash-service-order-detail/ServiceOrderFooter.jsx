@@ -34,14 +34,14 @@ const ServiceOrderFooter = () => {
           <MuiTextField
             label={t('total_before_vat')}
             disabled={true}
-            inputValue={Number(footerTotalObj?.before_vat || 0)?.toFixed(2)}
+            inputValue={Number(footerTotalObj?.net_before_vat || 0)?.toFixed(2)}
           />
         </Grid>
         <Grid item xs={12} md={12} lg={6}>
           <MuiTextField
             label={t('tota_vat')}
             disabled={true}
-            inputValue={Number(footerTotalObj?.vat || 0)?.toFixed(2)}
+            inputValue={Number(footerTotalObj?.tax || 0)?.toFixed(2)}
           />
         </Grid>
         <Grid item xs={12} md={12} lg={6}>

@@ -223,7 +223,7 @@ const MultiSODraft = ({ printObj, footerTotalObj }) => {
               </Text>
             </View>
             <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-              <Text style={printstyles.titleArabic1}>{currencyFormate(footerTotalObj?.before_vat || 0)}</Text>
+              <Text style={printstyles.titleArabic1}>{currencyFormate(footerTotalObj?.net_before_vat || 0)}</Text>
             </View>
           </View>
 
@@ -235,7 +235,7 @@ const MultiSODraft = ({ printObj, footerTotalObj }) => {
               </Text>
             </View>
             <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-              <Text style={printstyles.titleArabic1}>{currencyFormate(footerTotalObj?.vat || 0)}</Text>
+              <Text style={printstyles.titleArabic1}>{currencyFormate(footerTotalObj?.tax || 0)}</Text>
             </View>
           </View>
 
@@ -461,7 +461,7 @@ export default function ServiceOrderDraftPrint({ printObj, footerTotalObj, print
                     </Text>
                   </View>
                   <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                    <Text style={printstyles.titleArabic1}>{currencyFormate(footerTotalObj?.before_vat || 0)}</Text>
+                    <Text style={printstyles.titleArabic1}>{currencyFormate(footerTotalObj?.net_before_vat || 0)}</Text>
                   </View>
                 </View>
 
@@ -473,7 +473,7 @@ export default function ServiceOrderDraftPrint({ printObj, footerTotalObj, print
                     </Text>
                   </View>
                   <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                    <Text style={printstyles.titleArabic1}>{currencyFormate(footerTotalObj?.vat || 0)}</Text>
+                    <Text style={printstyles.titleArabic1}>{currencyFormate(footerTotalObj?.tax || 0)}</Text>
                   </View>
                 </View>
 
