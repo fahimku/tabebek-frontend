@@ -23,6 +23,8 @@ import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import CustomTablePagination from 'src/features/billing-new/invoices/invoice-table/CustomTablePagination';
 import ClassTableActions from './ClassTableActions';
 import MuiDialog from 'src/components/form/MuiDialog';
+import { HtmlTooltip } from 'src/services/shared/sharedStyle';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const Classes = () => {
   const dispatch = useDispatch();
@@ -67,15 +69,38 @@ const Classes = () => {
         insurance_company_id: id || viewSingleInsuranceCompany?.id,
       },
     };
-    if (actionId) {
-      dispatch(UpdateInsuranceClasses(body)).then(() => {
-        handleReset();
-      });
-    } else {
-      dispatch(AddInsuranceClasses(body?.classObj)).then(() => {
-        handleReset();
-      });
-    }
+    // if (actionId) {
+    dispatch(actionId ? UpdateInsuranceClasses(body) : AddInsuranceClasses(body?.classObj)).then(() => {
+      setOpen(false);
+      reset();
+      handleReset();
+    });
+  };
+  const TableNameField = ({ row }) => {
+    const name = (
+      <Typography
+        component="p"
+        sx={{
+          fontSize: '14px',
+          fontWeight: '600',
+          ':hover': {
+            color: (t) => t.palette.primary.main,
+            cursor: 'pointer',
+          },
+        }}
+        onClick={() => {
+          setOpen(true);
+          setActionId(row?.id);
+          setValue('class', row?.class);
+          
+        }}
+      >
+        <HtmlTooltip title={<Typography> {row?.class || '-'} </Typography>}>
+          <span>{`${row?.class || ''}`}</span>
+        </HtmlTooltip>
+      </Typography>
+    );
+    return <CustomTableCell value={name} />;
   };
 
   const handleReset = () => {
@@ -91,6 +116,7 @@ const Classes = () => {
       name: 'Class',
       sortable: false,
       selector: (row) => row?.class || '',
+      cell: (row) => <TableNameField {...{ row }} />,
     },
 
     {
@@ -118,6 +144,7 @@ const Classes = () => {
         <Button
           onClick={() => {
             setOpen(true);
+            reset();
           }}
           size="small"
           variant="outlined"
@@ -150,6 +177,8 @@ const Classes = () => {
         close={() => {
           setOpen(false);
           setUpdateData(null);
+          setActionId('');
+          reset();
         }}
         title={`${actionId ? 'Update' : 'Add'} Class`}
         size="sm"
@@ -159,7 +188,8 @@ const Classes = () => {
             <MuiTextField
               isRequired={true}
               name="class"
-              label={t('select_class')}
+              // label={t('select_class')}
+              label={t('class_name')}
               control={control}
               rules={{
                 required: true,

@@ -740,5 +740,6 @@
   "add_creditors": "Add Creditors",
   "add_benefits_of_classes": "Add Benefits Of Classes",
   "update_benefits_of_classes": "Update Benefits Of Classes",
-  "update_creditors": "Update Creditors"
+  "update_creditors": "Update Creditors",
+  "class_name": "Class Name"
 }

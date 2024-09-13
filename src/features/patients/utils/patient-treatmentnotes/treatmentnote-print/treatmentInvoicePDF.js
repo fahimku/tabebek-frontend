@@ -462,7 +462,7 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                       {questItem?.radioBtnContent?.map((radioItem, index) => {
                         var isRadioAns = questItem?.questionAns === radioItem?.value;
                         return (
-                          radioItem?.value && (
+                          radioItem?.value && radioItem?.isAdd && (
                             <View style={styles.radioOption} key={index}>
                               <View style={[styles.radioButton, isRadioAns && styles.radioButtonSelected]} />
                               <Text style={(styles.radioLabel, [{ fontWeight: !isRadioAns && 500 }])}>

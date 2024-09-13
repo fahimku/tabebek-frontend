@@ -48,7 +48,7 @@ const PolicySlice = createSlice({
       if (payload.check === 'add') {
         const index = arr.findIndex((item) => item.id === payload.item.id);
         if (index === -1) {
-          arr.push(payload.item);
+          arr.push({ ...payload.item });
         }
         state.selectedPolicyServicesList = arr;
       } else if (payload.check === 'delete') {
