@@ -51,8 +51,7 @@ import { accountTableStyle } from 'src/features/accounts/styles';
 
 const AddEditInvestigation = ({ show, mode }) => {
   const { id: investigationID } = useParams();
-  console.log(investigationID,"investigationID");
-  
+
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const [parentCatList, setParentCatList] = useState([]);
@@ -60,11 +59,6 @@ const AddEditInvestigation = ({ show, mode }) => {
   const [isRedirect, setIsRedirect] = useState(false);
   const [labTestListOptions, setLabTestListOptions] = useState([]);
   const [unitTestListOptions, setUnitTestListOptions] = useState([]);
-
-
-  // const {
-  //   editSingleCategory: singleCategory,
-  // } = useSelector((s) => s.InventoryProductsSlice);
 
   const { 
     investigationSearchList,
@@ -271,7 +265,7 @@ const AddEditInvestigation = ({ show, mode }) => {
       if (investigationID) {
         dispatch(ViewInvestigation(investigationID));
       }
-  }, []);
+  }, []);  
 
   useEffect(() => {
     if (investigationID) {        
@@ -292,8 +286,6 @@ const AddEditInvestigation = ({ show, mode }) => {
       ]);
     }
   }, [singleInvestigation]);
-
-  console.log(formik,"formik");
 
   const handleAddRow = () => {
     formik.validateForm().then((errors) => {
@@ -460,195 +452,195 @@ const AddEditInvestigation = ({ show, mode }) => {
             </Grid>
 
             <Grid item xs={12} md={12}>
-          <FieldArray name="variation">
-            {({ remove }) => (
-              <TableContainer component={Paper} sx={accountTableStyle}>
-                <Table stickyHeader>
-                  <TableHead>
-                    <TableRow>
-                      <TableCell style={{ width: '1rem' }}>No</TableCell>
-                      <TableCell>Gender</TableCell>
-                      <TableCell>Age</TableCell>
-                      <TableCell>Value</TableCell>
-                      <TableCell>Actions</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {formik.values?.variation?.map((_, index) => (
-                      <TableRow key={index}>
-                        <TableCell
-                          style={{
-                            width: '1rem',
-                            borderRight: '0px',
-                            border: '0.0625rem solid rgb(231, 231, 231)',
-                            padding: '6 10px',
-                          }}
-                          align="center"
-                        >
-                          {index + 1}
-                        </TableCell>
-                        <TableCell
-                          style={{
-                            borderRight: '0px',
-                            border: '0.0625rem solid rgb(231, 231, 231)',
-                            padding: '6 10px',
-                          }}
-                          align="center"
-                        >
-                          <Autocomplete
-                              id="lab_test"
-                              name={`variation[${index}].gender`}
-                              options={["Male", "Female", "Other"]}
-                              getOptionLabel={(option) => option}
-                              value={formik.values.variation[index].gender}
-                              onChange={(e,newValue) => {
-                                formik.setFieldValue(`variation[${index}].gender`, newValue);
-                                formik.handleChange(e);
-                                formik.setFieldTouched(`variation[${index}].gender`, true);
+            <FieldArray name="variation">
+              {({ remove }) => (
+                <TableContainer component={Paper} sx={accountTableStyle}>
+                  <Table stickyHeader>
+                    <TableHead>
+                      <TableRow>
+                        <TableCell style={{ width: '1rem' }}>No</TableCell>
+                        <TableCell>Gender</TableCell>
+                        <TableCell>Age</TableCell>
+                        <TableCell>Value</TableCell>
+                        <TableCell>Actions</TableCell>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {formik.values?.variation?.map((_, index) => (
+                        <TableRow key={index}>
+                          <TableCell
+                            style={{
+                              width: '1rem',
+                              borderRight: '0px',
+                              border: '0.0625rem solid rgb(231, 231, 231)',
+                              padding: '6 10px',
+                            }}
+                            align="center"
+                          >
+                            {index + 1}
+                          </TableCell>
+                          <TableCell
+                            style={{
+                              borderRight: '0px',
+                              border: '0.0625rem solid rgb(231, 231, 231)',
+                              padding: '6 10px',
+                            }}
+                            align="center"
+                          >
+                            <Autocomplete
+                                id="lab_test"
+                                name={`variation[${index}].gender`}
+                                options={["Male", "Female", "Other"]}
+                                getOptionLabel={(option) => option}
+                                value={formik.values.variation[index].gender}
+                                onChange={(e,newValue) => {
+                                  formik.setFieldValue(`variation[${index}].gender`, newValue);
+                                  formik.handleChange(e);
+                                  formik.setFieldTouched(`variation[${index}].gender`, true);
+                                }}
+                                size="small"
+                                renderInput={(params) => (
+                                  <TextField
+                                    placeholder="Select Gender"
+                                    size="small"
+                                    {...params}
+                                    InputLabelProps={{ shrink: true }}
+                                    fullWidth
+                                    label="Gender"
+                                    error={formik.touched.variation?.[index]?.gender && Boolean(formik.errors.variation?.[index]?.gender)}
+                                  />
+                                )}
+                              />
+                            {/* {formik.touched.variation?.[index]?.gender &&
+                              formik.errors.variation?.[index]?.gender && (
+                                <div style={{ color: 'red', display: 'inline-block' }}>
+                                  {formik.errors.variation?.[index]?.gender}
+                                </div>
+                              )} */}
+                          </TableCell>
+                          <TableCell
+                            style={{
+                              borderRight: '0px',
+                              border: '0.0625rem solid rgb(231, 231, 231)',
+                              padding: '6 10px',
+                            }}
+                            align="center"
+                          >
+                            <Slider
+                              disableSwap
+                              style={{
+                                zIndex:'9999',
+                                width: '90%',
                               }}
                               size="small"
-                              renderInput={(params) => (
-                                <TextField
-                                  placeholder="Select Gender"
-                                  size="small"
-                                  {...params}
-                                  InputLabelProps={{ shrink: true }}
-                                  fullWidth
-                                  label="Gender"
-                                  error={formik.touched.variation?.[index]?.gender && Boolean(formik.errors.variation?.[index]?.gender)}
-                                />
-                              )}
+                              value={[
+                                Math.min(formik.values.variation[index].age_start_range, formik.values.variation[index].age_end_range),
+                                Math.max(formik.values.variation[index].age_start_range, formik.values.variation[index].age_end_range)
+                              ]}
+                              step={5}
+                              min={0}
+                              max={100}
+                              onChange={(e, newValue) => {
+                                const [start, end] = newValue;
+                                if (start <= end) {
+                                  formik.setFieldValue(
+                                    `variation[${index}].age_start_range`,
+                                    start
+                                  );
+                                  formik.setFieldValue(
+                                    `variation[${index}].age_end_range`,
+                                    end
+                                  );
+                                }
+                              }}
+                              valueLabelDisplay="auto"
+                              getOptionLabel={(option) => `${i18n.dir() === 'ltr' ? option?.title : option?.lab_test_arabic}`}
                             />
-                          {/* {formik.touched.variation?.[index]?.gender &&
-                            formik.errors.variation?.[index]?.gender && (
-                              <div style={{ color: 'red', display: 'inline-block' }}>
-                                {formik.errors.variation?.[index]?.gender}
-                              </div>
-                            )} */}
-                        </TableCell>
-                        <TableCell
-                          style={{
-                            borderRight: '0px',
-                            border: '0.0625rem solid rgb(231, 231, 231)',
-                            padding: '6 10px',
-                          }}
-                          align="center"
-                        >
-                          <Slider
-                            disableSwap
+                            <TextField
+                              size="small"
+                              label="Age Range"
+                              fullWidth
+                              value={`${formik.values.variation[index].age_start_range} - ${formik.values.variation[index].age_end_range}`}
+                              disabled
+                            />
+                          </TableCell>
+                          <TableCell
                             style={{
-                              zIndex:'9999',
-                              width: '90%',
+                              borderRight: '0px',
+                              border: '0.0625rem solid rgb(231, 231, 231)',
+                              padding: '6 10px',
                             }}
-                            size="small"
-                            value={[
-                              Math.min(formik.values.variation[index].age_start_range, formik.values.variation[index].age_end_range),
-                              Math.max(formik.values.variation[index].age_start_range, formik.values.variation[index].age_end_range)
-                            ]}
-                            step={5}
-                            min={0}
-                            max={100}
-                            onChange={(e, newValue) => {
-                              const [start, end] = newValue;
-                              if (start <= end) {
-                                formik.setFieldValue(
-                                  `variation[${index}].age_start_range`,
-                                  start
-                                );
-                                formik.setFieldValue(
-                                  `variation[${index}].age_end_range`,
-                                  end
-                                );
-                              }
-                            }}
-                            valueLabelDisplay="auto"
-                            getOptionLabel={(option) => `${i18n.dir() === 'ltr' ? option?.title : option?.lab_test_arabic}`}
-                          />
-                          <TextField
-                            size="small"
-                            label="Age Range"
-                            fullWidth
-                            value={`${formik.values.variation[index].age_start_range} - ${formik.values.variation[index].age_end_range}`}
-                            disabled
-                          />
-                        </TableCell>
-                        <TableCell
-                          style={{
-                            borderRight: '0px',
-                            border: '0.0625rem solid rgb(231, 231, 231)',
-                            padding: '6 10px',
-                          }}
-                          align="center"
-                        >
-                          <Slider
-                            disableSwap
-                            style={{
-                              zIndex:'9999',
-                              width: '90%',
-                            }}
-                            size="small"
-                            value={[
-                              Math.min(formik.values.variation[index].value_start_range, formik.values.variation[index].value_end_range),
-                              Math.max(formik.values.variation[index].value_start_range, formik.values.variation[index].value_end_range)
-                            ]}
-                            step={5}
-                            min={0}
-                            max={100}
-                            onChange={(e, newValue) => {
-                              const [start, end] = newValue;
-                              if (start <= end) {
-                                formik.setFieldValue(
-                                  `variation[${index}].value_start_range`,
-                                  start
-                                );
-                                formik.setFieldValue(
-                                  `variation[${index}].value_end_range`,
-                                  end
-                                );
-                              }
-                            }}
-                            valueLabelDisplay="auto"
-                          />
-                          <TextField
-                            size="small"
-                            label="Value Range"
-                            fullWidth
-                            value={`${formik.values.variation[index].value_start_range} - ${formik.values.variation[index].value_end_range}`}
-                            disabled
-                          />
-                        </TableCell>
-                        <TableCell
-                          style={{
-                            border: '0.0625rem solid rgb(231, 231, 231)',
-                            padding: '6 10px',
-                          }}
-                          align="center"
-                        >
-                          <IconButton 
-                            onClick={() => remove(index)}
-                            disabled={formik.values?.variation?.length === 1}
+                            align="center"
                           >
-                            <DeleteIcon fontSize="small" />
-                          </IconButton>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                            <Slider
+                              disableSwap
+                              style={{
+                                zIndex:'9999',
+                                width: '90%',
+                              }}
+                              size="small"
+                              value={[
+                                Math.min(formik.values.variation[index].value_start_range, formik.values.variation[index].value_end_range),
+                                Math.max(formik.values.variation[index].value_start_range, formik.values.variation[index].value_end_range)
+                              ]}
+                              step={5}
+                              min={0}
+                              max={100}
+                              onChange={(e, newValue) => {
+                                const [start, end] = newValue;
+                                if (start <= end) {
+                                  formik.setFieldValue(
+                                    `variation[${index}].value_start_range`,
+                                    start
+                                  );
+                                  formik.setFieldValue(
+                                    `variation[${index}].value_end_range`,
+                                    end
+                                  );
+                                }
+                              }}
+                              valueLabelDisplay="auto"
+                            />
+                            <TextField
+                              size="small"
+                              label="Value Range"
+                              fullWidth
+                              value={`${formik.values.variation[index].value_start_range} - ${formik.values.variation[index].value_end_range}`}
+                              disabled
+                            />
+                          </TableCell>
+                          <TableCell
+                            style={{
+                              border: '0.0625rem solid rgb(231, 231, 231)',
+                              padding: '6 10px',
+                            }}
+                            align="center"
+                          >
+                            <IconButton 
+                              onClick={() => remove(index)}
+                              disabled={formik.values?.variation?.length === 1}
+                            >
+                              <DeleteIcon fontSize="small" />
+                            </IconButton>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
 
-                <Grid
-                  item
-                  xs={12}
-                  mt={2}
-                  sx={{ display: 'flex', justifyContent: 'flex-start' }}
-                >
-                  <Button variant="contained" onClick={handleAddRow}>
-                    + Add Row
-                  </Button>
-                </Grid>
-              </TableContainer>
-            )}
-          </FieldArray>
+                  <Grid
+                    item
+                    xs={12}
+                    mt={2}
+                    sx={{ display: 'flex', justifyContent: 'flex-start' }}
+                  >
+                    <Button variant="contained" onClick={handleAddRow}>
+                      + Add Row
+                    </Button>
+                  </Grid>
+                </TableContainer>
+              )}
+            </FieldArray>
             </Grid>
 
             <Grid item xs={12} pt={2} display={'flex'} justifyContent={'end'}>

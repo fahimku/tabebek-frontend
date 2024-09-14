@@ -165,6 +165,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
           paginationComponent={CustomTablePagination}
           progressComponent={<LinearIndeterminate />}
           paginationServer
+          paginationPerPage={rowsPerPage}
           paginationTotalRows={totalRows}
           onChangeRowsPerPage={(newPerPage, _) => {
             setPage(0);

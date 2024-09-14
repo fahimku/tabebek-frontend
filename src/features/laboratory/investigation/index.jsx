@@ -42,7 +42,7 @@ const InvestigationMain = () => {
   const { inventoryCategories, inventoryUnitTypes } = useSelector((s) => s.InventoryProductsSlice);
   const { investigationList } = useSelector((state) => state.LaboratorySettingSliceSlice);
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(2);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [loading, setLoading] = useState(false);
   const [totalRows, setTotalRows] = useState(0);
   const [isShowFilter, setIsShowFilter] = useState(true);
@@ -55,9 +55,9 @@ const InvestigationMain = () => {
 
   const navigate = useNavigate();
 
-  const handleChange = (_, newValue) => {
-    setValue(newValue);
-  };
+  // const handleChange = (_, newValue) => {
+  //   setValue(newValue);
+  // };
 
   const formik = useFormik({
     initialValues: {
@@ -183,31 +183,7 @@ const InvestigationMain = () => {
             </Grid>
             <Grid item xs={12} sm={8}>
               <Grid container spacing={2}>
-                <Grid item spacing={2} sm={4} xs={12}>
-                  <Autocomplete
-                    id="lab_test_id"
-                    name="lab_test_id"
-                    options={labTestListOptions?.data || []}
-                    getOptionLabel={(option) =>
-                      `${option.code} - ${i18n.dir() === 'ltr' ? option.title : option.lab_test_arabic}`
-                    }
-                    onChange={(event, newValue) => formik.setFieldValue('lab_test_id', newValue)}
-                    value={formik.values.lab_test_id}
-                    size="small"
-                    renderInput={(params) => (
-                      <TextField
-                        placeholder="Select Lab Test"
-                        size="small"
-                        {...params}
-                        InputLabelProps={{ shrink: true }}
-                        fullWidth
-                        label="Lab Test"
-                        error={formik.touched.lab_test_id && Boolean(formik.errors.lab_test_id)}
-                      />
-                    )}
-                  />
-                </Grid>
-                <Grid item spacing={2} sm={4} xs={12}>
+              <Grid item spacing={2} sm={4} xs={12}>
                   <Autocomplete
                     id="unit_type_id"
                     name="unit_type_id"
@@ -231,6 +207,30 @@ const InvestigationMain = () => {
                     )}
                   />
                 </Grid>
+                <Grid item spacing={2} sm={4} xs={12}>
+                  <Autocomplete
+                    id="lab_test_id"
+                    name="lab_test_id"
+                    options={labTestListOptions?.data || []}
+                    getOptionLabel={(option) =>
+                      `${option.code} - ${i18n.dir() === 'ltr' ? option.title : option.lab_test_arabic}`
+                    }
+                    onChange={(event, newValue) => formik.setFieldValue('lab_test_id', newValue)}
+                    value={formik.values.lab_test_id}
+                    size="small"
+                    renderInput={(params) => (
+                      <TextField
+                        placeholder="Select Lab Test"
+                        size="small"
+                        {...params}
+                        InputLabelProps={{ shrink: true }}
+                        fullWidth
+                        label="Lab Test"
+                        error={formik.touched.lab_test_id && Boolean(formik.errors.lab_test_id)}
+                      />
+                    )}
+                  />
+                </Grid>  
               </Grid>
             </Grid>
           </Grid>
