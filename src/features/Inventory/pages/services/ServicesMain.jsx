@@ -13,7 +13,7 @@ import { useDispatch } from 'react-redux';
 import { BUServiceClassification, ServiceType } from './config/ServicesApi';
 import GoBack from 'src/components/ui/GoBack';
 import OptionsDropdown from './components/OptionsDropdown';
-import { handleServiceClone } from './config/ServiceSlice';
+import { handleServiceClone, handleServiceSingleInvestigation } from './config/ServiceSlice';
 
 const ServicesMain = () => {
   const dispatch = useDispatch();
@@ -37,6 +37,11 @@ const ServicesMain = () => {
 
   const handleNewService = () => {
     dispatch(handleServiceClone(null));
+    dispatch(
+      handleServiceSingleInvestigation({
+        check: 'reset',
+      })
+    );
     navigate('/services/create');
   };
 

@@ -416,3 +416,16 @@ export const getServiceSetting = createAsyncThunk('services/serviceSetting', asy
     });
   return result;
 });
+
+
+export const labInvestigationListInServices = createAsyncThunk('services/labInvestigationListInServices', async (body) => {
+  let result = await AsyncInstance.post(`lab-investigation-list`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

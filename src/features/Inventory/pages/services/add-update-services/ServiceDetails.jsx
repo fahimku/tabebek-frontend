@@ -10,6 +10,7 @@ import {
   AddServices,
   BUServiceClassification,
   BusinessUnitTax,
+  labInvestigationListInServices,
   ServiceType,
   UpdateServices,
   ViewSingleService,
@@ -26,6 +27,8 @@ import { boxWrapper, InputWithDropDownWrapper } from 'src/services/shared/shared
 import ShowInfoIcon from 'src/components/ui/ShowInfoIcon';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import moment from 'moment';
+import InvestigationInServiceSideModal from './InvestigationInServiceSideModal';
+import AssignedInvestigationToServiceTable from './AssignedInvestigationToServiceTable';
 
 const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnableForClService }) => {
   const dispatch = useDispatch();
@@ -58,12 +61,23 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
       special_code: '',
     },
   });
-  const { isServiceClone, servicetypeList, serviceClassificationList, businessUnitTaxList } = useSelector(
+  const { 
+    isServiceClone, 
+    servicetypeList, 
+    serviceClassificationList, 
+    businessUnitTaxList,
+    labInvestigationServicesList,
+    singleServiceInvestigation
+   } = useSelector(
     (state) => state.ServiceSlice
   );
-  // console.log(businessUnitTaxList);
 
   const [subClassificationList, setSubClassificationList] = useState([]);
+  const [show, setShow] = useState(false);
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(50);
+  const [loading, setLoading] = useState(true);
+
 
   useEffect(() => {
     dispatch(BUServiceClassification());
@@ -119,6 +133,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
     } else {
       dispatch(ServiceType());
       dispatch(BusinessUnitTax());
+      fetchList();
     }
     if (!id) {
       dispatch(RandomGeneratedCode('inventoryService'))
@@ -128,6 +143,27 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
         });
     }
   }, []);
+  
+
+  const fetchList = (query = '') => {
+    setLoading(true);
+    dispatch(
+      labInvestigationListInServices({
+        search: query || "",
+        start_point: page,
+        limit: rowsPerPage,
+        lab_test_id: '',
+        unit_type_id: '',
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setLoading(false);
+          // setTotalRows(data?.total_rows);
+        }
+      });
+  };
 
   const handleMaxDiscount = (newValue) => {
     var val = parseInt(newValue);
@@ -220,6 +256,21 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
 
   const handleAddUpdateService = (data) => {
     // console.log({ data });
+    var newResult = [];
+    singleServiceInvestigation?.forEach((i) => {
+      const investigationData = {
+        investigation_id: i?.id,
+        price: i?.price,
+        discount: i?.discount,
+        discount_amount: i?.discount_amount,
+        net_amount: getFixedAmount(i?.net_amount || 0),
+        discount_type: i?.discount_type || '%',
+      };
+      newResult.push({
+          lab_test_id: i?.lab_test_id,
+          test_investigation: [investigationData],
+        });
+    });
     const body = {
       id,
       data: {
@@ -247,8 +298,12 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
         commission: data?.commission || '',
         special_code: data?.special_code || '',
         special_url: data?.special_url || '',
+        lab_investigation: newResult || []
       },
     };
+
+    console.log(body,"body");
+    
     if (id) {
       dispatch(UpdateServices(body))
         .unwrap()
@@ -636,6 +691,29 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
           <Grid item xs={12} md={3}>
             <MuiTextField name="special_code" label={t('Special Code')} control={control} />
           </Grid>
+          <Grid item xs={12} md={3}>
+            <MuiSubmitBtn
+              variant="text"
+              type="button"
+              width="9rem"
+              marginLeft="0"
+              text={"Add Investigation"}
+              onClick={() => {
+                setShow(true);
+              }}
+              // onClick={() => {
+              //   if (watch('sub_classification_id')?.id) {
+              //     dispatch(SubClassificationWiseServices(watch('sub_classification_id')?.id));
+              //     setShow(true);
+              //   } else {
+              //     setError('sub_classification_id', true);
+              //   }
+              // }}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <AssignedInvestigationToServiceTable tableData={singleServiceInvestigation} />
+          </Grid>
           {/* <Grid item xs={12} md={6}>
             <MuiTextField
               name="special_url"
@@ -657,6 +735,15 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
           </Grid>
         </Grid>
       </Box>
+      {show && (
+        <InvestigationInServiceSideModal 
+        tableData={labInvestigationServicesList} 
+        open={show} 
+        close={() => setShow(false)} 
+        fetchList={fetchList}
+        loading={loading}
+        />
+      )}
     </>
   );
 };
