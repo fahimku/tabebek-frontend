@@ -29,21 +29,8 @@ import {
   Table, TableBody, TableCell, TableRow, TableContainer, Paper, Slider,TableHead
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-// import {
-//   categoriesList,
-//   addProduct,
-//   updateInventoryCategory,
-//   unitTypesList,
-//   businessUnitTaxList,
-//   viewProduct,
-// } from './configs/ProductCategoryApi';
-// import { editSingleCategory } from './configs/ProductCategorySlice';
 import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
-// import { logoDiv } from 'src/features/comapny-profile/profile.style';
-// import BarCode from '../products/components/utils/BarCode';
-import DragableTable from './Components/DragableTable';
-// import SellAndBuyProductComponent from './Components/SellAndBuyProductComponent';
 import { randomFixedInteger } from 'src/constants/helper';
 import i18n from 'src/i18n/i18n';
 import { AddInvestigation, GetInvestigationSearchList, UpdateInvestigation, ViewInvestigation } from '../config/LaboratorySettingApi';
@@ -60,11 +47,6 @@ const AddEditInvestigation = ({ show, mode }) => {
   const [isRedirect, setIsRedirect] = useState(false);
   const [labTestListOptions, setLabTestListOptions] = useState([]);
   const [unitTestListOptions, setUnitTestListOptions] = useState([]);
-
-
-  // const {
-  //   editSingleCategory: singleCategory,
-  // } = useSelector((s) => s.InventoryProductsSlice);
 
   const { 
     investigationSearchList,
@@ -185,25 +167,6 @@ const AddEditInvestigation = ({ show, mode }) => {
     },
   });
 
-  // const validationSchemaTable = Yup.object({
-  //   rows: Yup.array().of(
-  //     Yup.object().shape({
-  //       unit_of: Yup.object().required('field is required'),
-  //       of_unit: Yup.object().nullable(),
-  //       barcode: Yup.string().required('field is required'),
-  //       unit_purchase_price: Yup.string().required('field is required'),
-  //       unit_selling_price: Yup.string().required('field is required'),
-  //       selling_price_includes_vat: Yup.string().required('field is required'),
-  //       number: Yup.number()
-  //         .typeError('number must be a number')
-  //         .positive('number must be positive')
-  //         .required('field is required'),
-  //       purchase_price_includes_vat: Yup.boolean(),
-  //       selling_price_includes_vat: Yup.boolean(),
-  //     })
-  //   ),
-  // });
-
   const formikTable = useFormik({
     initialValues: {
       rows: [
@@ -230,29 +193,6 @@ const AddEditInvestigation = ({ show, mode }) => {
     onSubmit: (values) => {},
   });
  
-
-  // useEffect(() => {
-  //   if (mode === 'Add') {
-  //     dispatch(inventoryGenerateCode())
-  //       .unwrap()
-  //       .then(({ data }) => {
-  //         if (data.success) {
-  //           formik.setFieldValue('code', data.data.code || '0');
-  //         }
-  //       });
-  //   }
-
-  //   if (show) {
-  //     dispatch(getInventoryParentCategories())
-  //       .unwrap()
-  //       .then(({ data: { data, success } }) => {
-  //         if (success) {
-  //           setParentCatList(data);
-  //         }
-  //       });
-  //   }
-  // }, [show]);
-
   useEffect(() => {
     dispatch(GetInvestigationSearchList("Lab Test"))
       .unwrap()
@@ -293,8 +233,6 @@ const AddEditInvestigation = ({ show, mode }) => {
     }
   }, [singleInvestigation]);
 
-  console.log(formik,"formik");
-
   const handleAddRow = () => {
     formik.validateForm().then((errors) => {
       if (!errors.variation || Object.keys(errors?.variation)?.length === 0) {
@@ -327,19 +265,18 @@ const AddEditInvestigation = ({ show, mode }) => {
 
   return (
     <>
+      <TitleWrapper>
+        <HeadTitle>
+          <GoBack to="/laboratory/investigation" />
+          {investigationID ? 'update investigation' : 'add investigation'}
+        </HeadTitle>
+      </TitleWrapper>
+
       <Box sx={boxWrapper}>
       <FormikProvider value={formik}>
         <form onSubmit={formik?.handleSubmit}>
           <Grid container spacing={2}>
-            <Grid item md={12} xs={12} spacing={2}>
-              <Grid item xs={12} pb={2}>
-                <TitleWrapper>
-                  <HeadTitle>
-                    <GoBack to="/laboratory/investigation" />
-                    {investigationID ? 'update investigation' : 'add investigation'}
-                  </HeadTitle>
-                </TitleWrapper>
-              </Grid>
+            <Grid item md={12} xs={12} spacing={2} marginTop={2}>
               <Grid container spacing={2}>
                 <Grid item xs={12} md={6}>
                   <TextField
@@ -348,7 +285,11 @@ const AddEditInvestigation = ({ show, mode }) => {
                     fullWidth
                     id="title"
                     name="title"
-                    label="Name"
+                    label={
+                      <span>
+                        Name <span style={{ color: formik?.touched?.title && Boolean(formik?.errors?.title) && "red" }}>*</span>
+                      </span>
+                    }
                     value={formik?.values?.title}
                     onChange={formik?.handleChange}
                     error={formik?.touched?.title && Boolean(formik?.errors?.title)}
@@ -386,7 +327,11 @@ const AddEditInvestigation = ({ show, mode }) => {
                         {...params}
                         InputLabelProps={{ shrink: true }}
                         fullWidth
-                        label="Lab Test"
+                        label={
+                          <span>
+                            Lab Test <span style={{ color: formik?.touched?.lab_test && Boolean(formik?.errors?.lab_test) && "red" }}>*</span>
+                          </span>
+                        }
                         error={formik?.touched?.lab_test && Boolean(formik?.errors?.lab_test)}
                       />
                     )}
@@ -410,7 +355,11 @@ const AddEditInvestigation = ({ show, mode }) => {
                         {...params}
                         InputLabelProps={{ shrink: true }}
                         fullWidth
-                        label="Unit Type"
+                        label={
+                          <span>
+                            Unit Type <span style={{ color: formik?.touched?.unit_type && Boolean(formik?.errors?.unit_type) && "red" }}>*</span>
+                          </span>
+                        }
                         error={formik?.touched?.unit_type && Boolean(formik?.errors?.unit_type)}
                       />
                     )}
@@ -419,11 +368,16 @@ const AddEditInvestigation = ({ show, mode }) => {
                 <Grid item xs={12} sm={6}>
                   <TextField
                     size="small"
+                    type='number'
                     InputLabelProps={{ shrink: true }}
                     fullWidth
                     id="price"
                     name="price"
-                    label="Price"
+                    label={
+                      <span>
+                        Price <span style={{ color: formik?.touched?.price && Boolean(formik?.errors?.price) && "red" }}>*</span>
+                      </span>
+                    }
                     // value={formik.values?.price?.replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',')}
                     value={formik?.values?.price}
                     onChange={(e) => {
@@ -514,7 +468,11 @@ const AddEditInvestigation = ({ show, mode }) => {
                                   {...params}
                                   InputLabelProps={{ shrink: true }}
                                   fullWidth
-                                  label="Gender"
+                                  label={
+                                    <span>
+                                      Gender <span style={{ color: formik.touched.variation?.[index]?.gender && Boolean(formik.touched.variation?.[index]?.gender) && "red" }}>*</span>
+                                    </span>
+                                  }
                                   error={formik.touched.variation?.[index]?.gender && Boolean(formik.errors.variation?.[index]?.gender)}
                                 />
                               )}

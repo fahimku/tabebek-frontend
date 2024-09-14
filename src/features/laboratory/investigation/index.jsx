@@ -1,73 +1,60 @@
 import {
-  Tab,
   Autocomplete,
-  Tabs,
   Box,
   Grid,
   IconButton,
   MenuItem,
   TextField,
   Typography,
-  Select,
-  InputLabel,
-  FormControl,
   Button,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { HeadTitle, TitleWrapper, Wrapper, boxWrapper } from 'src/services/shared/sharedStyle';
+import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import { useFormik } from 'formik';
-import * as Yup from 'yup';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
-import {
-  getInventoryParentCategories,
-  unitTypesList,
-  categoriesList,
-  getInventoryProductList,
-} from './configs/ProductCategoryApi';
 import GoBack from 'src/components/ui/GoBack';
 import SearchBar from '../../../components/ui/SearchBar';
 import i18n from 'src/i18n/i18n';
 import ActiveTable from './Components/Tables/ActiveTable';
-// import ArchivedTable from './Components/Tables/ArchivedTable';
 import { useNavigate } from 'react-router-dom';
-import OptionsDropdown from './Components/OptionsDropdown';
 import { GetInvestigationSearchList, GetInvestigationSettings } from '../config/LaboratorySettingApi';
+import { ExportFile } from 'src/services/shared/SharedApi';
+import DropDown from 'src/components/ui/DropDown';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { useForm } from 'react-hook-form';
 
 const InvestigationMain = () => {
   const dispatch = useDispatch();
-  const { inventoryCategories, inventoryUnitTypes } = useSelector((s) => s.InventoryProductsSlice);
   const { investigationList } = useSelector((state) => state.LaboratorySettingSliceSlice);
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(2);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [loading, setLoading] = useState(false);
   const [totalRows, setTotalRows] = useState(0);
   const [isShowFilter, setIsShowFilter] = useState(true);
   const [clearedQuery, setClearedQuery] = useState(false);
-  const [parentCatList, setParentCatList] = useState([]);
-  const [value, setValue] = useState(0);
   const [search, setSearch] = useState('');
   const [labTestListOptions, setLabTestListOptions] = useState([]);
   const [unitTestListOptions, setUnitTestListOptions] = useState([]);  
-
+  const [show1, setShow1] = useState(false);
+  const [menu1, setMenu1] = useState(null);
+  const { handleSubmit, control, reset, setValue, watch } = useForm();
   const navigate = useNavigate();
 
-  const handleChange = (_, newValue) => {
-    setValue(newValue);
-  };
 
   const formik = useFormik({
     initialValues: {
       unit_type_id: null,
+      lab_test_id: null
     }
   });
 
   useEffect(() => {
     fetchList();
-  }, [page, rowsPerPage, formik.values, value]);
+  }, [page, rowsPerPage, clearedQuery]);
 
   useEffect(() => {
     dispatch(GetInvestigationSearchList("Lab Test"))
@@ -104,6 +91,10 @@ const InvestigationMain = () => {
           setTotalRows(data?.total_rows);
         }
       });
+  };  
+
+  const handleFilter = (data) => {
+    fetchList();
   };
   
   return (
@@ -114,89 +105,106 @@ const InvestigationMain = () => {
           {t('Investigation')}
         </HeadTitle>
         <Wrapper>
-          <Box mt={1} display={'flex'}>
-            <Button
-              variant="outlined"
-              sx={{ width: '5rem', height: '2rem', ml: 1 }}
-              size={'small'}
-              startIcon={<AddIcon />}
+          <Box sx={{ display: 'flex', justifyContent: 'end', ml: 1 }}>
+            <IconButton
+              sx={{
+                backgroundColor: (t) => (isShowFilter ? t.palette.gray.lighter : ''),
+                color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
+              }}
+              onClick={() => setIsShowFilter((o) => !o)}
+            >
+              <FilterAltIcon />
+            </IconButton>
+            <IconButton
+              sx={{
+                mx: 0.5,
+              }}
               onClick={() => {
-                navigate('/laboratory/investigation/add');
+                setSearch('')
+                setClearedQuery(!clearedQuery);
+                formik.resetForm();
               }}
             >
-              New
-            </Button>
-            {/* <OptionsDropdown
-              args={{
-                search,
-                product_type: formik?.values?.product_type,
-                type: value === 0 ? 'Active' : 'Archived',
-                category_id: formik.values.category_id?.id || '',
-                unit_type_id: formik.values.unit_type_id?.id || '',
-              }}
-            /> */}
+              <FilterAltOffIcon />
+            </IconButton>
+            {/* {customers?.add && ( */}
+              <Button
+                sx={{ textTransform: 'capitalize' }}
+                variant="outlined"
+                size="small"
+                startIcon={<AddIcon />}
+                onClick={() => {
+                  navigate('/laboratory/investigation/add');
+                }}
+              >
+                {t('New')}
+              </Button>
+            {/* )} */}
           </Box>
+          <IconButton sx={{ ml: 0.5 }}>
+            <MoreIcon onClick={(e) => setMenu1(e.currentTarget)} />
+          </IconButton>
+          {/* <MuiIcon color="primary" statusImage={} /> */}
+          <DropDown ddlist={[]} control={menu1} setcontrol={setMenu1}>
+            <MenuItem onClick={() => setShow1(true)}>import</MenuItem>
+            <MenuItem onClick={() => dispatch(ExportFile('investigation'))}>export</MenuItem>
+          </DropDown>
         </Wrapper>
       </TitleWrapper>
 
       <Box sx={boxWrapper}>
-        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'flex-end' }}>
-          <Box>
-            <TitleWrapper>
-              <Wrapper>
-                <IconButton
-                  sx={{
-                    backgroundColor: (t) => (isShowFilter ? t.palette.gray.lighter : ''),
-                    color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
-                  }}
-                  onClick={() => setIsShowFilter((o) => !o)}
-                >
-                  <FilterAltIcon />
-                </IconButton>
-                <IconButton
-                  onClick={() => {
-                    formik.resetForm();
-                    setClearedQuery(!clearedQuery);
-                  }}
-                >
-                  <FilterAltOffIcon />
-                </IconButton>
-              </Wrapper>
-            </TitleWrapper>
-          </Box>
-        </Box>
-
-        <Box display={isShowFilter ? 'flex' : 'none'} sx={{ width: '100%', justifyContent: 'space-between', mt: 2 }}>
-          <Grid container spacing={2}>
-            <Grid item xs={12} sm={4}>
+        <Box display={isShowFilter ? 'flex' : 'none'} sx={{ width: '100%', justifyContent: 'space-between'}} marginTop={1}>
+        <Grid container spacing={2} marginBottom={1} marginTop component="form" noValidate onSubmit={handleSubmit(handleFilter)}>
+            <Grid item xs={12} sm={3}>
               <SearchBar
                 onSearch={(q) => {
-                  fetchList(q);
                   setSearch(q);
                 }}
                 clearQuery={clearedQuery}
-                label="Search Investigation"
+                label="Search"
                 sx={{ width: { xs: '100%' } }}
-                placeholder="Search Investigation"
+                placeholder="Search"
                 
               />
+            </Grid> 
+            <Grid item spacing={2} sm={3} xs={12}>
+              <Autocomplete
+                id="unit_type_id"
+                name="unit_type_id"
+                options={unitTestListOptions?.data || []}
+                getOptionLabel={(option) => `${i18n.dir() === 'ltr' ? option.title : option.unit_type_arabic}`}
+                onChange={(event, newValue) => {
+                  formik.setFieldValue('unit_type_id', newValue);
+                }}
+                value={formik.values.unit_type_id}
+                size="small"
+                renderInput={(params) => (
+                  <TextField
+                    placeholder="Choose"
+                    size="small"
+                    {...params}
+                    InputLabelProps={{ shrink: true }}
+                    fullWidth
+                    label="Unit Type"
+                    error={formik.touched.unit_type_id && Boolean(formik.errors.unit_type_id)}
+                  />
+                )}
+              />
             </Grid>
-            <Grid item xs={12} sm={8}>
-              <Grid container spacing={2}>
-                <Grid item spacing={2} sm={4} xs={12}>
+            <Grid item spacing={2} sm={3} xs={12}>
                   <Autocomplete
                     id="lab_test_id"
                     name="lab_test_id"
                     options={labTestListOptions?.data || []}
                     getOptionLabel={(option) =>
-                      `${option.code} - ${i18n.dir() === 'ltr' ? option.title : option.lab_test_arabic}`
+                      `${i18n.dir() === 'ltr' ? option.title : option.lab_test_arabic}`
                     }
                     onChange={(event, newValue) => formik.setFieldValue('lab_test_id', newValue)}
                     value={formik.values.lab_test_id}
                     size="small"
                     renderInput={(params) => (
                       <TextField
-                        placeholder="Select Lab Test"
+                        placeholder="Choose"
                         size="small"
                         {...params}
                         InputLabelProps={{ shrink: true }}
@@ -206,33 +214,12 @@ const InvestigationMain = () => {
                       />
                     )}
                   />
-                </Grid>
-                <Grid item spacing={2} sm={4} xs={12}>
-                  <Autocomplete
-                    id="unit_type_id"
-                    name="unit_type_id"
-                    options={unitTestListOptions?.data || []}
-                    getOptionLabel={(option) => `${i18n.dir() === 'ltr' ? option.title : option.unit_type_arabic}`}
-                    onChange={(event, newValue) => {
-                      formik.setFieldValue('unit_type_id', newValue);
-                    }}
-                    value={formik.values.unit_type_id}
-                    size="small"
-                    renderInput={(params) => (
-                      <TextField
-                        placeholder="Select Unit Type"
-                        size="small"
-                        {...params}
-                        InputLabelProps={{ shrink: true }}
-                        fullWidth
-                        label="Unit Type"
-                        error={formik.touched.unit_type_id && Boolean(formik.errors.unit_type_id)}
-                      />
-                    )}
-                  />
-                </Grid>
-              </Grid>
             </Grid>
+            <Grid item xs={12} md={2} textAlign="left">
+              <MuiSubmitBtn variant="outlined" marginLeft="0" text={t('filter')} />
+            </Grid>
+            
+           
           </Grid>
         </Box>
         <Box sx={{ width: '100%' }}>
