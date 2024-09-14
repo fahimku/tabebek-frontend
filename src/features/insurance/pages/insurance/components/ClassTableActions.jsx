@@ -10,10 +10,9 @@ import { DeleteInsuranceClasses, GetInsuranceClasses } from '../config/Insurance
 
 const ClassTableActions = ({ selectedItem, setValue, setActionId, handleReset, setOpen }) => {
   const dispatch = useDispatch();
-  
+
   const handleUpdateInsurance = () => {
     setOpen(true);
-
     setActionId(selectedItem?.id);
     setValue('class', selectedItem?.class);
     setAnchorEl(null);
