@@ -83,6 +83,13 @@ const CreditSlice = createSlice({
 
       if (payload.check === 'add') {
         const newObj = { ...payload.selectedItem, quantity: 1 };
+
+        newObj.services =
+          newObj?.services &&
+          newObj?.services.length > 0 &&
+          newObj.services.map((item) => {
+            return { ...item, discount_type: item?.discount_type || '%' };
+          });
         arr.push(newObj);
         state.creditActivePackagesList = arr;
       } else if (payload?.check === 'price') {
@@ -128,6 +135,11 @@ const CreditSlice = createSlice({
         state.creditActivePackagesList[pkgIndex].price = pakNetAmt;
 
         state.creditActivePackagesList = arr;
+      } else if (payload?.check === 'discountType') {
+        let serviceArr = [...state.creditActivePackagesList[pkgIndex].services];
+        serviceArr[payload.index].discount_type = payload.newValue;
+
+        state.creditActivePackagesList[pkgIndex].services = serviceArr;
       } else if (payload?.check === 'disc') {
         var serviceArr = [...state.creditActivePackagesList[pkgIndex].services];
         serviceArr[payload.index].discount = payload.newValue;

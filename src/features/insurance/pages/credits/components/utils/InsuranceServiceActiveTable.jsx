@@ -178,7 +178,7 @@ const InsuranceServiceActiveTable = () => {
       ),
     },
     {
-      name: t('IG discount'),
+      name: t('discount'),
       sortable: false,
       omit: false,
       selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || 0),
