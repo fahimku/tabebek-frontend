@@ -33,6 +33,7 @@ import AddUpdateTreatmentServices from './treatment-notes-services/AddUpdateTrea
 import { toast } from 'react-toastify';
 import { GetClassSpeciality } from 'src/features/schedules/pages/appointment-classes/config/ApptClassApi';
 import BodyCharts from './body-charts';
+import AddIcon from '@mui/icons-material/Add';
 
 const ClinicalTreatmentForm = ({
   control,
@@ -87,6 +88,7 @@ const ClinicalTreatmentForm = ({
   const [tempLoading, setTempLoading] = useState(false);
   const [tempSearch, setTempSearch] = useState('');
   const [mainObject, setMainObject] = useState('');
+  const [show, setShow] = useState(false);
 
   useEffect(() => {
     if (dataFetchedRef.current) return;
@@ -390,7 +392,7 @@ const ClinicalTreatmentForm = ({
   return (
     <>
       <Grid container spacing={2}>
-        <Grid display={disabledStatus ? 'none' : 'block'} item xs={12} md={7} xl={8}>
+        <Grid display={disabledStatus && !show ? 'none' : 'block'} item xs={12} md={7} xl={8}>
           <Grid container sx={treatmentFormStyle} spacing={1}>
             <Grid item xs={12}>
               <TitleWrapper>
@@ -401,6 +403,15 @@ const ClinicalTreatmentForm = ({
                   </IconButton>
                 </HeadTitle>
                 <Wrapper>
+                  <MuiSubmitBtn
+                    text="new"
+                    type="button"
+                    width="5rem"
+                    height="2rem"
+                    textSize="16px"
+                    startIcon={<AddIcon />}
+                    onClick={() => setShow(true)}
+                  />
                   <PatientProgressNoteHistory />
                 </Wrapper>
               </TitleWrapper>
@@ -494,36 +505,38 @@ const ClinicalTreatmentForm = ({
         </Grid>
 
         {/* right side */}
-        <Grid
-          item
-          xs={12}
-          md={disabledStatus ? 12 : 5}
-          xl={disabledStatus ? 12 : 4}
-          sx={{
-            height: '75vh',
-            overflow: 'scroll',
-            marginBottom: '1rem',
-            ...(disabledStatus && { display: 'flex', justifyContent: 'space-around', flexWrap: 'wrap' }),
-          }}
-        >
-          {treatmentNotesList && treatmentNotesList.length === 0 && (
-            <Typography textAlign={'center'}>No Record Found</Typography>
-          )}
-          {treatmentNotesList?.map((item, index) => {
-            return (
-              <TreatmentCard
-                singleNote={item}
-                key={`${item?.id}_${index}`}
-                setSelectedTemplate={setSelectedTemplate}
-                setLoading={setLoading}
-                handleEdit={handleEdit}
-                disabledStatus={disabledStatus}
-                handleRefresh={handleRefresh}
-                singleNoteId={singleNoteId}
-              />
-            );
-          })}
-        </Grid>
+        {!show && (
+          <Grid
+            item
+            xs={12}
+            md={disabledStatus ? 12 : 5}
+            xl={disabledStatus ? 12 : 4}
+            sx={{
+              height: '75vh',
+              overflow: 'scroll',
+              marginBottom: '1rem',
+              ...(disabledStatus && { display: 'flex', justifyContent: 'space-around', flexWrap: 'wrap' }),
+            }}
+          >
+            {treatmentNotesList && treatmentNotesList.length === 0 && (
+              <Typography textAlign={'center'}>No Record Found</Typography>
+            )}
+            {treatmentNotesList?.map((item, index) => {
+              return (
+                <TreatmentCard
+                  singleNote={item}
+                  key={`${item?.id}_${index}`}
+                  setSelectedTemplate={setSelectedTemplate}
+                  setLoading={setLoading}
+                  handleEdit={handleEdit}
+                  disabledStatus={disabledStatus}
+                  handleRefresh={handleRefresh}
+                  singleNoteId={singleNoteId}
+                />
+              );
+            })}
+          </Grid>
+        )}
       </Grid>
     </>
   );
