@@ -33,6 +33,10 @@ import AddUpdateTreatmentServices from './treatment-notes-services/AddUpdateTrea
 import { toast } from 'react-toastify';
 import { GetClassSpeciality } from 'src/features/schedules/pages/appointment-classes/config/ApptClassApi';
 import BodyCharts from './body-charts';
+import AddIcon from '@mui/icons-material/Add';
+import i18n from 'src/i18n/i18n';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 
 const ClinicalTreatmentForm = ({
   control,
@@ -87,6 +91,7 @@ const ClinicalTreatmentForm = ({
   const [tempLoading, setTempLoading] = useState(false);
   const [tempSearch, setTempSearch] = useState('');
   const [mainObject, setMainObject] = useState('');
+  const [show, setShow] = useState(false);
 
   useEffect(() => {
     if (dataFetchedRef.current) return;
@@ -311,6 +316,7 @@ const ClinicalTreatmentForm = ({
       .then(({ data }) => {
         if (data.success) {
           handleRefresh();
+          setShow(false);
           dispatch(GetTreatmentNotes(aptId));
         }
       });
@@ -353,6 +359,7 @@ const ClinicalTreatmentForm = ({
 
   const handleEdit = (data) => {
     // dispatch(getSingleAppointmentTemplateNote(aptId));
+    setShow(true);
     dispatch(viewAppointmentTemplateNote(data?.id))
       .unwrap()
       .then(({ data }) => {
@@ -387,98 +394,116 @@ const ClinicalTreatmentForm = ({
     // );
   };
 
+  const handleBackToList = () => {
+    setShow(false);
+    handleRefresh();
+  };
+
+  const handleNewForm = () => {
+    setShow(true);
+    handleRefresh();
+  };
+
   return (
     <>
       <Grid container spacing={2}>
-        <Grid display={disabledStatus ? 'none' : 'block'} item xs={12} md={7} xl={8}>
-          <Grid container sx={treatmentFormStyle} spacing={1}>
-            <Grid item xs={12}>
-              <TitleWrapper>
-                <HeadTitle>
-                  {t(singleNoteId ? 'update note' : 'add note')}
-                  <IconButton onClick={() => handleRefresh()}>
-                    <RefreshIcon />
-                  </IconButton>
-                </HeadTitle>
-                <Wrapper>
-                  <PatientProgressNoteHistory />
-                </Wrapper>
-              </TitleWrapper>
-            </Grid>
-            {singleNoteId ? (
-              <Grid item xs={12} marginBottom={2}>
-                <MuiTextField label="" inputValue={singleTreatmentNoteObj?.template_informaion?.name} disabled={true} />
+        {show && !disabledStatus && (
+          <Grid item xs={12}>
+            <Grid container sx={treatmentFormStyle} spacing={1}>
+              <Grid item xs={12}>
+                <TitleWrapper>
+                  <HeadTitle>
+                    {i18n.dir() === 'ltr' ? (
+                      <ArrowBackIcon onClick={() => handleBackToList()} sx={{ width: '18px', mr: 1 }} />
+                    ) : (
+                      <ArrowForwardIcon onClick={() => handleBackToList()} />
+                    )}
+                    {t(singleNoteId ? 'update note' : 'add note')}
+                    <IconButton onClick={() => handleRefresh()}>
+                      <RefreshIcon />
+                    </IconButton>
+                  </HeadTitle>
+                </TitleWrapper>
               </Grid>
-            ) : (
-              <>
+              {singleNoteId ? (
                 <Grid item xs={12} marginBottom={2}>
-                  <MuiAutoComplete
-                    innerRef={tempSearchRef}
-                    disabled={disabledStatus}
-                    name="search_template"
-                    label="Select Template"
-                    placeholder="Choose"
-                    loading={tempLoading}
-                    disableClearable={true}
-                    list={templateNoteSearchList}
-                    isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                    getOptionLabel={(option) => option?.name || option?.id || ''}
-                    inputValue={tempSearch}
-                    onInputChange={(newValue) => {
-                      tempSearchRef.current = newValue;
-                      setTempSearch(newValue);
-                    }}
-                    handleKeyDown={(e) => handleTemplateSearch(e)}
-                    value={tempObj}
-                    changehandler={(newValue) => handleTempObj(newValue)}
-                    endIcon={tempLoading && <CircularProgress color="inherit" size={20} />}
+                  <MuiTextField
+                    label=""
+                    inputValue={singleTreatmentNoteObj?.template_informaion?.name}
+                    disabled={true}
                   />
                 </Grid>
-                {prevNote?.id && (
-                  <Grid item xs={12}>
-                    <MuiSubmitBtn
+              ) : (
+                <>
+                  <Grid item xs={12} marginBottom={2}>
+                    <MuiAutoComplete
+                      innerRef={tempSearchRef}
                       disabled={disabledStatus}
-                      text="Copy Previous Note"
-                      width="12rem"
-                      marginLeft="0px"
-                      startIcon={<ContentCopyIcon />}
-                      onClick={() => handleCopyPrevious()}
+                      name="search_template"
+                      label="Select Template"
+                      placeholder="Choose"
+                      loading={tempLoading}
+                      disableClearable={true}
+                      list={templateNoteSearchList}
+                      isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                      getOptionLabel={(option) => option?.name || option?.id || ''}
+                      inputValue={tempSearch}
+                      onInputChange={(newValue) => {
+                        tempSearchRef.current = newValue;
+                        setTempSearch(newValue);
+                      }}
+                      handleKeyDown={(e) => handleTemplateSearch(e)}
+                      value={tempObj}
+                      changehandler={(newValue) => handleTempObj(newValue)}
+                      endIcon={tempLoading && <CircularProgress color="inherit" size={20} />}
                     />
                   </Grid>
-                )}
-              </>
-            )}
-            <Grid
-              item
-              xs={12}
-              sx={{
-                height: '75vh',
-                overflow: 'scroll',
-                marginBottom: '1rem',
-              }}
-            >
-              {/* {selectedTemplate && <AddUpdateTreatmentServices />} */}
-
-              {singleNoteId || tempObj ? (
-                <>
-                  {mainObject.attach_service && (
-                    <AddUpdateTreatmentServices
-                      control={formControl}
-                      reset={formReset}
-                      {...{
-                        handleSubmit,
-                        setValue,
-                        watch,
-                        setError,
-                        clearErrors,
-                        formState: { errors },
-                      }}
-                    />
+                  {prevNote?.id && (
+                    <Grid item xs={12}>
+                      <MuiSubmitBtn
+                        disabled={disabledStatus}
+                        text="Copy Previous Note"
+                        width="12rem"
+                        marginLeft="0px"
+                        startIcon={<ContentCopyIcon />}
+                        onClick={() => handleCopyPrevious()}
+                      />
+                    </Grid>
                   )}
                 </>
-              ) : null}
-              {loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))}
-              {singleNoteId || tempObj ? <>{mainObject.attach_body_charts && <BodyCharts />} </> : null}
+              )}
+              <Grid
+                item
+                xs={12}
+                sx={{
+                  height: '75vh',
+                  overflow: 'scroll',
+                  marginBottom: '1rem',
+                }}
+              >
+                {/* {selectedTemplate && <AddUpdateTreatmentServices />} */}
+
+                {singleNoteId || tempObj ? (
+                  <>
+                    {mainObject.attach_service && (
+                      <AddUpdateTreatmentServices
+                        control={formControl}
+                        reset={formReset}
+                        {...{
+                          handleSubmit,
+                          setValue,
+                          watch,
+                          setError,
+                          clearErrors,
+                          formState: { errors },
+                        }}
+                      />
+                    )}
+                  </>
+                ) : null}
+                {loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))}
+                {singleNoteId || tempObj ? <>{mainObject.attach_body_charts && <BodyCharts />} </> : null}
+              </Grid>
               <Grid xs={12} display={'flex'} justifyContent={'flex-end'}>
                 <Button
                   disabled={singleNoteId ? false : !Boolean(tempSearch)}
@@ -491,39 +516,53 @@ const ClinicalTreatmentForm = ({
               </Grid>
             </Grid>
           </Grid>
-        </Grid>
+        )}
 
         {/* right side */}
-        <Grid
-          item
-          xs={12}
-          md={disabledStatus ? 12 : 5}
-          xl={disabledStatus ? 12 : 4}
-          sx={{
-            height: '75vh',
-            overflow: 'scroll',
-            marginBottom: '1rem',
-            ...(disabledStatus && { display: 'flex', justifyContent: 'space-around', flexWrap: 'wrap' }),
-          }}
-        >
-          {treatmentNotesList && treatmentNotesList.length === 0 && (
-            <Typography textAlign={'center'}>No Record Found</Typography>
-          )}
-          {treatmentNotesList?.map((item, index) => {
-            return (
-              <TreatmentCard
-                singleNote={item}
-                key={`${item?.id}_${index}`}
-                setSelectedTemplate={setSelectedTemplate}
-                setLoading={setLoading}
-                handleEdit={handleEdit}
-                disabledStatus={disabledStatus}
-                handleRefresh={handleRefresh}
-                singleNoteId={singleNoteId}
-              />
-            );
-          })}
-        </Grid>
+        {!show && (
+          <>
+            <Grid item xs={12}>
+              <TitleWrapper>
+                <HeadTitle>{t('Forms')}</HeadTitle>
+                <Wrapper>
+                  <MuiSubmitBtn
+                    text="new"
+                    type="button"
+                    width="5rem"
+                    height="2rem"
+                    textSize="16px"
+                    startIcon={<AddIcon />}
+                    onClick={() => handleNewForm()}
+                  />
+                  <PatientProgressNoteHistory />
+                </Wrapper>
+              </TitleWrapper>
+            </Grid>
+            {treatmentNotesList && treatmentNotesList.length === 0 && (
+              <Grid item xs={12}>
+                <Typography textAlign="center" width="100%">
+                  No Record Found
+                </Typography>
+              </Grid>
+            )}
+            {treatmentNotesList?.map((item, index) => {
+              return (
+                <Grid item xs={12} md={6} lg={4} xl={3}>
+                  <TreatmentCard
+                    singleNote={item}
+                    key={`${item?.id}_${index}`}
+                    setSelectedTemplate={setSelectedTemplate}
+                    setLoading={setLoading}
+                    handleEdit={handleEdit}
+                    disabledStatus={disabledStatus}
+                    handleRefresh={handleRefresh}
+                    singleNoteId={singleNoteId}
+                  />
+                </Grid>
+              );
+            })}
+          </>
+        )}
       </Grid>
     </>
   );
@@ -577,4 +616,41 @@ const treatmentFormStyle = {
               }}
             />
           </Grid> */
+}
+{
+  /* <Grid
+item
+xs={12}
+// md={disabledStatus ? 12 : 5}
+// xl={disabledStatus ? 12 : 4}
+sx={{
+  height: '75vh',
+  overflow: 'scroll',
+  marginBottom: '1rem',
+  display: 'flex',
+  justifyContent: 'flex-start',
+  flexWrap: 'wrap',
+  // ...(disabledStatus && { display: 'flex', justifyContent: 'space-around', flexWrap: 'wrap' }),
+}}
+>
+{treatmentNotesList && treatmentNotesList.length === 0 && (
+  <Typography textAlign="center" width="100%">
+    No Record Found
+  </Typography>
+)}
+{treatmentNotesList?.map((item, index) => {
+  return (
+    <TreatmentCard
+      singleNote={item}
+      key={`${item?.id}_${index}`}
+      setSelectedTemplate={setSelectedTemplate}
+      setLoading={setLoading}
+      handleEdit={handleEdit}
+      disabledStatus={disabledStatus}
+      handleRefresh={handleRefresh}
+      singleNoteId={singleNoteId}
+    />
+  );
+})}
+</Grid> */
 }

@@ -35,7 +35,7 @@ export const htmlToPdfComponents = (html) => {
   let lastIndex = 0;
   let inText = true;
 
-  html.replace(tagRegex, (match, tag, offset) => {
+  html?.replace(tagRegex, (match, tag, offset) => {
     if (offset > lastIndex) {
       const text = html.substring(lastIndex, offset);
       if (text.trim()) {
@@ -98,3 +98,13 @@ export function extractContent(s, space) {
   }
   return [span.textContent || span.innerText].toString().replace(/ +/g, ' ');
 }
+
+export const getAlphaLabel = (index) => {
+  let label = '';
+  let num = index;
+  while (num >= 0) {
+    label = String.fromCharCode((num % 26) + 97) + label;
+    num = Math.floor(num / 26) - 1;
+  }
+  return label;
+};
