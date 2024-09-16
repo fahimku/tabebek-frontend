@@ -1,5 +1,6 @@
 import { createSlice, current } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
+import { getGrossAmount } from 'src/constants/helper';
 
 const ServiceSlice = createSlice({
   name: 'services',
@@ -17,6 +18,7 @@ const ServiceSlice = createSlice({
     sharedServiceTableList: [],
     sharedClassficationList: [],
     sharedSubClassficationList: [],
+    labInvestigationServicesList: [],
     activeSFilters: {
       start_point: 0,
       limit: 10,
@@ -27,6 +29,8 @@ const ServiceSlice = createSlice({
       service_type: '',
       created_by_id: '',
     },
+    singleServiceInvestigation: [],
+    totalNetAmount: null,
   },
   reducers: {
     handleServicesTable: (state, { payload }) => {
@@ -75,6 +79,83 @@ const ServiceSlice = createSlice({
     // },
     handleActiveSFilter: (state, { payload }) => {
       state.activeSFilters = payload;
+    },
+    handleServiceSingleInvestigation: (state, { payload }) => {
+      let arr = [...state.singleServiceInvestigation];
+      let latestPrice = null;
+      if (payload.check === 'add') {
+        const index = arr.findIndex((item) => item.id === payload.item.id);
+        if (index === -1) {
+          arr.push({
+            ...payload.item,
+            quantity: 1,
+            discount_type: '%',
+          });
+        } else {
+          arr[index].quantity++;
+          let total = arr[index].price;
+          arr[index].discount_amount =
+            (Number(arr[index].discount) / 100) * Number(total) * Number(arr[index].quantity);
+
+          arr[index].net_amount = Number(arr[index].quantity) * Number(total) - Number(arr[index].discount_amount);
+        }
+
+        arr?.map((item) => {
+          latestPrice += item?.net_amount;
+        });
+        state.totalNetAmount = latestPrice;
+        state.singleServiceInvestigation = arr;
+      } else if (payload.check === 'price') {
+        arr[payload.index].price = payload.newValue;
+      } 
+      else if (payload.check === 'quantity') {
+        arr[payload.index].quantity = payload.newValue;
+      } 
+      else if (payload.check === 'discType') {
+        arr[payload.index].discount_type = payload.newValue;
+      } else if (payload.check === 'discount') {
+        arr[payload.index].discount = payload.newValue;
+      } else if (payload.check === 'amount') {
+        arr[payload.index].discount_amount = payload.newValue;
+      } else if (payload.check === 'calc') {
+        let arr = [...state.singleServiceInvestigation];
+        var totalNet = 0;
+        arr?.map((i, index) => {
+          var iPrice = parseFloat(i?.price || 0);
+          var iQty = parseFloat(i?.quantity || 0);
+          var iDisc = parseFloat(i?.discount || 0);
+          var iMaxDisc = parseFloat(i?.max_discount || 0);
+          var iDiscAmt = parseFloat(i?.discount_amount || 0);
+          var sGrossAmt = getGrossAmount(iQty, iPrice);
+          const discAmt = sGrossAmt * (Number(iDisc) / 100);
+          const maxDiscAmt = sGrossAmt * (Number(iMaxDisc) / 100);
+          var sDiscAmt = payload?.discAmt ? iDiscAmt : parseFloat(discAmt?.toFixed(2));
+          var sNetAmt = sGrossAmt - sDiscAmt;
+          totalNet += sNetAmt;
+
+          if (payload?.discAmt) {
+            const discPercent = Number(iDiscAmt) / (iPrice * iQty);
+            arr[index].discount = parseFloat((discPercent * 100).toFixed(2));
+          }
+
+          arr[index].discount_amount = sDiscAmt;
+          arr[index].max_discount_amount = maxDiscAmt;
+          arr[index].net_amount = sNetAmt;
+        });
+        state.singleServiceInvestigation = arr;
+        state.totalNetAmount = totalNet;
+      } else if (payload.check === 'update') {
+        state.singleServiceInvestigation = payload.item;
+      } else if (payload.check === 'delete') {
+        let filteredList = arr?.filter((item) => item.id !== payload.actionId);
+        state.singleServiceInvestigation = filteredList;
+      } else if (payload.check === 'reset') {
+        state.singleServiceInvestigation = [];
+        state.totalNetAmount = 0;
+      }
+      // else if (payload.check === "netAmountTotal") {
+      //   state.singleServiceInvestigation = [];
+      // }
     },
   },
   extraReducers: {
@@ -272,6 +353,11 @@ const ServiceSlice = createSlice({
         toast.success(data?.message);
       }
     },
+    ['services/labInvestigationListInServices/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.labInvestigationServicesList = data?.data;
+      }
+    },
   },
 });
 
@@ -282,6 +368,7 @@ export const {
   handleSharedServiceStatus,
   handleSharedSelectedServices,
   handleActiveSFilter,
+  handleServiceSingleInvestigation
 } = ServiceSlice.actions;
 
 export default ServiceSlice.reducer;
