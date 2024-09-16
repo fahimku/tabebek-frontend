@@ -1,4 +1,4 @@
-import { Box } from '@mui/material';
+import { Box, MenuItem } from '@mui/material';
 import React, { useCallback } from 'react';
 import DataTable from 'react-data-table-component';
 import { useSelector } from 'react-redux';
@@ -12,14 +12,15 @@ import {
   handleClinicalActivityLogs,
   handleSelectedRolePackages,
 } from 'src/features/business-unit/Users/config/UsersSlice';
-import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
+import { StyledDataTable, tableInputStyle, TableInputWrapper } from 'src/services/shared/sharedStyle';
 import { HandleChangeInsuranceActiveServicesOfPackages } from '../../../config/CreditSlice';
+import MuiSelect from 'src/components/form/MuiSelect';
+import { t } from 'i18next';
 
 const ChildTable = ({ selectedItem }) => {
   const dispatch = useDispatch();
 
-  const handlePrice = useCallback((e, index, row) => {
-    const { value } = e.target;
+  const handlePrice = useCallback((value, index, row) => {
     let val = parseFloat(value);
     if (!val) {
       val = 0;
@@ -76,25 +77,35 @@ const ChildTable = ({ selectedItem }) => {
       );
     }
   }, []);
+  const handleDiscountWithType = (newValue, row, index) => {
+    if (row?.discount_type === '%') {
+      console.log('%');
+
+      handleDiscount(newValue, index, row);
+    } else if (row?.discount_type === 'AMT') {
+      console.log('AMT');
+
+      handleDiscAmount(newValue, index, row);
+    } else {
+      console.log(t('something_went_wrong'));
+    }
+  };
 
   const handleDiscAmount = useCallback((newValue, index, row) => {
-    let val = parseFloat(newValue);
-    if (!val) {
-      val = 0;
-    }
-    var qty = row?.quantity || row?.service_information?.quantity;
-    var maxDisc = row?.max_discount ? row?.max_discount : row?.service_information?.max_discount;
-    var maxDiscAmt = getDiscountAmount(maxDisc, qty, row?.price);
+    if (newValue < 0) return;
+    var itemMaxDisc = parseFloat(row?.max_discount) || 0;
 
-    if (val > maxDiscAmt) toast.warn(`Maximum discount amount limit is SAR.${maxDiscAmt}.`);
+    var itemMaxDiscAmt = getDiscountAmount(itemMaxDisc, row?.quantity || 1, row?.price);
+
+    if (newValue > itemMaxDiscAmt) toast.warn(`Maximum discount Amount limit on this Item is ${itemMaxDiscAmt}.`);
     else {
       dispatch(
         HandleChangeInsuranceActiveServicesOfPackages({
           check: 'discAmt',
           index,
-          newValue: val,
+          newValue: newValue,
           price: row?.price,
-          quantity: qty,
+          quantity: row?.quantity,
           pkgId: selectedItem?.id,
         })
       );
@@ -115,6 +126,17 @@ const ChildTable = ({ selectedItem }) => {
       })
     );
   }, []);
+  const handleDiscType = (newValue, index, row) => {
+    dispatch(
+      HandleChangeInsuranceActiveServicesOfPackages({
+        check: 'discountType',
+        index,
+        disc: row?.discount,
+        newValue,
+        pkgId: selectedItem?.id,
+      })
+    );
+  };
 
   const tableColums = [
     {
@@ -171,14 +193,14 @@ const ChildTable = ({ selectedItem }) => {
       sortable: false,
       omit: false,
       cell: (row, index) => (
-        <TableTextField
-          size="small"
-          type="number"
-          value={Number(getFixedAmount(row?.price)).toString()}
-          onChange={(e) => handlePrice(e, index, row)}
-        />
+        <Box sx={tableInputStyle}>
+          <MuiTextField
+            type="number"
+            inputValue={Number(getFixedAmount(row?.price)).toString()}
+            changehandler={(value) => handlePrice(value, index, row)}
+          />
+        </Box>
       ),
-      // selector: (row) => row?.price * selectedItem?.quantity || 0,
     },
     {
       name: 'Max. Discount',
@@ -186,11 +208,54 @@ const ChildTable = ({ selectedItem }) => {
       omit: false,
       selector: (row) => (row?.max_discount ? row?.max_discount : row?.service_information?.max_discount || 0),
     },
+    // {
+    //   name: 'Default Discount',
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => row?.defaultDisc || 0,
+    // },
     {
-      name: 'Default Discount',
+      name: t('discount'),
       sortable: false,
       omit: false,
-      selector: (row) => row?.defaultDisc || 0,
+      selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || 0),
+      cell: (row, index) => (
+        <TableInputWrapper isStyle={row?.type === 'Package'}>
+          <MuiTextField
+            inputValue={Number(
+              getFixedAmount(row?.discount_type === '%' ? row?.discount : row?.discount_amount)
+            ).toString()}
+            type="number"
+            disabled={row?.type === 'Package'}
+            changehandler={(newValue) => handleDiscountWithType(newValue, row, index)}
+          />
+          {row?.type !== 'Package' && (
+            <Box className="discDropDown">
+              <MuiSelect
+                label=""
+                name="discountType"
+                value={row?.discount_type || '%'}
+                changeHandler={(newValue) => handleDiscType(newValue, index, row)}
+              >
+                {['%', 'AMT'].map((option) => (
+                  <MenuItem key={option} value={option}>
+                    {option}
+                  </MenuItem>
+                ))}
+              </MuiSelect>
+            </Box>
+          )}
+        </TableInputWrapper>
+      ),
+      conditionalCellStyles: [
+        {
+          when: (row) => row?.discount >= 0 || !row?.discount,
+          style: {
+            padding: '0',
+            minWidth: '12rem',
+          },
+        },
+      ],
     },
     {
       name: 'Discount',
