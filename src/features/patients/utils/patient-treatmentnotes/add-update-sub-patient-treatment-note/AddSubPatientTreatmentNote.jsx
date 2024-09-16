@@ -1,13 +1,4 @@
-import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Box,
-  Button,
-  Grid,
-  IconButton,
-  Typography,
-} from '@mui/material';
+import { Box, Button, Typography } from '@mui/material';
 import React from 'react';
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
@@ -17,11 +8,12 @@ import SubPatientTNoteQuestionAccordion from './SubPatientTNoteQuestionAccordion
 import { useEffect } from 'react';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { useSelector } from 'react-redux';
+import update from 'immutability-helper';
 
 const AddSubPatientTreatmentNote = ({
   // questionCards,
   // setQuestionCards,
-  index,
+  secQuestIndex,
   grandIndex,
   sectionCard,
   sectionContent,
@@ -37,24 +29,29 @@ const AddSubPatientTreatmentNote = ({
   const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
 
   const [questionCards, setQuestionCards] = useState(sectionCard?.questionsContent);
-  console.log('sectionCard?.questionsContent::', index, sectionContent[index]);
+  // console.log('sectionCard?.questionsContent::', secQuestIndex, sectionContent[secQuestIndex]);
 
   useEffect(() => {
-    var newArr = sectionContent?.map((item, secIndex) => {
-      console.log('sectionContent--->', sectionContent, secIndex, index);
-      return secIndex === index ? { ...item, questionsContent: questionCards } : item;
+    setSectionContent((prevCards) => {
+      return update(prevCards, {
+        [grandIndex]: {
+          questionsContent: {
+            [secQuestIndex]: {
+              questionsContent: { $set: questionCards },
+            },
+          },
+        },
+      });
     });
-    console.log('newArr questionCards', sectionContent);
-    setSectionContent(newArr);
   }, [questionCards]);
 
   const renderQuestions = useCallback(
-    (card, index, mainIndex, grandIndex) => {
+    (card, innerQstIndex, secQuestIndex, grandIndex) => {
       return (
         <SubPatientTNoteQuestionAccordion
           key={card?.id}
-          index={index}
-          mainIndex={mainIndex}
+          innerQstIndex={innerQstIndex}
+          secQuestIndex={secQuestIndex}
           grandIndex={grandIndex}
           questionCard={card}
           questionCards={questionCards}
@@ -74,15 +71,14 @@ const AddSubPatientTreatmentNote = ({
   return (
     <Box sx={{ border: '1px dashed #ccc', p: '0.75rem', m: 1, borderRadius: '.5rem' }}>
       <Box display={'flex'} width={'100%'} justifyContent={'space-between'}>
-        <Box>{`${index + 1} - ${sectionCard?.sectionTitle}`}</Box>
-
+        <Box>{`${secQuestIndex + 1} - ${sectionCard?.sectionTitle}`}</Box>
         {prevNote && prevNote?.id && (
           <Button
             size="small"
             variant="outlined"
             disabled={disabledStatus}
             onClick={() => {
-              handleCopyPrevious(index);
+              handleCopyPrevious(secQuestIndex);
             }}
             startIcon={<ContentCopyIcon />}
           >
@@ -92,7 +88,7 @@ const AddSubPatientTreatmentNote = ({
       </Box>
       <Box>
         <Typography variant="caption">{sectionCard?.sectionDescription || ''}</Typography>
-        {questionCards?.map((card, i) => renderQuestions(card, i, index, grandIndex))}
+        {questionCards?.map((card, innerQstIndex) => renderQuestions(card, innerQstIndex, secQuestIndex, grandIndex))}
       </Box>
 
       {/* <Accordion sx={sectionAccStyle} expanded={isExpand}>

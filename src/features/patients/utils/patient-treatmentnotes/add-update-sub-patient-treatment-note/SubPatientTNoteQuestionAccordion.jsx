@@ -15,8 +15,8 @@ import SubPatientTNoteTermsAndConditions from './SubPatientTNoteTermsAndConditio
 import SubPatientTNoteMatrix from './SubPatientTNoteMatrix';
 
 const SubPatientTNoteQuestionAccordion = ({
-  index,
-  mainIndex,
+  innerQstIndex,
+  secQuestIndex,
   questionCard,
   questionCards,
   setQuestionCards,
@@ -27,23 +27,33 @@ const SubPatientTNoteQuestionAccordion = ({
   grandIndex,
   sectionContent,
 }) => {
-  // useEffect(() => {
-  //   var newArr = questionCards?.map((item, secIndex) => {
-  //     if (secIndex === index) {
-  //       setQuestionCards((prevCards) => {
-  //         return update(prevCards, {
-  //           [index]: {
-  //             $merge: {
-  //               questionsContent: questionCards,
-  //             },
-  //           },
-  //         });
-  //       });
-  //     }
-  //   });
+  useEffect(() => {
+    // var newArr = questionCards?.map((item, secIndex) => {
+    //   if (secIndex === innerQstIndex) {
+    //     setQuestionCards((prevCards) => {
+    //       return update(prevCards, {
+    //         [index]: {
+    //           $merge: {
+    //             questionsContent: questionCards,
+    //           },
+    //         },
+    //       });
+    //     });
+    //   }
+    // });
 
-  //   // setQuestionCards(newArr);
-  // }, [questionCards]);
+    // console.log(secQuestIndex, innerQstIndex, questionCards[innerQstIndex]);
+
+    // setQuestionCards((prevCards) => {
+    //   return update(prevCards, {
+    //     [innerQstIndex]: {
+    //       $merge: { questionCards },
+    //     },
+    //   });
+    // });
+
+    // setQuestionCards(newArr);
+  }, [questionCards]);
 
   return (
     <>
@@ -59,11 +69,11 @@ const SubPatientTNoteQuestionAccordion = ({
       </Grid>
       {questionCard?.qType === 'Short Text' && (
         <SubPatientTNoteInputField
-          index={index}
+          index={innerQstIndex}
           questionCard={questionCard}
           setQuestionCards={setQuestionCards}
           control={control}
-          mainIndex={mainIndex}
+          mainIndex={secQuestIndex}
           grandIndex={grandIndex}
           mainQuestionCards={mainQuestionCards}
           setMainQuestionCards={setMainQuestionCards}
@@ -73,8 +83,8 @@ const SubPatientTNoteQuestionAccordion = ({
       )}
       {questionCard?.qType === 'Long Text' && (
         <SubPatientTNoteTextArea
-          index={index}
-          mainIndex={mainIndex}
+          index={innerQstIndex}
+          mainIndex={secQuestIndex}
           questionCard={questionCard}
           setQuestionCards={setQuestionCards}
           control={control}
@@ -82,25 +92,25 @@ const SubPatientTNoteQuestionAccordion = ({
       )}
       {questionCard?.qType === 'Date' && (
         <SubPatientTNoteDate
-          index={index}
+          index={innerQstIndex}
           questionCard={questionCard}
           setQuestionCards={setQuestionCards}
-          mainIndex={mainIndex}
+          mainIndex={secQuestIndex}
           control={control}
         />
       )}
       {questionCard?.qType === 'Radio Button' && (
         <SubPatientTNoteRadioBtn
-          mainIndex={mainIndex}
-          index={index}
+          index={innerQstIndex}
+          mainIndex={secQuestIndex}
           questionCard={questionCard}
           setQuestionCards={setQuestionCards}
         />
       )}
       {questionCard?.qType === 'Checkboxes' && (
         <SubPatientTNoteCheckBox
-          index={index}
-          mainIndex={mainIndex}
+          index={innerQstIndex}
+          mainIndex={secQuestIndex}
           questionCards={questionCards}
           questionCard={questionCard}
           setQuestionCards={setQuestionCards}
@@ -109,8 +119,8 @@ const SubPatientTNoteQuestionAccordion = ({
       )}
       {questionCard?.qType === 'Yes/No (Boolean)' && (
         <SubPatientTNoteBoolean
-          index={index}
-          mainIndex={mainIndex}
+          index={innerQstIndex}
+          mainIndex={secQuestIndex}
           questionCard={questionCard}
           setQuestionCards={setQuestionCards}
           control={control}
@@ -118,8 +128,8 @@ const SubPatientTNoteQuestionAccordion = ({
       )}
       {questionCard?.qType === 'Drop Down' && (
         <SubPatientTNoteDropDown
-          index={index}
-          mainIndex={mainIndex}
+          index={innerQstIndex}
+          mainIndex={secQuestIndex}
           questionCard={questionCard}
           setQuestionCards={setQuestionCards}
           control={control}
@@ -127,8 +137,8 @@ const SubPatientTNoteQuestionAccordion = ({
       )}
       {questionCard?.qType === 'Terms and Conditions' && (
         <SubPatientTNoteTermsAndConditions
-          index={index}
-          mainIndex={mainIndex}
+          index={innerQstIndex}
+          mainIndex={secQuestIndex}
           questionCard={questionCard}
           setQuestionCards={setQuestionCards}
           control={control}
@@ -136,8 +146,8 @@ const SubPatientTNoteQuestionAccordion = ({
       )}
       {questionCard?.qType === 'Star Rating' && (
         <SubPatientTNoteStarsRating
-          index={index}
-          mainIndex={mainIndex}
+          index={innerQstIndex}
+          mainIndex={secQuestIndex}
           questionCard={questionCard}
           setQuestionCards={setQuestionCards}
           control={control}
@@ -145,8 +155,8 @@ const SubPatientTNoteQuestionAccordion = ({
       )}
       {questionCard?.qType === 'Select Matrix' && (
         <SubPatientTNoteMatrix
-          index={index}
-          mainIndex={mainIndex}
+          index={innerQstIndex}
+          mainIndex={secQuestIndex}
           questionCard={questionCard}
           setQuestionCards={setQuestionCards}
           control={control}
@@ -158,7 +168,7 @@ const SubPatientTNoteQuestionAccordion = ({
           <MuiTextField
             changehandler={(newValue) => {
               setQuestionCards((prevCards) => {
-                return update(prevCards, { [index]: { $merge: { details: newValue } } });
+                return update(prevCards, { [innerQstIndex]: { $merge: { details: newValue } } });
               });
             }}
             inputValue={questionCard?.details || ''}
@@ -172,8 +182,8 @@ const SubPatientTNoteQuestionAccordion = ({
       {questionCard?.isAttachBodyChart && (
         <Box mt="1rem">
           <SubPatientTNoteBodyChart
-            mainIndex={mainIndex}
-            index={index}
+            index={innerQstIndex}
+            mainIndex={secQuestIndex}
             questionCard={questionCard}
             setQuestionCards={setQuestionCards}
           />

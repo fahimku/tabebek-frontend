@@ -6,7 +6,7 @@ import Autocomplete from '@mui/material/Autocomplete';
 const SubPatientTNoteDropDown = ({ index, questionCard, setQuestionCards }) => {
   const handleDropDownChange = (newValue, type) => {
     const obj = { ...(type === 1 ? newValue : { ...questionCard?.questionAns, subValue: newValue.value }) };
-    console.log('obj', obj)
+    // console.log('obj', obj)
     setQuestionCards((prevCards) => {
       return update(prevCards, { [index]: { $merge: { questionAns: obj } } });
     });

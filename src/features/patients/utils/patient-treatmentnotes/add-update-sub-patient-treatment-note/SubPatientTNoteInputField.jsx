@@ -15,7 +15,7 @@ const SubPatientTNoteInputField = ({
   sectionContent,
   setSectionContent,
 }) => {
-  console.log('questionCard:::::', questionCard);
+  // console.log('questionCard:::::', questionCard);
   const handleInputChange = (newValue) => {
     // Validate the structure before proceeding to avoid errors.
     if (
