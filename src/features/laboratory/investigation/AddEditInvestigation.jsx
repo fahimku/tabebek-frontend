@@ -4,52 +4,32 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { useFormik, FieldArray,FormikProvider  } from 'formik';
 import * as Yup from 'yup';
-import { useDropzone } from 'react-dropzone';
 import Autocomplete from '@mui/material/Autocomplete';
-import RefreshIcon from '@mui/icons-material/Refresh';
 import DeleteIcon from '@mui/icons-material/Delete';
 
 import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Avatar,
   Box,
   Button,
   Grid,
-  Typography,
   TextField,
   IconButton,
-  FormControlLabel,
-  Checkbox,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
   Table, TableBody, TableCell, TableRow, TableContainer, Paper, Slider,TableHead
 } from '@mui/material';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
-import { randomFixedInteger } from 'src/constants/helper';
 import i18n from 'src/i18n/i18n';
 import { AddInvestigation, GetInvestigationSearchList, UpdateInvestigation, ViewInvestigation } from '../config/LaboratorySettingApi';
 import { accountTableStyle } from 'src/features/accounts/styles';
 
 const AddEditInvestigation = ({ show, mode }) => {
   const { id: investigationID } = useParams();
-  console.log(investigationID,"investigationID");
   
   const { t } = useTranslation();
   const dispatch = useDispatch();
-  const [parentCatList, setParentCatList] = useState([]);
-  const [barCodeValue, setBarCodeValue] = useState(null);
-  const [isRedirect, setIsRedirect] = useState(false);
   const [labTestListOptions, setLabTestListOptions] = useState([]);
   const [unitTestListOptions, setUnitTestListOptions] = useState([]);
 
   const { 
-    investigationSearchList,
     investigationSingleObj : singleInvestigation
   } = useSelector((state) => state.LaboratorySettingSliceSlice);
 
@@ -150,7 +130,6 @@ const AddEditInvestigation = ({ show, mode }) => {
           // ),
           
         };
-        console.log(obj,"obj");
         
         dispatch(!investigationID ? AddInvestigation(obj) : UpdateInvestigation({ id: singleInvestigation?.id, data: obj }))
           .unwrap()
@@ -435,7 +414,7 @@ const AddEditInvestigation = ({ show, mode }) => {
                             width: '1rem',
                             borderRight: '0px',
                             border: '0.0625rem solid rgb(231, 231, 231)',
-                            padding: '6 10px',
+                            padding: '10px 10px',
                           }}
                           align="center"
                         >
@@ -445,7 +424,7 @@ const AddEditInvestigation = ({ show, mode }) => {
                           style={{
                             borderRight: '0px',
                             border: '0.0625rem solid rgb(231, 231, 231)',
-                            padding: '6 10px',
+                            padding: '10px 10px',
                           }}
                           align="center"
                         >
@@ -477,26 +456,26 @@ const AddEditInvestigation = ({ show, mode }) => {
                                 />
                               )}
                             />
-                          {/* {formik.touched.variation?.[index]?.gender &&
-                            formik.errors.variation?.[index]?.gender && (
-                              <div style={{ color: 'red', display: 'inline-block' }}>
-                                {formik.errors.variation?.[index]?.gender}
-                              </div>
-                            )} */}
+                          
                         </TableCell>
                         <TableCell
                           style={{
                             borderRight: '0px',
                             border: '0.0625rem solid rgb(231, 231, 231)',
                             padding: '6 10px',
+                            width: "300px"
                           }}
                           align="center"
                         >
+                          <Grid container spacing={1} alignItems="center">
+                          <Grid item xs>
                           <Slider
                             disableSwap
+                            fullWidth
                             style={{
                               zIndex:'9999',
                               width: '90%',
+                              height: 4,
                             }}
                             size="small"
                             value={[
@@ -520,29 +499,45 @@ const AddEditInvestigation = ({ show, mode }) => {
                               }
                             }}
                             valueLabelDisplay="auto"
-                            getOptionLabel={(option) => `${i18n.dir() === 'ltr' ? option?.title : option?.lab_test_arabic}`}
+                            sx={{
+                              '& .MuiSlider-thumb': {
+                                width: 14, 
+                                height: 14,
+                                
+                                marginRight: '-12px', 
+                              },
+                              '& .MuiSlider-rail': {
+                                height: 4, 
+                              },
+                              '& .MuiSlider-track': {
+                                height: 4,
+                              },
+                            }}
                           />
-                          <TextField
-                            size="small"
-                            label="Age Range"
-                            fullWidth
-                            value={`${formik.values.variation[index].age_start_range} - ${formik.values.variation[index].age_end_range}`}
-                            disabled
-                          />
+                          </Grid>
+                          <Grid item>
+                          {formik.values.variation[index].age_start_range} - {formik.values.variation[index].age_end_range}
+                          </Grid>
+                          </Grid>
                         </TableCell>
                         <TableCell
                           style={{
                             borderRight: '0px',
                             border: '0.0625rem solid rgb(231, 231, 231)',
                             padding: '6 10px',
+                            width: "300px"
                           }}
                           align="center"
                         >
+                          <Grid container spacing={1} alignItems="center">
+                          <Grid item xs alignItems="center">
                           <Slider
                             disableSwap
+                            fullWidth
                             style={{
                               zIndex:'9999',
                               width: '90%',
+                              height: 4,
                             }}
                             size="small"
                             value={[
@@ -566,15 +561,35 @@ const AddEditInvestigation = ({ show, mode }) => {
                               }
                             }}
                             valueLabelDisplay="auto"
+                            sx={{
+                              '& .MuiSlider-thumb': {
+                                width: 14, 
+                                height: 14,
+                                
+                                marginRight: '-12px', 
+                              },
+                              '& .MuiSlider-rail': {
+                                height: 4, 
+                              },
+                              '& .MuiSlider-track': {
+                                height: 4,
+                              },
+                            }}
                           />
-                          <TextField
+                          </Grid>
+                          <Grid item>
+                          {formik.values.variation[index].value_start_range} - {formik.values.variation[index].value_end_range}
+                          </Grid>
+                          </Grid>
+                          {/* <TextField
                             size="small"
-                            label="Value Range"
+                            label="Age Range"
                             fullWidth
-                            value={`${formik.values.variation[index].value_start_range} - ${formik.values.variation[index].value_end_range}`}
+                            value={`${formik.values.variation[index].age_start_range} - ${formik.values.variation[index].age_end_range}`}
                             disabled
-                          />
+                          /> */}
                         </TableCell>
+                  
                         <TableCell
                           style={{
                             border: '0.0625rem solid rgb(231, 231, 231)',

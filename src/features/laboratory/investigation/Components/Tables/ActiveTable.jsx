@@ -13,7 +13,7 @@ import DataTable from 'react-data-table-component';
 import i18n from 'src/i18n/i18n';
 import { MoreIcon } from 'src/services/shared/sharedStyle';
 import DropDown from 'src/components/ui/DropDown';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import MuiModal from 'src/components/ui/MuiModal';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { DeleteInvestigation } from 'src/features/laboratory/config/LaboratorySettingApi';
@@ -88,7 +88,11 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
     {
       name: 'Code',
       sortable: false,
-      selector: (row) => row['code'] || '-',
+      selector: (row) => (
+        <Link className="styledLink" to={`/laboratory/edit-investigation/${row?.id}`}>
+          {`INV - ${row?.code}`}
+        </Link>
+      ),
       minWidth: '6.5rem',
     },
     {

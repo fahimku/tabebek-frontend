@@ -47,8 +47,6 @@ const LabTestMain = () => {
   const { labTestFilters, labTestList } = useSelector((state) => state.LaboratorySettingSliceSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { customers } = roleHasPermissionList;
-  console.log(labTestList,"labTestList");  
-
   const [open, setOpen] = useState(false);
   const [openAddUpdMdl, setOpenAddUpdMdl] = useState(false);
   const [updateData, setUpdateData] = useState(null);
