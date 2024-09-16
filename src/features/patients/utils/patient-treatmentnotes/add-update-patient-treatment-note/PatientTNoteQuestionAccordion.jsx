@@ -22,6 +22,7 @@ const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, set
       return update(prevCards, { [index]: { $merge: { questionAns: newValue } } });
     });
   };
+
   return (
     <>
       <Grid

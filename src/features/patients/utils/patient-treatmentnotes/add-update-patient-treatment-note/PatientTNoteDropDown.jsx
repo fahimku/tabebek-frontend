@@ -7,7 +7,7 @@ const PatientTNoteDropDown = ({ index, questionCard, setQuestionCards }) => {
   const handleDropDownChange = (newValue, type) => {
     const obj = { ...(type === 1 ? newValue : { ...questionCard?.questionAns, subValue: newValue.value }) };
     setQuestionCards((prevCards) => {
-      console.log('prevCardsprevCardsprevCardsprevCards', prevCards)
+      // console.log('prevCardsprevCardsprevCardsprevCards', prevCards)
       return update(prevCards, { [index]: { $merge: { questionAns: obj } } });
     });
   };

@@ -37,28 +37,28 @@ const AddPatientTreatmentNote = ({
   const [questionCards, setQuestionCards] = useState(sectionCard?.questionsContent);
   const [isExpand, setIsExpand] = useState(false);
 
-  console.log('sectionCard?.questionsContent', sectionCard?.questionsContent);
+  // console.log('sectionCard?.questionsContent', questionCards, sectionCard?.questionsContent);
 
   useEffect(() => {
     var newArr = sectionContent?.map((item, secIndex) => {
-      console.log('item=>', item);
-      return secIndex === index ? { ...item, questionsContent: questionCards } : item;
+      // console.log('item=>', item?.type);
+      return secIndex === index && item?.type === 'question' ? { ...item, questionsContent: questionCards } : item;
     });
     setSectionContent(newArr);
   }, [questionCards]);
 
   const renderQuestions = useCallback(
-    (card, index, grandIndex) => {
+    (card, secQuestIndex, grandIndex) => {
       return card?.type === 'section' ? (
         <AddSubPatientTreatmentNote
           {...{
-            index,
+            secQuestIndex,
             grandIndex,
             sectionCard: card,
             sectionContent,
+            setSectionContent,
             handleCopyPrevious,
             prevNote,
-            setSectionContent,
             setLoading,
             control,
             mainQuestionCards: questionCards,
@@ -68,7 +68,7 @@ const AddPatientTreatmentNote = ({
       ) : (
         <PatientTNoteQuestionAccordion
           key={card?.id}
-          index={index}
+          index={secQuestIndex}
           questionCard={card}
           questionCards={questionCards}
           setQuestionCards={setQuestionCards}
@@ -115,10 +115,7 @@ const AddPatientTreatmentNote = ({
         <AccordionDetails>
           <Typography variant="caption">{sectionCard?.sectionDescription || ''}</Typography>
 
-          {questionCards?.map((card, i) => {
-            console.log('card, i', card, i);
-            return renderQuestions(card, i, index);
-          })}
+          {questionCards?.map((card, secQuestIndex) => renderQuestions(card, secQuestIndex, index))}
         </AccordionDetails>
       </Accordion>
     </>

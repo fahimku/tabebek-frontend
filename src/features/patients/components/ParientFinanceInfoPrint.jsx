@@ -16,7 +16,7 @@ export default function PatientFinanceInfoPrint({ printObj, printedName }) {
         <View style={[printstyles.gridContainer, printstyles.mb40]}>
           <View style={{ alignItems: 'right', flexDirection: 'column' }}>
             <Text style={[printstyles.headEng, { lineHeight: 1.2 }]}>Financial Information</Text>
-            <Text style={printstyles.headArabic}>طلب الخدمة</Text>
+            <Text style={printstyles.headArabic}>معلومات مالية</Text>
           </View>
 
           <Image source={printObj?.image} style={{ height: 70 }} alt="business unit image" />
@@ -26,7 +26,7 @@ export default function PatientFinanceInfoPrint({ printObj, printedName }) {
             <Text style={[printstyles.titleEng, { marginTop: -5 }]}>Patient Details:</Text>
             <View style={printstyles.mtb3}>
               <Text style={printstyles.titleEng1}>
-                Name / <Text style={printstyles.titleArabic1}>اسم </Text>
+                Name / <Text style={printstyles.titleArabic1}>الاسم </Text>
               </Text>
               <Text style={printstyles.titleArabic1}>{`${printObj?.first_name || ''} ${printObj?.middle_name || ''} ${
                 printObj?.family_name || ''
@@ -68,32 +68,32 @@ export default function PatientFinanceInfoPrint({ printObj, printedName }) {
             <View style={printstyles.tableRow}>
               <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
                 <Text style={printstyles.subtitle2}>Sr</Text>
-                <Text style={printstyles.titleArabic1}>الكود</Text>
+                <Text style={printstyles.titleArabic1}>رقم التسلسل</Text>
               </View>
               <View style={[printstyles.tableCell_5, printstyles.alignCenter, printstyles.tableBorder]}>
                 <Text style={printstyles.subtitle2}>Business Unit</Text>
-                <Text style={printstyles.titleArabic1}> وصف الخدمات</Text>
+                <Text style={printstyles.titleArabic1}> اسم المركز</Text>
               </View>
               <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
                 <Text style={printstyles.subtitle2}>Date</Text>
-                <Text style={printstyles.titleArabic1}> العدد</Text>
+                <Text style={printstyles.titleArabic1}> التاريخ</Text>
               </View>
               <View style={[printstyles.tableCell_5, printstyles.alignCenter, printstyles.tableBorder]}>
                 <Text style={printstyles.subtitle2}>Transaction</Text>
-                <Text style={printstyles.titleArabic1}> السعر الواحده</Text>
+                <Text style={printstyles.titleArabic1}> العملية</Text>
               </View>
               <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
                 <Text style={printstyles.subtitle2}>Debit</Text>
-                <Text style={printstyles.titleArabic1}> الإجمالي القيمة</Text>
+                <Text style={printstyles.titleArabic1}> مدين</Text>
               </View>
 
               <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
                 <Text style={printstyles.subtitle2}>Credit</Text>
-                <Text style={printstyles.titleArabic1}> الخصم</Text>
+                <Text style={printstyles.titleArabic1}> دائن</Text>
               </View>
               <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
                 <Text style={printstyles.subtitle2}>Balance</Text>
-                <Text style={printstyles.titleArabic1}> ض ق م النسبة</Text>
+                <Text style={printstyles.titleArabic1}>الرصيد المستحق</Text>
               </View>
             </View>
           </View>
