@@ -29,7 +29,6 @@ import { useForm } from 'react-hook-form';
 
 const InvestigationMain = () => {
   const dispatch = useDispatch();
-  const { investigationList } = useSelector((state) => state.LaboratorySettingSliceSlice);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [loading, setLoading] = useState(false);
