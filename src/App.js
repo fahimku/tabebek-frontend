@@ -11,10 +11,12 @@ import { useDispatch } from 'react-redux';
 import MainRoutes from './routes/MainRoutes';
 import AddUpdateAppt from './features/schedules/add-update-appt';
 import { useSelector } from 'react-redux';
+import ThemeConfig from './theme';
+import ThemePrimaryColor from './components/ThemePrimaryColor';
+import ThemeLocalization from './components/ThemeLocalization';
+import RtlLayout from './components/RtlLayout';
 
 const App = () => {
-  const dispatch = useDispatch();
-  const { apptModal } = useSelector((state) => state.AddUpdateApptSlice);
   // State for on app notification.
   const [notificationState, setNotificationState] = useState({
     open: false,
@@ -67,15 +69,22 @@ const App = () => {
 
   return (
     <>
-      <DndProvider backend={HTML5Backend}>
-        <MainRoutes />
-      </DndProvider>
-      {apptModal && <AddUpdateAppt />}
+      <ThemeConfig>
+        <ThemePrimaryColor>
+          <ThemeLocalization>
+            <RtlLayout>
+              <DndProvider backend={HTML5Backend}>
+                <MainRoutes />
+              </DndProvider>
+            </RtlLayout>
+          </ThemeLocalization>
+        </ThemePrimaryColor>
+      </ThemeConfig>
     </>
   );
 };
 
-export default withRoot(App);
+export default App;
 
 // const handleTabClosing = () => {
 //   alert("removePlayerFromGame");

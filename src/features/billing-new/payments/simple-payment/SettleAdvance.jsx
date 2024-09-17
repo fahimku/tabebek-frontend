@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { AccordionDetails, AccordionSummary, Box, Grid, Tooltip, Typography } from '@mui/material';
+import { AccordionDetails, AccordionSummary, Box, Grid, Tooltip, Typography, useTheme } from '@mui/material';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { AccordionStyle, HeadTitle, StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -15,6 +15,7 @@ import ShowInfoIcon from 'src/components/ui/ShowInfoIcon';
 
 const SettleAdvance = ({ viewOnly, control, watch, setValue }) => {
   const dispatch = useDispatch();
+  const theme = useTheme();
   const { advancePaymentList, singlePaymentObj } = useSelector((state) => state?.BillsPaymentSlice);
   const [loading, setLoading] = useState(false);
 
@@ -175,7 +176,7 @@ const SettleAdvance = ({ viewOnly, control, watch, setValue }) => {
             <Typography
               component="span"
               sx={{
-                color: (t) => t.palette.gray.dark,
+                color: theme.palette.grey.dark,
                 fontSize: '12px',
                 marginLeft: '.3rem',
                 fontStyle: 'oblique',

@@ -434,7 +434,7 @@ const ConsentSignatureForm = () => {
 export default ConsentSignatureForm;
 
 const consentSignStyle = {
-  background: (t) => t.palette.gray.light,
+  background: (t) => t.palette.grey[300],
   height: '100%',
   paddingTop: '3rem',
   paddingBottom: '3rem',
@@ -466,7 +466,7 @@ const consentSignStyle = {
   },
   '.title': {
     padding: '10px',
-    backgroundColor: (t) => t.palette.gray.light,
+    backgroundColor: (t) => t.palette.grey[300],
   },
   '.leftContent': {
     textAlign: 'justify',

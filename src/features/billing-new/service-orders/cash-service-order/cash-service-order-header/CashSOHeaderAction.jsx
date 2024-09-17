@@ -176,7 +176,7 @@ const CashSOHeaderAction = ({ setValue }) => {
   // });
 
   return (
-    <Box display="flex">
+    <Box display="flex" alignItems="center">
       {isDraftPrint && (
         <>
           <Stack direction="row" justifyContent="center" spacing={1.5}>

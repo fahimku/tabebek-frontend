@@ -8,7 +8,7 @@ export const LogoDiv = styled(Box)(({ theme }) => ({
   flexWrap: 'wrap',
   padding: '20px',
   marginTop: '1.5rem',
-  backgroundColor: theme.palette.tableColor.light,
+  // backgroundColor: theme.palette.tableColor.light,
 
   '.imgCrossStyle': {
     position: 'relative',

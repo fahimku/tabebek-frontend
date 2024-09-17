@@ -193,6 +193,8 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
     return { billArr, getUniqueOrderArr };
   };
 
+  console.log({ practitionerList });
+
   const handleServiceOrder = (type) => {
     // var isBulkService = null;
     // if (selectedItemsList?.length <= 0) return toast.warn('Please select atleast one Item.');
@@ -209,8 +211,10 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
     dispatch(setSOLoading(true));
     var staffArr = [];
     var { billArr, getUniqueOrderArr } = handleSelectedItems();
+    var staffSpIDs = [];
 
     practitionerList?.map((i) => {
+      staffSpIDs.push(i?.specialty_id?.id);
       staffArr.push({
         staff_id: i?.staff_id?.id,
         specialty_id: i?.specialty_id?.id,
@@ -315,6 +319,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
           type: singleServiceOrderObj?.type || '',
           activity_log: cashSOLogsArr,
           cash_invoice_id: singleServiceOrderObj?.cash_so_information?.id || '',
+          speciality_id: staffSpIDs?.toString() || '',
         },
       };
       dispatch(UpdateCashServiceOrder(updateBody))

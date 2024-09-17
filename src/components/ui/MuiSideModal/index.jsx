@@ -50,7 +50,7 @@ const headerWrapper = {
   fontSize: '1rem',
   padding: '10px 24px !important',
   color: (theme) => theme.palette.primary.dark,
-  // backgroundColor: (theme) => theme.palette.gray.light,
+  // backgroundColor: (theme) => theme.palette.grey[300],
   // marginBottom: '1rem',
 };
 
@@ -60,6 +60,6 @@ const iconWrapper = {
   right: '0',
   margin: '4px',
   padding: '2px',
-  color: (theme) => theme.palette.gray[500],
+  color: (theme) => theme.palette.gray,
   borderRadius: '2px',
 };

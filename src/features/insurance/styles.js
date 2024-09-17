@@ -20,7 +20,7 @@ import MoreVertIcon from "@mui/icons-material/MoreVert";
 //   cursor: "pointer",
 //   margin: "0 10px",
 //   "&:hover": {
-//     fill: (theme) => theme.palette.btnColor.main,
+//     fill: (theme) => theme.palette.primary.main,
 //   },
 // };
 

@@ -288,7 +288,7 @@ const ChildTable = ({ selectedItem }) => {
     <Box
       sx={{
         margin: '1rem',
-        border: (t) => `1px solid ${t.palette.gray.light}`,
+        border: (t) => `1px solid ${t.palette.grey[300]}`,
         borderRadius: '10px',
       }}
     >

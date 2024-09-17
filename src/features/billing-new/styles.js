@@ -5,7 +5,7 @@ export const InvoiceBox = styled(Box)(({ theme }) => ({
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
-  // background: theme.palette.gray.light,
+  // background: theme.palette.grey[300],
   padding: '2px 5px',
   borderRadius: '2px',
   // height: '1.7rem',

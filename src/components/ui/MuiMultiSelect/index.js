@@ -37,7 +37,7 @@ function MultiSelectDropDown({ label, options, selected, setSelected, hideAfter,
       className={classes.formControl}
       sx={{
         '.MuiOutlinedInput-notchedOutline': {
-          borderColor: (t) => `${t.palette.gray.light} !important`,
+          borderColor: (t) => `${t.palette.grey[300]} !important`,
           borderWidth: `1px !important`,
         },
       }}

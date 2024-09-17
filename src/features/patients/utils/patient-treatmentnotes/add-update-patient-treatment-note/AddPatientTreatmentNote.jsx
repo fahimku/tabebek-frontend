@@ -134,7 +134,7 @@ export const sectionAccStyle = {
     fontSize: { xs: '12px', lg: '16px' },
     fontWeight: '600',
     textTransform: 'capitalize',
-    backgroundColor: (t) => t.palette.gray.lighter,
+    backgroundColor: (t) => t.palette.grey[300],
     borderRadius: '4px 4px 0 0',
     '.toggleStyle': {
       borderRadius: '50%',

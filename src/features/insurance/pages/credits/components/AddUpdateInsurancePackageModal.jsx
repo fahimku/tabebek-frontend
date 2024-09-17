@@ -502,26 +502,3 @@ const genderList = [
   { id: 3, title: 'both' },
   { id: 4, title: 'other' },
 ];
-
-const headerWrapper = {
-  textAlign: 'center',
-  textTransform: 'uppercase',
-  letterSpacing: '7px',
-  fontWeight: 'bold',
-  color: (theme) => theme.palette.primary.dark,
-};
-
-const iconWrapper = {
-  position: 'absolute',
-  margin: '4px',
-  padding: '2px',
-  top: '0',
-  right: '0',
-  color: (theme) => theme.palette.gray[500],
-  borderRadius: '2px',
-};
-
-const contentWrapper = {
-  paddingTop: '2rem !important',
-  padding: '2rem',
-};
