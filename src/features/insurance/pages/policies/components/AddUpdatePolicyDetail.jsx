@@ -22,6 +22,7 @@ import MuiDatePicker from '../../../../../components/form/MuiDatePicker';
 import GoBack from '../../../../../components/ui/GoBack';
 import { RandomGeneratedCode } from '../../../../../services/shared/SharedApi';
 import PolicyLogsComponent from './PolicyLogsComponent';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 let today = new Date().toLocaleDateString();
 
@@ -188,7 +189,7 @@ const AddUpdatePolicyDetail = () => {
         />
       </Grid>
       <Grid item xs={6} md={4}>
-        <MuiDatePicker
+        {/* <MuiDatePicker
           name="start_date"
           label={t('start_date')}
           maxDate={watch('expiry_date')}
@@ -197,10 +198,29 @@ const AddUpdatePolicyDetail = () => {
           rules={{
             required: false,
           }}
+        /> */}
+
+        <CustomDatePicker
+          maxDate={watch('expiry_date')}
+          label={t('start_date')}
+          selected={watch('start_date')}
+          isClearable={false}
+          onChange={(date) => {
+            setValue('start_date', date);
+          }}
         />
       </Grid>
       <Grid item xs={6} md={4}>
-        <MuiDatePicker
+        <CustomDatePicker
+          label={t('expiry_date')}
+          selected={watch('expiry_date')}
+          minDate={watch('start_date')}
+          onChange={(date) => {
+            setValue('expiry_date', date);
+          }}
+          isClearable={false}
+        />
+        {/* <MuiDatePicker
           name="expiry_date"
           label={t('expiry_date')}
           minDate={watch('start_date')}
@@ -210,7 +230,7 @@ const AddUpdatePolicyDetail = () => {
           rules={{
             required: false,
           }}
-        />
+        /> */}
       </Grid>
       {/* <Grid item xs={12} md={4}>
         <MuiTextField

@@ -7,6 +7,7 @@ import TabViewComponent from 'src/components/ui/TabViewComponent';
 import { Box } from '@mui/material';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
+import { t } from 'i18next';
 
 const AddUpdatePolicy = () => {
   const { id } = useParams();
@@ -22,7 +23,7 @@ const AddUpdatePolicy = () => {
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/insurance/policy" />
-          {id ? 'Update Policy' : 'Add Policy'}
+          {t(id ? 'update_policy' : 'add_policy')}
         </HeadTitle>
       </TitleWrapper>
       <TabViewComponent {...{ contentArr, value, setValue, isHidePageChanger: true }} />{' '}
