@@ -76,8 +76,9 @@ export const htmlToPdfComponents = (html) => {
     const text = html.substring(lastIndex);
     if (text.trim()) {
       elements.push(
-        <Text key={`text-${elements.length}`} 
-        // style={{ fontSize: 10 }}
+        <Text
+          key={`text-${elements.length}`}
+          // style={{ fontSize: 10 }}
         >
           {text}
         </Text>
