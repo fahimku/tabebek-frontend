@@ -6,6 +6,7 @@ function path(root, sublink) {
 
 const ROOTS_AUTH = '/auth';
 const ROOTS_DASHBOARD = '/dashboard';
+const PATIENT_ROOTS_AUTH = '/patient-auth';
 
 // ----------------------------------------------------------------------
 
@@ -16,6 +17,15 @@ export const PATH_AUTH = {
   forgotPassword: path(ROOTS_AUTH, '/forgot-password'),
   verify: path(ROOTS_AUTH, '/change-password-with-otp/:id'),
   resetPassword: path(ROOTS_AUTH, '/reset-password'),
+};
+
+export const PATIENT_PATH_AUTH = {
+  root: PATIENT_ROOTS_AUTH,
+  login: path(PATIENT_ROOTS_AUTH, '/sign-in'),
+  register: path(PATIENT_ROOTS_AUTH, '/register'),
+  forgotPassword: path(PATIENT_ROOTS_AUTH, '/forgot-password'),
+  verify: path(PATIENT_ROOTS_AUTH, '/change-password-with-otp/:id'),
+  resetPassword: path(PATIENT_ROOTS_AUTH, '/reset-password'),
 };
 
 export const PATH_PAGE = {

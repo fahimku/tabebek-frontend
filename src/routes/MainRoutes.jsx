@@ -352,6 +352,11 @@ import AddUpdateTreatmentFormMain from 'src/features/forms/pages/treatment-notes
 import PackageRpt from 'src/features/reports/components/package-report/Package-summary/PackageRpt';
 import InvestigationMain from 'src/features/laboratory/investigation';
 import AddEditInvestigation from 'src/features/laboratory/investigation/AddEditInvestigation';
+import AddUpdateAppt from 'src/features/schedules/add-update-appt';
+import PatientAuthentication from 'src/pages/PatientAuthentication';
+import PatientAuthOutlet from 'src/outlet/PatientAuthOutlet';
+import PatientRegister from 'src/patient-portal/features/authentication/PatientRegister';
+import PatientResetPassword from 'src/patient-portal/features/authentication/PatientResetPassword';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -362,6 +367,7 @@ const MainRoutes = () => {
   const pathRef = useRef();
   // const token = localStorage.getItem('bearerToken');
   const token = localStorage.getItem('bearerToken');
+  const { apptModal } = useSelector((state) => state.AddUpdateApptSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { pathname } = useLocation();
@@ -377,13 +383,13 @@ const MainRoutes = () => {
     }
   }, []);
 
-  useEffect(() => {
-    if (!token) {
-      navigate('/auth/sign-in');
-    } else if ((pathname === '/' || pathname === '/auth/sign-in') && token) {
-      navigate('/dashboard');
-    }
-  }, []);
+  // useEffect(() => {
+  //   if (!token) {
+  //     navigate('/auth/sign-in');
+  //   } else if ((pathname === '/' || pathname === '/auth/sign-in') && token) {
+  //     navigate('/dashboard');
+  //   }
+  // }, []);
 
   return (
     <>
@@ -392,6 +398,17 @@ const MainRoutes = () => {
         {/* <Route path="/" element={<LandingPageOutlet />}>
         <Route path="/" element={<LandingPage />} />
       </Route> */}
+
+        <Route path="/" element={<Authentication />} />
+        <Route path="patient-portal" element={<PatientAuthentication />} />
+
+        <Route path="patient-auth" element={<PatientAuthOutlet />}>
+          <Route path="sign-in" element={<PatientAuthentication />} />
+          <Route path="register" element={<PatientRegister />} />
+          {/* <Route path="forgot-password" element={<ForgotPassword />} />
+          <Route path="change-password-with-otp/:id" element={<ChangePasswordWithOtp />} /> */}
+          <Route path="reset-password" element={<PatientResetPassword />} />
+        </Route>
 
         <Route path="/" element={<Authentication />} />
 
@@ -1060,6 +1077,7 @@ const MainRoutes = () => {
         {/* <Route path="*" element={<PageNotFound />} /> */}
         <Route path="/unauthorized" element={<PageNotFound />} />
       </Routes>
+      {apptModal && <AddUpdateAppt />}
     </>
   );
 };

@@ -58,7 +58,7 @@ const SearchInput = ({ data, onSearch, sx, setExpandedRows, placeholder }) => {
   };
 
   const Button = styled(IconButton)(({ theme }) => ({
-    color: theme.palette.gray.light,
+    color: theme.palette.grey[300],
     backgroundColor: `${theme.palette.primary.main} !important`,
     borderRadius: '5px',
   }));

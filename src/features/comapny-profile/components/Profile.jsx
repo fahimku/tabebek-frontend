@@ -195,7 +195,7 @@ const Profile = () => {
                     <>
                       <IconButton
                         sx={{
-                          backgroundColor: (t) => t.palette.gray.lighter,
+                          backgroundColor: (t) => t.palette.grey[300],
                           color: (t) => t.palette.secondary.main,
                           padding: '3px',
                           ':hover': {

@@ -326,14 +326,14 @@ export default function MobileSideBar() {
                 <ChevronRightIcon
                   sx={{
                     fontSize: '1.6rem !important',
-                    color: (t) => t.palette.gray.main,
+                    color: (t) => t.palette.gray,
                   }}
                 />
               ) : (
                 <ChevronLeftIcon
                   sx={{
                     fontSize: '1.6rem !important',
-                    color: (t) => t.palette.gray.main,
+                    color: (t) => t.palette.gray,
                   }}
                 />
               )
@@ -341,14 +341,14 @@ export default function MobileSideBar() {
               <ChevronLeftIcon
                 sx={{
                   fontSize: '1.6rem !important',
-                  color: (t) => t.palette.gray.main,
+                  color: (t) => t.palette.gray,
                 }}
               />
             ) : (
               <ChevronRightIcon
                 sx={{
                   fontSize: '1.6rem !important',
-                  color: (t) => t.palette.gray.main,
+                  color: (t) => t.palette.gray,
                 }}
               />
             )}
@@ -560,7 +560,7 @@ export default function MobileSideBar() {
                   position: 'absolute',
                   right: '-2rem',
                   fontSize: '1.6rem !important',
-                  color: (t) => t.palette.gray.main,
+                  color: (t) => t.palette.gray,
                 }}
               />
             ) : (
@@ -569,7 +569,7 @@ export default function MobileSideBar() {
                   position: 'absolute',
                   right: '-2rem',
                   fontSize: '1.6rem !important',
-                  color: (t) => t.palette.gray.main,
+                  color: (t) => t.palette.gray,
                 }}
               />
             )}

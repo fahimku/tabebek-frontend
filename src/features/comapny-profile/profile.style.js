@@ -1,7 +1,3 @@
-import theme from '../../theme';
-
-const { tableColor, gray, common, action, primary, btnColor } = theme.palette;
-
 const gridStyle = {
   paddingTop: {
     // xs: "30px !important",
@@ -15,7 +11,7 @@ const logoDiv = {
   flexWrap: 'wrap',
   marginTop: '1.5rem',
   padding: '20px',
-  backgroundColor: tableColor.light,
+  // backgroundColor: tableColor.light,
 
   '& .cropWrapper': {
     position: 'relative',
@@ -71,12 +67,12 @@ const customInput = {
 
 const iconStyle = {
   fontSize: '20px',
-  fill: primary.main,
+  // fill: primary.main,
   cursor: 'pointer',
   margin: '0 10px',
-  '&:hover': {
-    fill: btnColor.main,
-  },
+  // '&:hover': {
+  //   fill: btnColor.main,
+  // },
 };
 
 const customTable = {
@@ -89,7 +85,7 @@ const customTable = {
     height: '52px',
     '& .MuiTableCell-head': {
       backgroundColor: 'rgb(244, 246, 248)',
-      color: theme.palette.common.black,
+      color: (theme) => theme.palette.common.black,
       fontWeight: 'bold',
       padding: '5px 16px !important',
       borderBottom: 'none !important',
@@ -135,12 +131,12 @@ const subTitle = {
   fontSize: { xs: '10px', md: '12px', xl: '16px' },
   fontWeight: '500',
   marginBottom: '4px',
-  color: primary.main,
+  // color: primary.main,
 };
 
 const titleValue = {
   fontSize: { xs: '10px', xl: '15px' },
-  color: gray.dark,
+  // color: grey.dark,
 };
 
 const modalMain = {
@@ -187,10 +183,10 @@ const cancelIconStyle = {
   right: '5px',
   fontSize: '25px',
   cursor: 'pointer',
-  fill: primary.main,
-  '&:hover': {
-    fill: btnColor.main,
-  },
+  // fill: primary.main,
+  // '&:hover': {
+  //   fill: btnColor.main,
+  // },
 };
 
 export {

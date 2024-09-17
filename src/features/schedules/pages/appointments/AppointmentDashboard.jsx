@@ -27,7 +27,7 @@ const AppointmentDashboard = () => {
       >
         <IconButton
           sx={{
-            backgroundColor: (t) => (isCalendarView === 'Calendar' ? t.palette.gray.lighter : ''),
+            backgroundColor: (t) => (isCalendarView === 'Calendar' ? t.palette.grey[300] : ''),
             '.MuiSvgIcon-root': {
               color: (t) => (isCalendarView === 'Calendar' ? t.palette.secondary.main : ''),
             },
@@ -38,7 +38,7 @@ const AppointmentDashboard = () => {
         </IconButton>
         <IconButton
           sx={{
-            backgroundColor: (t) => (isCalendarView === 'list' ? t.palette.gray.lighter : ''),
+            backgroundColor: (t) => (isCalendarView === 'list' ? t.palette.grey[300] : ''),
             '.MuiSvgIcon-root': {
               color: (t) => (isCalendarView === 'list' ? t.palette.secondary.main : ''),
             },

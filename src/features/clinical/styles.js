@@ -24,7 +24,7 @@ export const DoctorPatientCard = styled(Box)(({ theme, bgcolor, color, isShadow 
 }));
 
 export const PatientImageView = styled(Box)(({ theme }) => ({
-  backgroundColor: theme.palette.gray.light,
+  backgroundColor: theme.palette.grey[300],
   textAlign: 'center',
   paddingTop: '1rem',
   overflow: 'hidden',
@@ -52,9 +52,9 @@ export const PatientImageView = styled(Box)(({ theme }) => ({
 }));
 
 export const PatientHistoryBox = styled(Box)(({ theme, height }) => ({
-  // backgroundColor: theme.palette.gray.light,
+  // backgroundColor: theme.palette.grey[300],
   marginTop: '.6rem',
-  // boxShadow: `0px 0px 5px ${theme.palette.gray.light}`,
+  // boxShadow: `0px 0px 5px ${theme.palette.grey[300]}`,
   borderRadius: '5px',
   '& .head': {
     display: 'flex',
@@ -62,16 +62,16 @@ export const PatientHistoryBox = styled(Box)(({ theme, height }) => ({
     fontSize: { xs: '12px', lg: '16px' },
     fontWeight: '600',
     width: '100%',
-    // backgroundColor: theme.palette.gray.light,
+    // backgroundColor: theme.palette.grey[300],
     paddingLeft: '12px',
     color: theme.palette.primary.main,
-    // border: `1px solid ${theme.palette.gray.light}`,
+    // border: `1px solid ${theme.palette.grey[300]}`,
     // borderBottom: `none`,
     borderRadius: '5px 5px 0 0',
     height: '2.2rem',
   },
   '& .body': {
-    // border: `1px solid ${theme.palette.gray.light}`,
+    // border: `1px solid ${theme.palette.grey[300]}`,
     // borderTop: `none`,
     borderRadius: '0 0 5px 5px',
     padding: '12px',
@@ -105,19 +105,19 @@ export const PatientHistoryBox = styled(Box)(({ theme, height }) => ({
       justifyContent: 'space-between',
       alignItems: 'flex-start',
       lineBreak: 'anywhere',
-      backgroundColor: theme.palette.gray.light,
+      backgroundColor: theme.palette.grey[300],
       marginBottom: '.5rem',
       paddingLeft: '8px',
       paddingTop: '3px',
       paddingBottom: '3px',
-      color: theme.palette.gray.main,
+      color: theme.palette.gray,
       textTransform: 'lowercase',
       borderRadius: '3px',
       textAlign: 'start',
       '& .addIcons': {
         fontSize: '16px',
         margin: '0 .3rem',
-        fill: `${theme.palette.gray.main} !important`,
+        fill: `${theme.palette.gray} !important`,
       },
     },
   },

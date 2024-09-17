@@ -40,7 +40,7 @@ export const htmlToPdfComponents = (html) => {
       const text = html.substring(lastIndex, offset);
       if (text.trim()) {
         elements.push(
-          <Text key={`text-${elements.length}`} style={{ fontSize: 12 }}>
+          <Text key={`text-${elements.length}`} style={{ fontSize: 10 }}>
             {text}
           </Text>
         );
@@ -58,7 +58,7 @@ export const htmlToPdfComponents = (html) => {
           elements.push(<View key={`h1-${elements.length}`} style={{ ...style, fontSize: 24, fontWeight: 'bold' }} />);
           break;
         case 'p':
-          elements.push(<View key={`p-${elements.length}`} style={{ ...style, fontSize: 12 }} />);
+          elements.push(<View key={`p-${elements.length}`} style={{ ...style, fontSize: 8 }} />);
           break;
         case 'span':
           elements.push(<Text key={`span-${elements.length}`} style={style} />);
@@ -76,7 +76,9 @@ export const htmlToPdfComponents = (html) => {
     const text = html.substring(lastIndex);
     if (text.trim()) {
       elements.push(
-        <Text key={`text-${elements.length}`} style={{ fontSize: 12 }}>
+        <Text key={`text-${elements.length}`} 
+        // style={{ fontSize: 10 }}
+        >
           {text}
         </Text>
       );

@@ -37,6 +37,7 @@ const styles = StyleSheet.create({
   col4: { width: '25%' },
   col8: { width: '100%' },
   col6: { width: '50%' },
+  mb2: { marginBottom: 2 },
   mb8: { marginBottom: 8 },
   mb40: { marginBottom: 30 },
   mtb3: { marginBottom: 2, marginTop: 2 },
@@ -283,6 +284,40 @@ TreatmentNoteInvoicePDF.propTypes = {
   invoice: PropTypes.object.isRequired,
 };
 
+const ShowDetail = ({ detailTxt }) => {
+  return (
+    <View
+      style={{
+        backgroundColor: '#f4f6f8',
+        padding: '8px',
+        width: '100%',
+      }}
+    >
+      <View
+        style={{
+          flexDirection: 'row',
+        }}
+      >
+        <Text style={styles.body1}>{'Details' || ''}</Text>
+      </View>
+      <View>
+        <Text
+          style={[
+            styles.subtitle2,
+            {
+              fontWeight: '400',
+              fontSize: 9,
+              color: '#354058',
+            },
+          ]}
+        >
+          {detailTxt || ''}
+        </Text>
+      </View>
+    </View>
+  );
+};
+
 export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
   const newServices = invoice?.referral_appointment?.services.map((value) => {
     return { flag: 'SER', ...value };
@@ -425,7 +460,7 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
     const showAns =
       questItem?.qType === 'Yes/No (Boolean)' ? (questItem?.questionAns ? 'Yes' : 'No') : questItem?.questionAns;
     var checkedArr = questItem?.qType === 'Checkboxes' && questItem?.questionAns?.split(',');
-
+    console.log(questItem?.qType === 'Long Text' ? questItem : '');
     return (
       <>
         <View style={styles.table}>
@@ -436,15 +471,20 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                   <View
                     style={
                       styles[
-                        questItem?.details
-                          ? {
-                              padding: '8px 0',
-                              flexDirection: 'row',
-                              width: '100%',
-                            }
-                          : qestIndex === length - 1
-                            ? 'tableRow'
-                            : 'tableRowDashedBorder'
+                        // questItem?.details
+                        //   ? {
+                        //       padding: '8px 0',
+                        //       flexDirection: 'row',
+                        //       width: '100%',
+                        //     }
+                        //   : qestIndex === length - 1
+                        //     ? 'tableRow'
+                        //     : 'tableRowDashedBorder'
+                        {
+                          padding: '8px 0',
+                          flexDirection: 'row',
+                          width: '100%',
+                        }
                       ]
                     }
                     key={questItem?.id}
@@ -472,82 +512,43 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                       })}
                     </View>
                   </View>
-                  <View
-                    style={{
-                      padding: '8px 0',
-                      flexDirection: 'row',
-                      width: '100%',
-                    }}
-                  >
-                    <Text style={styles.body1}>{'Details' || ''}</Text>
-                  </View>
-                  <View style={styles[qestIndex === length - 1 ? 'tableRow' : 'tableRowDashedBorder']}>
-                    <Text style={styles.subtitle2}>{questItem?.details || ''}</Text>
-                  </View>
+                  {questItem?.details && <ShowDetail detailTxt={questItem?.details} />}
                 </>
               ) : questItem?.qType === 'Checkboxes' ? (
                 <>
                   <View
-                    style={
-                      styles[
-                        questItem?.details
-                          ? {
-                              padding: '8px 0',
-                              flexDirection: 'row',
-                              width: '100%',
-                            }
-                          : qestIndex === length - 1
-                            ? 'tableRow'
-                            : 'tableRowDashedBorder'
-                      ]
-                    }
+                    style={styles[qestIndex === length - 1 ? 'tableRowAns' : 'tableRowDashedBorderAns']}
                     key={questItem?.id}
                   >
-                    <View style={styles.tableCell_2}>
-                      <Text style={styles.subtitle2}>{`${qestIndex} ${questItem?.questionTitle || ''}` || ''}</Text>
+                    <View style={styles[{ padding: '0px 0', flexDirection: 'row', width: '100%' }]} key={questItem?.id}>
+                      <View style={styles.tableCell_2}>
+                        <Text style={styles.subtitle2}>{`${qestIndex} ${questItem?.questionTitle || ''}` || ''}</Text>
 
-                      {questItem?.questionDescription && (
-                        <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
-                      )}
-                    </View>
+                        {questItem?.questionDescription && (
+                          <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
+                        )}
+                      </View>
 
-                    <View style={styles.tableCell_2}>
-                      {questItem?.checkBoxContent?.map((checkBoxItem, index) => {
-                        var isCheckBoxAns = checkedArr?.find((i) => i === checkBoxItem?.value);
-                        return (
-                          checkBoxItem?.isAdd && (
-                            <View style={styles.checkBoxOption} key={index}>
-                              <View style={[styles.checkBoxButton, isCheckBoxAns && styles.checkBoxButtonSelected]} />
-                              <Text style={[styles.checkBoxLabel, { fontWeight: !isCheckBoxAns && 500 }]}>
-                                {checkBoxItem?.value || ''}
-                              </Text>
-                            </View>
-                          )
-                        );
-                      })}
+                      <View style={styles.tableCell_2}>
+                        {questItem?.checkBoxContent?.map((checkBoxItem, index) => {
+                          var isCheckBoxAns = checkedArr?.find((i) => i === checkBoxItem?.value);
+                          return (
+                            checkBoxItem?.isAdd && (
+                              <View style={styles.checkBoxOption} key={index}>
+                                <View style={[styles.checkBoxButton, isCheckBoxAns && styles.checkBoxButtonSelected]} />
+                                <Text style={[styles.checkBoxLabel, { fontWeight: !isCheckBoxAns && 500 }]}>
+                                  {checkBoxItem?.value || ''}
+                                </Text>
+                              </View>
+                            )
+                          );
+                        })}
+                      </View>
                     </View>
-                  </View>
-                  <View
-                    style={{
-                      padding: '8px 0',
-                      flexDirection: 'row',
-                      width: '100%',
-                    }}
-                  >
-                    <Text style={styles.body1}>{'Details' || ''}</Text>
-                  </View>
-                  <View style={styles[qestIndex === length - 1 ? 'tableRow' : 'tableRowDashedBorder']}>
-                    <Text style={styles.subtitle2}>{questItem?.details || ''}</Text>
+                    {questItem?.details && <ShowDetail detailTxt={questItem?.details} />}
                   </View>
                 </>
               ) : questItem?.qType === 'Terms and Conditions' ? (
-                // <View
-                //   style={
-                //     qestIndex === length - 1
-                //       ? { padding: '0px 0', flexDirection: 'row', border: '1px solid' }
-                //       : { padding: '0px 0', flexDirection: 'row', border: '1px dashed' }
-                //   }
-                // >
                 <>
                   <View
                     style={{
@@ -583,8 +584,7 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                     </View>
                   </View>
                 </>
-              ) : // </View>
-              questItem?.qType === 'Star Rating' ? (
+              ) : questItem?.qType === 'Star Rating' ? (
                 <View
                   style={styles[qestIndex === length - 1 ? 'tableRow' : 'tableRowDashedBorder']}
                   key={questItem?.id}
@@ -596,8 +596,6 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                     )}
                   </View>
                   <View style={styles.checkBoxOption}>
-                    {/* <Text style={[styles.checkBoxLabel]}> */}
-
                     {Array(5)
                       .fill('')
                       .map((_, i) => (
@@ -609,7 +607,6 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                           />
                         </Svg>
                       ))}
-                    {/* </Text> */}
                   </View>
                 </View>
               ) : questItem?.qType === 'Select Matrix' ? (
@@ -667,6 +664,7 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                           : showAns || ''}
                     </Text>
                   </View>
+                  {questItem?.details && <ShowDetail detailTxt={questItem?.details} />}
                 </View>
               ))}
             {questItem?.bodyCharts && questItem?.bodyCharts?.length > 0 && (
@@ -691,14 +689,15 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
 
   const RenderSection = ({ questItem, qestIndex }) => {
     const isFound = questItem?.questionsContent?.some((element) => element?.questionAns);
-    console.log({ questItem, questItemType: questItem?.type });
+    // console.log({ questItem, questItemType: questItem?.type });
+    console.log({ isFound, questItem });
 
     return (
       <>
         <View key={questItem?.id}>
           {isFound && (
             <>
-              <Text style={[styles.secTitle, styles.mb8]}>
+              <Text style={[styles.secTitle, styles.mb2]}>
                 {`${qestIndex + 1}. ${questItem?.sectionTitle}` || '-----'}
               </Text>
               {questItem?.sectionDescription && (
@@ -706,18 +705,18 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
               )}
             </>
           )}
-          <View style={styles.table}>
-            {questItem?.questionsContent?.map((questItem, qstIndex) => {
-              const innerNo = getAlphaLabel(qstIndex);
-              return (
+          {questItem?.questionsContent?.map((questItem, qstIndex) => {
+            const innerNo = getAlphaLabel(qstIndex);
+            return (
+              questItem?.questionAns && (
                 <RenderQuestion
                   length={questItem?.questionsContent && questItem?.questionsContent?.length}
                   questItem={questItem}
                   qestIndex={`${innerNo})`}
                 />
-              );
-            })}
-          </View>
+              )
+            );
+          })}
         </View>
       </>
     );
@@ -759,7 +758,7 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                 <Text style={styles.titleEng1}>
                   Nationality / <Text style={styles.titleArabic1}>الجنسية</Text>
                 </Text>
-                <Text style={styles.subTitleArabic}>{`${invoice?.patient_information?.name || '-'}`}</Text>
+                <Text style={styles.subTitle}>{`${invoice?.patient_information?.name || '-'}`}</Text>
               </View>
 
               <View style={styles.mtb3}>

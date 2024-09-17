@@ -50,7 +50,7 @@ const ApptFilterIcons = () => {
       >
         <IconButton
           sx={{
-            backgroundColor: (t) => (isShowApptFilter ? t.palette.gray.lighter : ''),
+            backgroundColor: (t) => (isShowApptFilter ? t.palette.grey[300] : ''),
             color: (t) => (isShowApptFilter ? t.palette.secondary.main : ''),
           }}
           onClick={() => handleHideShow()}
