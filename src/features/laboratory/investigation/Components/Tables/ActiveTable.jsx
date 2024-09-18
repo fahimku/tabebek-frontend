@@ -17,6 +17,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import MuiModal from 'src/components/ui/MuiModal';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { DeleteInvestigation } from 'src/features/laboratory/config/LaboratorySettingApi';
+import { fNumber } from 'src/utils/formatNumber';
 
 export default function ActiveTable({ loading, totalRows, setPage, page, rowsPerPage, setRowsPerPage, fetchList }) {
   const { investigationList } = useSelector((state) => state.LaboratorySettingSliceSlice);
@@ -108,12 +109,6 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
       minWidth: '7rem',
     },
     {
-      name: 'Price',
-      sortable: false,
-      selector: (row) => row['price'] || '-',
-      minWidth: '6.5rem',
-    },
-    {
       name: 'Unit Type',
       sortable: false,
       selector: (row) => row?.unit_type_information?.title || '-',
@@ -130,6 +125,22 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
       sortable: false,
       selector: (row) => row?.status ? "Active" : "In-Active" || '-',
       minWidth: '6.5rem',
+    },
+    {
+      name: 'Price',
+      sortable: false,
+      selector: (row) => fNumber(row?.price) || '-',
+      minWidth: '6.5rem',
+    },
+    {
+      name: 'Discount',
+      sortable: false,
+      selector: (row) => fNumber(row?.max_discount) || '0',
+    },
+    {
+      name: 'Discount Amount',
+      sortable: false,
+      selector: (row) => fNumber(row?.max_discount_amount) || '0',
     },
     {
       name: (
