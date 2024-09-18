@@ -182,15 +182,11 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
   useEffect(() => {
     if(singleServiceInvestigation.length) {
       const totalPrice = singleServiceInvestigation?.reduce((sum, item) => sum + item.price, 0);
-      const totalDiscount = singleServiceInvestigation?.reduce((sum, item) => sum + Number(item.discount), 0);
+      // const totalDiscount = singleServiceInvestigation?.reduce((sum, item) => sum + Number(item.discount), 0);
       setValue('price', totalPrice);
-      setValue('discount', totalDiscount);
-      setValue('max_discount_amount', totalDiscount);
     }
     else {
       setValue('price', undefined);
-      setValue('discount', undefined);
-      setValue('max_discount_amount', '');
     }
 
   }, [singleServiceInvestigation]);

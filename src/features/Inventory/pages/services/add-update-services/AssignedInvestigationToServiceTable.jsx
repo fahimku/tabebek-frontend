@@ -193,7 +193,6 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
             disabled={false}
             changehandler={(newValue) => handleDiscountWithType(newValue, row, index)}
           />
-          {row?.type !== 'Package' && (
             <Box className="discDropDown">
               <MuiSelect
                 label=""
@@ -208,7 +207,6 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
                 ))}
               </MuiSelect>
             </Box>
-          )}
         </TableInputWrapper>
       ),
       conditionalCellStyles: [
