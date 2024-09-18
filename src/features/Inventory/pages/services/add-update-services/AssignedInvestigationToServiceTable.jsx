@@ -12,6 +12,17 @@ import MuiSelect from 'src/components/form/MuiSelect';
 import { t } from 'i18next';
 import { getFixedAmount } from 'src/constants/helper';
 
+const groupByLabTest = (data) => {
+  return data.reduce((groups, item) => {
+    const labTestTitle = item?.lab_test_information?.title;
+    if (!groups[labTestTitle]) {
+      groups[labTestTitle] = [];
+    }
+    groups[labTestTitle].push(item);
+    return groups;
+  }, {});
+};
+
 const AssignedInvestigationToServiceTable = ({ tableData }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
@@ -146,7 +157,7 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
     {
       name: 'Code',
       sortable: false,
-      selector: (row) => row?.code || '-',
+      selector: (row) => `INV - ${row?.code}` || '',
     },
     {
       name: 'Name',
@@ -227,21 +238,27 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
     },
   ];  
 
+  const groupedData = groupByLabTest(tableData);
+
   return (
     <>
       <Box sx={tableInputStyle}>
-        <StyledDataTable
-          title=""
-          columns={tableColums}
-          data={tableData}
-          direction="auto"
-          responsive
-          subHeaderAlign="right"
-          subHeaderWrap
-          fixedHeader
-          highlightOnHover
-          pointerOnHover
-        />
+        {Object.keys(groupedData).map((labTestTitle) => (
+        <div key={labTestTitle}>
+          <StyledDataTable
+            title={labTestTitle}
+            columns={tableColums}
+            data={groupedData[labTestTitle]}
+            direction="auto"
+            responsive
+            subHeaderAlign="right"
+            subHeaderWrap
+            fixedHeader
+            highlightOnHover
+            pointerOnHover
+          />
+        </div>
+      ))}
       </Box>
     </>
   );

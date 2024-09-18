@@ -7,7 +7,7 @@ import MuiSideModal from '../../../../../components/ui/MuiSideModal';
 import DataTable from 'react-data-table-component';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import AddBoxIcon from '@mui/icons-material/AddBox';
-import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
+import { customStyles, LinearIndeterminate } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { handleServiceSingleInvestigation } from '../config/ServiceSlice';
 import { fNumber } from 'src/utils/formatNumber';
 
@@ -29,7 +29,7 @@ const InvestigationInServiceSideModal = ({ tableData, open, close, fetchList, lo
       sortable: false,
       fixed: true,
       width: '10%',
-      selector: (row) => row?.code || '',
+      selector: (row) => `INV - ${row?.code}` || '',
     },
     {
       name: 'Name',
@@ -97,6 +97,7 @@ const InvestigationInServiceSideModal = ({ tableData, open, close, fetchList, lo
         data={tableData}
         pagination
         paginationComponent={CustomTablePagination}
+        progressComponent={<LinearIndeterminate />}
         progressPending={loading}
         //  defaultSortFieldId={1}
         direction="auto"

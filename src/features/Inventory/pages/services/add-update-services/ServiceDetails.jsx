@@ -177,7 +177,20 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
           if (data?.success) setValue('service_code', data?.data?.code);
         });
     }
-  }, []);    
+  }, []);  
+
+  useEffect(() => {
+    if(singleServiceInvestigation.length) {
+      const totalPrice = singleServiceInvestigation?.reduce((sum, item) => sum + item.price, 0);
+      setValue('price', totalPrice);
+    }
+    else {
+      setValue('price', undefined);
+    }
+
+  }, [singleServiceInvestigation]);
+  
+  
 
   const fetchInvestigationList = (query = '') => {
     setLoading(true);
@@ -427,6 +440,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
 
     // setValue("minmum_price", maxPrice - newAmount);
   };
+console.log(singleServiceInvestigation,"singleServiceInvestigation");
 
   return (
     <>
@@ -542,10 +556,13 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
             </MuiSelect>
           </Grid>
           <Grid item xs={12} md={3}>
+          <InputWithDropDownWrapper isStyle={false}>
             <MuiTextField
               name="price"
               label={t('Price(max)')}
               isRequired={true}
+              readOnly={showInvestigation ? true : false}
+              // disabled={showInvestigation ? true : false}
               type="number"
               changehandler={(newValue) => {
                 if (Number(newValue) > 0) {
@@ -559,7 +576,12 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
               rules={{
                 required: true,
               }}
-            />
+            >
+             {showInvestigation && (
+                  <ShowInfoIcon title="Add Investigation, it will automatic calculate price." />
+               )}
+              </MuiTextField>
+            </InputWithDropDownWrapper>
           </Grid>
           <Grid item xs={12} md={3}>
             <InputWithDropDownWrapper isStyle={false}>
@@ -572,6 +594,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
                   )
                 ).toString()}
                 type="number"
+                disabled={showInvestigation ? true : false}
                 changehandler={(newValue) => handleMaxDiscValue(newValue)}
                 control={control}
                 rules={{
