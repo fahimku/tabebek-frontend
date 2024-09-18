@@ -17,7 +17,7 @@ const switchStyle = {
   alignItems: 'center',
   justifyContent: 'space-evenly',
   height: '3.5rem',
-  backgroundColor: (t) => t.palette.gray.light,
+  backgroundColor: (t) => t.palette.grey[300],
   padding: '10px',
   borderRadius: '50px',
   width: '13rem',
@@ -27,7 +27,7 @@ const switchStyle = {
     width: '25%',
     height: '1.7rem',
     textAlign: 'center',
-    backgroundColor: (t) => t.palette.gray.light,
+    backgroundColor: (t) => t.palette.grey[300],
     fontSize: '16px',
     border: 'none',
     ':hover': {

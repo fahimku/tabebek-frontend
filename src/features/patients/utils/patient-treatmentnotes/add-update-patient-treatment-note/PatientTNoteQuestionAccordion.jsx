@@ -46,7 +46,7 @@ const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, set
               label={`${questionCard?.questionTitle || ''}`}
             />
           ) : (
-            <>{`${index + 1} - ${questionCard?.questionTitle || ''}`}</>
+            <>{`${questionCard?.questionTitle || ''}`}</>
           )}
 
           <Typography color={'red'} component={'span'}>{`${questionCard?.isRequired ? ' *' : ''}`}</Typography>

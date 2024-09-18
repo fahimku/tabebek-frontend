@@ -1,33 +1,24 @@
 import React, { useEffect, useState } from 'react';
-import { AccordionDetails, AccordionSummary, FormControlLabel, Grid, MenuItem, Radio } from '@mui/material';
+import { AccordionDetails, AccordionSummary, Grid } from '@mui/material';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
 import MuiTextField from '../../../../../components/form/MuiTextField';
-import { AccordionStyle, HeadTitle, TitleWrapper } from '../../../../../services/shared/sharedStyle';
-import MuiRadioBtn from '../../../../../components/form/MuiRadioBtn';
+import { AccordionStyle, HeadTitle } from '../../../../../services/shared/sharedStyle';
+
 import MuiAutoComplete from '../../../../../components/form/MuiAutoComplete';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
 import {
-  AddInsuranceCompany,
   AddPayersCompany,
-  GetBUPaymentTerms,
-  GetSearchCustomer,
-  GetTpa,
   InsTpaList,
   TpaInsurances,
   UpdateInsuranceCompany,
   ViewInsuranceCompany,
 } from '../config/InsuranceApi';
-import { GetSingleCustomer, handleViewSingleInsurance } from '../config/InsuranceSlice';
-import { RandomGeneratedCode } from '../../../../../services/shared/SharedApi';
-import GoBack from '../../../../../components/ui/GoBack';
-import MuiCheckBox from '../../../../../components/form/MuiCheckBox';
-import MuiSelect from '../../../../../components/form/MuiSelect';
-// import PayerLogsComponent from '../new/PayerLogsComponent';
+import { handleViewSingleInsurance } from '../config/InsuranceSlice';
 
 const InsuranceCompanyDetails = () => {
   const dispatch = useDispatch();
@@ -51,13 +42,12 @@ const InsuranceCompanyDetails = () => {
       approved_by_id: userData?.id,
       business_unit_id: userData?.default_login_business_unit_id, //
       comment: '',
-      activity_log: '', //for theime blank
+      activity_log: '', //for the time blank
     },
   });
   const { viewSingleInsuranceCompany, searchCustomerList, tpaList, buPaymentTermsList } = useSelector(
     (state) => state.InsuranceSlice
   );
-  // console.log(tpaList);
 
   const [companyOption, setCompanyOption] = useState(watch('Insurance'));
   const [customer, setCustomer] = useState('');

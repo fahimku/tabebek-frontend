@@ -81,8 +81,8 @@ const TreatmentCard = ({ singleNote, handleEdit, disabledStatus, handleRefresh, 
 
   const tnotecard = {
     // maxWidth: '420px',
-    width: disabledStatus ? '320px' : 'auto',
-    m: '1rem',
+    // width: disabledStatus ? '320px' : 'auto',
+    // m: '1rem',
     '.tnoteCardheader': {
       paddingTop: '10px',
 

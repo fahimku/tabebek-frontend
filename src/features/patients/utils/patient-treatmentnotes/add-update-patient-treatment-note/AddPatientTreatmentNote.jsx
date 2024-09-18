@@ -95,7 +95,7 @@ const AddPatientTreatmentNote = ({
           className="summaryStyle"
         >
           <Box display={'flex'} width={'100%'} justifyContent={'space-between'}>
-            <Box>{index + 1 + ' - ' + sectionCard?.sectionTitle}</Box>
+            <Box>{`${index + 1}. ${sectionCard?.sectionTitle}`}</Box>
 
             {prevNote && prevNote?.id && (
               <Button
@@ -125,6 +125,7 @@ const AddPatientTreatmentNote = ({
 export default AddPatientTreatmentNote;
 
 export const sectionAccStyle = {
+  boxShadow: '0px 1px 2px rgba(25, 39, 52, .05),0px 0px 4px rgba(25, 39, 52, .1)',
   backgroundColor: 'white',
   width: '99%',
   margin: '.5rem auto !important',
@@ -133,7 +134,7 @@ export const sectionAccStyle = {
     fontSize: { xs: '12px', lg: '16px' },
     fontWeight: '600',
     textTransform: 'capitalize',
-    backgroundColor: (t) => t.palette.gray.light,
+    backgroundColor: (t) => t.palette.grey[300],
     borderRadius: '4px 4px 0 0',
     '.toggleStyle': {
       borderRadius: '50%',

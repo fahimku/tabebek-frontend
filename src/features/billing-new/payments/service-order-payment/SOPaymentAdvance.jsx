@@ -10,6 +10,7 @@ import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import { useNavigate } from 'react-router-dom';
 import { handleSOPaymentAdvance, handleSOPaymentStatus } from '../config/BillsPaymentSlice';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { useTheme } from '@emotion/react';
 
 const SOAdvancePaymentTable = ({ paymentTable, setPaymentTable, setTotalObj, totalObj, watch, viewOnly, loading }) => {
   const { patientAdvncPaymentList } = useSelector((state) => state.BillsPaymentSlice);
@@ -248,6 +249,7 @@ const SOPaymentAdvance = ({
   loading,
   pId,
 }) => {
+  const theme = useTheme();
   const { patientAdvncPaymentList } = useSelector((state) => state.BillsPaymentSlice);
 
   return (
@@ -261,7 +263,7 @@ const SOPaymentAdvance = ({
             <Typography
               component="span"
               sx={{
-                color: (t) => t.palette.gray.dark,
+                color: theme.palette.gray,
                 fontSize: '12px',
                 marginLeft: '.3rem',
                 fontStyle: 'oblique',

@@ -17,7 +17,7 @@ const FilterGroupIcons = ({ isShow, handleFilter, handleRefresh }) => {
       >
         <IconButton
           sx={{
-            backgroundColor: (t) => (isShow ? t.palette.gray.lighter : ''),
+            backgroundColor: (t) => (isShow ? t.palette.grey[300] : ''),
             color: (t) => (isShow ? t.palette.secondary.main : ''),
           }}
           onClick={() => handleFilter()}

@@ -30,7 +30,7 @@ export const SvgIconStyle = {
   cursor: 'pointer',
   margin: '0 10px',
   '&:hover': {
-    fill: (theme) => theme.palette.btnColor.main,
+    fill: (theme) => theme.palette.primary.main,
   },
 };
 
@@ -105,7 +105,7 @@ export const HeadTitle = styled(Box)(({ theme }) => ({
   fontWeight: '600',
   textTransform: 'capitalize',
   width: '100%',
-  // backgroundColor: theme.palette.gray.light,
+  // backgroundColor: theme.palette.grey[300],
   paddingLeft: '0',
   color: theme.palette.primary.main,
   borderRadius: '5px',
@@ -130,13 +130,13 @@ export const SubTitle = styled(Typography)(({ theme }) => ({
 
 export const TitleValue = styled(Typography)(({ theme }) => ({
   fontSize: '16px',
-  color: theme.palette.gray.dark,
+  color: theme.palette.gray,
   overflowWrap: 'break-word !important',
   // textTransform: "capitalize",
 }));
 
 export const ViewLogo = styled(Avatar)(({ theme }) => ({
-  // border: `2px solid ${theme.palette.gray.main}`,
+  // border: `2px solid ${theme.palette.gray}`,
   borderRadius: '0',
   marginTop: '2rem',
   margin: '2rem auto',
@@ -161,7 +161,7 @@ export const UpdateIcon = styled(SystemUpdateAltIcon)(({ theme }) => ({
   cursor: 'pointer',
   margin: '0 10px',
   '&:hover': {
-    fill: theme.palette.btnColor.main,
+    fill: theme.palette.primary.main,
   },
 }));
 
@@ -171,7 +171,7 @@ export const ErrorText = styled(Typography)(({ theme }) => ({
 }));
 
 export const ToggleGroup = styled(ToggleButtonGroup)(({ theme }) => ({
-  // backgroundColor: theme.palette.gray.light,
+  // backgroundColor: theme.palette.grey[300],
   border: `2px solid ${theme.palette.common.white}`,
   borderRadius: '5px !important',
   marginBottom: '.5rem',
@@ -179,8 +179,8 @@ export const ToggleGroup = styled(ToggleButtonGroup)(({ theme }) => ({
     display: 'block',
     height: '35px',
     fontSize: '13px',
-    background: theme.palette.gray.light,
-    color: theme.palette.gray.main,
+    background: theme.palette.grey[300],
+    color: theme.palette.gray,
     width: '8rem',
     padding: '0',
     margin: '0 .3rem',
@@ -188,17 +188,17 @@ export const ToggleGroup = styled(ToggleButtonGroup)(({ theme }) => ({
     border: 'none!important',
     textTransform: 'capitalize',
     // "&:hover": {
-    //   background: theme.palette.gray.light,
-    //   color: theme.palette.gray.main,
+    //   background: theme.palette.grey[300],
+    //   color: theme.palette.gray,
     // },
   },
   '& .MuiToggleButton-root.Mui-selected': {
     background: theme.palette.common.white,
-    color: theme.palette.btnColor.main,
+    color: theme.palette.primary.main,
     border: '1px solid #FF706F !important',
     '&:hover': {
       background: theme.palette.common.white,
-      color: theme.palette.btnColor.main,
+      color: theme.palette.primary.main,
     },
   },
 }));
@@ -209,7 +209,7 @@ export const StyledIcon = styled(Icon)(({ theme }) => ({
   cursor: 'pointer',
   margin: '0 10px',
   '&:hover': {
-    fill: theme.palette.btnColor.main,
+    fill: theme.palette.primary.main,
   },
 }));
 
@@ -219,9 +219,9 @@ export const BtnWrapper = styled(Grid)(({ theme }) => ({
 }));
 
 export const MoreIcon = styled(MoreVertIcon)(({ theme }) => ({
-  // background: theme.palette.gray.light,
-  // fill: `${theme.palette.gray.dark} !important`,
-  // border: `1px solid ${theme.palette.gray.dark}`,
+  // background: theme.palette.grey[300],
+  // fill: `${theme.palette.gray} !important`,
+  // border: `1px solid ${theme.palette.gray}`,
   // borderRadius: "5px",
   // margin: "0 .5rem !important",
   // width: "1.8rem",
@@ -254,9 +254,9 @@ export const CustomDialog = styled(Dialog)(({ theme, width, height, top }) => ({
     alignItems: 'center',
     textTransform: 'uppercase',
     height: '50px',
-    backgroundColor: theme.palette.primary.dark,
+    backgroundColor: theme.palette.primary,
     fontWeight: 'bold',
-    color: theme.palette.primary.dark,
+    color: theme.palette.primary,
     paddingLeft: '5px',
     paddingRight: '10px',
   },
@@ -566,7 +566,7 @@ export const InputWithDropDownWrapper = styled(Box)(({ isStyle, theme }) => ({
 
 export const AccordionStyle = styled(Accordion)(({ theme }) => ({
   boxShadow: '0px 0px 2px rgba(25, 39, 52, .05), 0px 0px 2px rgba(25, 39, 52, .1) !important',
-  // border: `1px solid ${theme.palette.gray.light}`,
+  // border: `1px solid ${theme.palette.grey[300]}`,
   //'0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)'
   //1px solid #f2f2f2
 }));
@@ -586,7 +586,7 @@ export const StyledTimeLine = styled(Timeline)(({ theme }) => ({
     paddingBottom: '0',
     marginTop: '-4px',
     marginBottom: '10px',
-    color: theme?.palette.gray.dark,
+    color: theme?.palette.gray,
     // color: '#909090',
   },
   '.MuiTimelineDot-root': {

@@ -22,7 +22,7 @@ const disableIcon = (
     statusImage={
       <AddBoxIcon
         sx={{
-          fill: (t) => `${t.palette.gray.light} !important`,
+          fill: (t) => `${t.palette.grey[300]} !important`,
         }}
       />
     }

@@ -71,7 +71,7 @@ const AddSubPatientTreatmentNote = ({
   return (
     <Box sx={{ border: '1px dashed #ccc', p: '0.75rem', m: 1, borderRadius: '.5rem' }}>
       <Box display={'flex'} width={'100%'} justifyContent={'space-between'}>
-        <Box>{`${secQuestIndex + 1} - ${sectionCard?.sectionTitle}`}</Box>
+        <Box>{`${sectionCard?.sectionTitle}`}</Box>
         {prevNote && prevNote?.id && (
           <Button
             size="small"
@@ -141,7 +141,7 @@ export const sectionAccStyle = {
     fontSize: { xs: '12px', lg: '16px' },
     fontWeight: '600',
     textTransform: 'capitalize',
-    backgroundColor: (t) => t.palette.gray.light,
+    backgroundColor: (t) => t.palette.grey[300],
     borderRadius: '4px 4px 0 0',
     '.toggleStyle': {
       borderRadius: '50%',

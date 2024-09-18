@@ -180,7 +180,7 @@ const checkboxGroupStyle = {
       opacity: 0,
       cursor: 'move',
       fontSize: '1.2rem',
-      color: (t) => t.palette.gray.main,
+      color: (t) => t.palette.gray,
     },
   },
 };

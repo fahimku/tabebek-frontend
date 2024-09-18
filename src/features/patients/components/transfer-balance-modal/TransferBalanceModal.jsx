@@ -105,7 +105,7 @@ const TransferBalanceModal = ({ open, close, fetchList }) => {
                   width: '120%',
                   '.balanceBox': {
                     width: '100%',
-                    backgroundColor: (t) => t.palette.gray.light,
+                    backgroundColor: (t) => t.palette.grey[300],
                     padding: '8px',
                     borderRadius: '0 5px 5px 0',
                     borderLeft: '1px solid #aca7a7',
