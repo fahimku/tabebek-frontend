@@ -19,9 +19,8 @@ export default function ControlLabel(theme) {
     MuiFormLabel: {
       styleOverrides: {
         root: {
-          // color: theme.palette.text.disabled,
-          color: `${theme.palette.common.black} !important`,
           fontSize: '16px !important',
+          fontWeight: theme.typography.fontWeightBold,
         },
       },
     },

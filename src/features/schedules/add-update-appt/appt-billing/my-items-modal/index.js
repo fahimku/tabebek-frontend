@@ -230,7 +230,7 @@ const BulkServicesModal = ({ open, close }) => {
 
   return (
     <>
-      <MuiSideModal open={open} close={close} title={t('services_packages')}>
+      <MuiSideModal open={open} close={close} title={t('services_packages')} width={40}>
         <DataTable
           title=""
           columns={tableColums}

@@ -1,12 +1,9 @@
-import { Box, Grid, List, ListItem, Tab, Tabs } from '@mui/material';
+import { Box, Tab, Tabs } from '@mui/material';
 import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { TabPanel } from 'src/components/ui/TabPanel';
-import { useLocation, useNavigate } from 'react-router-dom';
-import MuiDialog from 'src/components/form/MuiDialog';
 import { tabBox } from 'src/services/shared/sharedStyle';
 import ApptDetails from './appt-details/ApptDetails';
-import DoubleCheckModal from '../components/DoubleCheckModal';
 import ApptBilling from './appt-billing';
 import { useForm } from 'react-hook-form';
 import moment from 'moment';
@@ -35,35 +32,15 @@ import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/con
 import PatientCreditInfo from 'src/features/patients/components/PatientCreditInfo';
 import ApptLogs from './components/ApptLogs';
 import { t } from 'i18next';
-
-const BillOkayStatusModal = ({ open, close, pType }) => {
-  return (
-    <DoubleCheckModal open={open} close={close}>
-      <Grid item xs={12}>
-        <List sx={checkListStyle}>
-          <ListItem>- {t('service_code')}</ListItem>
-          <ListItem>- {t('quantity')}</ListItem>
-          <ListItem>- {t('description')}</ListItem>
-          <ListItem>- {t('net_price')}</ListItem>
-          {pType !== 'Cash' && (
-            <>
-              <ListItem>- {t('cheif_complaints')}</ListItem>
-              <ListItem>- {t('icd_code')}</ListItem>
-            </>
-          )}
-        </List>
-      </Grid>
-    </DoubleCheckModal>
-  );
-};
+import MuiSideModal from 'src/components/ui/MuiSideModal';
+import ApptMyPackages from './appt-my-packages';
 
 const AddUpdateAppt = () => {
   const dispatch = useDispatch();
   const newApptFetch = useRef(false);
-  const navigate = useNavigate();
-  const { state } = useLocation();
-  const { apptModalDetails, singleApptData, apptModal, singlePackageServicesList, calSlotObj, aptViewFrom } =
-    useSelector((state) => state.AddUpdateApptSlice);
+  const { apptModalDetails, singleApptData, apptModal, calSlotObj, aptViewFrom } = useSelector(
+    (state) => state.AddUpdateApptSlice
+  );
   const { apptFilterObj, calendarStaffList, SpListForPopUp, viewType, apptBlockTimeList, staffRosterObj } = useSelector(
     (state) => state.ApptCalendarSlice
   );
@@ -113,27 +90,8 @@ const AddUpdateAppt = () => {
     },
   });
 
-  // console.log(staffRosterObj);
-
   const [select, setSelect] = useState(0);
-  const [isConfirm, setIsConfirm] = useState({
-    status: false,
-    type: 2,
-  });
-  // console.log(watch('patient_id'));
-  const is_billing = () => {
-    if (singleApptData?.id) {
-      return (
-        watch('patient_id')?.id && singleApptData?.patient_information?.patient_mrn > 0 && appointment_billing?.view
-      );
-    } else {
-      return watch('patient_id')?.id && appointment_billing?.view;
-    }
-  };
-
-  useEffect(() => {
-    is_billing();
-  }, [watch('patient_id')?.id]);
+  // console.log(staffRosterObj);
 
   const updateApptApi = () => {
     dispatch(ViewSingleAppt(calSlotObj?.id))
@@ -360,19 +318,7 @@ const AddUpdateAppt = () => {
   }, []);
 
   const handleAptTab = (newValue) => {
-    if (singlePackageServicesList?.length !== 0 && isConfirm?.type === 2) {
-      setIsConfirm({
-        status: true,
-        type: 1,
-      });
-      setSelect(1);
-    } else {
-      setIsConfirm({
-        status: false,
-        type: 2,
-      });
-      setSelect(newValue);
-    }
+    setSelect(newValue);
   };
 
   const handleBillTab = (newValue) => {
@@ -424,10 +370,18 @@ const AddUpdateAppt = () => {
     }
   };
 
+  const is_billing = () => {
+    if (singleApptData?.id) {
+      return (
+        watch('patient_id')?.id && singleApptData?.patient_information?.patient_mrn > 0 && appointment_billing?.view
+      );
+    }
+  };
+
   let isapptEdit = !appointment_information?.edit;
-  let isInsPatient = watch('patient_type') === 'Insurance' && patient_insurance_information?.view;
-  let isCreditPatient = watch('patient_type') === 'Credit' && patient_creditor_information?.view;
-  let isActivityLog = appointment_activity_log?.view;
+  let isInsPatient = singleApptData?.id && watch('patient_type') === 'Insurance' && patient_insurance_information?.view;
+  let isCreditPatient = singleApptData?.id && watch('patient_type') === 'Credit' && patient_creditor_information?.view;
+  let isActivityLog = singleApptData?.id && appointment_activity_log?.view;
 
   const tabs = [
     {
@@ -450,7 +404,11 @@ const AddUpdateAppt = () => {
     {
       label: t('billing'),
       TabPanel: <ApptBilling watch={watch} />,
-      // isShow: watch('patient_id')?.id,
+      isShow: is_billing(),
+    },
+    {
+      label: t('My Packages'),
+      TabPanel: <ApptMyPackages watch={watch} />,
       isShow: is_billing(),
     },
     {
@@ -493,7 +451,7 @@ const AddUpdateAppt = () => {
 
   return (
     <>
-      <MuiDialog open={apptModal} close={() => handleClose()} title={apptTitle} size="md" height="30rem">
+      <MuiSideModal title={apptTitle} open={apptModal} close={handleClose}>
         <Box sx={tabBox}>
           <Tabs value={select} onChange={handleChange} aria-label="simple appt">
             {tabs
@@ -515,32 +473,9 @@ const AddUpdateAppt = () => {
               {v?.TabPanel}
             </TabPanel>
           ))}
-      </MuiDialog>
-
-      {singlePackageServicesList?.length !== 0 && (
-        <BillOkayStatusModal
-          open={isConfirm?.status}
-          close={() =>
-            setIsConfirm({
-              status: false,
-              type: 1,
-            })
-          }
-          pType={watch('patient_type')}
-        />
-      )}
+      </MuiSideModal>
     </>
   );
 };
 
 export default AddUpdateAppt;
-
-const checkListStyle = {
-  '& .MuiListItem-root': {
-    paddingTop: '0',
-    paddingLeft: '0',
-    paddingRight: '0',
-    color: 'red',
-    fontWeight: 'bold',
-  },
-};

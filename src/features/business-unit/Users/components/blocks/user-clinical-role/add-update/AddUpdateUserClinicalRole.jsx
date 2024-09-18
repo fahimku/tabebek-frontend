@@ -226,6 +226,7 @@ const AddUpdateUserClinicalRole = () => {
         max_discount_amount: item?.max_discount_amount,
         discount_amount: item?.discount_amount,
         net_amount: item?.net_amount,
+        discount_type: '',
       });
     });
     console.log(selectedRolePackages);
@@ -262,6 +263,7 @@ const AddUpdateUserClinicalRole = () => {
           max_discount_amount: item?.max_discount_amount,
           net_amount: item?.net_amount,
           quantity: item?.quantity || item?.quantity,
+          discount_type: '',
         });
       });
 
@@ -343,6 +345,7 @@ const AddUpdateUserClinicalRole = () => {
         max_discount_amount: item?.max_discount_amount,
         discount_amount: item?.discount_amount,
         net_amount: item?.net_amount,
+        discount_type: '',
       });
     });
 
@@ -377,6 +380,7 @@ const AddUpdateUserClinicalRole = () => {
           max_discount_amount: item?.max_discount_amount,
           net_amount: item?.net_amount,
           quantity: item?.quantity || item?.quantity,
+          discount_type: '',
         });
       });
 

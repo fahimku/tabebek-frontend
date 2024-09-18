@@ -43,6 +43,7 @@ import RecurringAppt from '../recurring-appt';
 import { fNumber } from 'src/utils/formatNumber';
 import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 import ApptTempPatientFields from './ApptTempPatientFields';
+import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 
 const ApptDetails = ({
   handleSubmit,
@@ -907,16 +908,32 @@ const ApptDetails = ({
           </Grid>
           <Grid item xs={12} md={4} sx={apptPatientStyle}>
             {watch('patient_id')?.id ? (
-              <IconButton
-                className="addPatient"
-                onClick={() => window.open(`/patient/update/${watch('patient_id')?.id}`, '_blank')}
+              <HtmlTooltip
+                title={
+                  <Typography color="inherit" variant="caption">
+                    {t('Update Patient')}
+                  </Typography>
+                }
               >
-                <CreateIcon />
-              </IconButton>
+                <IconButton
+                  sx={addPatientStyle}
+                  onClick={() => window.open(`/patient/update/${watch('patient_id')?.id}`, '_blank')}
+                >
+                  <CreateIcon />
+                </IconButton>
+              </HtmlTooltip>
             ) : (
-              <IconButton className="addPatient" variant="contained" onClick={() => setTempPatient(!tempPatient)}>
-                <AddIcon />
-              </IconButton>
+              <HtmlTooltip
+                title={
+                  <Typography color="inherit" variant="caption">
+                    {t('Create Temporary Patient')}
+                  </Typography>
+                }
+              >
+                <IconButton sx={addPatientStyle} onClick={() => setTempPatient(!tempPatient)}>
+                  <AddIcon />
+                </IconButton>
+              </HtmlTooltip>
             )}
             <Box className="pType">
               <MuiAutoComplete
@@ -1123,6 +1140,8 @@ const ApptDetails = ({
               }}
             />
           </Grid>
+          <Grid item xs={12}>
+          </Grid>
         </Grid>
         <Divider orientation="vertical" variant="middle" flexItem className="ddStyle" />
         <Grid container spacing={2} className="section2">
@@ -1312,7 +1331,7 @@ const detailStyle = {
   '.section1': {
     width: {
       sx: '100%',
-      md: '78%',
+      md: '80%',
     },
   },
   '.ddStyle': {
@@ -1324,7 +1343,7 @@ const detailStyle = {
   '.section2': {
     width: {
       sx: '100%',
-      md: '20%',
+      md: '15%',
     },
     '.MuiFormControlLabel-root': {
       marginRight: '0px',
@@ -1335,6 +1354,7 @@ const detailStyle = {
     justifyContent: 'flex-end',
     alignItems: 'end',
     marginTop: '2rem !important',
+    marginBottom: '2rem !important',
     width: '100%',
   },
 };
@@ -1344,20 +1364,25 @@ export const apptPatientStyle = {
   justifyContent: 'space-between',
   alignItems: 'center',
   '.pType': {
-    width: '78%',
+    width: '81%',
   },
-  '.addPatient': {
-    padding: '8px 8px',
-    borderRadius: '5px',
-    marginRight: '5px',
-    backgroundColor: (t) => t.palette.grey[300],
-    color: (t) => t.palette.primary.main,
-  },
+  // '.addPatient': {
+  //   // padding: '8px 8px',
+  //   // borderRadius: '5px',
+  //   // marginRight: '5px',
+  //   backgroundColor: (t) => t.palette.grey[300],
+  //   // backgroundColor: (t) => t.palette.grey[300],
+  //   // color: (t) => t.palette.primary.main,
+  // },
   '.balanceText': {
     fontSize: '14px',
     fontSize: '12px',
     textTransform: 'capitalize',
   },
+};
+
+const addPatientStyle = {
+  backgroundColor: (t) => t.palette.grey[300],
 };
 
 // inside update appt if condition
