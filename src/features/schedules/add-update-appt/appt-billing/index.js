@@ -60,11 +60,11 @@ const ApptBilling = ({ watch }) => {
 
   const handleAddserviceBtn = () => {
     if (pType === 'Insurance') {
-      if (cheifComplaintList?.length !== 0 && icdCodeList?.length !== 0) {
-        setInsShow(true);
-      } else {
-        toast.warn('Please first fill above data...!');
-      }
+      setInsShow(true);
+      // if (cheifComplaintList?.length !== 0 && icdCodeList?.length !== 0) {
+      // } else {
+      //   toast.warn('Please first fill above data...!');
+      // }
     } else if (pType === 'Credit') {
       setCreditShow(true);
     } else if (pType === 'Cash') {

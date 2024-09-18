@@ -210,9 +210,11 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
     //  else {
 
     var { billArr, getUniqueOrderArr } = handleSelectedItems();
+    var staffSpIDs = [];
 
     let staffArr = [];
     practitionerList?.map((i) => {
+      staffSpIDs.push(i?.specialty_id?.id);
       staffArr.push({
         staff_id: i?.staff_id?.id,
         specialty_id: i?.specialty_id?.id,
@@ -320,6 +322,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
           type: singleCreditSOObj?.type || '',
           activity_log: [],
           cash_invoice_id: singleCreditSOObj?.cash_so_information?.id || '',
+          speciality_id: staffSpIDs?.toString() || '',
         },
       };
       dispatch(CreditUpdateServiceOrder(updateBody))
@@ -339,6 +342,8 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
                 },
               });
             }
+          } else {
+            dispatch(setSOCreditLoading(false));
           }
         });
     } else {

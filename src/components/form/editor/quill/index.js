@@ -11,7 +11,7 @@ import { useEffect } from 'react';
 
 const RootStyle = styled('div')(({ theme, error, dirClass }) => ({
   borderRadius: '5px',
-  border: `1px solid ${error ? 'red' : theme.palette.gray.light}`,
+  border: `1px solid ${error ? 'red' : theme.palette.grey[300]}`,
   '& .ql-container.ql-snow': {
     borderColor: 'transparent',
     ...theme.typography.body1,
@@ -24,13 +24,13 @@ const RootStyle = styled('div')(({ theme, error, dirClass }) => ({
 
     '&.ql-blank::before': {
       fontStyle: 'normal',
-      color: theme.palette.gray.main,
+      color: theme.palette.gray,
     },
     '& pre.ql-syntax': {
       ...theme.typography.body2,
       padding: theme.spacing(2),
       borderRadius: '5px',
-      backgroundColor: theme.palette.gray.main,
+      backgroundColor: theme.palette.gray,
     },
 
     '& .node-variable': {

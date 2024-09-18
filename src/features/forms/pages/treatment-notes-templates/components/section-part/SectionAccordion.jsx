@@ -177,7 +177,7 @@ const sectionFooter = {
   justifyContent: 'center',
   alignItems: 'center',
   height: '5rem',
-  backgroundColor: (t) => t.palette.gray.light,
+  backgroundColor: (t) => t.palette.grey[300],
   borderRadius: '0 0 5px 5px',
 };
 
@@ -189,8 +189,8 @@ const summaryStyle = {
   fontWeight: '600',
   textTransform: 'capitalize',
   width: '100%',
-  backgroundColor: (t) => t.palette.gray.light,
-  color: (t) => t.palette.gray.light,
+  backgroundColor: (t) => t.palette.grey[300],
+  color: (t) => t.palette.grey[300],
   borderRadius: '5px 5px 0 0',
   '.secTitleStyle': {
     height: '2.2rem',

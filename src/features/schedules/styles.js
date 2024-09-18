@@ -30,7 +30,7 @@ export const Main = styled('main', {
       fontSize: '1.5rem !important',
       marginLeft: '0 !important',
       '& :hover': {
-        fill: theme.palette.gray.main,
+        fill: theme.palette.gray,
       },
     },
   },
@@ -50,7 +50,7 @@ export const AppointmentCalendarWrapper = styled(TableContainer)(({ theme }) => 
   overflow: 'scroll',
   position: 'relative',
   boxShadow: 'none',
-  // backgroundColor: `${theme.palette.gray.light} !important`,
+  // backgroundColor: `${theme.palette.grey[300]} !important`,
   cursor: 'not-allowed',
   table: {
     position: 'relative',
@@ -66,7 +66,7 @@ export const AppointmentCalendarWrapper = styled(TableContainer)(({ theme }) => 
     // `#459cad !important`
     zIndex: '2',
     padding: '0 10px !important',
-    border: `1px dotted ${theme.palette.gray.light}`,
+    border: `1px dotted ${theme.palette.grey[300]}`,
     minWidth: '14rem',
   },
 
@@ -74,7 +74,7 @@ export const AppointmentCalendarWrapper = styled(TableContainer)(({ theme }) => 
     left: 0,
     zIndex: 1,
     backgroundColor: `#ffe69a !important`,
-    border: `1px dotted ${theme.palette.gray.light}`,
+    border: `1px dotted ${theme.palette.grey[300]}`,
     padding: '0 10px !important',
   },
 
@@ -96,7 +96,7 @@ export const AppointmentCalendarWrapper = styled(TableContainer)(({ theme }) => 
 
   td: {
     padding: '0 10px !important',
-    border: `1px dotted ${theme.palette.gray.light}`,
+    border: `1px dotted ${theme.palette.grey[300]}`,
     // backgroundColor: `${theme.palette.common.white} !important`,
   },
   maxHeight: '75vh !important',
@@ -161,7 +161,7 @@ export const PatientCardWrapper = styled(Box)(({ status, duration, top, left, wi
   zIndex: '1',
   padding: '5px 5px 5px 10px',
   overflow: 'hidden',
-  background: bgColor ? bgColor : `${theme.palette.gray.lighter}`,
+  background: bgColor ? bgColor : `${theme.palette.grey[300]}`,
   borderRadius: '2px',
   // height: "80px",
   '& .greenIcons': {
@@ -208,7 +208,7 @@ export const DateGrid = styled(Grid)(({ theme }) => ({
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    border: `1px solid ${theme.palette.gray.light}`,
+    border: `1px solid ${theme.palette.grey[300]}`,
     borderRadius: '3px',
     cursor: 'pointer',
     height: '2rem',
@@ -268,7 +268,7 @@ export const SideBarDrawer = styled(Drawer)(({ theme }) => ({
     // marginLeft: `calc(${drawerWidth}px- ${240}px)`,
     boxSizing: 'border-box',
     transition: 'none !important',
-    backgroundColor: theme.palette.gray.light,
+    backgroundColor: theme.palette.grey[300],
     border: 'none',
     borderRadius: '5px',
     position: 'inherit',
@@ -332,7 +332,7 @@ export const PatientWrapper = styled(Box)(({ theme }) => ({
     '& .cardImg': {
       width: '40px',
       height: '40px',
-      border: `1px solid ${theme.palette.gray.light}`,
+      border: `1px solid ${theme.palette.grey[300]}`,
       '& .MuiAvatar-img': {
         width: 'auto !important',
         height: '60%',
@@ -350,12 +350,12 @@ export const PatientWrapper = styled(Box)(({ theme }) => ({
     '& .number': {
       fontSize: '10px',
       textAlign: 'center',
-      // color: theme.palette.btnColor.main,
+      // color: theme.palette.primary.main,
     },
     '& .dueBalance': {
       fontSize: '10px',
       textAlign: 'center',
-      color: theme.palette.btnColor.main,
+      // color: theme.palette.primary.main,
     },
     '& .title': {
       fontSize: '12px',
@@ -364,7 +364,7 @@ export const PatientWrapper = styled(Box)(({ theme }) => ({
     '& .subTitle': {
       display: 'flex',
       fontSize: '12px',
-      color: theme.palette.gray.main,
+      color: theme.palette.gray,
       marginBottom: '5px',
       '& .verticalHr': {
         height: '12px',
@@ -430,7 +430,7 @@ export const BalanceText = styled(Typography)(({ theme }) => ({
   fontSize: '12px',
   textTransform: 'capitalize',
   span: {
-    color: theme.palette.btnColor.main,
+    color: theme.palette.primary.main,
   },
 }));
 
@@ -445,7 +445,7 @@ export const CreateInvoiceChip = styled(Chip)(({ theme }) => ({
     paddingRight: '5px',
     fontSize: '12px',
     textTransform: 'uppercase',
-    color: theme.palette.btnColor.main,
+    color: theme.palette.primary.main,
   },
 }));
 
@@ -485,7 +485,7 @@ export const PatientSection = styled(Grid)(({ theme }) => ({
       color: 'green',
     },
     '& .value2': {
-      color: theme.palette.btnColor.main,
+      color: theme.palette.primary.main,
     },
   },
 }));
@@ -494,8 +494,8 @@ export const CTimeCell = styled(TableCell)(({ theme, isBorder }) => ({
   height: `5px !important`,
   border: 'none !important',
   fontSize: isBorder ? '.876rem' : '0px',
-  borderTop: isBorder ? `1px dotted ${theme.palette.gray.light} !important` : 'none !important',
-  borderRight: `1px dotted ${theme.palette.gray.light} !important`,
+  borderTop: isBorder ? `1px dotted ${theme.palette.grey[300]} !important` : 'none !important',
+  borderRight: `1px dotted ${theme.palette.grey[300]} !important`,
 
   '.timeTypo': {
     visibility: isBorder ? 'visible' : 'hidden',
@@ -509,6 +509,6 @@ export const CApptCell = styled(TableCell)(({ theme, isBorder, isLine, statusChe
   // color: isBorder && isLine === '#b3b3b3' ? '#fff' : '',
   cursor: 'pointer',
   border: 'none !important',
-  borderTop: isBorder ? `1px dotted ${theme.palette.gray.light} !important` : 'none !important',
-  borderRight: `1px dotted ${theme.palette.gray.light} !important`,
+  borderTop: isBorder ? `1px dotted ${theme.palette.grey[300]} !important` : 'none !important',
+  borderRight: `1px dotted ${theme.palette.grey[300]} !important`,
 }));

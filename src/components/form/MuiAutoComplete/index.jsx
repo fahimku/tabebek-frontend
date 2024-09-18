@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { Autocomplete, InputAdornment, TextField } from '@mui/material';
 import { Controller } from 'react-hook-form';
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
-import theme from 'src/theme';
+import theme from 'src/theme/theme1';
 import { t } from 'i18next';
 
 const MuiAutoComplete = ({
@@ -92,7 +92,7 @@ const MuiAutoComplete = ({
                   //   '& .MuiInputAdornment-root': {
                   //     display: disabled ? 'flex' : 'flex',
                   //   },
-                  //   backgroundColor: disabled ? theme.palette.gray.light : bgColor,
+                  //   backgroundColor: disabled ? theme.palette.grey[300] : bgColor,
                   // }}
                 />
               );

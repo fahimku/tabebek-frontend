@@ -40,7 +40,7 @@ export const MedicalApprovalwrapper = styled(Box)(({ theme }) => ({
     display: 'flex',
     justifyContent: 'flex-start',
     alignItems: 'center',
-    borderBottom: `1px solid ${theme.palette.gray.light}`,
+    borderBottom: `1px solid ${theme.palette.grey[300]}`,
   },
   '& .dateBox': {
     backgroundColor: '#40CD70',
@@ -69,7 +69,7 @@ export const MedicalApprovalwrapper = styled(Box)(({ theme }) => ({
   '& .text2': {
     fontSize: '12px',
     lineHeight: '14px',
-    color: theme.palette.gray.dark,
+    color: theme.palette.grey.dark,
     marginBottom: '2px',
   },
   '& .number': {
@@ -78,7 +78,7 @@ export const MedicalApprovalwrapper = styled(Box)(({ theme }) => ({
     top: '5px',
     fontSize: '11px',
     textAlign: 'center',
-    color: theme.palette.gray.dark,
+    color: theme.palette.grey.dark,
   },
 
   '& .insuranceCard': {
@@ -141,7 +141,7 @@ export const PatientBasicInfo = styled(Box)(({ theme, height, justifyContent }) 
 }));
 
 export const AptCard = styled(Box)(({ theme }) => ({
-  // background: theme.palette.gray.light,
+  // background: theme.palette.grey[300],
   padding: '5px',
   borderRadius: '5px',
   boxShadow: '0px 0px 5px #d7d7d7',
@@ -157,7 +157,7 @@ export const AptCard = styled(Box)(({ theme }) => ({
     borderRadius: '2px 0 0 2px',
     alignItems: 'center',
     backgroundColor: theme.palette.common.white,
-    borderBottom: `1px solid ${theme.palette.gray.light}`,
+    borderBottom: `1px solid ${theme.palette.grey[300]}`,
   },
 
   '& .titleWrapper': {
@@ -191,7 +191,7 @@ export const AptCard = styled(Box)(({ theme }) => ({
   },
   '& .text2': {
     fontSize: '12px',
-    color: theme.palette.gray.dark,
+    color: theme.palette.grey.dark,
     marginBottom: '2px',
     textAlign: 'center',
   },
@@ -204,7 +204,7 @@ export const AptCard = styled(Box)(({ theme }) => ({
 }));
 
 // export const PatientBox = styled(Box)(({ theme }) => ({
-//     background: theme.palette.gray.light,
+//     background: theme.palette.grey[300],
 //     paddingTop: "15px",
 //     paddingLeft: "15px",
 //     paddingBottom: "10px",

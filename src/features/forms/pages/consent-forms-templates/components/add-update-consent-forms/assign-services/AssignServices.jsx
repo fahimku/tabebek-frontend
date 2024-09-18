@@ -36,7 +36,7 @@ const AssignServices = () => {
       <Box
         key={`${item?.business_unit_id?.id}_${index}`}
         sx={{
-          borderBottom: (t) => `1px solid ${t.palette.gray.light}`,
+          borderBottom: (t) => `1px solid ${t.palette.grey[300]}`,
           paddingBottom: '1rem',
           marginBottom: '1rem',
         }}

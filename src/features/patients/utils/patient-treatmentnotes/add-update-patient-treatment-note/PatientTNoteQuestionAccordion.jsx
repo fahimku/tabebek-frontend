@@ -22,6 +22,7 @@ const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, set
       return update(prevCards, { [index]: { $merge: { questionAns: newValue } } });
     });
   };
+
   return (
     <>
       <Grid
@@ -45,7 +46,7 @@ const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, set
               label={`${questionCard?.questionTitle || ''}`}
             />
           ) : (
-            <>{`${index + 1} - ${questionCard?.questionTitle || ''}`}</>
+            <>{`${questionCard?.questionTitle || ''}`}</>
           )}
 
           <Typography color={'red'} component={'span'}>{`${questionCard?.isRequired ? ' *' : ''}`}</Typography>

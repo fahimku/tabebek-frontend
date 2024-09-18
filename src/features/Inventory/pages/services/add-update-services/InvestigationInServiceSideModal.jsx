@@ -29,7 +29,6 @@ const InvestigationInServiceSideModal = ({ tableData, open, close, fetchList, lo
       sortable: false,
       fixed: true,
       width: '10%',
-      // selector: (row) => `SER - ${row?.code || ''}` || '-',
       selector: (row) => row?.code || '',
     },
     {

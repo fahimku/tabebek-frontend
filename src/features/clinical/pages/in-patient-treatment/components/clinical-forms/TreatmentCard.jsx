@@ -81,8 +81,8 @@ const TreatmentCard = ({ singleNote, handleEdit, disabledStatus, handleRefresh, 
 
   const tnotecard = {
     // maxWidth: '420px',
-    width: disabledStatus ? '320px' : 'auto',
-    m: '1rem',
+    // width: disabledStatus ? '320px' : 'auto',
+    // m: '1rem',
     '.tnoteCardheader': {
       paddingTop: '10px',
 
@@ -202,8 +202,26 @@ const TreatmentCard = ({ singleNote, handleEdit, disabledStatus, handleRefresh, 
                       : showAns || ''}
                   </Typography>
                 </>
+              </>
+            );
+          })}
+        </CardContent>
+      </Card>
 
-                {/* {item?.questionsContent?.slice(0, 3)?.map((questItem, index) => {
+      {openDelete && (
+        <MuiModal open={openDelete} text1="No" text2="Yes" close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+          <Typography align="center" fontSize={18}>
+            {t('delete_confirmation_msg')}
+          </Typography>
+        </MuiModal>
+      )}
+    </>
+  );
+};
+export default TreatmentCard;
+
+{
+  /* {item?.questionsContent?.slice(0, 3)?.map((questItem, index) => {
                   const showAns =
                     item?.questionsContent && item?.questionsContent.length && item?.questionsContent.length > 0 && item?.questionsContent[0]?.qType === 'Yes/No (Boolean)'
                       ? item?.questionsContent && item?.questionsContent.length && item?.questionsContent.length > 0 && item?.questionsContent[0]?.questionAns
@@ -213,8 +231,10 @@ const TreatmentCard = ({ singleNote, handleEdit, disabledStatus, handleRefresh, 
                   return (
                    
                   );
-                })} */}
-                {/* {item?.questionsContent?.slice(0, 3)?.map((questItem, index) => {
+                })} */
+}
+{
+  /* {item?.questionsContent?.slice(0, 3)?.map((questItem, index) => {
                   const showAns =
                     questItem?.qType === 'Yes/No (Boolean)'
                       ? questItem?.questionAns
@@ -241,21 +261,5 @@ const TreatmentCard = ({ singleNote, handleEdit, disabledStatus, handleRefresh, 
                       </Typography>
                     </>
                   );
-                })} */}
-              </>
-            );
-          })}
-        </CardContent>
-      </Card>
-
-      {openDelete && (
-        <MuiModal open={openDelete} text1="No" text2="Yes" close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
-          <Typography align="center" fontSize={18}>
-            {t('delete_confirmation_msg')}
-          </Typography>
-        </MuiModal>
-      )}
-    </>
-  );
-};
-export default TreatmentCard;
+                })} */
+}

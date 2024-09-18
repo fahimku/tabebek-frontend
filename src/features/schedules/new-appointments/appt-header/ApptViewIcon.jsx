@@ -24,7 +24,7 @@ const ApptViewIcon = () => {
   };
 
   const iconStyle = {
-    backgroundColor: (t) => t.palette.gray.lighter,
+    backgroundColor: (t) => t.palette.grey[300],
     // '.MuiSvgIcon-root': {
     //   color: (t) => t.palette.secondary.main,
     // },

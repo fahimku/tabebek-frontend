@@ -86,12 +86,12 @@ const MuiTextField = (props) => {
                 '& .MuiInputAdornment-root': {
                   display: disabled ? 'none' : 'flex',
                 },
-                backgroundColor: (t) => (disabled ? t.palette.gray.lighter : bgColor),
+                backgroundColor: (t) => (disabled ? t.palette.grey[300] : bgColor),
                 paddingRight: disabled ? 0 : '14px',
                 '& .MuiInputAdornment-root': {
                   display: disabled ? 'none' : 'flex',
                 },
-                backgroundColor: (t) => (disabled ? t.palette.gray.lighter : bgColor),
+                backgroundColor: (t) => (disabled ? t.palette.grey[300] : bgColor),
               }}
               onKeyDown={(event) => {
                 // console.log(event);
@@ -150,7 +150,7 @@ const MuiTextField = (props) => {
           '& .MuiInputAdornment-root': {
             display: disabled ? 'none' : 'flex',
           },
-          backgroundColor: (t) => (disabled ? t.palette.gray.lighter : bgColor),
+          backgroundColor: (t) => (disabled ? t.palette.grey[300] : bgColor),
           // paddingRight: disabled ? 0 : '14px',
           '& .MuiInputAdornment-root': {
             display: disabled ? 'none' : 'flex',

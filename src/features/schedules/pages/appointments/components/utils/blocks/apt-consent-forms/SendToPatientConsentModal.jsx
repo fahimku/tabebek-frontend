@@ -112,9 +112,9 @@ const sendFormStyle = {
     display: 'flex',
     justifyContent: 'flex-start',
     alignContent: 'center',
-    borderBottom: (t) => `1px solid ${t.palette.gray.light}`,
+    borderBottom: (t) => `1px solid ${t.palette.grey[300]}`,
     ':hover': {
-      backgroundColor: (t) => t.palette.gray.light,
+      backgroundColor: (t) => t.palette.grey[300],
       cursor: 'pointer',
       '.MuiIconButton-root': {
         svg: {

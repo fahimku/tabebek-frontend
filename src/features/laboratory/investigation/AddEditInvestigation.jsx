@@ -79,7 +79,7 @@ const AddEditInvestigation = ({ show, mode }) => {
       if (investigationID) {
         dispatch(ViewInvestigation(investigationID));
       }
-  }, []);
+  }, []);  
 
   useEffect(() => {
     if (investigationID) {        
@@ -248,6 +248,10 @@ const AddEditInvestigation = ({ show, mode }) => {
       console.log('Something went wrong.');
     }
   };
+
+  console.log(getValues(),"getValues");
+  console.log(watch(),"watch");
+  
   
   return (
     <>
@@ -271,21 +275,6 @@ const AddEditInvestigation = ({ show, mode }) => {
             <Grid item md={12} xs={12} spacing={2} marginTop={2}>
               <Grid container spacing={2}>
                 <Grid item xs={12} md={6}>
-                  {/* <TextField
-                    size="small"
-                    InputLabelProps={{ shrink: true }}
-                    fullWidth
-                    id="title"
-                    name="title"
-                    label={
-                      <span>
-                        Name <span style={{ color: formik?.touched?.title && Boolean(formik?.errors?.title) && "red" }}>*</span>
-                      </span>
-                    }
-                    value={formik?.values?.title}
-                    onChange={formik?.handleChange}
-                    error={formik?.touched?.title && Boolean(formik?.errors?.title)}
-                  /> */}
                   <MuiTextField
                     name="title"
                     label={t('Name')}
@@ -297,17 +286,6 @@ const AddEditInvestigation = ({ show, mode }) => {
                   />
                 </Grid>
                 <Grid item xs={12} md={6}>
-                  {/* <TextField
-                    size="small"
-                    InputLabelProps={{ shrink: true }}
-                    fullWidth
-                    id="sub_title"
-                    name="sub_title"
-                    label="Other Name"
-                    value={formik?.values?.sub_title}
-                    onChange={formik?.handleChange}
-                    error={formik?.touched?.sub_title && Boolean(formik?.errors?.sub_title)}
-                  /> */}
                   <MuiTextField
                     name="sub_title"
                     label={t('Other Name')}
@@ -329,32 +307,7 @@ const AddEditInvestigation = ({ show, mode }) => {
                     />
                 </Grid>
                 <Grid item xs={12} md={6}>
-                  {/* <Autocomplete
-                    id="unit_type"
-                    name="unit_type"
-                    options={unitTestListOptions?.data || []}
-                    getOptionLabel={(option) => `${i18n.dir() === 'ltr' ? option?.title : option?.unit_type_arabic}`}
-                    onChange={(event, newValue) => {
-                      formik.setFieldValue('unit_type', newValue);
-                    }}
-                    value={formik?.values?.unit_type}
-                    size="small"
-                    renderInput={(params) => (
-                      <TextField
-                        placeholder="Select"
-                        size="small"
-                        {...params}
-                        InputLabelProps={{ shrink: true }}
-                        fullWidth
-                        label={
-                          <span>
-                            Unit Type <span style={{ color: formik?.touched?.unit_type && Boolean(formik?.errors?.unit_type) && "red" }}>*</span>
-                          </span>
-                        }
-                        error={formik?.touched?.unit_type && Boolean(formik?.errors?.unit_type)}
-                      />
-                    )}
-                    /> */}
+                  
                     <MuiAutoComplete
                       name="unit_type"
                       label={t('Unit Type')}
@@ -369,26 +322,7 @@ const AddEditInvestigation = ({ show, mode }) => {
                  
                 </Grid>
                 <Grid item xs={12} md={4}>
-                  {/* <TextField
-                    size="small"
-                    type='number'
-                    InputLabelProps={{ shrink: true }}
-                    fullWidth
-                    id="price"
-                    name="price"
-                    label={
-                      <span>
-                        Price <span style={{ color: formik?.touched?.price && Boolean(formik?.errors?.price) && "red" }}>*</span>
-                      </span>
-                    }
-                    // value={formik.values?.price?.replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',')}
-                    value={formik?.values?.price}
-                    onChange={(e) => {
-                      e.target.value = e.target.value.replace(/[^0-9.]/g, '');
-                      formik.setFieldValue(`price`, e.target.value);
-                    }}
-                    error={formik?.touched.price && Boolean(formik?.errors.price)}
-                  /> */}
+        
                   <MuiTextField
                     name="price"
                     label={t('Price')}

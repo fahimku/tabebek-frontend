@@ -9,7 +9,7 @@ const MuiIcon = (props) => {
     fill: theme.palette.primary.main,
     margin: "0 5px",
     "&:hover": {
-      fill: theme.palette.btnColor.main,
+      fill: theme.palette.primary.main,
     },
   };
 

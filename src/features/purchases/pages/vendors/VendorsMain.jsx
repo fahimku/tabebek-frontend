@@ -251,7 +251,7 @@ const VendorsMain = () => {
             <Box sx={{ display: 'flex', justifyContent: 'end', mb: '.8rem' }}>
               <IconButton
                 sx={{
-                  backgroundColor: (t) => (isShowFilter ? t.palette.gray.lighter : ''),
+                  backgroundColor: (t) => (isShowFilter ? t.palette.grey[300] : ''),
                   color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
                 }}
                 onClick={() => setIsShowFilter((o) => !o)}

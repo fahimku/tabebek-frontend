@@ -37,28 +37,28 @@ const AddPatientTreatmentNote = ({
   const [questionCards, setQuestionCards] = useState(sectionCard?.questionsContent);
   const [isExpand, setIsExpand] = useState(false);
 
-  console.log('sectionCard?.questionsContent', sectionCard?.questionsContent);
+  // console.log('sectionCard?.questionsContent', questionCards, sectionCard?.questionsContent);
 
   useEffect(() => {
     var newArr = sectionContent?.map((item, secIndex) => {
-      console.log('item=>', item);
-      return secIndex === index ? { ...item, questionsContent: questionCards } : item;
+      // console.log('item=>', item?.type);
+      return secIndex === index && item?.type === 'question' ? { ...item, questionsContent: questionCards } : item;
     });
     setSectionContent(newArr);
   }, [questionCards]);
 
   const renderQuestions = useCallback(
-    (card, index, grandIndex) => {
+    (card, secQuestIndex, grandIndex) => {
       return card?.type === 'section' ? (
         <AddSubPatientTreatmentNote
           {...{
-            index,
+            secQuestIndex,
             grandIndex,
             sectionCard: card,
             sectionContent,
+            setSectionContent,
             handleCopyPrevious,
             prevNote,
-            setSectionContent,
             setLoading,
             control,
             mainQuestionCards: questionCards,
@@ -68,7 +68,7 @@ const AddPatientTreatmentNote = ({
       ) : (
         <PatientTNoteQuestionAccordion
           key={card?.id}
-          index={index}
+          index={secQuestIndex}
           questionCard={card}
           questionCards={questionCards}
           setQuestionCards={setQuestionCards}
@@ -95,7 +95,7 @@ const AddPatientTreatmentNote = ({
           className="summaryStyle"
         >
           <Box display={'flex'} width={'100%'} justifyContent={'space-between'}>
-            <Box>{index + 1 + ' - ' + sectionCard?.sectionTitle}</Box>
+            <Box>{`${index + 1}. ${sectionCard?.sectionTitle}`}</Box>
 
             {prevNote && prevNote?.id && (
               <Button
@@ -115,10 +115,7 @@ const AddPatientTreatmentNote = ({
         <AccordionDetails>
           <Typography variant="caption">{sectionCard?.sectionDescription || ''}</Typography>
 
-          {questionCards?.map((card, i) => {
-            console.log('card, i', card, i);
-            return renderQuestions(card, i, index);
-          })}
+          {questionCards?.map((card, secQuestIndex) => renderQuestions(card, secQuestIndex, index))}
         </AccordionDetails>
       </Accordion>
     </>
@@ -128,6 +125,7 @@ const AddPatientTreatmentNote = ({
 export default AddPatientTreatmentNote;
 
 export const sectionAccStyle = {
+  boxShadow: '0px 1px 2px rgba(25, 39, 52, .05),0px 0px 4px rgba(25, 39, 52, .1)',
   backgroundColor: 'white',
   width: '99%',
   margin: '.5rem auto !important',
@@ -136,7 +134,7 @@ export const sectionAccStyle = {
     fontSize: { xs: '12px', lg: '16px' },
     fontWeight: '600',
     textTransform: 'capitalize',
-    backgroundColor: (t) => t.palette.gray.light,
+    backgroundColor: (t) => t.palette.grey[300],
     borderRadius: '4px 4px 0 0',
     '.toggleStyle': {
       borderRadius: '50%',

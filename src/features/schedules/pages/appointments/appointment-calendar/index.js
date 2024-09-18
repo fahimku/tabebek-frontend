@@ -139,8 +139,8 @@ const AppointmentCalendar = () => {
                       border: 'none !important',
                       fontSize: isBorder ? '.876rem' : '0px',
                       borderTop: (t) =>
-                        isBorder ? `1px dotted ${t.palette.gray.light} !important` : 'none !important',
-                      borderRight: (t) => `1px dotted ${t.palette.gray.light} !important`,
+                        isBorder ? `1px dotted ${t.palette.grey[300]} !important` : 'none !important',
+                      borderRight: (t) => `1px dotted ${t.palette.grey[300]} !important`,
                     }}
                   >
                     <Typography
@@ -198,8 +198,8 @@ const AppointmentCalendar = () => {
                             cursor: statusCheck ? 'pointer' : 'not-allowed',
                             border: 'none !important',
                             borderTop: (t) =>
-                              isBorder ? `1px dotted ${t.palette.gray.light} !important` : 'none !important',
-                            borderRight: (t) => `1px dotted ${t.palette.gray.light} !important`,
+                              isBorder ? `1px dotted ${t.palette.grey[300]} !important` : 'none !important',
+                            borderRight: (t) => `1px dotted ${t.palette.grey[300]} !important`,
                           }}
                           onClick={() => {
                             if (document.getElementById(`${docItem?.id}_${item}`).innerHTML === '') {

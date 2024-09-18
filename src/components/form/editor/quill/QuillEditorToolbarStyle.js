@@ -19,10 +19,10 @@ const QuillEditorToolbarStyle = styled('div')(({ theme }) => {
       },
     '& .ql-stroke': {
       // stroke: '#000',
-      stroke: theme.palette.gray.dark,
+      stroke: theme.palette.grey.dark,
     },
     '& .ql-fill, .ql-stroke.ql-fill': {
-      fill: theme.palette.gray.dark,
+      fill: theme.palette.grey.dark,
       // fill: '#000',
     },
     '& .ql-picker, .ql-picker-options, .ql-picker-item, .ql-picker-label, button': {
@@ -44,7 +44,7 @@ const QuillEditorToolbarStyle = styled('div')(({ theme }) => {
         alignItems: 'center',
         justifyContent: 'center',
         borderRadius: 4,
-        color: theme.palette.gray.dark,
+        color: theme.palette.grey.dark,
       },
 
       // Icon svg
@@ -56,9 +56,9 @@ const QuillEditorToolbarStyle = styled('div')(({ theme }) => {
       // Select
       '& .ql-picker-label': {
         // ...theme.typography.subtitle2,
-        color: theme.palette.gray.dark,
+        color: theme.palette.grey.dark,
         '& .ql-stroke': {
-          stroke: theme.palette.gray.dark,
+          stroke: theme.palette.grey.dark,
         },
       },
       '& .ql-picker-label svg': {
@@ -78,9 +78,9 @@ const QuillEditorToolbarStyle = styled('div')(({ theme }) => {
       '& .ql-expanded': {
         '& .ql-picker-label': {
           borderRadius: 4,
-          color: theme.palette.gray.dark,
+          color: theme.palette.grey.dark,
           borderColor: 'transparent !important',
-          backgroundColor: theme.palette.gray.light,
+          backgroundColor: theme.palette.grey[300],
           '& .ql-stroke': { stroke: theme.palette.gray.contrastText },
         },
         '& .ql-picker-options': {
@@ -91,10 +91,10 @@ const QuillEditorToolbarStyle = styled('div')(({ theme }) => {
           overflow: 'auto',
           boxShadow: '0 0 2px 0 rgba(145, 158, 171, 0.24), 0 16px 32px -4px rgba(145, 158, 171, 0.24)',
           borderRadius: '5px',
-          backgroundColor: theme.palette.gray.light,
+          backgroundColor: theme.palette.grey[300],
         },
         '& .ql-picker-item': {
-          color: theme.palette.gray.dark,
+          color: theme.palette.grey.dark,
         },
 
         // Align

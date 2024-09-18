@@ -416,8 +416,8 @@ const TreatmentNotesTemplatesSlice = createSlice({
                 return {
                   id: item.id || '',
                   speciality_id: item?.speciality_information || null,
-                  doctor_id: item?.practitioner || [],
-                  docList: item?.practitioner || [],
+                  doctor_id: item?.practitioner || [], // adding the Selected doctors over here
+                  docList: item?.practitioner || [], // adding the doctor list over here
                   spList: [],
                 };
               }),

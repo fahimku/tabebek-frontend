@@ -113,13 +113,15 @@ const InsuranceSlice = createSlice({
         arr[payload?.index].quantity = qtyValue;
         arr[payload?.index].price = newNet;
         state.insuranceActivePackagesList = arr;
+      } else if (payload?.check === 'discountType') {
+        var serviceArr = [...state.insuranceActivePackagesList[pkgIndex].services];
+        serviceArr[payload.index].discount_type = payload.newValue;
       } else if (payload?.check === 'disc') {
         var serviceArr = [...state.insuranceActivePackagesList[pkgIndex].services];
         serviceArr[payload.index].discount = payload.newValue;
         var newDiscountAmt = getDiscountAmount(payload?.newValue, payload.quantity, payload.price);
         serviceArr[payload.index].discount_amount = newDiscountAmt;
         serviceArr[payload.index].net_amount = payload.quantity * payload.price - (newDiscountAmt || 0);
-        // console.log(payload.price, newDiscountAmt);
 
         let pakNetAmt = 0;
         serviceArr.forEach(({ net_amount }) => {
@@ -300,7 +302,14 @@ const InsuranceSlice = createSlice({
       if (payload.check === 'add') {
         const index = active.findIndex((item) => item.id === payload.item.id);
         if (index === -1) {
-          active.push(payload.item);
+          const obj = { ...payload.item };
+          obj.services =
+            obj?.services &&
+            obj?.services.length > 0 &&
+            obj.services.map((item) => {
+              return { ...item, discount_type: item?.discount_type || '%' };
+            });
+          active.push(obj);
         } else {
           active[index].quantity++;
         }

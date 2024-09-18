@@ -107,9 +107,11 @@ const ServiceSlice = createSlice({
         state.singleServiceInvestigation = arr;
       } else if (payload.check === 'price') {
         arr[payload.index].price = payload.newValue;
-      } else if (payload.check === 'quantity') {
+      } 
+      else if (payload.check === 'quantity') {
         arr[payload.index].quantity = payload.newValue;
-      } else if (payload.check === 'discType') {
+      } 
+      else if (payload.check === 'discType') {
         arr[payload.index].discount_type = payload.newValue;
       } else if (payload.check === 'discount') {
         arr[payload.index].discount = payload.newValue;

@@ -330,7 +330,7 @@ export default function MiniDrawer() {
                   position: 'absolute',
                   right: '-2rem',
                   fontSize: '1.6rem !important',
-                  color: (t) => t.palette.gray.main,
+                  color: (t) => t.palette.gray,
                 }}
               />
             ) : (
@@ -339,7 +339,7 @@ export default function MiniDrawer() {
                   position: 'absolute',
                   right: '-2rem',
                   fontSize: '1.6rem !important',
-                  color: (t) => t.palette.gray.main,
+                  color: (t) => t.palette.gray,
                 }}
               />
             )}
@@ -503,14 +503,14 @@ export default function MiniDrawer() {
                 <ChevronRightIcon
                   sx={{
                     fontSize: '1.6rem !important',
-                    color: (t) => t.palette.gray.main,
+                    color: (t) => t.palette.gray,
                   }}
                 />
               ) : (
                 <ChevronLeftIcon
                   sx={{
                     fontSize: '1.6rem !important',
-                    color: (t) => t.palette.gray.main,
+                    color: (t) => t.palette.gray,
                   }}
                 />
               )
@@ -518,14 +518,14 @@ export default function MiniDrawer() {
               <ChevronLeftIcon
                 sx={{
                   fontSize: '1.6rem !important',
-                  color: (t) => t.palette.gray.main,
+                  color: (t) => t.palette.grey,
                 }}
               />
             ) : (
               <ChevronRightIcon
                 sx={{
                   fontSize: '1.6rem !important',
-                  color: (t) => t.palette.gray.main,
+                  color: (t) => t.palette.gray,
                 }}
               />
             )}

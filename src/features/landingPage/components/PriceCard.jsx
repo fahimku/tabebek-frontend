@@ -34,7 +34,7 @@ const PriceCard = () => {
         sx={{
           fontSize: "16px",
           marginBottom: "10px",
-          color: (t) => t.palette.gray.main,
+          color: (t) => t.palette.gray,
         }}
       >
         STARTING AT

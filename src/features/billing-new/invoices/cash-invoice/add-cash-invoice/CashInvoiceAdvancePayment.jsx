@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { AccordionDetails, AccordionSummary, Box, Grid, Tooltip, Typography } from '@mui/material';
+import { AccordionDetails, AccordionSummary, Box, Grid, Tooltip, Typography, useTheme } from '@mui/material';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { AccordionStyle, HeadTitle, StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -196,6 +196,7 @@ const CashInvoiceAdvancePayment = () => {
   const viewOnly = state?.isView;
   const { ciAdvancePaymentsList, SOInvData } = useSelector((state) => state.CashInvoiceSlice);
   const { id } = useParams();
+  const theme = useTheme();
 
   const [loading, setLoading] = useState(false);
 
@@ -231,7 +232,7 @@ const CashInvoiceAdvancePayment = () => {
             <Typography
               component="span"
               sx={{
-                color: (t) => t.palette.gray.dark,
+                color: theme.palette.grey.dark,
                 fontSize: '12px',
                 marginLeft: '.3rem',
                 fontStyle: 'oblique',

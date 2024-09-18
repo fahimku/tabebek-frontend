@@ -1,4 +1,4 @@
-const { StyleSheet } = require('@react-pdf/renderer');
+import { StyleSheet } from '@react-pdf/renderer';
 
 export const printstyles = StyleSheet.create({
   page: {

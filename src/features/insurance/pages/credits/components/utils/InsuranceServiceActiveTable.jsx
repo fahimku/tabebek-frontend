@@ -73,7 +73,7 @@ const InsuranceServiceActiveTable = () => {
 
     // parseFloat(row?.max_discount_amount) || 0;
     var totalDiscAmt = getDiscountAmount(row?.max_discount, row?.quantity || 1, row?.price);
-    console.log('totalDiscAmt', totalDiscAmt);
+
     if (itemMaxDiscAmt < row?.max_discount) totalDiscAmt = itemMaxDiscAmt;
 
     if (newValue > totalDiscAmt) toast.warn(`Maximum discount Amount limit on this Item is ${totalDiscAmt}.`);
@@ -178,7 +178,7 @@ const InsuranceServiceActiveTable = () => {
       ),
     },
     {
-      name: t('IG discount'),
+      name: t('discount'),
       sortable: false,
       omit: false,
       selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || 0),
