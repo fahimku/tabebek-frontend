@@ -1,7 +1,5 @@
 import React, { forwardRef } from 'react';
 import IconButton from '@mui/material/IconButton';
-import Typography from '@mui/material/Typography';
-import CloseIcon from '@mui/icons-material/Close';
 import Slide from '@mui/material/Slide';
 import { Box, DialogTitle } from '@mui/material';
 import { CustomDialog } from '../../../services/shared/sharedStyle';
@@ -13,15 +11,7 @@ const MuiSideModal = (props) => {
   const { children, open, close, title, width, height, top, ...other } = props;
 
   return (
-    <CustomDialog
-      fullScreen
-      open={open}
-      width={width}
-      height={height}
-      top={top}
-      // onClose={close}
-      TransitionComponent={Transition}
-    >
+    <CustomDialog fullScreen open={open} width={width} height={height} top={top} TransitionComponent={Transition}>
       <DialogTitle sx={headerWrapper} {...other}>
         {close ? (
           <IconButton aria-label="close" onClick={() => close()} sx={iconWrapper}>
@@ -30,14 +20,6 @@ const MuiSideModal = (props) => {
         ) : null}
         {title}
       </DialogTitle>
-      {/* <Box className="customDialogTitle">
-        <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="div">
-          {title}
-        </Typography>
-        <IconButton edge="start" color="inherit" onClick={close} aria-label="close">
-          <CloseIcon />
-        </IconButton>
-      </Box> */}
       <Box sx={{ padding: '0 25px' }}>{children}</Box>
     </CustomDialog>
   );
@@ -61,5 +43,4 @@ const iconWrapper = {
   margin: '4px',
   padding: '2px',
   color: (theme) => theme.palette.gray,
-  borderRadius: '2px',
 };

@@ -14,7 +14,7 @@ const CreditApptSideModal = ({ open, close }) => {
   };
 
   return (
-    <MuiSideModal open={open} close={close} title={t('services_packages')}>
+    <MuiSideModal open={open} close={close} title={t('services_packages')} width={40}>
       <Box sx={tabBox}>
         <Tabs value={value} onChange={handleChange} aria-label="services & packages">
           <Tab label={t('services')} value={0} />
