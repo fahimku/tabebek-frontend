@@ -182,10 +182,15 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
   useEffect(() => {
     if(singleServiceInvestigation.length) {
       const totalPrice = singleServiceInvestigation?.reduce((sum, item) => sum + item.price, 0);
+      const totalDiscount = singleServiceInvestigation?.reduce((sum, item) => sum + Number(item.discount), 0);
       setValue('price', totalPrice);
+      setValue('discount', totalDiscount);
+      setValue('max_discount_amount', totalDiscount);
     }
     else {
       setValue('price', undefined);
+      setValue('discount', undefined);
+      setValue('max_discount_amount', '');
     }
 
   }, [singleServiceInvestigation]);
@@ -594,7 +599,8 @@ console.log(singleServiceInvestigation,"singleServiceInvestigation");
                   )
                 ).toString()}
                 type="number"
-                disabled={showInvestigation ? true : false}
+                readOnly={showInvestigation ? true : false}
+                // disabled={showInvestigation ? true : false}
                 changehandler={(newValue) => handleMaxDiscValue(newValue)}
                 control={control}
                 rules={{
@@ -609,6 +615,7 @@ console.log(singleServiceInvestigation,"singleServiceInvestigation");
                 <MuiSelect
                   label=""
                   name="max_discount_type"
+                  disabled={showInvestigation ? true : false}
                   changeHandler={(newValue) => handleMaxDiscType(newValue)}
                   control={control}
                   rules={{
@@ -644,6 +651,7 @@ console.log(singleServiceInvestigation,"singleServiceInvestigation");
                   getFixedAmount(watch('discount_type') === '%' ? watch('discount') : watch('discount_amount'))
                 ).toString()}
                 type="number"
+                readOnly={showInvestigation ? true : false}
                 changehandler={(newValue) => handleDiscValue(newValue)}
                 control={control}
                 rules={{
@@ -658,6 +666,7 @@ console.log(singleServiceInvestigation,"singleServiceInvestigation");
                 <MuiSelect
                   label=""
                   name="discount_type"
+                  disabled={showInvestigation ? true : false}
                   changeHandler={(newValue) => handleDiscType(newValue)}
                   control={control}
                   rules={{
