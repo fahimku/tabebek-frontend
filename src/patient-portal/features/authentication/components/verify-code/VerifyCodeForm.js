@@ -6,9 +6,9 @@ import { Form, FormikProvider, useFormik } from 'formik';
 import { OutlinedInput, FormHelperText, Stack } from '@mui/material';
 import { LoadingButton } from '@mui/lab';
 // routes
-import { PATH_DASHBOARD } from '../../../routes/paths';
+import { PATH_DASHBOARD } from 'src/routes/paths';
 // utils
-import fakeRequest from '../../../utils/fakeRequest';
+// import fakeRequest from '';
 
 // ----------------------------------------------------------------------
 
@@ -29,7 +29,7 @@ export default function VerifyCodeForm() {
     code3: Yup.number().required('Code is required'),
     code4: Yup.number().required('Code is required'),
     code5: Yup.number().required('Code is required'),
-    code6: Yup.number().required('Code is required')
+    code6: Yup.number().required('Code is required'),
   });
 
   const formik = useFormik({
@@ -39,14 +39,14 @@ export default function VerifyCodeForm() {
       code3: '',
       code4: '',
       code5: '',
-      code6: ''
+      code6: '',
     },
     validationSchema: VerifyCodeSchema,
     onSubmit: async () => {
-      await fakeRequest(500);
+      // await fakeRequest(500);
       enqueueSnackbar('Verify success', { variant: 'success' });
       navigate(PATH_DASHBOARD.root);
-    }
+    },
   });
 
   const { values, errors, isValid, touched, isSubmitting, handleSubmit, getFieldProps } = formik;
@@ -58,6 +58,7 @@ export default function VerifyCodeForm() {
           {Object.keys(values).map((item) => (
             <OutlinedInput
               key={item}
+              size="small"
               {...getFieldProps(item)}
               type="number"
               placeholder="-"
@@ -68,9 +69,9 @@ export default function VerifyCodeForm() {
                 sx: {
                   p: 0,
                   textAlign: 'center',
-                  width: { xs: 36, sm: 56 },
-                  height: { xs: 36, sm: 56 }
-                }
+                  width: { xs: 36, sm: 45 },
+                  height: { xs: 36, sm: 45 },
+                },
               }}
             />
           ))}
@@ -80,7 +81,7 @@ export default function VerifyCodeForm() {
           {!isValid && 'Code is required'}
         </FormHelperText>
 
-        <LoadingButton fullWidth size="large" type="submit" variant="contained" loading={isSubmitting} sx={{ mt: 3 }}>
+        <LoadingButton fullWidth type="submit" variant="contained" loading={isSubmitting} sx={{ mt: 3 }}>
           Verify
         </LoadingButton>
       </Form>

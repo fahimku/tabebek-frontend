@@ -27,7 +27,7 @@ export default function RegisterForm() {
     firstName: Yup.string().min(2, 'Too Short!').max(50, 'Too Long!').required('First name required'),
     lastName: Yup.string().min(2, 'Too Short!').max(50, 'Too Long!').required('Last name required'),
     email: Yup.string().email('Email must be a valid email address').required('Email is required'),
-    password: Yup.string().required('Password is required')
+    password: Yup.string().required('Password is required'),
   });
 
   const formik = useFormik({
@@ -35,7 +35,7 @@ export default function RegisterForm() {
       firstName: '',
       lastName: '',
       email: '',
-      password: ''
+      password: '',
     },
     validationSchema: RegisterSchema,
     onSubmit: async (values, { setErrors, setSubmitting }) => {
@@ -47,7 +47,7 @@ export default function RegisterForm() {
             <MIconButton size="small" onClick={() => closeSnackbar(key)}>
               <Icon icon={closeFill} />
             </MIconButton>
-          )
+          ),
         });
         if (isMountedRef.current) {
           setSubmitting(false);
@@ -59,7 +59,7 @@ export default function RegisterForm() {
           setSubmitting(false);
         }
       }
-    }
+    },
   });
 
   const { errors, touched, handleSubmit, isSubmitting, getFieldProps } = formik;
@@ -73,6 +73,8 @@ export default function RegisterForm() {
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
             <TextField
               fullWidth
+              focused
+              size="small"
               label="First name"
               {...getFieldProps('firstName')}
               error={Boolean(touched.firstName && errors.firstName)}
@@ -80,6 +82,8 @@ export default function RegisterForm() {
             />
 
             <TextField
+              focused
+              size="small"
               fullWidth
               label="Last name"
               {...getFieldProps('lastName')}
@@ -92,6 +96,8 @@ export default function RegisterForm() {
             fullWidth
             autoComplete="username"
             type="email"
+            focused
+            size="small"
             label="Email address"
             {...getFieldProps('email')}
             error={Boolean(touched.email && errors.email)}
@@ -100,6 +106,8 @@ export default function RegisterForm() {
 
           <TextField
             fullWidth
+            focused
+            size="small"
             autoComplete="current-password"
             type={showPassword ? 'text' : 'password'}
             label="Password"
@@ -111,13 +119,13 @@ export default function RegisterForm() {
                     <Icon icon={showPassword ? eyeFill : eyeOffFill} />
                   </IconButton>
                 </InputAdornment>
-              )
+              ),
             }}
             error={Boolean(touched.password && errors.password)}
             helperText={touched.password && errors.password}
           />
 
-          <LoadingButton fullWidth size="large" type="submit" variant="contained" loading={isSubmitting}>
+          <LoadingButton fullWidth type="submit" variant="contained" loading={isSubmitting}>
             Register
           </LoadingButton>
         </Stack>

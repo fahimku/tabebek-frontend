@@ -5,12 +5,13 @@ import arrowIosBackFill from '@iconify/icons-eva/arrow-ios-back-fill';
 import { styled } from '@material-ui/core/styles';
 import { Box, Button, Link, Container, Typography } from '@material-ui/core';
 // layouts
-import LogoOnlyLayout from '../../layouts/LogoOnlyLayout';
+// import LogoOnlyLayout from '../../layouts/LogoOnlyLayout';
 // routes
-import { PATIENT_PATH_AUTH } from '../../routes/paths';
+import { PATIENT_PATH_AUTH } from 'src/routes/paths';
 // components
-import Page from '../../components/Page';
-import { VerifyCodeForm } from '../../components/authentication/verify-code';
+import Page from 'src/components/Page';
+import { VerifyCodeForm } from './components/verify-code';
+import AuthLayout from 'src/layouts/AuthLayout';
 
 // ----------------------------------------------------------------------
 
@@ -18,15 +19,15 @@ const RootStyle = styled(Page)(({ theme }) => ({
   display: 'flex',
   minHeight: '100%',
   alignItems: 'center',
-  padding: theme.spacing(12, 0)
+  padding: theme.spacing(12, 0),
 }));
 
 // ----------------------------------------------------------------------
 
-export default function VerifyCode() {
+export default function PatientVerifyCode() {
   return (
     <RootStyle title="Verify | Minimal UI">
-      <LogoOnlyLayout />
+      <AuthLayout />
 
       <Container>
         <Box sx={{ maxWidth: 480, mx: 'auto' }}>

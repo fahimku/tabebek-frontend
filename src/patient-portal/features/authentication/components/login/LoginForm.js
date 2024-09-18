@@ -74,6 +74,9 @@ export default function LoginForm() {
         {errors.afterSubmit && <Alert severity="error">{errors.afterSubmit}</Alert>}
 
         <TextField
+          sx={{ m: 0 }}
+          focused
+          size="small"
           fullWidth
           autoComplete="username"
           type="email"
@@ -85,9 +88,12 @@ export default function LoginForm() {
 
         <TextField
           fullWidth
+          sx={{ m: 0 }}
           autoComplete="current-password"
           type={showPassword ? 'text' : 'password'}
           label="Password"
+          focused
+          size="small"
           {...getFieldProps('password')}
           InputProps={{
             endAdornment: (
@@ -114,7 +120,7 @@ export default function LoginForm() {
         </Link>
       </Stack>
 
-      <LoadingButton fullWidth size="large" type="submit" variant="contained" loading={isSubmitting}>
+      <LoadingButton fullWidth type="submit" variant="contained" loading={isSubmitting}>
         Login
       </LoadingButton>
     </form>
