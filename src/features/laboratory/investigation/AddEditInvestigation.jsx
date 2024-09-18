@@ -248,10 +248,6 @@ const AddEditInvestigation = ({ show, mode }) => {
       console.log('Something went wrong.');
     }
   };
-
-  console.log(getValues(),"getValues");
-  console.log(watch(),"watch");
-  
   
   return (
     <>
