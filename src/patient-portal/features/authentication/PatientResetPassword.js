@@ -10,7 +10,7 @@ import { PATIENT_PATH_AUTH } from 'src/routes/paths';
 // components
 import Page from 'src/components/Page';
 import { ResetPasswordForm } from './components/reset-password';
-import AuthLayout from 'src/layouts/LogoOnlyLayout';
+import AuthLayout from 'src/layouts/AuthLayout';
 //
 // import { SentIcon } from '../../assets';
 

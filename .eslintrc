@@ -5,16 +5,27 @@
 //     "node": true,
 //   },
 //   "extends": ["airbnb", "prettier", "plugin:jsx-a11y/recommended", "plugin:react-hooks/recommended"],
-//   "plugins": ["prettier", "react-hooks"],
+//   "plugins": ["prettier", "react", "react-hooks"],
 //   "parser": "@babel/eslint-parser",
+//   // "parserOptions": {
+//   //   "ecmaVersion": 8,
+//   //   "requireConfigFile": false,
+//   //   "ecmaFeatures": {
+//   //     "experimentalObjectRestSpread": true,
+//   //     "impliedStrict": true
+//   //   }
+//   // },
 //   "parserOptions": {
 //     "ecmaVersion": 8,
+//     "sourceType": "module",
 //     "requireConfigFile": false,
 //     "ecmaFeatures": {
+//       "jsx": true,
 //       "experimentalObjectRestSpread": true,
-//       "impliedStrict": true,
-//     },
+//       "impliedStrict": true
+//     }
 //   },
+
 //   "rules": {
 //     "import": 0,
 //     "max-len": 0,
@@ -59,6 +70,8 @@
 //         "singleQuote": true,
 //         "trailingComma": "none",
 //         "tabWidth": 2,
+//         "endOfLine": "auto",
+//         // "endOfLine": "crlf"
 //       },
 //     ],
 //   },
