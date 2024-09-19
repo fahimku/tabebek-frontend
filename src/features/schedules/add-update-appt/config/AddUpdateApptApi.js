@@ -28,7 +28,7 @@ export const SearchApptPatient = createAsyncThunk('apptAddUpdate/SearchApptPatie
 
 export const CreateAppt = createAsyncThunk('apptAddUpdate/CreateAppt', async (body) => {
   let result = await apiInstance
-    .post(`create-appointment`, body)
+    .post(`book-appointment`, body)
     .then((response) => {
       return response;
     })
@@ -41,7 +41,7 @@ export const CreateAppt = createAsyncThunk('apptAddUpdate/CreateAppt', async (bo
 
 export const UpdateAppt = createAsyncThunk('apptAddUpdate/UpdateAppt', async (body) => {
   let result = await apiInstance
-    .post(`update-appointment/${body.id}`, body.apptObj)
+    .post(`edit-appointment/${body.id}`, body.apptObj)
     .then((response) => {
       return response;
     })
@@ -435,6 +435,19 @@ export const CancelApptUsedService = createAsyncThunk('apptAddUpdate/CancelApptU
 export const CreateTempAppt = createAsyncThunk('apptAddUpdate/CreateTempAppt', async (body) => {
   let result = await apiInstance
     .post(`create-temp-appointment`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetapptSos = createAsyncThunk('apptAddUpdate/GetapptSos', async (id) => {
+  let result = await apiInstance
+    .get(`appoitment-so-list/${id}`)
     .then((response) => {
       return response;
     })

@@ -223,6 +223,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
       });
     });
     var body = {
+      appointment_id: '',
       patient_id: soPatient?.patient_id?.id || '',
       patient_type: 'Cash',
       practitioners: staffArr,
