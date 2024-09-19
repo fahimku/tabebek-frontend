@@ -2,15 +2,12 @@ import * as Yup from 'yup';
 import { useSnackbar } from 'notistack';
 import { useNavigate } from 'react-router-dom';
 import { Form, FormikProvider, useFormik } from 'formik';
+import { useRef } from 'react';
 // material
 import { OutlinedInput, FormHelperText, Stack } from '@mui/material';
 import { LoadingButton } from '@mui/lab';
 // routes
 import { PATH_DASHBOARD } from 'src/routes/paths';
-// utils
-// import fakeRequest from '';
-
-// ----------------------------------------------------------------------
 
 // eslint-disable-next-line consistent-return
 function maxLength(object) {
@@ -23,13 +20,14 @@ export default function VerifyCodeForm() {
   const navigate = useNavigate();
   const { enqueueSnackbar } = useSnackbar();
 
+  // Define refs for the input fields
+  const inputRefs = useRef([]);
+
   const VerifyCodeSchema = Yup.object().shape({
     code1: Yup.number().required('Code is required'),
     code2: Yup.number().required('Code is required'),
     code3: Yup.number().required('Code is required'),
     code4: Yup.number().required('Code is required'),
-    code5: Yup.number().required('Code is required'),
-    code6: Yup.number().required('Code is required'),
   });
 
   const formik = useFormik({
@@ -38,12 +36,9 @@ export default function VerifyCodeForm() {
       code2: '',
       code3: '',
       code4: '',
-      code5: '',
-      code6: '',
     },
     validationSchema: VerifyCodeSchema,
     onSubmit: async () => {
-      // await fakeRequest(500);
       enqueueSnackbar('Verify success', { variant: 'success' });
       navigate(PATH_DASHBOARD.root);
     },
@@ -51,18 +46,30 @@ export default function VerifyCodeForm() {
 
   const { values, errors, isValid, touched, isSubmitting, handleSubmit, getFieldProps } = formik;
 
+  // Handle focus shift to the next input field
+  const handleInputChange = (e, index) => {
+    maxLength(e); // limit input to one character
+    const { value } = e.target;
+
+    // Automatically focus the next input field if current field is filled
+    if (value.length === 1 && index < inputRefs.current.length - 1) {
+      inputRefs.current[index + 1].focus();
+    }
+  };
+
   return (
     <FormikProvider value={formik}>
       <Form autoComplete="off" noValidate onSubmit={handleSubmit}>
         <Stack direction="row" spacing={2} justifyContent="center">
-          {Object.keys(values).map((item) => (
+          {Object.keys(values).map((item, index) => (
             <OutlinedInput
               key={item}
               size="small"
               {...getFieldProps(item)}
               type="number"
               placeholder="-"
-              onInput={maxLength}
+              inputRef={(el) => (inputRefs.current[index] = el)} // Assign the ref to each input field
+              onInput={(e) => handleInputChange(e, index)} // Handle input changes
               error={Boolean(touched[item] && errors[item])}
               inputProps={{
                 maxLength: 1,

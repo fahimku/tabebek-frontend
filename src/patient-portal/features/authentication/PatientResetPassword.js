@@ -31,7 +31,7 @@ export default function PatientResetPassword() {
   const [sent, setSent] = useState(false);
 
   return (
-    <RootStyle title="Reset Password | Minimal UI">
+    <RootStyle title="Tabebek Patient | Reset Password">
       <AuthLayout />
 
       <Container>

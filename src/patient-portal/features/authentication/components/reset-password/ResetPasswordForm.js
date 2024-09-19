@@ -20,12 +20,19 @@ export default function ResetPasswordForm({ onSent, onGetEmail }) {
   const isMountedRef = useIsMountedRef();
 
   const ResetPasswordSchema = Yup.object().shape({
-    email: Yup.string().email('Email must be a valid email address').required('Email is required'),
+    emailOrGovId: Yup.string()
+      .test('emailOrGovId', 'Enter a valid email or government ID', function (value) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Basic email validation
+        const govIdRegex = /^\d{6,}$/; // Government ID as a numeric value with at least 6 digits
+        // Check if it's either a valid email or a valid government ID
+        return emailRegex.test(value) || govIdRegex.test(value);
+      })
+      .required('This field is required'), // Ensure the field is not empty
   });
 
   const formik = useFormik({
     initialValues: {
-      email: 'demo@minimals.cc',
+      emailOrGovId: '',
     },
     validationSchema: ResetPasswordSchema,
     onSubmit: async (values, { setErrors, setSubmitting }) => {
@@ -56,13 +63,13 @@ export default function ResetPasswordForm({ onSent, onGetEmail }) {
 
           <TextField
             fullWidth
-            {...getFieldProps('email')}
+            {...getFieldProps('emailOrGovId')}
             type="email"
             focused
             size="small"
             label="Email address"
-            error={Boolean(touched.email && errors.email)}
-            helperText={touched.email && errors.email}
+            error={Boolean(touched.emailOrGovId && errors.emailOrGovId)}
+            helperText={touched.emailOrGovId && errors.emailOrGovId}
           />
 
           <LoadingButton fullWidth type="submit" variant="contained" loading={isSubmitting}>

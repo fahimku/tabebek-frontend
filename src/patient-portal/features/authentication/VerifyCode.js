@@ -26,7 +26,7 @@ const RootStyle = styled(Page)(({ theme }) => ({
 
 export default function PatientVerifyCode() {
   return (
-    <RootStyle title="Verify | Minimal UI">
+    <RootStyle title="Tabebek Patient | Verify ">
       <AuthLayout />
 
       <Container>

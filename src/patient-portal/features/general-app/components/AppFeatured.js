@@ -9,7 +9,7 @@ import { CardContent, Box, Card, Typography, styled, alpha, useTheme } from '@mu
 // import mockData from '';
 //
 import { varFadeInRight, MotionContainer } from 'src/components/animate';
-import { CarouselControlsPaging1, CarouselControlsArrowsBasic1 } from '../../carousel';
+// import { CarouselControlsPaging1, CarouselControlsArrowsBasic1 } from '../../carousel';
 
 // ----------------------------------------------------------------------
 

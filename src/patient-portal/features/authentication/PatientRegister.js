@@ -47,7 +47,7 @@ export default function PatientRegister() {
   const { method } = useAuth();
 
   return (
-    <RootStyle title="Register | Minimal-UI">
+    <RootStyle title="Tabebek Patient | Register">
       <AuthLayout>
         Already have an account? &nbsp;
         <Link underline="none" variant="subtitle2" component={RouterLink} to={PATIENT_PATH_AUTH.login}>
