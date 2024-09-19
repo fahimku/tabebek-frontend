@@ -27,7 +27,7 @@ const BillingServicesPackagesModal = ({ open, close, pType, isAdded }) => {
   };
 
   return (
-    <MuiSideModal open={open} close={close} title={t('services_packages')}>
+    <MuiSideModal open={open} close={close} title={t('services_packages')} width={40}>
       <Box sx={tabBox}>
         <Tabs value={value} onChange={handleChange} aria-label="services & packages">
           {pType === 'Cash' && <Tab label={t('assigned_services')} value={0} />}

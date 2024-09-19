@@ -12,7 +12,7 @@ import useIsMountedRef from 'src/hooks/useIsMountedRef';
 
 ResetPasswordForm.propTypes = {
   onSent: PropTypes.func,
-  onGetEmail: PropTypes.func
+  onGetEmail: PropTypes.func,
 };
 
 export default function ResetPasswordForm({ onSent, onGetEmail }) {
@@ -20,12 +20,12 @@ export default function ResetPasswordForm({ onSent, onGetEmail }) {
   const isMountedRef = useIsMountedRef();
 
   const ResetPasswordSchema = Yup.object().shape({
-    email: Yup.string().email('Email must be a valid email address').required('Email is required')
+    email: Yup.string().email('Email must be a valid email address').required('Email is required'),
   });
 
   const formik = useFormik({
     initialValues: {
-      email: 'demo@minimals.cc'
+      email: 'demo@minimals.cc',
     },
     validationSchema: ResetPasswordSchema,
     onSubmit: async (values, { setErrors, setSubmitting }) => {
@@ -43,7 +43,7 @@ export default function ResetPasswordForm({ onSent, onGetEmail }) {
           setSubmitting(false);
         }
       }
-    }
+    },
   });
 
   const { errors, touched, isSubmitting, handleSubmit, getFieldProps } = formik;
@@ -58,12 +58,14 @@ export default function ResetPasswordForm({ onSent, onGetEmail }) {
             fullWidth
             {...getFieldProps('email')}
             type="email"
+            focused
+            size="small"
             label="Email address"
             error={Boolean(touched.email && errors.email)}
             helperText={touched.email && errors.email}
           />
 
-          <LoadingButton fullWidth size="large" type="submit" variant="contained" loading={isSubmitting}>
+          <LoadingButton fullWidth type="submit" variant="contained" loading={isSubmitting}>
             Reset Password
           </LoadingButton>
         </Stack>
