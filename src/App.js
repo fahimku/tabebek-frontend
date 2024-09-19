@@ -15,6 +15,7 @@ import ThemeConfig from './theme';
 import ThemePrimaryColor from './components/ThemePrimaryColor';
 import ThemeLocalization from './components/ThemeLocalization';
 import RtlLayout from './components/RtlLayout';
+// import Settings from './components/settings';
 
 const App = () => {
   // State for on app notification.
@@ -73,6 +74,7 @@ const App = () => {
         <ThemePrimaryColor>
           <ThemeLocalization>
             <RtlLayout>
+              {/* <Settings /> */}
               <DndProvider backend={HTML5Backend}>
                 <MainRoutes />
               </DndProvider>

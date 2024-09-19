@@ -44,6 +44,7 @@ import { fNumber } from 'src/utils/formatNumber';
 import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 import ApptTempPatientFields from './ApptTempPatientFields';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const ApptDetails = ({
   handleSubmit,
@@ -989,6 +990,13 @@ const ApptDetails = ({
             />
           </Grid>
           <Grid item xs={12} md={4}>
+            {/* <CustomDatePicker
+              label={t('date')}
+              selected={watch('date')}
+              onChange={(date) => {
+                handleApptDate(date);
+              }}
+            /> */}
             <MuiDatePicker
               name="date"
               label={t('date')}
@@ -1140,8 +1148,7 @@ const ApptDetails = ({
               }}
             />
           </Grid>
-          <Grid item xs={12}>
-          </Grid>
+          <Grid item xs={12}></Grid>
         </Grid>
         <Divider orientation="vertical" variant="middle" flexItem className="ddStyle" />
         <Grid container spacing={2} className="section2">
