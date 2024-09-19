@@ -36,7 +36,6 @@ const InnerPackageServices = ({ selectedItem, billType }) => {
     {
       name: 'Desc.',
       sortable: false,
-      grow: '3',
       selector: (row) => row?.english_description || '-',
     },
     {
@@ -152,9 +151,13 @@ const ApptBillingNewServicesPackages = ({ billType }) => {
     {
       name: t('desc'),
       sortable: false,
-      grow: 3,
       cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || '',
+    },
+    {
+      name: t('Bill Type'),
+      sortable: false,
+      selector: (row) => row?.bill_type || '',
     },
     {
       name: t('qty'),

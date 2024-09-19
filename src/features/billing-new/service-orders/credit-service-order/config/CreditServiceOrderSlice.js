@@ -24,6 +24,7 @@ const CreditServiceOrderSlice = createSlice({
   initialState: {
     creditSelectedItems: [],
     soCreditServices: [],
+    soCreditPackages: [],
     singleCreditSOObj: null,
     multiPractitionerSrAndPkgList: [],
     creditSOFooterObj: null,
@@ -523,6 +524,11 @@ const CreditServiceOrderSlice = createSlice({
     ['CreditServiceOrder/CreditUpdateServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
+      }
+    },
+    ['CreditServiceOrder/BranchCreditPackages/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.soCreditPackages = data;
       }
     },
     ['CreditServiceOrder/GetApprovedServiceOrderView/fulfilled']: (state, { payload: { data, status } }) => {

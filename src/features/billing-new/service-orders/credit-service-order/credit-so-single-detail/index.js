@@ -223,6 +223,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
       });
     });
     const body = {
+      appointment_id: '',
       patient_id: soPatient?.patient_id?.id,
       patient_type: 'Credit',
       practitioners: staffArr,
@@ -351,6 +352,8 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
         ...body,
         is_so: true,
       };
+      console.log({ createBody });
+      return;
       dispatch(CreateCreditServiceOrder(createBody))
         .unwrap()
         .then(({ data }) => {

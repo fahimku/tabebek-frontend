@@ -5,7 +5,6 @@ import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
-// import { handleConsentApiCall } from '../../../../config/AppointmentSlice';
 import DataTable from 'react-data-table-component';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
@@ -15,7 +14,7 @@ import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { ApptPackages, GetClassifications, SingleServiceFromPackage } from '../../config/AddUpdateApptApi';
 import { handleBillPackageService } from '../../config/AddUpdateApptSlice';
 
-const AllPackages = ({ isAdded }) => {
+const AllPackages = ({ isAdded, c_id }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue } = useForm({
@@ -25,6 +24,7 @@ const AllPackages = ({ isAdded }) => {
       sub_classification_id: '',
     },
   });
+  const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
   const { apptModalDetails, billAllPackagesList, classificationList } = useSelector(
     (state) => state.AddUpdateApptSlice
   );
@@ -72,7 +72,6 @@ const AllPackages = ({ isAdded }) => {
   }, []);
 
   const handleAdd = (item) => {
-    // dispatch(handleConsentApiCall(false));
     isAdded(true);
     const body = {
       practitioner_id: apptModalDetails?.staff_id?.id,
@@ -81,14 +80,22 @@ const AllPackages = ({ isAdded }) => {
     dispatch(SingleServiceFromPackage(body))
       .unwrap()
       .then(({ data }) => {
-        if (data?.success) {
-          dispatch(
-            handleBillPackageService({
-              check: 'addPackage',
-              item,
-            })
-          );
-        }
+        dispatch(
+          handleBillPackageService({
+            check: 'addPackage',
+            item,
+            packageServices: data?.data,
+            bill_type: 'Cash',
+          })
+        );
+        dispatch(
+          handleBillPackageService({
+            check: 'calc',
+            c_id: c_id,
+            coInsMax: selectedPatientCredit?.maximum_payable,
+            coInsPatientShare: selectedPatientCredit?.patient_share,
+          })
+        );
       });
   };
 

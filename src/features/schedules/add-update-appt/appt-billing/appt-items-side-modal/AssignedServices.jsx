@@ -13,7 +13,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { ApptAssignedServices } from '../../config/AddUpdateApptApi';
 import { handleBillPackageService } from '../../config/AddUpdateApptSlice';
 
-const AssignedServices = ({ isAdded }) => {
+const AssignedServices = ({ isAdded, c_id }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { control, setValue, watch } = useForm({
@@ -21,6 +21,7 @@ const AssignedServices = ({ isAdded }) => {
       search: '',
     },
   });
+  const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
   const { billAssignServicesList, apptModalDetails } = useSelector((state) => state.AddUpdateApptSlice);
 
   const [list, setList] = useState([]);
@@ -51,12 +52,20 @@ const AssignedServices = ({ isAdded }) => {
   }, []);
 
   const handleAdd = (item) => {
-    // dispatch(handleConsentApiCall(false));
     isAdded(true);
     dispatch(
       handleBillPackageService({
         check: 'addService',
         item,
+        bill_type: 'Cash',
+      })
+    );
+    dispatch(
+      handleBillPackageService({
+        check: 'calc',
+        c_id: c_id,
+        coInsMax: selectedPatientCredit?.maximum_payable,
+        coInsPatientShare: selectedPatientCredit?.patient_share,
       })
     );
   };
