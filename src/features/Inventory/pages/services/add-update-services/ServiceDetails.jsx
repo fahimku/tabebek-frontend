@@ -67,10 +67,11 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
     serviceClassificationList, 
     businessUnitTaxList,
     labInvestigationServicesList,
-    singleServiceInvestigation
+    singleServiceInvestigation,
+    totalNetAmount
    } = useSelector(
     (state) => state.ServiceSlice
-  );
+  );  
 
   const [subClassificationList, setSubClassificationList] = useState([]);
   const [show, setShow] = useState(false);
@@ -134,7 +135,8 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
                 setShowInvestigation(true);
                 const transformedData = dataObj?.lab_investigation.flatMap((labTest) =>
                   labTest.test_investigation.map((investigation) => ({
-                    id: investigation.investigation_id,
+                    id: investigation.id,
+                    investigation_id: investigation.investigation_id,
                     code: investigation.code,
                     title: investigation.title,
                     sub_title: investigation.sub_title,
@@ -152,8 +154,10 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
                     discount_type: investigation.discount_type,
                     discount: investigation.discount,
                     discount_amount: investigation.discount_amount,
-                    max_discount_amount: 0,
-                    net_amount: investigation.discount !== 0 ? investigation.price - (investigation.price * (investigation.discount / 100)) : 0
+                    max_discount_amount: investigation?.max_discount_amount,
+                    max_discount: investigation?.max_discount,
+                    net_amount: investigation.net_amount
+                    // net_amount: investigation.discount !== 0 ? investigation.price - (investigation.price * (investigation.discount / 100)) : 0
                   }))
                 );
                 dispatch(
@@ -192,7 +196,6 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
   }, [singleServiceInvestigation]);
   
   
-
   const fetchInvestigationList = (query = '') => {
     setLoading(true);
     dispatch(
@@ -321,7 +324,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
     var newResult = [];
     singleServiceInvestigation?.forEach((i) => {
       const investigationData = {
-        investigation_id: i?.id,
+        investigation_id: i?.investigation_id ? i?.investigation_id : i?.id,
         price: i?.price,
         discount: i?.discount || 0,
         discount_amount: i?.discount_amount || 0,
@@ -441,7 +444,6 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
 
     // setValue("minmum_price", maxPrice - newAmount);
   };
-console.log(singleServiceInvestigation,"singleServiceInvestigation");
 
   return (
     <>
@@ -564,6 +566,7 @@ console.log(singleServiceInvestigation,"singleServiceInvestigation");
               isRequired={true}
               readOnly={showInvestigation ? true : false}
               // disabled={showInvestigation ? true : false}
+              inputValue={getFixedAmount(totalNetAmount || 0)}
               type="number"
               changehandler={(newValue) => {
                 if (Number(newValue) > 0) {

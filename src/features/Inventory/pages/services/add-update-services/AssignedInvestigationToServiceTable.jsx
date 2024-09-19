@@ -1,5 +1,5 @@
-import { Box, IconButton, MenuItem } from '@mui/material';
-import React from 'react';
+import React, {useState, useEffect } from 'react';
+import { Box, IconButton, MenuItem,Typography } from '@mui/material';
 import { StyledDataTable, tableInputStyle, TableInputWrapper } from 'src/services/shared/sharedStyle';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useDispatch } from 'react-redux';
@@ -11,6 +11,8 @@ import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import MuiSelect from 'src/components/form/MuiSelect';
 import { t } from 'i18next';
 import { getFixedAmount } from 'src/constants/helper';
+import { labInvestigationDeleteServices } from '../config/ServicesApi';
+import MuiModal from 'src/components/ui/MuiModal';
 
 const groupByLabTest = (data) => {
   return data.reduce((groups, item) => {
@@ -26,6 +28,45 @@ const groupByLabTest = (data) => {
 const AssignedInvestigationToServiceTable = ({ tableData }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
+  const [openDelete, setOpenDelete] = useState(false);
+  const [isConfirm, setIsConfirm] = useState(false);
+  const [selectedItem, setSelectedItem] = useState();
+
+  useEffect(() => {
+    if (isConfirm) {
+      dispatch(
+        labInvestigationDeleteServices({id : selectedItem})
+      )
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            // dispatch(
+            //   handleServicesTable({
+            //     sId: selectedItem?.id,
+            //     flag: 'Active',
+            //   })
+            // );
+            
+            dispatch(
+              handleServiceSingleInvestigation({
+                check: 'delete',
+                actionId: selectedItem,
+              })
+            );
+            dispatch(
+              handleServiceSingleInvestigation({
+                check: 'calc',
+                discAmt: false,
+              })
+            );
+            setSelectedItem();
+            setIsConfirm(false);
+            setOpenDelete(false);
+          }
+        });
+    }
+  }, [isConfirm]);
+  
 
   const handleServiceDiscount = (item, index, newValue) => {
     if (newValue < 0 || newValue > 100) return;
@@ -139,18 +180,25 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
   };
 
   const handleDeleteRow = (row) => {
-    dispatch(
-      handleServiceSingleInvestigation({
-        check: 'delete',
-        actionId: row?.id,
-      })
-    );
-    dispatch(
-      handleServiceSingleInvestigation({
-        check: 'calc',
-        discAmt: false,
-      })
-    );
+    console.log(row,"row");
+    
+    if(id) {
+      setSelectedItem(row?.id)
+      setOpenDelete(true);
+    } else {
+      dispatch(
+        handleServiceSingleInvestigation({
+          check: 'delete',
+          actionId: row?.id,
+        })
+      );
+      dispatch(
+        handleServiceSingleInvestigation({
+          check: 'calc',
+          discAmt: false,
+        })
+      );
+    }
   };
 
   const tableColums = [
@@ -236,17 +284,18 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
     },
   ];  
 
-  const groupedData = groupByLabTest(tableData);
+  // const groupedData = groupByLabTest(tableData);
 
   return (
     <>
       <Box sx={tableInputStyle}>
-        {Object.keys(groupedData).map((labTestTitle) => (
-        <div key={labTestTitle}>
+        {/* {Object.keys(groupedData).map((labTestTitle) => (
+        <div key={labTestTitle}> */}
           <StyledDataTable
-            title={labTestTitle}
+            // title={labTestTitle}
             columns={tableColums}
-            data={groupedData[labTestTitle]}
+            // data={groupedData[labTestTitle]}
+            data={tableData}
             direction="auto"
             responsive
             subHeaderAlign="right"
@@ -255,9 +304,14 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
             highlightOnHover
             pointerOnHover
           />
-        </div>
-      ))}
+        {/* </div>
+      ))} */}
       </Box>
+      {openDelete && (
+        <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+          <Typography align="center">{t('delete_confirmation_msg')}</Typography>
+        </MuiModal>
+      )}
     </>
   );
 };
