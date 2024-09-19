@@ -48,6 +48,8 @@ import { persistStore } from 'redux-persist';
 import './assets/Global.css';
 import { AuthProvider } from './context/AuthProvider';
 import { HelmetProvider } from 'react-helmet-async';
+// import { SettingsProvider } from './context/SettingsContext';
+// import { CollapseDrawerProvider } from './context/CollapseDrawerContext';
 
 const loadingMarkup = (
   <div style={{ height: '100vh', width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
@@ -65,11 +67,15 @@ root.render(
       {/* <React.StrictMode> */}
       <BrowserRouter>
         <Provider {...{ store }}>
-          <PersistGate loading={null} persistor={persistor}>
-            <AuthProvider>
-              <App />
-            </AuthProvider>
-          </PersistGate>
+          {/* <SettingsProvider>
+            <CollapseDrawerProvider> */}
+              <PersistGate loading={null} persistor={persistor}>
+                <AuthProvider>
+                  <App />
+                </AuthProvider>
+              </PersistGate>
+            {/* </CollapseDrawerProvider>
+          </SettingsProvider> */}
         </Provider>
       </BrowserRouter>
       {/* </React.StrictMode> */}

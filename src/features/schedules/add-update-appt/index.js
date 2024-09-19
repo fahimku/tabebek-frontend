@@ -404,12 +404,12 @@ const AddUpdateAppt = () => {
     {
       label: t('billing'),
       TabPanel: <ApptBilling watch={watch} />,
-      isShow: is_billing(),
+      isShow: true,
     },
     {
       label: t('My Packages'),
       TabPanel: <ApptMyPackages watch={watch} />,
-      isShow: is_billing(),
+      isShow: true,
     },
     {
       label: t(watch('patient_type')),
