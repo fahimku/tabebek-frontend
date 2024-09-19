@@ -28,12 +28,19 @@ export default function LoginForm() {
 
   const formik = useFormik({
     initialValues: {
-      email: '',
+      emailOrGovId: '',
       password: '',
       remember: true,
     },
     validationSchema: Yup.object().shape({
-      email: Yup.string().email('Email must be a valid email address').required('Email is required'),
+      emailOrGovId: Yup.string()
+        .test('emailOrGovId', 'Enter a valid email or government ID', function (value) {
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Basic email validation
+          const govIdRegex = /^\d{6,}$/; // Government ID as a numeric value with at least 6 digits
+          // Check if it's either a valid email or a valid government ID
+          return emailRegex.test(value) || govIdRegex.test(value);
+        })
+        .required('This field is required'), // Ensure the field is not empty
       password: Yup.string().required('Password is required'),
       remember: Yup.boolean(),
     }),
@@ -81,9 +88,9 @@ export default function LoginForm() {
           autoComplete="username"
           type="email"
           label="Email address"
-          {...getFieldProps('email')}
-          error={Boolean(touched.email && errors.email)}
-          helperText={touched.email && errors.email}
+          {...getFieldProps('emailOrGovId')}
+          error={Boolean(touched.emailOrGovId && errors.emailOrGovId)}
+          helperText={touched.emailOrGovId && errors.emailOrGovId}
         />
 
         <TextField

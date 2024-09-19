@@ -8,7 +8,7 @@ import ImportFileModel from 'src/components/ui/ImportFileModel';
 import { ImportSpecialities, GetSpecialities } from '../config/SpecialitiesApi';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import { useSelector } from 'react-redux';
-const optionsDropdown = () => {
+const OptionsDropdown = () => {
   const [show, setShow] = useState(null);
   const [importShow, setImportShow] = useState(false);
   const [successData, setSuccessData] = useState({ disabled: true, data: [] });
@@ -136,4 +136,4 @@ const optionsDropdown = () => {
   );
 };
 
-export default optionsDropdown;
+export default OptionsDropdown;
