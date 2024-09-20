@@ -1,5 +1,5 @@
 import * as Yup from 'yup';
-import { useSnackbar } from 'notistack';
+
 import { useNavigate } from 'react-router-dom';
 import { Form, FormikProvider, useFormik } from 'formik';
 import { useRef } from 'react';
@@ -8,6 +8,8 @@ import { OutlinedInput, FormHelperText, Stack } from '@mui/material';
 import { LoadingButton } from '@mui/lab';
 // routes
 import { PATH_DASHBOARD } from 'src/routes/paths';
+import { patientVerifyLoginOtp } from '../../config/PatientAuthApi';
+import { useDispatch } from 'react-redux';
 
 // eslint-disable-next-line consistent-return
 function maxLength(object) {
@@ -17,18 +19,11 @@ function maxLength(object) {
 }
 
 export default function VerifyCodeForm() {
-  const navigate = useNavigate();
-  const { enqueueSnackbar } = useSnackbar();
+  // const navigate = useNavigate();
+  const inputRefs = useRef([]);
+  const dispatch = useDispatch();
 
   // Define refs for the input fields
-  const inputRefs = useRef([]);
-
-  const VerifyCodeSchema = Yup.object().shape({
-    code1: Yup.number().required('Code is required'),
-    code2: Yup.number().required('Code is required'),
-    code3: Yup.number().required('Code is required'),
-    code4: Yup.number().required('Code is required'),
-  });
 
   const formik = useFormik({
     initialValues: {
@@ -37,10 +32,25 @@ export default function VerifyCodeForm() {
       code3: '',
       code4: '',
     },
-    validationSchema: VerifyCodeSchema,
-    onSubmit: async () => {
-      enqueueSnackbar('Verify success', { variant: 'success' });
-      navigate(PATH_DASHBOARD.root);
+    validationSchema: Yup.object().shape({
+      code1: Yup.number().required('Code is required'),
+      code2: Yup.number().required('Code is required'),
+      code3: Yup.number().required('Code is required'),
+      code4: Yup.number().required('Code is required'),
+    }),
+    onSubmit: async (values, { resetForm }) => {
+      dispatch(
+        patientVerifyLoginOtp({
+          verification_code: Object.values(values).join(''),
+        })
+      )
+        .unwrap()
+        .then(({ data }) => {
+          if (data.success) {
+            resetForm();
+            navigate(PATH_DASHBOARD.root);
+          }
+        });
     },
   });
 

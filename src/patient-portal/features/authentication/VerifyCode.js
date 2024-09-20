@@ -12,6 +12,8 @@ import { PATIENT_PATH_AUTH } from 'src/routes/paths';
 import Page from 'src/components/Page';
 import { VerifyCodeForm } from './components/verify-code';
 import AuthLayout from 'src/layouts/AuthLayout';
+import { useDispatch } from 'react-redux';
+import { patientResendLoginOtp } from './config/PatientAuthApi';
 
 // ----------------------------------------------------------------------
 
@@ -25,6 +27,7 @@ const RootStyle = styled(Page)(({ theme }) => ({
 // ----------------------------------------------------------------------
 
 export default function PatientVerifyCode() {
+  const dispatch = useDispatch();
   return (
     <RootStyle title="Tabebek Patient | Verify ">
       <AuthLayout />
@@ -55,7 +58,14 @@ export default function PatientVerifyCode() {
 
           <Typography variant="body2" align="center">
             Don’t have a code? &nbsp;
-            <Link variant="subtitle2" underline="none" onClick={() => {}}>
+            <Link
+              sx={{ cursor: 'pointer' }}
+              variant="subtitle2"
+              underline="none"
+              onClick={async () => {
+                dispatch(patientResendLoginOtp());
+              }}
+            >
               Resend code
             </Link>
           </Typography>

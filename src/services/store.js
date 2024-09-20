@@ -67,9 +67,13 @@ import CreditServiceOrderSlice from 'src/features/billing-new/service-orders/cre
 import CashServiceOrderSlice from 'src/features/billing-new/service-orders/cash-service-order/config/CashServiceOrderSlice';
 import LaboratorySettingSliceSlice from 'src/features/laboratory/config/LaboratorySettingSliceSlice';
 
+// patient portal slices are goes here
+import PatientAuthSlice from 'src/patient-portal/features/authentication/config/PatientAuthSlice';
+
 const reducers = combineReducers({
   SharedSlice,
   AuthSlice,
+  PatientAuthSlice,
   HeaderSlice,
   CompanyProfileSlice,
   BusinessUnitProfileSlice,

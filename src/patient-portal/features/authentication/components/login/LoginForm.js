@@ -11,20 +11,17 @@ import { Link, Stack, Alert, Checkbox, TextField, IconButton, InputAdornment, Fo
 import LoadingButton from '@mui/lab/LoadingButton';
 // routes
 import { PATIENT_PATH_AUTH } from 'src/routes/paths';
-// hooks
-import useAuth from 'src/hooks/useAuth';
-import useIsMountedRef from 'src/hooks/useIsMountedRef';
-//
-import { MIconButton } from 'src/components/@material-extend';
+
 import { useFormik } from 'formik';
+
+import { useDispatch } from 'react-redux';
+import { PatientLogin } from '../../config/PatientAuthApi';
 
 // ----------------------------------------------------------------------
 
 export default function LoginForm() {
-  const { login } = useAuth();
-  const isMountedRef = useIsMountedRef();
-  const { enqueueSnackbar, closeSnackbar } = useSnackbar();
   const [showPassword, setShowPassword] = useState(false);
+  const dispatch = useDispatch();
 
   const formik = useFormik({
     initialValues: {
@@ -45,27 +42,19 @@ export default function LoginForm() {
       remember: Yup.boolean(),
     }),
     onSubmit: async (values, { setErrors, setSubmitting, resetForm }) => {
-      try {
-        await login(values.email, values.password);
-        enqueueSnackbar('Login success', {
-          variant: 'success',
-          action: (key) => (
-            <MIconButton size="small" onClick={() => closeSnackbar(key)}>
-              <Icon icon={closeFill} />
-            </MIconButton>
-          ),
+      const obj = {
+        government_id: values.emailOrGovId || '',
+        password: values.password || '',
+        login_type: 'Web',
+        device_key: '',
+      };
+      dispatch(PatientLogin(obj))
+        .unwrap()
+        .then(({ data }) => {
+          if (data.success) {
+            resetForm();
+          }
         });
-        if (isMountedRef.current) {
-          setSubmitting(false);
-        }
-      } catch (error) {
-        console.error(error);
-        resetForm();
-        if (isMountedRef.current) {
-          setSubmitting(false);
-          setErrors({ afterSubmit: error.message });
-        }
-      }
     },
   });
 
@@ -87,7 +76,7 @@ export default function LoginForm() {
           fullWidth
           autoComplete="username"
           type="email"
-          label="Email address"
+          label="Email / Government ID"
           {...getFieldProps('emailOrGovId')}
           error={Boolean(touched.emailOrGovId && errors.emailOrGovId)}
           helperText={touched.emailOrGovId && errors.emailOrGovId}
