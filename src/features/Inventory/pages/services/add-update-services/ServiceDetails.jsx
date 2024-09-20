@@ -166,6 +166,12 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
                     item: transformedData,
                   })
                 );
+                dispatch(
+                  handleServiceSingleInvestigation({
+                    check: 'calc',
+                    discAmt: false,
+                  })
+                );
               }
           }
         });
@@ -185,12 +191,21 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
 
   useEffect(() => {
     if(singleServiceInvestigation.length) {
-      const totalPrice = singleServiceInvestigation?.reduce((sum, item) => sum + item.price, 0);
-      // const totalDiscount = singleServiceInvestigation?.reduce((sum, item) => sum + Number(item.discount), 0);
-      setValue('price', totalPrice);
+      // const totalPrice = singleServiceInvestigation?.reduce((sum, item) => sum + item.price, 0);
+      const totalDiscount = singleServiceInvestigation?.reduce((sum, item) => sum + Number(item.discount), 0);
+      const totalMaxDiscount = singleServiceInvestigation?.reduce((sum, item) => sum + Number(item.discount_amount), 0);
+      const totalMaxDiscountAmount = singleServiceInvestigation?.reduce((sum, item) => sum + Number(item.max_discount_amount), 0);
+      // setValue('price', totalPrice);
+      setValue('price', totalNetAmount);
+      setValue('max_discount', totalMaxDiscount);
+      setValue('max_discount_amount', totalMaxDiscountAmount);
+      setValue('discount', totalDiscount);
     }
     else {
-      setValue('price', undefined);
+      // setValue('price', undefined);
+      // setValue('max_discount', 0);
+      // setValue('max_discount_amount', 0);
+      // setValue('discount', 0);
     }
 
   }, [singleServiceInvestigation]);
@@ -318,24 +333,38 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
     }
       
   };
-
-  const handleAddUpdateService = (data) => {
-    // console.log({ data });
-    var newResult = [];
-    singleServiceInvestigation?.forEach((i) => {
+  
+  const transformData = (data) => {
+    const groupedData = data.reduce((acc, currentItem) => {      
+      const { lab_test_id, id, investigation_id, price, discount_type, discount, discount_amount, net_amount } = currentItem;
+      
+      const existingLabTest = acc.find(item => item.lab_test_id === lab_test_id);
+      
       const investigationData = {
-        investigation_id: i?.investigation_id ? i?.investigation_id : i?.id,
-        price: i?.price,
-        discount: i?.discount || 0,
-        discount_amount: i?.discount_amount || 0,
-        net_amount: i?.net_amount ? getFixedAmount(i?.net_amount) : 0,
-        discount_type: i?.discount_type || '%',
+        investigation_id : investigation_id ? investigation_id : id,
+        price,
+        discount_type : discount_type || "%",
+        discount : Number(discount) || 0,
+        discount_amount : Number(discount_amount) || 0,
+        net_amount: net_amount ? getFixedAmount(net_amount) : 0,
       };
-      newResult.push({
-          lab_test_id: i?.lab_test_id,
-          test_investigation: [investigationData],
+  
+      if (existingLabTest) {
+        existingLabTest.test_investigation.push(investigationData);
+      } else {
+        acc.push({
+          lab_test_id,
+          test_investigation: [investigationData]
         });
-    });
+      }
+  
+      return acc;
+    }, []);
+  
+    return groupedData;
+  };
+  const handleAddUpdateService = (data) => {
+    const lab_investigation = transformData(singleServiceInvestigation);
     const body = {
       id,
       data: {
@@ -363,7 +392,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
         commission: data?.commission || '',
         special_code: data?.special_code || '',
         special_url: data?.special_url || '',
-        lab_investigation: showInvestigation ? newResult || [] : undefined
+        lab_investigation: showInvestigation ? lab_investigation || [] : undefined
       },
     };
 

@@ -1,5 +1,5 @@
 import React, {useState, useEffect } from 'react';
-import { Box, IconButton, MenuItem,Typography } from '@mui/material';
+import { Box, IconButton, MenuItem,Typography, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper } from '@mui/material';
 import { StyledDataTable, tableInputStyle, TableInputWrapper } from 'src/services/shared/sharedStyle';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useDispatch } from 'react-redux';
@@ -22,6 +22,19 @@ const groupByLabTest = (data) => {
     }
     groups[labTestTitle].push(item);
     return groups;
+  }, {});
+};
+
+const groupDataByLabTest = (data) => {
+  return data.reduce((acc, currentItem) => {
+    const { lab_test_id, lab_test_information } = currentItem;
+    const labTestTitle = lab_test_information?.title;
+
+    if (!acc[labTestTitle]) {
+      acc[labTestTitle] = [];
+    }
+    acc[labTestTitle].push(currentItem);
+    return acc;
   }, {});
 };
 
@@ -75,7 +88,8 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
       handleServiceSingleInvestigation({
         check: 'discount',
         newValue: newValue,
-        index,
+        id: item.id,
+        // index,
       })
     );
     dispatch(
@@ -97,7 +111,8 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
       handleServiceSingleInvestigation({
         check: 'amount',
         newValue,
-        index,
+        id: item.id,
+        // index,
       })
     );
     dispatch(
@@ -124,12 +139,13 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
     }
   };
 
-  const handleDiscType = (newValue, index) => {
+  const handleDiscType = (newValue, index, item) => {
     dispatch(
       handleServiceSingleInvestigation({
         check: 'discType',
         newValue,
-        index,
+        id: item.id,
+        // index,
       })
     );
 
@@ -148,10 +164,10 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
       handleServiceSingleInvestigation({
         check: 'price',
         newValue,
-        index,
-        item,
+        id: item.id,  // Use item.id instead of index
       })
     );
+    
     dispatch(
       handleServiceSingleInvestigation({
         check: 'calc',
@@ -179,9 +195,7 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
     );
   };
 
-  const handleDeleteRow = (row) => {
-    console.log(row,"row");
-    
+  const handleDeleteRow = (row) => {    
     if(id) {
       setSelectedItem(row?.id)
       setOpenDelete(true);
@@ -246,7 +260,7 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
                 label=""
                 name="discountType"
                 value={row?.discount_type || '%'}
-                changeHandler={(newValue) => handleDiscType(newValue, index)}
+                changeHandler={(newValue) => handleDiscType(newValue, index, row)}
               >
                 {['%', 'AMT'].map((option) => (
                   <MenuItem key={option} value={option}>
@@ -284,14 +298,58 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
     },
   ];  
 
-  // const groupedData = groupByLabTest(tableData);
-
+  const GroupedTable = ({ data, columns }) => {
+    let lastLabTestId = null;
+    const isEmpty = data?.length === 0;
+    if(isEmpty) {
+      return null
+    }
+    return (
+      <TableContainer component={Paper}>
+        <Table stickyHeader>
+          {/* <TableHead> */}
+            <TableRow>
+              {columns?.map((column, index) => (
+                <TableCell style={{ fontWeight: 'bold', backgroundColor: '#f5f5f5', width: "20%" }} key={index}>{column.name}</TableCell>
+              ))}
+            </TableRow>
+          {/* </TableHead> */}
+          <TableBody>
+            {data?.map((row, rowIndex) => {
+              const isNewSection = row.lab_test_id !== lastLabTestId;
+              lastLabTestId = row.lab_test_id;
+  
+              return (
+                <React.Fragment key={row.id}>
+                  {isNewSection && (
+                    <TableRow>
+                      <TableCell colSpan={columns.length} style={{ fontWeight: 'bold', backgroundColor: '#f5f5f5' }}>
+                        {row.lab_test_information.title}
+                      </TableCell>
+                    </TableRow>
+                  )}
+                  <TableRow>
+                    {columns?.map((column, colIndex) => (
+                      <TableCell key={colIndex}>
+                        {column.cell ? column?.cell(row) : column?.selector(row)}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                </React.Fragment>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </TableContainer>
+    );
+  };
+  
   return (
     <>
       <Box sx={tableInputStyle}>
         {/* {Object.keys(groupedData).map((labTestTitle) => (
         <div key={labTestTitle}> */}
-          <StyledDataTable
+          {/* <StyledDataTable
             // title={labTestTitle}
             columns={tableColums}
             // data={groupedData[labTestTitle]}
@@ -303,7 +361,8 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
             fixedHeader
             highlightOnHover
             pointerOnHover
-          />
+          /> */}
+          <GroupedTable data={tableData} columns={tableColums} />
         {/* </div>
       ))} */}
       </Box>

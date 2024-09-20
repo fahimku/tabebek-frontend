@@ -21,6 +21,12 @@ const InvestigationInServiceSideModal = ({ tableData, open, close, fetchList, lo
         item: row,
       })
     );
+    dispatch(
+      handleServiceSingleInvestigation({
+        check: 'calc',
+        discAmt: false,
+      })
+    );
   };
 
   const tableColums = [

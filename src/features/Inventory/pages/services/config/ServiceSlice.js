@@ -80,87 +80,11 @@ const ServiceSlice = createSlice({
     handleActiveSFilter: (state, { payload }) => {
       state.activeSFilters = payload;
     },
-    // handleServiceSingleInvestigation: (state, { payload }) => {
-    //   let arr = [...state.singleServiceInvestigation];
-    //   let latestPrice = null;
-    //   if (payload.check === 'add') {
-    //     const index = arr.findIndex((item) => item.id === payload.item.id);
-    //     if (index === -1) {
-    //       arr.push({
-    //         ...payload.item,
-    //         quantity: 1,
-    //         discount_type: '%',
-    //       });
-    //     } else {
-    //       arr[index].quantity++;
-    //       let total = arr[index].price;
-    //       arr[index].discount_amount =
-    //         (Number(arr[index].discount) / 100) * Number(total) * Number(arr[index].quantity);
-
-    //       arr[index].net_amount = Number(arr[index].quantity) * Number(total) - Number(arr[index].discount_amount);
-    //     }
-
-    //     arr?.map((item) => {
-    //       latestPrice += item?.net_amount;
-    //     });
-    //     state.totalNetAmount = latestPrice;
-    //     state.singleServiceInvestigation = arr;
-    //   } else if (payload.check === 'price') {
-    //     arr[payload.index].price = payload.newValue;
-    //   } 
-    //   else if (payload.check === 'quantity') {
-    //     arr[payload.index].quantity = payload.newValue;
-    //   } 
-    //   else if (payload.check === 'discType') {
-    //     arr[payload.index].discount_type = payload.newValue;
-    //   } else if (payload.check === 'discount') {
-    //     arr[payload.index].discount = payload.newValue;
-    //   } else if (payload.check === 'amount') {
-    //     arr[payload.index].discount_amount = payload.newValue;
-    //   } else if (payload.check === 'calc') {
-    //     let arr = [...state.singleServiceInvestigation];
-    //     var totalNet = 0;
-    //     arr?.map((i, index) => {
-    //       var iPrice = parseFloat(i?.price || 0);
-    //       var iQty = parseFloat(i?.quantity || 0);
-    //       var iDisc = parseFloat(i?.discount || 0);
-    //       var iMaxDisc = parseFloat(i?.max_discount || 0);
-    //       var iDiscAmt = parseFloat(i?.discount_amount || 0);
-    //       var sGrossAmt = getGrossAmount(iQty, iPrice);
-    //       const discAmt = sGrossAmt * (Number(iDisc) / 100);
-    //       const maxDiscAmt = sGrossAmt * (Number(iMaxDisc) / 100);
-    //       var sDiscAmt = payload?.discAmt ? iDiscAmt : parseFloat(discAmt?.toFixed(2));
-    //       var sNetAmt = sGrossAmt - sDiscAmt;
-    //       totalNet += sNetAmt;
-
-    //       if (payload?.discAmt) {
-    //         const discPercent = Number(iDiscAmt) / (iPrice * iQty);
-    //         arr[index].discount = parseFloat((discPercent * 100).toFixed(2));
-    //       }
-
-    //       arr[index].discount_amount = sDiscAmt;
-    //       arr[index].max_discount_amount = maxDiscAmt;
-    //       arr[index].net_amount = sNetAmt;
-    //     });
-    //     state.singleServiceInvestigation = arr;
-    //     state.totalNetAmount = totalNet;
-    //   } else if (payload.check === 'update') {
-    //     state.singleServiceInvestigation = payload.item;
-    //   } else if (payload.check === 'delete') {
-    //     let filteredList = arr?.filter((item) => item.id !== payload.actionId);
-    //     state.singleServiceInvestigation = filteredList;
-    //   } else if (payload.check === 'reset') {
-    //     state.singleServiceInvestigation = [];
-    //     state.totalNetAmount = 0;
-    //   }
-    //   // else if (payload.check === "netAmountTotal") {
-    //   //   state.singleServiceInvestigation = [];
-    //   // }
-    // },
 
     handleServiceSingleInvestigation: (state, { payload }) => {
       let arr = [...state.singleServiceInvestigation];
       let latestPrice = null;
+    
       if (payload.check === 'add') {
         const index = arr.findIndex((item) => item.id === payload.item.id);
         if (index === -1) {
@@ -174,29 +98,45 @@ const ServiceSlice = createSlice({
           let total = arr[index].price;
           arr[index].discount_amount =
             (Number(arr[index].discount) / 100) * Number(total) * Number(arr[index].quantity);
-
-          arr[index].net_amount = Number(arr[index].quantity) * Number(total) - Number(arr[index].discount_amount);
+    
+          arr[index].net_amount =
+            Number(arr[index].quantity) * Number(total) - Number(arr[index].discount_amount);
         }
-
-        arr?.map((item) => {
+    
+        arr.forEach((item) => {
           latestPrice += item?.net_amount;
         });
         state.totalNetAmount = latestPrice;
         state.singleServiceInvestigation = arr;
-      } else if (payload.check === 'price') {        
-        arr[payload?.index].price = payload.newValue;
+      } else if (payload.check === 'price') {
+        // Use id instead of index
+        const index = arr.findIndex((item) => item.id === payload.id);
+        if (index !== -1) {
+          arr[index].price = payload.newValue;
+        }
       } else if (payload.check === 'quantity') {
-        arr[payload.index].quantity = payload.newValue;
+        const index = arr.findIndex((item) => item.id === payload.id);
+        if (index !== -1) {
+          arr[index].quantity = payload.newValue;
+        }
       } else if (payload.check === 'discType') {
-        arr[payload.index].discount_type = payload.newValue;
+        const index = arr.findIndex((item) => item.id === payload.id);
+        if (index !== -1) {
+          arr[index].discount_type = payload.newValue;
+        }
       } else if (payload.check === 'discount') {
-        arr[payload.index].discount = payload.newValue;
+        const index = arr.findIndex((item) => item.id === payload.id);
+        if (index !== -1) {
+          arr[index].discount = payload.newValue;
+        }
       } else if (payload.check === 'amount') {
-        arr[payload.index].discount_amount = payload.newValue;
+        const index = arr.findIndex((item) => item.id === payload.id);
+        if (index !== -1) {
+          arr[index].discount_amount = payload.newValue;
+        }
       } else if (payload.check === 'calc') {
-        let arr = [...state.singleServiceInvestigation];
-        var totalNet = 0;
-        arr?.map((i, index) => {
+        let totalNet = 0;
+        arr.forEach((i) => {
           var iPrice = parseFloat(i?.price || 0);
           var iQty = parseFloat(i?.quantity || 0);
           var iDisc = parseFloat(i?.discount || 0);
@@ -208,31 +148,28 @@ const ServiceSlice = createSlice({
           var sDiscAmt = payload?.discAmt ? iDiscAmt : parseFloat(discAmt?.toFixed(2));
           var sNetAmt = sGrossAmt - sDiscAmt;
           totalNet += sNetAmt;
-
+    
           if (payload?.discAmt) {
             const discPercent = Number(iDiscAmt) / (iPrice * iQty);
-            arr[index].discount = parseFloat((discPercent * 100).toFixed(2));
+            i.discount = parseFloat((discPercent * 100).toFixed(2));
           }
-
-          arr[index].discount_amount = sDiscAmt;
-          arr[index].max_discount_amount = maxDiscAmt;
-          arr[index].net_amount = sNetAmt;
+    
+          i.discount_amount = sDiscAmt;
+          i.max_discount_amount = maxDiscAmt;
+          i.net_amount = sNetAmt;
         });
         state.singleServiceInvestigation = arr;
         state.totalNetAmount = totalNet;
       } else if (payload.check === 'update') {
         state.singleServiceInvestigation = payload.item;
       } else if (payload.check === 'delete') {
-        let filteredList = arr?.filter((item) => item.id !== payload.actionId);
+        let filteredList = arr.filter((item) => item.id !== payload.actionId);
         state.singleServiceInvestigation = filteredList;
       } else if (payload.check === 'reset') {
         state.singleServiceInvestigation = [];
         state.totalNetAmount = 0;
       }
-      // else if (payload.check === "netAmountTotal") {
-      //   state.singleServiceInvestigation = [];
-      // }
-    },
+    },    
   },
   extraReducers: {
     ['services/ServiceType/fulfilled']: (state, { payload: { data, status } }) => {
