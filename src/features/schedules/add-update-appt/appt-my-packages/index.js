@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Box, Button, Grid, Tab, Tabs, Typography } from '@mui/material';
 import { useSelector } from 'react-redux';
 import AddIcon from '@mui/icons-material/Add';
-import { tabBox } from 'src/services/shared/sharedStyle';
+import { HeadTitle, tabBox, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { t } from 'i18next';
@@ -35,15 +35,7 @@ const ApptMyPackages = ({ watch }) => {
   return (
     <>
       <Grid container spacing={2} marginBottom={2} marginTop={0}>
-        <Grid item xs={12} display="flex" justifyContent="space-between" alignItems="end">
-          {appointment_services?.view && (
-            <Box sx={tabBox}>
-              <Tabs value={value} onChange={handleChange} aria-label="aptservices">
-                <Tab label={t('new_services')} value={0} />
-                <Tab label={t('used_services')} value={1} />
-              </Tabs>
-            </Box>
-          )}
+        <Grid item xs={12} display="flex" justifyContent="flex-end" alignItems="end">
           {!viewOnly && (
             <MuiSubmitBtn
               text={t('my_packages')}
@@ -56,37 +48,28 @@ const ApptMyPackages = ({ watch }) => {
             />
           )}
         </Grid>
-        <Grid item xs={12}>
-          {appointment_services?.view && (
-            <>
-              <TabPanel value={value} index={0}>
-                {selectedBulkServices?.length > 0 && (
-                  <>
-                    <Typography component="h4" sx={{ mt: 3 }}>
-                      {t('my_packages')}
-                    </Typography>
-                    <ApptBillingBulkServices />
-                  </>
-                )}
-              </TabPanel>
-              <TabPanel value={value} index={1}>
-                {singlebillApptUsedList?.length > 0 && <ApptBillingUsedServicesPackages />}
-              </TabPanel>
-            </>
-          )}
-        </Grid>
-        <Grid item xs={12} textAlign="right">
-          <Button
-            variant="outlined"
-            type="submit"
-            sx={{
-              width: '6rem',
-              height: '2.2rem',
-            }}
-          >
-            {t('save')}
-          </Button>
-        </Grid>
+        {appointment_services?.view && selectedBulkServices?.length > 0 && (
+          <>
+            <Grid item xs={12}>
+              <TitleWrapper>
+                <HeadTitle>New Items:</HeadTitle>
+              </TitleWrapper>
+              <ApptBillingBulkServices />
+            </Grid>
+            <Grid item xs={12} textAlign="right">
+              <Button
+                variant="outlined"
+                type="submit"
+                sx={{
+                  width: '6rem',
+                  height: '2.2rem',
+                }}
+              >
+                {t('save')}
+              </Button>
+            </Grid>
+          </>
+        )}
       </Grid>
       {show1 && <BulkServicesModal open={show1} close={() => setShow1(false)} pType={pType} />}
     </>

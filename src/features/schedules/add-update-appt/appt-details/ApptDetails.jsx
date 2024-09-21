@@ -382,6 +382,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               if (watch('staff_id')?.allow_multiple_appointments === 0) {
                 dispatch(handleAptBlockList({ type: 'add', newAptObj: data?.data }));
               }
+              console.log(date1.isSame(date2, 'day'), viewType === 'week');
               if (date1.isSame(date2, 'day') || viewType === 'week') {
                 dispatch(
                   handleAptList({
@@ -396,7 +397,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
                     newAptObj: {
                       ...data?.data,
                       staff_id: {
-                        id: data?.data?.staff_id,
+                        id: data?.data?.staff_id?.id,
                       },
                     },
                     prevStartTime: singleApptData?.start_time?.start_time,

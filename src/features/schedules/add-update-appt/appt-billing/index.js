@@ -12,12 +12,15 @@ import { t } from 'i18next';
 import { CreateCashServiceOrder } from 'src/features/billing-new/service-orders/cash-service-order/config/CashServiceOrderApi';
 import moment from 'moment';
 import { GetCashCustomers } from 'src/features/billing-new/service-orders/config/ServiceOrderApi';
+import ApptSOTable from './appt-assigned-items/ApptSOTable';
+import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 
 const ApptBilling = ({ watch }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const {
     singlePackageServicesList,
+    apptSoList,
     cheifComplaintList,
     icdCodeList,
     apptModalDetails,
@@ -44,7 +47,9 @@ const ApptBilling = ({ watch }) => {
     if (apptModalDetails?.patient_type === 'Cash' && !cashCustomerObj?.id) {
       dispatch(GetCashCustomers());
     }
-    dispatch(GetapptSos(singleApptData?.id));
+    if (apptSoList?.length === 0) {
+      dispatch(GetapptSos(singleApptData?.id));
+    }
     if (singleApptData?.id && cheifComplaintList?.length === 0 && icdCodeList?.length === 0) {
       // setLoading(true);
       // dispatch(GetCodeAndComplaints(singleApptData?.id));
@@ -232,7 +237,7 @@ const ApptBilling = ({ watch }) => {
       bill_services: billArr,
       is_so: false,
     };
-    console.log(body);
+    // console.log(body);
     dispatch(CreateCashServiceOrder(body));
     // .unwrap()
     // .then(({ data }) => {});
@@ -260,24 +265,37 @@ const ApptBilling = ({ watch }) => {
             />
           )}
         </Grid>
-        <Grid item xs={12}>
-          {appointment_services?.view && singlePackageServicesList?.length > 0 && (
-            <ApptBillingNewServicesPackages billType={pType} />
-          )}
-        </Grid>
-        <Grid item xs={12} textAlign="right">
-          <Button
-            variant="outlined"
-            type="button"
-            sx={{
-              width: '6rem',
-              height: '2.2rem',
-            }}
-            onClick={() => handleBilling()}
-          >
-            {t('save')}
-          </Button>
-        </Grid>
+        {singlePackageServicesList?.length > 0 && (
+          <>
+            <Grid item xs={12}>
+              <TitleWrapper>
+                <HeadTitle>New Items:</HeadTitle>
+              </TitleWrapper>
+              {appointment_services?.view && <ApptBillingNewServicesPackages billType={pType} />}
+            </Grid>
+            <Grid item xs={12} textAlign="right">
+              <Button
+                variant="outlined"
+                type="button"
+                sx={{
+                  width: '6rem',
+                  height: '2.2rem',
+                }}
+                onClick={() => handleBilling()}
+              >
+                {t('save')}
+              </Button>
+            </Grid>
+          </>
+        )}
+        {apptSoList?.length > 0 && (
+          <Grid item xs={12}>
+            <TitleWrapper>
+              <HeadTitle>Linked Orders:</HeadTitle>
+            </TitleWrapper>
+            <ApptSOTable />
+          </Grid>
+        )}
       </Grid>
       {show && (
         <BillingServicesPackagesModal

@@ -56,7 +56,7 @@ const ApptCalendarToolBar = (props) => {
     const body = {
       date: selectedDay,
       patient_id: apptFilterObj?.patient_id,
-      appointment_status: apptFilterObj?.appt_status === 'All' ? '' : apptFilterObj?.appt_status,
+      appointment_status: apptFilterObj?.appt_status === 999 ? '' : apptFilterObj?.appt_status,
       practitioner_id: apptFilterObj?.staff_id?.id || '',
       sub_speciality_id: apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id,
     };
@@ -87,7 +87,7 @@ const ApptCalendarToolBar = (props) => {
             date: date,
             // date: date ? moment(date).format('DD-MM-YYYY') : '',
             patient_id: apptFilterObj?.patient_id,
-            appointment_status: apptFilterObj?.appt_status === 'All' ? '' : apptFilterObj?.appt_status,
+            appointment_status: apptFilterObj?.appt_status === 999 ? '' : apptFilterObj?.appt_status,
             practitioner_id: apptFilterObj?.staff_id?.id || '',
             sub_speciality_id: apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id,
           };
