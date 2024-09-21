@@ -16,7 +16,7 @@ import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { ApptServices } from '../../config/AddUpdateApptApi';
 import { handleBillPackageService } from '../../config/AddUpdateApptSlice';
 
-const AllServices = ({ isAdded }) => {
+const AllServices = ({ isAdded, c_id }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue, watch } = useForm({
@@ -26,6 +26,7 @@ const AllServices = ({ isAdded }) => {
       sub_classification_id: '',
     },
   });
+  const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
   const { apptModalDetails, billAllServicesList } = useSelector((state) => state.AddUpdateApptSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   // console.log();
@@ -74,6 +75,15 @@ const AllServices = ({ isAdded }) => {
       handleBillPackageService({
         check: 'addService',
         item,
+        bill_type: 'Cash',
+      })
+    );
+    dispatch(
+      handleBillPackageService({
+        check: 'calc',
+        c_id: c_id,
+        coInsMax: selectedPatientCredit?.maximum_payable,
+        coInsPatientShare: selectedPatientCredit?.patient_share,
       })
     );
   };
