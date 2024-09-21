@@ -352,8 +352,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
         ...body,
         is_so: true,
       };
-      console.log({ createBody });
-      return;
+      // console.log({ createBody });
       dispatch(CreateCreditServiceOrder(createBody))
         .unwrap()
         .then(({ data }) => {
