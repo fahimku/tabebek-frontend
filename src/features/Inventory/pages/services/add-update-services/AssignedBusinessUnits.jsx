@@ -1,4 +1,4 @@
-import { Box, Grid, IconButton, MenuItem } from '@mui/material';
+import { Box, Grid, IconButton, MenuItem, Typography } from '@mui/material';
 import React, { useCallback, useEffect, useState } from 'react';
 import { StyledDataTable, TableInputWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -12,6 +12,7 @@ import { t } from 'i18next';
 import {
   AssignServicesToBranch,
   BusinessUnitTax,
+  DeleteAssignServicesToBranch,
   GetAssignServicesToBranch,
   SubClassificationBranchWise,
   ViewSingleService,
@@ -21,6 +22,7 @@ import { useParams } from 'react-router-dom';
 import { getDiscountAmount, getDiscountPercent, getFixedAmount } from 'src/constants/helper';
 import { toast } from 'react-toastify';
 import MuiSelect from 'src/components/form/MuiSelect';
+import MuiModal from 'src/components/ui/MuiModal';
 
 const BranchSelect = ({ row, index, branchList, handleData, data }) => {
   const [search, setSearch] = useState('');
@@ -111,6 +113,9 @@ const AssignedBusinessUnits = () => {
   const [data, setData] = useState([]);
   const [branchList, setbranchList] = useState([]);
   const [taxList, setTaxList] = useState([]);
+  const [openDelete, setOpenDelete] = useState(false);
+  const [isConfirm, setIsConfirm] = useState(false);
+  const [selectedItem, setSelectedItem] = useState();
   // console.log(singleService);
   var findTax = null;
 
@@ -180,6 +185,46 @@ const AssignedBusinessUnits = () => {
         });
     }
   }, []);
+
+  useEffect(() => {
+    if (isConfirm) {
+      dispatch(
+        DeleteAssignServicesToBranch({
+          business_unit_id: selectedItem?.business_unit_id,
+          service_id: selectedItem?.service_id,
+        })
+      )
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setSelectedItem();
+            setIsConfirm(false);
+            setOpenDelete(false);
+            dispatch(GetAssignServicesToBranch(id || singleService?.id))
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                if (data?.data?.length > 0) {
+                  setData(data?.data);
+                } else {
+                  setData([
+                    ...data?.data,
+                    {
+                      business_unit_information: null,
+                      price: singleService?.price,
+                      discount: singleService?.discount,
+                      discount_amount: singleService?.discount_amount,
+                      net_amount: singleService?.net_amount,
+                      tax_information: findTax,
+                    },
+                  ]);
+                }
+              }
+            });
+          }
+        });
+    }
+  }, [isConfirm]);
 
   const handledisc = (row, index, newValue) => {
     if (Number(newValue) <= singleService?.max_discount) {
@@ -262,16 +307,18 @@ const AssignedBusinessUnits = () => {
     [data]
   );
 
-  const handleDeleteRow = (index) => {
-    var newArr = data.filter((_, i) => i !== index);
-    setData(newArr);
+  const handleDeleteRow = (row) => {
+    // var newArr = data.filter((_, i) => i !== index);
+    // setData(newArr);
+    setSelectedItem(row)
+    setOpenDelete(true);
   };
 
   const tableColums = [
     {
       name: 'Branch',
       sortable: false,
-      minWidth: '30%',
+      minWidth: '200px',
       cell: (row, index) => (
         <BranchSelect row={row} index={index} branchList={branchList} handleData={handleData} data={data} />
       ),
@@ -346,13 +393,15 @@ const AssignedBusinessUnits = () => {
     {
       name: 'Tax',
       sortable: false,
-      minWidth: '20%',
+      // minWidth: '20%',
       cell: (row, index) => <TaxSelect row={row} index={index} taxList={taxList} handleData={handleData} />,
     },
     {
       name: 'Action',
-      cell: (_, index) => (
-        <IconButton onClick={() => handleDeleteRow(index)}>
+      cell: (row, index) => (
+        <IconButton 
+        disabled={row?.business_unit_id ? false : true}
+        onClick={() => handleDeleteRow(row)}>
           <DeleteIcon />
         </IconButton>
       ),
@@ -429,11 +478,40 @@ const AssignedBusinessUnits = () => {
         service_id: id || singleService?.id,
         branch: arr,
       };
-      dispatch(AssignServicesToBranch(body));
+      dispatch(AssignServicesToBranch(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setSelectedItem();
+            setIsConfirm(false);
+            setOpenDelete(false);
+            dispatch(GetAssignServicesToBranch(id || singleService?.id))
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                if (data?.data?.length > 0) {
+                  setData(data?.data);
+                } else {
+                  setData([
+                    ...data?.data,
+                    {
+                      business_unit_information: null,
+                      price: singleService?.price,
+                      discount: singleService?.discount,
+                      discount_amount: singleService?.discount_amount,
+                      net_amount: singleService?.net_amount,
+                      tax_information: findTax,
+                    },
+                  ]);
+                }
+              }
+            });
+          }
+        });
     } else {
       toast.warn('Please fill data first.');
     }
-  };
+  };  
 
   return (
     <>
@@ -491,6 +569,11 @@ const AssignedBusinessUnits = () => {
           </Grid>
         </Grid>
       </Box>
+      {openDelete && (
+        <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+          <Typography align="center">{t('delete_confirmation_msg')}</Typography>
+        </MuiModal>
+      )}
     </>
   );
 };
