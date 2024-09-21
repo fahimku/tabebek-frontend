@@ -57,8 +57,8 @@ export default function PatientRegister() {
 
       <MHidden width="mdDown">
         <SectionStyle>
-          <Typography variant="h3" sx={{ px: 5, mt: 10, mb: 5 }}>
-            Manage the job more effectively with Minimal
+          <Typography variant="h5" sx={{ px: 5, mt: 10, mb: 5 }}>
+            Welcome to our secure Patient Portal, easily manage your health information anytime, anywhere.
           </Typography>
 
           <img src="/assets/illustrations/illustration_login.jpeg" alt="login" />

@@ -437,6 +437,7 @@
   "hijri_date_of_birth": "Date Of Birth(Hijri)",
   "bill_type": "Bill Type",
   "religion": "Religion",
+  "dob": "Date of Birth",
   "profession": "Profession",
   "language": "Language",
   "new_born": "New Born",
@@ -741,5 +742,8 @@
   "add_benefits_of_classes": "Add Benefits Of Classes",
   "update_benefits_of_classes": "Update Benefits Of Classes",
   "update_creditors": "Update Creditors",
-  "class_name": "Class Name"
+  "class_name": "Class Name",
+  "select_hospital": "Select Hospital",
+  "government_id": "Government ID",
+  "email_address": "Email Address"
 }

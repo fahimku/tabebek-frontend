@@ -32,21 +32,22 @@ const sidebarConfig = [
     subheader: '',
     items: [
       {
-        title: 'app',
+        title: 'Dashboard',
         path: PATH_DASHBOARD.general.app,
         icon: ICONS.dashboard,
       },
       { title: 'Appointments', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.booking },
-      { title: 'Settings', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.dashboard },
       { title: 'Packages', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.ecommerce },
+      { title: 'Billings', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.ecommerce }, // payments and invoices in tabs 
       { title: 'Approvals', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.ecommerce },
-      { title: 'Dependents', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.ecommerce },
-      { title: 'Chat', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.chat },
-      { title: 'Documents', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.analytics },
-      { title: 'Products', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.analytics },
       { title: 'Lab', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.ecommerce },
       { title: 'Radiology', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.ecommerce },
+      { title: 'Documents', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.analytics },
+      { title: 'Products', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.analytics },
+      { title: 'Dependents', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.ecommerce },
       { title: 'Reports', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.ecommerce },
+      { title: 'Chat', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.chat },
+      { title: 'Settings', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.dashboard },
     ],
   },
 
