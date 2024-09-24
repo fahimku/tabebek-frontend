@@ -159,11 +159,14 @@ const ApptCalendarSlice = createSlice({
         const apptArr = [...state.CalendarApptList];
         const findOne = apptArr?.findIndex((i) => i?.id === payload?.newAptObj?.id);
         if (findOne > -1) {
+          console.log(1);
           apptArr[findOne] = payload?.newAptObj;
         } else {
+          console.log(2);
           apptArr.push(payload?.newAptObj);
           state.apptCount = apptArr?.length;
         }
+        console.log({ apptArr });
         state.CalendarApptList = apptArr;
         state.CalendarApptListView = apptArr;
       } else if (payload.type === 'aptDelete') {

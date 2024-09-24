@@ -11,7 +11,15 @@ const MuiSideModal = (props) => {
   const { children, open, close, title, width, height, top, ...other } = props;
 
   return (
-    <CustomDialog fullScreen open={open} width={width} height={height} top={top} TransitionComponent={Transition}>
+    <CustomDialog
+      fullScreen
+      open={open}
+      onClose={close}
+      width={width}
+      height={height}
+      top={top}
+      TransitionComponent={Transition}
+    >
       <DialogTitle sx={headerWrapper} {...other}>
         {close ? (
           <IconButton aria-label="close" onClick={() => close()} sx={iconWrapper}>

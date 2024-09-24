@@ -9,45 +9,77 @@ import { useSelector } from 'react-redux';
 import { tabBox } from 'src/services/shared/sharedStyle';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import { t } from 'i18next';
+import ApptCreditServices from './ApptCreditServices';
+import ApptCreditPackages from './ApptCreditPackages';
 
-const BillingServicesPackagesModal = ({ open, close, pType, isAdded }) => {
+const BillingServicesPackagesModal = ({ open, close, pType, c_id, isAdded }) => {
   const { billAssignServicesList } = useSelector((state) => state.AddUpdateApptSlice);
-  // console.log(billAssignServicesList);
 
   const [value, setValue] = useState(0);
 
-  useEffect(() => {
-    if (pType !== 'Cash' && billAssignServicesList?.allow_service && billAssignServicesList?.allow_package) {
-      setValue(2);
-    }
-  }, [billAssignServicesList]);
+  // useEffect(() => {
+  //   if (pType !== 'Cash' && billAssignServicesList?.allow_service && billAssignServicesList?.allow_package) {
+  //     setValue(2);
+  //   }
+  // }, [billAssignServicesList]);
 
   const handleChange = (_, newValue) => {
     setValue(newValue);
   };
 
+  const tabs = [
+    {
+      label: t('assigned_services'),
+      TabPanel: <AssignedServices isAdded={isAdded} c_id={c_id} />,
+      isShow: pType === 'Cash',
+    },
+    {
+      label: t('assigned_packages'),
+      TabPanel: <AssignedPackages isAdded={isAdded} c_id={c_id} />,
+      isShow: pType === 'Cash',
+    },
+    {
+      label: t('Credit Services'),
+      TabPanel: <ApptCreditServices isAdded={isAdded} c_id={c_id} />,
+      isShow: pType === 'Credit',
+    },
+    {
+      label: t('Credit Packages'),
+      TabPanel: <ApptCreditPackages isAdded={isAdded} c_id={c_id} />,
+      isShow: pType === 'Credit',
+    },
+    {
+      label: t('services'),
+      TabPanel: <AllServices isAdded={isAdded} c_id={c_id} />,
+      isShow: true,
+      // isShow: billAssignServicesList?.allow_service,
+    },
+    {
+      label: t('Packages'),
+      TabPanel: <AllPackages isAdded={isAdded} c_id={c_id} />,
+      isShow: true,
+      // isShow: billAssignServicesList?.allow_service,
+    },
+  ];
+
   return (
     <MuiSideModal open={open} close={close} title={t('services_packages')} width={40}>
       <Box sx={tabBox}>
-        <Tabs value={value} onChange={handleChange} aria-label="services & packages">
-          {pType === 'Cash' && <Tab label={t('assigned_services')} value={0} />}
-          {pType === 'Cash' && <Tab label={t('assigned_packages')} value={1} />}
-          {billAssignServicesList?.allow_service && <Tab label={t('services')} value={2} />}
-          {billAssignServicesList?.allow_package && <Tab label={t('packages')} value={3} />}
+        <Tabs value={value} onChange={handleChange} aria-label="s_p">
+          {tabs
+            ?.filter((j) => j?.isShow)
+            ?.map((v, i) => (
+              <Tab label={v?.label} value={i} />
+            ))}
         </Tabs>
       </Box>
-      <TabPanel index={0} value={value}>
-        <AssignedServices isAdded={isAdded} />
-      </TabPanel>
-      <TabPanel index={1} value={value}>
-        <AssignedPackages isAdded={isAdded} />
-      </TabPanel>
-      <TabPanel index={2} value={value}>
-        <AllServices isAdded={isAdded} />
-      </TabPanel>
-      <TabPanel index={3} value={value}>
-        <AllPackages isAdded={isAdded} />
-      </TabPanel>
+      {tabs
+        ?.filter((j) => j?.isShow)
+        ?.map((v, i) => (
+          <TabPanel value={value} index={i}>
+            {v?.TabPanel}
+          </TabPanel>
+        ))}
     </MuiSideModal>
   );
 };
