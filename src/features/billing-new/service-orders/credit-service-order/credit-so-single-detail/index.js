@@ -4,7 +4,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import CreditSOAssignedItemsTable from './CreditSOAssignedItemsTable';
 import { useSelector } from 'react-redux';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
-import { handleServiceOrderStatus, handleSOReset } from '../../config/ServiceOrderSlice';
+import { handleSOReset } from '../../config/ServiceOrderSlice';
 import { t } from 'i18next';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';
@@ -12,11 +12,7 @@ import { toast } from 'react-toastify';
 import { useDispatch } from 'react-redux';
 import { CreateCreditServiceOrder, CreditUpdateServiceOrder } from '../config/CreditServiceOrderApi';
 import moment from 'moment';
-import {
-  handleCreditSOReset,
-  handleCreditSOSelectedItems,
-  setSOCreditLoading,
-} from '../config/CreditServiceOrderSlice';
+import { handleCreditSOReset, setSOCreditLoading } from '../config/CreditServiceOrderSlice';
 import CreditSOFooterCalc from '../credit-service-order-detail/CreditSOFooterCalc';
 import CreditSOPractitioners from '../credit-service-order-detail/CreditSOPractitioners';
 import { LoadingButton } from '@mui/lab';

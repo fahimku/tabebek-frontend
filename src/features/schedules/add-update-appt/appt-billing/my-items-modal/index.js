@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Box, Tab, Tabs } from '@mui/material';
 import { TabPanel } from 'src/components/ui/TabPanel';
-import { useSelector } from 'react-redux';
 import { tabBox } from 'src/services/shared/sharedStyle';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import { t } from 'i18next';
@@ -19,8 +18,8 @@ const BulkServicesModal = ({ open, close, isAdded }) => {
     <MuiSideModal open={open} close={close} title={t('services_packages')} width={40}>
       <Box sx={tabBox}>
         <Tabs value={value} onChange={handleChange} aria-label="services & packages">
-          <Tab label={t('assigned_services')} value={0} />
-          <Tab label={t('assigned_packages')} value={1} />
+          <Tab label={t('Services')} value={0} />
+          <Tab label={t('Packages')} value={1} />
         </Tabs>
       </Box>
       <TabPanel index={0} value={value}>

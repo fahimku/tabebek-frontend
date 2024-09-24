@@ -22,6 +22,7 @@ const InnerPackageServices = ({ selectedItem, billType }) => {
     {
       name: 'Desc.',
       sortable: false,
+      cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || '-',
     },
     {

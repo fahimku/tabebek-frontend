@@ -1,10 +1,9 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Grid, IconButton, Typography } from '@mui/material';
 import AddBoxIcon from '@mui/icons-material/AddBox';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
-import MuiTextField from 'src/components/form/MuiTextField';
 import DataTable from 'react-data-table-component';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
@@ -29,7 +28,7 @@ export const handleMyPkgStatus = (status) => {
   return <>{status ? <MuiChip color={color} bgColor={bgColor} label={status} /> : ''}</>;
 };
 
-const MyApptServices = ({ open, close }) => {
+const MyApptServices = ({ isAdded }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { control, setValue, watch } = useForm({
@@ -37,11 +36,9 @@ const MyApptServices = ({ open, close }) => {
       search: '',
     },
   });
-  const { bulkAptsServicesList, apptModalDetails } = useSelector((state) => state.AddUpdateApptSlice);
+  const { singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const buID = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.id;
-
-  // console.log({ apptModalDetails });
 
   const [list, setList] = useState([]);
   const [cOpen, setCOpen] = useState(false);
@@ -49,7 +46,7 @@ const MyApptServices = ({ open, close }) => {
   const [selectedItem, setSelectedItem] = useState(null);
 
   const body = {
-    patient_id: apptModalDetails?.patient_id?.id || '',
+    patient_id: singleApptData?.patient_id || '',
     start_date: '',
     end_date: '',
     so_number: '',
@@ -57,8 +54,8 @@ const MyApptServices = ({ open, close }) => {
     credit_id: '',
     insurance_id: '',
     business_unit_id: buID,
-    staff_id: apptModalDetails?.staff_id?.id || '',
-    speciality_id: apptModalDetails?.speciality_id?.id || '',
+    staff_id: singleApptData?.staff_id?.id || '',
+    speciality_id: singleApptData?.speciality_information?.id || '',
   };
 
   const fetchList = () => {
@@ -93,11 +90,11 @@ const MyApptServices = ({ open, close }) => {
   }, [isConfirm]);
 
   const handleAdd = (item) => {
-    if (apptModalDetails?.staff_id?.id !== item?.service_information?.staff_id) {
+    if (singleApptData?.staff_id?.id !== item?.service_information?.staff_id) {
       const body = {
         type: item?.service_information?.type,
         service_package_id: item?.service_information?.service_package_id,
-        staff_id: apptModalDetails?.staff_id?.id,
+        staff_id: singleApptData?.staff_id?.id,
       };
       dispatch(ApptStaffPrice(body))
         .unwrap()
@@ -182,7 +179,7 @@ const MyApptServices = ({ open, close }) => {
         <IconButton
           // disabled={
           //   row?.service_information?.quantity <= 0 ||
-          //   row?.service_order_information?.specialty_id !== apptModalDetails?.specialty_id?.id
+          //   row?.service_order_information?.specialty_id !== singleApptData?.specialty_id?.id
           // }
           onClick={() => handleAdd(row)}
         >
