@@ -9,14 +9,13 @@ import { useDispatch } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { DeleteServiceOrder } from '../config/ServiceOrderApi';
 import { handleSOList } from '../config/ServiceOrderSlice';
-import DeleteIcon from '@mui/icons-material/Delete';
+import { handleApptBulk } from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
 
-const ServiceOrderDeleteReasonModal = ({ selectedId, setAnchorEl }) => {
+const ServiceOrderDeleteReasonModal = ({ selectedId, setAnchorEl, open, close, isAppt = false }) => {
   const dispatch = useDispatch();
   const { handleSubmit, control, setValue } = useForm();
 
   const [isComment, setIsComment] = useState(false);
-  const [show, setShow] = useState(false);
 
   const handleDeleteWithReason = (data) => {
     const body = {
@@ -30,28 +29,28 @@ const ServiceOrderDeleteReasonModal = ({ selectedId, setAnchorEl }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          dispatch(handleSOList(selectedId));
+          if (isAppt) {
+            dispatch(handleApptBulk(selectedId));
+          } else {
+            dispatch(handleSOList(selectedId));
+          }
           setValue('delete_reason', { title: '' });
           setValue('delete_comment', '');
           setAnchorEl(null);
-          setShow(false);
+          close(false);
         }
       });
   };
 
-  const handleOpen = () => {
-    setShow(true);
-  };
-
   return (
     <>
-      <MenuItem onClick={() => handleOpen()}>
+      {/* <MenuItem onClick={() => handleOpen()}>
         <ListItemIcon>
           <DeleteIcon fontSize="small" />
         </ListItemIcon>
         <ListItemText>Delete</ListItemText>
-      </MenuItem>
-      <MuiDialog close={() => setShow(false)} open={show} title={t('Delete Reason')} size="xs">
+      </MenuItem> */}
+      <MuiDialog close={() => close(false)} open={open} title={t('Delete Reason')} size="xs">
         <Grid
           container
           spacing={2}

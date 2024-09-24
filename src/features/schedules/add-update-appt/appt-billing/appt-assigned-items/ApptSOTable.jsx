@@ -1,15 +1,38 @@
-import React from 'react';
-import { Box } from '@mui/material';
+import React, { useState } from 'react';
+import { Box, IconButton } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
 import { getFixedAmount } from 'src/constants/helper';
 import { t } from 'i18next';
 import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
+import ServiceOrderDeleteReasonModal from 'src/features/billing-new/service-orders/service-order-table/ServiceOrderDeleteReasonModal';
+import DeleteIcon from '@mui/icons-material/Delete';
 
 const ApptSOTable = () => {
   const { apptSoList } = useSelector((state) => state.AddUpdateApptSlice);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+
+  const [show, setShow] = useState(false);
 
   // console.log(apptSoList, 'apptSoList');
+
+  const DelteFunc = ({ row }) => {
+    const isDelete = row?.status === 'Draft' && roleHasPermissionList?.billing_service_order?.delete;
+    return (
+      <>
+        <IconButton disabled={!isDelete} onClick={() => setShow(true)}>
+          <DeleteIcon fontSize="small" />
+        </IconButton>
+        <ServiceOrderDeleteReasonModal
+          selectedId={row?.id}
+          setAnchorEl={() => null}
+          open={show}
+          close={setShow}
+          isAppt={true}
+        />
+      </>
+    );
+  };
 
   const tableColums = [
     {
@@ -37,6 +60,12 @@ const ApptSOTable = () => {
       name: t('status'),
       sortable: false,
       cell: (row) => handleStatus(row?.status) || '',
+    },
+    {
+      name: '',
+      cell: (row) => <DelteFunc row={row} />,
+      allowOverflow: true,
+      button: true,
     },
   ];
 
