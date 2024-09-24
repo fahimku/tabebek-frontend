@@ -26,7 +26,7 @@ const RootStyle = styled(Page)(({ theme }) => ({
 
 // ----------------------------------------------------------------------
 
-export default function PatientVerifyCode() {
+export default function PatientVerifyCode({ formik, stepOneFormik }) {
   const dispatch = useDispatch();
   return (
     <RootStyle title="Tabebek Patient | Verify ">

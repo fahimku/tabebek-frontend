@@ -4,30 +4,38 @@ import moment from 'moment';
 import DatePicker from 'react-datepicker';
 import InsertInvitationIcon from '@mui/icons-material/InsertInvitation';
 import { t } from 'i18next';
-import { Box } from '@mui/material';
+import { Box, FormHelperText } from '@mui/material';
 import styled from '@emotion/styled';
 
 const CustomDatePicker = (props) => {
-  const { label, ...other } = props;
+  const { label, formik, id, ...other } = props;
 
   return (
-    <CustomDPWrapper>
-      <label className="custom-date-picker-label focused">{label}</label>
-      <DatePicker
-        {...props}
-        showIcon
-        className="custom-date-picker"
-        dateFormat="dd/MM/yyyy"
-        placeholderText="DD/MM/YYYY"
-        peekNextMonth
-        showMonthDropdown
-        showYearDropdown
-        dropdownMode="select"
-        todayButton="Today"
-        isClearable={props.isClearable === undefined ? true : Boolean(props.isClearable)}
-        icon={<InsertInvitationIcon />}
-      />
-    </CustomDPWrapper>
+    <>
+      <CustomDPWrapper color={formik?.touched?.[id] && formik?.errors?.[id] ? '#FF4842' : ''}>
+        <label className="custom-date-picker-label focused">{label}</label>
+        <DatePicker
+          {...props}
+          id
+          showIcon
+          className="custom-date-picker"
+          dateFormat="dd/MM/yyyy"
+          placeholderText="DD/MM/YYYY"
+          peekNextMonth
+          showMonthDropdown
+          showYearDropdown
+          dropdownMode="select"
+          todayButton="Today"
+          isClearable={props.isClearable === undefined ? true : Boolean(props.isClearable)}
+          icon={<InsertInvitationIcon />}
+        />
+      </CustomDPWrapper>
+      {formik && id && formik.errors && formik.touched && (
+        <FormHelperText error={Boolean(formik.touched[id] && formik.errors[id])}>
+          {Boolean(formik.touched[id] && formik.errors[id]) && formik.errors[id]}
+        </FormHelperText>
+      )}
+    </>
   );
 };
 
@@ -44,7 +52,7 @@ CustomDatePicker.defaultProps = {
   onBlur: () => null,
 };
 
-export const CustomDPWrapper = styled(Box)(({ theme }) => ({
+export const CustomDPWrapper = styled(Box)(({ theme, color }) => ({
   position: 'relative !important',
   input: { fontSize: '12px !important' },
   '.custom-date-picker-label': {
@@ -53,7 +61,7 @@ export const CustomDPWrapper = styled(Box)(({ theme }) => ({
     left: '0px !important',
     transition: 'all 0.2s ease-out !important',
     pointerEvents: 'none !important',
-    color: `${theme.palette.primary.main} !important`,
+    color: `${color || theme.palette.primary.main} !important`,
     fontWeight: theme.typography.fontWeightBold,
     zIndex: '998 !important',
     background: 'white !important',
