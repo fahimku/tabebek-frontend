@@ -1,10 +1,11 @@
-import { capitalCase } from 'change-case';
+import { useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
+import { useFormik } from 'formik';
+import * as Yup from 'yup';
 // material
 import { styled } from '@material-ui/core/styles';
-import { Box, Card, Link, Container, Typography, Tooltip } from '@material-ui/core';
-// hooks
-import useAuth from 'src/hooks/useAuth';
+import { Box, Card, Link, Container, Typography } from '@material-ui/core';
+
 // routes
 import { PATIENT_PATH_AUTH } from 'src/routes/paths';
 // layouts
@@ -13,6 +14,11 @@ import AuthLayout from 'src/layouts/AuthLayout';
 import Page from 'src/components/Page';
 import { MHidden } from 'src/components/@material-extend';
 import { RegisterForm } from './components/register';
+
+import { PatientNewFileRequest, VerifyFileRequest } from './config/PatientAuthApi';
+import moment from 'moment';
+import { VerifyCodeForm } from './components/verify-code';
+import { useDispatch } from 'react-redux';
 
 // ----------------------------------------------------------------------
 
@@ -44,8 +50,159 @@ const ContentStyle = styled('div')(({ theme }) => ({
 // ----------------------------------------------------------------------
 
 export default function PatientRegister() {
-  const { method } = useAuth();
+  const [step, setStep] = useState(0);
+  const dispatch = useDispatch();
+  const [open, setOpen] = useState(false);
 
+  const RegisterSchema = Yup.object().shape({
+    full_name: Yup.string().required('Full Name is required'),
+    governmentId: Yup.string().required('Government ID is required'),
+    email: Yup.string().email('Email must be a valid email address').required('Email is required'),
+    hospital: Yup.object().required('Hospital selection is required'),
+    nationality: Yup.object().required('Country is required'),
+    maritalStatus: Yup.string()
+      .required('Marital status is required')
+      .oneOf(['Married', 'Unmarried'], 'Marital status is required'),
+    religion: Yup.string().required('Religion is required').oneOf(['Muslim', 'Non-Muslim'], 'Religion is required'),
+    dob: Yup.date().max(moment(), 'Date of birth cannot be in the future').required('Date of birth is required'),
+    phone_number: Yup.string()
+      .required('Phone number is required')
+      .test('len', 'Phone number is invalid', (value) => {
+        if (!value) return false;
+
+        const parts = value.split(' ');
+        const digitsOnly = parts.length > 1 ? parts.filter((v, i) => i !== 0).toString() : value;
+
+        const digitsCount = digitsOnly.replace(/\D/g, '').length;
+        console.log('digitsOnly', parts);
+
+        return digitsCount >= 10 && digitsCount <= 13;
+      }),
+  });
+
+  const stepOneFormik = useFormik({
+    initialValues: {
+      full_name: '',
+      phone_number: '',
+      hospital: null,
+      governmentId: '',
+      email: '',
+      nationality: null,
+      maritalStatus: '',
+      religion: '',
+      dob: '',
+    },
+
+    validationSchema: RegisterSchema,
+    onSubmit: async ({ governmentId: government_id, email, phone_number }, { resetForm }) => {
+      setStep((o) => o + 1);
+      return;
+      dispatch(
+        PatientNewFileRequest({
+          phone_number,
+          email,
+          government_id,
+          type: 'New File',
+        })
+      )
+        .unwrap()
+        .then(({ data }) => {
+          if (data.success) {
+            resetForm();
+            setStep((o) => o + 1);
+          }
+        });
+    },
+  });
+
+  const stepTwoFormik = useFormik({
+    initialValues: {
+      code1: '',
+      code2: '',
+      code3: '',
+      code4: '',
+    },
+    validationSchema: Yup.object().shape({
+      code1: Yup.string()
+        .matches(/^[0-9]$/, 'Only one digit is allowed') // Ensures a single digit
+        .required('Code is required'),
+      code2: Yup.string()
+        .matches(/^[0-9]$/, 'Only one digit is allowed')
+        .required('Code is required'),
+      code3: Yup.string()
+        .matches(/^[0-9]$/, 'Only one digit is allowed')
+        .required('Code is required'),
+      code4: Yup.string()
+        .matches(/^[0-9]$/, 'Only one digit is allowed')
+        .required('Code is required'),
+    }),
+
+    onSubmit: async (values, { resetForm }) => {
+      const {
+        phone_number,
+        hospital: hospital_id,
+        governmentId: government_id,
+        email,
+        nationality,
+        maritalStatus: marital_status,
+        religion,
+        password,
+        dob,
+      } = stepOneFormik.values;
+      const obj = {
+        government_id,
+        email,
+        phone_number,
+        nationality: nationality.value === '191' ? 'Saudi' : 'Non Saudi',
+        type: 'New File',
+        hospital_id: hospital_id.id || '',
+        dob,
+        marital_status,
+        religion,
+        register_type: 'Web',
+        device_key: 'xyz123',
+        otp: Object.values(values).join(''),
+      };
+
+      setOpen(true);
+      return;
+      dispatch(VerifyFileRequest(obj))
+        .unwrap()
+        .then(({ data }) => {
+          if (data.success) {
+            setOpen(true);
+
+            // resetForm();
+            // navigate(PATH_DASHBOARD.root);
+          }
+        });
+    },
+  });
+
+  const mainArr = [
+    {
+      title: 'Get started absolutely free.',
+      subTitle: 'Free forever. No credit card needed',
+      component: (props) => <RegisterForm {...props} formik={stepOneFormik} />,
+    },
+    {
+      title: 'Please check your email!',
+      subTitle:
+        'We have emailed a 6-digit confirmation code to acb@domain, please enter the code in below box to verify your email.',
+
+      component: (props) => (
+        <VerifyCodeForm
+          {...props}
+          open={open}
+          setOpen={setOpen}
+          type={'register'}
+          stepOneFormik={stepOneFormik}
+          setStep={setStep}
+          formik={stepTwoFormik}
+        />
+      ),
+    },
+  ];
   return (
     <RootStyle title="Tabebek Patient | Register">
       <AuthLayout>
@@ -67,28 +224,23 @@ export default function PatientRegister() {
 
       <Container>
         <ContentStyle>
-          <Box sx={{ mb: 5, display: 'flex', alignItems: 'center' }}>
-            <Box sx={{ flexGrow: 1 }}>
-              <Typography variant="h4" gutterBottom>
-                Get started absolutely free.
-              </Typography>
-              <Typography sx={{ color: 'text.secondary' }}>Free forever. No credit card needed.</Typography>
-            </Box>
-          </Box>
-
-          <RegisterForm />
-
-          <Typography variant="body2" align="center" sx={{ color: 'text.secondary', mt: 3 }}>
-            By registering, I agree to Minimal&nbsp;
-            <Link underline="always" color="text.primary" href="#">
-              Terms of Service
-            </Link>
-            &nbsp;and&nbsp;
-            <Link underline="always" color="text.primary" href="#">
-              Privacy Policy
-            </Link>
-            .
-          </Typography>
+          {mainArr.map(({ title, subTitle, component }, index) => {
+            return index === step ? (
+              <>
+                <Box sx={{ mb: 5, display: 'flex', alignItems: 'center' }}>
+                  <Box sx={{ flexGrow: 1 }}>
+                    <Typography variant="h4" gutterBottom>
+                      {title}
+                    </Typography>
+                    <Typography sx={{ color: 'text.secondary' }}>{subTitle}</Typography>
+                  </Box>
+                </Box>
+                {component({ setStep, step })}
+              </>
+            ) : (
+              <></>
+            );
+          })}
 
           <MHidden width="smUp">
             <Typography variant="subtitle2" sx={{ mt: 3, textAlign: 'center' }}>

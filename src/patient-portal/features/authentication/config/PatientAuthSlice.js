@@ -72,7 +72,7 @@ const PatientAuthSlice = createSlice({
       }
     },
     //  patient api redux start from here
-    ['patientAuth/PatientRegisterVerifyMobileOtp/fulfilled']: (_, { payload: { data, status } }) => {
+    ['patientAuth/PatientNewFileRequest/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
       }
@@ -93,6 +93,11 @@ const PatientAuthSlice = createSlice({
       }
     },
     ['patientAuth/patientResendLoginOtp/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['patientAuth/VerifyFileRequest/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
       }
