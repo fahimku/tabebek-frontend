@@ -7,6 +7,7 @@ import { LoadingButton } from '@mui/lab';
 // hooks
 import useAuth from 'src/hooks/useAuth';
 import useIsMountedRef from 'src/hooks/useIsMountedRef';
+import { t } from 'i18next';
 
 // ----------------------------------------------------------------------
 
@@ -15,44 +16,7 @@ ResetPasswordForm.propTypes = {
   onGetEmail: PropTypes.func,
 };
 
-export default function ResetPasswordForm({ onSent, onGetEmail }) {
-  const { resetPassword } = useAuth();
-  const isMountedRef = useIsMountedRef();
-
-  const ResetPasswordSchema = Yup.object().shape({
-    emailOrGovId: Yup.string()
-      .test('emailOrGovId', 'Enter a valid email or government ID', function (value) {
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Basic email validation
-        const govIdRegex = /^\d{6,}$/; // Government ID as a numeric value with at least 6 digits
-        // Check if it's either a valid email or a valid government ID
-        return emailRegex.test(value) || govIdRegex.test(value);
-      })
-      .required('This field is required'), // Ensure the field is not empty
-  });
-
-  const formik = useFormik({
-    initialValues: {
-      emailOrGovId: '',
-    },
-    validationSchema: ResetPasswordSchema,
-    onSubmit: async (values, { setErrors, setSubmitting }) => {
-      try {
-        await resetPassword(values.email);
-        if (isMountedRef.current) {
-          onSent();
-          onGetEmail(formik.values.email);
-          setSubmitting(false);
-        }
-      } catch (error) {
-        console.error(error);
-        if (isMountedRef.current) {
-          setErrors({ afterSubmit: error.message });
-          setSubmitting(false);
-        }
-      }
-    },
-  });
-
+export default function ResetPasswordForm({ formik }) {
   const { errors, touched, isSubmitting, handleSubmit, getFieldProps } = formik;
 
   return (
@@ -62,18 +26,20 @@ export default function ResetPasswordForm({ onSent, onGetEmail }) {
           {errors.afterSubmit && <Alert severity="error">{errors.afterSubmit}</Alert>}
 
           <TextField
-            fullWidth
-            {...getFieldProps('emailOrGovId')}
-            type="email"
+            sx={{ m: 0 }}
             focused
             size="small"
-            label="Email address"
+            fullWidth
+            autoComplete="username"
+            type="email"
+            label={t('email_gov_id')}
+            {...getFieldProps('emailOrGovId')}
             error={Boolean(touched.emailOrGovId && errors.emailOrGovId)}
             helperText={touched.emailOrGovId && errors.emailOrGovId}
           />
 
           <LoadingButton fullWidth type="submit" variant="contained" loading={isSubmitting}>
-            Reset Password
+            {t('reset_password')}
           </LoadingButton>
         </Stack>
       </Form>

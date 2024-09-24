@@ -17,137 +17,37 @@ import {
   Box,
 } from '@mui/material';
 import { LoadingButton } from '@mui/lab';
-import eyeFill from '@iconify/icons-eva/eye-fill';
-import eyeOffFill from '@iconify/icons-eva/eye-off-fill';
 
 import ReactCountryFlag from 'react-country-flag';
 import { country_list } from 'src/services/shared/SharedObjects';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
-import { GetHospitalList, PatientRegisterVerifyMobileOtp } from '../../config/PatientAuthApi';
+import { GetHospitalList } from '../../config/PatientAuthApi';
 
 import moment from 'moment';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import { MuiPhoneNumberField } from 'src/components/form/MuiPhoneNumberField';
 
-export default function RegisterForm() {
-  const [showPassword, setShowPassword] = useState(false);
-  const { enqueueSnackbar, closeSnackbar } = useSnackbar();
+export default function RegisterForm({ formik }) {
   const dispatch = useDispatch();
   const { patientHospitalList } = useSelector((s) => s.PatientAuthSlice);
 
-  const RegisterSchema = Yup.object().shape({
-    // firstName: Yup.string().min(2, 'Too Short!').max(50, 'Too Long!').required('First name required'),
-    // lastName: Yup.string().min(2, 'Too Short!').max(50, 'Too Long!').required('Last name required'),
-    email: Yup.string().email('Email must be a valid email address').required('Email is required'),
-    hospital: Yup.object().required('Hospital selection is required'),
-    governmentId: Yup.string().required('Government ID is required'),
-    nationality: Yup.object().required('Country is required'),
-    maritalStatus: Yup.string().required('Marital status is required'),
-    religion: Yup.string().required('Religion is required'),
-    dob: Yup.date().max(moment(), 'Date of birth cannot be in the future').required('Date of birth is required'),
-    password: Yup.string()
-      .min(8, 'Password must be at least 8 characters')
-      .matches(
-        /^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*]).*$/,
-        'Password must contain at least one uppercase letter, one number, and one special character'
-      )
-      .required('Password is required'),
-    confirmPassword: Yup.string()
-      .oneOf([Yup.ref('password'), null], 'Passwords must match')
-      .required('Confirm Password is required'),
-  });
-  console.log('hllo -->', moment().subtract(1, 'days').format('DD-MM-YYYY'));
-  const formik = useFormik({
-    initialValues: {
-      // firstName: '',
-      // lastName: '',
-      hospital: null,
-      governmentId: '',
-      email: '',
-      nationality: null,
-      maritalStatus: '',
-      religion: '',
-      password: '',
-      confirmPassword: '',
-      dob: moment().subtract(1, 'days').format('MM-DD-YYYY'),
-    },
-
-    validationSchema: RegisterSchema,
-    onSubmit: async (
-      {
-        hospital,
-        governmentId: government_id,
-        email,
-        dob,
-        nationality,
-        maritalStatus: marital_status,
-        religion,
-        password,
-        confirmPassword,
-      },
-      { setErrors, setSubmitting, resetForm }
-    ) => {
-      const obj = {
-        phone_number: '966543982551',
-        otp: '7590',
-        register_type: 'Web',
-        device_key: '12345678dfghjkl',
-        hospital_id: hospital?.id || '',
-        government_id,
-        email,
-        dob,
-        marital_status,
-        religion,
-        nationality,
-      };
-      dispatch(PatientRegisterVerifyMobileOtp(obj))
-        .unwrap()
-        .then(({ data }) => {
-          if (data.success) {
-            resetForm();
-          }
-        });
-    },
-  });
-
   const { errors, touched, handleSubmit, isSubmitting, getFieldProps, setFieldValue } = formik;
-  console.log(formik);
+
   useEffect(() => {
     dispatch(GetHospitalList())
       .unwrap()
       .then(({ data }) => {
-        console.log('data ::', data);
+        if (data?.success) setFieldValue('hospital', data?.data && data?.data.length > 0 && data?.data[0]);
       });
   }, []);
+
   return (
     <FormikProvider value={formik}>
       <Form autoComplete="off" noValidate onSubmit={handleSubmit}>
         {errors.afterSubmit && <Alert severity="error">{errors.afterSubmit}</Alert>}
 
         <Grid container spacing={3}>
-          {/* First Name and Last Name */}
-          {/* <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              size="small"
-              focused
-              label="First name"
-              {...getFieldProps('firstName')}
-              error={Boolean(touched.firstName && errors.firstName)}
-              helperText={touched.firstName && errors.firstName}
-            />
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <TextField
-              focused
-              fullWidth
-              size="small"
-              label="Last name"
-              {...getFieldProps('lastName')}
-              error={Boolean(touched.lastName && errors.lastName)}
-              helperText={touched.lastName && errors.lastName}
-            />
-          </Grid> */}
           {/* Hospital Autocomplete */}
           <Grid item xs={12}>
             <Autocomplete
@@ -155,6 +55,7 @@ export default function RegisterForm() {
               fullWidth
               size="small"
               focused
+              value={formik.values.hospital || null}
               getOptionLabel={(opt) => opt.name}
               onChange={(e, value) => setFieldValue('hospital', value)}
               renderInput={(params) => (
@@ -169,6 +70,19 @@ export default function RegisterForm() {
               )}
             />
           </Grid>
+          {/* Hospital Autocomplete */}
+          <Grid item xs={12}>
+            <TextField
+              fullWidth
+              size="small"
+              focused
+              label={t('full_name')}
+              {...getFieldProps('full_name')}
+              error={Boolean(touched.full_name && errors.full_name)}
+              helperText={touched.full_name && errors.full_name}
+            />
+          </Grid>
+
           {/* Email */}
           <Grid item xs={12}>
             <TextField
@@ -183,7 +97,7 @@ export default function RegisterForm() {
             />
           </Grid>
           {/* Government ID */}
-          <Grid item xs={12}>
+          <Grid item xs={12} sm={6}>
             <TextField
               fullWidth
               size="small"
@@ -194,9 +108,19 @@ export default function RegisterForm() {
               helperText={touched.governmentId && errors.governmentId}
             />
           </Grid>
+          <Grid item xs={12} sm={6}>
+            <MuiPhoneNumberField
+              value={formik.values.phone_number}
+              onChange={(_, { inputValue }) => setFieldValue('phone_number', inputValue)}
+              error={Boolean(touched.phone_number && errors.phone_number)}
+              helperText={touched.phone_number && errors.phone_number}
+            />
+          </Grid>
 
           <Grid item xs={6}>
             <CustomDatePicker
+              formik={formik}
+              id={'dob'}
               label={t('dob')}
               selected={formik.values.dob}
               maxDate={moment().format('MM-DD-YYYY')}
@@ -246,36 +170,47 @@ export default function RegisterForm() {
           </Grid>
           {/* Marital Status */}
           <Grid item xs={12} sm={6}>
-            <FormControl focused fullWidth size="small">
-              <InputLabel shrink>{t('marital_status')}</InputLabel>
-              <Select
-                {...getFieldProps('maritalStatus')}
-                error={Boolean(touched.maritalStatus && errors.maritalStatus)}
-                displayEmpty
-              >
-                <MenuItem value="" disabled>
-                  Choose...
-                </MenuItem>
-                <MenuItem value="married">Married</MenuItem>
-                <MenuItem value="unmarried">Unmarried</MenuItem>
-              </Select>
-            </FormControl>
+            <Autocomplete
+              options={['Married', 'Unmarried']}
+              getOptionLabel={(option) => option}
+              onChange={(e, value) => setFieldValue('maritalStatus', value)}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label={t('marital_status')}
+                  {...getFieldProps('maritalStatus')}
+                  error={Boolean(touched.maritalStatus && errors.maritalStatus)}
+                  helperText={touched.maritalStatus && errors.maritalStatus}
+                  fullWidth
+                  size="small"
+                  focused
+                />
+              )}
+            />
           </Grid>
-          {/* Religion */}
+
           <Grid item xs={12} sm={6}>
-            <FormControl focused fullWidth size="small">
-              <InputLabel shrink>{t('religion')}</InputLabel>
-              <Select displayEmpty {...getFieldProps('religion')} error={Boolean(touched.religion && errors.religion)}>
-                <MenuItem value="" disabled>
-                  Choose...
-                </MenuItem>
-                <MenuItem value="muslim">Muslim</MenuItem>
-                <MenuItem value="nonMuslim">Non-Muslim</MenuItem>
-              </Select>
-            </FormControl>
+            <Autocomplete
+              options={['Muslim', 'Non-Muslim']}
+              getOptionLabel={(option) => option}
+              onChange={(e, value) => setFieldValue('religion', value)}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label={t('religion')}
+                  {...getFieldProps('religion')}
+                  error={Boolean(touched.religion && errors.religion)}
+                  helperText={touched.religion && errors.religion}
+                  fullWidth
+                  size="small"
+                  focused
+                />
+              )}
+            />
           </Grid>
+
           {/* Password */}
-          <Grid item xs={12}>
+          {/* <Grid item xs={12}>
             <TextField
               fullWidth
               focused
@@ -295,9 +230,9 @@ export default function RegisterForm() {
               error={Boolean(touched.password && errors.password)}
               helperText={touched.password && errors.password}
             />
-          </Grid>
+          </Grid> */}
           {/* Confirm Password */}
-          <Grid item xs={12}>
+          {/* <Grid item xs={12}>
             <TextField
               fullWidth
               focused
@@ -308,12 +243,12 @@ export default function RegisterForm() {
               error={Boolean(touched.confirmPassword && errors.confirmPassword)}
               helperText={touched.confirmPassword && errors.confirmPassword}
             />
-          </Grid>
+          </Grid> */}
 
           {/* Submit Button */}
           <Grid item xs={12}>
             <LoadingButton fullWidth type="submit" variant="contained" loading={isSubmitting}>
-              Register
+              Next
             </LoadingButton>
           </Grid>
         </Grid>

@@ -4,7 +4,7 @@ import { useSnackbar } from 'notistack';
 import { Link as RouterLink } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import eyeFill from '@iconify/icons-eva/eye-fill';
-import closeFill from '@iconify/icons-eva/close-fill';
+
 import eyeOffFill from '@iconify/icons-eva/eye-off-fill';
 // material
 import { Link, Stack, Alert, Checkbox, TextField, IconButton, InputAdornment, FormControlLabel } from '@mui/material';
@@ -16,47 +16,13 @@ import { useFormik } from 'formik';
 
 import { useDispatch } from 'react-redux';
 import { PatientLogin } from '../../config/PatientAuthApi';
+import { t } from 'i18next';
 
 // ----------------------------------------------------------------------
 
-export default function LoginForm() {
+export default function LoginForm({ formik }) {
   const [showPassword, setShowPassword] = useState(false);
   const dispatch = useDispatch();
-
-  const formik = useFormik({
-    initialValues: {
-      emailOrGovId: '',
-      password: '',
-      remember: true,
-    },
-    validationSchema: Yup.object().shape({
-      emailOrGovId: Yup.string()
-        .test('emailOrGovId', 'Enter a valid email or government ID', function (value) {
-          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Basic email validation
-          const govIdRegex = /^\d{6,}$/; // Government ID as a numeric value with at least 6 digits
-          // Check if it's either a valid email or a valid government ID
-          return emailRegex.test(value) || govIdRegex.test(value);
-        })
-        .required('This field is required'), // Ensure the field is not empty
-      password: Yup.string().required('Password is required'),
-      remember: Yup.boolean(),
-    }),
-    onSubmit: async (values, { setErrors, setSubmitting, resetForm }) => {
-      const obj = {
-        government_id: values.emailOrGovId || '',
-        password: values.password || '',
-        login_type: 'Web',
-        device_key: '',
-      };
-      dispatch(PatientLogin(obj))
-        .unwrap()
-        .then(({ data }) => {
-          if (data.success) {
-            resetForm();
-          }
-        });
-    },
-  });
 
   const { errors, touched, values, isSubmitting, handleSubmit, getFieldProps } = formik;
 
@@ -67,8 +33,6 @@ export default function LoginForm() {
   return (
     <form autoComplete="off" noValidate onSubmit={handleSubmit}>
       <Stack spacing={3}>
-        {errors.afterSubmit && <Alert severity="error">{errors.afterSubmit}</Alert>}
-
         <TextField
           sx={{ m: 0 }}
           focused
@@ -76,7 +40,7 @@ export default function LoginForm() {
           fullWidth
           autoComplete="username"
           type="email"
-          label="Email / Government ID"
+          label={t('email_gov_id')}
           {...getFieldProps('emailOrGovId')}
           error={Boolean(touched.emailOrGovId && errors.emailOrGovId)}
           helperText={touched.emailOrGovId && errors.emailOrGovId}
