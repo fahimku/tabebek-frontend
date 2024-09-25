@@ -68,7 +68,7 @@ const CashSODetails = () => {
           // setValue('delivery_date', new Date(newObj?.delivery_date) || new Date());
           setValue('create_date', new Date(cdate) || new Date());
           setValue('create_time', ctime || currentTime());
-          setValue('customer_id', newObj?.cusotmers?.cash_customer_information);
+          setValue('customer_id', newObj?.cusotmers[0]?.customer_information);
           setValue('customer_purchase_order', '');
           setValue('order_type', '');
           setValue('warehouses_id', '');
@@ -448,10 +448,10 @@ const CashSODetails = () => {
     //   handleRefrralApi(state?.refrral_so_id);
     // }
     setValue('order_type', 'Sales');
-    setValue('customer_id', {
-      id: 106,
-      name: 'Cash',
-    });
+    // setValue('customer_id', {
+    //   id: 106,
+    //   name: 'Cash',
+    // });
   }, [state, id, singleServiceOrderObj?.id]);
 
   return (

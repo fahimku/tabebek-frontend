@@ -49,6 +49,8 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue, watch }) => {
         check: 'calc',
         c_id: SOInvData?.patient_information?.country_id,
         billType: watch('bill_type'),
+        co_ins_max: watch('customer_id')?.patient_credit_information?.maximum_payable,
+        co_ins_patient_share: watch('customer_id')?.patient_credit_information?.patient_share,
       })
     );
   };
@@ -76,6 +78,8 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue, watch }) => {
           check: 'calc',
           c_id: SOInvData?.patient_information?.country_id,
           billType: watch('bill_type'),
+          co_ins_max: watch('customer_id')?.patient_credit_information?.maximum_payable,
+          co_ins_patient_share: watch('customer_id')?.patient_credit_information?.patient_share,
         })
       );
     }
@@ -104,6 +108,8 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue, watch }) => {
           check: 'calc',
           c_id: SOInvData?.patient_information?.country_id,
           billType: watch('bill_type'),
+          co_ins_max: watch('customer_id')?.patient_credit_information?.maximum_payable,
+          co_ins_patient_share: watch('customer_id')?.patient_credit_information?.patient_share,
         })
       );
     }
@@ -136,6 +142,8 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue, watch }) => {
         check: 'calc',
         c_id: SOInvData?.patient_information?.country_id,
         billType: watch('bill_type'),
+        co_ins_max: watch('customer_id')?.patient_credit_information?.maximum_payable,
+        co_ins_patient_share: watch('customer_id')?.patient_credit_information?.patient_share,
       })
     );
   };
@@ -153,6 +161,8 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue, watch }) => {
           check: 'calc',
           c_id: SOInvData?.patient_information?.country_id,
           billType: watch('bill_type'),
+          co_ins_max: watch('customer_id')?.patient_credit_information?.maximum_payable,
+          co_ins_patient_share: watch('customer_id')?.patient_credit_information?.patient_share,
         })
       );
       dispatch(handleCashInvoiceStatus(true));

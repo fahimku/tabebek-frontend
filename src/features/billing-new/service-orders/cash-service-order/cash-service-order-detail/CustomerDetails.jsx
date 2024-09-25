@@ -1,13 +1,11 @@
 import { Grid, MenuItem } from '@mui/material';
-import React, { useEffect, useRef } from 'react';
-import MuiDatePicker from 'src/components/form/MuiDatePicker';
+import React from 'react';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import { useDispatch } from 'react-redux';
 import { t } from 'i18next';
 import MuiSelect from 'src/components/form/MuiSelect';
-import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { useSelector } from 'react-redux';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import { useLocation } from 'react-router-dom';
@@ -28,13 +26,18 @@ const CustomerDetails = ({ control, watch, setValue, amendTo, amendFrom }) => {
           </TitleWrapper>
         </Grid>
         <Grid item xs={12} md={6}>
-          <MuiAutoComplete
+          <MuiTextField
+            name="customer_id"
+            label={t('Name')}
+            disabled={true}
+            inputValue={watch('customer_id')?.name || ''}
+          />
+          {/* <MuiAutoComplete
             name="customer_id"
             label={t('name')}
             disableClearable={true}
             disabled={viewOnly || true}
             list={serviceOrderCustomerList || []}
-            // isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => option?.name || ''}
             changehandler={(newValue) => {
               dispatch(handleServiceOrderStatus(true));
@@ -43,7 +46,7 @@ const CustomerDetails = ({ control, watch, setValue, amendTo, amendFrom }) => {
             rules={{
               required: false,
             }}
-          />
+          /> */}
         </Grid>
         <Grid item xs={12} md={6}>
           <CustomDatePicker

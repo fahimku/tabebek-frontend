@@ -4,28 +4,14 @@ import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
 import DeleteIcon from '@mui/icons-material/Delete';
-// import { handleConsentApiCall } from '../../../config/AppointmentSlice';
 import MuiModal from 'src/components/ui/MuiModal';
 import MuiTextField from 'src/components/form/MuiTextField';
 import DataTable from 'react-data-table-component';
-import { getDiscountAmount, getFixedAmount, getGrossAmount } from 'src/constants/helper';
+import { getFixedAmount } from 'src/constants/helper';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { handleBillPackageService } from '../../config/AddUpdateApptSlice';
 
-const handleServiceNetAmt = (row, nQty, c_id) => {
-  var taxCountryId = row?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
-  var sGrossAmt = getGrossAmount(nQty, row?.price);
-  var sDiscAmt = getDiscountAmount(row?.discount, nQty, row?.price);
-  var sNetBeforeVat = sGrossAmt - sDiscAmt;
-  var sVatAmt = (sNetBeforeVat / 100) * row?.tax_information?.precentage;
-  var sVatExmpt = taxCountryId ? sVatAmt : 0;
-  var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
-  return sNetAmt;
-};
-
 const InnerPackageServices = ({ selectedItem, billType }) => {
-  const { apptModalDetails } = useSelector((state) => state.AddUpdateApptSlice);
-
   const tableColums = [
     {
       name: 'Code',
@@ -36,6 +22,7 @@ const InnerPackageServices = ({ selectedItem, billType }) => {
     {
       name: 'Desc.',
       sortable: false,
+      cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || '-',
     },
     {
@@ -46,11 +33,7 @@ const InnerPackageServices = ({ selectedItem, billType }) => {
     {
       name: 'Net Amt.',
       sortable: false,
-      selector: (row) => {
-        const nQty = row?.quantity * selectedItem?.quantity;
-        var netValue = handleServiceNetAmt(row, nQty, apptModalDetails?.patient_id?.country_id);
-        return getFixedAmount(netValue);
-      },
+      selector: (row) => getFixedAmount(row?.net_amount),
     },
     {
       name: 'Approval Status',
@@ -87,10 +70,7 @@ const InnerPackageServices = ({ selectedItem, billType }) => {
 
 const ApptBillingNewServicesPackages = ({ billType }) => {
   const dispatch = useDispatch();
-  const { singlePackageServicesList, apptModalDetails, singleApptData } = useSelector(
-    (state) => state.AddUpdateApptSlice
-  );
-  // console.log(singlePackageServicesList, 'singlePackageServicesList');
+  const { singlePackageServicesList, singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
   const viewOnly = singleApptData?.appointment_status === 'Cancelled';
 
   const [actionId, setActionId] = useState('');
@@ -110,7 +90,6 @@ const ApptBillingNewServicesPackages = ({ billType }) => {
 
   useEffect(() => {
     if (isConfirm) {
-      // dispatch(handleConsentApiCall(false));
       dispatch(
         handleBillPackageService({
           check: 'remove',
@@ -121,20 +100,6 @@ const ApptBillingNewServicesPackages = ({ billType }) => {
       setOpenDelete(false);
     }
   }, [isConfirm]);
-
-  const handleNetAmount = (row) => {
-    if (row?.type === 'Service') {
-      var nQty = row?.quantity;
-      return handleServiceNetAmt(row, nQty, apptModalDetails?.patient_id?.country_id);
-    } else {
-      var newNetAmt = 0;
-      row?.services?.forEach((i) => {
-        var nQty = row?.quantity * i?.quantity;
-        newNetAmt += handleServiceNetAmt(i, nQty, apptModalDetails?.patient_id?.country_id);
-      });
-      return newNetAmt;
-    }
-  };
 
   const IsDisableQty = (row) =>
     (billType === 'Insurance' && row?.approval_status === 'Completed') ||
@@ -205,7 +170,7 @@ const ApptBillingNewServicesPackages = ({ billType }) => {
     {
       name: t('net_amt'),
       sortable: false,
-      selector: (row) => getFixedAmount(handleNetAmount(row)),
+      selector: (row) => getFixedAmount(row?.net_amount),
     },
     {
       name: t('approval_status'),

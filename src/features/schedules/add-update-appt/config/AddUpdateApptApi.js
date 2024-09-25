@@ -457,3 +457,29 @@ export const GetapptSos = createAsyncThunk('apptAddUpdate/GetapptSos', async (id
 
   return result;
 });
+
+export const AssignApptMyPkgs = createAsyncThunk('apptAddUpdate/AssignApptMyPkgs', async (body) => {
+  let result = await apiInstance
+    .post(`assign-my-packages`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetAssignedMyPkgs = createAsyncThunk('apptAddUpdate/GetAssignedMyPkgs', async (id) => {
+  let result = await apiInstance
+    .get(`get-assign-my-packages/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

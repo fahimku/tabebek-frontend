@@ -193,8 +193,6 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
     return { billArr, getUniqueOrderArr };
   };
 
-  console.log({ practitionerList });
-
   const handleServiceOrder = (type) => {
     // var isBulkService = null;
     // if (selectedItemsList?.length <= 0) return toast.warn('Please select atleast one Item.');

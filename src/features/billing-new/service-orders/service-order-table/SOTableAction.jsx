@@ -22,6 +22,7 @@ import ServiceOrderApprovedPrint from '../../billing-prints/service-order-prints
 import { t } from 'i18next';
 import { cashItemsCalculation } from 'src/utils/billingCalculations';
 import { cashSingleFooterCalc } from '../cash-service-order/cash-so-single-detail';
+import DeleteIcon from '@mui/icons-material/Delete';
 
 const SOTableAction = ({ row }) => {
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -34,6 +35,7 @@ const SOTableAction = ({ row }) => {
   const [printableObj, setPrintableObj] = React.useState(null);
   const [openPrint, setOpenPrint] = React.useState(false);
   const [fObj, setFObj] = React.useState(null);
+  const [show, setShow] = useState(false);
 
   const isDelete = row?.status === 'Draft' && roleHasPermissionList?.billing_service_order?.delete;
 
@@ -186,6 +188,10 @@ const SOTableAction = ({ row }) => {
     window.open(`https://api.whatsapp.com/send?phone=+${pPhone}&text=${encodeURIComponent(printLink)}`);
   };
 
+  const handleDeleteSO = () => {
+    setShow(true);
+  };
+
   return (
     <>
       <IconButton onClick={(event) => handleOpen(event)}>
@@ -218,10 +224,20 @@ const SOTableAction = ({ row }) => {
               <ListItemText>{t('whatsApp')}</ListItemText>
             </MenuItem>
           )}
-          {isDelete && <ServiceOrderDeleteReasonModal selectedId={row?.id} setAnchorEl={setAnchorEl} />}
+          {isDelete && (
+            <MenuItem onClick={() => handleDeleteSO()}>
+              <ListItemIcon>
+                <DeleteIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText>Delete</ListItemText>
+            </MenuItem>
+          )}
         </DropDown>
       )}
 
+      {isDelete && (
+        <ServiceOrderDeleteReasonModal selectedId={row?.id} setAnchorEl={setAnchorEl} open={show} close={setShow} />
+      )}
       {row.status === 'Draft' && openPrint && (
         <PrintComponent
           text={''}

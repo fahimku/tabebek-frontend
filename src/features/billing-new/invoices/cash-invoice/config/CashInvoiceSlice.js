@@ -111,8 +111,8 @@ const CashInvoiceSlice = createSlice({
           state.invFooterObj = footerObj;
         } else if (payload?.billType === 'Credit') {
           var c_id = payload?.c_id || '';
-          var coInsMax = parseFloat(state.SOInvData?.patient_credit_information?.maximum_payable || 0);
-          var coInsPatientShare = parseFloat(state.SOInvData?.patient_credit_information?.patient_share || 0);
+          var coInsMax = payload?.co_ins_max || 0;
+          var coInsPatientShare = payload?.co_ins_patient_share || 0;
           var coInsWithVat = 0;
           var netAmount = 0;
           var net_credit_receivable = 0;

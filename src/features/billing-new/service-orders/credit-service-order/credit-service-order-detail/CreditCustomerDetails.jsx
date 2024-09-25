@@ -1,6 +1,5 @@
 import { Grid, MenuItem } from '@mui/material';
 import React from 'react';
-import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
@@ -32,7 +31,7 @@ const CreditCustomerDetails = ({ control, viewOnly, watch, setValue }) => {
             name="customer_id"
             label={t('Name')}
             disabled={true}
-            inputValue={selectedPatientCredit?.credit_name || ''}
+            inputValue={viewOnly ? watch('customer_id')?.name : selectedPatientCredit?.credit_name || ''}
           />
         </Grid>
         <Grid item xs={12} md={6}>
