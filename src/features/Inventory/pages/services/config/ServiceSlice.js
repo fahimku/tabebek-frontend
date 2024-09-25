@@ -19,6 +19,7 @@ const ServiceSlice = createSlice({
     sharedClassficationList: [],
     sharedSubClassficationList: [],
     labInvestigationServicesList: [],
+    inventoryInvestigationServicesList:[],
     activeSFilters: {
       start_point: 0,
       limit: 10,
@@ -379,6 +380,11 @@ const ServiceSlice = createSlice({
     ['services/DeleteAssignServicesToBranch/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
+      }
+    },
+    ['services/labInvestigationServicesListBranch/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.inventoryInvestigationServicesList = data?.data;
       }
     },
   },
