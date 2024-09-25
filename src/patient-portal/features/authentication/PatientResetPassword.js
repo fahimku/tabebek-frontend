@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 // material
@@ -33,8 +33,8 @@ const RootStyle = styled(Page)(({ theme }) => ({
 
 export default function PatientResetPassword() {
   const [step, setStep] = useState(0);
+  const navigate = useNavigate();
   const dispatch = useDispatch();
-  const [open, setOpen] = useState(false);
 
   const stepOneFormik = useFormik({
     initialValues: {
@@ -62,7 +62,6 @@ export default function PatientResetPassword() {
         .unwrap()
         .then(({ data }) => {
           if (data.success) {
-            console.log('data?.data?.userId', data?.data?.userId);
             setFieldValue('key', data?.data?.userId);
             setStep((o) => o + 1);
           }
@@ -133,7 +132,7 @@ export default function PatientResetPassword() {
         .unwrap()
         .then(({ data }) => {
           if (data.success) {
-            console.log('come hjere and done')
+            navigate('/patient-auth/sign-in');
           }
         });
     },
@@ -151,13 +150,7 @@ export default function PatientResetPassword() {
         'We have emailed a 6-digit confirmation code to acb@domain, please enter the code in below box to verify your email.',
 
       component: (props) => (
-        <VerifyCodeForm
-          {...props}
-          setOpen={setOpen}
-          type={'Forgot'}
-          stepOneFormik={stepOneFormik}
-          formik={stepTwoFormik}
-        />
+        <VerifyCodeForm {...props} type={'Forgot'} stepOneFormik={stepOneFormik} formik={stepTwoFormik} />
       ),
     },
     {

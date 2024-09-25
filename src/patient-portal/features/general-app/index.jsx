@@ -7,32 +7,38 @@ import useSettings from 'src/hooks/useSettings';
 import Page from 'src/components/Page';
 import {
   AppWelcome,
-//   AppWidgets1,
-//   AppWidgets2,
-//   AppFeatured,
-//   AppNewInvoice,
-//   AppTopAuthors,
-//   AppTopRelated,
-//   AppAreaInstalled,
-//   AppTotalDownloads,
-//   AppTotalInstalled,
-//   AppCurrentDownload,
-//   AppTotalActiveUsers,
-//   AppTopInstalledCountries,
+  //   AppWidgets1,
+  //   AppWidgets2,
+  //   AppFeatured,
+  //   AppNewInvoice,
+  //   AppTopAuthors,
+  //   AppTopRelated,
+  //   AppAreaInstalled,
+  //   AppTotalDownloads,
+  //   AppTotalInstalled,
+  //   AppCurrentDownload,
+  //   AppTotalActiveUsers,
+  //   AppTopInstalledCountries,
 } from './components';
+import { useSelector } from 'react-redux';
 
 // ----------------------------------------------------------------------
 
 export default function PatientGeneralApp() {
   const { themeStretch } = useSettings();
-  const { user } = useAuth();
+  const { patientData } = useSelector((s) => s.PatientAuthSlice);
 
   return (
     <Page title="Tabebek Patient | Dashboard">
       <Container maxWidth={themeStretch ? false : 'xl'}>
         <Grid container spacing={3}>
           <Grid item xs={12} md={8}>
-            <AppWelcome displayName={user?.displayName || 'Muhammad Algamdi'} />
+            <AppWelcome
+              displayName={
+                `${patientData?.first_name || ''} ${patientData?.middle_name || ''} ${patientData?.family_name || ''}` ||
+                '---'
+              }
+            />
           </Grid>
 
           {/* <Grid item xs={12} md={4}>

@@ -5,14 +5,14 @@ const PatientAuthSlice = createSlice({
   name: 'patientAuth',
   initialState: {
     patientIsEmail: true,
-    patientData: [],
+    patientData: null,
     patientRoleHasPermissionList: [],
     patientFireBaseData: null,
     patientHospitalList: [],
   },
   reducers: {
     patientSignOut: (state, action) => {
-      state.patientData = [];
+      state.patientData = null;
       state.patientRoleHasPermissionList = [];
       // sessionStorage.setItem("bearerToken", "");
       // action.payload.navigate("/patientAuth/sign-in");
@@ -26,24 +26,24 @@ const PatientAuthSlice = createSlice({
   },
   extraReducers: {
     ['patientAuth/SendEmailCode/fulfilled']: (_, { payload: { data, status } }) => {
-      if (status === 200) {
+      if (data.success) {
         toast.success(data?.message);
       }
     },
     ['patientAuth/VerifyEmail/fulfilled']: (state, { payload: { data, status } }) => {
-      if (status === 200) {
+      if (data.success) {
         state.patientIsEmail = true;
         toast.success(data.message);
       }
     },
     ['patientAuth/UserRegister/fulfilled']: (state, { payload: { data, status } }) => {
-      if (status === 200) {
+      if (data.success) {
         state.patientIsEmail = false;
         toast.success(data?.data?.message);
       }
     },
     ['patientAuth/UserSignIn/fulfilled']: (state, { payload: { data, status } }) => {
-      if (status === 200) {
+      if (data.success) {
         state.patientIsEmail = false;
         state.patientData = data?.data;
         // sessionStorage.setItem('bearerToken', data?.data?.accessToken);
@@ -51,76 +51,96 @@ const PatientAuthSlice = createSlice({
         toast.success(data?.message);
       }
     },
-    ['patientAuth/ForgotPasswordApi/fulfilled']: (_, { payload: { data, status } }) => {
-      if (status === 200) {
+    ['patientAuth/ForgotPasswordApi/fulfilled']: (_, { payload: { data } }) => {
+      if (data.success) {
         toast.success(data?.message);
       }
     },
-    ['patientAuth/ResetPasswordApi/fulfilled']: (_, { payload: { data, status } }) => {
-      if (status === 200) {
+    ['patientAuth/ResetPasswordApi/fulfilled']: (_, { payload: { data } }) => {
+      if (data.success) {
         toast.success(data?.message);
       }
     },
-    ['patientAuth/RoleHasPermission/fulfilled']: (state, { payload: { data, status } }) => {
-      if (status === 200) {
+    ['patientAuth/RoleHasPermission/fulfilled']: (state, { payload: { data } }) => {
+      if (data.success) {
         state.patientRoleHasPermissionList = data?.data;
       }
     },
-    ['patientAuth/LogoutUser/fulfilled']: (_, { payload: { data, status } }) => {
-      if (status === 200) {
+    ['patientAuth/LogoutUser/fulfilled']: (_, { payload: { data } }) => {
+      if (data.success) {
         toast.success(data?.message);
       }
     },
     //  patient api redux start from here
-    ['patientAuth/PatientNewFileRequest/fulfilled']: (_, { payload: { data, status } }) => {
-      if (status === 200) {
+    ['patientAuth/PatientNewFileRequest/fulfilled']: (_, { payload: { data } }) => {
+      if (data.success) {
         toast.success(data?.message);
+      } else {
+        toast.error(data?.message);
       }
     },
-    ['patientAuth/PatientLoginApi/fulfilled']: (_, { payload: { data, status } }) => {
-      if (status === 200) {
+    ['patientAuth/PatientLoginApi/fulfilled']: (state, { payload: { data } }) => {
+      if (data.success) {
+        state.patientData = data.data;
         toast.success(data?.message);
+      } else {
+        toast.error(data?.message);
       }
     },
-    ['patientAuth/patientVerifyForgotPasswordOtp/fulfilled']: (_, { payload: { data, status } }) => {
-      if (status === 200) {
+    ['patientAuth/patientVerifyForgotPasswordOtp/fulfilled']: (_, { payload: { data } }) => {
+      if (data.success) {
         toast.success(data?.message);
+      } else {
+        toast.error(data?.message);
       }
     },
-    ['patientAuth/patientVerifyLoginOtp/fulfilled']: (_, { payload: { data, status } }) => {
-      if (status === 200) {
+    ['patientAuth/patientVerifyLoginOtp/fulfilled']: (_, { payload: { data } }) => {
+      if (data.success) {
         toast.success(data?.message);
+      } else {
+        toast.error(data?.message);
       }
     },
-    ['patientAuth/patientResendLoginOtp/fulfilled']: (_, { payload: { data, status } }) => {
-      if (status === 200) {
+    ['patientAuth/patientResendLoginOtp/fulfilled']: (_, { payload: { data } }) => {
+      if (data.success) {
         toast.success(data?.message);
+      } else {
+        toast.error(data?.message);
       }
     },
-    ['patientAuth/VerifyFileRequest/fulfilled']: (_, { payload: { data, status } }) => {
-      if (status === 200) {
+    ['patientAuth/VerifyFileRequest/fulfilled']: (_, { payload: { data } }) => {
+      if (data.success) {
         toast.success(data?.message);
+      } else {
+        toast.error(data?.message);
       }
     },
-    ['patientAuth/PatientForgotPassword/fulfilled']: (_, { payload: { data, status } }) => {
-      if (status === 200) {
+    ['patientAuth/PatientForgotPassword/fulfilled']: (_, { payload: { data } }) => {
+      if (data.success) {
         toast.success(data?.message);
+      } else {
+        toast.error(data?.message);
       }
     },
-    ['patientAuth/VerifyForgotPasswordOtp/fulfilled']: (_, { payload: { data, status } }) => {
-      if (status === 200) {
+    ['patientAuth/VerifyForgotPasswordOtp/fulfilled']: (_, { payload: { data } }) => {
+      if (data.success) {
         toast.success(data?.message);
+      } else {
+        toast.error(data?.message);
       }
     },
-    ['patientAuth/ResetForgotPassword/fulfilled']: (_, { payload: { data, status } }) => {
-      if (status === 200) {
+    ['patientAuth/ResetForgotPassword/fulfilled']: (_, { payload: { data } }) => {
+      if (data.success) {
         toast.success(data?.message);
+      } else {
+        toast.error(data?.message);
       }
     },
-    ['patientAuth/GetHospitalList/fulfilled']: (state, { payload: { data, status } }) => {
-      if (status === 200) {
-        console.log('GetHospitalList', data?.data, status);
+    ['patientAuth/GetHospitalList/fulfilled']: (state, { payload: { data } }) => {
+      if (data.success) {
         state.patientHospitalList = data?.data;
+      } else {
+        toast.error(data?.message);
       }
     },
   },

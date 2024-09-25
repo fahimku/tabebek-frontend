@@ -1,22 +1,17 @@
-import * as Yup from 'yup';
 import { useState } from 'react';
-import { useSnackbar } from 'notistack';
+import { useDispatch } from 'react-redux';
+import { t } from 'i18next';
 import { Link as RouterLink } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import eyeFill from '@iconify/icons-eva/eye-fill';
 
 import eyeOffFill from '@iconify/icons-eva/eye-off-fill';
 // material
-import { Link, Stack, Alert, Checkbox, TextField, IconButton, InputAdornment, FormControlLabel } from '@mui/material';
+import { Link, Stack, Checkbox, TextField, IconButton, InputAdornment, FormControlLabel } from '@mui/material';
 import LoadingButton from '@mui/lab/LoadingButton';
 // routes
 import { PATIENT_PATH_AUTH } from 'src/routes/paths';
 
-import { useFormik } from 'formik';
-
-import { useDispatch } from 'react-redux';
-import { PatientLogin } from '../../config/PatientAuthApi';
-import { t } from 'i18next';
 
 // ----------------------------------------------------------------------
 

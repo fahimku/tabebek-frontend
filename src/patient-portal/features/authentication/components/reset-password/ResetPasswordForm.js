@@ -1,13 +1,9 @@
-import * as Yup from 'yup';
 import PropTypes from 'prop-types';
-import { Form, FormikProvider, useFormik } from 'formik';
-// material
-import { TextField, Alert, Stack } from '@mui/material';
-import { LoadingButton } from '@mui/lab';
-// hooks
-import useAuth from 'src/hooks/useAuth';
-import useIsMountedRef from 'src/hooks/useIsMountedRef';
+import { Form, FormikProvider } from 'formik';
 import { t } from 'i18next';
+// material
+import { LoadingButton } from '@mui/lab';
+import { TextField, Alert, Stack } from '@mui/material';
 
 // ----------------------------------------------------------------------
 
