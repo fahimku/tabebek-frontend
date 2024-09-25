@@ -1,4 +1,4 @@
-import { Box, Grid, IconButton, MenuItem, Typography } from '@mui/material';
+import { Box, Grid, IconButton, MenuItem, Typography,Table, TableBody, TableCell, TableContainer, TableRow, Paper } from '@mui/material';
 import React, { useCallback, useEffect, useState } from 'react';
 import { StyledDataTable, TableInputWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -14,6 +14,8 @@ import {
   BusinessUnitTax,
   DeleteAssignServicesToBranch,
   GetAssignServicesToBranch,
+  labInvestigationDeleteServices,
+  labInvestigationServicesListBranch,
   SubClassificationBranchWise,
   ViewSingleService,
   ViewSingleSharedService,
@@ -23,6 +25,7 @@ import { getDiscountAmount, getDiscountPercent, getFixedAmount } from 'src/const
 import { toast } from 'react-toastify';
 import MuiSelect from 'src/components/form/MuiSelect';
 import MuiModal from 'src/components/ui/MuiModal';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const BranchSelect = ({ row, index, branchList, handleData, data }) => {
   const [search, setSearch] = useState('');
@@ -116,8 +119,14 @@ const AssignedBusinessUnits = () => {
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
   const [selectedItem, setSelectedItem] = useState();
-  // console.log(singleService);
+  const [showServiceInvestigation, setShowServiceInvestigation] = useState(false);
+  const [serviceInvestigationList, setServiceInvestigationList] = useState([]);
+  const [openInvDelete, setOpenInvDelete] = useState(false);
+  const [isInvConfirm, setIsInvConfirm] = useState(false);
+  const [selectedInvItem, setSelectedInvItem] = useState();
+  const [flattenedData, setFlattenedData] = useState([]);
   var findTax = null;
+  var findBusinessUnit = null;
 
   useEffect(() => {
     // if (id || singleService?.id) {
@@ -165,22 +174,83 @@ const AssignedBusinessUnits = () => {
       dispatch(GetAssignServicesToBranch(id || singleService?.id))
         .unwrap()
         .then(({ data }) => {
-          if (data?.success) {
-            if (data?.data?.length > 0) {
-              setData(data?.data);
-            } else {
+          if (data?.success) {   
+            if (singleService?.service_type === "Laboratory") {
+              if (data?.data?.length) {
+                findBusinessUnit = data?.data?.map(investigation => {
+                 return {
+                   business_unit_information: investigation?.business_unit_information,
+                   business_unit_id: investigation?.business_unit_id,
+                 };
+               }); 
+             }             
+              dispatch(labInvestigationServicesListBranch(id || singleService?.id))
+                .unwrap()
+                .then(({ data }) => {
+                  if (data?.success) {
+                    setShowServiceInvestigation(true);
+                    setServiceInvestigationList(data?.data);                      
+                    const flattenedData1 = data?.data?.reduce((acc, labTest) => {
+                      const investigations = labTest.test_investigation.map(investigation => ({
+                        ...investigation,
+                        lab_test_title: labTest.title,
+                        lab_test_id: labTest.lab_test_id,
+                      }));
+                      return [...acc, ...investigations];
+                    }, []);
+                    setFlattenedData(flattenedData1)  
+                    // Calculate totals
+                    let totalPrice = 0;
+                    let totalDiscount = 0;
+                    let totalNetAmount = 0;
+                    let totalDiscountAmount = 0;
+        
+                    data?.data.forEach((labTest) => {
+                      labTest.test_investigation.forEach((investigation) => {
+                        totalPrice += investigation.price;
+                        totalDiscount += investigation.discount;
+                        totalNetAmount += investigation.net_amount;
+                        totalDiscountAmount += investigation.discount_amount;
+                      });
+                    });
+        
+                    setData((prevData) => [
+                      ...prevData,
+                        {
+                          price: totalPrice,
+                          discount_amount: totalDiscountAmount,
+                          net_amount: totalNetAmount,
+                          discount: totalDiscount,
+                          discount_type: singleService?.discount_type,
+                          business_unit_id: findBusinessUnit ? findBusinessUnit[0]?.business_unit_id : undefined,
+                          business_unit_information: findBusinessUnit ? findBusinessUnit[0]?.business_unit_information : undefined,
+                          tax_information: findTax,
+                      },
+                    ]);
+                    
+                  }
+                });
+            }
+            else {
+              if (data?.data?.length > 0) {
+                setData(data?.data);
+              } else {
               setData([
                 ...data?.data,
                 {
-                  business_unit_information: null,
+                  // business_unit_information: null,
                   price: singleService?.price,
                   discount: singleService?.discount,
                   discount_amount: singleService?.discount_amount,
                   net_amount: singleService?.net_amount,
+                  discount_type: singleService?.discount_type,
                   tax_information: findTax,
                 },
               ]);
             }
+            }
+              
+            
           }
         });
     }
@@ -224,7 +294,43 @@ const AssignedBusinessUnits = () => {
           }
         });
     }
-  }, [isConfirm]);
+  }, [isConfirm]);  
+
+  useEffect(() => {
+    if (isInvConfirm) {
+      dispatch(
+        labInvestigationDeleteServices({id : selectedInvItem?.investigation_id})
+      )
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            dispatch(labInvestigationServicesListBranch(id || singleService?.id))
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                setShowServiceInvestigation(true);
+                setServiceInvestigationList(data?.data);
+              }
+            });
+            // dispatch(
+            //   handleServiceSingleInvestigation({
+            //     check: 'delete',
+            //     actionId: selectedItem,
+            //   })
+            // );
+            // dispatch(
+            //   handleServiceSingleInvestigation({
+            //     check: 'calc',
+            //     discAmt: false,
+            //   })
+            // );
+            setSelectedInvItem();
+            setIsInvConfirm(false);
+            setOpenInvDelete(false);
+          }
+        });
+    }
+  }, [isInvConfirm]);
 
   const handledisc = (row, index, newValue) => {
     if (Number(newValue) <= singleService?.max_discount) {
@@ -314,6 +420,13 @@ const AssignedBusinessUnits = () => {
     setOpenDelete(true);
   };
 
+  const handleInvDeleteRow = (row) => {
+    // var newArr = data.filter((_, i) => i !== index);
+    // setData(newArr);
+    setSelectedInvItem(row)
+    setOpenInvDelete(true);
+  };
+
   const tableColums = [
     {
       name: 'Branch',
@@ -332,6 +445,7 @@ const AssignedBusinessUnits = () => {
           label=""
           type="number"
           inputValue={row?.price}
+          disabled={showServiceInvestigation ? true : false}
           changehandler={(newValue) => {
             // if (Number(newValue) < singleService?.price) {
             handleData({ check: 'price', newValue, index });
@@ -354,13 +468,14 @@ const AssignedBusinessUnits = () => {
               getFixedAmount(row?.discount_type === '%' ? row?.discount : row?.discount_amount)
             ).toString()}
             type="number"
-            disabled={false}
+            disabled={showServiceInvestigation ? true : false}
             changehandler={(newValue) => handleDiscountWithType(newValue, row, index)}
           />
           {row?.type !== 'Package' && (
             <Box className="discDropDown">
               <MuiSelect
                 label=""
+                disabled={showServiceInvestigation ? true : false}
                 name="discountType"
                 value={row?.discount_type || '%'}
                 changeHandler={(newValue) => handleDiscType(row, newValue, index)}
@@ -452,7 +567,39 @@ const AssignedBusinessUnits = () => {
     }
   };
 
+  const transformData = (data) => {    
+    const groupedData = data.reduce((acc, currentItem) => {      
+      const { lab_test_id, id, investigation_id, price, discount_type, discount, discount_amount, net_amount } = currentItem;
+      
+      const existingLabTest = acc.find(item => item.lab_test_id === lab_test_id);
+      
+      const investigationData = {
+        service_investigate_id: id,
+        investigation_id : investigation_id,
+        price,
+        discount_type : discount_type || "%",
+        discount : Number(discount) || 0,
+        discount_amount : Number(discount_amount) || 0,
+        net_amount: net_amount ? getFixedAmount(net_amount) : 0,
+      };
+  
+      if (existingLabTest) {
+        existingLabTest.test_investigation.push(investigationData);
+      } else {
+        acc.push({
+          lab_test_id,
+          test_investigation: [investigationData]
+        });
+      }
+  
+      return acc;
+    }, []);
+  
+    return groupedData;
+  };
+
   const handleSave = () => {
+    const lab_investigation = transformData(flattenedData);
     var lastObj = data[data?.length - 1];
     if (
       lastObj?.business_unit_information?.id &&
@@ -472,6 +619,7 @@ const AssignedBusinessUnits = () => {
           net_amount: i?.net_amount,
           tax_id: i?.tax_information?.id,
           discount_type: i?.discount_type || '%',
+          lab_investigation: lab_investigation
         });
       });
       const body = {
@@ -513,6 +661,209 @@ const AssignedBusinessUnits = () => {
     }
   };  
 
+  const GroupedTable = ({ data, columns }) => {
+    let lastLabTestTitle = null;
+    const isEmpty = data?.length === 0;
+  
+    if (isEmpty) {
+      return null;
+    }
+  
+    return (
+      <TableContainer component={Paper}>
+        <Table stickyHeader>
+            <TableRow>
+              {columns?.map((column, index) => (
+                <TableCell style={{ fontWeight: 'bold', backgroundColor: '#f5f5f5', width: "20%" }} key={index}>
+                  {column.name}
+                </TableCell>
+              ))}
+            </TableRow>
+          <TableBody>
+            {data?.map((row, rowIndex) => {
+              const isNewSection = row.lab_test_title !== lastLabTestTitle;
+              lastLabTestTitle = row.lab_test_title;
+  
+              return (
+                <React.Fragment key={row?.id}>
+                  {isNewSection && (
+                    <TableRow>
+                      <TableCell colSpan={columns?.length} style={{ fontWeight: 'bold', backgroundColor: '#f5f5f5' }}>
+                        {row?.lab_test_title}
+                      </TableCell>
+                    </TableRow>
+                  )}
+                  <TableRow>
+                    {columns?.map((column, colIndex) => (
+                      <TableCell key={colIndex}>
+                        {column?.cell ? column?.cell(row) : column?.selector(row)}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                </React.Fragment>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </TableContainer>
+    );
+  };
+
+  const handleInvPrice = useCallback(
+    (payload) => {
+      let arr = [...flattenedData];
+      let totalPrice = 0;
+      let totalDiscount = 0;
+      let totalNetAmount = 0;
+      let totalDiscountAmount = 0;
+  
+      switch (payload?.check) {
+        case 'price':
+          const indexp = arr.findIndex((item) => item.id === payload.row.id);
+          if (indexp !== -1) {
+            arr[indexp].price = Number(payload?.newValue);
+            arr[indexp].discount_amount =
+              (arr[indexp].discount / 100) * arr[indexp].price;
+            arr[indexp].net_amount =
+              arr[indexp].price - arr[indexp].discount_amount;
+          }
+          break;
+        case 'discount':
+          const indexd = arr.findIndex((item) => item.id === payload.row.id);
+          if (indexd !== -1) {
+            arr[indexd].discount = Number(payload?.newValue);
+            arr[indexd].discount_amount =
+              (arr[indexd].discount / 100) * arr[indexd].price;
+            arr[indexd].net_amount =
+              arr[indexd].price - arr[indexd].discount_amount;
+          }
+          break;
+        case 'discType':
+          const indexdt = arr.findIndex((item) => item.id === payload.row.id);
+          if (indexdt !== -1) {
+            arr[indexdt].discount_type = payload.newValue;
+            arr[indexdt].discount_amount =
+              arr[indexdt].discount_type === '%'
+                ? (arr[indexdt].discount / 100) * arr[indexdt].price
+                : arr[indexdt].discount;
+            arr[indexdt].net_amount =
+              arr[indexdt].price - arr[indexdt].discount_amount;
+          }
+          break;
+        default:
+        // code block
+      }
+        
+      arr.forEach((investigation) => {
+        totalPrice += investigation.price;
+        totalDiscount += investigation.discount;
+        totalDiscountAmount += investigation.discount_amount;
+        totalNetAmount += investigation.net_amount;
+      });
+  
+      const updatedData = data.map((item, idx) =>
+        idx === 0
+          ? {
+              ...item,
+              price: totalPrice,
+              discount: totalDiscount,
+              discount_amount: totalDiscountAmount,
+              net_amount: parseFloat(totalNetAmount?.toFixed(2)),
+            }
+          : item
+      );
+  
+      setData(updatedData);
+      setFlattenedData(arr);
+    },
+    [data, flattenedData]
+  );
+  
+  const investigationTableColums = [
+    {
+      name: 'Code',
+      sortable: false,
+      selector: (row) => `INV - ${row?.code}` || '',
+    },
+    {
+      name: 'Name',
+      sortable: false,
+      cell: (row) => <CustomTableCell value={row?.title || ''} />,
+      selector: (row) => row?.title || '-',
+    },
+    {
+      name: 'Price',
+      sortable: false,
+      cell: (row, index) => (
+        <MuiTextField
+          label=""
+          type="number"
+          // disabled={true}
+          inputValue={row?.price}
+          changehandler={(newValue) => handleInvPrice({ check: 'price', newValue, row })}
+        />
+      ),
+    },
+    {
+      name: t('discount'),
+      sortable: false,
+      omit: false,
+      selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || 0),
+      cell: (row, index) => (
+        <TableInputWrapper isStyle={false}>
+          <MuiTextField
+            inputValue={Number(
+              getFixedAmount(row?.discount_type === '%' ? row?.discount : row?.discount_amount)
+            ).toString()}
+            type="number"
+            disabled={false}
+            // changehandler={(newValue) => handleDiscountWithType(newValue, row, index)}
+            changehandler={(newValue) => handleInvPrice({ check: 'discount', newValue, row })}
+          />
+            <Box className="discDropDown">
+              <MuiSelect
+                label=""
+                name="discountType"
+                value={row?.discount_type || '%'}
+                // changeHandler={(newValue) => handleDiscType(newValue, index, row)}
+                changeHandler={(newValue) => handleInvPrice({ check: 'discType', newValue, row })}
+              >
+                {['%', 'AMT'].map((option) => (
+                  <MenuItem key={option} value={option}>
+                    {option}
+                  </MenuItem>
+                ))}
+              </MuiSelect>
+            </Box>
+        </TableInputWrapper>
+      ),
+      conditionalCellStyles: [
+        {
+          when: (row) => row?.discount >= 0 || !row?.discount,
+          style: {
+            padding: '0',
+            minWidth: '12rem',
+          },
+        },
+      ],
+    },
+    {
+      name: 'Net Amt.',
+      sortable: false,
+      selector: (row) => getFixedAmount(row?.net_amount || 0) || 0,
+    },
+    {
+      name: 'Action',
+      cell: (row) => (
+        <IconButton onClick={() => handleInvDeleteRow(row)}>
+          <DeleteIcon />
+        </IconButton>
+      ),
+      allowOverflow: true,
+      button: true,
+    },
+  ];   
+
   return (
     <>
       <Box sx={boxWrapper}>
@@ -547,7 +898,14 @@ const AssignedBusinessUnits = () => {
               />
             )}
           </Grid>
-          <Grid item xs={12} textAlign="right">
+          
+          {showServiceInvestigation &&
+          <Grid item xs={12}>
+            <GroupedTable data={flattenedData} columns={investigationTableColums} />
+          </Grid>
+          }
+        </Grid>
+        <Grid item xs={12} textAlign="right">
             {/* <MuiSubmitBtn
               variant="contained"
               textSize="1rem"
@@ -566,11 +924,15 @@ const AssignedBusinessUnits = () => {
               text={t('Save')}
               onClick={() => handleSave()}
             />
-          </Grid>
         </Grid>
       </Box>
       {openDelete && (
         <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+          <Typography align="center">{t('delete_confirmation_msg')}</Typography>
+        </MuiModal>
+      )}
+      {openInvDelete && (
+        <MuiModal size="xs" open={openInvDelete} close={() => setOpenInvDelete(false)} isdelete={setIsInvConfirm}>
           <Typography align="center">{t('delete_confirmation_msg')}</Typography>
         </MuiModal>
       )}

@@ -443,11 +443,22 @@ export const labInvestigationListInServices = createAsyncThunk('services/labInve
   return result;
 });
 
-export const labInvestigationDeleteServices = createAsyncThunk('services/labInvestigationDeleteServices', async ({id}) => {
-  console.log(id,"id");
-  
+export const labInvestigationDeleteServices = createAsyncThunk('services/labInvestigationDeleteServices', async ({id}) => {  
   let result = await apiInstance
     .get(`delete-inventory-service-investigation/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const labInvestigationServicesListBranch = createAsyncThunk('services/labInvestigationServicesListBranch', async (id) => {  
+  let result = await apiInstance
+    .get(`inventory-service-investigation/${id}`)
     .then((response) => {
       return response;
     })

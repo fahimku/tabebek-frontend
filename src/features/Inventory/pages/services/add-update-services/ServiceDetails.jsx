@@ -208,8 +208,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
       // setValue('discount', 0);
     }
 
-  }, [singleServiceInvestigation]);
-  
+  }, [singleServiceInvestigation]);  
   
   const fetchInvestigationList = (query = '') => {
     setLoading(true);
