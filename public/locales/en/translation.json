@@ -437,6 +437,7 @@
   "hijri_date_of_birth": "Date Of Birth(Hijri)",
   "bill_type": "Bill Type",
   "religion": "Religion",
+  "dob": "Date of Birth",
   "profession": "Profession",
   "language": "Language",
   "new_born": "New Born",
@@ -545,6 +546,9 @@
   "service_unit": "Service Unit",
   "patient_id_iqama": "Patient id/iqama",
   "country_name": "country name",
+  "full_name": "Full Name",
+  "email_gov_id": "Email / Government ID",
+  "reset_password": "Reset Password",
   "phone_number": "Phone number",
   "please_complete_patient_file_first": "Please Complete Patient File first..!",
   "notes": "Notes",
@@ -741,5 +745,8 @@
   "add_benefits_of_classes": "Add Benefits Of Classes",
   "update_benefits_of_classes": "Update Benefits Of Classes",
   "update_creditors": "Update Creditors",
-  "class_name": "Class Name"
+  "class_name": "Class Name",
+  "select_hospital": "Select Hospital",
+  "government_id": "Government ID",
+  "email_address": "Email Address"
 }

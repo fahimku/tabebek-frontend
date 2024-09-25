@@ -8,11 +8,9 @@ import ApptBilling from './appt-billing';
 import { useForm } from 'react-hook-form';
 import moment from 'moment';
 import {
-  handleApptBulkServices,
   handleApptData,
   handleApptStaff,
   handleAptFrom,
-  handleBillPackageService,
   handleStaffRosterBreak,
   setApptModal,
 } from './config/AddUpdateApptSlice';
@@ -23,7 +21,6 @@ import {
   GetApptStaffSp,
   GetApptStatus,
   GetApptType,
-  GetBillingAppt,
   ViewSingleAppt,
 } from './config/AddUpdateApptApi';
 import { handleAptBlockList } from '../appt-calendar/config/ApptCalendarSlice';
@@ -167,22 +164,22 @@ const AddUpdateAppt = () => {
             gender: newObj?.patient_information?.gender,
           };
 
-          dispatch(GetBillingAppt(billBody))
-            .unwrap()
-            .then(({ data }) => {
-              dispatch(
-                handleApptBulkServices({
-                  check: 'list',
-                  newList: data?.data?.bulk_service,
-                })
-              );
-              dispatch(
-                handleBillPackageService({
-                  check: 'list',
-                  newList: data?.data?.draft_services?.map(({ service_order_id, ...keepAttrs }) => keepAttrs),
-                })
-              );
-            });
+          // dispatch(GetBillingAppt(billBody))
+          //   .unwrap()
+          //   .then(({ data }) => {
+          //     dispatch(
+          //       handleApptBulkServices({
+          //         check: 'list',
+          //         newList: data?.data?.bulk_service,
+          //       })
+          //     );
+          //     dispatch(
+          //       handleBillPackageService({
+          //         check: 'list',
+          //         newList: data?.data?.draft_services?.map(({ service_order_id, ...keepAttrs }) => keepAttrs),
+          //       })
+          //     );
+          //   });
 
           // console.log(apptFilterObj?.staff_id?.id, newObj?.staff_id?.id);
           if (apptFilterObj?.staff_id?.id === newObj?.staff_id?.id) {
@@ -366,6 +363,9 @@ const AddUpdateAppt = () => {
         break;
       case 3:
         setSelect(3);
+        break;
+      case 4:
+        setSelect(4);
         break;
     }
   };

@@ -1,4 +1,4 @@
-import { Grid } from '@mui/material';
+import { AccordionDetails, AccordionSummary, Grid } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -12,6 +12,10 @@ import { handlePatientInsuranceObj } from '../config/PatientSlice';
 import { useForm } from 'react-hook-form';
 import moment from 'moment';
 import { GetPatientCreditors } from '../config/PatientApi';
+import { AccordionStyle, HeadTitle, StyledTimeLine } from 'src/services/shared/sharedStyle';
+import { TimelineConnector, TimelineContent, TimelineDot, TimelineItem, TimelineSeparator } from '@mui/lab';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { getDateFormate } from 'src/constants/helper';
 
 const PatientCreditModal = ({ open, close, type }) => {
   const dispatch = useDispatch();
@@ -31,9 +35,10 @@ const PatientCreditModal = ({ open, close, type }) => {
   useEffect(() => {
     if (selectedPatientCredit?.id) {
       setValue('selectedCredit', {
-        id: selectedPatientCredit?.id,
+        id: selectedPatientCredit?.credit_id,
         code: selectedPatientCredit?.credit_code,
         name: selectedPatientCredit?.credit_name,
+        customer_id: selectedPatientCredit?.customer_id,
       });
       setValue('patient_share', selectedPatientCredit?.patient_share || 0);
       setValue('maximum_payable', selectedPatientCredit?.maximum_payable || 0);
@@ -48,9 +53,18 @@ const PatientCreditModal = ({ open, close, type }) => {
   };
 
   const handleCreditCompany = (newValue) => {
-    setValue('patient_share', 0);
-    setValue('maximum_payable', 0);
-    setValue('expiry_date', null);
+    const isPrev = selectedPatientCredit?.credit_history?.find(
+      (i) => i?.credit_company_information?.id === newValue?.id
+    );
+    if (isPrev) {
+      setValue('patient_share', isPrev?.patient_share || 0);
+      setValue('maximum_payable', isPrev?.maximum_payable || 0);
+      setValue('expiry_date', isPrev?.expiry_date || null);
+    } else {
+      setValue('patient_share', 0);
+      setValue('maximum_payable', 0);
+      setValue('expiry_date', null);
+    }
   };
 
   const handlePatientShare = (newValue) => {
@@ -67,6 +81,7 @@ const PatientCreditModal = ({ open, close, type }) => {
         id: watch('selectedCredit')?.id || '',
         code: watch('selectedCredit')?.code || '',
         name: watch('selectedCredit')?.name || '',
+        customer_id: watch('selectedCredit')?.customer_id,
         patient_share: watch('patient_share') || 0,
         maximum_payable: watch('maximum_payable') || '',
         expiry_date: moment(watch('expiry_date')).format('DD-MM-YYYY') || null,
@@ -137,6 +152,37 @@ const PatientCreditModal = ({ open, close, type }) => {
         </Grid>
         <Grid item xs={12} align="right">
           <MuiSubmitBtn type="button" variant="contained" text="Save" onClick={() => handleSave()} />
+        </Grid>
+        <Grid item xs={12}>
+          <AccordionStyle>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+              <HeadTitle>History</HeadTitle>
+            </AccordionSummary>
+            <AccordionDetails>
+              <StyledTimeLine>
+                {selectedPatientCredit?.credit_history?.map((item) => {
+                  var compName = `${item?.credit_company_information?.name}: `;
+                  var pShare = `Patient Share: ${item?.patient_share || 0}(%), `;
+                  var maxPayable = `Max. Payable: ${item?.maximum_payable || 0}(Amt.), `;
+                  var expDate = `Expiry Date: ${item?.expiry_date ? getDateFormate(new Date(item?.expiry_date)) : ''}. `;
+                  var logString = `${compName} ${pShare} ${maxPayable} ${expDate}`;
+
+                  return (
+                    <>
+                      <TimelineItem key={item?.id}>
+                        <TimelineSeparator>
+                          <TimelineDot variant="outlined" color="primary" />
+                          <TimelineConnector />
+                        </TimelineSeparator>
+
+                        <TimelineContent>{logString}</TimelineContent>
+                      </TimelineItem>
+                    </>
+                  );
+                })}
+              </StyledTimeLine>
+            </AccordionDetails>
+          </AccordionStyle>
         </Grid>
       </Grid>
     </MuiDialog>

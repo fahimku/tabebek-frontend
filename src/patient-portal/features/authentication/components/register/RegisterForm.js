@@ -1,134 +1,257 @@
 import * as Yup from 'yup';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Icon } from '@iconify/react';
-import { useSnackbar } from 'notistack';
 import { useFormik, Form, FormikProvider } from 'formik';
-import eyeFill from '@iconify/icons-eva/eye-fill';
-import closeFill from '@iconify/icons-eva/close-fill';
-import eyeOffFill from '@iconify/icons-eva/eye-off-fill';
-// material
-import { Stack, TextField, IconButton, InputAdornment, Alert } from '@mui/material';
+import { useSnackbar } from 'notistack';
+import {
+  Autocomplete,
+  Grid,
+  TextField,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  IconButton,
+  InputAdornment,
+  Alert,
+  Box,
+} from '@mui/material';
 import { LoadingButton } from '@mui/lab';
-// hooks
-import useAuth from 'src/hooks/useAuth';
-import useIsMountedRef from 'src/hooks/useIsMountedRef';
-//
-import { MIconButton } from 'src/components/@material-extend';
 
-// ----------------------------------------------------------------------
+import ReactCountryFlag from 'react-country-flag';
+import { country_list } from 'src/services/shared/SharedObjects';
+import { t } from 'i18next';
+import { useDispatch, useSelector } from 'react-redux';
+import { GetHospitalList } from '../../config/PatientAuthApi';
 
-export default function RegisterForm() {
-  const { register } = useAuth();
-  const isMountedRef = useIsMountedRef();
-  const { enqueueSnackbar, closeSnackbar } = useSnackbar();
-  const [showPassword, setShowPassword] = useState(false);
+import moment from 'moment';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import { MuiPhoneNumberField } from 'src/components/form/MuiPhoneNumberField';
 
-  const RegisterSchema = Yup.object().shape({
-    firstName: Yup.string().min(2, 'Too Short!').max(50, 'Too Long!').required('First name required'),
-    lastName: Yup.string().min(2, 'Too Short!').max(50, 'Too Long!').required('Last name required'),
-    email: Yup.string().email('Email must be a valid email address').required('Email is required'),
-    password: Yup.string().required('Password is required'),
-  });
+export default function RegisterForm({ formik }) {
+  const dispatch = useDispatch();
+  const { patientHospitalList } = useSelector((s) => s.PatientAuthSlice);
 
-  const formik = useFormik({
-    initialValues: {
-      firstName: '',
-      lastName: '',
-      email: '',
-      password: '',
-    },
-    validationSchema: RegisterSchema,
-    onSubmit: async (values, { setErrors, setSubmitting }) => {
-      try {
-        await register(values.email, values.password, values.firstName, values.lastName);
-        enqueueSnackbar('Register success', {
-          variant: 'success',
-          action: (key) => (
-            <MIconButton size="small" onClick={() => closeSnackbar(key)}>
-              <Icon icon={closeFill} />
-            </MIconButton>
-          ),
-        });
-        if (isMountedRef.current) {
-          setSubmitting(false);
-        }
-      } catch (error) {
-        console.error(error);
-        if (isMountedRef.current) {
-          setErrors({ afterSubmit: error.message });
-          setSubmitting(false);
-        }
-      }
-    },
-  });
+  const { errors, touched, handleSubmit, isSubmitting, getFieldProps, setFieldValue } = formik;
 
-  const { errors, touched, handleSubmit, isSubmitting, getFieldProps } = formik;
+  useEffect(() => {
+    dispatch(GetHospitalList())
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) setFieldValue('hospital', data?.data && data?.data.length > 0 && data?.data[0]);
+      });
+  }, []);
 
   return (
     <FormikProvider value={formik}>
       <Form autoComplete="off" noValidate onSubmit={handleSubmit}>
-        <Stack spacing={3}>
-          {errors.afterSubmit && <Alert severity="error">{errors.afterSubmit}</Alert>}
+        {errors.afterSubmit && <Alert severity="error">{errors.afterSubmit}</Alert>}
 
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+        <Grid container spacing={3}>
+          {/* Hospital Autocomplete */}
+          <Grid item xs={12}>
+            <Autocomplete
+              options={patientHospitalList || []}
+              fullWidth
+              size="small"
+              focused
+              value={formik.values.hospital || null}
+              getOptionLabel={(opt) => opt.name}
+              onChange={(e, value) => setFieldValue('hospital', value)}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  focused
+                  placeholder={t('select_hospital')}
+                  label="Select Hospital"
+                  error={Boolean(touched.hospital && errors.hospital)}
+                  helperText={touched.hospital && errors.hospital}
+                />
+              )}
+            />
+          </Grid>
+          {/* Hospital Autocomplete */}
+          <Grid item xs={12}>
+            <TextField
+              fullWidth
+              size="small"
+              focused
+              label={t('full_name')}
+              {...getFieldProps('full_name')}
+              error={Boolean(touched.full_name && errors.full_name)}
+              helperText={touched.full_name && errors.full_name}
+            />
+          </Grid>
+
+          {/* Email */}
+          <Grid item xs={12}>
+            <TextField
+              fullWidth
+              size="small"
+              focused
+              label={t('email_address')}
+              type="email"
+              {...getFieldProps('email')}
+              error={Boolean(touched.email && errors.email)}
+              helperText={touched.email && errors.email}
+            />
+          </Grid>
+          {/* Government ID */}
+          <Grid item xs={12} sm={6}>
+            <TextField
+              fullWidth
+              size="small"
+              focused
+              label={t('government_id')}
+              {...getFieldProps('governmentId')}
+              error={Boolean(touched.governmentId && errors.governmentId)}
+              helperText={touched.governmentId && errors.governmentId}
+            />
+          </Grid>
+          <Grid item xs={12} sm={6}>
+            <MuiPhoneNumberField
+              value={formik.values.phone_number}
+              onChange={(_, { inputValue }) => setFieldValue('phone_number', inputValue)}
+              error={Boolean(touched.phone_number && errors.phone_number)}
+              helperText={touched.phone_number && errors.phone_number}
+            />
+          </Grid>
+
+          <Grid item xs={6}>
+            <CustomDatePicker
+              formik={formik}
+              id={'dob'}
+              label={t('dob')}
+              selected={formik.values.dob}
+              maxDate={moment().format('MM-DD-YYYY')}
+              onChange={(date) => {
+                formik.setFieldValue('dob', date);
+              }}
+              isClearable={false}
+            />
+          </Grid>
+
+          <Grid item xs={6}>
+            <Autocomplete
+              size="small"
+              fullWidth
+              options={country_list || []}
+              isOptionEqualToValue={(option, value) => option?.value === value?.value}
+              getOptionLabel={(option) => option?.label || ''}
+              value={formik.values.nationality || null}
+              onChange={(_, newValue) => {
+                setFieldValue('nationality', newValue);
+              }}
+              renderOption={(props, option) => (
+                <li {...props}>
+                  <Box component="span" mr={2}>
+                    <ReactCountryFlag countryCode={option?.code} svg />
+                  </Box>
+                  {option?.label}
+                </li>
+              )}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label={t('nationality')}
+                  error={Boolean(touched.nationality && errors.nationality)}
+                  helperText={touched.nationality && errors.nationality}
+                  size="small"
+                  focused
+                  InputProps={{
+                    ...params.InputProps,
+                    endAdornment: formik.values.nationality?.code && (
+                      <ReactCountryFlag countryCode={formik.values.nationality?.code || ''} svg />
+                    ),
+                  }}
+                />
+              )}
+            />
+          </Grid>
+          {/* Marital Status */}
+          <Grid item xs={12} sm={6}>
+            <Autocomplete
+              options={['Married', 'Unmarried']}
+              getOptionLabel={(option) => option}
+              onChange={(e, value) => setFieldValue('maritalStatus', value)}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label={t('marital_status')}
+                  {...getFieldProps('maritalStatus')}
+                  error={Boolean(touched.maritalStatus && errors.maritalStatus)}
+                  helperText={touched.maritalStatus && errors.maritalStatus}
+                  fullWidth
+                  size="small"
+                  focused
+                />
+              )}
+            />
+          </Grid>
+
+          <Grid item xs={12} sm={6}>
+            <Autocomplete
+              options={['Muslim', 'Non-Muslim']}
+              getOptionLabel={(option) => option}
+              onChange={(e, value) => setFieldValue('religion', value)}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label={t('religion')}
+                  {...getFieldProps('religion')}
+                  error={Boolean(touched.religion && errors.religion)}
+                  helperText={touched.religion && errors.religion}
+                  fullWidth
+                  size="small"
+                  focused
+                />
+              )}
+            />
+          </Grid>
+
+          {/* Password */}
+          {/* <Grid item xs={12}>
             <TextField
               fullWidth
               focused
               size="small"
-              label="First name"
-              {...getFieldProps('firstName')}
-              error={Boolean(touched.firstName && errors.firstName)}
-              helperText={touched.firstName && errors.firstName}
+              label={t('password')}
+              type={showPassword ? 'text' : 'password'}
+              {...getFieldProps('password')}
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton onClick={() => setShowPassword((prev) => !prev)}>
+                      <Icon icon={showPassword ? eyeFill : eyeOffFill} />
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
+              error={Boolean(touched.password && errors.password)}
+              helperText={touched.password && errors.password}
             />
-
+          </Grid> */}
+          {/* Confirm Password */}
+          {/* <Grid item xs={12}>
             <TextField
+              fullWidth
               focused
               size="small"
-              fullWidth
-              label="Last name"
-              {...getFieldProps('lastName')}
-              error={Boolean(touched.lastName && errors.lastName)}
-              helperText={touched.lastName && errors.lastName}
+              label="Confirm Password"
+              type="password"
+              {...getFieldProps('confirmPassword')}
+              error={Boolean(touched.confirmPassword && errors.confirmPassword)}
+              helperText={touched.confirmPassword && errors.confirmPassword}
             />
-          </Stack>
+          </Grid> */}
 
-          <TextField
-            fullWidth
-            autoComplete="username"
-            type="email"
-            focused
-            size="small"
-            label="Email address"
-            {...getFieldProps('email')}
-            error={Boolean(touched.email && errors.email)}
-            helperText={touched.email && errors.email}
-          />
-
-          <TextField
-            fullWidth
-            focused
-            size="small"
-            autoComplete="current-password"
-            type={showPassword ? 'text' : 'password'}
-            label="Password"
-            {...getFieldProps('password')}
-            InputProps={{
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton edge="end" onClick={() => setShowPassword((prev) => !prev)}>
-                    <Icon icon={showPassword ? eyeFill : eyeOffFill} />
-                  </IconButton>
-                </InputAdornment>
-              ),
-            }}
-            error={Boolean(touched.password && errors.password)}
-            helperText={touched.password && errors.password}
-          />
-
-          <LoadingButton fullWidth type="submit" variant="contained" loading={isSubmitting}>
-            Register
-          </LoadingButton>
-        </Stack>
+          {/* Submit Button */}
+          <Grid item xs={12}>
+            <LoadingButton fullWidth type="submit" variant="contained" loading={isSubmitting}>
+              Next
+            </LoadingButton>
+          </Grid>
+        </Grid>
       </Form>
     </FormikProvider>
   );

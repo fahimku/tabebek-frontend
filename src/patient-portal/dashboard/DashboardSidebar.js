@@ -2,12 +2,12 @@ import PropTypes from 'prop-types';
 import { useEffect } from 'react';
 import { Link as RouterLink, useLocation } from 'react-router-dom';
 // material
-import { Box, Link, Stack, Button, Drawer, Tooltip, Typography, CardActionArea, styled, alpha } from '@mui/material';
+import { Box, Link, Stack, Drawer, Tooltip, Typography, CardActionArea, styled, alpha } from '@mui/material';
 // hooks
 import useAuth from 'src/hooks/useAuth';
 import useCollapseDrawer from 'src/hooks/useCollapseDrawer';
 // routes
-import { PATH_DASHBOARD, PATH_DOCS } from 'src/routes/paths';
+import { PATH_DASHBOARD } from 'src/routes/paths';
 // components
 import Logo from 'src/components/Logo';
 import MyAvatar from 'src/components/MyAvatar';
@@ -16,7 +16,6 @@ import NavSection from 'src/components/NavSection';
 import { MHidden } from '../../components/@material-extend';
 //
 import sidebarConfig from './SidebarConfig';
-// import { DocIllustration } from '../../assets';
 
 // ----------------------------------------------------------------------
 
@@ -102,7 +101,6 @@ export default function DashboardSidebar({ isOpenSidebar, onCloseSidebar }) {
     if (isOpenSidebar) {
       onCloseSidebar();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
   const renderContent = (
@@ -129,7 +127,19 @@ export default function DashboardSidebar({ isOpenSidebar, onCloseSidebar }) {
       >
         <Stack direction="row" alignItems="center" justifyContent="space-between">
           <Box component={RouterLink} to="/" sx={{ display: 'inline-flex' }}>
-            <Logo />
+            {/* <Logo /> */}
+            <Box
+              sx={{
+                width: '6.25rem',
+                height: { xs: '45px', md: '50px' },
+              }}
+            >
+              <img
+                src="/assets/tabebeklogo.jpg"
+                style={{ height: '100%', width: '100%', objectFit: 'contain' }}
+                alt="login"
+              />
+            </Box>
           </Box>
 
           <MHidden width="lgDown">
@@ -160,24 +170,25 @@ export default function DashboardSidebar({ isOpenSidebar, onCloseSidebar }) {
 
       <Box sx={{ flexGrow: 1 }} />
 
-      {!isCollapse && (
-        <Stack spacing={3} alignItems="center" sx={{ px: 5, pb: 5, mt: 10, width: 1, textAlign: 'center' }}>
-          {/* <DocIllustration sx={{ width: 1 }} /> */}
+      {/* {!isCollapse && ( 
+        <></>
+        // <Stack spacing={3} alignItems="center" sx={{ px: 5, pb: 5, mt: 10, width: 1, textAlign: 'center' }}>
+        //   {/* <DocIllustration sx={{ width: 1 }} /> */}
 
-          <div>
-            <Typography gutterBottom variant="subtitle1">
-              Hi, {user?.name}
-            </Typography>
-            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-              Need help?
-              <br /> Please check our docs
-            </Typography>
-          </div>
-          <Button href={PATH_DOCS} target="_blank" variant="contained">
-            Documentation
-          </Button>
-        </Stack>
-      )}
+      {/* <div> */}
+      {/* <Typography gutterBottom variant="subtitle1"> */}
+      {/* Hi, {user?.name} */}
+      {/* </Typography> */}
+      {/* <Typography variant="body2" sx={{ color: 'text.secondary' }}> */}
+      {/* Need help? */}
+      {/* <br /> Please check our docs */}
+      {/* </Typography> */}
+      {/* </div> */}
+      {/* <Button href={PATH_DOCS} target="_blank" variant="contained"> */}
+      {/* Documentation */}
+      {/* </Button> */}
+      {/* </Stack> */}
+      {/*  )} */}
     </Scrollbar>
   );
 

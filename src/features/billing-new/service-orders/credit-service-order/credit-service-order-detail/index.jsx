@@ -67,7 +67,7 @@ const CreditServiceOrderMain = () => {
           // setValue('delivery_date', new Date(newObj?.delivery_date) || new Date());
           setValue('create_date', new Date(cdate) || new Date());
           setValue('create_time', ctime || currentTime());
-          setValue('customer_id', newObj?.cusotmers?.cash_customer_information);
+          setValue('customer_id', newObj?.bill_type === 'Cash' ? { name: 'Cash' } : newObj?.credit_information);
           setValue('customer_purchase_order', '');
           setValue('order_type', '');
           setValue('warehouses_id', '');
@@ -87,15 +87,6 @@ const CreditServiceOrderMain = () => {
                 is_group: newObj?.so_section === 'Group',
                 is_multiple: newObj?.so_section === 'Multiple',
               },
-            })
-          );
-
-          dispatch(
-            handleCreditSOSelectedItems({
-              check: 'calc',
-              c_id: newObj?.patient_information?.country_id,
-              coInsMax: newObj?.coinsurance_max,
-              coInsPatientShare: newObj?.coinsurance_patient_share,
             })
           );
 
@@ -166,18 +157,29 @@ const CreditServiceOrderMain = () => {
               gross_amount: newObj?.gross_amt,
               discount_amount: newObj?.discount_amt,
               before_vat: newObj?.before_vat_amt,
-              vat: newObj?.vat_amt,
               citizen_vat_exemption: newObj?.vat_exempt_amt,
+              net_before_vat: newObj?.before_vat_amt,
               net_amount: newObj?.cash_so_information?.net_amount,
+              tax: newObj?.vat_amt,
+              // cash_invoice_information
+              citizen_vat_exemption: newObj?.cash_so_information?.citizen_vat_exemption,
+              co_insurance_with_vat: newObj?.cash_so_information?.co_insurance_with_vat,
+              co_insurance: newObj?.cash_so_information?.co_insurance,
+              vat_on_co_insurance: newObj?.cash_so_information?.vat_on_co_insurance,
+              // credit invoice info
+              credit_receivable: newObj?.creidt_so_information?.credit_receivable,
+              vat_on_credit_receivable: newObj?.creidt_so_information?.vat_on_credit_receivable,
+              vat_exemption_credit_receivable: newObj?.creidt_so_information?.vat_exemption_credit_receivable,
+              net_credit_receivable: newObj?.creidt_so_information?.net_credit_receivable,
             };
 
-            // dispatch(
-            //   handleSOSelectedItems({
-            //     check: 'list',
-            //     newList: newObj?.bill_services,
-            //     fValue,
-            //   })
-            // );
+            dispatch(
+              handleCreditSOSelectedItems({
+                check: 'list',
+                newList: newObj?.bill_services,
+                fValue,
+              })
+            );
           }
         }
         dispatch(setSOCreditLoading(false));

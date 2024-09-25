@@ -28,11 +28,11 @@ export default function PatientGeneralApp() {
   const { user } = useAuth();
 
   return (
-    <Page title="General: App | Minimal-UI">
+    <Page title="Tabebek Patient | Dashboard">
       <Container maxWidth={themeStretch ? false : 'xl'}>
         <Grid container spacing={3}>
           <Grid item xs={12} md={8}>
-            <AppWelcome displayName={user?.displayName || ''} />
+            <AppWelcome displayName={user?.displayName || 'Muhammad Algamdi'} />
           </Grid>
 
           {/* <Grid item xs={12} md={4}>

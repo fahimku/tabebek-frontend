@@ -13,7 +13,7 @@ import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { ApptAssignedPackages, SingleServiceFromPackage } from '../../config/AddUpdateApptApi';
 import { handleBillPackageService } from '../../config/AddUpdateApptSlice';
 
-const AssignedPackages = ({ isAdded }) => {
+const AssignedPackages = ({ isAdded, c_id }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef();
   const { control, setValue } = useForm({
@@ -21,6 +21,7 @@ const AssignedPackages = ({ isAdded }) => {
       search: '',
     },
   });
+  const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
   const { apptModalDetails, billAssignPackagesList } = useSelector((state) => state.AddUpdateApptSlice);
   var spId = apptModalDetails?.speciality_id?.sub_specialities;
   // console.log(billAssignPackagesList);
@@ -58,16 +59,28 @@ const AssignedPackages = ({ isAdded }) => {
     isAdded(true);
     const body = {
       practitioner_id: apptModalDetails?.staff_id?.id,
-      package_id: item.id,
+      package_id: item?.id,
     };
-    dispatch(SingleServiceFromPackage(body)).then(() => {
-      dispatch(
-        handleBillPackageService({
-          check: 'addPackage',
-          item,
-        })
-      );
-    });
+    dispatch(SingleServiceFromPackage(body))
+      .unwrap()
+      .then(({ data }) => {
+        dispatch(
+          handleBillPackageService({
+            check: 'addPackage',
+            item,
+            packageServices: data?.data,
+            bill_type: 'Cash',
+          })
+        );
+        dispatch(
+          handleBillPackageService({
+            check: 'calc',
+            c_id: c_id,
+            coInsMax: selectedPatientCredit?.maximum_payable,
+            coInsPatientShare: selectedPatientCredit?.patient_share,
+          })
+        );
+      });
   };
 
   const tableColums = [
