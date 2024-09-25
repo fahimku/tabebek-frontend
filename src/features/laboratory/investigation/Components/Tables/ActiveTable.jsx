@@ -91,7 +91,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
       sortable: false,
       selector: (row) => (
         <Link className="styledLink" to={`/laboratory/edit-investigation/${row?.id}`}>
-          {`INV - ${row?.code}`}
+          {`INVG - ${row?.code}`}
         </Link>
       ),
       minWidth: '6.5rem',
