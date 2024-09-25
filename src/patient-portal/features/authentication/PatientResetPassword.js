@@ -14,6 +14,12 @@ import AuthLayout from 'src/layouts/AuthLayout';
 import { useDispatch } from 'react-redux';
 import { VerifyCodeForm } from './components/verify-code';
 import SetNewPassword from './components/reset-password/SetNewPassword';
+import {
+  PatientForgotPassword,
+  ResetForgotPassword,
+  VerifyFileRequest,
+  VerifyForgotPasswordOtp,
+} from './config/PatientAuthApi';
 
 const RootStyle = styled(Page)(({ theme }) => ({
   display: 'flex',
@@ -46,21 +52,18 @@ export default function PatientResetPassword() {
         })
         .required('This field is required'),
     }),
-    onSubmit: async ({ governmentId: government_id, email, phone_number }, { resetForm }) => {
-      setStep((o) => o + 1);
-      return;
+    onSubmit: async (values, { setFieldValue }) => {
+      // return;
       dispatch(
-        PatientNewFileRequest({
-          phone_number,
-          email,
-          government_id,
-          type: 'New File',
+        PatientForgotPassword({
+          user_id: values?.emailOrGovId || '',
         })
       )
         .unwrap()
         .then(({ data }) => {
           if (data.success) {
-            resetForm();
+            console.log('data?.data?.userId', data?.data?.userId);
+            setFieldValue('key', data?.data?.userId);
             setStep((o) => o + 1);
           }
         });
@@ -89,44 +92,18 @@ export default function PatientResetPassword() {
         .required('Code is required'),
     }),
 
-    onSubmit: async (values, { resetForm }) => {
-      setStep((o) => o + 1);
-      return;
-
-      const {
-        phone_number,
-        hospital: hospital_id,
-        governmentId: government_id,
-        email,
-        nationality,
-        maritalStatus: marital_status,
-        religion,
-        password,
-        dob,
-      } = stepOneFormik.values;
-      const obj = {
-        government_id,
-        email,
-        phone_number,
-        nationality: nationality.value === '191' ? 'Saudi' : 'Non Saudi',
-        type: 'New File',
-        hospital_id: hospital_id.id || '',
-        dob,
-        marital_status,
-        religion,
-        register_type: 'Web',
-        device_key: 'xyz123',
-        otp: Object.values(values).join(''),
-      };
-
-      dispatch(VerifyFileRequest(obj))
+    onSubmit: async (values) => {
+      dispatch(
+        VerifyForgotPasswordOtp({
+          key: stepOneFormik.values.key || '',
+          otp: Object.values(values).join(''),
+        })
+      )
         .unwrap()
         .then(({ data }) => {
           if (data.success) {
-            setOpen(true);
-
-            // resetForm();
-            // navigate(PATH_DASHBOARD.root);
+            stepOneFormik.setFieldValue('key', data?.data?.userId || '');
+            setStep((o) => o + 1);
           }
         });
     },
@@ -146,43 +123,17 @@ export default function PatientResetPassword() {
         .required('Confirm Password is required'),
     }),
 
-    onSubmit: async (values, { resetForm }) => {
-      const {
-        phone_number,
-        hospital: hospital_id,
-        governmentId: government_id,
-        email,
-        nationality,
-        maritalStatus: marital_status,
-        religion,
-        password,
-        dob,
-      } = stepOneFormik.values;
-      const obj = {
-        government_id,
-        email,
-        phone_number,
-        nationality: nationality.value === '191' ? 'Saudi' : 'Non Saudi',
-        type: 'New File',
-        hospital_id: hospital_id.id || '',
-        dob,
-        marital_status,
-        religion,
-        register_type: 'Web',
-        device_key: 'xyz123',
-        otp: Object.values(values).join(''),
-      };
-
-      setOpen(true);
-      return;
-      dispatch(VerifyFileRequest(obj))
+    onSubmit: async (values) => {
+      dispatch(
+        ResetForgotPassword({
+          key: stepOneFormik.values.key || '',
+          password: values?.password || '',
+        })
+      )
         .unwrap()
         .then(({ data }) => {
           if (data.success) {
-            setOpen(true);
-
-            // resetForm();
-            // navigate(PATH_DASHBOARD.root);
+            console.log('come hjere and done')
           }
         });
     },
