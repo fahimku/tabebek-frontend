@@ -1,4 +1,4 @@
-import { Link as RouterLink, useLocation } from 'react-router-dom';
+import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
 import * as Yup from 'yup';
 import { useFormik } from 'formik';
 
@@ -16,7 +16,7 @@ import { MHidden } from 'src/components/@material-extend';
 import { LoginForm } from './components/login';
 import { VerifyCodeForm } from './components/verify-code';
 import { useState } from 'react';
-import { patientLogin, patientVerifyLoginOtp } from './config/PatientAuthApi';
+import { PatientLoginApi, patientVerifyLoginOtp } from './config/PatientAuthApi';
 import { useDispatch } from 'react-redux';
 // import AuthFirebaseSocials from 'src/features/authentication-new/AuthFirebaseSocial';
 
@@ -52,6 +52,7 @@ const ContentStyle = styled('div')(({ theme }) => ({
 export default function PatientLogin() {
   const [step, setStep] = useState(0);
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const stepOneFormik = useFormik({
     initialValues: {
@@ -71,21 +72,19 @@ export default function PatientLogin() {
       password: Yup.string().required('Password is required'),
       remember: Yup.boolean(),
     }),
-    onSubmit: async (values, { setErrors, setSubmitting, resetForm }) => {
-      const obj = {
-        user_id: values.emailOrGovId || '',
-        password: values.password || '',
-        login_type: 'Web',
-        device_key: '',
-      };
-      setStep((o) => o + 1);
-      return;
-      dispatch(PatientLogin(obj))
+    onSubmit: async (values) => {
+      dispatch(
+        PatientLoginApi({
+          user_id: values.emailOrGovId || '',
+          password: values.password || '',
+          login_type: 'Web',
+          device_key: 'xyz123',
+        })
+      )
         .unwrap()
         .then(({ data }) => {
           if (data.success) {
             setStep((o) => o + 1);
-            // resetForm();
           }
         });
     },
@@ -123,7 +122,7 @@ export default function PatientLogin() {
         .then(({ data }) => {
           if (data.success) {
             console.log('hello');
-            // resetForm();
+            resetForm();
             navigate('/patient-portal/app');
           }
         });

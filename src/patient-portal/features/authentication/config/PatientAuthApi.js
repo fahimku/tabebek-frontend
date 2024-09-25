@@ -171,7 +171,7 @@ export const GetHospitalList = createAsyncThunk('patientAuth/GetHospitalList', a
 });
 
 export const PatientNewFileRequest = createAsyncThunk('patientAuth/PatientNewFileRequest', async (body) => {
-  let result = await AsyncInstance
+  let result = await apiInstance
     .post(`new-file-request`, body)
     .then((response) => {
       return response;
@@ -182,7 +182,7 @@ export const PatientNewFileRequest = createAsyncThunk('patientAuth/PatientNewFil
 
   return result;
 });
-export const PatientLogin = createAsyncThunk('patientAuth/PatientLogin', async (body) => {
+export const PatientLoginApi = createAsyncThunk('patientAuth/PatientLoginApi', async (body) => {
   let result = await apiInstance
     .post(`login`, body)
     .then((response) => {
@@ -235,7 +235,8 @@ export const patientVerifyForgotPasswordOtp = createAsyncThunk(
 );
 
 export const patientResendLoginOtp = createAsyncThunk('patientAuth/patientResendLoginOtp', async () => {
-  let result = await AsyncInstance.get(`resend-login-otp`)
+  let result = await apiInstance
+    .get(`resend-login-otp`)
     .then((response) => {
       return response;
     })
@@ -247,6 +248,43 @@ export const patientResendLoginOtp = createAsyncThunk('patientAuth/patientResend
 });
 export const patientLogin = createAsyncThunk('patientAuth/patientLogin', async () => {
   let result = await AsyncInstance.get(`login`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const PatientForgotPassword = createAsyncThunk('patientAuth/PatientForgotPassword', async (body) => {
+  let result = await apiInstance
+    .post(`forgot-password`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+export const VerifyForgotPasswordOtp = createAsyncThunk('patientAuth/VerifyForgotPasswordOtp', async (body) => {
+  let result = await apiInstance
+    .post(`verify-forgot-password-otp`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+export const ResetForgotPassword = createAsyncThunk('patientAuth/ResetForgotPassword', async (body) => {
+  let result = await apiInstance
+    .post(`reset-forgot-password`, body)
     .then((response) => {
       return response;
     })
