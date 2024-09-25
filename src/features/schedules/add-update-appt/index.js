@@ -364,6 +364,9 @@ const AddUpdateAppt = () => {
       case 3:
         setSelect(3);
         break;
+      case 4:
+        setSelect(4);
+        break;
     }
   };
 

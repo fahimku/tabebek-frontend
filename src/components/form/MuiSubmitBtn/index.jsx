@@ -58,7 +58,7 @@ MuiSubmitBtn.defaultProps = {
   variant: 'outlined',
   text: 'submit',
   type: t('submit'),
-  width: '8rem',
+  width: 'auto',
   height: '2.5rem',
   textSize: '14px',
   id: '',

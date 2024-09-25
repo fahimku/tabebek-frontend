@@ -1,4 +1,4 @@
-import { Box, Grid } from '@mui/material';
+import { AccordionDetails, AccordionSummary, Grid } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -7,11 +7,14 @@ import MuiAutoComplete from '../../../components/form/MuiAutoComplete';
 import MuiDatePicker from '../../../components/form/MuiDatePicker';
 import MuiSubmitBtn from '../../../components/form/MuiSubmitBtn';
 import MuiTextField from '../../../components/form/MuiTextField';
-import { AddUpdatePatientInsurance, GetPatientCreditors } from '../config/PatientApi';
+import { AddUpdatePatientCredit, GetPatientCreditors } from '../config/PatientApi';
 import { useForm } from 'react-hook-form';
-import { pWrapper } from './AddUpdatePatient';
 import ShowInfoIcon from 'src/components/ui/ShowInfoIcon';
 import moment from 'moment';
+import { AccordionStyle, HeadTitle, StyledTimeLine, TitleWrapper } from 'src/services/shared/sharedStyle';
+import { TimelineConnector, TimelineContent, TimelineDot, TimelineItem, TimelineSeparator } from '@mui/lab';
+import { getDateFormate } from 'src/constants/helper';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
 const PatientCreditInfo = ({ pId }) => {
   const dispatch = useDispatch();
@@ -34,6 +37,7 @@ const PatientCreditInfo = ({ pId }) => {
         id: selectedPatientCredit?.credit_id,
         code: selectedPatientCredit?.credit_code,
         name: selectedPatientCredit?.credit_name,
+        customer_id: selectedPatientCredit?.customer_id,
       });
       setValue('patient_share', selectedPatientCredit?.patient_share || 0);
       setValue('maximum_payable', selectedPatientCredit?.maximum_payable || 0);
@@ -48,9 +52,18 @@ const PatientCreditInfo = ({ pId }) => {
   };
 
   const handleCreditCompany = (newValue) => {
-    setValue('patient_share', 0);
-    setValue('maximum_payable', 0);
-    setValue('expiry_date', null);
+    const isPrev = selectedPatientCredit?.credit_history?.find(
+      (i) => i?.credit_company_information?.id === newValue?.id
+    );
+    if (isPrev) {
+      setValue('patient_share', isPrev?.patient_share || 0);
+      setValue('maximum_payable', isPrev?.maximum_payable || 0);
+      setValue('expiry_date', isPrev?.expiry_date || null);
+    } else {
+      setValue('patient_share', 0);
+      setValue('maximum_payable', 0);
+      setValue('expiry_date', null);
+    }
   };
 
   const handlePatientShare = (newValue) => {
@@ -63,20 +76,19 @@ const PatientCreditInfo = ({ pId }) => {
 
   const handleSave = () => {
     const body = {
-      credit_company_id: {
-        id: watch('selectedCredit')?.id || '',
-        code: watch('selectedCredit')?.code || '',
-        name: watch('selectedCredit')?.name || '',
-        patient_share: watch('patient_share') || 0,
-        maximum_payable: watch('maximum_payable') || '',
-        expiry_date: moment(watch('expiry_date')).format('DD-MM-YYYY') || null,
-      },
-      type: 'Credit',
+      id: watch('selectedCredit')?.id || '',
+      patient_share: watch('patient_share') || 0,
+      maximum_payable: watch('maximum_payable') || '',
+      expiry_date: moment(watch('expiry_date')).format('DD-MM-YYYY') || null,
       patient_id: pId,
+      business_unit_id: logedInBUObj?.id,
+      customer_id: watch('selectedCredit')?.customer_id,
+      type: 'Credit',
     };
+
     if (!watch('expiry_date')) toast.warn('Expiry date required.');
     else {
-      dispatch(AddUpdatePatientInsurance(body));
+      dispatch(AddUpdatePatientCredit(body));
     }
   };
 
@@ -138,6 +150,37 @@ const PatientCreditInfo = ({ pId }) => {
       </Grid>
       <Grid item xs={12} align="right">
         <MuiSubmitBtn type="button" variant="contained" text="Save" onClick={() => handleSave()} />
+      </Grid>
+      <Grid item xs={12}>
+        <AccordionStyle>
+          <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+            <HeadTitle>History</HeadTitle>
+          </AccordionSummary>
+          <AccordionDetails>
+            <StyledTimeLine>
+              {selectedPatientCredit?.credit_history?.map((item) => {
+                var compName = `${item?.credit_company_information?.name}: `;
+                var pShare = `Patient Share: ${item?.patient_share || 0}(%), `;
+                var maxPayable = `Max. Payable: ${item?.maximum_payable || 0}(Amt.), `;
+                var expDate = `Expiry Date: ${item?.expiry_date ? getDateFormate(new Date(item?.expiry_date)) : ''}. `;
+                var logString = `${compName} ${pShare} ${maxPayable} ${expDate}`;
+
+                return (
+                  <>
+                    <TimelineItem key={item?.id}>
+                      <TimelineSeparator>
+                        <TimelineDot variant="outlined" color="primary" />
+                        <TimelineConnector />
+                      </TimelineSeparator>
+
+                      <TimelineContent>{logString}</TimelineContent>
+                    </TimelineItem>
+                  </>
+                );
+              })}
+            </StyledTimeLine>
+          </AccordionDetails>
+        </AccordionStyle>
       </Grid>
     </Grid>
   );

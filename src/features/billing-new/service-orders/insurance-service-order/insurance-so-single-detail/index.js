@@ -265,6 +265,8 @@ const InsuranceSOSingleDetail = ({ control, watch, handleInsSODraft, handleInsSO
         bill_services: billArr,
         status: type,
       };
+      console.log({ body });
+      return;
       if (id) {
         const updateBody = {
           id: id || insSOObj?.id,

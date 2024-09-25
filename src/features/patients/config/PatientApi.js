@@ -151,6 +151,19 @@ export const PatientCredit = createAsyncThunk('patient/PatientCredit', async (id
   return result;
 });
 
+export const AddUpdatePatientCredit = createAsyncThunk('patient/AddUpdatePatientCredit', async (body) => {
+  let result = await apiInstance
+    .post(`manage-patient-credit-company`, body)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const AddUpdatePatientInsurance = createAsyncThunk('patient/AddUpdatePatientInsurance', async (body) => {
   let result = await apiInstance
     .post(`add-update-patient-insurance`, body)

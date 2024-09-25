@@ -3,7 +3,7 @@ import { Button, Grid } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import AddIcon from '@mui/icons-material/Add';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import { GetapptSos, GetCodeAndComplaints } from '../config/AddUpdateApptApi';
+import { GetapptSos } from '../config/AddUpdateApptApi';
 import BillingServicesPackagesModal from './appt-items-side-modal';
 import ApptBillingNewServicesPackages from './appt-assigned-items/ApptBillingNewServicesPackages';
 import InsApptSideModal from './insurance-appt-side-modal';
@@ -12,12 +12,16 @@ import { t } from 'i18next';
 import { CreateCashServiceOrder } from 'src/features/billing-new/service-orders/cash-service-order/config/CashServiceOrderApi';
 import moment from 'moment';
 import { GetCashCustomers } from 'src/features/billing-new/service-orders/config/ServiceOrderApi';
+import ApptSOTable from './appt-assigned-items/ApptSOTable';
+import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
+import { handleBillPackageService } from '../config/AddUpdateApptSlice';
 
 const ApptBilling = ({ watch }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const {
     singlePackageServicesList,
+    apptSoList,
     cheifComplaintList,
     icdCodeList,
     apptModalDetails,
@@ -44,7 +48,9 @@ const ApptBilling = ({ watch }) => {
     if (apptModalDetails?.patient_type === 'Cash' && !cashCustomerObj?.id) {
       dispatch(GetCashCustomers());
     }
-    dispatch(GetapptSos(singleApptData?.id));
+    if (apptSoList?.length === 0) {
+      dispatch(GetapptSos(singleApptData?.id));
+    }
     if (singleApptData?.id && cheifComplaintList?.length === 0 && icdCodeList?.length === 0) {
       // setLoading(true);
       // dispatch(GetCodeAndComplaints(singleApptData?.id));
@@ -56,7 +62,8 @@ const ApptBilling = ({ watch }) => {
 
   const handleAddserviceBtn = () => {
     if (pType === 'Insurance') {
-      setInsShow(true);
+      // setInsShow(true);
+      setShow(true);
       // if (cheifComplaintList?.length !== 0 && icdCodeList?.length !== 0) {
       // } else {
       //   toast.warn('Please first fill above data...!');
@@ -163,9 +170,19 @@ const ApptBilling = ({ watch }) => {
     return { billArr, getUniqueOrderArr };
   };
 
+  // console.log({ apptCalcFooter });
+
   const handleBilling = () => {
     var { billArr, getUniqueOrderArr } = handleSelectedItems();
-    const soType = apptModalDetails?.patient_type === 'Cash' ? 'Cash' : 'Cash Credit';
+    var soType = apptModalDetails?.patient_type === 'Cash' ? 'Cash' : 'Cash Credit';
+    var pShare = 0;
+    if (apptModalDetails?.patient_type === 'Cash') {
+      soType = 'Cash';
+      pShare = 0;
+    } else if (apptModalDetails?.patient_type === 'Credit') {
+      soType = 'Cash Credit';
+      pShare = selectedPatientCredit?.patient_share;
+    }
     const staffObj = {
       staff_id: apptModalDetails?.staff_id?.id,
       specialty_id: apptModalDetails?.speciality_id?.id,
@@ -213,11 +230,11 @@ const ApptBilling = ({ watch }) => {
         pending_amount: apptCalcFooter?.net_amount,
 
         // credit obj
-        citizen_vat_exemption_insurance_credit_receivable: apptCalcFooter?.vat_exemption_credit_receivable || '',
-        insurance_credit_receivable: apptCalcFooter?.credit_receivable || '',
-        vat_on_insurance_credit_receivable: apptCalcFooter?.vat_on_credit_receivable || '',
-        net_insurance_credit_receivable: apptCalcFooter?.net_credit_receivable || '',
-        coInsurance: selectedPatientCredit?.patient_share || '',
+        citizen_vat_exemption_insurance_credit_receivable: apptCalcFooter?.vat_exmpt_ins_credit_receivable || '',
+        insurance_credit_receivable: apptCalcFooter?.insurance_credit_receivable || '',
+        vat_on_insurance_credit_receivable: apptCalcFooter?.vat_on_insurance_credit_receivable || '',
+        net_insurance_credit_receivable: apptCalcFooter?.net_insurance_credit_receivable || '',
+        coInsurance: pShare || '',
         coInsuranceMax: selectedPatientCredit?.maximum_payable || '',
         credit_id: selectedPatientCredit?.credit_id || '',
         policy_id: '',
@@ -232,10 +249,18 @@ const ApptBilling = ({ watch }) => {
       bill_services: billArr,
       is_so: false,
     };
-    console.log(body);
-    dispatch(CreateCashServiceOrder(body));
-    // .unwrap()
-    // .then(({ data }) => {});
+    console.log({ body });
+    // return;
+    dispatch(CreateCashServiceOrder(body))
+      .unwrap()
+      .then(({ data }) => {
+        dispatch(
+          handleBillPackageService({
+            check: 'empty',
+          })
+        );
+        dispatch(GetapptSos(singleApptData?.id));
+      });
   };
 
   return (
@@ -260,24 +285,37 @@ const ApptBilling = ({ watch }) => {
             />
           )}
         </Grid>
-        <Grid item xs={12}>
-          {appointment_services?.view && singlePackageServicesList?.length > 0 && (
-            <ApptBillingNewServicesPackages billType={pType} />
-          )}
-        </Grid>
-        <Grid item xs={12} textAlign="right">
-          <Button
-            variant="outlined"
-            type="button"
-            sx={{
-              width: '6rem',
-              height: '2.2rem',
-            }}
-            onClick={() => handleBilling()}
-          >
-            {t('save')}
-          </Button>
-        </Grid>
+        {singlePackageServicesList?.length > 0 && (
+          <>
+            <Grid item xs={12}>
+              <TitleWrapper>
+                <HeadTitle>New Items:</HeadTitle>
+              </TitleWrapper>
+              {appointment_services?.view && <ApptBillingNewServicesPackages billType={pType} />}
+            </Grid>
+            <Grid item xs={12} textAlign="right">
+              <Button
+                variant="outlined"
+                type="button"
+                sx={{
+                  width: '6rem',
+                  height: '2.2rem',
+                }}
+                onClick={() => handleBilling()}
+              >
+                {t('save')}
+              </Button>
+            </Grid>
+          </>
+        )}
+        {apptSoList?.length > 0 && (
+          <Grid item xs={12}>
+            <TitleWrapper>
+              <HeadTitle>Linked Orders:</HeadTitle>
+            </TitleWrapper>
+            <ApptSOTable />
+          </Grid>
+        )}
       </Grid>
       {show && (
         <BillingServicesPackagesModal
@@ -285,6 +323,8 @@ const ApptBilling = ({ watch }) => {
           close={() => setShow(false)}
           pType={pType}
           c_id={apptModalDetails?.patient_id?.country_id}
+          p_gender={apptModalDetails?.patient_id?.gender}
+          docArr={[apptModalDetails?.staff_id?.id]}
           isAdded={handleAdded}
         />
       )}

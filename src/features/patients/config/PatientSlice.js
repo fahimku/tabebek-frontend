@@ -172,6 +172,11 @@ const PatientSlice = createSlice({
         state.selectedPatientCredit = data?.data;
       }
     },
+    ['patient/AddUpdatePatientCredit/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
     ['patient/AddUpdatePatientInsurance/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);

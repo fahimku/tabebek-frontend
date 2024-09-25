@@ -11,8 +11,10 @@ import MuiSideModal from 'src/components/ui/MuiSideModal';
 import { t } from 'i18next';
 import ApptCreditServices from './ApptCreditServices';
 import ApptCreditPackages from './ApptCreditPackages';
+import ApptInsuranceServices from './ApptInsuranceServices';
+import ApptInsurancePackages from './ApptInsurancePackages';
 
-const BillingServicesPackagesModal = ({ open, close, pType, c_id, isAdded }) => {
+const BillingServicesPackagesModal = ({ open, close, pType, c_id, isAdded, p_gender, docArr }) => {
   const { billAssignServicesList } = useSelector((state) => state.AddUpdateApptSlice);
 
   const [value, setValue] = useState(0);
@@ -47,6 +49,16 @@ const BillingServicesPackagesModal = ({ open, close, pType, c_id, isAdded }) => 
       label: t('Credit Packages'),
       TabPanel: <ApptCreditPackages isAdded={isAdded} c_id={c_id} />,
       isShow: pType === 'Credit',
+    },
+    {
+      label: t('Insurance Services'),
+      TabPanel: <ApptInsuranceServices isAdded={isAdded} c_id={c_id} />,
+      isShow: pType === 'Insurance',
+    },
+    {
+      label: t('Insurance Packages'),
+      TabPanel: <ApptInsurancePackages isAdded={isAdded} c_id={c_id} docArr={docArr} p_gender={p_gender} />,
+      isShow: pType === 'Insurance',
     },
     {
       label: t('services'),

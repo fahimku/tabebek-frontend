@@ -2,6 +2,7 @@ import { createSlice, current } from '@reduxjs/toolkit';
 import moment from 'moment';
 import { toast } from 'react-toastify';
 import { invoiceCreditServicesCalc } from 'src/features/billing-new/service-orders/credit-service-order/credit-service-order-detail/utils';
+import { serviceOrderInsCalc } from 'src/features/billing-new/service-orders/insurance-service-order/utils';
 import { fTimeString } from 'src/utils/formatTime';
 
 const recurWeek = [
@@ -181,6 +182,8 @@ const AddUpdateApptSlice = createSlice({
         state.minTillDate = null;
         state.isRepeatAppt = false;
         state.singleApptLogs = [];
+        state.apptSoList = [];
+        state.bulkAptsServicesList = [];
       }
     },
     handleBillPackageService: (state, { payload }) => {
@@ -215,7 +218,14 @@ const AddUpdateApptSlice = createSlice({
         } else {
           var serviceArr = [];
           payload?.packageServices?.map((si) => {
-            serviceArr.push({ ...si, actual_quantity: si?.quantity, appt_qty: 0, type: 'Service', discount_type: '%' });
+            serviceArr.push({
+              ...si,
+              actual_quantity: si?.quantity,
+              appt_qty: 0,
+              type: 'Service',
+              bill_type: payload?.bill_type,
+              discount_type: '%',
+            });
           });
           arr.push({
             ...payload?.item,
@@ -244,50 +254,112 @@ const AddUpdateApptSlice = createSlice({
         var c_id = payload?.c_id || '';
         var coInsMax = parseFloat(payload?.coInsMax) || 0;
         var coInsPatientShare = payload?.coInsPatientShare || 0;
+        console.log(state.singleApptData?.patient_type);
 
-        var coInsWithVat = 0;
-        var netAmount = 0;
-        var net_credit_receivable = 0;
+        if (state.singleApptData?.patient_type === 'Insurance') {
+          const {
+            newArr,
+            totalGrossAmount,
+            totalDiscountAmount,
+            totalBeforeVat,
+            totalVatAmount,
+            totalVatExmpt,
+            totalQty,
 
-        const {
-          newArr,
-          totalGrossAmount,
-          totalDiscountAmount,
-          totalBeforeVat,
-          totalVatAmount,
-          totalPatientShare,
-          totalVatExmpt,
-          totalQty,
+            totalPatientShare,
+            totalPatientVat,
+            totalInsuranceReceivable,
+            totalInsuranceVatExmpt,
+            totalInsuranceReceivableVat,
+          } = serviceOrderInsCalc(arr, c_id, coInsPatientShare, coInsMax);
+          // console.log({
+          //   newArr,
+          //   totalGrossAmount,
+          //   totalDiscountAmount,
+          //   totalBeforeVat,
+          //   totalVatAmount,
+          //   totalVatExmpt,
+          //   totalQty,
 
-          totalCreditReceivable,
-          totalCreditVatExmpt,
-          totalCreditReceivableVat,
-          totalPatientVat,
-        } = invoiceCreditServicesCalc(arr, c_id, coInsPatientShare, coInsMax);
+          //   totalPatientShare,
+          //   totalPatientVat,
+          //   totalInsuranceReceivable,
+          //   totalInsuranceReceivableVat,
+          // });
 
-        coInsWithVat = totalPatientShare + totalPatientVat;
-        netAmount = Number(coInsWithVat) - Number(totalVatExmpt);
-        net_credit_receivable = totalCreditReceivable + (totalCreditReceivableVat - totalCreditVatExmpt);
-        state.apptCalcFooter = {
-          ...state.apptCalcFooter,
-          gross_amount: totalGrossAmount,
-          discount_amount: totalDiscountAmount,
-          net_before_vat: totalBeforeVat,
-          tax: totalVatAmount,
-          // cash_invoice_information
-          citizen_vat_exemption: totalVatExmpt,
-          net_amount: netAmount,
-          quantity: totalQty,
-          co_insurance_with_vat: coInsWithVat,
-          co_insurance: totalPatientShare,
-          vat_on_co_insurance: totalPatientVat,
-          // credit invoice info
-          credit_receivable: totalCreditReceivable,
-          vat_on_credit_receivable: totalCreditReceivableVat,
-          vat_exemption_credit_receivable: totalCreditVatExmpt,
-          net_credit_receivable: net_credit_receivable,
-        };
-        state.singlePackageServicesList = newArr;
+          var coInsWithVat = totalPatientShare + totalPatientVat;
+          var netAmt = coInsWithVat - totalVatExmpt;
+          var netInsReceivable = totalInsuranceReceivable + totalInsuranceReceivableVat;
+
+          state.insSOFooterObj = {
+            ...state.insSOFooterObj,
+            gross_amount: parseFloat(totalGrossAmount),
+            discount_amount: parseFloat(totalDiscountAmount),
+            net_before_vat: parseFloat(totalBeforeVat),
+            tax: parseFloat(totalVatAmount),
+            // ..................
+            citizen_vat_exemption: parseFloat(totalVatExmpt),
+            net_amount: parseFloat(netAmt),
+            quantity: totalQty,
+            receipt_amount: parseFloat(netAmt),
+            co_insurance_with_vat: parseFloat(coInsWithVat),
+            co_insurance: parseFloat(totalPatientShare),
+            vat_on_co_insurance: parseFloat(totalPatientVat),
+            //...................
+            care_points: 0,
+            availabe_credit: 0,
+            use_credit: 0,
+            insurance_credit_receivable: parseFloat(totalInsuranceReceivable),
+            vat_on_insurance_credit_receivable: parseFloat(totalInsuranceReceivableVat),
+            vat_exmpt_ins_credit_receivable: totalInsuranceVatExmpt,
+            net_insurance_credit_receivable: parseFloat(netInsReceivable),
+          };
+          state.singlePackageServicesList = newArr;
+        } else {
+          var coInsWithVat = 0;
+          var netAmount = 0;
+          var net_credit_receivable = 0;
+
+          const {
+            newArr,
+            totalGrossAmount,
+            totalDiscountAmount,
+            totalBeforeVat,
+            totalVatAmount,
+            totalPatientShare,
+            totalVatExmpt,
+            totalQty,
+
+            totalCreditReceivable,
+            totalCreditVatExmpt,
+            totalCreditReceivableVat,
+            totalPatientVat,
+          } = invoiceCreditServicesCalc(arr, c_id, coInsPatientShare, coInsMax);
+
+          coInsWithVat = totalPatientShare + totalPatientVat;
+          netAmount = Number(coInsWithVat) - Number(totalVatExmpt);
+          net_credit_receivable = totalCreditReceivable + (totalCreditReceivableVat - totalCreditVatExmpt);
+          state.apptCalcFooter = {
+            ...state.apptCalcFooter,
+            gross_amount: totalGrossAmount,
+            discount_amount: totalDiscountAmount,
+            net_before_vat: totalBeforeVat,
+            tax: totalVatAmount,
+            // cash_invoice_information
+            citizen_vat_exemption: totalVatExmpt,
+            net_amount: netAmount,
+            quantity: totalQty,
+            co_insurance_with_vat: coInsWithVat,
+            co_insurance: totalPatientShare,
+            vat_on_co_insurance: totalPatientVat,
+            // credit invoice info
+            insurance_credit_receivable: totalCreditReceivable,
+            vat_on_insurance_credit_receivable: totalCreditReceivableVat,
+            vat_exmpt_ins_credit_receivable: totalCreditVatExmpt,
+            net_insurance_credit_receivable: net_credit_receivable,
+          };
+          state.singlePackageServicesList = newArr;
+        }
       } else if (payload?.check === 'empty') {
         state.singlePackageServicesList = [];
         state.apptCalcFooter = [];
@@ -521,6 +593,9 @@ const AddUpdateApptSlice = createSlice({
         let newArr = arr.filter((item) => item?.icd_code !== payload?.item?.icd_code);
         state.icdCodeList = newArr;
       }
+    },
+    handleApptBulk: (state, { payload }) => {
+      state.apptSoList = state.apptSoList?.filter((i) => i?.id !== payload);
     },
   },
   extraReducers: {
@@ -860,6 +935,16 @@ const AddUpdateApptSlice = createSlice({
         state.apptSoList = data?.data;
       }
     },
+    ['apptAddUpdate/AssignApptMyPkgs/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['apptAddUpdate/GetAssignedMyPkgs/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.selectedBulkServices = data?.data;
+      }
+    },
   },
 });
 
@@ -878,6 +963,7 @@ export const {
   handleAptRecurring,
   handleApptCheifComplaint,
   handleApptIcdCode,
+  handleApptBulk,
 } = AddUpdateApptSlice.actions;
 
 export default AddUpdateApptSlice.reducer;

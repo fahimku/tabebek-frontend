@@ -392,6 +392,19 @@ export const assignMultipleInventoryService = createAsyncThunk(
   }
 );
 
+export const DeleteAssignServicesToBranch = createAsyncThunk('services/DeleteAssignServicesToBranch', async (body) => {  
+  let result = await apiInstance
+    .post(`delete-assign-services-branch`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 // SETTING START FROM HERE
 export const updateServiceSetting = createAsyncThunk('services/updateServiceSetting', async ({ id, ...body }) => {
   let result = await apiInstance
@@ -420,6 +433,32 @@ export const getServiceSetting = createAsyncThunk('services/serviceSetting', asy
 
 export const labInvestigationListInServices = createAsyncThunk('services/labInvestigationListInServices', async (body) => {
   let result = await AsyncInstance.post(`lab-investigation-list`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const labInvestigationDeleteServices = createAsyncThunk('services/labInvestigationDeleteServices', async ({id}) => {  
+  let result = await apiInstance
+    .get(`delete-inventory-service-investigation/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const labInvestigationServicesListBranch = createAsyncThunk('services/labInvestigationServicesListBranch', async (id) => {  
+  let result = await apiInstance
+    .get(`inventory-service-investigation/${id}`)
     .then((response) => {
       return response;
     })
