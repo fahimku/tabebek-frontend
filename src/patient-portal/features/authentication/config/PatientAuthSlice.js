@@ -77,7 +77,7 @@ const PatientAuthSlice = createSlice({
         toast.success(data?.message);
       }
     },
-    ['patientAuth/PatientLogin/fulfilled']: (_, { payload: { data, status } }) => {
+    ['patientAuth/PatientLoginApi/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
       }
@@ -98,6 +98,21 @@ const PatientAuthSlice = createSlice({
       }
     },
     ['patientAuth/VerifyFileRequest/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['patientAuth/PatientForgotPassword/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['patientAuth/VerifyForgotPasswordOtp/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['patientAuth/ResetForgotPassword/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
       }

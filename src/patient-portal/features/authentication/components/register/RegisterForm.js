@@ -1,30 +1,13 @@
-import * as Yup from 'yup';
-import { useEffect, useState } from 'react';
-import { Icon } from '@iconify/react';
-import { useFormik, Form, FormikProvider } from 'formik';
-import { useSnackbar } from 'notistack';
-import {
-  Autocomplete,
-  Grid,
-  TextField,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  IconButton,
-  InputAdornment,
-  Alert,
-  Box,
-} from '@mui/material';
-import { LoadingButton } from '@mui/lab';
-
-import ReactCountryFlag from 'react-country-flag';
-import { country_list } from 'src/services/shared/SharedObjects';
+import { useEffect } from 'react';
+import { Form, FormikProvider } from 'formik';
+import moment from 'moment';
 import { t } from 'i18next';
+import ReactCountryFlag from 'react-country-flag';
+import { Autocomplete, Grid, TextField, Alert, Box } from '@mui/material';
+import { LoadingButton } from '@mui/lab';
+import { country_list } from 'src/services/shared/SharedObjects';
 import { useDispatch, useSelector } from 'react-redux';
 import { GetHospitalList } from '../../config/PatientAuthApi';
-
-import moment from 'moment';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { MuiPhoneNumberField } from 'src/components/form/MuiPhoneNumberField';
 
@@ -117,7 +100,7 @@ export default function RegisterForm({ formik }) {
             />
           </Grid>
 
-          <Grid item xs={6}>
+          <Grid item xs={12} sm={6}>
             <CustomDatePicker
               formik={formik}
               id={'dob'}
@@ -131,7 +114,7 @@ export default function RegisterForm({ formik }) {
             />
           </Grid>
 
-          <Grid item xs={6}>
+          <Grid item xs={12} sm={6}>
             <Autocomplete
               size="small"
               fullWidth

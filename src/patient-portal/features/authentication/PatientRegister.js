@@ -95,8 +95,6 @@ export default function PatientRegister() {
 
     validationSchema: RegisterSchema,
     onSubmit: async ({ governmentId: government_id, email, phone_number }, { resetForm }) => {
-      setStep((o) => o + 1);
-      return;
       dispatch(
         PatientNewFileRequest({
           phone_number,
@@ -108,7 +106,6 @@ export default function PatientRegister() {
         .unwrap()
         .then(({ data }) => {
           if (data.success) {
-            resetForm();
             setStep((o) => o + 1);
           }
         });
@@ -146,7 +143,6 @@ export default function PatientRegister() {
         nationality,
         maritalStatus: marital_status,
         religion,
-        password,
         dob,
       } = stepOneFormik.values;
       const obj = {
@@ -156,7 +152,7 @@ export default function PatientRegister() {
         nationality: nationality.value === '191' ? 'Saudi' : 'Non Saudi',
         type: 'New File',
         hospital_id: hospital_id.id || '',
-        dob,
+        dob: moment(dob).format('DD-MM-YYYY'),
         marital_status,
         religion,
         register_type: 'Web',
@@ -164,16 +160,12 @@ export default function PatientRegister() {
         otp: Object.values(values).join(''),
       };
 
-      setOpen(true);
-      return;
       dispatch(VerifyFileRequest(obj))
         .unwrap()
         .then(({ data }) => {
           if (data.success) {
             setOpen(true);
-
-            // resetForm();
-            // navigate(PATH_DASHBOARD.root);
+            resetForm();
           }
         });
     },
@@ -195,7 +187,7 @@ export default function PatientRegister() {
           {...props}
           open={open}
           setOpen={setOpen}
-          type={'register'}
+          type={'Register'}
           stepOneFormik={stepOneFormik}
           setStep={setStep}
           formik={stepTwoFormik}

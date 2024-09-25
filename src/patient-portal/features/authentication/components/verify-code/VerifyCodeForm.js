@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 // material
 import { OutlinedInput, FormHelperText, Stack, Box, Typography } from '@mui/material';
 import { LoadingButton } from '@mui/lab';
-import { PatientNewFileRequest, patientResendLoginOtp } from '../../config/PatientAuthApi';
+import { PatientForgotPassword, PatientNewFileRequest, patientResendLoginOtp } from '../../config/PatientAuthApi';
 import { useDispatch } from 'react-redux';
 import MuiInfoPopup from 'src/components/ui/MuiInfoPopup';
 
@@ -37,24 +37,31 @@ export default function VerifyCodeForm({ open, setOpen, formik, setStep, type, s
     setTimer(30); // Reset timer to 30 seconds when the user resends OTP
     setCanResend(false); // Disable resend until the timer finishes
 
-    dispatch(
-      type === 'Login'
-        ? PatientNewFileRequest({
-            government_id: stepOneFormik.values.governmentId,
-            email: stepOneFormik.values.email,
-            phone_number: stepOneFormik.values.phone_number,
-            type: 'New File',
-          })
-        : type === 'Register'
-          ? patientResendLoginOtp()
-          : type === 'Forgot'
-            ? patientResendLoginOtp()
-            : ''
-    )
-      .unwrap()
-      .then(() => {
-        setIsResending(false); // Stop loading state once OTP is resent
-      });
+    if (type === 'Login') {
+      dispatch(patientResendLoginOtp());
+    } else if (type === 'Register') {
+      dispatch(
+        PatientNewFileRequest({
+          government_id: stepOneFormik.values.governmentId,
+          email: stepOneFormik.values.email,
+          phone_number: stepOneFormik.values.phone_number,
+          type: 'New File',
+        })
+      );
+    } else if (type === 'Forgot') {
+      PatientForgotPassword({
+        user_id: stepOneFormik?.values?.emailOrGovId || '',
+      })
+        .unwrap()
+        .then(({ data }) => {
+          setIsResending(false);
+          console.log('data-->', data); // Stop loading state once OTP is resent
+          if (data.success && type === 'Forgot') {
+            stepOneFormik.setFieldValue('key', data?.data?.userId);
+          }
+        });
+    }
+    setIsResending(false); // Start loading state
   };
 
   const { values, errors, isValid, touched, isSubmitting, handleSubmit, getFieldProps } = formik;
