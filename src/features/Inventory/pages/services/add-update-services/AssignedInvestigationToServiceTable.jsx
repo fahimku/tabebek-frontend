@@ -14,30 +14,6 @@ import { getFixedAmount } from 'src/constants/helper';
 import { labInvestigationDeleteServices } from '../config/ServicesApi';
 import MuiModal from 'src/components/ui/MuiModal';
 
-// const groupByLabTest = (data) => {
-//   return data.reduce((groups, item) => {
-//     const labTestTitle = item?.lab_test_information?.title;
-//     if (!groups[labTestTitle]) {
-//       groups[labTestTitle] = [];
-//     }
-//     groups[labTestTitle].push(item);
-//     return groups;
-//   }, {});
-// };
-
-// const groupDataByLabTest = (data) => {
-//   return data.reduce((acc, currentItem) => {
-//     const { lab_test_id, lab_test_information } = currentItem;
-//     const labTestTitle = lab_test_information?.title;
-
-//     if (!acc[labTestTitle]) {
-//       acc[labTestTitle] = [];
-//     }
-//     acc[labTestTitle].push(currentItem);
-//     return acc;
-//   }, {});
-// };
-
 const AssignedInvestigationToServiceTable = ({ tableData }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
@@ -309,13 +285,7 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
     return (
       <TableContainer component={Paper}>
         <Table stickyHeader>
-            <TableRow>
-              {columns?.map((column, index) => (
-                <TableCell style={{ fontWeight: 'bold', backgroundColor: '#f5f5f5', width: "20%" }} key={index}>
-                  {column.name}
-                </TableCell>
-              ))}
-            </TableRow>
+            
           <TableBody>
             {data?.map((row, rowIndex) => {
               const isNewSection = row.lab_test_information.title !== lastLabTestTitle;
@@ -323,13 +293,22 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
   
               return (
                 <React.Fragment key={row?.id}>
-                  {isNewSection && (
+                  {isNewSection && (<>
                     <TableRow>
                       <TableCell colSpan={columns?.length} style={{ fontWeight: 'bold', backgroundColor: '#f5f5f5' }}>
                         {row?.lab_test_information.title}
                       </TableCell>
                     </TableRow>
+                    <TableRow>
+                    {columns?.map((column, index) => (
+                      <TableCell style={{ fontWeight: 'bold', backgroundColor: '#f5f5f5', width: "20%" }} key={index}>
+                        {column.name}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                  </>
                   )}
+                  
                   <TableRow>
                     {columns?.map((column, colIndex) => (
                       <TableCell key={colIndex}>
@@ -345,62 +324,6 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
       </TableContainer>
     );
   };
-
-  // const GroupedTable = ({ data, columns }) => {
-  //   const groupedData = groupDataByLabTestId(data);
-  //   const isEmpty = data?.length === 0;
-  
-  //   if (isEmpty) {
-  //     return null;
-  //   }
-  
-  //   return (
-  //     <TableContainer component={Paper}>
-  //       <Table stickyHeader>
-  //         <TableBody>
-  //           {Object.keys(groupedData).map((labTestId) => {
-  //             const rows = groupedData[labTestId];
-  //             const { lab_test_information } = rows[0];
-  
-  //             return (
-  //               <React.Fragment key={labTestId}>
-  //                 {/* Group Header */}
-  //                 <TableRow>
-  //                   <TableCell colSpan={columns.length} style={{ fontWeight: 'bold', backgroundColor: '#f5f5f5' }}>
-  //                     {lab_test_information.title}
-  //                   </TableCell>
-  //                 </TableRow>
-  
-  //                 {/* Group Rows */}
-  //                 {rows.map((row) => (
-  //                   <TableRow key={row.id}>
-  //                     {columns?.map((column, colIndex) => (
-  //                       <TableCell key={colIndex}>
-  //                         {column.cell ? column?.cell(row) : column?.selector(row)}
-  //                       </TableCell>
-  //                     ))}
-  //                   </TableRow>
-  //                 ))}
-  //               </React.Fragment>
-  //             );
-  //           })}
-  //         </TableBody>
-  //       </Table>
-  //     </TableContainer>
-  //   );
-  // };
-
-  const groupDataByLabTestId = (data) => {
-    return data.reduce((acc, item) => {
-      const { lab_test_id } = item;
-      if (!acc[lab_test_id]) {
-        acc[lab_test_id] = [];
-      }
-      acc[lab_test_id].push(item);
-      return acc;
-    }, {});
-  };
-  
   
   return (
     <>
