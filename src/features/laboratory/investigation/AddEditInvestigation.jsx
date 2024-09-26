@@ -248,7 +248,11 @@ const AddEditInvestigation = ({ show, mode }) => {
       console.log('Something went wrong.');
     }
   };
-  
+
+  useEffect(() => {
+    watch()
+  }, [watch]);
+    
   return (
     <>
       <TitleWrapper>
@@ -409,7 +413,7 @@ const AddEditInvestigation = ({ show, mode }) => {
                         </TableRow>
                       </TableHead>
                       <TableBody>
-                        {getValues("variation")?.map((_, index) => (
+                        {watch("variation")?.map((_, index) => (
                           <TableRow key={index}>
                             <TableCell
                               style={{
@@ -520,7 +524,7 @@ const AddEditInvestigation = ({ show, mode }) => {
                               }}
                               align="center"
                             >
-                              <Grid container spacing={1} alignItems="center">
+                              {/* <Grid container spacing={1} alignItems="center">
                               <Grid item xs alignItems="center">
                               <Slider
                                 disableSwap
@@ -571,6 +575,44 @@ const AddEditInvestigation = ({ show, mode }) => {
                               <Grid item>
                               {watch('variation')[index].value_start_range} - {watch('variation')[index].value_end_range}
                               </Grid>
+                              </Grid> */}
+
+                              <Grid item xs alignItems="center">
+                                <Grid container spacing={1} alignItems="center">
+                                  <Grid item xs={4}>
+                                    <MuiTextField
+                                      label="Min Value"
+                                      inputValue={watch(`variation[${index}].value_start_range`)}
+                                      changehandler={(newValue) => {
+                                          setValue(
+                                            `variation[${index}].value_start_range`,
+                                            newValue
+                                          );
+                                      }}
+                                      // control={control}
+                                      fullWidth
+                                    />
+                                  </Grid>
+                                  <Grid item xs={4}>
+                                    <MuiTextField
+                                      label="Max Value"
+                                      inputValue={watch(`variation[${index}].value_end_range`)}
+                                      changehandler={(newValue) => {
+                                          setValue(
+                                            `variation[${index}].value_end_range`,
+                                            newValue
+                                          );
+                                      }}
+                                      // control={control}
+                                      fullWidth
+                                    />
+                                  </Grid>
+                                  <Grid item xs={4}>
+                                    <span>
+                                      {watch('variation')[index].value_start_range} - {watch('variation')[index].value_end_range}
+                                    </span>
+                                  </Grid>
+                                </Grid>
                               </Grid>
                               
                             </TableCell>

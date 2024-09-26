@@ -219,7 +219,7 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
     {
       name: 'Code',
       sortable: false,
-      selector: (row) => `INV - ${row?.code}` || '',
+      selector: (row) => `INVG - ${row?.code}` || '',
     },
     {
       name: 'Name',
@@ -299,40 +299,44 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
   ];  
 
   const GroupedTable = ({ data, columns }) => {
-    const groupedData = groupDataByLabTestId(data);
+    let lastLabTestTitle = null;
     const isEmpty = data?.length === 0;
   
     if (isEmpty) {
       return null;
-    }
+    }    
   
     return (
       <TableContainer component={Paper}>
         <Table stickyHeader>
+            <TableRow>
+              {columns?.map((column, index) => (
+                <TableCell style={{ fontWeight: 'bold', backgroundColor: '#f5f5f5', width: "20%" }} key={index}>
+                  {column.name}
+                </TableCell>
+              ))}
+            </TableRow>
           <TableBody>
-            {Object.keys(groupedData).map((labTestId) => {
-              const rows = groupedData[labTestId];
-              const { lab_test_information } = rows[0];
+            {data?.map((row, rowIndex) => {
+              const isNewSection = row.lab_test_information.title !== lastLabTestTitle;
+              lastLabTestTitle = row.lab_test_information.title;
   
               return (
-                <React.Fragment key={labTestId}>
-                  {/* Group Header */}
-                  <TableRow>
-                    <TableCell colSpan={columns.length} style={{ fontWeight: 'bold', backgroundColor: '#f5f5f5' }}>
-                      {lab_test_information.title}
-                    </TableCell>
-                  </TableRow>
-  
-                  {/* Group Rows */}
-                  {rows.map((row) => (
-                    <TableRow key={row.id}>
-                      {columns?.map((column, colIndex) => (
-                        <TableCell key={colIndex}>
-                          {column.cell ? column?.cell(row) : column?.selector(row)}
-                        </TableCell>
-                      ))}
+                <React.Fragment key={row?.id}>
+                  {isNewSection && (
+                    <TableRow>
+                      <TableCell colSpan={columns?.length} style={{ fontWeight: 'bold', backgroundColor: '#f5f5f5' }}>
+                        {row?.lab_test_information.title}
+                      </TableCell>
                     </TableRow>
-                  ))}
+                  )}
+                  <TableRow>
+                    {columns?.map((column, colIndex) => (
+                      <TableCell key={colIndex}>
+                        {column?.cell ? column?.cell(row) : column?.selector(row)}
+                      </TableCell>
+                    ))}
+                  </TableRow>
                 </React.Fragment>
               );
             })}
@@ -342,7 +346,49 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
     );
   };
 
-  console.log(tableData,"tableData");
+  // const GroupedTable = ({ data, columns }) => {
+  //   const groupedData = groupDataByLabTestId(data);
+  //   const isEmpty = data?.length === 0;
+  
+  //   if (isEmpty) {
+  //     return null;
+  //   }
+  
+  //   return (
+  //     <TableContainer component={Paper}>
+  //       <Table stickyHeader>
+  //         <TableBody>
+  //           {Object.keys(groupedData).map((labTestId) => {
+  //             const rows = groupedData[labTestId];
+  //             const { lab_test_information } = rows[0];
+  
+  //             return (
+  //               <React.Fragment key={labTestId}>
+  //                 {/* Group Header */}
+  //                 <TableRow>
+  //                   <TableCell colSpan={columns.length} style={{ fontWeight: 'bold', backgroundColor: '#f5f5f5' }}>
+  //                     {lab_test_information.title}
+  //                   </TableCell>
+  //                 </TableRow>
+  
+  //                 {/* Group Rows */}
+  //                 {rows.map((row) => (
+  //                   <TableRow key={row.id}>
+  //                     {columns?.map((column, colIndex) => (
+  //                       <TableCell key={colIndex}>
+  //                         {column.cell ? column?.cell(row) : column?.selector(row)}
+  //                       </TableCell>
+  //                     ))}
+  //                   </TableRow>
+  //                 ))}
+  //               </React.Fragment>
+  //             );
+  //           })}
+  //         </TableBody>
+  //       </Table>
+  //     </TableContainer>
+  //   );
+  // };
 
   const groupDataByLabTestId = (data) => {
     return data.reduce((acc, item) => {
@@ -359,24 +405,7 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
   return (
     <>
       <Box sx={tableInputStyle}>
-        {/* {Object.keys(groupedData).map((labTestTitle) => (
-        <div key={labTestTitle}> */}
-          {/* <StyledDataTable
-            // title={labTestTitle}
-            columns={tableColums}
-            // data={groupedData[labTestTitle]}
-            data={tableData}
-            direction="auto"
-            responsive
-            subHeaderAlign="right"
-            subHeaderWrap
-            fixedHeader
-            highlightOnHover
-            pointerOnHover
-          /> */}
           <GroupedTable data={tableData} columns={tableColums} />
-        {/* </div>
-      ))} */}
       </Box>
       {openDelete && (
         <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
