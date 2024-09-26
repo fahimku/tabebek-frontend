@@ -35,8 +35,15 @@ const ServicesInPackageSideModal = ({ tableData, open, close }) => {
       name: 'Desc.',
       sortable: false,
       fixed: true,
-      width: '50%',
+      width: '40%',
       selector: (row) => row?.english_description,
+    },
+    {
+      name: 'Service Type',
+      sortable: false,
+      fixed: true,
+      width: '15%',
+      selector: (row) => row?.service_type,
     },
     {
       name: 'Price',
