@@ -11,27 +11,6 @@ const bhcfmspanel = 'https://bhcfmspanel.tabebek.com/public/apiV1/';
 const bellapanel = 'https://bellapanel.tabebek.com/public/apiV1/';
 const sowtpanel = 'https://sowtpanel.tabebek.com/public/apiV1/';
 
-const workingdirectory = localWorking;
+export const baseUrl = 'https://portal.tabebek.com/public/apiV1/';
 
-const getSideImage = () => {
-  var development = '';
-  const location = window.location.origin;
-  var development = workingdirectory;
-  if (location === 'https://bhcfms.tabebek.com') {
-    development = bhcfmspanel;
-  } else if (location === 'https://bellapt.tabebek.com') {
-    development = bellapanel;
-  } else if (location === 'https://move.tabebek.com') {
-    development = movepanel;
-  } else if (location === 'https://aoc.tabebek.com') {
-    development = aocpanel;
-  } else if (location === 'https://sowt.tabebek.com') {
-    development = sowtpanel;
-  } else {
-    development = workingdirectory;
-  }
-  return { development };
-};
-// export const baseUrl =
-//   process.env.NODE_ENV === "development" ? development : production;
-export const baseUrl = getSideImage()?.development;
+// export const baseUrl = 'https://portal.tabebek.com/public/webptPortal/';

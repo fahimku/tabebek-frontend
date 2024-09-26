@@ -357,10 +357,12 @@ import PatientAuthentication from 'src/pages/PatientAuthentication';
 import PatientAuthOutlet from 'src/outlet/PatientAuthOutlet';
 import PatientRegister from 'src/patient-portal/features/authentication/PatientRegister';
 import PatientResetPassword from 'src/patient-portal/features/authentication/PatientResetPassword';
-import PatientVerifyCode from 'src/patient-portal/features/authentication/VerifyCode';
+
 import PatientPortalOutlet from 'src/outlet/PatientPortalOutlet';
 import PatientGeneralApp from 'src/patient-portal/features/general-app';
 import TestRoute from 'src/patient-portal/features/test-route';
+
+import PatientAppointmentsMain from 'src/patient-portal/features/appointments/PatientAppointmentsMain';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -404,21 +406,17 @@ const MainRoutes = () => {
       </Route> */}
 
         <Route path="/" element={<Authentication />} />
-        {/* <Route path="patient-portal" element={<PatientAuthentication />} /> */}
 
         <Route path="patient-auth" element={<PatientAuthOutlet />}>
           <Route path="sign-in" element={<PatientAuthentication />} />
           <Route path="register" element={<PatientRegister />} />
-          <Route path="verify-code" element={<PatientVerifyCode />} />
           <Route path="reset-password" element={<PatientResetPassword />} />
-
-          {/* <Route path="forgot-password" element={<ForgotPassword />} />
-          <Route path="change-password-with-otp/:id" element={<ChangePasswordWithOtp />} /> */}
         </Route>
 
         <Route path="patient-portal" element={<PatientPortalOutlet />}>
           <Route path="app" element={<PatientGeneralApp />} />
           <Route path="testing" element={<TestRoute />} />
+          <Route path="appointments" element={<PatientAppointmentsMain />} />
         </Route>
 
         {/* pdf */}

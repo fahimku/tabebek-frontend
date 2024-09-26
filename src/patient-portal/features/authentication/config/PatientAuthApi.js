@@ -183,8 +183,14 @@ export const PatientNewFileRequest = createAsyncThunk('patientAuth/PatientNewFil
   return result;
 });
 export const PatientLoginApi = createAsyncThunk('patientAuth/PatientLoginApi', async (body) => {
+  const formData = new FormData();
+  formData.append('user_id', body.user_id);
+  formData.append('password', body.password);
+  formData.append('login_type', body.login_type);
+  formData.append('device_key', body.device_key);
+
   let result = await apiInstance
-    .post(`login`, body)
+    .post(`login`, formData)
     .then((response) => {
       return response;
     })

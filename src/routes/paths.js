@@ -6,6 +6,7 @@ function path(root, sublink) {
 
 const ROOTS_AUTH = '/auth';
 const ROOTS_DASHBOARD = '/dashboard';
+const ROOTS_MAIN = '/patient-portal';
 const PATIENT_ROOTS_AUTH = '/patient-auth';
 
 // ----------------------------------------------------------------------
@@ -42,7 +43,9 @@ export const PATH_PAGE = {
 };
 
 export const PATH_DASHBOARD = {
-  root: ROOTS_DASHBOARD,
+  root: path(ROOTS_MAIN, '/app'),
+  appointments: path(ROOTS_MAIN, '/appointments'),
+
   general: {
     app: path(ROOTS_DASHBOARD, '/app'),
     ecommerce: path(ROOTS_DASHBOARD, '/ecommerce'),

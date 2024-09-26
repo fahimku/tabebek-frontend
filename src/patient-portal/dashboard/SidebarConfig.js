@@ -33,12 +33,12 @@ const sidebarConfig = [
     items: [
       {
         title: 'Dashboard',
-        path: PATH_DASHBOARD.general.app,
+        path: PATH_DASHBOARD.root,
         icon: ICONS.dashboard,
       },
-      { title: 'Appointments', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.booking },
+      { title: 'Appointments', path: PATH_DASHBOARD.appointments, icon: ICONS.booking },
       { title: 'Packages', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.ecommerce },
-      { title: 'Billings', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.ecommerce }, // payments and invoices in tabs 
+      { title: 'Billings', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.ecommerce }, // payments and invoices in tabs
       { title: 'Approvals', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.ecommerce },
       { title: 'Lab', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.ecommerce },
       { title: 'Radiology', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.ecommerce },
