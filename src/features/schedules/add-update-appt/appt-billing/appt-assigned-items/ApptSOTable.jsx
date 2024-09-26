@@ -7,10 +7,17 @@ import { t } from 'i18next';
 import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
 import ServiceOrderDeleteReasonModal from 'src/features/billing-new/service-orders/service-order-table/ServiceOrderDeleteReasonModal';
 import DeleteIcon from '@mui/icons-material/Delete';
+import { handleServiceOrderStatus } from 'src/features/billing-new/service-orders/config/ServiceOrderSlice';
+import { useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import { handleApptData, handleAptFrom, setApptModal } from '../../config/AddUpdateApptSlice';
 
 const ApptSOTable = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { apptSoList } = useSelector((state) => state.AddUpdateApptSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { billing_service_order } = roleHasPermissionList;
 
   const [show, setShow] = useState(false);
 
@@ -34,12 +41,38 @@ const ApptSOTable = () => {
     );
   };
 
+  const handleNavigate = (row) => {
+    dispatch(handleServiceOrderStatus(false));
+    if (billing_service_order?.edit && row?.status === 'Draft') {
+      navigate(`/billing/update-service-order/${row?.id}`, {
+        state: {
+          isView: false,
+          status: row?.status,
+          billType: row?.bill_type,
+        },
+      });
+    }
+    dispatch(handleAptFrom(''));
+    dispatch(
+      handleApptData({
+        check: 'reset',
+      })
+    );
+    dispatch(setApptModal(false));
+  };
+
   const tableColums = [
     {
       name: t('#'),
       sortable: false,
-      grow: 0,
-      selector: (row) => (row?.order_number ? `SO - ${row?.order_number}` : `SO - ${row?.draft_number}`),
+      cell: (row) => {
+        return (
+          <Box className="styledLink" onClick={() => handleNavigate(row)}>
+            {row?.order_number ? `Order - ${row?.order_number}` : `DRFT - ${row?.draft_number}` || '-'}
+          </Box>
+        );
+      },
+      // selector: (row) => (row?.order_number ? `SO - ${row?.order_number}` : `SO - ${row?.draft_number}`),
     },
     {
       name: t('Net Amt.'),
