@@ -1,18 +1,17 @@
 import { Icon } from '@iconify/react';
 import { Link as RouterLink } from 'react-router-dom';
-import arrowIosBackFill from '@iconify/icons-eva/arrow-ios-back-fill';
+import { useDispatch } from 'react-redux';
 // material
 import { styled } from '@material-ui/core/styles';
 import { Box, Button, Link, Container, Typography } from '@material-ui/core';
-// layouts
-// import LogoOnlyLayout from '../../layouts/LogoOnlyLayout';
+import arrowIosBackFill from '@iconify/icons-eva/arrow-ios-back-fill';
+
 // routes
 import { PATIENT_PATH_AUTH } from 'src/routes/paths';
 // components
 import Page from 'src/components/Page';
 import { VerifyCodeForm } from './components/verify-code';
 import AuthLayout from 'src/layouts/AuthLayout';
-import { useDispatch } from 'react-redux';
 import { patientResendLoginOtp } from './config/PatientAuthApi';
 
 // ----------------------------------------------------------------------
@@ -26,7 +25,7 @@ const RootStyle = styled(Page)(({ theme }) => ({
 
 // ----------------------------------------------------------------------
 
-export default function PatientVerifyCode({ formik, stepOneFormik }) {
+export default function PatientVerifyCode() {
   const dispatch = useDispatch();
   return (
     <RootStyle title="Tabebek Patient | Verify ">

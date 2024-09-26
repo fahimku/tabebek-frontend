@@ -1,13 +1,11 @@
-import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import * as Yup from 'yup';
 import { useFormik } from 'formik';
-
 // material
-import { Box, Card, Stack, Link, Container, Typography, Button, styled } from '@mui/material';
+import { Box, Card, Link, Container, Typography, styled } from '@mui/material';
 // routes
-import { PATH_DASHBOARD, PATIENT_PATH_AUTH } from 'src/routes/paths';
-// hooks
-import useAuth from 'src/hooks/useAuth';
+import { PATIENT_PATH_AUTH } from 'src/routes/paths';
+
 // layouts
 import AuthLayout from 'src/layouts/AuthLayout';
 // components
@@ -18,7 +16,7 @@ import { VerifyCodeForm } from './components/verify-code';
 import { useState } from 'react';
 import { PatientLoginApi, patientVerifyLoginOtp } from './config/PatientAuthApi';
 import { useDispatch } from 'react-redux';
-// import AuthFirebaseSocials from 'src/features/authentication-new/AuthFirebaseSocial';
+import { requestFCMToken } from 'src/fireBase/FireBaseConfig';
 
 // ----------------------------------------------------------------------
 
@@ -73,12 +71,13 @@ export default function PatientLogin() {
       remember: Yup.boolean(),
     }),
     onSubmit: async (values) => {
+      const device_key = await requestFCMToken();
       dispatch(
         PatientLoginApi({
           user_id: values.emailOrGovId || '',
           password: values.password || '',
           login_type: 'Web',
-          device_key: 'xyz123',
+          device_key,
         })
       )
         .unwrap()
@@ -121,7 +120,6 @@ export default function PatientLogin() {
         .unwrap()
         .then(({ data }) => {
           if (data.success) {
-            console.log('hello');
             resetForm();
             navigate('/patient-portal/app');
           }

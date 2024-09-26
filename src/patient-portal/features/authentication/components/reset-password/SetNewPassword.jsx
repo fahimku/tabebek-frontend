@@ -1,17 +1,15 @@
 import { useState } from 'react';
-import { Form, FormikProvider } from 'formik';
 import { t } from 'i18next';
 // material
-import { TextField, InputAdornment, Icon, Stack } from '@mui/material';
+import { TextField, InputAdornment, IconButton, Stack } from '@mui/material';
 import { LoadingButton } from '@mui/lab';
-import IconButton from 'src/theme/overrides/IconButton';
 
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
 // ----------------------------------------------------------------------
 
 export default function SetNewPassword({ formik }) {
-  const { errors, touched, isSubmitting, handleSubmit, getFieldProps } = formik;
+  const { isSubmitting, handleSubmit } = formik;
   const [showPassword, setShowPassword] = useState(false);
 
   return (
@@ -29,9 +27,9 @@ export default function SetNewPassword({ formik }) {
           InputProps={{
             endAdornment: (
               <InputAdornment position="end">
-                {/* <IconButton onClick={() => setShowPassword((old) => !old)} edge="end">
+                <IconButton onClick={() => setShowPassword((old) => !old)} edge="end">
                   {showPassword ? <VisibilityOff /> : <Visibility />}
-                </IconButton> */}
+                </IconButton>
               </InputAdornment>
             ),
           }}
