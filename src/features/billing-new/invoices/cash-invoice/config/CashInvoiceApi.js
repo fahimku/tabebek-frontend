@@ -90,9 +90,9 @@ export const GetCIAdvancePayments = createAsyncThunk('cashInvoice/GetCIAdvancePa
   return result;
 });
 
-export const InvDeliveryNotesItems = createAsyncThunk('cashInvoice/InvDeliveryNotesItems', async (apptId) => {
+export const InvDeliveryNotesItems = createAsyncThunk('cashInvoice/InvDeliveryNotesItems', async (body) => {
   let result = await apiInstance
-    .get(`appt-inv-create/${apptId}`)
+    .post(`appt-inv-create`, body)
     .then((response) => {
       return response;
     })

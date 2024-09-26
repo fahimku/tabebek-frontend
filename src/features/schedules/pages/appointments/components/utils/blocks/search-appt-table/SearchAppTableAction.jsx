@@ -118,6 +118,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
       navigate(`/billing/invoice/cash-invoice`, {
         state: {
           appointment_id: selectedItem?.id,
+          patient_id: selectedItem?.patient_id,
           aptType: selectedItem?.class_relation_id ? 'Class' : 'Appointment',
           section_type: selectedItem?.invoice_section === 'Parent' ? '' : 'Calendar',
           inv_section: 'Invoice',

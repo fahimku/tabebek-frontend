@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React, { StrictMode, Suspense } from 'react';
 import ReactDom from 'react-dom/client';
 import App from './App';
 // import moment from 'moment';
@@ -48,8 +48,8 @@ import { persistStore } from 'redux-persist';
 import './assets/Global.css';
 import { AuthProvider } from './context/AuthProvider';
 import { HelmetProvider } from 'react-helmet-async';
-// import { SettingsProvider } from './context/SettingsContext';
-// import { CollapseDrawerProvider } from './context/CollapseDrawerContext';
+import { SettingsProvider } from './context/SettingsContext';
+import { CollapseDrawerProvider } from './context/CollapseDrawerContext';
 
 const loadingMarkup = (
   <div style={{ height: '100vh', width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
@@ -64,21 +64,21 @@ const root = ReactDom.createRoot(document.getElementById('root'));
 root.render(
   <HelmetProvider>
     <Suspense fallback={loadingMarkup}>
-      {/* <React.StrictMode> */}
-      <BrowserRouter>
-        <Provider {...{ store }}>
-          {/* <SettingsProvider>
-            <CollapseDrawerProvider> */}
-              <PersistGate loading={null} persistor={persistor}>
+      <Provider {...{ store }}>
+        <PersistGate loading={null} persistor={persistor}>
+          <SettingsProvider>
+            <CollapseDrawerProvider>
+              <BrowserRouter>
                 <AuthProvider>
-                  <App />
+                  <StrictMode>
+                    <App />
+                  </StrictMode>
                 </AuthProvider>
-              </PersistGate>
-            {/* </CollapseDrawerProvider>
-          </SettingsProvider> */}
-        </Provider>
-      </BrowserRouter>
-      {/* </React.StrictMode> */}
+              </BrowserRouter>
+            </CollapseDrawerProvider>
+          </SettingsProvider>
+        </PersistGate>
+      </Provider>
     </Suspense>
   </HelmetProvider>
 );

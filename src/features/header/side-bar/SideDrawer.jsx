@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { useEffect } from 'react';
 import { useRef } from 'react';
-import { styled } from '@mui/material/styles';
+// import { styled } from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import MuiDrawer from '@mui/material/Drawer';
 import MuiAppBar from '@mui/material/AppBar';
@@ -32,6 +32,7 @@ import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 // import OpenInFullIcon from '@mui/icons-material/OpenInFull';
 import SvgColor from 'src/components/ui/svg-color';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
+import styled from '@emotion/styled';
 
 export const drawerWidth = 220;
 
