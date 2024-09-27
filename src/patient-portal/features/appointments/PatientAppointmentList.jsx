@@ -12,7 +12,9 @@ import {
   Select,
   MenuItem,
   TextField,
+  Button,
 } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
@@ -24,10 +26,15 @@ import PatientAppointmentTable from './PatientAppointmentTable';
 import { GetTreatmentNoteBUApi } from 'src/features/forms/pages/treatment-notes-templates/config/TreatmentNotesTemplatesApi';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import { GetAllAppointments, GetPatientBUApi, GetPractitionerSpecialty } from './config/PatientAptApi';
+import {
+  GetAllAppointments,
+  GetBusinessUnitList,
+  GetPatientBUApi,
+  GetPractitionerSpecialty,
+} from './config/PatientAptApi';
 import { useNavigate, useParams } from 'react-router-dom';
 import { HeadTitle, TitleWrapper, Wrapper, insuranceStyle } from 'src/services/shared/sharedStyle';
-import AddIcon from '@mui/icons-material/Add';
+
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { handleSpSubSpStaff } from 'src/features/reports/config/ReportsSlice';
 import MuiSelect from 'src/components/form/MuiSelect';
@@ -37,8 +44,10 @@ import AddUpdateAppt from 'src/features/schedules/add-update-appt';
 import { handleAptFrom, setApptModal } from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
 import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 import { GetPractitionerList } from './config/PatientAptApi';
-import { handlePatientAptFilters } from './config/PatientAptSlice';
+import { handleOpenAptModel, handlePatientAptFilters } from './config/PatientAptSlice';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import { GetHospitalList } from '../authentication/config/PatientAuthApi';
+import AddPatientUpdateApt from './add-update-apt';
 
 const PatientAppointmentList = () => {
   const dispatch = useDispatch();
@@ -63,12 +72,13 @@ const PatientAppointmentList = () => {
   const { reportSpecialityList, reportSubSpecialityList, reportDoctorList, selectedStaff } = useSelector(
     (state) => state.ReportsSlice
   );
-  const { apptModal } = useSelector((state) => state.AddUpdateApptSlice);
+  const { openAptModel } = useSelector((state) => state.PatientAptSlice);
   const { patientAppointmentsList, singlePatientView } = useSelector((state) => state.PatientSlice);
   const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
   const { businessUnitList, practitionerList, patientAptFilters, appointmentList, practitionerSpList } = useSelector(
     (state) => state.PatientAptSlice
   );
+  const { patientData } = useSelector((state) => state.PatientAuthSlice);
 
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -89,12 +99,12 @@ const PatientAppointmentList = () => {
     // let docIds = selectedStaff.map((a) => a.id);
 
     const obj = {
-      start_date: patientAptFilters.start_date ? moment(patientAptFilters.start_date).format('DD-MM-YYYY') : '',
-      end_date: patientAptFilters.end_date ? moment(patientAptFilters.end_date).format('DD-MM-YYYY') : '',
+      start_date: patientAptFilters?.start_date ? moment(patientAptFilters?.start_date).format('DD-MM-YYYY') : '',
+      end_date: patientAptFilters?.end_date ? moment(patientAptFilters?.end_date).format('DD-MM-YYYY') : '',
       appointment_status: '', // for the time empty
-      patient_id: '279334',
-      staff_id: patientAptFilters.staff_id?.id || '',
-      business_unit_id: patientAptFilters.business_unit_id?.id || '',
+      patient_id: patientData?.id || '',
+      staff_id: patientAptFilters?.staff_id?.id || '',
+      business_unit_id: patientAptFilters?.business_unit_id?.id || '',
       ...body,
     };
 
@@ -113,97 +123,53 @@ const PatientAppointmentList = () => {
     fetchData.current = true;
     // dispatch(GetApptStatus('Appointment Listing in Patient'));
 
-    // dispatch(GetPatientBUApi(userData?.id))
-    //   .unwrap()
-    //   .then(({ data }) => {
-    //     if (data.success) {
-    //       dispatch(GetPractitionerList(data?.data[0]?.id))
-    //         .unwrap()
-    //         .then(({ data: { data } }) => {
-    //           // setValue('sub_speciality_id', data[0]?.sub_specialities[0]);
-    //           // dispatch(
-    //           //   handleSpSubSpStaff({
-    //           //     check: 'sp',
-    //           //     newData: data[0],
-    //           //   })
-    //           // );
-    //           fetchList();
-    //         });
-    //     }
-    //   });
-
-    dispatch(GetPractitionerList(77))
+    dispatch(GetBusinessUnitList())
       .unwrap()
       .then(({ data }) => {
         if (data.success) {
-          handleFilter({ check: 'staff_id', value: (data?.data && data?.data.length > 0 && data?.data[0]) || '' });
-          dispatch(
-            GetPractitionerSpecialty({
-              business_unit_id: patientAptFilters?.business_unit_id || 77,
-              date: moment().format('DD-MM-YYYY') || '',
-              practitioner_id: (data?.data && data?.data.length > 0 && data?.data[0] && data?.data[0]?.id) || '',
-            })
-          )
+          const bsUnit = (data?.data && data?.data.length > 0 && data?.data[0]) || '';
+          handleFilter({ check: 'business_unit_id', value: bsUnit });
+          dispatch(GetPractitionerList(bsUnit?.id || ''))
             .unwrap()
             .then(({ data }) => {
               if (data.success) {
                 handleFilter({
-                  check: 'speciality_id',
+                  check: 'staff_id',
                   value: (data?.data && data?.data.length > 0 && data?.data[0]) || '',
                 });
-                fetchList();
+                dispatch(
+                  GetPractitionerSpecialty({
+                    business_unit_id: bsUnit?.id || '',
+                    date: moment().format('DD-MM-YYYY') || '',
+                    practitioner_id: (data?.data && data?.data.length > 0 && data?.data[0] && data?.data[0]?.id) || '',
+                  })
+                )
+                  .unwrap()
+                  .then(({ data }) => {
+                    if (data.success) {
+                      handleFilter({
+                        check: 'speciality_id',
+                        value: (data?.data && data?.data.length > 0 && data?.data[0]) || '',
+                      });
+                      fetchList();
+                    }
+                  });
               }
             });
         }
       });
   }, []);
 
-  const handleApptIdChange = (newValue) => {
-    apptNoRef.current = newValue;
-    body.appointment_id = apptNoRef.current;
-  };
-
-  const handleBillType = (newValue) => {
-    body.bill_type = newValue;
-  };
-
   const handlePageChange = (page) => {
-    // console.log(body);
     body.start_point = page - 1;
     fetchList();
   };
 
   const handlePerRowsChange = (newPerPage, page) => {
-    // console.log(body);
     body.start_point = 0;
     body.limit = newPerPage;
     fetchList();
     setRowsPerPage(newPerPage);
-  };
-
-  const handleSp = (newValue) => {
-    setValue('sub_speciality_id', newValue?.sub_specialities[0]);
-    dispatch(
-      handleSpSubSpStaff({
-        check: 'sp',
-        newData: newValue,
-      })
-    );
-    dispatch(
-      handleSpSubSpStaff({
-        check: 'doc',
-        newData: [],
-      })
-    );
-  };
-
-  const handleSubSp = (newValue) => {
-    dispatch(
-      handleSpSubSpStaff({
-        check: 'sub',
-        newData: newValue,
-      })
-    );
   };
 
   const handleDoctorChange = (value) => {
@@ -217,39 +183,13 @@ const PatientAppointmentList = () => {
     }
     dispatch(
       GetPractitionerSpecialty({
-        business_unit_id: patientAptFilters?.business_unit_id || 77,
+        business_unit_id: patientAptFilters?.business_unit_id || '',
         date: moment().format('DD-MM-YYYY') || '',
         practitioner_id: value?.id | '',
       })
     );
   };
 
-  // const handleSp = (newValue) => {
-  //   if (subSpValue) {
-  //     var subSpValue = null;
-  //     if (newValue !== -1) {
-  //       const findObj = calendarSpList?.find((i) => i?.id === newValue);
-  //       subSpValue = findObj?.sub_specialities?.length > 0 ? findObj?.sub_specialities[0]?.id : '';
-  //     } else {
-  //       subSpValue = '';
-  //     }
-  //     // dispatch(
-  //     //   handleAptFilterBody({
-  //     //     check: 'sp',
-  //     //     newValue,
-  //     //     subSpValue,
-  //     //   })
-  //     // );
-  //     const body = {
-  //       date: apptFilterObj?.appt_date,
-  //       patient_id: apptFilterObj?.patient_id,
-  //       appointment_status: apptFilterObj?.appt_status === 999 ? '' : apptFilterObj?.appt_status,
-  //       practitioner_id: apptFilterObj?.staff_id || '',
-  //       sub_speciality_id: subSpValue,
-  //     };
-  //     handleCalendarApi(body);
-  //   }
-  // };
   const filters = (
     <Grid container spacing={2} marginTop>
       <Grid item xs={12} md={6} lg={3} xl={2}>
@@ -418,7 +358,7 @@ const PatientAppointmentList = () => {
       <TitleWrapper>
         <HeadTitle>
           {t('Appointments')}
-          <IconButton
+          {/* <IconButton
             className="addIconStyle"
             onClick={() => handlePatientNewAppt()}
             // onClick={() => {
@@ -431,7 +371,7 @@ const PatientAppointmentList = () => {
             // }}
           >
             <AddIcon />
-          </IconButton>
+          </IconButton> */}
         </HeadTitle>
         <Wrapper>
           <IconButton
@@ -446,6 +386,16 @@ const PatientAppointmentList = () => {
           <IconButton onClick={() => clearFilters()}>
             <FilterAltOffIcon />
           </IconButton>
+
+          <Button
+            onClick={() => dispatch(handleOpenAptModel(true))}
+            size="small"
+            variant="outlined"
+            sx={{ textTransform: 'capitalize' }}
+            startIcon={<AddIcon />}
+          >
+            {t('new')}
+          </Button>
         </Wrapper>
       </TitleWrapper>
       <PatientAppointmentTable
@@ -460,7 +410,7 @@ const PatientAppointmentList = () => {
         handlePerRowsChange={handlePerRowsChange}
       />
 
-      {/* {apptModal && <AddUpdateAppt />} */}
+      {openAptModel && <AddPatientUpdateApt />}
     </>
   );
 };
@@ -468,59 +418,3 @@ const PatientAppointmentList = () => {
 export default PatientAppointmentList;
 const ApptList = ['Scheduled', 'Confirmed', 'Arrived', 'Visited', 'Cancelled', 'No Show'];
 const billTypeList = ['Cash', 'Insurance', 'Credit'];
-
-// const dropDownStyle = {
-//   '& .MuiAutocomplete-tag': {
-//     height: '1.4rem',
-//     fontSize: '12px !important',
-//     maxWidth: '70px !important',
-//     '& .MuiChip-deleteIcon': {
-//       fontSize: '15px !important',
-//     },
-//   },
-// };
-
-const patientTreatmentNoteWrapper = {
-  boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
-  borderRadius: '10px',
-  padding: '13px',
-  backgroundColor: '#fff',
-  '.addIconStyle': {
-    marginLeft: '5px',
-    ':hover': {
-      backgroundColor: (t) => t.palette.primary.main,
-      color: (t) => t.palette.common.white,
-    },
-  },
-};
-
-{
-  /* <Autocomplete
-          multiple
-          sx={dropDownStyle}
-          limitTags={1}
-          size="small"
-          disableCloseOnSelect
-          options={businessUnitList}
-          value={buSelected}
-          onChange={(_, newValue) => handleBuChange(newValue)}
-          isOptionEqualToValue={(option, value) => option?.id === value?.id}
-          getOptionLabel={(option) => option?.name || ''}
-          renderTags={(tagValue, getTagProps) =>
-            tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option?.name} />)
-          }
-          renderOption={(props, option, { selected }) => (
-            <li {...props}>
-              <FormControlLabel label={option?.name} control={<Checkbox size="sm" checked={selected} />} />
-            </li>
-          )}
-          renderInput={(params) => (
-            <TextField focused {...params} label={t('Select Business Unit')} placeholder="Select multiple.." />
-          )}
-          onOpen={() => {
-            if (businessUnitList?.length === 0) {
-              dispatch(GetTreatmentNoteBUApi(userData?.id));
-            }
-          }}
-        /> */
-}

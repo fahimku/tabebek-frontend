@@ -144,6 +144,7 @@ const persistConfig = {
   whitelist: [
     // "SharedSlice",
     'AuthSlice',
+    'PatientAuthSlice',
     // "HeaderSlice",
     // "CompanyProfileSlice",
     // "BusinessUnitProfileSlice",

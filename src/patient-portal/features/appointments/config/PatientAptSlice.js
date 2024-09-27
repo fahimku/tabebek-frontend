@@ -38,31 +38,7 @@ const PatientAptSlice = createSlice({
 
     // initilizion new
     // businessUnitList: [],
-    businessUnitList: [
-      {
-        id: 77,
-        name: 'Tabebek',
-        status: 1,
-        color: '#135ba2',
-        setting: {
-          past_time_appointments: '1 Month',
-          date_format: 1,
-          tax_id_length: '15',
-          registration_number_length: '10',
-          mobile_number_length: '10',
-          auto_logout_time: 12,
-          registration_consent_from: null,
-          dispaly_in_online_booking: true,
-          dispaly_address_in_online_bookings: true,
-          send_appointment_reminders: true,
-          allow_bulk: true,
-        },
-        slot_info: {
-          minutes_per_row: '15',
-          business_unit_id: 77,
-        },
-      },
-    ],
+    businessUnitList: [],
     practitionerList: [],
     practitionerSpList: [],
     appointmentList: [],
@@ -74,6 +50,8 @@ const PatientAptSlice = createSlice({
       staff_id: '',
       business_unit_id: '',
     },
+    openAptModel: false,
+    singleAptModelData: null,
     // end here
   },
   reducers: {
@@ -150,6 +128,9 @@ const PatientAptSlice = createSlice({
     // start here fro new code
     handlePatientAptFilters: (state, { payload }) => {
       state.patientAptFilters[payload.check] = payload.value;
+    },
+    handleOpenAptModel: (state, { payload }) => {
+      state.openAptModel = payload;
     },
   },
   extraReducers: {
@@ -366,6 +347,18 @@ const PatientAptSlice = createSlice({
         toast.success(data?.message);
       }
     },
+    ['PatientApt/BookAppointment/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['PatientApt/GetBusinessUnitList/fulfilled']: (state, { payload: { data } }) => {
+      if (data.success) {
+        state.businessUnitList = data?.data;
+      } else {
+        toast.error(data?.message);
+      }
+    },
   },
 });
 
@@ -381,6 +374,7 @@ export const {
   handlePatientTreatmentForm,
   // start here for new code
   handlePatientAptFilters,
+  handleOpenAptModel,
 } = PatientAptSlice.actions;
 
 export default PatientAptSlice.reducer;

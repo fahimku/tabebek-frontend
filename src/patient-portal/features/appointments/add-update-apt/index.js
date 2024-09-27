@@ -1,0 +1,490 @@
+import { Box, Tab, Tabs } from '@mui/material';
+import React, { useEffect, useRef, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { TabPanel } from 'src/components/ui/TabPanel';
+import { tabBox } from 'src/services/shared/sharedStyle';
+import ApptDetails from './appt-details/ApptDetails';
+// import ApptBilling from './appt-billing';
+import { useForm } from 'react-hook-form';
+import moment from 'moment';
+import {
+  handleApptData,
+  handleApptStaff,
+  handleAptFrom,
+  handleStaffRosterBreak,
+  setApptModal,
+} from './config/AddUpdateApptSlice';
+import { fTimeString } from 'src/utils/formatTime';
+import {
+  GetApptServiceType,
+  GetApptStaff,
+  GetApptStaffSp,
+  GetApptStatus,
+  GetApptType,
+  ViewSingleAppt,
+} from './config/AddUpdateApptApi';
+import { handleAptBlockList } from 'src/features/schedules/appt-calendar/config/ApptCalendarSlice';
+// import PatientInsuranceInfo from 'src/features/patients/components/PatientInsuranceInfo';
+import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
+// import PatientCreditInfo from 'src/features/patients/components/PatientCreditInfo';
+// import ApptLogs from './components/ApptLogs';
+import { t } from 'i18next';
+import MuiSideModal from 'src/components/ui/MuiSideModal';
+import { handleOpenAptModel } from '../config/PatientAptSlice';
+// import ApptMyPackages from './appt-my-packages';
+
+const AddPatientUpdateApt = () => {
+  const dispatch = useDispatch();
+  const newApptFetch = useRef(false);
+  const { apptModalDetails, singleApptData, apptModal, calSlotObj, aptViewFrom } = useSelector(
+    (state) => state.AddUpdateApptSlice
+  );
+  const { apptFilterObj, calendarStaffList, SpListForPopUp, viewType, apptBlockTimeList, staffRosterObj } = useSelector(
+    (state) => state.ApptCalendarSlice
+  );
+  const viewOnly = singleApptData?.appointment_status === 'Cancelled';
+  const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
+  const { patientData } = useSelector((state) => state.PatientAuthSlice);
+  const { openAptModel } = useSelector((state) => state.PatientAptSlice);
+
+  const {
+    appointment,
+    appointment_invoice,
+    appointment_receipt,
+    appointment_billing,
+    appointment_activity_log,
+    appointment_information,
+    patient_creditor_information,
+    patient_insurance_information,
+  } = roleHasPermissionList;
+  const { handleSubmit, control, reset, setValue, watch, getValues, formState, setError, clearErrors } = useForm({
+    defaultValues: {
+      appointment_id: '',
+      date: moment(new Date()),
+      till_date: moment(new Date()),
+      speciality_id: '',
+      sub_speciality_id: '',
+      patient_id: patientData?.id || '',
+      business_unit_id: patientData?.business_unit_information?.id || '',
+      patient_mrn: patientData?.patient_mrn || '',
+      patient_type: '',
+      patient_name: '',
+      visit_type: 'Standard',
+      appointment_type: '',
+      appointment_status: '',
+      staff_id: '',
+      start_time: '',
+      duration: '15',
+      end_time: '',
+      resource: '',
+      service_type: '',
+      consent_form: '',
+      reminder_profile: '',
+      comment: '',
+      allow_sms: false,
+      send_email: false,
+      charge_consultation: false,
+      patient_confirmed: false,
+      repeat_appt: false,
+      name: '',
+      phone: '',
+      iqama_id_no: patientData?.iqama_id_no || '',
+    },
+  });
+
+  const [select, setSelect] = useState(0);
+  // console.log(staffRosterObj);
+
+  const updateApptApi = () => {
+    dispatch(ViewSingleAppt(calSlotObj?.id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const newObj = data?.data;
+          const spData = {
+            id: newObj?.speciality_information?.id,
+            speciality_name: newObj?.speciality_information?.speciality_name,
+            sub_specialities: [newObj?.sub_specialty_id],
+          };
+          var pInfo = newObj?.patient_information?.patient_mrn
+            ? newObj?.patient_information
+            : {
+                ...newObj?.patient_information,
+                patient_mrn: newObj?.patient_information?.patient_temp_mrn,
+              };
+          setValue('patient_id', pInfo);
+          setValue('patient_type', newObj?.patient_type);
+          setValue('staff_id', newObj?.staff_id);
+          setValue('speciality_id', spData);
+          setValue('date', newObj?.appointment_date);
+          setValue('till_date', newObj?.recuring_appointment?.end_date);
+          setValue('visit_type', newObj?.visit_type);
+          setValue('start_time', fTimeString(newObj?.start_time));
+          setValue('duration', newObj?.duration);
+          setValue('end_time', fTimeString(newObj?.end_time));
+          setValue('patient_confirmed', newObj?.appointment_information?.patient_confirmed);
+          setValue('comment', newObj?.comment);
+
+          dispatch(GetApptType())
+            ?.unwrap()
+            .then(({ data }) => {
+              var selected = data?.data?.find((i) => i?.id === newObj?.appointment_type);
+              setValue('appointment_type', selected || null);
+            });
+          dispatch(GetApptStatus('Update Appointment'))
+            ?.unwrap()
+            .then(({ data }) => {
+              var selected = data?.data?.find((i) => i?.id === newObj?.appointment_status);
+              setValue('appointment_status', selected || null);
+            });
+          dispatch(GetApptServiceType())
+            ?.unwrap()
+            .then(({ data }) => {
+              var selected = data?.data?.find((i) => i?.id === newObj?.service_type);
+              setValue('service_type', selected || null);
+            });
+
+          if (newObj?.patient_type === 'Insurance') {
+            dispatch(SinglePatientInsurance(newObj?.patient_information?.id));
+          }
+          if (newObj?.patient_type === 'Credit') {
+            dispatch(PatientCredit(newObj?.patient_information?.id));
+          }
+
+          if (newObj?.recuring_appointment?.appointments?.length > 0) {
+            setValue('repeat_appt', true);
+          }
+          dispatch(
+            handleStaffRosterBreak({
+              type: 'breakArr',
+              obj: newObj?.roster_info,
+            })
+          );
+          const billBody = {
+            appointment_id: newObj?.id,
+            business_unit_id: userData?.default_login_business_unit_id,
+            bill_type: newObj?.patient_type,
+            practitioner_id: newObj?.staff_id?.id,
+            patient_id: newObj?.patient_information?.id,
+            gender: newObj?.patient_information?.gender,
+          };
+
+          // dispatch(GetBillingAppt(billBody))
+          //   .unwrap()
+          //   .then(({ data }) => {
+          //     dispatch(
+          //       handleApptBulkServices({
+          //         check: 'list',
+          //         newList: data?.data?.bulk_service,
+          //       })
+          //     );
+          //     dispatch(
+          //       handleBillPackageService({
+          //         check: 'list',
+          //         newList: data?.data?.draft_services?.map(({ service_order_id, ...keepAttrs }) => keepAttrs),
+          //       })
+          //     );
+          //   });
+
+          // console.log(apptFilterObj?.staff_id?.id, newObj?.staff_id?.id);
+          if (apptFilterObj?.staff_id?.id === newObj?.staff_id?.id) {
+            dispatch(handleAptBlockList({ type: 'delete', event: newObj }));
+            dispatch(handleStaffRosterBreak({ type: 'delete', event: newObj }));
+          }
+          if (aptViewFrom === 'apptList') {
+            if (newObj?.staff_id?.allow_multiple_appointments === 0) {
+              dispatch(handleStaffRosterBreak({ type: 'delete', event: newObj }));
+            }
+            dispatch(GetApptStaff())
+              .unwrap()
+              .then(({ data }) => {
+                if (data.success) {
+                  dispatch(
+                    GetApptStaffSp({
+                      date: moment(newObj?.appointment_date).format('DD-MM-YYYY'),
+                      practitioner_id: newObj?.staff_id?.id,
+                      allow_multiple_appointments: newObj?.staff_id?.allow_multiple_appointments,
+                    })
+                  );
+                }
+              });
+          }
+        }
+      });
+  };
+
+  const addAppApi = () => {
+    setValue('patient_id', apptModalDetails?.patient_id);
+    setValue('patient_type', apptModalDetails?.patient_type);
+    setValue('date', apptModalDetails?.date);
+    setValue('visit_type', apptModalDetails?.visit_type);
+    setValue('start_time', apptModalDetails?.start_time);
+    setValue('duration', apptModalDetails?.duration);
+    setValue('end_time', apptModalDetails?.end_time);
+
+    dispatch(GetApptType())
+      ?.unwrap()
+      .then(({ data }) => {
+        setValue('appointment_type', data?.data[0] || null);
+      });
+    dispatch(GetApptStatus('Create Appointment'))
+      ?.unwrap()
+      .then(({ data }) => {
+        setValue('appointment_status', data?.data[0] || null);
+      });
+    dispatch(GetApptServiceType())
+      ?.unwrap()
+      .then(({ data }) => {
+        setValue('service_type', data?.data[0] || null);
+      });
+
+    if (aptViewFrom === 'apptList') {
+      dispatch(GetApptStaff())
+        .unwrap()
+        .then(({ data }) => {
+          if (data.success && data?.data?.length > 0) {
+            setValue('staff_id', data?.data[0]);
+            dispatch(
+              GetApptStaffSp({
+                date: moment(apptModalDetails?.date).format('DD-MM-YYYY'),
+                practitioner_id: data?.data[0]?.id,
+                allow_multiple_appointments: data?.data[0]?.allow_multiple_appointments,
+              })
+            )
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  setValue('speciality_id', data?.data[0]);
+                  // console.log(data);
+                  dispatch(
+                    handleStaffRosterBreak({
+                      type: 'breakArr',
+                      obj: data?.roster_info,
+                    })
+                  );
+                }
+              });
+          }
+        });
+    } else {
+      setValue('staff_id', apptFilterObj?.staff_id);
+      var findOne = SpListForPopUp?.find((i) => i?.id !== apptFilterObj?.sp_id);
+      setValue('speciality_id', findOne?.id ? findOne : SpListForPopUp[0]);
+      // console.log('12345678');
+      if (viewType === 'week') {
+        dispatch(
+          GetApptStaffSp({
+            date: moment(apptModalDetails?.date).format('DD-MM-YYYY'),
+            practitioner_id: apptFilterObj?.staff_id?.id,
+            allow_multiple_appointments: apptFilterObj?.staff_id?.allow_multiple_appointments,
+          })
+        )
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              dispatch(
+                handleStaffRosterBreak({
+                  type: 'breakArr',
+                  obj: data?.roster_info,
+                })
+              );
+            }
+          });
+      } else {
+        dispatch(
+          handleStaffRosterBreak({
+            type: 'list',
+            breakList: apptBlockTimeList,
+            obj: staffRosterObj,
+          })
+        );
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (newApptFetch.current) return;
+    newApptFetch.current = true;
+    dispatch(
+      handleApptStaff({
+        check: 'list',
+        dList: calendarStaffList,
+        sList: SpListForPopUp,
+      })
+    );
+    if (calSlotObj?.id) {
+      updateApptApi();
+    } else {
+      addAppApi();
+    }
+  }, []);
+
+  const handleAptTab = (newValue) => {
+    setSelect(newValue);
+  };
+
+  const handleBillTab = (newValue) => {
+    setSelect(newValue);
+    dispatch(
+      handleApptData({
+        check: 'fillData',
+        newData: getValues(),
+      })
+    );
+  };
+
+  const handleClose = () => {
+    dispatch(handleOpenAptModel(false));
+
+    // if (apptFilterObj?.staff_id?.allow_multiple_appointments === 0 && singleApptData?.id) {
+    //   dispatch(handleAptBlockList({ type: 'add', newAptObj: singleApptData }));
+    //   dispatch(handleStaffRosterBreak({ type: 'add', newAptObj: singleApptData }));
+    // }
+    // dispatch(handleAptFrom(''));
+    // reset();
+    // dispatch(
+    //   handleApptData({
+    //     check: 'reset',
+    //   })
+    // );
+    // dispatch(setApptModal(false));
+  };
+
+  const handleInsCreditTab = (newValue) => {
+    setSelect(newValue);
+    if (watch('patient_type') === 'Insurance') {
+      dispatch(SinglePatientInsurance(watch('patient_id')?.id));
+    }
+  };
+
+  const handleChange = (_, newValue) => {
+    switch (newValue) {
+      case 0:
+        handleAptTab(newValue);
+        break;
+      case 1:
+        handleBillTab(newValue);
+        break;
+      case 2:
+        handleInsCreditTab(newValue);
+        break;
+      case 3:
+        setSelect(3);
+        break;
+      case 4:
+        setSelect(4);
+        break;
+    }
+  };
+
+  // const is_billing = () => {
+  //   if (singleApptData?.id) {
+  //     return (
+  //       watch('patient_id')?.id && singleApptData?.patient_information?.patient_mrn > 0 && appointment_billing?.view
+  //     );
+  //   }
+  // };
+
+  let isapptEdit = !appointment_information?.edit;
+
+  // let isInsPatient = singleApptData?.id && watch('patient_type') === 'Insurance' && patient_insurance_information?.view;
+  // let isCreditPatient = singleApptData?.id && watch('patient_type') === 'Credit' && patient_creditor_information?.view;
+  // let isActivityLog = singleApptData?.id && appointment_activity_log?.view;
+
+  const tabs = [
+    {
+      label: t('details'),
+      TabPanel: (
+        <ApptDetails
+          handleSubmit={handleSubmit}
+          control={control}
+          reset={reset}
+          setValue={setValue}
+          watch={watch}
+          getValues={getValues}
+          setError={setError}
+          clearErrors={clearErrors}
+          isapptEdit={isapptEdit}
+        />
+      ),
+      isShow: true,
+    },
+    // {
+    //   label: t('billing'),
+    //   TabPanel: <ApptBilling watch={watch} />,
+    //   isShow: is_billing(),
+    // },
+    // {
+    //   label: t('My Packages'),
+    //   TabPanel: <ApptMyPackages watch={watch} />,
+    //   isShow: is_billing(),
+    // },
+    // {
+    //   label: t(watch('patient_type')),
+    //   TabPanel: <PatientInsuranceInfo pId={watch('patient_id')?.id} />,
+    //   isShow: isInsPatient,
+    // },
+    // {
+    //   label: t(watch('patient_type')),
+    //   TabPanel: <PatientCreditInfo pId={watch('patient_id')?.id} />,
+    //   isShow: isCreditPatient,
+    // },
+
+    // {
+    //   label: 'Invoices',
+    //   TabPanel: <>Invoices</>,
+    //   isShow: watch('patient_id')?.id,
+    // },
+    // {
+    //   label: 'Receipts',
+    //   TabPanel: <>Receipts</>,
+    //   isShow: watch('patient_id')?.id,
+    // },
+    // {
+    //   label: 'Consent Forms',
+    //   TabPanel: <>Consent Forms</>,
+    //   isShow: false,
+    // },
+    // {
+    //   label: t('activity_logs'),
+    //   TabPanel: <ApptLogs />,
+    //   isShow: isActivityLog,
+    // },
+  ];
+
+  // const apptTitle = viewOnly
+  //   ? `${t('appointment')} - ${singleApptData?.appointment_id ? singleApptData?.appointment_id : ''}`
+  //   : singleApptData?.id
+  //     ? `${t('update_appointment')} - ${singleApptData?.appointment_id ? singleApptData?.appointment_id : ''}`
+  //     : `${t('add_appointment')}`;
+
+  return (
+    <>
+      <MuiSideModal width={'500px'} title={'Create Appointment'} open={openAptModel} close={handleClose}>
+        <Box sx={tabBox}>
+          <Tabs value={select} onChange={handleChange} aria-label="simple appt">
+            {tabs
+              ?.filter((j) => j?.isShow)
+              ?.map((v, i) => (
+                <Tab label={v?.label} value={i} />
+              ))}
+          </Tabs>
+        </Box>
+        {/* 
+          AUTHOR: RIZWAN ULLAH
+          filter applied because showing on issue 
+          like on tab click moving to other condition
+        */}
+        {tabs
+          ?.filter((j) => j?.isShow)
+          ?.map((v, i) => (
+            <TabPanel value={select} index={i}>
+              {v?.TabPanel}
+            </TabPanel>
+          ))}
+      </MuiSideModal>
+    </>
+  );
+};
+
+export default AddPatientUpdateApt;

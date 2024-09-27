@@ -1,9 +1,10 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
-import apiInstance from 'src/config/AxiosInstance';
-import AsyncInstance from 'src/config/AsyncAxiosInstance';
+import patientApiInstance from 'src/config/PatientAxiosInstance';
+import patientAsyncInstance from 'src/config/PatientAsyncAxiosInstance';
 
 export const GetPatients = createAsyncThunk('patient/GetPatients', async (body) => {
-  let result = await AsyncInstance.post(`get-patient`, body)
+  let result = await patientAsyncInstance
+    .post(`get-patient`, body)
     .then(function (response) {
       return response;
     })
@@ -15,7 +16,7 @@ export const GetPatients = createAsyncThunk('patient/GetPatients', async (body) 
 });
 
 export const ExportPatients = createAsyncThunk('patient/ExportPatients', async (body) => {
-  let result = await apiInstance
+  let result = await patientApiInstance
     .post(`get-patient`, body)
     .then(function (response) {
       return response;
@@ -28,7 +29,7 @@ export const ExportPatients = createAsyncThunk('patient/ExportPatients', async (
 });
 
 export const AddPatient = createAsyncThunk('patient/AddPatient', async (body) => {
-  let result = await apiInstance
+  let result = await patientApiInstance
     .post(`add-patient`, body)
     .then(function (response) {
       return response;
@@ -41,7 +42,7 @@ export const AddPatient = createAsyncThunk('patient/AddPatient', async (body) =>
 });
 
 export const UpdatePatient = createAsyncThunk('patient/UpdatePatient', async (body) => {
-  let result = await apiInstance
+  let result = await patientApiInstance
     .post(`update-patient/${body.id}`, body.patientObj)
     .then(function (response) {
       return response;
@@ -54,7 +55,7 @@ export const UpdatePatient = createAsyncThunk('patient/UpdatePatient', async (bo
 });
 
 export const UpdateTempPatient = createAsyncThunk('patient/UpdateTempPatient', async (body) => {
-  let result = await apiInstance
+  let result = await patientApiInstance
     .post(`update-temp-patient/${body.id}`, body.patientObj)
     .then(function (response) {
       return response;
@@ -67,7 +68,7 @@ export const UpdateTempPatient = createAsyncThunk('patient/UpdateTempPatient', a
 });
 
 export const DeletePatient = createAsyncThunk('patient/DeletePatient', async (id) => {
-  let result = await apiInstance
+  let result = await patientApiInstance
     .get(`delete-patient/${id}`)
     .then(function (response) {
       return response;
@@ -80,7 +81,8 @@ export const DeletePatient = createAsyncThunk('patient/DeletePatient', async (id
 });
 
 export const ViewPatient = createAsyncThunk('patient/ViewPatient', async (id) => {
-  let result = await AsyncInstance.get(`view-patient/${id}`)
+  let result = await patientAsyncInstance
+    .get(`view-patient/${id}`)
     .then(function (response) {
       return response;
     })
@@ -92,7 +94,8 @@ export const ViewPatient = createAsyncThunk('patient/ViewPatient', async (id) =>
 });
 
 export const GetPatientInsurances = createAsyncThunk('patient/GetPatientInsurances', async (id) => {
-  let result = await AsyncInstance.get(`find-insuarnce/${id}`)
+  let result = await patientAsyncInstance
+    .get(`find-insuarnce/${id}`)
     .then(function (response) {
       return response;
     })
@@ -104,7 +107,8 @@ export const GetPatientInsurances = createAsyncThunk('patient/GetPatientInsuranc
 });
 
 export const GetPatientCreditors = createAsyncThunk('patient/GetPatientCreditors', async (id) => {
-  let result = await AsyncInstance.get(`search-insuarnce-company/Creditor`)
+  let result = await patientAsyncInstance
+    .get(`search-insuarnce-company/Creditor`)
     .then(function (response) {
       return response;
     })
@@ -116,7 +120,8 @@ export const GetPatientCreditors = createAsyncThunk('patient/GetPatientCreditors
 });
 
 export const PolicyWithInsuranceId = createAsyncThunk('patient/PolicyWithInsuranceId', async (id) => {
-  let result = await AsyncInstance.get(`insuarnce-policy/${id}`)
+  let result = await patientAsyncInstance
+    .get(`insuarnce-policy/${id}`)
     .then(function (response) {
       return response;
     })
@@ -128,7 +133,8 @@ export const PolicyWithInsuranceId = createAsyncThunk('patient/PolicyWithInsuran
 });
 
 export const SinglePatientInsurance = createAsyncThunk('patient/SinglePatientInsurance', async (id) => {
-  let result = await AsyncInstance.get(`patient-insurance/${id}`)
+  let result = await patientAsyncInstance
+    .get(`patient-insurance/${id}`)
     .then(function (response) {
       return response;
     })
@@ -140,7 +146,8 @@ export const SinglePatientInsurance = createAsyncThunk('patient/SinglePatientIns
 });
 
 export const PatientCredit = createAsyncThunk('patient/PatientCredit', async (id) => {
-  let result = await AsyncInstance.get(`patient-credit/${id}`)
+  let result = await patientAsyncInstance
+    .get(`patient-credit/${id}`)
     .then(function (response) {
       return response;
     })
@@ -152,7 +159,7 @@ export const PatientCredit = createAsyncThunk('patient/PatientCredit', async (id
 });
 
 export const AddUpdatePatientCredit = createAsyncThunk('patient/AddUpdatePatientCredit', async (body) => {
-  let result = await apiInstance
+  let result = await patientApiInstance
     .post(`manage-patient-credit-company`, body)
     .then(function (response) {
       return response;
@@ -165,7 +172,7 @@ export const AddUpdatePatientCredit = createAsyncThunk('patient/AddUpdatePatient
 });
 
 export const AddUpdatePatientInsurance = createAsyncThunk('patient/AddUpdatePatientInsurance', async (body) => {
-  let result = await apiInstance
+  let result = await patientApiInstance
     .post(`add-update-patient-insurance`, body)
     .then(function (response) {
       return response;
@@ -178,7 +185,7 @@ export const AddUpdatePatientInsurance = createAsyncThunk('patient/AddUpdatePati
 });
 
 export const PatientCreditCompany = createAsyncThunk('patient/PatientCreditCompany', async (body) => {
-  let result = await apiInstance
+  let result = await patientApiInstance
     .get(`patinet-credit-company/${body?.patientId}/${body?.crId}`)
     .then(function (response) {
       return response;
@@ -191,7 +198,7 @@ export const PatientCreditCompany = createAsyncThunk('patient/PatientCreditCompa
 });
 
 export const PatientDetailApi = createAsyncThunk('patient/PatientDetailApi', async (id) => {
-  let result = await apiInstance
+  let result = await patientApiInstance
     .get(`patient-file-information/${id}`)
     .then(function (response) {
       return response;
@@ -204,7 +211,8 @@ export const PatientDetailApi = createAsyncThunk('patient/PatientDetailApi', asy
 });
 
 export const PatientFinantialInfo = createAsyncThunk('patient/PatientFinantialInfo', async (body) => {
-  let result = await AsyncInstance.post(`patient-financial-info`, body)
+  let result = await patientAsyncInstance
+    .post(`patient-financial-info`, body)
     .then((response) => response)
     .catch((error) => error.response);
 
@@ -212,7 +220,8 @@ export const PatientFinantialInfo = createAsyncThunk('patient/PatientFinantialIn
 });
 
 export const PatientPackagesApi = createAsyncThunk('patient/PatientPackagesApi', async (body) => {
-  let result = await AsyncInstance.post(`package-assignment`, body)
+  let result = await patientAsyncInstance
+    .post(`package-assignment`, body)
     .then((response) => response)
     .catch((error) => error.response);
 
@@ -220,7 +229,7 @@ export const PatientPackagesApi = createAsyncThunk('patient/PatientPackagesApi',
 });
 
 export const PatientOpeningBalance = createAsyncThunk('patient/PatientOpeningBalance', async (body) => {
-  let result = await apiInstance
+  let result = await patientApiInstance
     .post(`patient-opening-balance`, body)
     .then((response) => response)
     .catch((error) => error.response);
@@ -229,7 +238,8 @@ export const PatientOpeningBalance = createAsyncThunk('patient/PatientOpeningBal
 });
 
 export const GetPatientTemplateNotes = createAsyncThunk('patient/GetPatientTemplateNotes', async (body) => {
-  let result = await AsyncInstance.post(`get-patient-template-note/${body?.id}`, body?.filterObj)
+  let result = await patientAsyncInstance
+    .post(`get-patient-template-note/${body?.id}`, body?.filterObj)
     .then(function (response) {
       return response;
     })
@@ -241,7 +251,8 @@ export const GetPatientTemplateNotes = createAsyncThunk('patient/GetPatientTempl
 });
 
 export const GetPatientSingleTreatmentNote = createAsyncThunk('patient/GetPatientSingleTreatmentNote', async (text) => {
-  let result = await AsyncInstance.get(`template-note-view/${text}`)
+  let result = await patientAsyncInstance
+    .get(`template-note-view/${text}`)
     .then((response) => {
       return response;
     })
@@ -253,7 +264,7 @@ export const GetPatientSingleTreatmentNote = createAsyncThunk('patient/GetPatien
 });
 
 export const CreatePatientTreatmentNote = createAsyncThunk('patient/CreatePatientTreatmentNote', async (body) => {
-  let result = await apiInstance
+  let result = await patientApiInstance
     .post(`patient-template-note-create`, body)
     .then((response) => response)
     .catch((error) => error.response);
@@ -262,7 +273,7 @@ export const CreatePatientTreatmentNote = createAsyncThunk('patient/CreatePatien
 });
 
 export const UpdatePatientTreatmentNote = createAsyncThunk('patient/UpdatePatientTreatmentNote', async (body) => {
-  let result = await apiInstance
+  let result = await patientApiInstance
     .post(`patient-template-note-update/${body.id}`, body.obj)
     .then((response) => response)
     .catch((error) => error.response);
@@ -273,7 +284,8 @@ export const UpdatePatientTreatmentNote = createAsyncThunk('patient/UpdatePatien
 // patient appointmens
 
 export const GetPatientAppointments = createAsyncThunk('patient/GetPatientAppointments', async (body) => {
-  let result = await AsyncInstance.post(`search-patient-appointment`, body)
+  let result = await patientAsyncInstance
+    .post(`search-patient-appointment`, body)
     .then(function (response) {
       return response;
     })
@@ -285,7 +297,8 @@ export const GetPatientAppointments = createAsyncThunk('patient/GetPatientAppoin
 });
 
 export const GetCreditCompanies = createAsyncThunk('patient/GetCreditCompanies', async () => {
-  let result = await AsyncInstance.get(`get-paid-by-creidt-company`)
+  let result = await patientAsyncInstance
+    .get(`get-paid-by-creidt-company`)
     .then((response) => {
       return response;
     })
@@ -297,7 +310,8 @@ export const GetCreditCompanies = createAsyncThunk('patient/GetCreditCompanies',
 });
 
 export const GetBUInPatient = createAsyncThunk('patient/GetBUInPatient', async (id) => {
-  let result = await AsyncInstance.get(`user-business-unit/${id}`)
+  let result = await patientAsyncInstance
+    .get(`user-business-unit/${id}`)
     .then((response) => {
       return response;
     })
@@ -309,7 +323,8 @@ export const GetBUInPatient = createAsyncThunk('patient/GetBUInPatient', async (
 });
 
 export const GetPatientAptLogs = createAsyncThunk('patient/GetPatientAptLogs', async (id) => {
-  let result = await AsyncInstance.get(`appointment-log/${id}`)
+  let result = await patientAsyncInstance
+    .get(`appointment-log/${id}`)
     .then((response) => {
       return response;
     })
@@ -323,7 +338,8 @@ export const GetPatientAptLogs = createAsyncThunk('patient/GetPatientAptLogs', a
 // patient consents
 
 export const GetPatientConsents = createAsyncThunk('patient/GetPatientConsents', async (id) => {
-  let result = await AsyncInstance.get(`patient-consent-form/${id}`)
+  let result = await patientAsyncInstance
+    .get(`patient-consent-form/${id}`)
     .then((response) => {
       return response;
     })
@@ -335,7 +351,8 @@ export const GetPatientConsents = createAsyncThunk('patient/GetPatientConsents',
 });
 
 export const PrintPatientConsent = createAsyncThunk('patient/PrintPatientConsent', async (id) => {
-  let result = await AsyncInstance.get(`print-patient-consent-form/${id}`)
+  let result = await patientAsyncInstance
+    .get(`print-patient-consent-form/${id}`)
     .then((response) => {
       return response;
     })
@@ -347,7 +364,8 @@ export const PrintPatientConsent = createAsyncThunk('patient/PrintPatientConsent
 });
 
 export const PatientOtpBalanceTransfer = createAsyncThunk('patient/PatientOtpBalanceTransfer', async (body) => {
-  let result = await AsyncInstance.post(`send-otp-transfer-balance`, body)
+  let result = await patientAsyncInstance
+    .post(`send-otp-transfer-balance`, body)
     .then((response) => {
       return response;
     })
@@ -361,7 +379,8 @@ export const PatientOtpBalanceTransfer = createAsyncThunk('patient/PatientOtpBal
 export const PatientVerifyOtpBalanceTransfer = createAsyncThunk(
   'patient/PatientVerifyOtpBalanceTransfer',
   async (body) => {
-    let result = await AsyncInstance.post(`verify-otp-transfer-balance`, body)
+    let result = await patientAsyncInstance
+      .post(`verify-otp-transfer-balance`, body)
       .then((response) => {
         return response;
       })
@@ -374,7 +393,8 @@ export const PatientVerifyOtpBalanceTransfer = createAsyncThunk(
 );
 
 export const GetPatientSettings = createAsyncThunk('patient/GetPatientSettings', async (id) => {
-  let result = await AsyncInstance.get(`patient-setting/${id}`)
+  let result = await patientAsyncInstance
+    .get(`patient-setting/${id}`)
     .then((response) => {
       return response;
     })
@@ -386,7 +406,7 @@ export const GetPatientSettings = createAsyncThunk('patient/GetPatientSettings',
 });
 
 export const UpdatePatientSettings = createAsyncThunk('patient/UpdatePatientSettings', async (body) => {
-  let result = await apiInstance
+  let result = await patientApiInstance
     .post(`update-patient-setting/${body?.id}`, body?.obj)
     .then((response) => {
       return response;
@@ -399,7 +419,8 @@ export const UpdatePatientSettings = createAsyncThunk('patient/UpdatePatientSett
 });
 
 export const GetPatientComments = createAsyncThunk('patient/GetPatientComments', async (body) => {
-  let result = await AsyncInstance.post(`patient-comment`, body)
+  let result = await patientAsyncInstance
+    .post(`patient-comment`, body)
     .then((response) => {
       return response;
     })
@@ -411,7 +432,7 @@ export const GetPatientComments = createAsyncThunk('patient/GetPatientComments',
 });
 
 export const AddPatientComment = createAsyncThunk('patient/AddPatientComment', async (body) => {
-  let result = await apiInstance
+  let result = await patientApiInstance
     .post(`add-patient-comment`, body)
     .then((response) => {
       return response;
@@ -424,7 +445,7 @@ export const AddPatientComment = createAsyncThunk('patient/AddPatientComment', a
 });
 
 export const UpdatePatientComment = createAsyncThunk('patient/UpdatePatientComment', async (body) => {
-  let result = await apiInstance
+  let result = await patientApiInstance
     .post(`update-patient-comment/${body?.id}`, body?.obj)
     .then((response) => {
       return response;
@@ -437,7 +458,8 @@ export const UpdatePatientComment = createAsyncThunk('patient/UpdatePatientComme
 });
 
 export const DeletePatientComment = createAsyncThunk('patient/DeletePatientComment', async (id) => {
-  let result = await AsyncInstance.get(`delete-patient-comment/${id}`)
+  let result = await patientAsyncInstance
+    .get(`delete-patient-comment/${id}`)
     .then((response) => {
       return response;
     })
@@ -449,7 +471,8 @@ export const DeletePatientComment = createAsyncThunk('patient/DeletePatientComme
 });
 
 export const GetPCommentCreators = createAsyncThunk('patient/GetPCommentCreators', async (id) => {
-  let result = await AsyncInstance.get(`patient-comment-users/${id}/created`)
+  let result = await patientAsyncInstance
+    .get(`patient-comment-users/${id}/created`)
     .then((response) => {
       return response;
     })
@@ -465,7 +488,8 @@ export const GetPCommentCreators = createAsyncThunk('patient/GetPCommentCreators
 export const GetPatientBUApi = createAsyncThunk(
   'PatientApt/GetPatientBUApi',
   async (id) =>
-    await AsyncInstance.get(`user-business-unit/${id}`)
+    await patientAsyncInstance
+      .get(`user-business-unit/${id}`)
       .then((response) => response)
       .catch((error) => error.response)
 );
@@ -473,13 +497,14 @@ export const GetPatientBUApi = createAsyncThunk(
 export const GetPractitionerList = createAsyncThunk(
   'PatientApt/GetPractitionerList',
   async (id) =>
-    await AsyncInstance.get(`practitioner-list/${id}`)
+    await patientApiInstance
+      .get(`practitioner-list/${id}`)
       .then((response) => response)
       .catch((error) => error.response)
 );
 
 export const GetPractitionerSpecialty = createAsyncThunk('PatientApt/GetPractitionerSpecialty', async (body) => {
-  let result = await apiInstance
+  let result = await patientAsyncInstance
     .post(`practitioner-specialty`, body)
     .then((response) => {
       return response;
@@ -491,7 +516,7 @@ export const GetPractitionerSpecialty = createAsyncThunk('PatientApt/GetPractiti
   return result;
 });
 export const GetAllAppointments = createAsyncThunk('PatientApt/GetAllAppointments', async (body) => {
-  let result = await apiInstance
+  let result = await patientApiInstance
     .post(`appointments`, body)
     .then((response) => {
       return response;
@@ -503,8 +528,33 @@ export const GetAllAppointments = createAsyncThunk('PatientApt/GetAllAppointment
   return result;
 });
 export const PrintMultiAppointment = createAsyncThunk('PatientApt/PrintMultiAppointment', async (body) => {
-  let result = await apiInstance
+  let result = await patientApiInstance
     .post(`print-multi-appointment`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+export const BookAppointment = createAsyncThunk('PatientApt/BookAppointment', async (body) => {
+  let result = await patientApiInstance
+    .post(`book-appointment`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetBusinessUnitList = createAsyncThunk('PatientApt/GetBusinessUnitList', async () => {
+  let result = await patientAsyncInstance
+    .get(`branch-list`)
     .then((response) => {
       return response;
     })

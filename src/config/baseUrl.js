@@ -13,4 +13,4 @@ const sowtpanel = 'https://sowtpanel.tabebek.com/public/apiV1/';
 
 export const baseUrl = 'https://portal.tabebek.com/public/apiV1/';
 
-// export const baseUrl = 'https://portal.tabebek.com/public/webptPortal/';
+export const patientPortalBaseUrl = 'https://portal.tabebek.com/public/webptPortal/';

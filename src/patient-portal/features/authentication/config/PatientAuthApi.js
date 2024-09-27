@@ -1,12 +1,13 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
-import apiInstance from 'src/config/AxiosInstance';
-import AsyncInstance from 'src/config/AsyncAxiosInstance';
+
+import patientApiInstance from 'src/config/PatientAxiosInstance';
+import patientAsyncInstance from 'src/config/PatientAsyncAxiosInstance';
 
 export const SendEmailCode = createAsyncThunk('patientAuth/SendEmailCode', async (params) => {
   const formData = new FormData();
   formData.append('email', params);
 
-  let result = await apiInstance
+  let result = await patientApiInstance
     .post(`verify-email`, formData)
     .then((response) => {
       return response;
@@ -23,7 +24,7 @@ export const VerifyEmail = createAsyncThunk('patientAuth/VerifyEmail', async (pa
   formData.append('email', params.email);
   formData.append('otp', params.otp);
 
-  let result = await apiInstance
+  let result = await patientApiInstance
     .post(`verify-otp`, formData)
     .then(function (response) {
       return response;
@@ -45,7 +46,7 @@ export const UserRegister = createAsyncThunk('patientAuth/UserRegister', async (
   formData.append('email', email);
   formData.append('password', password);
 
-  let result = await apiInstance
+  let result = await patientApiInstance
     .post(`register`, formData)
     .then((response) => {
       dispatch(SendEmailCode(email));
@@ -66,7 +67,7 @@ export const UserSignIn = createAsyncThunk('patientAuth/UserSignIn', async (para
   formData.append('login_type', login_type);
   formData.append('device_key', device_key);
 
-  let result = await apiInstance
+  let result = await patientApiInstance
     .post(`login`, formData)
     .then((response) => {
       return response;
@@ -79,7 +80,7 @@ export const UserSignIn = createAsyncThunk('patientAuth/UserSignIn', async (para
 });
 
 export const ForgotPasswordApi = createAsyncThunk('patientAuth/ForgotPasswordApi', async (params) => {
-  let result = await apiInstance
+  let result = await patientApiInstance
     .post(`forgot-password`, params)
     .then((response) => {
       return response;
@@ -92,7 +93,7 @@ export const ForgotPasswordApi = createAsyncThunk('patientAuth/ForgotPasswordApi
 });
 
 export const ResetPasswordApi = createAsyncThunk('patientAuth/ResetPasswordApi', async (params) => {
-  let result = await apiInstance
+  let result = await patientApiInstance
     .post(`reset-password`, params)
     .then((response) => {
       return response;
@@ -105,7 +106,8 @@ export const ResetPasswordApi = createAsyncThunk('patientAuth/ResetPasswordApi',
 });
 
 export const RoleHasPermission = createAsyncThunk('patientAuth/RoleHasPermission', async () => {
-  let result = await AsyncInstance.get(`role-has-permission`)
+  let result = await patientAsyncInstance
+    .get(`role-has-permission`)
     .then((response) => {
       return response;
     })
@@ -119,7 +121,7 @@ export const RoleHasPermission = createAsyncThunk('patientAuth/RoleHasPermission
 export const LogoutUser = createAsyncThunk(
   'patientAuth/LogoutUser',
   async () => {
-    let result = await apiInstance
+    let result = await patientApiInstance
       .get(`logout`)
       .then((response) => {
         return response;
@@ -159,7 +161,8 @@ export const LogoutUser = createAsyncThunk(
 //  patient apis starts here --->
 
 export const GetHospitalList = createAsyncThunk('patientAuth/GetHospitalList', async () => {
-  let result = await AsyncInstance.get(`branch-list`)
+  let result = await patientAsyncInstance
+    .get(`branch-list`)
     .then((response) => {
       return response;
     })
@@ -171,7 +174,7 @@ export const GetHospitalList = createAsyncThunk('patientAuth/GetHospitalList', a
 });
 
 export const PatientNewFileRequest = createAsyncThunk('patientAuth/PatientNewFileRequest', async (body) => {
-  let result = await apiInstance
+  let result = await patientApiInstance
     .post(`new-file-request`, body)
     .then((response) => {
       return response;
@@ -189,7 +192,7 @@ export const PatientLoginApi = createAsyncThunk('patientAuth/PatientLoginApi', a
   formData.append('login_type', body.login_type);
   formData.append('device_key', body.device_key);
 
-  let result = await apiInstance
+  let result = await patientApiInstance
     .post(`login`, formData)
     .then((response) => {
       return response;
@@ -201,7 +204,7 @@ export const PatientLoginApi = createAsyncThunk('patientAuth/PatientLoginApi', a
   return result;
 });
 export const patientVerifyLoginOtp = createAsyncThunk('patientAuth/patientVerifyLoginOtp', async (body) => {
-  let result = await apiInstance
+  let result = await patientApiInstance
     .post(`verify-login-otp`, body)
     .then((response) => {
       return response;
@@ -213,7 +216,7 @@ export const patientVerifyLoginOtp = createAsyncThunk('patientAuth/patientVerify
   return result;
 });
 export const VerifyFileRequest = createAsyncThunk('patientAuth/VerifyFileRequest', async (body) => {
-  let result = await apiInstance
+  let result = await patientApiInstance
     .post(`verify-file-request`, body)
     .then((response) => {
       return response;
@@ -227,7 +230,7 @@ export const VerifyFileRequest = createAsyncThunk('patientAuth/VerifyFileRequest
 export const patientVerifyForgotPasswordOtp = createAsyncThunk(
   'patientAuth/patientVerifyForgotPasswordOtp',
   async (body) => {
-    let result = await apiInstance
+    let result = await patientApiInstance
       .post(`verify-forgot-password-otp`, body)
       .then((response) => {
         return response;
@@ -241,7 +244,7 @@ export const patientVerifyForgotPasswordOtp = createAsyncThunk(
 );
 
 export const patientResendLoginOtp = createAsyncThunk('patientAuth/patientResendLoginOtp', async () => {
-  let result = await apiInstance
+  let result = await patientApiInstance
     .get(`resend-login-otp`)
     .then((response) => {
       return response;
@@ -253,7 +256,8 @@ export const patientResendLoginOtp = createAsyncThunk('patientAuth/patientResend
   return result;
 });
 export const patientLogin = createAsyncThunk('patientAuth/patientLogin', async () => {
-  let result = await AsyncInstance.get(`login`)
+  let result = await patientAsyncInstance
+    .get(`login`)
     .then((response) => {
       return response;
     })
@@ -265,7 +269,7 @@ export const patientLogin = createAsyncThunk('patientAuth/patientLogin', async (
 });
 
 export const PatientForgotPassword = createAsyncThunk('patientAuth/PatientForgotPassword', async (body) => {
-  let result = await apiInstance
+  let result = await patientApiInstance
     .post(`forgot-password`, body)
     .then((response) => {
       return response;
@@ -277,7 +281,7 @@ export const PatientForgotPassword = createAsyncThunk('patientAuth/PatientForgot
   return result;
 });
 export const VerifyForgotPasswordOtp = createAsyncThunk('patientAuth/VerifyForgotPasswordOtp', async (body) => {
-  let result = await apiInstance
+  let result = await patientApiInstance
     .post(`verify-forgot-password-otp`, body)
     .then((response) => {
       return response;
@@ -289,7 +293,7 @@ export const VerifyForgotPasswordOtp = createAsyncThunk('patientAuth/VerifyForgo
   return result;
 });
 export const ResetForgotPassword = createAsyncThunk('patientAuth/ResetForgotPassword', async (body) => {
-  let result = await apiInstance
+  let result = await patientApiInstance
     .post(`reset-forgot-password`, body)
     .then((response) => {
       return response;
