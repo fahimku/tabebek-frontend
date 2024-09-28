@@ -192,27 +192,27 @@ const InnerPackageServices = ({ selectedItem }) => {
       sortable: false,
       omit: false,
       selector: (row) => row?.price?.toFixed(2) || 0,
-      cell: (row, index) => {
-        return viewOnly ? (
-          row?.price
-        ) : (
-          <TableInputWrapper isStyle={false}>
-            <MuiTextField
-              inputValue={Number(getFixedAmount(row?.price)).toString()}
-              type="number"
-              changehandler={(newValue) => handlePrice(newValue, index)}
-            />
-          </TableInputWrapper>
-        );
-      },
-      conditionalCellStyles: [
-        {
-          when: (row) => row?.price && !viewOnly,
-          style: {
-            padding: '0',
-          },
-        },
-      ],
+      // cell: (row, index) => {
+      //   return viewOnly ? (
+      //     row?.price
+      //   ) : (
+      //     <TableInputWrapper isStyle={false}>
+      //       <MuiTextField
+      //         inputValue={Number(getFixedAmount(row?.price)).toString()}
+      //         type="number"
+      //         changehandler={(newValue) => handlePrice(newValue, index)}
+      //       />
+      //     </TableInputWrapper>
+      //   );
+      // },
+      // conditionalCellStyles: [
+      //   {
+      //     when: (row) => row?.price && !viewOnly,
+      //     style: {
+      //       padding: '0',
+      //     },
+      //   },
+      // ],
     },
     {
       name: t('qty'),
@@ -238,15 +238,15 @@ const InnerPackageServices = ({ selectedItem }) => {
           )
         ) : (
           <TableInputWrapper isStyle={IsDisableDisc}>
-            {/* <MuiTextField
+            <MuiTextField
               inputValue={Number(
                 getFixedAmount(row?.discount_type === '%' ? row?.discount : row?.discount_amount)
               ).toString()}
               type="number"
               disabled={IsDisableDisc}
               changehandler={(newValue) => handleDiscountWithType(newValue, row, index)}
-            /> */}
-            {/* <Box className="discDropDown">
+            />
+            <Box className="discDropDown">
               <MuiSelect
                 label=""
                 name="discountType"
@@ -259,7 +259,7 @@ const InnerPackageServices = ({ selectedItem }) => {
                   </MenuItem>
                 ))}
               </MuiSelect>
-            </Box> */}
+            </Box>
           </TableInputWrapper>
         ),
       conditionalCellStyles: [
@@ -570,28 +570,28 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
       sortable: false,
       omit: false,
       selector: (row) => (row?.type === 'Service' ? row?.price?.toFixed(2) : row?.gross_amount?.toFixed(2) || 0),
-      cell: (row, index) => {
-        return viewOnly ? (
-          row?.price
-        ) : (
-          <TableInputWrapper isStyle={row?.type !== 'Service'}>
-            <MuiTextField
-              inputValue={Number(getFixedAmount(row?.price)).toString()}
-              type="number"
-              disabled={row?.type !== 'Service'}
-              changehandler={(newValue) => handlePrice(newValue, index)}
-            />
-          </TableInputWrapper>
-        );
-      },
-      conditionalCellStyles: [
-        {
-          when: (row) => row?.price && !viewOnly,
-          style: {
-            padding: '0',
-          },
-        },
-      ],
+      // cell: (row, index) => {
+      //   return viewOnly ? (
+      //     row?.price
+      //   ) : (
+      //     <TableInputWrapper isStyle={row?.type !== 'Service'}>
+      //       <MuiTextField
+      //         inputValue={Number(getFixedAmount(row?.price)).toString()}
+      //         type="number"
+      //         disabled={row?.type !== 'Service'}
+      //         changehandler={(newValue) => handlePrice(newValue, index)}
+      //       />
+      //     </TableInputWrapper>
+      //   );
+      // },
+      // conditionalCellStyles: [
+      //   {
+      //     when: (row) => row?.price && !viewOnly,
+      //     style: {
+      //       padding: '0',
+      //     },
+      //   },
+      // ],
     },
     {
       name: t('qty'),

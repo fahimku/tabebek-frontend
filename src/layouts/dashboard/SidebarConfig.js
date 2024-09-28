@@ -2,54 +2,81 @@
 import { PATH_DASHBOARD } from '../../routes/paths';
 // components
 import SvgIconStyle from '../../components/SvgIconStyle';
+import { t } from 'i18next';
 
 // ----------------------------------------------------------------------
 
-const getIcon = (name) => <SvgIconStyle src={`/statics/navbar/${name}.svg`} sx={{ width: '100%', height: '100%' }} />;
+const getIcon = (name) => (
+  <SvgIconStyle src={`/assets/icons/sidebar/${name}.svg`} sx={{ width: '100%', height: '100%' }} />
+);
 
 const ICONS = {
-  blog: getIcon('ic_blog'),
-  cart: getIcon('ic_cart'),
-  chat: getIcon('ic_chat'),
-  mail: getIcon('ic_mail'),
-  user: getIcon('ic_user'),
-  kanban: getIcon('ic_kanban'),
-  banking: getIcon('ic_banking'),
-  calendar: getIcon('ic_calendar'),
-  ecommerce: getIcon('ic_ecommerce'),
-  analytics: getIcon('ic_analytics'),
   dashboard: getIcon('ic_dashboard'),
-  booking: getIcon('ic_booking'),
+  patient: getIcon('ic_patient'),
+  appt: getIcon('ic_apt'),
+  bill: getIcon('ic_billing'),
+  account: getIcon('ic_account'),
+  clinic: getIcon('ic_clinic'),
+  tax: getIcon('ic_tax'),
+  gSetting: getIcon('ic_gen_setting'),
+  customer: getIcon('ic_customer'),
+  inventory: getIcon('ic_inventory'),
+  sale: getIcon('ic_sale'),
+  bUnit: getIcon('ic_business_unit'),
+  report: getIcon('ic_report'),
+  form: getIcon('ic_form'),
 };
 
-const sidebarConfig = [
-  // GENERAL
-  // ----------------------------------------------------------------------
-  {
-    subheader: '',
-    items: [
-      {
-        title: 'Dashboard',
-        path: PATH_DASHBOARD?.general?.app,
-        icon: ICONS.dashboard,
-      },
-      { title: 'Patients', path: PATH_DASHBOARD?.general?.ecommerce, icon: ICONS.ecommerce },
-      { title: 'Appointments', path: PATH_DASHBOARD?.general?.analytics, icon: ICONS.analytics },
-      { title: 'Billings', path: PATH_DASHBOARD?.general?.banking, icon: ICONS.banking },
-      { title: 'Approval', path: PATH_DASHBOARD?.general?.booking, icon: ICONS.booking },
-      { title: 'Clinical', path: PATH_DASHBOARD?.general?.booking, icon: ICONS.booking },
-      { title: 'Payers', path: PATH_DASHBOARD?.general?.booking, icon: ICONS.booking },
-      { title: 'Gen. Settings', path: PATH_DASHBOARD?.general?.booking, icon: ICONS.booking },
-      { title: 'Laboratory', path: PATH_DASHBOARD?.general?.booking, icon: ICONS.booking },
-      { title: 'Accounts', path: PATH_DASHBOARD?.general?.booking, icon: ICONS.booking },
-      { title: 'Assets', path: PATH_DASHBOARD?.general?.booking, icon: ICONS.booking },
-      { title: 'Inventory', path: PATH_DASHBOARD?.general?.booking, icon: ICONS.booking },
-      { title: 'Sales', path: PATH_DASHBOARD?.general?.booking, icon: ICONS.booking },
-      { title: 'Settings', path: PATH_DASHBOARD?.general?.booking, icon: ICONS.booking },
-      { title: 'Reports', path: PATH_DASHBOARD?.general?.booking, icon: ICONS.booking },
-      { title: 'Forms', path: PATH_DASHBOARD?.general?.booking, icon: ICONS.booking },
-    ],
-  },
-];
+export const getSidebarConfig = (roleHasPermissionList) => {
+  const {
+    organization,
+    business_unit,
+    users,
+    taxes,
+    payment_terms,
+    reminder_profile,
+    billings,
+    approvals,
+    inventory,
+    insurance,
+    patient,
+    appointment,
+    reports,
+    sales,
+    forms_module,
+    clinical_module,
+  } = roleHasPermissionList;
 
-export default sidebarConfig;
+  const list = [
+    // GENERAL
+    // ----------------------------------------------------------------------
+    {
+      subheader: '',
+      items: [
+        {
+          title: t('dashboard'),
+          path: '/dashboard',
+          icon: ICONS.dashboard,
+          role: true,
+        },
+        { title: t('patients'), path: 'patient', icon: ICONS.patient, role: patient?.view },
+        { title: t('appointments'), path: 'appointment', icon: ICONS.appt, role: appointment?.view },
+        { title: t('billings'), path: 'billing', icon: ICONS.bill, role: billings?.view },
+        { title: t('approval'), path: 'approvals', icon: ICONS.account, role: approvals?.view },
+        { title: t('clinical'), path: 'clinical', icon: ICONS.clinic, role: clinical_module?.view },
+        { title: t('payers'), path: 'insurance-dashboard', icon: ICONS.tax, role: insurance?.view },
+        { title: t('gen_settings'), path: 'tabebek-settings', icon: ICONS.gSetting, role: organization?.view },
+        { title: t('lab'), path: 'laboratory', icon: ICONS.gSetting, role: insurance?.view },
+        { title: t('accounts'), path: 'accounts', icon: ICONS.account, role: inventory?.view },
+        { title: t('Assets'), path: 'assets', icon: ICONS.customer, role: inventory?.view },
+        { title: t('inventory'), path: 'services', icon: ICONS.inventory, role: inventory?.view },
+        { title: t('sales'), path: 'sales', icon: ICONS.sale, role: inventory?.view },
+        { title: t('Buying'), path: 'buying', icon: ICONS.customer, role: inventory?.view },
+        { title: t('settings'), path: 'settings', icon: ICONS.bUnit, role: organization?.view },
+        { title: t('reports'), path: 'reports', icon: ICONS.report, role: reports?.view },
+        { title: t('forms'), path: 'forms', icon: ICONS.form, role: forms_module?.view },
+      ],
+    },
+  ];
+  return list;
+};

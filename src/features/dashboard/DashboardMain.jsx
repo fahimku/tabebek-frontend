@@ -50,8 +50,8 @@ const DashboardMain = () => {
       {/* <Demo /> */}
       {/* <TestUse /> */}
       {/* <AdapterJalali /> */}
-      <Page title="Dashboard">
-        <Container maxWidth={themeStretch ? false : 'xl'}>
+      <Page title="Tabebek | Dashboard">
+        {/* <Container maxWidth={themeStretch ? false : 'xl'}> */}
           <Box sx={boxWrapper}>
             <Box
               sx={{
@@ -144,7 +144,7 @@ const DashboardMain = () => {
               </Grid>
             )}
           </Box>
-        </Container>
+        {/* </Container> */}
       </Page>
     </>
   );

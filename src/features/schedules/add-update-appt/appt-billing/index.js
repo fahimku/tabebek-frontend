@@ -218,7 +218,7 @@ const ApptBilling = ({ watch }) => {
       paid_total: 0,
       credit_invoice_id: '', //singleCreditSOObj?.creidt_so_information?.id,
       so_section: 'Single',
-      cash_customer_id: cashCustomerObj?.id, //singleCreditSOObj?.cash_customer_information?.id
+      cash_customer_id: cashCustomerObj?.id || '', //singleCreditSOObj?.cash_customer_information?.id
       ins_credit_customer_id: selectedPatientCredit?.customer_id || '',
       so_information: {
         net_before_vat: apptCalcFooter?.net_before_vat,

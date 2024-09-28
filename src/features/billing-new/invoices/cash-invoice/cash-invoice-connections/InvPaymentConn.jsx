@@ -1,16 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { InvPaymentUnlink } from '../config/CashInvoiceApi';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { Box, Grid, List, ListItem, ListItemText, Typography } from '@mui/material';
 import MuiModal from 'src/components/ui/MuiModal';
-import { connectionListStyle, UlDot } from 'src/services/shared/sharedStyle';
+import { connectionListStyle, HtmlTooltip, UlDot } from 'src/services/shared/sharedStyle';
 import { handleInvConnections } from '../config/CashInvoiceSlice';
+import { t } from 'i18next';
 
 const InvPaymentConn = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
+  const navigate = useNavigate();
   const { invPaymentConnections, SOInvData } = useSelector((state) => state.CashInvoiceSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const buId = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.id;
@@ -48,11 +50,41 @@ const InvPaymentConn = () => {
       setOpenDelete(true);
     };
 
+    const handlePaymentMove = () => {
+      if (item?.type === 'Receive' && item?.section === 'Service Order') {
+        navigate(`/billing/receipts/service-order-payment/${item?.id}`, {
+          state: {
+            isView: true,
+            section: item?.section,
+            type: item?.type,
+          },
+        });
+      } else {
+        navigate(`/billing/receipts/simple-payment/${item?.id}`, {
+          state: {
+            isView: true,
+            type: item?.type,
+            status: 'Approve',
+          },
+        });
+      }
+    };
+
     return (
       <>
         <Box sx={connectionListStyle}>
-          {/* <span>Payment:</span> */}
-          <Typography>{`REC-${item?.receipt_number || ''}, Amount: ${item?.paid_amount} .`}</Typography>
+          <HtmlTooltip
+            title={
+              <Typography variant="caption" color="inherit">
+                {t('Move to Payment')}
+              </Typography>
+            }
+          >
+            <Box className="styledLink" onClick={() => handlePaymentMove()}>
+              {`REC-${item?.receipt_number || ''}, `}
+            </Box>
+          </HtmlTooltip>
+          <Typography>{` Amount: ${item?.paid_amount}. `}</Typography>
           <Typography className="unlinkStyle" onClick={() => handleUnLinkPayment()}>
             {` Do you want to unlink ?`}
           </Typography>

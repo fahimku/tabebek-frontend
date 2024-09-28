@@ -5,6 +5,7 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom';
 // import Header from "../features/header/Header";
 import MiniDrawer from '../features/header/side-bar/SideDrawer';
 import { useSelector } from 'react-redux';
+import DashboardLayout from 'src/layouts/dashboard';
 // import useAuth from '../hooks/useAuth';
 
 const RequireAuth = ({ allowedPermissions }) => {
@@ -49,13 +50,14 @@ const RequireAuth = ({ allowedPermissions }) => {
 
   return (
     <>
-      <Box sx={{ display: 'flex' }}>
+      {/* <Box sx={{ display: 'flex' }}> */}
+      <>
         {/* {userData?.accessToken ? <Header /> : null} */}
-        {userData?.accessToken ? <MiniDrawer /> : null}
+        {userData?.accessToken ? <DashboardLayout /> : null}
         {/* {displayBox} */}
         {userData?.accessToken && allowedPermissions?.view ? (
           <>
-            <Container
+            {/* <Container
               maxWidth="xxxl"
               sx={{
                 width: `calc(100% - ${240}px)`,
@@ -66,14 +68,15 @@ const RequireAuth = ({ allowedPermissions }) => {
               }}
             >
               <Outlet />
-            </Container>
+            </Container> */}
           </>
         ) : userData?.accessToken && !allowedPermissions?.view ? (
           <Navigate to="/unauthorized" state={{ from: location }} replace />
         ) : (
           <Navigate to="/" state={{ from: location }} replace />
         )}
-      </Box>
+      </>
+      {/* </Box> */}
     </>
   );
 };

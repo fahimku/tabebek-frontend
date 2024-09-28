@@ -942,7 +942,62 @@ const AddUpdateApptSlice = createSlice({
     },
     ['apptAddUpdate/GetAssignedMyPkgs/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.selectedBulkServices = data?.data;
+        var lsArr = [];
+        var usArr = [];
+        data?.data?.map((i) => {
+          if (i?.type === 'Service') {
+            // var remQty = Number(i?.consume_quantity) - Number(i?.credit_note_qty);
+            var remQty = Number(i?.inv_qty);
+            if (Number(i?.quantity) - remQty > 0) {
+              lsArr.push({
+                ...i,
+                quantity: Number(i?.quantity) - remQty,
+              });
+            }
+            if (remQty > 0) {
+              usArr.push({
+                ...i,
+                quantity: remQty,
+              });
+            }
+          } else {
+            var arr1 = [];
+            var arr2 = [];
+            i?.services?.map((j) => {
+              // var remQty = Number(j?.consume_quantity) - Number(j?.credit_note_qty);
+              var remQty = Number(j?.inv_qty);
+              if (Number(j?.quantity) - remQty > 0) {
+                arr1.push({
+                  ...i,
+                  quantity: Number(j?.quantity) - remQty,
+                });
+              }
+              // if (remQty > 0) {
+              if (Number(j?.quantity) - remQty === 0) {
+                // when user consume all qty's
+                arr2.push({
+                  ...i,
+                  quantity: remQty,
+                });
+              }
+            });
+            if (arr1.length > 0) {
+              lsArr.push({
+                ...i,
+                services: arr1,
+              });
+            }
+            if (arr2.length > 0) {
+              usArr.push({
+                ...i,
+                services: arr2,
+              });
+            }
+          }
+        });
+        // state.singlebillApptLockList = lsArr;
+        state.selectedBulkServices = lsArr;
+        state.singlebillApptUsedList = state.singlebillApptUsedList.concat(usArr);
       }
     },
   },
