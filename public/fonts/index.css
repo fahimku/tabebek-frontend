@@ -1,18 +1,18 @@
 @font-face {
-  font-family: 'CircularStd';
+  font-family: 'IBMPlexSansArabic';
   font-weight: 400;
   font-style: normal;
-  src: local('CircularStd'), url('CircularStd-Book.otf') format('opentype');
+  src: local('IBMPlexSansArabic'), url('IBMPlexSansArabic-Light.ttf') format('opentype');
 }
 @font-face {
-  font-family: 'CircularStd';
+  font-family: 'IBMPlexSansArabic';
   font-weight: 500;
   font-style: normal;
-  src: local('CircularStd'), url('CircularStd-Medium.otf') format('opentype');
+  src: local('IBMPlexSansArabic'), url('IBMPlexSansArabic-Medium.ttf') format('opentype');
 }
 @font-face {
-  font-family: 'CircularStd';
+  font-family: 'IBMPlexSansArabic';
   font-weight: 700;
   font-style: normal;
-  src: local('CircularStd'), url('CircularStd-Bold.otf') format('opentype');
+  src: local('IBMPlexSansArabic'), url('IBMPlexSansArabic-Bold.ttf') format('opentype');
 }

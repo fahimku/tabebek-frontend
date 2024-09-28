@@ -76,7 +76,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
         discount_type: i?.discount_type || '%',
         type: i?.type,
         approval: 'No',
-        allow_bulk: false,
+        allow_bulk: true,
         ins_credit_vat_exempt: i?.ins_credit_vat_exempt,
         staff_id: i?.staff_id?.toString() || '',
         bill_type: i?.bill_type,
@@ -96,7 +96,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
         servicePkgObj.order_item_id = i?.order_item_id;
         servicePkgObj.service_order_id = i?.service_order_id;
         servicePkgObj.service_type = i?.service_type;
-        servicePkgObj.allow_bulk = bulkStatus;
+        servicePkgObj.allow_bulk = true;
         servicePkgObj.appt_qty = i?.appt_qty || 0;
       } else {
         var pkgPrice = 0;
@@ -144,7 +144,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
             quantity: sI?.quantity,
             type: sI?.type,
             approval: 'No',
-            allow_bulk: bStatus,
+            allow_bulk: true,
             service_type: sI?.service_type,
             appt_qty: sI?.appt_qty || 0,
             discount_type: sI?.discount_type || '%',

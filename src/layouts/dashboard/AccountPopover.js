@@ -6,7 +6,7 @@ import personFill from '@iconify/icons-eva/person-fill';
 import settings2Fill from '@iconify/icons-eva/settings-2-fill';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 // material
-import { Button, Box, Divider, MenuItem, Typography, alpha } from '@mui/material';
+import { Button, Box, Divider, MenuItem, Typography, alpha, Avatar, IconButton } from '@mui/material';
 // routes
 import { PATH_DASHBOARD } from '../../routes/paths';
 // hooks
@@ -16,6 +16,7 @@ import useIsMountedRef from '../../hooks/useIsMountedRef';
 import { MIconButton } from '../../components/@material-extend';
 import MyAvatar from '../../components/MyAvatar';
 import MenuPopover from '../../components/MenuPopover';
+import ProfileDropDown from 'src/features/header/components/ProfileDropDown';
 
 // ----------------------------------------------------------------------
 
@@ -23,18 +24,18 @@ const MENU_OPTIONS = [
   {
     label: 'Home',
     icon: homeFill,
-    linkTo: '/'
+    linkTo: '/',
   },
   {
     label: 'Profile',
     icon: personFill,
-    linkTo: PATH_DASHBOARD.user.profile
+    linkTo: PATH_DASHBOARD.user.profile,
   },
   {
     label: 'Settings',
     icon: settings2Fill,
-    linkTo: PATH_DASHBOARD.user.account
-  }
+    linkTo: PATH_DASHBOARD.user.account,
+  },
 ];
 
 // ----------------------------------------------------------------------
@@ -67,15 +68,16 @@ export default function AccountPopover() {
     }
   };
 
+  const handleProfileMenuOpen = (event) => {
+    setOpen(event.currentTarget);
+  };
+
   return (
     <>
-      <MIconButton
-        ref={anchorRef}
-        onClick={handleOpen}
+      <IconButton
+        onClick={handleProfileMenuOpen}
         sx={{
-          padding: 0,
-          width: 44,
-          height: 44,
+          p: 0,
           ...(open && {
             '&:before': {
               zIndex: 1,
@@ -84,54 +86,22 @@ export default function AccountPopover() {
               height: '100%',
               borderRadius: '50%',
               position: 'absolute',
-              bgcolor: (theme) => alpha(theme.palette.grey[900], 0.72)
-            }
-          })
+              bgcolor: (theme) => alpha(theme.palette.grey[900], 0.8),
+            },
+          }),
         }}
       >
-        <MyAvatar />
-      </MIconButton>
+        <Avatar
+          src="/assets/images/avatars/avatar_14.jpg"
+          alt="photoURL"
+          sx={{
+            width: '30px',
+            height: '30px',
+          }}
+        />
+      </IconButton>
 
-      <MenuPopover open={open} onClose={handleClose} anchorEl={anchorRef.current} sx={{ width: 220 }}>
-        <Box sx={{ my: 1.5, px: 2.5 }}>
-          <Typography variant="subtitle1" noWrap>
-            {user?.displayName || ''}
-          </Typography>
-          <Typography variant="body2" sx={{ color: 'text.secondary' }} noWrap>
-            {user?.email || ''}
-          </Typography>
-        </Box>
-
-        <Divider sx={{ my: 1 }} />
-
-        {MENU_OPTIONS.map((option) => (
-          <MenuItem
-            key={option.label}
-            to={option.linkTo}
-            component={RouterLink}
-            onClick={handleClose}
-            sx={{ typography: 'body2', py: 1, px: 2.5 }}
-          >
-            <Box
-              component={Icon}
-              icon={option.icon}
-              sx={{
-                mr: 2,
-                width: 24,
-                height: 24
-              }}
-            />
-
-            {option.label}
-          </MenuItem>
-        ))}
-
-        <Box sx={{ p: 2, pt: 1.5 }}>
-          <Button fullWidth color="inherit" variant="outlined" onClick={handleLogout}>
-            Logout
-          </Button>
-        </Box>
-      </MenuPopover>
+      <ProfileDropDown control={open} setcontrol={setOpen} />
     </>
   );
 }

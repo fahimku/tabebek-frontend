@@ -15,7 +15,8 @@ import Scrollbar from '../../components/Scrollbar';
 import NavSection from '../../components/NavSection';
 import { MHidden } from '../../components/@material-extend';
 //
-import sidebarConfig from './SidebarConfig';
+import { useSelector } from 'react-redux';
+import { getSidebarConfig } from './SidebarConfig';
 // import { DocIllustration } from '../../assets';
 
 // ----------------------------------------------------------------------
@@ -93,7 +94,8 @@ DashboardSidebar.propTypes = {
 export default function DashboardSidebar({ isOpenSidebar, onCloseSidebar }) {
   const { pathname } = useLocation();
   const { user } = useAuth();
-  console.log(user);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const sidebarConfig = getSidebarConfig(roleHasPermissionList);
 
   const { isCollapse, collapseClick, collapseHover, onToggleCollapse, onHoverEnter, onHoverLeave } =
     useCollapseDrawer();
@@ -128,7 +130,7 @@ export default function DashboardSidebar({ isOpenSidebar, onCloseSidebar }) {
         }}
       >
         <Stack direction="row" alignItems="center" justifyContent="space-between">
-          <Box component={RouterLink} to="/" sx={{ display: 'inline-flex' }}>
+          <Box component={RouterLink} to="#" sx={{ display: 'inline-flex' }}>
             <Logo />
           </Box>
 

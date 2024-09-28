@@ -71,7 +71,7 @@ const CashInvoicePatient = ({ control, watch }) => {
         <Grid item xs={12} md={6}>
           <MuiTextField
             name="due_amount"
-            label={t('due_amount')}
+            label={t('Due Amount')}
             disabled={true}
             control={control}
             rules={{
@@ -104,7 +104,7 @@ const CashInvoicePatient = ({ control, watch }) => {
         <Grid item xs={12} md={6}>
           <MuiTextField
             name="business_unit_id"
-            label={t('branch')}
+            label={t('Branch')}
             inputValue={watch('business_unit_id')?.name}
             disabled={true}
             control={control}

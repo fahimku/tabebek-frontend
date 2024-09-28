@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 // material
-import { styled, useTheme } from '@mui/material';
+import { Container, styled, useTheme } from '@mui/material';
 // hooks
 import useCollapseDrawer from '../../hooks/useCollapseDrawer';
 //
 import DashboardNavbar from './DashboardNavbar';
 import DashboardSidebar from './DashboardSidebar';
+import useSettings from 'src/hooks/useSettings';
 
 // ----------------------------------------------------------------------
 
@@ -16,7 +17,7 @@ const APP_BAR_DESKTOP = 92;
 const RootStyle = styled('div')({
   display: 'flex',
   minHeight: '100%',
-  overflow: 'hidden'
+  overflow: 'hidden',
 });
 
 const MainStyle = styled('div')(({ theme }) => ({
@@ -28,13 +29,14 @@ const MainStyle = styled('div')(({ theme }) => ({
   [theme.breakpoints.up('lg')]: {
     paddingTop: APP_BAR_DESKTOP + 24,
     paddingLeft: theme.spacing(2),
-    paddingRight: theme.spacing(2)
-  }
+    paddingRight: theme.spacing(2),
+  },
 }));
 
 // ----------------------------------------------------------------------
 
 export default function DashboardLayout() {
+  const { themeStretch } = useSettings();
   const theme = useTheme();
   const { collapseClick } = useCollapseDrawer();
   const [open, setOpen] = useState(false);
@@ -46,14 +48,16 @@ export default function DashboardLayout() {
       <MainStyle
         sx={{
           transition: theme.transitions.create('margin', {
-            duration: theme.transitions.duration.complex
+            duration: theme.transitions.duration.complex,
           }),
           ...(collapseClick && {
-            ml: '102px'
-          })
+            ml: '102px',
+          }),
         }}
       >
-        <Outlet />
+        <Container maxWidth={themeStretch ? false : 'xl'}>
+          <Outlet />
+        </Container>
       </MainStyle>
     </RootStyle>
   );

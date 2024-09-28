@@ -169,7 +169,7 @@ const ServiceOrderSlice = createSlice({
     },
     ['serviceorder/CancelServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
-        toast.success(data.message);
+        toast.warn(data.message);
       }
     },
     ['serviceorder/GetSingleServiceOrder/fulfilled']: (state, { payload: { data, status } }) => {

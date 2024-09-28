@@ -6,6 +6,9 @@ import App from './App';
 
 // moment.tz.setDefault('Asia/Riyadh');
 
+// i18n
+import './i18n/i18n';
+
 // index scss
 import './index.scss';
 

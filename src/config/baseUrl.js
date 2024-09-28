@@ -1,5 +1,6 @@
 // const development = 'http://localhost/backend-before-start-service-order/public/apiV1/';
 // const eradah = 'https://app.tabebek.com/public/apiV1/';
+const localPatient = 'https://portal.tabebek.com/public/webptPortal/';
 const localWorking = 'http://localhost/tabebek-workingdirectory/public/apiV1/';
 // const myopanel = 'https://myopanel.tabebek.com/public/apiV1/';
 // const localhost = 'http://localhost/EMR28May/public/apiV1/';

@@ -6,7 +6,6 @@ import useSettings from '../../hooks/useSettings';
 
 export default function SettingColor() {
   const { themeColor, onChangeColor, colorOption } = useSettings();
-  console.log({ colorOption });
 
   return (
     <RadioGroup name="themeColor" value={themeColor} onChange={onChangeColor}>
