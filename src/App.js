@@ -75,8 +75,8 @@ const App = () => {
         <ThemePrimaryColor>
           <ThemeLocalization>
             <RtlLayout>
-              {/* <Settings /> */}
               <ScrollToTop />
+              <Settings />
               <DndProvider backend={HTML5Backend}>
                 <MainRoutes />
               </DndProvider>
