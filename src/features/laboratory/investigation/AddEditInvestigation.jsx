@@ -54,8 +54,8 @@ const AddEditInvestigation = ({ show, mode }) => {
           gender: '',
           age_start_range: 0,
           age_end_range: 100,
-          value_start_range: 0,
-          value_end_range: 100
+          value_start_range: '',
+          value_end_range: ''
         }
       ]
     },
@@ -97,8 +97,8 @@ const AddEditInvestigation = ({ show, mode }) => {
           gender: '',
           age_start_range: 0,
           age_end_range: 100,
-          value_start_range: 0,
-          value_end_range: 100
+          value_start_range: '',
+          value_end_range: ''
         }
       ]);
     }
@@ -140,8 +140,8 @@ const AddEditInvestigation = ({ show, mode }) => {
           gender: '',
           age_start_range: 0,
           age_end_range: 100,
-          value_start_range: 0,
-          value_end_range: 100,
+          value_start_range: '',
+          value_end_range: '',
         },
       ]);
     } else {
@@ -248,7 +248,11 @@ const AddEditInvestigation = ({ show, mode }) => {
       console.log('Something went wrong.');
     }
   };
-  
+
+  useEffect(() => {
+    watch()
+  }, [watch]);
+    
   return (
     <>
       <TitleWrapper>
@@ -409,7 +413,7 @@ const AddEditInvestigation = ({ show, mode }) => {
                         </TableRow>
                       </TableHead>
                       <TableBody>
-                        {getValues("variation")?.map((_, index) => (
+                        {watch("variation")?.map((_, index) => (
                           <TableRow key={index}>
                             <TableCell
                               style={{
@@ -520,57 +524,43 @@ const AddEditInvestigation = ({ show, mode }) => {
                               }}
                               align="center"
                             >
-                              <Grid container spacing={1} alignItems="center">
+
                               <Grid item xs alignItems="center">
-                              <Slider
-                                disableSwap
-                                fullWidth
-                                style={{
-                                  zIndex:'9999',
-                                  width: '90%',
-                                  height: 4,
-                                }}
-                                size="small"
-                                value={[
-                                  Math.min(watch('variation')[index].value_start_range, watch('variation')[index].value_end_range),
-                                  Math.max(watch('variation')[index].value_start_range, watch('variation')[index].value_end_range)
-                                ]}
-                                step={5}
-                                min={0}
-                                max={100}
-                                onChange={(e, newValue) => {
-                                  const [start, end] = newValue;
-                                  if (start <= end) {
-                                    setValue(
-                                      `variation[${index}].value_start_range`,
-                                      start
-                                    );
-                                    setValue(
-                                      `variation[${index}].value_end_range`,
-                                      end
-                                    );
-                                  }
-                                }}
-                                valueLabelDisplay="auto"
-                                sx={{
-                                  '& .MuiSlider-thumb': {
-                                    width: 14, 
-                                    height: 14,
-                                    
-                                    marginRight: '-12px', 
-                                  },
-                                  '& .MuiSlider-rail': {
-                                    height: 4, 
-                                  },
-                                  '& .MuiSlider-track': {
-                                    height: 4,
-                                  },
-                                }}
-                              />
-                              </Grid>
-                              <Grid item>
-                              {watch('variation')[index].value_start_range} - {watch('variation')[index].value_end_range}
-                              </Grid>
+                                <Grid container spacing={1} alignItems="center">
+                                  <Grid item xs={6}>
+                                    <MuiTextField
+                                      label="Min Value"
+                                      inputValue={watch(`variation[${index}].value_start_range`)}
+                                      changehandler={(newValue) => {
+                                          setValue(
+                                            `variation[${index}].value_start_range`,
+                                            newValue
+                                          );
+                                      }}
+                                      // control={control}
+                                      fullWidth
+                                    />
+                                  </Grid>
+                                  <Grid item xs={6}>
+                                    <MuiTextField
+                                      label="Max Value"
+                                      inputValue={watch(`variation[${index}].value_end_range`)}
+                                      changehandler={(newValue) => {
+                                          setValue(
+                                            `variation[${index}].value_end_range`,
+                                            newValue
+                                          );
+                                      }}
+                                      // control={control}
+                                      fullWidth
+                                    />
+                                  </Grid>
+                                  {/* <Grid item xs={4}>
+                                    <span>
+                                      {watch('variation')[index].value_start_range} - {watch('variation')[index].value_end_range}
+                                    </span>
+                                  </Grid> */}
+                                </Grid>
                               </Grid>
                               
                             </TableCell>

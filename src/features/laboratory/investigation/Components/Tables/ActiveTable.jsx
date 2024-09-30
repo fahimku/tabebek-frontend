@@ -21,15 +21,12 @@ import { fNumber } from 'src/utils/formatNumber';
 
 export default function ActiveTable({ loading, totalRows, setPage, page, rowsPerPage, setRowsPerPage, fetchList }) {
   const { investigationList } = useSelector((state) => state.LaboratorySettingSliceSlice);
-
   
   const [clmn, setClmn] = useState(0);
   const [open, setOpen] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
 
   const dispatch = useDispatch();
-
-  
 
   const Actions = ({ row, fetchList }) => {
     const [menu, setMenu] = useState(false);
@@ -91,7 +88,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
       sortable: false,
       selector: (row) => (
         <Link className="styledLink" to={`/laboratory/edit-investigation/${row?.id}`}>
-          {`INV - ${row?.code}`}
+          {`INVG - ${row?.code}`}
         </Link>
       ),
       minWidth: '6.5rem',

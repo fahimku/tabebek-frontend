@@ -35,7 +35,7 @@ const InvestigationInServiceSideModal = ({ tableData, open, close, fetchList, lo
       sortable: false,
       fixed: true,
       width: '10%',
-      selector: (row) => `INV - ${row?.code}` || '',
+      selector: (row) => `INVG - ${row?.code}` || '',
     },
     {
       name: 'Name',

@@ -47,7 +47,6 @@ const SpecimenMain = () => {
   const { labTestFilters, labTestList } = useSelector((state) => state.LaboratorySettingSliceSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { customers } = roleHasPermissionList;
-  console.log(labTestList,"labTestList");  
 
   const [open, setOpen] = useState(false);
   const [openAddUpdMdl, setOpenAddUpdMdl] = useState(false);
@@ -286,7 +285,7 @@ const SpecimenMain = () => {
     <>
       <TitleWrapper>
         <GoBack to="/laboratory" />
-        <HeadTitle>{t('Specimen')}</HeadTitle>
+        <HeadTitle>{t('Specimen Type')}</HeadTitle>
         <Wrapper>
           <Box sx={{ display: 'flex', justifyContent: 'end', ml: 1 }}>
             <IconButton

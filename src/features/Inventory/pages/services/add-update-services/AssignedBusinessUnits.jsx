@@ -26,6 +26,8 @@ import { toast } from 'react-toastify';
 import MuiSelect from 'src/components/form/MuiSelect';
 import MuiModal from 'src/components/ui/MuiModal';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
+import DataTable from 'react-data-table-component';
 
 const BranchSelect = ({ row, index, branchList, handleData, data }) => {
   const [search, setSearch] = useState('');
@@ -672,13 +674,7 @@ const AssignedBusinessUnits = () => {
     return (
       <TableContainer component={Paper}>
         <Table stickyHeader>
-            <TableRow>
-              {columns?.map((column, index) => (
-                <TableCell style={{ fontWeight: 'bold', backgroundColor: '#f5f5f5', width: "20%" }} key={index}>
-                  {column.name}
-                </TableCell>
-              ))}
-            </TableRow>
+            
           <TableBody>
             {data?.map((row, rowIndex) => {
               const isNewSection = row.lab_test_title !== lastLabTestTitle;
@@ -687,11 +683,20 @@ const AssignedBusinessUnits = () => {
               return (
                 <React.Fragment key={row?.id}>
                   {isNewSection && (
+                    <>
                     <TableRow>
                       <TableCell colSpan={columns?.length} style={{ fontWeight: 'bold', backgroundColor: '#f5f5f5' }}>
                         {row?.lab_test_title}
                       </TableCell>
                     </TableRow>
+                    <TableRow>
+                    {columns?.map((column, index) => (
+                      <TableCell style={{ fontWeight: 'bold', backgroundColor: '#f5f5f5', width: "20%" }} key={index}>
+                        {column.name}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                  </>
                   )}
                   <TableRow>
                     {columns?.map((column, colIndex) => (
@@ -862,7 +867,17 @@ const AssignedBusinessUnits = () => {
       allowOverflow: true,
       button: true,
     },
-  ];   
+  ];  
+  
+  const ExpandedComponent = ({ data }) => (
+    <div style={{ padding: '10px 0px' }}>
+    {showServiceInvestigation &&
+      <Grid item xs={12}>
+        <GroupedTable data={flattenedData} columns={investigationTableColums} />
+      </Grid>
+    }
+    </div>
+  );
 
   return (
     <>
@@ -870,18 +885,21 @@ const AssignedBusinessUnits = () => {
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <Box sx={inputStyle}>
-              <StyledDataTable
-                title=""
-                columns={tableColums}
-                data={data}
-                direction="auto"
-                responsive
-                subHeaderAlign="right"
-                subHeaderWrap
-                fixedHeader
-                highlightOnHover
-                pointerOnHover
-              />
+               <DataTable
+                  title=""
+                  columns={tableColums}
+                  data={data}
+                  direction="auto"
+                  responsive
+                  subHeaderAlign="right"
+                  subHeaderWrap
+                  fixedHeader
+                  highlightOnHover
+                  pointerOnHover
+                  expandableRows={showServiceInvestigation}
+                  expandableRowsComponent={ExpandedComponent}
+                  customStyles={customStyles}
+                />
             </Box>
           </Grid>
           <Grid item xs={12}>
@@ -898,12 +916,7 @@ const AssignedBusinessUnits = () => {
               />
             )}
           </Grid>
-          
-          {showServiceInvestigation &&
-          <Grid item xs={12}>
-            <GroupedTable data={flattenedData} columns={investigationTableColums} />
-          </Grid>
-          }
+        
         </Grid>
         <Grid item xs={12} textAlign="right">
             {/* <MuiSubmitBtn

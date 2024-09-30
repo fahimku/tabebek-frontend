@@ -95,6 +95,8 @@ const PackagesSlice = createSlice({
       } else if (payload.check === 'reset') {
         state.singlePackageServices = [];
         state.totalNetAmount = 0;
+      } else if (payload.check === 'invPrice') {
+        state.singlePackageServices = payload.data;
       }
       // else if (payload.check === "netAmountTotal") {
       //   state.singlePackageServices = [];
