@@ -1,10 +1,13 @@
-import React from "react";
-import VendorPaymentMain from "../features/purchases/pages/vendor-payments/VendorPaymentMain";
+import React from 'react';
+import VendorPaymentMain from '../features/purchases/pages/vendor-payments/VendorPaymentMain';
+import Page from 'src/components/Page';
 
 const VendorPayment = () => {
   return (
     <>
-      <VendorPaymentMain />
+      <Page title="Tabebek | Vendors Payments">
+        <VendorPaymentMain />
+      </Page>
     </>
   );
 };

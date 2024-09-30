@@ -494,8 +494,8 @@ const CashInvoiceDetails = () => {
 
           if (pType === 'Cash') {
             setValue('customer_id', {
-              ...newObj?.cusotmers[0],
-              bill_type: newObj?.cusotmers[0]?.actual_type,
+              ...(newObj?.cusotmers?.length > 0 && newObj?.cusotmers[0]),
+              bill_type: newObj?.cusotmers?.length > 0 ? newObj?.cusotmers[0]?.actual_type : '',
             });
           } else if (pType === 'Credit') {
             var customerObj = newObj?.cusotmers?.find((i) => i?.actual_type === newObj?.actual_type);

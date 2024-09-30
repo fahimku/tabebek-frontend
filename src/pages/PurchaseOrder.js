@@ -1,10 +1,13 @@
-import React from "react";
-import PurchaseOrdersMain from "../features/purchases/pages/purchase-orders/PurchaseOrdersMain";
+import React from 'react';
+import PurchaseOrdersMain from '../features/purchases/pages/purchase-orders/PurchaseOrdersMain';
+import Page from 'src/components/Page';
 
 const PurchaseOrder = () => {
   return (
     <>
-      <PurchaseOrdersMain />
+      <Page title="Tabebek | Purchase Orders">
+        <PurchaseOrdersMain />
+      </Page>
     </>
   );
 };

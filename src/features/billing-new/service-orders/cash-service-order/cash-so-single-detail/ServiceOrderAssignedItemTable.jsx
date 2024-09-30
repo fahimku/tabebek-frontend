@@ -66,6 +66,7 @@ const InnerPackageServices = ({ selectedItem }) => {
   const handleInnerDiscount = (newValue, row, index) => {
     if (newValue < 0) return;
     var itemMaxDisc = parseFloat(row?.max_discount) || 0;
+    // console.log({ itemMaxDisc, userMaxDisc });
     var totalDisc = userMaxDisc;
     if (itemMaxDisc < userMaxDisc) totalDisc = itemMaxDisc;
 
@@ -103,8 +104,8 @@ const InnerPackageServices = ({ selectedItem }) => {
   const handleInnerDiscountAmt = (newValue, row, index) => {
     console.log({ row });
     if (newValue < 0) return;
-    var itemMaxDiscAmt = parseFloat(row?.max_discount_amount) || 0;
-    // var itemMaxDiscAmt = getDiscountAmount(itemMaxDisc, row?.quantity, row?.price);
+    var itemMaxDisc = parseFloat(row?.max_discount) || 0;
+    var itemMaxDiscAmt = getDiscountAmount(itemMaxDisc, row?.quantity, row?.price);
     // parseFloat(row?.max_discount_amount) || 0;
     // parseFloat(row?.max_discount) || 0 changed 10-09-24
     var totalDiscAmt = getDiscountAmount(userMaxDisc, row?.quantity, row?.price);

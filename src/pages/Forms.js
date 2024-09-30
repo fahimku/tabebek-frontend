@@ -1,10 +1,13 @@
-import React from "react";
-import FormsMain from "../features/forms";
+import React from 'react';
+import FormsMain from '../features/forms';
+import Page from 'src/components/Page';
 
 const Forms = () => {
   return (
     <main>
-      <FormsMain />
+      <Page title="Tabebek | Forms">
+        <FormsMain />
+      </Page>
     </main>
   );
 };

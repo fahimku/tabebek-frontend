@@ -121,7 +121,7 @@ const Billing = () => {
   };
   return (
     <>
-      <Page title={t('billing')}>
+      <Page title="Tabebek | Billing">
         <Box sx={boxWrapper}>
           <Grid container spacing={2}>
             <Grid item xs={12}>

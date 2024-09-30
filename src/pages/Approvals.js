@@ -1,10 +1,13 @@
-import React from "react";
-import ApprovalsMain from "../features/approvals/ApprovalsMain";
+import React from 'react';
+import ApprovalsMain from '../features/approvals/ApprovalsMain';
+import Page from 'src/components/Page';
 
 const Appprovals = () => {
   return (
     <>
-      <ApprovalsMain />
+      <Page title="Tabebek | Approvals">
+        <ApprovalsMain />
+      </Page>
     </>
   );
 };

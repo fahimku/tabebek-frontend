@@ -141,8 +141,8 @@ const InsuranceSODetails = () => {
   const handleIsMultipleData = () => {};
 
   const handleIsSingleData = (newObj) => {
-    const coInsMax = newObj?.patient_insurance_information?.coinsurance_maximum;
-    const coInsPatientShare = newObj?.patient_insurance_information?.coinsurance_patient_share;
+    const coInsMax = newObj?.insurance_customer_information?.coinsurance_maximum;
+    const coInsPatientShare = newObj?.insurance_customer_information?.coinsurance_patient_share;
 
     dispatch(GetSOStaff())
       .unwrap()

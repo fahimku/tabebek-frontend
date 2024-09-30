@@ -119,12 +119,14 @@ const SalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCh
       name: 'Practitioner',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.invoice_information?.practitioner_info} />,
-      selector: (row) => (
-        <Tooltip placement="left" title={row?.invoice_information?.practitioner_info}>
-          <span>{row?.invoice_information?.practitioner_info || '-'}</span>
-        </Tooltip>
+      cell: (row) => (
+        <CustomTableCell value={row?.staff_information?.map((i) => i?.staff_information?.name)?.toString()} />
       ),
+      // selector: (row) => (
+      //   <Tooltip placement="left" title={row?.invoice_information?.practitioner_info}>
+      //     <span>{row?.invoice_information?.practitioner_info || '-'}</span>
+      //   </Tooltip>
+      // ),
     },
     {
       name: 'Invioce Type',

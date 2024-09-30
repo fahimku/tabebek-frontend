@@ -6,12 +6,13 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import { t } from 'i18next';
+import ShowInfoIcon from 'src/components/ui/ShowInfoIcon';
 
 const ServiceOrderFooter = () => {
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { singleServiceOrderObj, footerTotalObj, cashPkgDetails } = useSelector((state) => state.CashServiceOrderSlice);
-  // console.log({ cashPkgDetails });
+  console.log(cashPkgDetails?.creditNoteQty);
 
   return (
     <>
@@ -94,13 +95,13 @@ const ServiceOrderFooter = () => {
                   <Grid item xs={12} md={12} lg={6}>
                     <MuiTextField
                       label={t('balance_session')}
-                      disabled={true}
-                      inputValue={
-                        (
-                          singleServiceOrderObj?.quantity - parseFloat(Number(cashPkgDetails?.availed_sess)) || 0
-                        )?.toFixed(2) || 0
-                      }
-                    />
+                      readOnly={true}
+                      inputValue={Number(cashPkgDetails?.balance_sess || 0)?.toFixed(2)}
+                    >
+                      {Number(cashPkgDetails?.creditNoteQty) > 0 && (
+                        <ShowInfoIcon title={`Credit Note Issued: quantity=> ${cashPkgDetails?.creditNoteQty || 0}`} />
+                      )}
+                    </MuiTextField>
                   </Grid>
                   <Grid item xs={12} md={12} lg={6}>
                     <MuiTextField

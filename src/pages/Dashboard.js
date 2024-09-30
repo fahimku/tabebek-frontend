@@ -1,10 +1,13 @@
 import React from 'react';
 import DashboardMain from '../features/dashboard/DashboardMain';
+import Page from 'src/components/Page';
 
 const Dashboard = () => {
   return (
     <>
-      <DashboardMain />
+      <Page title="Tabebek | Dashboard">
+        <DashboardMain />
+      </Page>
     </>
   );
 };

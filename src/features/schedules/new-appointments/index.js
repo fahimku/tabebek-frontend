@@ -5,28 +5,31 @@ import { useSelector } from 'react-redux';
 import ApptCalendarLayout from '../appt-calendar';
 import ApptListView from '../pages/appointments/components/utils/blocks/appt-list-view';
 import AddUpdateAppt from '../add-update-appt';
+import Page from 'src/components/Page';
 
 const NewApptDashboard = () => {
   const { isCalendarView } = useSelector((state) => state.ApptSlice);
   const { apptModal } = useSelector((state) => state.AddUpdateApptSlice);
   return (
     <>
-      {/* main header */}
-      <ApptHeader />
-      <Grid container spacing={2}>
-        <Grid item xs={12}>
-          {isCalendarView ? (
-            // list view
-            <Box sx={apptWrapper}>
-              <ApptListView />
-            </Box>
-          ) : (
-            // calender view
-            <ApptCalendarLayout />
-          )}
+      <Page title="Tabebek | Appointments">
+        {/* main header */}
+        <ApptHeader />
+        <Grid container spacing={2}>
+          <Grid item xs={12}>
+            {isCalendarView ? (
+              // list view
+              <Box sx={apptWrapper}>
+                <ApptListView />
+              </Box>
+            ) : (
+              // calender view
+              <ApptCalendarLayout />
+            )}
+          </Grid>
         </Grid>
-      </Grid>
-      {/* {apptModal && <AddUpdateAppt />} */}
+        {/* {apptModal && <AddUpdateAppt />} */}
+      </Page>
     </>
   );
 };
