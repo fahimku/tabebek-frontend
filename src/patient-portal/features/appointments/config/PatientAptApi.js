@@ -527,6 +527,18 @@ export const GetAllAppointments = createAsyncThunk('PatientApt/GetAllAppointment
 
   return result;
 });
+export const ExportAppointment = createAsyncThunk('PatientApt/ExportAppointment', async (body) => {
+  let result = await patientApiInstance
+    .post(`export-appointment`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
 export const PrintMultiAppointment = createAsyncThunk('PatientApt/PrintMultiAppointment', async (body) => {
   let result = await patientApiInstance
     .post(`print-multi-appointment`, body)
@@ -555,6 +567,18 @@ export const BookAppointment = createAsyncThunk('PatientApt/BookAppointment', as
 export const GetBusinessUnitList = createAsyncThunk('PatientApt/GetBusinessUnitList', async () => {
   let result = await patientAsyncInstance
     .get(`branch-list`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+export const PrintSingleAppointment = createAsyncThunk('PatientApt/PrintSingleAppointment', async (id) => {
+  let result = await patientAsyncInstance
+    .get(`print-appointment/${id}`)
     .then((response) => {
       return response;
     })

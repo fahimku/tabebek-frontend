@@ -225,7 +225,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
       {/* three dot dropdown */}
       <DropDown ddlist={[]} control={menu} setcontrol={setMenu}>
         {isViewAppt && <MenuItem onClick={() => handleViewAppointment()}>{t('view_appt')}</MenuItem>}
-        {isViewPrint && (
+        {/* {isViewPrint && ( */}
           <MenuItem onClick={() => handleSinglePrint()}>
             {t('print_appt')}
             {invoiceData && (
@@ -236,7 +236,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
               />
             )}
           </MenuItem>
-        )}
+        {/* )} */}
         {window.location.origin === 'https://bhcfms.tabebek.com' ||
           (isViewWhtsap && <MenuItem onClick={() => handleWhatsappLink()}>{t('send_whatsapp')}</MenuItem>)}
         {/* <MenuItem onClick={() => handleWhatsappLink()}>{t('send_whatsapp')}</MenuItem> */}

@@ -21,7 +21,7 @@ import MuiChip from 'src/components/form/MuiChip';
 import PrintComponent from 'src/components/ui/PrintComponent';
 import { useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import PatientMultiApptPrint from './PatientMultiApptPrint';
+import PatientMultiApptPrint from './print-appt/PatientMultiApptPrint';
 import { PrintMultiAppointment } from './config/PatientAptApi';
 import moment from 'moment';
 
@@ -87,6 +87,8 @@ const PatientAppointmentTable = ({
   watch,
 }) => {
   const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
+  const { patientData } = useSelector((s) => s.PatientAuthSlice);
+
   const dispatch = useDispatch();
 
   const [selectedRows, setSelectedRows] = useState([]);
@@ -211,13 +213,15 @@ const PatientAppointmentTable = ({
       setToggleCleared(!toggleCleared);
       dispatch(
         PrintMultiAppointment({
-          staff_id: '',
+          staff_id: patientAptFilters?.staff_id?.id || '',
           start_date: patientAptFilters?.start_date ? moment(patientAptFilters?.start_date).format('DD-MM-YYYY') : '',
           end_date: patientAptFilters?.end_date ? moment(patientAptFilters?.end_date).format('DD-MM-YYYY') : '',
-          patient_id: 279334,
+          patient_id: patientData?.id || '',
           appointment_status: patientAptFilters?.appointment_status || '',
-          appointment_id: [],
-          business_unit_id: patientAptFilters?.business_unit_id?.id || 77,
+          appointment_id:
+            (selectedRows && selectedRows?.length > 0 && selectedRows.map(({ appointment_id }) => appointment_id)) ||
+            [],
+          business_unit_id: patientAptFilters?.business_unit_id?.id || '',
         })
       )
         .unwrap()
