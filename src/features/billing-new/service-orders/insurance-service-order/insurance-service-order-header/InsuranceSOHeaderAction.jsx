@@ -108,7 +108,8 @@ const InsuranceSOHeaderAction = () => {
 
   const isDraftPrint = isStatus === 'Draft' && draft_service_order_print?.view;
   const isApprovePrint = printObjectServiceOrderView && isStatus !== 'Amend' && approve_service_order_print?.view;
-  const isHoldClose = isStatus !== 'Completed' && isStatus !== 'Draft' && isStatus !== 'Amend';
+  const isHoldClose = isStatus !== 'Draft' && isStatus !== 'Amend';
+  // isStatus !== 'Completed' &&  Removed this need by bella client
 
   const isCancelSO =
     (isStatus === 'To Bill' ||

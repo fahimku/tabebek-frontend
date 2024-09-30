@@ -197,6 +197,7 @@ const ServiceOrderInsuranceSlice = createSlice({
         var c_id = payload?.c_id || '';
         var coInsMax = payload?.coInsMax || 0;
         var coInsPatientShare = payload?.coInsPatientShare;
+        console.log(c_id, coInsPatientShare, coInsMax);
 
         const {
           newArr,
@@ -212,20 +213,20 @@ const ServiceOrderInsuranceSlice = createSlice({
           totalInsuranceReceivable,
           totalInsuranceReceivableVat,
         } = serviceOrderInsCalc(arr, c_id, coInsPatientShare, coInsMax);
-        console.log({
-          newArr,
-          totalGrossAmount,
-          totalDiscountAmount,
-          totalBeforeVat,
-          totalVatAmount,
-          totalVatExmpt,
-          totalQty,
+        // console.log({
+        //   newArr,
+        //   totalGrossAmount,
+        //   totalDiscountAmount,
+        //   totalBeforeVat,
+        //   totalVatAmount,
+        //   totalVatExmpt,
+        //   totalQty,
 
-          totalPatientShare,
-          totalPatientVat,
-          totalInsuranceReceivable,
-          totalInsuranceReceivableVat,
-        });
+        //   totalPatientShare,
+        //   totalPatientVat,
+        //   totalInsuranceReceivable,
+        //   totalInsuranceReceivableVat,
+        // });
 
         var coInsWithVat = totalPatientShare + totalPatientVat;
         var netAmt = coInsWithVat - totalPatientVat;

@@ -19,7 +19,7 @@ import { PatientNewFileRequest, VerifyFileRequest } from './config/PatientAuthAp
 import moment from 'moment';
 import { VerifyCodeForm } from './components/verify-code';
 import { useDispatch } from 'react-redux';
-import { getTokenFromFirebase, requestFCMToken } from 'src/fireBase/FireBaseConfig';
+import { requestFCMToken } from 'src/fireBase/FireBaseConfig';
 
 // ----------------------------------------------------------------------
 

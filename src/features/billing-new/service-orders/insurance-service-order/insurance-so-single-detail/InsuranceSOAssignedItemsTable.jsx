@@ -117,10 +117,8 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
 
   const handleDiscountWithType = (newValue, row, index) => {
     if (row?.discount_type === '%') {
-      console.log('%');
       handleInnerDiscount(newValue, row, index);
     } else if (row?.discount_type === 'AMT') {
-      console.log('AMT');
       handleInnerDiscountAmt(newValue, row, index);
     } else {
       console.log('Something went wrong.');
@@ -288,6 +286,7 @@ const InsuranceSOAssignedItemsTable = ({ tableData }) => {
   const [open, setOpen] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
+  console.log({ tableData });
 
   const handlePrice = (newValue, index) => {
     if (newValue < 0) return;
@@ -431,10 +430,8 @@ const InsuranceSOAssignedItemsTable = ({ tableData }) => {
 
   const handleDiscountWithType = (newValue, row, index) => {
     if (row?.discount_type === '%') {
-      console.log('%');
       handleDiscount(newValue, row, index);
     } else if (row?.discount_type === 'AMT') {
-      console.log('AMT');
       handleDiscAmount(newValue, row, index);
     } else {
       console.log(t('something_went_wrong'));
