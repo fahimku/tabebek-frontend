@@ -31,6 +31,13 @@ import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/con
 import { t } from 'i18next';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import { handleOpenAptModel } from '../config/PatientAptSlice';
+import {
+  GetAptServiceType,
+  GetAptTypes,
+  GetPatientAptStatus,
+  GetPractitionerList,
+  GetPractitionerSpecialty,
+} from '../config/PatientAptApi';
 // import ApptMyPackages from './appt-my-packages';
 
 const AddPatientUpdateApt = () => {
@@ -46,6 +53,7 @@ const AddPatientUpdateApt = () => {
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { patientData } = useSelector((state) => state.PatientAuthSlice);
   const { openAptModel } = useSelector((state) => state.PatientAptSlice);
+  const { aptStatusList, aptTypeList, aptServiceTypeList } = useSelector((state) => state.PatientAptSlice);
 
   const {
     appointment,
@@ -222,97 +230,106 @@ const AddPatientUpdateApt = () => {
     setValue('duration', apptModalDetails?.duration);
     setValue('end_time', apptModalDetails?.end_time);
 
-    dispatch(GetApptType())
-      ?.unwrap()
-      .then(({ data }) => {
-        setValue('appointment_type', data?.data[0] || null);
-      });
-    dispatch(GetApptStatus('Create Appointment'))
-      ?.unwrap()
-      .then(({ data }) => {
-        setValue('appointment_status', data?.data[0] || null);
-      });
-    dispatch(GetApptServiceType())
-      ?.unwrap()
-      .then(({ data }) => {
-        setValue('service_type', data?.data[0] || null);
-      });
-
-    if (aptViewFrom === 'apptList') {
-      dispatch(GetApptStaff())
-        .unwrap()
+    if (!aptTypeList || aptTypeList.length === 0) {
+      dispatch(GetAptTypes())
+        ?.unwrap()
         .then(({ data }) => {
-          if (data.success && data?.data?.length > 0) {
-            setValue('staff_id', data?.data[0]);
-            dispatch(
-              GetApptStaffSp({
-                date: moment(apptModalDetails?.date).format('DD-MM-YYYY'),
-                practitioner_id: data?.data[0]?.id,
-                allow_multiple_appointments: data?.data[0]?.allow_multiple_appointments,
-              })
-            )
-              .unwrap()
-              .then(({ data }) => {
-                if (data?.success) {
-                  setValue('speciality_id', data?.data[0]);
-                  // console.log(data);
-                  dispatch(
-                    handleStaffRosterBreak({
-                      type: 'breakArr',
-                      obj: data?.roster_info,
-                    })
-                  );
-                }
-              });
-          }
+          setValue('appointment_type', data?.data[0] || null);
         });
     } else {
-      setValue('staff_id', apptFilterObj?.staff_id);
-      var findOne = SpListForPopUp?.find((i) => i?.id !== apptFilterObj?.sp_id);
-      setValue('speciality_id', findOne?.id ? findOne : SpListForPopUp[0]);
-      // console.log('12345678');
-      if (viewType === 'week') {
-        dispatch(
-          GetApptStaffSp({
-            date: moment(apptModalDetails?.date).format('DD-MM-YYYY'),
-            practitioner_id: apptFilterObj?.staff_id?.id,
-            allow_multiple_appointments: apptFilterObj?.staff_id?.allow_multiple_appointments,
-          })
-        )
-          .unwrap()
-          .then(({ data }) => {
-            if (data?.success) {
-              dispatch(
-                handleStaffRosterBreak({
-                  type: 'breakArr',
-                  obj: data?.roster_info,
-                })
-              );
-            }
-          });
-      } else {
-        dispatch(
-          handleStaffRosterBreak({
-            type: 'list',
-            breakList: apptBlockTimeList,
-            obj: staffRosterObj,
-          })
-        );
-      }
+      setValue('appointment_type', aptTypeList[0] || null);
     }
+    if (!aptStatusList || aptStatusList.length === 0) {
+      dispatch(GetPatientAptStatus('Create Appointment'))
+        ?.unwrap()
+        .then(({ data }) => {
+          setValue('appointment_status', data?.data[0] || null);
+        });
+    } else {
+      setValue('appointment_status', aptStatusList[0] || null);
+    }
+    if (!aptServiceTypeList || aptServiceTypeList.length === 0) {
+      dispatch(GetAptServiceType())
+        ?.unwrap()
+        .then(({ data }) => {
+          setValue('service_type', data?.data[0] || null);
+        });
+    } else {
+      setValue('service_type', aptServiceTypeList[0] || null);
+    }
+
+    dispatch(GetPractitionerList(patientData?.business_unit_id || ''))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          const docData = data?.data && data?.data.length > 0 && data?.data[0];
+          setValue('staff_id', docData);
+
+          dispatch(
+            GetPractitionerSpecialty({
+              business_unit_id: patientData?.business_unit_id || '',
+              date: moment().format('DD-MM-YYYY') || '',
+              practitioner_id: (docData && docData?.id) || '',
+            })
+          )
+            .unwrap()
+            .then(({ data }) => {
+              if (data.success) {
+                const spData = data?.data && data?.data.length > 0 && data?.data[0];
+                setValue('speciality_id', spData);
+              }
+            });
+        }
+      });
+
+    // } else {
+    //   setValue('staff_id', apptFilterObj?.staff_id);
+    //   var findOne = SpListForPopUp?.find((i) => i?.id !== apptFilterObj?.sp_id);
+    //   setValue('speciality_id', findOne?.id ? findOne : SpListForPopUp[0]);
+    //   // console.log('12345678');
+    //   if (viewType === 'week') {
+    //     dispatch(
+    //       GetApptStaffSp({
+    //         date: moment(apptModalDetails?.date).format('DD-MM-YYYY'),
+    //         practitioner_id: apptFilterObj?.staff_id?.id,
+    //         allow_multiple_appointments: apptFilterObj?.staff_id?.allow_multiple_appointments,
+    //       })
+    //     )
+    //       .unwrap()
+    //       .then(({ data }) => {
+    //         if (data?.success) {
+    //           dispatch(
+    //             handleStaffRosterBreak({
+    //               type: 'breakArr',
+    //               obj: data?.roster_info,
+    //             })
+    //           );
+    //         }
+    //       });
+    //   } else {
+    //     dispatch(
+    //       handleStaffRosterBreak({
+    //         type: 'list',
+    //         breakList: apptBlockTimeList,
+    //         obj: staffRosterObj,
+    //       })
+    //     );
+    //   }
+    // }
   };
 
   useEffect(() => {
     if (newApptFetch.current) return;
     newApptFetch.current = true;
-    dispatch(
-      handleApptStaff({
-        check: 'list',
-        dList: calendarStaffList,
-        sList: SpListForPopUp,
-      })
-    );
-    if (calSlotObj?.id) {
+    // dispatch(
+    //   handleApptStaff({
+    //     check: 'list',
+    //     dList: calendarStaffList,
+    //     sList: SpListForPopUp,
+    //   })
+    // );
+    // if (calSlotObj?.id) {
+    if (!1) {
       updateApptApi();
     } else {
       addAppApi();

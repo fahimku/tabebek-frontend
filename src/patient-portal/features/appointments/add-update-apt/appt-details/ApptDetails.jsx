@@ -60,13 +60,14 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, setError, 
     patientData: { business_unit_information, id },
   } = useSelector((state) => state.PatientAuthSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const { businessUnitList, practitionerList, patientAptFilters, appointmentList, practitionerSpList } = useSelector(
+  const { aptStatusList, aptTypeList, aptServiceTypeList, practitionerList, practitionerSpList } = useSelector(
     (state) => state.PatientAptSlice
   );
 
   const { appointment_status, patient_advance_balance, patient_due_balance } = roleHasPermissionList;
   const statusObj = apptStatusList?.find((i) => i?.id === singleApptData?.appointment_status);
-  const viewOnly = statusObj?.is_cancelled || statusObj?.no_edit || isapptEdit;
+  // const viewOnly = statusObj?.is_cancelled || statusObj?.no_edit || isapptEdit;
+  const viewOnly = false;
   const buID = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0]?.id : '';
 
   const [isCancelAppt, setCancelAppt] = useState(false);
@@ -508,8 +509,6 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, setError, 
     // }
   };
 
-  const pAdvance = watch('patient_id')?.advance_amount;
-  const pDue = watch('patient_id')?.due_amount;
   useEffect(() => {
     dispatch(GetPractitionerList(business_unit_information?.id || ''))
       .unwrap()
@@ -635,7 +634,8 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, setError, 
               disabled={viewOnly}
               placeholder="Choose"
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
-              list={apptTypeList}
+              // list={apptTypeList}
+              list={aptTypeList || []}
               getOptionLabel={(option) => option?.name || ''}
               control={control}
               rules={{
@@ -649,9 +649,9 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, setError, 
               label={t('appointment_status')}
               isRequired={true}
               disableClearable={true}
-              disabled={viewOnly || !appointment_status?.edit}
+              // disabled={viewOnly || !appointment_status?.edit}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
-              list={apptStatusList}
+              list={aptStatusList || []}
               getOptionLabel={(option) => option?.name || ''}
               control={control}
               rules={{
@@ -694,7 +694,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, setError, 
               isRequired={true}
               disableClearable={true}
               disabled={viewOnly}
-              list={apptServiceTypeList}
+              list={aptServiceTypeList || []}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
               getOptionLabel={(option) => option?.name || ''}
               control={control}

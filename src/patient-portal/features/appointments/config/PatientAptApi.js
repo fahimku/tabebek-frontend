@@ -588,3 +588,63 @@ export const PrintSingleAppointment = createAsyncThunk('PatientApt/PrintSingleAp
 
   return result;
 });
+export const GetPatientAptStatus = createAsyncThunk('PatientApt/GetPatientAptStatus', async (mode) => {
+  const body = {
+    section: 'Appointment Status',
+    module: mode || '',
+  };
+  let result = await patientAsyncInstance
+    .post(`appointment-dropdown`, body)
+    .then((response) => {
+      const fList = response?.data?.data?.filter((i) => !i?.is_cancelled);
+      if (mode === 'Create Appointment' || mode === 'Update Appointment') {
+        return {
+          ...response,
+          data: {
+            data: fList,
+          },
+        };
+      } else {
+        return response;
+      }
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetAptTypes = createAsyncThunk('PatientApt/GetAptTypes', async () => {
+  const body = {
+    section: 'Appointment Type',
+    module: '',
+  };
+  let result = await patientAsyncInstance
+    .post(`appointment-dropdown`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetAptServiceType = createAsyncThunk('PatientApt/GetAptServiceType', async () => {
+  const body = {
+    section: 'Service Type',
+    module: '',
+  };
+  let result = await patientAsyncInstance
+    .post(`appointment-dropdown`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
