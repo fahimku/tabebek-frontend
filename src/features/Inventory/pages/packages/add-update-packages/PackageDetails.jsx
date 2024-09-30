@@ -45,7 +45,6 @@ const PackageDetails = ({ handleChange }) => {
   const { singlePackageServices, isPackageClone, totalNetAmount, SubClasifWiseServicesList } = useSelector(
     (state) => state.PackagesSlice
   );
-  // console.log(totalNetAmount);
 
   const [show, setShow] = useState(false);
   const [subClassificationList, setSubClassificationList] = useState([]);
@@ -85,13 +84,29 @@ const PackageDetails = ({ handleChange }) => {
                   setValue('sub_classification_id', dataObj?.sub_classification_information);
                 }
               });
-
-            dispatch(
-              handlePackageSingleServices({
-                check: 'update',
-                item: dataObj.services,
-              })
-            );
+    
+              const transformedData = transformObjData(dataObj);
+                
+              dispatch(
+                handlePackageSingleServices({
+                  check: 'update',
+                  item: transformedData,
+                })
+              );
+                // dispatch(
+                //   handleServiceSingleInvestigation({
+                //     check: 'calc',
+                //     discAmt: false,
+                //   })
+                // );
+             
+              // dispatch(
+              //   handlePackageSingleServices({
+              //     check: 'update',
+              //     item: dataObj.services,
+              //   })
+              // );
+          
           }
         });
     }
@@ -106,17 +121,127 @@ const PackageDetails = ({ handleChange }) => {
     }
   }, []);
 
+  function transformObjData(objData) {
+    return objData.services.map((service) => {
+      if (service.lab_investigation && service.lab_investigation.length > 0) {
+        // Transform each lab_investigation item
+        const transformedLabInvestigation = service.lab_investigation.flatMap((lab) => {
+          return lab.test_investigation.map((testInv) => ({
+            id: testInv.service_investigate_id,
+            investigation_id: testInv.investigation_id,
+            service_investigate_id: testInv.service_investigate_id,
+            price: testInv.price,
+            discount_type: testInv.discount_type,
+            discount: testInv.discount,
+            discount_amount: testInv.discount_amount,
+            net_amount: testInv.net_amount,
+            code: testInv.code,
+            title: testInv.title,
+            sub_title: testInv.sub_title,
+            actual_price: testInv.price,
+            max_discount_type: testInv.max_discount_type,
+            max_discount: testInv.max_discount,
+            max_discount_amount: testInv.max_discount_amount,
+            unit_type_id: testInv.unit_type_id,
+            unit_type_information: testInv.unit_type_information,
+            lab_test_title: lab.title,
+            lab_test_id: lab.lab_test_id,
+          }));
+        });
+  
+        // Return the transformed service with the new lab_investigation structure
+        return {
+          id: service.id,
+          code: service.code,
+          nphies_code: service.nphies_code || '',
+          english_description: service.english_description,
+          arabic_description: service.arabic_description,
+          service_type: 'Laboratory', // You can keep this dynamic if needed
+          price: service.price,
+          max_discount: service.max_discount,
+          max_discount_amount: service.max_discount_amount,
+          max_discount_type: service.max_discount_type || '%',
+          discount: service.discount,
+          discount_amount: service.discount_amount,
+          discount_type: service.discount_type || '%',
+          net_amount: service.net_amount,
+          quantity: service.quantity || 1,
+          lab_investigation: transformedLabInvestigation,
+        };
+      } else {
+        // If no lab_investigation, return the service as is
+        return {
+          id: service.id,
+          code: service.code,
+          nphies_code: service.nphies_code || '',
+          english_description: service.english_description,
+          arabic_description: service.arabic_description,
+          service_type: 'Service',
+          price: service.price,
+          max_discount: service.max_discount,
+          max_discount_amount: service.max_discount_amount,
+          max_discount_type: service.max_discount_type || null,
+          discount: service.discount,
+          discount_amount: service.discount_amount,
+          discount_type: service.discount_type || '%',
+          net_amount: service.net_amount,
+          quantity: service.quantity || 1,
+        };
+      }
+    });
+  }
+
+  const transformData = (data) => {
+    console.log(data,"currentItem");
+
+    const groupedData = data.reduce((acc, currentItem) => {    
+        
+      const { lab_test_id, id, service_investigate_id, investigation_id, price, discount_type, discount, discount_amount, net_amount } = currentItem;
+      
+      const existingLabTest = acc.find(item => item.lab_test_id === lab_test_id);
+      
+      const investigationData = {
+        service_investigate_id : service_investigate_id,
+        investigation_id : investigation_id,
+        price : price,
+        discount_type : discount_type || "%",
+        discount : Number(discount) || 0,
+        discount_amount : Number(discount_amount) || 0,
+        net_amount: net_amount ? getFixedAmount(net_amount) : 0,
+      };
+  
+      if (existingLabTest) {
+        existingLabTest.test_investigation.push(investigationData);
+      } else {
+        acc.push({
+          lab_test_id,
+          test_investigation: [investigationData]
+        });
+      }
+  
+      return acc;
+    }, []);
+  
+    return groupedData;
+  };  
+
   const handlePackage = (data) => {
     var newArr = [];
+    let lab_investigation;
     singlePackageServices?.map((i) => {
+      if(i.lab_investigation?.length) {
+        lab_investigation = transformData(i.lab_investigation);      
+      }
       newArr.push({
         id: i?.id,
         discount: i?.discount,
+        price: i?.price,
         discount_amount: i?.discount_amount,
         price: parseFloat(i?.price) || 0,
         net_amount: getFixedAmount(i?.net_amount || 0),
         quantity: i?.quantity,
         discount_type: i?.discount_type || '%',
+        lab_investigation: lab_investigation,
       });
     });
     data.classification_id = data?.classification_id?.id;
@@ -131,6 +256,8 @@ const PackageDetails = ({ handleChange }) => {
       type: 'package',
       data,
     };
+
+    console.log(body,"body");
 
     if (singlePackageServices?.length !== 0) {
       if (id) {
@@ -171,7 +298,7 @@ const PackageDetails = ({ handleChange }) => {
     );
     // navigate(`/services/packages/update/${id}`, { replace: true });
     // handleChange('', 2);
-  };
+  };   
 
   return (
     <>

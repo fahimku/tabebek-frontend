@@ -10,17 +10,46 @@ import AddBoxIcon from '@mui/icons-material/AddBox';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { handlePackageSingleServices } from '../../config/PackagesSlice';
 import { fNumber } from 'src/utils/formatNumber';
+import { labInvestigationServicesListBranch } from '../../../services/config/ServicesApi';
 
 const ServicesInPackageSideModal = ({ tableData, open, close }) => {
   const dispatch = useDispatch();
 
   const handleAdd = (row) => {
-    dispatch(
-      handlePackageSingleServices({
-        check: 'add',
-        item: row,
-      })
-    );
+    if(row.service_type === "Laboratory") {
+      dispatch(labInvestigationServicesListBranch(row?.id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {                     
+            const flattenedData = data?.data?.reduce((acc, labTest) => {
+              const investigations = labTest.test_investigation.map(investigation => ({
+                ...investigation,
+                lab_test_title: labTest.title,
+                lab_test_id: labTest.lab_test_id,
+              }));
+              return [...acc, ...investigations];
+            }, []);            
+            const newRow = {
+              ...row,
+              lab_investigation: flattenedData,
+            };
+            dispatch(
+              handlePackageSingleServices({
+                check: 'add',
+                item: newRow,
+              })
+            );
+          }
+        });
+    }
+    else {
+      dispatch(
+        handlePackageSingleServices({
+          check: 'add',
+          item: row,
+        })
+      );
+    }
   };
 
   const tableColums = [
@@ -35,8 +64,15 @@ const ServicesInPackageSideModal = ({ tableData, open, close }) => {
       name: 'Desc.',
       sortable: false,
       fixed: true,
-      width: '50%',
+      width: '40%',
       selector: (row) => row?.english_description,
+    },
+    {
+      name: 'Service Type',
+      sortable: false,
+      fixed: true,
+      width: '15%',
+      selector: (row) => row?.service_type,
     },
     {
       name: 'Price',

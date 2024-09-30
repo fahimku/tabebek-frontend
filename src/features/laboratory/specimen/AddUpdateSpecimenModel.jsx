@@ -60,7 +60,7 @@ const AddUpdateSpecimenModel = ({ open, setOpen, setUpdateData, updateData, fetc
         setOpen(false);
         setUpdateData(null);
       }}
-      title={`${updateData ? 'update' : 'Add'} Specimen`}
+      title={`${updateData ? 'update' : 'Add'} Specimen Type`}
       size="sm"
     >
       <Grid

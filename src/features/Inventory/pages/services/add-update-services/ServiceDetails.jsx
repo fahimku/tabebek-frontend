@@ -191,15 +191,16 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
 
   useEffect(() => {
     if(singleServiceInvestigation.length) {
-      // const totalPrice = singleServiceInvestigation?.reduce((sum, item) => sum + item.price, 0);
+      const totalPrice = singleServiceInvestigation?.reduce((sum, item) => sum + Number(item.price), 0);
       const totalDiscount = singleServiceInvestigation?.reduce((sum, item) => sum + Number(item.discount), 0);
       const totalMaxDiscount = singleServiceInvestigation?.reduce((sum, item) => sum + Number(item.discount_amount), 0);
       const totalMaxDiscountAmount = singleServiceInvestigation?.reduce((sum, item) => sum + Number(item.max_discount_amount), 0);
       // setValue('price', totalPrice);
-      setValue('price', totalNetAmount);
+      setValue('price', totalPrice);
       setValue('max_discount', totalMaxDiscount);
       setValue('max_discount_amount', totalMaxDiscountAmount);
       setValue('discount', totalDiscount);
+      setValue('net_amount', totalNetAmount);
     }
     else {
       // setValue('price', undefined);
@@ -395,8 +396,6 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
       },
     };
 
-    console.log(body,"body");
-    
     if (id) {
       dispatch(UpdateServices(body))
         .unwrap()
@@ -594,7 +593,8 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
               isRequired={true}
               readOnly={showInvestigation ? true : false}
               // disabled={showInvestigation ? true : false}
-              inputValue={getFixedAmount(totalNetAmount || 0)}
+              // inputValue={getFixedAmount(totalNetAmount || 0)}
+              inputValue={getFixedAmount(watch('price') || 0)}
               type="number"
               changehandler={(newValue) => {
                 if (Number(newValue) > 0) {
@@ -714,6 +714,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
               name="net_amount"
               label={t('Net Price')}
               type="number"
+              inputValue={Number(getFixedAmount(watch('net_amount')))}
               disabled={true}
               control={control}
               rules={{

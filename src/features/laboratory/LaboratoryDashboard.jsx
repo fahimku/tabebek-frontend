@@ -67,7 +67,7 @@ const LaboratoryDashboard = () => {
               hasPermission: services?.view,
             },
             {
-              title: 'Specimen',
+              title: 'Specimen Type',
               redirect: '/laboratory/specimen',
               hasPermission: services?.view,
             },
