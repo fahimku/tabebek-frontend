@@ -70,7 +70,7 @@ var firebaseConfig = {
 
 firebase.initializeApp(firebaseConfig);
 
-messaging.onBackgroundMessage(function (payload) {
+firebase.messaging.onBackgroundMessage(function (payload) {
   console.log('Received background message ', payload);
 
   // const notificationTitle = payload.data.title;
@@ -79,7 +79,7 @@ messaging.onBackgroundMessage(function (payload) {
   //   icon: './images/icons/Logo.png',
   //   vibrate: [200, 100, 200, 100, 200, 100, 200],
   //   tag: '',
-  //   data: {
+  //   data: { 
   //     url: 'https://web.dev/push-notifications-overview/',
   //   },
   // };
@@ -87,5 +87,5 @@ messaging.onBackgroundMessage(function (payload) {
   // return self.registration.showNotification(notificationTitle, notificationOptions);
 });
 
-// const app = initializeApp(firebaseConfig);
+const app = initializeApp(firebaseConfig);
 // const analytics = getAnalytics(app);

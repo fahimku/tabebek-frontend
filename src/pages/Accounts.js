@@ -1,9 +1,12 @@
+import Page from 'src/components/Page';
 import AccountsMain from 'src/features/accounts/AccountsMain';
 
 function Accounts() {
   return (
     <>
-      <AccountsMain />
+      <Page title="Tabebek | Accounts">
+        <AccountsMain />
+      </Page>
     </>
   );
 }

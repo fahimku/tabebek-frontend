@@ -130,8 +130,8 @@ const CashServiceOrderSlice = createSlice({
               actual_quantity: si?.quantity,
               appt_qty: 0,
               discount_type: si?.discount_type || '%',
-              max_discount: si?.discount,
-              max_discount_amount: si?.discount_amount,
+              // max_discount: si?.discount,
+              // max_discount_amount: si?.discount_amount,
             });
           });
           arr.push({
@@ -504,8 +504,17 @@ const CashServiceOrderSlice = createSlice({
     ['cashso/GetApprovedServiceOrderView/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singleServiceOrderObj = data?.data;
-        const { availed_sess, availed_amt, balance_amt, amtnew, pendingTotal, recPaid, isDiscInv } =
-          cashSingleFooterCalc(data?.data);
+        const {
+          availed_sess,
+          availed_amt,
+          balance_amt,
+          amtnew,
+          pendingTotal,
+          recPaid,
+          isDiscInv,
+          balance_sess,
+          creditNoteQty,
+        } = cashSingleFooterCalc(data?.data);
 
         state.cashPkgDetails = {
           availed_sess,
@@ -515,6 +524,8 @@ const CashServiceOrderSlice = createSlice({
           pendingTotal,
           recPaid,
           isDiscInv,
+          balance_sess,
+          creditNoteQty,
         };
       }
     },

@@ -20,7 +20,6 @@ import axios from 'axios';
 // import Demo from 'src/components/form/Demo/Demo';
 // import TestUse from 'src/fireBase/TestUse';
 import AnalyticsTasks from './components/dashboard-main/AnalyticsTasks';
-import Page from 'src/components/Page';
 import useSettings from 'src/hooks/useSettings';
 
 const DashboardMain = () => {
@@ -50,102 +49,100 @@ const DashboardMain = () => {
       {/* <Demo /> */}
       {/* <TestUse /> */}
       {/* <AdapterJalali /> */}
-      <Page title="Tabebek | Dashboard">
-        {/* <Container maxWidth={themeStretch ? false : 'xl'}> */}
-          <Box sx={boxWrapper}>
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                flexWrap: 'wrap',
-                paddingBottom: '1rem',
-                fontWeight: '600',
-                '.text1': {
-                  color: '#000',
-                },
-                '.text2': {
-                  margin: '0 5px',
-                  fontWeight: 'bold',
-                  color: (t) => t?.palette.secondary.main,
-                },
-              }}
-            >
-              <Typography variant="h6" className="text1">
-                Hi,{' '}
-              </Typography>
-              <Typography component="h6" className="text2">
-                {' '}
-                {userData?.name}{' '}
-              </Typography>
-              <Typography variant="h6" className="text1">
-                {' '}
-                Welcome back
-              </Typography>
-            </Box>
-            {loading ? (
-              <Grid container spacing={2}>
-                {[1, 2, 3, 4]?.map((item) => (
-                  <Grid item xs={12} sm={6} md={3} key={item}>
-                    <Skeleton
-                      variant="rectangular"
-                      height={250}
-                      sx={{
-                        borderRadius: '1rem',
-                      }}
-                    />
-                  </Grid>
-                ))}
+      {/* <Container maxWidth={themeStretch ? false : 'xl'}> */}
+      <Box sx={boxWrapper}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            paddingBottom: '1rem',
+            fontWeight: '600',
+            '.text1': {
+              color: '#000',
+            },
+            '.text2': {
+              margin: '0 5px',
+              fontWeight: 'bold',
+              color: (t) => t?.palette.secondary.main,
+            },
+          }}
+        >
+          <Typography variant="h6" className="text1">
+            Hi,{' '}
+          </Typography>
+          <Typography component="h6" className="text2">
+            {' '}
+            {userData?.name}{' '}
+          </Typography>
+          <Typography variant="h6" className="text1">
+            {' '}
+            Welcome back
+          </Typography>
+        </Box>
+        {loading ? (
+          <Grid container spacing={2}>
+            {[1, 2, 3, 4]?.map((item) => (
+              <Grid item xs={12} sm={6} md={3} key={item}>
+                <Skeleton
+                  variant="rectangular"
+                  height={250}
+                  sx={{
+                    borderRadius: '1rem',
+                  }}
+                />
               </Grid>
-            ) : (
-              <Grid container spacing={3}>
-                <Grid item xs={12} sm={6} md={3}>
-                  <AnalyticsWeeklySales dataObj={dashboardOverviewList?.appointment_summary} />
-                </Grid>
-                <Grid item xs={12} sm={6} md={3}>
-                  <AnalyticsNewUsers dataObj={dashboardOverviewList?.patient_category_summary} />
-                </Grid>
-                <Grid item xs={12} sm={6} md={3}>
-                  <AnalyticsItemOrders dataObj={dashboardOverviewList?.doctor_summary} />
-                </Grid>
-                <Grid item xs={12} sm={6} md={3}>
-                  <AnalyticsBugReports dataObj={dashboardOverviewList?.speciality_summary} />
-                </Grid>
+            ))}
+          </Grid>
+        ) : (
+          <Grid container spacing={3}>
+            <Grid item xs={12} sm={6} md={3}>
+              <AnalyticsWeeklySales dataObj={dashboardOverviewList?.appointment_summary} />
+            </Grid>
+            <Grid item xs={12} sm={6} md={3}>
+              <AnalyticsNewUsers dataObj={dashboardOverviewList?.patient_category_summary} />
+            </Grid>
+            <Grid item xs={12} sm={6} md={3}>
+              <AnalyticsItemOrders dataObj={dashboardOverviewList?.doctor_summary} />
+            </Grid>
+            <Grid item xs={12} sm={6} md={3}>
+              <AnalyticsBugReports dataObj={dashboardOverviewList?.speciality_summary} />
+            </Grid>
 
-                <Grid item xs={12} md={6} lg={8}>
-                  <AnalyticsWebsiteVisits />
-                </Grid>
+            <Grid item xs={12} md={6} lg={8}>
+              <AnalyticsWebsiteVisits />
+            </Grid>
 
-                <Grid item xs={12} md={6} lg={4}>
-                  <AnalyticsCurrentVisits />
-                </Grid>
+            <Grid item xs={12} md={6} lg={4}>
+              <AnalyticsCurrentVisits />
+            </Grid>
 
-                <Grid item xs={12} md={6} lg={8}>
-                  <AnalyticsConversionRates />
-                </Grid>
-                <Grid item xs={12} md={6} lg={4}>
-                  <AnalyticsCurrentSubject />
-                </Grid>
+            <Grid item xs={12} md={6} lg={8}>
+              <AnalyticsConversionRates />
+            </Grid>
+            <Grid item xs={12} md={6} lg={4}>
+              <AnalyticsCurrentSubject />
+            </Grid>
 
-                <Grid item xs={12} md={6} lg={8}>
-                  <AnalyticsNewsUpdate />
-                </Grid>
+            <Grid item xs={12} md={6} lg={8}>
+              <AnalyticsNewsUpdate />
+            </Grid>
 
-                <Grid item xs={12} md={6} lg={4}>
-                  <AnalyticsOrderTimeline />
-                </Grid>
+            <Grid item xs={12} md={6} lg={4}>
+              <AnalyticsOrderTimeline />
+            </Grid>
 
-                <Grid item xs={12} md={6} lg={4}>
-                  <AnalyticsTrafficBySite />
-                </Grid>
+            <Grid item xs={12} md={6} lg={4}>
+              <AnalyticsTrafficBySite />
+            </Grid>
 
-                {/* <Grid item xs={12} md={6} lg={8}>
+            {/* <Grid item xs={12} md={6} lg={8}>
           <AnalyticsTasks />
         </Grid> */}
-              </Grid>
-            )}
-          </Box>
-        {/* </Container> */}
-      </Page>
+          </Grid>
+        )}
+      </Box>
+      {/* </Container> */}
     </>
   );
 };

@@ -113,6 +113,7 @@ const PackageDetails = ({ handleChange }) => {
         id: i?.id,
         discount: i?.discount,
         discount_amount: i?.discount_amount,
+        price: parseFloat(i?.price) || 0,
         net_amount: getFixedAmount(i?.net_amount || 0),
         quantity: i?.quantity,
         discount_type: i?.discount_type || '%',

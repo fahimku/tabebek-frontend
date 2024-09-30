@@ -9,9 +9,9 @@ export default function Tabs(theme) {
           fontWeight: theme.typography.fontWeightMedium,
           borderTopLeftRadius: theme.shape.borderRadius,
           borderTopRightRadius: theme.shape.borderRadius,
-          '&.Mui-selected': {
-            color: theme.palette.text.primary
-          },
+          // '&.Mui-selected': {
+          //   color: theme.palette.text.primary
+          // },
           '&:not(:last-of-type)': {
             marginRight: theme.spacing(5)
           },

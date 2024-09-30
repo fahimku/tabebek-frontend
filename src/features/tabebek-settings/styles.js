@@ -7,14 +7,14 @@ export const ListSimpleStyle = styled(ListItemButton)(({ theme, selected }) => (
   paddingTop: '8px',
   paddingBottom: '8px',
   borderRadius: '5px',
-  backgroundColor: selected ? `#0e90a90a !important` : '#fff',
+  backgroundColor: selected ? `${theme.palette.primary.lighter} !important` : theme.palette.common.white,
   color: selected ? `${theme.palette.primary.main} !important` : '',
   borderLeft: selected
     ? `2px solid ${theme.palette.primary.main} !important`
     : `2px solid ${theme.palette.common.white} !important`,
   '&:hover': {
     borderLeft: `2px solid ${theme.palette.primary.main} !important`,
-    backgroundColor: '#0e90a90a',
+    backgroundColor: `${theme.palette.primary.lighter} !important`,
   },
   '.MuiListItemIcon-root': {
     minWidth: '35px',
@@ -29,12 +29,12 @@ export const ListSideBarStyle = styled(ListItemButton)(({ theme, selected }) => 
   paddingRight: '4px',
   paddingTop: '8px',
   paddingBottom: '8px',
-  backgroundColor: selected ? `#0e90a90a !important` : '#fff',
+  backgroundColor: selected ? `${theme.palette.primary.lighter} !important` : theme.palette.common.white,
   color: selected ? `${theme.palette.primary.main} !important` : '',
   borderLeft: selected && `2px solid ${theme.palette.primary.main} !important`,
   '&:hover': {
     borderLeft: `2px solid ${theme.palette.primary.main} !important`,
-    backgroundColor: '#0e90a90a',
+    backgroundColor: `${theme.palette.primary.lighter} !important`,
   },
   '.MuiListItemIcon-root': {
     minWidth: '35px',

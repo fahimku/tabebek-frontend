@@ -465,8 +465,10 @@ export default CashSOSingleDetail;
 
 export const cashSingleFooterCalc = (singleObj) => {
   var availed_amt = 0;
+  var balance_sess = 0;
   var balance_amt = 0;
   var availed_sess = 0;
+  var creditNoteQty = 0;
   var discInvArr = [];
   var amtnew = '';
   var inv_availed_amt = 0;
@@ -482,9 +484,11 @@ export const cashSingleFooterCalc = (singleObj) => {
 
   singleObj?.bill_services?.map((item) => {
     if (item?.type === 'Service') {
+      creditNoteQty += Number(item?.credit_note_qty || 0);
       var singlePrice = parseFloat(item?.net_amount) / parseFloat(item?.quantity);
       // availed amount=> based on appointment invoice qty
-      const singleAvailAmt = Number(item?.consume_quantity || 0) - Number(item?.credit_note_qty || 0);
+      // const singleAvailAmt = Number(item?.consume_quantity || 0) - Number(item?.credit_note_qty || 0); changed when issue came in bela -12 availed qty
+      const singleAvailAmt = Number(item?.consume_quantity || 0);
       availed_sess += singleAvailAmt;
       availed_amt += singleAvailAmt * singlePrice;
       // for patient balance => based on invoice (no link with appointment koi laan dan ni)
@@ -495,9 +499,11 @@ export const cashSingleFooterCalc = (singleObj) => {
     } else {
       item?.services?.length > 0 &&
         item?.services?.map((innerItem) => {
+          creditNoteQty += Number(innerItem?.credit_note_qty || 0);
           var singlePrice = parseFloat(innerItem?.net_amount) / parseFloat(innerItem?.quantity);
           // availed amount=> based on appointment invoice qty
-          const singleAvailAmt = Number(innerItem?.consume_quantity || 0) - Number(innerItem?.credit_note_qty || 0);
+          // const singleAvailAmt = Number(innerItem?.consume_quantity || 0) - Number(innerItem?.credit_note_qty || 0);changed when issue came in bela -12 availed qty
+          const singleAvailAmt = Number(innerItem?.consume_quantity || 0);
           availed_sess += singleAvailAmt;
           availed_amt += singleAvailAmt * singlePrice || 0;
           // for patient balance => based on invoice (no link with appointment koi laan dan ni)
@@ -508,6 +514,8 @@ export const cashSingleFooterCalc = (singleObj) => {
     }
   });
   balance_amt = parseFloat(singleObj?.grand_total) - availed_amt;
+  var isDiscInv = discInvArr?.length > 0;
+  var bValue = singleObj?.quantity - parseFloat(availed_sess) || 0;
   // console.log({
   //   balance_amt,
   //   availed_amt,
@@ -523,6 +531,19 @@ export const cashSingleFooterCalc = (singleObj) => {
     var pAmt = parseFloat(inv_availed_amt) - recPaid;
     amtnew = pAmt > 0 ? `${pAmt}` : '-';
   }
-  var isDiscInv = discInvArr?.length > 0;
-  return { availed_sess, availed_amt, balance_amt, amtnew, pendingTotal, recPaid, isDiscInv };
+  console.log(creditNoteQty);
+
+  if (bValue > creditNoteQty) balance_sess = bValue - creditNoteQty;
+  else balance_sess = creditNoteQty - bValue;
+  return {
+    availed_sess,
+    availed_amt,
+    balance_amt,
+    amtnew,
+    pendingTotal,
+    recPaid,
+    isDiscInv,
+    balance_sess,
+    creditNoteQty,
+  };
 };

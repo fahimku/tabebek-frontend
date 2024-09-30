@@ -1,9 +1,12 @@
+import Page from 'src/components/Page';
 import BuyingDashboard from 'src/features/purchases/BuyingDashboard';
 
 function Buying() {
   return (
     <>
-      <BuyingDashboard />
+      <Page title="Tabebek | Buying">
+        <BuyingDashboard />
+      </Page>
     </>
   );
 }

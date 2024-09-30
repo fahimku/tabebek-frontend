@@ -27,6 +27,10 @@ const mainJsonArr = [
         name: 'Appointment Settings',
         to: '/tabebek-settings/appointments#confirmation',
       },
+      {
+        name: 'Portal Notifications',
+        to: '/tabebek-settings/notifications#appointments',
+      },
     ],
   },
   {
