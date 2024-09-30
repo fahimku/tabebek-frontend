@@ -41,6 +41,7 @@ const PatientAptSlice = createSlice({
     businessUnitList: [],
     practitionerList: [],
     practitionerSpList: [],
+    practitionerRosterInfo: null,
     appointmentList: [],
     patientAptFilters: {
       start_date: '',
@@ -52,6 +53,9 @@ const PatientAptSlice = createSlice({
     },
     openAptModel: false,
     singleAptModelData: null,
+    aptTypeList: [],
+    aptStatusList: [],
+    aptServiceTypeList: [],
     // end here
   },
   reducers: {
@@ -335,6 +339,7 @@ const PatientAptSlice = createSlice({
     ['PatientApt/GetPractitionerSpecialty/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.practitionerSpList = data?.data;
+        state.practitionerRosterInfo = data?.roster_info;
       }
     },
     ['PatientApt/GetAllAppointments/fulfilled']: (state, { payload: { data, status } }) => {
@@ -352,16 +357,27 @@ const PatientAptSlice = createSlice({
         toast.success(data?.message);
       }
     },
-    ['PatientApt/ExportAppointment/fulfilled']: (state, { payload: { data, status } }) => {
-      if (status === 200) {
-        toast.success(data?.message);
+
+    ['PatientApt/GetAptTypes/fulfilled']: (state, { payload: { data, status } }) => {
+      if (data.success) {
+        state.aptTypeList = data?.data;
       }
     },
-    // ['PatientApt/PrintSingleAppointment/fulfilled']: (state, { payload: { data, status } }) => {
-    //   if (status === 200) {
-    //     toast.success(data?.message);
-    //   }
-    // },
+    ['PatientApt/GetPatientAptStatus/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.aptStatusList = data?.data || [];
+      }
+    },
+    ['PatientApt/GetAptServiceType/fulfilled']: (state, { payload: { data, status } }) => {
+      if (data.success) {
+        state.aptServiceTypeList = data?.data;
+      }
+    },
+    ['PatientApt/ViewAppointment/fulfilled']: (state, { payload: { data, status } }) => {
+      if (data.success) {
+        state.singleAptModelData = data?.data;
+      }
+    },
     ['PatientApt/GetBusinessUnitList/fulfilled']: (state, { payload: { data } }) => {
       if (data.success) {
         state.businessUnitList = data?.data;

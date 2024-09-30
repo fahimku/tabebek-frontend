@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
-import { currencyFormate, getDateFormate, getDiscountAmount, getGrossAmount, getToday } from 'src/constants/helper';
+import { getDiscountAmount, getGrossAmount, getToday } from 'src/constants/helper';
 import { pdfAbelFont, pdfTajawalMediumFont } from 'src/fonts/fonts';
 import { fNumber } from 'src/utils/formatNumber';
 import { useEffect, useState } from 'react';
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   page: {
     paddingTop: 20,
     paddingBottom: 30,
-    paddingHorizontal: 10,
+    paddingHorizontal: 25,
     fontSize: 9,
     lineHeight: 1.6,
     fontFamily: 'Tajawal',
@@ -173,9 +173,10 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function MultipleApptPrint({ invoice, tableData, SingleAptClinicObj }) {
+export default function PatientMultiApptPrint({ invoice, tableData, SingleAptClinicObj }) {
+  const pInfo = invoice?.appointments?.length > 0 ? invoice?.appointments[0] : null;
   const [displayData, setDisplayData] = useState([]);
-  // console.log('invoice', invoice);
+  console.log('invoice ::::', invoice);
   const handleServiceNetAmt = (row, nQty, c_id) => {
     var taxCountryId = row?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
     var sGrossAmt = getGrossAmount(nQty, row?.price);
@@ -288,23 +289,55 @@ export default function MultipleApptPrint({ invoice, tableData, SingleAptClinicO
     <>
       <Document>
         <Page style={styles.page}>
-          <View style={styles.tableBorder}>
-            <View style={[styles.gridContainer, { marginBottom: 10 }]}>
-              <View style={{ alignItems: 'right', flexDirection: 'column' }}>
-                <Text style={[styles.headEng, { lineHeight: 1.2 }]}>{'Appointments' || '-'}</Text>
-                <View style={{ paddingTop: 2 }}>
-                  <Text style={[styles.titleEng1, { paddingTop: 5 }]}>
-                    {`${invoice?.business_unit_info?.name}` || '-'}
-                  </Text>
-                  <Text style={[styles.titleEng1, { paddingTop: 4 }]}>
-                    {`${invoice?.business_unit_info?.address}` || '-'}
-                  </Text>
-                </View>
+          <View style={[styles.gridContainer, styles.mb40]}>
+            <View style={{ alignItems: 'right', flexDirection: 'column' }}>
+              <Text style={[styles.headEng, { lineHeight: 1.2 }]}>Appointments</Text>
+              <Text style={styles.headArabic}>مواعيد</Text>
+            </View>
+            <Image source={invoice?.business_unit_info?.image} style={{ height: 70 }} alt="sdfsdg" />
+          </View>
+
+          <View style={[styles.gridContainer, { marginTop: -45 }]}>
+            <View style={styles.col3}>
+              <Text style={[styles.titleEng, { marginTop: -5 }]}>Patient Details:</Text>
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>
+                  Name / <Text style={styles.titleArabic1}>اسم </Text>
+                </Text>
+                <Text
+                  style={styles.titleArabic1}
+                >{`${pInfo?.patient_information?.first_name || ''} ${pInfo?.patient_information?.middle_name || ''} ${
+                  pInfo?.patient_information?.family_name || ''
+                }`}</Text>
               </View>
 
-              <View>
-                <Image source={invoice?.business_unit_info?.image} style={{ height: 70 }} alt="sdfsdg" />
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>
+                  MRN / <Text style={styles.titleArabic1}>رقم الملف </Text>
+                </Text>
+                <Text style={styles.titleArabic1}>{`${pInfo?.patient_information?.patient_mrn || '-'}`}</Text>
               </View>
+
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>
+                  Nationality / <Text style={styles.titleArabic1}>الجنسية</Text>
+                </Text>
+                <Text style={styles.titleArabic1}>{`${pInfo?.patient_information?.cpountry_name || '-'}`}</Text>
+              </View>
+
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>
+                  Identification No / <Text style={styles.titleArabic1}>رقم الهوية / الاقامة</Text>
+                </Text>
+                <Text style={styles.titleArabic1}>{`${pInfo?.patient_information?.iqama_id_no || '-'}`}</Text>
+              </View>
+            </View>
+            <View style={[{ marginTop: 20 }]}>
+              <Text style={styles.titleEng}>{invoice?.business_unit_info?.name}</Text>
+              <Text style={styles.titleArabic1}>{`${invoice?.business_unit_info?.address}` || '-'}</Text>
+              <Text style={styles.titleEng1}>Vat Registration No.</Text>
+              <Text style={styles.titleArabic1}>رقم تسجيل ضريبة القيمة المضافة</Text>
+              <Text style={styles.titleArabic1}>{`${invoice?.business_unit_info?.tax_number}` || '-'}</Text>
             </View>
           </View>
 
@@ -315,7 +348,7 @@ export default function MultipleApptPrint({ invoice, tableData, SingleAptClinicO
                 <Text style={styles.titleArabic1}> التاريخ</Text>
               </View>
               <View style={[styles.tableCell_2, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Appt. ID</Text>
+                <Text style={styles.subtitle2}>Appt. Id</Text>
                 <Text style={styles.titleArabic1}>معرف الموعد</Text>
               </View>
               <View style={[styles.tableCell_2, styles.tableBorder]}>
@@ -365,12 +398,12 @@ export default function MultipleApptPrint({ invoice, tableData, SingleAptClinicO
                     <Text style={styles.titleArabic1}>{item?.appointment_id}</Text>
                   </View>
                   <View style={[styles.tableCell_2, styles.tableBorder]}>
-                    <Text style={styles.titleArabic1}>{item?.service_type_information?.name || ''}</Text>
+                    <Text style={styles.titleArabic1}>{item?.service_type || ''}</Text>
                   </View>
                   <View style={[styles.tableCell_2, styles.tableBorder]}>
-                    <Text style={styles.titleArabic1}>
-                      {`${item?.patient_information.patient_mrn || ''} - ${item?.patient_information.first_name || ''} ${item?.patient_information.middle_name || ''} ${item?.patient_information.family_name || ''} `}
-                    </Text>
+                    <Text
+                      style={styles.titleArabic1}
+                    >{`${item?.patient_information.patient_mrn + '-' || '-'} ${item?.patient_information.first_name || '-'} ${item?.patient_information.middle_name || '-'} ${item?.patient_information.family_name || '-'} `}</Text>
                   </View>
                   <View style={[styles.tableCell_2, styles.tableBorder]}>
                     <Text style={styles.titleArabic1}>{item?.patient_information.phone || ''}</Text>
@@ -389,7 +422,7 @@ export default function MultipleApptPrint({ invoice, tableData, SingleAptClinicO
                     </Text>
                   </View>
                   <View style={[styles.tableCell_2, styles.tableBorder]}>
-                    <Text style={styles.titleArabic1}>{item?.appt_status_information?.name || ''}</Text>
+                    <Text style={styles.titleArabic1}>{item?.appointment_status || ''}</Text>
                   </View>
                 </View>
               </View>
@@ -410,7 +443,7 @@ export default function MultipleApptPrint({ invoice, tableData, SingleAptClinicO
   );
 }
 
-MultipleApptPrint.propTypes = {
+PatientMultiApptPrint.propTypes = {
   invoice: PropTypes.object.isRequired,
 };
 

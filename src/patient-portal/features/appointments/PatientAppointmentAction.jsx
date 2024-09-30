@@ -9,10 +9,11 @@ import {
   setApptModal,
 } from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
 import { useDispatch } from 'react-redux';
-import { PrintSingleAppointment } from './config/PatientAptApi';
+import { PrintSingleAppointment, ViewAppointment } from './config/PatientAptApi';
 import PrintComponent from 'src/components/ui/PrintComponent';
-import PrintApt from './print-appt';
+import PatientPrintApt from './print-apt';
 import { t } from 'i18next';
+import { handleOpenAptModel } from './config/PatientAptSlice';
 
 const PatientAppointmentAction = ({ row }) => {
   const dispatch = useDispatch();
@@ -24,14 +25,9 @@ const PatientAppointmentAction = ({ row }) => {
   const handlePatientApptEdit = () => {
     console.log('row', row);
     setMenu(null);
-    dispatch(setApptModal(true));
-    dispatch(handleAptFrom('apptList'));
-    dispatch(
-      handleCalSlot({
-        check: 'event',
-        sObj: row,
-      })
-    );
+    dispatch(handleOpenAptModel(true));
+
+    dispatch(ViewAppointment(row.id));
     // we can also do this with redux and can open new tab below one
     // navigate('/appointment', {
     //   state: {
@@ -56,7 +52,7 @@ const PatientAppointmentAction = ({ row }) => {
         }
       });
   };
-  console.log('invoiceData', invoiceData);
+
   return (
     <>
       <Box
@@ -87,7 +83,7 @@ const PatientAppointmentAction = ({ row }) => {
           text={t('print')}
           onPrintOpen={() => setInvoiceData(null)}
           child={
-            <PrintApt
+            <PatientPrintApt
               invoice={invoiceData}
               printedName={`${patientData?.first_name || ''} ${patientData?.middle_name || ''} ${patientData?.family_name || ''}`}
             />
