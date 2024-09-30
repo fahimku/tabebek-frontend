@@ -23,6 +23,7 @@ import { currentTime } from 'src/constants/helper';
 import InsuranceSOSingleDetail from '../insurance-so-single-detail';
 import InsuranceSOMultiDetail from '../insurance-so-multi-detail';
 import ServiceOrderActivityLogs from '../../components/ServiceOrderActivityLogs';
+import { toast } from 'react-toastify';
 
 const InsuranceSODetails = () => {
   const dispatch = useDispatch();
@@ -303,6 +304,7 @@ const InsuranceSODetails = () => {
           <InsuranceSOSingleDetail
             control={control}
             watch={watch}
+            setValue={setValue}
             handleInsSODraft={handleInsSODraft}
             handleInsSOView={handleInsSOView}
           />
@@ -310,6 +312,7 @@ const InsuranceSODetails = () => {
           <InsuranceSOSingleDetail
             control={control}
             watch={watch}
+            setValue={setValue}
             handleInsSODraft={handleInsSODraft}
             handleInsSOView={handleInsSOView}
           />

@@ -476,7 +476,8 @@ const AddUpdateApptSlice = createSlice({
           }
         });
         state.selectedBulkServices = lsArr;
-        state.singlebillApptUsedList = state.singlebillApptUsedList.concat(usArr);
+        state.singlebillApptUsedList = usArr;
+        // state.singlebillApptUsedList = state.singlebillApptUsedList.concat(usArr);
         state.deletedBulkItems = deleteArr;
       } else if (payload?.check === 'empty') {
         state.selectedBulkServices = [];
@@ -793,7 +794,8 @@ const AddUpdateApptSlice = createSlice({
           }
         });
         state.singlebillApptLockList = lsArr;
-        state.singlebillApptUsedList = state.singlebillApptUsedList.concat(usArr);
+        state.singlebillApptUsedList = usArr;
+        // state.singlebillApptUsedList = state.singlebillApptUsedList.concat(usArr);
         if (data?.data?.draft_services?.length > 0) {
           data?.data?.draft_services?.map((item) => {
             newArr.push({
@@ -997,7 +999,8 @@ const AddUpdateApptSlice = createSlice({
         });
         // state.singlebillApptLockList = lsArr;
         state.selectedBulkServices = lsArr;
-        state.singlebillApptUsedList = state.singlebillApptUsedList.concat(usArr);
+        state.singlebillApptUsedList = usArr;
+        // state.singlebillApptUsedList = state.singlebillApptUsedList.concat(usArr);
       }
     },
   },

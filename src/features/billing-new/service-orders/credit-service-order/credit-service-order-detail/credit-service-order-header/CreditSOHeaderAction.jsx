@@ -110,12 +110,9 @@ const CreditSOHeaderAction = () => {
   const isDraftPrint = isStatus === 'Draft' && draft_service_order_print?.view && !state?.isAmendSO;
   const isApprovePrint =
     isStatus !== 'Amend' && approve_service_order_print?.view && isStatus !== 'Draft' && !state?.isAmendSO;
-  const isHoldClose =
-    isStatus !== 'Completed' &&
-    isStatus !== 'Cancelled' &&
-    isStatus !== 'Draft' &&
-    isStatus !== 'Amend' &&
-    !state?.isAmendSO;
+  const isHoldClose = isStatus !== 'Cancelled' && isStatus !== 'Draft' && isStatus !== 'Amend' && !state?.isAmendSO;
+
+  // isStatus !== 'Completed' &&
 
   const isCancelSO =
     (isStatus === 'To Bill' ||
@@ -126,7 +123,7 @@ const CreditSOHeaderAction = () => {
   const isAmendSO = isStatus === 'Cancelled' && !amendTo?.id && !state?.isAmendSO;
 
   return (
-    <Box display="flex" alignItems="center" >
+    <Box display="flex" alignItems="center">
       {isDraftPrint && (
         <>
           <Stack direction="row" justifyContent="center" spacing={1.5}>

@@ -20,7 +20,7 @@ import InsuranceSOFooterCalc from '../insurance-service-order-detail/InsuranceSO
 import InsuranceSOPractitioners from '../insurance-service-order-detail/InsuranceSOPractitioners';
 import { LoadingButton } from '@mui/lab';
 
-const InsuranceSOSingleDetail = ({ control, watch, handleInsSODraft, handleInsSOView }) => {
+const InsuranceSOSingleDetail = ({ control, watch, setValue, handleInsSODraft, handleInsSOView }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
@@ -37,7 +37,6 @@ const InsuranceSOSingleDetail = ({ control, watch, handleInsSODraft, handleInsSO
   const logedInBUObj = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0];
   var isDoc = insStaffList?.find((i) => i?.staff_id?.id);
   var isSaveDisable = !isDoc || !soPatient?.patient_id?.id || insSelectedItems?.length === 0;
-  console.log({ insSelectedItems });
 
   const [show, setShow] = useState(false);
 
@@ -77,7 +76,7 @@ const InsuranceSOSingleDetail = ({ control, watch, handleInsSODraft, handleInsSO
         type: i?.type,
         approval: i?.approval_status || '',
         allow_bulk: i?.inventory_setting_information?.allow_bulk || false,
-        ins_credit_vat_exempt: i?.vat_exemption,
+        ins_credit_vat_exempt: i?.ins_credit_vat_exempt || 0,
         staff_id: staffIDs || '',
         bill_type: i?.bill_type || 'Insurance',
       };
@@ -127,8 +126,8 @@ const InsuranceSOSingleDetail = ({ control, watch, handleInsSODraft, handleInsSO
             service_type: sI?.service_type,
             appt_qty: sI?.appt_qty || 0,
             discount_type: sI?.discount_type || '%',
-            ins_credit_vat_exempt: i?.ins_credit_vat_exempt,
-            staff_id: i?.staff_id,
+            ins_credit_vat_exempt: i?.ins_credit_vat_exempt || 0,
+            staff_id: staffIDs || '',
             bill_type: i?.bill_type,
           };
 
@@ -222,7 +221,7 @@ const InsuranceSOSingleDetail = ({ control, watch, handleInsSODraft, handleInsSO
         paid_total: 0,
         so_section: staffArr?.length > 1 ? 'Group' : 'Single',
         cash_customer_id: '',
-        ins_credit_customer_id: '',
+        ins_credit_customer_id: selectedPatientInsurance?.customer_id,
         so_information: {
           net_before_vat: insSOFooterObj?.net_before_vat,
           tax: insSOFooterObj?.tax,
@@ -324,6 +323,7 @@ const InsuranceSOSingleDetail = ({ control, watch, handleInsSODraft, handleInsSO
         <InsuranceSOCustomerDetail
           control={control}
           watch={watch}
+          setValue={setValue}
           amendTo={insSOObj?.ahmed_to_information}
           amendFrom={insSOObj?.ahmed_from_information}
         />
@@ -336,7 +336,7 @@ const InsuranceSOSingleDetail = ({ control, watch, handleInsSODraft, handleInsSO
           <HeadTitle>{t('Items')}</HeadTitle>
         </TitleWrapper>
       </Grid>
-      <Grid item xs={12} md={3}>
+      {/* <Grid item xs={12} md={3}>
         <MuiTextField
           name="warehouses_id"
           label={t('Warehouse')}
@@ -349,7 +349,7 @@ const InsuranceSOSingleDetail = ({ control, watch, handleInsSODraft, handleInsSO
             required: false,
           }}
         />
-      </Grid>
+      </Grid> */}
       <Grid item xs={12}>
         <InsuranceSOAssignedItemsTable tableData={insSelectedItems} />
       </Grid>

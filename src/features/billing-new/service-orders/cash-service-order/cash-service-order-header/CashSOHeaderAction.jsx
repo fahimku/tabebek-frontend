@@ -150,11 +150,11 @@ const CashSOHeaderAction = ({ setValue }) => {
     isStatus !== 'Amend' && approve_service_order_print?.view && isStatus !== 'Draft' && !state?.isAmendSO;
   const isHoldClose =
     isStatus !== 'Returned' &&
-    isStatus !== 'Completed' &&
     isStatus !== 'Cancelled' &&
     isStatus !== 'Draft' &&
     isStatus !== 'Amend' &&
     !state?.isAmendSO;
+  // isStatus !== 'Completed' &&
 
   const isCancelSO =
     (isStatus === 'To Bill' ||

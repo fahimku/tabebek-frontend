@@ -531,7 +531,6 @@ export const cashSingleFooterCalc = (singleObj) => {
     var pAmt = parseFloat(inv_availed_amt) - recPaid;
     amtnew = pAmt > 0 ? `${pAmt}` : '-';
   }
-  console.log(creditNoteQty);
 
   if (bValue > creditNoteQty) balance_sess = bValue - creditNoteQty;
   else balance_sess = creditNoteQty - bValue;
