@@ -1,24 +1,28 @@
+import React, { useState } from 'react';
+import { useSelector } from 'react-redux';
 import { Box, IconButton, MenuItem } from '@mui/material';
-import React from 'react';
-import { useState } from 'react';
 import DropDown from 'src/components/ui/DropDown';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import { useNavigate } from 'react-router-dom';
 import {
   handleAptFrom,
   handleCalSlot,
   setApptModal,
 } from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
 import { useDispatch } from 'react-redux';
+import { PrintSingleAppointment } from './config/PatientAptApi';
+import PrintComponent from 'src/components/ui/PrintComponent';
+import PrintApt from './print-appt';
+import { t } from 'i18next';
 
 const PatientAppointmentAction = ({ row }) => {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
+  const { patientData } = useSelector((s) => s.PatientAuthSlice);
 
   const [menu, setMenu] = useState(null);
+  const [invoiceData, setInvoiceData] = useState(null);
 
   const handlePatientApptEdit = () => {
-    console.log('row', row)
+    console.log('row', row);
     setMenu(null);
     dispatch(setApptModal(true));
     dispatch(handleAptFrom('apptList'));
@@ -37,8 +41,22 @@ const PatientAppointmentAction = ({ row }) => {
     // });
   };
 
-  const handleOpen = () => {};
-
+  const handleSinglePrint = () => {
+    setMenu(null);
+    dispatch(PrintSingleAppointment(row.id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          var newObj = data?.data;
+          const servicesArr = [...(newObj?.assign_services || [])];
+          setInvoiceData({
+            ...newObj,
+            services: servicesArr,
+          });
+        }
+      });
+  };
+  console.log('invoiceData', invoiceData);
   return (
     <>
       <Box
@@ -48,9 +66,6 @@ const PatientAppointmentAction = ({ row }) => {
           alignItems: 'center',
         }}
       >
-        {/* <InvoiceToolbar handleOpen={handleOpen}>
-          <TreatmentNoteInvoicePDF invoice={row} />
-        </InvoiceToolbar> */}
         <IconButton
           onClick={(event) => {
             setMenu(event.currentTarget);
@@ -63,9 +78,22 @@ const PatientAppointmentAction = ({ row }) => {
             {row?.clinic_note_status !== 'Finalize' && (
               <MenuItem onClick={() => handlePatientApptEdit()}>Edit</MenuItem>
             )}
+            <MenuItem onClick={() => handleSinglePrint()}>{t('print_appt')}</MenuItem>
           </DropDown>
         )}
       </Box>
+      {invoiceData && (
+        <PrintComponent
+          text={t('print')}
+          onPrintOpen={() => setInvoiceData(null)}
+          child={
+            <PrintApt
+              invoice={invoiceData}
+              printedName={`${patientData?.first_name || ''} ${patientData?.middle_name || ''} ${patientData?.family_name || ''}`}
+            />
+          }
+        />
+      )}
     </>
   );
 };

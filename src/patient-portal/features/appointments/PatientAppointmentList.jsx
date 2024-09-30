@@ -27,13 +27,14 @@ import { GetTreatmentNoteBUApi } from 'src/features/forms/pages/treatment-notes-
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import {
+  ExportAppointment,
   GetAllAppointments,
   GetBusinessUnitList,
   GetPatientBUApi,
   GetPractitionerSpecialty,
 } from './config/PatientAptApi';
 import { useNavigate, useParams } from 'react-router-dom';
-import { HeadTitle, TitleWrapper, Wrapper, insuranceStyle } from 'src/services/shared/sharedStyle';
+import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, insuranceStyle } from 'src/services/shared/sharedStyle';
 
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { handleSpSubSpStaff } from 'src/features/reports/config/ReportsSlice';
@@ -48,6 +49,8 @@ import { handleOpenAptModel, handlePatientAptFilters } from './config/PatientApt
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { GetHospitalList } from '../authentication/config/PatientAuthApi';
 import AddPatientUpdateApt from './add-update-apt';
+import DropDown from 'src/components/ui/DropDown';
+import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 
 const PatientAppointmentList = () => {
   const dispatch = useDispatch();
@@ -84,6 +87,7 @@ const PatientAppointmentList = () => {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
   const [isShow, setIsShow] = useState(true);
+  const [menu, setMenu] = useState(null);
 
   const body = {
     start_point: 0,
@@ -353,6 +357,67 @@ const PatientAppointmentList = () => {
     dispatch(handleAptFrom('apptList'));
   };
 
+  const downloadExcel = async () => {
+    dispatch(
+      ExportAppointment({
+        start_date: patientAptFilters?.start_date ? moment(patientAptFilters?.start_date).format('DD-MM-YYYY') : '',
+        end_date: patientAptFilters?.end_date ? moment(patientAptFilters?.end_date).format('DD-MM-YYYY') : '',
+        appointment_status: '', // for the time empty
+        patient_id: patientData?.id || '',
+        staff_id: patientAptFilters?.staff_id?.id || '',
+        business_unit_id: patientAptFilters?.business_unit_id?.id || '',
+      })
+    )
+      .unwrap()
+      .then(async ({ data }) => {
+        // Flatten the array
+
+        const flattenedArray =
+          data?.data &&
+          data?.data?.length > 0 &&
+          data?.data?.reduce((result, row) => {
+            result.push([
+              row?.receipt_status === 'Approved'
+                ? `REC - ${row?.receipt_number || ''}`
+                : `DRFT - ${row?.draft_number || ''}` || '-',
+              row?.create_date ? getDateFormate(new Date(row?.create_date)) : '',
+
+              `${row?.patient_mrn || '-'} - ${row?.first_name || ''} ${row?.middle_name || ''}  ${
+                row?.family_name || ''
+              }`,
+              row?.customer_information?.name,
+              fNumber(row?.advance_amount),
+              fNumber(row?.receipt_amount),
+              row?.payment_method_information?.map((i) => i?.mode)?.toString() || '-',
+              row?.payment_method_information?.map((i) => i?.payment_transaction_id)?.toString() || '-',
+              row?.type || '-',
+              row?.receipt_status || '',
+            ]);
+
+            return result;
+          }, []);
+
+        await handleDownloadXLSX(
+          [
+            [
+              'No',
+              'Date',
+              'Patient',
+              'Customer',
+              'Advanced Amt.',
+              'Receipt Amt.',
+              'Payment Method',
+              'Reference No.',
+              'Payment Type',
+              'Status',
+            ],
+            ...(flattenedArray || []),
+          ],
+          'Payments'
+        );
+      });
+  };
+
   return (
     <>
       <TitleWrapper>
@@ -396,6 +461,12 @@ const PatientAppointmentList = () => {
           >
             {t('new')}
           </Button>
+          <IconButton>
+            <MoreIcon onClick={(e) => setMenu(e.currentTarget)} />
+          </IconButton>
+          <DropDown ddlist={[]} ddWidth="8rem" control={menu} setcontrol={setMenu}>
+            <MenuItem onClick={() => downloadExcel()}>{t('export')}</MenuItem>
+          </DropDown>
         </Wrapper>
       </TitleWrapper>
       <PatientAppointmentTable

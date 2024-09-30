@@ -352,6 +352,16 @@ const PatientAptSlice = createSlice({
         toast.success(data?.message);
       }
     },
+    ['PatientApt/ExportAppointment/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    // ['PatientApt/PrintSingleAppointment/fulfilled']: (state, { payload: { data, status } }) => {
+    //   if (status === 200) {
+    //     toast.success(data?.message);
+    //   }
+    // },
     ['PatientApt/GetBusinessUnitList/fulfilled']: (state, { payload: { data } }) => {
       if (data.success) {
         state.businessUnitList = data?.data;
