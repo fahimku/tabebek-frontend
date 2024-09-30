@@ -10,7 +10,7 @@ import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import PatientTreatmentNoteAction from './PatientAppointmentAction';
+import PatientAppointmentAction from './PatientAppointmentAction';
 
 import { MultiApptStatus } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -108,7 +108,7 @@ const PatientAppointmentTable = ({
     },
     {
       name: 'Action',
-      cell: (row) => <PatientTreatmentNoteAction row={row} />,
+      cell: (row) => <PatientAppointmentAction row={row} />,
       allowOverflow: true,
     },
   ];

@@ -41,6 +41,7 @@ const PatientAptSlice = createSlice({
     businessUnitList: [],
     practitionerList: [],
     practitionerSpList: [],
+    practitionerRosterInfo: null,
     appointmentList: [],
     patientAptFilters: {
       start_date: '',
@@ -338,6 +339,7 @@ const PatientAptSlice = createSlice({
     ['PatientApt/GetPractitionerSpecialty/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.practitionerSpList = data?.data;
+        state.practitionerRosterInfo = data?.roster_info;
       }
     },
     ['PatientApt/GetAllAppointments/fulfilled']: (state, { payload: { data, status } }) => {
@@ -369,6 +371,11 @@ const PatientAptSlice = createSlice({
     ['PatientApt/GetAptServiceType/fulfilled']: (state, { payload: { data, status } }) => {
       if (data.success) {
         state.aptServiceTypeList = data?.data;
+      }
+    },
+    ['PatientApt/ViewAppointment/fulfilled']: (state, { payload: { data, status } }) => {
+      if (data.success) {
+        state.singleAptModelData = data?.data;
       }
     },
     ['PatientApt/GetBusinessUnitList/fulfilled']: (state, { payload: { data } }) => {
