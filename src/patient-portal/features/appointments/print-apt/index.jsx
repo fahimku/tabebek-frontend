@@ -170,8 +170,8 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function PrintApt({ invoice, printedName }) {
-  // console.log('invoice ->', invoice, );
+export default function PatientPrintApt({ invoice, printedName }) {
+  
 
   return (
     <>
@@ -427,7 +427,7 @@ export default function PrintApt({ invoice, printedName }) {
   );
 }
 
-PrintApt.propTypes = {
+PatientPrintApt.propTypes = {
   invoice: PropTypes.object.isRequired,
 };
 

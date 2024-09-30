@@ -37,6 +37,6 @@ const getSideImage = () => {
 };
 // export const baseUrl =
 //   process.env.NODE_ENV === "development" ? development : production;
-export const baseUrl = getSideImage()?.development;
+export const baseUrl = portal;
 
 export const patientPortalBaseUrl = 'https://portal.tabebek.com/public/webptPortal/';

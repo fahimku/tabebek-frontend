@@ -30,6 +30,7 @@ import {
   ExportAppointment,
   GetAllAppointments,
   GetBusinessUnitList,
+  GetPatientAptStatus,
   GetPatientBUApi,
   GetPractitionerSpecialty,
 } from './config/PatientAptApi';
@@ -51,14 +52,14 @@ import { GetHospitalList } from '../authentication/config/PatientAuthApi';
 import AddPatientUpdateApt from './add-update-apt';
 import DropDown from 'src/components/ui/DropDown';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
+import { fNumber } from 'src/utils/formatNumber';
 
 const PatientAppointmentList = () => {
   const dispatch = useDispatch();
-  // const { id } = useParams();
-  const id = 279334;
+  const [aptStatusList, setAptStatusList] = useState([]);
+
   const fetchData = useRef(false);
-  const apptNoRef = useRef();
-  const navigate = useNavigate();
+
   const { control, watch, setValue, reset } = useForm({
     defaultValues: {
       start_date: null,
@@ -98,17 +99,24 @@ const PatientAppointmentList = () => {
     dispatch(handlePatientAptFilters(args));
   };
 
-  const fetchList = () => {
+  const fetchList = (bsUnit, docData, spData) => {
     setLoading(true);
-    // let docIds = selectedStaff.map((a) => a.id);
 
     const obj = {
       start_date: patientAptFilters?.start_date ? moment(patientAptFilters?.start_date).format('DD-MM-YYYY') : '',
       end_date: patientAptFilters?.end_date ? moment(patientAptFilters?.end_date).format('DD-MM-YYYY') : '',
-      appointment_status: '', // for the time empty
+      appointment_status: patientAptFilters?.appointment_status?.id || '',
       patient_id: patientData?.id || '',
-      staff_id: patientAptFilters?.staff_id?.id || '',
-      business_unit_id: patientAptFilters?.business_unit_id?.id || '',
+      staff_id: patientAptFilters?.staff_id?.id || docData?.id || '',
+      business_unit_id: patientAptFilters?.business_unit_id?.id || bsUnit?.id || '',
+      speciality_id: patientAptFilters?.speciality_id?.id || spData?.id || '',
+      sub_speciality_id:
+        (patientAptFilters?.speciality_id &&
+          patientAptFilters?.speciality_id?.sub_specialities &&
+          patientAptFilters?.speciality_id?.sub_specialities.length > 0 && [
+            patientAptFilters?.speciality_id?.sub_specialities[0]?.id,
+          ]) || [spData?.sub_specialities[0]?.id] ||
+        '',
       ...body,
     };
 
@@ -125,7 +133,13 @@ const PatientAppointmentList = () => {
   useEffect(() => {
     if (fetchData.current) return;
     fetchData.current = true;
-    // dispatch(GetApptStatus('Appointment Listing in Patient'));
+    dispatch(GetPatientAptStatus('Create Appointment'))
+      .unwrap()
+      .then((data) => {
+        if (data.status === 200) {
+          setAptStatusList(data?.data?.data);
+        }
+      });
 
     dispatch(GetBusinessUnitList())
       .unwrap()
@@ -137,25 +151,27 @@ const PatientAppointmentList = () => {
             .unwrap()
             .then(({ data }) => {
               if (data.success) {
+                const docData = data?.data && data?.data.length > 0 && data?.data[0];
                 handleFilter({
                   check: 'staff_id',
-                  value: (data?.data && data?.data.length > 0 && data?.data[0]) || '',
+                  value: docData || '',
                 });
                 dispatch(
                   GetPractitionerSpecialty({
                     business_unit_id: bsUnit?.id || '',
                     date: moment().format('DD-MM-YYYY') || '',
-                    practitioner_id: (data?.data && data?.data.length > 0 && data?.data[0] && data?.data[0]?.id) || '',
+                    practitioner_id: (docData && docData?.id) || '',
                   })
                 )
                   .unwrap()
                   .then(({ data }) => {
                     if (data.success) {
+                      const spData = data?.data && data?.data.length > 0 && data?.data[0];
                       handleFilter({
                         check: 'speciality_id',
-                        value: (data?.data && data?.data.length > 0 && data?.data[0]) || '',
+                        value: spData || '',
                       });
-                      fetchList();
+                      fetchList(bsUnit, docData, spData);
                     }
                   });
               }
@@ -164,6 +180,7 @@ const PatientAppointmentList = () => {
       });
   }, []);
 
+  console.log('aptStatusList', aptStatusList);
   const handlePageChange = (page) => {
     body.start_point = page - 1;
     fetchList();
@@ -291,13 +308,12 @@ const PatientAppointmentList = () => {
         <MuiSelect
           name="appointment_status"
           label={t('Appointment Status')}
-          control={control}
-          rules={{
-            required: false,
-          }}
+          value={patientAptFilters?.appointment_status || ''}
+          changeHandler={(value) => handleFilter({ check: 'appointment_status', value })}
+          displayEmpty
         >
           <MenuItem value="">All</MenuItem>
-          {apptStatusList.map((item) => (
+          {aptStatusList.map((item) => (
             <MenuItem value={item?.id}>{item?.name}</MenuItem>
           ))}
         </MuiSelect>
@@ -362,10 +378,18 @@ const PatientAppointmentList = () => {
       ExportAppointment({
         start_date: patientAptFilters?.start_date ? moment(patientAptFilters?.start_date).format('DD-MM-YYYY') : '',
         end_date: patientAptFilters?.end_date ? moment(patientAptFilters?.end_date).format('DD-MM-YYYY') : '',
-        appointment_status: '', // for the time empty
+        appointment_status: patientAptFilters?.appointment_status?.id || '',
         patient_id: patientData?.id || '',
         staff_id: patientAptFilters?.staff_id?.id || '',
         business_unit_id: patientAptFilters?.business_unit_id?.id || '',
+        speciality_id: patientAptFilters?.speciality_id?.id || '',
+        sub_speciality_id:
+          (patientAptFilters?.speciality_id &&
+            patientAptFilters?.speciality_id?.sub_specialities &&
+            patientAptFilters?.speciality_id?.sub_specialities.length > 0 && [
+              patientAptFilters?.speciality_id?.sub_specialities[0]?.id,
+            ]) ||
+          '',
       })
     )
       .unwrap()
@@ -377,21 +401,12 @@ const PatientAppointmentList = () => {
           data?.data?.length > 0 &&
           data?.data?.reduce((result, row) => {
             result.push([
-              row?.receipt_status === 'Approved'
-                ? `REC - ${row?.receipt_number || ''}`
-                : `DRFT - ${row?.draft_number || ''}` || '-',
-              row?.create_date ? getDateFormate(new Date(row?.create_date)) : '',
-
-              `${row?.patient_mrn || '-'} - ${row?.first_name || ''} ${row?.middle_name || ''}  ${
-                row?.family_name || ''
-              }`,
-              row?.customer_information?.name,
-              fNumber(row?.advance_amount),
-              fNumber(row?.receipt_amount),
-              row?.payment_method_information?.map((i) => i?.mode)?.toString() || '-',
-              row?.payment_method_information?.map((i) => i?.payment_transaction_id)?.toString() || '-',
-              row?.type || '-',
-              row?.receipt_status || '',
+              row?.appointment_date ? getDateFormate(new Date(row?.appointment_date)) : '',
+              row?.appointment_id,
+              row?.doctor_name || '',
+              row?.speciality_information?.speciality_name || '',
+              `${row?.start_time} - ${row?.end_time}`,
+              row?.appt_status_information?.name || '',
             ]);
 
             return result;
@@ -399,21 +414,10 @@ const PatientAppointmentList = () => {
 
         await handleDownloadXLSX(
           [
-            [
-              'No',
-              'Date',
-              'Patient',
-              'Customer',
-              'Advanced Amt.',
-              'Receipt Amt.',
-              'Payment Method',
-              'Reference No.',
-              'Payment Type',
-              'Status',
-            ],
+            ['Date', 'Appointment Id', 'Practitioner', 'Speciality', 'Date And Time', 'Appointment Status'],
             ...(flattenedArray || []),
           ],
-          'Payments'
+          'Appointments'
         );
       });
   };

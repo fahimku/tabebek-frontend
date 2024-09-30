@@ -11,7 +11,7 @@ import {
 import { useDispatch } from 'react-redux';
 import { PrintSingleAppointment } from './config/PatientAptApi';
 import PrintComponent from 'src/components/ui/PrintComponent';
-import PrintApt from './print-appt';
+import PatientPrintApt from './print-apt';
 import { t } from 'i18next';
 
 const PatientAppointmentAction = ({ row }) => {
@@ -56,7 +56,7 @@ const PatientAppointmentAction = ({ row }) => {
         }
       });
   };
-  console.log('invoiceData', invoiceData);
+
   return (
     <>
       <Box
@@ -87,7 +87,7 @@ const PatientAppointmentAction = ({ row }) => {
           text={t('print')}
           onPrintOpen={() => setInvoiceData(null)}
           child={
-            <PrintApt
+            <PatientPrintApt
               invoice={invoiceData}
               printedName={`${patientData?.first_name || ''} ${patientData?.middle_name || ''} ${patientData?.family_name || ''}`}
             />
