@@ -27,20 +27,30 @@ const ResponsiveLayout = ({ tabs, tabIndex, setTabIndex, isHideLeftBar }) => {
                     textAlign: 'left',
                     alignItems: 'flex-start',
                     minHeight: '2.5rem',
-                    borderLeft: '5px solid transparent', // Default state: transparent left border
+
+                    paddingLeft: '4px',
+                    paddingRight: '4px',
+                    paddingTop: '8px',
+                    paddingBottom: '8px',
+                    backgroundColor: '#fff',
+                    backgroundColor: (t) => `${t.palette.common.white} !important`,
+
+                    // borderLeft: '5px solid transparent', // Default state: transparent left border
                     '&:hover': {
-                      borderLeft: '0.1875rem solid #4fb6bb !important',
+                      borderLeft: (t) => `2px solid ${t.palette.primary.main} !important`,
                       minHeight: '2.5rem',
                       minWidth: '100%',
-                      bgcolor: '#0e90a90a',
+                      backgroundColor: (t) => `${t.palette.primary.lighter} !important`,
                       borderRadius: '5px',
                     },
                   },
                   '& .Mui-selected': {
-                    borderLeft: '0.1875rem solid !important',
+                    borderLeft: (t) => `2px solid ${t.palette.primary.main} !important`,
                     minHeight: '2.5rem !important',
                     minWidth: '100% !important',
-                    bgcolor: '#0e90a90a',
+                    color: (t) => `${t.palette.primary.main} !important`,
+                    backgroundColor: (t) => `${t.palette.primary.lighter} !important`,
+                    // backgroundColor: `#0e90a90a !important`,
                     borderRadius: '5px',
                   },
                 }}

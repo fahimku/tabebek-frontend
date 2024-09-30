@@ -1,24 +1,18 @@
 import { Form, FormikProvider } from 'formik';
 import { useEffect, useRef, useState } from 'react';
 // material
-import { OutlinedInput, FormHelperText, Stack, Box, Typography } from '@mui/material';
+import { OutlinedInput, FormHelperText, Stack, Box } from '@mui/material';
 import { LoadingButton } from '@mui/lab';
 import { PatientForgotPassword, PatientNewFileRequest, patientResendLoginOtp } from '../../config/PatientAuthApi';
 import { useDispatch } from 'react-redux';
 import MuiInfoPopup from 'src/components/ui/MuiInfoPopup';
 
-function maxLength(object) {
-  if (object.target.value.length > object.target.maxLength) {
-    return (object.target.value = object.target.value.slice(0, object.target.maxLength));
-  }
-}
-
-export default function VerifyCodeForm({ open, setOpen, formik, setStep, type, stepOneFormik }) {
+export default function VerifyCodeForm({ open, setOpen, formik, type, stepOneFormik }) {
   const inputRefs = useRef([]);
   const dispatch = useDispatch();
   const [timer, setTimer] = useState(30);
   const [canResend, setCanResend] = useState(false);
-  const [isResending, setIsResending] = useState(false); // To manage loading state of the resend button
+  const [isResending, setIsResending] = useState(false);
 
   useEffect(() => {
     if (timer > 0) {
@@ -68,16 +62,25 @@ export default function VerifyCodeForm({ open, setOpen, formik, setStep, type, s
 
   // Handle focus shift to the next input field
   const handleInputChange = (e, index) => {
-    maxLength(e);
     const { value } = e.target;
 
-    if (value.length === 1 && index < inputRefs.current.length - 1) {
-      return inputRefs.current[index + 1].focus();
+    // Restrict input to digits only
+    const allowedKeys = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight'];
+    const isDigit = /^[0-9]$/.test(e.key);
+
+    if (!isDigit && !allowedKeys.includes(e.key)) {
+      e.preventDefault(); // Prevent non-numeric input
+      return;
     }
 
+    // Move to next input field if one digit is entered
+    if (isDigit && value.length === 1 && index < inputRefs.current.length - 1) {
+      inputRefs.current[index + 1].focus();
+    }
+
+    // Move to the previous input field on Backspace or Delete if field is empty
     if ((e.key === 'Backspace' || e.key === 'Delete') && value.length === 0 && index > 0) {
-      // Focus the previous input field
-      return inputRefs.current[index - 1].focus();
+      inputRefs.current[index - 1].focus();
     }
   };
 
@@ -91,11 +94,10 @@ export default function VerifyCodeForm({ open, setOpen, formik, setStep, type, s
                 key={item}
                 size="small"
                 {...getFieldProps(item)}
-                type="number"
+                type="text"
                 placeholder="-"
-                inputRef={(el) => (inputRefs.current[index] = el)} // Assign the ref to each input field
-                // onInput={(e) => handleInputChange(e, index)} // Handle input changes
-                onKeyDown={(e) => handleInputChange(e, index)} // Handle input changes
+                inputRef={(el) => (inputRefs.current[index] = el)}
+                onKeyDown={(e) => handleInputChange(e, index)}
                 error={Boolean(touched[item] && errors[item])}
                 inputProps={{
                   maxLength: 1,
@@ -110,9 +112,7 @@ export default function VerifyCodeForm({ open, setOpen, formik, setStep, type, s
             ))}
           </Stack>
 
-          <FormHelperText error={!isValid} style={{ textAlign: 'right' }}>
-            {!isValid && 'Code is required'}
-          </FormHelperText>
+          <FormHelperText error={!isValid}>{!isValid && 'Code is required'}</FormHelperText>
           <LoadingButton fullWidth type="submit" variant="contained" loading={isSubmitting} sx={{ mt: 3 }}>
             Verify
           </LoadingButton>
@@ -121,8 +121,8 @@ export default function VerifyCodeForm({ open, setOpen, formik, setStep, type, s
             <Box sx={{ m: 'auto', mt: 3 }}>
               <LoadingButton
                 variant="text"
-                loading={isResending} // Display the loading spinner when OTP is being resent
-                disabled={!canResend || isResending} // Disable button while timer is running or loading
+                loading={isResending}
+                disabled={!canResend || isResending}
                 onClick={canResend ? resendOtp : null}
               >
                 {canResend ? 'Resend code' : `Resend code in ${timer}s`}

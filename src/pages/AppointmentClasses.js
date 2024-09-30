@@ -1,10 +1,13 @@
 import React from 'react';
+import Page from 'src/components/Page';
 import AppointmentClassesMain from 'src/features/schedules/pages/appointment-classes';
 
 const AppointmentClasses = () => {
   return (
     <>
-      <AppointmentClassesMain />
+      <Page title="Tabebek | Classes">
+        <AppointmentClassesMain />
+      </Page>
     </>
   );
 };

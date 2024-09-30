@@ -1,11 +1,14 @@
-import React from "react";
-import Register from "../features/authentication/Register";
-import SignIn from "../features/authentication/SignIn";
+import React from 'react';
+import Register from '../features/authentication/Register';
+import SignIn from '../features/authentication/SignIn';
+import Page from 'src/components/Page';
 
 const Authentication = () => {
   return (
     <>
-      <SignIn  />
+      <Page title="Tabebek | Auth">
+        <SignIn />
+      </Page>
     </>
   );
 };

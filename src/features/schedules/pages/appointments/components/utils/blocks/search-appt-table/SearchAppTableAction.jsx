@@ -118,6 +118,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
       navigate(`/billing/invoice/cash-invoice`, {
         state: {
           appointment_id: selectedItem?.id,
+          patient_id: selectedItem?.patient_id,
           aptType: selectedItem?.class_relation_id ? 'Class' : 'Appointment',
           section_type: selectedItem?.invoice_section === 'Parent' ? '' : 'Calendar',
           inv_section: 'Invoice',
@@ -224,7 +225,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
       {/* three dot dropdown */}
       <DropDown ddlist={[]} control={menu} setcontrol={setMenu}>
         {isViewAppt && <MenuItem onClick={() => handleViewAppointment()}>{t('view_appt')}</MenuItem>}
-        {isViewPrint && (
+        {/* {isViewPrint && ( */}
           <MenuItem onClick={() => handleSinglePrint()}>
             {t('print_appt')}
             {invoiceData && (
@@ -235,7 +236,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
               />
             )}
           </MenuItem>
-        )}
+        {/* )} */}
         {window.location.origin === 'https://bhcfms.tabebek.com' ||
           (isViewWhtsap && <MenuItem onClick={() => handleWhatsappLink()}>{t('send_whatsapp')}</MenuItem>)}
         {/* <MenuItem onClick={() => handleWhatsappLink()}>{t('send_whatsapp')}</MenuItem> */}

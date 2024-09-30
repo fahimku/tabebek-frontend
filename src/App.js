@@ -3,19 +3,20 @@ import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import withRoot from './withRoot';
 import { onMessageListener } from './fireBase/FireBaseConfig';
-import { handleNotifications } from './features/header/config/HeaderSlice';
-import { useEffect } from 'react';
-import { useDispatch } from 'react-redux';
+// import { handleNotifications } from './features/header/config/HeaderSlice';
+// import { useEffect } from 'react';
+// import { useDispatch } from 'react-redux';
 // import useTabActive from './hooks/useTabActive';
 // import { useEffect } from 'react';
 import MainRoutes from './routes/MainRoutes';
-import AddUpdateAppt from './features/schedules/add-update-appt';
-import { useSelector } from 'react-redux';
+// import AddUpdateAppt from './features/schedules/add-update-appt';
+// import { useSelector } from 'react-redux';
 import ThemeConfig from './theme';
 import ThemePrimaryColor from './components/ThemePrimaryColor';
 import ThemeLocalization from './components/ThemeLocalization';
 import RtlLayout from './components/RtlLayout';
-// import Settings from './components/settings';
+import Settings from './components/settings';
+import ScrollToTop from './components/ScrollToTop';
 
 const App = () => {
   // State for on app notification.
@@ -74,7 +75,8 @@ const App = () => {
         <ThemePrimaryColor>
           <ThemeLocalization>
             <RtlLayout>
-              {/* <Settings /> */}
+              <ScrollToTop />
+              <Settings />
               <DndProvider backend={HTML5Backend}>
                 <MainRoutes />
               </DndProvider>
@@ -86,7 +88,7 @@ const App = () => {
   );
 };
 
-export default App;
+export default withRoot(App);
 
 // const handleTabClosing = () => {
 //   alert("removePlayerFromGame");

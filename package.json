@@ -33,7 +33,7 @@
     "date-fns": "^2.30.0",
     "dayjs": "^1.11.6",
     "decimal.js": "^10.4.3",
-    "firebase": "^9.21.0",
+    "firebase": "^10.13.2",
     "formik": "^2.4.5",
     "framer-motion": "^10.12.16",
     "highlight.js": "^11.8.0",

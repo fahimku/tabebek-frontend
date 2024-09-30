@@ -10,7 +10,7 @@ import { handlePackageSingleServices } from '../../config/PackagesSlice';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import MuiSelect from 'src/components/form/MuiSelect';
 import { t } from 'i18next';
-import { getFixedAmount } from 'src/constants/helper';
+import { getDiscountAmount, getFixedAmount } from 'src/constants/helper';
 
 const AssignedServiceToPackageTable = ({ tableData }) => {
   const dispatch = useDispatch();
@@ -20,45 +20,46 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
 
   const handleServiceDiscount = (item, index, newValue) => {
     if (newValue < 0 || newValue > 100) return;
-    // if (newValue <= (item?.max_discount || 0)) {
-    dispatch(
-      handlePackageSingleServices({
-        check: 'discount',
-        newValue: newValue,
-        index,
-      })
-    );
-    dispatch(
-      handlePackageSingleServices({
-        check: 'calc',
-        discAmt: false,
-      })
-    );
-    // } else {
-    //   toast.warn(`maximum service discount is ${item?.max_discount || 0}`);
-    // }
+    if (newValue <= (item?.max_discount || 0)) {
+      dispatch(
+        handlePackageSingleServices({
+          check: 'discount',
+          newValue: newValue,
+          index,
+        })
+      );
+      dispatch(
+        handlePackageSingleServices({
+          check: 'calc',
+          discAmt: false,
+        })
+      );
+    } else {
+      toast.warn(`maximum service discount is ${item?.max_discount || 0}`);
+    }
     // need to be open here in future need to keep in setting (waheed sir)
   };
 
   const handleServiceDiscountAmount = (item, index, newValue) => {
-    if (newValue < 0 || newValue > item?.net_amount) return;
-    // if (newValue <= (item?.max_discount_amount || 0)) {
-    dispatch(
-      handlePackageSingleServices({
-        check: 'amount',
-        newValue,
-        index,
-      })
-    );
-    dispatch(
-      handlePackageSingleServices({
-        check: 'calc',
-        discAmt: true,
-      })
-    );
-    // } else {
-    //   toast.warn(`maximum service discount amount is ${item?.max_discount_amount || 0}`);
-    // }
+    if (newValue < 0 || newValue > item?.price) return;
+    var itemMaxDiscAmt = getDiscountAmount(item?.max_discount, item?.quantity || 1, item?.price);
+    if (parseFloat(newValue) <= (itemMaxDiscAmt || 0)) {
+      dispatch(
+        handlePackageSingleServices({
+          check: 'amount',
+          newValue,
+          index,
+        })
+      );
+      dispatch(
+        handlePackageSingleServices({
+          check: 'calc',
+          discAmt: true,
+        })
+      );
+    } else {
+      toast.warn(`maximum service discount amount is ${itemMaxDiscAmt || 0}`);
+    }
     // need to be open here in future need to keep in setting (waheed sir)
   };
 

@@ -1,16 +1,16 @@
-import { Box, Grid, Skeleton, Typography } from '@mui/material';
+import { Box, Container, Grid, Skeleton, Typography } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import { AnalyticsWeeklySales } from './components/dashboard-main';
 import AnalyticsNewUsers from './components/dashboard-main/AnalyticsNewUsers';
 import AnalyticsItemOrders from './components/dashboard-main/AnalyticsItemOrders';
 import AnalyticsBugReports from './components/dashboard-main/AnalyticsBugReports';
 import AnalyticsWebsiteVisits from './components/dashboard-main/AnalyticsWebsiteVisits';
-// import AnalyticsCurrentVisits from './components/dashboard-main/AnalyticsCurrentVisits';
-// import AnalyticsConversionRates from './components/dashboard-main/AnalyticsConversionRates';
-// import AnalyticsCurrentSubject from './components/dashboard-main/AnalyticsCurrentSubject';
-// import AnalyticsNewsUpdate from './components/dashboard-main/AnalyticsNewsUpdate';
-// import AnalyticsOrderTimeline from './components/dashboard-main/AnalyticsOrderTimeline';
-// import AnalyticsTrafficBySite from './components/dashboard-main/AnalyticsTrafficBySite';
+import AnalyticsCurrentVisits from './components/dashboard-main/AnalyticsCurrentVisits';
+import AnalyticsConversionRates from './components/dashboard-main/AnalyticsConversionRates';
+import AnalyticsCurrentSubject from './components/dashboard-main/AnalyticsCurrentSubject';
+import AnalyticsNewsUpdate from './components/dashboard-main/AnalyticsNewsUpdate';
+import AnalyticsOrderTimeline from './components/dashboard-main/AnalyticsOrderTimeline';
+import AnalyticsTrafficBySite from './components/dashboard-main/AnalyticsTrafficBySite';
 import { useDispatch, useSelector } from 'react-redux';
 import { GetDashboardOverview } from './config/DashboardApi';
 import { useRef } from 'react';
@@ -19,10 +19,12 @@ import axios from 'axios';
 // import AdapterJalali from './HijriDatePicker';
 // import Demo from 'src/components/form/Demo/Demo';
 // import TestUse from 'src/fireBase/TestUse';
-// import AnalyticsTasks from './components/dashboard-main/AnalyticsTasks';
+import AnalyticsTasks from './components/dashboard-main/AnalyticsTasks';
+import useSettings from 'src/hooks/useSettings';
 
 const DashboardMain = () => {
   const dispatch = useDispatch();
+  const { themeStretch } = useSettings();
   const fetchRef = useRef();
   const { dashboardOverviewList } = useSelector((state) => state.DashboardSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -47,6 +49,7 @@ const DashboardMain = () => {
       {/* <Demo /> */}
       {/* <TestUse /> */}
       {/* <AdapterJalali /> */}
+      {/* <Container maxWidth={themeStretch ? false : 'xl'}> */}
       <Box sx={boxWrapper}>
         <Box
           sx={{
@@ -106,32 +109,32 @@ const DashboardMain = () => {
               <AnalyticsBugReports dataObj={dashboardOverviewList?.speciality_summary} />
             </Grid>
 
-            {/* <Grid item xs={12} md={6} lg={8}>
-            <AnalyticsWebsiteVisits />
-          </Grid>
-          
-        <Grid item xs={12} md={6} lg={4}>
-          <AnalyticsCurrentVisits />
-        </Grid>
+            <Grid item xs={12} md={6} lg={8}>
+              <AnalyticsWebsiteVisits />
+            </Grid>
 
-        <Grid item xs={12} md={6} lg={8}>
-          <AnalyticsConversionRates />
-        </Grid>
-        <Grid item xs={12} md={6} lg={4}>
-          <AnalyticsCurrentSubject />
-        </Grid>
+            <Grid item xs={12} md={6} lg={4}>
+              <AnalyticsCurrentVisits />
+            </Grid>
 
-        <Grid item xs={12} md={6} lg={8}>
-          <AnalyticsNewsUpdate />
-        </Grid>
+            <Grid item xs={12} md={6} lg={8}>
+              <AnalyticsConversionRates />
+            </Grid>
+            <Grid item xs={12} md={6} lg={4}>
+              <AnalyticsCurrentSubject />
+            </Grid>
 
-        <Grid item xs={12} md={6} lg={4}>
-          <AnalyticsOrderTimeline />
-        </Grid>
+            <Grid item xs={12} md={6} lg={8}>
+              <AnalyticsNewsUpdate />
+            </Grid>
 
-        <Grid item xs={12} md={6} lg={4}>
-          <AnalyticsTrafficBySite />
-        </Grid> */}
+            <Grid item xs={12} md={6} lg={4}>
+              <AnalyticsOrderTimeline />
+            </Grid>
+
+            <Grid item xs={12} md={6} lg={4}>
+              <AnalyticsTrafficBySite />
+            </Grid>
 
             {/* <Grid item xs={12} md={6} lg={8}>
           <AnalyticsTasks />
@@ -139,6 +142,7 @@ const DashboardMain = () => {
           </Grid>
         )}
       </Box>
+      {/* </Container> */}
     </>
   );
 };

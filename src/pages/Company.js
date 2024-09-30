@@ -1,11 +1,14 @@
-import React from "react";
-import ProfileView from "../features/comapny-profile/components/ProfileView";
+import React from 'react';
+import ProfileView from '../features/comapny-profile/components/ProfileView';
+import Page from 'src/components/Page';
 
 const Company = () => {
   return (
     <>
       {/* <MuiBreadCrumbs endpoint="Organization Profile" /> */}
-      <ProfileView />
+      <Page title="Tabebek | Organization">
+        <ProfileView />
+      </Page>
     </>
   );
 };

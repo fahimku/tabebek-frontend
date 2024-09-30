@@ -10,7 +10,7 @@ import { MIconButton } from '../@material-extend';
 import SettingMode from './SettingMode';
 import SettingColor from './SettingColor';
 import SettingStretch from './SettingStretch';
-import SettingDirection from './SettingDirection';
+// import SettingDirection from './SettingDirection';
 import SettingFullscreen from './SettingFullscreen';
 
 // ----------------------------------------------------------------------
@@ -47,7 +47,7 @@ export default function Settings() {
           right: 0,
           position: 'fixed',
           zIndex: 2001,
-          ...(open && { right: 12 })
+          ...(open && { right: 12 }),
         }}
       >
         <Box
@@ -61,7 +61,7 @@ export default function Settings() {
             position: 'absolute',
             bgcolor: 'common.white',
             borderRadius: '24px 0 16px 24px',
-            boxShadow: (theme) => theme.customShadows.z12
+            boxShadow: (theme) => theme.customShadows.z12,
           }}
         >
           <Tooltip title="Settings">
@@ -73,7 +73,7 @@ export default function Settings() {
                 width: 40,
                 height: 40,
                 transition: (theme) => theme.transitions.create('all'),
-                '&:hover': { color: 'primary.main', bgcolor: 'transparent' }
+                '&:hover': { color: 'primary.main', bgcolor: 'transparent' },
               }}
             >
               <Icon icon={open ? closeFill : options2Fill} width={20} height={20} />
@@ -88,7 +88,7 @@ export default function Settings() {
             overflow: 'hidden',
             boxShadow: (theme) => theme.customShadows.z24,
             transition: (theme) => theme.transitions.create('width'),
-            ...(open && { width: DRAWER_WIDTH })
+            ...(open && { width: DRAWER_WIDTH }),
           }}
         >
           <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ py: 2, pr: 1, pl: 2.5 }}>
@@ -106,10 +106,10 @@ export default function Settings() {
                 <SettingMode />
               </Stack>
 
-              <Stack spacing={1.5}>
+              {/* <Stack spacing={1.5}>
                 <Typography variant="subtitle2">Direction</Typography>
                 <SettingDirection />
-              </Stack>
+              </Stack> */}
 
               <Stack spacing={1.5}>
                 <Typography variant="subtitle2">Color</Typography>

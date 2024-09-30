@@ -40,6 +40,7 @@ import TemporaryAptSlice from 'src/features/schedules/pages/temporary-appointmen
 import ConsentFormsSlice from 'src/features/forms/pages/consent-forms-templates/config/ConsentFormsSlice';
 import AccountsSlice from 'src/features/accounts/config/AccountsSlice';
 import ApptSettingSlice from 'src/features/tabebek-settings/appointment-settings/config/ApptSettingSlice';
+import AppNotificationSlice from 'src/features/tabebek-settings/notification-settings/config/AppNotificationSlice';
 import DimentionsSlice from 'src/features/accounts/pages/dimentions/config/DimentionsSlice';
 import JournalSlice from 'src/features/accounts/pages/journal-entry/config/JournalSlice';
 import ApptClassSlice from 'src/features/schedules/pages/appointment-classes/config/ApptClassSlice';
@@ -69,6 +70,7 @@ import LaboratorySettingSliceSlice from 'src/features/laboratory/config/Laborato
 
 // patient portal slices are goes here
 import PatientAuthSlice from 'src/patient-portal/features/authentication/config/PatientAuthSlice';
+import PatientAptSlice from 'src/patient-portal/features/appointments/config/PatientAptSlice';
 
 const reducers = combineReducers({
   SharedSlice,
@@ -110,6 +112,7 @@ const reducers = combineReducers({
   AccountsSlice,
   DirectInvoiceSlice,
   ApptSettingSlice,
+  AppNotificationSlice,
   DimentionsSlice,
   JournalSlice,
   ApptClassSlice,
@@ -134,6 +137,7 @@ const reducers = combineReducers({
   ServiceOrderInsuranceSlice,
   CreditServiceOrderSlice,
   LaboratorySettingSliceSlice,
+  PatientAptSlice,
 });
 
 const persistConfig = {
@@ -142,6 +146,7 @@ const persistConfig = {
   whitelist: [
     // "SharedSlice",
     'AuthSlice',
+    'PatientAuthSlice',
     // "HeaderSlice",
     // "CompanyProfileSlice",
     // "BusinessUnitProfileSlice",

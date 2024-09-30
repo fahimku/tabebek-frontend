@@ -64,8 +64,8 @@ const AssignedServices = ({ isAdded, c_id }) => {
       handleBillPackageService({
         check: 'calc',
         c_id: c_id,
-        coInsMax: selectedPatientCredit?.maximum_payable,
-        coInsPatientShare: selectedPatientCredit?.patient_share,
+        coInsMax: selectedPatientCredit?.maximum_payable || 0,
+        coInsPatientShare: selectedPatientCredit?.patient_share || 0,
       })
     );
   };

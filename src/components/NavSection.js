@@ -15,20 +15,10 @@ import {
   ListItemButton,
   alpha,
   useTheme,
-  styled
+  styled,
 } from '@mui/material';
 
 // ----------------------------------------------------------------------
-
-const ListSubheaderStyle = styled((props) => <ListSubheader disableSticky disableGutters {...props} />)(
-  ({ theme }) => ({
-    ...theme.typography.overline,
-    marginTop: theme.spacing(3),
-    marginBottom: theme.spacing(2),
-    paddingLeft: theme.spacing(5),
-    color: theme.palette.text.primary
-  })
-);
 
 const ListItemStyle = styled((props) => <ListItemButton disableGutters {...props} />)(({ theme }) => ({
   ...theme.typography.body2,
@@ -48,8 +38,8 @@ const ListItemStyle = styled((props) => <ListItemButton disableGutters {...props
     position: 'absolute',
     borderTopLeftRadius: 4,
     borderBottomLeftRadius: 4,
-    backgroundColor: theme.palette.primary.main
-  }
+    backgroundColor: theme.palette.primary.main,
+  },
 }));
 
 const ListItemIconStyle = styled(ListItemIcon)({
@@ -57,7 +47,7 @@ const ListItemIconStyle = styled(ListItemIcon)({
   height: 22,
   display: 'flex',
   alignItems: 'center',
-  justifyContent: 'center'
+  justifyContent: 'center',
 });
 
 // ----------------------------------------------------------------------
@@ -65,7 +55,7 @@ const ListItemIconStyle = styled(ListItemIcon)({
 NavItem.propTypes = {
   active: PropTypes.func,
   isShow: PropTypes.bool,
-  item: PropTypes.object
+  item: PropTypes.object,
 };
 
 function NavItem({ item, active, isShow }) {
@@ -82,12 +72,12 @@ function NavItem({ item, active, isShow }) {
     color: 'primary.main',
     fontWeight: 'fontWeightMedium',
     bgcolor: alpha(theme.palette.primary.main, theme.palette.action.selectedOpacity),
-    '&:before': { display: 'block' }
+    '&:before': { display: 'block' },
   };
 
   const activeSubStyle = {
     color: 'text.primary',
-    fontWeight: 'fontWeightMedium'
+    fontWeight: 'fontWeightMedium',
   };
 
   if (children) {
@@ -96,7 +86,7 @@ function NavItem({ item, active, isShow }) {
         <ListItemStyle
           onClick={handleOpen}
           sx={{
-            ...(isActiveRoot && activeRootStyle)
+            ...(isActiveRoot && activeRootStyle),
           }}
         >
           <ListItemIconStyle>{icon && icon}</ListItemIconStyle>
@@ -127,7 +117,7 @@ function NavItem({ item, active, isShow }) {
                     component={RouterLink}
                     to={path}
                     sx={{
-                      ...(isActiveSub && activeSubStyle)
+                      ...(isActiveSub && activeSubStyle),
                     }}
                   >
                     <ListItemIconStyle>
@@ -144,8 +134,8 @@ function NavItem({ item, active, isShow }) {
                           transition: (theme) => theme.transitions.create('transform'),
                           ...(isActiveSub && {
                             transform: 'scale(2)',
-                            bgcolor: 'primary.main'
-                          })
+                            bgcolor: 'primary.main',
+                          }),
                         }}
                       />
                     </ListItemIconStyle>
@@ -165,7 +155,7 @@ function NavItem({ item, active, isShow }) {
       component={RouterLink}
       to={path}
       sx={{
-        ...(isActiveRoot && activeRootStyle)
+        ...(isActiveRoot && activeRootStyle),
       }}
     >
       <ListItemIconStyle>{icon && icon}</ListItemIconStyle>
@@ -181,7 +171,7 @@ function NavItem({ item, active, isShow }) {
 
 NavSection.propTypes = {
   isShow: PropTypes.bool,
-  navConfig: PropTypes.array
+  navConfig: PropTypes.array,
 };
 
 export default function NavSection({ navConfig, isShow = true, ...other }) {
@@ -190,11 +180,10 @@ export default function NavSection({ navConfig, isShow = true, ...other }) {
 
   return (
     <Box {...other}>
-      {navConfig.map((list) => {
-        const { subheader, items } = list;
+      {navConfig.map((list, index) => {
+        const { items } = list;
         return (
-          <List key={subheader} disablePadding>
-            {isShow && <ListSubheaderStyle>{subheader}</ListSubheaderStyle>}
+          <List key={index} disablePadding>
             {items.map((item) => (
               <NavItem key={item.title} item={item} active={match} isShow={isShow} />
             ))}

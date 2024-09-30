@@ -11,7 +11,7 @@ const InsuranceSOFooterCalc = ({ insSOFooterObj }) => {
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <MuiTextField
-              label="Co Insurance with VAT"
+              label="Patient Share with VAT"
               disabled={true}
               inputValue={fNumber(insSOFooterObj?.co_insurance_with_vat)}
             />
@@ -22,6 +22,9 @@ const InsuranceSOFooterCalc = ({ insSOFooterObj }) => {
               disabled={true}
               inputValue={fNumber(insSOFooterObj?.citizen_vat_exemption)}
             />
+          </Grid>
+          <Grid item xs={12}>
+            <MuiTextField label="Net Amount" disabled={true} inputValue={fNumber(insSOFooterObj?.net_amount)} />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
@@ -67,9 +70,6 @@ const InsuranceSOFooterCalc = ({ insSOFooterObj }) => {
           </Grid>
           <Grid item xs={12}>
             <MuiTextField label="Total VAT" disabled={true} inputValue={fNumber(insSOFooterObj?.tax)} />
-          </Grid>
-          <Grid item xs={12}>
-            <MuiTextField label="Net Amount" disabled={true} inputValue={fNumber(insSOFooterObj?.net_amount)} />
           </Grid>
         </Grid>
       </Grid>

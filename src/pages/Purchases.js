@@ -1,9 +1,12 @@
+import Page from 'src/components/Page';
 import PurchasesDashboard from 'src/features/purchases/PurchasesDashboard';
 
 function Purchases() {
   return (
     <>
-      <PurchasesDashboard />
+      <Page title="Tabebek | Purchases">
+        <PurchasesDashboard />
+      </Page>
     </>
   );
 }

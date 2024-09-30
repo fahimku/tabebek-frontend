@@ -1,10 +1,13 @@
-import React from "react";
-import VendorsMain from "../features/purchases/pages/vendors/VendorsMain";
+import React from 'react';
+import VendorsMain from '../features/purchases/pages/vendors/VendorsMain';
+import Page from 'src/components/Page';
 
 const Vendors = () => {
   return (
     <>
-      <VendorsMain />
+      <Page title="Tabebek | Vendors">
+        <VendorsMain />
+      </Page>
     </>
   );
 };

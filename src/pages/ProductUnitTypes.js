@@ -4,7 +4,9 @@ import ProductUnitTypesMain from 'src/features/Inventory/pages/product-unit-type
 const ProductUnitTypes = () => {
   return (
     <>
-      <ProductUnitTypesMain />
+      <Page title="Tabebek | Product Unit Types">
+        <ProductUnitTypesMain />
+      </Page>
     </>
   );
 };

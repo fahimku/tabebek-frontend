@@ -99,6 +99,7 @@ const ServiceOrderInsuranceSlice = createSlice({
             vat_exemption: 0,
             before_vat: 0,
             bill_type: payload?.bill_type,
+            discount_type: payload?.item?.discount_type || '%',
           });
           state.insSOLogsArr = addOrReplace(logArr, {
             check: 'addUpdate',
@@ -123,7 +124,12 @@ const ServiceOrderInsuranceSlice = createSlice({
         } else {
           var serviceArr = [];
           payload?.packageServices?.map((si) => {
-            serviceArr.push({ ...si, actual_quantity: si?.quantity, appt_qty: 0 });
+            serviceArr.push({
+              ...si,
+              actual_quantity: si?.quantity,
+              appt_qty: 0,
+              discount_type: si?.discount_type || '%',
+            });
           });
           arr.push({
             ...payload?.item,
@@ -147,6 +153,10 @@ const ServiceOrderInsuranceSlice = createSlice({
         var arr = [...(state?.insSelectedItems || [])];
         arr[payload?.index].quantity = Number(payload?.value);
         state.insSelectedItems = arr;
+      } else if (payload?.check === 'discType') {
+        var arr = [...(state?.insSelectedItems || [])];
+        arr[payload?.index].discount_type = payload?.value;
+        state.insSelectedItems = arr;
       } else if (payload?.check === 'discPercent') {
         var arr = [...(state?.insSelectedItems || [])];
         arr[payload?.index].discount = payload?.value;
@@ -160,6 +170,12 @@ const ServiceOrderInsuranceSlice = createSlice({
         arr[payload.index].discount = (discPercent * 100).toFixed(6);
 
         state.insSelectedItems = arr;
+      } else if (payload?.check === 'innerDiscType') {
+        var serviceArr = [...state?.insSelectedItems[payload?.pkgIndex].services];
+
+        serviceArr[payload.index].discount_type = payload.value;
+
+        state.insSelectedItems[payload?.pkgIndex].services = serviceArr;
       } else if (payload?.check === 'discInnerPercent') {
         var serviceArr = [...state?.insSelectedItems[payload?.pkgIndex].services];
 
@@ -181,6 +197,7 @@ const ServiceOrderInsuranceSlice = createSlice({
         var c_id = payload?.c_id || '';
         var coInsMax = payload?.coInsMax || 0;
         var coInsPatientShare = payload?.coInsPatientShare;
+        console.log(c_id, coInsPatientShare, coInsMax);
 
         const {
           newArr,
@@ -196,20 +213,20 @@ const ServiceOrderInsuranceSlice = createSlice({
           totalInsuranceReceivable,
           totalInsuranceReceivableVat,
         } = serviceOrderInsCalc(arr, c_id, coInsPatientShare, coInsMax);
-        console.log({
-          newArr,
-          totalGrossAmount,
-          totalDiscountAmount,
-          totalBeforeVat,
-          totalVatAmount,
-          totalVatExmpt,
-          totalQty,
+        // console.log({
+        //   newArr,
+        //   totalGrossAmount,
+        //   totalDiscountAmount,
+        //   totalBeforeVat,
+        //   totalVatAmount,
+        //   totalVatExmpt,
+        //   totalQty,
 
-          totalPatientShare,
-          totalPatientVat,
-          totalInsuranceReceivable,
-          totalInsuranceReceivableVat,
-        });
+        //   totalPatientShare,
+        //   totalPatientVat,
+        //   totalInsuranceReceivable,
+        //   totalInsuranceReceivableVat,
+        // });
 
         var coInsWithVat = totalPatientShare + totalPatientVat;
         var netAmt = coInsWithVat - totalPatientVat;

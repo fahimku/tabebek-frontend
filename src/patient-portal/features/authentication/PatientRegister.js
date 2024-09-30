@@ -19,6 +19,7 @@ import { PatientNewFileRequest, VerifyFileRequest } from './config/PatientAuthAp
 import moment from 'moment';
 import { VerifyCodeForm } from './components/verify-code';
 import { useDispatch } from 'react-redux';
+import { requestFCMToken } from 'src/fireBase/FireBaseConfig';
 
 // ----------------------------------------------------------------------
 
@@ -74,7 +75,6 @@ export default function PatientRegister() {
         const digitsOnly = parts.length > 1 ? parts.filter((v, i) => i !== 0).toString() : value;
 
         const digitsCount = digitsOnly.replace(/\D/g, '').length;
-        console.log('digitsOnly', parts);
 
         return digitsCount >= 10 && digitsCount <= 13;
       }),
@@ -145,6 +145,9 @@ export default function PatientRegister() {
         religion,
         dob,
       } = stepOneFormik.values;
+
+      const device_key = await requestFCMToken();
+
       const obj = {
         government_id,
         email,
@@ -156,7 +159,7 @@ export default function PatientRegister() {
         marital_status,
         religion,
         register_type: 'Web',
-        device_key: 'xyz123',
+        device_key,
         otp: Object.values(values).join(''),
       };
 

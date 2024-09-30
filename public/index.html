@@ -4,6 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#000000" />
+    <script src="https://apis.google.com/js/platform.js" async defer></script>
+    <meta
+      name="google-signin-client_id"
+      content="741722762211-iiuscshr888oujmm16v5l80vois687nr.apps.googleusercontent.com"
+    />
 
     <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
     <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
@@ -11,10 +16,6 @@
     <title>Tabebek</title>
 
     <!-- inter font-family start -->
-    <!-- <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /> -->
-    <!-- <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500&display=swap" rel="stylesheet" /> -->
-    <!-- inter font-family end -->
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,11 +23,16 @@
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@100;200;300;400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <!-- Using Local Font -->
+    <link rel="stylesheet" type="text/css" href="%PUBLIC_URL%/fonts/index.css" />
+
+    <!-- inter font-family end -->
 
     <!-- global style -->
     <link rel="stylesheet" href="../src/assets/Global.css" />
   </head>
-  <body dir="ltr">
+  <body>
+    <!-- dir="ltr" -->
     <!-- <noscript>You need to enable JavaScript to run this app.</noscript> -->
     <div id="overlay">
       <span class="loader"></span>
