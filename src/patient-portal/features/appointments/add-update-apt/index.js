@@ -52,7 +52,7 @@ const AddPatientUpdateApt = () => {
   const viewOnly = singleApptData?.appointment_status === 'Cancelled';
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { patientData } = useSelector((state) => state.PatientAuthSlice);
-  const { openAptModel } = useSelector((state) => state.PatientAptSlice);
+  const { openAptModel, singleAptModelData } = useSelector((state) => state.PatientAptSlice);
   const { aptStatusList, aptTypeList, aptServiceTypeList } = useSelector((state) => state.PatientAptSlice);
 
   const {
@@ -104,6 +104,8 @@ const AddPatientUpdateApt = () => {
   // console.log(staffRosterObj);
 
   const updateApptApi = () => {
+    console.log('return come here');
+    return;
     dispatch(ViewSingleAppt(calSlotObj?.id))
       .unwrap()
       .then(({ data }) => {
@@ -329,7 +331,7 @@ const AddPatientUpdateApt = () => {
     //   })
     // );
     // if (calSlotObj?.id) {
-    if (!1) {
+    if (singleAptModelData) {
       updateApptApi();
     } else {
       addAppApi();

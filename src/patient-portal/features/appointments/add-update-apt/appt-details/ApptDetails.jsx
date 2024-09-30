@@ -60,9 +60,17 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, setError, 
     patientData: { business_unit_information, id },
   } = useSelector((state) => state.PatientAuthSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const { aptStatusList, aptTypeList, aptServiceTypeList, practitionerList, practitionerSpList } = useSelector(
-    (state) => state.PatientAptSlice
-  );
+  const {
+    practitionerRosterInfo: { temp_break, book_time, custom_break, class_time },
+    practitionerRosterInfo,
+    aptStatusList,
+    aptTypeList,
+    aptServiceTypeList,
+    practitionerList,
+    practitionerSpList,
+    openAptModel,
+    singleAptModelData,
+  } = useSelector((state) => state.PatientAptSlice);
 
   const { appointment_status, patient_advance_balance, patient_due_balance } = roleHasPermissionList;
   const statusObj = apptStatusList?.find((i) => i?.id === singleApptData?.appointment_status);
@@ -290,71 +298,32 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, setError, 
     const startTime = moment(s1, 'HH:mm');
     const endTime = moment(e1, 'HH:mm');
 
-    // console.log({
-    //   startTime,
-    //   endTime,
-    // });
+    const isBlock = [...(class_time || []), ...(custom_break || []), ...(book_time || []), ...(temp_break || [])]?.find(
+      (i) => {
+        const sTime = moment(i?.start_time, 'HH:mm');
+        const eTime = moment(i?.end_time, 'HH:mm');
 
-    const isBlock = recentStaffBreak?.find((i) => {
-      const sTime = moment(i?.start_time, 'HH:mm');
-      const eTime = moment(i?.end_time, 'HH:mm');
-      // console.log({
-      //   s: i?.start_time,
-      //   e: i?.end_time,
-      //   sTime,
-      //   eTime,
-      // });
-      const isStart = startTime.isBetween(sTime, eTime) || startTime.isSame(sTime, eTime);
-      const isEnd = endTime.isBetween(sTime, eTime) || endTime.isSame(sTime, eTime);
-      const isStart1 = sTime.isBetween(startTime, endTime) || sTime.isSame(startTime, endTime);
-      const isEnd1 = eTime.isBetween(startTime, endTime) || eTime.isSame(startTime, endTime);
-      // console.log({ isStart, isEnd, isStart1, isEnd1 });
-      return isStart || isEnd || isStart1 || isEnd1;
-    });
+        const isStart = startTime.isBetween(sTime, eTime) || startTime.isSame(sTime, eTime);
+        const isEnd = endTime.isBetween(sTime, eTime) || endTime.isSame(sTime, eTime);
+        const isStart1 = sTime.isBetween(startTime, endTime) || sTime.isSame(startTime, endTime);
+        const isEnd1 = eTime.isBetween(startTime, endTime) || eTime.isSame(startTime, endTime);
+        // console.log({ isStart, isEnd, isStart1, isEnd1 });
+        return isStart || isEnd || isStart1 || isEnd1;
+      }
+    );
     return isBlock;
   };
 
   const handleAppointment = (data) => {
     const isBlock = checkBlockTime();
-    const isRecurringUnAvailable = recurringList?.find((i) => !i?.isAvailable);
-    // console.log(isBlock, 'isBlock');
+    // const isRecurringUnAvailable = recurringList?.find((i) => !i?.isAvailable);
 
-    const s1 = moment(fTime24(apptStaffRoster?.roster?.start_time), 'h:mm A');
-    const e1 = moment(fTime24(apptStaffRoster?.roster?.end_time), 'h:mm A');
+    const s1 = moment(fTime24(practitionerRosterInfo?.roster?.start_time), 'h:mm A');
+    const e1 = moment(fTime24(practitionerRosterInfo?.roster?.end_time), 'h:mm A');
     // console.log({ apptStaffRoster });
 
     const s2 = moment(fTime24(data?.start_time), 'h:mm A');
     const e2 = moment(fTime24(data?.end_time), 'h:mm A');
-    console.log('data ::', data);
-    const obj = {
-      business_unit_id: data?.business_unit_id || '',
-      staff_id: data?.staff_id?.id || '', // doctor
-      specialty_id: data?.speciality_id?.id || '',
-      sub_specialty_id: data?.speciality_id?.sub_specialities[0]?.id || '',
-      appointment_date: data.date ? moment(data.date).format('DD-MM-YYYY') : '',
-      visit_type: data?.visit_type || '',
-      appointment_type: data?.appointment_type?.id || '',
-      appointment_status: data?.appointment_status?.id || '',
-      start_time: data.start_time ? moment(data?.start_time, 'hh:mm A').format('HH:mm') : '',
-      end_time: data.end_time ? moment(data?.end_time, 'hh:mm A').format('HH:mm') : '',
-      duration: data?.duration || '',
-      service_type: data?.service_type?.id || '',
-      comment: data?.comment || '',
-
-      appointment_id: '', // blank
-      patient_id: id || '',
-      patient_mrn: data?.patient_mrn || '',
-      patient_type: data?.patient_type || '',
-      appointment_unique_id: 2121,
-    };
-    dispatch(BookAppointment(obj))
-      .unwrap()
-      .then(({ data }) => {
-        if (data.success) {
-          reset();
-          dispatch(handleOpenAptModel(false));
-        }
-      });
     // console.log({ s1, e1, s2, e2 });
     // const startTimeHours = s2.hours();
     // const startTimeMinutes = s2.minutes();
@@ -365,19 +334,58 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, setError, 
     // console.log({ endTimeHours, endTimeMinutes, startTimeHours, startTimeMinutes });
 
     // var endTime = `${endTimeHours}:${endTimeMinutes}`;
-    // if (!apptStaffRoster?.roster?.available_status) {
-    //   toast.warn('Practitioner not available.');
-    // } else if (s2.isBefore(s1) || e1.isBefore(e2)) {
-    //   toast.warn('This time is out of schedule.');
-    // } else if (isBlock?.reason) {
+    if (!practitionerRosterInfo?.roster?.available_status) {
+      toast.warn('Practitioner not available.');
+    } else if (s2.isBefore(s1) || e1.isBefore(e2)) {
+      toast.warn('This time is out of schedule.');
+    } else if (isBlock) {
+      toast.warn('The slot is not available.');
+    }
+    //  else if (isBlock?.reason) {
     //   toast.warn(isBlock?.reason);
     // }
-    // // else if (isNextDate) {
-    // //   toast.warn('Midnight appointment not allowed.');
-    // // }
+
+    // else if (isNextDate) {
+    //   toast.warn('Midnight appointment not allowed.');
+    // }
+
     // else if (patientApptAvailableObj) return setPatientAvailable(true);
+
     // else if (isRecurringUnAvailable) {
     //   toast.warn('Recurring schedule is unavailable.');
+    // }
+    else {
+      const obj = {
+        business_unit_id: data?.business_unit_id || '',
+        staff_id: data?.staff_id?.id || '', // doctor
+        specialty_id: data?.speciality_id?.id || '',
+        sub_specialty_id: data?.speciality_id?.sub_specialities[0]?.id || '',
+        appointment_date: data.date ? moment(data.date).format('DD-MM-YYYY') : '',
+        visit_type: data?.visit_type || '',
+        appointment_type: data?.appointment_type?.id || '',
+        appointment_status: data?.appointment_status?.id || '',
+        start_time: data.start_time ? moment(data?.start_time, 'hh:mm A').format('HH:mm') : '',
+        end_time: data.end_time ? moment(data?.end_time, 'hh:mm A').format('HH:mm') : '',
+        duration: data?.duration || '',
+        service_type: data?.service_type?.id || '',
+        comment: data?.comment || '',
+
+        appointment_id: '', // blank
+        patient_id: id || '',
+        patient_mrn: data?.patient_mrn || '',
+        patient_type: data?.patient_type || '',
+        appointment_unique_id: 2121,
+      };
+      dispatch(BookAppointment(obj))
+        .unwrap()
+        .then(({ data }) => {
+          if (data.success) {
+            reset();
+            dispatch(handleOpenAptModel(false));
+          }
+        });
+    }
+
     // } else {
     //   var apptDate = moment(data?.date).format('YYYY-MM-DD');
     //   var filterDate = moment(new Date(selectedDay)).format('YYYY-MM-DD');
@@ -514,7 +522,11 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, setError, 
       .unwrap()
       .then(({ data }) => {
         if (data.success) {
-          setValue('staff_id', data?.data && data?.data.length > 0 && data?.data[0]);
+          if (singleAptModelData) {
+            setValue('staff_id', singleAptModelData.staff_id);
+          } else {
+            setValue('staff_id', data?.data && data?.data.length > 0 && data?.data[0]);
+          }
 
           dispatch(
             GetPractitionerSpecialty({
@@ -526,7 +538,11 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, setError, 
             .unwrap()
             .then(({ data }) => {
               if (data.success) {
-                setValue('speciality_id', data?.data && data?.data.length > 0 && data?.data[0]);
+                if (singleAptModelData) {
+                  setValue('speciality_id', singleAptModelData.speciality_id);
+                } else {
+                  setValue('speciality_id', data?.data && data?.data.length > 0 && data?.data[0]);
+                }
               }
             });
         }

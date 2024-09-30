@@ -648,3 +648,16 @@ export const GetAptServiceType = createAsyncThunk('PatientApt/GetAptServiceType'
 
   return result;
 });
+
+export const ViewAppointment = createAsyncThunk('PatientApt/ViewAppointment', async (id) => {
+  let result = await patientAsyncInstance
+    .get(`view-appointment/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
