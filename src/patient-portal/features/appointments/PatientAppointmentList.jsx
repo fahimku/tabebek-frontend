@@ -46,7 +46,7 @@ import AddUpdateAppt from 'src/features/schedules/add-update-appt';
 import { handleAptFrom, setApptModal } from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
 import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 import { GetPractitionerList } from './config/PatientAptApi';
-import { handleOpenAptModel, handlePatientAptFilters } from './config/PatientAptSlice';
+import { handleOpenAptModel, handlePatientAptFilters, handleResetPatientAptFilters } from './config/PatientAptSlice';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { GetHospitalList } from '../authentication/config/PatientAuthApi';
 import AddPatientUpdateApt from './add-update-apt';
@@ -113,9 +113,11 @@ const PatientAppointmentList = () => {
       sub_speciality_id:
         (patientAptFilters?.speciality_id &&
           patientAptFilters?.speciality_id?.sub_specialities &&
-          patientAptFilters?.speciality_id?.sub_specialities.length > 0 && [
+          patientAptFilters?.speciality_id?.sub_specialities.length > 0 &&
+          patientAptFilters?.speciality_id?.sub_specialities[0]?.id && [
             patientAptFilters?.speciality_id?.sub_specialities[0]?.id,
-          ]) || [spData?.sub_specialities[0]?.id] ||
+          ]) ||
+        (spData?.sub_specialities[0]?.id && [spData?.sub_specialities[0]?.id]) ||
         '',
       ...body,
     };
@@ -180,7 +182,6 @@ const PatientAppointmentList = () => {
       });
   }, []);
 
-  console.log('aptStatusList', aptStatusList);
   const handlePageChange = (page) => {
     body.start_point = page - 1;
     fetchList();
@@ -358,19 +359,7 @@ const PatientAppointmentList = () => {
   );
 
   const clearFilters = () => {
-    reset();
-    dispatch(
-      handleSpSubSpStaff({
-        check: 'doc',
-        newData: [],
-      })
-    );
-    fetchList();
-  };
-
-  const handlePatientNewAppt = () => {
-    dispatch(setApptModal(true));
-    dispatch(handleAptFrom('apptList'));
+    dispatch(handleResetPatientAptFilters());
   };
 
   const downloadExcel = async () => {
@@ -386,7 +375,8 @@ const PatientAppointmentList = () => {
         sub_speciality_id:
           (patientAptFilters?.speciality_id &&
             patientAptFilters?.speciality_id?.sub_specialities &&
-            patientAptFilters?.speciality_id?.sub_specialities.length > 0 && [
+            patientAptFilters?.speciality_id?.sub_specialities.length > 0 &&
+            patientAptFilters?.speciality_id?.sub_specialities[0]?.id && [
               patientAptFilters?.speciality_id?.sub_specialities[0]?.id,
             ]) ||
           '',

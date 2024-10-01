@@ -23,11 +23,15 @@ const PatientAppointmentAction = ({ row }) => {
   const [invoiceData, setInvoiceData] = useState(null);
 
   const handlePatientApptEdit = () => {
-    console.log('row', row);
     setMenu(null);
-    dispatch(handleOpenAptModel(true));
 
-    dispatch(ViewAppointment(row.id));
+    dispatch(ViewAppointment(row.id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          dispatch(handleOpenAptModel(true));
+        }
+      });
     // we can also do this with redux and can open new tab below one
     // navigate('/appointment', {
     //   state: {

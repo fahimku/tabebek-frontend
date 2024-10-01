@@ -30,7 +30,7 @@ import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/con
 // import ApptLogs from './components/ApptLogs';
 import { t } from 'i18next';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
-import { handleOpenAptModel } from '../config/PatientAptSlice';
+import { handleOpenAptModel, handleSingleAptModelData } from '../config/PatientAptSlice';
 import {
   GetAptServiceType,
   GetAptTypes,
@@ -52,7 +52,7 @@ const AddPatientUpdateApt = () => {
   const viewOnly = singleApptData?.appointment_status === 'Cancelled';
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { patientData } = useSelector((state) => state.PatientAuthSlice);
-  const { openAptModel, singleAptModelData } = useSelector((state) => state.PatientAptSlice);
+  const { openAptModel, singleAptModelData, practitionerRosterInfo } = useSelector((state) => state.PatientAptSlice);
   const { aptStatusList, aptTypeList, aptServiceTypeList } = useSelector((state) => state.PatientAptSlice);
 
   const {
@@ -104,161 +104,27 @@ const AddPatientUpdateApt = () => {
   // console.log(staffRosterObj);
 
   const updateApptApi = () => {
-    console.log('return come here');
-    return;
-    dispatch(ViewSingleAppt(calSlotObj?.id))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          const newObj = data?.data;
-          const spData = {
-            id: newObj?.speciality_information?.id,
-            speciality_name: newObj?.speciality_information?.speciality_name,
-            sub_specialities: [newObj?.sub_specialty_id],
-          };
-          var pInfo = newObj?.patient_information?.patient_mrn
-            ? newObj?.patient_information
-            : {
-                ...newObj?.patient_information,
-                patient_mrn: newObj?.patient_information?.patient_temp_mrn,
-              };
-          setValue('patient_id', pInfo);
-          setValue('patient_type', newObj?.patient_type);
-          setValue('staff_id', newObj?.staff_id);
-          setValue('speciality_id', spData);
-          setValue('date', newObj?.appointment_date);
-          setValue('till_date', newObj?.recuring_appointment?.end_date);
-          setValue('visit_type', newObj?.visit_type);
-          setValue('start_time', fTimeString(newObj?.start_time));
-          setValue('duration', newObj?.duration);
-          setValue('end_time', fTimeString(newObj?.end_time));
-          setValue('patient_confirmed', newObj?.appointment_information?.patient_confirmed);
-          setValue('comment', newObj?.comment);
-
-          dispatch(GetApptType())
-            ?.unwrap()
-            .then(({ data }) => {
-              var selected = data?.data?.find((i) => i?.id === newObj?.appointment_type);
-              setValue('appointment_type', selected || null);
-            });
-          dispatch(GetApptStatus('Update Appointment'))
-            ?.unwrap()
-            .then(({ data }) => {
-              var selected = data?.data?.find((i) => i?.id === newObj?.appointment_status);
-              setValue('appointment_status', selected || null);
-            });
-          dispatch(GetApptServiceType())
-            ?.unwrap()
-            .then(({ data }) => {
-              var selected = data?.data?.find((i) => i?.id === newObj?.service_type);
-              setValue('service_type', selected || null);
-            });
-
-          if (newObj?.patient_type === 'Insurance') {
-            dispatch(SinglePatientInsurance(newObj?.patient_information?.id));
-          }
-          if (newObj?.patient_type === 'Credit') {
-            dispatch(PatientCredit(newObj?.patient_information?.id));
-          }
-
-          if (newObj?.recuring_appointment?.appointments?.length > 0) {
-            setValue('repeat_appt', true);
-          }
-          dispatch(
-            handleStaffRosterBreak({
-              type: 'breakArr',
-              obj: newObj?.roster_info,
-            })
-          );
-          const billBody = {
-            appointment_id: newObj?.id,
-            business_unit_id: userData?.default_login_business_unit_id,
-            bill_type: newObj?.patient_type,
-            practitioner_id: newObj?.staff_id?.id,
-            patient_id: newObj?.patient_information?.id,
-            gender: newObj?.patient_information?.gender,
-          };
-
-          // dispatch(GetBillingAppt(billBody))
-          //   .unwrap()
-          //   .then(({ data }) => {
-          //     dispatch(
-          //       handleApptBulkServices({
-          //         check: 'list',
-          //         newList: data?.data?.bulk_service,
-          //       })
-          //     );
-          //     dispatch(
-          //       handleBillPackageService({
-          //         check: 'list',
-          //         newList: data?.data?.draft_services?.map(({ service_order_id, ...keepAttrs }) => keepAttrs),
-          //       })
-          //     );
-          //   });
-
-          // console.log(apptFilterObj?.staff_id?.id, newObj?.staff_id?.id);
-          if (apptFilterObj?.staff_id?.id === newObj?.staff_id?.id) {
-            dispatch(handleAptBlockList({ type: 'delete', event: newObj }));
-            dispatch(handleStaffRosterBreak({ type: 'delete', event: newObj }));
-          }
-          if (aptViewFrom === 'apptList') {
-            if (newObj?.staff_id?.allow_multiple_appointments === 0) {
-              dispatch(handleStaffRosterBreak({ type: 'delete', event: newObj }));
-            }
-            dispatch(GetApptStaff())
-              .unwrap()
-              .then(({ data }) => {
-                if (data.success) {
-                  dispatch(
-                    GetApptStaffSp({
-                      date: moment(newObj?.appointment_date).format('DD-MM-YYYY'),
-                      practitioner_id: newObj?.staff_id?.id,
-                      allow_multiple_appointments: newObj?.staff_id?.allow_multiple_appointments,
-                    })
-                  );
-                }
-              });
-          }
-        }
-      });
+    setValue('patient_type', singleAptModelData?.patient_type || '');
+    setValue('start_time', fTimeString(singleAptModelData?.start_time));
+    setValue('duration', singleAptModelData?.duration);
+    setValue('end_time', fTimeString(singleAptModelData?.end_time));
+    setValue('date', singleAptModelData?.appointment_date);
+    setValue('comment', singleAptModelData?.comment);
+    setValue('patient_id', singleAptModelData?.patient_id || '');
+    setValue('business_unit_id', singleAptModelData?.business_unit_id || '');
+    setValue('patient_mrn', singleAptModelData?.patient_mrn || '');
   };
 
   const addAppApi = () => {
-    setValue('patient_id', apptModalDetails?.patient_id);
-    setValue('patient_type', apptModalDetails?.patient_type);
-    setValue('date', apptModalDetails?.date);
-    setValue('visit_type', apptModalDetails?.visit_type);
-    setValue('start_time', apptModalDetails?.start_time);
-    setValue('duration', apptModalDetails?.duration);
-    setValue('end_time', apptModalDetails?.end_time);
+    setValue('patient_type', patientData?.bill_type);
+    setValue('patient_id', patientData?.id);
+    setValue('patient_mrn', patientData?.patient_mrn);
+    setValue('date', moment());
+    setValue('visit_type', 'standard');
 
-    if (!aptTypeList || aptTypeList.length === 0) {
-      dispatch(GetAptTypes())
-        ?.unwrap()
-        .then(({ data }) => {
-          setValue('appointment_type', data?.data[0] || null);
-        });
-    } else {
-      setValue('appointment_type', aptTypeList[0] || null);
-    }
-    if (!aptStatusList || aptStatusList.length === 0) {
-      dispatch(GetPatientAptStatus('Create Appointment'))
-        ?.unwrap()
-        .then(({ data }) => {
-          setValue('appointment_status', data?.data[0] || null);
-        });
-    } else {
-      setValue('appointment_status', aptStatusList[0] || null);
-    }
-    if (!aptServiceTypeList || aptServiceTypeList.length === 0) {
-      dispatch(GetAptServiceType())
-        ?.unwrap()
-        .then(({ data }) => {
-          setValue('service_type', data?.data[0] || null);
-        });
-    } else {
-      setValue('service_type', aptServiceTypeList[0] || null);
-    }
+    setValue('start_time', moment(practitionerRosterInfo?.start_time, 'HH:mm:ss').format('hh:mm A'));
+    setValue('duration', '15');
+    setValue('end_time', moment(practitionerRosterInfo?.start_time, 'HH:mm:ss').add(15, 'minutes').format('hh:mm A'));
 
     dispatch(GetPractitionerList(patientData?.business_unit_id || ''))
       .unwrap()
@@ -283,54 +149,58 @@ const AddPatientUpdateApt = () => {
             });
         }
       });
-
-    // } else {
-    //   setValue('staff_id', apptFilterObj?.staff_id);
-    //   var findOne = SpListForPopUp?.find((i) => i?.id !== apptFilterObj?.sp_id);
-    //   setValue('speciality_id', findOne?.id ? findOne : SpListForPopUp[0]);
-    //   // console.log('12345678');
-    //   if (viewType === 'week') {
-    //     dispatch(
-    //       GetApptStaffSp({
-    //         date: moment(apptModalDetails?.date).format('DD-MM-YYYY'),
-    //         practitioner_id: apptFilterObj?.staff_id?.id,
-    //         allow_multiple_appointments: apptFilterObj?.staff_id?.allow_multiple_appointments,
-    //       })
-    //     )
-    //       .unwrap()
-    //       .then(({ data }) => {
-    //         if (data?.success) {
-    //           dispatch(
-    //             handleStaffRosterBreak({
-    //               type: 'breakArr',
-    //               obj: data?.roster_info,
-    //             })
-    //           );
-    //         }
-    //       });
-    //   } else {
-    //     dispatch(
-    //       handleStaffRosterBreak({
-    //         type: 'list',
-    //         breakList: apptBlockTimeList,
-    //         obj: staffRosterObj,
-    //       })
-    //     );
-    //   }
-    // }
   };
 
   useEffect(() => {
     if (newApptFetch.current) return;
     newApptFetch.current = true;
-    // dispatch(
-    //   handleApptStaff({
-    //     check: 'list',
-    //     dList: calendarStaffList,
-    //     sList: SpListForPopUp,
-    //   })
-    // );
-    // if (calSlotObj?.id) {
+
+    if (!aptTypeList || aptTypeList.length === 0) {
+      dispatch(GetAptTypes())
+        ?.unwrap()
+        .then(({ data }) => {
+          setValue(
+            'appointment_type',
+            singleAptModelData ? singleAptModelData?.appt_type_information || '' : data?.data[0] || null
+          );
+        });
+    } else {
+      setValue(
+        'appointment_type',
+        singleAptModelData ? singleAptModelData?.appt_type_information || '' : aptTypeList[0] || null
+      );
+    }
+    if (!aptStatusList || aptStatusList.length === 0) {
+      dispatch(GetPatientAptStatus('Create Appointment'))
+        ?.unwrap()
+        .then(({ data }) => {
+          setValue(
+            'appointment_status',
+            singleAptModelData ? singleAptModelData?.appt_status_information || '' : data?.data[0] || null
+          );
+        });
+    } else {
+      setValue(
+        'appointment_status',
+        singleAptModelData ? singleAptModelData?.appt_status_information || '' : aptStatusList[0] || null
+      );
+    }
+    if (!aptServiceTypeList || aptServiceTypeList.length === 0) {
+      dispatch(GetAptServiceType())
+        ?.unwrap()
+        .then(({ data }) => {
+          setValue(
+            'service_type',
+            singleAptModelData ? singleAptModelData?.service_type_information || '' : data?.data[0] || null
+          );
+        });
+    } else {
+      setValue(
+        'service_type',
+        singleAptModelData ? singleAptModelData?.service_type_information || '' : aptServiceTypeList[0] || null
+      );
+    }
+
     if (singleAptModelData) {
       updateApptApi();
     } else {
@@ -354,19 +224,10 @@ const AddPatientUpdateApt = () => {
 
   const handleClose = () => {
     dispatch(handleOpenAptModel(false));
+    dispatch(handleSingleAptModelData(null));
 
-    // if (apptFilterObj?.staff_id?.allow_multiple_appointments === 0 && singleApptData?.id) {
-    //   dispatch(handleAptBlockList({ type: 'add', newAptObj: singleApptData }));
-    //   dispatch(handleStaffRosterBreak({ type: 'add', newAptObj: singleApptData }));
-    // }
-    // dispatch(handleAptFrom(''));
-    // reset();
-    // dispatch(
-    //   handleApptData({
-    //     check: 'reset',
-    //   })
-    // );
-    // dispatch(setApptModal(false));
+    // rostor infor gores here
+    // dispatch(handlePractitionerRosterInfo(null));
   };
 
   const handleInsCreditTab = (newValue) => {
@@ -396,19 +257,7 @@ const AddPatientUpdateApt = () => {
     }
   };
 
-  // const is_billing = () => {
-  //   if (singleApptData?.id) {
-  //     return (
-  //       watch('patient_id')?.id && singleApptData?.patient_information?.patient_mrn > 0 && appointment_billing?.view
-  //     );
-  //   }
-  // };
-
   let isapptEdit = !appointment_information?.edit;
-
-  // let isInsPatient = singleApptData?.id && watch('patient_type') === 'Insurance' && patient_insurance_information?.view;
-  // let isCreditPatient = singleApptData?.id && watch('patient_type') === 'Credit' && patient_creditor_information?.view;
-  // let isActivityLog = singleApptData?.id && appointment_activity_log?.view;
 
   const tabs = [
     {
@@ -428,58 +277,16 @@ const AddPatientUpdateApt = () => {
       ),
       isShow: true,
     },
-    // {
-    //   label: t('billing'),
-    //   TabPanel: <ApptBilling watch={watch} />,
-    //   isShow: is_billing(),
-    // },
-    // {
-    //   label: t('My Packages'),
-    //   TabPanel: <ApptMyPackages watch={watch} />,
-    //   isShow: is_billing(),
-    // },
-    // {
-    //   label: t(watch('patient_type')),
-    //   TabPanel: <PatientInsuranceInfo pId={watch('patient_id')?.id} />,
-    //   isShow: isInsPatient,
-    // },
-    // {
-    //   label: t(watch('patient_type')),
-    //   TabPanel: <PatientCreditInfo pId={watch('patient_id')?.id} />,
-    //   isShow: isCreditPatient,
-    // },
-
-    // {
-    //   label: 'Invoices',
-    //   TabPanel: <>Invoices</>,
-    //   isShow: watch('patient_id')?.id,
-    // },
-    // {
-    //   label: 'Receipts',
-    //   TabPanel: <>Receipts</>,
-    //   isShow: watch('patient_id')?.id,
-    // },
-    // {
-    //   label: 'Consent Forms',
-    //   TabPanel: <>Consent Forms</>,
-    //   isShow: false,
-    // },
-    // {
-    //   label: t('activity_logs'),
-    //   TabPanel: <ApptLogs />,
-    //   isShow: isActivityLog,
-    // },
   ];
-
-  // const apptTitle = viewOnly
-  //   ? `${t('appointment')} - ${singleApptData?.appointment_id ? singleApptData?.appointment_id : ''}`
-  //   : singleApptData?.id
-  //     ? `${t('update_appointment')} - ${singleApptData?.appointment_id ? singleApptData?.appointment_id : ''}`
-  //     : `${t('add_appointment')}`;
 
   return (
     <>
-      <MuiSideModal width={'500px'} title={'Create Appointment'} open={openAptModel} close={handleClose}>
+      <MuiSideModal
+        width={50}
+        title={t(singleAptModelData ? 'update_appointment' : 'create_appointment')}
+        open={openAptModel}
+        close={handleClose}
+      >
         <Box sx={tabBox}>
           <Tabs value={select} onChange={handleChange} aria-label="simple appt">
             {tabs

@@ -661,3 +661,15 @@ export const ViewAppointment = createAsyncThunk('PatientApt/ViewAppointment', as
 
   return result;
 });
+export const UpdateAppointment = createAsyncThunk('PatientApt/UpdateAppointment', async ({ id, ...body }) => {
+  let result = await patientApiInstance
+    .post(`update-appointment/${id}`, body)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});

@@ -133,8 +133,24 @@ const PatientAptSlice = createSlice({
     handlePatientAptFilters: (state, { payload }) => {
       state.patientAptFilters[payload.check] = payload.value;
     },
+    handleResetPatientAptFilters: (state) => {
+      state.patientAptFilters = {
+        start_date: '',
+        end_date: '',
+        appointment_status: '',
+        patient_id: '',
+        staff_id: '',
+        business_unit_id: '',
+      };
+    },
     handleOpenAptModel: (state, { payload }) => {
       state.openAptModel = payload;
+    },
+    handleSingleAptModelData: (state, { payload }) => {
+      state.singleAptModelData = payload;
+    },
+    handlePractitionerRosterInfo: (state, { payload }) => {
+      state.practitionerRosterInfo = payload;
     },
   },
   extraReducers: {
@@ -357,6 +373,11 @@ const PatientAptSlice = createSlice({
         toast.success(data?.message);
       }
     },
+    ['PatientApt/UpdateAppointment/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
 
     ['PatientApt/GetAptTypes/fulfilled']: (state, { payload: { data, status } }) => {
       if (data.success) {
@@ -399,8 +420,11 @@ export const {
   handlePatienType,
   handlePatientTreatmentForm,
   // start here for new code
-  handlePatientAptFilters,
   handleOpenAptModel,
+  handlePatientAptFilters,
+  handleResetPatientAptFilters,
+  handlePractitionerRosterInfo,
+  handleSingleAptModelData,
 } = PatientAptSlice.actions;
 
 export default PatientAptSlice.reducer;
