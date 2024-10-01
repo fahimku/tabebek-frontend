@@ -719,6 +719,7 @@
   "select_appointment": "Select Appointment",
   "view_referral": "View Referral",
   "create_appointment": "Create Appointment",
+  "from_to": "From - To",
   "create_service_order": "Create Service Order",
   "financial_information": "Financial Information",
   "form_settings": "Form Settings",

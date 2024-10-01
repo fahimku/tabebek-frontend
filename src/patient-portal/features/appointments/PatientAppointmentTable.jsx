@@ -123,7 +123,8 @@ const PatientAppointmentTable = ({
           sub_speciality_id:
             (patientAptFilters?.speciality_id &&
               patientAptFilters?.speciality_id?.sub_specialities &&
-              patientAptFilters?.speciality_id?.sub_specialities.length > 0 && [
+              patientAptFilters?.speciality_id?.sub_specialities.length > 0 &&
+              patientAptFilters?.speciality_id?.sub_specialities[0]?.id && [
                 patientAptFilters?.speciality_id?.sub_specialities[0]?.id,
               ]) ||
             '',

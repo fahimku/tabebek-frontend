@@ -1,4 +1,4 @@
-import { Box, Button, Divider, Grid, IconButton, Typography } from '@mui/material';
+import { Box, Button, Divider, Grid, IconButton, InputAdornment, TextField, Typography } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -7,7 +7,7 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiTextField from 'src/components/form/MuiTextField';
 import AddIcon from '@mui/icons-material/Add';
-import CreateIcon from '@mui/icons-material/Create';
+
 import {
   AppointmentConsCharges,
   CreateAppt,
@@ -33,8 +33,18 @@ import { fNumber } from 'src/utils/formatNumber';
 import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 import ApptTempPatientFields from './ApptTempPatientFields';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
-import { BookAppointment, GetPractitionerList, GetPractitionerSpecialty } from '../../config/PatientAptApi';
-import { handleOpenAptModel } from '../../config/PatientAptSlice';
+import {
+  BookAppointment,
+  GetPractitionerList,
+  GetPractitionerSpecialty,
+  UpdateAppointment,
+} from '../../config/PatientAptApi';
+import {
+  handleOpenAptModel,
+  handlePractitionerRosterInfo,
+  handleSingleAptModelData,
+} from '../../config/PatientAptSlice';
+import TimeSlotModel from './TimeSlotModel';
 
 const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, setError, clearErrors, isapptEdit }) => {
   const dispatch = useDispatch();
@@ -61,7 +71,6 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, setError, 
   } = useSelector((state) => state.PatientAuthSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const {
-    practitionerRosterInfo: { temp_break, book_time, custom_break, class_time },
     practitionerRosterInfo,
     aptStatusList,
     aptTypeList,
@@ -82,6 +91,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, setError, 
   const [isPatientAvailable, setPatientAvailable] = useState(false);
   const [btnLoading, setBtnLoading] = useState(false);
   const [tempPatient, setTempPatient] = useState(false);
+  const [open, setOpen] = useState(false);
 
   var availableBody = {
     start_time: fTime24(watch('start_time')),
@@ -298,19 +308,22 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, setError, 
     const startTime = moment(s1, 'HH:mm');
     const endTime = moment(e1, 'HH:mm');
 
-    const isBlock = [...(class_time || []), ...(custom_break || []), ...(book_time || []), ...(temp_break || [])]?.find(
-      (i) => {
-        const sTime = moment(i?.start_time, 'HH:mm');
-        const eTime = moment(i?.end_time, 'HH:mm');
+    const isBlock = [
+      ...(practitionerRosterInfo?.class_time || []),
+      ...(practitionerRosterInfo?.custom_break || []),
+      ...(practitionerRosterInfo?.book_time || []),
+      ...(practitionerRosterInfo?.temp_break || []),
+    ]?.find((i) => {
+      const sTime = moment(i?.start_time, 'HH:mm');
+      const eTime = moment(i?.end_time, 'HH:mm');
 
-        const isStart = startTime.isBetween(sTime, eTime) || startTime.isSame(sTime, eTime);
-        const isEnd = endTime.isBetween(sTime, eTime) || endTime.isSame(sTime, eTime);
-        const isStart1 = sTime.isBetween(startTime, endTime) || sTime.isSame(startTime, endTime);
-        const isEnd1 = eTime.isBetween(startTime, endTime) || eTime.isSame(startTime, endTime);
-        // console.log({ isStart, isEnd, isStart1, isEnd1 });
-        return isStart || isEnd || isStart1 || isEnd1;
-      }
-    );
+      const isStart = startTime.isBetween(sTime, eTime) || startTime.isSame(sTime, eTime);
+      const isEnd = endTime.isBetween(sTime, eTime) || endTime.isSame(sTime, eTime);
+      const isStart1 = sTime.isBetween(startTime, endTime) || sTime.isSame(startTime, endTime);
+      const isEnd1 = eTime.isBetween(startTime, endTime) || eTime.isSame(startTime, endTime);
+      // console.log({ isStart, isEnd, isStart1, isEnd1 });
+      return isStart || isEnd || isStart1 || isEnd1;
+    });
     return isBlock;
   };
 
@@ -370,18 +383,26 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, setError, 
         service_type: data?.service_type?.id || '',
         comment: data?.comment || '',
 
-        appointment_id: '', // blank
-        patient_id: id || '',
+        patient_id: data.patient_id || '',
         patient_mrn: data?.patient_mrn || '',
         patient_type: data?.patient_type || '',
+        appointment_id: '', // blank
         appointment_unique_id: 2121,
       };
-      dispatch(BookAppointment(obj))
+
+      dispatch(
+        singleAptModelData ? UpdateAppointment({ id: singleAptModelData?.id || '', ...obj }) : BookAppointment(obj)
+      )
         .unwrap()
         .then(({ data }) => {
           if (data.success) {
             reset();
             dispatch(handleOpenAptModel(false));
+
+            if (singleAptModelData) {
+              dispatch(handleSingleAptModelData(null));
+              dispatch(handlePractitionerRosterInfo(null));
+            }
           }
         });
     }
@@ -523,23 +544,36 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, setError, 
       .then(({ data }) => {
         if (data.success) {
           if (singleAptModelData) {
-            setValue('staff_id', singleAptModelData.staff_id);
+            setValue('staff_id', singleAptModelData.staff_id || '');
           } else {
             setValue('staff_id', data?.data && data?.data.length > 0 && data?.data[0]);
           }
+          const dateValue = watch('date');
+          const formattedDate =
+            dateValue && moment(dateValue).isValid()
+              ? moment(dateValue).format('DD-MM-YYYY')
+              : moment().format('DD-MM-YYYY');
 
           dispatch(
             GetPractitionerSpecialty({
               business_unit_id: business_unit_information?.id || '',
-              date: moment().format('DD-MM-YYYY') || '',
-              practitioner_id: (data?.data && data?.data.length > 0 && data?.data[0] && data?.data[0]?.id) || '',
+              date: formattedDate,
+              practitioner_id:
+                (singleAptModelData
+                  ? singleAptModelData?.staff_id?.id
+                  : data?.data && data?.data.length > 0 && data?.data[0] && data?.data[0]?.id) || '',
             })
           )
             .unwrap()
             .then(({ data }) => {
               if (data.success) {
                 if (singleAptModelData) {
-                  setValue('speciality_id', singleAptModelData.speciality_id);
+                  const obj = {
+                    ...singleAptModelData.speciality_information,
+                    sub_specialities: [singleAptModelData.sub_specialty_id],
+                  };
+                  setValue('speciality_id', obj);
+                  dispatch(handlePractitionerRosterInfo(data.roster_info));
                 } else {
                   setValue('speciality_id', data?.data && data?.data.length > 0 && data?.data[0]);
                 }
@@ -548,6 +582,10 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, setError, 
         }
       });
   }, []);
+  const formatTime = (time) => {
+    const formattedTime = moment(time, 'HH:mm:ss');
+    return formattedTime.isValid() ? formattedTime.format('hh:mm A') : '-';
+  };
   return (
     <>
       <Box sx={detailStyle} component="form" noValidate onSubmit={handleSubmit(handleAppointment)}>
@@ -675,7 +713,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, setError, 
               }}
             />
           </Grid>
-          <Grid item xs={12} md={4}>
+          {/* <Grid item xs={12} md={4}>
             <CustomTimePicker
               label={t('from')}
               timeValue={watch('start_time')}
@@ -702,6 +740,53 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, setError, 
           </Grid>
           <Grid item xs={12} md={4}>
             <CustomTimePicker label={t('to')} disabled={true} timeValue={watch('end_time')} />
+          </Grid> */}
+
+          <Grid item xs={12} md={4} sx={{ display: 'flex' }}>
+            <TextField
+              label={t('time')}
+              size="small"
+              fullWidth
+              focused
+              variant="outlined"
+              value={`${formatTime(watch('start_time'))} - ${formatTime(watch('end_time'))}`}
+              formatTime
+              disabled
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton color="primary" onClick={() => setOpen(true)}>
+                      <AddIcon />
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
+            />
+
+            {open && (
+              <TimeSlotModel
+                open={open}
+                setOpen={setOpen}
+                startTime={practitionerRosterInfo?.roster?.start_time || '00:00:00'}
+                endTime={practitionerRosterInfo?.roster?.end_time || '23:00:00'}
+                selectedStartTime={watch('start_time')}
+                selectedEndTime={watch('end_time')}
+                onSave={(startT, endT) => {
+                  setValue('start_time', startT);
+                  setValue('end_time', endT);
+                }}
+                onReset={() => {
+                  setValue('start_time', '');
+                  setValue('end_time', '');
+                }}
+                busySlots={[
+                  ...(practitionerRosterInfo?.class_time || []),
+                  ...(practitionerRosterInfo?.custom_break || []),
+                  ...(practitionerRosterInfo?.book_time || []),
+                  ...(practitionerRosterInfo?.temp_break || []),
+                ]}
+              />
+            )}
           </Grid>
           <Grid item xs={12} md={4}>
             <MuiAutoComplete
