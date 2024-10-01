@@ -328,6 +328,9 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, setError, 
   };
 
   const handleAppointment = (data) => {
+    if (!watch('start_time') || !watch('end_time')) {
+      toast.warn('Please select the time.');
+    }
     const isBlock = checkBlockTime();
     // const isRecurringUnAvailable = recurringList?.find((i) => !i?.isAvailable);
 
