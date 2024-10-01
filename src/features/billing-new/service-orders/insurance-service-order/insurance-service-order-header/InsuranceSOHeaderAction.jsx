@@ -120,7 +120,7 @@ const InsuranceSOHeaderAction = () => {
   const isAmendSO = isStatus === 'Cancelled' && !amendTo?.id;
 
   return (
-    <Box display="flex">
+    <Box display="flex" alignItems="center">
       {/* {isDraftPrint && (
         <InvoiceToolbar handleOpen={() => handleDraftPreview()}>
           <ServiceOrderDraftPrint printObj={printableObj} footerTotalObj={footerTotalObj} />

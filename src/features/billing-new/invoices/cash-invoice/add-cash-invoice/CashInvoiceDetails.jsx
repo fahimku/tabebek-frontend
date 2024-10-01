@@ -752,8 +752,8 @@ const CashInvoiceDetails = () => {
             insurance_id: '',
             policy_id: '',
             class_id: '',
-            co_insurance: invFooterObj?.co_insurance || '',
-            vat_on_co_insurance: invFooterObj?.vat_on_co_insurance || '',
+            co_insurance: pType === 'Cash' ? invFooterObj?.net_before_vat : invFooterObj?.co_insurance || '',
+            vat_on_co_insurance: pType === 'Cash' ? invFooterObj?.tax : invFooterObj?.vat_on_co_insurance || '',
             coInsurance: '', //patient share (%) applicable
             coInsuranceMax: '', //patient share (amount) applicable
             insurance_credit_receivable: invFooterObj?.insurance_credit_receivable || '',
