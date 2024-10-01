@@ -45,6 +45,7 @@ import {
   handleSingleAptModelData,
 } from '../../config/PatientAptSlice';
 import TimeSlotModel from './TimeSlotModel';
+import { ConnectingAirportsOutlined } from '@mui/icons-material';
 
 const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, setError, clearErrors, isapptEdit }) => {
   const dispatch = useDispatch();
@@ -328,9 +329,22 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, setError, 
   };
 
   const handleAppointment = (data) => {
-    if (!watch('start_time') || !watch('end_time')) {
-      toast.warn('Please select the time.');
+    console.log(
+      'data',
+      data['start_time'],
+      data['end_time'],
+      moment(data.start_time).isValid(),
+      moment(data.end_time).isValid()
+    );
+    if (
+      !data['start_time'] ||
+      !data['end_time'] ||
+      !moment(data.start_time, 'HH:mm:ss', true).isValid() ||
+      !moment(data.end_time, 'HH:mm:ss', true).isValid()
+    ) {
+      return toast.warn('Please select the time.');
     }
+
     const isBlock = checkBlockTime();
     // const isRecurringUnAvailable = recurringList?.find((i) => !i?.isAvailable);
 
