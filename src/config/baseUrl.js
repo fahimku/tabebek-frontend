@@ -12,11 +12,9 @@ const bellapanel = 'https://bellapanel.tabebek.com/public/apiV1/';
 const earthypanel = 'https://earthypanel.tabebek.com/public/apiV1/';
 const sowtpanel = 'https://sowtpanel.tabebek.com/public/apiV1/';
 
-
 // export const baseUrl = 'https://portal.tabebek.com/public/patientPortal/';
 
 const workingdirectory = localWorking;
-
 
 const getSideImage = () => {
   var development = '';
@@ -41,9 +39,8 @@ const getSideImage = () => {
 };
 // export const baseUrl =
 //   process.env.NODE_ENV === "development" ? development : production;
-export const baseUrl = portal;
+export const baseUrl = getSideImage()?.development;
 
 // export const baseUrl = 'https://portal.tabebek.com/public/patientPortal/';
 
 export const patientPortalBaseUrl = 'https://portal.tabebek.com/public/webptPortal/';
-

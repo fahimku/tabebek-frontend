@@ -95,7 +95,7 @@ const ActivityLogs = ({ newtStep }) => {
                     <Box>
                       {activityLogJson?.length > 0 ? (
                         activityLogJson?.map((ai) => {
-                          var userName = ai?.updatedBy || "' '";
+                          var userName = item?.user_information?.name || "' '";
                           var type = ai?.id || "' '";
                           var prevValue = ai?.prevValue || "' '";
                           var msg = ai?.newLog || "' '";

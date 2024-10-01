@@ -154,6 +154,10 @@ export const CustomDPWrapper = styled(Box)(({ theme, color }) => ({
     zIndex: '100 !important',
   },
   '.date-picker-icon .MuiSvgIcon-root': { fontSize: '1.2rem !important' },
+  '.react-datepicker__close-icon': {
+    left: theme.direction === 'rtl' ? `0 !important` : '',
+    right: theme.direction === 'ltr' ? `0 !important` : '',
+  },
   '.react-datepicker__close-icon::after': {
     backgroundColor: '#ffffff !important',
     color: '#000 !important',

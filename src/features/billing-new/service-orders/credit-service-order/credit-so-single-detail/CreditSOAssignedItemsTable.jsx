@@ -454,28 +454,28 @@ const CreditSOAssignedItemsTable = ({ tableData, handleSOView }) => {
       sortable: false,
       omit: false,
       selector: (row) => (row?.type === 'Service' ? row?.price?.toFixed(2) : row?.gross_amount?.toFixed(2) || 0),
-      cell: (row, index) => {
-        return viewOnly ? (
-          row?.price
-        ) : (
-          <TableInputWrapper isStyle={row?.type !== 'Service'}>
-            <MuiTextField
-              inputValue={Number(getFixedAmount(row?.price)).toString()}
-              type="number"
-              disabled={row?.type !== 'Service'}
-              // changehandler={(newValue) => handlePrice(newValue, index)}
-            />
-          </TableInputWrapper>
-        );
-      },
-      conditionalCellStyles: [
-        {
-          when: (row) => row?.price && !viewOnly,
-          style: {
-            padding: '0',
-          },
-        },
-      ],
+      // cell: (row, index) => {
+      //   return viewOnly ? (
+      //     row?.price
+      //   ) : (
+      //     <TableInputWrapper isStyle={row?.type !== 'Service'}>
+      //       <MuiTextField
+      //         inputValue={Number(getFixedAmount(row?.price)).toString()}
+      //         type="number"
+      //         disabled={row?.type !== 'Service'}
+      //         // changehandler={(newValue) => handlePrice(newValue, index)}
+      //       />
+      //     </TableInputWrapper>
+      //   );
+      // },
+      // conditionalCellStyles: [
+      //   {
+      //     when: (row) => row?.price && !viewOnly,
+      //     style: {
+      //       padding: '0',
+      //     },
+      //   },
+      // ],
     },
     {
       name: 'Qty',
