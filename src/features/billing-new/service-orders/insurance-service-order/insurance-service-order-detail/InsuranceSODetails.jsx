@@ -274,7 +274,7 @@ const InsuranceSODetails = () => {
       handleInsSOView(id);
     }
     if (state?.isAmendSO) {
-      handleInsSODraft(id || singleServiceOrderObj?.id);
+      handleInsSODraft(id || insSOObj?.id);
     }
     if (fetchRef.current) return;
     fetchRef.current = true;

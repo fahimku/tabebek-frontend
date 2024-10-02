@@ -121,7 +121,8 @@ export default function DashboardSidebar({ isOpenSidebar, onCloseSidebar }) {
       <Stack
         spacing={3}
         sx={{
-          px: 2.5,
+          pl: 5,
+          pr: 2.5,
           pt: 3,
           pb: 2,
           ...(isCollapse && {

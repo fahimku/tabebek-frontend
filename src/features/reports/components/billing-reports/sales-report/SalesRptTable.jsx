@@ -14,11 +14,18 @@ import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { fNumber } from 'src/utils/formatNumber';
 
 export const getCompName = (row) => {
+  console.log(row);
+  const creditInfo = row?.invoice_information?.credit_info
+    ? JSON.parse(row?.invoice_information?.credit_info || '')
+    : null;
+  const insuranceInfo = row?.invoice_information?.insurance_info
+    ? JSON.parse(row?.invoice_information?.insurance_info || '')
+    : null;
   return isInvoiceType(row?.invoice_type) === 'Cash'
     ? 'Cash'
     : isInvoiceType(row?.invoice_type) === 'Insurance'
-      ? insuranceInfo(row)?.name
-      : creditInfo(row)?.name || '-';
+      ? insuranceInfo?.name
+      : creditInfo?.name || '-';
 };
 
 export const calcTotalVatExmpt = (row) => {
@@ -51,10 +58,8 @@ export const getPaymentMethod = (row) => {
   };
 };
 
-const SalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+const SalesRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const buInfo = (row) => JSON.parse(row?.invoice_information?.business_unit_info);
-  const insuranceInfo = (row) => JSON.parse(row?.invoice_information?.insurance_info);
-  const creditInfo = (row) => JSON.parse(row?.invoice_information?.credit_info);
 
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [open, setOpen] = useState(false);
@@ -187,6 +192,18 @@ const SalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCh
       selector: (row) => getFixedAmount(calcTotalVatExmpt(row)?.totalNetWithVat) || 0,
     },
     {
+      name: 'Credit Note Amt.',
+      sortable: false,
+      omit: false,
+      selector: (row) => {
+        var sum = 0;
+        row?.credit_note_information?.map((i) => {
+          sum += i?.cash_credit_invoice_information?.net_amount || 0;
+        });
+        return sum;
+      },
+    },
+    {
       name: 'Status',
       sortable: false,
       omit: false,
@@ -241,7 +258,7 @@ const SalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCh
   return (
     <>
       <DataTable
-        title={filters}
+        title=""
         columns={visibleColumns}
         data={tableData}
         pagination
@@ -275,85 +292,3 @@ const SalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCh
 };
 
 export default SalesRptTable;
-
-// const tableCalc = (row) => {
-//   var amount = 0;
-//   var vatExemption = 0;
-//   var netAmount = 0;
-//   var insuranceInfo = row?.invoice_information ? JSON.parse(row?.invoice_information?.insurance_info) : '';
-//   var creditInfo = row?.invoice_information ? JSON.parse(row?.invoice_information?.credit_info) : '';
-//   vatExemption += row?.cash_invoice_information ? row?.cash_invoice_information?.citizen_vat_exemption : 0;
-//   var netAmount = row?.cash_invoice_information ? row?.cash_invoice_information?.net_amount : 0;
-//   var pendingAmount = row?.cash_invoice_information ? row?.cash_invoice_information?.pending_amount : 0;
-//   amount += row?.cash_invoice_information ? row?.cash_invoice_information?.co_insurance : 0;
-//   if (row?.performa_invoice_information) {
-//     customer = insuranceInfo ? insuranceInfo?.name : '-';
-//     var insAmount = row?.performa_invoice_information
-//       ? row?.performa_invoice_information?.net_insurance_receivable
-//       : 0;
-//     netAmount += insAmount;
-//     pendingAmount = pendingAmount + insAmount;
-//     var insWithoutVatAmount = row?.performa_invoice_information
-//       ? row?.performa_invoice_information?.insurance_receivable
-//       : 0;
-//     amount += insWithoutVatAmount;
-//   } else if (row?.credit_invoice_information) {
-//     customer = creditInfo ? creditInfo?.name : '-';
-//     var creditVatExemption = row?.credit_invoice_information
-//       ? row?.credit_invoice_information?.vat_exemption_credit_receivable
-//       : 0;
-//     vatExemption += creditVatExemption;
-//     creditAmount = row?.credit_invoice_information ? row?.credit_invoice_information?.net_credit_receivable : 0;
-//     netAmount += creditAmount;
-//     pendingAmount = pendingAmount + creditAmount;
-//     credotWithoutVatAmount = row?.credit_invoice_information ? row?.credit_invoice_information?.credit_receivable : 0;
-//     amount += credotWithoutVatAmount;
-//   } else {
-//     customer = '';
-//   }
-// };
-
-// const handleTableAmt = (item) => {
-//   const {
-//     invoice_type,
-//     actual_invoice_type,
-//     net_before_vat,
-//     tax,
-//     citizen_vat_exemption,
-//     co_insurance,
-//     vat_on_co_insurance,
-//     insurance_credit_receivable,
-//     vat_on_insurance_credit_receivable,
-//     citizen_vat_exemption_insurance_credit_receivable,
-//     net_insurance_credit_receivable,
-//     net_amount,
-//   } = item;
-
-//   var amount = 0;
-//   var vat = 0;
-//   var exception = 0;
-//   var netAmt = net_amount;
-
-//   if (isInvoiceType(invoice_type) === 'Cash') {
-//     if (actual_invoice_type == 'Cash') {
-//       amount = net_before_vat;
-//       vat = tax;
-//       exception = citizen_vat_exemption;
-//     } else {
-//       amount = co_insurance;
-//       vat = vat_on_co_insurance;
-//       exception = citizen_vat_exemption;
-//     }
-//   } else {
-//     amount = insurance_credit_receivable;
-//     vat = vat_on_insurance_credit_receivable;
-//     exception = citizen_vat_exemption_insurance_credit_receivable;
-//     netAmt = net_insurance_credit_receivable;
-//   }
-//   return {
-//     amount,
-//     vat,
-//     exception,
-//     netAmt,
-//   };
-// };
