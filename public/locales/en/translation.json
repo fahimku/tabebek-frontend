@@ -713,6 +713,7 @@
   "from_practitioner": "From Practitioner",
   "to_practitioner": "To Practitioner",
   "to_business_unit": "To Business Unit",
+  "print_appointment": "Print Appointment",
   "from_business_unit": "From Business Unit",
   "appointment_search": "Appointment Search",
   "speciality_from": "From Speciality",
