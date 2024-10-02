@@ -1,24 +1,19 @@
 import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
+import { t } from 'i18next';
 import { Box, IconButton, MenuItem } from '@mui/material';
 import DropDown from 'src/components/ui/DropDown';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import {
-  handleAptFrom,
-  handleCalSlot,
-  setApptModal,
-} from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
+
 import { useDispatch } from 'react-redux';
 import { PrintSingleAppointment, ViewAppointment } from './config/PatientAptApi';
 import PrintComponent from 'src/components/ui/PrintComponent';
 import PatientPrintApt from './print-apt';
-import { t } from 'i18next';
 import { handleOpenAptModel } from './config/PatientAptSlice';
 
 const PatientAppointmentAction = ({ row }) => {
   const dispatch = useDispatch();
   const { patientData } = useSelector((s) => s.PatientAuthSlice);
-
   const [menu, setMenu] = useState(null);
   const [invoiceData, setInvoiceData] = useState(null);
 
@@ -32,13 +27,6 @@ const PatientAppointmentAction = ({ row }) => {
           dispatch(handleOpenAptModel(true));
         }
       });
-    // we can also do this with redux and can open new tab below one
-    // navigate('/appointment', {
-    //   state: {
-    //     isApptFromPatientEdit: true,
-    //     apptId: row?.id,
-    //   },
-    // });
   };
 
   const handleSinglePrint = () => {

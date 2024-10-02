@@ -12,38 +12,26 @@ import {
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import PatientAppointmentAction from './PatientAppointmentAction';
 
-import { MultiApptStatus } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiChip from 'src/components/form/MuiChip';
 import PrintComponent from 'src/components/ui/PrintComponent';
 
 import PatientMultiApptPrint from './print-apt/PatientMultiApptPrint';
 import { PrintMultiAppointment } from './config/PatientAptApi';
+import { t } from 'i18next';
 
-const PatientAppointmentTable = ({
-  tableData,
-  filters,
-  loading,
-  totalRows,
-  handlePageChange,
-  handlePerRowsChange,
-  fetchList,
-}) => {
-  const { patientData } = useSelector((s) => s.PatientAuthSlice);
-
+const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handlePageChange, handlePerRowsChange }) => {
   const dispatch = useDispatch();
 
   const [selectedRows, setSelectedRows] = useState([]);
-
   const [toggleCleared, setToggleCleared] = useState(false);
   const [status, setStatus] = useState('');
   const [invoiceData, setInvoiceData] = useState(null);
 
-  const { userData } = useSelector((state) => state.AuthSlice);
-
+  const { patientData } = useSelector((s) => s.PatientAuthSlice);
   const { patientAptFilters } = useSelector((state) => state.PatientAptSlice);
 
-  const PatientApptStatus = ({ row }) => {
+  const PatientAptStatus = ({ row }) => {
     return (
       <>
         {row?.appointment_status ? (
@@ -102,8 +90,7 @@ const PatientAppointmentTable = ({
       name: 'Appt. Status',
       sortable: false,
       omit: false,
-      cell: (row) => <PatientApptStatus row={row} />,
-      // cell: (row) => row?.appointment_status,
+      cell: (row) => <PatientAptStatus row={row} />,
       selector: (row) => row?.appointment_status,
     },
     {
@@ -146,7 +133,7 @@ const PatientAppointmentTable = ({
     return (
       <>
         <MuiSubmitBtn type="button" text="Print All" variant="outlined" onClick={() => handlePrintAppt()}>
-          Print All
+          {t('print_all')}
         </MuiSubmitBtn>
       </>
     );
@@ -160,9 +147,16 @@ const PatientAppointmentTable = ({
     <>
       {invoiceData && (
         <PrintComponent
-          text={'Print Appointment'}
+          text={t('print_appointment')}
           onPrintOpen={() => setInvoiceData(null)}
-          child={<PatientMultiApptPrint invoice={{ ...invoiceData, created_by: userData.name }} />}
+          child={
+            <PatientMultiApptPrint
+              invoice={{
+                ...invoiceData,
+                created_by: `${patientData.first_name || ''} ${patientData.middle_name || ''} ${patientData.family_name || ''}`,
+              }}
+            />
+          }
         />
       )}
       {filters}

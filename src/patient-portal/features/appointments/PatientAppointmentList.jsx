@@ -1,58 +1,34 @@
-import React, { useEffect, useState } from 'react';
-import {
-  Autocomplete,
-  Box,
-  Checkbox,
-  Chip,
-  FormControl,
-  FormControlLabel,
-  Grid,
-  IconButton,
-  InputLabel,
-  Select,
-  MenuItem,
-  TextField,
-  Button,
-} from '@mui/material';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Autocomplete, Grid, IconButton, MenuItem, TextField, Button } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
+import { useRef } from 'react';
+import moment from 'moment';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import { getDateFormate } from 'src/constants/helper';
-import { useRef } from 'react';
-import moment from 'moment';
 import PatientAppointmentTable from './PatientAppointmentTable';
-import { GetTreatmentNoteBUApi } from 'src/features/forms/pages/treatment-notes-templates/config/TreatmentNotesTemplatesApi';
-import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import {
   ExportAppointment,
   GetAllAppointments,
   GetBusinessUnitList,
   GetPatientAptStatus,
-  GetPatientBUApi,
   GetPractitionerSpecialty,
 } from './config/PatientAptApi';
-import { useNavigate, useParams } from 'react-router-dom';
-import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, insuranceStyle } from 'src/services/shared/sharedStyle';
+import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
-import { handleSpSubSpStaff } from 'src/features/reports/config/ReportsSlice';
 import MuiSelect from 'src/components/form/MuiSelect';
 import MuiTextField from 'src/components/form/MuiTextField';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
-import AddUpdateAppt from 'src/features/schedules/add-update-appt';
-import { handleAptFrom, setApptModal } from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
-import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 import { GetPractitionerList } from './config/PatientAptApi';
 import { handleOpenAptModel, handlePatientAptFilters, handleResetPatientAptFilters } from './config/PatientAptSlice';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
-import { GetHospitalList } from '../authentication/config/PatientAuthApi';
 import AddPatientUpdateApt from './add-update-apt';
 import DropDown from 'src/components/ui/DropDown';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
-import { fNumber } from 'src/utils/formatNumber';
 
 const PatientAppointmentList = () => {
   const dispatch = useDispatch();
@@ -60,7 +36,7 @@ const PatientAppointmentList = () => {
 
   const fetchData = useRef(false);
 
-  const { control, watch, setValue, reset } = useForm({
+  const { control, watch } = useForm({
     defaultValues: {
       start_date: null,
       end_date: null,
@@ -72,13 +48,9 @@ const PatientAppointmentList = () => {
       sub_speciality_id: '',
     },
   });
-  const { userData } = useSelector((state) => state.AuthSlice);
-  const { reportSpecialityList, reportSubSpecialityList, reportDoctorList, selectedStaff } = useSelector(
-    (state) => state.ReportsSlice
-  );
+
   const { openAptModel } = useSelector((state) => state.PatientAptSlice);
-  const { patientAppointmentsList, singlePatientView } = useSelector((state) => state.PatientSlice);
-  const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
+
   const { businessUnitList, practitionerList, patientAptFilters, appointmentList, practitionerSpList } = useSelector(
     (state) => state.PatientAptSlice
   );
@@ -134,6 +106,7 @@ const PatientAppointmentList = () => {
 
   useEffect(() => {
     if (fetchData.current) return;
+
     fetchData.current = true;
     dispatch(GetPatientAptStatus('Create Appointment'))
       .unwrap()
@@ -182,17 +155,17 @@ const PatientAppointmentList = () => {
       });
   }, []);
 
-  const handlePageChange = (page) => {
+  const handlePageChange = useCallback((page) => {
     body.start_point = page - 1;
     fetchList();
-  };
+  }, []);
 
-  const handlePerRowsChange = (newPerPage, page) => {
+  const handlePerRowsChange = useCallback((newPerPage, page) => {
     body.start_point = 0;
     body.limit = newPerPage;
     fetchList();
     setRowsPerPage(newPerPage);
-  };
+  }, []);
 
   const handleDoctorChange = (value) => {
     handleFilter({
@@ -225,19 +198,7 @@ const PatientAppointmentList = () => {
           changehandler={(newValue) => {
             dispatch(GetPractitionerList(newValue?.id))
               .unwrap()
-              .then(({ data: { data } }) => {
-                // dispatch(
-                //   handleSpSubSpStaff({
-                //     check: 'sp',
-                //     newData: data[0],
-                //   })
-                // );
-              });
-          }}
-          onOpen={() => {
-            if (businessUnitList?.length === 0) {
-              dispatch(GetTreatmentNoteBUApi(userData?.id));
-            }
+              .then(({ data: { data } }) => {});
           }}
           control={control}
           rules={{
@@ -254,8 +215,6 @@ const PatientAppointmentList = () => {
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
           value={patientAptFilters?.staff_id || ''}
           onChange={(_, data) => handleDoctorChange(data)}
-          // inputValue={staff}
-          // onInputChange={(_, value) => setStaff(value)}
           renderInput={(params) => (
             <TextField
               {...params}
@@ -415,23 +374,7 @@ const PatientAppointmentList = () => {
   return (
     <>
       <TitleWrapper>
-        <HeadTitle>
-          {t('Appointments')}
-          {/* <IconButton
-            className="addIconStyle"
-            onClick={() => handlePatientNewAppt()}
-            // onClick={() => {
-            //   navigate('/appointment', {
-            //     state: {
-            //       isApptFromPatient: true,
-            //       iqama_id_no: singlePatientView?.iqama_id_no,
-            //     },
-            //   });
-            // }}
-          >
-            <AddIcon />
-          </IconButton> */}
-        </HeadTitle>
+        <HeadTitle>{t('Appointments')}</HeadTitle>
         <Wrapper>
           <IconButton
             sx={{
@@ -470,16 +413,14 @@ const PatientAppointmentList = () => {
         loading={loading}
         fetchList={fetchList}
         totalRows={totalRows}
-        docIds={selectedStaff.map((v) => v.id)}
         handlePageChange={handlePageChange}
         handlePerRowsChange={handlePerRowsChange}
       />
 
-      {openAptModel && <AddPatientUpdateApt />}
+      {openAptModel && <AddPatientUpdateApt fetchList={fetchList} />}
     </>
   );
 };
 
 export default PatientAppointmentList;
-const ApptList = ['Scheduled', 'Confirmed', 'Arrived', 'Visited', 'Cancelled', 'No Show'];
 const billTypeList = ['Cash', 'Insurance', 'Credit'];

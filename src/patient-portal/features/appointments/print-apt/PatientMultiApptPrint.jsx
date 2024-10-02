@@ -1,14 +1,12 @@
 import PropTypes from 'prop-types';
 import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
-import { getDiscountAmount, getGrossAmount, getToday } from 'src/constants/helper';
+import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 import { pdfAbelFont, pdfTajawalMediumFont } from 'src/fonts/fonts';
 import { fNumber } from 'src/utils/formatNumber';
 import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
+
 import moment from 'moment';
 import { fTimeString } from 'src/utils/formatTime';
-// import InvoiceCommonHeader from './InvoiceCommonHeader';
-// utils
 
 const styles = StyleSheet.create({
   col3: { width: '33%' },
@@ -173,10 +171,10 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function PatientMultiApptPrint({ invoice, tableData, SingleAptClinicObj }) {
+export default function PatientMultiApptPrint({ invoice, SingleAptClinicObj }) {
   const pInfo = invoice?.appointments?.length > 0 ? invoice?.appointments[0] : null;
   const [displayData, setDisplayData] = useState([]);
-  console.log('invoice ::::', invoice);
+
   const handleServiceNetAmt = (row, nQty, c_id) => {
     var taxCountryId = row?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
     var sGrossAmt = getGrossAmount(nQty, row?.price);
@@ -248,7 +246,6 @@ export default function PatientMultiApptPrint({ invoice, tableData, SingleAptCli
         >
           <View style={[styles.tableCell_3, styles.tableBorder]}>
             <Text style={styles.titleArabic1}>
-              {/* {item?.type === 'Service' || item?.service_type === 'Service' */}
               {item?.flag === 'PKG' ? `PKG - ${item?.code}` : `SER - ${item?.code}` || '-'}
             </Text>
           </View>

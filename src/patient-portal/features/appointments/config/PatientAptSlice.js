@@ -41,7 +41,6 @@ const PatientAptSlice = createSlice({
     businessUnitList: [],
     practitionerList: [],
     practitionerSpList: [],
-    practitionerRosterInfo: null,
     appointmentList: [],
     patientAptFilters: {
       start_date: '',
@@ -56,6 +55,7 @@ const PatientAptSlice = createSlice({
     aptTypeList: [],
     aptStatusList: [],
     aptServiceTypeList: [],
+    practitionerRosterInfo: null,
     // end here
   },
   reducers: {
@@ -397,6 +397,11 @@ const PatientAptSlice = createSlice({
     ['PatientApt/ViewAppointment/fulfilled']: (state, { payload: { data, status } }) => {
       if (data.success) {
         state.singleAptModelData = data?.data;
+      }
+    },
+    ['PatientApt/CancelAppointment/fulfilled']: (state, { payload: { data, status } }) => {
+      if (data.success) {
+        toast.success(data?.message);
       }
     },
     ['PatientApt/GetBusinessUnitList/fulfilled']: (state, { payload: { data } }) => {

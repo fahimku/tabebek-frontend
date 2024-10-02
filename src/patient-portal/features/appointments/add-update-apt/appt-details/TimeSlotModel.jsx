@@ -119,9 +119,15 @@ const TimeSlotModel = ({
     }
   };
   useEffect(() => {
-    if (moment(selectedEndTime, 'HH:mm:ss', true).isValid() && moment(selectedStartTime, 'HH:mm:ss', true).isValid()) {
+    const isValidTime = (time) => moment(time, 'HH:mm:ss', true).isValid();
+    const formatTime = (time) => moment(time, 'hh:mm A').format('HH:mm:ss');
+
+    if (isValidTime(selectedEndTime) && isValidTime(selectedStartTime)) {
       setSelectedStart(selectedStartTime);
       setSelectedEnd(selectedEndTime);
+    } else if (/am|pm/i.test(selectedStartTime) || /am|pm/i.test(selectedEndTime)) {
+      setSelectedStart(formatTime(selectedStartTime));
+      setSelectedEnd(formatTime(selectedEndTime));
     }
   }, []);
 
@@ -169,7 +175,7 @@ const TimeSlotModel = ({
                   }
                 }}
               >
-                {slot}
+                {moment(slot, 'HH:mm:ss').format('hh:mm A')}
               </Button>
             </Grid>
           ))}

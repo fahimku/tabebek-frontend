@@ -33,7 +33,7 @@ const responseErrorHandler = (error) => {
     sessionStorage.clear();
     localStorage.clear();
     window.location.reload();
-    navigate('/auth/sign-in');
+    navigate('/patient-auth/sign-in');
   } else {
     toast.error(errorObject?.message);
   }

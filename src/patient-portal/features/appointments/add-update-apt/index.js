@@ -40,17 +40,12 @@ import {
 } from '../config/PatientAptApi';
 // import ApptMyPackages from './appt-my-packages';
 
-const AddPatientUpdateApt = () => {
+const AddPatientUpdateApt = ({ fetchList }) => {
   const dispatch = useDispatch();
   const newApptFetch = useRef(false);
-  const { apptModalDetails, singleApptData, apptModal, calSlotObj, aptViewFrom } = useSelector(
-    (state) => state.AddUpdateApptSlice
-  );
-  const { apptFilterObj, calendarStaffList, SpListForPopUp, viewType, apptBlockTimeList, staffRosterObj } = useSelector(
-    (state) => state.ApptCalendarSlice
-  );
-  const viewOnly = singleApptData?.appointment_status === 'Cancelled';
-  const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
+  const { singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
+
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { patientData } = useSelector((state) => state.PatientAuthSlice);
   const { openAptModel, singleAptModelData, practitionerRosterInfo } = useSelector((state) => state.PatientAptSlice);
   const { aptStatusList, aptTypeList, aptServiceTypeList } = useSelector((state) => state.PatientAptSlice);
@@ -113,6 +108,7 @@ const AddPatientUpdateApt = () => {
     setValue('patient_id', singleAptModelData?.patient_id || '');
     setValue('business_unit_id', singleAptModelData?.business_unit_id || '');
     setValue('patient_mrn', singleAptModelData?.patient_mrn || '');
+    setValue('visit_type', singleAptModelData?.visit_type || '');
   };
 
   const addAppApi = () => {
@@ -266,6 +262,7 @@ const AddPatientUpdateApt = () => {
         <ApptDetails
           handleSubmit={handleSubmit}
           control={control}
+          fetchList={fetchList}
           reset={reset}
           setValue={setValue}
           watch={watch}

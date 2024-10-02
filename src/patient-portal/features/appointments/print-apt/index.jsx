@@ -171,8 +171,6 @@ const styles = StyleSheet.create({
 // ----------------------------------------------------------------------
 
 export default function PatientPrintApt({ invoice, printedName }) {
-  
-
   return (
     <>
       <Document>
@@ -186,7 +184,6 @@ export default function PatientPrintApt({ invoice, printedName }) {
           </View>
           <View style={[styles.gridContainer, { marginTop: 0 }]}>
             <View style={styles.col3}>
-              {/* <Text style={[styles.titleEng, { marginTop: -5 }]}>Patient Details:</Text> */}
               <View style={styles.mtb3}>
                 <Text style={styles.titleEng1}>
                   Name / <Text style={styles.titleArabic1}>الاسم </Text>

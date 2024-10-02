@@ -504,7 +504,7 @@ export const GetPractitionerList = createAsyncThunk(
 );
 
 export const GetPractitionerSpecialty = createAsyncThunk('PatientApt/GetPractitionerSpecialty', async (body) => {
-  let result = await patientAsyncInstance
+  let result = await patientApiInstance
     .post(`practitioner-specialty`, body)
     .then((response) => {
       return response;
@@ -664,6 +664,33 @@ export const ViewAppointment = createAsyncThunk('PatientApt/ViewAppointment', as
 export const UpdateAppointment = createAsyncThunk('PatientApt/UpdateAppointment', async ({ id, ...body }) => {
   let result = await patientApiInstance
     .post(`update-appointment/${id}`, body)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+export const PatientCalendarPractitionerRoster = createAsyncThunk(
+  'PatientApt/PatientCalendarPractitionerRoster',
+  async (body) => {
+    let result = await patientAsyncInstance
+      .post(`calendar-practitioner-roster`, body)
+      .then(function (response) {
+        return response;
+      })
+      .catch(function (error) {
+        return error.response;
+      });
+
+    return result;
+  }
+);
+export const CancelAppointment = createAsyncThunk('PatientApt/CancelAppointment', async (body) => {
+  let result = await patientAsyncInstance
+    .post(`cancel-appointment`, body)
     .then(function (response) {
       return response;
     })
