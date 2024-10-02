@@ -15,7 +15,7 @@ const MuiSideModal = (props) => {
       fullScreen
       open={open}
       onClose={close}
-      width={50}
+      width={width}
       height={height}
       top={top}
       TransitionComponent={Transition}

@@ -353,7 +353,7 @@ const ReportsMain = () => {
         {reportsData?.map((item) => {
           return (
             item?.isShow && (
-              <Grid item xs={12} md={4} xl={2} key={item?.id}>
+              <Grid item xs={12} md={4} xl={3} key={item?.id}>
                 <ReportListingCard carditem={item} />
               </Grid>
             )

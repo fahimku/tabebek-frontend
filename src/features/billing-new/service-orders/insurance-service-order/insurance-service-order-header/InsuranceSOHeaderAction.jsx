@@ -2,7 +2,7 @@ import * as React from 'react';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { Box, IconButton, MenuItem } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import DropDown from 'src/components/ui/DropDown';
 import {
   handleCIAdvance,
@@ -17,7 +17,8 @@ import InsuranceServiceOrderStatus from './InsuranceServiceOrderStatus';
 const InsuranceSOHeaderAction = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { singleServiceOrderObj, footerTotalObj, selectedItemsList, printObjectServiceOrderView } = useSelector(
+  const { state } = useLocation();
+  const { insSOObj, footerTotalObj, selectedItemsList, printObjectServiceOrderView } = useSelector(
     (state) => state.ServiceOrderSlice
   );
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
@@ -28,10 +29,10 @@ const InsuranceSOHeaderAction = () => {
     approve_service_order_print,
     service_order_payment,
   } = roleHasPermissionList;
-  const amendTo = singleServiceOrderObj?.ahmed_to_information;
-  // const amendFrom = singleServiceOrderObj?.ahmed_from_information;
+  const amendTo = insSOObj?.ahmed_to_information;
+  // const amendFrom = insSOObj?.ahmed_from_information;
 
-  const isStatus = singleServiceOrderObj?.status;
+  const isStatus = insSOObj?.status;
 
   const [anchorEl, setAnchorEl] = React.useState(null);
   const [printableObj, setPrintableObj] = React.useState(null);
@@ -43,7 +44,18 @@ const InsuranceSOHeaderAction = () => {
   const handleSOPayment = () => {
     navigate(`/billing/receipts/service-order-payment`, {
       state: {
-        id: singleServiceOrderObj?.id,
+        id: insSOObj?.id,
+      },
+    });
+  };
+
+  const createInvLink = () => {
+    dispatch(handleCIAdvance());
+    dispatch(handleCashInvoiceStatus(false));
+    navigate(`/invoice/cash-invoice`, {
+      state: {
+        soId: insSOObj?.id,
+        aptType: insSOObj?.type,
       },
     });
   };
@@ -59,21 +71,10 @@ const InsuranceSOHeaderAction = () => {
     setAnchorEl(null);
   };
 
-  const createInvLink = () => {
-    dispatch(handleCIAdvance());
-    dispatch(handleCashInvoiceStatus(false));
-    navigate(`/invoice/${singleServiceOrderObj?.bill_type?.toLowerCase()}-invoice`, {
-      state: {
-        soId: singleServiceOrderObj?.id,
-        aptType: singleServiceOrderObj?.type,
-      },
-    });
-  };
-
   const handleDraftPreview = () => {
     if (isStatus === 'Draft') {
       const obj = {
-        ...singleServiceOrderObj,
+        ...insSOObj,
         bill_services: selectedItemsList,
       };
       setPrintableObj(obj);
@@ -88,28 +89,19 @@ const InsuranceSOHeaderAction = () => {
     }
   };
 
-  //  state?.status ||
   const isPaymentCreate =
     service_order_payment?.add &&
-    isStatus !== 'Draft' &&
-    isStatus !== 'Closed' &&
-    singleServiceOrderObj?.paid_status !== 'To Deliver' &&
-    singleServiceOrderObj?.paid_status !== 'Paid' &&
-    isStatus !== 'Cancelled' &&
-    isStatus !== 'Amend';
+    isStatus === 'To Deliver and Bill' &&
+    singleCreditSOObj?.cash_so_information?.pending_amount > 0;
 
-  const isInvCreate =
-    (isStatus === 'To Deliver and Bill' || isStatus === 'To Bill') &&
-    isStatus !== 'Draft' &&
-    isStatus !== 'On Hold' &&
-    isStatus !== 'Closed' &&
-    isStatus !== 'Amend' &&
-    service_order_invoice?.add;
+  const isInvCreate = (isStatus === 'To Deliver and Bill' || isStatus === 'To Bill') && service_order_invoice?.add;
 
-  const isDraftPrint = isStatus === 'Draft' && draft_service_order_print?.view;
-  const isApprovePrint = printObjectServiceOrderView && isStatus !== 'Amend' && approve_service_order_print?.view;
-  const isHoldClose = isStatus !== 'Draft' && isStatus !== 'Amend';
-  // isStatus !== 'Completed' &&  Removed this need by bella client
+  const isDraftPrint = isStatus === 'Draft' && draft_service_order_print?.view && !state?.isAmendSO;
+
+  const isApprovePrint =
+    isStatus !== 'Amend' && approve_service_order_print?.view && isStatus !== 'Draft' && !state?.isAmendSO;
+
+  const isHoldClose = isStatus !== 'Cancelled' && isStatus !== 'Draft' && isStatus !== 'Amend' && !state?.isAmendSO;
 
   const isCancelSO =
     (isStatus === 'To Bill' ||
@@ -121,17 +113,6 @@ const InsuranceSOHeaderAction = () => {
 
   return (
     <Box display="flex" alignItems="center">
-      {/* {isDraftPrint && (
-        <InvoiceToolbar handleOpen={() => handleDraftPreview()}>
-          <ServiceOrderDraftPrint printObj={printableObj} footerTotalObj={footerTotalObj} />
-        </InvoiceToolbar>
-      )}
-      {isApprovePrint && (
-        <InvoiceToolbar handleOpen={() => handleDraftPreview()}>
-          <ServiceOrderApprovedPrint printObj={printObjectServiceOrderView} footerTotalObj={footerTotalObj} />
-        </InvoiceToolbar>
-      )} */}
-
       {isHoldClose && <InsuranceServiceOrderStatus />}
 
       {(isPaymentCreate || isInvCreate || isCancelSO || isAmendSO) && (

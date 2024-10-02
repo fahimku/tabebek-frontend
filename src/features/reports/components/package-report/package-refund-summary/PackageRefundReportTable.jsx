@@ -11,31 +11,16 @@ import { fNumber } from 'src/utils/formatNumber';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
 
-const PackageRefundReportTable = ({
-  tableData,
-  filters,
-  loading,
-  totalRows,
-  handlePerRowsChange,
-  handlePageChange,
-}) => {
+const PackageRefundReportTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const [open, setOpen] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
 
   const tableColums = [
     {
-      name: 'Sr.No.',
+      name: '#',
       sortable: false,
       omit: false,
       selector: (_, index) => index + 1 || '-',
-    },
-    {
-      name: 'Patient Name',
-      sortable: false,
-      omit: false,
-      cell: (row) => (
-        <CustomTableCell value={`${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`} />
-      ),
     },
     {
       name: 'MRN',
@@ -44,11 +29,19 @@ const PackageRefundReportTable = ({
       selector: (row) => row?.patient_mrn || '-',
     },
     {
+      name: 'Patient',
+      sortable: false,
+      omit: false,
+      cell: (row) => (
+        <CustomTableCell value={`${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`} />
+      ),
+    },
+    {
       name: 'Practitioner',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.doctor_name} />,
-      selector: (row) => row?.doctor_name || '-',
+      cell: (row) => <CustomTableCell value={row?.practitioners?.map((i) => i?.name)?.toString()} />,
+      selector: (row) => row?.practitioners?.map((i) => i?.name)?.toString() || '-',
     },
     {
       name: 'Package Date',
@@ -95,8 +88,8 @@ const PackageRefundReportTable = ({
       name: 'Receipt No.',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.receipt_number?.map((i) => i)?.toString() || '-'} />,
-      selector: (row) => row?.receipt_number?.map((i) => i)?.toString() || '-',
+      cell: (row) => <CustomTableCell value={row?.receipt_number || '-'} />,
+      selector: (row) => row?.receipt_number || '-',
     },
     {
       name: 'Refunded Amount',
@@ -130,7 +123,7 @@ const PackageRefundReportTable = ({
   return (
     <>
       <DataTable
-        title={filters}
+        title=""
         columns={visibleColumns}
         data={tableData}
         pagination

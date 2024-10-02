@@ -4,36 +4,80 @@ import { calcWrapper } from 'src/features/billing/create-invoice/cash-create/Cre
 import { fNumber } from 'src/utils/formatNumber';
 
 const InvServiceSalesRptTableFooter = ({ calcInfo }) => {
-  const invoiceCalcInfo = calcInfo?.invoice_calculation_Info;
-  const cashCalcInfo = calcInfo?.cash_calculation_Info;
-  const creditCalcInfo = calcInfo?.credit_calculation_Info;
+  const aprvGross = calcInfo?.invoice_calculation_Info?.approved_gross_amount || 0;
+  const cancelGross = calcInfo?.invoice_calculation_Info?.cancelled_gross_amount || 0;
+  const aprvDiscAmt = calcInfo?.invoice_calculation_Info?.approved_discount_amount || 0;
+  const cancelDiscAmt = calcInfo?.invoice_calculation_Info?.cancelled_discount_amount || 0;
+  const aprvBeforeAmt = calcInfo?.invoice_calculation_Info?.approved_before_vat || 0;
+  const cancelBeforeAmt = calcInfo?.invoice_calculation_Info?.cancelled_before_vat || 0;
+  const aprvVatAmt = calcInfo?.invoice_calculation_Info?.approved_tax || 0;
+  const cancelVatAmt = calcInfo?.invoice_calculation_Info?.cancelled_tax || 0;
 
-  const totalVatExmpt = cashCalcInfo?.vatExemptionTotal + creditCalcInfo?.vatExemptionTotal;
-  // const grossWithoutDisc = invoiceCalcInfo?.beforeVatTotal - invoiceCalcInfo?.discountAmountTotal;
-  // const totalNetAmount = grossWithoutDisc + invoiceCalcInfo?.vatAmountTotal - totalVatExmpt;
+  // cash
+  const aprvCashVatExmpt = calcInfo?.cash_calculation_Info?.approved_vat_exemption || 0;
+  const cancelCashVatExmpt = calcInfo?.cash_calculation_Info?.cancelled_vat_exemption || 0;
+  const aprvCashNet = calcInfo?.cash_calculation_Info?.approved_net_amount || 0;
+  const cancelCashNet = calcInfo?.cash_calculation_Info?.cancelled_net_amount || 0;
+
+  // credit
+  const aprvCreditVatExmpt = calcInfo?.credit_calculation_Info?.approved_vat_exemption || 0;
+  const cancelCreditVatExmpt = calcInfo?.credit_calculation_Info?.cancelled_vat_exemption || 0;
+  const aprvCreditNet = calcInfo?.credit_calculation_Info?.approved_net_amount || 0;
+  const cancelCreditNet = calcInfo?.credit_calculation_Info?.cancelled_net_amount || 0;
+
+  // insurance
+  const aprvInsVatExmpt = calcInfo?.insurance_calculation_Info?.approved_vat_exemption || 0;
+  const cancelInsVatExmpt = calcInfo?.insurance_calculation_Info?.cancelled_vat_exemption || 0;
+  const aprvInsNet = calcInfo?.insurance_calculation_Info?.approved_net_amount || 0;
+  const cancelInsNet = calcInfo?.insurance_calculation_Info?.cancelled_net_amount || 0;
+
+  // credit note
+  const crdtGrossAmt = calcInfo?.credit_note_calculation_Info?.grossAmount || 0;
+  const crdtDiscAmt = calcInfo?.credit_note_calculation_Info?.discountAmount || 0;
+  const crdtBeforeAmt = calcInfo?.credit_note_calculation_Info?.netBeforeVat || 0;
+  const crdtVatAmt = calcInfo?.credit_note_calculation_Info?.vatAmount || 0;
+  const crdtVatExmptAmt = calcInfo?.cash_credit_note_calculation_Info?.vatExemptionAmount || 0;
+  const crdtNetAmt = calcInfo?.cash_credit_note_calculation_Info?.netAmount || 0;
+
+  // calculation
+  const totalGrossAmt = aprvGross - (cancelGross + crdtGrossAmt);
+  const totalDiscAmt = aprvDiscAmt - (cancelDiscAmt + crdtDiscAmt);
+  const totalBeforeAmt = aprvBeforeAmt - (cancelBeforeAmt + crdtBeforeAmt);
+  const totalVatAmt = aprvVatAmt - (cancelVatAmt + crdtVatAmt);
+  const aprvTotalVatExmptAmt = aprvCashVatExmpt + aprvCreditVatExmpt + aprvInsVatExmpt;
+  const CanceTotalVatExmptAmt = cancelCashVatExmpt + cancelCreditVatExmpt + cancelInsVatExmpt;
+  const totalVatExmptAmt = aprvTotalVatExmptAmt - (CanceTotalVatExmptAmt + crdtVatExmptAmt);
+
+  const aprvTotalNetAmt = aprvCashNet + aprvCreditNet + aprvInsNet;
+  const CanceTotalNetAmt = cancelCashNet + cancelCreditNet + cancelInsNet;
+  const totalNetAmt = aprvTotalNetAmt - (CanceTotalNetAmt + crdtNetAmt);
 
   return (
     <>
       <Box sx={calcWrapper}>
         <Box className="calclbl">
-          <Box>Total Amount</Box>
-          <Box className="calcvalue">{fNumber(invoiceCalcInfo?.beforeVatTotal) || 0}</Box>
-        </Box>
-        {/* <Box className="calclbl">
-          <Box>Total VAT</Box>
-          <Box className="calcvalue">{fNumber(invoiceCalcInfo?.vatTotal) || 0}</Box>
+          <Box>Gross Amount</Box>
+          <Box className="calcvalue">{fNumber(totalGrossAmt) || 0}</Box>
         </Box>
         <Box className="calclbl">
-          <Box>Total VAT Exemption</Box>
-          <Box className="calcvalue">{fNumber(totalVatExmpt) || 0}</Box>
-        </Box> */}
-        <Box className="calclbl">
-          <Box>Total VAT</Box>
-          <Box className="calcvalue">{fNumber(invoiceCalcInfo?.vatTotal - totalVatExmpt) || 0}</Box>
+          <Box>Discount Amount</Box>
+          <Box className="calcvalue">{fNumber(totalDiscAmt) || 0}</Box>
         </Box>
         <Box className="calclbl">
-          <Box>Total Net</Box>
-          <Box className="calcvalue">{fNumber(cashCalcInfo?.netTotal) || 0}</Box>
+          <Box>Net Before VAT</Box>
+          <Box className="calcvalue">{fNumber(totalBeforeAmt) || 0}</Box>
+        </Box>
+        <Box className="calclbl">
+          <Box>Vat Amount</Box>
+          <Box className="calcvalue">{fNumber(totalVatAmt) || 0}</Box>
+        </Box>
+        <Box className="calclbl">
+          <Box>Vat Exemption Amount</Box>
+          <Box className="calcvalue">{fNumber(totalVatExmptAmt) || 0}</Box>
+        </Box>
+        <Box className="calclbl">
+          <Box>Net Amount</Box>
+          <Box className="calcvalue">{fNumber(totalNetAmt) || 0}</Box>
         </Box>
       </Box>
     </>
@@ -41,34 +85,3 @@ const InvServiceSalesRptTableFooter = ({ calcInfo }) => {
 };
 
 export default InvServiceSalesRptTableFooter;
-
-// const invoiceCalcInfo = calcInfo?.invoice_calculation_Info;
-//   const cashCalcInfo = calcInfo?.cash_calculation_Info;
-//   const creditCalcInfo = calcInfo?.credit_calculation_Info;
-
-//   const totalVatExmpt = cashCalcInfo?.vatExemptionTotal + creditCalcInfo?.vatExemptionTotal;
-//   const grossWithoutDisc = invoiceCalcInfo?.grossAmountTotal - invoiceCalcInfo?.discountAmountTotal;
-//   const totalNetAmount = grossWithoutDisc + invoiceCalcInfo?.vatAmountTotal - totalVatExmpt;
-
-//   return (
-//     <>
-//       <Box sx={calcWrapper}>
-//         <Box className="calclbl">
-//           <Box>Total Amount</Box>
-//           <Box className="calcvalue">{getFixedAmount(invoiceCalcInfo?.grossAmountTotal) || 0}</Box>
-//         </Box>
-//         <Box className="calclbl">
-//           <Box>Total VAT</Box>
-//           <Box className="calcvalue">{getFixedAmount(invoiceCalcInfo?.vatAmountTotal) || 0}</Box>
-//         </Box>
-//         <Box className="calclbl">
-//           <Box>Total VAT Exemption</Box>
-//           <Box className="calcvalue">{getFixedAmount(totalVatExmpt) || 0}</Box>
-//         </Box>
-//         <Box className="calclbl">
-//           <Box>Total Net</Box>
-//           <Box className="calcvalue">{getFixedAmount(totalNetAmount) || 0}</Box>
-//         </Box>
-//       </Box>
-//     </>
-//   );

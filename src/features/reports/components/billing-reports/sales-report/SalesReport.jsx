@@ -28,6 +28,7 @@ import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import { isInvoiceType } from 'src/features/billing/utils/UpdateCashInvoice';
 import moment from 'moment';
 import { fNumber } from 'src/utils/formatNumber';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const SalesReport = () => {
   const dispatch = useDispatch();
@@ -219,6 +220,11 @@ const SalesReport = () => {
         flattenedArray?.reduce((result, row) => {
           // Add speciality to the result array
 
+          var crdtSum = 0;
+          row?.credit_note_information?.map((i) => {
+            crdtSum += i?.cash_credit_invoice_information?.net_amount || 0;
+          });
+
           const buInfo = (row) => JSON.parse(row?.invoice_information?.business_unit_info);
           result.push([
             moment(row?.create_date).format('DD-MM-YYYY'),
@@ -238,6 +244,7 @@ const SalesReport = () => {
             calcTotalVatExmpt(row)?.totalVatExmpt > 0 ? 0 : getFixedAmount(row?.tax),
             calcTotalVatExmpt(row)?.totalVatExmpt,
             calcTotalVatExmpt(row)?.totalNetWithVat,
+            crdtSum || 0,
             row?.invoice_status,
             getPaymentMethod(row)?.methodStr,
             getPaymentMethod(row)?.refStr,
@@ -267,6 +274,7 @@ const SalesReport = () => {
             'Vat',
             'Vat Exemption',
             'Net Amt.',
+            'Credit Note Amt.',
             'Status',
             'Payment Method',
             'Payment Reference Number',
@@ -386,27 +394,17 @@ const SalesReport = () => {
         </Grid>
       )}
       <Grid item xs={6} md={3}>
-        <MuiDatePicker
-          name="start_date"
-          label={t('Start date')}
-          maxDate={watch('end_date')}
-          inputFormat="dd-MM-yyyy"
-          control={control}
-          rules={{
-            required: false,
-          }}
+        <CustomDatePicker
+          label={t('Start Date')}
+          selected={watch('start_date')}
+          onChange={(newValue) => setValue('start_date', newValue)}
         />
       </Grid>
       <Grid item xs={6} md={3}>
-        <MuiDatePicker
-          name="end_date"
+        <CustomDatePicker
           label={t('End Date')}
-          minDate={watch('start_date')}
-          inputFormat="dd-MM-yyyy"
-          control={control}
-          rules={{
-            required: false,
-          }}
+          selected={watch('end_date')}
+          onChange={(newValue) => setValue('end_date', newValue)}
         />
       </Grid>
       <Grid item xs={12} md={2}>
@@ -435,9 +433,9 @@ const SalesReport = () => {
             </DropDown>
           </Wrapper>
         </TitleWrapper>
+        <Box mb={2}>{filters}</Box>
         <SalesRptTable
           tableData={salesReportList?.data}
-          filters={filters}
           loading={loading}
           totalRows={totalRows}
           handlePerRowsChange={handlePerRowsChange}
