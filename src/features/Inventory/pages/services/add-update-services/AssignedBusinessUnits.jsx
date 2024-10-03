@@ -130,134 +130,245 @@ const AssignedBusinessUnits = () => {
   var findTax = null;
   var findBusinessUnit = null;
 
-  useEffect(() => {
-    // if (id || singleService?.id) {
-    //   dispatch(ViewSingleService(id || isServiceClone)).then((data) => {});
-    // }
+  let isDataFetched = false;
+  useEffect(() => {  
+    // Ensure singleService and id are available before proceeding
+    if (!singleService?.id || !singleService?.sub_classification_id || isDataFetched) return; 
 
-    dispatch(SubClassificationBranchWise(singleService?.sub_classification_id))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          var newdata = data?.data;
-          // var demoarr = [
-          //   {
-          //     id: 75,
-          //     name: 'pakist jajni iosdf',
-          //     currency_converter: 3,
-          //   },
-          //   {
-          //     id: 76,
-          //     name: '123 jajni iosdf',
-          //     currency_converter: 3,
-          //   },
-          //   {
-          //     id: 78,
-          //     name: '345fgh iosdf',
-          //     currency_converter: 3,
-          //   },
-          // ];
-          // demoarr?.map((i) => {
-          //   newdata.push(i);
-          // });
-          setbranchList(newdata);
-        }
-      });
+    const fetchData = async () => {
+      try {
+        // Mark data as fetched to prevent further calls
+        isDataFetched = true;
 
-    dispatch(BusinessUnitTax())
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setTaxList(data?.data);
-          findTax = data?.data?.find((i) => i?.id === singleService?.tax_information?.id);
+        // Fetch subclassification branch data
+        const subclassificationResponse = await dispatch(SubClassificationBranchWise(singleService?.sub_classification_id)).unwrap();
+        if (subclassificationResponse?.data?.success) {
+          setbranchList(subclassificationResponse?.data?.data);
         }
-      });
-    if (id || singleService?.id) {
-      dispatch(GetAssignServicesToBranch(id || singleService?.id))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {   
+
+        // Fetch business unit tax
+        const taxResponse = await dispatch(BusinessUnitTax()).unwrap();
+        if (taxResponse?.data?.success) {
+          setTaxList(taxResponse?.data?.data);
+          const findTax = taxResponse?.data?.data?.find((i) => i?.id === singleService?.tax_information?.id);
+          
+          // Fetch assign services to branch
+          const assignedServicesResponse = await dispatch(GetAssignServicesToBranch(id || singleService?.id)).unwrap();
+          if (assignedServicesResponse?.data?.success) {
+            
             if (singleService?.service_type === "Laboratory") {
-              if (data?.data?.length) {
-                findBusinessUnit = data?.data?.map(investigation => {
-                 return {
-                   business_unit_information: investigation?.business_unit_information,
-                   business_unit_id: investigation?.business_unit_id,
-                 };
-               }); 
-             }             
-              dispatch(labInvestigationServicesListBranch(id || singleService?.id))
-                .unwrap()
-                .then(({ data }) => {
-                  if (data?.success) {
-                    setShowServiceInvestigation(true);
-                    setServiceInvestigationList(data?.data);                      
-                    const flattenedData1 = data?.data?.reduce((acc, labTest) => {
-                      const investigations = labTest.test_investigation.map(investigation => ({
-                        ...investigation,
-                        lab_test_title: labTest.title,
-                        lab_test_id: labTest.lab_test_id,
-                      }));
-                      return [...acc, ...investigations];
-                    }, []);
-                    setFlattenedData(flattenedData1)  
-                    // Calculate totals
-                    let totalPrice = 0;
-                    let totalDiscount = 0;
-                    let totalNetAmount = 0;
-                    let totalDiscountAmount = 0;
-        
-                    data?.data.forEach((labTest) => {
-                      labTest.test_investigation.forEach((investigation) => {
-                        totalPrice += investigation.price;
-                        totalDiscount += investigation.discount;
-                        totalNetAmount += investigation.net_amount;
-                        totalDiscountAmount += investigation.discount_amount;
-                      });
-                    });
-        
-                    setData((prevData) => [
-                      ...prevData,
-                        {
-                          price: totalPrice,
-                          discount_amount: totalDiscountAmount,
-                          net_amount: totalNetAmount,
-                          discount: totalDiscount,
-                          discount_type: singleService?.discount_type,
-                          business_unit_id: findBusinessUnit ? findBusinessUnit[0]?.business_unit_id : undefined,
-                          business_unit_information: findBusinessUnit ? findBusinessUnit[0]?.business_unit_information : undefined,
-                          tax_information: findTax,
-                      },
-                    ]);
-                    
-                  }
+              
+              if (assignedServicesResponse?.data?.data?.length) {
+                findBusinessUnit = assignedServicesResponse?.data?.data?.map(investigation => ({
+                  business_unit_information: investigation?.business_unit_information,
+                  business_unit_id: investigation?.business_unit_id,
+                  service_id: investigation?.service_id
+                }));
+              }
+
+              // Fetch lab investigation services
+              const investigationResponse = await dispatch(labInvestigationServicesListBranch(id || singleService?.id)).unwrap();
+              if (investigationResponse?.data?.success) {
+                setShowServiceInvestigation(true);
+                setServiceInvestigationList(investigationResponse?.data?.data);
+
+                // Flatten data for investigations
+                const flattenedData1 = investigationResponse?.data?.data?.reduce((acc, labTest) => {
+                  const investigations = labTest.test_investigation.map(investigation => ({
+                    ...investigation,
+                    lab_test_title: labTest.title,
+                    lab_test_id: labTest.lab_test_id,
+                  }));
+                  return [...acc, ...investigations];
+                }, []);
+                setFlattenedData(flattenedData1);
+
+                // Calculate totals
+                let totalPrice = 0;
+                let totalDiscount = 0;
+                let totalNetAmount = 0;
+                let totalDiscountAmount = 0;
+
+                investigationResponse?.data?.data.forEach((labTest) => {
+                  labTest.test_investigation.forEach((investigation) => {
+                    totalPrice += investigation.price;
+                    totalDiscount += investigation.discount;
+                    totalNetAmount += investigation.net_amount;
+                    totalDiscountAmount += investigation.discount_amount;
+                  });
                 });
+
+                // Set data at once after all calculations
+                setData((prevData) => [
+                  ...prevData,
+                  {
+                    price: totalPrice,
+                    discount_amount: totalDiscountAmount,
+                    net_amount: totalNetAmount,
+                    discount: totalDiscount,
+                    discount_type: singleService?.discount_type,
+                    business_unit_id: findBusinessUnit ? findBusinessUnit[0]?.business_unit_id : undefined,
+                    business_unit_information: findBusinessUnit ? findBusinessUnit[0]?.business_unit_information : undefined,
+                    tax_information: findTax,
+                    service_id: findBusinessUnit ? findBusinessUnit[0]?.service_id : undefined
+                  },
+                ]);
+              }
+            } else {
+              setData(assignedServicesResponse?.data?.data?.length > 0
+                ? assignedServicesResponse?.data?.data
+                : [{
+                    price: singleService?.price,
+                    discount: singleService?.discount,
+                    discount_amount: singleService?.discount_amount,
+                    net_amount: singleService?.net_amount,
+                    discount_type: singleService?.discount_type,
+                    tax_information: findTax,
+                  }]
+              );
             }
-            else {
-              if (data?.data?.length > 0) {
-                setData(data?.data);
-              } else {
-              setData([
-                ...data?.data,
-                {
-                  // business_unit_information: null,
-                  price: singleService?.price,
-                  discount: singleService?.discount,
-                  discount_amount: singleService?.discount_amount,
-                  net_amount: singleService?.net_amount,
-                  discount_type: singleService?.discount_type,
-                  tax_information: findTax,
-                },
-              ]);
-            }
-            }
+          }
+        }
+      } catch (error) {
+        console.error("Error fetching data", error);
+      }
+    };
+
+    fetchData();
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [singleService, id]);
+
+  // useEffect(() => {
+  //   // if (id || singleService?.id) {
+  //   //   dispatch(ViewSingleService(id || isServiceClone)).then((data) => {});
+  //   // }
+
+  //   dispatch(SubClassificationBranchWise(singleService?.sub_classification_id))
+  //     .unwrap()
+  //     .then(({ data }) => {
+  //       if (data?.success) {
+  //         var newdata = data?.data;
+  //         // var demoarr = [
+  //         //   {
+  //         //     id: 75,
+  //         //     name: 'pakist jajni iosdf',
+  //         //     currency_converter: 3,
+  //         //   },
+  //         //   {
+  //         //     id: 76,
+  //         //     name: '123 jajni iosdf',
+  //         //     currency_converter: 3,
+  //         //   },
+  //         //   {
+  //         //     id: 78,
+  //         //     name: '345fgh iosdf',
+  //         //     currency_converter: 3,
+  //         //   },
+  //         // ];
+  //         // demoarr?.map((i) => {
+  //         //   newdata.push(i);
+  //         // });
+  //         setbranchList(newdata);
+  //       }
+  //     });
+
+  //   dispatch(BusinessUnitTax())
+  //     .unwrap()
+  //     .then(({ data }) => {
+  //       if (data?.success) {
+  //         setTaxList(data?.data);
+  //         findTax = data?.data?.find((i) => i?.id === singleService?.tax_information?.id);
+  //       }
+  //     });
+  //   if (id || singleService?.id) {
+  //     dispatch(GetAssignServicesToBranch(id || singleService?.id))
+  //       .unwrap()
+  //       .then(({ data }) => {
+  //         console.log(data,"response");
+          
+  //         if (data?.success) {   
+  //           if (singleService?.service_type === "Laboratory") {
+  //             if (data?.data?.length) {
+  //               findBusinessUnit = data?.data?.map(investigation => {
+  //                return {
+  //                  business_unit_information: investigation?.business_unit_information,
+  //                  business_unit_id: investigation?.business_unit_id,
+  //                };
+  //              }); 
+  //            }             
+  //             dispatch(labInvestigationServicesListBranch(id || singleService?.id))
+  //               .unwrap()
+  //               .then(({ data }) => {
+  //                 if (data?.success) {
+  //                   setShowServiceInvestigation(true);
+  //                   setServiceInvestigationList(data?.data);                      
+  //                   const flattenedData1 = data?.data?.reduce((acc, labTest) => {
+  //                     const investigations = labTest.test_investigation.map(investigation => ({
+  //                       ...investigation,
+  //                       lab_test_title: labTest.title,
+  //                       lab_test_id: labTest.lab_test_id,
+  //                     }));
+  //                     return [...acc, ...investigations];
+  //                   }, []);
+  //                   setFlattenedData(flattenedData1)  
+  //                   // Calculate totals
+  //                   let totalPrice = 0;
+  //                   let totalDiscount = 0;
+  //                   let totalNetAmount = 0;
+  //                   let totalDiscountAmount = 0;
+        
+  //                   data?.data.forEach((labTest) => {
+  //                     labTest.test_investigation.forEach((investigation) => {
+  //                       totalPrice += investigation.price;
+  //                       totalDiscount += investigation.discount;
+  //                       totalNetAmount += investigation.net_amount;
+  //                       totalDiscountAmount += investigation.discount_amount;
+  //                     });
+  //                   });
+        
+  //                   setData((prevData) => [
+  //                     ...prevData,
+  //                       {
+  //                         price: totalPrice,
+  //                         discount_amount: totalDiscountAmount,
+  //                         net_amount: totalNetAmount,
+  //                         discount: totalDiscount,
+  //                         discount_type: singleService?.discount_type,
+  //                         business_unit_id: findBusinessUnit ? findBusinessUnit[0]?.business_unit_id : undefined,
+  //                         business_unit_information: findBusinessUnit ? findBusinessUnit[0]?.business_unit_information : undefined,
+  //                         tax_information: findTax,
+  //                     },
+  //                   ]);
+                    
+  //                 }
+  //               });
+  //           }
+  //           else {
+  //             if (data?.data?.length > 0) {
+  //               setData(data?.data);
+  //             } else {
+  //             setData([
+  //               ...data?.data,
+  //               {
+  //                 // business_unit_information: null,
+  //                 price: singleService?.price,
+  //                 discount: singleService?.discount,
+  //                 discount_amount: singleService?.discount_amount,
+  //                 net_amount: singleService?.net_amount,
+  //                 discount_type: singleService?.discount_type,
+  //                 tax_information: findTax,
+  //               },
+  //             ]);
+  //           }
+  //           }
               
             
-          }
-        });
-    }
-  }, []);
-
+  //         }
+  //       });
+  //   }
+  // }, []);
+  
   useEffect(() => {
     if (isConfirm) {
       dispatch(
@@ -300,37 +411,98 @@ const AssignedBusinessUnits = () => {
 
   useEffect(() => {
     if (isInvConfirm) {
+      const removeItem = flattenedData.filter((item, i) => item.id !== selectedInvItem.id);
+      setFlattenedData(removeItem);
+      
+      const lab_investigation = transformData(removeItem);
+      var arr = [];
+      data?.forEach((i) => {
+        arr.push({
+          business_unit_id: i?.business_unit_information?.id,
+          price: i?.price,
+          discount: i?.discount,
+          discount_amount: i?.discount_amount,
+          net_amount: i?.net_amount,
+          tax_id: i?.tax_information?.id,
+          discount_type: i?.discount_type || '%',
+          lab_investigation: lab_investigation
+        });
+      });
+      const body = {
+        service_id: id || singleService?.id,
+        branch: arr,
+      };
       dispatch(
         labInvestigationDeleteServices({id : selectedInvItem?.investigation_id})
       )
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            dispatch(labInvestigationServicesListBranch(id || singleService?.id))
-            .unwrap()
-            .then(({ data }) => {
-              if (data?.success) {
-                setShowServiceInvestigation(true);
-                setServiceInvestigationList(data?.data);
-              }
-            });
-            // dispatch(
-            //   handleServiceSingleInvestigation({
-            //     check: 'delete',
-            //     actionId: selectedItem,
-            //   })
-            // );
-            // dispatch(
-            //   handleServiceSingleInvestigation({
-            //     check: 'calc',
-            //     discAmt: false,
-            //   })
-            // );
+            dispatch(AssignServicesToBranch(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
             setSelectedInvItem();
             setIsInvConfirm(false);
             setOpenInvDelete(false);
+            // dispatch(GetAssignServicesToBranch(id || singleService?.id))
+            // .unwrap()
+            // .then(({ data }) => {
+            //   if (data?.success) {
+            //     if (data?.data?.length > 0) {
+            //       setData(data?.data);
+            //     } else {
+            //       setData([
+            //         ...data?.data,
+            //         {
+            //           business_unit_information: null,
+            //           price: singleService?.price,
+            //           discount: singleService?.discount,
+            //           discount_amount: singleService?.discount_amount,
+            //           net_amount: singleService?.net_amount,
+            //           tax_information: findTax,
+            //         },
+            //       ]);
+            //     }
+            //   }
+            // });
           }
         });
+          }
+        });
+      
+
+      // dispatch(
+      //   labInvestigationDeleteServices({id : selectedInvItem?.investigation_id})
+      // )
+      //   .unwrap()
+      //   .then(({ data }) => {
+      //     if (data?.success) {
+      //       dispatch(labInvestigationServicesListBranch(id || singleService?.id))
+      //       .unwrap()
+      //       .then(({ data }) => {
+      //         if (data?.success) {
+      //           setShowServiceInvestigation(true);
+      //           setServiceInvestigationList(data?.data);
+      //         }
+      //       });
+      //       // dispatch(
+      //       //   handleServiceSingleInvestigation({
+      //       //     check: 'delete',
+      //       //     actionId: selectedItem,
+      //       //   })
+      //       // );
+      //       // dispatch(
+      //       //   handleServiceSingleInvestigation({
+      //       //     check: 'calc',
+      //       //     discAmt: false,
+      //       //   })
+      //       // );
+      //       setSelectedInvItem();
+      //       setIsInvConfirm(false);
+      //       setOpenInvDelete(false);
+      //     }
+      //   });
     }
   }, [isInvConfirm]);
 
@@ -600,7 +772,7 @@ const AssignedBusinessUnits = () => {
     return groupedData;
   };
 
-  const handleSave = () => {
+  const handleSave = () => {    
     const lab_investigation = transformData(flattenedData);
     var lastObj = data[data?.length - 1];
     if (
