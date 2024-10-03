@@ -1,6 +1,6 @@
-import { Box, CircularProgress, Grid, IconButton, MenuItem, Skeleton, Typography } from '@mui/material';
+import { Box, CircularProgress, Grid, IconButton, MenuItem, Typography } from '@mui/material';
 import { t } from 'i18next';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useDispatch, useSelector } from 'react-redux';
 import { PatientHistoryBox } from 'src/features/clinical/styles';
@@ -12,6 +12,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { useForm } from 'react-hook-form';
 import { handleInsSOSelectedItems, handleInsuranceProvisionalDiagnosis } from '../config/ServiceOrderInsuranceSlice';
 import { toast } from 'react-toastify';
+import { GetNphiesGiveLists } from 'src/features/patients/config/PatientApi';
 
 function sleep(delay = 0) {
   return new Promise((resolve) => {
@@ -21,6 +22,8 @@ function sleep(delay = 0) {
 
 const InsuranceProvisionalDiagnosis = () => {
   const dispatch = useDispatch();
+  const fetchRef = useRef(false);
+  const { nphiesRelatedLists, diagnosisTypeList } = useSelector((state) => state.PatientSlice);
   const { provisionalDiagnosisArr, insSelectedItems } = useSelector((state) => state.ServiceOrderInsuranceSlice);
   const { control, handleSubmit, setValue, reset } = useForm({
     defaultValues: {
@@ -34,6 +37,8 @@ const InsuranceProvisionalDiagnosis = () => {
   const [codeObj, setCodeObj] = useState(null);
   const [searchedICDCodeList, setSearchedICDCodeList] = useState([]);
   const loading = open && searchedICDCodeList.length === 0 && search?.length !== 0;
+
+  console.log({ provisionalDiagnosisArr });
 
   const handleRemove = (deleteItem) => {
     dispatch(handleInsuranceProvisionalDiagnosis({ check: 'remove', value: deleteItem }));
@@ -81,7 +86,15 @@ const InsuranceProvisionalDiagnosis = () => {
     }
   }, [open]);
 
+  useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
+    if (nphiesRelatedLists?.length === 0) dispatch(GetNphiesGiveLists(''));
+  }, []);
+  console.log(nphiesRelatedLists);
+
   const handleCode = (data) => {
+    console.log(data);
     if (!codeObj || !data.status) {
       return toast.warn('please fill all fields.');
     }
@@ -90,6 +103,8 @@ const InsuranceProvisionalDiagnosis = () => {
       icd_description: codeObj?.icd_description,
       code_description: codeObj?.code_description,
       status: data?.status,
+      type: data?.status === 'Principal Diagnosis' ? 'Primary' : 'Secondary',
+      section: 'Global',
     };
     dispatch(handleInsuranceProvisionalDiagnosis({ check: 'add', value }));
     setCodeObj(null);
@@ -97,9 +112,11 @@ const InsuranceProvisionalDiagnosis = () => {
     setValue('');
     reset();
   };
-  const checkIsEnable = (item) => {
-    return item === 'Principal Diagnosis' && provisionalDiagnosisArr.some((v) => v.status === 'Principal Diagnosis');
+
+  const checkIsEnable = (option) => {
+    return option?.code === 'principal' && provisionalDiagnosisArr.some((v) => v.code === 'principal');
   };
+
   return (
     <PatientHistoryBox>
       <Box className="head">{t('provisional_diagnosis')}</Box>
@@ -131,27 +148,17 @@ const InsuranceProvisionalDiagnosis = () => {
             />
           </Grid>
           <Grid item xs={12} md={4} xl={3}>
-            <MuiSelect
+            <MuiAutoComplete
               name="status"
-              label={t('status')}
-              required={true}
+              label={t('Diagnosis Type')}
+              getOptionDisabled={(option) => checkIsEnable(option)}
+              list={diagnosisTypeList}
+              getOptionLabel={(option) => option?.value || ''}
               control={control}
               rules={{
-                required: true,
+                required: false,
               }}
-            >
-              {[
-                'Principal Diagnosis',
-                'Admitting Diagnosis',
-                'Differential Diagnosis',
-                'Secondary Diagnosis',
-                'Discharge Diagnosis',
-              ].map((item) => (
-                <MenuItem value={item} disabled={checkIsEnable(item)} key={item}>
-                  {item}
-                </MenuItem>
-              ))}
-            </MuiSelect>
+            />
           </Grid>
           <Grid item xs={12} md={3}>
             <MuiSubmitBtn text={t('add')} width="5rem" />

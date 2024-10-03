@@ -180,6 +180,16 @@ const CashStaffType = ({ row, index }) => {
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const [staffTypeSearch, setStaffTypeSearch] = useState('');
+
+  const handleStaffTypeChange = (newValue) => {
+    dispatch(
+      handleSOStaffList({
+        check: 'STAFF_TYPE',
+        staff_type: newValue,
+        index,
+      })
+    );
+  };
   return (
     <Box sx={inputStyle}>
       <MuiAutoComplete
@@ -194,7 +204,7 @@ const CashStaffType = ({ row, index }) => {
         inputValue={staffTypeSearch || ''}
         onInputChange={(newValue) => setStaffTypeSearch(newValue)}
         value={row?.staff_type}
-        //   changehandler={(newValue) => handleSpChange(newValue)}
+        changehandler={(newValue) => handleStaffTypeChange(newValue)}
       />
     </Box>
   );
@@ -247,12 +257,12 @@ const InsuranceSOPractitioners = () => {
       omit: false,
       cell: (row, index) => <CashSpeciality row={row} index={index} />,
     },
-    // {
-    //   name: 'Type',
-    //   sortable: false,
-    //   omit: false,
-    //   cell: (row, index) => <CashStaffType row={row} index={index} />,
-    // },
+    {
+      name: 'Type',
+      sortable: false,
+      omit: false,
+      cell: (row, index) => <CashStaffType row={row} index={index} />,
+    },
     {
       name: 'Action',
       omit: !soPatient?.is_group,
