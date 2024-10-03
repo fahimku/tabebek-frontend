@@ -27,6 +27,7 @@ import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import PatientInvoiceAction from './PatientInvoiceAction';
 import StatusChip from 'src/features/billing-new/invoices/invoice-table/StatusChip';
 import { useNavigate } from 'react-router-dom';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 
 export const insuranceValue = (row) => {
   var newValue = '';
@@ -94,6 +95,15 @@ const PatientInvoiceTable = ({ tableData, filters, loading, totalRows, handlePag
   const [toggleCleared, setToggleCleared] = useState(false);
   const [status, setStatus] = useState('');
   const [invoiceData, setInvoiceData] = useState(null);
+  const [open, setOpen] = useState(false);
+  const [omittedColumns, setOmittedColumns] = useState([]);
+
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
   const navigate = useNavigate();
 
   const { patientData } = useSelector((s) => s.PatientAuthSlice);
@@ -251,6 +261,7 @@ const PatientInvoiceTable = ({ tableData, filters, loading, totalRows, handlePag
   const handleRowSelected = useCallback((state) => {
     setSelectedRows(state.selectedRows);
   }, []);
+  const visibleColumns = tableColumns.filter((column) => !omittedColumns?.includes(column?.name));
 
   return (
     <>
@@ -271,7 +282,7 @@ const PatientInvoiceTable = ({ tableData, filters, loading, totalRows, handlePag
       {filters}
       <DataTable
         title={' '}
-        columns={tableColumns}
+        columns={visibleColumns}
         data={tableData}
         pagination
         progressPending={loading}
@@ -294,6 +305,14 @@ const PatientInvoiceTable = ({ tableData, filters, loading, totalRows, handlePag
         customStyles={customStyles}
         contextActions={contextActions}
         clearSelectedRows={toggleCleared}
+      />
+      <DataTableSettingModal
+        open={open}
+        close={() => setOpen(false)}
+        tableColums={tableColumns}
+        omittedColumns={omittedColumns}
+        preDisabled={[t('no'), t('date'), t('practitioner')]}
+        handleCheckboxChange={handleCheckboxChange}
       />
     </>
   );

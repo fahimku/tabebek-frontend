@@ -79,7 +79,7 @@ const ViewCashInvoice = () => {
   return (
     <>
       <TitleWrapper>
-        <GoBack to="/billing/invoices" />
+        <GoBack to="/patient-portal/invoices" />
         <HeadTitle>
           <Box marginRight={1}>{t(viewOnly ? t('cash_invoice') : id ? t('cash_invoice') : t('cash_invoice'))}</Box>
           {/* {id || viewOnly ? SOInvData?.id && <StatusChip row={SOInvData} /> : <MuiChip label={t('new')} />} */}
