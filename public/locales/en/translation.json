@@ -562,6 +562,7 @@
   "go_to_approval": "Go to approval",
   "do_you_want_to_create_service_order": "Do You Want to Create Service Order?",
   "cancel_reason": "Cancel Reason",
+  "paid_status": "Paid Status",
   "select_reason": "Select Reason",
   "delete_reason": "Delete Reason",
   "reason": "Reason",

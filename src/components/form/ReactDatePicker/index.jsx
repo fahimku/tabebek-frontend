@@ -95,7 +95,7 @@ export const CustomDPWrapper = styled(Box)(({ theme, color }) => ({
   },
   '.react-datepicker': { fontFamily: "'Roboto', sans-serif !important" },
   '.react-datepicker__header': {
-    backgroundColor: '#4fb6bb !important',
+    backgroundColor: theme.palette.primary.main || '#4fb6bb !important',
     borderBottom: 'none !important',
     borderTopLeftRadius: '4px !important',
     borderTopRightRadius: '4px !important',
@@ -123,16 +123,16 @@ export const CustomDPWrapper = styled(Box)(({ theme, color }) => ({
     },
   '.react-datepicker__day--today': { backgroundColor: '#f0f0f0 !important' },
   '.react-datepicker__day--selected': {
-    backgroundColor: '#4fb6bb !important',
+    backgroundColor: theme.palette.primary.main || '#4fb6bb !important',
     color: '#fff !important',
   },
   '.react-datepicker__day--keyboard-selected': {
-    backgroundColor: '#4fb6bb !important',
+    backgroundColor: theme.palette.primary.main || '#4fb6bb !important',
     color: '#fff !important',
   },
   ".react-datepicker-popper[data-placement^='bottom'] .react-datepicker__triangle": {
-    fill: '#4fb6bb !important',
-    color: '#4fb6bb !important',
+    fill: theme.palette.primary.main || '#4fb6bb !important',
+    color: theme.palette.primary.main || '#4fb6bb !important',
   },
   '.react-datepicker-popper': { zIndex: '999 !important' },
   '.react-datepicker-popper .react-datepicker__triangle': {
