@@ -29,6 +29,8 @@ const SaveInsurance = () => {
   const { appointmentData } = useSelector((state) => state.AppointmentSlice);
   const { selectedPolicyList, selectedClassList } = useSelector((state) => state.PatientSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const logedInBUObj = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
   const { patient_insurance_information, patient_creditor_information } = roleHasPermissionList;
 
   const [selectedCredit, setSelectedCredit] = useState(null);
@@ -104,6 +106,7 @@ const SaveInsurance = () => {
   const handleSave = () => {
     if (appointmentData?.patient_type === 'Insurance') {
       const body = {
+        business_unit_id: logedInBUObj?.id,
         patient_id: appointmentData?.patient_id?.id,
         type: appointmentData?.patient_type,
         policy_number: selectedPolicy?.policy_number,

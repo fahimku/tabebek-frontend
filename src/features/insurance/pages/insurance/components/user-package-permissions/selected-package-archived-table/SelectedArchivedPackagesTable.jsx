@@ -46,6 +46,7 @@ const SelectedArchivedPackagesTable = () => {
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
   const [actionId, setActionId] = useState('');
+  console.log({ tableData });
 
   useEffect(() => {
     if (isConfirm) {
@@ -95,7 +96,6 @@ const SelectedArchivedPackagesTable = () => {
       sortable: false,
       omit: false,
       grow: 3,
-
       selector: (row) => row?.other_code || '-',
     },
     {
@@ -103,7 +103,6 @@ const SelectedArchivedPackagesTable = () => {
       sortable: false,
       omit: false,
       grow: 3,
-
       selector: (row) => row?.english_description || '-',
     },
     {
@@ -111,7 +110,6 @@ const SelectedArchivedPackagesTable = () => {
       sortable: false,
       omit: false,
       grow: 3,
-
       selector: (row) => row?.arabic_description || '-',
     },
     // {
@@ -134,7 +132,6 @@ const SelectedArchivedPackagesTable = () => {
       sortable: false,
       omit: false,
       grow: 3,
-
       selector: (row) => row?.classification_information?.name || '-',
       cell: (row, index) => <CustomTableCell value={row?.classification_information?.name} />,
     },
@@ -148,7 +145,6 @@ const SelectedArchivedPackagesTable = () => {
       name: 'Approval',
       sortable: false,
       omit: false,
-
       selector: (row) => row?.approval_status || '-',
       cell: (row, index) => (
         <CustomSwitch disabled value={row?.approval_status === 'Yes' ? true : false} onChange={() => {}} />

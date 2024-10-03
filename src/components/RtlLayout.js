@@ -38,8 +38,6 @@ export default function RtlLayout({ children }) {
         newestOnTop
         closeOnClick
         transition={Slide}
-        // progress="4"
-        // pauseOnFocusLoss
         draggable
         pauseOnHover
         theme="colored"

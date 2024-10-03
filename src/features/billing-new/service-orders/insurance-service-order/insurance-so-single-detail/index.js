@@ -43,6 +43,7 @@ const InsuranceSOSingleDetail = ({ control, watch, setValue, handleInsSODraft, h
   const handleAddserviceBtn = () => {
     if (!soPatient?.patient_id?.id) return toast.warn('Please select patient first.');
     else if (!isDoc) return toast.warn('Please select doctor first.');
+    else if (!selectedPatientInsurance?.id) return toast.warn('Please assign customer first.');
     else setShow(true);
   };
 
@@ -316,6 +317,8 @@ const InsuranceSOSingleDetail = ({ control, watch, setValue, handleInsSODraft, h
   const handleAdded = (value) => {
     dispatch(handleServiceOrderStatus(value));
   };
+
+  // console.log({ insSelectedItems });
 
   return (
     <>

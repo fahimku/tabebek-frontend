@@ -12,12 +12,9 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { GetClassification } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import MuiTextField from 'src/components/form/MuiTextField';
-import {
-  ApptPackages,
-  SingleBillingPackageServices,
-} from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import { handleInsSOSelectedItems } from '../config/ServiceOrderInsuranceSlice';
+import { GetSOInsPkgServices, GetSOInsurancePackages } from '../config/ServiceOrderInsuranceApi';
 
 const InsSOAllPackages = ({ doctorList }) => {
   const dispatch = useDispatch();
@@ -40,15 +37,10 @@ const InsSOAllPackages = ({ doctorList }) => {
   const [subClassff, setSubClassff] = useState([]);
 
   const body = {
-    buId: userData?.default_login_business_unit_id,
-    obj: {
-      search: '',
-      classification_id: '',
-      sub_classification_id: '',
-      practitioner_id: doctorList?.map((i) => i?.staff_id?.id),
-      gender: soPatient?.patient_id?.gender || '',
-      unique_id: '',
-    },
+    insurance_id: selectedPatientInsurance?.insurance_id,
+    policy_id: selectedPatientInsurance?.policy_id,
+    class_id: selectedPatientInsurance?.class_id,
+    business_unit_id: userData?.default_login_business_unit_id,
   };
 
   useEffect(() => {
@@ -62,7 +54,7 @@ const InsSOAllPackages = ({ doctorList }) => {
           setClassff(data?.data);
         }
       });
-    dispatch(ApptPackages(body))
+    dispatch(GetSOInsurancePackages(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -97,10 +89,10 @@ const InsSOAllPackages = ({ doctorList }) => {
   const handleAdd = (item) => {
     dispatch(handleServiceOrderStatus(true));
     const body = {
-      practitioner_id: '',
-      package_id: item.id,
+      approval_status: item?.approval_status || '',
+      package_id: item?.id,
     };
-    dispatch(SingleBillingPackageServices(body))
+    dispatch(GetSOInsPkgServices(body))
       .unwrap()
       .then(({ data }) => {
         if (!data?.success) console.log('something went wrong');

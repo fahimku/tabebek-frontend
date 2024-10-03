@@ -101,6 +101,8 @@ const PatientProfile = () => {
   );
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { patient_basic_Information } = roleHasPermissionList;
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const logedInBUObj = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
   var hijriInput = document.getElementById('calender');
   // if (hijriInput) hijriInput.value = singlePatientView?.hijri_date_of_birth || '';
 
@@ -309,6 +311,7 @@ const PatientProfile = () => {
       data.class_id = selectedClass?.id;
       data.policy_id = selectedPolicy?.id;
       data.member_id = memberId;
+      data.business_unit_id = logedInBUObj?.id;
     }
     if (type === 'Credit') {
       const { selectedCredit } = patientInsuranceObj;
