@@ -365,6 +365,7 @@ import TestRoute from 'src/patient-portal/features/test-route';
 import PatientAppointmentsMain from 'src/patient-portal/features/appointments/PatientAppointmentsMain';
 import PortalNotificationSettings from 'src/features/tabebek-settings/notification-settings';
 import InvoiceMain from 'src/patient-portal/features/invoices';
+import ViewCashInvoice from 'src/patient-portal/features/invoices/pt-cash-invoice-view';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -420,6 +421,8 @@ const MainRoutes = () => {
           <Route path="testing" element={<TestRoute />} />
           <Route path="appointments" element={<PatientAppointmentsMain />} />
           <Route path="invoices" element={<InvoiceMain />} />
+          <Route path="invoices/view-invoice/:id" element={<ViewCashInvoice />} />
+          <Route path="Payments" element={<InvoiceMain />} />
         </Route>
 
         {/* pdf */}

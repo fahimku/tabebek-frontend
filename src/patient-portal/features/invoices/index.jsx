@@ -1,34 +1,30 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Autocomplete, Grid, IconButton, MenuItem, TextField, Button } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
+
 import { useRef } from 'react';
 import moment from 'moment';
 import { t } from 'i18next';
-import { useForm } from 'react-hook-form';
+
 import { useDispatch, useSelector } from 'react-redux';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import { getDateFormate } from 'src/constants/helper';
-import PatientAppointmentTable from './PatientInvoiceTable';
+import PatientInvoiceTable, { insuranceValue } from './PatientInvoiceTable';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import {
-  ExportAppointment,
-  GetAllAppointments,
-  GetBusinessUnitList,
-  GetPatientAptStatus,
-  GetPractitionerSpecialty,
-} from './config/PatientAptApi';
+import { ExportInvoice, GetInvoices } from './config/PatientInvoiceApi';
 import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSelect from 'src/components/form/MuiSelect';
 import MuiTextField from 'src/components/form/MuiTextField';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
-import { GetPractitionerList } from './config/PatientAptApi';
-import { handleOpenAptModel, handlePatientAptFilters, handleResetPatientAptFilters } from './config/PatientAptSlice';
+import { handlePatientInvoiceFilter, handlePatientInvoiceResetFilter } from './config/PatientInvoiceSlice';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 import DropDown from 'src/components/ui/DropDown';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
+import { GetBusinessUnitList } from '../appointments/config/PatientAptApi';
+import { fNumber } from 'src/utils/formatNumber';
+import { checkInvoiceType } from 'src/features/billing-new/invoices/invoice-table';
 
 const InvoiceMain = () => {
   const dispatch = useDispatch();
@@ -36,25 +32,9 @@ const InvoiceMain = () => {
 
   const fetchData = useRef(false);
 
-  const { control, watch } = useForm({
-    defaultValues: {
-      start_date: null,
-      end_date: null,
-      business_unit_id: '',
-      appointment_status: '',
-      bill_type: '',
-      appointment_id: '',
-      speciality_id: '',
-      sub_speciality_id: '',
-    },
-  });
-
-  const { openAptModel } = useSelector((state) => state.PatientAptSlice);
-
-  const { businessUnitList, practitionerList, patientAptFilters, appointmentList, practitionerSpList } = useSelector(
-    (state) => state.PatientAptSlice
-  );
+  const { patientInvoiceFilters, invoiceList } = useSelector((state) => state.PatientInvoiceSlice);
   const { patientData } = useSelector((state) => state.PatientAuthSlice);
+  const { businessUnitList } = useSelector((state) => state.PatientAptSlice);
 
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -68,33 +48,28 @@ const InvoiceMain = () => {
   };
 
   const handleFilter = (args) => {
-    dispatch(handlePatientAptFilters(args));
+    dispatch(handlePatientInvoiceFilter(args));
   };
 
-  const fetchList = (bsUnit, docData, spData) => {
+  const fetchList = (bsUnit) => {
     setLoading(true);
 
     const obj = {
-      start_date: patientAptFilters?.start_date ? moment(patientAptFilters?.start_date).format('DD-MM-YYYY') : '',
-      end_date: patientAptFilters?.end_date ? moment(patientAptFilters?.end_date).format('DD-MM-YYYY') : '',
-      appointment_status: patientAptFilters?.appointment_status?.id || '',
+      start_date: patientInvoiceFilters?.start_date
+        ? moment(patientInvoiceFilters?.start_date).format('DD-MM-YYYY')
+        : '',
+      end_date: patientInvoiceFilters?.end_date ? moment(patientInvoiceFilters?.end_date).format('DD-MM-YYYY') : '',
       patient_id: patientData?.id || '',
-      staff_id: patientAptFilters?.staff_id?.id || docData?.id || '',
-      business_unit_id: patientAptFilters?.business_unit_id?.id || bsUnit?.id || '',
-      speciality_id: patientAptFilters?.speciality_id?.id || spData?.id || '',
-      sub_speciality_id:
-        (patientAptFilters?.speciality_id &&
-          patientAptFilters?.speciality_id?.sub_specialities &&
-          patientAptFilters?.speciality_id?.sub_specialities.length > 0 &&
-          patientAptFilters?.speciality_id?.sub_specialities[0]?.id && [
-            patientAptFilters?.speciality_id?.sub_specialities[0]?.id,
-          ]) ||
-        (spData?.sub_specialities[0]?.id && [spData?.sub_specialities[0]?.id]) ||
-        '',
+      business_unit_id: patientInvoiceFilters?.business_unit_id?.id || bsUnit?.id || '',
+      paid_status: patientInvoiceFilters?.paid_status || '',
+      invoice_number: patientInvoiceFilters?.invoice_number || '',
+      search: patientInvoiceFilters?.search || '',
+      bill_type: patientInvoiceFilters?.bill_type || '',
+      appointment_number: patientInvoiceFilters?.appointment_number || '',
       ...body,
     };
 
-    dispatch(GetAllAppointments(obj))
+    dispatch(GetInvoices(obj))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -108,51 +83,27 @@ const InvoiceMain = () => {
     if (fetchData.current) return;
 
     fetchData.current = true;
-    dispatch(GetPatientAptStatus('Create Appointment'))
-      .unwrap()
-      .then((data) => {
-        if (data.status === 200) {
-          setAptStatusList(data?.data?.data);
-        }
-      });
 
-    dispatch(GetBusinessUnitList())
-      .unwrap()
-      .then(({ data }) => {
-        if (data.success) {
-          const bsUnit = (data?.data && data?.data.length > 0 && data?.data[0]) || '';
-          handleFilter({ check: 'business_unit_id', value: bsUnit });
-          dispatch(GetPractitionerList(bsUnit?.id || ''))
-            .unwrap()
-            .then(({ data }) => {
-              if (data.success) {
-                const docData = data?.data && data?.data.length > 0 && data?.data[0];
-                handleFilter({
-                  check: 'staff_id',
-                  value: docData || '',
-                });
-                dispatch(
-                  GetPractitionerSpecialty({
-                    business_unit_id: bsUnit?.id || '',
-                    date: moment().format('DD-MM-YYYY') || '',
-                    practitioner_id: (docData && docData?.id) || '',
-                  })
-                )
-                  .unwrap()
-                  .then(({ data }) => {
-                    if (data.success) {
-                      const spData = data?.data && data?.data.length > 0 && data?.data[0];
-                      handleFilter({
-                        check: 'speciality_id',
-                        value: spData || '',
-                      });
-                      fetchList(bsUnit, docData, spData);
-                    }
-                  });
-              }
-            });
-        }
-      });
+    let bsUnit = businessUnitList?.length > 0 ? businessUnitList[0] : '';
+
+    // Fetch business units if the list is empty
+    if (!businessUnitList || businessUnitList.length === 0) {
+      dispatch(GetBusinessUnitList())
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success && data?.data?.length > 0) {
+            bsUnit = data.data[0]; // Set the first business unit from the fetched list
+            handleFilter({ check: 'business_unit_id', value: bsUnit });
+            fetchList(bsUnit);
+          }
+        })
+        .catch((error) => {
+          console.error('Error fetching business units: ', error);
+        });
+    } else {
+      handleFilter({ check: 'business_unit_id', value: bsUnit });
+      fetchList(bsUnit);
+    }
   }, []);
 
   const handlePageChange = useCallback((page) => {
@@ -167,83 +118,28 @@ const InvoiceMain = () => {
     setRowsPerPage(newPerPage);
   }, []);
 
-  const handleDoctorChange = (value) => {
-    handleFilter({
-      check: 'staff_id',
-      value,
-    });
-    handleFilter({ check: 'speciality_id', value: '' });
-    if (!value) {
-      return;
-    }
-    dispatch(
-      GetPractitionerSpecialty({
-        business_unit_id: patientAptFilters?.business_unit_id || '',
-        date: moment().format('DD-MM-YYYY') || '',
-        practitioner_id: value?.id | '',
-      })
-    );
-  };
-
   const filters = (
     <Grid container spacing={2} marginTop>
       <Grid item xs={12} md={6} lg={3} xl={2}>
-        <MuiAutoComplete
-          name="business_unit_id"
-          label={t('Branch')}
-          isOptionEqualToValue={(option, value) => option?.id === value?.id}
-          disableClearable={true}
-          list={businessUnitList}
+        <Autocomplete
+          id="business_unit_id"
+          options={businessUnitList}
+          size="small"
           getOptionLabel={(option) => option?.name || businessUnitList[0]?.name || ''}
-          changehandler={(newValue) => {
-            dispatch(GetPractitionerList(newValue?.id))
-              .unwrap()
-              .then(({ data: { data } }) => {});
-          }}
-          control={control}
-          rules={{
-            required: false,
-          }}
-        />
-      </Grid>
-      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <Autocomplete
-          size="small"
-          id="staff_id"
-          options={practitionerList || ''}
-          getOptionLabel={(option) => option?.name || ''}
+          value={patientInvoiceFilters?.business_unit_id || null}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
-          value={patientAptFilters?.staff_id || ''}
-          onChange={(_, data) => handleDoctorChange(data)}
+          onChange={(_, value) => {
+            handleFilter({ check: 'business_unit_id', value });
+          }}
+          // disableClearable
           renderInput={(params) => (
             <TextField
-              {...params}
-              id="staff_id"
-              label={t('practitioner')}
-              placeholder={t('choose')}
               focused
-              variant="outlined"
-            />
-          )}
-        />
-      </Grid>
-      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <Autocomplete
-          size="small"
-          id="speciality_id"
-          options={practitionerSpList || ''}
-          getOptionLabel={(option) => option?.speciality_name || ''}
-          isOptionEqualToValue={(option, value) => option?.id === value?.id}
-          value={patientAptFilters?.speciality_id || ''}
-          onChange={(_, value) => handleFilter({ check: 'speciality_id', value })}
-          renderInput={(params) => (
-            <TextField
+              size="small"
               {...params}
-              id="staff_id"
-              label={t('speciality')}
-              placeholder={t('choose')}
-              focused
+              label={t('branch')}
               variant="outlined"
+              placeholder="Select Branch"
             />
           )}
         />
@@ -255,35 +151,52 @@ const InvoiceMain = () => {
           label={t('Appointment Id')}
           placeholder="12345"
           required={false}
+          inputValue={patientInvoiceFilters?.appointment_id || ''}
           changehandler={(value) => handleFilter({ check: 'appointment_id', value })}
-          control={control}
-          rules={{
-            required: false,
-          }}
+        />
+      </Grid>
+      <Grid item xs={12} md={6} lg={3} xl={2}>
+        <MuiTextField
+          name="search"
+          label={t('search')}
+          placeholder="Search..."
+          required={false}
+          inputValue={patientInvoiceFilters?.search || ''}
+          changehandler={(value) => handleFilter({ check: 'search', value })}
+        />
+      </Grid>
+      <Grid item xs={12} md={6} lg={3} xl={2}>
+        <MuiTextField
+          name="invoice_number"
+          label={t('invoice_number')}
+          placeholder="12345"
+          required={false}
+          inputValue={patientInvoiceFilters?.invoice_number || ''}
+          changehandler={(value) => handleFilter({ check: 'invoice_number', value })}
         />
       </Grid>
 
       {/* for the time  comment */}
       <Grid item xs={12} md={6} lg={3} xl={2}>
         <MuiSelect
-          name="appointment_status"
-          label={t('Appointment Status')}
-          value={patientAptFilters?.appointment_status || ''}
-          changeHandler={(value) => handleFilter({ check: 'appointment_status', value })}
+          name="paid_status"
+          label={t('paid_status')}
+          value={patientInvoiceFilters?.paid_status || ''}
+          changeHandler={(value) => handleFilter({ check: 'paid_status', value })}
           displayEmpty
         >
           <MenuItem value="">All</MenuItem>
-          {aptStatusList.map((item) => (
-            <MenuItem value={item?.id}>{item?.name}</MenuItem>
+          {['Draft', 'Paid', 'Unpaid', 'Partially Paid', 'Cancelled', 'Deleted'].map((item) => (
+            <MenuItem value={item}>{item}</MenuItem>
           ))}
         </MuiSelect>
       </Grid>
       <Grid item xs={12} md={6} lg={3} xl={2}>
         <MuiSelect
           name="bill_type"
-          label="Bill Type"
+          label={t('bill_type')}
           changeHandler={(value) => handleFilter({ check: 'bill_type', value })}
-          value={patientAptFilters.bill_type || ''}
+          value={patientInvoiceFilters.bill_type || ''}
         >
           <MenuItem value="">All</MenuItem>
           {billTypeList.map((item) => (
@@ -296,7 +209,7 @@ const InvoiceMain = () => {
       <Grid item xs={12} md={6} lg={3} xl={2}>
         <CustomDatePicker
           label={t('start_date')}
-          selected={patientAptFilters.start_date || ''}
+          selected={patientInvoiceFilters.start_date || ''}
           onChange={(value) => {
             handleFilter({ check: 'start_date', value });
           }}
@@ -305,7 +218,7 @@ const InvoiceMain = () => {
       <Grid item xs={12} md={6} lg={3} xl={2}>
         <CustomDatePicker
           label={t('end_date')}
-          selected={patientAptFilters.end_date || ''}
+          selected={patientInvoiceFilters.end_date || ''}
           onChange={(value) => {
             handleFilter({ check: 'end_date', value });
           }}
@@ -318,27 +231,24 @@ const InvoiceMain = () => {
   );
 
   const clearFilters = () => {
-    dispatch(handleResetPatientAptFilters());
+    dispatch(handlePatientInvoiceResetFilter());
   };
 
   const downloadExcel = async () => {
     dispatch(
-      ExportAppointment({
-        start_date: patientAptFilters?.start_date ? moment(patientAptFilters?.start_date).format('DD-MM-YYYY') : '',
-        end_date: patientAptFilters?.end_date ? moment(patientAptFilters?.end_date).format('DD-MM-YYYY') : '',
-        appointment_status: patientAptFilters?.appointment_status?.id || '',
+      ExportInvoice({
+        start_date: patientInvoiceFilters?.start_date
+          ? moment(patientInvoiceFilters?.start_date).format('DD-MM-YYYY')
+          : '',
+        end_date: patientInvoiceFilters?.end_date ? moment(patientInvoiceFilters?.end_date).format('DD-MM-YYYY') : '',
         patient_id: patientData?.id || '',
-        staff_id: patientAptFilters?.staff_id?.id || '',
-        business_unit_id: patientAptFilters?.business_unit_id?.id || '',
-        speciality_id: patientAptFilters?.speciality_id?.id || '',
-        sub_speciality_id:
-          (patientAptFilters?.speciality_id &&
-            patientAptFilters?.speciality_id?.sub_specialities &&
-            patientAptFilters?.speciality_id?.sub_specialities.length > 0 &&
-            patientAptFilters?.speciality_id?.sub_specialities[0]?.id && [
-              patientAptFilters?.speciality_id?.sub_specialities[0]?.id,
-            ]) ||
-          '',
+        business_unit_id: patientInvoiceFilters?.business_unit_id?.id || '',
+        paid_status: patientInvoiceFilters?.paid_status || '',
+        invoice_number: patientInvoiceFilters?.invoice_number || '',
+        search: patientInvoiceFilters?.search || '',
+        bill_type: patientInvoiceFilters?.bill_type || '',
+        appointment_number: patientInvoiceFilters?.appointment_number || '',
+        ...body,
       })
     )
       .unwrap()
@@ -350,12 +260,20 @@ const InvoiceMain = () => {
           data?.data?.length > 0 &&
           data?.data?.reduce((result, row) => {
             result.push([
-              row?.appointment_date ? getDateFormate(new Date(row?.appointment_date)) : '',
-              row?.appointment_id,
-              row?.doctor_name || '',
-              row?.speciality_information?.speciality_name || '',
-              `${row?.start_time} - ${row?.end_time}`,
-              row?.appt_status_information?.name || '',
+              row?.invoice_status !== 'Draft'
+                ? `INV-${row?.invoice_number}`
+                : `${t('drft')} - ${row?.draft_number}` || '-',
+              row?.create_date ? getDateFormate(new Date(row?.create_date)) : '',
+              row?.practitioners?.map((i) => i?.staff_information?.name || ''),
+              `${insuranceValue(row)?.newValue || ''} `,
+              checkInvoiceType(row),
+              fNumber(insuranceValue(row)?.totalNet) || 0,
+              fNumber(row?.cash_invoice_information?.receipt_amount + row?.cash_invoice_information?.credit_applied) ||
+                0,
+              row?.invoice_status !== 'Draft'
+                ? fNumber(row?.cash_invoice_information?.pending_amount)
+                : fNumber(insuranceValue(row)?.totalDue) || 0,
+              row?.invoice_status,
             ]);
 
             return result;
@@ -363,7 +281,7 @@ const InvoiceMain = () => {
 
         await handleDownloadXLSX(
           [
-            ['Date', 'Appointment Id', 'Practitioner', 'Speciality', 'Date And Time', 'Appointment Status'],
+            ['No', 'Date', 'Practitioner', 'Customer', 'Bill Type', 'Net Amt.', 'Receipt Amt.', 'Due Amt.', 'Status'],
             ...(flattenedArray || []),
           ],
           'Invoices'
@@ -389,15 +307,6 @@ const InvoiceMain = () => {
             <FilterAltOffIcon />
           </IconButton>
 
-          <Button
-            onClick={() => dispatch(handleOpenAptModel(true))}
-            size="small"
-            variant="outlined"
-            sx={{ textTransform: 'capitalize' }}
-            startIcon={<AddIcon />}
-          >
-            {t('new')}
-          </Button>
           <IconButton>
             <MoreIcon onClick={(e) => setMenu(e.currentTarget)} />
           </IconButton>
@@ -406,9 +315,8 @@ const InvoiceMain = () => {
           </DropDown>
         </Wrapper>
       </TitleWrapper>
-      <PatientAppointmentTable
-        tableData={appointmentList || []}
-        watch={watch}
+      <PatientInvoiceTable
+        tableData={invoiceList || []}
         filters={isShow ? filters : ''}
         loading={loading}
         fetchList={fetchList}

@@ -38,6 +38,7 @@ const sidebarConfig = [
       },
       { title: 'Appointments', path: PATH_DASHBOARD.appointments, icon: ICONS.booking },
       { title: 'Invoices', path: PATH_DASHBOARD.invoices, icon: ICONS.booking },
+      { title: 'Payments', path: PATH_DASHBOARD.payments, icon: ICONS.booking },
       { title: 'Packages', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.ecommerce },
 
       { title: 'Approvals', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.ecommerce },
