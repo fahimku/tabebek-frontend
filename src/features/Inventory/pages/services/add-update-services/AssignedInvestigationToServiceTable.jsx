@@ -323,10 +323,7 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
         </Table>
       </TableContainer>
     );
-  };
-
-  console.log(tableData,"tableData");
-  
+  };  
   
   return (
     <>
