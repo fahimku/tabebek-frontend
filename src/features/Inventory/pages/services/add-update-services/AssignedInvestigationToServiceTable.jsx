@@ -323,15 +323,24 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
         </Table>
       </TableContainer>
     );
-  };
-
-  console.log(tableData,"tableData");
-  
+  };  
   
   return (
     <>
       <Box sx={tableInputStyle}>
-          <GroupedTable data={tableData} columns={tableColums} />
+          {/* <GroupedTable data={tableData} columns={tableColums} /> */}
+          <StyledDataTable
+          title=""
+          columns={tableColums}
+          data={tableData}
+          direction="auto"
+          responsive
+          subHeaderAlign="right"
+          subHeaderWrap
+          fixedHeader
+          highlightOnHover
+          pointerOnHover
+        />
       </Box>
       {openDelete && (
         <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
