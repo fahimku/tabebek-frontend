@@ -201,7 +201,7 @@ const PackageDetails = ({ handleChange }) => {
       const existingLabTest = acc.find(item => item.lab_test_id === lab_test_id);
       
       const investigationData = {
-        service_investigate_id : service_investigate_id,
+        service_investigate_id : id,
         investigation_id : investigation_id,
         price : price,
         discount_type : discount_type || "%",
@@ -223,7 +223,7 @@ const PackageDetails = ({ handleChange }) => {
     }, []);
   
     return groupedData;
-  };  
+  };    
 
   const handlePackage = (data) => {
     var newArr = [];
@@ -232,18 +232,23 @@ const PackageDetails = ({ handleChange }) => {
       if(i.lab_investigation?.length) {
         lab_investigation = transformData(i.lab_investigation);      
       }
-      newArr.push({
+      const newItem = {
         id: i?.id,
         discount: i?.discount,
-        price: i?.price,
-        discount_amount: i?.discount_amount,
         price: parseFloat(i?.price) || 0,
+        discount_amount: i?.discount_amount,
         net_amount: getFixedAmount(i?.net_amount || 0),
         quantity: i?.quantity,
         discount_type: i?.discount_type || '%',
-        lab_investigation: lab_investigation,
-      });
+      };
+
+      // Add lab_investigation only if it exists
+      if (lab_investigation) {
+        newItem.lab_investigation = lab_investigation;
+      }
+      newArr.push(newItem);
     });
+     
     data.classification_id = data?.classification_id?.id;
     data.sub_classification_id = data?.sub_classification_id?.id;
     data.services = newArr;
