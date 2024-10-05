@@ -27,9 +27,15 @@ const InsuranceSOSingleDetail = ({ control, watch, setValue, handleInsSODraft, h
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
-  const { insStaffList, insSelectedItems, insSOFooterObj, insSOObj, soInsLoading, insSOLogsArr } = useSelector(
-    (state) => state.ServiceOrderInsuranceSlice
-  );
+  const {
+    insStaffList,
+    insSelectedItems,
+    insSOFooterObj,
+    insSOObj,
+    soInsLoading,
+    insSOLogsArr,
+    provisionalDiagnosisArr,
+  } = useSelector((state) => state.ServiceOrderInsuranceSlice);
   const { soPatient, serviceOrderStatus } = useSelector((state) => state.ServiceOrderSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -76,6 +82,7 @@ const InsuranceSOSingleDetail = ({ control, watch, setValue, handleInsSODraft, h
         quantity: i?.quantity,
         type: i?.type,
         approval: i?.approval_status || '',
+        diagnosis: i?.diagnosis || [],
         allow_bulk: i?.inventory_setting_information?.allow_bulk || false,
         ins_credit_vat_exempt: i?.ins_credit_vat_exempt || 0,
         staff_id: staffIDs || '',
@@ -130,6 +137,7 @@ const InsuranceSOSingleDetail = ({ control, watch, setValue, handleInsSODraft, h
             ins_credit_vat_exempt: i?.ins_credit_vat_exempt || 0,
             staff_id: staffIDs || '',
             bill_type: i?.bill_type,
+            diagnosis: i?.diagnosis || [],
           };
 
           pkgServices.push(innerServiceObj);
@@ -169,148 +177,138 @@ const InsuranceSOSingleDetail = ({ control, watch, setValue, handleInsSODraft, h
   };
 
   const handleInsSO = (type) => {
-    var isBulkService = null;
     if (insSelectedItems?.length <= 0) return toast.warn('Please select atleast one Item.');
-    // if (type === 'Approved' && insSOObj?.appt_class_id && !isCheckedApptQty) {
-    //   isBulkService = insSelectedItems?.find(
-    //     (i) => i?.inventory_setting_information?.allow_bulk || i?.services?.length > 0
-    //   );
-    // }
 
-    if (isBulkService?.id) {
-      // setBulkServiceModal(true);
-      // setCheckedApptQty(true);
-    } else {
-      dispatch(setInsSOLoading(true));
-      var staffArr = [];
-      var { billArr, getUniqueOrderArr } = handleSelectedItems();
-      var staffSpIDs = [];
+    dispatch(setInsSOLoading(true));
+    var staffArr = [];
+    var { billArr, getUniqueOrderArr } = handleSelectedItems();
+    var staffSpIDs = [];
 
-      insStaffList?.map((i) => {
-        staffSpIDs.push(i?.specialty_id?.id);
-        staffArr.push({
-          staff_id: i?.staff_id?.id,
-          specialty_id: i?.specialty_id?.id,
-          sub_specialty_id: i?.sub_specialty_id?.id,
-          type: i?.staff_type?.value || '',
-        });
+    insStaffList?.map((i) => {
+      staffSpIDs.push(i?.specialty_id?.id);
+      staffArr.push({
+        staff_id: i?.staff_id?.id,
+        specialty_id: i?.specialty_id?.id,
+        sub_specialty_id: i?.sub_specialty_id?.id,
+        type: i?.staff_type?.value || '',
       });
-      const body = {
-        appointment_id: '',
-        performa_invoice_id: insSOObj?.insurance_so_information?.id || '',
-        patient_id: soPatient?.patient_id?.id || '',
-        patient_type: 'Insurance',
-        practitioners: staffArr,
-        bill_type: 'Insurance',
-        business_unit_id: logedInBUObj?.id || '',
-        comment: watch('comment') || '',
-        delivery_date: moment(watch('delivery_date')).format('DD-MM-YYYY'),
-        create_date: moment(watch('create_date')).format('DD-MM-YYYY'),
-        create_time: watch('create_time'),
-        allow_bulk: logedInBUObj?.setting?.allow_bulk,
-        gross_amt: insSOFooterObj?.gross_amount,
-        discount_amt: insSOFooterObj?.discount_amount,
-        before_vat_amt: insSOFooterObj?.net_before_vat,
-        vat_amt: insSOFooterObj?.tax,
-        vat_exempt_amt: insSOFooterObj?.citizen_vat_exemption,
-        grand_total: insSOFooterObj?.net_amount,
-        quantity: insSOFooterObj?.quantity,
-        service_type: getUniqueOrderArr?.toString() || '',
-        so_type: 'Cash Insurance',
-        paid_status: 'Unpaid',
-        pending_total: 0,
-        paid_total: 0,
-        so_section: staffArr?.length > 1 ? 'Group' : 'Single',
-        cash_customer_id: '',
-        ins_credit_customer_id: selectedPatientInsurance?.customer_id,
-        so_information: {
-          net_before_vat: insSOFooterObj?.net_before_vat,
-          tax: insSOFooterObj?.tax,
-          citizen_vat_exemption: insSOFooterObj?.citizen_vat_exemption,
-          net_amount: insSOFooterObj?.net_amount,
-          credit_applied: 0,
-          receipt_amount: 0,
-          pending_amount: 0,
-          // ins obj
-          insurance_credit_receivable: insSOFooterObj?.insurance_receivable,
-          vat_on_insurance_credit_receivable: insSOFooterObj?.vat_on_insurance_receivable,
-          net_insurance_credit_receivable: insSOFooterObj?.net_insurance_receivable,
-          coInsurance: selectedPatientInsurance?.coinsurance_patient_share,
-          coInsuranceMax: selectedPatientInsurance?.coinsurance_maximum,
-          insurance_id: selectedPatientInsurance?.insurance_id,
-          policy_id: selectedPatientInsurance?.policy_id,
-          class_id: selectedPatientInsurance?.class_id,
-          credit_by_id: '',
-          credit_company_id: '',
-          credit_id: '',
-          co_insurance: insSOFooterObj?.net_before_vat,
-          vat_on_co_insurance: insSOFooterObj?.tax,
-        },
-        advance_use: 0,
-        bill_services: billArr,
-        status: type,
-      };
-      // console.log({ body });
-      // return;
-      if (id) {
-        const updateBody = {
-          id: id || insSOObj?.id,
-          obj: {
-            ...body,
-            status: type,
-            cost_center_id: watch('cost_center_id') || '',
-            warehouses_id: watch('warehouses_id') || '',
-            appt_class_id: insSOObj?.appt_class_id || '',
-            type: insSOObj?.type || '',
-            activity_log: insSOLogsArr,
-            ins_credit_customer_id: selectedPatientInsurance?.customer_id || '',
-            cash_invoice_id: insSOObj?.cash_so_information?.id || '',
-            customer_id: insSOObj?.cash_customer?.id || watch('cash_customer')?.id || '',
-            speciality_id: staffSpIDs?.toString() || '',
-          },
-        };
-        dispatch(UpdateInsSO(updateBody))
-          .unwrap()
-          .then(({ data }) => {
-            if (data?.success) {
-              if (type === 'Draft') {
-                handleInsSODraft(id);
-              } else {
-                dispatch(
-                  handleInsSOSelectedItems({
-                    check: 'empty',
-                  })
-                );
-                dispatch(handleInsSOReset());
-                dispatch(handleSOReset());
-                handleInsSOView(id);
-                navigate(`/billing/view-service-order/${id}`, {
-                  state: {
-                    isView: true,
-                  },
-                });
-              }
-            }
-          });
-      } else {
-        const createBody = {
+    });
+    const body = {
+      appointment_id: '',
+      performa_invoice_id: insSOObj?.insurance_so_information?.id || '',
+      patient_id: soPatient?.patient_id?.id || '',
+      patient_type: 'Insurance',
+      practitioners: staffArr,
+      bill_type: 'Insurance',
+      business_unit_id: logedInBUObj?.id || '',
+      comment: watch('comment') || '',
+      delivery_date: moment(watch('delivery_date')).format('DD-MM-YYYY'),
+      create_date: moment(watch('create_date')).format('DD-MM-YYYY'),
+      create_time: watch('create_time'),
+      allow_bulk: logedInBUObj?.setting?.allow_bulk,
+      gross_amt: insSOFooterObj?.gross_amount,
+      discount_amt: insSOFooterObj?.discount_amount,
+      before_vat_amt: insSOFooterObj?.net_before_vat,
+      vat_amt: insSOFooterObj?.tax,
+      vat_exempt_amt: insSOFooterObj?.citizen_vat_exemption,
+      grand_total: insSOFooterObj?.net_amount,
+      quantity: insSOFooterObj?.quantity,
+      service_type: getUniqueOrderArr?.toString() || '',
+      so_type: 'Cash Insurance',
+      paid_status: 'Unpaid',
+      pending_total: 0,
+      paid_total: 0,
+      so_section: staffArr?.length > 1 ? 'Group' : 'Single',
+      cash_customer_id: '',
+      ins_credit_customer_id: selectedPatientInsurance?.customer_id,
+      diagnosis: provisionalDiagnosisArr,
+      so_information: {
+        net_before_vat: insSOFooterObj?.net_before_vat,
+        tax: insSOFooterObj?.tax,
+        citizen_vat_exemption: insSOFooterObj?.citizen_vat_exemption,
+        net_amount: insSOFooterObj?.net_amount,
+        credit_applied: 0,
+        receipt_amount: 0,
+        pending_amount: 0,
+        // ins obj
+        insurance_credit_receivable: insSOFooterObj?.insurance_receivable,
+        vat_on_insurance_credit_receivable: insSOFooterObj?.vat_on_insurance_receivable,
+        net_insurance_credit_receivable: insSOFooterObj?.net_insurance_receivable,
+        coInsurance: selectedPatientInsurance?.coinsurance_patient_share,
+        coInsuranceMax: selectedPatientInsurance?.coinsurance_maximum,
+        insurance_id: selectedPatientInsurance?.insurance_id,
+        policy_id: selectedPatientInsurance?.policy_id,
+        class_id: selectedPatientInsurance?.class_id,
+        credit_by_id: '',
+        credit_company_id: '',
+        credit_id: '',
+        co_insurance: insSOFooterObj?.net_before_vat,
+        vat_on_co_insurance: insSOFooterObj?.tax,
+      },
+      advance_use: 0,
+      bill_services: billArr,
+      status: type,
+    };
+    // console.log({ body });
+    // return;
+    if (id) {
+      const updateBody = {
+        id: id || insSOObj?.id,
+        obj: {
           ...body,
-          is_so: true,
-        };
-        dispatch(CreateInsSO(createBody))
-          .unwrap()
-          .then(({ data }) => {
-            if (data?.success) {
+          status: type,
+          cost_center_id: watch('cost_center_id') || '',
+          warehouses_id: watch('warehouses_id') || '',
+          appt_class_id: insSOObj?.appt_class_id || '',
+          type: insSOObj?.type || '',
+          activity_log: insSOLogsArr,
+          ins_credit_customer_id: selectedPatientInsurance?.customer_id || '',
+          cash_invoice_id: insSOObj?.cash_so_information?.id || '',
+          customer_id: insSOObj?.cash_customer?.id || watch('cash_customer')?.id || '',
+          speciality_id: staffSpIDs?.toString() || '',
+        },
+      };
+      dispatch(UpdateInsSO(updateBody))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            if (type === 'Draft') {
+              handleInsSODraft(id);
+            } else {
+              dispatch(
+                handleInsSOSelectedItems({
+                  check: 'empty',
+                })
+              );
               dispatch(handleInsSOReset());
-              handleInsSODraft(data?.data);
-              navigate(`/billing/update-service-order/${data?.data}`, {
+              dispatch(handleSOReset());
+              handleInsSOView(id);
+              navigate(`/billing/view-service-order/${id}`, {
                 state: {
-                  status: 'Draft',
+                  isView: true,
                 },
               });
             }
-          });
-      }
+          }
+        });
+    } else {
+      const createBody = {
+        ...body,
+        is_so: true,
+      };
+      dispatch(CreateInsSO(createBody))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            dispatch(handleInsSOReset());
+            handleInsSODraft(data?.data);
+            navigate(`/billing/update-service-order/${data?.data}`, {
+              state: {
+                status: 'Draft',
+              },
+            });
+          }
+        });
     }
   };
 
