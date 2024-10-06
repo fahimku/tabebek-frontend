@@ -5,7 +5,7 @@ const PatientPaymentsSlice = createSlice({
   name: 'PatientPayment',
   initialState: {
     paymentList: [],
-    patientInvoiceFilters: {
+    patientPaymentFilters: {
       start_date: null,
       end_date: null,
       receipt_number: '',
@@ -14,10 +14,10 @@ const PatientPaymentsSlice = createSlice({
   },
   reducers: {
     handlePatientPaymentFilter: (state, { payload }) => {
-      state.patientInvoiceFilters[payload.check] = payload.value;
+      state.patientPaymentFilters[payload.check] = payload.value;
     },
     handlePatientPaymentResetFilter: (state) => {
-      state.patientInvoiceFilters = {
+      state.patientPaymentFilters = {
         start_date: null,
         end_date: null,
         receipt_number: '',
@@ -26,16 +26,9 @@ const PatientPaymentsSlice = createSlice({
     },
   },
   extraReducers: {
-    ['PatientInvoice/GetInvoices/fulfilled']: (state, { payload: { data } }) => {
+    ['PatientPayment/GetReceipts/fulfilled']: (state, { payload: { data } }) => {
       if (data.success) {
-        state.invoiceList = data?.data;
-      }
-    },
-    ['PatientInvoice/GetBusinessUnitList/fulfilled']: (state, { payload: { data } }) => {
-      if (data.success) {
-        state.businessUnitList = data?.data;
-      } else {
-        toast.error(data?.message);
+        state.paymentList = data?.data;
       }
     },
   },

@@ -11,7 +11,7 @@ import PrintComponent from 'src/components/ui/PrintComponent';
 import PatientPrintApt from './print-apt';
 import { handleOpenAptModel } from '../appointments/config/PatientAptSlice';
 
-const PatientInvoiceAction = ({ row }) => {
+const PatientPaymentAction = ({ row }) => {
   const dispatch = useDispatch();
   const { patientData } = useSelector((s) => s.PatientAuthSlice);
   const [menu, setMenu] = useState(null);
@@ -86,4 +86,4 @@ const PatientInvoiceAction = ({ row }) => {
   );
 };
 
-export default PatientInvoiceAction;
+export default PatientPaymentAction;

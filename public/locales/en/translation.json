@@ -300,6 +300,8 @@
   "sales": "Sales",
   "customers": "Customers",
   "quotations": "Quotations",
+  "receipt_number": "Receipt Number",
+  "Branch": "Branch",
   "invoices": "Invoices",
   "invoice": "Invoice",
   "customer_receipts": "Customer Receipts",
