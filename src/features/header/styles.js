@@ -25,7 +25,7 @@ export const NavBar = styled(Toolbar)(() => ({
 
 export const NavTabs = styled(Button)(({ theme, variant }) => ({
   height: '50px',
-  color: variant === 'outlined' ? theme.palette.gray : '',
+  color: variant === 'outlined' ? theme.palette.grey : '',
   borderLeft: `1px solid ${theme.palette.common.white} !important`,
   borderRight: `1px solid ${theme.palette.common.white} !important`,
   borderRadius: '0',

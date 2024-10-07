@@ -207,20 +207,20 @@ const ReportsMain = () => {
     //     },
     //   ],
     // },
-    {
-      id: 5,
-      name: 'Schedules',
-      isShow: scheduled_booked_summary_report?.view,
-      reportImg: <AssessmentIcon />,
-      reports: [
-        {
-          id: 1,
-          name: 'Clinic Accupancy Summary',
-          to: 'scheduled-booked-summary',
-          isShow: scheduled_booked_summary_report?.view,
-        },
-      ],
-    },
+    // {
+    //   id: 5,
+    //   name: 'Schedules',
+    //   isShow: scheduled_booked_summary_report?.view,
+    //   reportImg: <AssessmentIcon />,
+    //   reports: [
+    //     {
+    //       id: 1,
+    //       name: 'Clinic Accupancy Summary',
+    //       to: 'scheduled-booked-summary',
+    //       isShow: scheduled_booked_summary_report?.view,
+    //     },
+    //   ],
+    // },
     {
       id: 6,
       name: 'Appointments',

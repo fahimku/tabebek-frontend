@@ -7,7 +7,7 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 
-const AppointmentAnalyticsTable = ({ tableData, filters, loading }) => {
+const AppointmentAnalyticsTable = ({ tableData, loading }) => {
   const [tableColumns, setTableColumns] = useState([]);
 
   useEffect(() => {
@@ -49,7 +49,7 @@ const AppointmentAnalyticsTable = ({ tableData, filters, loading }) => {
   return (
     <>
       <DataTable
-        title={filters}
+        title=""
         columns={tableColumns}
         data={tableData}
         progressPending={loading}

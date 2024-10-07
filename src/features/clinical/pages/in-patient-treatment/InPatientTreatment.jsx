@@ -672,6 +672,7 @@ const InPatientTreatment = () => {
                 text="Save as draft"
                 // disabled={!isDraft}
                 disabled={disabledStatus}
+                width="9rem"
                 height="2rem"
                 onClick={() => handleSave('Save')}
               />

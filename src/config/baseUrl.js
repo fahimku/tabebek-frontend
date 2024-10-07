@@ -1,3 +1,44 @@
-export const baseUrl = 'https://portal.tabebek.com/public/patientPortal/';
+// const development = 'http://localhost/backend-before-start-service-order';
+// const eradah = 'https://app.tabebek.com';
+const localWorking = 'http://localhost/tabebek-workingdirectory';
+// const myopanel = 'https://myopanel.tabebek.com';
+// const localhost = 'http://localhost/EMR28May';
+const portal = 'https://portal.tabebek.com';
+// const childsparkpanel = 'https://childsparkpanel.tabebek.com';
+const movepanel = 'https://movepanel.tabebek.com';
+const aocpanel = 'https://aocpanel.tabebek.com';
+const bhcfmspanel = 'https://bhcfmspanel.tabebek.com';
+const bellapanel = 'https://bellapanel.tabebek.com';
+const earthypanel = 'https://earthypanel.tabebek.com';
+const sowtpanel = 'https://sowtpanel.tabebek.com';
 
-export const patientPortalBaseUrl = 'https://portal.tabebek.com/public/webptPortal/';
+const workingdirectory = localWorking;
+
+const getSideImage = () => {
+  var development = '';
+  const location = window.location.origin;
+  var development = workingdirectory;
+  if (location === 'https://bhcfms.tabebek.com') {
+    development = bhcfmspanel;
+  } else if (location === 'https://bellapt.tabebek.com') {
+    development = bellapanel;
+  } else if (location === 'https://move.tabebek.com') {
+    development = movepanel;
+  } else if (location === 'https://aoc.tabebek.com') {
+    development = aocpanel;
+  } else if (location === 'https://sowt.tabebek.com') {
+    development = sowtpanel;
+  } else if (location === 'https://earthy.tabebek.com') {
+    development = earthypanel;
+  } else {
+    development = workingdirectory;
+  }
+  return { development };
+};
+// export const baseUrl =
+//   process.env.NODE_ENV === "development" ? development : production;
+export const baseUrl = `${getSideImage()?.development}/public/apiV1/`;
+
+// export const baseUrl = 'https://portal.tabebek.com/public/patientPortal/';
+
+export const patientPortalBaseUrl = `${getSideImage()?.development}/public/webptPortal/`;

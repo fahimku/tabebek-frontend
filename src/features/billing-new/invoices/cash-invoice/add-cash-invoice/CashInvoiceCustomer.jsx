@@ -1,4 +1,4 @@
-import { Grid } from '@mui/material';
+import { Box, Grid } from '@mui/material';
 import { t } from 'i18next';
 import React from 'react';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
@@ -63,6 +63,31 @@ const CashInvoiceCustomer = ({ control, watch }) => {
               required: false,
             }}
           />
+        </Grid>
+        <Grid
+          item
+          xs={12}
+          lg={6}
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+          }}
+        >
+          <MuiTextField
+            name="total_due"
+            label={t('Total Due')}
+            type="number"
+            disabled={true}
+            inputValue={`${SOInvData?.cash_invoice_information?.pending_amount || 0}`}
+          />
+          {/* <Box
+            sx={{
+              color: 'red',
+              fontWeight: 'bold',
+            }}
+          >
+            {`Total Due: ${SOInvData?.cash_invoice_information?.pending_amount || 0}`}
+          </Box> */}
         </Grid>
         <Grid item xs={12} marginBottom="6px">
           <MuiCheckBox

@@ -9,7 +9,7 @@ import { t } from 'i18next';
 import InsCashServices from './InsCashServices';
 import InsCashPackages from './InsCashPackages';
 
-const InsuranceSOSideModal = ({ open, close, doctorList }) => {
+const InsuranceSOSideModal = ({ open, close, doctorList, mainArrIndex = 0 }) => {
   const [value, setValue] = useState(0);
 
   const handleChange = (_, newValue) => {
@@ -27,16 +27,16 @@ const InsuranceSOSideModal = ({ open, close, doctorList }) => {
         </Tabs>
       </Box>
       <TabPanel index={0} value={value}>
-        <InsSOAllServices />
+        <InsSOAllServices mainArrIndex={mainArrIndex} />
       </TabPanel>
       <TabPanel index={1} value={value}>
-        <InsSOAllPackages doctorList={doctorList} />
+        <InsSOAllPackages mainArrIndex={mainArrIndex} />
       </TabPanel>
       <TabPanel index={2} value={value}>
-        <InsCashServices doctorList={doctorList} />
+        <InsCashServices doctorList={doctorList} mainArrIndex={mainArrIndex} />
       </TabPanel>
       <TabPanel index={3} value={value}>
-        <InsCashPackages doctorList={doctorList} />
+        <InsCashPackages doctorList={doctorList} mainArrIndex={mainArrIndex} />
       </TabPanel>
     </MuiSideModal>
   );
