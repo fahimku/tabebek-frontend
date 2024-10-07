@@ -61,11 +61,11 @@ const PatientPaymentAction = ({ row }) => {
         >
           <MoreVertIcon />
         </IconButton>
-        {menu && row?.clinic_note_status !== 'Finalize' && (
+        {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-            {row?.clinic_note_status !== 'Finalize' && (
-              <MenuItem onClick={() => handlePatientApptEdit()}>Edit</MenuItem>
-            )}
+            
+            <MenuItem onClick={() => handlePatientApptEdit()}>View</MenuItem>
+            <MenuItem onClick={() => handlePatientApptEdit()}>Edit</MenuItem>
             <MenuItem onClick={() => handleSinglePrint()}>{t('print_appt')}</MenuItem>
           </DropDown>
         )}

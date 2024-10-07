@@ -1,6 +1,5 @@
 import React, { useCallback, useState } from 'react';
 import { useSelector } from 'react-redux';
-
 import { useDispatch } from 'react-redux';
 import DataTable from 'react-data-table-component';
 import { t } from 'i18next';
@@ -13,21 +12,14 @@ import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-
 import PrintComponent from 'src/components/ui/PrintComponent';
-
 import PatientMultiApptPrint from './print-apt/PatientMultiApptPrint';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { fNumber } from 'src/utils/formatNumber';
-import { checkInvoiceType } from 'src/features/billing-new/invoices/invoice-table';
-import { HtmlTooltip } from 'src/services/shared/sharedStyle';
-import PatientInvoiceAction from './PatientPaymentAction';
-import StatusChip from 'src/features/billing-new/invoices/invoice-table/StatusChip';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { handlePaymentStatus } from 'src/features/billing-new/payments/service-order-payment/SOPaymentHeader';
 import { handlePaymentReset } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
+import PatientPaymentAction from './PatientPaymentAction';
 
 export const insuranceValue = (row) => {
   var newValue = '';
@@ -252,7 +244,7 @@ const PatientPaymentTable = ({ tableData, filters, loading, totalRows, handlePag
       ),
       sortable: false,
       omit: false,
-      // cell: (row) => <ReceiptTableAction row={row} fetchList={fetchList} />,
+      cell: (row) => <PatientPaymentAction row={row} />,
       style: {
         minWidth: '0 !important',
       },
