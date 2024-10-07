@@ -137,7 +137,7 @@ const InvoiceMain = () => {
               focused
               size="small"
               {...params}
-              label={t('branch')}
+              label={t('Branch')}
               variant="outlined"
               placeholder="Select Branch"
             />

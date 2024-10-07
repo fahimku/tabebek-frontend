@@ -4,9 +4,8 @@ import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
 import DataTable from 'react-data-table-component';
 import { t } from 'i18next';
-import { IconButton, Box } from '@mui/material';
+import { IconButton, Box, Tooltip } from '@mui/material';
 import { getDateFormate } from 'src/constants/helper';
-import PaymentsIcon from '@mui/icons-material/Payments';
 import SettingsIcon from '@mui/icons-material/Settings';
 
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
@@ -24,8 +23,11 @@ import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { fNumber } from 'src/utils/formatNumber';
 import { checkInvoiceType } from 'src/features/billing-new/invoices/invoice-table';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
-import PatientInvoiceAction from './PatientInvoiceAction';
+import PatientInvoiceAction from './PatientPaymentAction';
 import StatusChip from 'src/features/billing-new/invoices/invoice-table/StatusChip';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import { handlePaymentStatus } from 'src/features/billing-new/payments/service-order-payment/SOPaymentHeader';
+import { handlePaymentReset } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 
 export const insuranceValue = (row) => {
   var newValue = '';
@@ -86,103 +88,155 @@ export const insuranceValue = (row) => {
   return { newValue, totalNet, totalDue };
 };
 
-const PatientInvoiceTable = ({ tableData, filters, loading, totalRows, handlePageChange, handlePerRowsChange }) => {
+const PatientPaymentTable = ({ tableData, filters, loading, totalRows, handlePageChange, handlePerRowsChange }) => {
   const dispatch = useDispatch();
 
   const [selectedRows, setSelectedRows] = useState([]);
   const [toggleCleared, setToggleCleared] = useState(false);
   const [status, setStatus] = useState('');
   const [invoiceData, setInvoiceData] = useState(null);
+  const [omittedColumns, setOmittedColumns] = useState([]);
+  const [open, setOpen] = useState(false);
 
   const { patientData } = useSelector((s) => s.PatientAuthSlice);
 
-  const tableColumns = [
+  const handleNavigate = (row) => {
+    return;
+    dispatch(handlePaymentReset());
+    if (row?.receipt_status === 'Draft') {
+      if (row?.type === 'Receive' && row?.section === 'Service Order') {
+        navigate(`service-order-payment/${row?.id}`, {
+          state: {
+            section: row?.section,
+            type: row?.type,
+          },
+        });
+      } else {
+        navigate(`simple-payment/${row?.id}`, {
+          state: {
+            type: row?.type,
+            status: 'Draft',
+            section: row?.section,
+          },
+        });
+      }
+    } else {
+      if (row?.type === 'Receive' && row?.section === 'Service Order') {
+        navigate(`service-order-payment/${row?.id}`, {
+          state: {
+            isView: true,
+            section: row?.section,
+            type: row?.type,
+          },
+        });
+      } else {
+        navigate(`simple-payment/${row?.id}`, {
+          state: {
+            isView: true,
+            type: row?.type,
+            status: 'Approve',
+          },
+        });
+      }
+    }
+  };
+
+  const tableColums = [
     {
-      name: t('no'),
+      name: 'No.',
+      sortable: false,
+      omit: false,
+      cell: (row) => {
+        return (
+          <Tooltip
+            placement="left"
+            enterDelay={500}
+            leaveDelay={200}
+            title={
+              row?.receipt_status === 'Approved' || row?.receipt_status === 'Cancelled'
+                ? `REC - ${row?.receipt_number || ''}`
+                : `DRFT - ${row?.draft_number || ''}` || '-'
+            }
+            //You don't have permission
+          >
+            <Box className="styledLink" onClick={() => handleNavigate(row)}>
+              {row?.receipt_status === 'Approved' || row?.receipt_status === 'Cancelled'
+                ? `REC - ${row?.receipt_number || ''}`
+                : `DRFT - ${row?.draft_number || ''}` || '-'}
+            </Box>
+          </Tooltip>
+        );
+      },
+    },
+    {
+      name: 'Date',
+      sortable: false,
+      omit: false,
+      width: '10%',
+      selector: (row) => (row?.create_date ? getDateFormate(new Date(row?.create_date)) : ''),
+    },
+    {
+      name: 'Customer',
       sortable: false,
       omit: false,
       selector: (row) => (
-        <Box className="styledLink" onClick={() => {}}>
-          {row?.invoice_status !== 'Draft'
-            ? `INV-${row?.invoice_number}`
-            : `${t('drft')} - ${row?.draft_number}` || '-'}
-        </Box>
+        <Tooltip placement="left" title={row?.customer_information?.name || ''}>
+          <span>{row?.customer_information?.name}</span>
+        </Tooltip>
       ),
+      fixed: true,
     },
     {
-      name: t('date'),
+      name: 'Advance Amt.',
       sortable: false,
       omit: false,
-      selector: (row) => (row?.create_date ? getDateFormate(new Date(row?.create_date)) : ''),
-    },
-
-    {
-      name: t('practitioner'),
-      sortable: false,
-      omit: false,
-      cell: (row) => <CustomTableCell value={row?.practitioners?.map((i) => i?.staff_information?.name || '')} />,
-      selector: (row) => <CustomTableCell value={row?.practitioners?.map((i) => i?.staff_information?.name || '')} />,
+      selector: (row) => fNumber(row?.advance_amount),
+      fixed: true,
     },
     {
-      name: t('customer'),
+      name: 'Receipt Amt.',
       sortable: false,
       omit: false,
-      cell: (row) => (
-        <HtmlTooltip placement="left" title={`${insuranceValue(row)?.newValue || ''} `}>
-          <span>{`${insuranceValue(row)?.newValue || ''} `}</span>
-        </HtmlTooltip>
-      ),
-      selector: (row) => <CustomTableCell value={`${insuranceValue(row)?.newValue || ''} `} />,
+      selector: (row) => fNumber(row?.receipt_amount),
+      style: {
+        minWidth: '0 !important',
+      },
     },
     {
-      name: t('bill_type'),
+      name: 'Payment Method',
       sortable: false,
       omit: false,
-      selector: (row) => checkInvoiceType(row),
+      selector: (row) => row?.payment_method_information?.map((i) => i?.mode)?.toString() || '-',
+      style: {
+        minWidth: '0 !important',
+      },
     },
     {
-      name: t('net_amt'),
+      name: 'Reference No.',
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(insuranceValue(row)?.totalNet) || 0,
+      selector: (row) => row?.payment_method_information?.map((i) => i?.payment_transaction_id)?.toString() || '-',
+      style: {
+        minWidth: '0 !important',
+      },
     },
     {
-      name: t('receipt_amt'),
+      name: 'Payment Type',
       sortable: false,
       omit: false,
-      selector: (row) =>
-        fNumber(row?.cash_invoice_information?.receipt_amount + row?.cash_invoice_information?.credit_applied) || 0,
+      selector: (row) => row?.type || '-',
+      style: {
+        minWidth: '0 !important',
+      },
     },
     {
-      name: t('due_amt'),
+      name: 'Status',
       sortable: false,
       omit: false,
-      selector: (row) =>
-        row?.invoice_status !== 'Draft'
-          ? fNumber(row?.cash_invoice_information?.pending_amount)
-          : fNumber(insuranceValue(row)?.totalDue) || 0,
-    },
-    {
-      name: t('status'),
-      sortable: false,
-      omit: false,
-      cell: (row) => (
-        <Box display="flex">
-          <Box sx={{ width: '6rem' }}>
-            <StatusChip row={row} />
-          </Box>
-          <Box>
-            {row?.credit_note_information?.length > 0 && (
-              <HtmlTooltip placement="left" title={t('credit_note_issued')}>
-                <IconButton>
-                  <PaymentsIcon />
-                </IconButton>
-              </HtmlTooltip>
-            )}
-          </Box>
-        </Box>
-      ),
-      selector: (row) => row?.invoice_status,
+      cell: (row) => handlePaymentStatus(row?.receipt_status) || '',
+      style: {
+        minWidth: '0 !important',
+      },
     },
     {
       name: (
@@ -196,9 +250,12 @@ const PatientInvoiceTable = ({ tableData, filters, loading, totalRows, handlePag
           </IconButton>
         </>
       ),
-      cell: (row) => <PatientInvoiceAction row={row} />,
-      allowOverflow: true,
-      button: true,
+      sortable: false,
+      omit: false,
+      // cell: (row) => <ReceiptTableAction row={row} fetchList={fetchList} />,
+      style: {
+        minWidth: '0 !important',
+      },
     },
   ];
 
@@ -245,6 +302,15 @@ const PatientInvoiceTable = ({ tableData, filters, loading, totalRows, handlePag
     setSelectedRows(state.selectedRows);
   }, []);
 
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
+
+  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
+
   return (
     <>
       {invoiceData && (
@@ -264,7 +330,7 @@ const PatientInvoiceTable = ({ tableData, filters, loading, totalRows, handlePag
       {filters}
       <DataTable
         title={' '}
-        columns={tableColumns}
+        columns={visibleColumns}
         data={tableData}
         pagination
         progressPending={loading}
@@ -288,8 +354,18 @@ const PatientInvoiceTable = ({ tableData, filters, loading, totalRows, handlePag
         contextActions={contextActions}
         clearSelectedRows={toggleCleared}
       />
+      {open && (
+        <DataTableSettingModal
+          open={open}
+          close={() => setOpen(false)}
+          tableColums={tableColums}
+          omittedColumns={omittedColumns}
+          preDisabled={['No.', 'Date', 'Patient', 'Bill Type', 'Due Amount']}
+          handleCheckboxChange={handleCheckboxChange}
+        />
+      )}
     </>
   );
 };
 
-export default PatientInvoiceTable;
+export default PatientPaymentTable;

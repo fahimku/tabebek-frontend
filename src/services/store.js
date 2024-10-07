@@ -72,6 +72,7 @@ import LaboratorySettingSliceSlice from 'src/features/laboratory/config/Laborato
 import PatientAuthSlice from 'src/patient-portal/features/authentication/config/PatientAuthSlice';
 import PatientAptSlice from 'src/patient-portal/features/appointments/config/PatientAptSlice';
 import PatientInvoiceSlice from 'src/patient-portal/features/invoices/config/PatientInvoiceSlice';
+import PatientPaymentsSlice from 'src/patient-portal/features/payments/config/PatientPaymentsSlice';
 
 const reducers = combineReducers({
   SharedSlice,
@@ -140,6 +141,7 @@ const reducers = combineReducers({
   LaboratorySettingSliceSlice,
   PatientAptSlice,
   PatientInvoiceSlice,
+  PatientPaymentsSlice,
 });
 
 const persistConfig = {

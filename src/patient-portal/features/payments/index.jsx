@@ -8,16 +8,15 @@ import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import { getDateFormate } from 'src/constants/helper';
-import PatientInvoiceTable, { insuranceValue } from './PatientInvoiceTable';
+import PatientPaymentTable, { insuranceValue } from './PatientPaymentTable';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import { ExportInvoice, GetInvoices } from './config/PatientPaymentsApi';
+import { ExportReceipt, GetReceipts } from './config/PatientPaymentsApi';
 import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 
-import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSelect from 'src/components/form/MuiSelect';
 import MuiTextField from 'src/components/form/MuiTextField';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
-import { handlePatientInvoiceFilter, handlePatientInvoiceResetFilter } from './config/PatientPaymentsSlice';
+import { handlePatientPaymentFilter, handlePatientPaymentResetFilter } from './config/PatientPaymentsSlice';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 import DropDown from 'src/components/ui/DropDown';
@@ -25,14 +24,15 @@ import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import { GetBusinessUnitList } from '../appointments/config/PatientAptApi';
 import { fNumber } from 'src/utils/formatNumber';
 import { checkInvoiceType } from 'src/features/billing-new/invoices/invoice-table';
+import { handlePaymentStatus } from 'src/features/billing-new/payments/service-order-payment/SOPaymentHeader';
 
-const InvoiceMain = () => {
+const PaymentMain = () => {
   const dispatch = useDispatch();
   const [aptStatusList, setAptStatusList] = useState([]);
 
   const fetchData = useRef(false);
 
-  const { patientInvoiceFilters, invoiceList } = useSelector((state) => state.PatientInvoiceSlice);
+  const { patientPaymentFilters, paymentList } = useSelector((state) => state.PatientPaymentsSlice);
   const { patientData } = useSelector((state) => state.PatientAuthSlice);
   const { businessUnitList } = useSelector((state) => state.PatientAptSlice);
 
@@ -48,28 +48,24 @@ const InvoiceMain = () => {
   };
 
   const handleFilter = (args) => {
-    dispatch(handlePatientInvoiceFilter(args));
+    dispatch(handlePatientPaymentFilter(args));
   };
 
   const fetchList = (bsUnit) => {
     setLoading(true);
 
     const obj = {
-      start_date: patientInvoiceFilters?.start_date
-        ? moment(patientInvoiceFilters?.start_date).format('DD-MM-YYYY')
+      start_date: patientPaymentFilters?.start_date
+        ? moment(patientPaymentFilters?.start_date).format('DD-MM-YYYY')
         : '',
-      end_date: patientInvoiceFilters?.end_date ? moment(patientInvoiceFilters?.end_date).format('DD-MM-YYYY') : '',
+      end_date: patientPaymentFilters?.end_date ? moment(patientPaymentFilters?.end_date).format('DD-MM-YYYY') : '',
       patient_id: patientData?.id || '',
-      business_unit_id: patientInvoiceFilters?.business_unit_id?.id || bsUnit?.id || '',
-      paid_status: patientInvoiceFilters?.paid_status || '',
-      invoice_number: patientInvoiceFilters?.invoice_number || '',
-      search: patientInvoiceFilters?.search || '',
-      bill_type: patientInvoiceFilters?.bill_type || '',
-      appointment_number: patientInvoiceFilters?.appointment_number || '',
+      business_unit_id: patientPaymentFilters?.business_unit_id?.id || bsUnit?.id || '',
+      receipt_number: patientPaymentFilters?.receipt_number || '',
       ...body,
     };
 
-    dispatch(GetInvoices(obj))
+    dispatch(GetReceipts(obj))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -126,7 +122,7 @@ const InvoiceMain = () => {
           options={businessUnitList}
           size="small"
           getOptionLabel={(option) => option?.name || businessUnitList[0]?.name || ''}
-          value={patientInvoiceFilters?.business_unit_id || null}
+          value={patientPaymentFilters?.business_unit_id || null}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
           onChange={(_, value) => {
             handleFilter({ check: 'business_unit_id', value });
@@ -137,7 +133,7 @@ const InvoiceMain = () => {
               focused
               size="small"
               {...params}
-              label={t('branch')}
+              label={t('Branch')}
               variant="outlined"
               placeholder="Select Branch"
             />
@@ -147,69 +143,19 @@ const InvoiceMain = () => {
 
       <Grid item xs={12} md={6} lg={3} xl={2}>
         <MuiTextField
-          name="appointment_id"
-          label={t('Appointment Id')}
+          name="receipt_number"
+          label={t('receipt_number')}
           placeholder="12345"
           required={false}
-          inputValue={patientInvoiceFilters?.appointment_id || ''}
-          changehandler={(value) => handleFilter({ check: 'appointment_id', value })}
-        />
-      </Grid>
-      <Grid item xs={12} md={6} lg={3} xl={2}>
-        <MuiTextField
-          name="search"
-          label={t('search')}
-          placeholder="Search..."
-          required={false}
-          inputValue={patientInvoiceFilters?.search || ''}
-          changehandler={(value) => handleFilter({ check: 'search', value })}
-        />
-      </Grid>
-      <Grid item xs={12} md={6} lg={3} xl={2}>
-        <MuiTextField
-          name="invoice_number"
-          label={t('invoice_number')}
-          placeholder="12345"
-          required={false}
-          inputValue={patientInvoiceFilters?.invoice_number || ''}
-          changehandler={(value) => handleFilter({ check: 'invoice_number', value })}
+          inputValue={patientPaymentFilters?.receipt_number || ''}
+          changehandler={(value) => handleFilter({ check: 'receipt_number', value })}
         />
       </Grid>
 
-      {/* for the time  comment */}
-      <Grid item xs={12} md={6} lg={3} xl={2}>
-        <MuiSelect
-          name="paid_status"
-          label={t('paid_status')}
-          value={patientInvoiceFilters?.paid_status || ''}
-          changeHandler={(value) => handleFilter({ check: 'paid_status', value })}
-          displayEmpty
-        >
-          <MenuItem value="">All</MenuItem>
-          {['Draft', 'Paid', 'Unpaid', 'Partially Paid', 'Cancelled', 'Deleted'].map((item) => (
-            <MenuItem value={item}>{item}</MenuItem>
-          ))}
-        </MuiSelect>
-      </Grid>
-      <Grid item xs={12} md={6} lg={3} xl={2}>
-        <MuiSelect
-          name="bill_type"
-          label={t('bill_type')}
-          changeHandler={(value) => handleFilter({ check: 'bill_type', value })}
-          value={patientInvoiceFilters.bill_type || ''}
-        >
-          <MenuItem value="">All</MenuItem>
-          {billTypeList.map((item) => (
-            <MenuItem key={item} value={item}>
-              {item}
-            </MenuItem>
-          ))}
-        </MuiSelect>
-      </Grid>
       <Grid item xs={12} md={6} lg={3} xl={2}>
         <CustomDatePicker
           label={t('start_date')}
-          selected={patientInvoiceFilters.start_date || ''}
+          selected={patientPaymentFilters.start_date || ''}
           onChange={(value) => {
             handleFilter({ check: 'start_date', value });
           }}
@@ -218,7 +164,7 @@ const InvoiceMain = () => {
       <Grid item xs={12} md={6} lg={3} xl={2}>
         <CustomDatePicker
           label={t('end_date')}
-          selected={patientInvoiceFilters.end_date || ''}
+          selected={patientPaymentFilters.end_date || ''}
           onChange={(value) => {
             handleFilter({ check: 'end_date', value });
           }}
@@ -231,23 +177,19 @@ const InvoiceMain = () => {
   );
 
   const clearFilters = () => {
-    dispatch(handlePatientInvoiceResetFilter());
+    dispatch(handlePatientPaymentResetFilter());
   };
 
   const downloadExcel = async () => {
     dispatch(
-      ExportInvoice({
-        start_date: patientInvoiceFilters?.start_date
-          ? moment(patientInvoiceFilters?.start_date).format('DD-MM-YYYY')
+      ExportReceipt({
+        start_date: patientPaymentFilters?.start_date
+          ? moment(patientPaymentFilters?.start_date).format('DD-MM-YYYY')
           : '',
-        end_date: patientInvoiceFilters?.end_date ? moment(patientInvoiceFilters?.end_date).format('DD-MM-YYYY') : '',
+        end_date: patientPaymentFilters?.end_date ? moment(patientPaymentFilters?.end_date).format('DD-MM-YYYY') : '',
         patient_id: patientData?.id || '',
-        business_unit_id: patientInvoiceFilters?.business_unit_id?.id || '',
-        paid_status: patientInvoiceFilters?.paid_status || '',
-        invoice_number: patientInvoiceFilters?.invoice_number || '',
-        search: patientInvoiceFilters?.search || '',
-        bill_type: patientInvoiceFilters?.bill_type || '',
-        appointment_number: patientInvoiceFilters?.appointment_number || '',
+        business_unit_id: patientPaymentFilters?.business_unit_id?.id || '',
+        receipt_number: patientPaymentFilters?.receipt_number || '',
         ...body,
       })
     )
@@ -260,20 +202,18 @@ const InvoiceMain = () => {
           data?.data?.length > 0 &&
           data?.data?.reduce((result, row) => {
             result.push([
-              row?.invoice_status !== 'Draft'
-                ? `INV-${row?.invoice_number}`
-                : `${t('drft')} - ${row?.draft_number}` || '-',
+              row?.receipt_status === 'Approved' || row?.receipt_status === 'Cancelled'
+                ? `REC - ${row?.receipt_number || ''}`
+                : `DRFT - ${row?.draft_number || ''}` || '-',
               row?.create_date ? getDateFormate(new Date(row?.create_date)) : '',
-              row?.practitioners?.map((i) => i?.staff_information?.name || ''),
-              `${insuranceValue(row)?.newValue || ''} `,
-              checkInvoiceType(row),
-              fNumber(insuranceValue(row)?.totalNet) || 0,
-              fNumber(row?.cash_invoice_information?.receipt_amount + row?.cash_invoice_information?.credit_applied) ||
-                0,
-              row?.invoice_status !== 'Draft'
-                ? fNumber(row?.cash_invoice_information?.pending_amount)
-                : fNumber(insuranceValue(row)?.totalDue) || 0,
-              row?.invoice_status,
+
+              row?.customer_information?.name,
+              fNumber(row?.advance_amount),
+              fNumber(row?.receipt_amount),
+              row?.payment_method_information?.map((i) => i?.mode)?.toString() || '-',
+              row?.payment_method_information?.map((i) => i?.payment_transaction_id)?.toString() || '-',
+              row?.type || '-',
+              row?.receipt_status || '',
             ]);
 
             return result;
@@ -281,10 +221,21 @@ const InvoiceMain = () => {
 
         await handleDownloadXLSX(
           [
-            ['No', 'Date', 'Practitioner', 'Customer', 'Bill Type', 'Net Amt.', 'Receipt Amt.', 'Due Amt.', 'Status'],
+            [
+              'No.',
+              'Date',
+              'Patient',
+              'Customer',
+              'Advance Amt.',
+              'Receipt Amt.',
+              'Payment Method',
+              'Reference No.',
+              'Payment Type',
+              'Status',
+            ],
             ...(flattenedArray || []),
           ],
-          'Invoices'
+          'Payments'
         );
       });
   };
@@ -292,7 +243,7 @@ const InvoiceMain = () => {
   return (
     <>
       <TitleWrapper>
-        <HeadTitle>{t('invoices')}</HeadTitle>
+        <HeadTitle>{t('payments')}</HeadTitle>
         <Wrapper>
           <IconButton
             sx={{
@@ -315,8 +266,8 @@ const InvoiceMain = () => {
           </DropDown>
         </Wrapper>
       </TitleWrapper>
-      <PatientInvoiceTable
-        tableData={invoiceList || []}
+      <PatientPaymentTable
+        tableData={paymentList || []}
         filters={isShow ? filters : ''}
         loading={loading}
         fetchList={fetchList}
@@ -328,5 +279,4 @@ const InvoiceMain = () => {
   );
 };
 
-export default InvoiceMain;
-const billTypeList = ['Cash', 'Insurance', 'Credit'];
+export default PaymentMain;
