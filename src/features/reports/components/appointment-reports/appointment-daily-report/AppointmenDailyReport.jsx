@@ -16,45 +16,37 @@ import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import DatePicker from 'react-datepicker';
-
 import {
-  ExportAppointmentSummary,
   AppointmentCancellationData,
   GetBuSpSubSpAndStaff,
   GetReportBUApi,
   getCreatedApprovedList,
 } from '../../../config/ReportsApi';
-import MuiAutoComplete from '../../../../../components/form/MuiAutoComplete';
 import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
-import MuiDatePicker from '../../../../../components/form/MuiDatePicker';
-import { getToday, getDateFormate } from '../../../../../constants/helper';
-import { useParams } from 'react-router-dom';
+import { getDateFormate } from '../../../../../constants/helper';
 import { handleFiltersAppointmentDailyReport, handleSpSubSpStaff } from '../../../config/ReportsSlice';
 import MuiSelect from 'src/components/form/MuiSelect';
 import DropDown from '../../../../../components/ui/DropDown';
 import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import AppointmenDailyReportTable from './AppointmenDailyReportTable';
-import SearchInvoicePatient from 'src/features/billing-new/components/SearchInvoicePatient';
 import moment from 'moment';
 import { fTimeString } from 'src/utils/formatTime';
-import { check } from 'prettier';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import SearchPatientForFilter from 'src/components/ui/SearchPatientForFilter';
 import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 
 const AppointmenDailyReport = () => {
   const dispatch = useDispatch();
-  const { handleSubmit, control, setValue, watch } = useForm({
+  const { handleSubmit } = useForm({
     defaultValues: {
       patient_ids: '',
       speciality_ids: [],
       sub_speciality_ids: [],
       staff_ids: [],
       branch_id: '',
-      start_date: getToday(),
-      end_date: getToday(),
+      start_date: null,
+      end_date: null,
       start_point: 0,
       limit: 10,
       appointment_status: '',
@@ -74,9 +66,6 @@ const AppointmenDailyReport = () => {
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
-  const [selectedStaff, setSelectedStaff] = useState([]);
-  const [speciality, setSpeciality] = useState([]);
-  const [subSpeciality, setSubSpeciality] = useState([]);
   const [tableData, setTableData] = useState([]);
   const [createdByList, setCreatedByList] = useState([]);
   const [isClear, setIsClear] = useState(false);
@@ -88,12 +77,11 @@ const AppointmenDailyReport = () => {
     staff_ids: filtersAppointmentDailyReport.staff_ids || [],
     patient_ids: [filtersAppointmentDailyReport.patient_ids?.id] || [],
     appointment_status: filtersAppointmentDailyReport.appointment_status || '',
-    invoice_status: filtersAppointmentDailyReport.invoice_status || '',
+    invoice_status: filtersAppointmentDailyReport.invoice_status || 'All',
     start_point: 0,
     limit: rowsPerPage,
-    start_date: getDateFormate(filtersAppointmentDailyReport.start_date) || getDateFormate(getToday()),
-    end_date: getDateFormate(filtersAppointmentDailyReport.end_date) || getDateFormate(getToday()),
-
+    start_date: getDateFormate(filtersAppointmentDailyReport.start_date) || null,
+    end_date: getDateFormate(filtersAppointmentDailyReport.end_date) || null,
     created_by_id:
       (filtersAppointmentDailyReport?.created_by_id && filtersAppointmentDailyReport?.created_by_id?.id) || '',
   };
@@ -111,17 +99,20 @@ const AppointmenDailyReport = () => {
 
   const fetchList = () => {
     setLoading(true);
+    var sdate = filtersAppointmentDailyReport.start_date
+      ? getDateFormate(filtersAppointmentDailyReport.start_date)
+      : null;
+    var edate = filtersAppointmentDailyReport.end_date ? getDateFormate(filtersAppointmentDailyReport.end_date) : null;
     body.branch_id = filtersAppointmentDailyReport.branch_id.id || reportBUList[0]?.id || '';
     body.speciality_ids = filtersAppointmentDailyReport.speciality_ids?.map((item) => item?.id) || [];
     body.sub_speciality_ids = filtersAppointmentDailyReport.sub_speciality_ids?.map((item) => item?.id) || [];
     body.staff_ids = filtersAppointmentDailyReport.staff_ids?.map((item) => item?.id);
     body.patient_ids = filtersAppointmentDailyReport.patient_ids ? [filtersAppointmentDailyReport.patient_ids?.id] : [];
     body.appointment_status = filtersAppointmentDailyReport.appointment_status;
-    body.invoice_status = filtersAppointmentDailyReport.invoice_status;
-    body.start_date = getDateFormate(filtersAppointmentDailyReport.start_date) || getDateFormate(getToday());
-    body.end_date = getDateFormate(filtersAppointmentDailyReport.end_date) || getDateFormate(getToday());
-    body.created_by_id =
-      (filtersAppointmentDailyReport?.created_by_id && filtersAppointmentDailyReport?.created_by_id?.id) || '';
+    body.invoice_status = filtersAppointmentDailyReport.invoice_status || 'All';
+    body.start_date = sdate;
+    body.end_date = edate;
+    body.created_by_id = filtersAppointmentDailyReport?.created_by_id?.id || '';
 
     dispatch(AppointmentCancellationData(body))
       .unwrap()
@@ -161,6 +152,12 @@ const AppointmenDailyReport = () => {
                       newData: newObj[0],
                     })
                   );
+                  var sdate = filtersAppointmentDailyReport.start_date
+                    ? getDateFormate(filtersAppointmentDailyReport.start_date)
+                    : null;
+                  var edate = filtersAppointmentDailyReport.end_date
+                    ? getDateFormate(filtersAppointmentDailyReport.end_date)
+                    : null;
                   const body = {
                     speciality_ids: filtersAppointmentDailyReport.speciality_ids?.map((item) => item?.id) || [],
                     sub_speciality_ids: filtersAppointmentDailyReport.sub_speciality_ids?.map((item) => item?.id) || [],
@@ -170,15 +167,12 @@ const AppointmenDailyReport = () => {
                       ? [filtersAppointmentDailyReport.patient_ids?.id]
                       : [],
                     appointment_status: filtersAppointmentDailyReport.appointment_status || '',
-                    invoice_status: filtersAppointmentDailyReport.invoice_status || '',
+                    invoice_status: filtersAppointmentDailyReport.invoice_status || 'All',
                     start_point: filtersAppointmentDailyReport.start_point,
                     limit: filtersAppointmentDailyReport.limit,
-                    start_date: getDateFormate(filtersAppointmentDailyReport.start_date),
-                    end_date: getDateFormate(filtersAppointmentDailyReport.end_date),
-                    created_by_id:
-                      (filtersAppointmentDailyReport?.created_by_id &&
-                        filtersAppointmentDailyReport?.created_by_id?.id) ||
-                      '',
+                    start_date: sdate,
+                    end_date: edate,
+                    created_by_id: filtersAppointmentDailyReport?.created_by_id?.id || '',
                   };
 
                   dispatch(AppointmentCancellationData(body))
@@ -214,6 +208,10 @@ const AppointmenDailyReport = () => {
   };
 
   const downloadExcel = async () => {
+    var sdate = filtersAppointmentDailyReport.start_date
+      ? getDateFormate(filtersAppointmentDailyReport.start_date)
+      : null;
+    var edate = filtersAppointmentDailyReport.end_date ? getDateFormate(filtersAppointmentDailyReport.end_date) : null;
     const body = {
       speciality_ids: filtersAppointmentDailyReport.speciality_ids?.map((item) => item?.id) || [],
       sub_speciality_ids: filtersAppointmentDailyReport.sub_speciality_ids?.map((item) => item?.id) || [],
@@ -221,15 +219,12 @@ const AppointmenDailyReport = () => {
       branch_id: filtersAppointmentDailyReport?.branch_id.id || '',
       patient_ids: filtersAppointmentDailyReport.patient_ids ? [filtersAppointmentDailyReport.patient_ids?.id] : [],
       appointment_status: filtersAppointmentDailyReport.appointment_status || '',
-      invoice_status: filtersAppointmentDailyReport.invoice_status || '',
-      // start_point: filtersAppointmentDailyReport.start_point,
+      invoice_status: filtersAppointmentDailyReport.invoice_status || 'All',
       start_point: 0,
-      // limit: filtersAppointmentDailyReport.limit,
       limit: 100000,
-      start_date: getDateFormate(filtersAppointmentDailyReport.start_date),
-      end_date: getDateFormate(filtersAppointmentDailyReport.end_date),
-      created_by_id:
-        (filtersAppointmentDailyReport?.created_by_id && filtersAppointmentDailyReport?.created_by_id?.id) || '',
+      start_date: sdate,
+      end_date: edate,
+      created_by_id: filtersAppointmentDailyReport?.created_by_id?.id || '',
     };
 
     dispatch(AppointmentCancellationData(body))
@@ -243,9 +238,8 @@ const AppointmenDailyReport = () => {
           data?.data?.reduce((result, row) => {
             // Add speciality to the result array
             result.push([
-              row?.appointment_id,
+              `APPT - ${row?.appointment_id}` || '-',
               `${row?.patient_mrn || ''} - ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''} `,
-
               row?.doctor_name,
               row?.speciality_information?.speciality_name,
               moment(row?.appointment_date).format('DD-MM-YYYY') || '-',
@@ -266,8 +260,8 @@ const AppointmenDailyReport = () => {
               row?.receipt_information?.create_date
                 ? moment(row?.receipt_information?.create_date).format('DD-MM-YYYY')
                 : '-',
-              row?.appt_status_information?.name || '-',
               row?.created_by || '-',
+              row?.appt_status_information?.name || '-',
             ]);
 
             return result;
@@ -276,7 +270,7 @@ const AppointmenDailyReport = () => {
         await handleDownloadXLSX(
           [
             [
-              'Appointment ID',
+              'ID',
               'Patient Name',
               'Practitioner',
               'Department',
@@ -292,8 +286,8 @@ const AppointmenDailyReport = () => {
               'Payment Number',
               'Payment Amount',
               'Payment Date',
-              'Status',
               'Created By',
+              'Status',
             ],
 
             ...(flattenedArray || []),
@@ -520,7 +514,7 @@ const AppointmenDailyReport = () => {
         <CustomDatePicker
           label={t('Start Date')}
           selected={filtersAppointmentDailyReport.start_date}
-          maxDate={filtersAppointmentDailyReport?.end_date}
+          // maxDate={filtersAppointmentDailyReport?.end_date}
           onChange={(date) => {
             handleFilter({ check: 'start_date', value: date });
           }}
@@ -531,7 +525,7 @@ const AppointmenDailyReport = () => {
         <CustomDatePicker
           label={t('End Date')}
           selected={filtersAppointmentDailyReport?.end_date}
-          minDate={filtersAppointmentDailyReport?.start_date}
+          // minDate={filtersAppointmentDailyReport?.start_date}
           onChange={(date) => {
             handleFilter({ check: 'end_date', value: date });
           }}
@@ -576,21 +570,6 @@ const AppointmenDailyReport = () => {
 };
 
 export default AppointmenDailyReport;
-
-const typeList = ['Cash', 'Credit', 'Insurance'];
-
-const statusList = ['Scheduled', 'Confirmed', 'Arrived', 'Visited', 'Cancelled', 'No Show', 'Walk In'];
-const serviceTypeList = [
-  'Consultation',
-  'Free Consultation',
-  'Treatment',
-  'Free Treatment',
-  'Functional',
-  'Home care ',
-  'Yoga',
-  'Pilates',
-  'Splint',
-];
 
 const insuranceStyle = {
   '& .MuiAutocomplete-tag': {

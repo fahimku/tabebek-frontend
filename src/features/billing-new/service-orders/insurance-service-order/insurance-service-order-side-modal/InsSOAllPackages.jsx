@@ -13,10 +13,10 @@ import { GetClassification } from 'src/features/business-unit/business-unit-prof
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
-import { handleInsSOSelectedItems } from '../config/ServiceOrderInsuranceSlice';
+import { handleInsSOItemsWithDocs } from '../config/ServiceOrderInsuranceSlice';
 import { GetSOInsPkgServices, GetSOInsurancePackages } from '../config/ServiceOrderInsuranceApi';
 
-const InsSOAllPackages = ({ doctorList }) => {
+const InsSOAllPackages = ({ mainArrIndex = 0 }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue } = useForm({
@@ -68,17 +68,18 @@ const InsSOAllPackages = ({ doctorList }) => {
 
   const isSingleSO = (item, packageServices) => {
     dispatch(
-      handleInsSOSelectedItems({
-        check: 'addPackage',
-        item,
+      handleInsSOItemsWithDocs({
+        check: 'ADD_PACKAGE',
+        newValue: item,
+        index: mainArrIndex,
         packageServices,
         bill_type: 'Insurance',
       })
     );
 
     dispatch(
-      handleInsSOSelectedItems({
-        check: 'calc',
+      handleInsSOItemsWithDocs({
+        check: 'INS_MULTI_CALC',
         c_id: soPatient?.patient_id?.country_id,
         coInsMax: selectedPatientInsurance?.coinsurance_maximum,
         coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,

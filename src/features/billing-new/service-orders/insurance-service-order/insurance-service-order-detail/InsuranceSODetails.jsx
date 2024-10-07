@@ -24,6 +24,9 @@ import InsuranceSOSingleDetail from '../insurance-so-single-detail';
 import InsuranceSOMultiDetail from '../insurance-so-multi-detail';
 import ServiceOrderActivityLogs from '../../components/ServiceOrderActivityLogs';
 import { toast } from 'react-toastify';
+import InsuranceSOCustomerDetail from './InsuranceSOCustomerDetail';
+import InsuranceSOCheifComplaint from './InsuranceSOCheifComplaint';
+import InsuranceProvisionalDiagnosis from './InsuranceProvisionalDiagnosis';
 
 const InsuranceSODetails = () => {
   const dispatch = useDispatch();
@@ -48,6 +51,7 @@ const InsuranceSODetails = () => {
       comment: '',
       receipt_amount: 0,
       order_type: '',
+      cheifComplaint: '',
     },
   });
 
@@ -305,7 +309,21 @@ const InsuranceSODetails = () => {
         <Grid item xs={12} lg={6}>
           <SOPatientDetail setValue={setValue} viewOnly={viewOnly} />
         </Grid>
-
+        <Grid item xs={12} lg={6}>
+          <InsuranceSOCustomerDetail
+            control={control}
+            watch={watch}
+            setValue={setValue}
+            amendTo={insSOObj?.ahmed_to_information}
+            amendFrom={insSOObj?.ahmed_from_information}
+          />
+        </Grid>
+        <Grid item xs={12} lg={6}>
+          <InsuranceProvisionalDiagnosis control={control} watch={watch} setValue={setValue} />
+        </Grid>
+        <Grid item xs={12} lg={6}>
+          <InsuranceSOCheifComplaint control={control} watch={watch} setValue={setValue} />
+        </Grid>
         {soPatient?.is_multiple ? (
           <InsuranceSOMultiDetail
             control={control}
@@ -315,17 +333,13 @@ const InsuranceSODetails = () => {
           />
         ) : soPatient?.is_group ? (
           <InsuranceSOSingleDetail
-            control={control}
             watch={watch}
-            setValue={setValue}
             handleInsSODraft={handleInsSODraft}
             handleInsSOView={handleInsSOView}
           />
         ) : (
-          <InsuranceSOSingleDetail
-            control={control}
+          <InsuranceSOMultiDetail
             watch={watch}
-            setValue={setValue}
             handleInsSODraft={handleInsSODraft}
             handleInsSOView={handleInsSOView}
           />

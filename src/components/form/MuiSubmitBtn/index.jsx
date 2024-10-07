@@ -28,11 +28,15 @@ const MuiSubmitBtn = ({
     sx={{
       width,
       height,
-      color,
-      backgroundColor: bgColor,
+      color: (t) => (variant === 'text' ? t.palette.primary.main : color),
+      backgroundColor: (t) => (variant === 'text' ? t.palette.primary.lighter : bgColor),
       marginLeft: marginLeft || '.5rem',
       textTransform: 'capitalize',
       fontSize: textSize,
+      '&:hover': {
+        color: (t) => (variant === 'text' ? t.palette.common.white : color),
+        backgroundColor: (t) => (variant === 'text' ? t.palette.primary.light : bgColor),
+      },
     }}
     startIcon={startIcon}
     endIcon={endIcon}

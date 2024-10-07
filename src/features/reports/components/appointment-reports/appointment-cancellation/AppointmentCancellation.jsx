@@ -17,17 +17,13 @@ import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import {
-  ExportAppointmentSummary,
   AppointmentCancellationData,
   GetBuSpSubSpAndStaff,
   GetReportBUApi,
   getCreatedApprovedList,
 } from '../../../config/ReportsApi';
-import MuiAutoComplete from '../../../../../components/form/MuiAutoComplete';
 import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
-import MuiDatePicker from '../../../../../components/form/MuiDatePicker';
-import { getToday, getDateFormate } from '../../../../../constants/helper';
-import { useParams } from 'react-router-dom';
+import { getDateFormate } from '../../../../../constants/helper';
 import { handleFiltersAppointmentCancelationReport, handleSpSubSpStaff } from '../../../config/ReportsSlice';
 import DropDown from '../../../../../components/ui/DropDown';
 import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
@@ -37,45 +33,32 @@ import SearchInvoicePatient from 'src/features/billing-new/components/SearchInvo
 import moment from 'moment';
 import { fTimeString } from 'src/utils/formatTime';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
-import DatePicker from 'react-datepicker';
+import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 
 const AppointmentCancellation = () => {
   const dispatch = useDispatch();
-  const { id } = useParams();
-  const { handleSubmit, control, setValue, watch } = useForm({
-    defaultValues:
-      // {
-      //   business_unit_id: null,
-      //   start_point: 0,
-      //   limit: 10,
-      //   type: '',
-      //   status: '',
-      //   service_type: '',
-      //   start_date: getToday(),
-      //   end_date: getToday(),
-      // }
-
-      {
-        patient_ids: '',
-        speciality_ids: [],
-        sub_speciality_ids: [],
-        staff_ids: [],
-        branch_id: 77,
-        start_date: getToday(),
-        end_date: getToday(),
-        start_point: 0,
-        limit: 10,
-        appointment_status: 'Cancelled',
-      },
+  const { handleSubmit } = useForm({
+    defaultValues: {
+      patient_ids: '',
+      speciality_ids: [],
+      sub_speciality_ids: [],
+      staff_ids: [],
+      branch_id: 77,
+      start_date: null,
+      end_date: null,
+      start_point: 0,
+      limit: 10,
+      appointment_status: null,
+      invoice_status: 'All',
+    },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
+  const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
   const {
     reportBUList,
     reportSpecialityList,
     reportSubSpecialityList,
     reportDoctorList,
-    // selectedStaff,
-    appointmentSummaryList,
     filtersAppointmentCancelationReport,
   } = useSelector((state) => state.ReportsSlice);
   //   console.log(appointmentSummaryList);
@@ -84,9 +67,6 @@ const AppointmentCancellation = () => {
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
-  const [selectedStaff, setSelectedStaff] = useState([]);
-  const [speciality, setSpeciality] = useState([]);
-  const [subSpeciality, setSubSpeciality] = useState([]);
   const [tableData, setTableData] = useState([]);
   const [createdByList, setCreatedByList] = useState([]);
   const [isClear, setIsClear] = useState(false);
@@ -97,14 +77,15 @@ const AppointmentCancellation = () => {
     sub_speciality_ids: filtersAppointmentCancelationReport.sub_speciality_id || [],
     staff_ids: filtersAppointmentCancelationReport.staff_ids || [],
     patient_ids: [filtersAppointmentCancelationReport.patient_ids] || [],
-    appointment_status: 'Cancelled',
+    appointment_status: null,
     start_point: 0,
     limit: rowsPerPage,
-    start_date: getDateFormate(filtersAppointmentCancelationReport.start_date) || getDateFormate(getToday()),
-    end_date: getDateFormate(filtersAppointmentCancelationReport.end_date) || getDateFormate(getToday()),
+    start_date: getDateFormate(filtersAppointmentCancelationReport.start_date) || null,
+    end_date: getDateFormate(filtersAppointmentCancelationReport.end_date) || null,
     created_by_id:
       (filtersAppointmentCancelationReport?.created_by_id && filtersAppointmentCancelationReport?.created_by_id?.id) ||
       '',
+    invoice_status: 'All',
   };
   const handleFilter = (args) => {
     dispatch(handleFiltersAppointmentCancelationReport(args));
@@ -116,8 +97,16 @@ const AppointmentCancellation = () => {
     handleFilter({ check: 'patient_ids', value: newValue?.id });
     body.patient_ids = [newValue?.id] || [];
   };
+
   const fetchList = () => {
     setLoading(true);
+    var appStatusId = apptStatusList?.find((i) => i?.is_cancelled);
+    var sdate = filtersAppointmentCancelationReport.start_date
+      ? getDateFormate(filtersAppointmentCancelationReport.start_date)
+      : null;
+    var edate = filtersAppointmentCancelationReport.end_date
+      ? getDateFormate(filtersAppointmentCancelationReport.end_date)
+      : null;
 
     body.branch_id = filtersAppointmentCancelationReport.branch_id.id || reportBUList[0]?.id || '';
     body.speciality_ids = filtersAppointmentCancelationReport.speciality_ids?.map((item) => item?.id) || [];
@@ -126,22 +115,23 @@ const AppointmentCancellation = () => {
     body.patient_ids = filtersAppointmentCancelationReport.patient_ids
       ? [filtersAppointmentCancelationReport.patient_ids]
       : [];
-    body.appointment_status = 'Cancelled';
-    body.start_date = getDateFormate(filtersAppointmentCancelationReport.start_date) || getDateFormate(getToday());
-    body.end_date = getDateFormate(filtersAppointmentCancelationReport.end_date) || getDateFormate(getToday());
-    (body.created_by_id =
-      (filtersAppointmentCancelationReport?.created_by_id && filtersAppointmentCancelationReport?.created_by_id?.id) ||
-      ''),
-      dispatch(AppointmentCancellationData(body))
-        .unwrap()
-        .then(({ data }) => {
-          setTableData(data.data);
-          setTotalRows(data?.total_rows);
-          setLoading(false);
-        });
+    body.appointment_status = appStatusId?.id || null;
+    body.start_date = sdate;
+    body.end_date = edate;
+    body.created_by_id = filtersAppointmentCancelationReport?.created_by_id?.id || '';
+    body.invoice_status = filtersAppointmentCancelationReport?.invoice_status || 'All';
+
+    dispatch(AppointmentCancellationData(body))
+      .unwrap()
+      .then(({ data }) => {
+        setTableData(data.data);
+        setTotalRows(data?.total_rows);
+        setLoading(false);
+      });
   };
 
   useEffect(() => {
+    dispatch(GetApptStatus('Appointment Daily Report'));
     dispatch(getCreatedApprovedList({ type: '', module: 'appointment' }))
       .unwrap()
       .then(({ data }) => {
@@ -163,12 +153,19 @@ const AppointmentCancellation = () => {
               .then(({ data }) => {
                 if (data?.success) {
                   var newObj = data?.data;
+                  var appStatusId = apptStatusList?.find((i) => i?.is_cancelled);
                   dispatch(
                     handleSpSubSpStaff({
                       check: 'sp',
                       newData: newObj[0],
                     })
                   );
+                  var sdate = filtersAppointmentCancelationReport.start_date
+                    ? getDateFormate(filtersAppointmentCancelationReport.start_date)
+                    : null;
+                  var edate = filtersAppointmentCancelationReport.end_date
+                    ? getDateFormate(filtersAppointmentCancelationReport.end_date)
+                    : null;
                   const body = {
                     speciality_ids: filtersAppointmentCancelationReport.speciality_ids?.map((item) => item?.id) || [],
                     sub_speciality_ids:
@@ -178,15 +175,13 @@ const AppointmentCancellation = () => {
                     patient_ids: filtersAppointmentCancelationReport.patient
                       ? [filtersAppointmentCancelationReport.patient]
                       : [],
-                    appointment_status: 'Cancelled',
+                    appointment_status: appStatusId?.id || null,
                     start_point: filtersAppointmentCancelationReport.start_point,
                     limit: filtersAppointmentCancelationReport.limit,
-                    start_date: getDateFormate(filtersAppointmentCancelationReport.start_date),
-                    end_date: getDateFormate(filtersAppointmentCancelationReport.end_date),
-                    created_by_id:
-                      (filtersAppointmentCancelationReport?.created_by_id &&
-                        filtersAppointmentCancelationReport?.created_by_id?.id) ||
-                      '',
+                    start_date: sdate,
+                    end_date: edate,
+                    created_by_id: filtersAppointmentCancelationReport?.created_by_id?.id || '',
+                    invoice_status: filtersAppointmentCancelationReport?.invoice_status || 'All',
                   };
 
                   dispatch(AppointmentCancellationData(body))
@@ -400,23 +395,21 @@ const AppointmentCancellation = () => {
           )}
         />
       </Grid>
-
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
           label={t('Start Date')}
           selected={filtersAppointmentCancelationReport.start_date}
-          maxDate={filtersAppointmentCancelationReport?.end_date}
+          // maxDate={filtersAppointmentCancelationReport?.end_date}
           onChange={(date) => {
             handleFilter({ check: 'start_date', value: date });
           }}
         />
       </Grid>
-
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
           label={t('End Date')}
           selected={filtersAppointmentCancelationReport?.end_date}
-          minDate={filtersAppointmentCancelationReport?.start_date}
+          // minDate={filtersAppointmentCancelationReport?.start_date}
           onChange={(date) => {
             handleFilter({ check: 'end_date', value: date });
           }}
@@ -429,6 +422,13 @@ const AppointmentCancellation = () => {
   );
 
   const downloadExcel = async () => {
+    var sdate = filtersAppointmentCancelationReport.start_date
+      ? getDateFormate(filtersAppointmentCancelationReport.start_date)
+      : null;
+    var edate = filtersAppointmentCancelationReport.end_date
+      ? getDateFormate(filtersAppointmentCancelationReport.end_date)
+      : null;
+    var appStatusId = apptStatusList?.find((i) => i?.is_cancelled);
     const body = {
       speciality_ids: filtersAppointmentCancelationReport.speciality_ids?.map((item) => item?.id) || [],
       sub_speciality_ids: filtersAppointmentCancelationReport.sub_speciality_ids?.map((item) => item?.id) || [],
@@ -437,17 +437,13 @@ const AppointmentCancellation = () => {
       patient_ids: filtersAppointmentCancelationReport.patient_ids
         ? [filtersAppointmentCancelationReport.patient_ids]
         : [],
-      appointment_status: 'Cancelled',
-      // start_point: filtersAppointmentCancelationReport.start_point,
+      appointment_status: appStatusId?.id || null,
       start_point: 0,
-      // limit: filtersAppointmentCancelationReport.limit,
       limit: 100000,
-      start_date: getDateFormate(filtersAppointmentCancelationReport.start_date),
-      end_date: getDateFormate(filtersAppointmentCancelationReport.end_date),
-      created_by_id:
-        (filtersAppointmentCancelationReport?.created_by_id &&
-          filtersAppointmentCancelationReport?.created_by_id?.id) ||
-        '',
+      start_date: sdate,
+      end_date: edate,
+      created_by_id: filtersAppointmentCancelationReport?.created_by_id?.id || '',
+      invoice_status: filtersAppointmentCancelationReport?.invoice_status || 'All',
     };
 
     dispatch(AppointmentCancellationData(body))
@@ -461,30 +457,22 @@ const AppointmentCancellation = () => {
           data?.data?.reduce((result, row) => {
             // Add speciality to the result array
             result.push([
-              row?.appointment_id || '-',
-
+              `APPT - ${row?.appointment_id}` || '-',
               `${row?.patient_mrn || ''} - ${row?.first_name || ''} ${row?.family_name || ''}`,
-              row?.appointment_type || '-',
-
-              row?.duration || '-',
-
+              row?.appt_type_information?.name || '-',
               row?.doctor_name,
-              row?.speciality_information?.speciality,
-
+              row?.speciality_information?.speciality_name,
               row?.speciality_information?.sub_speciality,
-
               moment(row?.appointment_date).format('DD-MM-YYYY') || '-',
-
               fTimeString(row?.start_time) || '-',
-
+              row?.duration || '-',
+              row?.service_type_information?.name || '-',
               row?.cancellation_information?.cancelled_by,
-
               row?.cancellation_information?.cancel_date.split(' ')[0],
               row?.cancellation_information?.reason || '-',
-
               row?.cancellation_information?.comment || '-',
-              row?.appointment_status || '-',
               row?.created_by || '-',
+              row?.appt_status_information?.name || '-',
             ]);
 
             return result;
@@ -493,21 +481,22 @@ const AppointmentCancellation = () => {
         await handleDownloadXLSX(
           [
             [
-              'Appointment ID',
+              'ID',
               'Patient Name',
               'Appointment Type',
-              'Duration',
               'Doctor',
               'Speciality',
               'Sub Speciality',
               'Appointment Date',
               'Appointment Time',
+              'Duration',
+              'Service Type',
               'Cancelled By',
               'Cancelled Date',
               'Cancelled Reason',
               'Cancelled Comment',
-              'Status',
               'Created By',
+              'Status',
             ],
             ...(flattenedArray || []),
           ],
@@ -560,45 +549,3 @@ const insuranceStyle = {
     },
   },
 };
-
-{
-  /* <Grid item xs={12}>
-  {appointmentSummaryList?.total_rows !== 0 ? (
-    <>
-      <MuiTable headlist={Titles}>
-        {appointmentSummaryList?.data?.map((item, index) => (
-          <TableRow key={item?.id}>
-            <TableCell>{item?.appointment_create_date}</TableCell>
-            <TableCell>{item?.patient_mrn}</TableCell>
-            <TableCell>{item?.patient_name}</TableCell>
-            <TableCell>{item?.doctor_name}</TableCell>
-            <TableCell>{item?.speciality}</TableCell>
-            <TableCell>{item?.sub_speciality}</TableCell>
-            <TableCell>{item?.appointment_date}</TableCell>
-            <TableCell>{item?.start_time}</TableCell>
-            <TableCell>{item?.appointment_status}</TableCell>
-            <TableCell></TableCell>
-            <TableCell></TableCell>
-            <TableCell>{item?.cancelled_time}</TableCell>
-            <TableCell>{item?.cancel_reason}</TableCell>
-            <TableCell>{item?.deleted_date}</TableCell>
-            <TableCell>{item?.delete_reason}</TableCell>
-            <TableCell>{item?.delete_comments}</TableCell>
-            <TableCell>{item?.created_by_name}</TableCell>
-          </TableRow>
-        ))}
-      </MuiTable>
-      <MuiPagination
-        page={page1}
-        rowsPerPage={rowsPerPage1}
-        setPage={setPage1}
-        setRowsPerPage={setRowsPerPage1}
-        label={t('appointment reports per page')}
-        count={appointmentSummaryList?.total_rows}
-      />
-    </>
-  ) : (
-    <NoData value={t('summary')} />
-  )}
-</Grid>; */
-}

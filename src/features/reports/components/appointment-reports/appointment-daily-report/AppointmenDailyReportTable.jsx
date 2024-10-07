@@ -93,10 +93,10 @@ const AppointmenDailyReportTable = ({
 
   const tableColums = [
     {
-      name: 'Appointment ID',
+      name: 'ID',
       sortable: false,
       omit: false,
-      selector: (row) => row?.appointment_id || '-',
+      selector: (row) => `APPT - ${row?.appointment_id}` || '-',
     },
     {
       name: 'Patient Name',
@@ -246,18 +246,18 @@ const AppointmenDailyReportTable = ({
           : '-',
     },
     {
-      name: 'Status',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.appointment_status || '-',
-      cell: (row) => <PatientApptStatus row={row} />,
-    },
-    {
       name: 'Created By',
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.created_by || ''} />,
-      selector: (row) => row?.created_by || '-',
+      selector: (row) => <CustomTableCell value={row?.created_by || ''} />,
+    },
+    {
+      name: 'Status',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.appt_status_information?.name || '-',
+      cell: (row) => <PatientApptStatus row={row} />,
     },
 
     // {

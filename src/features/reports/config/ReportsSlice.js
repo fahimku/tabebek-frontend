@@ -256,11 +256,12 @@ const ReportsSlice = createSlice({
       sub_speciality_ids: [],
       staff_ids: [],
       branch_id: '',
-      start_date: getToday(),
-      end_date: getToday(),
+      start_date: null,
+      end_date: null,
       start_point: 0,
       limit: 10,
       appointment_status: '',
+      invoice_status: '',
     },
     filtersAppointmentDailyReport: {
       patient_ids: '',
@@ -268,8 +269,8 @@ const ReportsSlice = createSlice({
       sub_speciality_ids: [],
       staff_ids: [],
       branch_id: '',
-      start_date: getToday(),
-      end_date: getToday(),
+      start_date: null,
+      end_date: null,
       start_point: 0,
       limit: 10,
       appointment_status: '',
@@ -292,8 +293,8 @@ const ReportsSlice = createSlice({
       sub_speciality_ids: [],
       staff_ids: [],
       branch_id: '',
-      start_date: getToday(),
-      end_date: getToday(),
+      start_date: null,
+      end_date: null,
       start_point: 0,
       limit: 10,
       appointment_status: '',
@@ -453,7 +454,20 @@ const ReportsSlice = createSlice({
         //   Vat: vatTotal.toFixed(2),
         //   Receipt: finalTotal,
         // };
-        state.dailyCashSummaryTotalObj = data?.calculation;
+        const totalAmt = data?.calculation?.reduce((a, object) => {
+          return a + parseFloat(object?.amount);
+        }, 0);
+        state.dailyCashSummaryTotalObj = [
+          ...data?.calculation,
+          {
+            mode: 'Total',
+            amount: totalAmt,
+          },
+          {
+            mode: 'Cancelled',
+            amount: data?.cancel_total || 0,
+          },
+        ];
       }
     },
     ['reports/GetPackageSummary/fulfilled']: (state, { payload: { data, status } }) => {

@@ -50,5 +50,5 @@ const iconWrapper = {
   right: '0',
   margin: '4px',
   padding: '2px',
-  color: (theme) => theme.palette.gray,
+  color: (theme) => theme.palette.grey,
 };

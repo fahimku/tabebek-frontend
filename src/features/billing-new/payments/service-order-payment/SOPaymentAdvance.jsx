@@ -263,7 +263,7 @@ const SOPaymentAdvance = ({
             <Typography
               component="span"
               sx={{
-                color: theme.palette.gray,
+                color: theme.palette.grey,
                 fontSize: '12px',
                 marginLeft: '.3rem',
                 fontStyle: 'oblique',
