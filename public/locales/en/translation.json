@@ -302,6 +302,8 @@
   "quotations": "Quotations",
   "receipt_number": "Receipt Number",
   "Branch": "Branch",
+  "pending_amount": "Pending Amount",
+  "receipt_amount": "Receipt Amount",
   "invoices": "Invoices",
   "invoice": "Invoice",
   "customer_receipts": "Customer Receipts",

@@ -109,12 +109,10 @@ const PtCashInvoiceDetails = () => {
             before_vat: newObj?.net_before_vat,
             vat: newObj?.tax,
             citizen_vat_exemption: newObj?.cash_invoice_information?.citizen_vat_exemption,
+            pending_amount: newObj?.cash_invoice_information?.pending_amount,
+            receipt_amount: newObj?.cash_invoice_information?.receipt_amount,
           };
           dispatch(handlePtInvPkgServices({ check: 'list', newList: newObj?.services, newObj: fObj }));
-          setValue('customer_id', {
-            ...(newObj?.cusotmers?.length > 0 && newObj?.cusotmers[0]),
-            bill_type: newObj?.cusotmers?.length > 0 ? newObj?.cusotmers[0]?.actual_type : '',
-          });
         }
       });
   }, []);

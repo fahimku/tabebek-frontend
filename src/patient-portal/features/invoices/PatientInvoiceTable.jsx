@@ -19,7 +19,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 
 import PrintComponent from 'src/components/ui/PrintComponent';
 
-import PatientMultiApptPrint from './print-apt/PatientMultiApptPrint';
+import PatientMultiApptPrint from './print/PatientMultiApptPrint';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { fNumber } from 'src/utils/formatNumber';
 import { checkInvoiceType } from 'src/features/billing-new/invoices/invoice-table';

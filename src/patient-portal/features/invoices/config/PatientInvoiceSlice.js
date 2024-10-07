@@ -30,21 +30,9 @@ const PatientInvoiceSlice = createSlice({
       state.singleInvoiceObj = payload;
     },
     handlePtInvPkgServices: (state, { payload }) => {
-      if (payload?.check === 'calc') {
-        var arr = [...state?.selectedInvServices];
-        if (payload?.billType === 'Cash') {
-          const { newArr, footerObj } = cashItemsCalculation(arr, payload?.c_id);
-          state.selectedInvServices = newArr;
-          state.invFooterObj = footerObj;
-        }
-      } else if (payload?.check === 'empty') {
-        state.selectedInvServices = [];
-        state.invFooterObj = null;
-      } else if (payload?.check === 'list') {
+      if (payload?.check === 'list') {
         state.selectedInvServices = payload?.newList;
         state.invFooterObj = payload?.newObj;
-      } else if (payload?.check === 'onlyList') {
-        state.selectedInvServices = payload?.newList;
       }
     },
     handlePatientInvoiceResetFilter: (state) => {

@@ -57,6 +57,20 @@ const AddCashInvoiceFooter = ({ watch }) => {
               disabled={true}
             />
           </Grid>
+          <Grid item xs={12} md={12} lg={6}>
+            <MuiTextField
+              label={t('receipt_amount')}
+              disabled={true}
+              inputValue={Number(invFooterObj?.receipt_amount)?.toFixed(2)}
+            />
+          </Grid>
+          <Grid item xs={12} md={12} lg={6}>
+            <MuiTextField
+              label={t('pending_amount')}
+              disabled={true}
+              inputValue={Number(invFooterObj?.pending_amount)?.toFixed(2)}
+            />
+          </Grid>
           {/* <Grid item xs={12} md={12} lg={6}>
             <MuiTextField
               name="receipt_amount"

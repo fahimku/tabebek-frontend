@@ -366,6 +366,7 @@ import PortalNotificationSettings from 'src/features/tabebek-settings/notificati
 import InvoiceMain from 'src/patient-portal/features/invoices';
 import ViewCashInvoice from 'src/patient-portal/features/invoices/pt-cash-invoice-view';
 import PaymentMain from 'src/patient-portal/features/payments';
+import PtViewSimplePayment from 'src/patient-portal/features/payments/pt-simple-payment';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -421,7 +422,8 @@ const MainRoutes = () => {
           <Route path="appointments" element={<PatientAppointmentsMain />} />
           <Route path="invoices" element={<InvoiceMain />} />
           <Route path="invoices/view-invoice/:id" element={<ViewCashInvoice />} />
-          <Route path="Payments" element={<PaymentMain />} />
+          <Route path="payments" element={<PaymentMain />} />
+          <Route path="payments/view/:id" element={<PtViewSimplePayment />} />
         </Route>
 
         {/* pdf */}
