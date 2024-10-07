@@ -66,7 +66,19 @@ const InsuranceSlice = createSlice({
           newArr.splice(payload.index, 1);
 
           state.insuranceActivePackagesList = newArr;
-          state.insuranceArchivedPackagesList = [...(state.insuranceArchivedPackagesList || []), addItem];
+          state.insuranceArchivedPackagesList = [
+            ...(state.insuranceArchivedPackagesList || []),
+            {
+              ...addItem,
+              services: addItem?.services?.map((i) => {
+                return {
+                  ...i,
+                  status: 'Archived',
+                };
+              }),
+              status: 'Archived',
+            },
+          ];
         }
       } else {
         const newArr = [...state.insuranceArchivedPackagesList];
@@ -76,7 +88,19 @@ const InsuranceSlice = createSlice({
           newArr.splice(payload.index, 1);
 
           state.insuranceArchivedPackagesList = newArr;
-          state.insuranceActivePackagesList = [...(state.insuranceActivePackagesList || []), addItem];
+          state.insuranceActivePackagesList = [
+            ...(state.insuranceActivePackagesList || []),
+            {
+              ...addItem,
+              services: addItem?.services?.map((i) => {
+                return {
+                  ...i,
+                  status: 'Active',
+                };
+              }),
+              status: 'Active',
+            },
+          ];
         }
       }
     },

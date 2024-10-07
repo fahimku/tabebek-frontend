@@ -126,6 +126,7 @@ const PatientInsuranceInfo = ({ pId }) => {
     if (!watch('member_id')) setError('member_id', true);
     else {
       const body = {
+        business_unit_id: logedInBUObj?.id,
         patient_id: pId || '',
         type: 'Insurance',
         policy_number: watch('selectedPolicy')?.policy_number,

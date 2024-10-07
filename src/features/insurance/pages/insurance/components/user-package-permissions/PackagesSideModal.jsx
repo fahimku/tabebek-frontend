@@ -35,6 +35,7 @@ const PackagesSideModal = ({ isShowButton }) => {
   } = useSelector((state) => state.UsersSlice);
 
   const { userData } = useSelector((state) => state.AuthSlice);
+  const { insuranceActivePackagesList, insuranceArchivedPackagesList } = useSelector((state) => state.InsuranceSlice);
 
   const [open, setOpen] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
@@ -292,7 +293,7 @@ const PackagesSideModal = ({ isShowButton }) => {
       selectedRows?.forEach((i) => {
         const body = {
           practitioner_id: '',
-          package_id: i.id,
+          package_id: i?.id,
         };
 
         dispatch(SinglePackageServices(body))
@@ -338,7 +339,13 @@ const PackagesSideModal = ({ isShowButton }) => {
     );
   }, [classificationPackagesList, selectedRows, setSelectedRows]);
 
-  const isSelectedRows = useCallback((row) => row?.status, [classificationPackagesList, selectedRows]);
+  const isSelectedRows = useCallback(
+    (row) => {
+      var newArr = [...insuranceActivePackagesList, ...insuranceArchivedPackagesList];
+      return newArr?.find((i) => i?.id === row?.id);
+    },
+    [insuranceActivePackagesList, insuranceArchivedPackagesList]
+  );
 
   const handleSearch = useCallback(
     (newValue = watch('search')) => {

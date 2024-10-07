@@ -459,3 +459,17 @@ export const GetPCommentCreators = createAsyncThunk('patient/GetPCommentCreators
 
   return result;
 });
+
+export const GetNphiesGiveLists = createAsyncThunk('patient/GetNphiesGiveLists', async (type) => {
+  let result = await AsyncInstance.post(`nphies-standard-code`, {
+    type,
+  })
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

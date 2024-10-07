@@ -11,6 +11,9 @@
 # production
 /build
 
+# baseurl
+/baseUrl
+
 # misc
 .DS_Store
 /.env

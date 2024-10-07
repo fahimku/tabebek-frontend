@@ -1,4 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, current } from '@reduxjs/toolkit';
 import { serviceOrderInsCalc } from '../utils';
 import { toast } from 'react-toastify';
 import { addOrReplace } from 'src/utils/removeDuplicateValue';
@@ -25,6 +25,7 @@ const ServiceOrderInsuranceSlice = createSlice({
     insSOCustomer: [],
     insSelectedItems: [],
     soInsuranceServices: [],
+    soInsurancePackages: [],
     insSOFooterObj: null,
     insSOObj: null,
     insStaffList: [staffObj],
@@ -66,6 +67,8 @@ const ServiceOrderInsuranceSlice = createSlice({
       } else if (payload?.check === 'SPECIALITY_ID') {
         state.insStaffList[payload?.index].specialty_id = payload?.sp || null;
         state.insStaffList[payload?.index].sub_specialty_id = payload?.subSp || null;
+      } else if (payload?.check === 'STAFF_TYPE') {
+        state.insStaffList[payload?.index].staff_type = payload?.staff_type || null;
       } else if (payload?.check === 'ADD_ITEM') {
         state.insStaffList = [...state.insStaffList, staffObj];
       } else if (payload?.check === 'DELETE_ITEM') {
@@ -96,6 +99,7 @@ const ServiceOrderInsuranceSlice = createSlice({
             actual_quantity: 1,
             appt_qty: 0,
             type: 'Service',
+            diagnosis: [],
             vat_exemption: 0,
             before_vat: 0,
             bill_type: payload?.bill_type,
@@ -136,6 +140,7 @@ const ServiceOrderInsuranceSlice = createSlice({
             quantity: 1,
             type: 'Package',
             services: serviceArr,
+            diagnosis: [],
             bill_type: payload?.bill_type,
           });
           state.insSOLogsArr = addOrReplace(logArr, {
@@ -197,7 +202,7 @@ const ServiceOrderInsuranceSlice = createSlice({
         var c_id = payload?.c_id || '';
         var coInsMax = payload?.coInsMax || 0;
         var coInsPatientShare = payload?.coInsPatientShare;
-        console.log(c_id, coInsPatientShare, coInsMax);
+        // console.log(c_id, coInsPatientShare, coInsMax);
 
         const {
           newArr,
@@ -270,7 +275,7 @@ const ServiceOrderInsuranceSlice = createSlice({
         state.insSelectedItems = payload?.newList;
         state.insSOFooterObj = payload?.fValue;
       } else if (payload?.check === 'provisionalDiagnosis') {
-        state.insSelectedItems[payload.index][payload.check] = payload?.value;
+        state.insSelectedItems[payload.index].diagnosis = payload?.value;
       } else if (payload?.check === 'provisionalDiagnosisRemoveItem') {
         state.insSelectedItems = payload?.value;
       } else {
@@ -301,6 +306,16 @@ const ServiceOrderInsuranceSlice = createSlice({
     ['SOInsurance/GetSOInsuranceServices/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.soInsuranceServices = data;
+      }
+    },
+    ['SOInsurance/GetSOInsurancePackages/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.soInsurancePackages = data;
+      }
+    },
+    ['SOInsurance/GetSOInsPkgServices/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.soInsPkgServices = data;
       }
     },
     ['SOInsurance/CreateInsSO/fulfilled']: (_, { payload: { data, status } }) => {

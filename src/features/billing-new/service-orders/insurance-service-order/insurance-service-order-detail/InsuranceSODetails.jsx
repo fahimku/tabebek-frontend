@@ -142,9 +142,6 @@ const InsuranceSODetails = () => {
   const handleIsMultipleData = () => {};
 
   const handleIsSingleData = (newObj) => {
-    const coInsMax = newObj?.insurance_customer_information?.coinsurance_maximum;
-    const coInsPatientShare = newObj?.insurance_customer_information?.coinsurance_patient_share;
-
     dispatch(GetSOStaff())
       .unwrap()
       .then(({ data }) => {
@@ -182,11 +179,26 @@ const InsuranceSODetails = () => {
 
                   var billArr = [];
                   newObj?.bill_services?.forEach((i) => {
-                    billArr.push({
-                      ...i,
-                      discount: i?.implement_discount,
-                      discount_amount: i?.implement_discount_amount,
-                    });
+                    if (i?.type === 'Service') {
+                      billArr.push({
+                        ...i,
+                        discount: i?.implement_discount,
+                        discount_amount: i?.implement_discount_amount,
+                      });
+                    } else {
+                      var pArr = [];
+                      i?.services?.map((pItem) => {
+                        pArr.push({
+                          ...pItem,
+                          discount: pItem?.implement_discount,
+                          discount_amount: pItem?.implement_discount_amount,
+                        });
+                      });
+                      billArr.push({
+                        ...i,
+                        services: pArr,
+                      });
+                    }
                   });
 
                   dispatch(
@@ -200,12 +212,13 @@ const InsuranceSODetails = () => {
                     handleInsSOSelectedItems({
                       check: 'calc',
                       c_id: newObj?.patient_information?.country_id,
-                      coInsMax,
-                      coInsPatientShare,
+                      coInsMax: newObj?.insurance_customer_information?.coinsurance_maximum,
+                      coInsPatientShare: newObj?.insurance_customer_information?.coinsurance_patient_share,
                     })
                   );
                   dispatch(setInsSOLoading(false));
-                  if (approve_service_order?.add) {
+
+                  if (approve_service_order?.add && !state?.isAmendSO) {
                     dispatch(handleServiceOrderStatus(false));
                   } else {
                     dispatch(handleServiceOrderStatus(true));

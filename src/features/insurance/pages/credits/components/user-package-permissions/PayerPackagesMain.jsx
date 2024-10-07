@@ -6,7 +6,7 @@ import { useSelector } from 'react-redux';
 import { Autocomplete, Box, Grid, TextField } from '@mui/material';
 import { t } from 'i18next';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import { AssignCreditCreditorPackages, AssignInsuranceCreditorPackages } from '../../config/CreditApi';
+import { AssignCreditCreditorPackages } from '../../config/CreditApi';
 import { useDispatch } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';

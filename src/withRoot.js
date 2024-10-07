@@ -35,7 +35,7 @@ const withRoot = (Component) => {
           <CssBaseline />
           <Component {...props} />
         </ThemeProvider>
-        <ToastContainer
+        {/* <ToastContainer
           position="top-right"
           autoClose={800}
           hideProgressBar={true}
@@ -47,7 +47,7 @@ const withRoot = (Component) => {
           draggable
           pauseOnHover
           theme="colored"
-        />
+        /> */}
       </CacheProvider>
     );
   };

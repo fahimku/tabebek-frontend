@@ -32,9 +32,11 @@ const PayerPackagesMain = () => {
     },
   ];
   const handleAddUpdate = () => {
+    const cArr = [...insuranceActivePackagesList, ...insuranceArchivedPackagesList];
+    console.log({ insuranceActivePackagesList, insuranceArchivedPackagesList });
     const body = {
       insurance_credit_id: id || viewSingleInsuranceCompany?.id,
-      packages: [...insuranceActivePackagesList, ...insuranceArchivedPackagesList].map((val) => {
+      packages: cArr?.map((val) => {
         let disc = 0;
         let discountAmount = 0;
         let netAmount = 0;

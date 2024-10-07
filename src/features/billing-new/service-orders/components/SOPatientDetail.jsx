@@ -7,7 +7,7 @@ import { useDispatch } from 'react-redux';
 import { t } from 'i18next';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { debounceFunc } from 'src/constants/helper';
-import { ServiceOrderCustomers, ServiceOrderPatients } from '../config/ServiceOrderApi';
+import { ServiceOrderPatients } from '../config/ServiceOrderApi';
 import { useSelector } from 'react-redux';
 import PatientFileCheckModal from 'src/features/schedules/pages/appointments/components/utils/blocks/PatientFileCheckModal';
 import { fPatientName } from 'src/utils/formatPatientName';
@@ -29,8 +29,8 @@ const SOPatientDetail = ({ setValue }) => {
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { soPatient, serviceOrderPatientList } = useSelector((state) => state?.ServiceOrderSlice);
-  const { cashMultiStaffList, selectedItemsList, footerTotalObj } = useSelector((state) => state.CashServiceOrderSlice);
-  // console.log({ cashMultiStaffList });
+  const { cashMultiStaffList } = useSelector((state) => state.CashServiceOrderSlice);
+  const { insSelectedItems, insSOFooterObj, insSOObj } = useSelector((state) => state.ServiceOrderInsuranceSlice);
 
   const [loading, setLoading] = useState(false);
   const [show2, setShow2] = useState(false);
@@ -260,12 +260,15 @@ const SOPatientDetail = ({ setValue }) => {
 
   const handleSOMultiple = (newValue) => {
     if (cashMultiStaffList[0]?.staff_id) {
+      console.log(1);
       setOpenDelete(true);
       setActionId(newValue);
-    } else if (selectedItemsList?.length > 0) {
+    } else if (insSelectedItems?.length > 0) {
+      console.log(2);
       setOpenDelete(true);
       setActionId(newValue);
     } else {
+      console.log(3);
       soMultipleChange(newValue);
     }
   };

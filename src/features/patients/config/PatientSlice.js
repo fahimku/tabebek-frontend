@@ -35,6 +35,15 @@ const PatientSlice = createSlice({
     UpdateCommentobj: null,
     patientInsuranceList: [],
     creditorCompanies: [],
+    nphiesRelatedLists: [],
+    genderList: [],
+    idTypeList: [],
+    marriedList: [],
+    religionList: [],
+    diagnosisTypeList: [],
+    occupationList: [],
+    allMedicalHistoryList: [],
+    globalSpesList: [],
   },
   reducers: {
     handlePatientActivityLogs: (state, { payload }) => {
@@ -179,7 +188,7 @@ const PatientSlice = createSlice({
     },
     ['patient/AddUpdatePatientInsurance/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
-        toast.success(data?.message);
+        // toast.success(data?.message);
       }
     },
     ['patient/PatientCreditCompany/fulfilled']: (state, { payload: { data, status } }) => {
@@ -293,6 +302,31 @@ const PatientSlice = createSlice({
     ['patient/GetPCommentCreators/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.pCommentCreatorsList = data?.data;
+      }
+    },
+    ['patient/GetNphiesGiveLists/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.nphiesRelatedLists = data?.data;
+        data?.data?.map((i) => {
+          if (i?.type === 'Gender') {
+            state.genderList = i?.value;
+          }
+          if (i?.type === 'Identifier Type') {
+            state.idTypeList = i?.value;
+          }
+          if (i?.type === 'Marital Status') {
+            state.marriedList = i?.value;
+          }
+          if (i?.type === 'Occupation') {
+            state.occupationList = i?.value;
+          }
+          if (i?.type === 'Religion') {
+            state.religionList = i?.value;
+          }
+          if (i?.type === 'Diagnosis') {
+            state.diagnosisTypeList = i?.value;
+          }
+        });
       }
     },
   },

@@ -286,7 +286,8 @@ const InsuranceSOAssignedItemsTable = ({ tableData }) => {
   const [open, setOpen] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
-  console.log({ tableData });
+
+  // console.log({ tableData });
 
   const handlePrice = (newValue, index) => {
     if (newValue < 0) return;
