@@ -4,6 +4,7 @@ import { fNumber } from 'src/utils/formatNumber';
 import moment from 'moment';
 import { fTimeString } from 'src/utils/formatTime';
 import { printstyles } from 'src/assets/printStyles';
+import { Fragment } from 'react';
 
 // ----------------------------------------------------------------------
 
@@ -35,7 +36,7 @@ const handleRQty = (item) => {
   return remainingSum || 0;
 };
 
-const singleTablePrintCell = (item) => {
+const singleTablePrintCell = (item, i) => {
   var iCodeColor = '';
   var iCodeStr = '';
 
@@ -51,7 +52,7 @@ const singleTablePrintCell = (item) => {
   }
   return (
     <>
-      <View style={printstyles.tableRow} key={item?.id}>
+      <View key={i} style={printstyles.tableRow}>
         <View style={[printstyles.tableCell_2, printstyles.tableBorder, { backgroundColor: iCodeColor }]}>
           <Text style={printstyles.titleArabic1}>{`${iCodeStr} - ${item?.code}`}</Text>
         </View>
@@ -83,12 +84,12 @@ const singleTablePrintCell = (item) => {
           <Text style={printstyles.titleArabic1}>{handleRQty(item)}</Text>
         </View>
       </View>
-      {item?.services?.length > 0 && item?.services?.map((sItem) => singleTablePrintCell(sItem))}
+      {item?.services?.length > 0 && item?.services?.map((sItem, i) => singleTablePrintCell(sItem, i))}
     </>
   );
 };
 
-const multiTablePrintCell = (item) => {
+const multiTablePrintCell = (item, i) => {
   var iCodeColor = '';
   var iCodeStr = '';
 
@@ -104,7 +105,7 @@ const multiTablePrintCell = (item) => {
   }
   return (
     <>
-      <View style={printstyles.tableRow} key={item?.id}>
+      <View style={printstyles.tableRow} key={i}>
         <View style={[printstyles.tableCell_2, printstyles.tableBorder, { backgroundColor: iCodeColor }]}>
           <Text style={printstyles.titleArabic1}>{`${iCodeStr} - ${item?.code}`}</Text>
         </View>
@@ -138,14 +139,14 @@ const multiTablePrintCell = (item) => {
           <Text style={printstyles.titleArabic1}>{handleRQty(item)}</Text>
         </View>
       </View>
-      {item?.services?.length > 0 && item?.services?.map((sItem) => multiTablePrintCell(sItem))}
+      {item?.services?.length > 0 && item?.services?.map((sItem, i) => multiTablePrintCell(sItem, i))}
     </>
   );
 };
 
 const MultiSODraft = ({ printObj }) => {
-  return printObj?.bill_services?.map((multiItems) => (
-    <>
+  return printObj?.bill_services?.map((multiItems, i) => (
+    <Fragment key={i}>
       <View style={[printstyles.gridContainer, { marginTop: 20 }]}>
         <View style={printstyles.col3}>
           <View style={printstyles.mtb3}>
@@ -220,9 +221,11 @@ const MultiSODraft = ({ printObj }) => {
             </View>
           </View>
         </View>
-        <View style={printstyles.tableBody}>{multiItems?.srAndPkgList?.map((item) => multiTablePrintCell(item))}</View>
+        <View style={printstyles.tableBody}>
+          {multiItems?.srAndPkgList?.map((item, i) => multiTablePrintCell(item, i))}
+        </View>
       </View>
-    </>
+    </Fragment>
   ));
 };
 
@@ -306,9 +309,9 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
           </>
         ) : (
           <>
-            {printObj?.practitioners?.map((docItem) => {
+            {printObj?.practitioners?.map((docItem, i) => {
               return (
-                <View style={[printstyles.gridContainer, { marginTop: 20 }]}>
+                <View key={i} style={[printstyles.gridContainer, { marginTop: 20 }]}>
                   <View style={printstyles.col3}>
                     <View style={printstyles.mtb3}>
                       <Text style={printstyles.titleEng1}>
@@ -382,7 +385,7 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
                 </View>
               </View>
               <View style={printstyles.tableBody}>
-                {printObj?.bill_services?.map((item) => singleTablePrintCell(item))}
+                {printObj?.bill_services?.map((item, i) => singleTablePrintCell(item, i))}
               </View>
             </View>
           </>
@@ -430,11 +433,11 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
                 </View>
               </View>
             </View>
-            {printObj?.appointments?.map((item) => {
+            {printObj?.appointments?.map((item, i) => {
               var dnDate = item?.dn_information?.create_date;
               var fDnDate = dnDate ? moment(dnDate).format('DD-MM-YYYY') : '-';
               return (
-                <View style={printstyles.tableBody} key={item?.appointment_id}>
+                <View style={printstyles.tableBody} key={i}>
                   <View style={[printstyles.tableRow]}>
                     <View style={[printstyles.tableCell_2, printstyles.tableBorder]}>
                       <Text style={printstyles.titleArabic1}>{item?.appointment_id}</Text>

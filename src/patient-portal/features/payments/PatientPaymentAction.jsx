@@ -4,43 +4,34 @@ import { t } from 'i18next';
 import { Box, IconButton, MenuItem } from '@mui/material';
 import DropDown from 'src/components/ui/DropDown';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-
 import { useDispatch } from 'react-redux';
-import { PrintSingleAppointment, ViewAppointment } from '../appointments/config/PatientAptApi';
 import PrintComponent from 'src/components/ui/PrintComponent';
-import PatientPrintApt from './print-apt';
-import { handleOpenAptModel } from '../appointments/config/PatientAptSlice';
+import PaymentPrint from './payment-prints/PaymentPrint';
+import { containsOnlyNumbers } from 'src/constants/helper';
+import { ViewPayReceipt, ViewReceipt, ViewSoReceipt } from './config/PatientPaymentsApi';
 
 const PatientPaymentAction = ({ row }) => {
   const dispatch = useDispatch();
   const { patientData } = useSelector((s) => s.PatientAuthSlice);
   const [menu, setMenu] = useState(null);
-  const [invoiceData, setInvoiceData] = useState(null);
-
-  const handlePatientApptEdit = () => {
-    setMenu(null);
-
-    dispatch(ViewAppointment(row.id))
-      .unwrap()
-      .then(({ data }) => {
-        if (data.success) {
-          dispatch(handleOpenAptModel(true));
-        }
-      });
-  };
+  const [printAbleInvoice, setPrintAbleInvoice] = useState(null);
+  const [openPrint, setOpenPrint] = useState(false);
 
   const handleSinglePrint = () => {
-    setMenu(null);
-    dispatch(PrintSingleAppointment(row.id))
+    dispatch(
+      row?.section === 'Pay'
+        ? ViewPayReceipt(row?.id)
+        : row?.section === 'Service Order'
+          ? ViewSoReceipt(row?.id)
+          : ViewReceipt(row?.id)
+    )
       .unwrap()
       .then(({ data }) => {
-        if (data.success) {
-          var newObj = data?.data;
-          const servicesArr = [...(newObj?.assign_services || [])];
-          setInvoiceData({
-            ...newObj,
-            services: servicesArr,
-          });
+        if (data?.success) {
+          setPrintAbleInvoice(data?.data);
+          setTimeout(() => {
+            setOpenPrint(true);
+          }, 500);
         }
       });
   };
@@ -63,20 +54,20 @@ const PatientPaymentAction = ({ row }) => {
         </IconButton>
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-            
             <MenuItem onClick={() => handlePatientApptEdit()}>View</MenuItem>
-            <MenuItem onClick={() => handlePatientApptEdit()}>Edit</MenuItem>
-            <MenuItem onClick={() => handleSinglePrint()}>{t('print_appt')}</MenuItem>
+            <MenuItem onClick={() => handleSinglePrint()}>{t('print')}</MenuItem>
           </DropDown>
         )}
       </Box>
-      {invoiceData && (
+      {openPrint && printAbleInvoice && (
         <PrintComponent
-          text={t('print')}
-          onPrintOpen={() => setInvoiceData(null)}
+          text={''}
+          onPrintOpen={() => {
+            setOpenPrint(false);
+          }}
           child={
-            <PatientPrintApt
-              invoice={invoiceData}
+            <PaymentPrint
+              invoice={printAbleInvoice}
               printedName={`${patientData?.first_name || ''} ${patientData?.middle_name || ''} ${patientData?.family_name || ''}`}
             />
           }

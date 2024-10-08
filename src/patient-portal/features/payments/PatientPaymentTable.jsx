@@ -14,12 +14,12 @@ import {
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import PrintComponent from 'src/components/ui/PrintComponent';
-import PatientMultiApptPrint from './print-apt/PatientMultiApptPrint';
 import { fNumber } from 'src/utils/formatNumber';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { handlePaymentStatus } from 'src/features/billing-new/payments/service-order-payment/SOPaymentHeader';
 import { handlePaymentReset } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 import PatientPaymentAction from './PatientPaymentAction';
+import { useNavigate } from 'react-router-dom';
 
 export const insuranceValue = (row) => {
   var newValue = '';
@@ -82,6 +82,7 @@ export const insuranceValue = (row) => {
 
 const PatientPaymentTable = ({ tableData, filters, loading, totalRows, handlePageChange, handlePerRowsChange }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const [selectedRows, setSelectedRows] = useState([]);
   const [toggleCleared, setToggleCleared] = useState(false);
@@ -93,6 +94,11 @@ const PatientPaymentTable = ({ tableData, filters, loading, totalRows, handlePag
   const { patientData } = useSelector((s) => s.PatientAuthSlice);
 
   const handleNavigate = (row) => {
+    navigate(`view/${row?.id}`, {
+      state: {
+        row,
+      },
+    });
     return;
     dispatch(handlePaymentReset());
     if (row?.receipt_status === 'Draft') {
@@ -306,18 +312,7 @@ const PatientPaymentTable = ({ tableData, filters, loading, totalRows, handlePag
   return (
     <>
       {invoiceData && (
-        <PrintComponent
-          text={t('print_appointment')}
-          onPrintOpen={() => setInvoiceData(null)}
-          child={
-            <PatientMultiApptPrint
-              invoice={{
-                ...invoiceData,
-                created_by: `${patientData.first_name || ''} ${patientData.middle_name || ''} ${patientData.family_name || ''}`,
-              }}
-            />
-          }
-        />
+        <PrintComponent text={t('print_appointment')} onPrintOpen={() => setInvoiceData(null)} child={<></>} />
       )}
       {filters}
       <DataTable
