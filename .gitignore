@@ -12,7 +12,7 @@
 /build
 
 # baseurl
-/baseUrl
+src/config/baseUrl
 
 # misc
 .DS_Store
@@ -27,4 +27,3 @@ yarn-debug.log*
 yarn-error.log*
 
 .eslintcache
-src/config/baseUrl.js

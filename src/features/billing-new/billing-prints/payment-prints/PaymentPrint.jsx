@@ -130,7 +130,7 @@ export default function PaymentPrint({ invoice, printedName = '' }) {
           );
         })}
 
-        {(invoice?.type === 'Receive' || invoice?.type === 'Invoice') && invoice?.receipt_invoice?.length > 0 && (
+        {(invoice?.type === 'Receive' || invoice?.section === 'Invoice') && invoice?.receipt_invoice?.length > 0 && (
           <SimplePaymentPrintTable invoice={invoice} />
         )}
         
@@ -138,7 +138,7 @@ export default function PaymentPrint({ invoice, printedName = '' }) {
           <PaymentTypePayPrintTable invoice={invoice} />
         )}
 
-        {invoice?.type === 'Service Order' && SOArr && SOArr?.length > 0 && <SOPaymentPrintTable invoice={invoice} />}
+        {invoice?.section === 'Service Order' && SOArr && SOArr?.length > 0 && <SOPaymentPrintTable invoice={invoice} />}
 
         {/* page numbering */}
         <Text style={printstyles?.createdBy} fixed>

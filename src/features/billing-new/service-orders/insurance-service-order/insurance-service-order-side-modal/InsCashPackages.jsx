@@ -17,7 +17,7 @@ import {
   SingleBillingPackageServices,
 } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
-import { handleInsSOSelectedItems } from '../config/ServiceOrderInsuranceSlice';
+import { handleInsSOItemsWithDocs } from '../config/ServiceOrderInsuranceSlice';
 
 const InsCashPackages = ({ doctorList, mainArrIndex = 0 }) => {
   const dispatch = useDispatch();
@@ -76,17 +76,18 @@ const InsCashPackages = ({ doctorList, mainArrIndex = 0 }) => {
     dispatch(handleServiceOrderStatus(true));
 
     dispatch(
-      handleInsSOSelectedItems({
-        check: 'addPackage',
-        item,
+      handleInsSOItemsWithDocs({
+        check: 'ADD_PACKAGE',
+        newValue: item,
+        index: mainArrIndex,
         packageServices,
         bill_type: 'Cash',
       })
     );
 
     dispatch(
-      handleInsSOSelectedItems({
-        check: 'calc',
+      handleInsSOItemsWithDocs({
+        check: 'INS_MULTI_CALC',
         c_id: soPatient?.patient_id?.country_id,
         coInsMax: selectedPatientInsurance?.coinsurance_maximum,
         coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,

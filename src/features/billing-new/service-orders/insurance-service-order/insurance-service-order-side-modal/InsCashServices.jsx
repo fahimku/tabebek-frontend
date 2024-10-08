@@ -14,7 +14,7 @@ import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import { ApptServices } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
-import { handleInsSOSelectedItems } from '../config/ServiceOrderInsuranceSlice';
+import { handleInsSOItemsWithDocs } from '../config/ServiceOrderInsuranceSlice';
 
 const InsCashServices = ({ doctorList, mainArrIndex = 0 }) => {
   const dispatch = useDispatch();
@@ -72,16 +72,17 @@ const InsCashServices = ({ doctorList, mainArrIndex = 0 }) => {
     dispatch(handleServiceOrderStatus(true));
 
     dispatch(
-      handleInsSOSelectedItems({
-        check: 'addService',
-        item,
+      handleInsSOItemsWithDocs({
+        check: 'ADD_SERVICE',
+        newValue: item,
+        index: mainArrIndex,
         bill_type: 'Cash',
       })
     );
 
     dispatch(
-      handleInsSOSelectedItems({
-        check: 'calc',
+      handleInsSOItemsWithDocs({
+        check: 'INS_MULTI_CALC',
         c_id: soPatient?.patient_id?.country_id,
         coInsMax: selectedPatientInsurance?.coinsurance_maximum,
         coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,

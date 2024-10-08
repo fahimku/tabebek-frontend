@@ -19,7 +19,9 @@ import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { handlePaymentStatus } from 'src/features/billing-new/payments/service-order-payment/SOPaymentHeader';
 import { handlePaymentReset } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 import PatientPaymentAction from './PatientPaymentAction';
+
 import { useNavigate } from 'react-router-dom';
+
 
 export const insuranceValue = (row) => {
   var newValue = '';

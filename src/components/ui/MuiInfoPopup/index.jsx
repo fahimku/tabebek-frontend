@@ -70,7 +70,7 @@ const iconWrapper = {
   padding: '2px',
   top: '0',
   right: '0',
-  color: (theme) => theme.palette.gray,
+  color: (theme) => theme.palette.grey,
   borderRadius: '2px',
 };
 

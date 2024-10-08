@@ -1,8 +1,7 @@
 import { Grid } from '@mui/material';
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
-import MuiTextField from 'src/components/form/MuiTextField';
 import { handleServiceOrderStatus, handleSOReset } from '../../config/ServiceOrderSlice';
 import { useDispatch } from 'react-redux';
 import { t } from 'i18next';
@@ -14,13 +13,12 @@ import { toast } from 'react-toastify';
 import moment from 'moment';
 import { CreateInsSO, UpdateInsSO } from '../config/ServiceOrderInsuranceApi';
 import { handleInsSOReset, handleInsSOSelectedItems, setInsSOLoading } from '../config/ServiceOrderInsuranceSlice';
-import InsuranceSOCustomerDetail from '../insurance-service-order-detail/InsuranceSOCustomerDetail';
 import InsuranceSOAssignedItemsTable from './InsuranceSOAssignedItemsTable';
 import InsuranceSOFooterCalc from '../insurance-service-order-detail/InsuranceSOFooterCalc';
 import InsuranceSOPractitioners from '../insurance-service-order-detail/InsuranceSOPractitioners';
 import { LoadingButton } from '@mui/lab';
 
-const InsuranceSOSingleDetail = ({ control, watch, setValue, handleInsSODraft, handleInsSOView }) => {
+const InsuranceSOSingleDetail = ({ watch, handleInsSODraft, handleInsSOView }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
@@ -45,6 +43,8 @@ const InsuranceSOSingleDetail = ({ control, watch, setValue, handleInsSODraft, h
   var isSaveDisable = !isDoc || !soPatient?.patient_id?.id || insSelectedItems?.length === 0;
 
   const [show, setShow] = useState(false);
+
+  console.log({ provisionalDiagnosisArr, insSelectedItems });
 
   const handleAddserviceBtn = () => {
     if (!soPatient?.patient_id?.id) return toast.warn('Please select patient first.');
@@ -320,15 +320,6 @@ const InsuranceSOSingleDetail = ({ control, watch, setValue, handleInsSODraft, h
 
   return (
     <>
-      <Grid item xs={12} lg={6}>
-        <InsuranceSOCustomerDetail
-          control={control}
-          watch={watch}
-          setValue={setValue}
-          amendTo={insSOObj?.ahmed_to_information}
-          amendFrom={insSOObj?.ahmed_from_information}
-        />
-      </Grid>
       <Grid item xs={12} lg={6}>
         <InsuranceSOPractitioners />
       </Grid>

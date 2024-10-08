@@ -11,8 +11,10 @@ import PrintComponent from 'src/components/ui/PrintComponent';
 import PatientPrintApt from './print';
 import { handleOpenAptModel } from '../appointments/config/PatientAptSlice';
 import { useNavigate } from 'react-router-dom';
+
 import { PrintInvoice } from './config/PatientInvoiceApi';
 import PtInvoicePrint from './print';
+
 
 const PatientInvoiceAction = ({ row }) => {
   const dispatch = useDispatch();
@@ -65,7 +67,6 @@ const PatientInvoiceAction = ({ row }) => {
             <MenuItem onClick={() => navigate(`view-invoice/${row.id}`)}>{t('view')}</MenuItem>
 
             <MenuItem onClick={() => handlePatientApptEdit()}>Edit</MenuItem>
-
             <MenuItem onClick={() => handleSinglePrint()}>{t('print')}</MenuItem>
           </DropDown>
         )}
