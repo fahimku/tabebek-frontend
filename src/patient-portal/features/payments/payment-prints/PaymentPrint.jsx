@@ -130,11 +130,11 @@ export default function PaymentPrint({ invoice, printedName = '' }) {
           );
         })}
 
-        {(invoice?.section === 'Receive' || invoice?.section === 'Invoice') && invoice?.receipt_invoice?.length > 0 && (
+        {invoice?.section === 'Receipt' && invoice?.receipt_invoice?.length > 0 && (
           <SimplePaymentPrintTable invoice={invoice} />
         )}
 
-        {invoice?.section === 'Pay' && invoice?.pay_receipts?.length > 0 && (
+        {invoice?.section === 'Pay' && invoice?.advance_service?.length > 0 && (
           <PaymentTypePayPrintTable invoice={invoice} />
         )}
 

@@ -14,7 +14,7 @@ const PaymentTypePayPrintTable = ({ invoice }) => {
 
   return (
     <>
-      {invoice?.pay_receipts?.length > 0 && (
+      {invoice?.advance_service?.length > 0 && (
         <View style={printstyles?.table}>
           <View style={printstyles?.tableHeader}>
             <View style={printstyles?.tableRow}>
@@ -38,18 +38,18 @@ const PaymentTypePayPrintTable = ({ invoice }) => {
           </View>
 
           <View style={printstyles?.tableBody}>
-            {invoice?.pay_receipts?.map((item) => {
+            {invoice?.advance_service?.map((item) => {
               var section_number = '';
-              if (item?.connection?.receipt_information) {
-                section_number = `REC - ${item?.connection?.receipt_information?.receipt_number}`;
-              } else if (item?.connection?.service_order_information) {
-                section_number = `Order - ${item?.connection?.service_order_information?.order_number}`;
-              } else if (item?.connection?.invoice_information) {
-                section_number = `INV - ${item?.connection?.invoice_information?.invoice_number}`;
-              } else if (item?.connection?.opening_balance_information) {
-                section_number = `${item?.connection?.opening_balance_information?.opening_balance_description} - ${item?.opening_balance_information?.opening_balance_id}`;
-              } else if (item?.connection?.transfer_balance_information) {
-                const rValue = item?.connection?.transfer_balance_information[0];
+              if (item?.receipt_information) {
+                section_number = `REC - ${item?.receipt_information?.receipt_number}`;
+              } else if (item?.service_order_information) {
+                section_number = `Order - ${item?.service_order_information?.order_number}`;
+              } else if (item?.invoice_information) {
+                section_number = `INV - ${item?.invoice_information?.invoice_number}`;
+              } else if (item?.opening_balance_information) {
+                section_number = `${item?.opening_balance_information?.opening_balance_description} - ${item?.opening_balance_information?.opening_balance_id}`;
+              } else if (item?.transfer_balance_information) {
+                const rValue = item?.transfer_balance_information[0];
                 const pName = `${rValue?.patient_mrn || ''} - ${rValue?.first_name || ''} ${rValue?.middle_name || ''} ${rValue?.family_name || ''}`;
                 section_number = pName;
               }
@@ -59,9 +59,7 @@ const PaymentTypePayPrintTable = ({ invoice }) => {
                     <Text style={printstyles?.titleArabic1}>{section_number || item?.section_number}</Text>
                   </View>
                   <View style={[printstyles?.tableCell_3, printstyles?.alignCenter, printstyles?.tableBorder]}>
-                    <Text style={printstyles?.titleArabic1}>
-                      {'SO - ' + item?.connection?.service_order_information?.order_number}
-                    </Text>
+                    <Text style={printstyles?.titleArabic1}>{item?.section}</Text>
                   </View>
                   <View style={[printstyles?.tableCell_3, printstyles?.alignCenter, printstyles?.tableBorder]}>
                     <Text style={printstyles?.titleArabic1}>{fNumber(item?.unallocated_amount)}</Text>
@@ -117,7 +115,10 @@ const PaymentTypePayPrintTable = ({ invoice }) => {
                     </Text>
                   </View>
                   <View style={[printstyles?.tableCell_1, printstyles?.alignRight, printstyles?.lowerTitle]}>
-                    <Text style={printstyles?.titleArabic1}>{modeItem?.payment_method || '-'}</Text>
+                    {/* <Text style={printstyles?.titleArabic1}>{modeItem?.payment_method || '-'}</Text> */}
+                    <Text style={printstyles?.titleArabic1}>
+                      {modeItem?.mode_of_payment?.mode || '-'}
+                    </Text>
                   </View>
                 </View>
                 <View style={[printstyles?.tableRow1, printstyles?.noBorder]}>

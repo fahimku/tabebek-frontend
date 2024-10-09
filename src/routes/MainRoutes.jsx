@@ -367,6 +367,7 @@ import InvoiceMain from 'src/patient-portal/features/invoices';
 import ViewCashInvoice from 'src/patient-portal/features/invoices/pt-cash-invoice-view';
 import PaymentMain from 'src/patient-portal/features/payments';
 import PtViewSimplePayment from 'src/patient-portal/features/payments/pt-simple-payment';
+import PatientServiceOrderMain from 'src/patient-portal/features/service-order';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -424,6 +425,7 @@ const MainRoutes = () => {
           <Route path="invoices/view-invoice/:id" element={<ViewCashInvoice />} />
           <Route path="payments" element={<PaymentMain />} />
           <Route path="payments/view/:id" element={<PtViewSimplePayment />} />
+          <Route path="service-order" element={<PatientServiceOrderMain />} />
         </Route>
 
         {/* pdf */}

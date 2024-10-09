@@ -308,6 +308,7 @@
   "due_amount": "Due Amount",
   "advance_amount": "Advance Amount",
   "party_type": "Party Type",
+  "appointment_number": "Appointment Number",
   "invoices": "Invoices",
   "invoice": "Invoice",
   "customer_receipts": "Customer Receipts",

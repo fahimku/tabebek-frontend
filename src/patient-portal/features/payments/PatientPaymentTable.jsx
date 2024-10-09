@@ -91,8 +91,6 @@ const PatientPaymentTable = ({ tableData, filters, loading, totalRows, handlePag
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [open, setOpen] = useState(false);
 
-  const { patientData } = useSelector((s) => s.PatientAuthSlice);
-
   const handleNavigate = (row) => {
     navigate(`view/${row?.id}`, {
       state: {
@@ -100,43 +98,6 @@ const PatientPaymentTable = ({ tableData, filters, loading, totalRows, handlePag
       },
     });
     return;
-    dispatch(handlePaymentReset());
-    if (row?.receipt_status === 'Draft') {
-      if (row?.type === 'Receive' && row?.section === 'Service Order') {
-        navigate(`service-order-payment/${row?.id}`, {
-          state: {
-            section: row?.section,
-            type: row?.type,
-          },
-        });
-      } else {
-        navigate(`simple-payment/${row?.id}`, {
-          state: {
-            type: row?.type,
-            status: 'Draft',
-            section: row?.section,
-          },
-        });
-      }
-    } else {
-      if (row?.type === 'Receive' && row?.section === 'Service Order') {
-        navigate(`service-order-payment/${row?.id}`, {
-          state: {
-            isView: true,
-            section: row?.section,
-            type: row?.type,
-          },
-        });
-      } else {
-        navigate(`simple-payment/${row?.id}`, {
-          state: {
-            isView: true,
-            type: row?.type,
-            status: 'Approve',
-          },
-        });
-      }
-    }
   };
 
   const tableColums = [
@@ -173,17 +134,7 @@ const PatientPaymentTable = ({ tableData, filters, loading, totalRows, handlePag
       width: '10%',
       selector: (row) => (row?.create_date ? getDateFormate(new Date(row?.create_date)) : ''),
     },
-    {
-      name: 'Customer',
-      sortable: false,
-      omit: false,
-      selector: (row) => (
-        <Tooltip placement="left" title={row?.customer_information?.name || ''}>
-          <span>{row?.customer_information?.name}</span>
-        </Tooltip>
-      ),
-      fixed: true,
-    },
+
     {
       name: 'Advance Amt.',
       sortable: false,

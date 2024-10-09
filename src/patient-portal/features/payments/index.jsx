@@ -207,7 +207,7 @@ const PaymentMain = () => {
                 : `DRFT - ${row?.draft_number || ''}` || '-',
               row?.create_date ? getDateFormate(new Date(row?.create_date)) : '',
 
-              row?.customer_information?.name,
+              row?.patient_information?.patient_name,
               fNumber(row?.advance_amount),
               fNumber(row?.receipt_amount),
               row?.payment_method_information?.map((i) => i?.mode)?.toString() || '-',
@@ -225,7 +225,6 @@ const PaymentMain = () => {
               'No.',
               'Date',
               'Patient',
-              'Customer',
               'Advance Amt.',
               'Receipt Amt.',
               'Payment Method',

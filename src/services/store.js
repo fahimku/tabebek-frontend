@@ -73,6 +73,7 @@ import PatientAuthSlice from 'src/patient-portal/features/authentication/config/
 import PatientAptSlice from 'src/patient-portal/features/appointments/config/PatientAptSlice';
 import PatientInvoiceSlice from 'src/patient-portal/features/invoices/config/PatientInvoiceSlice';
 import PatientPaymentsSlice from 'src/patient-portal/features/payments/config/PatientPaymentsSlice';
+import PatientServiceOrderSlice from 'src/patient-portal/features/service-order/config/PatientServiceOrderSlice';
 
 const reducers = combineReducers({
   SharedSlice,
@@ -142,6 +143,7 @@ const reducers = combineReducers({
   PatientAptSlice,
   PatientInvoiceSlice,
   PatientPaymentsSlice,
+  PatientServiceOrderSlice,
 });
 
 const persistConfig = {

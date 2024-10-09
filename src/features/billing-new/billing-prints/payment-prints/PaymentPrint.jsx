@@ -18,6 +18,7 @@ export default function PaymentPrint({ invoice, printedName = '' }) {
   //     : invoice?.receipt_invoice;
   console.log({ invoice });
 
+  console.log(invoice?.section === 'Pay', invoice?.advance_service?.length, 'helo::::');
   const paymentType = invoice?.receipt_status === 'Approved' ? 'Payment' : 'Draft';
 
   return (
@@ -133,7 +134,7 @@ export default function PaymentPrint({ invoice, printedName = '' }) {
         {(invoice?.type === 'Receive' || invoice?.type === 'Invoice') && invoice?.receipt_invoice?.length > 0 && (
           <SimplePaymentPrintTable invoice={invoice} />
         )}
-        
+
         {invoice?.type === 'Pay' && invoice?.advance_service?.length > 0 && (
           <PaymentTypePayPrintTable invoice={invoice} />
         )}
