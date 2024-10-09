@@ -7,20 +7,16 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { SearchICDCode } from 'src/services/shared/SharedApi';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { useForm } from 'react-hook-form';
-import { handleInsSOSelectedItems, handleInsuranceProvisionalDiagnosis } from '../config/ServiceOrderInsuranceSlice';
+import { handleInsSOItemsWithDocs, handleInsuranceProvisionalDiagnosis } from '../config/ServiceOrderInsuranceSlice';
 import { toast } from 'react-toastify';
 import { GetNphiesGiveLists } from 'src/features/patients/config/PatientApi';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
-
-function sleep(delay = 0) {
-  return new Promise((resolve) => {
-    setTimeout(resolve, delay);
-  });
-}
+import { debounceFunc } from 'src/constants/helper';
 
 const InsuranceProvisionalDiagnosis = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
+  const searchRef = useRef('');
   const { nphiesRelatedLists, diagnosisTypeList } = useSelector((state) => state.PatientSlice);
   const { provisionalDiagnosisArr, insSelectedItems } = useSelector((state) => state.ServiceOrderInsuranceSlice);
   const { control, handleSubmit, setValue, reset } = useForm({
@@ -30,13 +26,43 @@ const InsuranceProvisionalDiagnosis = () => {
     },
   });
 
-  const [open, setOpen] = React.useState(false);
   const [search, setSearch] = useState('');
   const [codeObj, setCodeObj] = useState(null);
   const [searchedICDCodeList, setSearchedICDCodeList] = useState([]);
-  const loading = open && searchedICDCodeList.length === 0 && search?.length !== 0;
+  const [loading, setLoading] = useState(false);
 
-  console.log({ provisionalDiagnosisArr });
+  useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
+    if (nphiesRelatedLists?.length === 0) dispatch(GetNphiesGiveLists(''));
+  }, []);
+
+  //  call debounce callback for search
+  const handleCodeSearch = React.useCallback(
+    debounceFunc(() => {
+      if (searchRef.current) {
+        setLoading(true);
+        return dispatch(SearchICDCode(searchRef.current))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              setSearchedICDCodeList(data?.data);
+            }
+            setLoading(false);
+          });
+      }
+    }, 1000),
+    []
+  );
+
+  const handleDCode = (newValue) => {
+    setCodeObj(newValue);
+    setLoading(false);
+    if (provisionalDiagnosisArr?.length === 0) {
+      var sFind = diagnosisTypeList?.find((v) => v?.code === 'principal');
+      setValue('status', sFind);
+    }
+  };
 
   const handleRemove = (deleteItem) => {
     dispatch(handleInsuranceProvisionalDiagnosis({ check: 'remove', value: deleteItem }));
@@ -50,58 +76,20 @@ const InsuranceProvisionalDiagnosis = () => {
             });
       return obj;
     });
-    dispatch(handleInsSOSelectedItems({ value: newArr, check: 'provisionalDiagnosisRemoveItem' }));
-
-    console.log('deleteItem', deleteItem);
+    dispatch(handleInsSOItemsWithDocs({ value: newArr, check: 'provisionalDiagnosisRemoveItem' }));
   };
 
-  React.useEffect(() => {
-    let active = true;
-
-    if (!loading) {
-      return undefined;
-    }
-
-    (async () => {
-      await sleep(1e3);
-
-      if (active) {
-        dispatch(SearchICDCode(search))
-          .unwrap()
-          .then(({ data: { data } }) => {
-            setSearchedICDCodeList(data);
-          });
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, [loading, search]);
-
-  React.useEffect(() => {
-    if (!open) {
-      setSearchedICDCodeList([]);
-    }
-  }, [open]);
-
-  useEffect(() => {
-    if (fetchRef.current) return;
-    fetchRef.current = true;
-    if (nphiesRelatedLists?.length === 0) dispatch(GetNphiesGiveLists(''));
-  }, []);
-  console.log(nphiesRelatedLists);
-
   const handleCode = (data) => {
-    console.log(data);
     if (!codeObj || !data.status) {
       return toast.warn('please fill all fields.');
     }
     const value = {
+      id: codeObj?.id,
       icd_code: codeObj?.icd_code,
       icd_description: codeObj?.icd_description,
       code_description: codeObj?.code_description,
       status: data?.status,
-      type: data?.status === 'Principal Diagnosis' ? 'Primary' : 'Secondary',
+      type: data?.status?.code || '',
       section: 'Global',
     };
     dispatch(handleInsuranceProvisionalDiagnosis({ check: 'add', value }));
@@ -111,8 +99,11 @@ const InsuranceProvisionalDiagnosis = () => {
     reset();
   };
 
-  const checkIsEnable = (option) => {
-    return option?.code === 'principal' && provisionalDiagnosisArr.some((v) => v.code === 'principal');
+  const checkIsEnableDT = (option) => {
+    return option?.code === 'principal' && provisionalDiagnosisArr?.some((v) => v?.status?.code === 'principal');
+  };
+  const checkIsEnableD = (option) => {
+    return provisionalDiagnosisArr?.some((v) => v?.id === option?.id);
   };
 
   return (
@@ -124,26 +115,22 @@ const InsuranceProvisionalDiagnosis = () => {
       </Grid>
       <Grid item xs={12} md={6}>
         <MuiAutoComplete
+          innerRef={searchRef}
           label={t('diagnosis_code')}
           name="search"
-          open={open}
-          onOpen={() => {
-            setOpen(true);
-          }}
-          onClose={() => {
-            setOpen(false);
-          }}
           loading={loading}
           list={searchedICDCodeList}
+          getOptionDisabled={(option) => checkIsEnableD(option)}
+          isOptionEqualToValue={(option, value) => option?.id === value?.id}
           getOptionLabel={(option) => option?.code_description || ''}
           inputValue={search}
-          onInputChange={(newValue) => setSearch(newValue)}
-          value={codeObj}
-          isRequired={true}
-          rules={{
-            required: true,
+          onInputChange={(newValue) => {
+            searchRef.current = newValue;
+            setSearch(newValue);
           }}
-          changehandler={(newValue) => setCodeObj(newValue)}
+          handleKeyDown={(e) => handleCodeSearch(e)}
+          value={codeObj}
+          changehandler={(newValue) => handleDCode(newValue)}
           endIcon={loading && <CircularProgress color="inherit" size={20} />}
         />
       </Grid>
@@ -165,7 +152,7 @@ const InsuranceProvisionalDiagnosis = () => {
           <MuiAutoComplete
             name="status"
             label={t('Diagnosis Type')}
-            getOptionDisabled={(option) => checkIsEnable(option)}
+            getOptionDisabled={(option) => checkIsEnableDT(option)}
             list={diagnosisTypeList}
             getOptionLabel={(option) => option?.value || ''}
             control={control}

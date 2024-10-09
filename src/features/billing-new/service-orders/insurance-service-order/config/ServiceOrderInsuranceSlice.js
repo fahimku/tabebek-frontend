@@ -264,10 +264,6 @@ const ServiceOrderInsuranceSlice = createSlice({
       } else if (payload?.check === 'list') {
         state.insSelectedItems = payload?.newList;
         state.insSOFooterObj = payload?.fValue;
-      } else if (payload?.check === 'provisionalDiagnosis') {
-        state.insSelectedItems[payload.index].diagnosis = payload?.value;
-      } else if (payload?.check === 'provisionalDiagnosisRemoveItem') {
-        state.insSelectedItems = payload?.value;
       } else {
         console.log('something went wrong.');
       }
@@ -388,6 +384,13 @@ const ServiceOrderInsuranceSlice = createSlice({
         arr[payload.itemIndex].discount = (discPercent * 100).toFixed(2);
 
         state.insDocsWithItems[payload.index].srAndPkgList[payload?.pkgIndex].services = arr;
+      } else if (payload?.check === 'provisionalDiagnosis') {
+        var arr = [...state.insDocsWithItems[payload?.index]?.srAndPkgList];
+        arr[payload?.itemIndex].diagnosis = payload?.value;
+
+        state.insDocsWithItems[payload?.index].srAndPkgList = arr;
+      } else if (payload?.check === 'provisionalDiagnosisRemoveItem') {
+        state.provisionalDiagnosisArr = payload?.value;
       } else if (payload?.check === 'INS_MULTI_CALC') {
         const arr = [...state.insDocsWithItems];
         var c_id = payload?.c_id || '';

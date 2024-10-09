@@ -8,6 +8,7 @@ import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedS
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import { useSelector } from 'react-redux';
 import Page from 'src/components/Page';
+import TabebekSettingMain from 'src/features/tabebek-settings/TabebekSettingMain';
 
 const Settings = () => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -90,7 +91,7 @@ const Settings = () => {
 
   return (
     <Page title="Tabebek | Settings">
-      <Box sx={boxWrapper}>
+      {/* <Box sx={boxWrapper}>
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <TitleWrapper>
@@ -174,7 +175,9 @@ const Settings = () => {
             </PermissionsGate>
           ))}
         </Grid>
-      </Box>
+      </Box> */}
+
+      <TabebekSettingMain />
     </Page>
   );
 };

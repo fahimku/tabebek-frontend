@@ -9,18 +9,12 @@ import ReviewedApprovalTableAction from './ReviewedApprovalTableAction';
 import moment from 'moment';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
-const ReviewedApprovalTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+const ReviewedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const pName = (row) => {
-    var pName = `${row?.patient_information?.patient_mrn || ''} ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`;
+    var pName = `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`;
     return pName;
   };
   const tableColums = [
-    {
-      name: 'SR.',
-      sortable: false,
-      omit: false,
-      selector: (_, index) => index + 1 || '',
-    },
     {
       name: 'Date',
       sortable: false,
@@ -38,7 +32,7 @@ const ReviewedApprovalTable = ({ tableData, filters, loading, totalRows, handleP
       name: 'Practitioner',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.doctor_name || ''} />,
+      cell: (row) => <CustomTableCell value={row?.practitioners?.map((i) => i?.name)?.toString() || ''} />,
       selector: (row) => row?.doctor_name || '',
     },
     {
@@ -59,7 +53,7 @@ const ReviewedApprovalTable = ({ tableData, filters, loading, totalRows, handleP
   return (
     <>
       <DataTable
-        title={filters}
+        title=""
         columns={tableColums}
         data={tableData}
         pagination

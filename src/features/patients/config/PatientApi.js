@@ -473,3 +473,15 @@ export const GetNphiesGiveLists = createAsyncThunk('patient/GetNphiesGiveLists',
 
   return result;
 });
+
+export const GetPatientFileRequest = createAsyncThunk('patient/GetPatientFileRequest', async (body) => {
+  let result = await AsyncInstance.post(`patient-file-request`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

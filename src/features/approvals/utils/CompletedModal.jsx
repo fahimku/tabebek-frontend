@@ -2,15 +2,11 @@ import { Grid, IconButton, TableCell, TableRow, Typography } from '@mui/material
 import { t } from 'i18next';
 import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import MuiCheckBox from '../../../components/form/MuiCheckBox';
-import MuiDialog from '../../../components/form/MuiDialog';
 import MuiTextField from '../../../components/form/MuiTextField';
 import MuiTable from '../../../components/ui/MuiTable';
 import NoData from '../../../components/ui/NoData';
 // import { ChangeCompletedStatus } from '../config/ApprovalApi';
-import { handleReviewedApprovals } from '../config/ApprovalSlice';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
-import MuiDatePicker from '../../../components/form/MuiDatePicker';
 import moment from 'moment';
 import { getFixedAmount } from 'src/constants/helper';
 
@@ -81,7 +77,7 @@ const CompletedModal = ({ open, close, singleCompletedId }) => {
 
   return (
     <>
-      <MuiDialog open={open} close={close} title={t('Completed Preview')} size="lg">
+      <MuiSideModal title={t('Completed Preview')} open={open} close={close}>
         <Grid container spacing={2} marginTop>
           <Grid item xs={12} md={3}>
             <MuiTextField disabled={true} label={t('Patient')} inputValue={pName} />
@@ -213,7 +209,7 @@ const CompletedModal = ({ open, close, singleCompletedId }) => {
             <MuiSubmitBtn type="button" text="save" onClick={() => handleSubmitCompleted()} />
           </Grid> */}
         </Grid>
-      </MuiDialog>
+      </MuiSideModal>
     </>
   );
 };

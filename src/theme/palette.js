@@ -29,7 +29,7 @@ const GREY = {
 };
 
 const PRIMARY = {
-  lighter: '#e1f2f4',
+  lighter: '#e1f2f457',
   light: '#82cbd0',
   main: '#4fb6bb',
   dark: '#24a7a9',

@@ -13,6 +13,33 @@ const mainJsonArr = [
   {
     id: 1,
     image: stathoscop,
+    title: 'Business Unit',
+    menuList: [
+      {
+        name: 'Organization',
+        to: '/company',
+      },
+      {
+        name: 'Business Unit',
+        to: '/business-unit',
+      },
+      {
+        name: 'Users',
+        to: '/users',
+      },
+      {
+        name: 'Payment Terms',
+        to: '/payment-terms',
+      },
+      {
+        name: 'Reminder Profile',
+        to: '/reminder-profile',
+      },
+    ],
+  },
+  {
+    id: 1,
+    image: stathoscop,
     title: 'Communications',
     menuList: [
       {
@@ -92,7 +119,7 @@ const TabebekSettingMain = () => {
 
       <Grid container spacing={2} marginTop>
         {mainJsonArr?.map((item) => (
-          <Grid item xs={12} md={6} lg={4} xl={2} key={item?.id}>
+          <Grid item xs={12} md={4} xl={3} key={item?.id}>
             <Card
               sx={{
                 // maxWidth: 345

@@ -229,7 +229,6 @@ const InsuranceAssignedItemsWithDocs = ({ handleSOView }) => {
   const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
   const { insDocsWithItems } = useSelector((state) => state?.ServiceOrderInsuranceSlice);
   const { soPatient } = useSelector((state) => state?.ServiceOrderSlice);
-  // console.log({ insDocsWithItems });
 
   const [show, setShow] = useState(false);
   const [mainArrIndex, setMainArrIndex] = useState();
