@@ -104,14 +104,14 @@ export const CustomDPWrapper = styled(Box)(({ theme, color }) => ({
   '.react-datepicker__current-month,\n.react-datepicker-time__header': {
     display: 'none',
     fontSize: '16px !important',
-    color: '#fff !important',
+    color: theme.palette.common.white || '#fff !important',
     marginTop: '5px !important',
     marginBottom: '5px !important',
   },
   // '.react-datepicker__navigation': { top: '10px !important' },
   '.react-datepicker__day-name,\n.react-datepicker__time-name': {
     fontSize: '14px !important',
-    color: '#fff !important',
+    color: theme.palette.common.white || '#fff !important',
   },
   '.react-datepicker__day': {
     fontSize: '14px !important',
@@ -121,14 +121,16 @@ export const CustomDPWrapper = styled(Box)(({ theme, color }) => ({
     {
       color: '#ccc !important',
     },
-  '.react-datepicker__day--today': { backgroundColor: '#f0f0f0 !important' },
+  '.react-datepicker__day--today': {
+    backgroundColor: theme.palette.primary.main || '#4fb6bb !important',
+  },
   '.react-datepicker__day--selected': {
     backgroundColor: theme.palette.primary.main || '#4fb6bb !important',
-    color: '#fff !important',
+    color: theme.palette.common.white || '#fff !important',
   },
   '.react-datepicker__day--keyboard-selected': {
     backgroundColor: theme.palette.primary.main || '#4fb6bb !important',
-    color: '#fff !important',
+    color: theme.palette.common.white || '#fff !important',
   },
   ".react-datepicker-popper[data-placement^='bottom'] .react-datepicker__triangle": {
     fill: theme.palette.primary.main || '#4fb6bb !important',

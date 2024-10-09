@@ -17,6 +17,7 @@ import PatientFiles from './utils/patients-list-components/patient-files';
 import PatientDeletionFiles from './utils/patients-list-components/patient-Deletion-files';
 import moment from 'moment';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
+import PatientFileRequests from './utils/patients-list-components/patient-files-requests';
 
 const PatientMain = () => {
   const dispatch = useDispatch();
@@ -190,7 +191,8 @@ const PatientMain = () => {
             >
               <Tab label={`${t('patient_file')}(${patientsList?.total_patient_file || 0})`} value={0} />
               <Tab label={`${t('temporary_file')}(${patientsList?.total_temporary_file || 0})`} value={1} />
-              <Tab label={`${t('deletion_request')}(${patientsList?.total_deletion_request || 0})`} value={2} />
+              <Tab label={`${t('File Requests')}(${patientsList?.total_file_request || 0})`} value={2} />
+              <Tab label={`${t('deletion_request')}(${patientsList?.total_deletion_request || 0})`} value={3} />
             </Tabs>
           </Box>
           <Box marginTop={2}>
@@ -201,6 +203,9 @@ const PatientMain = () => {
               <PatientTempFiles />
             </TabPanel>
             <TabPanel value={value} index={2}>
+              <PatientFileRequests />
+            </TabPanel>
+            <TabPanel value={value} index={3}>
               <PatientDeletionFiles />
             </TabPanel>
           </Box>

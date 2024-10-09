@@ -292,7 +292,7 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
       selector: (row) => (row?.isService ? handleNetAmount(row) : row?.net_amount),
     },
     {
-      name: 'Approval Status',
+      name: 'Status',
       // omit: billType === 'Insurance' ? false : true,
       sortable: false,
       width: '130px',

@@ -15,6 +15,7 @@ import { handleCompletedFilters } from '../config/ApprovalSlice';
 import { CalendarPatient } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 import { insuranceStyle } from 'src/services/shared/sharedStyle';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const CompletedApproval = () => {
   const dispatch = useDispatch();
@@ -269,6 +270,7 @@ const CompletedApproval = () => {
         <MuiTextField
           name="order_number"
           label={t('Order Number')}
+          placeholder="123456"
           required={false}
           inputValue={completedAprlFilter?.order_number}
           changehandler={(newValue) => handleOrderChange(newValue)}
@@ -284,21 +286,17 @@ const CompletedApproval = () => {
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <MuiDatePicker
-          name="start_date"
+        <CustomDatePicker
           label={t('start_date')}
-          inputFormat="dd-MM-yyyy"
-          value={completedAprlFilter?.start_date}
-          handleChange={(newValue) => handleStartDate(newValue)}
+          selected={completedAprlFilter?.start_date}
+          onChange={(date) => handleStartDate(date)}
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <MuiDatePicker
-          name="end_date"
-          label={t('End Date')}
-          inputFormat="dd-MM-yyyy"
-          value={completedAprlFilter?.end_date}
-          handleChange={(newValue) => handleEndDate(newValue)}
+        <CustomDatePicker
+          label={t('end_date')}
+          selected={completedAprlFilter?.end_date}
+          onChange={(date) => handleEndDate(date)}
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -310,9 +308,9 @@ const CompletedApproval = () => {
   return (
     <>
       <Box sx={invoiceWrapper}>
+        <Box mb={2}>{filters}</Box>
         <CompletedApprovalTable
           tableData={completedAprList?.data}
-          filters={filters}
           loading={loading}
           totalRows={totalRows}
           handlePerRowsChange={handlePerRowsChange}

@@ -137,7 +137,8 @@ const PatientAuthSlice = createSlice({
       }
     },
     ['patientAuth/GetHospitalList/fulfilled']: (state, { payload: { data } }) => {
-      if (data.success) {
+      if (data?.success) {
+        console.log(data?.data);
         state.patientHospitalList = data?.data;
       } else {
         toast.error(data?.message);

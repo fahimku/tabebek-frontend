@@ -251,12 +251,12 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
   );
 };
 
-const DiagonsisDropdown = ({ row, index }) => {
+const DiagonsisDropdown = ({ row, index, itemIndex }) => {
   const dispatch = useDispatch();
   const { provisionalDiagnosisArr } = useSelector((state) => state.ServiceOrderInsuranceSlice);
   const handleSelected = (value) => {
     var newArr = value?.map((i) => provisionalDiagnosisArr?.find((j) => j?.code_description === i));
-    dispatch(handleInsSOItemsWithDocs({ index, value: newArr, check: 'provisionalDiagnosis' }));
+    dispatch(handleInsSOItemsWithDocs({ index, itemIndex, value: newArr, check: 'provisionalDiagnosis' }));
   };
   return (
     <MultiSelectDropDown
@@ -649,7 +649,7 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
       sortable: false,
       omit: false,
       selector: (row) => row?.diagnosis || '',
-      cell: (row, index) => <DiagonsisDropdown row={row} index={index} />,
+      cell: (row, index) => <DiagonsisDropdown row={row} index={mainIndex} itemIndex={index} />,
     },
     {
       name: (

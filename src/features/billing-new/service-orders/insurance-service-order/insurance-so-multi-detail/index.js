@@ -6,15 +6,11 @@ import { handleServiceOrderStatus, handleSOReset } from '../../config/ServiceOrd
 import { useDispatch } from 'react-redux';
 import { t } from 'i18next';
 import { useSelector } from 'react-redux';
-import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import AddIcon from '@mui/icons-material/Add';
-import InsuranceSOSideModal from '../insurance-service-order-side-modal';
 import { toast } from 'react-toastify';
 import moment from 'moment';
 import { CreateInsSO, UpdateInsSO } from '../config/ServiceOrderInsuranceApi';
 import { handleInsSOReset, handleInsSOSelectedItems, setInsSOLoading } from '../config/ServiceOrderInsuranceSlice';
 import InsuranceSOFooterCalc from '../insurance-service-order-detail/InsuranceSOFooterCalc';
-import InsuranceSOPractitioners from '../insurance-service-order-detail/InsuranceSOPractitioners';
 import { LoadingButton } from '@mui/lab';
 import InsuranceAssignedItemsWithDocs from './InsuranceAssignedItemsWithDocs';
 
@@ -25,29 +21,32 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
-  const {
-    insStaffList,
-    insSelectedItems,
-    insSOFooterObj,
-    insSOObj,
-    soInsLoading,
-    insSOLogsArr,
-    provisionalDiagnosisArr,
-  } = useSelector((state) => state.ServiceOrderInsuranceSlice);
+  const { insDocsWithItems, insSOFooterObj, insSOObj, soInsLoading, insSOLogsArr, provisionalDiagnosisArr } =
+    useSelector((state) => state.ServiceOrderInsuranceSlice);
   const { soPatient, serviceOrderStatus } = useSelector((state) => state.ServiceOrderSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { draft_service_order, approve_service_order, service_order_add_item } = roleHasPermissionList;
   const logedInBUObj = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0];
-  var isDoc = insStaffList?.find((i) => i?.staff_id?.id);
-  var isSaveDisable = !isDoc || !soPatient?.patient_id?.id || insSelectedItems?.length === 0;
+  var isSaveDisable =
+    !soPatient?.patient_id?.id || !insDocsWithItems[0]?.staff_id || !insDocsWithItems[0]?.srAndPkgList?.length > 0;
 
-  const [show, setShow] = useState(false);
+  console.log({ insDocsWithItems });
 
-  const handleSelectedItems = () => {
-    var staffIDs = insStaffList?.length > 0 && insStaffList?.map((i) => i?.staff_id?.id)?.toString();
+  const handleSelectedItems = (selectedItem) => {
     var billArr = [];
-    insSelectedItems?.map((i) => {
+    var mDia = [...provisionalDiagnosisArr];
+    selectedItem?.srAndPkgList?.map((i) => {
+      var diagArr = [];
+      i?.diagnosis?.map((dItem) => {
+        billArr = [...billArr];
+        mDia = mDia?.filter((j) => j?.id !== dItem?.id);
+        diagArr.push({
+          diagnosis_id: dItem?.id,
+          type: dItem?.type,
+          section: 'Service',
+        });
+      });
       var servicePkgObj = {
         id: insSOObj?.status === 'Amend' ? i?.service_package_id : i?.id,
         code: i?.code,
@@ -73,17 +72,16 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
         quantity: i?.quantity,
         type: i?.type,
         approval: i?.approval_status || '',
-        diagnosis: i?.diagnosis || [],
-        allow_bulk: i?.inventory_setting_information?.allow_bulk || false,
+        diagnosis: diagArr || [],
+        allow_bulk: true,
         ins_credit_vat_exempt: i?.ins_credit_vat_exempt || 0,
-        staff_id: staffIDs || '',
+        staff_id: `${selectedItem?.staff_id?.id}` || '',
         bill_type: i?.bill_type || 'Insurance',
       };
       if (i?.type === 'Service' || i?.type === 'Consultation') {
         servicePkgObj.order_item_id = i?.order_item_id;
         servicePkgObj.service_order_id = i?.service_order_id;
         servicePkgObj.service_type = i?.service_type;
-        servicePkgObj.allow_bulk = true;
         servicePkgObj.appt_qty = i?.appt_qty || 0;
       } else {
         var pkgPrice = 0;
@@ -120,15 +118,14 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
             no_of_session: sI?.no_of_session || '',
             quantity: sI?.quantity,
             type: sI?.type,
-            approval: 'No',
+            approval: i?.approval_status || '',
             allow_bulk: true,
-            service_type: sI?.service_type,
             appt_qty: sI?.appt_qty || 0,
             discount_type: sI?.discount_type || '%',
             ins_credit_vat_exempt: i?.ins_credit_vat_exempt || 0,
-            staff_id: staffIDs || '',
+            staff_id: `${selectedItem?.staff_id?.id}` || '',
             bill_type: i?.bill_type,
-            diagnosis: i?.diagnosis || [],
+            diagnosis: diagArr || [],
           };
 
           pkgServices.push(innerServiceObj);
@@ -164,26 +161,41 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
     var mainOrderTypeList = billArr?.map((sI) => sI?.service_type);
     const getUniqueOrderArr = [...new Set(mainOrderTypeList)];
 
-    return { billArr, getUniqueOrderArr };
+    return { billArr, getUniqueOrderArr, mDia };
   };
 
   const handleInsSO = (type) => {
-    if (insSelectedItems?.length <= 0) return toast.warn('Please select atleast one Item.');
+    const isEmptySec = insDocsWithItems?.find((i) => !i?.staff_id?.id || i?.srAndPkgList?.length === 0);
+    if (isEmptySec) return toast.warn('Please fill section data.');
 
     dispatch(setInsSOLoading(true));
     var staffArr = [];
-    var { billArr, getUniqueOrderArr } = handleSelectedItems();
     var staffSpIDs = [];
-
-    insStaffList?.map((i) => {
-      staffSpIDs.push(i?.specialty_id?.id);
+    var finalItemsArr = [];
+    var finalUniqueArr = [];
+    var finalMainDiagArr = [];
+    insDocsWithItems?.forEach((secItem, index) => {
+      var { billArr, getUniqueOrderArr, mDia } = handleSelectedItems(secItem);
+      finalItemsArr = [...finalItemsArr, ...billArr];
+      finalUniqueArr = [...finalUniqueArr, ...getUniqueOrderArr];
+      finalMainDiagArr = [...finalMainDiagArr, ...mDia];
+      staffSpIDs.push(secItem?.specialty_id?.id);
       staffArr.push({
-        staff_id: i?.staff_id?.id,
-        specialty_id: i?.specialty_id?.id,
-        sub_specialty_id: i?.sub_specialty_id?.id,
-        type: i?.staff_type?.value || '',
+        staff_id: secItem?.staff_id?.id,
+        specialty_id: secItem?.specialty_id?.id,
+        sub_specialty_id: secItem?.sub_specialty_id?.id,
+        type: secItem?.staff_type?.value || '',
       });
     });
+    var mDiagArr = [];
+    finalMainDiagArr?.map((dItem) => {
+      mDiagArr.push({
+        diagnosis_id: dItem?.id,
+        type: dItem?.type,
+        section: 'Global',
+      });
+    });
+
     const body = {
       appointment_id: '',
       performa_invoice_id: insSOObj?.insurance_so_information?.id || '',
@@ -204,7 +216,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
       vat_exempt_amt: insSOFooterObj?.citizen_vat_exemption,
       grand_total: insSOFooterObj?.net_amount,
       quantity: insSOFooterObj?.quantity,
-      service_type: getUniqueOrderArr?.toString() || '',
+      service_type: finalUniqueArr?.toString() || '',
       so_type: 'Cash Insurance',
       paid_status: 'Unpaid',
       pending_total: 0,
@@ -212,7 +224,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
       so_section: staffArr?.length > 1 ? 'Group' : 'Single',
       cash_customer_id: '',
       ins_credit_customer_id: selectedPatientInsurance?.customer_id,
-      diagnosis: provisionalDiagnosisArr,
+      diagnosis: mDiagArr,
       so_information: {
         net_before_vat: insSOFooterObj?.net_before_vat,
         tax: insSOFooterObj?.tax,
@@ -237,7 +249,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
         vat_on_co_insurance: insSOFooterObj?.tax,
       },
       advance_use: 0,
-      bill_services: billArr,
+      bill_services: finalItemsArr,
       status: type,
     };
     // console.log({ body });
@@ -307,7 +319,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
     dispatch(handleServiceOrderStatus(value));
   };
 
-  // console.log({ insSelectedItems });
+  // console.log({ insDocsWithItems });
 
   return (
     <>
@@ -360,7 +372,6 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
           )}
         </Grid>
       )}
-      {show && <InsuranceSOSideModal open={show} close={() => setShow(false)} doctorList={insStaffList} />}
     </>
   );
 };

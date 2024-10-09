@@ -367,6 +367,8 @@ import InvoiceMain from 'src/patient-portal/features/invoices';
 import ViewCashInvoice from 'src/patient-portal/features/invoices/pt-cash-invoice-view';
 import PaymentMain from 'src/patient-portal/features/payments';
 import PtViewSimplePayment from 'src/patient-portal/features/payments/pt-simple-payment';
+import Chat from 'src/pages/chat';
+import ChatOutlet from 'src/outlet/ChatOutlet';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -1083,6 +1085,16 @@ const MainRoutes = () => {
           <Route path="/laboratory/investigation" element={<InvestigationMain />} />
           <Route path="/laboratory/investigation/add" element={<AddEditInvestigation />} />
           <Route path="/laboratory/edit-investigation/:id" element={<AddEditInvestigation />} />
+
+          {/* laboratory module routes ends over here */}
+        </Route>
+
+        {/* chat */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.appointment} />}>
+          <Route path="chat" element={<Chat />} />
+          <Route path="chat" element={<ChatOutlet />}>
+            <Route path="/chat" element={<Chat />} />
+          </Route>
 
           {/* laboratory module routes ends over here */}
         </Route>
