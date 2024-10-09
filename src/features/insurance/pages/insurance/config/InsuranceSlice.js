@@ -316,6 +316,8 @@ const InsuranceSlice = createSlice({
           }
         });
         state.insuranceActiveServicesList = arr;
+      } else if (payload.check === 'invPrice') {
+        state.insuranceActiveServicesList = payload.data;
       } else {
         arr[payload.index][payload.check] = payload.newValue;
         state.insuranceActiveServicesList = arr;

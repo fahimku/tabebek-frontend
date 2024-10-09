@@ -7,7 +7,7 @@ import * as Yup from 'yup';
 import DataTable from 'react-data-table-component';
 import i18next, { t } from 'i18next';
 import AddBoxIcon from '@mui/icons-material/AddBox';
-import { BUServiceClassification } from '../../../../Inventory/pages/services/config/ServicesApi';
+import { BUServiceClassification, labInvestigationServicesListBranch } from '../../../../Inventory/pages/services/config/ServicesApi';
 import { SvgIconStyle } from '../../../../../services/shared/sharedStyle';
 import { SharedServiceTableBU, GetClassificationList } from '../config/InsuranceApi';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
@@ -186,6 +186,13 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
       cell: (row) => row[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
     },
     {
+      name: 'Service Type',
+      hideShowValue: 'service_type',
+      sortable: false,
+      omit: !isShowColumn('service_type'),
+      cell: (row) => row?.service_type || '-',
+    },
+    {
       name: 'Classification',
       hideShowValue: 'classification',
       sortable: false,
@@ -306,7 +313,8 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
 
   const handleAddFields = (data = []) => {
     const rowsToAdd = [];
-    const addedServices = [...(insuranceActiveServicesList || []), ...(insuranceArchivedServicesList || [])];
+    // const addedServices = [...(insuranceActiveServicesList || []), ...(insuranceArchivedServicesList || [])];
+    const addedServices = insuranceActiveServicesList;  
 
     for (const item of data && data.length > 0 ? data : selectedRows) {
       const existingRow = addedServices.length > 0 && addedServices?.find((row) => row.code === item.code);
@@ -335,13 +343,42 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
           max_discount: item?.max_discount,
           max_discount_amount: item?.max_discount_amount,
         };
-        // rowsToAdd.push(item);
-        dispatch(
-          handlePayersSelectedServices({
-            check: 'add',
-            selectedItem: newRow,
-          })
-        );
+
+        if(item.service_type === "Laboratory") {
+          dispatch(labInvestigationServicesListBranch(item?.id))
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {                     
+                const flattenedData = data?.data?.reduce((acc, labTest) => {
+                  const investigations = labTest?.test_investigation.map(investigation => ({
+                    ...investigation,
+                    lab_test_title: labTest.title,
+                    lab_test_id: labTest.lab_test_id,
+                  }));
+                  return [...acc, ...investigations];
+                }, []);   
+                const newLabRow = {
+                  ...newRow,
+                  lab_investigation: flattenedData,
+                };
+                dispatch(
+                  handlePayersSelectedServices({
+                    check: 'add',
+                    selectedItem: newLabRow,
+                  })
+                );
+              }
+            });
+        } else {
+          // rowsToAdd.push(item);
+          dispatch(
+            handlePayersSelectedServices({
+              check: 'add',
+              selectedItem: newRow,
+            })
+          );
+        }
+        
       }
     }
     // selectedRows([]);

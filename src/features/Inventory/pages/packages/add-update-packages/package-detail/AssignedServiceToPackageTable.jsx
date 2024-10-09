@@ -504,7 +504,6 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
   //   );
   // };
 
-  console.log(tableData,"tableData");
   const handleInvestigationChange = (row, investigation, field, value) => {
     const updatedData = tableData?.map(item => {
       if (item === row) {
@@ -737,9 +736,9 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
           ))}
         </TableBody>
       </Table>
-    ) : (
-    null
-  )}
+        ) : (
+        null
+      )}
     </Box>
     </>
   );
