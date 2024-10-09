@@ -304,6 +304,7 @@
   "Branch": "Branch",
   "pending_amount": "Pending Amount",
   "receipt_amount": "Receipt Amount",
+
   "payment_type": "Payment Type",
   "due_amount": "Due Amount",
   "advance_amount": "Advance Amount",

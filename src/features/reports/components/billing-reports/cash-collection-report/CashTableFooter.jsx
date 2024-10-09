@@ -6,6 +6,7 @@ import { fNumber } from 'src/utils/formatNumber';
 
 const CashTableFooter = () => {
   const { dailyCashSummaryTotalObj } = useSelector((state) => state.ReportsSlice);
+  console.log({ dailyCashSummaryTotalObj });
 
   return (
     <>

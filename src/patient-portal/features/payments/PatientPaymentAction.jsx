@@ -223,8 +223,12 @@ const PatientPaymentAction = ({ row }) => {
         </IconButton>
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
+
             <MenuItem onClick={() => handlePatientApptEdit()}>View</MenuItem>
             <MenuItem onClick={() => handleSinglePrint()}>{t('print')}</MenuItem>
+
+            
+           
           </DropDown>
         )}
       </Box>

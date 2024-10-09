@@ -24,13 +24,13 @@ const RootStyle = styled('div')(({ theme, error, dirClass }) => ({
 
     '&.ql-blank::before': {
       fontStyle: 'normal',
-      color: theme.palette.gray,
+      color: theme.palette.grey,
     },
     '& pre.ql-syntax': {
       ...theme.typography.body2,
       padding: theme.spacing(2),
       borderRadius: '5px',
-      backgroundColor: theme.palette.gray,
+      backgroundColor: theme.palette.grey,
     },
 
     '& .node-variable': {

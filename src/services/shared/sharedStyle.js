@@ -65,6 +65,19 @@ export const MainContainer = styled(Container)(() => ({
   alignItems: 'center',
 }));
 
+// export const DashBoardStyledTxt = styled(Box)(({ theme }) => ({
+//   display: 'flex',
+//   justifyContent: 'flex-start',
+//   alignItems: 'center',
+//   color: '#7f7f7f',
+//   marginBottom: '1rem',
+//   fontSize: '1.1rem !important',
+//   '.MuiSvgIcon-root': {
+//     marginRight: '10px',
+//     fontSize: '1.3rem',
+//   },
+// }));
+
 export const UlDot = styled(Box)(() => ({
   display: 'inline-block',
   width: '4px',
@@ -130,13 +143,13 @@ export const SubTitle = styled(Typography)(({ theme }) => ({
 
 export const TitleValue = styled(Typography)(({ theme }) => ({
   fontSize: '16px',
-  color: theme.palette.gray,
+  color: theme.palette.grey,
   overflowWrap: 'break-word !important',
   // textTransform: "capitalize",
 }));
 
 export const ViewLogo = styled(Avatar)(({ theme }) => ({
-  // border: `2px solid ${theme.palette.gray}`,
+  // border: `2px solid ${theme.palette.grey}`,
   borderRadius: '0',
   marginTop: '2rem',
   margin: '2rem auto',
@@ -180,7 +193,7 @@ export const ToggleGroup = styled(ToggleButtonGroup)(({ theme }) => ({
     height: '35px',
     fontSize: '13px',
     background: theme.palette.grey[300],
-    color: theme.palette.gray,
+    color: theme.palette.grey,
     width: '8rem',
     padding: '0',
     margin: '0 .3rem',
@@ -189,7 +202,7 @@ export const ToggleGroup = styled(ToggleButtonGroup)(({ theme }) => ({
     textTransform: 'capitalize',
     // "&:hover": {
     //   background: theme.palette.grey[300],
-    //   color: theme.palette.gray,
+    //   color: theme.palette.grey,
     // },
   },
   '& .MuiToggleButton-root.Mui-selected': {
@@ -220,8 +233,8 @@ export const BtnWrapper = styled(Grid)(({ theme }) => ({
 
 export const MoreIcon = styled(MoreVertIcon)(({ theme }) => ({
   // background: theme.palette.grey[300],
-  // fill: `${theme.palette.gray} !important`,
-  // border: `1px solid ${theme.palette.gray}`,
+  // fill: `${theme.palette.grey} !important`,
+  // border: `1px solid ${theme.palette.grey}`,
   // borderRadius: "5px",
   // margin: "0 .5rem !important",
   // width: "1.8rem",

@@ -316,7 +316,7 @@ const AccountsMain = () => {
                   display: 'flex',
                   justifyContent: 'flex-start',
                   alignItems: 'center',
-                  color: '#7f7f7f',
+                  color: (t) => t.palette.grey[500],
                   marginBottom: '1rem',
                   fontSize: '1.1rem !important',
                   '.MuiSvgIcon-root': {
@@ -338,9 +338,9 @@ const AccountsMain = () => {
                           justifyContent: 'flex-start',
                           alignItems: 'center',
                           padding: '.25rem 0',
-                          color: '#7f7f7f',
+                          color: (t) => t.palette.grey[500],
                           fontSize: '14px !important',
-                          '&:hover': { color: '#0e8fa9' },
+                          '&:hover': { color: (t) => t.palette.primary.main },
                           '.MuiSvgIcon-root': {
                             marginRight: '10px',
                             backgroundColor: '#f6f6f6',

@@ -44,7 +44,7 @@ const AllAppointmenReportTable = ({
       name: 'ID',
       sortable: false,
       omit: false,
-      selector: (row) => row?.appointment_id || '-',
+      selector: (row) => `APPT - ${row?.appointment_id}` || '-',
     },
     {
       name: 'Patient Name',
@@ -107,6 +107,28 @@ const AllAppointmenReportTable = ({
       selector: (row) => row?.speciality_information?.speciality_name || '-',
     },
     {
+      name: 'Type',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.appt_type_information?.name || '-',
+    },
+    {
+      name: 'Pkg Assignment Name',
+      sortable: false,
+      omit: false,
+      minWidth: '13rem',
+      cell: (row) => <CustomTableCell value={handlePkgArr(row)?.name?.toString()} />,
+      selector: (row) => handlePkgArr(row)?.name?.toString() || '-',
+    },
+    {
+      name: 'Pkg Assignment Code',
+      sortable: false,
+      omit: false,
+      minWidth: '13rem',
+      cell: (row) => <CustomTableCell value={handlePkgArr(row)?.codeArr?.toString()} />,
+      selector: (row) => handlePkgArr(row)?.codeArr?.toString() || '-',
+    },
+    {
       name: 'Date',
       sortable: false,
       omit: false,
@@ -121,35 +143,6 @@ const AllAppointmenReportTable = ({
       selector: (row) => fTimeString(row?.start_time) || '-',
     },
     {
-      name: 'Status',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.appointment_status || '-',
-      cell: (row) => <PatientApptStatus row={row} />,
-    },
-    {
-      name: 'Type',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.appointment_type || '-',
-    },
-    {
-      name: 'Package Assignment Name',
-      sortable: false,
-      omit: false,
-      minWidth: '13rem',
-      cell: (row) => <CustomTableCell value={handlePkgArr(row)?.name} />,
-      selector: (row) => handlePkgArr(row)?.name || '-',
-    },
-    {
-      name: 'Package Assignment',
-      sortable: false,
-      omit: false,
-      minWidth: '13rem',
-      cell: (row) => <CustomTableCell value={handlePkgArr(row)?.codeArr} />,
-      selector: (row) => handlePkgArr(row)?.codeArr || '-',
-    },
-    {
       name: 'Duration',
       sortable: false,
       omit: false,
@@ -162,12 +155,13 @@ const AllAppointmenReportTable = ({
       cell: (row) => <CustomTableCell value={row?.created_by || ''} />,
       selector: (row) => row?.created_by || '-',
     },
-    // {
-    //   name: 'Invoiced',
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => row?.appointment_status || '-',
-    // },
+    {
+      name: 'Status',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.appointment_status || '-',
+      cell: (row) => <PatientApptStatus row={row} />,
+    },
     {
       name: (
         <>

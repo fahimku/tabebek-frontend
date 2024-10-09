@@ -17,6 +17,7 @@ import { toast } from 'react-toastify';
 import { handleInsSOSelectedItems, handleSOInsLogs } from '../config/ServiceOrderInsuranceSlice';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import MuiSelect from 'src/components/form/MuiSelect';
+import MultiSelectDropDown from 'src/components/ui/MuiMultiSelect';
 
 const InnerPackageServices = ({ selectedItem, isEdit }) => {
   const dispatch = useDispatch();
@@ -266,6 +267,28 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
         />
       </Box>
     </>
+  );
+};
+
+const DiagonsisDropdown = ({ row, index }) => {
+  const dispatch = useDispatch();
+  const { provisionalDiagnosisArr } = useSelector((state) => state.ServiceOrderInsuranceSlice);
+  const handleSelected = (value) => {
+    var newArr = value?.map((i) => provisionalDiagnosisArr?.find((j) => j?.code_description === i));
+    dispatch(handleInsSOSelectedItems({ index, value: newArr, check: 'provisionalDiagnosis' }));
+  };
+  return (
+    <MultiSelectDropDown
+      label={''}
+      disabled={!provisionalDiagnosisArr?.length}
+      options={
+        provisionalDiagnosisArr && provisionalDiagnosisArr?.length > 0
+          ? provisionalDiagnosisArr?.map(({ code_description }) => code_description)
+          : []
+      }
+      selected={row?.diagnosis?.map((i) => i?.code_description || '') || []}
+      setSelected={(value) => handleSelected(value)}
+    />
   );
 };
 
@@ -666,6 +689,13 @@ const InsuranceSOAssignedItemsTable = ({ tableData }) => {
       sortable: false,
       omit: false,
       selector: (row) => row?.approval_status || '-',
+    },
+    {
+      name: 'Diagnosis',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.diagnosis || '',
+      cell: (row, index) => <DiagonsisDropdown row={row} index={index} />,
     },
     {
       name: (

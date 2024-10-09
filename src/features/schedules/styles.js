@@ -30,7 +30,7 @@ export const Main = styled('main', {
       fontSize: '1.5rem !important',
       marginLeft: '0 !important',
       '& :hover': {
-        fill: theme.palette.gray,
+        fill: theme.palette.grey,
       },
     },
   },
@@ -364,7 +364,7 @@ export const PatientWrapper = styled(Box)(({ theme }) => ({
     '& .subTitle': {
       display: 'flex',
       fontSize: '12px',
-      color: theme.palette.gray,
+      color: theme.palette.grey,
       marginBottom: '5px',
       '& .verticalHr': {
         height: '12px',
