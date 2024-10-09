@@ -9,20 +9,22 @@ import { TabPanel } from 'src/components/ui/TabPanel';
 import { t } from 'i18next';
 import GoBack from 'src/components/ui/GoBack';
 import PtCashInvoiceDetails from './PtCashInvoiceDetails';
-import StatusChip from 'src/features/billing-new/invoices/invoice-table/StatusChip';
-import MuiChip from 'src/components/form/MuiChip';
 import { useSelector } from 'react-redux';
-// import CashInvoiceActions from './CashInvoiceActions';
-// import CashInvoiceConnections from '../cash-invoice-connections';
+
+import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
+import { IconButton } from '@mui/material';
+import PtInvoicePrint from '../print';
+import PrintComponent from 'src/components/ui/PrintComponent';
+import { PrintInvoice } from '../config/PatientInvoiceApi';
 
 const ViewCashInvoice = () => {
   const { id } = useParams();
-  const { SOInvData } = useSelector((state) => state.CashInvoiceSlice);
+
+  const { patientData } = useSelector((s) => s.PatientAuthSlice);
   const dispatch = useDispatch();
-  const { state } = useLocation();
-  const viewOnly = state?.isView;
 
   const [value, setValue] = useState(0);
+  const [invoiceData, setInvoiceData] = useState(null);
 
   const handleChange = (_, newValue) => {
     setValue(newValue);
@@ -76,15 +78,27 @@ const ViewCashInvoice = () => {
     //   isShow: true,
     // },
   ];
+  const handleSinglePrint = () => {
+    dispatch(PrintInvoice(id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          setInvoiceData(data?.data);
+        }
+      });
+  };
   return (
     <>
       <TitleWrapper>
         <GoBack to="/patient-portal/invoices" />
         <HeadTitle>
-          <Box marginRight={1}>{t(viewOnly ? t('cash_invoice') : id ? t('cash_invoice') : t('cash_invoice'))}</Box>
-          {/* {id || viewOnly ? SOInvData?.id && <StatusChip row={SOInvData} /> : <MuiChip label={t('new')} />} */}
+          <Box marginRight={1}>{t('cash_invoice')}</Box>
         </HeadTitle>
-        <Wrapper>{/* <CashInvoiceActions setValue={setValue} /> */}</Wrapper>
+        <Wrapper>
+          <IconButton onClick={handleSinglePrint}>
+            <LocalPrintshopTwoToneIcon />
+          </IconButton>
+        </Wrapper>
       </TitleWrapper>
       <Box sx={boxWrapper}>
         <Box sx={tabBox}>
@@ -112,6 +126,18 @@ const ViewCashInvoice = () => {
           </TabPanel>
         ))}
       </Box>
+      {invoiceData && (
+        <PrintComponent
+          text={t('print')}
+          onPrintOpen={() => setInvoiceData(null)}
+          child={
+            <PtInvoicePrint
+              invoice={invoiceData}
+              printedName={`${patientData?.first_name || ''} ${patientData?.middle_name || ''} ${patientData?.family_name || ''}`}
+            />
+          }
+        />
+      )}
     </>
   );
 };

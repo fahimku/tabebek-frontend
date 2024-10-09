@@ -206,6 +206,7 @@ const AddUpdateServiceOrderPayment = () => {
   };
 
   const GetViewObj = (id) => {
+    console.log('helo')
     dispatch(handlePaymentReset());
     dispatch(ServiceOrderPaymentView(id))
       .unwrap()

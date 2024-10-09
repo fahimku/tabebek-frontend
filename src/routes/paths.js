@@ -47,6 +47,7 @@ export const PATH_DASHBOARD = {
   appointments: path(ROOTS_MAIN, '/appointments'),
   invoices: path(ROOTS_MAIN, '/invoices'),
   payments: path(ROOTS_MAIN, '/payments'),
+  serviceOrder: path(ROOTS_MAIN, '/service-order'),
 
   general: {
     app: path(ROOTS_DASHBOARD, '/app'),
