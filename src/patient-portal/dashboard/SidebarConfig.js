@@ -40,6 +40,7 @@ const sidebarConfig = [
       { title: 'Invoices', path: PATH_DASHBOARD.invoices, icon: ICONS.booking },
       { title: 'Payments', path: PATH_DASHBOARD.payments, icon: ICONS.booking },
       { title: 'Packages', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.ecommerce },
+      { title: 'Service Order', path: PATH_DASHBOARD.serviceOrder, icon: ICONS.ecommerce },
 
       { title: 'Approvals', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.ecommerce },
       { title: 'Lab', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.ecommerce },

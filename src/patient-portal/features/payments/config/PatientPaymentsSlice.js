@@ -5,6 +5,9 @@ const PatientPaymentsSlice = createSlice({
   name: 'PatientPayment',
   initialState: {
     paymentList: [],
+    viewSoPayment: null,
+    viewReceiptPayment: null,
+    viewPayPayment: null,
     patientPaymentFilters: {
       start_date: null,
       end_date: null,
@@ -29,6 +32,22 @@ const PatientPaymentsSlice = createSlice({
     ['PatientPayment/GetReceipts/fulfilled']: (state, { payload: { data } }) => {
       if (data.success) {
         state.paymentList = data?.data;
+      }
+    },
+    ['PatientPayment/ViewSoReceipt/fulfilled']: (state, { payload: { data } }) => {
+      if (data.success) {
+        state.viewSoPayment = data?.data;
+      }
+    },
+
+    ['PatientPayment/ViewPayReceipt/fulfilled']: (state, { payload: { data } }) => {
+      if (data.success) {
+        state.viewPayPayment = data?.data;
+      }
+    },
+    ['PatientPayment/ViewReceipt/fulfilled']: (state, { payload: { data } }) => {
+      if (data.success) {
+        state.viewReceiptPayment = data?.data;
       }
     },
   },

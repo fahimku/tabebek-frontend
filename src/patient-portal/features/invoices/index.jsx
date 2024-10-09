@@ -25,6 +25,7 @@ import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import { GetBusinessUnitList } from '../appointments/config/PatientAptApi';
 import { fNumber } from 'src/utils/formatNumber';
 import { checkInvoiceType } from 'src/features/billing-new/invoices/invoice-table';
+import { statusColor } from 'src/features/billing-new/invoices/invoice-table/StatusChip';
 
 const InvoiceMain = () => {
   const dispatch = useDispatch();
@@ -263,9 +264,12 @@ const InvoiceMain = () => {
               row?.invoice_status !== 'Draft'
                 ? `INV-${row?.invoice_number}`
                 : `${t('drft')} - ${row?.draft_number}` || '-',
+
               row?.create_date ? getDateFormate(new Date(row?.create_date)) : '',
+
               row?.practitioners?.map((i) => i?.staff_information?.name || ''),
-              `${insuranceValue(row)?.newValue || ''} `,
+
+              // `${insuranceValue(row)?.newValue || ''} `,
               checkInvoiceType(row),
               fNumber(insuranceValue(row)?.totalNet) || 0,
               fNumber(row?.cash_invoice_information?.receipt_amount + row?.cash_invoice_information?.credit_applied) ||
@@ -273,7 +277,7 @@ const InvoiceMain = () => {
               row?.invoice_status !== 'Draft'
                 ? fNumber(row?.cash_invoice_information?.pending_amount)
                 : fNumber(insuranceValue(row)?.totalDue) || 0,
-              row?.invoice_status,
+              statusColor(row).statusType,
             ]);
 
             return result;
@@ -281,7 +285,7 @@ const InvoiceMain = () => {
 
         await handleDownloadXLSX(
           [
-            ['No', 'Date', 'Practitioner', 'Customer', 'Bill Type', 'Net Amt.', 'Receipt Amt.', 'Due Amt.', 'Status'],
+            ['No', 'Date', 'Practitioner', 'Bill Type', 'Net Amt.', 'Receipt Amt.', 'Due Amt.', 'Status'],
             ...(flattenedArray || []),
           ],
           'Invoices'

@@ -1,5 +1,4 @@
-import { BlobProvider, Document, Page, View, Text } from '@react-pdf/renderer';
-import { useEffect, useState } from 'react';
+import { BlobProvider } from '@react-pdf/renderer';
 
 const PrintComponent = ({ child, onPrintOpen }) => {
   let openOnce = false;
