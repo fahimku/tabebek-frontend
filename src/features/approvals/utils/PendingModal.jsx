@@ -31,6 +31,10 @@ const PendingModal = ({ open, close, id }) => {
   const diagnosisInfo = singlePendingApr?.diagnosis;
   const serviceList = singlePendingApr?.services;
   // const medicineList = [];
+  const expiryDate = pInsInfo?.expiry_date;
+  const currentDate = moment();
+  const isDateExpired = moment(expiryDate).isAfter(currentDate);
+  const isInsExpired = pInsInfo?.insurance_id !== singlePendingApr?.insurance_information;
 
   const handleSubmitPending = () => {
     var arr = [];
@@ -198,13 +202,13 @@ const PendingModal = ({ open, close, id }) => {
               <Typography className="title">{t('insurance_company')}:</Typography>
               <Typography className="content">
                 <Box
-                  className="styledLink"
+                  className={isInsExpired ? 'blinking styledLink' : 'styledLink'}
                   onClick={() => {
                     window.open(`/payers-edit/${pInfo?.id}`, '_blank');
                     // navigate(`/payers-edit/${pInfo?.id}`);
                   }}
                 >
-                  {pInsInfo?.insurance_name || '-'}
+                  {pInsInfo?.insurance_name || '-'} {isInsExpired && 'Insurance Expired.'}
                   <sup>
                     <OpenInNewIcon fontSize="10px" />
                   </sup>
@@ -215,7 +219,7 @@ const PendingModal = ({ open, close, id }) => {
               <Typography className="title">{t('policy_holder_name')}:</Typography>
               <Typography className="content">
                 <Box
-                  className="styledLink"
+                  className={isDateExpired ? 'blinking styledLink' : 'styledLink'}
                   onClick={() => {
                     window.open(`/insurance/policy/update/${pInsInfo?.policy_id}`, '_blank');
                   }}
@@ -237,7 +241,9 @@ const PendingModal = ({ open, close, id }) => {
             </CollapseStyle>
             <CollapseStyle>
               <Typography className="title">{t('expiry_date')}:</Typography>
-              <Typography className="content">{policyExpDate}</Typography>
+              <Typography className={isDateExpired ? 'blinking content' : 'content'}>
+                {policyExpDate} {isDateExpired && 'Policy Expired.'}
+              </Typography>
             </CollapseStyle>
             <CollapseStyle>
               <Typography className="title">{t('class')}:</Typography>
@@ -313,7 +319,13 @@ const PendingModal = ({ open, close, id }) => {
           </>
         )}
         <Grid item xs={12} align="right">
-          <MuiSubmitBtn variant="contained" type="button" text="save" onClick={() => handleSubmitPending()} />
+          <MuiSubmitBtn
+            variant="contained"
+            disabled={isDateExpired}
+            type="button"
+            text="save"
+            onClick={() => handleSubmitPending()}
+          />
         </Grid>
       </Grid>
     </MuiSideModal>

@@ -12,7 +12,7 @@ import { isInvoiceType } from 'src/features/billing/utils/UpdateCashInvoice';
 import SettingsIcon from '@mui/icons-material/Settings';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
-const InvSalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+const InvSalesRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const buInfo = (row) => JSON.parse(row?.invoice_information?.business_unit_info);
 
   const [omittedColumns, setOmittedColumns] = useState([]);
@@ -214,7 +214,7 @@ const InvSalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRow
   return (
     <>
       <DataTable
-        title={filters}
+        title=""
         columns={visibleColumns}
         data={tableData}
         pagination

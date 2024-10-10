@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Button, Grid } from '@mui/material';
 import SelectedPatientService from './utils/patientServiceUtils/SelectedPatientService';
 import ServicesPackagesSideModal from './utils/patientServiceUtils/ServicesPackagesSideModal';
@@ -9,9 +9,11 @@ import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 import { useDispatch } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import moment from 'moment';
+import { GetCashCustomers } from 'src/features/billing-new/service-orders/config/ServiceOrderApi';
 
 const AddUpdateInventigation = ({ setIsDraft }) => {
   const dispatch = useDispatch();
+  const fetchRef = useRef(false);
   const { hash, pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
   const patientId = pathname?.split('/')[4];
@@ -20,6 +22,20 @@ const AddUpdateInventigation = ({ setIsDraft }) => {
   const logedInBUObj = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0];
 
   const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
+
+  const [customerID, setCustomerID] = useState('');
+
+  useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
+    dispatch(GetCashCustomers())
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setCustomerID(data?.data);
+        }
+      });
+  }, []);
 
   const handleClinicalBills = () => {
     var sArr = [];
@@ -78,6 +94,8 @@ const AddUpdateInventigation = ({ setIsDraft }) => {
         approval: 'No',
         ins_credit_vat_exempt: '',
         allow_bulk: i?.inventory_setting_information?.allow_bulk || false,
+        staff_id: SingleAptClinicObj?.staff_id,
+        bill_type: 'Cash',
       };
       if (i?.type === 'Service') {
         servicePkgObj.service_type = i?.service_type;
@@ -141,6 +159,8 @@ const AddUpdateInventigation = ({ setIsDraft }) => {
             discount_type: sI?.discount_type || '%',
             approval: 'No',
             allow_bulk: sI?.inventory_setting_information?.allow_bulk || false,
+            staff_id: SingleAptClinicObj?.staff_id,
+            bill_type: 'Cash',
           };
 
           pkgServices.push(innerServiceObj);
@@ -180,11 +200,21 @@ const AddUpdateInventigation = ({ setIsDraft }) => {
 
     var mainOrderTypeList = sArr?.map((sI) => sI?.service_type);
     const getUniqueOrderArr = [...new Set(mainOrderTypeList)];
+
+    var staffArr = [
+      {
+        staff_id: SingleAptClinicObj?.staff_id,
+        specialty_id: SingleAptClinicObj?.speciality_id,
+        sub_specialty_id: SingleAptClinicObj?.sub_specialty_id,
+        type: '',
+      },
+    ];
+
     const body = {
       appointment_id: aptId,
       patient_id: patientId,
       patient_type: 'Cash',
-      practitioners: '',
+      practitioners: staffArr,
       bill_type: 'Cash',
       business_unit_id: logedInBUObj?.id,
       comment: '',
@@ -192,7 +222,6 @@ const AddUpdateInventigation = ({ setIsDraft }) => {
       create_date: moment(new Date()).format('DD-MM-YYYY'),
       create_time: '',
       allow_bulk: logedInBUObj?.setting?.allow_bulk,
-
       gross_amt: grandGross || 0,
       discount_amt: grandDiscAmt || 0,
       before_vat_amt: grandBeforeVatAmt || 0,
@@ -230,7 +259,7 @@ const AddUpdateInventigation = ({ setIsDraft }) => {
       },
       bill_services: sArr,
       // added 09-10-24
-      cash_customer_id: '',
+      cash_customer_id: customerID?.id || '',
       ins_credit_customer_id: '',
     };
     console.log({ body });
@@ -241,7 +270,7 @@ const AddUpdateInventigation = ({ setIsDraft }) => {
   };
   return (
     <>
-      <Grid container marginTop={2}>
+      <Grid container spacing={2} marginTop={2}>
         <Grid item xs={12} textAlign="right">
           {!disabledStatus && <ServicesPackagesSideModal setIsDraft={setIsDraft} />}
         </Grid>

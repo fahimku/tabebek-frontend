@@ -182,10 +182,11 @@ const PatientProfile = () => {
             setValue('patient_mrn', data?.code);
           });
       }
+      console.log({ fRequestObj });
       if (fRequestObj?.id) {
         setValue('email', fRequestObj?.email);
-        setValue('phone', fRequestObj?.phone);
-        setValue('date_of_birth', fRequestObj?.date_of_birth);
+        setValue('phone', fRequestObj?.phone_number);
+        setValue('date_of_birth', fRequestObj?.dob);
         setValue('marital_status', fRequestObj?.marital_status);
         setValue('religion', fRequestObj?.religion);
       }

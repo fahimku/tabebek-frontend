@@ -12,6 +12,7 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { fNumber } from 'src/utils/formatNumber';
+import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
 
 export const getCompName = (row) => {
   console.log(row);
@@ -207,7 +208,7 @@ const SalesRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, han
       name: 'Status',
       sortable: false,
       omit: false,
-      selector: (row) => row?.invoice_status || 0,
+      selector: (row) => handleStatus(row?.invoice_status) || '',
     },
     {
       name: 'Payment Method',

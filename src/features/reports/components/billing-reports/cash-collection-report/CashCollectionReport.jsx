@@ -225,7 +225,7 @@ const CashCollectionReport = () => {
         if (data?.data?.length > 0) {
           flattenedArray = data?.data?.reduce((result, row) => {
             var vatAmt = 0;
-            if (row?.country_id !== 191) {
+            if (row?.patient_information?.country_id !== 191) {
               vatAmt = (row?.amount / 100) * 15;
             }
             var beforeVatAmt = (row?.amount - vatAmt).toFixed(2);

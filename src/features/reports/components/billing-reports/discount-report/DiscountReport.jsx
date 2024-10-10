@@ -36,6 +36,7 @@ import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-repor
 import DiscountRptTable from './DiscountRptTable';
 import DiscountRptTableFooter from './DiscountRptTableFooter';
 import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const DiscountReport = () => {
   const dispatch = useDispatch();
@@ -193,7 +194,7 @@ const DiscountReport = () => {
       noValidate
       onSubmit={handleSubmit((data) => hanldeFilters(data))}
     >
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
           name="business_unit_id"
           label={t('Branch')}
@@ -218,7 +219,7 @@ const DiscountReport = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
           name="speciality_id"
           label={t('Speciality')}
@@ -245,7 +246,7 @@ const DiscountReport = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
           name="sub_speciality_id"
           label={t('Sub Speciality')}
@@ -266,7 +267,7 @@ const DiscountReport = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
           multiple
           sx={insuranceStyle}
@@ -297,35 +298,25 @@ const DiscountReport = () => {
           )}
         />
       </Grid>
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <SearchInvoicePatient fetchData={handlePatientName} />
       </Grid>
-      <Grid item xs={6} md={3}>
-        <MuiDatePicker
-          name="start_date"
-          label={t('start_date')}
-          maxDate={watch('end_date')}
-          inputFormat="dd-MM-yyyy"
-          control={control}
-          rules={{
-            required: false,
-          }}
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <CustomDatePicker
+          label={t('Start Date')}
+          selected={watch('start_date')}
+          onChange={(newValue) => setValue('start_date', newValue)}
         />
       </Grid>
-      <Grid item xs={6} md={3}>
-        <MuiDatePicker
-          name="end_date"
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <CustomDatePicker
           label={t('End Date')}
-          minDate={watch('start_date')}
-          inputFormat="dd-MM-yyyy"
-          control={control}
-          rules={{
-            required: false,
-          }}
+          selected={watch('end_date')}
+          onChange={(newValue) => setValue('end_date', newValue)}
         />
       </Grid>
-      <Grid item xs={12} md={3}>
-        <MuiSubmitBtn text={t('filter')} />
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <MuiSubmitBtn marginLeft="0" text={t('filter')} />
       </Grid>
     </Grid>
   );
@@ -350,9 +341,9 @@ const DiscountReport = () => {
             </DropDown>
           </Wrapper>
         </TitleWrapper>
+        <Box mb={2}>{filters}</Box>
         <DiscountRptTable
           tableData={discountReportList?.data}
-          filters={filters}
           loading={loading}
           totalRows={totalRows}
           handlePerRowsChange={handlePerRowsChange}
