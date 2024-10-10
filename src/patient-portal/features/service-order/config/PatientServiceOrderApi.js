@@ -26,46 +26,10 @@ export const ExportServiceOrder = createAsyncThunk('PatientServiceOrder/ExportSe
 
   return result;
 });
-export const PrintMultiInvoice = createAsyncThunk('PatientServiceOrder/PrintMultiInvoice', async (body) => {
-  let result = await patientAsyncInstance
-    .post(`print-multi-invoice`, body)
-    .then(function (response) {
-      return response;
-    })
-    .catch(function (error) {
-      return error.response;
-    });
 
-  return result;
-});
-export const ViewReceipt = createAsyncThunk('PatientServiceOrder/ViewReceipt', async (id) => {
+export const ViewServiceOrder = createAsyncThunk('PatientServiceOrder/ViewServiceOrder', async (id) => {
   let result = await patientAsyncInstance
-    .get(`view-receipt/${id}`)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
-
-export const ViewSoReceipt = createAsyncThunk('PatientServiceOrder/ViewSoReceipt', async (id) => {
-  let result = await patientAsyncInstance
-    .get(`view-so-receipt/${id}`)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
-export const ViewPayReceipt = createAsyncThunk('PatientServiceOrder/ViewPayReceipt', async (id) => {
-  let result = await patientAsyncInstance
-    .get(`view-pay-receipt/${id}`)
+    .get(`view-service-order/${id}`)
     .then((response) => {
       return response;
     })
