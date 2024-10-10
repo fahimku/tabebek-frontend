@@ -281,6 +281,7 @@
   "new_package": "new package",
   "applies_to_gender": "applies to gender",
   "package_code": "package code",
+  "patient_settings": "Patient Settings",
   "package_desc": "package desc",
   "active_Packages": "active Packages",
   "shared_packages": "shared packages",

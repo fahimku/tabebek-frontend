@@ -164,7 +164,9 @@ const PatientServiceOrderTable = ({
       name: t('practitioner'),
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={`${row?.practitioners?.map((i) => i?.name)?.toString() || ''} `} />,
+      cell: (row) => (
+        <CustomTableCell value={`${row?.practitioners?.map((i) => i?.staff_information?.name)?.toString() || ''} `} />
+      ),
     },
     {
       name: t('bill_type'),
@@ -216,31 +218,6 @@ const PatientServiceOrderTable = ({
   const contextActions = React.useMemo(() => {
     const handlePrintAppt = () => {
       setToggleCleared(!toggleCleared);
-      // dispatch(
-      //   PrintMultiAppointment({
-      //     staff_id: patientAptFilters?.staff_id?.id || '',
-      //     start_date: patientAptFilters?.start_date ? moment(patientAptFilters?.start_date).format('DD-MM-YYYY') : '',
-      //     sub_speciality_id:
-      //       (patientAptFilters?.speciality_id &&
-      //         patientAptFilters?.speciality_id?.sub_specialities &&
-      //         patientAptFilters?.speciality_id?.sub_specialities.length > 0 &&
-      //         patientAptFilters?.speciality_id?.sub_specialities[0]?.id && [
-      //           patientAptFilters?.speciality_id?.sub_specialities[0]?.id,
-      //         ]) ||
-      //       '',
-      //     end_date: patientAptFilters?.end_date ? moment(patientAptFilters?.end_date).format('DD-MM-YYYY') : '',
-      //     patient_id: patientData?.id || '',
-      //     appointment_status: patientAptFilters?.appointment_status || '',
-      //     appointment_id: (selectedRows && selectedRows?.length > 0 && selectedRows.map(({ id }) => id)) || [],
-      //     business_unit_id: patientAptFilters?.business_unit_id?.id || '',
-      //   })
-      // )
-      //   .unwrap()
-      //   .then(({ data }) => {
-      //     if (data.success) {
-      //       setInvoiceData(data?.data);
-      //     }
-      //   });
     };
 
     return (
@@ -291,11 +268,11 @@ const PatientServiceOrderTable = ({
         fixedHeader
         highlightOnHover
         pointerOnHover
-        onSelectedRowsChange={handleRowSelected}
-        selectableRows
         customStyles={customStyles}
-        contextActions={contextActions}
-        clearSelectedRows={toggleCleared}
+        // onSelectedRowsChange={handleRowSelected}
+        // selectableRows
+        // contextActions={contextActions}
+        // clearSelectedRows={toggleCleared}
       />
       {open && (
         <DataTableSettingModal

@@ -1,27 +1,23 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Autocomplete, Grid, IconButton, MenuItem, TextField, Button } from '@mui/material';
+import { Autocomplete, Grid, IconButton, MenuItem, TextField,  } from '@mui/material';
 
 import { useRef } from 'react';
 import moment from 'moment';
 import { t } from 'i18next';
-
 import { useDispatch, useSelector } from 'react-redux';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
-import { getDateFormate } from 'src/constants/helper';
 import PatientServiceOrderTable from './PatientServiceOrderTable';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { ExportServiceOrder, GetServiceOrders } from './config/PatientServiceOrderApi';
 import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
-
 import MuiTextField from 'src/components/form/MuiTextField';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import { handlePatientSoFilter, handlePatientSoResetFilter } from './config/PatientServiceOrderSlice';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
-
 import DropDown from 'src/components/ui/DropDown';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import { GetBusinessUnitList } from '../appointments/config/PatientAptApi';
-import { fNumber } from 'src/utils/formatNumber';
+
 import MuiSelect from 'src/components/form/MuiSelect';
 
 const PatientServiceOrderMain = () => {
@@ -246,7 +242,7 @@ const PatientServiceOrderMain = () => {
               row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-',
               row?.appt_class_information?.appointment_id,
               row?.quantity || '-',
-              `${row?.practitioners?.map((i) => i?.name)?.toString() || ''} `,
+              `${row?.practitioners?.map((i) => i?.staff_information?.name)?.toString() || ''} `,
               row?.bill_type,
               row?.so_section ? row?.so_section : 'Single',
               // cell: (row) => handleStatus(row?.status) || '',

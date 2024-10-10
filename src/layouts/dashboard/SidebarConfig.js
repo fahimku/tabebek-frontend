@@ -145,7 +145,7 @@ export const getSidebarConfig = (roleHasPermissionList) => {
   return list;
 };
 
-const lableStyle = {
+export const lableStyle = {
   fontSize: '.55rem',
   height: '20px',
   padding: '0px 5px',
