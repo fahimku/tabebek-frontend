@@ -26,6 +26,7 @@ const ICONS = {
   bUnit: getIcon('ic_business_unit'),
   report: getIcon('ic_report'),
   form: getIcon('ic_form'),
+  chat: getIcon('ic_chat'),
 };
 
 export const getSidebarConfig = (roleHasPermissionList) => {
@@ -47,6 +48,7 @@ export const getSidebarConfig = (roleHasPermissionList) => {
     forms_module,
     clinical_module,
   } = roleHasPermissionList;
+  console.log({ roleHasPermissionList });
 
   const list = [
     // GENERAL
@@ -126,7 +128,17 @@ export const getSidebarConfig = (roleHasPermissionList) => {
         { title: t('settings'), path: 'settings', icon: ICONS.bUnit, role: organization?.view },
         { title: t('reports'), path: 'reports', icon: ICONS.report, role: reports?.view },
         { title: t('forms'), path: 'forms', icon: ICONS.form, role: forms_module?.view },
-        // { title: t('Chat'), path: 'chat', icon: ICONS.form, role: forms_module?.view },
+        {
+          title: t('Chat'),
+          path: 'chat',
+          icon: ICONS.chat,
+          role: forms_module?.view,
+          info: (
+            <Label variant="outlined" color="error" sx={lableStyle}>
+              coming soon
+            </Label>
+          ),
+        },
       ],
     },
   ];

@@ -1,6 +1,5 @@
 import PropTypes from 'prop-types';
 import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
-import { pdfAbelFont, pdfTajawalFont } from 'src/fonts/fonts';
 import { fNumber } from 'src/utils/formatNumber';
 // utils
 
@@ -41,7 +40,7 @@ const styles = StyleSheet.create({
   subTitle: {
     color: '#354058',
     fontSize: 10,
-    fontFamily: 'Abel',
+    fontFamily: 'IBM Plex Sans Arabic',
   },
   lowerTitle: {
     color: '#354058',
@@ -79,7 +78,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 25,
     fontSize: 9,
     lineHeight: 1.6,
-    fontFamily: 'Tajawal',
+    fontFamily: 'IBM Plex Sans Arabic',
     backgroundColor: '#fff',
     textTransform: 'capitalize',
   },
@@ -225,7 +224,8 @@ export default function BulkPrint({ bulkData }) {
 
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Primary Specialist / Doctor Name / <Text style={styles.titleArabic1}>اسم الأخصائي / الدكتور الأساسي</Text>
+                Primary Specialist / Doctor Name /{' '}
+                <Text style={styles.titleArabic1}>اسم الأخصائي / الدكتور الأساسي</Text>
               </Text>
               <Text style={styles.subTitle}>{`${bulkData?.primary_staff_information?.name || '-'}`}</Text>
             </View>
@@ -437,13 +437,13 @@ BulkPrint.propTypes = {
   invoice: PropTypes.object.isRequired,
 };
 
-Font.register({
-  family: 'Abel',
-  src: pdfAbelFont,
-});
+// Font.register({
+//   family: 'Abel',
+//   src: pdfAbelFont,
+// });
 
-// Register Font
-Font.register({
-  family: 'Tajawal',
-  src: pdfTajawalFont,
-});
+// // Register Font
+// Font.register({
+//   family: 'Tajawal',
+//   src: pdfTajawalFont,
+// });

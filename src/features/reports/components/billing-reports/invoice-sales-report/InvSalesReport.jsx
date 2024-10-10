@@ -23,6 +23,7 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSelect from 'src/components/form/MuiSelect';
 import InvSalesRptTableFooter from './InvSalesRptTableFooter';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const InvSalesReport = () => {
   const dispatch = useDispatch();
@@ -166,7 +167,7 @@ const InvSalesReport = () => {
       noValidate
       onSubmit={handleSubmit((data) => handleFilters(data))}
     >
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
           name="business_unit_id"
           label={t('Branch')}
@@ -186,10 +187,10 @@ const InvSalesReport = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <SearchInvoicePatient fetchData={handlePatientName} />
       </Grid>
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiSelect
           name="bill_type"
           label="Bill Type"
@@ -208,7 +209,7 @@ const InvSalesReport = () => {
         </MuiSelect>
       </Grid>
       {(watch('bill_type') === 'Insurance' || watch('bill_type') === '') && (
-        <Grid item xs={12} md={3}>
+        <Grid item xs={12} sm={6} md={3} xl={2}>
           <MuiAutoComplete
             name="insurnaceIds"
             label={t('Insurance Company')}
@@ -225,7 +226,7 @@ const InvSalesReport = () => {
         </Grid>
       )}
       {(watch('bill_type') === 'Credit' || watch('bill_type') === '') && (
-        <Grid item xs={12} md={3}>
+        <Grid item xs={12} sm={6} md={3} xl={2}>
           <MuiAutoComplete
             name="creditorIds"
             label={t('Credit Company')}
@@ -241,31 +242,21 @@ const InvSalesReport = () => {
           />
         </Grid>
       )}
-      <Grid item xs={12} md={3}>
-        <MuiDatePicker
-          name="start_date"
-          label={t('Start date')}
-          maxDate={watch('end_date')}
-          inputFormat="dd-MM-yyyy"
-          control={control}
-          rules={{
-            required: false,
-          }}
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <CustomDatePicker
+          label={t('Start Date')}
+          selected={watch('start_date')}
+          onChange={(newValue) => setValue('start_date', newValue)}
         />
       </Grid>
-      <Grid item xs={12} md={3}>
-        <MuiDatePicker
-          name="end_date"
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <CustomDatePicker
           label={t('End Date')}
-          minDate={watch('start_date')}
-          inputFormat="dd-MM-yyyy"
-          control={control}
-          rules={{
-            required: false,
-          }}
+          selected={watch('end_date')}
+          onChange={(newValue) => setValue('end_date', newValue)}
         />
       </Grid>
-      <Grid item xs={12} md={2}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiSubmitBtn text={t('filter')} marginLeft="0px" />
       </Grid>
     </Grid>
@@ -290,9 +281,9 @@ const InvSalesReport = () => {
             </DropDown>
           </Wrapper>
         </TitleWrapper>
+        <Box mb={2}>{filters}</Box>
         <InvServiceSalesRptTable
           tableData={invoiceSaleSummaryList?.data}
-          filters={filters}
           loading={loading}
           totalRows={totalRows}
           handlePerRowsChange={handlePerRowsChange}

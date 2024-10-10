@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
   subTitle: {
     color: '#354058',
     fontSize: 10,
-    fontFamily: 'Abel',
+    fontFamily: 'IBM Plex Sans Arabic',
   },
   lowerTitle: {
     color: '#354058',
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 30,
     fontSize: 9,
     lineHeight: 1.6,
-    fontFamily: 'Tajawal',
+    fontFamily: 'IBM Plex Sans Arabic',
     backgroundColor: '#fff',
     textTransform: 'capitalize',
   },
@@ -634,16 +634,6 @@ CashInsurancePrint.propTypes = {
   invoice: PropTypes.object.isRequired,
 };
 
-Font.register({
-  family: 'Abel',
-  src: pdfAbelFont,
-});
-
-// Register Font
-Font.register({
-  family: 'Tajawal',
-  src: pdfTajawalMediumFont,
-});
 {
   /* <Image source={invoice?.barcode} style={{ height: 100 }} /> */
 }

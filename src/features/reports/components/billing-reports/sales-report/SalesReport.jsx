@@ -5,11 +5,9 @@ import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
-import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { getDateFormate, getFixedAmount, getToday } from 'src/constants/helper';
 import {
-  ExportSalesSummary,
   GetDoctorsBUApi,
   GetExcelSalesReport,
   GetReportBUApi,
@@ -23,12 +21,12 @@ import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/inv
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSelect from 'src/components/form/MuiSelect';
 import SalesRptTable, { calcTotalVatExmpt, getCompName, getPaymentMethod } from './SalesRptTable';
-import InvServiceSalesRptTableFooter from '../invoice-service-sales-report/InvServiceSalesRptTableFooter';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import { isInvoiceType } from 'src/features/billing/utils/UpdateCashInvoice';
 import moment from 'moment';
 import { fNumber } from 'src/utils/formatNumber';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import SalesReportFooter, { invSalesRptFooterCalc } from './SalesReportFooter';
 
 const SalesReport = () => {
   const dispatch = useDispatch();
@@ -149,144 +147,143 @@ const SalesReport = () => {
     }
   };
 
-  // const downloadExcel = () => {
-  //   const body = {
-  //     business_unit_id: watch('business_unit_id')?.id || '',
-  //     credit_company_id: watch('credit_company_id')?.id || '',
-  //     insurance_company_id: watch('insurance_company_id')?.id || '',
-  //     patient_id: watch('patient_id') || '',
-  //     type: watch('type'),
-  //     start_date: getDateFormate(watch('start_date')),
-  //     end_date: getDateFormate(watch('end_date')),
-  //   };
-  //   dispatch(ExportSalesSummary(body));
-  // };
+  const downloadExcel = () => {
+    const body = {
+      business_unit_id: watch('business_unit_id')?.id || '',
+      credit_company_id: watch('credit_company_id')?.id || '',
+      statff_id: watch('statff_id')?.id || '',
+      insurance_company_id: watch('insurance_company_id')?.id || '',
+      patient_id: watch('patient_id') || '',
+      type: watch('type'),
+      start_date: getDateFormate(watch('start_date')),
+      end_date: getDateFormate(watch('end_date')),
+      start_point: 0, // Adjust this according to your API
+      limit: totalRows,
+    };
 
-  const downloadExcel = async () => {
-    // set limit logic
-    // const totalRecords = totalRows;
-    // const batchSize = 500;
+    dispatch(GetExcelSalesReport(body))
+      .unwrap()
+      .then(async ({ data }) => {
+        const flattenedArray =
+          data?.data &&
+          data?.data?.length > 0 &&
+          data?.data?.reduce((result, row) => {
+            // Add speciality to the result array
 
-    // const recordsArray = [];
-    // let currentBatch = [];
+            var crdtSum = 0;
+            row?.credit_note_information?.map((i) => {
+              crdtSum += i?.cash_credit_invoice_information?.net_amount || 0;
+            });
 
-    // for (let i = 1; i <= totalRecords; i++) {
-    //   // Push the current record to the current batch
-    //   currentBatch.push(i);
+            const buInfo = (row) => JSON.parse(row?.invoice_information?.business_unit_info);
+            result.push([
+              moment(row?.create_date).format('DD-MM-YYYY'),
+              row?.appointment_id,
+              row?.patient_information?.patient_mrn || '',
+              `${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`,
+              row?.patient_information?.iqama_id_no,
+              row?.patient_information?.country_name,
+              buInfo(row)?.name || '',
+              row?.staff_information?.map((i) => i?.staff_information?.name)?.toString(),
+              isInvoiceType(row?.invoice_type),
+              getCompName(row),
+              row?.invoice_number ? row?.invoice_number : row?.performa_number,
+              fNumber(row?.gross_amount),
+              fNumber(row?.discount_amount),
+              row?.net_before_vat,
+              calcTotalVatExmpt(row)?.totalVatExmpt > 0 ? 0 : getFixedAmount(row?.tax),
+              calcTotalVatExmpt(row)?.totalVatExmpt,
+              calcTotalVatExmpt(row)?.totalNetWithVat,
+              crdtSum || 0,
+              row?.invoice_status,
+              getPaymentMethod(row)?.methodStr,
+              getPaymentMethod(row)?.refStr,
+              row?.invoice_information?.created_by,
+            ]);
 
-    //   // If the current batch size reaches 1000 or it's the last record
-    //   if (currentBatch.length === batchSize || i === totalRecords) {
-    //     // Push the current batch to the records array
-    //     recordsArray.push(currentBatch);
+            return result;
+          }, []);
 
-    //     // Reset the current batch
-    //     currentBatch = [];
-    //   }
-    // }
-    // console.log(recordsArray);
-
-    const fetchPromises = [1].map(() => {
-      const body = {
-        business_unit_id: watch('business_unit_id')?.id || '',
-        credit_company_id: watch('credit_company_id')?.id || '',
-        statff_id: watch('statff_id')?.id || '',
-        insurance_company_id: watch('insurance_company_id')?.id || '',
-        patient_id: watch('patient_id') || '',
-        type: watch('type'),
-        start_date: getDateFormate(watch('start_date')),
-        end_date: getDateFormate(watch('end_date')),
-        start_point: 0, // Adjust this according to your API
-        limit: totalRows,
-      };
-
-      return dispatch(GetExcelSalesReport(body))
-        .unwrap()
-        .then(({ data }) => data?.data);
-    });
-    try {
-      const fetchArr = await Promise.all(fetchPromises);
-      // console.log(fetchArr);
-
-      const flattenedArray = fetchArr.reduce((result, rowData) => {
-        if (Array.isArray(rowData)) {
-          result.push(...rowData);
-        }
-        return result;
-      }, []);
-
-      const newArr =
-        flattenedArray &&
-        flattenedArray?.length > 0 &&
-        flattenedArray?.reduce((result, row) => {
-          // Add speciality to the result array
-
-          var crdtSum = 0;
-          row?.credit_note_information?.map((i) => {
-            crdtSum += i?.cash_credit_invoice_information?.net_amount || 0;
-          });
-
-          const buInfo = (row) => JSON.parse(row?.invoice_information?.business_unit_info);
-          result.push([
-            moment(row?.create_date).format('DD-MM-YYYY'),
-            row?.appointment_id,
-            row?.patient_information?.patient_mrn || '',
-            `${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`,
-            row?.patient_information?.iqama_id_no,
-            row?.patient_information?.country_name,
-            buInfo(row)?.name || '',
-            row?.invoice_information?.practitioner_info,
-            isInvoiceType(row?.invoice_type),
-            getCompName(row),
-            row?.invoice_number ? row?.invoice_number : row?.performa_number,
-            fNumber(row?.gross_amount),
-            fNumber(row?.discount_amount),
-            row?.net_before_vat,
-            calcTotalVatExmpt(row)?.totalVatExmpt > 0 ? 0 : getFixedAmount(row?.tax),
-            calcTotalVatExmpt(row)?.totalVatExmpt,
-            calcTotalVatExmpt(row)?.totalNetWithVat,
-            crdtSum || 0,
-            row?.invoice_status,
-            getPaymentMethod(row)?.methodStr,
-            getPaymentMethod(row)?.refStr,
-            row?.invoice_information?.created_by,
+        const {
+          totalGrossAmt,
+          totalDiscAmt,
+          totalBeforeAmt,
+          totalVatAmt,
+          totalVatExmptAmt,
+          totalNetAmt,
+          totalCancelledAmt,
+          totalCreditNetAmt,
+          totalAmt,
+        } = invSalesRptFooterCalc(data);
+        const newObj = {
+          'Gross Amount': totalGrossAmt,
+          'Discount Amount': totalDiscAmt,
+          'Net Before VAT': totalBeforeAmt,
+          'Vat Amount': totalVatAmt,
+          'Vat Exemption Amount': totalVatExmptAmt,
+          'Net Amount': totalNetAmt,
+          'Cancelled Amount': totalCancelledAmt,
+          'Credit Net Amount': totalCreditNetAmt,
+          'Total Amount': totalAmt,
+        };
+        Object.entries(newObj).map(([key, value]) => {
+          flattenedArray?.push([
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            key,
+            value,
           ]);
+        });
 
-          return result;
-        }, []);
-
-      await handleDownloadXLSX(
-        [
+        await handleDownloadXLSX(
           [
-            'Date',
-            'Appt. ID',
-            'Patient MRN',
-            'Patient Name',
-            'Patient ID',
-            'Nationality',
-            'Branch',
-            'Practitioner',
-            'Invoice Type',
-            'Cash/Insurance/Creditor',
-            'Invoice No.',
-            'Gross Amt.',
-            'Discount Amt.',
-            'Net Before VAT',
-            'Vat',
-            'Vat Exemption',
-            'Net Amt.',
-            'Credit Note Amt.',
-            'Status',
-            'Payment Method',
-            'Payment Reference Number',
-            'Invoice Created By',
+            [
+              'Date',
+              'Appt. ID',
+              'Patient MRN',
+              'Patient Name',
+              'Patient ID',
+              'Nationality',
+              'Branch',
+              'Practitioner',
+              'Invoice Type',
+              'Cash/Insurance/Creditor',
+              'Invoice No.',
+              'Gross Amt.',
+              'Discount Amt.',
+              'Net Before VAT',
+              'Vat',
+              'Vat Exemption',
+              'Net Amt.',
+              'Credit Note Amt.',
+              'Status',
+              'Payment Method',
+              'Payment Reference Number',
+              'Invoice Created By',
+            ],
+            ...(flattenedArray || []),
           ],
-          ...(newArr || []),
-        ],
-        'SalesSummary'
-      );
-    } catch (error) {
-      console.error('Error fetching data:', error);
-    }
+          'SalesSummary'
+        );
+      });
   };
 
   const filters = (
@@ -298,7 +295,7 @@ const SalesReport = () => {
       noValidate
       onSubmit={handleSubmit((data) => handleFilters(data))}
     >
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
           name="business_unit_id"
           label={t('Branch')}
@@ -318,10 +315,10 @@ const SalesReport = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <SearchInvoicePatient fetchData={handlePatientName} />
       </Grid>
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiSelect
           name="type"
           label="Bill Type"
@@ -339,7 +336,7 @@ const SalesReport = () => {
           ))}
         </MuiSelect>
       </Grid>
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
           name="statff_id"
           label={t('Practitioner')}
@@ -360,7 +357,7 @@ const SalesReport = () => {
         />
       </Grid>
       {(watch('type') === 'Insurance' || watch('type') === '') && (
-        <Grid item xs={12} md={3}>
+        <Grid item xs={12} sm={6} md={3} xl={2}>
           <MuiAutoComplete
             name="insurance_company_id"
             label={t('Insurance Company')}
@@ -377,7 +374,7 @@ const SalesReport = () => {
         </Grid>
       )}
       {(watch('type') === 'Credit' || watch('type') === '') && (
-        <Grid item xs={12} md={3}>
+        <Grid item xs={12} sm={6} md={3} xl={2}>
           <MuiAutoComplete
             name="credit_company_id"
             label={t('Credit Company')}
@@ -393,14 +390,14 @@ const SalesReport = () => {
           />
         </Grid>
       )}
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
           label={t('Start Date')}
           selected={watch('start_date')}
           onChange={(newValue) => setValue('start_date', newValue)}
         />
       </Grid>
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
           label={t('End Date')}
           selected={watch('end_date')}
@@ -441,7 +438,7 @@ const SalesReport = () => {
           handlePerRowsChange={handlePerRowsChange}
           handlePageChange={handlePageChange}
         />
-        <InvServiceSalesRptTableFooter calcInfo={salesReportList} />
+        <SalesReportFooter calcInfo={salesReportList} />
       </Box>
     </>
   );

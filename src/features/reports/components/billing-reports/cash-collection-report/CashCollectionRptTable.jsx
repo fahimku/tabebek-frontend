@@ -111,7 +111,7 @@ const CashCollectionRptTable = ({ tableData, loading, totalRows, handlePerRowsCh
       omit: false,
       selector: (row) => {
         var vatAmt = 0;
-        if (row?.country_id !== 191) {
+        if (row?.patient_information?.country_id !== 191) {
           vatAmt = (row?.amount / 100) * 15;
         }
         return (row?.amount - vatAmt).toFixed(2) || '-';
@@ -122,7 +122,7 @@ const CashCollectionRptTable = ({ tableData, loading, totalRows, handlePerRowsCh
       sortable: false,
       omit: false,
       selector: (row) => {
-        return row?.country_id !== 191 ? ((row?.amount / 100) * 15).toFixed(2) || '-' : 0;
+        return row?.patient_information?.country_id !== 191 ? ((row?.amount / 100) * 15).toFixed(2) || '-' : 0;
       },
     },
     {
