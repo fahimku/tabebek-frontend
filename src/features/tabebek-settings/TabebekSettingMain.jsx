@@ -71,6 +71,17 @@ const mainJsonArr = [
       },
     ],
   },
+  {
+    id: 3,
+    image: stathoscop,
+    title: 'Patient Settings',
+    menuList: [
+      {
+        name: 'Notifications',
+        to: '/tabebek-settings/patient-settings',
+      },
+    ],
+  },
   // {
   //   id: 3,
   //   image: stathoscop,
