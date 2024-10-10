@@ -136,6 +136,7 @@ const ServicesDashboard = () => {
                     val.hasPermission ? (
                       <Link to={val?.redirect} style={{ textDecoration: 'none' }}>
                         <Box
+                          color={'primary'}
                           sx={{
                             display: 'flex',
                             justifyContent: 'flex-start',

@@ -370,7 +370,7 @@ import PtViewSimplePayment from 'src/patient-portal/features/payments/pt-simple-
 import Chat from 'src/pages/chat';
 import ChatOutlet from 'src/outlet/ChatOutlet';
 import PatientServiceOrderMain from 'src/patient-portal/features/service-order';
-
+import PatientSettingsMain from 'src/features/tabebek-settings/patient-settings';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -1074,7 +1074,8 @@ const MainRoutes = () => {
           <Route path="tabebek-settings" element={<TabebekSettingsOutlet />}>
             <Route path="/tabebek-settings/appointments" element={<AppointmentSettingsMain />} />
             <Route path="/tabebek-settings/notifications" element={<PortalNotificationSettings />} />
-            <Route path="/tabebek-settings/appointments-settings" element={<AppointmentGenSettingsMain />} />
+            <Route path="appointments-settings" element={<AppointmentGenSettingsMain />} />
+            <Route path="patient-settings" element={<PatientSettingsMain />} />
           </Route>
 
           {/* laboratory module routes starts over here */}
