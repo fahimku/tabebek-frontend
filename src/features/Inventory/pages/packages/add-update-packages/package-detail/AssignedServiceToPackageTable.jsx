@@ -606,7 +606,7 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
                 <TableCell>
                   {row?.service_type !== "Laboratory" ? null :
                   <IconButton onClick={() => handleRowExpand(index)}>
-                    {expandedRow !== index ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
+                    {expandedRow === index ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
                   </IconButton>
                   }
                 </TableCell>

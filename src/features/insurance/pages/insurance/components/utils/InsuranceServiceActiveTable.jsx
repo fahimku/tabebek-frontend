@@ -558,7 +558,7 @@ const InsuranceServiceActiveTable = () => {
     );
   };
 
-  console.log(insuranceActiveServicesList,"insuranceActiveServicesList");
+  // console.log(insuranceActiveServicesList,"insuranceActiveServicesList");
   
   return (
     <>
