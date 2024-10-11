@@ -121,6 +121,7 @@ export default function PatientLogin() {
         .then(({ data }) => {
           if (data.success) {
             resetForm();
+            dispatch(handleOtpMatched());
             navigate('/patient-portal/app');
           }
         });
