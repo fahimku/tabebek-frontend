@@ -5,24 +5,16 @@ import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
 import CopyRight from './components/CopyRight';
 import { orgLogo } from '../../constants/icons';
-import {
-  FormRightImage,
-  FormWrapper,
-  // LinkWrapper,
-  MainLogo,
-  RememberWrapper,
-} from './styles';
+import { FormRightImage, FormWrapper, MainLogo, RememberWrapper } from './styles';
 import MuiTextField from '../../components/form/MuiTextField';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
 import { IconButton } from '@mui/material';
 import { useForm } from 'react-hook-form';
-// import MuiCheckBox from "../../components/form/MuiCheckBox";
 import { Link, useNavigate } from 'react-router-dom';
 import MuiButton from '../../components/form/MuiButton';
 import { useTranslation } from 'react-i18next';
 import { RoleHasPermission, UserSignIn } from './config/AuthApi';
 import { useDispatch } from 'react-redux';
-import useAuth from '../../hooks/useAuth';
 import SideImage from '../../assets/images/tabebek-logo.png';
 import BhcfmsImage from '../../assets/images/bhcfms-logo.png';
 import BellaImage from '../../assets/images/bella-logo.png';
@@ -32,8 +24,8 @@ import SowtImage from '../../assets/images/sowt-logo.png';
 import EarthyImage from '../../assets/images/earthy-logo.png';
 import { handleSelectedBU } from '../business-unit/Users/config/UsersSlice';
 import { GetLogedinBusinessUnits } from '../header/config/HeaderApi';
-// import { getMessaging, getToken } from 'firebase/messaging';
-// import { toast } from 'react-toastify';
+import { toast } from 'react-toastify';
+import { useSelector } from 'react-redux';
 
 const getSideImage = () => {
   const location = window.location.origin;
@@ -61,19 +53,21 @@ const SignIn = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const { handleSubmit, control, reset, setValue } = useForm();
+  const { deviceKey } = useSelector((state) => state.AuthSlice);
+
   let accessToken = [];
   let permissions = [];
 
-  const { handleSubmit, control, reset, setValue } = useForm();
   const [showPassword, setShowPassword] = useState(true);
 
   const handleLogin = (data) => {
-    // const messaging = getMessaging();
+    data.login_type = 'web' || '';
+    data.device_key = deviceKey || '';
     dispatch(UserSignIn(data))
       .unwrap()
       .then(({ data }) => {
         accessToken = data?.data?.accessToken;
-        // console.log(data);
         if (data?.success) {
           navigate('/dashboard');
           dispatch(GetLogedinBusinessUnits(data?.data?.id))
@@ -95,46 +89,6 @@ const SignIn = () => {
             });
         }
       });
-
-    // getToken(messaging, {
-    //   vapidKey: 'BDlf79blQX5ZVkQDQQFLmA02RPGuTMMWo-BV0X9O3MINW8aPa-SnzYhCEnCCilPjtzwAUl7V5V9BgO4zP1YoWwU',
-    // })
-    //   .then((currentToken) => {
-    //     if (currentToken) {
-    //       data.login_type = 'web';
-    //       data.device_key = currentToken;
-    //       dispatch(UserSignIn(data))
-    //         .unwrap()
-    //         .then(({ data }) => {
-    //           accessToken = data?.data?.accessToken;
-    //           if (data?.success) {
-    //             navigate('/dashboard');
-    //             dispatch(GetLogedinBusinessUnits(data?.data?.id))
-    //               .unwrap()
-    //               .then(({ data: { data } }) => {
-    //                 dispatch(
-    //                   handleSelectedBU({
-    //                     check: 'search',
-    //                     value: data[0]?.name,
-    //                   })
-    //                 );
-    //                 dispatch(RoleHasPermission())
-    //                   .unwrap()
-    //                   .then(({ data: { data } }) => {
-    //                     permissions = data;
-    //                     setAuth({ permissions, accessToken });
-    //                     reset();
-    //                   });
-    //               });
-    //           }
-    //         });
-    //     } else {
-    //       toast.warn('No registration token available. Request permission to generate one.');
-    //     }
-    //   })
-    //   .catch((err) => {
-    //     toast.error('An error occurred while retrieving token. ', err);
-    //   });
   };
 
   return (

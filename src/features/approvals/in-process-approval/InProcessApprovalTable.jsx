@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import {
@@ -8,17 +8,40 @@ import {
 import InProcessApprovalTableAction from './InProcessApprovalTableAction';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import moment from 'moment';
+import { useDispatch } from 'react-redux';
+import InprocessModal from '../utils/inprocess-modal';
+import { Box } from '@mui/material';
+import { ViewInprocessApr } from '../config/ApprovalApi';
 
 const InProcessApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+  const dispatch = useDispatch();
   const pName = (row) => {
     var pName = `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`;
     return pName;
   };
+
+  const [selected, setSelected] = useState(null);
+  const [show, setShow] = useState(false);
+
+  const handleEdit = (row) => {
+    dispatch(ViewInprocessApr(row?.id)).then(() => {
+      setSelected(row);
+      setShow(true);
+    });
+  };
+
   const tableColums = [
     {
       name: 'Date',
       sortable: false,
       omit: false,
+      cell: (row) => {
+        return (
+          <Box className="styledLink" onClick={() => handleEdit(row)}>
+            {row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : ''}
+          </Box>
+        );
+      },
       selector: (row) => (row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : ''),
     },
     {
@@ -81,6 +104,7 @@ const InProcessApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCh
         pointerOnHover
         customStyles={customStyles}
       />
+      {show && <InprocessModal open={show} close={() => setShow(false)} selectedId={selected?.id} />}
     </>
   );
 };

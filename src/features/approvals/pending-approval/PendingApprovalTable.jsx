@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import {
@@ -8,11 +8,25 @@ import {
 import PendingApprovalTableAction from './PendingApprovalTableAction';
 import moment from 'moment';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { ViewPendingApr } from '../config/ApprovalApi';
+import PendingModal from '../utils/PendingModal';
+import { Box } from '@mui/material';
+import { useDispatch } from 'react-redux';
 
 const PendingApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+  const dispatch = useDispatch();
   const pName = (row) => {
     var pName = `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`;
     return pName;
+  };
+
+  const [selected, setSelected] = useState(null);
+  const [show, setShow] = useState(false);
+
+  const handleEdit = (row) => {
+    dispatch(ViewPendingApr(row?.id));
+    setSelected(row);
+    setShow(true);
   };
 
   const tableColums = [
@@ -20,6 +34,13 @@ const PendingApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChan
       name: 'Date',
       sortable: false,
       omit: false,
+      cell: (row) => {
+        return (
+          <Box className="styledLink" onClick={() => handleEdit(row)}>
+            {row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : ''}
+          </Box>
+        );
+      },
       selector: (row) => (row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : ''),
     },
     {
@@ -76,6 +97,7 @@ const PendingApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChan
         pointerOnHover
         customStyles={customStyles}
       />
+      {show && <PendingModal open={show} close={() => setShow(false)} id={selected?.id} />}
     </>
   );
 };

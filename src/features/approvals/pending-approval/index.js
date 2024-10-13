@@ -7,7 +7,6 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { debounceFunc } from 'src/constants/helper';
 import { useCallback } from 'react';
 import { invoiceWrapper } from 'src/features/billing/components/Invoices';
-import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import { GetApprovalDoctors, GetAprlInsurances, GetPendingApr } from '../config/ApprovalApi';
 import PendingApprovalTable from './PendingApprovalTable';
 import moment from 'moment';
@@ -47,8 +46,8 @@ const PendingApproval = () => {
 
   const fetchList = () => {
     setLoading(true);
-    var sDate = moment(pendingAprlFilter?.start_date).format('DD-MM-YYYY');
-    var eDate = moment(pendingAprlFilter?.end_date).format('DD-MM-YYYY');
+    var sDate = pendingAprlFilter?.start_date ? moment(pendingAprlFilter?.start_date).format('DD-MM-YYYY') : null;
+    var eDate = pendingAprlFilter?.end_date ? moment(pendingAprlFilter?.end_date).format('DD-MM-YYYY') : null;
     body.business_unit_id = logedInBUObj?.id || '';
     body.start_date = sDate;
     body.end_date = eDate;

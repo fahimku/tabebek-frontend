@@ -48,7 +48,6 @@ export const getSidebarConfig = (roleHasPermissionList) => {
     forms_module,
     clinical_module,
   } = roleHasPermissionList;
-  console.log({ roleHasPermissionList });
 
   const list = [
     // GENERAL

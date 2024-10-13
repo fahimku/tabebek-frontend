@@ -30,7 +30,8 @@ const InprocessModal = ({ open, close, selectedId }) => {
   const pName = `${pMrn} ${fName} ${mName} ${lName}`;
   const pDOB = pInfo?.date_of_birth ? moment(pInfo?.date_of_birth).format('DD-MM-YYYY') : '';
   const policyExpDate = pInsInfo?.expiry_date ? moment(pInsInfo?.expiry_date).format('DD-MM-YYYY') : '';
-  const chiefInfo = singleinProgressApr?.chief_complaints?.length > 0 ? singleinProgressApr?.chief_complaints[0] : '';
+  const chiefInfo =
+    singleinProgressApr?.chief_complaints?.length > 0 ? singleinProgressApr?.chief_complaints[0]?.chief_complaint : '';
   const diagnosisInfo = singleinProgressApr?.diagnosis;
 
   const serviceList = singleinProgressApr?.services;
@@ -284,7 +285,7 @@ const InprocessModal = ({ open, close, selectedId }) => {
                 mb: i === diagnosisInfo?.length ? '0' : '.2rem',
               }}
             >
-              <Typography>{`${item?.icd_code || ''} ${item?.icd_description || ''}  |  ${item?.status?.value || ''} `}</Typography>
+              <Typography>{`${item?.icd_code || ''} ${item?.icd_description || ''}  |  ${item?.type || ''} `}</Typography>
             </Box>
           ))}
         </Grid>
