@@ -49,8 +49,8 @@ const ReviewedApproval = () => {
 
   const fetchList = () => {
     setLoading(true);
-    var sDate = moment(reviewedAprlFilter?.start_date).format('DD-MM-YYYY');
-    var eDate = moment(reviewedAprlFilter?.end_date).format('DD-MM-YYYY');
+    var sDate = reviewedAprlFilter?.start_date ? moment(reviewedAprlFilter?.start_date).format('DD-MM-YYYY') : null;
+    var eDate = reviewedAprlFilter?.end_date ? moment(reviewedAprlFilter?.end_date).format('DD-MM-YYYY') : null;
     body.business_unit_id = logedInBUObj?.id || '';
     body.start_date = sDate;
     body.end_date = eDate;

@@ -83,7 +83,7 @@ export const ReviewedModalTable = ({ tableData }) => {
         );
       }
     },
-    [reviewedSelectedArr]
+    [reviewedSelectedArr] 
   );
 
   const isSelectedRows = React.useCallback((row) => row?.id, []);

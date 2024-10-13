@@ -8,6 +8,7 @@ const AuthSlice = createSlice({
     userData: [],
     roleHasPermissionList: [],
     fireBaseData: null,
+    deviceKey: null,
   },
   reducers: {
     SignOut: (state, action) => {
@@ -21,6 +22,9 @@ const AuthSlice = createSlice({
     handleFireBaseData: (state, { payload }) => {
       console.log(payload?.notification);
       state.fireBaseData = payload?.notification;
+    },
+    handleFireBaseDeviceKey: (state, { payload }) => {
+      state.deviceKey = payload;
     },
   },
   extraReducers: {
@@ -73,6 +77,6 @@ const AuthSlice = createSlice({
   },
 });
 
-export const { SignOut, handleFireBaseData } = AuthSlice.actions;
+export const { SignOut, handleFireBaseData, handleFireBaseDeviceKey } = AuthSlice.actions;
 
 export default AuthSlice.reducer;

@@ -27,14 +27,15 @@ const PendingModal = ({ open, close, id }) => {
   const pDOB = pInfo?.date_of_birth ? moment(pInfo?.date_of_birth).format('DD-MM-YYYY') : '';
 
   const policyExpDate = pInsInfo?.expiry_date ? moment(pInsInfo?.expiry_date).format('DD-MM-YYYY') : '';
-  const chiefInfo = singlePendingApr?.chief_complaints?.length > 0 ? singlePendingApr?.chief_complaints[0] : '';
+  const chiefInfo =
+    singlePendingApr?.chief_complaints?.length > 0 ? singlePendingApr?.chief_complaints[0]?.chief_complaint : '';
   const diagnosisInfo = singlePendingApr?.diagnosis;
   const serviceList = singlePendingApr?.services;
   // const medicineList = [];
   const expiryDate = pInsInfo?.expiry_date;
   const currentDate = moment();
-  const isDateExpired = moment(expiryDate).isAfter(currentDate);
-  const isInsExpired = pInsInfo?.insurance_id !== singlePendingApr?.insurance_information;
+  const isDateExpired = moment(expiryDate).isBefore(currentDate);
+  const isInsExpired = pInsInfo?.insurance_id === singlePendingApr?.insurance_information;
 
   const handleSubmitPending = () => {
     var arr = [];
@@ -127,6 +128,13 @@ const PendingModal = ({ open, close, id }) => {
       sortable: false,
       omit: false,
       selector: (row) => row?.net_amount || 0,
+    },
+    {
+      name: 'Diagnosis',
+      sortable: false,
+      omit: false,
+      cell: (row) => <CustomTableCell value={row?.diagnosis?.map((i) => i?.icd_description || '').toString() || ''} />,
+      selector: (row) => row?.diagnosis?.map((i) => i?.icd_description || '').toString() || '',
     },
   ];
 
@@ -290,7 +298,7 @@ const PendingModal = ({ open, close, id }) => {
                 mb: i === diagnosisInfo?.length ? '0' : '.2rem',
               }}
             >
-              <Typography>{`${item?.icd_code || ''} ${item?.icd_description || ''}  |  ${item?.status?.value || ''} `}</Typography>
+              <Typography>{`${item?.icd_code || ''} ${item?.icd_description || ''}  |  ${item?.type || ''} `}</Typography>
             </Box>
           ))}
         </Grid>

@@ -225,6 +225,12 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
       cash_customer_id: '',
       ins_credit_customer_id: selectedPatientInsurance?.customer_id,
       diagnosis: mDiagArr,
+      chief_complaints: [
+        {
+          chief_complaint: watch('cheifComplaint'),
+          type: '',
+        },
+      ],
       so_information: {
         net_before_vat: insSOFooterObj?.net_before_vat,
         tax: insSOFooterObj?.tax,

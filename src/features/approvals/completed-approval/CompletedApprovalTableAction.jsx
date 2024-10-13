@@ -7,15 +7,19 @@ import { GetCompletedApprovalUcaf, GetUcafData, ViewCompletedApr } from '../conf
 import CompletedModal from '../utils/CompletedModal';
 import { useDispatch } from 'react-redux';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import PrintComponent from 'src/components/ui/PrintComponent';
+import UCAFPDF from '../utils/UCAFPDF';
 
 const CompletedApprovalTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
   const { complete_approval } = roleHasPermissionList;
 
   const [show, setShow] = useState(false);
   const [show1, setShow1] = useState(false);
   const [showDropDown, setShowDropDown] = useState(null);
+  const [printableObj, setPrintableObj] = useState(null);
 
   const handleEdit = () => {
     dispatch(ViewCompletedApr(selectedItem?.id));
@@ -30,9 +34,14 @@ const CompletedApprovalTableAction = ({ selectedItem }) => {
 
   const handleViewForm = () => {
     setShowDropDown(null);
-    dispatch(GetCompletedApprovalUcaf(selectedItem?.id)).then(() => {
-      setShow1(true);
-    });
+    dispatch(ViewCompletedApr(selectedItem?.id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setPrintableObj(data?.data);
+          setShow1(true);
+        }
+      });
   };
   const handlePreAuth = () => {
     window.open(`${selectedItem?.preauth}`, '_blank');
@@ -57,18 +66,28 @@ const CompletedApprovalTableAction = ({ selectedItem }) => {
 
   return (
     <>
+      {show1 && (
+        <PrintComponent
+          text={''}
+          onPrintOpen={() => {
+            setShow1(false);
+            setPrintableObj(null);
+          }}
+          child={<UCAFPDF printObj={printableObj} printedName={userData?.name} />}
+        />
+      )}
       <IconButton onClick={(event) => handleOpen(event)}>
         <MoreVertIcon />
       </IconButton>
 
       <DropDown ddlist={[]} control={showDropDown} setcontrol={setShowDropDown}>
         {/* {complete_approval?.edit && <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>} */}
-        <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>
-        {/* <MenuItem onClick={() => handleClinical()}>Clinical</MenuItem>
+        {/* <MenuItem onClick={() => handleEdit()}>Edit</MenuItem> */}
+        {/* <MenuItem onClick={() => handleClinical()}>Clinical</MenuItem> */}
         <MenuItem onClick={() => handleViewForm()}>View Form</MenuItem>
         <MenuItem disabled={selectedItem?.preauth !== null ? false : true} onClick={() => handlePreAuth()}>
           PreAuth
-        </MenuItem> */}
+        </MenuItem>
         {/* <MenuItem disabled={selectedItem?.invoice_information?.id ? false : true}>
           <InvoiceToolbar handleOpen={() => handleOpenPreview(selectedItem?.invoice_information?.id)}>
             <PerformaPrint invoice={printAbleInvoice} />
@@ -78,7 +97,7 @@ const CompletedApprovalTableAction = ({ selectedItem }) => {
       </DropDown>
 
       {show && <CompletedModal open={show} close={() => setShow(false)} singleCompletedId={selectedItem?.id} />}
-      {show1 && <UcafModal open={show1} close={() => setShow1(false)} />}
+      {/* {show1 && <UcafModal open={show1} close={() => setShow1(false)} />} */}
     </>
   );
 };

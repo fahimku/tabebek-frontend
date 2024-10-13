@@ -48,8 +48,8 @@ const InProcessApproval = () => {
 
   const fetchList = () => {
     setLoading(true);
-    var sDate = moment(inProgressAprlFilter?.start_date).format('DD-MM-YYYY');
-    var eDate = moment(inProgressAprlFilter?.end_date).format('DD-MM-YYYY');
+    var sDate = inProgressAprlFilter?.start_date ? moment(inProgressAprlFilter?.start_date).format('DD-MM-YYYY') : null;
+    var eDate = inProgressAprlFilter?.end_date ? moment(inProgressAprlFilter?.end_date).format('DD-MM-YYYY') : null;
     body.business_unit_id = logedInBUObj?.id || '';
     body.start_date = sDate;
     body.end_date = eDate;

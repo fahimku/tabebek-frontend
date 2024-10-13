@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, redirect, useNavigate } from 'react-router-dom';
 import { profilebg } from '../../../constants/images';
-import { SignOut } from '../../authentication/config/AuthSlice';
+import { handleFireBaseDeviceKey, SignOut } from '../../authentication/config/AuthSlice';
 import ModeEditIcon from '@mui/icons-material/ModeEdit';
 import ExitToAppIcon from '@mui/icons-material/ExitToApp';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
@@ -82,6 +82,7 @@ const ProfileDropDown = ({ control, setcontrol }) => {
         window.location.reload();
         navigate('/auth/sign-in');
         dispatch(SignOut());
+        dispatch(handleFireBaseDeviceKey(''));
       });
   };
 
