@@ -229,7 +229,7 @@ const SelectedActivePackagesTable = () => {
     } else {
       setValue('discountField', newValue);
     }
-  };
+  };  
 
   return (
     <>

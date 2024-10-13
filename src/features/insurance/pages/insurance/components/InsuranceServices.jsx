@@ -64,6 +64,18 @@ const InsuranceServices = () => {
               service_duration: value?.service_duration,
               approval_status: value?.approval_status,
               status: value?.status,
+              lab_investigation: value?.lab_investigation?.length 
+              ? value?.lab_investigation?.map((investigation) => ({
+                  id: investigation.id,
+                  lab_test_id: investigation.lab_test_id,
+                  investigation_id: investigation.investigation_id,
+                  price: investigation.price,
+                  discount_type: investigation.discount_type,
+                  discount: investigation.discount,
+                  discount_amount: investigation.discount_amount,
+                  net_amount: investigation.net_amount
+                }))
+              : undefined
             };
           }),
         })
