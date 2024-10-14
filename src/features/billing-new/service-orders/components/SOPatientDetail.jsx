@@ -13,7 +13,7 @@ import PatientFileCheckModal from 'src/features/schedules/pages/appointments/com
 import { fPatientName } from 'src/utils/formatPatientName';
 import { useLocation, useParams } from 'react-router-dom';
 import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
-import { handleInsSOSelectedItems } from '../insurance-service-order/config/ServiceOrderInsuranceSlice';
+import { handleInsSOItemsWithDocs } from '../insurance-service-order/config/ServiceOrderInsuranceSlice';
 import { handleCreditSOSelectedItems } from '../credit-service-order/config/CreditServiceOrderSlice';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import {
@@ -125,8 +125,8 @@ const SOPatientDetail = ({ setValue }) => {
     );
     // insurance
     dispatch(
-      handleInsSOSelectedItems({
-        check: 'empty',
+      handleInsSOItemsWithDocs({
+        check: 'EMPTY',
       })
     );
     // credit
@@ -171,8 +171,8 @@ const SOPatientDetail = ({ setValue }) => {
       })
     );
     dispatch(
-      handleInsSOSelectedItems({
-        check: 'empty',
+      handleInsSOItemsWithDocs({
+        check: 'EMPTY',
       })
     );
   };
@@ -204,11 +204,11 @@ const SOPatientDetail = ({ setValue }) => {
       })
     );
     // insurance
-    // dispatch(
-    //   handleInsSOSelectedItems({
-    //     check: 'empty',
-    //   })
-    // );
+    dispatch(
+      handleInsSOItemsWithDocs({
+        check: 'EMPTY',
+      })
+    );
     // credit
     // dispatch(
     //   handleCreditSOSelectedItems({
@@ -245,11 +245,11 @@ const SOPatientDetail = ({ setValue }) => {
       })
     );
     // insurance
-    // dispatch(
-    //   handleInsSOSelectedItems({
-    //     check: 'empty',
-    //   })
-    // );
+    dispatch(
+      handleInsSOItemsWithDocs({
+        check: 'EMPTY',
+      })
+    );
     // credit
     // dispatch(
     //   handleCreditSOSelectedItems({

@@ -18,9 +18,7 @@ const InsuranceSOHeaderAction = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { state } = useLocation();
-  const { insSOObj, footerTotalObj, selectedItemsList, printObjectServiceOrderView } = useSelector(
-    (state) => state.ServiceOrderSlice
-  );
+  const { insSOObj } = useSelector((state) => state.ServiceOrderInsuranceSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const {
     billing_service_order,
@@ -75,7 +73,7 @@ const InsuranceSOHeaderAction = () => {
     if (isStatus === 'Draft') {
       const obj = {
         ...insSOObj,
-        bill_services: selectedItemsList,
+        bill_services: [],
       };
       setPrintableObj(obj);
     } else {
@@ -92,7 +90,7 @@ const InsuranceSOHeaderAction = () => {
   const isPaymentCreate =
     service_order_payment?.add &&
     isStatus === 'To Deliver and Bill' &&
-    singleCreditSOObj?.cash_so_information?.pending_amount > 0;
+    insSOObj?.cash_so_information?.pending_amount > 0;
 
   const isInvCreate = (isStatus === 'To Deliver and Bill' || isStatus === 'To Bill') && service_order_invoice?.add;
 
@@ -101,7 +99,12 @@ const InsuranceSOHeaderAction = () => {
   const isApprovePrint =
     isStatus !== 'Amend' && approve_service_order_print?.view && isStatus !== 'Draft' && !state?.isAmendSO;
 
-  const isHoldClose = isStatus !== 'Cancelled' && isStatus !== 'Draft' && isStatus !== 'Amend' && !state?.isAmendSO;
+  const isHoldClose =
+    isStatus !== 'Returned' &&
+    isStatus !== 'Cancelled' &&
+    isStatus !== 'Draft' &&
+    isStatus !== 'Amend' &&
+    !state?.isAmendSO;
 
   const isCancelSO =
     (isStatus === 'To Bill' ||

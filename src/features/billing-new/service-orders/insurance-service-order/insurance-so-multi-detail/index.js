@@ -31,8 +31,6 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
   var isSaveDisable =
     !soPatient?.patient_id?.id || !insDocsWithItems[0]?.staff_id || !insDocsWithItems[0]?.srAndPkgList?.length > 0;
 
-  console.log({ insDocsWithItems });
-
   const handleSelectedItems = (selectedItem) => {
     var billArr = [];
     var mDia = [...provisionalDiagnosisArr];

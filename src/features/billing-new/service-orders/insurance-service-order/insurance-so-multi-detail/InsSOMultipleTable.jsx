@@ -253,18 +253,21 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
 
 const DiagonsisDropdown = ({ row, index, itemIndex }) => {
   const dispatch = useDispatch();
+  const { state } = useLocation();
+  const viewOnly = state?.isView;
   const { provisionalDiagnosisArr } = useSelector((state) => state.ServiceOrderInsuranceSlice);
   const handleSelected = (value) => {
     var newArr = value?.map((i) => provisionalDiagnosisArr?.find((j) => j?.code_description === i));
     dispatch(handleInsSOItemsWithDocs({ index, itemIndex, value: newArr, check: 'provisionalDiagnosis' }));
+    dispatch(handleServiceOrderStatus(true));
   };
   return (
     <MultiSelectDropDown
       label={''}
-      disabled={!provisionalDiagnosisArr?.length}
+      disabled={!provisionalDiagnosisArr?.length || viewOnly}
       options={
         provisionalDiagnosisArr && provisionalDiagnosisArr?.length > 0
-          ? provisionalDiagnosisArr?.map(({ code_description }) => code_description)
+          ? provisionalDiagnosisArr?.map((i) => i?.code_description || '')
           : []
       }
       selected={row?.diagnosis?.map((i) => i?.code_description || '') || []}
