@@ -155,7 +155,7 @@ const InvoiceNotificationMain = () => {
       <Grid container spacing={2}>
         <Grid item xs={12}>
           <TitleWrapper>
-            <HeadTitle>{t('service_order_notifications')}</HeadTitle>
+            <HeadTitle>{t('invoice_notifications')}</HeadTitle>
             <Wrapper>
               <MuiSubmitBtn
                 text="new"
