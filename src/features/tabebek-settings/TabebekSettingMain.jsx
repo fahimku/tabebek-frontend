@@ -74,7 +74,7 @@ const mainJsonArr = [
   {
     id: 3,
     image: stathoscop,
-    title: 'Patient Settings',
+    title: t('patient_settings'),
     menuList: [
       {
         name: 'Notifications',

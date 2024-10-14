@@ -36,10 +36,11 @@ const sidebarConfig = [
         title: 'Dashboard',
         path: PATH_DASHBOARD.root,
         icon: ICONS.dashboard,
+        role: true,
       },
-      { title: 'Appointments', path: PATH_DASHBOARD.appointments, icon: ICONS.booking },
-      { title: 'Invoices', path: PATH_DASHBOARD.invoices, icon: ICONS.booking },
-      { title: 'Payments', path: PATH_DASHBOARD.payments, icon: ICONS.booking },
+      { title: 'Appointments', path: PATH_DASHBOARD.appointments, icon: ICONS.booking, role: true },
+      { title: 'Invoices', path: PATH_DASHBOARD.invoices, icon: ICONS.booking, role: true },
+      { title: 'Payments', path: PATH_DASHBOARD.payments, icon: ICONS.booking, role: true },
       {
         title: 'Packages',
         path: '#',
@@ -49,7 +50,9 @@ const sidebarConfig = [
             coming soon
           </Label>
         ),
+        role: true,
       },
+
       { title: 'Service Order', path: PATH_DASHBOARD.serviceOrder, icon: ICONS.ecommerce },
 
       {
@@ -61,6 +64,7 @@ const sidebarConfig = [
             coming soon
           </Label>
         ),
+        role: true,
       },
       {
         title: 'Lab',
@@ -71,6 +75,7 @@ const sidebarConfig = [
             coming soon
           </Label>
         ),
+        role: true,
       },
       {
         title: 'Radiology',
@@ -81,6 +86,7 @@ const sidebarConfig = [
             coming soon
           </Label>
         ),
+        role: true,
       },
       {
         title: 'Documents',
@@ -91,6 +97,7 @@ const sidebarConfig = [
             coming soon
           </Label>
         ),
+        role: true,
       },
       {
         title: 'Products',
@@ -101,6 +108,7 @@ const sidebarConfig = [
             coming soon
           </Label>
         ),
+        role: true,
       },
       {
         title: 'Dependents',
@@ -111,6 +119,7 @@ const sidebarConfig = [
             coming soon
           </Label>
         ),
+        role: true,
       },
       {
         title: 'Reports',
@@ -121,6 +130,7 @@ const sidebarConfig = [
             coming soon
           </Label>
         ),
+        role: true,
       },
       {
         title: 'Chat',
@@ -131,6 +141,7 @@ const sidebarConfig = [
             coming soon
           </Label>
         ),
+        role: true,
       },
       {
         title: 'Settings',
@@ -141,6 +152,7 @@ const sidebarConfig = [
             coming soon
           </Label>
         ),
+        role: true,
       },
     ],
   },

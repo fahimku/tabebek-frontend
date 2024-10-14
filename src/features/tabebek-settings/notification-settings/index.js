@@ -6,6 +6,8 @@ import GoBack from 'src/components/ui/GoBack';
 import ResponsiveLayout from 'src/components/ui/SubModuleLayout/ResponsiveLayout';
 import SubModuleResMenu from 'src/components/ui/SubModuleLayout/SubModuleResMenu';
 import AppointmentNotificationMain from './appointment-notifications';
+import ServiceOrderNotificationMain from './service-order-notifications';
+import InvoiceNotificationMain from './incoice-notifications';
 
 const PortalNotificationSettings = () => {
   const MQ900 = useMediaQuery('(max-width:900px)');
@@ -22,14 +24,14 @@ const PortalNotificationSettings = () => {
     },
     {
       label: 'Service Orders',
-      content: <>Service Orders</>,
+      content: <ServiceOrderNotificationMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
     },
     {
       label: 'Invoices',
-      content: <>Invoices</>,
+      content: <InvoiceNotificationMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
