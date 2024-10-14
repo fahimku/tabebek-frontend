@@ -5,12 +5,7 @@ import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { AccordionStyle, HeadTitle } from 'src/services/shared/sharedStyle';
 import MuiTextField from 'src/components/form/MuiTextField';
-import {
-  handleFetchObj,
-  handleServiceOrderStatus,
-  handleSOPatient,
-  handleUnallocateAmount,
-} from '../../config/ServiceOrderSlice';
+import { handleServiceOrderStatus, handleSOPatient } from '../../config/ServiceOrderSlice';
 import { useDispatch } from 'react-redux';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { t } from 'i18next';
@@ -18,9 +13,7 @@ import { useSelector } from 'react-redux';
 import { GetInsServiceOrder, InsSoView } from '../config/ServiceOrderInsuranceApi';
 import {
   handleInsSOItemsWithDocs,
-  handleInsSOSelectedItems,
   handleInsuranceProvisionalDiagnosis,
-  handleSOStaffList,
   setInsSOLoading,
 } from '../config/ServiceOrderInsuranceSlice';
 import { GetSOStaff, SOStaffSp } from '../../config/ServiceOrderApi';
@@ -42,8 +35,7 @@ const InsuranceSODetails = () => {
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
-  const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
-  const { insSelectedItems, insSOFooterObj, insSOObj } = useSelector((state) => state.ServiceOrderInsuranceSlice);
+  const { insSOObj } = useSelector((state) => state.ServiceOrderInsuranceSlice);
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { approve_service_order } = roleHasPermissionList;
@@ -212,11 +204,11 @@ const InsuranceSODetails = () => {
           var ctime = newObj?.create_date?.split(' ')[1];
           setValue('create_date', new Date(cdate) || new Date());
           setValue('create_time', ctime || currentTime());
-          setValue('customer_id', newObj?.cusotmers?.cash_customer_information);
           setValue('customer_purchase_order', '');
           setValue('order_type', '');
           setValue('warehouses_id', '');
-          dispatch(handleInsSOItemsWithDocs({ check: 'provisionalDiagnosisRemoveItem', value: newObj?.diagnosis }));
+          dispatch(SinglePatientInsurance(newObj?.patient_id));
+          dispatch(handleInsuranceProvisionalDiagnosis({ check: 'list', value: newObj?.diagnosis }));
           setValue('cheifComplaint', newObj?.chief_complaints[0]?.chief_complaint || '');
           dispatch(
             handleSOPatient({
