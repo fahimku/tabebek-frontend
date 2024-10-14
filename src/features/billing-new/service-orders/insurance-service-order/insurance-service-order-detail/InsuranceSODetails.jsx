@@ -16,7 +16,13 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { t } from 'i18next';
 import { useSelector } from 'react-redux';
 import { GetInsServiceOrder, InsSoView } from '../config/ServiceOrderInsuranceApi';
-import { handleInsSOSelectedItems, handleSOStaffList, setInsSOLoading } from '../config/ServiceOrderInsuranceSlice';
+import {
+  handleInsSOItemsWithDocs,
+  handleInsSOSelectedItems,
+  handleInsuranceProvisionalDiagnosis,
+  handleSOStaffList,
+  setInsSOLoading,
+} from '../config/ServiceOrderInsuranceSlice';
 import { GetSOStaff, SOStaffSp } from '../../config/ServiceOrderApi';
 import { SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 import { currentTime } from 'src/constants/helper';
@@ -27,6 +33,7 @@ import { toast } from 'react-toastify';
 import InsuranceSOCustomerDetail from './InsuranceSOCustomerDetail';
 import InsuranceSOCheifComplaint from './InsuranceSOCheifComplaint';
 import InsuranceProvisionalDiagnosis from './InsuranceProvisionalDiagnosis';
+import { provider_types } from 'src/services/shared/SharedObjects';
 
 const InsuranceSODetails = () => {
   const dispatch = useDispatch();
@@ -55,94 +62,6 @@ const InsuranceSODetails = () => {
     },
   });
 
-  const handleInsSOView = (stId) => {
-    dispatch(InsSoView(stId))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          const newObj = data?.data;
-          // dispatch(handlePrintObjectServiceOrderView(newObj));
-          var cdate = newObj?.create_date?.split(' ')[0];
-          var ctime = newObj?.create_date?.split(' ')[1];
-          setValue('create_date', new Date(cdate) || new Date());
-          setValue('create_time', ctime || currentTime());
-          setValue('customer_id', newObj?.cusotmers?.cash_customer_information);
-          setValue('customer_purchase_order', '');
-          setValue('order_type', '');
-          setValue('warehouses_id', '');
-          dispatch(
-            handleSOPatient({
-              check: 'REPLACE_OBJ',
-              value: {
-                patient_id:
-                  {
-                    ...newObj?.patient_information,
-                    id: newObj?.patient_id,
-                    bill_type: newObj?.bill_type,
-                  } || '',
-                is_group: newObj?.so_section === 'Group',
-                is_multiple: newObj?.so_section === 'Multiple',
-              },
-            })
-          );
-          if (newObj?.so_section === 'Multiple') {
-          } else {
-            var doctorList = [];
-            newObj?.practitioners?.map((docItem) => {
-              var obj = {
-                staff_id: docItem?.staff_information || '',
-                staff_type: docItem?.type || '',
-                specialty_id: {
-                  ...docItem?.speciality_information,
-                  speciality_name: docItem?.speciality_information?.name,
-                },
-                sub_specialty_id: docItem?.sub_speciality_information,
-                spList: [],
-              };
-              doctorList.push(obj);
-            });
-            dispatch(
-              handleSOStaffList({
-                check: 'REPLACE_ARR',
-                value: doctorList,
-              })
-            );
-
-            var fValue = {
-              gross_amount: newObj?.gross_amt,
-              discount_amount: newObj?.discount_amt,
-              net_before_vat: newObj?.before_vat_amt,
-              tax: newObj?.vat_amt,
-              // ..................
-              citizen_vat_exemption: newObj?.vat_exempt_amt,
-              net_amount: newObj?.grand_total,
-              quantity: newObj?.quantity,
-              receipt_amount: newObj?.cash_so_information?.receipt_amount,
-              co_insurance_with_vat: newObj?.cash_so_information?.co_insurance_with_vat,
-              co_insurance: newObj?.cash_so_information?.co_insurance,
-              vat_on_co_insurance: newObj?.cash_so_information?.vat_on_co_insurance,
-              //...................
-              care_points: 0,
-              availabe_credit: 0,
-              use_credit: 0,
-              insurance_receivable: newObj?.insurance_so_information?.insurance_receivable,
-              vat_on_insurance_receivable: newObj?.insurance_so_information?.vat_on_insurance_receivable,
-              net_insurance_receivable: newObj?.insurance_so_information?.net_insurance_receivable,
-            };
-
-            dispatch(
-              handleInsSOSelectedItems({
-                check: 'list',
-                newList: newObj?.bill_services,
-                fValue,
-              })
-            );
-          }
-        }
-        dispatch(setInsSOLoading(false));
-      });
-  };
-
   const handleIsMultipleData = () => {};
 
   const handleIsSingleData = (newObj) => {
@@ -154,6 +73,7 @@ const InsuranceSODetails = () => {
 
           newObj?.practitioners?.map((docItem) => {
             const findDoc = data?.data?.find((i) => i?.id === docItem?.staff_id);
+            const dType = provider_types?.find((i) => i?.value === docItem?.type);
             dispatch(
               SOStaffSp({
                 date: '',
@@ -166,21 +86,6 @@ const InsuranceSODetails = () => {
                 if (data?.success && data?.data?.length > 0) {
                   const findSp = data?.data?.find((i) => i?.id === docItem?.specialty_id);
                   const findSubSp = findSp?.sub_specialities?.find((i) => i?.id === docItem?.sub_specialty_id);
-                  var obj = {
-                    staff_id: findDoc || '',
-                    staff_type: null,
-                    specialty_id: findSp,
-                    sub_specialty_id: findSubSp,
-                    spList: data?.data,
-                  };
-                  doctorList = [...doctorList, obj];
-                  dispatch(
-                    handleSOStaffList({
-                      check: 'REPLACE_ARR',
-                      value: doctorList,
-                    })
-                  );
-
                   var billArr = [];
                   newObj?.bill_services?.forEach((i) => {
                     if (i?.type === 'Service') {
@@ -204,17 +109,27 @@ const InsuranceSODetails = () => {
                       });
                     }
                   });
+                  var obj = {
+                    staff_id: findDoc || '',
+                    staff_type: dType || '',
+                    specialty_id: findSp,
+                    sub_specialty_id: findSubSp,
+                    spList: data?.data,
+                    srAndPkgList: billArr,
+                  };
+                  doctorList = [...doctorList, obj];
 
                   dispatch(
-                    handleInsSOSelectedItems({
-                      check: 'list',
-                      newList: billArr,
+                    handleInsSOItemsWithDocs({
+                      check: 'REPLACE_ARR',
+                      value: doctorList,
                       fValue: null,
                     })
                   );
+
                   dispatch(
-                    handleInsSOSelectedItems({
-                      check: 'calc',
+                    handleInsSOItemsWithDocs({
+                      check: 'INS_MULTI_CALC',
                       c_id: newObj?.patient_information?.country_id,
                       coInsMax: newObj?.insurance_customer_information?.coinsurance_maximum,
                       coInsPatientShare: newObj?.insurance_customer_information?.coinsurance_patient_share,
@@ -255,6 +170,8 @@ const InsuranceSODetails = () => {
           setValue('order_type', '');
           setValue('warehouses_id', '');
           dispatch(SinglePatientInsurance(newObj?.patient_id));
+          dispatch(handleInsuranceProvisionalDiagnosis({ check: 'list', value: newObj?.diagnosis }));
+          setValue('cheifComplaint', newObj?.chief_complaints[0]?.chief_complaint || '');
 
           dispatch(
             handleSOPatient({
@@ -281,6 +198,90 @@ const InsuranceSODetails = () => {
           dispatch(setInsSOLoading(false));
           toast.error('Something went wrong.');
         }
+      });
+  };
+
+  const handleInsSOView = (stId) => {
+    dispatch(InsSoView(stId))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const newObj = data?.data;
+          // dispatch(handlePrintObjectServiceOrderView(newObj));
+          var cdate = newObj?.create_date?.split(' ')[0];
+          var ctime = newObj?.create_date?.split(' ')[1];
+          setValue('create_date', new Date(cdate) || new Date());
+          setValue('create_time', ctime || currentTime());
+          setValue('customer_id', newObj?.cusotmers?.cash_customer_information);
+          setValue('customer_purchase_order', '');
+          setValue('order_type', '');
+          setValue('warehouses_id', '');
+          dispatch(handleInsSOItemsWithDocs({ check: 'provisionalDiagnosisRemoveItem', value: newObj?.diagnosis }));
+          setValue('cheifComplaint', newObj?.chief_complaints[0]?.chief_complaint || '');
+          dispatch(
+            handleSOPatient({
+              check: 'REPLACE_OBJ',
+              value: {
+                patient_id:
+                  {
+                    ...newObj?.patient_information,
+                    id: newObj?.patient_id,
+                    bill_type: newObj?.bill_type,
+                  } || '',
+                is_group: newObj?.so_section === 'Group',
+                is_multiple: newObj?.so_section === 'Multiple',
+              },
+            })
+          );
+          if (newObj?.so_section === 'Multiple') {
+          } else {
+            var doctorList = [];
+            newObj?.practitioners?.map((docItem) => {
+              var obj = {
+                staff_id: docItem?.staff_information || '',
+                staff_type: docItem?.type || '',
+                specialty_id: {
+                  ...docItem?.speciality_information,
+                  speciality_name: docItem?.speciality_information?.name,
+                },
+                sub_specialty_id: docItem?.sub_speciality_information,
+                spList: [],
+                srAndPkgList: newObj?.bill_services,
+              };
+              doctorList.push(obj);
+            });
+
+            var fValue = {
+              gross_amount: newObj?.gross_amt,
+              discount_amount: newObj?.discount_amt,
+              net_before_vat: newObj?.before_vat_amt,
+              tax: newObj?.vat_amt,
+              // ..................
+              citizen_vat_exemption: newObj?.vat_exempt_amt,
+              net_amount: newObj?.grand_total,
+              quantity: newObj?.quantity,
+              receipt_amount: newObj?.cash_so_information?.receipt_amount,
+              co_insurance_with_vat: newObj?.cash_so_information?.co_insurance_with_vat,
+              co_insurance: newObj?.cash_so_information?.co_insurance,
+              vat_on_co_insurance: newObj?.cash_so_information?.vat_on_co_insurance,
+              //...................
+              care_points: 0,
+              availabe_credit: 0,
+              use_credit: 0,
+              insurance_receivable: newObj?.insurance_so_information?.insurance_receivable,
+              vat_on_insurance_receivable: newObj?.insurance_so_information?.vat_on_insurance_receivable,
+              net_insurance_receivable: newObj?.insurance_so_information?.net_insurance_receivable,
+            };
+            dispatch(
+              handleInsSOItemsWithDocs({
+                check: 'REPLACE_ARR',
+                value: doctorList,
+                fValue,
+              })
+            );
+          }
+        }
+        dispatch(setInsSOLoading(false));
       });
   };
 
@@ -338,11 +339,7 @@ const InsuranceSODetails = () => {
             handleInsSOView={handleInsSOView}
           />
         ) : (
-          <InsuranceSOMultiDetail
-            watch={watch}
-            handleInsSODraft={handleInsSODraft}
-            handleInsSOView={handleInsSOView}
-          />
+          <InsuranceSOMultiDetail watch={watch} handleInsSODraft={handleInsSODraft} handleInsSOView={handleInsSOView} />
         )}
         <Grid item xs={12}>
           <AccordionStyle>

@@ -42,6 +42,8 @@ const ServiceOrderInsuranceSlice = createSlice({
       } else if (check === 'remove') {
         const newArr = state.provisionalDiagnosisArr?.filter((item) => item?.icd_code !== value?.icd_code);
         state.provisionalDiagnosisArr = newArr;
+      } else if (check === 'list') {
+        state.provisionalDiagnosisArr = value;
       }
     },
     setInsSOLoading: (state, { payload }) => {
@@ -282,8 +284,6 @@ const ServiceOrderInsuranceSlice = createSlice({
         state.insDocsWithItems = [...state.insDocsWithItems, insMultiStaffObj];
       } else if (payload?.check === 'DELETE_ITEM') {
         state.insDocsWithItems = state.insDocsWithItems?.filter((_, i) => i !== payload?.index);
-      } else if (payload?.check === 'REPLACE_ARR') {
-        state.insDocsWithItems = payload;
       } else if (payload?.check === 'ADD_SERVICE') {
         var arr = [...state.insDocsWithItems[payload?.index]?.srAndPkgList];
         const sIndex = arr.findIndex(
@@ -390,7 +390,23 @@ const ServiceOrderInsuranceSlice = createSlice({
 
         state.insDocsWithItems[payload?.index].srAndPkgList = arr;
       } else if (payload?.check === 'provisionalDiagnosisRemoveItem') {
-        state.provisionalDiagnosisArr = payload?.value;
+        var arr = [...state.insDocsWithItems];
+        const newArr = [];
+        arr?.map((i) => {
+          var innerArr = [];
+          i?.srAndPkgList?.map((j) => {
+            const obj = { ...j };
+            obj.diagnosis = obj?.diagnosis?.filter((item) => {
+              return payload?.value?.code_description !== item?.code_description;
+            });
+            innerArr.push(obj);
+          });
+          newArr.push({
+            ...i,
+            srAndPkgList: innerArr,
+          });
+        });
+        state.insDocsWithItems = newArr;
       } else if (payload?.check === 'INS_MULTI_CALC') {
         const arr = [...state.insDocsWithItems];
         var c_id = payload?.c_id || '';
@@ -459,8 +475,8 @@ const ServiceOrderInsuranceSlice = createSlice({
 
         state.insSOFooterObj = {
           ...combinObj,
-          coinsurance_patient_share: coInsPatientShare || '',
-          coinsurance_maximum: coInsMax || '',
+          coinsurance_patient_share: coInsPatientShare || 0,
+          coinsurance_maximum: coInsMax || 0,
         };
         state.insDocsWithItems = arr;
       } else if (payload?.check === 'DELETE') {
@@ -472,9 +488,9 @@ const ServiceOrderInsuranceSlice = createSlice({
         state.insDocsWithItems[payload?.index].srAndPkgList = [];
       } else if (payload?.check === 'REPLACE_ARR') {
         state.insDocsWithItems = payload?.value;
-        state.footerTotalObj = payload?.fValue;
+        state.insSOFooterObj = payload?.fValue;
       } else if (payload?.check === 'EMPTY') {
-        state.footerTotalObj = {
+        state.insSOFooterObj = {
           quantity: 0,
           gross_amount: 0,
           discount_amount: 0,
@@ -482,6 +498,8 @@ const ServiceOrderInsuranceSlice = createSlice({
           vat: 0,
           citizen_vat_exemption: 0,
           net_amount: 0,
+          coinsurance_patient_share: 0,
+          coinsurance_maximum: 0,
         };
         state.insDocsWithItems = [insMultiStaffObj];
       }
@@ -497,7 +515,9 @@ const ServiceOrderInsuranceSlice = createSlice({
     handleInsSOReset: (state, { payload }) => {
       state.insSOObj = null;
       state.insSOFooterObj = null;
-      state.insSelectedItems = [];
+      state.insDocsWithItems = [];
+      state.provisionalDiagnosisArr = [];
+      state.insSOLogsArr = [];
     },
   },
 

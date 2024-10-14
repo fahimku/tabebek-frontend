@@ -5,14 +5,14 @@ import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore';
 import DropDown from 'src/components/ui/DropDown';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
-// import ServiceOrderStatusCommentModal from '../cash-service-order-detail/ServiceOrderStatusCommentModal';
 import { ReOpenResumeServiceOrder } from '../../config/ServiceOrderApi';
 import { useNavigate } from 'react-router-dom';
+import InsuranceSOStatusCommentModal from './InsuranceSOStatusCommentModal';
 
 export default function InsuranceServiceOrderStatus() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { singleServiceOrderObj } = useSelector((state) => state.ServiceOrderSlice);
+  const { insSOObj } = useSelector((state) => state.ServiceOrderInsuranceSlice);
   const [open, setOpen] = React.useState(false);
   const [showModal, setShowModal] = React.useState(false);
   const [type, setType] = React.useState('');
@@ -24,14 +24,14 @@ export default function InsuranceServiceOrderStatus() {
   };
 
   const handleReOpenOrResume = () => {
-    dispatch(ReOpenResumeServiceOrder(singleServiceOrderObj?.id))
+    dispatch(ReOpenResumeServiceOrder(insSOObj?.id))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          navigate(`/billing/view-service-order`, {
+          navigate(`/billing/view-service-order/${insSOObj?.id}`, {
             state: {
               isView: true,
-              id: singleServiceOrderObj?.id,
+              id: insSOObj?.id,
               status: type,
               fromStatus: true,
             },
@@ -54,20 +54,16 @@ export default function InsuranceServiceOrderStatus() {
         onClick={(e) => setOpen(e.currentTarget)}
       />
       <DropDown ddlist={[]} ddWidth="6rem" control={open} setcontrol={setOpen}>
-        {singleServiceOrderObj?.status !== 'Closed' && singleServiceOrderObj?.status !== 'On Hold' && (
+        {insSOObj?.status !== 'Closed' && insSOObj?.status !== 'On Hold' && (
           <MenuItem onClick={() => handleOnHoldOrClosed('On Hold')}>Hold on</MenuItem>
         )}
-        {singleServiceOrderObj?.status === 'On Hold' && (
-          <MenuItem onClick={() => handleReOpenOrResume()}>Resume</MenuItem>
-        )}
-        {(singleServiceOrderObj?.status !== 'Closed' || singleServiceOrderObj?.status === 'On Hold') && (
+        {insSOObj?.status === 'On Hold' && <MenuItem onClick={() => handleReOpenOrResume()}>Resume</MenuItem>}
+        {(insSOObj?.status !== 'Closed' || insSOObj?.status === 'On Hold') && (
           <MenuItem onClick={() => handleOnHoldOrClosed('Closed')}>Close</MenuItem>
         )}
-        {singleServiceOrderObj?.status === 'Closed' && (
-          <MenuItem onClick={() => handleReOpenOrResume()}>Re-Open</MenuItem>
-        )}
+        {insSOObj?.status === 'Closed' && <MenuItem onClick={() => handleReOpenOrResume()}>Re-Open</MenuItem>}
       </DropDown>
-      {/* {showModal && <ServiceOrderStatusCommentModal open={showModal} close={() => setShowModal(false)} type={type} />} */}
+      {showModal && <InsuranceSOStatusCommentModal open={showModal} close={() => setShowModal(false)} type={type} />}
     </>
   );
 }
