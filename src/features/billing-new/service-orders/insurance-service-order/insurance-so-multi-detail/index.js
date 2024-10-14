@@ -164,7 +164,10 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
 
   const handleInsSO = (type) => {
     const isEmptySec = insDocsWithItems?.find((i) => !i?.staff_id?.id || i?.srAndPkgList?.length === 0);
+    const isDCode = provisionalDiagnosisArr?.length === 0;
     if (isEmptySec) return toast.warn('Please fill section data.');
+    else if (isDCode) return toast.warn('Please attach atleast one diagnosis.');
+    else if (!watch('cheifComplaint')) return toast.warn('Please add chief Complaint.');
 
     dispatch(setInsSOLoading(true));
     var staffArr = [];
