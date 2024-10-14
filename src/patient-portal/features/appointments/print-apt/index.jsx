@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
   subTitle: {
     color: '#354058',
     fontSize: 10,
-    fontFamily: 'Abel',
+    fontFamily: 'IBM Plex Sans Arabic',
   },
   lowerTitle: {
     color: '#354058',
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     fontSize: 9,
     lineHeight: 1.6,
-    fontFamily: 'Tajawal',
+    fontFamily: 'IBM Plex Sans Arabic',
     backgroundColor: '#fff',
     textTransform: 'capitalize',
   },
@@ -428,13 +428,3 @@ PatientPrintApt.propTypes = {
   invoice: PropTypes.object.isRequired,
 };
 
-Font.register({
-  family: 'Abel',
-  src: pdfAbelFont,
-});
-
-// Register Font
-Font.register({
-  family: 'Tajawal',
-  src: pdfTajawalMediumFont,
-});

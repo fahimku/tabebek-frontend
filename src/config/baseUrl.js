@@ -3,7 +3,7 @@
 const localWorking = 'http://localhost/tabebek-workingdirectory';
 // const myopanel = 'https://myopanel.tabebek.com';
 // const localhost = 'http://localhost/EMR28May';
-// const portal = 'https://portal.tabebek.com';
+const portal = 'https://portal.tabebek.com';
 // const childsparkpanel = 'https://childsparkpanel.tabebek.com';
 const movepanel = 'https://movepanel.tabebek.com';
 const aocpanel = 'https://aocpanel.tabebek.com';
@@ -37,9 +37,8 @@ const getSideImage = () => {
 };
 // export const baseUrl =
 //   process.env.NODE_ENV === "development" ? development : production;
-// export const baseUrl = `${getSideImage()?.development}/public/apiV1/`;
+export const baseUrl = `${getSideImage()?.development}/public/apiV1/`;
+export const patientPortalBaseUrl = `${getSideImage()?.development}/public/webptPortal/`;
 
-export const baseUrl = 'https://portal.tabebek.com/public/apiV1/';
-export const patientPortalBaseUrl = 'https://portal.tabebek.com/public/webptPortal/';
-
-// export const patientPortalBaseUrl = `${getSideImage()?.development}/public/webptPortal/`;
+// export const baseUrl = 'https://portal.tabebek.com/public/apiV1/';
+// export const patientPortalBaseUrl = 'https://portal.tabebek.com/public/webptPortal/';

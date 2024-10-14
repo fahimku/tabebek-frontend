@@ -238,7 +238,7 @@ const PatientStatusReport = () => {
       noValidate
       onSubmit={handleSubmit((data) => handleFilters(data))}
     >
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
           size="small"
           fullWidth
@@ -256,7 +256,7 @@ const PatientStatusReport = () => {
         />
       </Grid>
 
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <TextField
           label="Interval"
           focused
@@ -278,7 +278,7 @@ const PatientStatusReport = () => {
           inputProps={{ min: '0', step: '1' }}
         />
       </Grid>
-      <Grid item xs={12} md={2}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiSubmitBtn text={t('filter')} marginLeft="0px" />
       </Grid>
     </Grid>

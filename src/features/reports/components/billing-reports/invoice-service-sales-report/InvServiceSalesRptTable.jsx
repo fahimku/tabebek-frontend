@@ -2,6 +2,7 @@ import { Tooltip } from '@mui/material';
 import React from 'react';
 import { useCallback } from 'react';
 import DataTable from 'react-data-table-component';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { getDateFormate, getFixedAmount } from 'src/constants/helper';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import {
@@ -9,7 +10,7 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 
-const InvServiceSalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+const InvServiceSalesRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const buInfo = (row) => JSON.parse(row?.invoice_information?.business_unit_info);
 
   const calcTotalVatExmpt = useCallback((row) => {
@@ -33,6 +34,7 @@ const InvServiceSalesRptTable = ({ tableData, filters, loading, totalRows, handl
       name: 'Branch',
       sortable: false,
       omit: false,
+      cell: (row) => <CustomTableCell value={buInfo(row)?.name} /> || '',
       selector: (row) => (
         <Tooltip placement="left" title={buInfo(row)?.name || '-'}>
           <span>{buInfo(row)?.name || '-'}</span>
@@ -58,6 +60,7 @@ const InvServiceSalesRptTable = ({ tableData, filters, loading, totalRows, handl
       name: 'Service Desc.',
       sortable: false,
       omit: false,
+      cell: (row) => <CustomTableCell value={row?.service_description_english} /> || '',
       selector: (row) => (
         <Tooltip placement="left" title={row?.service_description_english || ''}>
           <span>{row?.service_description_english || '-'}</span>
@@ -122,6 +125,7 @@ const InvServiceSalesRptTable = ({ tableData, filters, loading, totalRows, handl
       name: 'Prepared By',
       sortable: false,
       omit: false,
+      cell: (row) => <CustomTableCell value={row?.invoice_information?.created_by} /> || '',
       selector: (row) => row?.invoice_information?.created_by || '-',
     },
   ];
@@ -129,7 +133,7 @@ const InvServiceSalesRptTable = ({ tableData, filters, loading, totalRows, handl
   return (
     <>
       <DataTable
-        title={filters}
+        title=""
         columns={tableColums}
         data={tableData}
         pagination

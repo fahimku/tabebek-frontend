@@ -12,7 +12,7 @@ import {
   FormControl,
   InputLabel,
 } from '@mui/material';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import GoBack from '../../../../../components/ui/GoBack';
 import { HeadTitle, TitleWrapper, Wrapper } from '../../../../../services/shared/sharedStyle';
 import { t } from 'i18next';
@@ -34,6 +34,7 @@ import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const AppointmentAnalytics = () => {
   const dispatch = useDispatch();
+  const fetchRef = useRef(false);
   const { handleSubmit } = useForm({
     defaultValues: {
       speciality_ids: [],
@@ -172,6 +173,8 @@ const AppointmentAnalytics = () => {
   };
 
   useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
     dispatch(GetApptServiceType());
     dispatch(GetApptStatus('Appointment Analytics'));
     if (userData?.id) {

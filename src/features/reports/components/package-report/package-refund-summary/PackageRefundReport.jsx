@@ -217,7 +217,7 @@ const PackageRefundReport = () => {
       noValidate
       onSubmit={handleSubmit((data) => handleFilters(data))}
     >
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
           sx={insuranceStyle}
           size="small"
@@ -228,7 +228,7 @@ const PackageRefundReport = () => {
           renderInput={(params) => <TextField focused {...params} label={t('Branch')} placeholder="Choose" />}
         />
       </Grid>
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
           sx={insuranceStyle}
           size="small"
@@ -239,10 +239,10 @@ const PackageRefundReport = () => {
           renderInput={(params) => <TextField focused {...params} label={t('Practitioner')} placeholder="Choose" />}
         />
       </Grid>
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <SearchInvoicePatient fetchData={handlePatientName} />
       </Grid>
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiTextField
           name="order_number"
           label={t('Order Number')}
@@ -251,21 +251,21 @@ const PackageRefundReport = () => {
           changehandler={(newValue) => handleOrderNumber(newValue)}
         />
       </Grid>
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
           label={t('Start Date')}
           selected={filterPackageRefundReport?.start_date}
           onChange={(date) => handleStartDate(date)}
         />
       </Grid>
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
           label={t('end_date')}
           selected={filterPackageRefundReport?.end_date}
           onChange={(date) => handleEndDate(date)}
         />
       </Grid>
-      <Grid item xs={12} md={2}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiSubmitBtn text={t('filter')} marginLeft="0" />
       </Grid>
     </Grid>

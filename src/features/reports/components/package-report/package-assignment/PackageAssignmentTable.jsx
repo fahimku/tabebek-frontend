@@ -59,7 +59,7 @@ export const PkgAssignmentStatus = (row) => {
   return statusString;
 };
 
-const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+const PackageAssignmentTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const [open, setOpen] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
 
@@ -349,7 +349,7 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
   return (
     <>
       <DataTable
-        title={filters}
+        title=""
         columns={visibleColumns}
         data={tableData}
         pagination

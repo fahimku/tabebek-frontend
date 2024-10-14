@@ -9,6 +9,7 @@ import NoData from '../../../components/ui/NoData';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import moment from 'moment';
 import { getFixedAmount } from 'src/constants/helper';
+import MuiSideModal from 'src/components/ui/MuiSideModal';
 
 const CompletedModal = ({ open, close, singleCompletedId }) => {
   const dispatch = useDispatch();

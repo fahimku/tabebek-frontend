@@ -18,6 +18,7 @@ import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-repor
 import { toast } from 'react-toastify';
 import AgingRptFooter from './AgingRptFooter';
 import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const AgingReport = () => {
   const dispatch = useDispatch();
@@ -133,7 +134,7 @@ const AgingReport = () => {
 
   const filters = (
     <Grid container spacing={2} marginTop component="form" noValidate>
-      <Grid item xs={12} md={3}>
+       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
           name="business_unit_id"
           label={t('Branch')}
@@ -146,21 +147,17 @@ const AgingReport = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} md={3}>
+       <Grid item xs={12} sm={6} md={3} xl={2}>
         <SearchInvoicePatient fetchData={handlePatientName} />
       </Grid>
-      <Grid item xs={12} md={3}>
-        <MuiDatePicker
-          name="date"
+      <Grid item xs={6} md={2}>
+        <CustomDatePicker
           label={t('date')}
-          inputFormat="dd-MM-yyyy"
-          control={control}
-          rules={{
-            required: false,
-          }}
+          selected={watch('date')}
+          onChange={(newValue) => setValue('date', newValue)}
         />
       </Grid>
-      <Grid item xs={12} md={3}>
+       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiTextField
           name="intervalDay"
           label={t('Interval(days)')}
@@ -172,7 +169,7 @@ const AgingReport = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} md={3}>
+       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiTextField
           name="throughPastDue"
           label={t('Through(days past due)')}
@@ -184,7 +181,7 @@ const AgingReport = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} md={2}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiSubmitBtn text={t('filter')} marginLeft="0" type="button" onClick={() => handleFilters()} />
       </Grid>
     </Grid>
@@ -209,7 +206,8 @@ const AgingReport = () => {
             </DropDown>
           </Wrapper>
         </TitleWrapper>
-        <AgingTable tableData={agingSummaryList?.data} filters={filters} titles={titles} loading={loading} />
+        <Box mb={2}>{filters}</Box>
+        <AgingTable tableData={agingSummaryList?.data} titles={titles} loading={loading} />
         <AgingRptFooter tableData={agingSummaryList?.data} titles={titles} />
       </Box>
     </>

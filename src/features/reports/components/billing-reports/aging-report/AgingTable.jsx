@@ -13,7 +13,7 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 
-const AgingTable = ({ tableData, filters, titles, loading }) => {
+const AgingTable = ({ tableData, titles, loading }) => {
   const navigate = useNavigate();
   const [newValue, setNewValue] = useState([]);
 
@@ -82,7 +82,7 @@ const AgingTable = ({ tableData, filters, titles, loading }) => {
   return (
     <>
       <DataTable
-        title={filters}
+        title=""
         columns={newValue}
         data={tableData}
         pagination

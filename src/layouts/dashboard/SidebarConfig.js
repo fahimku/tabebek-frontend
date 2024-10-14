@@ -26,6 +26,7 @@ const ICONS = {
   bUnit: getIcon('ic_business_unit'),
   report: getIcon('ic_report'),
   form: getIcon('ic_form'),
+  chat: getIcon('ic_chat'),
 };
 
 export const getSidebarConfig = (roleHasPermissionList) => {
@@ -65,7 +66,7 @@ export const getSidebarConfig = (roleHasPermissionList) => {
         { title: t('billings'), path: 'billing', icon: ICONS.bill, role: billings?.view },
         { title: t('approval'), path: 'approvals', icon: ICONS.account, role: approvals?.view },
         { title: t('clinical'), path: 'clinical', icon: ICONS.clinic, role: clinical_module?.view },
-        { title: t('payers'), path: 'insurance-dashboard', icon: ICONS.tax, role: insurance?.view },
+        { title: t('Insurance'), path: 'insurance-dashboard', icon: ICONS.tax, role: insurance?.view },
         // { title: t('gen_settings'), path: 'tabebek-settings', icon: ICONS.gSetting, role: organization?.view },
         {
           title: t('lab'),
@@ -126,7 +127,17 @@ export const getSidebarConfig = (roleHasPermissionList) => {
         { title: t('settings'), path: 'settings', icon: ICONS.bUnit, role: organization?.view },
         { title: t('reports'), path: 'reports', icon: ICONS.report, role: reports?.view },
         { title: t('forms'), path: 'forms', icon: ICONS.form, role: forms_module?.view },
-        // { title: t('Chat'), path: 'chat', icon: ICONS.form, role: forms_module?.view },
+        {
+          title: t('Chat'),
+          path: 'chat',
+          icon: ICONS.chat,
+          role: forms_module?.view,
+          info: (
+            <Label variant="outlined" color="error" sx={lableStyle}>
+              coming soon
+            </Label>
+          ),
+        },
       ],
     },
   ];

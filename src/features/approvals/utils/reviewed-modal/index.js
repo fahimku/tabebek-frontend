@@ -2,7 +2,6 @@ import { Box, Card, Grid, IconButton, MenuItem, TextField, Tooltip, Typography }
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiSelect from 'src/components/form/MuiSelect';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiTextField from 'src/components/form/MuiTextField';
@@ -34,30 +33,37 @@ const ReviewedModal = ({ open, close, selectedId }) => {
   const pName = `${pMrn} ${fName} ${mName} ${lName}`;
   const pDOB = pInfo?.date_of_birth ? moment(pInfo?.date_of_birth).format('DD-MM-YYYY') : '';
   const policyExpDate = pInsInfo?.expiry_date ? moment(pInsInfo?.expiry_date).format('DD-MM-YYYY') : '';
-  const chiefInfo = singleReviewApr?.chief_complaints?.length > 0 ? singleReviewApr?.chief_complaints[0] : '';
+  const chiefInfo =
+    singleReviewApr?.chief_complaints?.length > 0 ? singleReviewApr?.chief_complaints[0]?.chief_complaint : '';
   const diagnosisInfo = singleReviewApr?.diagnosis;
 
   const serviceList = singleReviewApr?.services;
 
   const [status, setStatus] = useState('');
   const [approval_no, setApproval_no] = useState('');
-  const [approval_expiry_date, setApproval_expiry_date] = useState(moment(new Date()));
-  const [approval_date, setApproval_date] = useState(moment(new Date()));
+  const [approval_expiry_date, setApproval_expiry_date] = useState(null);
+  const [approval_date, setApproval_date] = useState(null);
   const [preauth, setPreauth] = useState(null);
   const [remarks, setRemarks] = useState('');
+  console.log({ approval_date, approval_expiry_date });
 
   useEffect(() => {
-    setStatus(singleReviewApr?.approval_status || '');
-    setApproval_no(singleReviewApr?.approval_number || '');
-    setApproval_date(singleReviewApr?.approval_date || '');
-    setApproval_expiry_date(singleReviewApr?.approval_expiry_date || '');
-    setRemarks(singleReviewApr?.remarks || '');
+    if (singleReviewApr?.id) {
+      const aprDate = singleReviewApr?.approval_date ? moment(singleReviewApr?.approval_date).format('DD-MM-YYYY') : '';
+      const aprExpDate = singleReviewApr?.approval_expiry_date
+        ? moment(singleReviewApr?.approval_expiry_date).format('DD-MM-YYYY')
+        : '';
+      setStatus(singleReviewApr?.approval_status || '');
+      setApproval_no(singleReviewApr?.approval_number || '');
+      setApproval_date(singleReviewApr?.approval_date || '');
+      setApproval_expiry_date(singleReviewApr?.approval_expiry_date || '');
+      setRemarks(singleReviewApr?.remarks || '');
+    }
   }, [singleReviewApr]);
 
   const handleSubmitPending = () => {
-    const expDate = approval_expiry_date
-      ? moment(approval_expiry_date).format('DD-MM-YYYY')
-      : getDateFormate(getToday()) || singleReviewApr?.approval_expiry_date;
+    const expDate = approval_expiry_date ? moment(approval_expiry_date).format('DD-MM-YYYY') : null;
+    const aprDate = approval_date ? moment(approval_date).format('DD-MM-YYYY') : null;
     var arr1 = [];
     var arr2 = [];
     serviceList?.map((item) => {
@@ -75,12 +81,12 @@ const ReviewedModal = ({ open, close, selectedId }) => {
       service_order_id: singleReviewApr?.service_order_id,
       patient_id: singleReviewApr?.patient_id,
       staff_id: singleReviewApr?.staff_id || '',
-      insurance_company_id: insInfo?.insurance_id || '',
-      policy_id: insInfo?.policy_id || '',
-      class_id: insInfo?.class_id || '',
+      insurance_company_id: pInsInfo?.insurance_id || '',
+      policy_id: pInsInfo?.policy_id || '',
+      class_id: pInsInfo?.class_id || '',
       approval_status: status || '',
       approval_number: approval_no,
-      approval_date: approval_date,
+      approval_date: aprDate,
       approval_expiry_date: expDate,
       preauth: preauth || '',
       remarks: remarks,
@@ -113,7 +119,7 @@ const ReviewedModal = ({ open, close, selectedId }) => {
 
   return (
     <>
-      <MuiSideModal title={t('services')} open={open} close={close}>
+      <MuiSideModal title={t('Reviewed Preview')} open={open} close={close}>
         <Card sx={{ padding: '1rem', backgroundColor: (t) => t?.palette.primary.lighter }}>
           <Grid container>
             <Grid item xs={12} md={6} xl={4}>
@@ -246,22 +252,22 @@ const ReviewedModal = ({ open, close, selectedId }) => {
                 />
               </Grid>
               <Grid item xs={12} md={3}>
-                <MuiDatePicker
+                <CustomDatePicker
                   label={t('Date')}
-                  inputFormat="dd-MM-yyyy"
-                  isRequired={false}
-                  value={approval_date || singleReviewApr?.approval_date}
-                  handleChange={(newValue) => setApproval_date(newValue)}
+                  selected={approval_date}
+                  onChange={(date) => {
+                    setApproval_date(date);
+                  }}
                 />
               </Grid>
               <Grid item xs={12} md={3}>
-                <MuiDatePicker
+                <CustomDatePicker
                   label={t('Expiry Date')}
-                  inputFormat="dd-MM-yyyy"
-                  isRequired={false}
-                  minDate={approval_date || singleReviewApr?.approval_date}
-                  value={approval_expiry_date || getToday() || singleReviewApr?.approval_expiry_date}
-                  handleChange={(newValue) => setApproval_expiry_date(newValue)}
+                  minDate={approval_date}
+                  selected={approval_expiry_date || null}
+                  onChange={(date) => {
+                    setApproval_expiry_date(date);
+                  }}
                 />
               </Grid>
               <Grid item xs={12} md={2.4}>
@@ -326,7 +332,7 @@ const ReviewedModal = ({ open, close, selectedId }) => {
                   mb: i === diagnosisInfo?.length ? '0' : '.2rem',
                 }}
               >
-                <Typography>{`${item?.icd_code || ''} ${item?.icd_description || ''}  |  ${item?.status?.value || ''} `}</Typography>
+                <Typography>{`${item?.icd_code || ''} ${item?.icd_description || ''}  |  ${item?.type || ''} `}</Typography>
               </Box>
             ))}
           </Grid>

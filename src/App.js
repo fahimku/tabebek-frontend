@@ -1,11 +1,10 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import withRoot from './withRoot';
-import { onMessageListener } from './fireBase/FireBaseConfig';
+import { messaging, onMessageListener } from './fireBase/FireBaseConfig';
 // import { handleNotifications } from './features/header/config/HeaderSlice';
-// import { useEffect } from 'react';
-// import { useDispatch } from 'react-redux';
+import { useEffect } from 'react';
 // import useTabActive from './hooks/useTabActive';
 // import { useEffect } from 'react';
 import MainRoutes from './routes/MainRoutes';
@@ -17,8 +16,15 @@ import ThemeLocalization from './components/ThemeLocalization';
 import RtlLayout from './components/RtlLayout';
 import Settings from './components/settings';
 import ScrollToTop from './components/ScrollToTop';
+import { useDispatch } from 'react-redux';
+import { handleFireBaseDeviceKey } from './features/authentication/config/AuthSlice';
+import { getToken } from 'firebase/messaging';
+// ------------------------------------------------------
+const vapidKey = 'BP47LMPW1EgKk8dZhDPPlS4ij7GUO7cCjBjrPjLvEAaEXku7Av9JWhhBu38r2OF83hNVVGIC-SACgatu6qTHl98';
 
 const App = () => {
+  const dispatch = useDispatch();
+  const fetchRef = useRef(false);
   // State for on app notification.
   const [notificationState, setNotificationState] = useState({
     open: false,
@@ -27,7 +33,26 @@ const App = () => {
 
   const { open, message } = notificationState;
 
-  // useEffect(() => {
+  async function requestPermission() {
+    const permission = await Notification.requestPermission();
+    if (permission === 'granted') {
+      const token = await getToken(messaging, {
+        vapidKey: vapidKey,
+      });
+      dispatch(handleFireBaseDeviceKey(token));
+    } else if (permission === 'denied') {
+      alert('You denied for the notification');
+    }
+  }
+
+  useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
+    // Req user for notification permission
+    requestPermission();
+  }, []);
+
+  // useEffect(async () => {
   //   onMessageListener()
   //     .then((payload) => {
   //       if (payload?.notification) {
@@ -36,7 +61,7 @@ const App = () => {
   //       }
   //     })
   //     .catch((err) => console.log('failed: ', err));
-  // }, [onMessageListener]);
+  // }, []);
 
   const handleNotificationClick = () => {
     setNotificationState({

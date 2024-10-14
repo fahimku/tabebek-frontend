@@ -12,13 +12,17 @@ import { toast } from 'react-toastify';
 import { GetNphiesGiveLists } from 'src/features/patients/config/PatientApi';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { debounceFunc } from 'src/constants/helper';
+import { useLocation } from 'react-router-dom';
+import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 
 const InsuranceProvisionalDiagnosis = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
+  const { state } = useLocation();
+  const viewOnly = state?.isView;
   const searchRef = useRef('');
   const { nphiesRelatedLists, diagnosisTypeList } = useSelector((state) => state.PatientSlice);
-  const { provisionalDiagnosisArr, insSelectedItems } = useSelector((state) => state.ServiceOrderInsuranceSlice);
+  const { provisionalDiagnosisArr, insDocsWithItems } = useSelector((state) => state.ServiceOrderInsuranceSlice);
   const { control, handleSubmit, setValue, reset } = useForm({
     defaultValues: {
       search: '',
@@ -66,20 +70,11 @@ const InsuranceProvisionalDiagnosis = () => {
 
   const handleRemove = (deleteItem) => {
     dispatch(handleInsuranceProvisionalDiagnosis({ check: 'remove', value: deleteItem }));
-    const newArr = insSelectedItems.map((value) => {
-      const obj = { ...value };
-      obj.provisionalDiagnosis =
-        !value?.provisionalDiagnosis || value?.provisionalDiagnosis.length === 0
-          ? []
-          : value?.provisionalDiagnosis.filter((item) => {
-              return deleteItem.code_description !== item;
-            });
-      return obj;
-    });
-    dispatch(handleInsSOItemsWithDocs({ value: newArr, check: 'provisionalDiagnosisRemoveItem' }));
+    dispatch(handleInsSOItemsWithDocs({ value: deleteItem, check: 'provisionalDiagnosisRemoveItem' }));
   };
 
   const handleCode = (data) => {
+    dispatch(handleServiceOrderStatus(true));
     if (!codeObj || !data.status) {
       return toast.warn('please fill all fields.');
     }
@@ -117,6 +112,7 @@ const InsuranceProvisionalDiagnosis = () => {
         <MuiAutoComplete
           innerRef={searchRef}
           label={t('diagnosis_code')}
+          disabled={viewOnly}
           name="search"
           loading={loading}
           list={searchedICDCodeList}
@@ -152,6 +148,7 @@ const InsuranceProvisionalDiagnosis = () => {
           <MuiAutoComplete
             name="status"
             label={t('Diagnosis Type')}
+            disabled={viewOnly}
             getOptionDisabled={(option) => checkIsEnableDT(option)}
             list={diagnosisTypeList}
             getOptionLabel={(option) => option?.value || ''}
@@ -161,7 +158,7 @@ const InsuranceProvisionalDiagnosis = () => {
             }}
           />
         </Box>
-        <MuiSubmitBtn text={t('add')} width="5rem" />
+        <MuiSubmitBtn disabled={viewOnly} text={t('add')} width="5rem" />
       </Grid>
       <Grid item xs={12}>
         {provisionalDiagnosisArr?.map((item, i) => (
@@ -182,7 +179,7 @@ const InsuranceProvisionalDiagnosis = () => {
             {/* <IconButton>
                 <EditIcon />
               </IconButton> */}
-            <IconButton sx={{ marginTop: '-0.3125rem' }}>
+            <IconButton disabled={viewOnly} sx={{ marginTop: '-0.3125rem' }}>
               <DeleteIcon onClick={() => handleRemove(item)} />
             </IconButton>
           </Box>

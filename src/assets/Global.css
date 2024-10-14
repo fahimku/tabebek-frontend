@@ -167,3 +167,23 @@ scrollbar-width: thin; */
 .rbc-current-time-indicator {
   background-color: red !important;
 }
+
+/* CSS for blinking effect */
+@keyframes blink {
+  0% {
+    color: red;
+    font-weight: bold;
+  }
+  50% {
+    color: #fff;
+    font-weight: bold;
+  }
+  100% {
+    color: red;
+    font-weight: bold;
+  }
+}
+
+.blinking {
+  animation: blink 1.5s infinite; /* 1 second cycle, repeating infinitely */
+}
