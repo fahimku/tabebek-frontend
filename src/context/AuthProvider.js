@@ -11,17 +11,22 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true); // Loading state to manage loader
 
   const navigate = useNavigate();
-  const { patientData } = useSelector((s) => s.PatientAuthSlice);
+  const { patientData, isOtpMatched } = useSelector((s) => s.PatientAuthSlice);
   const { pathname } = useLocation();
   const [, accessUrlPart] = pathname.split('/');
 
   useEffect(() => {
     setLoading(true); // Show loader while checking
+
     if (accessUrlPart === 'patient-portal') {
-      if (!patientData || !patientData.accessToken || !patientData.isOtpMatched) {
-        navigate('/patient-auth/sign-in');
-      } else {
-        setAuth({ ...patientData });
+      if (!patientData || !patientData.accessToken || !isOtpMatched) {
+        return navigate('/patient-auth/sign-in');
+      }
+    }
+    if (accessUrlPart === 'patient-auth') {
+      if (patientData && patientData.accessToken && isOtpMatched) {
+        // setAuth(patientData);
+        return navigate('/patient-portal/app');
       }
     }
     setLoading(false); // Hide loader after checking

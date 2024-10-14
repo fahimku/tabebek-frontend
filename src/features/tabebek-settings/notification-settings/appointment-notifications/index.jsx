@@ -1,109 +1,96 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Grid } from '@mui/material';
+import React, { useEffect, useRef, useState } from 'react';
+import { Autocomplete, Grid, TextField } from '@mui/material';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
-import MuiTextField from 'src/components/form/MuiTextField';
-import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { IconButton, Box } from '@mui/material';
 import SettingsIcon from '@mui/icons-material/Settings';
 import AddUpdateModel from './AddUpdateModel';
 import AddIcon from '@mui/icons-material/Add';
-import { accountTableStyle } from 'src/features/accounts/styles';
-import MuiDialog from 'src/components/form/MuiDialog';
 import { dataTableStyle, HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
-import {
-  AppointmentSettings,
-  PositionAppointmentSettings,
-  ViewAppointmentSettings,
-} from '../../appointment-settings/config/ApptSettingApi';
 import DataTable from 'react-data-table-component';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
+import { getBusinessUnits, GetNotificationList } from '../config/NotificationSettingsApi';
+import { handleNotificationsFilters } from '../config/NotificationSettingsSlice';
+import TableAction from './TableAction';
 
-const AppointmentNotificationMain = ({ setIsDraft }) => {
+const AppointmentNotificationMain = () => {
   const dispatch = useDispatch();
-  const fetchRef = useRef(false);
-  const { handleSubmit, control, setValue } = useForm({
-    defaultValues: {
-      search: '',
-      status: '',
-    },
-  });
+  const { businessUnitList, appointmentNtsFilters, appointmentNtsList } = useSelector(
+    (s) => s.NotificationSettingsSlice
+  );
+  const { userData } = useSelector((state) => state.AuthSlice);
 
-  const [list, setList] = useState([]);
+  const fetchRef = useRef(false);
+  const { handleSubmit } = useForm();
+
   const [updateData, setUpdateData] = useState(null);
 
-  const [displayData, setDisplayData] = useState([]);
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [settingModal, setSettingModal] = useState(false);
   const [open, setOpen] = useState(false);
 
-  const fetchList = () => {
+  const fetchList = (buId) => {
     dispatch(
-      AppointmentSettings({
-        section: 'Appointment Status',
+      GetNotificationList({
+        section: 'Appointment',
+        business_unit_id: appointmentNtsFilters?.business_unit_id?.id || buId || '',
       })
-    )
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setList(data?.data);
-          setDisplayData(data?.data);
-          setValue('search', '');
-          setValue('status', '');
-        }
-      });
+    );
   };
 
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    fetchList();
+    dispatch(getBusinessUnits(userData?.id || ''))
+      .unwrap()
+      .then(({ data }) => {
+        if (!appointmentNtsFilters?.business_unit_id?.id) {
+          dispatch(
+            handleNotificationsFilters({
+              module: 'appointmentNtsFilters',
+              value: data?.data[0],
+              check: 'business_unit_id',
+            })
+          );
+        }
+        fetchList(data?.data[0]?.id);
+      });
   }, []);
 
-  const handleFilter = useCallback(
-    (data) => {
-      console.log('data', data);
-      const newArr = list?.filter((item) => {
-        // Check if the status matches
-        const isStatus = (data?.status === 'Active') === item.status;
-
-        // Check if the name matches the search query
-        const isSearchDesc =
-          !data?.search || item['name'].toString().toLowerCase().includes(data.search.toString().toLowerCase());
-
-        return !data?.status ? isSearchDesc : isSearchDesc && isStatus;
-      });
-
-      setDisplayData(newArr);
-    },
-    [list]
-  );
+  const handleFilters = (args) => {
+    dispatch(handleNotificationsFilters({ module: 'appointmentNtsFilters', ...args }));
+  };
 
   const filters = (
-    <Grid container spacing={2} marginTop component="form" noValidate onSubmit={handleSubmit(handleFilter)}>
-      <Grid item xs={12} md={3}>
-        <MuiTextField
-          name="search"
-          label={t('Search')}
-          control={control}
-          rules={{
-            required: false,
+    <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit(fetchList)}>
+      <Grid item xs={12} md={4}>
+        <Autocomplete
+          id="business_unit_id"
+          name="business_unit_id"
+          size={'small'}
+          options={businessUnitList || []}
+          getOptionLabel={(option) => option.name || ''}
+          value={appointmentNtsFilters.business_unit_id || ''}
+          onChange={(_, value) => {
+            handleFilters({
+              check: 'business_unit_id',
+              value,
+            });
           }}
-        />
-      </Grid>
-      <Grid item xs={12} md={3}>
-        <MuiAutoComplete
-          name="status"
-          label={t('Status')}
-          control={control}
-          list={['Active', 'Inactive']}
-          getOptionLabel={(option) => option || ''}
-          changehandler={(data) => {
-            setValue('status', data);
-          }}
+          renderInput={(params) => (
+            <TextField
+              {...params}
+              focused
+              label={t('business_unit')}
+              variant="outlined"
+              InputLabelProps={{
+                shrink: true,
+              }}
+            />
+          )}
         />
       </Grid>
 
@@ -113,15 +100,9 @@ const AppointmentNotificationMain = ({ setIsDraft }) => {
     </Grid>
   );
 
-  const handleEdit = (id) => {
+  const handleEdit = (row) => {
     setOpen(true);
-    dispatch(ViewAppointmentSettings(id))
-      .unwrap()
-      .then(({ data }) => {
-        if (data.success) {
-          setUpdateData(data.data);
-        }
-      });
+    setUpdateData(row);
   };
 
   const handleCheckboxChange = (columnName) => {
@@ -131,45 +112,26 @@ const AppointmentNotificationMain = ({ setIsDraft }) => {
     );
   };
 
-  const handleNavigate = () => {};
-
   const tableColums = [
     {
       name: t('no'),
       sortable: false,
       omit: false,
-      cell: (row) => {
+      cell: (row, i) => {
         return (
-          <Box className="styledLink" onClick={() => handleNavigate(row)}>
-            {row?.order_number ? `Order - ${row?.order_number || ''}` : `DRFT - ${row?.draft_number || ''}` || '-'}
+          <Box className="styledLink" onClick={() => handleEdit(row)}>
+            {i + 1}
           </Box>
         );
       },
     },
     {
-      name: t('no'),
+      name: t('users'),
       sortable: false,
       omit: false,
-      selector: (row) => row?.appt_class_information || '',
+      selector: (row) => row?.users.map(({ name }) => ' ' + name).toString() || '',
     },
-    {
-      name: t('no'),
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.appt_class_information || '',
-    },
-    {
-      name: t('no'),
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.appt_class_information || '',
-    },
-    {
-      name: t('no'),
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.appt_class_information || '',
-    },
+
     {
       name: (
         <>
@@ -182,7 +144,7 @@ const AppointmentNotificationMain = ({ setIsDraft }) => {
           </IconButton>
         </>
       ),
-      // cell: (row) => <SOTableAction row={row} />,
+      cell: (row) => <TableAction row={row} handleEdit={handleEdit} />,
       allowOverflow: true,
       button: true,
     },
@@ -192,7 +154,7 @@ const AppointmentNotificationMain = ({ setIsDraft }) => {
 
   return (
     <>
-      <Grid container spacing={2} marginTop={0}>
+      <Grid container spacing={2}>
         <Grid item xs={12}>
           <TitleWrapper>
             <HeadTitle>{t('Appointment Notifications')}</HeadTitle>
@@ -216,9 +178,9 @@ const AppointmentNotificationMain = ({ setIsDraft }) => {
         </Grid>
         <Grid item xs={12}>
           <DataTable
-            title=""
+            title=" "
             columns={visibleColumns}
-            data={displayData}
+            data={appointmentNtsList || []}
             pagination
             paginationComponent={DataTablePagination}
             direction="auto"
@@ -239,7 +201,7 @@ const AppointmentNotificationMain = ({ setIsDraft }) => {
         close={() => setSettingModal(false)}
         tableColums={tableColums}
         omittedColumns={omittedColumns}
-        preDisabled={[t('no'), t('date'), t('appt_id'), t('patient'), t('bill_type')]}
+        preDisabled={[t('no')]}
         handleCheckboxChange={handleCheckboxChange}
       />
 

@@ -17,6 +17,7 @@ import { useState } from 'react';
 import { PatientLoginApi, patientVerifyLoginOtp } from './config/PatientAuthApi';
 import { useDispatch } from 'react-redux';
 import { requestFCMToken } from 'src/fireBase/FireBaseConfig';
+import { handleOtpMatched } from './config/PatientAuthSlice';
 
 // ----------------------------------------------------------------------
 
@@ -120,9 +121,11 @@ export default function PatientLogin() {
         .unwrap()
         .then(({ data }) => {
           if (data.success) {
-            resetForm();
             dispatch(handleOtpMatched());
-            navigate('/patient-portal/app');
+            resetForm();
+            setTimeout(() => {
+              navigate('/patient-portal/app');
+            }, [500]);
           }
         });
     },

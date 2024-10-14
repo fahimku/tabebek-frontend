@@ -314,6 +314,7 @@ const AssignBusinessUnit = () => {
             hideAfter={4}
             options={row.docList || []}
             selected={row.doctor_id || ''}
+            optionLabel={'name'}
             setSelected={(value) => {
               dispatch(handleBsPermissionsSubTbl({ check: 'doctor_id', mainItem: selectedItem, index, value }));
             }}

@@ -5,51 +5,49 @@ import { useDispatch } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiDialog from 'src/components/form/MuiDialog';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
-import { AddAppointmentSettings, UpdateAppointmentSettings } from '../../appointment-settings/config/ApptSettingApi';
+
 import { t } from 'i18next';
 import MultiSelectDropDown from 'src/components/ui/MuiMultiSelect';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import { AddNotification, GetBranchUsers, UpdateNotification } from '../config/NotificationSettingsApi';
+import { useSelector } from 'react-redux';
 
 const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList }) => {
   const dispatch = useDispatch();
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const { branchUsers } = useSelector((state) => state.NotificationSettingsSlice);
 
   const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
-      name: '',
-      color: '#000000',
-      font_colour: '#000000',
-      status: false,
-      no_edit: false,
-      is_cancelled: false,
-      module: [],
+      type: '',
+      linked_patient: false,
+      linked_doctor: false,
+      users: [],
     },
   });
 
   useEffect(() => {
     if (updateData) {
-      setValue('name', updateData.name || '');
-      setValue('status', !updateData.status || '');
-      setValue('is_cancelled', updateData.is_cancelled);
-      setValue('no_edit', updateData.no_edit);
-      setValue('module', updateData?.module && updateData?.module.length > 0 ? updateData.module.split(',') : []);
-      setValue('color', updateData.colour || '');
-      setValue('font_colour', updateData.font_colour || '');
+      setValue('linked_patient', updateData.linked_patient || '');
+      setValue('linked_doctor', updateData.linked_doctor);
+      setValue('users', updateData?.users || []);
+      setValue('section', updateData?.section || '');
+      setValue('type', updateData?.type || '');
     }
   }, [updateData]);
 
   const handleAddUpdate = (data) => {
     const obj = {
-      name: data?.name,
-      colour: data?.color,
-      font_colour: data?.font_colour,
-      status: !data?.status,
-      no_edit: data?.no_edit,
-      is_cancelled: data?.is_cancelled,
-      module: data?.module.toString(),
-      section: 'Appointment Status',
+      linked_patient: data?.linked_patient,
+      business_unit_id:
+        (logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]?.id) || '',
+      type: data?.type,
+      linked_doctor: data?.linked_doctor,
+      users: data?.users.map(({ id }) => id),
+      section: 'Appointment',
     };
 
-    dispatch(!updateData ? AddAppointmentSettings(obj) : UpdateAppointmentSettings({ id: updateData?.id, body: obj }))
+    dispatch(!updateData ? AddNotification(obj) : UpdateNotification({ id: updateData?.id, body: obj }))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -59,6 +57,12 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
         }
       });
   };
+
+  useEffect(() => {
+    dispatch(GetBranchUsers((logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]?.id) || ''));
+  }, []);
+
+  console.log(watch('users'), 'hjelo');
 
   return (
     <MuiDialog
@@ -82,7 +86,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
         <Grid item xs={12}>
           <MuiAutoComplete
             label={t('Type')}
-            name="name"
+            name="type"
             placeholder=""
             isRequired={true}
             disableClearable={true}
@@ -98,25 +102,27 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
         <Grid item xs={12}>
           <MultiSelectDropDown
             label={t('Users')}
-            options={statusModuleList}
-            selected={watch('module')}
-            setSelected={(newValue) => setValue('module', newValue)}
+            hideAfter={3}
+            options={branchUsers || []}
+            selected={watch('users') || []}
+            optionLabel={'name'}
+            setSelected={(newValue) => setValue('users', newValue)}
           />
         </Grid>
 
         <Grid item xs={12} lg={6}>
           <FormGroup>
             <MuiCheckBox
-              name="no_edit"
-              label={t('Want to send Linked Patient?')}
+              name="linked_patient"
+              label={t('linked_patient')}
               control={control}
               rules={{
                 required: false,
               }}
             />
             <MuiCheckBox
-              name="is_cancelled"
-              label={t('Want to send Linked Practitioner ?')}
+              name="linked_doctor"
+              label={t('linked_doctor')}
               control={control}
               rules={{
                 required: false,
@@ -140,31 +146,4 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
 
 export default AddUpdateModel;
 
-const typeList = ['Create Appt.', 'Update Appt.'];
-const statusModuleList = ['Abu abdullah', 'Test'];
-
-{
-  /* <Autocomplete
-multiple
-sx={dropDownStyle}
-limitTags={1}
-size="small"
-disableCloseOnSelect
-options={statusModuleList}
-value={watch('module') || []}
-onChange={(_, newValue) => setValue('module', newValue)}
-isOptionEqualToValue={(option, value) => option === value}
-getOptionLabel={(option) => option || ''}
-renderTags={(tagValue, getTagProps) =>
-  tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option} />)
-}
-renderOption={(props, option, { selected }) => (
-  <li {...props}>
-    <FormControlLabel label={option} control={<Checkbox size="sm" checked={selected} />} />
-  </li>
-)}
-renderInput={(params) => (
-  <TextField focused {...params} label={t('Module')} placeholder="Select multiple..." />
-)}
-/> */
-}
+const typeList = ['Create Appointment', 'Update Appointment'];
