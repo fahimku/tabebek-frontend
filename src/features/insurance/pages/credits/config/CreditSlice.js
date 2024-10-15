@@ -199,6 +199,263 @@ const CreditSlice = createSlice({
         });
         state.selectedRoleServices = arr;
       }
+      else if (payload?.check === 'childPrice') {
+        const packageIndex = arr.findIndex((pkg) => pkg.id === payload.pkgId);
+      
+        if (packageIndex !== -1) {
+          const packageData = { ...arr[packageIndex] };
+          const serviceIndex = packageData.services.findIndex(
+            (service) => service.id === payload.childpkgId
+          );          
+      
+          if (serviceIndex !== -1) {
+            const updatedService = { ...packageData.services[serviceIndex] };
+      
+            // Find and update the specific `test_investigation` price
+            updatedService.lab_investigation = updatedService.lab_investigation.map((labItem) => {
+              return {
+                ...labItem,
+                test_investigation: labItem.test_investigation.map((investigation) => {
+                  if (investigation.id === payload.testInvestigationId) { 
+                    return {
+                      ...investigation,
+                      price: payload.newValue,
+                      net_amount: payload.newValue * (1 - (investigation.discount / 100))
+                    };
+                  }
+                  return investigation;
+                })
+              };
+            });            
+      
+            // Recalculate the total price of all `test_investigation` items
+            const totalChildPrice = updatedService.lab_investigation.reduce((total, labItem) => {
+              const labTotal = labItem.test_investigation.reduce((labTotal, investigation) => {
+                return labTotal + investigation.price;
+              }, 0);
+              return total + labTotal;
+            }, 0);
+      
+            // Update the parent service price based on total child prices
+            updatedService.price = totalChildPrice;
+            
+            // Recalculate net amount for the updated service
+            updatedService.net_amount = totalChildPrice * updatedService.quantity - updatedService.discount_amount;
+      
+            // Update parent package price by summing all services' net amounts
+            let parentNetAmount = 0;
+            packageData.services.forEach((service, idx) => {
+              parentNetAmount += idx === serviceIndex ? updatedService.net_amount : service.net_amount;
+            });
+      
+            // Assign the updated service back to the services array
+            packageData.services[serviceIndex] = updatedService;
+      
+            // Update the parent package price
+            packageData.price = parentNetAmount;
+      
+            // Assign the updated package back to the list
+            arr[packageIndex] = packageData;
+          }
+      
+          // Update state with the modified array
+          state.creditActivePackagesList = arr;
+        }
+      }
+      else if (payload?.check === 'childDisc') {
+        const packageIndex = arr.findIndex((pkg) => pkg.id === payload.pkgId);
+      
+        if (packageIndex !== -1) {
+          const packageData = { ...arr[packageIndex] };
+          const serviceIndex = packageData.services.findIndex(
+            (service) => service.id === payload.childpkgId
+          );
+      
+          if (serviceIndex !== -1) {
+            const updatedService = { ...packageData.services[serviceIndex] };
+      
+            // Find and update the specific `test_investigation` discount
+            updatedService.lab_investigation = updatedService.lab_investigation.map((labItem) => {
+              return {
+                ...labItem,
+                test_investigation: labItem.test_investigation.map((investigation) => {
+                  if (investigation.id === payload.testInvestigationId) {
+                    let newDiscountAmt;
+                    if (investigation.discount_type === '%') {
+                      newDiscountAmt = payload.newValue / 100 * investigation.price;
+                    } else {
+                      newDiscountAmt = payload.newValue;
+                    }
+      
+                    return {
+                      ...investigation,
+                      discount: payload.newValue,
+                      discount_amount: newDiscountAmt,
+                      net_amount: investigation.price - newDiscountAmt
+                    };
+                  }
+                  return investigation;
+                })
+              };
+            });
+      
+            // Recalculate the total price and discount for the updated service
+            const totalChildPrice = updatedService.lab_investigation.reduce((total, labItem) => {
+              const labTotal = labItem.test_investigation.reduce((labTotal, investigation) => {
+                return labTotal + investigation.price;
+              }, 0);
+              return total + labTotal;
+            }, 0);
+      
+            const totalDiscountAmount = updatedService.lab_investigation.reduce((total, labItem) => {
+              const labTotalDiscount = labItem.test_investigation.reduce((labTotalDiscount, investigation) => {
+                return labTotalDiscount + (investigation.discount_amount || 0);
+              }, 0);
+              return total + labTotalDiscount;
+            }, 0);
+      
+            // Update parent service price and discount
+            updatedService.price = totalChildPrice;
+            updatedService.discount_amount = totalDiscountAmount;
+            updatedService.net_amount = totalChildPrice * updatedService.quantity - totalDiscountAmount;
+      
+            // Update parent package price by summing all services' net amounts
+            let parentNetAmount = 0;
+            packageData.services.forEach((service, idx) => {
+              parentNetAmount += idx === serviceIndex ? updatedService.net_amount : service.net_amount;
+            });
+      
+            // Assign the updated service back to the services array
+            packageData.services[serviceIndex] = updatedService;
+      
+            // Update the parent package price
+            packageData.price = parentNetAmount;
+      
+            // Assign the updated package back to the list
+            arr[packageIndex] = packageData;
+          }
+      
+          // Update state with the modified array
+          state.creditActivePackagesList = arr;
+        }
+      } 
+      else if (payload?.check === 'childDiscountType') {
+        const packageIndex = arr.findIndex((pkg) => pkg.id === payload.pkgId);
+        
+        if (packageIndex !== -1) {
+          const packageData = { ...arr[packageIndex] };
+          const serviceIndex = packageData.services.findIndex(
+            (service) => service.id === payload.childpkgId
+          );
+      
+          if (serviceIndex !== -1) {
+            const updatedService = { ...packageData.services[serviceIndex] };
+      
+            // Update discount type in `test_investigation`
+            updatedService.lab_investigation = updatedService.lab_investigation.map((labItem) => {
+              return {
+                ...labItem,
+                test_investigation: labItem.test_investigation.map((investigation) => {
+                  if (investigation.id === payload.testInvestigationId) {
+                    return {
+                      ...investigation,
+                      discount_type: payload.newValue
+                    };
+                  }
+                  return investigation;
+                })
+              };
+            });
+      
+            // Assign the updated service back to the services array
+            packageData.services[serviceIndex] = updatedService;
+      
+            // Assign the updated package back to the list
+            arr[packageIndex] = packageData;
+          }
+      
+          // Update state with the modified array
+          state.creditActivePackagesList = arr;
+        }
+      }
+      else if (payload?.check === 'childDiscAmt') {
+        const packageIndex = arr.findIndex((pkg) => pkg.id === payload.pkgId);
+      
+        if (packageIndex !== -1) {
+          const packageData = { ...arr[packageIndex] };
+          const serviceIndex = packageData.services.findIndex(
+            (service) => service.id === payload.childpkgId
+          );
+      
+          if (serviceIndex !== -1) {
+            const updatedService = { ...packageData.services[serviceIndex] };
+      
+            // Find and update the specific `test_investigation` discount amount
+            updatedService.lab_investigation = updatedService.lab_investigation.map((labItem) => {
+              return {
+                ...labItem,
+                test_investigation: labItem.test_investigation.map((investigation) => {
+                  if (investigation.id === payload.testInvestigationId) {
+                    let newDiscount = 0;
+                    if (investigation.discount_type === '%') {
+                      // Calculate discount percentage if `discount_type` is %
+                      newDiscount = (payload.newValue / investigation.price) * 100;
+                    } else {
+                      newDiscount = payload.newValue;
+                    }
+      
+                    return {
+                      ...investigation,
+                      discount_amount: payload.newValue,
+                      discount: newDiscount,
+                      net_amount: investigation.price - payload.newValue
+                    };
+                  }
+                  return investigation;
+                })
+              };
+            });
+      
+            // Recalculate the total price and discount amount for the updated service
+            const totalChildPrice = updatedService.lab_investigation.reduce((total, labItem) => {
+              const labTotal = labItem.test_investigation.reduce((labTotal, investigation) => {
+                return labTotal + investigation.price;
+              }, 0);
+              return total + labTotal;
+            }, 0);
+      
+            const totalDiscountAmount = updatedService.lab_investigation.reduce((total, labItem) => {
+              const labTotalDiscount = labItem.test_investigation.reduce((labTotalDiscount, investigation) => {
+                return labTotalDiscount + (investigation.discount_amount || 0);
+              }, 0);
+              return total + labTotalDiscount;
+            }, 0);
+      
+            // Update parent service price and discount
+            updatedService.price = totalChildPrice;
+            updatedService.discount_amount = totalDiscountAmount;
+            updatedService.net_amount = totalChildPrice * updatedService.quantity - totalDiscountAmount;
+      
+            // Update parent package price by summing all services' net amounts
+            let parentNetAmount = 0;
+            packageData.services.forEach((service, idx) => {
+              parentNetAmount += idx === serviceIndex ? updatedService.net_amount : service.net_amount;
+            });
+      
+            // Assign the updated service back to the services array
+            packageData.services[serviceIndex] = updatedService;
+      
+            // Update the parent package price
+            packageData.price = parentNetAmount;
+      
+            // Assign the updated package back to the list
+            arr[packageIndex] = packageData;
+          }
+      
+          // Update state with the modified array
+          state.creditActivePackagesList = arr;
+        }
+      }
     },
 
     handlePayersSelectedServices: (state, { payload }) => {

@@ -52,7 +52,7 @@ const PayerPackagesMain = () => {
       }),
     };
     dispatch(AssignCreditCreditorPackages(body));
-  };
+  };  
 
   useEffect(() => {
     dispatch(InsuranceCreditorPackages(id));

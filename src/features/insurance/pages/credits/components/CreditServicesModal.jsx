@@ -7,7 +7,7 @@ import * as Yup from 'yup';
 import DataTable from 'react-data-table-component';
 import i18next, { t } from 'i18next';
 import AddBoxIcon from '@mui/icons-material/AddBox';
-import { BUServiceClassification } from '../../../../Inventory/pages/services/config/ServicesApi';
+import { BUServiceClassification, labInvestigationServicesListBranch } from '../../../../Inventory/pages/services/config/ServicesApi';
 import { SvgIconStyle } from '../../../../../services/shared/sharedStyle';
 import { SharedServiceTableBU, GetClassificationList } from '../config/CreditApi';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
@@ -335,13 +335,48 @@ const CreditServicesModal = ({ type, title, open, close, formik: formikTable }) 
           max_discount: item?.max_discount,
           max_discount_amount: item?.max_discount_amount,
         };
+        if(item.service_type === "Laboratory") {
+          dispatch(labInvestigationServicesListBranch(item?.id))
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {                     
+                const flattenedData = data?.data?.reduce((acc, labTest) => {
+                  const investigations = labTest?.test_investigation.map(investigation => ({
+                    ...investigation,
+                    lab_test_title: labTest.title,
+                    lab_test_id: labTest.lab_test_id,
+                  }));
+                  return [...acc, ...investigations];
+                }, []);   
+                const newLabRow = {
+                  ...newRow,
+                  lab_investigation: flattenedData,
+                };
+                dispatch(
+                  handlePayersSelectedServices({
+                    check: 'add',
+                    selectedItem: newLabRow,
+                  })
+                );
+              }
+            });
+        } else {
+          // rowsToAdd.push(item);
+          dispatch(
+            handlePayersSelectedServices({
+              check: 'add',
+              selectedItem: newRow,
+            })
+          );
+        }
+        
         // rowsToAdd.push(item);
-        dispatch(
-          handlePayersSelectedServices({
-            check: 'add',
-            selectedItem: newRow,
-          })
-        );
+        // dispatch(
+        //   handlePayersSelectedServices({
+        //     check: 'add',
+        //     selectedItem: newRow,
+        //   })
+        // );
       }
     }
     // selectedRows([]);

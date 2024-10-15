@@ -3,7 +3,7 @@
 const localWorking = 'http://localhost/tabebek-workingdirectory';
 // const myopanel = 'https://myopanel.tabebek.com';
 // const localhost = 'http://localhost/EMR28May';
-// const portal = 'https://portal.tabebek.com';
+const portal = 'https://portal.tabebek.com';
 // const childsparkpanel = 'https://childsparkpanel.tabebek.com';
 const movepanel = 'https://movepanel.tabebek.com';
 const aocpanel = 'https://aocpanel.tabebek.com';

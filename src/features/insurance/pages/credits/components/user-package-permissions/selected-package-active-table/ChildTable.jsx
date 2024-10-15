@@ -16,6 +16,7 @@ import { StyledDataTable, tableInputStyle, TableInputWrapper } from 'src/service
 import { HandleChangeInsuranceActiveServicesOfPackages } from '../../../config/CreditSlice';
 import MuiSelect from 'src/components/form/MuiSelect';
 import { t } from 'i18next';
+import ChildServiceTable from './ChildServiceTable';
 
 const ChildTable = ({ selectedItem }) => {
   const dispatch = useDispatch();
@@ -195,6 +196,7 @@ const ChildTable = ({ selectedItem }) => {
       cell: (row, index) => (
         <Box sx={tableInputStyle}>
           <MuiTextField
+            disabled={row.service_type === "Laboratory" ? true : false}
             type="number"
             inputValue={Number(getFixedAmount(row?.price)).toString()}
             changehandler={(value) => handlePrice(value, index, row)}
@@ -226,12 +228,13 @@ const ChildTable = ({ selectedItem }) => {
               getFixedAmount(row?.discount_type === '%' ? row?.discount : row?.discount_amount)
             ).toString()}
             type="number"
-            disabled={row?.type === 'Package'}
+            disabled={row?.type === 'Package' || row.service_type === "Laboratory"}
             changehandler={(newValue) => handleDiscountWithType(newValue, row, index)}
           />
           {row?.type !== 'Package' && (
             <Box className="discDropDown">
               <MuiSelect
+                disabled={row.service_type === "Laboratory"}
                 label=""
                 name="discountType"
                 value={row?.discount_type || '%'}
@@ -264,6 +267,7 @@ const ChildTable = ({ selectedItem }) => {
       cell: (row, index) => (
         <Box sx={tableInputStyle}>
           <MuiTextField
+            disabled={row.service_type === "Laboratory"}
             size="small"
             type="number"
             inputValue={Number(getFixedAmount(row?.discount)).toString()}
@@ -280,6 +284,7 @@ const ChildTable = ({ selectedItem }) => {
       cell: (row, index) => (
         <Box sx={tableInputStyle}>
           <MuiTextField
+            disabled={row.service_type === "Laboratory"}
             size="small"
             type="number"
             inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
@@ -295,7 +300,7 @@ const ChildTable = ({ selectedItem }) => {
       omit: false,
       selector: (row) => row?.net_amount || 0,
     },
-  ];
+  ];  
 
   // const handleRowSelected = useCallback(
   //   (state) => {
@@ -338,7 +343,7 @@ const ChildTable = ({ selectedItem }) => {
   //   },
   //   [checkedPackageServicesList]
   // );
-
+  const ExpandedComponent = useCallback(({ data }) => <ChildServiceTable selectedItem={data} pkgId={selectedItem.id}/>, []);
   return (
     <Box
       sx={{
@@ -357,6 +362,9 @@ const ChildTable = ({ selectedItem }) => {
         fixedHeader
         highlightOnHover
         pointerOnHover
+        expandableRows
+        expandableRowDisabled={(row) => row.service_type !== "Laboratory"}
+        expandableRowsComponent={ExpandedComponent}
         // onSelectedRowsChange={handleRowSelected}
         // selectableRows
       />
