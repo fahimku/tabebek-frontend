@@ -16,7 +16,7 @@ import { useForm } from 'react-hook-form';
 import { debounceFunc } from 'src/constants/helper';
 import AddUpdateSmsConfirmationSetting from './add-update-confirmation-settings/AddUpdateSmsConfirmationSetting';
 
-const NotificationsMain = () => {
+const OnBoardingMain = () => {
   const dispatch = useDispatch();
   const searchRef = useRef();
   const fetchRef = useRef(false);
@@ -194,4 +194,4 @@ const NotificationsMain = () => {
   );
 };
 
-export default NotificationsMain;
+export default OnBoardingMain;
