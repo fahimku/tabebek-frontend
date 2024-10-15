@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { t } from 'i18next';
-import { Box, Grid } from '@mui/material';
+import { Box, Divider, Grid } from '@mui/material';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import { useDispatch } from 'react-redux';
@@ -9,6 +9,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { GetPatientSettings, UpdatePatientSettings } from '../../config/PatientApi';
 import { useParams } from 'react-router-dom';
 import { pWrapper } from '../AddUpdatePatient';
+import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 
 const PatientSettings = () => {
   const dispatch = useDispatch();
@@ -70,7 +71,7 @@ const PatientSettings = () => {
         <Grid
           container
           marginTop
-          spacing={1}
+          spacing={2}
           component="form"
           noValidate
           onSubmit={handleSubmit((data) => handlePatientSettings(data))}
@@ -86,7 +87,7 @@ const PatientSettings = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} md={3}>
+          <Grid item xs={12} md={9}>
             <MuiCheckBox
               name="block_on_this_limit"
               label={t('Block on this limit')}
@@ -96,55 +97,178 @@ const PatientSettings = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12}>
-            <MuiCheckBox
-              name="allow_sms"
-              label={t('Allow SMS')}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
+          <Grid item xs={12} md={3}>
+            <Grid container>
+              <Grid item xs={12}>
+                <TitleWrapper>
+                  <HeadTitle>{t('Portal Settings')}</HeadTitle>
+                </TitleWrapper>
+              </Grid>
+              <Grid item xs={12}>
+                <MuiCheckBox
+                  name="allow_sms"
+                  label={t('Allow SMS')}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <MuiCheckBox
+                  name="allow_email"
+                  label={t('Allow Email')}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <MuiCheckBox
+                  name="allow_remainders"
+                  label={t('Allow Reminders')}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <MuiCheckBox
+                  name="allow_webapp_appt"
+                  label={t('Allow appointments')}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <MuiCheckBox
+                  name="allow_cancel_appt"
+                  label={t('Allow Cancel Appointments')}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <MuiCheckBox
+                  name="allow_status_change"
+                  label={t('Allow Status Change')}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <MuiCheckBox
+                  name="allow_add_docs"
+                  label={t('Allow Add Documents')}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <MuiCheckBox
+                  name="allow_notifications"
+                  label={t('Allow Notifications')}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <MuiCheckBox
+                  name="allow_service_type"
+                  label={t('Allow Service Type')}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+            </Grid>
           </Grid>
-          <Grid item xs={12}>
-            <MuiCheckBox
-              name="allow_email"
-              label={t('Allow Email')}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
+          <Grid item xs={12} md={3}>
+            <Grid container>
+              <Grid item xs={12}>
+                <TitleWrapper>
+                  <HeadTitle>{t('Application Settings')}</HeadTitle>
+                </TitleWrapper>
+              </Grid>
+              <Grid item xs={12}>
+                <MuiCheckBox
+                  name="allow_webapp_appt1"
+                  label={t('Allow appointments')}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <MuiCheckBox
+                  name="allow_cancel_appt1"
+                  label={t('Allow Cancel Appointments')}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <MuiCheckBox
+                  name="allow_status_change1"
+                  label={t('Allow Status Change')}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <MuiCheckBox
+                  name="allow_add_docs1"
+                  label={t('Allow Add Documents')}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <MuiCheckBox
+                  name="allow_notifications1"
+                  label={t('Allow Notifications')}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <MuiCheckBox
+                  name="allow_service_type1"
+                  label={t('Allow Service Type')}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+            </Grid>
           </Grid>
+          <Grid item xs={12} md={3} />
+          <Grid item xs={12} md={3} />
           <Grid item xs={12}>
-            <MuiCheckBox
-              name="allow_remainders"
-              label={t('Allow Reminders')}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12}>
-            <MuiCheckBox
-              name="allow_webapp_appt"
-              label={t('Allow Web application appointments')}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12}>
-            <MuiCheckBox
-              name="allow_mobapp_appt"
-              label={t('Allow Mobile application appointments')}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
+            <Divider />
           </Grid>
           <Grid
             item

@@ -45,7 +45,7 @@ const AddUpdateService = () => {
       </Box>
       {billing_service_orders?.view && (
         <TabPanel value={value} index={0}>
-          <Box sx={boxWrapper}>
+          <Box sx={boxWrapper}>  
             <ServiceDetails />
           </Box>
         </TabPanel>

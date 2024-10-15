@@ -22,7 +22,7 @@ const AddUpdateService = () => {
   const [addedRecord, setAddedRecord] = useState(null);
   const [isEnableForClService, setIsEnableForClService] = useState(true);
 
-  const handleChange = (_, newValue) => {
+  const handleChange = (_, newValue) => { 
     setValue(newValue);
   };
 

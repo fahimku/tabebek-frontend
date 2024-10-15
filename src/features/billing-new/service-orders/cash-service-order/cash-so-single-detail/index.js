@@ -4,7 +4,6 @@ import { useDispatch } from 'react-redux';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { CreateCashServiceOrder, UpdateCashServiceOrder, AmendCashServiceOrder } from '../config/CashServiceOrderApi';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import MuiTextField from 'src/components/form/MuiTextField';
 import { t } from 'i18next';
 import AddIcon from '@mui/icons-material/Add';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -42,7 +41,6 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
 
   const [show, setShow] = useState(false);
   const [bulkServiceModal, setBulkServiceModal] = useState(false);
-  const [isCheckedApptQty, setCheckedApptQty] = useState(false);
 
   const handleAddserviceBtn = () => {
     if (!soPatient?.patient_id?.id) return toast.warn('Please select patient first.');
@@ -84,23 +82,29 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
         ins_credit_vat_exempt: '',
         staff_id: staffIDs || '',
         bill_type: 'Cash',
+        lab_investigation: [],
       };
       if (i?.type === 'Service') {
-        // var bulkStatus = false;
-        // if (id && singleServiceOrderObj?.appt_class_id) {
-        //   if (i?.quantity === i?.appt_qty || i?.quantity <= 1) {
-        //     bulkStatus = false;
-        //   } else {
-        //     bulkStatus = i?.inventory_setting_information?.allow_bulk || false;
-        //   }
-        // } else {
-        //   bulkStatus = true;
-        // }
+        var invesArr = [];
+        if (i?.investigations?.length > 0) {
+          i?.investigations?.map((inves) => {
+            invesArr.push({
+              id: inves?.id,
+              lab_test_id: inves?.lab_test_id,
+              investigation_id: inves?.investigation_id,
+              price: inves?.price,
+              discount_type: inves?.discount_type,
+              discount: inves?.discount,
+              discount_amount: inves?.discount_amount,
+              net_amount: inves?.net_amount,
+            });
+          });
+        }
         servicePkgObj.order_item_id = i?.order_item_id;
         servicePkgObj.service_order_id = i?.service_order_id;
         servicePkgObj.service_type = i?.service_type;
-        // servicePkgObj.allow_bulk = bulkStatus;
         servicePkgObj.appt_qty = i?.appt_qty || 0;
+        servicePkgObj.lab_investigation = invesArr;
       } else {
         var pkgPrice = 0;
         var pkgNetAmt = 0;
@@ -111,16 +115,6 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
         var pkgVatAmt = 0;
         var pkgServices = [];
         var orderTypeList = i?.services?.map((sI) => {
-          // var bStatus = false;
-          // if (id && singleServiceOrderObj?.appt_class_id) {
-          //   if (sI?.quantity === sI?.appt_qty || sI?.quantity <= 1) {
-          //     bStatus = false;
-          //   } else {
-          //     bStatus = sI?.inventory_setting_information?.allow_bulk || false;
-          //   }
-          // } else {
-          //   bStatus = true;
-          // }
           var innerServiceObj = {
             id: singleServiceOrderObj?.status === 'Amend' ? sI?.service_package_id : sI?.id,
             code: sI?.code,

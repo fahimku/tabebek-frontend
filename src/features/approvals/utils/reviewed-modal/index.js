@@ -45,7 +45,6 @@ const ReviewedModal = ({ open, close, selectedId }) => {
   const [approval_date, setApproval_date] = useState(null);
   const [preauth, setPreauth] = useState(null);
   const [remarks, setRemarks] = useState('');
-  console.log({ approval_date, approval_expiry_date });
 
   useEffect(() => {
     if (singleReviewApr?.id) {
@@ -57,7 +56,9 @@ const ReviewedModal = ({ open, close, selectedId }) => {
       setApproval_no(singleReviewApr?.approval_number || '');
       setApproval_date(singleReviewApr?.approval_date || '');
       setApproval_expiry_date(singleReviewApr?.approval_expiry_date || '');
-      setRemarks(singleReviewApr?.remarks || '');
+      setRemarks(
+        singleReviewApr?.remarks?.length > 0 ? singleReviewApr?.remarks?.map((i) => i?.remarks)?.toString() : ''
+      );
     }
   }, [singleReviewApr]);
 
@@ -84,7 +85,7 @@ const ReviewedModal = ({ open, close, selectedId }) => {
       insurance_company_id: pInsInfo?.insurance_id || '',
       policy_id: pInsInfo?.policy_id || '',
       class_id: pInsInfo?.class_id || '',
-      approval_status: status || '',
+      approval_status: status === 'Approved' ? 'Completed' : status || '',
       approval_number: approval_no,
       approval_date: aprDate,
       approval_expiry_date: expDate,
@@ -299,7 +300,7 @@ const ReviewedModal = ({ open, close, selectedId }) => {
           <Grid item xs={12} md={9}>
             <MuiTextField
               label={t('Remarks')}
-              inputValue={remarks || singleReviewApr?.remarks}
+              inputValue={remarks}
               changehandler={(newValue) => setRemarks(newValue)}
             />
           </Grid>
@@ -354,7 +355,7 @@ const ReviewedModal = ({ open, close, selectedId }) => {
 };
 
 export default ReviewedModal;
-const statusList = ['Completed', 'in process', 'Reviewed', 'Rejected'];
+const statusList = ['Approved', 'in process', 'Reviewed', 'Rejected'];
 
 const addPatient = {
   borderRadius: '5px',

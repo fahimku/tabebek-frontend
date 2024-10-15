@@ -19,19 +19,13 @@ export const ReviewedModalTable = ({ tableData }) => {
       name: 'Code',
       sortable: false,
       omit: false,
-      selector: (row) => row?.code || '',
-    },
-    {
-      name: 'Other Code',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.other_code || '',
+      selector: (row) => `SER - ${row?.code}` || '',
     },
     {
       name: 'Nphies Code',
       sortable: false,
       omit: false,
-      selector: (row) => row?.nphies_code || '',
+      selector: (row) => row?.other_code || '',
     },
     {
       name: 'Description',
@@ -83,7 +77,7 @@ export const ReviewedModalTable = ({ tableData }) => {
         );
       }
     },
-    [reviewedSelectedArr] 
+    [reviewedSelectedArr]
   );
 
   const isSelectedRows = React.useCallback((row) => row?.id, []);

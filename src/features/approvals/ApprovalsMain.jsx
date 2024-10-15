@@ -12,6 +12,7 @@ import PendingApproval from './pending-approval';
 import InProcessApproval from './in-process-approval';
 import ReviewedApproval from './reviewed-approval';
 import CompletedApproval from './completed-approval';
+import RejectedApproval from './rejected-approval';
 // import { GetReviewApr } from './config/ApprovalApi';
 // import { getDateFormate, getToday } from 'src/constants/helper';
 
@@ -46,10 +47,11 @@ const ApprovalsMain = () => {
     <>
       <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
         <Tabs value={value} onChange={handleChange} aria-label="basic tabs example">
-          {pending_approval?.view && <Tab label="pending approval" value={0} />}
-          {in_process_approval?.view && <Tab label="in-process approval" value={1} />}
-          {reviewed_approval?.view && <Tab label="Reviewed Approval" value={2} />}
-          {completed_approval?.view && <Tab label="completed approval" value={3} />}
+          {pending_approval?.view && <Tab label="pending approvals" value={0} />}
+          {in_process_approval?.view && <Tab label="in-process approvals" value={1} />}
+          {reviewed_approval?.view && <Tab label="Reviewed Approvals" value={2} />}
+          {completed_approval?.view && <Tab label="approvals" value={3} />}
+          {completed_approval?.view && <Tab label="Rejected approvals" value={4} />}
         </Tabs>
       </Box>
       {pending_approval?.view && (
@@ -70,6 +72,11 @@ const ApprovalsMain = () => {
       {completed_approval?.view && (
         <TabPanel value={value} index={3}>
           <CompletedApproval />
+        </TabPanel>
+      )}
+      {completed_approval?.view && (
+        <TabPanel value={value} index={4}>
+          <RejectedApproval />
         </TabPanel>
       )}
     </>

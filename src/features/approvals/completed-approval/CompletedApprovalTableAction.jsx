@@ -81,8 +81,7 @@ const CompletedApprovalTableAction = ({ selectedItem }) => {
       </IconButton>
 
       <DropDown ddlist={[]} control={showDropDown} setcontrol={setShowDropDown}>
-        {/* {complete_approval?.edit && <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>} */}
-        {/* <MenuItem onClick={() => handleEdit()}>Edit</MenuItem> */}
+        {complete_approval?.edit && <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>}
         {/* <MenuItem onClick={() => handleClinical()}>Clinical</MenuItem> */}
         <MenuItem onClick={() => handleViewForm()}>View Form</MenuItem>
         <MenuItem disabled={selectedItem?.preauth !== null ? false : true} onClick={() => handlePreAuth()}>
