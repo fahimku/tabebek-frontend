@@ -19,6 +19,7 @@ function MultiSelectDropDown({ label, options, selected, setSelected, hideAfter,
   const handleChange = (event) => {
     const value = event.target.value;
     // console.log({ value });
+    
     if (value[value.length - 1] === 'all') {
       setSelected(selected?.length === options?.length ? [] : options);
       return;

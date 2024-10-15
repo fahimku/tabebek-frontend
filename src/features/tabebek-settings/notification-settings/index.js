@@ -8,6 +8,7 @@ import SubModuleResMenu from 'src/components/ui/SubModuleLayout/SubModuleResMenu
 import AppointmentNotificationMain from './appointment-notifications';
 import ServiceOrderNotificationMain from './service-order-notifications';
 import InvoiceNotificationMain from './incoice-notifications';
+import PaymentsNotificationMain from './payment-notifications';
 
 const PortalNotificationSettings = () => {
   const MQ900 = useMediaQuery('(max-width:900px)');
@@ -32,6 +33,13 @@ const PortalNotificationSettings = () => {
     {
       label: 'Invoices',
       content: <InvoiceNotificationMain />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+    {
+      label: 'Payments',
+      content: <PaymentsNotificationMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },

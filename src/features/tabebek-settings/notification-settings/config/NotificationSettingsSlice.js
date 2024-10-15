@@ -7,6 +7,7 @@ const NotificationSettingsSlice = createSlice({
     appointmentNtsList: [],
     serviceOrderNtsList: [],
     invoicesNtsList: [],
+    paymentNtsList: [],
     branchUsers: [],
     businessUnitList: [],
     appointmentNtsFilters: {
@@ -16,6 +17,9 @@ const NotificationSettingsSlice = createSlice({
       business_unit_id: '',
     },
     serviceOrderNtsFilters: {
+      business_unit_id: '',
+    },
+    paymentNtsFilters: {
       business_unit_id: '',
     },
   },
@@ -38,6 +42,9 @@ const NotificationSettingsSlice = createSlice({
         }
         if (arg.section === 'Invoices') {
           state.invoicesNtsList = data?.data;
+        }
+        if (arg.section === 'Payments') {
+          state.paymentNtsList = data?.data;
         }
       }
     },
