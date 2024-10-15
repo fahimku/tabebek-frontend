@@ -42,6 +42,7 @@ export const AddDocument = createAsyncThunk('shared/AddDocument', async (body) =
   formData.append('expiry_date', body.expiry_date);
   formData.append('type', body.type);
   formData.append('id', body?.id);
+  formData.append('staff_ids', body?.staff_ids || '');
 
   let result = await apiInstance
     .post(`uplode-document`, formData, config)

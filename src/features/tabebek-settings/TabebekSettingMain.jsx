@@ -12,7 +12,7 @@ import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord';
 const mainJsonArr = [
   {
     id: 1,
-    image: stathoscop,
+    image: '/assets/images/covers/cover_25.jpg',
     title: 'Business Unit',
     menuList: [
       {
@@ -39,7 +39,7 @@ const mainJsonArr = [
   },
   {
     id: 1,
-    image: stathoscop,
+    image: '/assets/images/covers/cover_26.jpg',
     title: 'Communications',
     menuList: [
       {
@@ -62,7 +62,7 @@ const mainJsonArr = [
   },
   {
     id: 2,
-    image: stathoscop,
+    image: '/assets/images/covers/cover_27.jpg',
     title: 'Appointments',
     menuList: [
       {
@@ -73,12 +73,31 @@ const mainJsonArr = [
   },
   {
     id: 3,
-    image: stathoscop,
-    title: t('patient_settings'),
+    image: '/assets/images/covers/cover_28.jpg',
+    title: t('Patient Settings'),
     menuList: [
       {
         name: 'Notifications',
         to: '/tabebek-settings/patient-settings',
+      },
+    ],
+  },
+  {
+    id: 4,
+    image: '/assets/images/covers/cover_28.jpg',
+    title: t('Tabebek Application'),
+    menuList: [
+      {
+        name: 'Splash Screen',
+        to: '#',
+      },
+      {
+        name: 'On Boarding',
+        to: '#',
+      },
+      {
+        name: 'Ask Tabebek',
+        to: '#',
       },
     ],
   },
