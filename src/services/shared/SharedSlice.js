@@ -35,11 +35,6 @@ const SharedSlice = createSlice({
         toast.success(data.message);
       }
     },
-    ['shared/DownloadDocument/fulfilled']: (state, { payload: { data, status } }) => {
-      if (status === 200) {
-        toast.success(data.message);
-      }
-    },
 
     ['shared/GetLanguages/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {

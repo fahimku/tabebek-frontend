@@ -28,6 +28,7 @@ const DocumentForm = ({ setIsDraft }) => {
   const dataFetchRef = useRef();
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
+  const patientId = pathname?.split('/')[4];
   const {
     soapNoteObj,
     SingleAptClinicObj,
@@ -49,7 +50,12 @@ const DocumentForm = ({ setIsDraft }) => {
     //   return;
     // }
     // setLoading(true);
-    dispatch(GetClinicDocument(aptId))
+    const body = {
+      appointment_id: aptId,
+      patient_id: patientId || '',
+      staff_id: SingleAptClinicObj?.staff_id || '',
+    };
+    dispatch(GetClinicDocument(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -87,7 +93,12 @@ const DocumentForm = ({ setIsDraft }) => {
       .unwrap()
       .then((data) => {
         if (data.data.success) {
-          dispatch(GetClinicDocument(aptId));
+          const body = {
+            appointment_id: aptId,
+            patient_id: patientId || '',
+            staff_id: SingleAptClinicObj?.staff_id || '',
+          };
+          dispatch(GetClinicDocument(body));
           resetForm();
         }
       });
@@ -224,7 +235,12 @@ const DocumentForm = ({ setIsDraft }) => {
             if (data.status === 200) {
               setIsConfirm(false);
               setOpenDelete(false);
-              dispatch(GetClinicDocument(aptId));
+              const body = {
+                appointment_id: aptId,
+                patient_id: patientId || '',
+                staff_id: SingleAptClinicObj?.staff_id || '',
+              };
+              dispatch(GetClinicDocument(body));
             }
           });
       }
