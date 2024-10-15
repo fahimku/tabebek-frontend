@@ -13,7 +13,6 @@ import MuiTextField from 'src/components/form/MuiTextField/index.jsx';
 import { t } from 'i18next';
 
 function NewMultiSelectDropDown({ label, options, selected, setSelected, hideAfter, disabled, optionLabel }) {
-  console.log('selected', selected);
   const classes = useStyles();
   const isAllSelected = options?.length > 0 && selected?.length === options?.length;
 
