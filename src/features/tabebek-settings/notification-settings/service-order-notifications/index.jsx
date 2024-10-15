@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Autocomplete, Grid, TextField } from '@mui/material';
+import { Grid } from '@mui/material';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
@@ -11,20 +11,17 @@ import AddIcon from '@mui/icons-material/Add';
 import { dataTableStyle, HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import DataTable from 'react-data-table-component';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
-import DataTablePagination from 'src/components/ui/DataTablePagination';
-import { getBusinessUnits, GetNotificationList } from '../config/NotificationSettingsApi';
-import { handleNotificationsFilters } from '../config/NotificationSettingsSlice';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { GetNotificationList } from '../config/NotificationSettingsApi';
+
 import TableAction from './TableAction';
 
 const ServiceOrderNotificationMain = () => {
   const dispatch = useDispatch();
-  const { businessUnitList, serviceOrderNtsFilters, serviceOrderNtsList } = useSelector(
-    (s) => s.NotificationSettingsSlice
-  );
+  const { serviceOrderNtsList } = useSelector((s) => s.NotificationSettingsSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
 
   const fetchRef = useRef(false);
-  const { handleSubmit } = useForm();
 
   const [updateData, setUpdateData] = useState(null);
 
@@ -32,11 +29,11 @@ const ServiceOrderNotificationMain = () => {
   const [settingModal, setSettingModal] = useState(false);
   const [open, setOpen] = useState(false);
 
-  const fetchList = (buId) => {
+  const fetchList = () => {
     dispatch(
       GetNotificationList({
         section: 'Service Order',
-        business_unit_id: serviceOrderNtsFilters?.business_unit_id?.id || buId || '',
+        business_unit_id: userData?.default_login_business_unit_id || '',
       })
     );
   };
@@ -44,61 +41,8 @@ const ServiceOrderNotificationMain = () => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    dispatch(getBusinessUnits(userData?.id || ''))
-      .unwrap()
-      .then(({ data }) => {
-        if (!serviceOrderNtsFilters?.business_unit_id?.id) {
-          dispatch(
-            handleNotificationsFilters({
-              module: 'serviceOrderNtsFilters',
-              value: data?.data[0],
-              check: 'business_unit_id',
-            })
-          );
-        }
-        fetchList(data?.data[0]?.id);
-      });
+    fetchList();
   }, []);
-
-  const handleFilters = (args) => {
-    dispatch(handleNotificationsFilters({ module: 'serviceOrderNtsFilters', ...args }));
-  };
-
-  const filters = (
-    <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit(fetchList)}>
-      <Grid item xs={12} md={4}>
-        <Autocomplete
-          id="business_unit_id"
-          name="business_unit_id"
-          size={'small'}
-          options={businessUnitList || []}
-          getOptionLabel={(option) => option.name || ''}
-          value={serviceOrderNtsFilters.business_unit_id || ''}
-          onChange={(_, value) => {
-            handleFilters({
-              check: 'business_unit_id',
-              value,
-            });
-          }}
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              focused
-              label={t('business_unit')}
-              variant="outlined"
-              InputLabelProps={{
-                shrink: true,
-              }}
-            />
-          )}
-        />
-      </Grid>
-
-      <Grid item xs={12} md={2} textAlign="left">
-        <MuiSubmitBtn variant="outlined" marginLeft="0" text={t('filter')} />
-      </Grid>
-    </Grid>
-  );
 
   const handleEdit = (row) => {
     setOpen(true);
@@ -117,6 +61,7 @@ const ServiceOrderNotificationMain = () => {
       name: t('no'),
       sortable: false,
       omit: false,
+      width: '100px',
       cell: (row, i) => {
         return (
           <Box className="styledLink" onClick={() => handleEdit(row)}>
@@ -130,6 +75,7 @@ const ServiceOrderNotificationMain = () => {
       sortable: false,
       omit: false,
       selector: (row) => row?.users.map(({ name }) => ' ' + name).toString() || '',
+      cell: (row, i) => <CustomTableCell value={row?.users.map(({ name }) => ' ' + name).toString() || ''} />,
     },
 
     {
@@ -173,12 +119,10 @@ const ServiceOrderNotificationMain = () => {
             </Wrapper>
           </TitleWrapper>
         </Grid>
-        <Grid item xs={12}>
-          {filters}
-        </Grid>
+
         <Grid item xs={12}>
           <DataTable
-            title=" "
+            title=""
             columns={visibleColumns}
             data={serviceOrderNtsList || []}
             pagination
