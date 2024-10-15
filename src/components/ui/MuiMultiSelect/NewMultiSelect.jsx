@@ -13,44 +13,31 @@ import MuiTextField from 'src/components/form/MuiTextField/index.jsx';
 import { t } from 'i18next';
 
 function NewMultiSelectDropDown({ label, options, selected, setSelected, hideAfter, disabled, optionLabel }) {
+  console.log('selected', selected);
   const classes = useStyles();
   const isAllSelected = options?.length > 0 && selected?.length === options?.length;
 
-  const handleChange = (event) => {
-    const value = event.target.value;
-    // console.log({ value });
-    console.log('option come here', event.target.value);
-
-    if (value[value.length - 1] === 'all') {
+  const handleChange = (value) => {
+    if (value === 'all') {
       setSelected(selected?.length === options?.length ? [] : options);
       return;
     }
 
-    setSelected(value);
+    const newSelected = Array.isArray(selected) ? [...selected] : [];
+
+    const exists = newSelected.some((item) => item[optionLabel] === value[optionLabel]);
+
+    if (exists) {
+      const updatedSelected = newSelected.filter((item) => item[optionLabel] !== value[optionLabel]);
+      setSelected(updatedSelected);
+    } else {
+      setSelected([...newSelected, value]);
+    }
   };
 
   const handleSearch = (newValue) => {
     var newlist = options?.filter((i) => i?.toLowerCase().includes(newValue?.toLowerCase()));
     setSelected(newlist);
-  };
-
-  const handleToggle = (option, index) => {
-    // console.log('option come here', option, index);
-    // if (optionLabel) {
-    //   setSelected(
-    //     (prevSelected) =>
-    //       prevSelected.some((item) => item[optionLabel] === option[optionLabel])
-    //         ? prevSelected.filter((item) => item[optionLabel] !== option[optionLabel]) // Uncheck
-    //         : [...prevSelected, option] // Check
-    //   );
-    // } else {
-    //   setSelected(
-    //     (prevSelected) =>
-    //       prevSelected.includes(option)
-    //         ? prevSelected.filter((item) => item !== option) // Uncheck
-    //         : [...prevSelected, option] // Check
-    //   );
-    // }
   };
 
   return (
@@ -73,7 +60,7 @@ function NewMultiSelectDropDown({ label, options, selected, setSelected, hideAft
         size="small"
         disabled={disabled}
         value={selected || ''}
-        onChange={handleChange}
+        // onChange={handleChange}
         // renderValue={(selected) => selected?.map((i) => i?.name || i).join(', ')}
         renderValue={(selected) => {
           const displayCount = hideAfter || 10; // Number of items to display initially
@@ -98,6 +85,7 @@ function NewMultiSelectDropDown({ label, options, selected, setSelected, hideAft
         </MenuItem> */}
         <MenuItem
           value="all"
+          onClick={() => handleChange('all', -1)}
           classes={{
             root: isAllSelected ? classes.selectedAll : '',
           }}
@@ -113,12 +101,9 @@ function NewMultiSelectDropDown({ label, options, selected, setSelected, hideAft
         </MenuItem>
         {options.map((option, index) => {
           // const isChecked = () => {};
-          console.log(
-            Boolean(selected[index] && selected[index][optionLabel]),
-            Boolean(option[index] && option[index][optionLabel])
-          );
+
           return (
-            <MenuItem key={option} value={option} onClick={() => handleToggle(option, index)}>
+            <MenuItem key={option} value={option} onClick={() => handleChange(option, index)}>
               <ListItemIcon>
                 <Checkbox
                   checked={
