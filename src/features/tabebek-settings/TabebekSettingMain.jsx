@@ -89,7 +89,7 @@ const mainJsonArr = [
     menuList: [
       {
         name: 'Splash Screen',
-        to: '#',
+        to: '/tabebek-settings/tabebek-application-settings',
       },
       {
         name: 'On Boarding',
