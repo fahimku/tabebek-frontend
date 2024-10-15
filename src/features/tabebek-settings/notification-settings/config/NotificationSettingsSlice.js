@@ -9,26 +9,10 @@ const NotificationSettingsSlice = createSlice({
     invoicesNtsList: [],
     paymentNtsList: [],
     branchUsers: [],
-    businessUnitList: [],
-    appointmentNtsFilters: {
-      business_unit_id: '',
-    },
-    invoiceNtsFilters: {
-      business_unit_id: '',
-    },
-    serviceOrderNtsFilters: {
-      business_unit_id: '',
-    },
-    paymentNtsFilters: {
-      business_unit_id: '',
-    },
   },
   reducers: {
     handleApptFormType: (state, { payload }) => {
       state.isConfirmType = payload;
-    },
-    handleNotificationsFilters: (state, { payload: { module, check, value } }) => {
-      state[module][check] = value;
     },
   },
   extraReducers: {
@@ -40,7 +24,7 @@ const NotificationSettingsSlice = createSlice({
         if (arg.section === 'Service Order') {
           state.serviceOrderNtsList = data?.data;
         }
-        if (arg.section === 'Invoices') {
+        if (arg.section === 'Invoice') {
           state.invoicesNtsList = data?.data;
         }
         if (arg.section === 'Payments') {
@@ -53,12 +37,7 @@ const NotificationSettingsSlice = createSlice({
         state.branchUsers = data?.data;
       }
     },
-    ['notificationsSettings/GetBusinessUnits/fulfilled']: (state, { payload: { status, data }, meta: { arg } }) => {
-      console.log('data', data);
-      if (status === 200) {
-        state.businessUnitList = data?.data;
-      }
-    },
+
     ['notificationsSettings/AddNotification/fulfilled']: (_, { payload: { status, data }, meta: { arg } }) => {
       if (status === 200) {
         toast.success(data?.message);
