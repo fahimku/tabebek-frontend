@@ -11,6 +11,7 @@ import MultiSelectDropDown from 'src/components/ui/MuiMultiSelect';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { AddNotification, GetBranchUsers, UpdateNotification } from '../config/NotificationSettingsApi';
 import { useSelector } from 'react-redux';
+import NewMultiSelectDropDown from 'src/components/ui/MuiMultiSelect/NewMultiSelect';
 
 const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList }) => {
   const dispatch = useDispatch();
@@ -62,7 +63,6 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
     dispatch(GetBranchUsers((logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]?.id) || ''));
   }, []);
 
-  console.log(watch('users'), 'hjelo');
 
   return (
     <MuiDialog
@@ -100,7 +100,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
           />
         </Grid>
         <Grid item xs={12}>
-          <MultiSelectDropDown
+          <NewMultiSelectDropDown
             label={t('Users')}
             hideAfter={3}
             options={branchUsers || []}
