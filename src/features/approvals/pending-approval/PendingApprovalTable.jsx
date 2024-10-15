@@ -12,9 +12,11 @@ import { ViewPendingApr } from '../config/ApprovalApi';
 import PendingModal from '../utils/PendingModal';
 import { Box } from '@mui/material';
 import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 
 const PendingApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const pName = (row) => {
     var pName = `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`;
     return pName;
@@ -29,6 +31,16 @@ const PendingApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChan
     setShow(true);
   };
 
+  // const handleSOEdit = (row) => {
+  //   navigate(`/billing/update-service-order/${row?.soid}`, {
+  //     state: {
+  //       isView: false,
+  //       status: 'Draft',
+  //       billType: 'Insurance',
+  //     },
+  //   });
+  // };
+
   const tableColums = [
     {
       name: 'Date',
@@ -42,6 +54,19 @@ const PendingApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChan
         );
       },
       selector: (row) => (row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : ''),
+    },
+    {
+      name: 'Order Number',
+      sortable: false,
+      omit: false,
+      // cell: (row) => {
+      //   return (
+      //     <Box className="styledLink" onClick={() => handleSOEdit(row)}>
+      //       {row?.order_number ? `SO - ${row?.order_number}` : `DRFT - ${row?.draft_number}`}
+      //     </Box>
+      //   );
+      // },
+      selector: (row) => (row?.order_number ? `SO - ${row?.order_number}` : `DRFT - ${row?.draft_number}`),
     },
     {
       name: 'Patient',

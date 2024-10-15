@@ -39,6 +39,15 @@ const ApprovalSlice = createSlice({
       order_number: '',
       approval_number: '',
     },
+    rejectedAprlFilter: {
+      start_date: null,
+      end_date: null,
+      patient_id: '',
+      staff_id: '',
+      insurance_company_id: '',
+      order_number: '',
+      approval_number: '',
+    },
     pendingAprList: [],
     singlePendingApr: {},
     inProgressAprList: [],
@@ -46,8 +55,10 @@ const ApprovalSlice = createSlice({
     reviewAprList: [],
     singleReviewApr: {},
     completedAprList: [],
+    rejectedAprList: [],
     ucafDataList: {},
     singleCompletedApr: {},
+    singleRejectedApr: {},
     checkedArr: [],
     completedApprovalUcafList: {},
     approvalDoctors: [],
@@ -85,11 +96,19 @@ const ApprovalSlice = createSlice({
         state.completedAprlFilter = payload;
       }
     },
+    handleRejectedFilters: (state, { payload }) => {
+      if (payload?.check === 'changeValue') {
+        state.rejectedAprlFilter[payload?.name] = payload?.value;
+      } else if (payload?.check === 'replaceObj') {
+        state.rejectedAprlFilter = payload;
+      }
+    },
     handleUcafData: (state, _) => {
       state.ucafDataList = {};
     },
     handleEmptyData: (state, _) => {
       state.singleReviewApr = {};
+      state.singleCompletedApr = {};
     },
     handlePendingApprovals: (state, { payload }) => {
       if (payload?.check === 'select') {
@@ -191,6 +210,21 @@ const ApprovalSlice = createSlice({
         state.singleCompletedApr = data?.data;
       }
     },
+    ['approval/UpdateCompletedApr/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['approval/GetRejectedApr/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.rejectedAprList = data;
+      }
+    },
+    ['approval/ViewRejectedApr/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.singleRejectedApr = data?.data;
+      }
+    },
     ['approval/GetUcafData/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.ucafDataList = data?.data;
@@ -234,6 +268,7 @@ export const {
   handleInProgressFilters,
   handleReviewedFilters,
   handleCompletedFilters,
+  handleRejectedFilters,
   handleUcafData,
   handleApprovalList,
   handlePendingApprovals,

@@ -85,6 +85,7 @@ const CashServiceOrderSlice = createSlice({
       }
     },
     handleSOSelectedItems: (state, { payload }) => {
+      //serviceInvest
       const logArr = [...state.cashSOLogsArr];
       if (payload?.check === 'addService') {
         var arr = [...(state?.selectedItemsList || [])];
@@ -97,6 +98,16 @@ const CashServiceOrderSlice = createSlice({
             newLog: `Changed service SER-${payload?.item?.code} value of quantity from ${state.singleServiceOrderObj?.bill_services[sIndex]?.quantity} to ${arr[sIndex].quantity}`,
           });
         } else {
+          var investArr = [];
+          payload?.serviceInvest?.map((si) => {
+            investArr.push({
+              ...si,
+              quantity: 1,
+              discount_type: payload?.item?.discount_type || '%',
+              type: 'Lab',
+            });
+          });
+
           arr.push({
             ...payload?.item,
             quantity: 1,
@@ -104,6 +115,7 @@ const CashServiceOrderSlice = createSlice({
             appt_qty: 0,
             discount_type: payload?.item?.discount_type || '%',
             type: 'Service',
+            investigations: investArr,
           });
           state.cashSOLogsArr = addOrReplace(logArr, {
             check: 'addUpdate',
@@ -579,6 +591,11 @@ const CashServiceOrderSlice = createSlice({
       if (status === 200) {
         toast.success(data.message);
       }
+    },
+    ['cashso/BranchSOInvestigation/fulfilled']: (_, { payload: { data, status } }) => {
+      // if (status === 200) {
+      //   toast.success(data.message);
+      // }
     },
   },
 });

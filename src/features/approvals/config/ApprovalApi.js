@@ -139,6 +139,34 @@ export const ViewCompletedApr = createAsyncThunk(
       .catch((error) => error.response)
 );
 
+export const UpdateCompletedApr = createAsyncThunk(
+  'approval/UpdateCompletedApr',
+  async (body) =>
+    await apiInstance
+      .post(`update-completed-approval`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// rejected approvals
+
+export const GetRejectedApr = createAsyncThunk(
+  'approval/GetRejectedApr',
+  async (body) =>
+    await AsyncInstance.post(`rejected-approval`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const ViewRejectedApr = createAsyncThunk(
+  'approval/ViewRejectedApr',
+  async (id) =>
+    await apiInstance
+      .get(`view-rejected-approval/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
 export const GetUcafData = createAsyncThunk(
   'approval/GetUcafData',
   async (id) =>

@@ -200,3 +200,15 @@ export const AmendCashServiceOrder = createAsyncThunk('cashso/AmendCashServiceOr
 
   return result;
 });
+
+export const BranchSOInvestigation = createAsyncThunk('cashso/BranchSOInvestigation', async (body) => {
+  let result = await AsyncInstance.post(`branch-services-investigation`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

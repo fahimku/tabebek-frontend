@@ -15,6 +15,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import { ApptServices } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import { handleCashMultiStaffServices, handleSOSelectedItems } from '../config/CashServiceOrderSlice';
+import { BranchSOInvestigation } from '../config/CashServiceOrderApi';
 
 const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
   const dispatch = useDispatch();
@@ -29,6 +30,8 @@ const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
   const { billAllServicesList } = useSelector((state) => state.AppointmentSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const buID = logedinBusinessunitList.length > 0 ? logedinBusinessunitList[0]?.id : '';
   // console.log();
 
   const [list, setList] = useState([]);
@@ -67,11 +70,12 @@ const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
       });
   }, []);
 
-  const isSingleSO = (item) => {
+  const isSingleSO = (item, serviceInvest) => {
     dispatch(
       handleSOSelectedItems({
         check: 'addService',
         item,
+        serviceInvest,
       })
     );
     dispatch(
@@ -102,11 +106,22 @@ const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
 
   const handleAdd = (item) => {
     dispatch(handleServiceOrderStatus(true));
-    // if (soPatient?.is_group) isGroupSO(item);
-    if (soPatient?.is_multiple) isMultipleSO(item);
-    else isSingleSO(item);
-  };
 
+    const body = {
+      service_id: item?.id,
+      business_unit_id: buID,
+    };
+    dispatch(BranchSOInvestigation(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (!data?.success) console.log('something went wrong');
+        else {
+          // if (soPatient?.is_group) isGroupSO(item);
+          if (soPatient?.is_multiple) isMultipleSO(item, data?.data);
+          else isSingleSO(item, data?.data);
+        }
+      });
+  };
   const tableColums = [
     {
       name: t('code'),
