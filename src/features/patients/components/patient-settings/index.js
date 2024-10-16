@@ -194,6 +194,26 @@ const PatientSettings = () => {
                   }}
                 />
               </Grid>
+              <Grid item xs={12}>
+                <MuiCheckBox
+                  name="allow_purchases"
+                  label={t('Allow Purchases')}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <MuiCheckBox
+                  name="allow_payments"
+                  label={t('Allow Payments')}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
             </Grid>
           </Grid>
           <Grid item xs={12} md={3}>
@@ -257,6 +277,26 @@ const PatientSettings = () => {
                 <MuiCheckBox
                   name="allow_service_type1"
                   label={t('Allow Service Type')}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <MuiCheckBox
+                  name="allow_purchases1"
+                  label={t('Allow Purchases')}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <MuiCheckBox
+                  name="allow_payments1"
+                  label={t('Allow Payments')}
                   control={control}
                   rules={{
                     required: false,
