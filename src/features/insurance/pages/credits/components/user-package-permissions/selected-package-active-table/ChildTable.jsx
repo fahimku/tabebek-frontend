@@ -144,14 +144,14 @@ const ChildTable = ({ selectedItem }) => {
       name: 'Service Code',
       sortable: false,
       omit: false,
-      grow: 2,
+      // grow: 2,
       selector: (row) => row?.code || row?.service_information?.code || '-',
     },
     {
       name: 'Desc.',
       sortable: false,
       omit: false,
-      grow: 3,
+      // grow: 3,
       selector: (row) => row?.english_description || row?.service_information?.english_description || '-',
     },
     {

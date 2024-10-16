@@ -533,7 +533,10 @@ const CreditSlice = createSlice({
           }
         });
         state.creditActiveServicesList = arr;
-      } else {
+      } else if (payload.check === 'invPrice') {
+        state.creditActiveServicesList = payload.data;
+      }
+      else {
         arr[payload.index][payload.check] = payload.newValue;
         state.creditActiveServicesList = arr;
       }
