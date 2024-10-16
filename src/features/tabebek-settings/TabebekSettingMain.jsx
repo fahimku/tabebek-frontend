@@ -108,7 +108,7 @@ const mainJsonArr = [
     menuList: [
       {
         name: 'Cancelation Settings',
-        to: '#',
+        to: '/tabebek-settings/general-settings',
       },
     ],
   },

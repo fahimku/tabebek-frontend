@@ -372,6 +372,7 @@ import ChatOutlet from 'src/outlet/ChatOutlet';
 import PatientServiceOrderMain from 'src/patient-portal/features/service-order';
 import PatientSettingsMain from 'src/features/tabebek-settings/patient-settings';
 import TabebekApplicationNotificationMain from 'src/features/tabebek-settings/tabebek-application-settings';
+import GeneralSettingsMain from 'src/features/tabebek-settings/gernal-settings';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -1076,6 +1077,7 @@ const MainRoutes = () => {
             <Route path="/tabebek-settings/appointments" element={<AppointmentSettingsMain />} />
             <Route path="/tabebek-settings/notifications" element={<PortalNotificationSettings />} />
             <Route path="tabebek-application-settings" element={<TabebekApplicationNotificationMain />} />
+            <Route path="general-settings" element={<GeneralSettingsMain />} />
             <Route path="appointments-settings" element={<AppointmentGenSettingsMain />} />
             <Route path="patient-settings" element={<PatientSettingsMain />} />
           </Route>
