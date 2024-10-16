@@ -47,6 +47,7 @@ import {
   ViewAppointmentSettings,
 } from '../../appointment-settings/config/ApptSettingApi';
 import { ChangeOnBoardingPosition, GetOnBoardingList } from '../config/TabebekApplicationSettingsApi';
+import TableAction from './TableAction';
 
 const OnBoardingMain = () => {
   const dispatch = useDispatch();
@@ -185,22 +186,14 @@ const OnBoardingMain = () => {
     localStorage.setItem(
       'onboardingSettings',
       JSON.stringify({
-        name: true,
-        color: true,
-        status: true,
+        heading: true,
+        content: true,
       })
     );
   }
   const handleEdit = (data) => {
     setUpdateData(data);
     setOpen(true);
-
-    // dispatch(ViewAppointmentSettings(id))
-    //   .unwrap()
-    //   .then(({ data }) => {
-    //     if (data.success) {
-    //     }
-    //   });
   };
   return (
     <>
@@ -222,7 +215,7 @@ const OnBoardingMain = () => {
           </Wrapper>
         </TitleWrapper>
       </Box>
-      {/* {filters} */}
+
       {clmn !== -1 && (
         <Paper sx={accountTableStyle}>
           <TableContainer sx={{ maxHeight: 440, py: 1 }} size="small">
@@ -230,8 +223,8 @@ const OnBoardingMain = () => {
               <TableHead>
                 <TableRow>
                   <TableCell>No</TableCell>
-                  {isShowColumn('name') && <TableCell style={{ width: '20rem', padding: '0' }}>Heading</TableCell>}
-                  {isShowColumn('name') && <TableCell style={{ width: '20rem', padding: '0' }}>Content</TableCell>}
+                  {isShowColumn('heading') && <TableCell style={{ width: '20rem', padding: '0' }}>Heading</TableCell>}
+                  {isShowColumn('content') && <TableCell style={{ width: '20rem', padding: '0' }}>Content</TableCell>}
 
                   <TableCell align="center" width={20}>
                     <IconButton
@@ -296,7 +289,7 @@ const OnBoardingMain = () => {
                                         <Box sx={{ mr: '.25rem' }}>{index + 1}</Box>
                                       </Box>
                                     </TableCell>
-                                    {isShowColumn('name') && (
+                                    {isShowColumn('heading') && (
                                       <TableCell
                                         style={{
                                           width: '20rem',
@@ -310,7 +303,7 @@ const OnBoardingMain = () => {
                                         </Box>
                                       </TableCell>
                                     )}
-                                    {isShowColumn('name') && (
+                                    {isShowColumn('content') && (
                                       <TableCell
                                         style={{
                                           width: '20rem',
@@ -328,9 +321,10 @@ const OnBoardingMain = () => {
                                       style={{ border: '0.0625rem solid rgb(231, 231, 231)' }}
                                       width={20}
                                     >
-                                      <IconButton onClick={() => handleEdit(row?.id)}>
+                                      <TableAction row={row} fetchList={fetchList} handleEdit={handleEdit} />
+                                      {/* <IconButton onClick={() => handleEdit(row?.id)}>
                                         <EditIcon fontSize="small" />
-                                      </IconButton>
+                                      </IconButton> */}
                                     </TableCell>
                                     {/* Render your table cells as before */}
                                   </TableRow>
@@ -366,30 +360,21 @@ const OnBoardingMain = () => {
           size="xs"
         >
           <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-            <Typography>Name</Typography>
+            <Typography>Heading</Typography>
             <Checkbox
               disabled
-              checked={isShowColumn('name')}
+              checked={isShowColumn('heading')}
               onChange={() => {
-                hideShowTableColumns('name');
+                hideShowTableColumns('heading');
               }}
             />
           </Box>
           <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-            <Typography>Color</Typography>
+            <Typography>Content</Typography>
             <Checkbox
-              checked={isShowColumn('color')}
+              checked={isShowColumn('content')}
               onChange={() => {
-                hideShowTableColumns('color');
-              }}
-            />
-          </Box>
-          <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-            <Typography>Status</Typography>
-            <Checkbox
-              checked={isShowColumn('status')}
-              onChange={() => {
-                hideShowTableColumns('status');
+                hideShowTableColumns('content');
               }}
             />
           </Box>
