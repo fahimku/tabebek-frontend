@@ -1,7 +1,7 @@
 export const accountTableStyle = {
   boxShadow: 'none',
   '.MuiTableContainer-root': {
-    borderRadius: '10px 10px 0 0',
+    borderRadius: '10px 10px 0 0 !important',
   },
   '.MuiTableHead-root': {
     backgroundColor: 'rgb(244, 246, 248)',

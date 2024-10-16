@@ -186,9 +186,8 @@ const OnBoardingMain = () => {
     localStorage.setItem(
       'onboardingSettings',
       JSON.stringify({
-        name: true,
-        color: true,
-        status: true,
+        heading: true,
+        content: true,
       })
     );
   }
@@ -216,7 +215,7 @@ const OnBoardingMain = () => {
           </Wrapper>
         </TitleWrapper>
       </Box>
-      {/* {filters} */}
+
       {clmn !== -1 && (
         <Paper sx={accountTableStyle}>
           <TableContainer sx={{ maxHeight: 440, py: 1 }} size="small">
@@ -224,8 +223,8 @@ const OnBoardingMain = () => {
               <TableHead>
                 <TableRow>
                   <TableCell>No</TableCell>
-                  {isShowColumn('name') && <TableCell style={{ width: '20rem', padding: '0' }}>Heading</TableCell>}
-                  {isShowColumn('name') && <TableCell style={{ width: '20rem', padding: '0' }}>Content</TableCell>}
+                  {isShowColumn('heading') && <TableCell style={{ width: '20rem', padding: '0' }}>Heading</TableCell>}
+                  {isShowColumn('content') && <TableCell style={{ width: '20rem', padding: '0' }}>Content</TableCell>}
 
                   <TableCell align="center" width={20}>
                     <IconButton
@@ -290,7 +289,7 @@ const OnBoardingMain = () => {
                                         <Box sx={{ mr: '.25rem' }}>{index + 1}</Box>
                                       </Box>
                                     </TableCell>
-                                    {isShowColumn('name') && (
+                                    {isShowColumn('heading') && (
                                       <TableCell
                                         style={{
                                           width: '20rem',
@@ -304,7 +303,7 @@ const OnBoardingMain = () => {
                                         </Box>
                                       </TableCell>
                                     )}
-                                    {isShowColumn('name') && (
+                                    {isShowColumn('content') && (
                                       <TableCell
                                         style={{
                                           width: '20rem',
@@ -361,30 +360,21 @@ const OnBoardingMain = () => {
           size="xs"
         >
           <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-            <Typography>Name</Typography>
+            <Typography>Heading</Typography>
             <Checkbox
               disabled
-              checked={isShowColumn('name')}
+              checked={isShowColumn('heading')}
               onChange={() => {
-                hideShowTableColumns('name');
+                hideShowTableColumns('heading');
               }}
             />
           </Box>
           <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-            <Typography>Color</Typography>
+            <Typography>Content</Typography>
             <Checkbox
-              checked={isShowColumn('color')}
+              checked={isShowColumn('content')}
               onChange={() => {
-                hideShowTableColumns('color');
-              }}
-            />
-          </Box>
-          <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-            <Typography>Status</Typography>
-            <Checkbox
-              checked={isShowColumn('status')}
-              onChange={() => {
-                hideShowTableColumns('status');
+                hideShowTableColumns('content');
               }}
             />
           </Box>
