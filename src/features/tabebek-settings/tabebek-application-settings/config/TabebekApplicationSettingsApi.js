@@ -1,5 +1,4 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
-import AsyncInstance from 'src/config/AsyncAxiosInstance';
 import apiInstance from 'src/config/AxiosInstance';
 
 const config = {
@@ -10,7 +9,7 @@ const config = {
 // approval summary
 export const GetOnBoardingList = createAsyncThunk(
   'tabebekApplicationSettings/GetOnBoardingList',
-  async (body) =>
+  async () =>
     await apiInstance
       .get(`on-boarding-list`)
       .then((response) => response)
@@ -18,9 +17,17 @@ export const GetOnBoardingList = createAsyncThunk(
 );
 export const GetSplash = createAsyncThunk(
   'tabebekApplicationSettings/GetSplash',
-  async (body) =>
+  async () =>
     await apiInstance
-      .get(`splash-list`, body)
+      .get(`splash-list`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+export const DeleteSplashScreen = createAsyncThunk(
+  'tabebekApplicationSettings/DeleteSplashScreen',
+  async (id) =>
+    await apiInstance
+      .get(`delete-on-boarding/${id}`)
       .then((response) => response)
       .catch((error) => error.response)
 );
@@ -49,18 +56,21 @@ export const AddOnBoarding = createAsyncThunk('tabebekApplicationSettings/AddOnB
     .then((response) => response)
     .catch((error) => error.response);
 });
-export const UpdateOnBoarding = createAsyncThunk('tabebekApplicationSettings/UpdateOnBoarding', async ({ id, ...body }) => {
-  const formData = new FormData();
-  formData.append('image', body.image);
-  formData.append('heading', body.heading);
-  formData.append('content', body.content);
-  formData.append('type', body.type);
+export const UpdateOnBoarding = createAsyncThunk(
+  'tabebekApplicationSettings/UpdateOnBoarding',
+  async ({ id, ...body }) => {
+    const formData = new FormData();
+    formData.append('image', body.image);
+    formData.append('heading', body.heading);
+    formData.append('content', body.content);
+    formData.append('type', body.type);
 
-  return await apiInstance
-    .post(`update-on-boarding/${id}`, formData, config)
-    .then((response) => response)
-    .catch((error) => error.response);
-});
+    return await apiInstance
+      .post(`update-on-boarding/${id}`, formData, config)
+      .then((response) => response)
+      .catch((error) => error.response);
+  }
+);
 export const ChangeOnBoardingPosition = createAsyncThunk('tabebekApplicationSettings/AddUpdateSplash', async (body) => {
   return await apiInstance
     .post(`on-boarding-position`, body)

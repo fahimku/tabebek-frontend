@@ -22,6 +22,11 @@ const TabebekApplicationSettingsSlice = createSlice({
         toast.success(data?.message);
       }
     },
+    ['tabebekApplicationSettings/DeleteSplashScreen/fulfilled']: (_, { payload: { data } }) => {
+      if (data.success) {
+        toast.success(data?.message);
+      }
+    },
     ['tabebekApplicationSettings/UpdateOnBoarding/fulfilled']: (_, { payload: { data } }) => {
       if (data.success) {
         toast.success(data?.message);

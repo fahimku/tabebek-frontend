@@ -47,6 +47,7 @@ import {
   ViewAppointmentSettings,
 } from '../../appointment-settings/config/ApptSettingApi';
 import { ChangeOnBoardingPosition, GetOnBoardingList } from '../config/TabebekApplicationSettingsApi';
+import TableAction from './TableAction';
 
 const OnBoardingMain = () => {
   const dispatch = useDispatch();
@@ -194,13 +195,6 @@ const OnBoardingMain = () => {
   const handleEdit = (data) => {
     setUpdateData(data);
     setOpen(true);
-
-    // dispatch(ViewAppointmentSettings(id))
-    //   .unwrap()
-    //   .then(({ data }) => {
-    //     if (data.success) {
-    //     }
-    //   });
   };
   return (
     <>
@@ -328,9 +322,10 @@ const OnBoardingMain = () => {
                                       style={{ border: '0.0625rem solid rgb(231, 231, 231)' }}
                                       width={20}
                                     >
-                                      <IconButton onClick={() => handleEdit(row?.id)}>
+                                      <TableAction row={row} fetchList={fetchList} handleEdit={handleEdit} />
+                                      {/* <IconButton onClick={() => handleEdit(row?.id)}>
                                         <EditIcon fontSize="small" />
-                                      </IconButton>
+                                      </IconButton> */}
                                     </TableCell>
                                     {/* Render your table cells as before */}
                                   </TableRow>
