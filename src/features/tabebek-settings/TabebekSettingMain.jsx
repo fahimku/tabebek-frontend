@@ -101,6 +101,17 @@ const mainJsonArr = [
       },
     ],
   },
+  {
+    id: 4,
+    image: '/assets/images/covers/cover_28.jpg',
+    title: t('Gen. Setting'),
+    menuList: [
+      {
+        name: 'Cancelation Settings',
+        to: '#',
+      },
+    ],
+  },
   // {
   //   id: 3,
   //   image: stathoscop,
