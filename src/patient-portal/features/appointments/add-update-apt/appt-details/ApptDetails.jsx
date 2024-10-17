@@ -141,7 +141,7 @@ const ApptDetails = ({
 
   const isValidTime = (time) =>
     /am|pm/i.test(time) ? moment(time, 'hh:mm A', true).isValid() : moment(time, 'HH:mm:ss', true).isValid();
-  
+
   const handleAppointment = (data) => {
     if (!data['start_time'] || !data['end_time'] || !isValidTime(data.start_time) || !isValidTime(data.end_time)) {
       return toast.warn('Please select a valid time.');

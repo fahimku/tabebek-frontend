@@ -75,7 +75,14 @@ const InsuranceActiveTable = ({ tableData, loading, totalRows, handlePageChange,
       omit: false,
       grow: 4,
       cell: (row) => {
-        return <CustomTableCell value={row?.insurance_information?.name || ''} />;
+        return (
+          <CustomTableCell
+            value={
+              `${row?.insurance_information?.name || ''} ${row?.tpa_information?.name ? ` - (${row?.tpa_information?.name})` : ''}` ||
+              ''
+            }
+          />
+        );
       },
       selector: (row) => row?.name || '-',
     },

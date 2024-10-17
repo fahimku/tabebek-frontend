@@ -79,17 +79,17 @@ export default function NotificationsPopover() {
 
   const totalUnRead = notifications.filter((item) => item.isUnRead === true).length;
   const { notificationCount } = useSelector((state) => state.HeaderSlice);
-  // console.log(notificationCount);
+  console.log(notificationCount);
 
   const [open, setOpen] = useState(null);
 
-  onMessageListener()
-    .then((payload) => {
-      if (payload?.notification) {
-        dispatch(handleNotifications());
-      }
-    })
-    .catch((err) => console.log('failed: ', err));
+  // onMessageListener()
+  //   .then((payload) => {
+  //     if (payload?.notification) {
+  //       dispatch(handleNotifications());
+  //     }
+  //   })
+  //   .catch((err) => console.log('failed: ', err));
 
   const handleOpen = (event) => {
     setOpen(event.currentTarget);

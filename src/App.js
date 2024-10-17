@@ -33,6 +33,18 @@ const App = () => {
 
   const { open, message } = notificationState;
 
+  // Register the service worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker
+      .register('/firebase-messaging-sw.js')
+      .then((registration) => {
+        console.log('Service Worker registered with scope:', registration.scope);
+      })
+      .catch((err) => {
+        console.error('Service Worker registration failed:', err);
+      });
+  }
+
   async function requestPermission() {
     const permission = await Notification.requestPermission();
     if (permission === 'granted') {
@@ -45,11 +57,25 @@ const App = () => {
     }
   }
 
+  // useEffect(() => {
+  //   onMessageListener()
+  //     .then((payload) => {
+  //       console.log(payload);
+  //       setNotificationState({
+  //         open: true,
+  //         message: `🗓 ${payload.data.body}`,
+  //       });
+  //     })
+  //     .catch((err) => {
+  //       console.log(`An error occured when showing notif ${err}`);
+  //     });
+  // }, [onMessageListener]);
+
   useEffect(() => {
+    requestPermission();
     if (fetchRef.current) return;
     fetchRef.current = true;
     // Req user for notification permission
-    requestPermission();
   }, []);
 
   // useEffect(async () => {
@@ -76,23 +102,6 @@ const App = () => {
       open: false,
     });
   };
-
-  /**
-   * Method that listens to firebase FCM notification.
-   * Messages that are sent when the app is in use
-   * trigger this method.
-   */
-  onMessageListener()
-    .then((payload) => {
-      console.log(payload);
-      setNotificationState({
-        open: true,
-        message: `🗓 ${payload.data.body}`,
-      });
-    })
-    .catch((err) => {
-      console.log(`An error occured when showing notif ${err}`);
-    });
 
   return (
     <>
