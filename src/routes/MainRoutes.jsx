@@ -372,7 +372,13 @@ import ChatOutlet from 'src/outlet/ChatOutlet';
 import PatientServiceOrderMain from 'src/patient-portal/features/service-order';
 import PatientSettingsMain from 'src/features/tabebek-settings/patient-settings';
 import TabebekApplicationNotificationMain from 'src/features/tabebek-settings/tabebek-application-settings';
+
 import ReScheduleAppt from 'src/features/schedules/re-schedule-appt';
+
+import GeneralSettingsMain from 'src/features/tabebek-settings/gernal-settings';
+import EmailSettingsMain from 'src/features/tabebek-settings/communications/emails';
+import SMSSettingsMain from 'src/features/tabebek-settings/communications/sms';
+
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -1076,10 +1082,13 @@ const MainRoutes = () => {
           <Route path="tabebek-settings" element={<TabebekSettings />} />
           <Route path="tabebek-settings" element={<TabebekSettingsOutlet />}>
             <Route path="/tabebek-settings/appointments" element={<AppointmentSettingsMain />} />
-            <Route path="/tabebek-settings/notifications" element={<PortalNotificationSettings />} />
             <Route path="tabebek-application-settings" element={<TabebekApplicationNotificationMain />} />
+            <Route path="email-settings" element={<EmailSettingsMain />} />
+            <Route path="sms-settings" element={<SMSSettingsMain />} />
+            <Route path="general-settings" element={<GeneralSettingsMain />} />
             <Route path="appointments-settings" element={<AppointmentGenSettingsMain />} />
             <Route path="patient-settings" element={<PatientSettingsMain />} />
+            <Route path="notifications/portal" element={<PortalNotificationSettings />} />
           </Route>
 
           {/* laboratory module routes starts over here */}

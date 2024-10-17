@@ -27,7 +27,7 @@ const NotificationSettingsSlice = createSlice({
         if (arg.section === 'Invoice') {
           state.invoicesNtsList = data?.data;
         }
-        if (arg.section === 'Payments') {
+        if (arg.section === 'Payment') {
           state.paymentNtsList = data?.data;
         }
       }

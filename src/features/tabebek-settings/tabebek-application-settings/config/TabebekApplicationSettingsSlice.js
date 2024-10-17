@@ -4,20 +4,36 @@ import { toast } from 'react-toastify';
 const TabebekApplicationSettingsSlice = createSlice({
   name: 'tabebekApplicationSettings',
   initialState: {
-    onBoardingList: [],
+    askList: [],
+    askFilters: {
+      patient_id: '',
+      status: '',
+      start_date: '',
+      end_date: '',
+    },
   },
   reducers: {
-    handleApptFormType: (state, { payload }) => {
-      state.isConfirmType = payload;
+    handleAskFilters: (state, { payload }) => {
+      state.askFilters[payload.check] = payload.value;
     },
   },
   extraReducers: {
+    ['tabebekApplicationSettings/GetAskTabebek/fulfilled']: (state, { payload: { data } }) => {
+      if (data.success) {
+        state.askList = data?.data;
+      }
+    },
     ['tabebekApplicationSettings/AddUpdateSplash/fulfilled']: (_, { payload: { data } }) => {
       if (data.success) {
         toast.success(data?.message);
       }
     },
     ['tabebekApplicationSettings/AddOnBoarding/fulfilled']: (_, { payload: { data } }) => {
+      if (data.success) {
+        toast.success(data?.message);
+      }
+    },
+    ['tabebekApplicationSettings/DeleteSplashScreen/fulfilled']: (_, { payload: { data } }) => {
       if (data.success) {
         toast.success(data?.message);
       }
@@ -30,6 +46,6 @@ const TabebekApplicationSettingsSlice = createSlice({
   },
 });
 
-export const { handleApptFormType, handleNotificationsFilters } = TabebekApplicationSettingsSlice.actions;
+export const { handleAskFilters } = TabebekApplicationSettingsSlice.actions;
 
 export default TabebekApplicationSettingsSlice.reducer;

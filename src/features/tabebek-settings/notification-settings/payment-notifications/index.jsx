@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Grid } from '@mui/material';
+import { Checkbox, Grid } from '@mui/material';
 import { t } from 'i18next';
 
 import { useDispatch, useSelector } from 'react-redux';
@@ -24,6 +24,7 @@ const PaymentsNotificationMain = () => {
   const fetchRef = useRef(false);
 
   const [updateData, setUpdateData] = useState(null);
+  const [menu, setMenu] = useState(null);
 
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [settingModal, setSettingModal] = useState(false);
@@ -32,7 +33,7 @@ const PaymentsNotificationMain = () => {
   const fetchList = () => {
     dispatch(
       GetNotificationList({
-        section: 'Payments',
+        section: 'Payment',
         business_unit_id: userData?.default_login_business_unit_id || '',
       })
     );
@@ -48,6 +49,7 @@ const PaymentsNotificationMain = () => {
   const handleEdit = (row) => {
     setOpen(true);
     setUpdateData(row);
+    setMenu(null);
   };
 
   const handleCheckboxChange = (columnName) => {
@@ -78,6 +80,35 @@ const PaymentsNotificationMain = () => {
       selector: (row) => row?.users.map(({ name }) => ' ' + name).toString() || '',
       cell: (row, i) => <CustomTableCell value={row?.users.map(({ name }) => ' ' + name).toString() || ''} />,
     },
+    {
+      name: t('type'),
+      sortable: false,
+      omit: false,
+      selector: (row) => row.type || '',
+      cell: (row, i) => <CustomTableCell value={row.type || ''} />,
+    },
+    {
+      name: t('is_linked_patient'),
+      sortable: false,
+      omit: false,
+      selector: (row) => row.linked_patient || '',
+      cell: (row, i) => (
+        <Box sx={{ display: 'flex' }}>
+          <Checkbox m="auto" size="small" checked={row.linked_patient || false} />
+        </Box>
+      ),
+    },
+    {
+      name: t('is_linked_doctors'),
+      sortable: false,
+      omit: false,
+      selector: (row) => row.linked_doctor || '',
+      cell: (row, i) => (
+        <Box sx={{ display: 'flex' }}>
+          <Checkbox m="auto" size="small" checked={row.linked_doctor || false} />
+        </Box>
+      ),
+    },
 
     {
       name: (
@@ -91,7 +122,7 @@ const PaymentsNotificationMain = () => {
           </IconButton>
         </>
       ),
-      cell: (row) => <TableAction row={row} handleEdit={handleEdit} />,
+      cell: (row) => <TableAction row={row} menu={menu} setMenu={setMenu} handleEdit={handleEdit} />,
       allowOverflow: true,
       button: true,
     },

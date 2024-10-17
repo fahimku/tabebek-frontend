@@ -1,13 +1,5 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import AddBoxIcon from '@mui/icons-material/AddBox';
-import { Grid } from '@mui/material';
-import i18next, { t } from 'i18next';
-import { useForm } from 'react-hook-form';
-import { useDispatch, useSelector } from 'react-redux';
-import MuiTextField from 'src/components/form/MuiTextField';
-import { GetAllPackages, GetServicesOfPackage } from 'src/features/clinical/config/ClinicalApi';
-
-import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import React, { useEffect, useRef, useState } from 'react';
+import { useDispatch } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
@@ -16,49 +8,30 @@ import {
   TableContainer,
   Table,
   TableHead,
-  Chip,
   TableBody,
   TableRow,
   TableCell,
-  TextField,
-  Autocomplete,
-  Button,
-  Select,
-  MenuItem,
   IconButton,
   Paper,
   Typography,
   Checkbox,
   Box,
 } from '@mui/material';
-import EditIcon from '@mui/icons-material/Edit';
-
 import SettingsIcon from '@mui/icons-material/Settings';
-
 import AddUpdateModel from './AddUpdateModel';
 import AddIcon from '@mui/icons-material/Add';
 import { accountTableStyle } from 'src/features/accounts/styles';
 import MuiDialog from 'src/components/form/MuiDialog';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 
-import {
-  AppointmentSettings,
-  PositionAppointmentSettings,
-  ViewAppointmentSettings,
-} from '../../appointment-settings/config/ApptSettingApi';
 import { ChangeOnBoardingPosition, GetOnBoardingList } from '../config/TabebekApplicationSettingsApi';
+import TableAction from './TableAction';
+import { t } from 'i18next';
 
 const OnBoardingMain = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
-  const { handleSubmit, control, setValue } = useForm({
-    defaultValues: {
-      search: '',
-      status: '',
-    },
-  });
 
-  const [list, setList] = useState([]);
   const [updateData, setUpdateData] = useState(null);
 
   const [displayData, setDisplayData] = useState([]);
@@ -73,10 +46,7 @@ const OnBoardingMain = () => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          // setList(data?.data);
           setDisplayData(data?.data);
-          setValue('search', '');
-          setValue('status', '');
         }
       });
   };
@@ -85,57 +55,6 @@ const OnBoardingMain = () => {
     fetchRef.current = true;
     fetchList();
   }, []);
-
-  // const handleFilter = useCallback(
-  //   (data) => {
-  //     console.log('data', data);
-  //     const newArr = list?.filter((item) => {
-  //       // Check if the status matches
-  //       const isStatus = (data?.status === 'Active') === item.status;
-
-  //       // Check if the name matches the search query
-  //       const isSearchDesc =
-  //         !data?.search || item['name'].toString().toLowerCase().includes(data.search.toString().toLowerCase());
-
-  //       return !data?.status ? isSearchDesc : isSearchDesc && isStatus;
-  //     });
-
-  //     setDisplayData(newArr);
-  //   },
-  //   [list]
-  // );
-
-  // const filters = (
-  //   <Grid container spacing={2} marginTop component="form" noValidate onSubmit={handleSubmit(handleFilter)}>
-  //     <Grid item xs={12} md={3}>
-  //       <MuiTextField
-  //         name="search"
-  //         label={t('Search')}
-  //         control={control}
-  //         rules={{
-  //           required: false,
-  //         }}
-  //       />
-  //     </Grid>
-  //     <Grid item xs={12} md={3}>
-  //       <MuiAutoComplete
-  //         name="status"
-  //         label={t('Status')}
-  //         control={control}
-  //         list={['Active', 'Inactive']}
-  //         getOptionLabel={(option) => option || ''}
-  //         changehandler={(data) => {
-  //           setValue('status', data);
-  //         }}
-  //       />
-  //     </Grid>
-
-  //     <Grid item xs={12} md={2} textAlign="left">
-  //       <MuiSubmitBtn variant="outlined" marginLeft="0" text={t('filter')} />
-  //     </Grid>
-  //   </Grid>
-  // );
-  //   --------- drag and drop
 
   const isShowColumn = (val) => {
     const obj = JSON.parse(localStorage.getItem('onboardingSettings'));
@@ -147,9 +66,6 @@ const OnBoardingMain = () => {
     obj[val] = !obj[val];
     localStorage.setItem('onboardingSettings', JSON.stringify(obj));
     setClmn(clmn + 1);
-    // if (handleColumn) {
-    //   handleColumn();
-    // }
   };
   const handleDragEnd = (result) => {
     if (!result.destination) {
@@ -185,28 +101,20 @@ const OnBoardingMain = () => {
     localStorage.setItem(
       'onboardingSettings',
       JSON.stringify({
-        name: true,
-        color: true,
-        status: true,
+        heading: true,
+        content: true,
       })
     );
   }
   const handleEdit = (data) => {
     setUpdateData(data);
     setOpen(true);
-
-    // dispatch(ViewAppointmentSettings(id))
-    //   .unwrap()
-    //   .then(({ data }) => {
-    //     if (data.success) {
-    //     }
-    //   });
   };
   return (
     <>
       <Box>
         <TitleWrapper>
-          <HeadTitle>{t('Appointments Status')}</HeadTitle>
+          <HeadTitle>{t('on_boarding')}</HeadTitle>
           <Wrapper>
             <MuiSubmitBtn
               text="new"
@@ -222,7 +130,7 @@ const OnBoardingMain = () => {
           </Wrapper>
         </TitleWrapper>
       </Box>
-      {/* {filters} */}
+
       {clmn !== -1 && (
         <Paper sx={accountTableStyle}>
           <TableContainer sx={{ maxHeight: 440, py: 1 }} size="small">
@@ -230,8 +138,8 @@ const OnBoardingMain = () => {
               <TableHead>
                 <TableRow>
                   <TableCell>No</TableCell>
-                  {isShowColumn('name') && <TableCell style={{ width: '20rem', padding: '0' }}>Heading</TableCell>}
-                  {isShowColumn('name') && <TableCell style={{ width: '20rem', padding: '0' }}>Content</TableCell>}
+                  {isShowColumn('heading') && <TableCell style={{ width: '20rem', padding: '0' }}>Heading</TableCell>}
+                  {isShowColumn('content') && <TableCell style={{ width: '20rem', padding: '0' }}>Content</TableCell>}
 
                   <TableCell align="center" width={20}>
                     <IconButton
@@ -296,7 +204,7 @@ const OnBoardingMain = () => {
                                         <Box sx={{ mr: '.25rem' }}>{index + 1}</Box>
                                       </Box>
                                     </TableCell>
-                                    {isShowColumn('name') && (
+                                    {isShowColumn('heading') && (
                                       <TableCell
                                         style={{
                                           width: '20rem',
@@ -310,7 +218,7 @@ const OnBoardingMain = () => {
                                         </Box>
                                       </TableCell>
                                     )}
-                                    {isShowColumn('name') && (
+                                    {isShowColumn('content') && (
                                       <TableCell
                                         style={{
                                           width: '20rem',
@@ -328,11 +236,8 @@ const OnBoardingMain = () => {
                                       style={{ border: '0.0625rem solid rgb(231, 231, 231)' }}
                                       width={20}
                                     >
-                                      <IconButton onClick={() => handleEdit(row?.id)}>
-                                        <EditIcon fontSize="small" />
-                                      </IconButton>
+                                      <TableAction row={row} fetchList={fetchList} handleEdit={handleEdit} />
                                     </TableCell>
-                                    {/* Render your table cells as before */}
                                   </TableRow>
                                 )}
                               </Draggable>
@@ -366,30 +271,21 @@ const OnBoardingMain = () => {
           size="xs"
         >
           <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-            <Typography>Name</Typography>
+            <Typography>Heading</Typography>
             <Checkbox
               disabled
-              checked={isShowColumn('name')}
+              checked={isShowColumn('heading')}
               onChange={() => {
-                hideShowTableColumns('name');
+                hideShowTableColumns('heading');
               }}
             />
           </Box>
           <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-            <Typography>Color</Typography>
+            <Typography>Content</Typography>
             <Checkbox
-              checked={isShowColumn('color')}
+              checked={isShowColumn('content')}
               onChange={() => {
-                hideShowTableColumns('color');
-              }}
-            />
-          </Box>
-          <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-            <Typography>Status</Typography>
-            <Checkbox
-              checked={isShowColumn('status')}
-              onChange={() => {
-                hideShowTableColumns('status');
+                hideShowTableColumns('content');
               }}
             />
           </Box>
