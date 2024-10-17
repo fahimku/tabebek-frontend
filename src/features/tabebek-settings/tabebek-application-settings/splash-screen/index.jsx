@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Typography, Box, Grid } from '@mui/material';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { useDispatch } from 'react-redux';
 import { useDropzone } from 'react-dropzone';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';

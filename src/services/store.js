@@ -42,6 +42,8 @@ import AccountsSlice from 'src/features/accounts/config/AccountsSlice';
 import ApptSettingSlice from 'src/features/tabebek-settings/appointment-settings/config/ApptSettingSlice';
 import NotificationSettingsSlice from 'src/features/tabebek-settings/notification-settings/config/NotificationSettingsSlice';
 import TabebekApplicationSettingsSlice from 'src/features/tabebek-settings/tabebek-application-settings/config/TabebekApplicationSettingsSlice';
+import CommunicationsEmailSettingSlice from 'src/features/tabebek-settings/communications/emails/config/CommunicationsEmailSettingSlice';
+import CommunicationsSmsSettingSlice from 'src/features/tabebek-settings/communications/sms/config/CommunicationsSmsSettingSlice';
 import GeneralSettingsSlice from 'src/features/tabebek-settings/gernal-settings/config/GeneralSettingsSlice';
 import DimentionsSlice from 'src/features/accounts/pages/dimentions/config/DimentionsSlice';
 import JournalSlice from 'src/features/accounts/pages/journal-entry/config/JournalSlice';
@@ -120,6 +122,8 @@ const reducers = combineReducers({
   ApptSettingSlice,
   NotificationSettingsSlice,
   TabebekApplicationSettingsSlice,
+  CommunicationsEmailSettingSlice,
+  CommunicationsSmsSettingSlice,
   GeneralSettingsSlice,
   DimentionsSlice,
   JournalSlice,

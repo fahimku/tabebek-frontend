@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Grid } from '@mui/material';
+import { Checkbox, Grid } from '@mui/material';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
@@ -24,6 +24,7 @@ const ServiceOrderNotificationMain = () => {
   const fetchRef = useRef(false);
 
   const [updateData, setUpdateData] = useState(null);
+  const [menu, setMenu] = useState(null);
 
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [settingModal, setSettingModal] = useState(false);
@@ -47,6 +48,7 @@ const ServiceOrderNotificationMain = () => {
   const handleEdit = (row) => {
     setOpen(true);
     setUpdateData(row);
+    setMenu(null);
   };
 
   const handleCheckboxChange = (columnName) => {
@@ -79,6 +81,35 @@ const ServiceOrderNotificationMain = () => {
     },
 
     {
+      name: t('type'),
+      sortable: false,
+      omit: false,
+      selector: (row) => row.type || '',
+      cell: (row, i) => <CustomTableCell value={row.type || ''} />,
+    },
+    {
+      name: t('is_linked_patient'),
+      sortable: false,
+      omit: false,
+      selector: (row) => row.linked_patient || '',
+      cell: (row, i) => (
+        <Box sx={{ display: 'flex' }}>
+          <Checkbox m="auto" size="small" checked={row.linked_patient || false} />
+        </Box>
+      ),
+    },
+    {
+      name: t('is_linked_doctors'),
+      sortable: false,
+      omit: false,
+      selector: (row) => row.linked_doctor || '',
+      cell: (row, i) => (
+        <Box sx={{ display: 'flex' }}>
+          <Checkbox m="auto" size="small" checked={row.linked_doctor || false} />
+        </Box>
+      ),
+    },
+    {
       name: (
         <>
           <IconButton
@@ -90,7 +121,7 @@ const ServiceOrderNotificationMain = () => {
           </IconButton>
         </>
       ),
-      cell: (row) => <TableAction row={row} handleEdit={handleEdit} />,
+      cell: (row) => <TableAction menu={menu} setMenu={setMenu} row={row} handleEdit={handleEdit} />,
       allowOverflow: true,
       button: true,
     },

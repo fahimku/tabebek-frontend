@@ -283,6 +283,8 @@
   "package_code": "package code",
   "patient_settings": "Patient Settings",
   "linked_patient": "would you like to link Patients ?",
+  "is_linked_patient": "linked Patient",
+  "is_linked_doctors": "linked Doctors",
   "linked_doctor": "would you like to link Doctors ?",
   "service_order_notifications": "Service Order Notifications",
   "invoice_notifications": "Invoice Notifications",
