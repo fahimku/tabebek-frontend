@@ -26,6 +26,7 @@ import { handleSelectedBU } from '../business-unit/Users/config/UsersSlice';
 import { GetLogedinBusinessUnits } from '../header/config/HeaderApi';
 import { toast } from 'react-toastify';
 import { useSelector } from 'react-redux';
+import { handleNotifications } from '../header/config/HeaderSlice';
 
 const getSideImage = () => {
   const location = window.location.origin;
@@ -70,6 +71,12 @@ const SignIn = () => {
         accessToken = data?.data?.accessToken;
         if (data?.success) {
           navigate('/dashboard');
+          dispatch(
+            handleNotifications({
+              check: 'N_COUNT',
+              count: data?.data?.notification_count || 0,
+            })
+          );
           dispatch(GetLogedinBusinessUnits(data?.data?.id))
             .unwrap()
             .then(({ data: { data } }) => {

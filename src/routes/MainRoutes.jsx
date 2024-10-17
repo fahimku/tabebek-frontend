@@ -372,6 +372,7 @@ import ChatOutlet from 'src/outlet/ChatOutlet';
 import PatientServiceOrderMain from 'src/patient-portal/features/service-order';
 import PatientSettingsMain from 'src/features/tabebek-settings/patient-settings';
 import TabebekApplicationNotificationMain from 'src/features/tabebek-settings/tabebek-application-settings';
+import ReScheduleAppt from 'src/features/schedules/re-schedule-appt';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -383,6 +384,7 @@ const MainRoutes = () => {
   // const token = localStorage.getItem('bearerToken');
   const token = localStorage.getItem('bearerToken');
   const { apptModal } = useSelector((state) => state.AddUpdateApptSlice);
+  const { isReschModal } = useSelector((state) => state.RescheduleApptSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { pathname } = useLocation();
@@ -1111,6 +1113,7 @@ const MainRoutes = () => {
         <Route path="/unauthorized" element={<PageNotFound />} />
       </Routes>
       {apptModal && <AddUpdateAppt />}
+      {isReschModal && <ReScheduleAppt />}
     </>
   );
 };

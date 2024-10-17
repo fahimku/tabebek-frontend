@@ -30,6 +30,8 @@ const getSideImage = () => {
     development = sowtpanel;
   } else if (location === 'https://earthy.tabebek.com') {
     development = earthypanel;
+  } else if (location === 'https://demo.tabebek.com') {
+    development = portal;
   } else {
     development = workingdirectory;
   }

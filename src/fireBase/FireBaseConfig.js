@@ -27,17 +27,3 @@ export const onMessageListener = () =>
       resolve(payload);
     });
   });
-
-export const requestFCMToken = async () => {
-  const permission = await Notification.requestPermission();
-  if (permission === 'granted') {
-    // Generate Token
-    const token = await getToken(messaging, {
-      vapidKey: vapidKey,
-    });
-    // console.log('Token Gen', token);
-    // Send this token  to server ( db)
-  } else if (permission === 'denied') {
-    alert('You denied for the notification');
-  }
-};

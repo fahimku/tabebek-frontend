@@ -41,6 +41,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       font_colour: data?.font_colour,
       no_edit: false,
       is_cancelled: false,
+      is_reschedule: false,
       module: '',
       section: 'Appointment Type',
     };
