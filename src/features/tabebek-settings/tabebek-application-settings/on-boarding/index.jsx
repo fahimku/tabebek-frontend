@@ -1,13 +1,5 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import AddBoxIcon from '@mui/icons-material/AddBox';
-import { Grid } from '@mui/material';
-import i18next, { t } from 'i18next';
-import { useForm } from 'react-hook-form';
-import { useDispatch, useSelector } from 'react-redux';
-import MuiTextField from 'src/components/form/MuiTextField';
-import { GetAllPackages, GetServicesOfPackage } from 'src/features/clinical/config/ClinicalApi';
-
-import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import React, { useEffect, useRef, useState } from 'react';
+import { useDispatch } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
@@ -16,50 +8,30 @@ import {
   TableContainer,
   Table,
   TableHead,
-  Chip,
   TableBody,
   TableRow,
   TableCell,
-  TextField,
-  Autocomplete,
-  Button,
-  Select,
-  MenuItem,
   IconButton,
   Paper,
   Typography,
   Checkbox,
   Box,
 } from '@mui/material';
-import EditIcon from '@mui/icons-material/Edit';
-
 import SettingsIcon from '@mui/icons-material/Settings';
-
 import AddUpdateModel from './AddUpdateModel';
 import AddIcon from '@mui/icons-material/Add';
 import { accountTableStyle } from 'src/features/accounts/styles';
 import MuiDialog from 'src/components/form/MuiDialog';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 
-import {
-  AppointmentSettings,
-  PositionAppointmentSettings,
-  ViewAppointmentSettings,
-} from '../../appointment-settings/config/ApptSettingApi';
 import { ChangeOnBoardingPosition, GetOnBoardingList } from '../config/TabebekApplicationSettingsApi';
 import TableAction from './TableAction';
+import { t } from 'i18next';
 
 const OnBoardingMain = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
-  const { handleSubmit, control, setValue } = useForm({
-    defaultValues: {
-      search: '',
-      status: '',
-    },
-  });
 
-  const [list, setList] = useState([]);
   const [updateData, setUpdateData] = useState(null);
 
   const [displayData, setDisplayData] = useState([]);
@@ -74,10 +46,7 @@ const OnBoardingMain = () => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          // setList(data?.data);
           setDisplayData(data?.data);
-          setValue('search', '');
-          setValue('status', '');
         }
       });
   };
@@ -86,57 +55,6 @@ const OnBoardingMain = () => {
     fetchRef.current = true;
     fetchList();
   }, []);
-
-  // const handleFilter = useCallback(
-  //   (data) => {
-  //     console.log('data', data);
-  //     const newArr = list?.filter((item) => {
-  //       // Check if the status matches
-  //       const isStatus = (data?.status === 'Active') === item.status;
-
-  //       // Check if the name matches the search query
-  //       const isSearchDesc =
-  //         !data?.search || item['name'].toString().toLowerCase().includes(data.search.toString().toLowerCase());
-
-  //       return !data?.status ? isSearchDesc : isSearchDesc && isStatus;
-  //     });
-
-  //     setDisplayData(newArr);
-  //   },
-  //   [list]
-  // );
-
-  // const filters = (
-  //   <Grid container spacing={2} marginTop component="form" noValidate onSubmit={handleSubmit(handleFilter)}>
-  //     <Grid item xs={12} md={3}>
-  //       <MuiTextField
-  //         name="search"
-  //         label={t('Search')}
-  //         control={control}
-  //         rules={{
-  //           required: false,
-  //         }}
-  //       />
-  //     </Grid>
-  //     <Grid item xs={12} md={3}>
-  //       <MuiAutoComplete
-  //         name="status"
-  //         label={t('Status')}
-  //         control={control}
-  //         list={['Active', 'Inactive']}
-  //         getOptionLabel={(option) => option || ''}
-  //         changehandler={(data) => {
-  //           setValue('status', data);
-  //         }}
-  //       />
-  //     </Grid>
-
-  //     <Grid item xs={12} md={2} textAlign="left">
-  //       <MuiSubmitBtn variant="outlined" marginLeft="0" text={t('filter')} />
-  //     </Grid>
-  //   </Grid>
-  // );
-  //   --------- drag and drop
 
   const isShowColumn = (val) => {
     const obj = JSON.parse(localStorage.getItem('onboardingSettings'));
@@ -148,9 +66,6 @@ const OnBoardingMain = () => {
     obj[val] = !obj[val];
     localStorage.setItem('onboardingSettings', JSON.stringify(obj));
     setClmn(clmn + 1);
-    // if (handleColumn) {
-    //   handleColumn();
-    // }
   };
   const handleDragEnd = (result) => {
     if (!result.destination) {
@@ -199,7 +114,7 @@ const OnBoardingMain = () => {
     <>
       <Box>
         <TitleWrapper>
-          <HeadTitle>{t('Appointments Status')}</HeadTitle>
+          <HeadTitle>{t('on_boarding')}</HeadTitle>
           <Wrapper>
             <MuiSubmitBtn
               text="new"
@@ -322,11 +237,7 @@ const OnBoardingMain = () => {
                                       width={20}
                                     >
                                       <TableAction row={row} fetchList={fetchList} handleEdit={handleEdit} />
-                                      {/* <IconButton onClick={() => handleEdit(row?.id)}>
-                                        <EditIcon fontSize="small" />
-                                      </IconButton> */}
                                     </TableCell>
-                                    {/* Render your table cells as before */}
                                   </TableRow>
                                 )}
                               </Draggable>

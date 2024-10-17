@@ -77,3 +77,9 @@ export const ChangeOnBoardingPosition = createAsyncThunk('tabebekApplicationSett
     .then((response) => response)
     .catch((error) => error.response);
 });
+export const GetAskTabebek = createAsyncThunk('tabebekApplicationSettings/GetAskTabebek', async (body) => {
+  return await apiInstance
+    .post(`ask-tabebek`, body)
+    .then((response) => response)
+    .catch((error) => error.response);
+});

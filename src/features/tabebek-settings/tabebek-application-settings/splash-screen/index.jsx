@@ -1,12 +1,13 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Typography, Box, Grid } from '@mui/material';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { useDispatch } from 'react-redux';
 import { useDropzone } from 'react-dropzone';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { t } from 'i18next';
 import { AddUpdateSplash, GetSplash } from '../config/TabebekApplicationSettingsApi';
 import MuiTextField from 'src/components/form/MuiTextField';
+import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 
 const SplashScreenMain = () => {
   const dispatch = useDispatch();
@@ -91,89 +92,94 @@ const SplashScreenMain = () => {
   }, []);
 
   return (
-    <Grid
-      container
-      spacing={2}
-      marginBottom
-      component={'form'}
-      noValidate
-      onSubmit={handleSubmit((data) => handleAddUpdate(data))}
-      p={1}
-    >
-      <Grid item xs={12}>
-        <MuiTextField
-          name="heading"
-          label={t('heading')}
-          required={true}
-          control={control}
-          rules={{
-            required: true,
-          }}
-        />
-      </Grid>
-      <Grid item xs={12}>
-        <MuiTextField
-          name="content"
-          label={t('content')}
-          rows={3}
-          multiline
-          required={true}
-          control={control}
-          rules={{
-            required: true,
-          }}
-        />
-      </Grid>
-      <Grid item xs={12}>
-        <Box
-          {...getRootProps()}
-          style={{
-            borderRadius: '0.3125rem',
-            border: '0.125rem dashed #ccc',
-            height: '15.625rem',
-            padding: '0.5rem',
-            textAlign: 'center',
-            display: 'flex',
-          }}
-        >
-          <input {...getInputProps()} />
-          {updateData?.type === 'video' && !file ? (
-            <></>
-          ) : (
-            <>
-              {!file && !filePreview && (
-                <Box sx={{ m: 'auto' }}>
-                  <Typography>{t('Drag and drop an image or video here, or click to select one')}</Typography>
-                </Box>
-              )}
-            </>
-          )}
+    <>
+      <TitleWrapper>
+        <HeadTitle>{t('splash_screen')}</HeadTitle>
+      </TitleWrapper>
+      <Grid
+        container
+        spacing={2}
+        marginBottom
+        component={'form'}
+        noValidate
+        onSubmit={handleSubmit((data) => handleAddUpdate(data))}
+        p={1}
+      >
+        <Grid item xs={12}>
+          <MuiTextField
+            name="heading"
+            label={t('heading')}
+            required={true}
+            control={control}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <MuiTextField
+            name="content"
+            label={t('content')}
+            rows={3}
+            multiline
+            required={true}
+            control={control}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <Box
+            {...getRootProps()}
+            style={{
+              borderRadius: '0.3125rem',
+              border: '0.125rem dashed #ccc',
+              height: '15.625rem',
+              padding: '0.5rem',
+              textAlign: 'center',
+              display: 'flex',
+            }}
+          >
+            <input {...getInputProps()} />
+            {updateData?.type === 'video' && !file ? (
+              <></>
+            ) : (
+              <>
+                {!file && !filePreview && (
+                  <Box sx={{ m: 'auto' }}>
+                    <Typography>{t('Drag and drop an image or video here, or click to select one')}</Typography>
+                  </Box>
+                )}
+              </>
+            )}
 
-          {filePreview ? (
-            <Box style={{ height: '100%', width: '100%' }}>
-              <img src={filePreview} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-            </Box>
-          ) : file ? (
-            <Box style={{ margin: 'auto', textAlign: 'center' }}>
-              <Typography>
-                {t('Selected video:')} {fileName}
-              </Typography>
-            </Box>
-          ) : updateData?.type === 'video' && !file ? (
-            <Box style={{ margin: 'auto', textAlign: 'center' }}>
-              <Typography>
-                {t('Existing video:')}{' '}
-                {updateData?.image.split('/')[updateData?.image.split('/').length - 1] || fileName}
-              </Typography>
-            </Box>
-          ) : null}
-        </Box>
-      </Grid>
+            {filePreview ? (
+              <Box style={{ height: '100%', width: '100%' }}>
+                <img src={filePreview} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              </Box>
+            ) : file ? (
+              <Box style={{ margin: 'auto', textAlign: 'center' }}>
+                <Typography>
+                  {t('Selected video:')} {fileName}
+                </Typography>
+              </Box>
+            ) : updateData?.type === 'video' && !file ? (
+              <Box style={{ margin: 'auto', textAlign: 'center' }}>
+                <Typography>
+                  {t('Existing video:')}{' '}
+                  {updateData?.image.split('/')[updateData?.image.split('/').length - 1] || fileName}
+                </Typography>
+              </Box>
+            ) : null}
+          </Box>
+        </Grid>
 
-      <Grid item xs={12} textAlign="right">
-        <MuiSubmitBtn variant="contained" type="submit" width="5.5rem" height="2.2rem" text={t('Save')} />
+        <Grid item xs={12} textAlign="right">
+          <MuiSubmitBtn variant="contained" type="submit" width="5.5rem" height="2.2rem" text={t('Save')} />
+        </Grid>
       </Grid>
-    </Grid>
+    </>
   );
 };
 

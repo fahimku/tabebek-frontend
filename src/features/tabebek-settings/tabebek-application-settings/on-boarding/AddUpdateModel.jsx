@@ -16,7 +16,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
   const [filePreview, setFilePreview] = useState(null);
   const [fileName, setFileName] = useState('');
 
-  const { handleSubmit, control, setValue, watch, reset } = useForm({
+  const { handleSubmit, control, setValue, reset } = useForm({
     defaultValues: {
       image: '',
       heading: '',

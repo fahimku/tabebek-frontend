@@ -44,24 +44,31 @@ const mainJsonArr = [
     menuList: [
       {
         name: 'Email Settings',
-        to: '',
+        to: '/tabebek-settings/email-settings',
       },
       {
         name: 'SMS Settings',
-        to: '',
+        to: '/tabebek-settings/sms-settings',
       },
       {
         name: 'Appointment Settings',
         to: '/tabebek-settings/appointments#confirmation',
       },
-      {
-        name: 'Portal Notifications',
-        to: '/tabebek-settings/notifications#appointments',
-      },
     ],
   },
   {
     id: 2,
+    image: '/assets/images/covers/cover_26.jpg',
+    title: 'Notifications',
+    menuList: [
+      {
+        name: 'Portal Notifications',
+        to: '/tabebek-settings/notifications/portal',
+      },
+    ],
+  },
+  {
+    id: 3,
     image: '/assets/images/covers/cover_27.jpg',
     title: 'Appointments',
     menuList: [
@@ -72,7 +79,7 @@ const mainJsonArr = [
     ],
   },
   {
-    id: 3,
+    id: 4,
     image: '/assets/images/covers/cover_28.jpg',
     title: t('Patient Settings'),
     menuList: [
@@ -83,7 +90,7 @@ const mainJsonArr = [
     ],
   },
   {
-    id: 4,
+    id: 5,
     image: '/assets/images/covers/cover_28.jpg',
     title: t('Tabebek Application'),
     menuList: [
@@ -102,13 +109,13 @@ const mainJsonArr = [
     ],
   },
   {
-    id: 4,
+    id: 6,
     image: '/assets/images/covers/cover_28.jpg',
     title: t('Gen. Setting'),
     menuList: [
       {
         name: 'Cancelation Settings',
-        to: '#',
+        to: '/tabebek-settings/general-settings',
       },
     ],
   },

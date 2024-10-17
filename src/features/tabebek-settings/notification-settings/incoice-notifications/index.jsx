@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Grid } from '@mui/material';
+import { Checkbox, Grid } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -18,6 +18,7 @@ const InvoiceNotificationMain = () => {
   const dispatch = useDispatch();
   const { invoicesNtsList } = useSelector((s) => s.NotificationSettingsSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
+  const [menu, setMenu] = useState(false);
 
   const fetchRef = useRef(false);
 
@@ -45,6 +46,7 @@ const InvoiceNotificationMain = () => {
 
   const handleEdit = (row) => {
     setOpen(true);
+    setMenu(null);
     setUpdateData(row);
   };
 
@@ -76,6 +78,35 @@ const InvoiceNotificationMain = () => {
       selector: (row) => row?.users.map(({ name }) => ' ' + name).toString() || '',
       cell: (row, i) => <CustomTableCell value={row?.users.map(({ name }) => ' ' + name).toString() || ''} />,
     },
+    {
+      name: t('type'),
+      sortable: false,
+      omit: false,
+      selector: (row) => row.type || '',
+      cell: (row, i) => <CustomTableCell value={row.type || ''} />,
+    },
+    {
+      name: t('is_linked_patient'),
+      sortable: false,
+      omit: false,
+      selector: (row) => row.linked_patient || '',
+      cell: (row, i) => (
+        <Box sx={{ display: 'flex' }}>
+          <Checkbox m="auto" size="small" checked={row.linked_patient || false} />
+        </Box>
+      ),
+    },
+    {
+      name: t('is_linked_doctors'),
+      sortable: false,
+      omit: false,
+      selector: (row) => row.linked_doctor || '',
+      cell: (row, i) => (
+        <Box sx={{ display: 'flex' }}>
+          <Checkbox m="auto" size="small" checked={row.linked_doctor || false} />
+        </Box>
+      ),
+    },
 
     {
       name: (
@@ -89,7 +120,8 @@ const InvoiceNotificationMain = () => {
           </IconButton>
         </>
       ),
-      cell: (row) => <TableAction row={row} handleEdit={handleEdit} />,
+
+      cell: (row) => <TableAction row={row} menu={menu} setMenu={setMenu} handleEdit={handleEdit} />,
       allowOverflow: true,
       button: true,
     },

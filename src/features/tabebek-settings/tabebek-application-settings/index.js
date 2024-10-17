@@ -7,6 +7,7 @@ import ResponsiveLayout from 'src/components/ui/SubModuleLayout/ResponsiveLayout
 import SubModuleResMenu from 'src/components/ui/SubModuleLayout/SubModuleResMenu';
 import SplashScreenMain from './splash-screen';
 import OnBoardingMain from './on-boarding';
+import AskTabebekMain from './ask-tabebek';
 
 const TabebekApplicationNotificationMain = () => {
   const MQ900 = useMediaQuery('(max-width:900px)');
@@ -24,6 +25,13 @@ const TabebekApplicationNotificationMain = () => {
     {
       label: 'On Boarding',
       content: <OnBoardingMain />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+    {
+      label: 'Ask Tabebek',
+      content: <AskTabebekMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },

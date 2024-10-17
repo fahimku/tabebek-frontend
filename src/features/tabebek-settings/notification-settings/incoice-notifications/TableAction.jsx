@@ -5,9 +5,7 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 
 import EditIcon from '@mui/icons-material/Edit';
 
-const TableAction = ({ handleEdit, row }) => {
-  const [menu, setMenu] = useState(false);
-
+const TableAction = ({ handleEdit, row, menu, setMenu }) => {
   return (
     <>
       <IconButton onClick={(event) => setMenu(event.currentTarget)}>
