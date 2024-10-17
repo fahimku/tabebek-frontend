@@ -31,6 +31,8 @@ const AddEditInvestigation = ({ show, mode }) => {
   const dispatch = useDispatch();
   const [labTestListOptions, setLabTestListOptions] = useState([]);
   const [unitTestListOptions, setUnitTestListOptions] = useState([]);
+  const [sampleTypeListOptions, setSampleTypeListOptions] = useState([]);
+  const [specimenStorageListOptions, setSpecimenStorageListOptions] = useState([]);
 
   const { 
     investigationSingleObj : singleInvestigation
@@ -76,6 +78,20 @@ const AddEditInvestigation = ({ show, mode }) => {
           setUnitTestListOptions(data)
         }
       });
+      dispatch(GetInvestigationSearchList("Sample Type"))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          setSampleTypeListOptions(data)
+        }
+      });
+      dispatch(GetInvestigationSearchList("Specimen Storage"))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          setSpecimenStorageListOptions(data)
+        }
+      });
       if (investigationID) {
         dispatch(ViewInvestigation(investigationID));
       }
@@ -87,6 +103,8 @@ const AddEditInvestigation = ({ show, mode }) => {
       setValue('sub_title', singleInvestigation?.sub_title || '');
       setValue('unit_type', singleInvestigation?.unit_type_information || null);
       setValue('lab_test', singleInvestigation?.lab_test_information || null);
+      setValue('sample_type', singleInvestigation?.sample_type_information || null);
+      setValue('specimen_storage', singleInvestigation?.specimen_storage_information || null);
       setValue('price', singleInvestigation?.price || '');
       setValue('max_discount_type', singleInvestigation?.max_discount_type || '%');
       setValue('max_discount', singleInvestigation?.max_discount);
@@ -104,12 +122,14 @@ const AddEditInvestigation = ({ show, mode }) => {
     }
   }, [singleInvestigation]);
 
-  const handleAddUpdateInvestigation = (data) => {
+  const handleAddUpdateInvestigation = (data) => {    
     const obj = {
       title: data?.title,
       sub_title: data?.sub_title,
       lab_test_id: data?.lab_test?.id,
       unit_type_id: data?.unit_type?.id,
+      sample_type_id: data?.sample_type?.id,
+      specimen_storage_id: data?.specimen_storage?.id,
       price: data.price,
       max_discount: Number(data?.max_discount || 0),
       max_discount_amount: Number(data?.max_discount_amount || 0),
@@ -274,7 +294,7 @@ const AddEditInvestigation = ({ show, mode }) => {
           >
             <Grid item md={12} xs={12} spacing={2} marginTop={2}>
               <Grid container spacing={2}>
-                <Grid item xs={12} md={6}>
+                <Grid item xs={12} md={4}>
                   <MuiTextField
                     name="title"
                     label={t('Name')}
@@ -285,15 +305,14 @@ const AddEditInvestigation = ({ show, mode }) => {
                     }}
                   />
                 </Grid>
-                <Grid item xs={12} md={6}>
+                <Grid item xs={12} md={4}>
                   <MuiTextField
                     name="sub_title"
                     label={t('Other Name')}
                     control={control}
                   />
-                </Grid>
-                
-                <Grid item xs={12} md={6}>
+                </Grid> 
+                <Grid item xs={12} md={4}>
                     <MuiAutoComplete
                       name="lab_test"
                       label={t('Lab Test')}
@@ -306,8 +325,7 @@ const AddEditInvestigation = ({ show, mode }) => {
                       }}
                     />
                 </Grid>
-                <Grid item xs={12} md={6}>
-                  
+                <Grid item xs={12} md={4}>       
                     <MuiAutoComplete
                       name="unit_type"
                       label={t('Unit Type')}
@@ -319,7 +337,32 @@ const AddEditInvestigation = ({ show, mode }) => {
                         required: true,
                       }}
                     />
-                 
+                </Grid>
+                <Grid item xs={12} md={4}>       
+                    <MuiAutoComplete
+                      name="sample_type"
+                      label={t('Sample Type')}
+                      isRequired={true}
+                      list={sampleTypeListOptions?.data || []}
+                      getOptionLabel={(option) => option.title || ''}
+                      control={control}
+                      rules={{
+                        required: true,
+                      }}
+                    />
+                </Grid>
+                <Grid item xs={12} md={4}>       
+                    <MuiAutoComplete
+                      name="specimen_storage"
+                      label={t('Specimen Storage')}
+                      isRequired={true}
+                      list={specimenStorageListOptions?.data || []}
+                      getOptionLabel={(option) => option.title || ''}
+                      control={control}
+                      rules={{
+                        required: true,
+                      }}
+                    />
                 </Grid>
                 <Grid item xs={12} md={4}>
         
@@ -401,200 +444,200 @@ const AddEditInvestigation = ({ show, mode }) => {
             </Grid>
 
             <Grid item xs={12} md={12}>
-                  <TableContainer component={Paper} sx={accountTableStyle}>
-                    <Table stickyHeader>
-                      <TableHead>
-                        <TableRow>
-                          <TableCell style={{ width: '1rem' }}>No</TableCell>
-                          <TableCell>Gender</TableCell>
-                          <TableCell>Age</TableCell>
-                          <TableCell>Value</TableCell>
-                          <TableCell>Actions</TableCell>
-                        </TableRow>
-                      </TableHead>
-                      <TableBody>
-                        {watch("variation")?.map((_, index) => (
-                          <TableRow key={index}>
-                            <TableCell
-                              style={{
-                                width: '1rem',
-                                borderRight: '0px',
-                                border: '0.0625rem solid rgb(231, 231, 231)',
-                                padding: '10px 10px',
+              <TableContainer component={Paper} sx={accountTableStyle}>
+                <Table stickyHeader>
+                  <TableHead style={{ marginLeft: '-10px' }}>
+                    <TableRow>
+                      <TableCell style={{ width: '1rem' }}>No</TableCell>
+                      <TableCell>Gender</TableCell>
+                      <TableCell>Age</TableCell>
+                      <TableCell>Value</TableCell>
+                      <TableCell>Actions</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {watch("variation")?.map((_, index) => (
+                      <TableRow key={index}>
+                        <TableCell
+                          style={{
+                            width: '1rem',
+                            borderRight: '0px',
+                            border: '0.0625rem solid rgb(231, 231, 231)',
+                            padding: '10px 10px',
+                          }}
+                          align="center"
+                        >
+                          {index + 1}
+                        </TableCell>
+                        <TableCell
+                          style={{
+                            borderRight: '0px',
+                            border: '0.0625rem solid rgb(231, 231, 231)',
+                            padding: '10px 10px',
+                          }}
+                          align="center"
+                        >
+                            <MuiAutoComplete
+                              key={watch('variation')[index].id}
+                              label={t('Gender')}
+                              id="lab_test"
+                              name={`variation[${index}].gender`}
+                              getOptionLabel={(option) => option}
+                              isRequired={true}
+                              list={genderList}
+                              changehandler={(data) => {
+                                // setValue({`variation[${index}].gender`}, null)
+                                // setSubClassificationList(data?.sub_classification);
                               }}
-                              align="center"
-                            >
-                              {index + 1}
-                            </TableCell>
-                            <TableCell
-                              style={{
-                                borderRight: '0px',
-                                border: '0.0625rem solid rgb(231, 231, 231)',
-                                padding: '10px 10px',
+                              control={control}
+                              rules={{
+                                required: true,
                               }}
-                              align="center"
-                            >
-                                <MuiAutoComplete
-                                  key={watch('variation')[index].id}
-                                  label={t('Gender')}
-                                  id="lab_test"
-                                  name={`variation[${index}].gender`}
-                                  getOptionLabel={(option) => option}
-                                  isRequired={true}
-                                  list={genderList}
-                                  changehandler={(data) => {
-                                    // setValue({`variation[${index}].gender`}, null)
-                                    // setSubClassificationList(data?.sub_classification);
+                            />
+                          
+                        </TableCell>
+                        <TableCell
+                          style={{
+                            borderRight: '0px',
+                            border: '0.0625rem solid rgb(231, 231, 231)',
+                            padding: '6 10px',
+                            width: "300px"
+                          }}
+                          align="center"
+                        >
+                          <Grid container spacing={1} alignItems="center">
+                          <Grid item xs>
+                          <Slider
+                            disableSwap
+                            fullWidth
+                            style={{
+                              zIndex:'9999',
+                              width: '90%',
+                              height: 4,
+                            }}
+                            size="small"
+                            value={[
+                              Math.min(watch('variation')[index].age_start_range, watch('variation')[index].age_end_range),
+                              Math.max(watch('variation')[index].age_start_range, watch('variation')[index].age_end_range)
+                            ]}
+                            step={5}
+                            min={0}
+                            max={100}
+                            onChange={(e, newValue) => {
+                              const [start, end] = newValue;
+                              if (start <= end) {
+                                setValue(
+                                  `variation[${index}].age_start_range`,
+                                  start
+                                );
+                                setValue(
+                                  `variation[${index}].age_end_range`,
+                                  end
+                                );
+                              }
+                            }}
+                            valueLabelDisplay="auto"
+                            sx={{
+                              '& .MuiSlider-thumb': {
+                                width: 14, 
+                                height: 14,
+                                
+                                marginRight: '-12px', 
+                              },
+                              '& .MuiSlider-rail': {
+                                height: 4, 
+                              },
+                              '& .MuiSlider-track': {
+                                height: 4,
+                              },
+                            }}
+                          />
+                          </Grid>
+                          <Grid item>
+                          {watch('variation')[index].age_start_range} - {watch('variation')[index].age_end_range}
+                          </Grid>
+                          </Grid>
+                        </TableCell>
+                        <TableCell
+                          style={{
+                            borderRight: '0px',
+                            border: '0.0625rem solid rgb(231, 231, 231)',
+                            padding: '6 10px',
+                            width: "300px"
+                          }}
+                          align="center"
+                        >
+
+                          <Grid item xs alignItems="center">
+                            <Grid container spacing={1} alignItems="center">
+                              <Grid item xs={6}>
+                                <MuiTextField
+                                  label="Min Value"
+                                  inputValue={watch(`variation[${index}].value_start_range`)}
+                                  changehandler={(newValue) => {
+                                      setValue(
+                                        `variation[${index}].value_start_range`,
+                                        newValue
+                                      );
                                   }}
-                                  control={control}
-                                  rules={{
-                                    required: true,
-                                  }}
+                                  // control={control}
+                                  fullWidth
                                 />
-                              
-                            </TableCell>
-                            <TableCell
-                              style={{
-                                borderRight: '0px',
-                                border: '0.0625rem solid rgb(231, 231, 231)',
-                                padding: '6 10px',
-                                width: "300px"
-                              }}
-                              align="center"
-                            >
-                              <Grid container spacing={1} alignItems="center">
-                              <Grid item xs>
-                              <Slider
-                                disableSwap
-                                fullWidth
-                                style={{
-                                  zIndex:'9999',
-                                  width: '90%',
-                                  height: 4,
-                                }}
-                                size="small"
-                                value={[
-                                  Math.min(watch('variation')[index].age_start_range, watch('variation')[index].age_end_range),
-                                  Math.max(watch('variation')[index].age_start_range, watch('variation')[index].age_end_range)
-                                ]}
-                                step={5}
-                                min={0}
-                                max={100}
-                                onChange={(e, newValue) => {
-                                  const [start, end] = newValue;
-                                  if (start <= end) {
-                                    setValue(
-                                      `variation[${index}].age_start_range`,
-                                      start
-                                    );
-                                    setValue(
-                                      `variation[${index}].age_end_range`,
-                                      end
-                                    );
-                                  }
-                                }}
-                                valueLabelDisplay="auto"
-                                sx={{
-                                  '& .MuiSlider-thumb': {
-                                    width: 14, 
-                                    height: 14,
-                                    
-                                    marginRight: '-12px', 
-                                  },
-                                  '& .MuiSlider-rail': {
-                                    height: 4, 
-                                  },
-                                  '& .MuiSlider-track': {
-                                    height: 4,
-                                  },
-                                }}
-                              />
                               </Grid>
-                              <Grid item>
-                              {watch('variation')[index].age_start_range} - {watch('variation')[index].age_end_range}
+                              <Grid item xs={6}>
+                                <MuiTextField
+                                  label="Max Value"
+                                  inputValue={watch(`variation[${index}].value_end_range`)}
+                                  changehandler={(newValue) => {
+                                      setValue(
+                                        `variation[${index}].value_end_range`,
+                                        newValue
+                                      );
+                                  }}
+                                  // control={control}
+                                  fullWidth
+                                />
                               </Grid>
-                              </Grid>
-                            </TableCell>
-                            <TableCell
-                              style={{
-                                borderRight: '0px',
-                                border: '0.0625rem solid rgb(231, 231, 231)',
-                                padding: '6 10px',
-                                width: "300px"
-                              }}
-                              align="center"
-                            >
+                              {/* <Grid item xs={4}>
+                                <span>
+                                  {watch('variation')[index].value_start_range} - {watch('variation')[index].value_end_range}
+                                </span>
+                              </Grid> */}
+                            </Grid>
+                          </Grid>
+                          
+                        </TableCell>
+                  
+                        <TableCell
+                          style={{
+                            border: '0.0625rem solid rgb(231, 231, 231)',
+                            padding: '6 10px',
+                          }}
+                          align="center"
+                        >
+                          <IconButton 
+                            onClick={() => handleRemoveRow(index)}
+                            disabled={watch('variation')?.length === 1}
+                          >
+                            <DeleteIcon fontSize="small" />
+                          </IconButton>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
 
-                              <Grid item xs alignItems="center">
-                                <Grid container spacing={1} alignItems="center">
-                                  <Grid item xs={6}>
-                                    <MuiTextField
-                                      label="Min Value"
-                                      inputValue={watch(`variation[${index}].value_start_range`)}
-                                      changehandler={(newValue) => {
-                                          setValue(
-                                            `variation[${index}].value_start_range`,
-                                            newValue
-                                          );
-                                      }}
-                                      // control={control}
-                                      fullWidth
-                                    />
-                                  </Grid>
-                                  <Grid item xs={6}>
-                                    <MuiTextField
-                                      label="Max Value"
-                                      inputValue={watch(`variation[${index}].value_end_range`)}
-                                      changehandler={(newValue) => {
-                                          setValue(
-                                            `variation[${index}].value_end_range`,
-                                            newValue
-                                          );
-                                      }}
-                                      // control={control}
-                                      fullWidth
-                                    />
-                                  </Grid>
-                                  {/* <Grid item xs={4}>
-                                    <span>
-                                      {watch('variation')[index].value_start_range} - {watch('variation')[index].value_end_range}
-                                    </span>
-                                  </Grid> */}
-                                </Grid>
-                              </Grid>
-                              
-                            </TableCell>
-                      
-                            <TableCell
-                              style={{
-                                border: '0.0625rem solid rgb(231, 231, 231)',
-                                padding: '6 10px',
-                              }}
-                              align="center"
-                            >
-                              <IconButton 
-                                onClick={() => handleRemoveRow(index)}
-                                disabled={watch('variation')?.length === 1}
-                              >
-                                <DeleteIcon fontSize="small" />
-                              </IconButton>
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-
-                    <Grid
-                      item
-                      xs={12}
-                      mt={2}
-                      sx={{ display: 'flex', justifyContent: 'flex-start' }}
-                    >
-                      <Button variant="contained" onClick={handleAddRow}>
-                        + Add Row
-                      </Button>
-                    </Grid>
-                  </TableContainer>
+                <Grid
+                  item
+                  xs={12}
+                  mt={2}
+                  sx={{ display: 'flex', justifyContent: 'flex-start' }}
+                >
+                  <Button variant="contained" onClick={handleAddRow}>
+                    + Add Row
+                  </Button>
+                </Grid>
+              </TableContainer>
             </Grid> 
 
           <Grid item xs={12} textAlign="right">

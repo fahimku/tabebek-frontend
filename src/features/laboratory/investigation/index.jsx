@@ -222,7 +222,7 @@ const InvestigationMain = () => {
           </Grid>
         </Box>
         <Box sx={{ width: '100%' }}>
-          <Typography sx={{ p: 2 }} component="div">
+          <Typography component="div">
               <Box mt={2}>
                 <ActiveTable {...{ loading, totalRows, setPage, page, rowsPerPage, setRowsPerPage, fetchList }} />
               </Box>
