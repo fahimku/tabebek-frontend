@@ -118,7 +118,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
       minWidth: '6.5rem',
     },  
     {
-      name: 'Sample Test',
+      name: 'Sample Type',
       sortable: false,
       selector: (row) => row?.sample_type_information?.title || '-',
       minWidth: '7.5rem',

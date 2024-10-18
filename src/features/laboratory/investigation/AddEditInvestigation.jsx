@@ -446,7 +446,7 @@ const AddEditInvestigation = ({ show, mode }) => {
             <Grid item xs={12} md={12}>
               <TableContainer component={Paper} sx={accountTableStyle}>
                 <Table stickyHeader>
-                  <TableHead style={{ marginLeft: '-10px' }}>
+                  <TableHead>
                     <TableRow>
                       <TableCell style={{ width: '1rem' }}>No</TableCell>
                       <TableCell>Gender</TableCell>
