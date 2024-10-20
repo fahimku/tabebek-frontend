@@ -29,12 +29,13 @@ import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import moment from 'moment';
 import InvestigationInServiceSideModal from './InvestigationInServiceSideModal';
 import AssignedInvestigationToServiceTable from './AssignedInvestigationToServiceTable';
+import { GetInvestigationSearchList } from 'src/features/laboratory/config/LaboratorySettingApi';
 
 const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnableForClService }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
-  const { handleSubmit, control, reset, setValue, watch, getValues } = useForm({
+  const { handleSubmit, control, reset, setValue, watch, getValues, setError, clearErrors } = useForm({
     defaultValues: {
       english_description: '',
       arabic_description: '',
@@ -79,6 +80,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
   const [rowsPerPage, setRowsPerPage] = useState(50);
   const [loading, setLoading] = useState(true);
   const [showInvestigation, setShowInvestigation] = useState(false);
+  const [sampleTypeListOptions, setSampleTypeListOptions] = useState([]);
 
 
   useEffect(() => {
@@ -112,6 +114,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
             setValue('classification_id', dataObj?.classification_information);
             setValue('sub_classification_id', dataObj?.sub_classification_information);
             setValue('special_url', dataObj?.special_url || '');
+            setValue('sample_type', dataObj?.sample_type_information || '');
 
             dispatch(BusinessUnitTax())
               ?.unwrap()
@@ -180,6 +183,13 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
       dispatch(BusinessUnitTax());
       // fetchInvestigationList();
     }
+    dispatch(GetInvestigationSearchList("Sample Type"))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          setSampleTypeListOptions(data)
+        }
+      });
     if (!id) {
       dispatch(RandomGeneratedCode('inventoryService'))
         .unwrap()
@@ -220,6 +230,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
         limit: rowsPerPage,
         lab_test_id: '',
         unit_type_id: '',
+        service_type_id : watch("sample_type")?.id,
       })
     )
       .unwrap()
@@ -372,6 +383,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
         english_description: data?.english_description || '',
         arabic_description: data?.arabic_description || '',
         service_type: data?.service_type?.title || '',
+        sample_type_id: data?.sample_type?.id,
         classification_id: data?.classification_id?.id,
         sub_classification_id: data?.sub_classification_id?.id,
         service_duration: toHoursAndMinutes(data?.service_duration * 60),
@@ -470,8 +482,8 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
     }
 
     // setValue("minmum_price", maxPrice - newAmount);
-  };
-
+  };  
+  
   return (
     <>
       <Box sx={boxWrapper}>
@@ -584,6 +596,24 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
                 <MenuItem value={item}>{item}</MenuItem>
               ))}
             </MuiSelect>
+          </Grid>
+          <Grid item xs={12} md={3}>
+            <MuiAutoComplete
+              name="sample_type"
+              label={t('Sample Type')}
+              control={control}
+              isRequired={true}
+              list={sampleTypeListOptions?.data || []}
+              getOptionLabel={(option) => option.title || ''}
+              rules={{
+                required: true,
+              }}
+              changehandler={(newValue) => {
+                if (newValue) {
+                  clearErrors('sample_type');
+                }
+              }}
+            />
           </Grid>
           <Grid item xs={12} md={3}>
           <InputWithDropDownWrapper isStyle={false}>
@@ -803,7 +833,8 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
             <MuiTextField name="special_code" label={t('Special Code')} control={control} />
           </Grid>
           {showInvestigation &&<>
-            <Grid item xs={12} md={3}>
+            {/* <Grid item xs={12} md={3}> */}
+            <Grid item xs={12}>
             <MuiSubmitBtn
               variant="text"
               type="button"
@@ -811,8 +842,14 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
               marginLeft="0"
               text={"Add Investigation"}
               onClick={() => {
-                fetchInvestigationList();
-                setShow(true);
+                if(watch("sample_type")) {
+                  fetchInvestigationList();
+                  setShow(true);
+                }
+                else {
+                  setError('sample_type', true);
+                  toast.warn('Select Sample Type');
+                }
               }}
             />
             </Grid>
