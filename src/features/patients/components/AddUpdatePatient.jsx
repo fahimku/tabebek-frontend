@@ -131,7 +131,7 @@ const AddUpdatePatient = () => {
       isShow: true,
     },
     {
-      label: 'Admin Notes',
+      label: 'Notes',
       TabPanel: <PatientComments />,
       isShow: true,
     },

@@ -54,6 +54,7 @@ const PayerPackagesMain = () => {
         };
       }),
     };
+    
     dispatch(AssignInsuranceCreditorPackages(body))
       .unwrap()
       .then(({ data }) => {});

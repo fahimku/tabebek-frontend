@@ -23,18 +23,18 @@ const MENU_OPTIONS = [
   {
     label: 'Home',
     icon: homeFill,
-    linkTo: '/',
+    linkTo: '#',
   },
   {
     label: 'Profile',
     icon: personFill,
     // linkTo: PATH_DASHBOARD.user.profile || '',
-    linkTo: '/',
+    linkTo: '#',
   },
   {
     label: 'Settings',
     icon: settings2Fill,
-    linkTo: '/',
+    linkTo: '#',
     // linkTo: PATH_DASHBOARD.user.account || '',
   },
 ];

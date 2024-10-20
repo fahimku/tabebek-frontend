@@ -17,16 +17,12 @@ import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import {
-  ExportAppointmentSummary,
   GetBuSpSubSpAndStaff,
   GetReportBUApi,
   AllAppointmentsData,
   getCreatedApprovedList,
 } from '../../../config/ReportsApi';
-
 import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
-import DatePicker from 'react-datepicker';
-
 import { getToday, getDateFormate } from '../../../../../constants/helper';
 import { handleFiltersAllAppointmentReport, handleSpSubSpStaff } from '../../../config/ReportsSlice';
 import MuiSelect from '../../../../../components/form/MuiSelect';
@@ -42,15 +38,15 @@ import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/Add
 
 const AllAppointmenReport = () => {
   const dispatch = useDispatch();
-  const { handleSubmit, control, setValue, watch } = useForm({
+  const { handleSubmit } = useForm({
     defaultValues: {
       patient_ids: '',
       speciality_ids: [],
       sub_speciality_ids: [],
       staff_ids: [],
       branch_id: '',
-      start_date: getToday(),
-      end_date: getToday(),
+      start_date: null,
+      end_date: null,
       start_point: 0,
       limit: 10,
       appointment_status: '',
@@ -65,9 +61,6 @@ const AllAppointmenReport = () => {
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
-  const [selectedStaff, setSelectedStaff] = useState([]);
-  const [speciality, setSpeciality] = useState([]);
-  const [subSpeciality, setSubSpeciality] = useState([]);
   const [tableData, setTableData] = useState([]);
   const [createdByList, setCreatedByList] = useState([]);
   const [isClear, setIsClear] = useState(false);
@@ -81,8 +74,8 @@ const AllAppointmenReport = () => {
     appointment_status: filtersAllAppointmentReport.appointment_status || '',
     start_point: 0,
     limit: rowsPerPage,
-    start_date: getDateFormate(filtersAllAppointmentReport.start_date) || getDateFormate(getToday()),
-    end_date: getDateFormate(filtersAllAppointmentReport.end_date) || getDateFormate(getToday()),
+    start_date: getDateFormate(filtersAllAppointmentReport.start_date) || null,
+    end_date: getDateFormate(filtersAllAppointmentReport.end_date) || null,
   };
 
   const handlePatientName = (newValue) => {
@@ -94,6 +87,8 @@ const AllAppointmenReport = () => {
 
   const fetchList = () => {
     setLoading(true);
+    var sdate = filtersAllAppointmentReport.start_date ? getDateFormate(filtersAllAppointmentReport.start_date) : null;
+    var edate = filtersAllAppointmentReport.end_date ? getDateFormate(filtersAllAppointmentReport.end_date) : null;
 
     body.branch_id = filtersAllAppointmentReport.branch_id.id || reportBUList[0]?.id || '';
     body.speciality_ids = filtersAllAppointmentReport.speciality_ids?.map((item) => item?.id) || [];
@@ -101,10 +96,9 @@ const AllAppointmenReport = () => {
     body.staff_ids = filtersAllAppointmentReport.staff_ids?.map((item) => item?.id);
     body.patient_ids = filtersAllAppointmentReport.patient_ids ? [filtersAllAppointmentReport.patient_ids] : [];
     body.appointment_status = filtersAllAppointmentReport.appointment_status;
-    body.start_date = getDateFormate(filtersAllAppointmentReport.start_date) || getDateFormate(getToday());
-    body.end_date = getDateFormate(filtersAllAppointmentReport.end_date) || getDateFormate(getToday());
-    body.created_by_id =
-      (filtersAllAppointmentReport?.created_by_id && filtersAllAppointmentReport?.created_by_id?.id) || '';
+    body.start_date = sdate;
+    body.end_date = edate;
+    body.created_by_id = filtersAllAppointmentReport?.created_by_id?.id || '';
 
     dispatch(AllAppointmentsData(body))
       .unwrap()
@@ -144,6 +138,12 @@ const AllAppointmenReport = () => {
                       newData: newObj[0],
                     })
                   );
+                  var sdate = filtersAllAppointmentReport.start_date
+                    ? getDateFormate(filtersAllAppointmentReport.start_date)
+                    : null;
+                  var edate = filtersAllAppointmentReport.end_date
+                    ? getDateFormate(filtersAllAppointmentReport.end_date)
+                    : null;
                   const body = {
                     speciality_ids: filtersAllAppointmentReport.speciality_ids?.map((item) => item?.id) || [],
                     sub_speciality_ids: filtersAllAppointmentReport.sub_speciality_ids?.map((item) => item?.id) || [],
@@ -151,13 +151,11 @@ const AllAppointmenReport = () => {
                     branch_id: filtersAllAppointmentReport?.branch_id?.id || buId,
                     patient_ids: filtersAllAppointmentReport.patient ? [filtersAllAppointmentReport.patient] : [],
                     appointment_status: filtersAllAppointmentReport.appointment_status || '',
-                    created_by_id:
-                      (filtersAllAppointmentReport?.created_by_id && filtersAllAppointmentReport?.created_by_id?.id) ||
-                      '',
+                    created_by_id: filtersAllAppointmentReport?.created_by_id?.id || '',
                     start_point: filtersAllAppointmentReport.start_point,
                     limit: filtersAllAppointmentReport.limit,
-                    start_date: getDateFormate(filtersAllAppointmentReport.start_date),
-                    end_date: getDateFormate(filtersAllAppointmentReport.end_date),
+                    start_date: sdate,
+                    end_date: edate,
                   };
 
                   dispatch(AllAppointmentsData(body))
@@ -204,7 +202,11 @@ const AllAppointmenReport = () => {
       codeArr,
     };
   };
+
   const downloadExcel = async () => {
+    var sdate = filtersAllAppointmentReport.start_date ? getDateFormate(filtersAllAppointmentReport.start_date) : null;
+    var edate = filtersAllAppointmentReport.end_date ? getDateFormate(filtersAllAppointmentReport.end_date) : null;
+
     const body = {
       speciality_ids: filtersAllAppointmentReport.speciality_ids?.map((item) => item?.id) || [],
       sub_speciality_ids: filtersAllAppointmentReport.sub_speciality_ids?.map((item) => item?.id) || [],
@@ -212,14 +214,11 @@ const AllAppointmenReport = () => {
       branch_id: filtersAllAppointmentReport?.branch_id.id || '',
       patient_ids: filtersAllAppointmentReport.patient_ids ? [filtersAllAppointmentReport.patient_ids] : [],
       appointment_status: filtersAllAppointmentReport.appointment_status || '',
-      created_by_id:
-        (filtersAllAppointmentReport?.created_by_id && filtersAllAppointmentReport?.created_by_id?.id) || '',
-      // start_point: filtersAllAppointmentReport.start_point,
+      created_by_id: filtersAllAppointmentReport?.created_by_id?.id || '',
       start_point: 0,
-      // limit: filtersAllAppointmentReport.limit,
       limit: 100000,
-      start_date: getDateFormate(filtersAllAppointmentReport.start_date),
-      end_date: getDateFormate(filtersAllAppointmentReport.end_date),
+      start_date: sdate,
+      end_date: edate,
     };
 
     dispatch(AllAppointmentsData(body))
@@ -233,19 +232,19 @@ const AllAppointmenReport = () => {
           data?.data?.reduce((result, row) => {
             // Add speciality to the result array
             result.push([
-              row?.appointment_id || '-',
+              `APPT - ${row?.appointment_id}` || '-',
               `${row?.patient_mrn || ''} - ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''} `,
               row?.iqama_id_no,
               row?.doctor_name,
               row?.speciality_information?.speciality_name || '-',
+              row?.appt_type_information?.name || '-',
+              handlePkgArr(row)?.name?.toString() || '-',
+              handlePkgArr(row)?.codeArr?.toString() || '-',
               moment(row?.appointment_date).format('DD-MM-YYYY') || '-',
               fTimeString(row?.start_time) || '-',
-              row?.appt_status_information?.name || '-',
-              row?.appointment_type || '-',
-              handlePkgArr(row)?.name || '-',
-              handlePkgArr(row)?.codeArr || '-',
               row?.duration || '-',
               row?.created_by || '-',
+              row?.appt_status_information?.name || '-',
             ]);
 
             return result;
@@ -259,14 +258,14 @@ const AllAppointmenReport = () => {
               'Iqama / ID',
               'Practitioner',
               'Department',
+              'Type',
+              'Pkg Assignment Name',
+              'Pkg Assignment Code',
               'Date',
               'Time',
-              'Status',
-              'Type',
-              'Package Assignment Name',
-              'Package Assignment',
               'Duration',
               'Created By',
+              'Status',
             ],
             ...(flattenedArray || []),
           ],
@@ -278,6 +277,7 @@ const AllAppointmenReport = () => {
   const handleFilter = (args) => {
     dispatch(handleFiltersAllAppointmentReport(args));
   };
+
   const filters = (
     <Grid
       container
@@ -470,22 +470,21 @@ const AllAppointmenReport = () => {
           ))}
         </MuiSelect>
       </Grid>
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
           label={t('Start Date')}
           selected={filtersAllAppointmentReport.start_date}
-          maxDate={filtersAllAppointmentReport?.end_date}
+          // maxDate={filtersAllAppointmentReport?.end_date}
           onChange={(date) => {
             handleFilter({ check: 'start_date', value: date });
           }}
         />
       </Grid>
-
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
           label={t('End Date')}
           selected={filtersAllAppointmentReport?.end_date}
-          minDate={filtersAllAppointmentReport?.start_date}
+          // minDate={filtersAllAppointmentReport?.start_date}
           onChange={(date) => {
             handleFilter({ check: 'end_date', value: date });
           }}
@@ -529,8 +528,6 @@ const AllAppointmenReport = () => {
 };
 
 export default AllAppointmenReport;
-
-const statusList = ['Scheduled', 'Confirmed', 'Arrived', 'Visited', 'Cancelled', 'No Show', 'Walk In'];
 
 const insuranceStyle = {
   '& .MuiAutocomplete-tag': {

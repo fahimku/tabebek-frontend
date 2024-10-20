@@ -1,9 +1,7 @@
-import { Grid, IconButton, MenuItem, TextField, Tooltip } from '@mui/material';
+import { Box, Card, Grid, IconButton, MenuItem, TextField, Tooltip, Typography } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import MuiDatePicker from 'src/components/form/MuiDatePicker';
-import MuiDialog from 'src/components/form/MuiDialog';
 import MuiSelect from 'src/components/form/MuiSelect';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiTextField from 'src/components/form/MuiTextField';
@@ -14,6 +12,10 @@ import { getDateFormate, getToday } from 'src/constants/helper';
 import { toast } from 'react-toastify';
 import { ReviewedModalTable } from './ReviewedModalTable';
 import moment from 'moment';
+import MuiSideModal from 'src/components/ui/MuiSideModal';
+import { CollapseStyle, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const ReviewedModal = ({ open, close, selectedId }) => {
   const dispatch = useDispatch();
@@ -21,35 +23,48 @@ const ReviewedModal = ({ open, close, selectedId }) => {
   const { singleReviewApr, reviewedSelectedArr } = useSelector((state) => state.ApprovalSlice);
   const buID = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]?.id;
 
-  const pMrn = singleReviewApr?.patient_information?.patient_mrn || '';
-  const fName = singleReviewApr?.patient_information?.first_name || '';
-  const mName = singleReviewApr?.patient_information?.middle_name || '';
-  const lName = singleReviewApr?.patient_information?.family_name || '';
-  const iqamaID = singleReviewApr?.patient_information?.iqama_id_no || '';
+  const pInfo = singleReviewApr?.patient_information;
+  const pInsInfo = singleReviewApr?.patient_insurance_information;
+
+  const pMrn = pInfo?.patient_mrn || '';
+  const fName = pInfo?.first_name || '';
+  const mName = pInfo?.middle_name || '';
+  const lName = pInfo?.family_name || '';
   const pName = `${pMrn} ${fName} ${mName} ${lName}`;
-  const insInfo = singleReviewApr?.insurance_information;
-  const invDate = singleReviewApr?.create_date ? moment(singleReviewApr?.create_date).format('DD-MM-YYYY') : '';
+  const pDOB = pInfo?.date_of_birth ? moment(pInfo?.date_of_birth).format('DD-MM-YYYY') : '';
+  const policyExpDate = pInsInfo?.expiry_date ? moment(pInsInfo?.expiry_date).format('DD-MM-YYYY') : '';
+  const chiefInfo =
+    singleReviewApr?.chief_complaints?.length > 0 ? singleReviewApr?.chief_complaints[0]?.chief_complaint : '';
+  const diagnosisInfo = singleReviewApr?.diagnosis;
+
   const serviceList = singleReviewApr?.services;
 
   const [status, setStatus] = useState('');
   const [approval_no, setApproval_no] = useState('');
-  const [approval_expiry_date, setApproval_expiry_date] = useState(moment(new Date()));
-  const [approval_date, setApproval_date] = useState(moment(new Date()));
+  const [approval_expiry_date, setApproval_expiry_date] = useState(null);
+  const [approval_date, setApproval_date] = useState(null);
   const [preauth, setPreauth] = useState(null);
   const [remarks, setRemarks] = useState('');
 
   useEffect(() => {
-    setStatus(singleReviewApr?.approval_status || '');
-    setApproval_no(singleReviewApr?.approval_number || '');
-    setApproval_date(singleReviewApr?.approval_date || '');
-    setApproval_expiry_date(singleReviewApr?.approval_expiry_date || '');
-    setRemarks(singleReviewApr?.remarks || '');
+    if (singleReviewApr?.id) {
+      const aprDate = singleReviewApr?.approval_date ? moment(singleReviewApr?.approval_date).format('DD-MM-YYYY') : '';
+      const aprExpDate = singleReviewApr?.approval_expiry_date
+        ? moment(singleReviewApr?.approval_expiry_date).format('DD-MM-YYYY')
+        : '';
+      setStatus(singleReviewApr?.approval_status || '');
+      setApproval_no(singleReviewApr?.approval_number || '');
+      setApproval_date(singleReviewApr?.approval_date || '');
+      setApproval_expiry_date(singleReviewApr?.approval_expiry_date || '');
+      setRemarks(
+        singleReviewApr?.remarks?.length > 0 ? singleReviewApr?.remarks?.map((i) => i?.remarks)?.toString() : ''
+      );
+    }
   }, [singleReviewApr]);
 
   const handleSubmitPending = () => {
-    const expDate = approval_expiry_date
-      ? moment(approval_expiry_date).format('DD-MM-YYYY')
-      : getDateFormate(getToday()) || singleReviewApr?.approval_expiry_date;
+    const expDate = approval_expiry_date ? moment(approval_expiry_date).format('DD-MM-YYYY') : null;
+    const aprDate = approval_date ? moment(approval_date).format('DD-MM-YYYY') : null;
     var arr1 = [];
     var arr2 = [];
     serviceList?.map((item) => {
@@ -67,12 +82,12 @@ const ReviewedModal = ({ open, close, selectedId }) => {
       service_order_id: singleReviewApr?.service_order_id,
       patient_id: singleReviewApr?.patient_id,
       staff_id: singleReviewApr?.staff_id || '',
-      insurance_company_id: insInfo?.insurance_id || '',
-      policy_id: insInfo?.policy_id || '',
-      class_id: insInfo?.class_id || '',
-      approval_status: status || '',
+      insurance_company_id: pInsInfo?.insurance_id || '',
+      policy_id: pInsInfo?.policy_id || '',
+      class_id: pInsInfo?.class_id || '',
+      approval_status: status === 'Approved' ? 'Completed' : status || '',
       approval_number: approval_no,
-      approval_date: approval_date,
+      approval_date: aprDate,
       approval_expiry_date: expDate,
       preauth: preauth || '',
       remarks: remarks,
@@ -105,44 +120,120 @@ const ReviewedModal = ({ open, close, selectedId }) => {
 
   return (
     <>
-      <MuiDialog open={open} close={close} title={t('services')} size="lg">
+      <MuiSideModal title={t('Reviewed Preview')} open={open} close={close}>
+        <Card sx={{ padding: '1rem', backgroundColor: (t) => t?.palette.primary.lighter }}>
+          <Grid container>
+            <Grid item xs={12} md={6} xl={4}>
+              <CollapseStyle>
+                <Typography className="title">{t('name')}:</Typography>
+                <Typography className="content">
+                  <Box
+                    className="styledLink"
+                    onClick={() => {
+                      window.open(`/patient/update/${pInfo?.id}`, '_blank');
+                      // navigate(`/payers-edit/${pInfo?.id}`);
+                    }}
+                  >
+                    {pName || '-'}
+                    <sup>
+                      <OpenInNewIcon fontSize="10px" />
+                    </sup>
+                  </Box>
+                </Typography>
+              </CollapseStyle>
+              <CollapseStyle>
+                <Typography className="title">{t('id_iqama_no')}:</Typography>
+                <Typography className="content">{pInfo?.iqama_id_no || '-'}</Typography>
+              </CollapseStyle>
+              <CollapseStyle>
+                <Typography className="title">{t('nationality')}:</Typography>
+                <Typography className="content">{pInfo?.country_information?.name || '-'}</Typography>
+              </CollapseStyle>
+              <CollapseStyle>
+                <Typography className="title">{t('Gender')}:</Typography>
+                <Typography className="content">{pInfo?.gender || '-'}</Typography>
+              </CollapseStyle>
+              <CollapseStyle>
+                <Typography className="title">{t('Date of birth')}:</Typography>
+                <Typography className="content">{pDOB || '-'}</Typography>
+              </CollapseStyle>
+              <CollapseStyle>
+                <Typography className="title">{t('practitioner')}:</Typography>
+                {singleReviewApr?.practitioners?.map((i) => (
+                  <Typography className="content">
+                    {`${i?.staff_information?.name || ''}(${i?.staff_information?.type || ''})`}
+                  </Typography>
+                ))}
+              </CollapseStyle>
+            </Grid>
+            <Grid item xs={12} md={6} xl={4}>
+              {pInsInfo?.tpa_information && (
+                <CollapseStyle>
+                  <Typography className="title">{t('TPA')}:</Typography>
+                  <Typography className="content">{pInsInfo?.tpa_information?.name}</Typography>
+                </CollapseStyle>
+              )}
+              <CollapseStyle>
+                <Typography className="title">{t('insurance_company')}:</Typography>
+                <Typography className="content">
+                  <Box
+                    className="styledLink"
+                    onClick={() => {
+                      window.open(`/payers-edit/${pInfo?.id}`, '_blank');
+                      // navigate(`/payers-edit/${pInfo?.id}`);
+                    }}
+                  >
+                    {pInsInfo?.insurance_name || '-'}
+                    <sup>
+                      <OpenInNewIcon fontSize="10px" />
+                    </sup>
+                  </Box>
+                </Typography>
+              </CollapseStyle>
+              <CollapseStyle>
+                <Typography className="title">{t('policy_holder_name')}:</Typography>
+                <Typography className="content">
+                  <Box
+                    className="styledLink"
+                    onClick={() => {
+                      window.open(`/insurance/policy/update/${pInsInfo?.policy_id}`, '_blank');
+                    }}
+                  >
+                    {pInsInfo?.policy_holder_name || '-'}
+                    <sup>
+                      <OpenInNewIcon fontSize="10px" />
+                    </sup>
+                  </Box>
+                </Typography>
+              </CollapseStyle>
+              <CollapseStyle>
+                <Typography className="title">{t('policy_number')}:</Typography>
+                <Typography className="content">{pInsInfo?.policy_number || '-'}</Typography>
+              </CollapseStyle>
+              <CollapseStyle>
+                <Typography className="title">{t('Member ID')}:</Typography>
+                <Typography className="content">{pInsInfo?.member_id}</Typography>
+              </CollapseStyle>
+              <CollapseStyle>
+                <Typography className="title">{t('expiry_date')}:</Typography>
+                <Typography className="content">{policyExpDate}</Typography>
+              </CollapseStyle>
+              <CollapseStyle>
+                <Typography className="title">{t('class')}:</Typography>
+                <Typography className="content">{pInsInfo?.class_name}</Typography>
+              </CollapseStyle>
+              <CollapseStyle>
+                <Typography className="title">{t('co_insurance')}(%):</Typography>
+                <Typography className="content">{`${pInsInfo?.coinsurance_patient_share}(%)`}</Typography>
+              </CollapseStyle>
+              <CollapseStyle>
+                <Typography className="title">{t('co_insurance_max')}:</Typography>
+                <Typography className="content">{`${pInsInfo?.coinsurance_maximum}(SAR)`}</Typography>
+              </CollapseStyle>
+            </Grid>
+          </Grid>
+        </Card>
         <Grid container spacing={2} marginTop>
-          <Grid item xs={12} md={4}>
-            <MuiTextField disabled={true} label={t('Patient Name')} inputValue={pName} />
-          </Grid>
-          <Grid item xs={12} md={2}>
-            <MuiTextField disabled={true} label={t('Patient Iqama No.')} inputValue={iqamaID} />
-          </Grid>
-          {/* <Grid item xs={12} md={2}>
-            <MuiTextField disabled={true} label={t('Diagnosis Code')} inputValue={diagnosiscode} />
-          </Grid> */}
-          <Grid item xs={12} md={2}>
-            <MuiTextField disabled={true} label={t('Apt. Date')} inputValue={invDate} />
-          </Grid>
-          <Grid item xs={12} md={2}>
-            <MuiTextField disabled={true} label={t('Doctor')} inputValue={singleReviewApr?.doctor_name} />
-          </Grid>
-          <Grid item xs={12} md={4}>
-            <MuiTextField disabled={true} label={t('Company')} inputValue={insInfo?.insurance_name} />
-          </Grid>
-          <Grid item xs={12} md={2}>
-            <MuiTextField disabled={true} label={t('Policy No.')} inputValue={insInfo?.policy_number} />
-          </Grid>
-          <Grid item xs={12} md={2}>
-            <MuiTextField disabled={true} label={t('Member Id')} inputValue={insInfo?.member_id} />
-          </Grid>
-          <Grid item xs={12} md={2}>
-            <MuiTextField disabled={true} label={t('Deductable')} inputValue={insInfo?.coinsurance_maximum} />
-          </Grid>
-          <Grid
-            item
-            xs={12}
-            sx={{
-              textDecoration: 'underline',
-            }}
-          >
-            Services:
-          </Grid>
           <Grid item xs={12} md={3}>
             <MuiSelect label={t('Status')} value={status} changeHandler={(newValue) => setStatus(newValue)}>
               <MenuItem value="">Choose</MenuItem>
@@ -162,25 +253,25 @@ const ReviewedModal = ({ open, close, selectedId }) => {
                 />
               </Grid>
               <Grid item xs={12} md={3}>
-                <MuiDatePicker
+                <CustomDatePicker
                   label={t('Date')}
-                  inputFormat="dd-MM-yyyy"
-                  isRequired={false}
-                  value={approval_date || singleReviewApr?.approval_date}
-                  handleChange={(newValue) => setApproval_date(newValue)}
+                  selected={approval_date}
+                  onChange={(date) => {
+                    setApproval_date(date);
+                  }}
                 />
               </Grid>
               <Grid item xs={12} md={3}>
-                <MuiDatePicker
+                <CustomDatePicker
                   label={t('Expiry Date')}
-                  inputFormat="dd-MM-yyyy"
-                  isRequired={false}
-                  minDate={approval_date || singleReviewApr?.approval_date}
-                  value={approval_expiry_date || getToday() || singleReviewApr?.approval_expiry_date}
-                  handleChange={(newValue) => setApproval_expiry_date(newValue)}
+                  minDate={approval_date}
+                  selected={approval_expiry_date || null}
+                  onChange={(date) => {
+                    setApproval_expiry_date(date);
+                  }}
                 />
               </Grid>
-              <Grid item xs={12} md={3}>
+              <Grid item xs={12} md={2.4}>
                 <Tooltip title={singleReviewApr?.preauth?.split('Approval/')[1]}>
                   <TextField
                     fullWidth
@@ -199,19 +290,57 @@ const ReviewedModal = ({ open, close, selectedId }) => {
                   />
                 </Tooltip>
               </Grid>
-              <Grid item xs={12} md={3}>
+              <Grid item xs={12} md={0.6}>
                 <IconButton sx={addPatient} onClick={() => window.open(`${singleReviewApr?.preauth}`, '_blank')}>
                   <RemoveRedEyeIcon />
                 </IconButton>
               </Grid>
             </>
           )}
-          <Grid item xs={12} md={3}>
+          <Grid item xs={12} md={9}>
             <MuiTextField
               label={t('Remarks')}
-              inputValue={remarks || singleReviewApr?.remarks}
+              inputValue={remarks}
               changehandler={(newValue) => setRemarks(newValue)}
             />
+          </Grid>
+          <Grid item xs={12}>
+            <MuiTextField
+              name="cheifComplaint"
+              label={t('Chief Complaint')}
+              disabled={true}
+              type="textarea"
+              rows={5}
+              multiline={true}
+              inputValue={chiefInfo || ''}
+              placeholder="Write minimum 100 words..."
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <TitleWrapper>
+              <HeadTitle>{t('Diagnosis')}</HeadTitle>
+            </TitleWrapper>
+            {diagnosisInfo?.map((item, i) => (
+              <Box
+                sx={{
+                  bgcolor: '#eaecf1',
+                  display: 'flex',
+                  width: '100%',
+                  justifyContent: 'space-between',
+                  borderRadius: '0.3125rem',
+                  p: '.5rem',
+                  pb: '.2rem',
+                  mb: i === diagnosisInfo?.length ? '0' : '.2rem',
+                }}
+              >
+                <Typography>{`${item?.icd_code || ''} ${item?.icd_description || ''}  |  ${item?.type || ''} `}</Typography>
+              </Box>
+            ))}
+          </Grid>
+          <Grid item xs={12}>
+            <TitleWrapper>
+              <HeadTitle>{t('Services')}</HeadTitle>
+            </TitleWrapper>
           </Grid>
           <Grid item xs={12}>
             <ReviewedModalTable tableData={serviceList} />
@@ -220,13 +349,13 @@ const ReviewedModal = ({ open, close, selectedId }) => {
             <MuiSubmitBtn type="button" text="save" onClick={() => handleSubmitPending()} />
           </Grid>
         </Grid>
-      </MuiDialog>
+      </MuiSideModal>
     </>
   );
 };
 
 export default ReviewedModal;
-const statusList = ['Completed', 'in process', 'Reviewed', 'Rejected'];
+const statusList = ['Approved', 'in process', 'Reviewed', 'Rejected'];
 
 const addPatient = {
   borderRadius: '5px',

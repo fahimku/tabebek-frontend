@@ -20,6 +20,7 @@ const DocumentView = ({ setIsDraft }) => {
   const dataFetchRef = useRef();
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
+  const patientId = pathname?.split('/')[4];
   const {
     soapNoteObj,
     SingleAptClinicObj,
@@ -36,8 +37,13 @@ const DocumentView = ({ setIsDraft }) => {
   useEffect(() => {
     if (dataFetchRef.current) return;
     dataFetchRef.current = true;
+    const body = {
+      appointment_id: aptId,
+      patient_id: patientId || '',
+      staff_id: SingleAptClinicObj?.staff_id || '',
+    };
 
-    dispatch(GetClinicDocumentView(aptId))
+    dispatch(GetClinicDocumentView(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {

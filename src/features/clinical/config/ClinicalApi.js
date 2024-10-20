@@ -573,8 +573,8 @@ export const UploadClinicDocument = createAsyncThunk('clinical/UploadClinicDocum
   return result;
 });
 
-export const GetClinicDocument = createAsyncThunk('clinical/GetClinicDocument', async (id) => {
-  let result = await AsyncInstance.get(`clinic-document/${id}`)
+export const GetClinicDocument = createAsyncThunk('clinical/GetClinicDocument', async (body) => {
+  let result = await AsyncInstance.post(`clinic-document`, body)
     .then((response) => {
       return response;
     })
@@ -584,8 +584,8 @@ export const GetClinicDocument = createAsyncThunk('clinical/GetClinicDocument', 
 
   return result;
 });
-export const GetClinicDocumentView = createAsyncThunk('clinical/GetClinicDocumentView', async (id) => {
-  let result = await AsyncInstance.get(`clinic-document/${id}`)
+export const GetClinicDocumentView = createAsyncThunk('clinical/GetClinicDocumentView', async (body) => {
+  let result = await AsyncInstance.post(`clinic-document`, body)
     .then((response) => {
       return response;
     })

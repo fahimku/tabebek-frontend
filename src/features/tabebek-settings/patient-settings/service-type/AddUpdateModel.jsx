@@ -1,0 +1,133 @@
+import React, { useEffect } from 'react';
+
+import { FormGroup, Grid } from '@mui/material';
+import { TwitterPicker } from 'react-color';
+
+import { useForm } from 'react-hook-form';
+import { useDispatch } from 'react-redux';
+import MuiTextField from 'src/components/form/MuiTextField';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import MuiDialog from 'src/components/form/MuiDialog';
+import MuiCheckBox from 'src/components/form/MuiCheckBox';
+import { AddAppointmentSettings, UpdateAppointmentSettings } from '../../appointment-settings/config/ApptSettingApi';
+import { t } from 'i18next';
+
+const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList }) => {
+  const dispatch = useDispatch();
+
+  const { handleSubmit, control, setValue, watch } = useForm({
+    defaultValues: {
+      name: '',
+      color: '#000000',
+      font_colour: '#000000',
+      status: false,
+    },
+  });
+
+  useEffect(() => {
+    if (updateData) {
+      setValue('name', updateData.name);
+      setValue('status', !updateData.status);
+      setValue('color', updateData.colour);
+      setValue('font_colour', updateData.font_colour || '');
+    }
+  }, [updateData]);
+
+  const handleAddUpdate = (data) => {
+    const obj = {
+      name: data?.name,
+      colour: data?.color,
+      status: !data?.status,
+      font_colour: data?.font_colour,
+      no_edit: false,
+      is_cancelled: false,
+      module: '',
+      section: 'Service Type',
+    };
+
+    dispatch(!updateData ? AddAppointmentSettings(obj) : UpdateAppointmentSettings({ id: updateData?.id, body: obj }))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setOpen(false);
+          setUpdateData(null);
+          fetchList();
+        }
+      });
+  };
+
+  return (
+    <MuiDialog
+      open={open}
+      close={() => {
+        setOpen(false);
+        setUpdateData(null);
+      }}
+      title={`${updateData ? 'Update' : 'Add'} Service Type`}
+      size="sm"
+    >
+      <Grid
+        container
+        spacing={2}
+        marginBottom
+        component={'form'}
+        noValidate
+        onSubmit={handleSubmit((data) => handleAddUpdate(data))}
+        p={1}
+      >
+        <Grid item xs={12}>
+          <MuiTextField
+            name="name"
+            label={t('Name')}
+            control={control}
+            isRequired={true}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField inputValue={watch('color')} name="color" label={t('Color')} disabled />
+          <TwitterPicker
+            color={watch('color')}
+            onChangeComplete={(color) => {
+              setValue('color', color.hex);
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField inputValue={watch('font_colour')} name="font_colour" label={t('Font Clour')} disabled />
+          <TwitterPicker
+            color={watch('font_colour')}
+            onChangeComplete={(color) => {
+              setValue('font_colour', color?.hex);
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} lg={3}>
+          <FormGroup>
+            <MuiCheckBox
+              name="status"
+              label={t('In-Active ?')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </FormGroup>
+        </Grid>
+        <Grid item xs={12} textAlign="right">
+          <MuiSubmitBtn
+            variant="contained"
+            type="submit"
+            width="5.5rem"
+            height="2.2rem"
+            text={updateData ? t('Update') : t('Save')}
+          />
+        </Grid>
+      </Grid>
+    </MuiDialog>
+  );
+};
+
+export default AddUpdateModel;

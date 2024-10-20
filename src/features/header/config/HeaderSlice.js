@@ -8,10 +8,20 @@ const HeaderSlice = createSlice({
     countriesList: [],
     logedinBusinessunitList: [],
     notificationCount: 0,
+    notificationList: [],
   },
   reducers: {
     handleNotifications: (state, { payload }) => {
-      state.notificationCount += 1;
+      if (payload?.check === 'NOTIFY_COUNT') {
+        state.notificationCount += 1;
+        // state.notificationList = [...state.notificationList, payload?.newObj];
+        toast.success(`${payload?.newObj?.notification?.body}`);
+      } else if (payload?.check === 'N_COUNT') {
+        state.notificationCount = payload?.count;
+      } else if (payload?.check === 'UNREAD') {
+        state.notificationCount = 0;
+        state.notificationList = payload?.list;
+      }
     },
   },
   extraReducers: {
@@ -46,6 +56,12 @@ const HeaderSlice = createSlice({
     ['header/ChangePassword/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.warn(data?.message);
+      }
+    },
+    ['header/UserNotificationList/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.notificationCount = data?.data?.notification_count;
+        state.notificationList = data?.data?.notification_list;
       }
     },
   },

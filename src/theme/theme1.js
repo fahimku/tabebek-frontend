@@ -193,7 +193,7 @@ export default createTheme({
     MuiOutlinedInput: {
       styleOverrides: {
         root: ({ theme, ownerState }) => ({
-          // color: `${theme.palette.gray} `,
+          // color: `${theme.palette.grey} `,
           '& fieldset': {
             borderColor: ownerState.error
               ? `${theme.palette.grey[300]} !important`
@@ -219,7 +219,7 @@ export default createTheme({
     MuiAutocomplete: {
       styleOverrides: {
         root: ({ theme, ownerState }) => ({
-          color: `${theme.palette.gray} `,
+          color: `${theme.palette.grey} `,
           '& fieldset': {
             borderColor: ownerState.error
               ? `${theme.palette.grey[300]} !important`

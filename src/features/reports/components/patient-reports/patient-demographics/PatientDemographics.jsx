@@ -286,7 +286,7 @@ const PatientDemographics = () => {
       noValidate
       onSubmit={handleSubmit((data) => handleFilters(data))}
     >
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
           size="small"
           id="patient_id"
@@ -328,7 +328,7 @@ const PatientDemographics = () => {
           }}
         />
       </Grid>
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
           size="small"
           fullWidth
@@ -346,7 +346,7 @@ const PatientDemographics = () => {
         />
       </Grid>
 
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
           size="small"
           fullWidth
@@ -364,7 +364,7 @@ const PatientDemographics = () => {
         />
       </Grid>
 
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
           name="country_id"
           label={t('country')}
@@ -425,7 +425,7 @@ const PatientDemographics = () => {
         />
       </Grid> */}
 
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
           label={t('Start Date')}
           selected={filtersPatientDemographics.start_date}
@@ -436,7 +436,7 @@ const PatientDemographics = () => {
         />
       </Grid>
 
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
           label={t('End Date')}
           selected={filtersPatientDemographics?.end_date}
@@ -446,7 +446,7 @@ const PatientDemographics = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} md={2}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiSubmitBtn text={t('filter')} marginLeft="0px" />
       </Grid>
     </Grid>

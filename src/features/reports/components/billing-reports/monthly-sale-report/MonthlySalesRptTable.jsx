@@ -6,7 +6,7 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 
-const MonthlySalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+const MonthlySalesRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const tableColums = [
     {
       name: 'Month',
@@ -79,7 +79,7 @@ const MonthlySalesRptTable = ({ tableData, filters, loading, totalRows, handlePe
   return (
     <>
       <DataTable
-        title={filters}
+        title=""
         columns={tableColums}
         data={tableData}
         pagination

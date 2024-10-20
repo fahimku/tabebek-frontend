@@ -425,6 +425,86 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
     return lab_investigations?.reduce((total, investigation) => total + investigation.price, 0) || 0;
   };
 
+
+  // const handleInvestigationPriceChange = (labInvestigationIndex, parentIndex, newValue, newDiscount, newDiscountType) => {
+  //   console.log({ labInvestigationIndex, parentIndex, newValue, newDiscount, newDiscountType }, "change");
+  
+  //   if (newValue < 1) return;
+  
+  //   const updatedTableData = [...tableData].map((item, index) => {
+  //     if (index === parentIndex) {
+  //       return {
+  //         ...item,
+  //         lab_investigation: item.lab_investigation.map((investigation, invIndex) => {
+  //           if (invIndex === labInvestigationIndex) {
+  //             // Calculate the new net amount based on the new price and the discount
+  //             const price = Number(newValue);
+  //             const discount = newDiscount !== undefined ? Number(newDiscount) : investigation.discount || 0;
+  //             const discountType = newDiscountType || investigation.discount_type || '%';
+  
+  //             // Calculate discount amount based on the type (Percentage or Amount)
+  //             let discountAmount = 0;
+  //             if (discountType === '%') {
+  //               discountAmount = price * (discount / 100);
+  //             } else {
+  //               discountAmount = discount;
+  //             }
+  
+  //             const netAmount = price - discountAmount;
+  
+  //             return {
+  //               ...investigation,
+  //               price: price, // Update the price here
+  //               discount: discount, // Update the discount
+  //               discount_type: discountType, // Update the discount type
+  //               discount_amount: discountAmount.toFixed(2), // Update the discount amount
+  //               net_amount: netAmount.toFixed(2) // Update the net amount
+  //             };
+  //           }
+  //           return investigation;
+  //         })
+  //       };
+  //     }
+  //     return item;
+  //   });
+  
+  //   // Calculate the new total price for all lab investigations
+  //   const totalInvestigationPrice = updatedTableData[parentIndex].lab_investigation
+  //     .reduce((total, item) => total + parseFloat(item.price || 0), 0);
+  
+  //   // Calculate the new total discount for all lab investigations 
+  //   const totalInvestigationDiscount = updatedTableData[parentIndex].lab_investigation
+  //     .reduce((total, item) => total + parseFloat(item.discount || 0), 0);
+
+  //   // Calculate the new total discount Amount for all lab investigations 
+  //   const totalInvestigationDiscountAmount = updatedTableData[parentIndex].lab_investigation
+  //     .reduce((total, item) => total + parseFloat(item.discount_amount || 0), 0);
+  
+  //   updatedTableData[parentIndex].price = totalInvestigationPrice;
+  //   updatedTableData[parentIndex].discount = totalInvestigationDiscount.toFixed(2);
+  //   updatedTableData[parentIndex].discount_amount = totalInvestigationDiscountAmount.toFixed(2);
+  
+  //   // Calculate the new net_amount for the parent row
+  //   const parentNetAmount = totalInvestigationPrice - totalInvestigationDiscount;
+  //   updatedTableData[parentIndex].net_amount = parentNetAmount.toFixed(2);
+  
+  //   console.log(updatedTableData, "updatedTableData");
+  
+  //   // Dispatch the updated data
+  //   dispatch(
+  //     handlePackageSingleServices({
+  //       check: 'invPrice',
+  //       data: updatedTableData,
+  //     })
+  //   );
+  //   dispatch(
+  //     handlePackageSingleServices({
+  //       check: 'calc',
+  //       discAmt: false,
+  //     })
+  //   );
+  // };
+
   const handleInvestigationChange = (row, investigation, field, value) => {
     const updatedData = tableData?.map(item => {
       if (item === row) {
@@ -527,7 +607,7 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
                 <TableCell>
                   {row?.service_type !== "Laboratory" ? null :
                   <IconButton onClick={() => handleRowExpand(index)}>
-                    {expandedRow !== index ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
+                    {expandedRow === index ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
                   </IconButton>
                   }
                 </TableCell>

@@ -1,6 +1,7 @@
 import { Tooltip } from '@mui/material';
 import React from 'react';
 import DataTable from 'react-data-table-component';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { getDateFormate, getFixedAmount } from 'src/constants/helper';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import {
@@ -8,7 +9,7 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 
-const DiscountRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+const DiscountRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const buInfo = (row) => JSON.parse(row?.invoice_information?.business_unit_info);
   const tableColums = [
     {
@@ -21,18 +22,18 @@ const DiscountRptTable = ({ tableData, filters, loading, totalRows, handlePerRow
       name: 'Patient',
       sortable: false,
       omit: false,
-      selector: (row) => (
-        <Tooltip
-          placement="left"
-          title={`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-            row?.patient_information?.family_name || ''
-          }`}
-        >
-          <span>{`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-            row?.patient_information?.family_name || ''
-          }`}</span>
-        </Tooltip>
-      ),
+      cell: (row) =>
+        (
+          <CustomTableCell
+            value={`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
+              row?.patient_information?.family_name || ''
+            }`}
+          />
+        ) || '',
+      selector: (row) =>
+        `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
+          row?.patient_information?.family_name || ''
+        }`,
     },
     {
       name: 'Patient ID',
@@ -44,12 +45,14 @@ const DiscountRptTable = ({ tableData, filters, loading, totalRows, handlePerRow
       name: 'Nationality',
       sortable: false,
       omit: false,
+      cell: (row) => <CustomTableCell value={row?.patient_information?.country_name} /> || '',
       selector: (row) => row?.patient_information?.country_name || '-',
     },
     {
       name: 'Practitioner',
       sortable: false,
       omit: false,
+      cell: (row) => <CustomTableCell value={row?.invoice_information?.practitioner_info} /> || '',
       selector: (row) => (
         <Tooltip placement="left" title={row?.invoice_information?.practitioner_info}>
           <span>{row?.invoice_information?.practitioner_info || '-'}</span>
@@ -60,6 +63,7 @@ const DiscountRptTable = ({ tableData, filters, loading, totalRows, handlePerRow
       name: 'Branch',
       sortable: false,
       omit: false,
+      cell: (row) => <CustomTableCell value={buInfo(row)?.name} /> || '',
       selector: (row) => (
         <Tooltip placement="left" title={buInfo(row)?.name}>
           <span>{buInfo(row)?.name || '-'}</span>
@@ -82,6 +86,7 @@ const DiscountRptTable = ({ tableData, filters, loading, totalRows, handlePerRow
       name: 'Service Desc.',
       sortable: false,
       omit: false,
+      cell: (row) => <CustomTableCell value={row?.service_description_english} /> || '',
       selector: (row) => (
         <Tooltip placement="left" title={row?.service_description_english}>
           <span>{row?.service_description_english || '-'}</span>
@@ -134,6 +139,7 @@ const DiscountRptTable = ({ tableData, filters, loading, totalRows, handlePerRow
       name: 'Created By',
       sortable: false,
       omit: false,
+      cell: (row) => <CustomTableCell value={row?.invoice_information?.created_by} /> || '',
       selector: (row) => row?.invoice_information?.created_by || '-',
     },
   ];
@@ -141,7 +147,7 @@ const DiscountRptTable = ({ tableData, filters, loading, totalRows, handlePerRow
   return (
     <>
       <DataTable
-        title={filters}
+        title=""
         columns={tableColums}
         data={tableData}
         pagination

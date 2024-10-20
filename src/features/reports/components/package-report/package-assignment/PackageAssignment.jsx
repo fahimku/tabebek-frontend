@@ -31,6 +31,7 @@ import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import moment from 'moment';
 import { handlePkgRptData } from 'src/features/reports/config/ReportsSlice';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const PackageAssignment = () => {
   const dispatch = useDispatch();
@@ -302,7 +303,7 @@ const PackageAssignment = () => {
       noValidate
       onSubmit={handleSubmit((data) => handleFilters(data))}
     >
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
           sx={insuranceStyle}
           size="small"
@@ -312,7 +313,7 @@ const PackageAssignment = () => {
           renderInput={(params) => <TextField focused {...params} label={t('Business Unites')} placeholder="Choose" />}
         />
       </Grid>
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
           sx={insuranceStyle}
           size="small"
@@ -322,11 +323,11 @@ const PackageAssignment = () => {
           renderInput={(params) => <TextField focused {...params} label={t('Doctors')} placeholder="Choose" />}
         />
       </Grid>
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <SearchInvoicePatient fetchData={handlePatientName} />
       </Grid>
 
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiTextField
           name="search"
           label={t('Order Number')}
@@ -339,31 +340,21 @@ const PackageAssignment = () => {
           }}
         />
       </Grid>
-      <Grid item xs={6} md={3}>
-        <MuiDatePicker
-          name="start_date"
-          label={t('Start date')}
-          maxDate={watch('end_date')}
-          inputFormat="dd-MM-yyyy"
-          control={control}
-          rules={{
-            required: false,
-          }}
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <CustomDatePicker
+          label={t('Start Date')}
+          selected={watch('start_date')}
+          onChange={(newValue) => setValue('start_date', newValue)}
         />
       </Grid>
-      <Grid item xs={6} md={3}>
-        <MuiDatePicker
-          name="end_date"
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <CustomDatePicker
           label={t('End Date')}
-          minDate={watch('start_date')}
-          inputFormat="dd-MM-yyyy"
-          control={control}
-          rules={{
-            required: false,
-          }}
+          selected={watch('end_date')}
+          onChange={(newValue) => setValue('end_date', newValue)}
         />
       </Grid>
-      <Grid item xs={12} md={2}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiSubmitBtn text={t('filter')} marginLeft="0" />
       </Grid>
     </Grid>
@@ -383,9 +374,9 @@ const PackageAssignment = () => {
             </IconButton>
           </Wrapper>
         </TitleWrapper>
+        <Box mb={2}>{filters}</Box>
         <PackageAssignmentTable
           tableData={packageAssignmentList?.data}
-          filters={filters}
           loading={loading}
           totalRows={totalRows}
           handlePerRowsChange={handlePerRowsChange}

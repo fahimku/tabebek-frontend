@@ -360,12 +360,25 @@ import PatientResetPassword from 'src/patient-portal/features/authentication/Pat
 
 import PatientPortalOutlet from 'src/outlet/PatientPortalOutlet';
 import PatientGeneralApp from 'src/patient-portal/features/general-app';
-import TestRoute from 'src/patient-portal/features/test-route';
 
 import PatientAppointmentsMain from 'src/patient-portal/features/appointments/PatientAppointmentsMain';
 import PortalNotificationSettings from 'src/features/tabebek-settings/notification-settings';
 import InvoiceMain from 'src/patient-portal/features/invoices';
 import ViewCashInvoice from 'src/patient-portal/features/invoices/pt-cash-invoice-view';
+import PaymentMain from 'src/patient-portal/features/payments';
+import PtViewSimplePayment from 'src/patient-portal/features/payments/pt-simple-payment';
+import Chat from 'src/pages/chat';
+import ChatOutlet from 'src/outlet/ChatOutlet';
+import PatientServiceOrderMain from 'src/patient-portal/features/service-order';
+import PatientSettingsMain from 'src/features/tabebek-settings/patient-settings';
+import TabebekApplicationNotificationMain from 'src/features/tabebek-settings/tabebek-application-settings';
+
+import ReScheduleAppt from 'src/features/schedules/re-schedule-appt';
+
+import GeneralSettingsMain from 'src/features/tabebek-settings/gernal-settings';
+import EmailSettingsMain from 'src/features/tabebek-settings/communications/emails';
+import SMSSettingsMain from 'src/features/tabebek-settings/communications/sms';
+
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -377,6 +390,7 @@ const MainRoutes = () => {
   // const token = localStorage.getItem('bearerToken');
   const token = localStorage.getItem('bearerToken');
   const { apptModal } = useSelector((state) => state.AddUpdateApptSlice);
+  const { isReschModal } = useSelector((state) => state.RescheduleApptSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { pathname } = useLocation();
@@ -418,11 +432,12 @@ const MainRoutes = () => {
 
         <Route path="patient-portal" element={<PatientPortalOutlet />}>
           <Route path="app" element={<PatientGeneralApp />} />
-          <Route path="testing" element={<TestRoute />} />
           <Route path="appointments" element={<PatientAppointmentsMain />} />
           <Route path="invoices" element={<InvoiceMain />} />
           <Route path="invoices/view-invoice/:id" element={<ViewCashInvoice />} />
-          <Route path="Payments" element={<InvoiceMain />} />
+          <Route path="payments" element={<PaymentMain />} />
+          <Route path="payments/view/:id" element={<PtViewSimplePayment />} />
+          <Route path="service-order" element={<PatientServiceOrderMain />} />
         </Route>
 
         {/* pdf */}
@@ -1067,8 +1082,13 @@ const MainRoutes = () => {
           <Route path="tabebek-settings" element={<TabebekSettings />} />
           <Route path="tabebek-settings" element={<TabebekSettingsOutlet />}>
             <Route path="/tabebek-settings/appointments" element={<AppointmentSettingsMain />} />
-            <Route path="/tabebek-settings/notifications" element={<PortalNotificationSettings />} />
-            <Route path="/tabebek-settings/appointments-settings" element={<AppointmentGenSettingsMain />} />
+            <Route path="tabebek-application-settings" element={<TabebekApplicationNotificationMain />} />
+            <Route path="email-settings" element={<EmailSettingsMain />} />
+            <Route path="sms-settings" element={<SMSSettingsMain />} />
+            <Route path="general-settings" element={<GeneralSettingsMain />} />
+            <Route path="appointments-settings" element={<AppointmentGenSettingsMain />} />
+            <Route path="patient-settings" element={<PatientSettingsMain />} />
+            <Route path="notifications/portal" element={<PortalNotificationSettings />} />
           </Route>
 
           {/* laboratory module routes starts over here */}
@@ -1086,12 +1106,23 @@ const MainRoutes = () => {
           {/* laboratory module routes ends over here */}
         </Route>
 
+        {/* chat */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.appointment} />}>
+          <Route path="chat" element={<Chat />} />
+          <Route path="chat" element={<ChatOutlet />}>
+            <Route path="/chat" element={<Chat />} />
+          </Route>
+
+          {/* laboratory module routes ends over here */}
+        </Route>
+
         {/* others */}
         {/* <Route path="*" element={<Navigate to="/dashboard" />} /> */}
         {/* <Route path="*" element={<PageNotFound />} /> */}
         <Route path="/unauthorized" element={<PageNotFound />} />
       </Routes>
       {apptModal && <AddUpdateAppt />}
+      {isReschModal && <ReScheduleAppt />}
     </>
   );
 };

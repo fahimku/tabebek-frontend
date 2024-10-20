@@ -15,6 +15,7 @@ import { handleInProgressFilters } from '../config/ApprovalSlice';
 import { CalendarPatient } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 import { insuranceStyle } from 'src/services/shared/sharedStyle';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const InProcessApproval = () => {
   const dispatch = useDispatch();
@@ -47,8 +48,8 @@ const InProcessApproval = () => {
 
   const fetchList = () => {
     setLoading(true);
-    var sDate = moment(inProgressAprlFilter?.start_date).format('DD-MM-YYYY');
-    var eDate = moment(inProgressAprlFilter?.end_date).format('DD-MM-YYYY');
+    var sDate = inProgressAprlFilter?.start_date ? moment(inProgressAprlFilter?.start_date).format('DD-MM-YYYY') : null;
+    var eDate = inProgressAprlFilter?.end_date ? moment(inProgressAprlFilter?.end_date).format('DD-MM-YYYY') : null;
     body.business_unit_id = logedInBUObj?.id || '';
     body.start_date = sDate;
     body.end_date = eDate;
@@ -257,27 +258,24 @@ const InProcessApproval = () => {
         <MuiTextField
           name="order_number"
           label={t('Order Number')}
+          placeholder="123456"
           required={false}
           inputValue={inProgressAprlFilter?.order_number}
           changehandler={(newValue) => handleOrderChange(newValue)}
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <MuiDatePicker
-          name="start_date"
+        <CustomDatePicker
           label={t('start_date')}
-          inputFormat="dd-MM-yyyy"
-          value={inProgressAprlFilter?.start_date}
-          handleChange={(newValue) => handleStartDate(newValue)}
+          selected={inProgressAprlFilter?.start_date}
+          onChange={(date) => handleStartDate(date)}
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <MuiDatePicker
-          name="end_date"
-          label={t('End Date')}
-          inputFormat="dd-MM-yyyy"
-          value={inProgressAprlFilter?.end_date}
-          handleChange={(newValue) => handleEndDate(newValue)}
+        <CustomDatePicker
+          label={t('end_date')}
+          selected={inProgressAprlFilter?.end_date}
+          onChange={(date) => handleEndDate(date)}
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -289,9 +287,9 @@ const InProcessApproval = () => {
   return (
     <>
       <Box sx={invoiceWrapper}>
+        <Box mb={2}>{filters}</Box>
         <InProcessApprovalTable
           tableData={inProgressAprList?.data}
-          filters={filters}
           loading={loading}
           totalRows={totalRows}
           handlePerRowsChange={handlePerRowsChange}

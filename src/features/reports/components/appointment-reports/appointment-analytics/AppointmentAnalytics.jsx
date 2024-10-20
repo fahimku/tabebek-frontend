@@ -12,40 +12,30 @@ import {
   FormControl,
   InputLabel,
 } from '@mui/material';
-
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import GoBack from '../../../../../components/ui/GoBack';
 import { HeadTitle, TitleWrapper, Wrapper } from '../../../../../services/shared/sharedStyle';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import {
-  ExportAppointmentSummary,
-  AppointmentAnalyticsReportData,
-  GetBuSpSubSpAndStaff,
-  GetReportBUApi,
-} from '../../../config/ReportsApi';
-import MuiAutoComplete from '../../../../../components/form/MuiAutoComplete';
+import { AppointmentAnalyticsReportData, GetBuSpSubSpAndStaff, GetReportBUApi } from '../../../config/ReportsApi';
 import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
-import MuiDatePicker from '../../../../../components/form/MuiDatePicker';
 import { getToday, getDateFormate } from '../../../../../constants/helper';
-import { useParams } from 'react-router-dom';
 import { handleFiltersAppointmentAnalytics, handleSpSubSpStaff } from '../../../config/ReportsSlice';
 import DropDown from '../../../../../components/ui/DropDown';
 import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
-import AppointmentCancellationTable from './AppointmentAnalyticsTable';
-import SearchInvoicePatient from 'src/features/billing-new/components/SearchInvoicePatient';
 import AppointmentAnalyticsTable from './AppointmentAnalyticsTable';
 import moment from 'moment';
 import MuiSelect from 'src/components/form/MuiSelect';
 import { GetApptServiceType, GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const AppointmentAnalytics = () => {
   const dispatch = useDispatch();
-  const { id } = useParams();
-  const { handleSubmit, control, setValue, watch } = useForm({
+  const fetchRef = useRef(false);
+  const { handleSubmit } = useForm({
     defaultValues: {
       speciality_ids: [],
       sub_speciality_ids: [],
@@ -55,20 +45,14 @@ const AppointmentAnalytics = () => {
       end_date: getToday(),
       start_point: 0,
       limit: 10,
-      appointment_status: 'Cancelled',
+      appointment_status: '',
       interval: 'weekly',
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
-  const {
-    reportBUList,
-    reportSpecialityList,
-    reportSubSpecialityList,
-    reportDoctorList,
-    // selectedStaff,
-    appointmentSummaryList,
-    filtersAppointmentAnalytics,
-  } = useSelector((state) => state.ReportsSlice);
+  const { reportBUList, reportSpecialityList, reportDoctorList, filtersAppointmentAnalytics } = useSelector(
+    (state) => state.ReportsSlice
+  );
   const { apptStatusList, apptServiceTypeList } = useSelector((state) => state.AddUpdateApptSlice);
   //   console.log(appointmentSummaryList);
 
@@ -189,6 +173,8 @@ const AppointmentAnalytics = () => {
   };
 
   useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
     dispatch(GetApptServiceType());
     dispatch(GetApptStatus('Appointment Analytics'));
     if (userData?.id) {
@@ -283,7 +269,7 @@ const AppointmentAnalytics = () => {
           data?.data?.length > 0 &&
           data?.data?.reduce((result, row) => {
             const arr = [row?.name];
-            row?.analytics_report.map((item) => {
+            row?.analytics_report?.map((item) => {
               arr.push(item?.count);
             });
             result.push(arr || []);
@@ -451,44 +437,6 @@ const AppointmentAnalytics = () => {
           renderInput={(params) => <TextField focused {...params} label="Speciality" placeholder="Select multiple.." />}
         />
       </Grid>
-      {/* <Grid item xs={12} sm={6} md={3} xl={2}>
-        <Autocomplete
-          multiple
-          sx={insuranceStyle}
-          limitTags={2}
-          size="small"
-          fullWidth
-          options={reportSubSpecialityList}
-          disableCloseOnSelect={true}
-          getOptionLabel={(option) => option?.name}
-          value={filtersAppointmentAnalytics.sub_speciality_ids}
-          onChange={(_, newValue) => {
-            handleFilter({ check: 'sub_speciality_ids', value: newValue });
-          }}
-          renderTags={(tagValue, getTagProps) =>
-            tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option.name} />)
-          }
-          renderOption={(props, option, { selected }) => (
-            <li {...props}>
-              <FormControlLabel
-                label={option.name}
-                control={
-                  <Checkbox
-                    size="sm"
-                    checked={
-                      selected ||
-                      filtersAppointmentAnalytics.sub_speciality_ids.some((item) => option.name === item.name)
-                    }
-                  />
-                }
-              />
-            </li>
-          )}
-          renderInput={(params) => (
-            <TextField focused {...params} label={t('Sub Speciality')} placeholder="Select multiple.." />
-          )}
-        />
-      </Grid> */}
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
           multiple
@@ -525,16 +473,6 @@ const AppointmentAnalytics = () => {
           )}
         />
       </Grid>
-      {/* <Grid item xs={12} sm={6} md={3} xl={2}>
-        <MuiAutoComplete
-          label={t('appointment_status')}
-          name="appointment_status"
-          list={apptStatusList}
-          getOptionLabel={(option) => option?.name || ''}
-          inputValue={filtersAppointmentAnalytics?.appointment_status}
-          changehandler={(newValue) => handleFilter({ check: 'appointment_status', value: newValue })}
-        />
-      </Grid> */}
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiSelect
           label={t('appointment_status')}
@@ -583,24 +521,22 @@ const AppointmentAnalytics = () => {
         </FormControl>
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
-        <MuiDatePicker
-          label={t('start_date')}
-          maxDate={filtersAppointmentAnalytics.end_date}
-          inputFormat="dd-MM-yyyy"
-          value={filtersAppointmentAnalytics.start_date}
-          handleChange={(v) => {
-            handleFilter({ check: 'start_date', value: v });
+        <CustomDatePicker
+          label={t('Start Date')}
+          selected={filtersAppointmentAnalytics.start_date}
+          // maxDate={filtersAppointmentAnalytics?.end_date}
+          onChange={(date) => {
+            handleFilter({ check: 'start_date', value: date });
           }}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
-        <MuiDatePicker
+        <CustomDatePicker
           label={t('End Date')}
-          minDate={filtersAppointmentAnalytics.start_date}
-          value={filtersAppointmentAnalytics.end_date}
-          inputFormat="dd-MM-yyyy"
-          handleChange={(v) => {
-            handleFilter({ check: 'end_date', value: v });
+          selected={filtersAppointmentAnalytics?.end_date}
+          // minDate={filtersAppointmentAnalytics?.start_date}
+          onChange={(date) => {
+            handleFilter({ check: 'end_date', value: date });
           }}
         />
       </Grid>
@@ -629,9 +565,9 @@ const AppointmentAnalytics = () => {
             </DropDown>
           </Wrapper>
         </TitleWrapper>
+        <Box pb={3}>{filters}</Box>
         <AppointmentAnalyticsTable
           tableData={tableData || []}
-          filters={filters}
           loading={loading}
           totalRows={totalRows}
           handlePerRowsChange={handlePerRowsChange}

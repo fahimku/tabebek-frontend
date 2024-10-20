@@ -5,7 +5,10 @@ const PatientPaymentsSlice = createSlice({
   name: 'PatientPayment',
   initialState: {
     paymentList: [],
-    patientInvoiceFilters: {
+    viewSoPayment: null,
+    viewReceiptPayment: null,
+    viewPayPayment: null,
+    patientPaymentFilters: {
       start_date: null,
       end_date: null,
       receipt_number: '',
@@ -14,10 +17,10 @@ const PatientPaymentsSlice = createSlice({
   },
   reducers: {
     handlePatientPaymentFilter: (state, { payload }) => {
-      state.patientInvoiceFilters[payload.check] = payload.value;
+      state.patientPaymentFilters[payload.check] = payload.value;
     },
     handlePatientPaymentResetFilter: (state) => {
-      state.patientInvoiceFilters = {
+      state.patientPaymentFilters = {
         start_date: null,
         end_date: null,
         receipt_number: '',
@@ -26,16 +29,25 @@ const PatientPaymentsSlice = createSlice({
     },
   },
   extraReducers: {
-    ['PatientInvoice/GetInvoices/fulfilled']: (state, { payload: { data } }) => {
+    ['PatientPayment/GetReceipts/fulfilled']: (state, { payload: { data } }) => {
       if (data.success) {
-        state.invoiceList = data?.data;
+        state.paymentList = data?.data;
       }
     },
-    ['PatientInvoice/GetBusinessUnitList/fulfilled']: (state, { payload: { data } }) => {
+    ['PatientPayment/ViewSoReceipt/fulfilled']: (state, { payload: { data } }) => {
       if (data.success) {
-        state.businessUnitList = data?.data;
-      } else {
-        toast.error(data?.message);
+        state.viewSoPayment = data?.data;
+      }
+    },
+
+    ['PatientPayment/ViewPayReceipt/fulfilled']: (state, { payload: { data } }) => {
+      if (data.success) {
+        state.viewPayPayment = data?.data;
+      }
+    },
+    ['PatientPayment/ViewReceipt/fulfilled']: (state, { payload: { data } }) => {
+      if (data.success) {
+        state.viewReceiptPayment = data?.data;
       }
     },
   },

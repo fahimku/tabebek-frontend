@@ -21,6 +21,7 @@ import {
   GetApptStaffSp,
   GetApptStatus,
   GetApptType,
+  SearchApptPatient,
   ViewSingleAppt,
 } from './config/AddUpdateApptApi';
 import { handleAptBlockList } from '../appt-calendar/config/ApptCalendarSlice';
@@ -35,7 +36,8 @@ import ApptMyPackages from './appt-my-packages';
 const AddUpdateAppt = () => {
   const dispatch = useDispatch();
   const newApptFetch = useRef(false);
-  const { apptModalDetails, singleApptData, apptModal, calSlotObj, aptViewFrom } = useSelector(
+  const { singlePatientView } = useSelector((state) => state.PatientSlice);
+  const { apptModalDetails, singleApptData, apptModal, calSlotObj, aptViewFrom, isApptNotify } = useSelector(
     (state) => state.AddUpdateApptSlice
   );
   const { apptFilterObj, calendarStaffList, SpListForPopUp, viewType, apptBlockTimeList, staffRosterObj } = useSelector(
@@ -88,7 +90,6 @@ const AddUpdateAppt = () => {
   });
 
   const [select, setSelect] = useState(0);
-  // console.log(staffRosterObj);
 
   const updateApptApi = () => {
     dispatch(ViewSingleAppt(calSlotObj?.id))
@@ -261,6 +262,8 @@ const AddUpdateAppt = () => {
               });
           }
         });
+
+      setValue('patient_id', singlePatientView?.patient_information);
     } else {
       setValue('staff_id', apptFilterObj?.staff_id);
       var findOne = SpListForPopUp?.find((i) => i?.id !== apptFilterObj?.sp_id);
@@ -307,7 +310,7 @@ const AddUpdateAppt = () => {
         sList: SpListForPopUp,
       })
     );
-    if (calSlotObj?.id) {
+    if (calSlotObj?.id || isApptNotify) {
       updateApptApi();
     } else {
       addAppApi();

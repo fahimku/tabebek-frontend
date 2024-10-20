@@ -147,37 +147,41 @@ const TimeSlotModel = ({
       <DialogContent dividers>
         <Grid container spacing={2}>
           {slots.map((slot, index) => (
-            <Grid item key={index}>
-              <Button
-                size="small"
-                variant={
-                  slot === selectedStart || slot === selectedEnd
-                    ? 'contained'
-                    : isSlotInRange(slot)
-                      ? 'contained'
-                      : 'outlined'
-                }
-                color={
-                  slot === selectedStart
-                    ? 'primary'
-                    : slot === selectedEnd
-                      ? 'secondary'
-                      : isSlotInRange(slot)
-                        ? 'info'
-                        : 'success'
-                }
-                disabled={isSlotDisabled(slot)} // Disable button if the slot is busy
-                onClick={() => {
-                  if (selectedStart) {
-                    handleEndSelect(slot); // If start is already selected, handle end selection
-                  } else {
-                    handleStartSelect(slot); // Otherwise, handle start selection
-                  }
-                }}
-              >
-                {moment(slot, 'HH:mm:ss').format('hh:mm A')}
-              </Button>
-            </Grid>
+            <>
+              {!isSlotDisabled(slot) && (
+                <Grid item key={index}>
+                  <Button
+                    size="small"
+                    variant={
+                      slot === selectedStart || slot === selectedEnd
+                        ? 'contained'
+                        : isSlotInRange(slot)
+                          ? 'contained'
+                          : 'outlined'
+                    }
+                    color={
+                      slot === selectedStart
+                        ? 'primary'
+                        : slot === selectedEnd
+                          ? 'secondary'
+                          : isSlotInRange(slot)
+                            ? 'info'
+                            : 'success'
+                    }
+                    // disabled={isSlotDisabled(slot)} // Disable button if the slot is busy
+                    onClick={() => {
+                      if (selectedStart) {
+                        handleEndSelect(slot); // If start is already selected, handle end selection
+                      } else {
+                        handleStartSelect(slot); // Otherwise, handle start selection
+                      }
+                    }}
+                  >
+                    {moment(slot, 'HH:mm:ss').format('hh:mm A')}
+                  </Button>
+                </Grid>
+              )}
+            </>
           ))}
         </Grid>
       </DialogContent>

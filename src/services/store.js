@@ -40,7 +40,11 @@ import TemporaryAptSlice from 'src/features/schedules/pages/temporary-appointmen
 import ConsentFormsSlice from 'src/features/forms/pages/consent-forms-templates/config/ConsentFormsSlice';
 import AccountsSlice from 'src/features/accounts/config/AccountsSlice';
 import ApptSettingSlice from 'src/features/tabebek-settings/appointment-settings/config/ApptSettingSlice';
-import AppNotificationSlice from 'src/features/tabebek-settings/notification-settings/config/AppNotificationSlice';
+import NotificationSettingsSlice from 'src/features/tabebek-settings/notification-settings/config/NotificationSettingsSlice';
+import TabebekApplicationSettingsSlice from 'src/features/tabebek-settings/tabebek-application-settings/config/TabebekApplicationSettingsSlice';
+import CommunicationsEmailSettingSlice from 'src/features/tabebek-settings/communications/emails/config/CommunicationsEmailSettingSlice';
+import CommunicationsSmsSettingSlice from 'src/features/tabebek-settings/communications/sms/config/CommunicationsSmsSettingSlice';
+import GeneralSettingsSlice from 'src/features/tabebek-settings/gernal-settings/config/GeneralSettingsSlice';
 import DimentionsSlice from 'src/features/accounts/pages/dimentions/config/DimentionsSlice';
 import JournalSlice from 'src/features/accounts/pages/journal-entry/config/JournalSlice';
 import ApptClassSlice from 'src/features/schedules/pages/appointment-classes/config/ApptClassSlice';
@@ -67,11 +71,15 @@ import ServiceOrderInsuranceSlice from 'src/features/billing-new/service-orders/
 import CreditServiceOrderSlice from 'src/features/billing-new/service-orders/credit-service-order/config/CreditServiceOrderSlice';
 import CashServiceOrderSlice from 'src/features/billing-new/service-orders/cash-service-order/config/CashServiceOrderSlice';
 import LaboratorySettingSliceSlice from 'src/features/laboratory/config/LaboratorySettingSliceSlice';
+import PatientSettingSlice from 'src/features/tabebek-settings/patient-settings/config/PatitentSettingSlice';
+import RescheduleApptSlice from 'src/features/schedules/re-schedule-appt/config/RescheduleApptSlice';
 
 // patient portal slices are goes here
 import PatientAuthSlice from 'src/patient-portal/features/authentication/config/PatientAuthSlice';
 import PatientAptSlice from 'src/patient-portal/features/appointments/config/PatientAptSlice';
 import PatientInvoiceSlice from 'src/patient-portal/features/invoices/config/PatientInvoiceSlice';
+import PatientPaymentsSlice from 'src/patient-portal/features/payments/config/PatientPaymentsSlice';
+import PatientServiceOrderSlice from 'src/patient-portal/features/service-order/config/PatientServiceOrderSlice';
 
 const reducers = combineReducers({
   SharedSlice,
@@ -113,7 +121,11 @@ const reducers = combineReducers({
   AccountsSlice,
   DirectInvoiceSlice,
   ApptSettingSlice,
-  AppNotificationSlice,
+  NotificationSettingsSlice,
+  TabebekApplicationSettingsSlice,
+  CommunicationsEmailSettingSlice,
+  CommunicationsSmsSettingSlice,
+  GeneralSettingsSlice,
   DimentionsSlice,
   JournalSlice,
   ApptClassSlice,
@@ -138,8 +150,12 @@ const reducers = combineReducers({
   ServiceOrderInsuranceSlice,
   CreditServiceOrderSlice,
   LaboratorySettingSliceSlice,
+  PatientSettingSlice,
+  RescheduleApptSlice,
   PatientAptSlice,
   PatientInvoiceSlice,
+  PatientPaymentsSlice,
+  PatientServiceOrderSlice,
 });
 
 const persistConfig = {

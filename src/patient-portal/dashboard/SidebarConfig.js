@@ -3,6 +3,7 @@ import { PATH_DASHBOARD } from '../../routes/paths';
 // components
 import Label from 'src/components/Label';
 import SvgIconStyled from 'src/components/SvgIconStyled';
+import { lableStyle } from 'src/layouts/dashboard/SidebarConfig';
 
 // ----------------------------------------------------------------------
 
@@ -35,21 +36,124 @@ const sidebarConfig = [
         title: 'Dashboard',
         path: PATH_DASHBOARD.root,
         icon: ICONS.dashboard,
+        role: true,
       },
-      { title: 'Appointments', path: PATH_DASHBOARD.appointments, icon: ICONS.booking },
-      { title: 'Invoices', path: PATH_DASHBOARD.invoices, icon: ICONS.booking },
-      { title: 'Payments', path: PATH_DASHBOARD.payments, icon: ICONS.booking },
-      { title: 'Packages', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.ecommerce },
+      { title: 'Appointments', path: PATH_DASHBOARD.appointments, icon: ICONS.booking, role: true },
+      { title: 'Invoices', path: PATH_DASHBOARD.invoices, icon: ICONS.booking, role: true },
+      { title: 'Payments', path: PATH_DASHBOARD.payments, icon: ICONS.booking, role: true },
+      {
+        title: 'Packages',
+        path: '#',
+        icon: ICONS.ecommerce,
+        info: (
+          <Label variant="outlined" color="error" sx={lableStyle}>
+            coming soon
+          </Label>
+        ),
+        role: true,
+      },
 
-      { title: 'Approvals', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.ecommerce },
-      { title: 'Lab', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.ecommerce },
-      { title: 'Radiology', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.ecommerce },
-      { title: 'Documents', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.analytics },
-      { title: 'Products', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.analytics },
-      { title: 'Dependents', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.ecommerce },
-      { title: 'Reports', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.ecommerce },
-      { title: 'Chat', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.chat },
-      { title: 'Settings', path: PATH_DASHBOARD.general.ecommerce, icon: ICONS.dashboard },
+      { title: 'Service Order', path: PATH_DASHBOARD.serviceOrder, icon: ICONS.ecommerce },
+
+      {
+        title: 'Approvals',
+        path: '#',
+        icon: ICONS.ecommerce,
+        info: (
+          <Label variant="outlined" color="error" sx={lableStyle}>
+            coming soon
+          </Label>
+        ),
+        role: true,
+      },
+      {
+        title: 'Lab',
+        path: '#',
+        icon: ICONS.ecommerce,
+        info: (
+          <Label variant="outlined" color="error" sx={lableStyle}>
+            coming soon
+          </Label>
+        ),
+        role: true,
+      },
+      {
+        title: 'Radiology',
+        path: '#',
+        icon: ICONS.ecommerce,
+        info: (
+          <Label variant="outlined" color="error" sx={lableStyle}>
+            coming soon
+          </Label>
+        ),
+        role: true,
+      },
+      {
+        title: 'Documents',
+        path: '#',
+        icon: ICONS.analytics,
+        info: (
+          <Label variant="outlined" color="error" sx={lableStyle}>
+            coming soon
+          </Label>
+        ),
+        role: true,
+      },
+      {
+        title: 'Products',
+        path: '#',
+        icon: ICONS.analytics,
+        info: (
+          <Label variant="outlined" color="error" sx={lableStyle}>
+            coming soon
+          </Label>
+        ),
+        role: true,
+      },
+      {
+        title: 'Dependents',
+        path: '#',
+        icon: ICONS.ecommerce,
+        info: (
+          <Label variant="outlined" color="error" sx={lableStyle}>
+            coming soon
+          </Label>
+        ),
+        role: true,
+      },
+      {
+        title: 'Reports',
+        path: '#',
+        icon: ICONS.ecommerce,
+        info: (
+          <Label variant="outlined" color="error" sx={lableStyle}>
+            coming soon
+          </Label>
+        ),
+        role: true,
+      },
+      {
+        title: 'Chat',
+        path: '#',
+        icon: ICONS.chat,
+        info: (
+          <Label variant="outlined" color="error" sx={lableStyle}>
+            coming soon
+          </Label>
+        ),
+        role: true,
+      },
+      {
+        title: 'Settings',
+        path: '#',
+        icon: ICONS.dashboard,
+        info: (
+          <Label variant="outlined" color="error" sx={lableStyle}>
+            coming soon
+          </Label>
+        ),
+        role: true,
+      },
     ],
   },
 

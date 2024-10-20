@@ -14,9 +14,9 @@ import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import { GetSOInsuranceServices } from '../config/ServiceOrderInsuranceApi';
-import { handleInsSOSelectedItems } from '../config/ServiceOrderInsuranceSlice';
+import { handleInsSOItemsWithDocs } from '../config/ServiceOrderInsuranceSlice';
 
-const InsSOAllServices = () => {
+const InsSOAllServices = ({ mainArrIndex = 0 }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue, watch } = useForm({
@@ -67,15 +67,16 @@ const InsSOAllServices = () => {
 
   const isSingleSO = (item) => {
     dispatch(
-      handleInsSOSelectedItems({
-        check: 'addService',
-        item,
+      handleInsSOItemsWithDocs({
+        check: 'ADD_SERVICE',
+        newValue: item,
+        index: mainArrIndex,
         bill_type: 'Insurance',
       })
     );
     dispatch(
-      handleInsSOSelectedItems({
-        check: 'calc',
+      handleInsSOItemsWithDocs({
+        check: 'INS_MULTI_CALC',
         c_id: soPatient?.patient_id?.country_id,
         coInsMax: selectedPatientInsurance?.coinsurance_maximum,
         coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,

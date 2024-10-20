@@ -189,7 +189,12 @@ const CashCollectionReport = () => {
   };
 
   const downloadExcel = async () => {
-    // Flatten the array
+    const sDate = watch('start_date') ? getDateFormate(watch('start_date')) : null;
+    const eDate = watch('end_date') ? getDateFormate(watch('end_date')) : null;
+    var arr1 = [];
+    selectedReceptionist?.map((item) => {
+      arr1.push(item?.id);
+    });
     const getSection = (row) => {
       let section = '';
       if (row.section === 'Invoice') {
@@ -200,64 +205,77 @@ const CashCollectionReport = () => {
       return section;
     };
 
-    var flattenedArray = [];
-    if (dailyCashSummaryList?.data?.length > 0) {
-      flattenedArray = dailyCashSummaryList?.data?.reduce((result, row) => {
-        var vatAmt = 0;
-        if (row?.country_id !== 191) {
-          vatAmt = (row?.amount / 100) * 15;
+    const body = {
+      business_unit_id: watch('business_unit_id')?.id || reportBUList[0]?.id,
+      staff_id: watch('staff_id')?.id || '',
+      userIds: arr1,
+      patient_id: watch('patient_id') || '',
+      status: watch('status') === 'All' ? '' : watch('status'),
+      payment_mode_id: watch('payment_mode_id')?.id || '',
+      start_date: sDate,
+      end_date: eDate,
+      start_point: 0,
+      limit: 10000000,
+    };
+    dispatch(GetDailyCashSummary(body))
+      .unwrap()
+      .then(async ({ data }) => {
+        // Flatten the array
+        var flattenedArray = [];
+        if (data?.data?.length > 0) {
+          flattenedArray = data?.data?.reduce((result, row) => {
+            var vatAmt = 0;
+            if (row?.patient_information?.country_id !== 191) {
+              vatAmt = (row?.amount / 100) * 15;
+            }
+            var beforeVatAmt = (row?.amount - vatAmt).toFixed(2);
+            var staticArr1 = [
+              `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`,
+              row?.patient_information?.iqama_id_no || '-',
+              row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-',
+              row?.patient_information?.country_information?.name || '',
+              getSection(row) || '-',
+              row?.receipt_number || '-',
+              row?.business_unit_name || '-',
+              row?.practitioners?.map((i) => i?.staff_information?.name)?.toString() || '-',
+              beforeVatAmt || 0,
+              vatAmt.toFixed(2) || 0,
+              row?.amount || '-',
+              (row?.mode ? row?.mode : row?.payment_method || '') || '',
+              row?.payment_transaction_id || '',
+              row?.receipt_status,
+              row?.created_by,
+            ];
+            result.push([...staticArr1]);
+            return result;
+          }, []);
         }
-        var beforeVatAmt = (row?.amount - vatAmt).toFixed(2);
-        var staticArr1 = [
-          `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`,
-          row?.patient_information?.iqama_id_no || '-',
-          row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-',
-          row?.patient_information?.country_information?.name || '',
-          getSection(row) || '-',
-          row?.receipt_number || '-',
-          row?.business_unit_name || '-',
-          row?.practitioners?.map((i) => i?.staff_information?.name)?.toString() || '-',
-          // row?.receipt_type || '-',
-          beforeVatAmt || 0,
-          vatAmt.toFixed(2) || 0,
-          row?.amount || '-',
-          (row?.mode ? row?.mode : row?.payment_method || '') || '',
-          // row?.amount || 0,
-          row?.payment_transaction_id || '',
-          row?.receipt_status,
-          row?.created_by,
+
+        flattenedArray?.push([]);
+
+        dailyCashSummaryTotalObj?.map((item) =>
+          flattenedArray?.push(['', '', '', '', '', '', '', '', '', '', '', '', '', item?.mode, item?.amount])
+        );
+        var mainTitles = [
+          'Patient',
+          'Patient ID',
+          'Date',
+          'Nationality',
+          'Section',
+          'Receipt No.',
+          'Branch',
+          'Practitioner',
+          'Before Vat Amt.',
+          'Vat Amt.',
+          'Receipt Amount',
+          'payment method',
+          'Payment Ref. No.',
+          'Status',
+          'Create By',
         ];
 
-        result.push([...staticArr1]);
-
-        return result;
-      }, []);
-    }
-
-    flattenedArray?.push([]);
-
-    dailyCashSummaryTotalObj?.map((item) => flattenedArray?.push([item?.amount]));
-    var mainTitles = [
-      'Patient',
-      'Patient ID',
-      'Date',
-      'Nationality',
-      'Section',
-      'Receipt No.',
-      'Branch',
-      'Practitioner',
-      // 'Receipt Type',
-      'Before Vat Amt.',
-      'Vat Amt.',
-      'Receipt Amount',
-      'payment method',
-      // 'Amount',
-      'Payment Ref. No.',
-      'Status',
-      'Create By',
-    ];
-
-    await handleDownloadXLSX([mainTitles, ...(flattenedArray || [])], 'CashCollectionSummary');
+        await handleDownloadXLSX([mainTitles, ...(flattenedArray || [])], 'CashCollectionSummary');
+      });
   };
 
   const filters = (

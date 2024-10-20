@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import {
@@ -8,31 +8,64 @@ import {
 import CompletedApprovalTableAction from './CompletedApprovalTableAction';
 import moment from 'moment';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { useNavigate } from 'react-router-dom';
+import { Box } from '@mui/material';
+import CompletedModal from '../utils/CompletedModal';
+import { useDispatch } from 'react-redux';
+import { ViewCompletedApr } from '../config/ApprovalApi';
 
-const CompletedApprovalTable = ({
-  tableData,
-  filters,
-  loading,
-  totalRows,
-  handlePerRowsChange,
-  handlePageChange,
-}) => {
+const CompletedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const [show, setShow] = useState(false);
+  const [selected, setSelected] = useState(false);
+
   const pName = (row) => {
-    var pName = `${row?.patient_information?.patient_mrn || ''} ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`;
+    var pName = `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`;
     return pName;
   };
+  // const handleSOEdit = (row) => {
+  //   navigate(`/billing/update-service-order/${row?.soid}`, {
+  //     state: {
+  //       isView: false,
+  //       status: 'Draft',
+  //       billType: 'Insurance',
+  //     },
+  //   });
+  // };
+
+  const handleEdit = (row) => {
+    dispatch(ViewCompletedApr(row?.id));
+    setSelected(row);
+    setShow(true);
+  };
   const tableColums = [
-    {
-      name: 'SR.',
-      sortable: false,
-      omit: false,
-      selector: (_, index) => index + 1 || '',
-    },
     {
       name: 'Date',
       sortable: false,
       omit: false,
+      cell: (row) => {
+        return (
+          <Box className="styledLink" onClick={() => handleEdit(row)}>
+            {row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : ''}
+          </Box>
+        );
+      },
       selector: (row) => (row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : ''),
+    },
+    {
+      name: 'Order Number',
+      sortable: false,
+      omit: false,
+      // cell: (row) => {
+      //   return (
+      //     <Box className="styledLink" onClick={() => handleSOEdit(row)}>
+      //       {row?.order_number ? `SO - ${row?.order_number}` : `DRFT - ${row?.draft_number}`}
+      //     </Box>
+      //   );
+      // },
+      selector: (row) => (row?.order_number ? `SO - ${row?.order_number}` : `DRFT - ${row?.draft_number}`),
     },
     {
       name: 'Patient',
@@ -45,7 +78,7 @@ const CompletedApprovalTable = ({
       name: 'Practitioner',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.doctor_name || ''} />,
+      cell: (row) => <CustomTableCell value={row?.practitioners?.map((i) => i?.name)?.toString() || ''} />,
       selector: (row) => row?.doctor_name || '',
     },
     {
@@ -66,7 +99,7 @@ const CompletedApprovalTable = ({
   return (
     <>
       <DataTable
-        title={filters}
+        title=""
         columns={tableColums}
         data={tableData}
         pagination
@@ -88,6 +121,7 @@ const CompletedApprovalTable = ({
         pointerOnHover
         customStyles={customStyles}
       />
+      {show && <CompletedModal open={show} close={() => setShow(false)} singleCompletedId={selected?.id} />}
     </>
   );
 };

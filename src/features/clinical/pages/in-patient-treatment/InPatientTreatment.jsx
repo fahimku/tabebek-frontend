@@ -330,6 +330,9 @@ const InPatientTreatment = () => {
         credit_id: '',
       },
       bill_services: sArr,
+      // added 09-10-24
+      cash_customer_id: '',
+      ins_credit_customer_id: '',
     };
   };
 
@@ -501,7 +504,7 @@ const InPatientTreatment = () => {
       dispatch(handleTreatmentNote({ type: 'empty', singleObj: {} }));
       setSelectedTemplate(null);
       setTempObj(null);
-      console.log('com3e here :::')
+      console.log('com3e here :::');
       setPrevNote(null);
       reset();
       if (active === 'vital-signs') {
@@ -672,6 +675,7 @@ const InPatientTreatment = () => {
                 text="Save as draft"
                 // disabled={!isDraft}
                 disabled={disabledStatus}
+                width="9rem"
                 height="2rem"
                 onClick={() => handleSave('Save')}
               />

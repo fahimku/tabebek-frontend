@@ -1,10 +1,8 @@
-import { Grid, MenuItem, TextField } from '@mui/material';
+import { Box, Card, Grid, MenuItem, TextField, Typography } from '@mui/material';
 import { t } from 'i18next';
 import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
-import MuiDatePicker from 'src/components/form/MuiDatePicker';
-import MuiDialog from 'src/components/form/MuiDialog';
 import MuiSelect from 'src/components/form/MuiSelect';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiTextField from 'src/components/form/MuiTextField';
@@ -12,25 +10,34 @@ import { handleApprovalList } from '../../config/ApprovalSlice';
 import { InprocessAprStatus } from '../../config/ApprovalApi';
 import moment from 'moment';
 import { InporcessModalTable } from './InporcessModalTable';
+import MuiSideModal from 'src/components/ui/MuiSideModal';
+import { CollapseStyle, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const InprocessModal = ({ open, close, selectedId }) => {
   const dispatch = useDispatch();
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { singleinProgressApr, inProcessSelectedArr } = useSelector((state) => state.ApprovalSlice);
   const buID = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]?.id;
+  const pInfo = singleinProgressApr?.patient_information;
+  const pInsInfo = singleinProgressApr?.patient_insurance_information;
 
-  const pMrn = singleinProgressApr?.patient_information?.patient_mrn || '';
-  const fName = singleinProgressApr?.patient_information?.first_name || '';
-  const mName = singleinProgressApr?.patient_information?.middle_name || '';
-  const lName = singleinProgressApr?.patient_information?.family_name || '';
-  const iqamaID = singleinProgressApr?.patient_information?.iqama_id_no || '';
+  const pMrn = pInfo?.patient_mrn || '';
+  const fName = pInfo?.first_name || '';
+  const mName = pInfo?.middle_name || '';
+  const lName = pInfo?.family_name || '';
   const pName = `${pMrn} ${fName} ${mName} ${lName}`;
-  const insInfo = singleinProgressApr?.insurance_information;
-  const invDate = singleinProgressApr?.create_date ? moment(singleinProgressApr?.create_date).format('DD-MM-YYYY') : '';
+  const pDOB = pInfo?.date_of_birth ? moment(pInfo?.date_of_birth).format('DD-MM-YYYY') : '';
+  const policyExpDate = pInsInfo?.expiry_date ? moment(pInsInfo?.expiry_date).format('DD-MM-YYYY') : '';
+  const chiefInfo =
+    singleinProgressApr?.chief_complaints?.length > 0 ? singleinProgressApr?.chief_complaints[0]?.chief_complaint : '';
+  const diagnosisInfo = singleinProgressApr?.diagnosis;
+
   const serviceList = singleinProgressApr?.services;
 
   const [status, setStatus] = useState('');
-  const [aptdate, setAptDate] = useState(moment(new Date()));
+  const [aptdate, setAptDate] = useState(new Date());
   const [approval_no, setApproval_no] = useState('');
   const [approval_expiry_date, setApproval_expiry_date] = useState(null);
   const [preauth, setPreauth] = useState(null);
@@ -50,10 +57,10 @@ const InprocessModal = ({ open, close, selectedId }) => {
       business_unit_id: buID,
       service_order_id: singleinProgressApr?.id,
       patient_id: singleinProgressApr?.patient_id,
-      staff_id: singleinProgressApr?.staff_id,
-      insurance_company_id: insInfo?.insurance_id,
-      policy_id: insInfo?.policy_id,
-      class_id: insInfo?.class_id,
+      staff_id: singleinProgressApr?.practitioners?.map((i) => i?.staff_id)?.toString(),
+      insurance_company_id: pInsInfo?.insurance_id,
+      policy_id: pInsInfo?.policy_id,
+      class_id: pInsInfo?.class_id,
       approval_status: status,
       approval_number: approval_no,
       approval_date: apptDate,
@@ -87,41 +94,120 @@ const InprocessModal = ({ open, close, selectedId }) => {
   };
 
   return (
-    <MuiDialog open={open} close={close} title={t('In-process Preview')} size="lg">
+    <MuiSideModal title={t('In-process Preview')} open={open} close={close}>
+      <Card sx={{ padding: '1rem', backgroundColor: (t) => t?.palette.primary.lighter }}>
+        <Grid container>
+          <Grid item xs={12} md={6} xl={4}>
+            <CollapseStyle>
+              <Typography className="title">{t('name')}:</Typography>
+              <Typography className="content">
+                <Box
+                  className="styledLink"
+                  onClick={() => {
+                    window.open(`/patient/update/${pInfo?.id}`, '_blank');
+                    // navigate(`/payers-edit/${pInfo?.id}`);
+                  }}
+                >
+                  {pName || '-'}
+                  <sup>
+                    <OpenInNewIcon fontSize="10px" />
+                  </sup>
+                </Box>
+              </Typography>
+            </CollapseStyle>
+            <CollapseStyle>
+              <Typography className="title">{t('id_iqama_no')}:</Typography>
+              <Typography className="content">{pInfo?.iqama_id_no || '-'}</Typography>
+            </CollapseStyle>
+            <CollapseStyle>
+              <Typography className="title">{t('nationality')}:</Typography>
+              <Typography className="content">{pInfo?.country_information?.name || '-'}</Typography>
+            </CollapseStyle>
+            <CollapseStyle>
+              <Typography className="title">{t('Gender')}:</Typography>
+              <Typography className="content">{pInfo?.gender || '-'}</Typography>
+            </CollapseStyle>
+            <CollapseStyle>
+              <Typography className="title">{t('Date of birth')}:</Typography>
+              <Typography className="content">{pDOB || '-'}</Typography>
+            </CollapseStyle>
+            <CollapseStyle>
+              <Typography className="title">{t('practitioner')}:</Typography>
+              {singleinProgressApr?.practitioners?.map((i) => (
+                <Typography className="content">
+                  {`${i?.staff_information?.name || ''}(${i?.staff_information?.type || ''})`}
+                </Typography>
+              ))}
+            </CollapseStyle>
+          </Grid>
+          <Grid item xs={12} md={6} xl={4}>
+            {pInsInfo?.tpa_information && (
+              <CollapseStyle>
+                <Typography className="title">{t('TPA')}:</Typography>
+                <Typography className="content">{pInsInfo?.tpa_information?.name}</Typography>
+              </CollapseStyle>
+            )}
+            <CollapseStyle>
+              <Typography className="title">{t('insurance_company')}:</Typography>
+              <Typography className="content">
+                <Box
+                  className="styledLink"
+                  onClick={() => {
+                    window.open(`/payers-edit/${pInfo?.id}`, '_blank');
+                    // navigate(`/payers-edit/${pInfo?.id}`);
+                  }}
+                >
+                  {pInsInfo?.insurance_name || '-'}
+                  <sup>
+                    <OpenInNewIcon fontSize="10px" />
+                  </sup>
+                </Box>
+              </Typography>
+            </CollapseStyle>
+            <CollapseStyle>
+              <Typography className="title">{t('policy_holder_name')}:</Typography>
+              <Typography className="content">
+                <Box
+                  className="styledLink"
+                  onClick={() => {
+                    window.open(`/insurance/policy/update/${pInsInfo?.policy_id}`, '_blank');
+                  }}
+                >
+                  {pInsInfo?.policy_holder_name || '-'}
+                  <sup>
+                    <OpenInNewIcon fontSize="10px" />
+                  </sup>
+                </Box>
+              </Typography>
+            </CollapseStyle>
+            <CollapseStyle>
+              <Typography className="title">{t('policy_number')}:</Typography>
+              <Typography className="content">{pInsInfo?.policy_number || '-'}</Typography>
+            </CollapseStyle>
+            <CollapseStyle>
+              <Typography className="title">{t('Member ID')}:</Typography>
+              <Typography className="content">{pInsInfo?.member_id}</Typography>
+            </CollapseStyle>
+            <CollapseStyle>
+              <Typography className="title">{t('expiry_date')}:</Typography>
+              <Typography className="content">{policyExpDate}</Typography>
+            </CollapseStyle>
+            <CollapseStyle>
+              <Typography className="title">{t('class')}:</Typography>
+              <Typography className="content">{pInsInfo?.class_name}</Typography>
+            </CollapseStyle>
+            <CollapseStyle>
+              <Typography className="title">{t('co_insurance')}(%):</Typography>
+              <Typography className="content">{`${pInsInfo?.coinsurance_patient_share}(%)`}</Typography>
+            </CollapseStyle>
+            <CollapseStyle>
+              <Typography className="title">{t('co_insurance_max')}:</Typography>
+              <Typography className="content">{`${pInsInfo?.coinsurance_maximum}(SAR)`}</Typography>
+            </CollapseStyle>
+          </Grid>
+        </Grid>
+      </Card>
       <Grid container spacing={2} marginTop={0}>
-        <Grid item xs={12} md={4}>
-          <MuiTextField disabled={true} label={t('Patient')} inputValue={pName} />
-        </Grid>
-        <Grid item xs={12} md={2}>
-          <MuiTextField disabled={true} label={t('Patient Iqama No.')} inputValue={iqamaID || ''} />
-        </Grid>
-        <Grid item xs={12} md={2}>
-          <MuiTextField disabled={true} label={t('Apt. Date')} inputValue={invDate} />
-        </Grid>
-        <Grid item xs={12} md={2}>
-          <MuiTextField disabled={true} label={t('Doctor')} inputValue={singleinProgressApr?.doctor_name || ''} />
-        </Grid>
-        <Grid item xs={12} md={4}>
-          <MuiTextField disabled={true} label={t('Company')} inputValue={insInfo?.insurance_name || ''} />
-        </Grid>
-        <Grid item xs={12} md={2}>
-          <MuiTextField disabled={true} label={t('Policy No.')} inputValue={insInfo?.policy_number || ''} />
-        </Grid>
-        <Grid item xs={12} md={2}>
-          <MuiTextField disabled={true} label={t('Member Id')} inputValue={insInfo?.member_id || ''} />
-        </Grid>
-        <Grid item xs={12} md={2}>
-          <MuiTextField disabled={true} label={t('Deductable')} inputValue={insInfo?.coinsurance_maximum || 0} />
-        </Grid>
-        <Grid
-          item
-          xs={12}
-          sx={{
-            textDecoration: 'underline',
-          }}
-        >
-          Services:
-        </Grid>
         <Grid item xs={12} md={3}>
           <MuiSelect label={t('Status')} value={status} changeHandler={(newValue) => setStatus(newValue)}>
             <MenuItem value="">Choose</MenuItem>
@@ -139,22 +225,21 @@ const InprocessModal = ({ open, close, selectedId }) => {
           />
         </Grid>
         <Grid item xs={12} md={3}>
-          <MuiDatePicker
+          <CustomDatePicker
             label={t('Date')}
-            inputFormat="dd-MM-yyyy"
-            isRequired={false}
-            value={aptdate}
-            handleChange={(newValue) => setAptDate(newValue)}
+            selected={aptdate}
+            onChange={(date) => {
+              setAptDate(date);
+            }}
           />
         </Grid>
         <Grid item xs={12} md={3}>
-          <MuiDatePicker
+          <CustomDatePicker
             label={t('Expiry Date')}
-            inputFormat="dd-MM-yyyy"
-            isRequired={true}
-            minDate={aptdate}
-            value={approval_expiry_date}
-            handleChange={(newValue) => setApproval_expiry_date(newValue)}
+            selected={approval_expiry_date}
+            onChange={(date) => {
+              setApproval_expiry_date(date);
+            }}
           />
         </Grid>
         <Grid item xs={12} md={3}>
@@ -168,8 +253,46 @@ const InprocessModal = ({ open, close, selectedId }) => {
             onChange={(e) => setPreauth(e.target.files[0])}
           />
         </Grid>
-        <Grid item xs={12} md={3}>
+        <Grid item xs={12} md={9}>
           <MuiTextField label={t('Remarks')} inputValue={remarks} changehandler={(newValue) => setRemarks(newValue)} />
+        </Grid>
+        <Grid item xs={12}>
+          <MuiTextField
+            name="cheifComplaint"
+            label={t('Chief Complaint')}
+            disabled={true}
+            type="textarea"
+            rows={5}
+            multiline={true}
+            inputValue={chiefInfo || ''}
+            placeholder="Write minimum 100 words..."
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <TitleWrapper>
+            <HeadTitle>{t('Diagnosis')}</HeadTitle>
+          </TitleWrapper>
+          {diagnosisInfo?.map((item, i) => (
+            <Box
+              sx={{
+                bgcolor: '#eaecf1',
+                display: 'flex',
+                width: '100%',
+                justifyContent: 'space-between',
+                borderRadius: '0.3125rem',
+                p: '.5rem',
+                pb: '.2rem',
+                mb: i === diagnosisInfo?.length ? '0' : '.2rem',
+              }}
+            >
+              <Typography>{`${item?.icd_code || ''} ${item?.icd_description || ''}  |  ${item?.type || ''} `}</Typography>
+            </Box>
+          ))}
+        </Grid>
+        <Grid item xs={12}>
+          <TitleWrapper>
+            <HeadTitle>{t('Services')}</HeadTitle>
+          </TitleWrapper>
         </Grid>
         <Grid item xs={12}>
           <InporcessModalTable tableData={serviceList} />
@@ -178,7 +301,7 @@ const InprocessModal = ({ open, close, selectedId }) => {
           <MuiSubmitBtn variant="contained" type="button" text="save" onClick={() => handleSubmitInProcess()} />
         </Grid>
       </Grid>
-    </MuiDialog>
+    </MuiSideModal>
   );
 };
 

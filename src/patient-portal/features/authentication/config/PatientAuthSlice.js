@@ -5,6 +5,7 @@ const PatientAuthSlice = createSlice({
   name: 'patientAuth',
   initialState: {
     patientIsEmail: true,
+    isOtpMatched: false,
     patientData: null,
     patientRoleHasPermissionList: [],
     patientFireBaseData: null,
@@ -20,8 +21,10 @@ const PatientAuthSlice = createSlice({
       // persistStore.flush();
     },
     handlePatientFireBaseData: (state, { payload }) => {
-      console.log(payload?.notification);
       state.patientFireBaseData = payload?.notification;
+    },
+    handleOtpMatched: (state) => {
+      state.isOtpMatched = true;
     },
   },
   extraReducers: {
@@ -137,7 +140,8 @@ const PatientAuthSlice = createSlice({
       }
     },
     ['patientAuth/GetHospitalList/fulfilled']: (state, { payload: { data } }) => {
-      if (data.success) {
+      if (data?.success) {
+        console.log(data?.data);
         state.patientHospitalList = data?.data;
       } else {
         toast.error(data?.message);
@@ -146,6 +150,6 @@ const PatientAuthSlice = createSlice({
   },
 });
 
-export const { patientSignOut, handlePatientFireBaseData } = PatientAuthSlice.actions;
+export const { patientSignOut, handlePatientFireBaseData, handleOtpMatched } = PatientAuthSlice.actions;
 
 export default PatientAuthSlice.reducer;

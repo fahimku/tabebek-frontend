@@ -180,13 +180,13 @@ export default function NavSection({ navConfig, isShow = true, ...other }) {
 
   return (
     <Box {...other}>
-      {navConfig.map((list, index) => {
+      {navConfig?.map((list, index) => {
         const { items } = list;
         return (
           <List key={index} disablePadding>
-            {items.map((item) => (
-              <NavItem key={item.title} item={item} active={match} isShow={isShow} />
-            ))}
+            {items?.map(
+              (item) => item?.role && <NavItem key={item?.title} item={item} active={match} isShow={isShow} />
+            )}
           </List>
         );
       })}

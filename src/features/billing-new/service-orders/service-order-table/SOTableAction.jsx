@@ -81,12 +81,14 @@ const SOTableAction = ({ row }) => {
             // setPrintableObj(obj);
             // setOpenPrint(true);
           } else {
-            const obj = {
-              ...newObj,
-              fCalc,
-            };
-            setPrintableObj(obj);
-            setOpenPrint(true);
+            setTimeout(() => {
+              const obj = {
+                ...newObj,
+                fCalc,
+              };
+              setPrintableObj(obj);
+              setOpenPrint(true);
+            }, 1000); // 1 second delay
           }
         }
       });
@@ -118,13 +120,15 @@ const SOTableAction = ({ row }) => {
     });
     const { newArr, footerObj } = cashItemsCalculation(billArr, newObj?.patient_information?.country_id);
 
-    const obj = {
-      ...newObj,
-      bill_services: newArr,
-    };
-    setFObj(footerObj);
-    setPrintableObj(obj);
-    setOpenPrint(true);
+    setTimeout(() => {
+      const obj = {
+        ...newObj,
+        bill_services: newArr,
+      };
+      setFObj(footerObj);
+      setPrintableObj(obj);
+      setOpenPrint(true);
+    }, 1000); // 1 second delay
   };
 
   const handleIsMultipleData = (newObj) => {
@@ -194,6 +198,22 @@ const SOTableAction = ({ row }) => {
 
   return (
     <>
+      {openPrint && (
+        <PrintComponent
+          text={''}
+          onPrintOpen={() => {
+            setOpenPrint(false);
+            setPrintableObj(null);
+          }}
+          child={
+            row.status === 'Draft' ? (
+              <ServiceOrderDraftPrint printObj={printableObj} footerTotalObj={fObj} printedName={userData?.name} />
+            ) : (
+              <ServiceOrderApprovedPrint printObj={printableObj} printedName={userData?.name} />
+            )
+          }
+        />
+      )}
       <IconButton onClick={(event) => handleOpen(event)}>
         <MoreVertIcon />
       </IconButton>
@@ -238,111 +258,7 @@ const SOTableAction = ({ row }) => {
       {isDelete && (
         <ServiceOrderDeleteReasonModal selectedId={row?.id} setAnchorEl={setAnchorEl} open={show} close={setShow} />
       )}
-      {row.status === 'Draft' && openPrint && (
-        <PrintComponent
-          text={''}
-          onPrintOpen={() => {
-            setOpenPrint(false);
-            setPrintableObj(null);
-          }}
-          child={<ServiceOrderDraftPrint printObj={printableObj} footerTotalObj={fObj} printedName={userData?.name} />}
-        />
-      )}
-      {row.status !== 'Draft' && openPrint && (
-        <PrintComponent
-          text={''}
-          onPrintOpen={() => {
-            setOpenPrint(false);
-            setPrintableObj(null);
-          }}
-          child={<ServiceOrderApprovedPrint printObj={printableObj} printedName={userData?.name} />}
-        />
-      )}
     </>
   );
 };
 export default SOTableAction;
-// dispatch(GetSOStaff())
-// .unwrap()
-// .then(({ data }) => {
-//   if (data?.success) {
-//     var finalList = [];
-
-//     newObj?.practitioners?.map((docItem) => {
-//       const findDoc = data?.data?.find((i) => i?.id === docItem?.staff_id);
-//       dispatch(
-//         SOStaffSp({
-//           date: '',
-//           practitioner_id: findDoc?.id,
-//           allow_multiple_appointments: findDoc?.allow_multiple_appointments || '',
-//         })
-//       )
-//         .unwrap()
-//         .then(({ data }) => {
-//           if (data?.success && data?.data?.length > 0) {
-//             const findSp = data?.data?.find((i) => i?.id === docItem?.specialty_id);
-//             const findSubSp = findSp?.sub_specialities?.find((i) => i?.id === docItem?.sub_specialty_id);
-//             const billArr = [];
-//             newObj?.bill_services?.forEach((i) => {
-//               if (
-//                 i?.staff_id == findDoc?.id ||
-//                 (i?.services?.length > 0 && i?.services[0]?.staff_id == findDoc?.id)
-//               ) {
-//                 billArr.push({
-//                   ...i,
-//                   discount: i?.implement_discount,
-//                   discount_amount: i?.implement_discount_amount,
-//                 });
-//               }
-//             });
-//             var obj = {
-//               staff_id: findDoc || '',
-//               staff_type: null,
-//               specialty_id: findSp,
-//               sub_specialty_id: findSubSp,
-//               spList: data?.data,
-//               srAndPkgList: billArr,
-//             };
-
-//             finalList = [...finalList, obj];
-//             dispatch(
-//               handleCashMultiStaffServices({
-//                 check: 'REPLACE_ARR',
-//                 value: finalList,
-//                 fValue: null,
-//               })
-//             );
-//             dispatch(
-//               handleCashMultiStaffServices({
-//                 check: 'CASH_MULTI_CALC',
-//                 c_id: newObj?.patient_information?.country_id,
-//               })
-//             );
-//             console.log('newObj', newObj);
-//             setTimeout(() => {
-//               const obj = {
-//                 ...newObj,
-//                 bill_services: finalList,
-//               };
-
-//               setPrintableObj(obj);
-//               setOpenPrint(true);
-//             }, 1000);
-//           }
-//         });
-//     });
-//     dispatch(setSOLoading(false));
-//     // if (approve_service_order?.add) {
-//     //   dispatch(handleServiceOrderStatus(false));
-//     // } else {
-//     //   dispatch(handleServiceOrderStatus(true));
-//     // }
-//   } else {
-//     dispatch(setSOLoading(false));
-//     // if (approve_service_order?.add) {
-//     //   dispatch(handleServiceOrderStatus(false));
-//     // } else {
-//     //   dispatch(handleServiceOrderStatus(true));
-//     // }
-//   }
-// });

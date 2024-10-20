@@ -47,17 +47,6 @@ const PtCashInvoiceCustomer = ({ control, watch }) => {
             <HeadTitle>{t('customer')}</HeadTitle>
           </TitleWrapper>
         </Grid>
-        <Grid item xs={12} lg={6}>
-          <MuiAutoComplete
-            name="customer_id"
-            label={t('name')}
-            disableClearable={true}
-            disabled
-            list={invCustomers || []}
-            isOptionEqualToValue={(option, value) => option?.customer_id === value?.customer_id}
-            getOptionLabel={(option) => option?.customer_information?.name || ''}
-          />
-        </Grid>
 
         <Grid item xs={12} lg={6}>
           <MuiDatePicker

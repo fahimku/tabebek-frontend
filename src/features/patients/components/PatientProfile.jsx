@@ -96,7 +96,7 @@ const PatientProfile = () => {
     buUserList,
     // randomCode,
   } = useSelector((state) => state.SharedSlice);
-  const { patientInsuranceObj, singlePatientView, creditCompanyList, activityLogs } = useSelector(
+  const { patientInsuranceObj, singlePatientView, creditCompanyList, activityLogs, fRequestObj } = useSelector(
     (state) => state.PatientSlice
   );
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
@@ -181,6 +181,14 @@ const PatientProfile = () => {
           .then(({ data: { data } }) => {
             setValue('patient_mrn', data?.code);
           });
+      }
+      console.log({ fRequestObj });
+      if (fRequestObj?.id) {
+        setValue('email', fRequestObj?.email);
+        setValue('phone', fRequestObj?.phone_number);
+        setValue('date_of_birth', fRequestObj?.dob);
+        setValue('marital_status', fRequestObj?.marital_status);
+        setValue('religion', fRequestObj?.religion);
       }
     }
   }, []);
@@ -297,6 +305,8 @@ const PatientProfile = () => {
     data.hijri_date_of_birth = hijriInput?.value;
     data.date_of_birth = getDateFormate(new Date(data?.date_of_birth));
     data.activity_logs = id && activityLogs?.length > 0 ? activityLogs : null;
+    if (fRequestObj?.id) data.file_request_id = fRequestObj?.id;
+
     if (type === 'Insurance') {
       const { selectedInsurance, selectedPolicy, selectedClass, memberId } = patientInsuranceObj;
       data.insurance_company_id = selectedInsurance;
@@ -317,6 +327,7 @@ const PatientProfile = () => {
       const { selectedCredit } = patientInsuranceObj;
       data.credit_company_id = selectedCredit || null;
     }
+
     if (id) {
       if (singlePatientView?.register_type === 'Temporary') {
         dispatch(

@@ -19,6 +19,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { SoItemMoveBulk } from '../config/CashServiceOrderApi';
 
 import MuiSelect from 'src/components/form/MuiSelect';
+import InnerInvestigations from './InnerInvestigations';
 
 const InnerPackageServices = ({ selectedItem }) => {
   const dispatch = useDispatch();
@@ -633,7 +634,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
       omit: false,
       selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || 0),
       cell: (row, index) =>
-        viewOnly ? (
+        viewOnly || row?.service_type === 'Laboratory' ? (
           row?.discount_type === '%' ? (
             `${row?.discount}(%)`
           ) : (
@@ -669,7 +670,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
         ),
       conditionalCellStyles: [
         {
-          when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly,
+          when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly && row?.service_type !== 'Laboratory',
           style: {
             padding: '0',
             minWidth: '12rem',
@@ -742,7 +743,15 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
     );
   };
 
-  const ExpandedComponent = useCallback(({ data }) => <InnerPackageServices selectedItem={data} />, []);
+  const ExpandedComponent = useCallback(
+    ({ data }) =>
+      data?.service_type === 'Laboratory' ? (
+        <InnerInvestigations selectedItem={data} />
+      ) : (
+        <InnerPackageServices selectedItem={data} />
+      ),
+    []
+  );
 
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
   // const selectProps = { indeterminate: (isIndeterminate) => isIndeterminate, size: 'small' };
@@ -854,7 +863,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
           fixedHeader
           contextActions={contextActions}
           expandableRows
-          expandableRowDisabled={(row) => (row.services?.length > 0 ? false : true)}
+          expandableRowDisabled={(row) => (row?.services?.length || row?.investigations?.length > 0 ? false : true)}
           expandableRowsComponent={ExpandedComponent}
           onSelectedRowsChange={handleRowSelected}
           selectableRowDisabled={isSelectedRows}

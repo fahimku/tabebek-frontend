@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import { noCase } from 'change-case';
-import { useRef, useState } from 'react';
-import { Link as RouterLink } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link as RouterLink, useLocation } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import bellFill from '@iconify/icons-eva/bell-fill';
 import clockFill from '@iconify/icons-eva/clock-fill';
@@ -17,114 +17,64 @@ import {
   Divider,
   Typography,
   ListItemText,
-  ListSubheader,
   ListItemAvatar,
   ListItemButton,
-  alpha
+  alpha,
 } from '@mui/material';
 // utils
-import mockData from '../../utils/mock-data';
 import { fToNow } from '../../utils/formatTime';
 // components
 import Scrollbar from '../../components/Scrollbar';
 import MenuPopover from '../../components/MenuPopover';
 import { MIconButton } from '../../components/@material-extend';
-
-// ----------------------------------------------------------------------
-
-const TITLES = [
-  'Your order is placed',
-  'Sylvan King',
-  'You have new message',
-  'You have new mail',
-  'Delivery processing'
-];
-
-const DESCRIPTIONS = [
-  'waiting for shipping',
-  'answered to your comment on the Minimal',
-  '5 unread messages',
-  'sent from Guido Padberg',
-  'Your order is being shipped'
-];
-
-const TYPES = ['order_placed', 'friend_interactive', 'chat_message', 'mail', 'order_shipped'];
-
-const AVATARS = [null, mockData.image.avatar(2), null, null, null];
-
-const UNREADS = [true, true, false, false, false];
-
-const MOCK_NOTIFICATIONS = [...Array(5)].map((_, index) => ({
-  id: mockData.id(index),
-  title: TITLES[index],
-  description: DESCRIPTIONS[index],
-  avatar: AVATARS[index],
-  type: TYPES[index],
-  createdAt: mockData.time(index),
-  isUnRead: UNREADS[index]
-}));
+import { onMessageListener } from 'src/fireBase/FireBaseConfig';
+import { handleNotifications } from 'src/features/header/config/HeaderSlice';
+import { useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
+import { sub } from 'date-fns';
+import { handleAptList } from 'src/features/schedules/appt-calendar/config/ApptCalendarSlice';
+import { ViewSingleAppt } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
+import { UserNotificationList } from 'src/features/header/config/HeaderApi';
+import NotificationSound from './message-pop-alert.mp3';
 
 // ----------------------------------------------------------------------
 
 function renderContent(notification) {
   const title = (
     <Typography variant="subtitle2">
-      {notification.title}
+      {/* {notification?.notification?.title || ''} */}
       <Typography component="span" variant="body2" sx={{ color: 'text.secondary' }}>
-        &nbsp; {noCase(notification.description)}
+        {/* &nbsp; */}
+        {noCase(notification?.message || '')}
       </Typography>
     </Typography>
   );
 
-  if (notification.type === 'order_placed') {
-    return {
-      avatar: <img alt={notification.title} src="/static/icons/ic_notification_package.svg" />,
-      title
-    };
-  }
-  if (notification.type === 'order_shipped') {
-    return {
-      avatar: <img alt={notification.title} src="/static/icons/ic_notification_shipping.svg" />,
-      title
-    };
-  }
-  if (notification.type === 'mail') {
-    return {
-      avatar: <img alt={notification.title} src="/static/icons/ic_notification_mail.svg" />,
-      title
-    };
-  }
-  if (notification.type === 'chat_message') {
-    return {
-      avatar: <img alt={notification.title} src="/static/icons/ic_notification_chat.svg" />,
-      title
-    };
-  }
   return {
-    avatar: <img alt={notification.title} src={notification.avatar} />,
-    title
+    avatar: <img alt={notification?.section} src="/assets/images/avatars/avatar_14.jpg" />,
+    title,
   };
 }
 
 NotificationItem.propTypes = {
-  notification: PropTypes.object.isRequired
+  notification: PropTypes.object.isRequired,
 };
 
-function NotificationItem({ notification }) {
+function NotificationItem({ notification, index }) {
   const { avatar, title } = renderContent(notification);
 
   return (
     <ListItemButton
-      to="#"
+      to="/appointment"
       disableGutters
       component={RouterLink}
       sx={{
         py: 1.5,
         px: 2.5,
         mt: '1px',
-        ...(notification.isUnRead && {
-          bgcolor: 'action.selected'
-        })
+        ...(!notification?.read_status && {
+          bgcolor: 'action.selected',
+        }),
       }}
     >
       <ListItemAvatar>
@@ -139,11 +89,12 @@ function NotificationItem({ notification }) {
               mt: 0.5,
               display: 'flex',
               alignItems: 'center',
-              color: 'text.disabled'
+              color: 'text.disabled',
             }}
           >
             <Box component={Icon} icon={clockFill} sx={{ mr: 0.5, width: 16, height: 16 }} />
-            {fToNow(notification.createdAt)}
+            {/* {fToNow(sub(new Date(), { days: index, hours: index }))} */}
+            {notification?.created || ''}
           </Typography>
         }
       />
@@ -152,13 +103,53 @@ function NotificationItem({ notification }) {
 }
 
 export default function NotificationsPopover() {
+  const dispatch = useDispatch();
   const anchorRef = useRef(null);
+  const location = useLocation();
+  const fetchRef = useRef(false);
+  const audioPlayer = useRef(null);
+  const { notificationList, notificationCount } = useSelector((state) => state.HeaderSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
+  // console.log({ notificationList, notificationCount });
+
   const [open, setOpen] = useState(false);
-  const [notifications, setNotifications] = useState(MOCK_NOTIFICATIONS);
-  const totalUnRead = notifications.filter((item) => item.isUnRead === true).length;
+  const [loading, setLoading] = useState(false);
+
+  // useEffect(() => {
+  //   if (fetchRef.current) return;
+  //   fetchRef.current = true;
+  //   if (userData?.id) dispatch(UserNotificationList(userData?.id));
+  // }, []);
+
+  onMessageListener()
+    .then((payload) => {
+      if (payload?.notification) {
+        dispatch(handleNotifications({ check: 'NOTIFY_COUNT', newObj: payload }));
+        if (payload?.data?.type === 'Appointment' && location?.pathname === '/appointment') {
+          dispatch(ViewSingleAppt(payload?.data?.main_id))
+            .unwrap()
+            .then(({ data }) => {
+              dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));
+              audioPlayer.current.play();
+            });
+        } else {
+        }
+      }
+    })
+    .catch((err) => console.log('failed: ', err));
 
   const handleOpen = () => {
-    setOpen(true);
+    if (userData?.id) {
+      setLoading(true);
+      dispatch(UserNotificationList(userData?.id))
+        .unwrap()
+        .then(({ data }) => {
+          // if (data?.success) {
+          setLoading(false);
+          // }
+        });
+      setOpen(true);
+    }
   };
 
   const handleClose = () => {
@@ -166,16 +157,20 @@ export default function NotificationsPopover() {
   };
 
   const handleMarkAllAsRead = () => {
-    setNotifications(
-      notifications.map((notification) => ({
-        ...notification,
-        isUnRead: false
-      }))
+    dispatch(
+      handleNotifications({
+        check: 'UNREAD',
+        list: notificationList?.map((notify) => ({
+          ...notify,
+          read_status: true,
+        })),
+      })
     );
   };
 
   return (
     <>
+      <audio ref={audioPlayer} src={NotificationSound} />
       <MIconButton
         ref={anchorRef}
         size="large"
@@ -183,11 +178,11 @@ export default function NotificationsPopover() {
         onClick={handleOpen}
         sx={{
           ...(open && {
-            bgcolor: (theme) => alpha(theme.palette.primary.main, theme.palette.action.focusOpacity)
-          })
+            bgcolor: (theme) => alpha(theme.palette.primary.main, theme.palette.action.focusOpacity),
+          }),
         }}
       >
-        <Badge badgeContent={totalUnRead} color="error">
+        <Badge badgeContent={notificationCount || userData?.notification_count || 0} color="error">
           <Icon icon={bellFill} width={20} height={20} />
         </Badge>
       </MIconButton>
@@ -197,11 +192,11 @@ export default function NotificationsPopover() {
           <Box sx={{ flexGrow: 1 }}>
             <Typography variant="subtitle1">Notifications</Typography>
             <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-              You have {totalUnRead} unread messages
+              {loading ? 'loading...' : `You have ${notificationCount} unread messages`}
             </Typography>
           </Box>
 
-          {totalUnRead > 0 && (
+          {notificationCount > 0 && (
             <Tooltip title=" Mark all as read">
               <MIconButton color="primary" onClick={handleMarkAllAsRead}>
                 <Icon icon={doneAllFill} width={20} height={20} />
@@ -213,7 +208,7 @@ export default function NotificationsPopover() {
         <Divider />
 
         <Scrollbar sx={{ height: { xs: 340, sm: 'auto' } }}>
-          <List
+          {/* <List
             disablePadding
             subheader={
               <ListSubheader disableSticky sx={{ py: 1, px: 2.5, typography: 'overline' }}>
@@ -221,27 +216,18 @@ export default function NotificationsPopover() {
               </ListSubheader>
             }
           >
-            {notifications.slice(0, 2).map((notification) => (
+            {notificationList?.slice(0, 2)?.map((notification) => (
               <NotificationItem key={notification.id} notification={notification} />
             ))}
-          </List>
+          </List> */}
 
-          <List
-            disablePadding
-            subheader={
-              <ListSubheader disableSticky sx={{ py: 1, px: 2.5, typography: 'overline' }}>
-                Before that
-              </ListSubheader>
-            }
-          >
-            {notifications.slice(2, 5).map((notification) => (
-              <NotificationItem key={notification.id} notification={notification} />
+          <List disablePadding subheader="">
+            {notificationList?.map((notification, index) => (
+              <NotificationItem key={notification?.id} notification={notification} index={index} />
             ))}
           </List>
         </Scrollbar>
-
         <Divider />
-
         <Box sx={{ p: 1 }}>
           <Button fullWidth disableRipple component={RouterLink} to="#">
             View All

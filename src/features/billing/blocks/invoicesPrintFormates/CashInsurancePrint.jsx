@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
   subTitle: {
     color: '#354058',
     fontSize: 10,
-    fontFamily: 'Abel',
+    fontFamily: 'IBM Plex Sans Arabic',
   },
   lowerTitle: {
     color: '#354058',
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 30,
     fontSize: 9,
     lineHeight: 1.6,
-    fontFamily: 'Tajawal',
+    fontFamily: 'IBM Plex Sans Arabic',
     backgroundColor: '#fff',
     textTransform: 'capitalize',
   },
@@ -175,7 +175,7 @@ export default function CashInsurancePrint({ invoice }) {
       <Page style={styles.page}>
         <View style={[styles.gridContainer, styles.mb40]}>
           <View style={{ alignItems: 'right', flexDirection: 'column' }}>
-            <Text style={[styles.headEng, { lineHeight: 1.2 }]}>Simplified Tax Invoice</Text>
+            <Text style={[styles.headEng, { lineHeight: 1.2 }]}>Simplified Tax Invoice </Text>
             <Text style={styles.headArabic}>فاتورة ضريبيةالمبسطة</Text>
           </View>
           <Image source={invoice?.business_unit_image} style={{ height: 70 }} alt="sdfsdg" />
@@ -187,7 +187,9 @@ export default function CashInsurancePrint({ invoice }) {
               <Text style={styles.titleEng1}>
                 Name / <Text style={styles.titleArabic1}>اسم </Text>
               </Text>
-              <Text style={styles.titleArabic1}>{`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${
+              <Text
+                style={styles.titleArabic1}
+              >{`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${
                 invoice?.patient_information?.family_name || ''
               }`}</Text>
             </View>
@@ -632,16 +634,6 @@ CashInsurancePrint.propTypes = {
   invoice: PropTypes.object.isRequired,
 };
 
-Font.register({
-  family: 'Abel',
-  src: pdfAbelFont,
-});
-
-// Register Font
-Font.register({
-  family: 'Tajawal',
-  src: pdfTajawalMediumFont,
-});
 {
   /* <Image source={invoice?.barcode} style={{ height: 100 }} /> */
 }

@@ -77,12 +77,12 @@ const styles = StyleSheet.create({
   subTitleArabic: {
     color: '#354058',
     fontSize: 9,
-    fontFamily: 'Tajawal',
+    fontFamily: 'IBM Plex Sans Arabic',
   },
   subTitle: {
     color: '#354058',
     fontSize: 10,
-    fontFamily: 'Abel',
+    fontFamily: 'IBM Plex Sans Arabic',
   },
   lowerTitle: {
     color: '#354058',
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
   page: {
     fontSize: 9,
     lineHeight: 1.6,
-    fontFamily: 'Tajawal',
+    fontFamily: 'IBM Plex Sans Arabic',
     backgroundColor: '#fff',
     textTransform: 'capitalize',
     paddingTop: 20, // Space for header
@@ -937,14 +937,3 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
     </Document>
   );
 }
-
-Font.register({
-  family: 'Abel',
-  src: pdfAbelFont,
-});
-
-// Register Font
-Font.register({
-  family: 'Tajawal',
-  src: pdfTajawalFont,
-});

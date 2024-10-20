@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import {
@@ -8,24 +8,65 @@ import {
 import ReviewedApprovalTableAction from './ReviewedApprovalTableAction';
 import moment from 'moment';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { Box } from '@mui/material';
+import { useDispatch } from 'react-redux';
+import ReviewedModal from '../utils/reviewed-modal';
+import { handleEmptyData } from '../config/ApprovalSlice';
+import { ViewReviewApr } from '../config/ApprovalApi';
+import { useNavigate } from 'react-router-dom';
 
-const ReviewedApprovalTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+const ReviewedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
   const pName = (row) => {
-    var pName = `${row?.patient_information?.patient_mrn || ''} ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`;
+    var pName = `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`;
     return pName;
   };
+
+  const [selected, setSelected] = useState(null);
+  const [show, setShow] = useState(false);
+
+  const handleEdit = (row) => {
+    dispatch(ViewReviewApr(row?.id));
+    setSelected(row);
+    setShow(true);
+  };
+  // const handleSOEdit = (row) => {
+  //   navigate(`/billing/update-service-order/${row?.soid}`, {
+  //     state: {
+  //       isView: false,
+  //       status: 'Draft',
+  //       billType: 'Insurance',
+  //     },
+  //   });
+  // };
+
   const tableColums = [
-    {
-      name: 'SR.',
-      sortable: false,
-      omit: false,
-      selector: (_, index) => index + 1 || '',
-    },
     {
       name: 'Date',
       sortable: false,
       omit: false,
+      cell: (row) => {
+        return (
+          <Box className="styledLink" onClick={() => handleEdit(row)}>
+            {row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : ''}
+          </Box>
+        );
+      },
       selector: (row) => (row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : ''),
+    },
+    {
+      name: 'Order Number',
+      sortable: false,
+      omit: false,
+      // cell: (row) => {
+      //   return (
+      //     <Box className="styledLink" onClick={() => handleSOEdit(row)}>
+      //       {row?.order_number ? `SO - ${row?.order_number}` : `DRFT - ${row?.draft_number}`}
+      //     </Box>
+      //   );
+      // },
+      selector: (row) => (row?.order_number ? `SO - ${row?.order_number}` : `DRFT - ${row?.draft_number}`),
     },
     {
       name: 'Patient',
@@ -38,7 +79,7 @@ const ReviewedApprovalTable = ({ tableData, filters, loading, totalRows, handleP
       name: 'Practitioner',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.doctor_name || ''} />,
+      cell: (row) => <CustomTableCell value={row?.practitioners?.map((i) => i?.name)?.toString() || ''} />,
       selector: (row) => row?.doctor_name || '',
     },
     {
@@ -59,7 +100,7 @@ const ReviewedApprovalTable = ({ tableData, filters, loading, totalRows, handleP
   return (
     <>
       <DataTable
-        title={filters}
+        title=""
         columns={tableColums}
         data={tableData}
         pagination
@@ -81,6 +122,16 @@ const ReviewedApprovalTable = ({ tableData, filters, loading, totalRows, handleP
         pointerOnHover
         customStyles={customStyles}
       />
+      {show && (
+        <ReviewedModal
+          open={show}
+          close={() => {
+            dispatch(handleEmptyData());
+            setShow(false);
+          }}
+          selectedId={selected?.id}
+        />
+      )}
     </>
   );
 };

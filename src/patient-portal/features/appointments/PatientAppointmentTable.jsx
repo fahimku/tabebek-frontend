@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import moment from 'moment';
 import { useDispatch } from 'react-redux';
 import DataTable from 'react-data-table-component';
-import { Tooltip } from '@mui/material';
+import { Tooltip, IconButton   } from '@mui/material';
 import { getDateFormate } from 'src/constants/helper';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import {
@@ -15,18 +15,29 @@ import PatientAppointmentAction from './PatientAppointmentAction';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiChip from 'src/components/form/MuiChip';
 import PrintComponent from 'src/components/ui/PrintComponent';
+import SettingsIcon from '@mui/icons-material/Settings';
 
 import PatientMultiApptPrint from './print-apt/PatientMultiApptPrint';
 import { PrintMultiAppointment } from './config/PatientAptApi';
 import { t } from 'i18next';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 
 const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handlePageChange, handlePerRowsChange }) => {
   const dispatch = useDispatch();
+
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
 
   const [selectedRows, setSelectedRows] = useState([]);
   const [toggleCleared, setToggleCleared] = useState(false);
   const [status, setStatus] = useState('');
   const [invoiceData, setInvoiceData] = useState(null);
+  const [open, setOpen] = useState(false);
+  const [omittedColumns, setOmittedColumns] = useState([]);
 
   const { patientData } = useSelector((s) => s.PatientAuthSlice);
   const { patientAptFilters } = useSelector((state) => state.PatientAptSlice);
@@ -94,11 +105,22 @@ const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handl
       selector: (row) => row?.appointment_status,
     },
     {
-      name: 'Action',
+      name: (
+        <>
+          <IconButton
+            onClick={() => {
+              setOpen(!open);
+            }}
+          >
+            <SettingsIcon />
+          </IconButton>
+        </>
+      ),
       cell: (row) => <PatientAppointmentAction row={row} />,
       allowOverflow: true,
     },
   ];
+  const visibleColumns = tableColumns.filter((column) => !omittedColumns?.includes(column?.name));
 
   const contextActions = React.useMemo(() => {
     const handlePrintAppt = () => {
@@ -162,7 +184,7 @@ const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handl
       {filters}
       <DataTable
         title={' '}
-        columns={tableColumns}
+        columns={visibleColumns}
         data={tableData}
         pagination
         progressPending={loading}
@@ -186,6 +208,16 @@ const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handl
         contextActions={contextActions}
         clearSelectedRows={toggleCleared}
       />
+      {open && (
+        <DataTableSettingModal
+          open={open}
+          close={() => setOpen(false)}
+          tableColums={tableColumns}
+          omittedColumns={omittedColumns}
+          preDisabled={[t('date'), 'Appt. Id', 'Practitioner']}
+          handleCheckboxChange={handleCheckboxChange}
+        />
+      )}
     </>
   );
 };

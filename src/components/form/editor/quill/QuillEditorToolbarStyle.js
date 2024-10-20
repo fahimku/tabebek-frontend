@@ -30,7 +30,7 @@ const QuillEditorToolbarStyle = styled('div')(({ theme }) => {
     },
     '& .ql-toolbar.ql-snow': {
       border: 'none',
-      borderBottom: `1px solid ${theme.palette.gray.contrastText}`,
+      borderBottom: `1px solid ${theme.palette.grey.contrastText}`,
       '& .ql-formats': {
         '&:not(:last-of-type)': {
           marginRight: '2px',
@@ -81,7 +81,7 @@ const QuillEditorToolbarStyle = styled('div')(({ theme }) => {
           color: theme.palette.grey.dark,
           borderColor: 'transparent !important',
           backgroundColor: theme.palette.grey[300],
-          '& .ql-stroke': { stroke: theme.palette.gray.contrastText },
+          '& .ql-stroke': { stroke: theme.palette.grey.contrastText },
         },
         '& .ql-picker-options': {
           padding: 0,

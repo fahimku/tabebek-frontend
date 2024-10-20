@@ -15,6 +15,7 @@ import { handleReviewedFilters } from '../config/ApprovalSlice';
 import { CalendarPatient } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 import { insuranceStyle } from 'src/services/shared/sharedStyle';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const ReviewedApproval = () => {
   const dispatch = useDispatch();
@@ -48,8 +49,8 @@ const ReviewedApproval = () => {
 
   const fetchList = () => {
     setLoading(true);
-    var sDate = moment(reviewedAprlFilter?.start_date).format('DD-MM-YYYY');
-    var eDate = moment(reviewedAprlFilter?.end_date).format('DD-MM-YYYY');
+    var sDate = reviewedAprlFilter?.start_date ? moment(reviewedAprlFilter?.start_date).format('DD-MM-YYYY') : null;
+    var eDate = reviewedAprlFilter?.end_date ? moment(reviewedAprlFilter?.end_date).format('DD-MM-YYYY') : null;
     body.business_unit_id = logedInBUObj?.id || '';
     body.start_date = sDate;
     body.end_date = eDate;
@@ -269,6 +270,7 @@ const ReviewedApproval = () => {
         <MuiTextField
           name="order_number"
           label={t('Order Number')}
+          placeholder="123456"
           required={false}
           inputValue={reviewedAprlFilter?.order_number}
           changehandler={(newValue) => handleOrderChange(newValue)}
@@ -278,27 +280,24 @@ const ReviewedApproval = () => {
         <MuiTextField
           name="approval_number"
           label={t('Approval Number')}
+          placeholder="123456"
           required={false}
           inputValue={reviewedAprlFilter?.approval_number}
           changehandler={(newValue) => handleApprovalNoChange(newValue)}
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <MuiDatePicker
-          name="start_date"
+        <CustomDatePicker
           label={t('start_date')}
-          inputFormat="dd-MM-yyyy"
-          value={reviewedAprlFilter?.start_date}
-          handleChange={(newValue) => handleStartDate(newValue)}
+          selected={reviewedAprlFilter?.start_date}
+          onChange={(date) => handleStartDate(date)}
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <MuiDatePicker
-          name="end_date"
-          label={t('End Date')}
-          inputFormat="dd-MM-yyyy"
-          value={reviewedAprlFilter?.end_date}
-          handleChange={(newValue) => handleEndDate(newValue)}
+        <CustomDatePicker
+          label={t('end_date')}
+          selected={reviewedAprlFilter?.end_date}
+          onChange={(date) => handleEndDate(date)}
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -310,9 +309,9 @@ const ReviewedApproval = () => {
   return (
     <>
       <Box sx={invoiceWrapper}>
+        <Box mb={2}>{filters}</Box>
         <ReviewedApprovalTable
           tableData={reviewAprList?.data}
-          filters={filters}
           loading={loading}
           totalRows={totalRows}
           handlePerRowsChange={handlePerRowsChange}

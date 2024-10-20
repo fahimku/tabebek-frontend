@@ -19,7 +19,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 
 import PrintComponent from 'src/components/ui/PrintComponent';
 
-import PatientMultiApptPrint from './print-apt/PatientMultiApptPrint';
+import PatientMultiApptPrint from './print/PatientMultiApptPrint';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { fNumber } from 'src/utils/formatNumber';
 import { checkInvoiceType } from 'src/features/billing-new/invoices/invoice-table';
@@ -140,17 +140,7 @@ const PatientInvoiceTable = ({ tableData, filters, loading, totalRows, handlePag
       cell: (row) => <CustomTableCell value={row?.practitioners?.map((i) => i?.staff_information?.name || '')} />,
       selector: (row) => <CustomTableCell value={row?.practitioners?.map((i) => i?.staff_information?.name || '')} />,
     },
-    {
-      name: t('customer'),
-      sortable: false,
-      omit: false,
-      cell: (row) => (
-        <HtmlTooltip placement="left" title={`${insuranceValue(row)?.newValue || ''} `}>
-          <span>{`${insuranceValue(row)?.newValue || ''} `}</span>
-        </HtmlTooltip>
-      ),
-      selector: (row) => <CustomTableCell value={`${insuranceValue(row)?.newValue || ''} `} />,
-    },
+
     {
       name: t('bill_type'),
       sortable: false,
@@ -180,7 +170,7 @@ const PatientInvoiceTable = ({ tableData, filters, loading, totalRows, handlePag
           : fNumber(insuranceValue(row)?.totalDue) || 0,
     },
     {
-      name: t('status'),
+      name: t('statu 111s'),
       sortable: false,
       omit: false,
       cell: (row) => (

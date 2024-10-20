@@ -10,7 +10,7 @@ const staffObj = {
   sub_specialty_id: null,
   spList: [],
 };
-const cashMultiStaffObj = {
+const insMultiStaffObj = {
   staff_id: null,
   staff_type: null,
   specialty_id: null,
@@ -31,20 +31,10 @@ const ServiceOrderInsuranceSlice = createSlice({
     insStaffList: [staffObj],
     soInsLoading: false,
     insSOLogsArr: [],
-    presentComplaintArr: [],
     provisionalDiagnosisArr: [],
+    insDocsWithItems: [insMultiStaffObj],
   },
   reducers: {
-    handleInsurancePresentComplaints: (state, { payload }) => {
-      if (payload.check === 'add') {
-        state.presentComplaintArr.push({ chief_complaint: payload.value });
-      } else if (payload.check === 'remove') {
-        state.presentComplaintArr = [
-          ...state.presentComplaintArr.slice(0, payload.index),
-          ...state.presentComplaintArr.slice(payload.index + 1),
-        ];
-      }
-    },
     handleInsuranceProvisionalDiagnosis: (state, { payload }) => {
       const { check, value } = payload;
       if (check === 'add') {
@@ -52,6 +42,8 @@ const ServiceOrderInsuranceSlice = createSlice({
       } else if (check === 'remove') {
         const newArr = state.provisionalDiagnosisArr?.filter((item) => item?.icd_code !== value?.icd_code);
         state.provisionalDiagnosisArr = newArr;
+      } else if (check === 'list') {
+        state.provisionalDiagnosisArr = value;
       }
     },
     setInsSOLoading: (state, { payload }) => {
@@ -274,12 +266,242 @@ const ServiceOrderInsuranceSlice = createSlice({
       } else if (payload?.check === 'list') {
         state.insSelectedItems = payload?.newList;
         state.insSOFooterObj = payload?.fValue;
-      } else if (payload?.check === 'provisionalDiagnosis') {
-        state.insSelectedItems[payload.index].diagnosis = payload?.value;
-      } else if (payload?.check === 'provisionalDiagnosisRemoveItem') {
-        state.insSelectedItems = payload?.value;
       } else {
         console.log('something went wrong.');
+      }
+    },
+    handleInsSOItemsWithDocs: (state, { payload }) => {
+      if (payload?.check === 'STAFF_ID') {
+        state.insDocsWithItems[payload?.index].staff_id = payload?.staff_id || null;
+        state.insDocsWithItems[payload?.index].staff_type = payload?.staff_type || null;
+        state.insDocsWithItems[payload?.index].spList = payload?.list || [];
+        state.insDocsWithItems[payload?.index].specialty_id = payload?.sp || null;
+        state.insDocsWithItems[payload?.index].sub_specialty_id = payload?.subSp || null;
+      } else if (payload?.check === 'SPECIALITY_ID') {
+        state.insDocsWithItems[payload?.index].specialty_id = payload?.sp || null;
+        state.insDocsWithItems[payload?.index].sub_specialty_id = payload?.subSp || null;
+      } else if (payload?.check === 'ADD_ITEM') {
+        state.insDocsWithItems = [...state.insDocsWithItems, insMultiStaffObj];
+      } else if (payload?.check === 'DELETE_ITEM') {
+        state.insDocsWithItems = state.insDocsWithItems?.filter((_, i) => i !== payload?.index);
+      } else if (payload?.check === 'ADD_SERVICE') {
+        var arr = [...state.insDocsWithItems[payload?.index]?.srAndPkgList];
+        const sIndex = arr.findIndex(
+          (item) =>
+            item?.code === payload?.newValue?.code && item?.bill_type === payload?.bill_type && item?.type === 'Service'
+        );
+        if (sIndex > -1) arr[sIndex].quantity++;
+        else {
+          arr.push({
+            ...payload?.newValue,
+            quantity: 1,
+            actual_quantity: 1,
+            appt_qty: 0,
+            type: 'Service',
+            diagnosis: [],
+            vat_exemption: 0,
+            before_vat: 0,
+            bill_type: payload?.bill_type,
+            discount_type: payload?.item?.discount_type || '%',
+          });
+        }
+        state.insDocsWithItems[payload?.index].srAndPkgList = arr;
+      } else if (payload?.check === 'ADD_PACKAGE') {
+        var arr = [...state.insDocsWithItems[payload?.index]?.srAndPkgList];
+        const pIndex = arr.findIndex(
+          (item) =>
+            item?.code === payload?.newValue?.code && item?.bill_type === payload?.bill_type && item?.type === 'Package'
+        );
+        if (pIndex > -1) {
+          arr[pIndex].quantity++;
+        } else {
+          var serviceArr = [];
+          payload?.packageServices?.map((si) => {
+            serviceArr.push({
+              ...si,
+              actual_quantity: si?.quantity,
+              appt_qty: 0,
+              discount_type: si?.discount_type || '%',
+              max_discount: si?.discount,
+              max_discount_amount: si?.discount_amount,
+            });
+          });
+          arr.push({
+            ...payload?.newValue,
+            quantity: 1,
+            type: 'Package',
+            services: serviceArr,
+            diagnosis: [],
+            bill_type: payload?.bill_type,
+          });
+        }
+        state.insDocsWithItems[payload?.index].srAndPkgList = arr;
+      } else if (payload?.check === 'PRICE_QTY') {
+        var arr = [...state.insDocsWithItems[payload?.index]?.srAndPkgList];
+        arr[payload?.itemIndex].price = payload?.value;
+
+        state.insDocsWithItems[payload?.index].srAndPkgList = arr;
+      } else if (payload?.check === 'MAIN_QTY') {
+        var arr = [...state.insDocsWithItems[payload?.index]?.srAndPkgList];
+        arr[payload?.itemIndex].quantity = Number(payload?.value);
+
+        state.insDocsWithItems[payload?.index].srAndPkgList = arr;
+      } else if (payload?.check === 'MAIN_DISC_TYPE') {
+        var arr = [...state.insDocsWithItems[payload?.index]?.srAndPkgList];
+        arr[payload?.itemIndex].discount_type = payload?.value;
+
+        state.insDocsWithItems[payload?.index].srAndPkgList = arr;
+      } else if (payload?.check === 'MAIN_DISC') {
+        var arr = [...state.insDocsWithItems[payload?.index]?.srAndPkgList];
+        arr[payload?.itemIndex].discount = payload?.value;
+
+        state.insDocsWithItems[payload?.index].srAndPkgList = arr;
+      } else if (payload?.check === 'MAIN_DISC_AMOUNT') {
+        var arr = [...state.insDocsWithItems[payload?.index]?.srAndPkgList];
+        arr[payload?.itemIndex].discount_amount = payload?.value;
+        const discPercent =
+          Number(payload.value) / (Number(arr[payload.itemIndex]?.price) * Number(arr[payload.itemIndex]?.quantity));
+        arr[payload.itemIndex].discount = (discPercent * 100).toFixed(2);
+
+        state.insDocsWithItems[payload?.index].srAndPkgList = arr;
+      } else if (payload?.check === 'INNER_DISC_TYPE') {
+        var arr = [...state.insDocsWithItems[payload?.index]?.srAndPkgList[payload?.pkgIndex]?.services];
+        arr[payload?.itemIndex].discount_type = payload?.value;
+
+        state.insDocsWithItems[payload?.index].srAndPkgList[payload?.pkgIndex].services = arr;
+      } else if (payload?.check === 'INNER_DISC') {
+        var arr = [...state.insDocsWithItems[payload?.index]?.srAndPkgList[payload?.pkgIndex]?.services];
+        arr[payload?.itemIndex].discount = payload?.value;
+
+        state.insDocsWithItems[payload?.index].srAndPkgList[payload?.pkgIndex].services = arr;
+      } else if (payload?.check === 'INNER_DISC_AMOUNT') {
+        var arr = [...state.insDocsWithItems[payload.index].srAndPkgList[payload?.pkgIndex].services];
+        arr[payload.itemIndex].discount_amount = payload.value;
+
+        const discPercent =
+          Number(payload.value || 0) /
+          (Number(arr[payload.itemIndex]?.price || 0) * Number(arr[payload.itemIndex]?.quantity || 0));
+        arr[payload.itemIndex].discount = (discPercent * 100).toFixed(2);
+
+        state.insDocsWithItems[payload.index].srAndPkgList[payload?.pkgIndex].services = arr;
+      } else if (payload?.check === 'provisionalDiagnosis') {
+        var arr = [...state.insDocsWithItems[payload?.index]?.srAndPkgList];
+        arr[payload?.itemIndex].diagnosis = payload?.value;
+
+        state.insDocsWithItems[payload?.index].srAndPkgList = arr;
+      } else if (payload?.check === 'provisionalDiagnosisRemoveItem') {
+        var arr = [...state.insDocsWithItems];
+        const newArr = [];
+        arr?.map((i) => {
+          var innerArr = [];
+          i?.srAndPkgList?.map((j) => {
+            const obj = { ...j };
+            obj.diagnosis = obj?.diagnosis?.filter((item) => {
+              return payload?.value?.code_description !== item?.code_description;
+            });
+            innerArr.push(obj);
+          });
+          newArr.push({
+            ...i,
+            srAndPkgList: innerArr,
+          });
+        });
+        state.insDocsWithItems = newArr;
+      } else if (payload?.check === 'INS_MULTI_CALC') {
+        const arr = [...state.insDocsWithItems];
+        var c_id = payload?.c_id || '';
+        var coInsMax = payload?.coInsMax || 0;
+        var coInsPatientShare = payload?.coInsPatientShare;
+        // console.log(c_id, coInsPatientShare, coInsMax);
+
+        var combinObj = {
+          gross_amount: 0,
+          discount_amount: 0,
+          net_before_vat: 0,
+          tax: 0,
+          // ..................
+          citizen_vat_exemption: 0,
+          net_amount: 0,
+          quantity: 0,
+          receipt_amount: 0,
+          co_insurance_with_vat: 0,
+          co_insurance: 0,
+          vat_on_co_insurance: 0,
+          insurance_receivable: 0,
+          vat_on_insurance_receivable: 0,
+          net_insurance_receivable: 0,
+        };
+
+        arr?.map((secItem, index) => {
+          const {
+            newArr,
+            totalGrossAmount,
+            totalDiscountAmount,
+            totalBeforeVat,
+            totalVatAmount,
+            totalVatExmpt,
+            totalQty,
+
+            totalPatientShare,
+            totalPatientVat,
+            totalInsuranceReceivable,
+            totalInsuranceReceivableVat,
+          } = serviceOrderInsCalc(secItem?.srAndPkgList, c_id, coInsPatientShare, coInsMax);
+
+          var coInsWithVat = totalPatientShare + totalPatientVat;
+          var netAmount = coInsWithVat - totalPatientVat;
+          var netInsReceivable = totalInsuranceReceivable + totalInsuranceReceivableVat;
+
+          combinObj = {
+            gross_amount: combinObj?.gross_amount + totalGrossAmount,
+            discount_amount: combinObj?.discount_amount + totalDiscountAmount,
+            net_before_vat: combinObj?.net_before_vat + totalBeforeVat,
+            tax: combinObj?.tax + totalVatAmount,
+            // ..................
+            citizen_vat_exemption: combinObj?.citizen_vat_exemption + totalVatExmpt,
+            net_amount: combinObj?.net_amount + netAmount,
+            quantity: combinObj?.quantity + totalQty,
+            receipt_amount: combinObj?.receipt_amount + netAmount,
+            co_insurance_with_vat: combinObj?.co_insurance_with_vat + coInsWithVat,
+            co_insurance: combinObj?.co_insurance + totalPatientShare,
+            vat_on_co_insurance: combinObj?.vat_on_co_insurance + totalPatientVat,
+            insurance_receivable: combinObj?.insurance_receivable + totalInsuranceReceivable,
+            vat_on_insurance_receivable: combinObj?.vat_on_insurance_receivable + totalInsuranceReceivableVat,
+            net_insurance_receivable: combinObj?.net_insurance_receivable + netInsReceivable,
+          };
+
+          arr[index].srAndPkgList = newArr;
+        });
+
+        state.insSOFooterObj = {
+          ...combinObj,
+          coinsurance_patient_share: coInsPatientShare || 0,
+          coinsurance_maximum: coInsMax || 0,
+        };
+        state.insDocsWithItems = arr;
+      } else if (payload?.check === 'DELETE') {
+        var arr = [...state.insDocsWithItems[payload?.index]?.srAndPkgList];
+        var newArr = arr?.filter((_, index) => index !== payload?.itemIndex);
+
+        state.insDocsWithItems[payload?.index].srAndPkgList = newArr;
+      } else if (payload?.check === 'EMPTY_INDEXED_ARR') {
+        state.insDocsWithItems[payload?.index].srAndPkgList = [];
+      } else if (payload?.check === 'REPLACE_ARR') {
+        state.insDocsWithItems = payload?.value;
+        state.insSOFooterObj = payload?.fValue;
+      } else if (payload?.check === 'EMPTY') {
+        state.insSOFooterObj = {
+          quantity: 0,
+          gross_amount: 0,
+          discount_amount: 0,
+          before_vat: 0,
+          vat: 0,
+          citizen_vat_exemption: 0,
+          net_amount: 0,
+          coinsurance_patient_share: 0,
+          coinsurance_maximum: 0,
+        };
+        state.insDocsWithItems = [insMultiStaffObj];
       }
     },
     handleSOInsLogs: (state, { payload }) => {
@@ -293,7 +515,9 @@ const ServiceOrderInsuranceSlice = createSlice({
     handleInsSOReset: (state, { payload }) => {
       state.insSOObj = null;
       state.insSOFooterObj = null;
-      state.insSelectedItems = [];
+      state.insDocsWithItems = [];
+      state.provisionalDiagnosisArr = [];
+      state.insSOLogsArr = [];
     },
   },
 
@@ -336,6 +560,7 @@ const ServiceOrderInsuranceSlice = createSlice({
           return {
             ...item,
             appt_qty: 0,
+            diagnosis: [...item?.diagnosis, ...state.provisionalDiagnosisArr],
           };
         });
         state.insSelectedItems = arr;
@@ -351,9 +576,9 @@ const ServiceOrderInsuranceSlice = createSlice({
 
 export const {
   setInsSOLoading,
-  handleInsurancePresentComplaints,
   handleSOStaffList,
   handleInsSOSelectedItems,
+  handleInsSOItemsWithDocs,
   handleInsSOReset,
   handleSOInsLogs,
   handleInsuranceProvisionalDiagnosis,

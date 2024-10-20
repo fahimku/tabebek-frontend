@@ -3,6 +3,7 @@ import { PATH_DASHBOARD } from '../../routes/paths';
 // components
 import SvgIconStyle from '../../components/SvgIconStyle';
 import { t } from 'i18next';
+import Label from 'src/components/Label';
 
 // ----------------------------------------------------------------------
 
@@ -25,6 +26,7 @@ const ICONS = {
   bUnit: getIcon('ic_business_unit'),
   report: getIcon('ic_report'),
   form: getIcon('ic_form'),
+  chat: getIcon('ic_chat'),
 };
 
 export const getSidebarConfig = (roleHasPermissionList) => {
@@ -64,19 +66,86 @@ export const getSidebarConfig = (roleHasPermissionList) => {
         { title: t('billings'), path: 'billing', icon: ICONS.bill, role: billings?.view },
         { title: t('approval'), path: 'approvals', icon: ICONS.account, role: approvals?.view },
         { title: t('clinical'), path: 'clinical', icon: ICONS.clinic, role: clinical_module?.view },
-        { title: t('payers'), path: 'insurance-dashboard', icon: ICONS.tax, role: insurance?.view },
-        { title: t('gen_settings'), path: 'tabebek-settings', icon: ICONS.gSetting, role: organization?.view },
-        { title: t('lab'), path: 'laboratory', icon: ICONS.gSetting, role: insurance?.view },
-        { title: t('accounts'), path: 'accounts', icon: ICONS.account, role: inventory?.view },
-        { title: t('Assets'), path: 'assets', icon: ICONS.customer, role: inventory?.view },
+        { title: t('Insurance'), path: 'insurance-dashboard', icon: ICONS.tax, role: insurance?.view },
+        // { title: t('gen_settings'), path: 'tabebek-settings', icon: ICONS.gSetting, role: organization?.view },
+        {
+          title: t('lab'),
+          path: 'laboratory',
+          icon: ICONS.gSetting,
+          role: insurance?.view,
+          info: (
+            <Label variant="outlined" color="error" sx={lableStyle}>
+              coming soon
+            </Label>
+          ),
+        },
+        {
+          title: t('accounts'),
+          path: 'accounts',
+          icon: ICONS.account,
+          role: inventory?.view,
+          info: (
+            <Label variant="outlined" color="error" sx={lableStyle}>
+              coming soon
+            </Label>
+          ),
+        },
+        {
+          title: t('Assets'),
+          path: 'assets',
+          icon: ICONS.customer,
+          role: inventory?.view,
+          info: (
+            <Label variant="outlined" color="error" sx={lableStyle}>
+              coming soon
+            </Label>
+          ),
+        },
         { title: t('inventory'), path: 'services', icon: ICONS.inventory, role: inventory?.view },
-        { title: t('sales'), path: 'sales', icon: ICONS.sale, role: inventory?.view },
-        { title: t('Buying'), path: 'buying', icon: ICONS.customer, role: inventory?.view },
+        {
+          title: t('sales'),
+          path: 'sales',
+          icon: ICONS.sale,
+          role: inventory?.view,
+          info: (
+            <Label variant="outlined" color="error" sx={lableStyle}>
+              coming soon
+            </Label>
+          ),
+        },
+        {
+          title: t('Buying'),
+          path: 'buying',
+          icon: ICONS.customer,
+          role: inventory?.view,
+          info: (
+            <Label variant="outlined" color="error" sx={lableStyle}>
+              coming soon
+            </Label>
+          ),
+        },
         { title: t('settings'), path: 'settings', icon: ICONS.bUnit, role: organization?.view },
         { title: t('reports'), path: 'reports', icon: ICONS.report, role: reports?.view },
         { title: t('forms'), path: 'forms', icon: ICONS.form, role: forms_module?.view },
+        {
+          title: t('Chat'),
+          path: 'chat',
+          icon: ICONS.chat,
+          role: forms_module?.view,
+          info: (
+            <Label variant="outlined" color="error" sx={lableStyle}>
+              coming soon
+            </Label>
+          ),
+        },
       ],
     },
   ];
   return list;
+};
+
+export const lableStyle = {
+  fontSize: '.55rem',
+  height: '20px',
+  padding: '0px 5px',
 };

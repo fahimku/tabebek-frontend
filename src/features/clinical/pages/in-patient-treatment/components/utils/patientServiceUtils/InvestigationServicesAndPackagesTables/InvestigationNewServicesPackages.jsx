@@ -216,7 +216,7 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
     // if (!row?.credit_note_qty || !row?.delivery_note_quantity) {
     //   return 0;
     // }
-    return Number(row?.delivery_note_quantity) - Number(row?.credit_note_qty) || 0;
+    return Number(row?.delivery_note_quantity) - Number(row?.credit_note_qty || 0) || 0;
   };
 
   const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
@@ -292,7 +292,7 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
       selector: (row) => (row?.isService ? handleNetAmount(row) : row?.net_amount),
     },
     {
-      name: 'Approval Status',
+      name: 'Status',
       // omit: billType === 'Insurance' ? false : true,
       sortable: false,
       width: '130px',

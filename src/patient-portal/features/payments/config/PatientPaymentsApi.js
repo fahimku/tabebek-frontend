@@ -2,9 +2,9 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import patientApiInstance from 'src/config/PatientAxiosInstance';
 import patientAsyncInstance from 'src/config/PatientAsyncAxiosInstance';
 
-export const GetInvoices = createAsyncThunk('PatientInvoice/GetInvoices', async (body) => {
+export const GetReceipts = createAsyncThunk('PatientPayment/GetReceipts', async (body) => {
   let result = await patientApiInstance
-    .post(`invoices`, body)
+    .post(`receipts`, body)
     .then(function (response) {
       return response;
     })
@@ -14,9 +14,9 @@ export const GetInvoices = createAsyncThunk('PatientInvoice/GetInvoices', async 
 
   return result;
 });
-export const ExportInvoice = createAsyncThunk('PatientInvoice/ExportInvoice', async (body) => {
+export const ExportReceipt = createAsyncThunk('PatientPayment/ExportReceipt', async (body) => {
   let result = await patientAsyncInstance
-    .post(`export-invoice`, body)
+    .post(`export-receipt`, body)
     .then(function (response) {
       return response;
     })
@@ -26,7 +26,7 @@ export const ExportInvoice = createAsyncThunk('PatientInvoice/ExportInvoice', as
 
   return result;
 });
-export const PrintMultiInvoice = createAsyncThunk('PatientInvoice/PrintMultiInvoice', async (body) => {
+export const PrintMultiInvoice = createAsyncThunk('PatientPayment/PrintMultiInvoice', async (body) => {
   let result = await patientAsyncInstance
     .post(`print-multi-invoice`, body)
     .then(function (response) {
@@ -38,9 +38,9 @@ export const PrintMultiInvoice = createAsyncThunk('PatientInvoice/PrintMultiInvo
 
   return result;
 });
-export const PrintInvoice = createAsyncThunk('PatientInvoice/PrintInvoice', async (id) => {
+export const ViewReceipt = createAsyncThunk('PatientPayment/ViewReceipt', async (id) => {
   let result = await patientAsyncInstance
-    .get(`print-invoice/${id}`)
+    .get(`view-receipt/${id}`)
     .then((response) => {
       return response;
     })
@@ -50,9 +50,10 @@ export const PrintInvoice = createAsyncThunk('PatientInvoice/PrintInvoice', asyn
 
   return result;
 });
-export const ViewInvoice = createAsyncThunk('PatientInvoice/ViewInvoice', async (id) => {
+
+export const ViewSoReceipt = createAsyncThunk('PatientPayment/ViewSoReceipt', async (id) => {
   let result = await patientAsyncInstance
-    .get(`view-invoice/${id}`)
+    .get(`view-so-receipt/${id}`)
     .then((response) => {
       return response;
     })
@@ -62,9 +63,9 @@ export const ViewInvoice = createAsyncThunk('PatientInvoice/ViewInvoice', async 
 
   return result;
 });
-export const InvoiceConnection = createAsyncThunk('PatientInvoice/InvoiceConnection', async (id) => {
+export const ViewPayReceipt = createAsyncThunk('PatientPayment/ViewPayReceipt', async (id) => {
   let result = await patientAsyncInstance
-    .get(`invoice-connection/${id}`)
+    .get(`view-pay-receipt/${id}`)
     .then((response) => {
       return response;
     })

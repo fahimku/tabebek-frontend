@@ -44,8 +44,13 @@ const PatientSlice = createSlice({
     occupationList: [],
     allMedicalHistoryList: [],
     globalSpesList: [],
+    patientFileRequestList: [],
+    fRequestObj: null,
   },
   reducers: {
+    handleFileRequestData: (state, { payload }) => {
+      state.fRequestObj = payload;
+    },
     handlePatientActivityLogs: (state, { payload }) => {
       const arr = [...state.activityLogs];
       if (payload?.check === 'addUpdate') {
@@ -329,6 +334,11 @@ const PatientSlice = createSlice({
         });
       }
     },
+    ['patient/GetPatientFileRequest/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.patientFileRequestList = data;
+      }
+    },
   },
 });
 
@@ -337,6 +347,7 @@ export const {
   handleSelectedClass,
   handlePatientInsuranceObj,
   handleResetInsCredit,
+  handleFileRequestData,
   handlePatientActivityLogs,
   handlePatientComment,
   handleSinglePatientView,

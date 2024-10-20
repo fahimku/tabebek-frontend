@@ -19,19 +19,13 @@ export const InporcessModalTable = ({ tableData }) => {
       name: 'Code',
       sortable: false,
       omit: false,
-      selector: (row) => row?.code || '',
-    },
-    {
-      name: 'Other Code',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.other_code || '',
+      selector: (row) => `SER - ${row?.code}` || '',
     },
     {
       name: 'Nphies Code',
       sortable: false,
       omit: false,
-      selector: (row) => row?.nphies_code || '',
+      selector: (row) => row?.other_code || '',
     },
     {
       name: 'Description',
@@ -69,6 +63,13 @@ export const InporcessModalTable = ({ tableData }) => {
       sortable: false,
       omit: false,
       selector: (row) => row?.net_amount || 0,
+    },
+    {
+      name: 'Diagnosis',
+      sortable: false,
+      omit: false,
+      cell: (row) => <CustomTableCell value={row?.diagnosis?.map((i) => i?.icd_description || '').toString() || ''} />,
+      selector: (row) => row?.diagnosis?.map((i) => i?.icd_description || '').toString() || '',
     },
   ];
 
