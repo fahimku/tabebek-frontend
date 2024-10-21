@@ -10,6 +10,7 @@ const CommunicationsEmailSettingSlice = createSlice({
     patientConfirmationTemplatesList: [],
     patientIsConfirmType: '',
     patientSingleFormData: null,
+    singleWelcomeFormData: null,
   },
   reducers: {
     handleApptFormType: (state, { payload }) => {
@@ -31,6 +32,9 @@ const CommunicationsEmailSettingSlice = createSlice({
     handlePatientConfirmationSettingList: (state, { payload }) => {
       const arr = state.patientConfirmationTemplatesList.filter((item) => item?.id !== payload);
       state.patientConfirmationTemplatesList = arr;
+    },
+    handleWelcomeFormEdit: (state, { payload }) => {
+      state.singleWelcomeFormData = payload;
     },
   },
   extraReducers: {
@@ -72,7 +76,11 @@ const CommunicationsEmailSettingSlice = createSlice({
   },
 });
 
-export const { handleApptFormType, handleApptConfirmFormEdit, handleApptConfirmationSettingList } =
-  CommunicationsEmailSettingSlice.actions;
+export const {
+  handleApptFormType,
+  handleWelcomeFormEdit,
+  handleApptConfirmFormEdit,
+  handleApptConfirmationSettingList,
+} = CommunicationsEmailSettingSlice.actions;
 
 export default CommunicationsEmailSettingSlice.reducer;

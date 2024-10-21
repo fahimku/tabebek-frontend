@@ -8,6 +8,7 @@ import SubModuleResMenu from 'src/components/ui/SubModuleLayout/SubModuleResMenu
 import SplashScreenMain from './splash-screen';
 import OnBoardingMain from './on-boarding';
 import AskTabebekMain from './ask-tabebek';
+import AdvertisementMain from './advertisement';
 
 const TabebekApplicationNotificationMain = () => {
   const MQ900 = useMediaQuery('(max-width:900px)');
@@ -32,6 +33,13 @@ const TabebekApplicationNotificationMain = () => {
     {
       label: 'Ask Tabebek',
       content: <AskTabebekMain />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+    {
+      label: 'Advertisement',
+      content: <AdvertisementMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },

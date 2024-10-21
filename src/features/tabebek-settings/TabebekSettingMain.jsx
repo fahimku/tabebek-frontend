@@ -80,16 +80,8 @@ const mainJsonArr = [
     title: t('Tabebek Application'),
     menuList: [
       {
-        name: 'Splash Screen',
+        name: 'Gen. Settings',
         to: '/tabebek-settings/tabebek-application-settings',
-      },
-      {
-        name: 'On Boarding',
-        to: '#',
-      },
-      {
-        name: 'Ask Tabebek',
-        to: '#',
       },
     ],
   },
