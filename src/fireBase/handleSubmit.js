@@ -1,9 +1,9 @@
 import { addDoc, collection } from '@firebase/firestore';
-import { firestore } from './FireBaseConfig';
+import { firebaseApp } from './FireBaseConfig';
 
 const handleSubmit = (testdata) => {
-  const ref = collection(firestore, 'test_data'); // Firebase creates this automatically
-  console.log(ref)
+  const ref = collection(firebaseApp, 'test_data'); // Firebase creates this automatically
+  console.log(ref);
   let data = {
     testData: testdata,
   };

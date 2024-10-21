@@ -37,7 +37,7 @@ const AddUpdateAppt = () => {
   const dispatch = useDispatch();
   const newApptFetch = useRef(false);
   const { singlePatientView } = useSelector((state) => state.PatientSlice);
-  const { apptModalDetails, singleApptData, apptModal, calSlotObj, aptViewFrom } = useSelector(
+  const { apptModalDetails, singleApptData, apptModal, calSlotObj, aptViewFrom, isApptNotify } = useSelector(
     (state) => state.AddUpdateApptSlice
   );
   const { apptFilterObj, calendarStaffList, SpListForPopUp, viewType, apptBlockTimeList, staffRosterObj } = useSelector(
@@ -90,7 +90,6 @@ const AddUpdateAppt = () => {
   });
 
   const [select, setSelect] = useState(0);
-  console.log(singlePatientView);
 
   const updateApptApi = () => {
     dispatch(ViewSingleAppt(calSlotObj?.id))
@@ -311,7 +310,7 @@ const AddUpdateAppt = () => {
         sList: SpListForPopUp,
       })
     );
-    if (calSlotObj?.id) {
+    if (calSlotObj?.id || isApptNotify) {
       updateApptApi();
     } else {
       addAppApi();

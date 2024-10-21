@@ -168,9 +168,7 @@ const PatientAppointmentTable = ({
   const ExpandedComponent = ({ data }) => <PatientApptInfo selectedItem={data} />;
 
   const contextActions = React.useMemo(() => {
-    const isStatus = selectedRows?.find(
-      (i) => i?.appt_status_information?.is_cancelled || i?.appt_status_information?.no_edit
-    );
+    const isStatus = selectedRows?.find((i) => i?.appt_status_information?.no_edit);
     const handleStatus = (newValue) => {
       setStatus(newValue);
 

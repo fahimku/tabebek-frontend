@@ -1,3 +1,4 @@
+
 // const development = 'http://localhost/backend-before-start-service-order';
 // const eradah = 'https://app.tabebek.com';
 const localWorking = 'http://localhost/tabebek-workingdirectory';
@@ -11,6 +12,7 @@ const bhcfmspanel = 'https://bhcfmspanel.tabebek.com';
 const bellapanel = 'https://bellapanel.tabebek.com';
 const earthypanel = 'https://earthypanel.tabebek.com';
 const sowtpanel = 'https://sowtpanel.tabebek.com';
+
 
 const workingdirectory = portal;
 
@@ -30,6 +32,8 @@ const getSideImage = () => {
     development = sowtpanel;
   } else if (location === 'https://earthy.tabebek.com') {
     development = earthypanel;
+  } else if (location === 'https://demo.tabebek.com') {
+    development = portal;
   } else {
     development = workingdirectory;
   }

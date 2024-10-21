@@ -84,11 +84,15 @@ const InsuranceCompanyDetails = () => {
   }, []);
 
   const handleSubmitCompanyDetails = (data) => {
+    console.log(data);
     const body = {
       id: id || viewSingleInsuranceCompany?.id,
       insuranceObj: {
-        customer_id: data?.customer_id?.id || '',
-        tpa_id: data?.customer_id?.customer_type === 'TPA' ? data?.tpa_id?.ins_customer_id : '',
+        customer_id:
+          data?.customer_id?.customer_type === 'TPA'
+            ? data?.tpa_id?.insurance_information?.id
+            : data?.customer_id?.id || '',
+        tpa_id: data?.customer_id?.customer_type === 'TPA' ? data?.customer_id?.id : '' || '',
         // company_type:
         //   data?.customer_id?.customer_type === 'TPA' ? data?.tpa_id?.customer_type : data?.customer_id?.customer_type,
         company_type: data?.customer_id?.customer_type || '',

@@ -81,14 +81,14 @@ const SelectedActivePackagesTable = () => {
       name: 'Code',
       sortable: false,
       omit: false,
-      grow: 0,
+      // grow: 0,
       selector: (row) => row?.code || row?.package_information?.code || '-',
     },
     {
       name: 'Other Code',
       sortable: false,
       omit: false,
-      grow: 3,
+      // grow: 3,
       cell: (row, index) => (
         <Box sx={tableInputStyle}>
           <MuiTextField
@@ -106,7 +106,7 @@ const SelectedActivePackagesTable = () => {
       name: 'Desc.',
       sortable: false,
       omit: false,
-      grow: 3,
+      // grow: 3,
       cell: (row, index) => (
         <Box sx={tableInputStyle}>
           <MuiTextField
@@ -229,7 +229,7 @@ const SelectedActivePackagesTable = () => {
     } else {
       setValue('discountField', newValue);
     }
-  };
+  };  
 
   return (
     <>
