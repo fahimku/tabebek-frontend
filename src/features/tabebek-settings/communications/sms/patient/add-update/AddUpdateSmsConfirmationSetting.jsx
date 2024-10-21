@@ -7,16 +7,20 @@ import { useDispatch, useSelector } from 'react-redux';
 import MuiSelect from 'src/components/form/MuiSelect';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiTextField from 'src/components/form/MuiTextField';
+import { QuillEditor } from 'src/components/form/editor';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { HeadTitle, TitleWrapper, backIconStyle, insuranceStyle } from 'src/services/shared/sharedStyle';
-import { CreateApptConfirmationTemplate, UpdateApptConfirmationTemplate } from '../../config/CommunicationsSmsSettingApi';
+import {
+  CreateApptConfirmationTemplate,
+  UpdateApptConfirmationTemplate,
+} from '../../config/CommunicationsSmsSettingApi';
 import i18n from 'src/i18n/i18n';
 import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
 import { handleApptConfirmFormEdit, handleApptFormType } from '../../config/CommunicationsSmsSettingSlice';
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
 
-const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
+const AddUpdateSmsConfirmationSetting = ({ fetchList }) => {
   const dispatch = useDispatch();
   const dataFetchRef = useRef(false);
   const { control, watch, setValue } = useForm({
@@ -38,14 +42,13 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { singleFormData } = useSelector((state) => state.ApptSettingSlice);
+  const { singleFormData } = useSelector((state) => state.CommunicationsSmsSettingSlice);
 
   const [branchList, setBranchList] = useState([]);
   const [selectedBranches, setSelectedBranches] = useState([]);
-  const [quillEmailSubject, setQuillEmailSubject] = useState('');
   const [quillEmailContent, setQuillEmailContent] = useState('');
-  const [subjectString, setSubjectString] = useState('');
   const [contentString, setContentString] = useState('');
+  //   console.log(list);
 
   useEffect(() => {
     if (singleFormData?.id) {
@@ -59,7 +62,6 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
         },
       ]);
       setValue('appointment_status', singleFormData?.status);
-      setQuillEmailSubject(singleFormData?.subject);
       setQuillEmailContent(singleFormData?.message);
     }
   }, []);
@@ -78,16 +80,14 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
     }
   }, []);
 
-  const handleSubChange = (newValue, type) => {
-    setSubjectString(` <span>{{ $${newValue} }}</span> `);
-  };
-
   const handleContentChange = (newValue, type) => {
-    setContentString(` <span>{{ $${newValue} }}</span> `);
-  };
-
-  const handleEmailSubject = (html) => {
-    setQuillEmailSubject(html);
+    if (type === 'Patient') {
+      setContentString(` <span>{{ $Pa-${newValue} }}</span> `);
+    } else if (type === 'Practitioner') {
+      setContentString(` <span>{{ $Pr-${newValue} }}</span> `);
+    } else {
+      setContentString(` <span>{{ $${newValue} }}</span> `);
+    }
   };
 
   const handleEmailContent = (html) => {
@@ -95,6 +95,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
   };
 
   const handleConfirmationTemplate = () => {
+    console.log(quillEmailContent);
     var arr2 = [];
     selectedBranches?.map((item) => {
       arr2.push(item?.id);
@@ -104,10 +105,10 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
       obj: {
         name: watch('temp_name'),
         status: watch('appointment_status'),
-        subject: quillEmailSubject,
+        subject: '',
         message: quillEmailContent,
-        type: 'Email',
-        template_type: 'Appointment',
+        type: 'SMS',
+        template_type: 'Patient',
         business_unit_id: arr2?.toString(),
       },
     };
@@ -134,7 +135,6 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
 
   const handleReset = () => {
     dispatch(handleApptFormType(''));
-    setQuillEmailSubject('');
     setQuillEmailContent('');
     setSelectedBranches([]);
     setValue('appointment_status', '');
@@ -152,7 +152,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
                   <Typography component="span" sx={backIconStyle} onClick={() => handleReset()}>
                     {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
                   </Typography>
-                  {singleFormData?.id ? 'Update Email Template' : 'New Email Template'}
+                  {singleFormData?.id ? 'Update SMS Template' : 'New SMS Template'}
                 </HeadTitle>
               </TitleWrapper>
             </Grid>
@@ -181,11 +181,11 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
                 renderTags={(tagValue, getTagProps) =>
                   tagValue
                     ?.slice(0, 2)
-                    ?.map((option, index) => <Chip {...getTagProps({ index })} label={option?.name || ''} />)
+                    ?.map((option, index) => <Chip {...getTagProps({ index })} label={option.name} />)
                 }
                 renderOption={(props, option, { selected }) => (
                   <li {...props}>
-                    <FormControlLabel label={option?.name || ''} control={<Checkbox size="sm" checked={selected} />} />
+                    <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
                   </li>
                 )}
                 renderInput={(params) => <TextField focused {...params} label={t('Branch')} placeholder="Choose.." />}
@@ -195,11 +195,13 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
               <MuiSelect
                 name="appointment_status"
                 label="Appointment Status"
+                isRequired={true}
                 control={control}
                 rules={{
-                  required: false,
+                  required: true,
                 }}
               >
+                <MenuItem value="Choose">Choose</MenuItem>
                 {reminderPeriodList.map((item) => (
                   <MenuItem key={item} value={item}>
                     {item}
@@ -226,67 +228,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
                   color: (t) => t.palette.primary.main,
                 }}
               >
-                Email Subject
-              </Typography>
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiSelect label="" value="" changeHandler={(newValue) => handleSubChange(newValue, 'Appointment')}>
-                <MenuItem value="">Appointment</MenuItem>
-                {apptSbjList?.map((item) => (
-                  <MenuItem key={item} value={item}>
-                    {item}
-                  </MenuItem>
-                ))}
-              </MuiSelect>
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiSelect label="" value="" changeHandler={(newValue) => handleSubChange(newValue, 'Patient')}>
-                <MenuItem value="">Patient</MenuItem>
-                {patientSbjList?.map((item) => (
-                  <MenuItem key={item} value={item}>
-                    {item}
-                  </MenuItem>
-                ))}
-              </MuiSelect>
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiSelect label="" value="" changeHandler={(newValue) => handleSubChange(newValue, 'Practitioner')}>
-                <MenuItem value="">Practitioner</MenuItem>
-                {practitionerSbjList.map((item) => (
-                  <MenuItem key={item} value={item}>
-                    {item}
-                  </MenuItem>
-                ))}
-              </MuiSelect>
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiSelect label="" value="" changeHandler={(newValue) => handleSubChange(newValue, 'Business')}>
-                <MenuItem value="">Business</MenuItem>
-                {businessSbjList.map((item) => (
-                  <MenuItem key={item} value={item}>
-                    {item}
-                  </MenuItem>
-                ))}
-              </MuiSelect>
-            </Grid>
-
-            <Grid item xs={12}>
-              <TextSelectionQuillEditor
-                value={quillEmailSubject}
-                onChange={handleEmailSubject}
-                customString={subjectString}
-              />
-            </Grid>
-
-            <Grid item xs={12}>
-              <Typography
-                variant="h6"
-                component="div"
-                sx={{
-                  color: (t) => t.palette.primary.main,
-                }}
-              >
-                Email Content
+                SMS Content
               </Typography>
             </Grid>
             <Grid item xs={12} md={3}>
@@ -367,7 +309,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
   );
 };
 
-export default AddUpdateEmailConfirmationSetting;
+export default AddUpdateSmsConfirmationSetting;
 export const appointmentStatusList = [
   'Scheduled',
   'Confirmed',
@@ -421,9 +363,9 @@ const apptContentList = [
   'StartTime24h',
   'EndTime',
   'EndTime24h',
-  // 'Type',
-  // 'CancellationLink',
-  // 'TelehealthLink',
+  'Type',
+  'CancellationLink',
+  'TelehealthLink',
 ];
 // const apptContentList = [
 //   'Date',
@@ -446,24 +388,24 @@ const patientContentList = [
   'FirstName',
   'MiddleName',
   'FamilyName',
-  // 'MobileNumber',
-  // 'Email',
-  // 'Address',
-  // 'Country',
-  // 'DateOfBirth',
-  // 'CurrentAge',
-  // 'Sex',
-  // 'EmergencyContact',
-  // 'ReferredBy',
-  // 'FirstAppointmentDate',
-  // 'FirstAppointmentTime',
-  // 'FirstAppointmentTime24h',
-  // 'MostRecentAppointmentDate',
-  // 'MostRecentAppointmentTime',
-  // 'MostRecentAppointmentTime24h',
-  // 'NextAppointmentDate',
-  // 'NextAppointmentTime',
-  // 'NextAppointmentTime24h',
+  'MobileNumber',
+  'Email',
+  'Address',
+  'Country',
+  'DateOfBirth',
+  'CurrentAge',
+  'Sex',
+  'EmergencyContact',
+  'ReferredBy',
+  'FirstAppointmentDate',
+  'FirstAppointmentTime',
+  'FirstAppointmentTime24h',
+  'MostRecentAppointmentDate',
+  'MostRecentAppointmentTime',
+  'MostRecentAppointmentTime24h',
+  'NextAppointmentDate',
+  'NextAppointmentTime',
+  'NextAppointmentTime24h',
 ];
 // const patientContentList = [
 //   'FullName',
@@ -516,13 +458,7 @@ const patientContentList = [
 //   'NextAppointmentTime24hWithZone',
 // ];
 
-const practitionerContentList = [
-  'FullName',
-  'Designation',
-  // 'Title'
-  // , 'FirstName', 'LastName',
-  // , 'Email', 'MobileNumber'
-];
+const practitionerContentList = ['FullName', 'Title', 'FirstName', 'LastName', 'Designation', 'Email', 'MobileNumber'];
 
 // const practitionerContentList = [
 //   'FullName',
@@ -542,17 +478,17 @@ const practitionerContentList = [
 const businessContentList = [
   'Name',
   'FullAddress',
-  // 'Address1',
-  // 'Address2',
-  // 'City',
-  // 'State',
-  // 'PostCode',
-  // 'Country',
-  // 'RegistrationName',
-  // 'RegistrationValue',
-  // 'WebsiteAddress',
-  // 'ContactInformation',
-  // 'AdditionalInformation',
+  'Address1',
+  'Address2',
+  'City',
+  'State',
+  'PostCode',
+  'Country',
+  'RegistrationName',
+  'RegistrationValue',
+  'WebsiteAddress',
+  'ContactInformation',
+  'AdditionalInformation',
 ];
 
 // const businessContentList = [
@@ -570,34 +506,3 @@ const businessContentList = [
 //   'ContactInformation',
 //   'AdditionalInformation',
 // ];
-
-{
-  /* <Typography
-            variant="h6"
-            component="div"
-            sx={{
-              color: (t) => t.palette.primary.main,
-            }}
-          >
-            Send reminder 1 day(s) before appointment
-          </Typography> */
-}
-// const listStyle = {
-//   '.MuiAutocomplete-endAdornment': {
-//     display: 'none',
-//   },
-
-//   '& .MuiAutocomplete-tag': {
-//     height: '100%',
-//     fontSize: '12px !important',
-//     '& .MuiChip-deleteIcon': {
-//       fontSize: '15px !important',
-//     },
-//     '.MuiChip-deleteIcon': {
-//       display: 'none',
-//     },
-//     '.MuiAutocomplete-noOptions': {
-//       display: 'none',
-//     },
-//   },
-// };

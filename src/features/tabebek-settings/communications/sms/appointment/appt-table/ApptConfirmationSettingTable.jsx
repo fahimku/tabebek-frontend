@@ -24,18 +24,6 @@ const ApptConfirmationSettingTable = ({
       selector: (row) => row?.name || '-',
     },
     {
-      name: 'Type',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.type || '-',
-    },
-    // {
-    //   name: 'Associated Appointment Types',
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => '-',
-    // },
-    {
       name: 'Action',
       cell: (row) => <ApptConfirmationTableAction size="small" row={row} fetchList={fetchList} />,
       allowOverflow: true,

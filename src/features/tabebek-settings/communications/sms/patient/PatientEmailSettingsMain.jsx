@@ -15,6 +15,7 @@ import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { debounceFunc } from 'src/constants/helper';
 import { handleApptFormType } from '../config/CommunicationsSmsSettingSlice';
+import AddUpdateSmsConfirmationSetting from './add-update/AddUpdateSmsConfirmationSetting';
 
 const AppointmentEmailSettingsMain = () => {
   const dispatch = useDispatch();
@@ -23,38 +24,33 @@ const AppointmentEmailSettingsMain = () => {
   const { control, watch, setValue } = useForm({
     defaultValues: {
       search: '',
-      type: '',
+      type: 'SMS',
       template_type: '',
     },
   });
   const { ApptConfirmationTemplatesList, isConfirmType } = useSelector((state) => state.CommunicationsSmsSettingSlice);
 
-  // const [confirmationList, setConfirmationList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
   const [isShow, setIsShow] = useState(true);
-  // console.log(ApptConfirmationTemplatesList);
 
   const body = {
     start_point: 0,
     limit: 10,
     search: watch('search'),
-    type: watch('type'),
     template_type: watch('template_type'),
   };
 
   const fetchList = () => {
     setLoading(true);
     body.search = watch('search');
-    body.type = watch('type');
     body.template_type = watch('template_type');
 
     dispatch(GetApptConfirmationTemplates(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          // setConfirmationList(data?.data);
           setLoading(false);
           setTotalRows(data?.total_rows);
         }
@@ -75,11 +71,6 @@ const AppointmentEmailSettingsMain = () => {
     }, 1000),
     []
   );
-
-  const handleType = (newValue) => {
-    body.type = newValue;
-    fetchList();
-  };
 
   const handleTempType = (newValue) => {
     body.temp_type = newValue;
@@ -152,14 +143,10 @@ const AppointmentEmailSettingsMain = () => {
     </Grid>
   );
 
-  // : isConfirmType === 'SMS' ? (
-  //   <AddUpdateEmailConfirmationSetting fetchList={fetchList} />
-  // )
-
   return (
     <>
-      {isConfirmType === 'Email' ? (
-        <AddUpdateEmailConfirmationSetting fetchList={fetchList} />
+      {isConfirmType === 'SMS' ? (
+        <AddUpdateSmsConfirmationSetting fetchList={fetchList} />
       ) : (
         <>
           <TitleWrapper>

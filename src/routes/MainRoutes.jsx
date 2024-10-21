@@ -165,7 +165,6 @@ import AccountLevels from 'src/features/accounts/pages/chart-of-account/accounts
 import AccountsCategory from 'src/features/accounts/pages/chart-of-account/account-category/AccountsCategory';
 import AccountCostCenter from 'src/features/accounts/pages/cost-center/AccountCostCenter';
 import AccountSettings from 'src/features/accounts/pages/chart-of-account/account-setting/AccountSettings';
-import AppointmentSettingsMain from 'src/features/tabebek-settings/appointment-settings/AppointmentSettingsMain';
 import DimentionsIndex from 'src/features/accounts/pages/dimentions';
 import AddConsentMain from 'src/features/forms/pages/consent-forms-templates/components/add-update-consent-forms';
 import JournalEntryMain from 'src/features/accounts/pages/journal-entry/';
@@ -362,7 +361,6 @@ import PatientPortalOutlet from 'src/outlet/PatientPortalOutlet';
 import PatientGeneralApp from 'src/patient-portal/features/general-app';
 
 import PatientAppointmentsMain from 'src/patient-portal/features/appointments/PatientAppointmentsMain';
-import PortalNotificationSettings from 'src/features/tabebek-settings/notification-settings';
 import InvoiceMain from 'src/patient-portal/features/invoices';
 import ViewCashInvoice from 'src/patient-portal/features/invoices/pt-cash-invoice-view';
 import PaymentMain from 'src/patient-portal/features/payments';
@@ -370,7 +368,7 @@ import PtViewSimplePayment from 'src/patient-portal/features/payments/pt-simple-
 import Chat from 'src/pages/chat';
 import ChatOutlet from 'src/outlet/ChatOutlet';
 import PatientServiceOrderMain from 'src/patient-portal/features/service-order';
-import PatientSettingsMain from 'src/features/tabebek-settings/patient-settings';
+
 import TabebekApplicationNotificationMain from 'src/features/tabebek-settings/tabebek-application-settings';
 import GeneralSettingsMain from 'src/features/tabebek-settings/gernal-settings';
 import EmailSettingsMain from 'src/features/tabebek-settings/communications/emails';
@@ -1076,14 +1074,11 @@ const MainRoutes = () => {
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.appointment} />}>
           <Route path="tabebek-settings" element={<TabebekSettings />} />
           <Route path="tabebek-settings" element={<TabebekSettingsOutlet />}>
-            <Route path="/tabebek-settings/appointments" element={<AppointmentSettingsMain />} />
             <Route path="tabebek-application-settings" element={<TabebekApplicationNotificationMain />} />
             <Route path="email-settings" element={<EmailSettingsMain />} />
             <Route path="sms-settings" element={<SMSSettingsMain />} />
             <Route path="general-settings" element={<GeneralSettingsMain />} />
             <Route path="appointments-settings" element={<AppointmentGenSettingsMain />} />
-            <Route path="patient-settings" element={<PatientSettingsMain />} />
-            <Route path="notifications/portal" element={<PortalNotificationSettings />} />
           </Route>
 
           {/* laboratory module routes starts over here */}
