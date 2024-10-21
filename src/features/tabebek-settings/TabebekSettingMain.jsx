@@ -50,10 +50,6 @@ const mainJsonArr = [
         name: 'SMS Settings',
         to: '/tabebek-settings/sms-settings',
       },
-      {
-        name: 'Appointment Settings',
-        to: '/tabebek-settings/appointments#confirmation',
-      },
     ],
   },
   {
@@ -75,17 +71,6 @@ const mainJsonArr = [
       {
         name: 'Gen. Settings',
         to: '/tabebek-settings/appointments-settings',
-      },
-    ],
-  },
-  {
-    id: 4,
-    image: '/assets/images/covers/cover_28.jpg',
-    title: t('Patient Settings'),
-    menuList: [
-      {
-        name: 'Notifications',
-        to: '/tabebek-settings/patient-settings',
       },
     ],
   },

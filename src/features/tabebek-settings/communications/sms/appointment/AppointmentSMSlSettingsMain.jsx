@@ -27,9 +27,7 @@ const AppointmentSMSlSettingsMain = () => {
       template_type: '',
     },
   });
-  const { ApptConfirmationTemplatesList, isConfirmType } = useSelector(
-    (state) => state.CommunicationsSmsSettingSlice
-  );
+  const { ApptConfirmationTemplatesList, isConfirmType } = useSelector((state) => state.CommunicationsSmsSettingSlice);
 
   // const [confirmationList, setConfirmationList] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -42,14 +40,13 @@ const AppointmentSMSlSettingsMain = () => {
     start_point: 0,
     limit: 10,
     search: watch('search'),
-    type: watch('type'),
+    type: 'SMS',
     template_type: watch('template_type'),
   };
 
   const fetchList = () => {
     setLoading(true);
     body.search = watch('search');
-    body.type = watch('type');
     body.template_type = watch('template_type');
 
     dispatch(GetApptConfirmationTemplates(body))
@@ -77,11 +74,6 @@ const AppointmentSMSlSettingsMain = () => {
     }, 1000),
     []
   );
-
-  const handleType = (newValue) => {
-    body.type = newValue;
-    fetchList();
-  };
 
   const handleTempType = (newValue) => {
     body.temp_type = newValue;
@@ -114,24 +106,6 @@ const AppointmentSMSlSettingsMain = () => {
             required: false,
           }}
         />
-      </Grid>
-      <Grid item xs={12} sx={6} md={6} lg={4}>
-        <MuiSelect
-          name="type"
-          label="Type"
-          changeHandler={(newValue) => handleType(newValue)}
-          control={control}
-          rules={{
-            required: false,
-          }}
-        >
-          <MenuItem value="">All</MenuItem>
-          {['Email', 'SMS'].map((item) => (
-            <MenuItem key={item} value={item}>
-              {item}
-            </MenuItem>
-          ))}
-        </MuiSelect>
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={4}>
         <MuiSelect

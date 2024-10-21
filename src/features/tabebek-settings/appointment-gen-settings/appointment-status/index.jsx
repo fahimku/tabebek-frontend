@@ -1,11 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import AddBoxIcon from '@mui/icons-material/AddBox';
+
 import { Grid } from '@mui/material';
-import i18next, { t } from 'i18next';
+import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
-import { GetAllPackages, GetServicesOfPackage } from 'src/features/clinical/config/ClinicalApi';
 
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -16,15 +15,9 @@ import {
   TableContainer,
   Table,
   TableHead,
-  Chip,
   TableBody,
   TableRow,
   TableCell,
-  TextField,
-  Autocomplete,
-  Button,
-  Select,
-  MenuItem,
   IconButton,
   Paper,
   Typography,
@@ -41,13 +34,9 @@ import { accountTableStyle } from 'src/features/accounts/styles';
 import MuiDialog from 'src/components/form/MuiDialog';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 
-import {
-  AppointmentSettings,
-  PositionAppointmentSettings,
-  ViewAppointmentSettings,
-} from '../../appointment-settings/config/ApptSettingApi';
+import { AppointmentSettings, PositionAppointmentSettings, ViewAppointmentSettings } from '../config/ApptSettingApi';
 
-const AppointmentStatusMain = ({ setIsDraft }) => {
+const AppointmentStatusMain = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue } = useForm({

@@ -1,17 +1,14 @@
 import React, { useEffect } from 'react';
-
-import { Autocomplete, Checkbox, Chip, FormControlLabel, FormGroup, Grid, TextField } from '@mui/material';
+import { FormGroup, Grid } from '@mui/material';
 import { TwitterPicker } from 'react-color';
-
 import { useForm } from 'react-hook-form';
 import { useDispatch } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiDialog from 'src/components/form/MuiDialog';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
-import { AddAppointmentSettings, UpdateAppointmentSettings } from '../../appointment-settings/config/ApptSettingApi';
+import { AddAppointmentSettings, UpdateAppointmentSettings } from '../config/ApptSettingApi';
 import { t } from 'i18next';
-import { dropDownStyle } from 'src/features/clinical/pages/in-patient-treatment/components/clinical-forms/patient-progress-notes-history/PatientProgressNoteHistory';
 import MultiSelectDropDown from 'src/components/ui/MuiMultiSelect';
 
 const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList }) => {
