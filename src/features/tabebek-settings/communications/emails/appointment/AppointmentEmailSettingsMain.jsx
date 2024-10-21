@@ -74,11 +74,6 @@ const AppointmentEmailSettingsMain = () => {
     []
   );
 
-  const handleType = (newValue) => {
-    body.type = newValue;
-    fetchList();
-  };
-
   const handleTempType = (newValue) => {
     body.template_type = newValue;
     fetchList();
