@@ -67,6 +67,26 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       });
   };
 
+  const handleCanceld = (newValue) => {
+    if (newValue?.target?.checked) {
+      setValue('is_cancelled', true);
+      setValue('no_edit', true);
+      setValue('is_reschedule', false);
+    } else {
+      setValue('is_cancelled', newValue?.target?.checked);
+    }
+  };
+
+  const handleReschedule = (newValue) => {
+    if (newValue?.target?.checked) {
+      setValue('is_reschedule', true);
+      setValue('no_edit', true);
+      setValue('is_cancelled', false);
+    } else {
+      setValue('is_reschedule', newValue?.target?.checked);
+    }
+  };
+
   return (
     <MuiDialog
       open={open}
@@ -145,7 +165,9 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
             <MuiCheckBox
               name="is_cancelled"
               label={t('Is-Cancelled ?')}
+              disabled={watch('is_reschedule')}
               control={control}
+              changehandler={(newValue) => handleCanceld(newValue)}
               rules={{
                 required: false,
               }}
@@ -153,6 +175,8 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
             <MuiCheckBox
               name="is_reschedule"
               label={t('Is-Reschedule ?')}
+              disabled={watch('is_cancelled')}
+              changehandler={(newValue) => handleReschedule(newValue)}
               control={control}
               rules={{
                 required: false,

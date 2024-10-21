@@ -105,6 +105,13 @@ const InsSOAllServices = ({ mainArrIndex = 0 }) => {
       selector: (row) => row?.english_description || '',
     },
     {
+      name: 'Service type',
+      sortable: false,
+      grow: '3',
+      cell: (row) => <CustomTableCell value={row?.service_type} />,
+      selector: (row) => row?.service_type || '',
+    },
+    {
       name: 'Price',
       sortable: false,
       selector: (row) => row?.price || 0,

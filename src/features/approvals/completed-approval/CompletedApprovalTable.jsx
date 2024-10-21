@@ -10,9 +10,9 @@ import moment from 'moment';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { useNavigate } from 'react-router-dom';
 import { Box } from '@mui/material';
-import CompletedModal from '../utils/CompletedModal';
 import { useDispatch } from 'react-redux';
 import { ViewCompletedApr } from '../config/ApprovalApi';
+import CompletedModal from '../utils/completed-modal';
 
 const CompletedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const dispatch = useDispatch();

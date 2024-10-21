@@ -4,11 +4,11 @@ import UcafModal from '../utils/UcafModal';
 import { useSelector } from 'react-redux';
 import DropDown from 'src/components/ui/DropDown';
 import { GetCompletedApprovalUcaf, GetUcafData, ViewCompletedApr } from '../config/ApprovalApi';
-import CompletedModal from '../utils/CompletedModal';
 import { useDispatch } from 'react-redux';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import PrintComponent from 'src/components/ui/PrintComponent';
 import UCAFPDF from '../utils/UCAFPDF';
+import CompletedModal from '../utils/completed-modal';
 
 const CompletedApprovalTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();

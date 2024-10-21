@@ -1,6 +1,6 @@
 import { Box, Card, Grid, Typography } from '@mui/material';
 import { t } from 'i18next';
-import React from 'react';
+import React, { useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiSubmitBtn from '../../../components/form/MuiSubmitBtn';
 import { PendingAprStatus } from '../config/ApprovalApi';
@@ -12,6 +12,7 @@ import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import MuiTextField from 'src/components/form/MuiTextField';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import ApprovalPkgServices from './ApprovalPkgServices';
 
 const PendingModal = ({ open, close, id }) => {
   const dispatch = useDispatch();
@@ -40,7 +41,14 @@ const PendingModal = ({ open, close, id }) => {
   const handleSubmitPending = () => {
     var arr = [];
     pendingSelectedArr?.map((item) => {
-      arr.push(item?.id);
+      if (item?.type === 'Service') {
+        arr.push(item?.id);
+      }
+      if (item?.type === 'Package') {
+        item?.services?.map((j) => {
+          arr.push(j?.id);
+        });
+      }
     });
     if (arr?.length === 0) toast.warn('Please select atleast one service.');
     else {
@@ -69,16 +77,19 @@ const PendingModal = ({ open, close, id }) => {
 
   const tableColumns = [
     {
-      name: 'No.',
-      sortable: false,
-      omit: false,
-      selector: (_, index) => `${index + 1}.` || '',
-    },
-    {
       name: 'Code',
       sortable: false,
       omit: false,
-      selector: (row) => `SER - ${row?.code}` || '',
+      cell: (row) => (
+        <CustomTableCell
+          value={
+            row?.type === 'Service' || row?.type === 'Consultation'
+              ? `SER - ${row?.code || ''}`
+              : `PKG - ${row?.code || ''}` || ''
+          }
+        />
+      ),
+      selector: (row) => (row?.type === 'Service' ? `SER - ${row?.code}` : `PKG - ${row?.code}` || ''),
     },
     {
       name: 'Nphies Code',
@@ -146,6 +157,8 @@ const PendingModal = ({ open, close, id }) => {
 
   const isSelectedRows = React.useCallback((row) => row?.id, []);
 
+  const ExpandedComponent = useCallback(({ data }) => <ApprovalPkgServices selectedItem={data} />, []);
+
   return (
     <MuiSideModal title={t('Pending Preview')} open={open} close={close}>
       <Card sx={{ padding: '1rem', backgroundColor: (t) => t?.palette.primary.lighter }}>
@@ -188,7 +201,7 @@ const PendingModal = ({ open, close, id }) => {
               <Typography className="title">{t('practitioner')}:</Typography>
               {singlePendingApr?.practitioners?.map((i) => (
                 <Typography className="content">
-                  {`${i?.staff_information?.name || ''}(${i?.staff_information?.type || ''})`}
+                  {`${i?.staff_information?.name || ''}(${i?.practitioner_type || ''})`}
                 </Typography>
               ))}
             </CollapseStyle>
@@ -292,7 +305,7 @@ const PendingModal = ({ open, close, id }) => {
                 mb: i === diagnosisInfo?.length ? '0' : '.2rem',
               }}
             >
-              <Typography>{`${item?.icd_code || ''} ${item?.icd_description || ''}  |  ${item?.type || ''} `}</Typography>
+              <Typography>{`${item?.icd_code || ''} ${item?.icd_description || ''}  |  ${item?.diagnosis_type || ''} `}</Typography>
             </Box>
           ))}
         </Grid>
@@ -316,6 +329,9 @@ const PendingModal = ({ open, close, id }) => {
                 selectableRows
                 selectableRowSelected={isSelectedRows}
                 onSelectedRowsChange={handleRowSelected}
+                expandableRows
+                expandableRowDisabled={(row) => (row?.services?.length > 0 ? false : true)}
+                expandableRowsComponent={ExpandedComponent}
               />
             </Grid>
           </>

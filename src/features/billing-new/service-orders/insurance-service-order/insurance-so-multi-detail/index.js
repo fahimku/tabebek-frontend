@@ -14,7 +14,7 @@ import InsuranceSOFooterCalc from '../insurance-service-order-detail/InsuranceSO
 import { LoadingButton } from '@mui/lab';
 import InsuranceAssignedItemsWithDocs from './InsuranceAssignedItemsWithDocs';
 
-const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) => {
+const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView, aprStatus }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
@@ -356,7 +356,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
             <LoadingButton
               loading={soInsLoading}
               type="button"
-              disabled={isSaveDisable}
+              disabled={isSaveDisable || aprStatus}
               width="9rem"
               variant="contained"
               onClick={() => handleInsSO('Approved')}

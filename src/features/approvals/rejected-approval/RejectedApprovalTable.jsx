@@ -11,7 +11,6 @@ import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { useNavigate } from 'react-router-dom';
 import { ViewRejectedApr } from '../config/ApprovalApi';
 import { useDispatch } from 'react-redux';
-import CompletedModal from '../utils/CompletedModal';
 import RejectedModal from '../utils/rejected-modal';
 import { Box } from '@mui/material';
 

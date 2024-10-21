@@ -174,7 +174,7 @@ const InsuranceProvisionalDiagnosis = () => {
               mb: i === provisionalDiagnosisArr.length ? '0' : '.2rem',
             }}
           >
-            <Typography>{`${item?.icd_code || ''} ${item?.icd_description || ''}  |  ${item?.status?.value || ''} `}</Typography>
+            <Typography>{`${item?.icd_code || ''} ${item?.icd_description || ''}  |  ${item?.status?.value || item?.diagnosis_type || ''} `}</Typography>
 
             {/* <IconButton>
                 <EditIcon />

@@ -1,5 +1,5 @@
 import { AccordionDetails, AccordionSummary, Grid } from '@mui/material';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import SOPatientDetail from '../../components/SOPatientDetail';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -39,6 +39,8 @@ const InsuranceSODetails = () => {
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { approve_service_order } = roleHasPermissionList;
+
+  const [aprStatus, setAprlStatus] = useState(false);
 
   const { control, reset, setValue, watch } = useForm({
     defaultValues: {
@@ -81,8 +83,10 @@ const InsuranceSODetails = () => {
                   var billArr = [];
                   newObj?.bill_services?.forEach((i) => {
                     if (i?.type === 'Service') {
+                      if (i?.approval) setAprlStatus(true);
                       billArr.push({
                         ...i,
+                        approval_status: i?.approval,
                         discount: i?.implement_discount,
                         discount_amount: i?.implement_discount_amount,
                       });
@@ -95,8 +99,10 @@ const InsuranceSODetails = () => {
                           discount_amount: pItem?.implement_discount_amount,
                         });
                       });
+                      if (i?.approval_status) setAprlStatus(true);
                       billArr.push({
                         ...i,
+                        diagnosis: i?.services?.length > 0 ? i?.services[0]?.diagnosis : [],
                         services: pArr,
                       });
                     }
@@ -331,7 +337,12 @@ const InsuranceSODetails = () => {
             handleInsSOView={handleInsSOView}
           />
         ) : (
-          <InsuranceSOMultiDetail watch={watch} handleInsSODraft={handleInsSODraft} handleInsSOView={handleInsSOView} />
+          <InsuranceSOMultiDetail
+            watch={watch}
+            handleInsSODraft={handleInsSODraft}
+            handleInsSOView={handleInsSOView}
+            aprStatus={aprStatus}
+          />
         )}
         <Grid item xs={12}>
           <AccordionStyle>

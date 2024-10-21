@@ -1,20 +1,17 @@
-import { Box, Card, Grid, IconButton, MenuItem, TableCell, TableRow, Typography } from '@mui/material';
+import { Box, Card, Grid, IconButton, Typography } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import MuiTable from '../../../components/ui/MuiTable';
-import NoData from '../../../components/ui/NoData';
 import moment from 'moment';
-import { getFixedAmount } from 'src/constants/helper';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { CollapseStyle, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import MuiTextField from 'src/components/form/MuiTextField';
-import MuiSelect from 'src/components/form/MuiSelect';
-import { UpdateCompletedApr } from '../config/ApprovalApi';
-import { handleApprovalList, handleEmptyData } from '../config/ApprovalSlice';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { CompletedModalTable } from './CompletedModalTable';
+import { UpdateCompletedApr } from '../../config/ApprovalApi';
+import { handleApprovalList, handleEmptyData } from '../../config/ApprovalSlice';
 
 const CompletedModal = ({ open, close, singleCompletedId }) => {
   const dispatch = useDispatch();
@@ -24,7 +21,6 @@ const CompletedModal = ({ open, close, singleCompletedId }) => {
 
   const pInfo = singleCompletedApr?.patient_information;
   const pInsInfo = singleCompletedApr?.insurance_information;
-  console.log(singleCompletedApr);
 
   const pMrn = pInfo?.patient_mrn || '';
   const fName = pInfo?.first_name || '';
@@ -42,15 +38,16 @@ const CompletedModal = ({ open, close, singleCompletedId }) => {
 
   const serviceList = singleCompletedApr?.services;
 
-  useEffect(() => {
-    setStatus(
-      singleCompletedApr?.approval_status === 'Completed' ? 'Approved' : singleCompletedApr?.approval_status || ''
-    );
-  }, [singleCompletedApr]);
-
-  const [aprNo, setAprNo] = useState();
+  const [aprNo, setAprNo] = useState('');
   const [aptdate, setAptDate] = useState();
   const [status, setStatus] = useState('');
+
+  useEffect(() => {
+    // setStatus(
+    //   singleCompletedApr?.approval_status === 'Completed' ? 'Approved' : singleCompletedApr?.approval_status || ''
+    // );
+    setAprNo(singleCompletedApr?.approval_number || '');
+  }, [singleCompletedApr]);
 
   const handleSubmitCompleted = () => {
     const body = {
@@ -117,7 +114,7 @@ const CompletedModal = ({ open, close, singleCompletedId }) => {
                 <Typography className="title">{t('practitioner')}:</Typography>
                 {singleCompletedApr?.practitioners?.map((i) => (
                   <Typography className="content">
-                    {`${i?.staff_information?.name || ''}(${i?.staff_information?.type || ''})`}
+                    {`${i?.staff_information?.name || ''}(${i?.practitioner_type || ''})`}
                   </Typography>
                 ))}
               </CollapseStyle>
@@ -191,19 +188,25 @@ const CompletedModal = ({ open, close, singleCompletedId }) => {
         </Card>
         <Grid container spacing={2} marginTop>
           <Grid item xs={12} md={3}>
-            <MuiSelect label={t('Status')} value={status} changeHandler={(newValue) => setStatus(newValue)}>
+            <MuiTextField label={t('Status')} disabled={true} inputValue={singleCompletedApr?.approval_status || ''} />
+            {/* <MuiSelect
+              label={t('Status')}
+              disabled={true}
+              value={status}
+              changeHandler={(newValue) => setStatus(newValue)}
+            >
               <MenuItem value="">Choose</MenuItem>
               {statusList?.map((item) => (
                 <MenuItem value={item || singleCompletedApr?.approval_status}>{item}</MenuItem>
               ))}
-            </MuiSelect>
+            </MuiSelect> */}
           </Grid>
           <Grid item xs={12} md={3}>
             <MuiTextField
               label={t('Approval No.')}
-              disabled={true}
+              // disabled={true}
               // isRequired={true}
-              inputValue={singleCompletedApr?.approval_number || ''}
+              inputValue={aprNo || ''}
               changehandler={(newValue) => setAprNo(newValue)}
             />
           </Grid>
@@ -275,34 +278,12 @@ const CompletedModal = ({ open, close, singleCompletedId }) => {
                   mb: i === diagnosisInfo?.length ? '0' : '.2rem',
                 }}
               >
-                <Typography>{`${item?.icd_code || ''} ${item?.icd_description || ''}  |  ${item?.type || ''} `}</Typography>
+                <Typography>{`${item?.icd_code || ''} ${item?.icd_description || ''}  |  ${item?.diagnosis_type || ''} `}</Typography>
               </Box>
             ))}
           </Grid>
           <Grid item xs={12}>
-            {serviceList?.length !== 0 ? (
-              <>
-                <MuiTable headlist={titles}>
-                  {serviceList?.map((item, index) => {
-                    return (
-                      <TableRow key={item?.id}>
-                        <TableCell>{index + 1}</TableCell>
-                        <TableCell>{`SER - ${item?.code}` || ''}</TableCell>
-                        <TableCell>{item?.other_code || ''}</TableCell>
-                        <TableCell>{item?.english_description}</TableCell>
-                        <TableCell>{item?.quantity}</TableCell>
-                        <TableCell>{getFixedAmount(item?.price)}</TableCell>
-                        <TableCell>{getFixedAmount(item?.discount || 0)}</TableCell>
-                        <TableCell>{getFixedAmount(item?.discount_amount || 0)}</TableCell>
-                        <TableCell>{getFixedAmount(item?.net_amount || 0)}</TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </MuiTable>
-              </>
-            ) : (
-              <NoData value={t('services')} />
-            )}
+            <CompletedModalTable tableData={serviceList} />
           </Grid>
           <Grid item xs={12} align="right">
             <MuiSubmitBtn type="button" text="save" onClick={() => handleSubmitCompleted()} />
@@ -314,19 +295,6 @@ const CompletedModal = ({ open, close, singleCompletedId }) => {
 };
 
 export default CompletedModal;
-const statusList = ['Approved', 'in process', 'Reviewed', 'Rejected'];
-
-const titles = [
-  'no',
-  'Code',
-  'Nphies Code',
-  'Description',
-  'Qty',
-  'Unit Price',
-  'Discount',
-  'Discount Amt.',
-  'Net Amt.',
-];
 
 const addPatient = {
   borderRadius: '5px',

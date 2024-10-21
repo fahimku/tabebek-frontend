@@ -161,6 +161,7 @@ const CashSODetails = () => {
               citizen_vat_exemption: newObj?.vat_exempt_amt,
               net_amount: newObj?.cash_so_information?.net_amount,
             };
+            console.log({ fValue });
 
             dispatch(
               handleSOSelectedItems({

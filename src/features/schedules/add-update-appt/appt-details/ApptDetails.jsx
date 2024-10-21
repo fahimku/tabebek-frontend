@@ -56,7 +56,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { appointment_status, patient_advance_balance, patient_due_balance } = roleHasPermissionList;
   const statusObj = apptStatusList?.find((i) => i?.id === singleApptData?.appointment_status);
-  const viewOnly = statusObj?.is_cancelled || statusObj?.no_edit || isapptEdit;
+  const viewOnly = statusObj?.no_edit || isapptEdit;
   const buID = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0]?.id : '';
 
   const [isCancelAppt, setCancelAppt] = useState(false);

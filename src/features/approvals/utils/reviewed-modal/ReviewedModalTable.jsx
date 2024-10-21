@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import { handleReviewedApprovals } from '../../config/ApprovalSlice';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import ApprovalPkgServices from '../ApprovalPkgServices';
 
 export const ReviewedModalTable = ({ tableData }) => {
   const dispatch = useDispatch();
@@ -10,16 +11,19 @@ export const ReviewedModalTable = ({ tableData }) => {
 
   const tableColumns = [
     {
-      name: 'No.',
-      sortable: false,
-      omit: false,
-      selector: (_, index) => `${index + 1}.` || '',
-    },
-    {
       name: 'Code',
       sortable: false,
       omit: false,
-      selector: (row) => `SER - ${row?.code}` || '',
+      cell: (row) => (
+        <CustomTableCell
+          value={
+            row?.type === 'Service' || row?.type === 'Consultation'
+              ? `SER - ${row?.code || ''}`
+              : `PKG - ${row?.code || ''}` || ''
+          }
+        />
+      ),
+      selector: (row) => (row?.type === 'Service' ? `SER - ${row?.code}` : `PKG - ${row?.code}` || ''),
     },
     {
       name: 'Nphies Code',
@@ -81,6 +85,8 @@ export const ReviewedModalTable = ({ tableData }) => {
   );
 
   const isSelectedRows = React.useCallback((row) => row?.id, []);
+
+  const ExpandedComponent = React.useCallback(({ data }) => <ApprovalPkgServices selectedItem={data} />, []);
   return (
     <>
       <StyledDataTable
@@ -95,6 +101,9 @@ export const ReviewedModalTable = ({ tableData }) => {
         selectableRows
         selectableRowSelected={isSelectedRows}
         onSelectedRowsChange={handleRowSelected}
+        expandableRows
+        expandableRowDisabled={(row) => (row?.services?.length > 0 ? false : true)}
+        expandableRowsComponent={ExpandedComponent}
       />
     </>
   );

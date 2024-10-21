@@ -556,14 +556,14 @@ const ServiceOrderInsuranceSlice = createSlice({
     ['SOInsurance/GetInsServiceOrder/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.insSOObj = data?.data;
-        var arr = data?.data?.bill_services?.map((item) => {
-          return {
-            ...item,
-            appt_qty: 0,
-            diagnosis: [...item?.diagnosis, ...state.provisionalDiagnosisArr],
-          };
-        });
-        state.insSelectedItems = arr;
+        // var arr = data?.data?.bill_services?.map((item) => {
+        //   return {
+        //     ...item,
+        //     appt_qty: 0,
+        //     diagnosis: [...item?.diagnosis, ...state.provisionalDiagnosisArr],
+        //   };
+        // });
+        // state.insSelectedItems = arr;
       }
     },
     ['SOInsurance/InsSoView/fulfilled']: (state, { payload: { data, status } }) => {
