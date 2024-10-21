@@ -16,8 +16,8 @@ import { VerifyCodeForm } from './components/verify-code';
 import { useState } from 'react';
 import { PatientLoginApi, patientVerifyLoginOtp } from './config/PatientAuthApi';
 import { useDispatch } from 'react-redux';
-import { requestFCMToken } from 'src/fireBase/FireBaseConfig';
 import { handleOtpMatched } from './config/PatientAuthSlice';
+import { useSelector } from 'react-redux';
 
 // ----------------------------------------------------------------------
 
@@ -52,6 +52,7 @@ export default function PatientLogin() {
   const [step, setStep] = useState(0);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { deviceKey } = useSelector((state) => state.AuthSlice);
 
   const stepOneFormik = useFormik({
     initialValues: {
@@ -72,13 +73,12 @@ export default function PatientLogin() {
       remember: Yup.boolean(),
     }),
     onSubmit: async (values) => {
-      const device_key = await requestFCMToken();
       dispatch(
         PatientLoginApi({
           user_id: values.emailOrGovId || '',
           password: values.password || '',
           login_type: 'Web',
-          device_key,
+          device_key: deviceKey,
         })
       )
         .unwrap()

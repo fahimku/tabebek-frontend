@@ -22,6 +22,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       status: false,
       no_edit: false,
       is_cancelled: false,
+      is_reschedule: false,
       module: [],
     },
   });
@@ -31,6 +32,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       setValue('name', updateData.name || '');
       setValue('status', !updateData.status || '');
       setValue('is_cancelled', updateData.is_cancelled);
+      setValue('is_reschedule', updateData.is_reschedule);
       setValue('no_edit', updateData.no_edit);
       setValue('module', updateData?.module && updateData?.module.length > 0 ? updateData.module.split(',') : []);
       setValue('color', updateData.colour || '');
@@ -46,6 +48,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       status: !data?.status,
       no_edit: data?.no_edit,
       is_cancelled: data?.is_cancelled,
+      is_reschedule: data?.is_reschedule,
       module: data?.module.toString(),
       section: 'Appointment Status',
     };
@@ -118,7 +121,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
             }}
           />
         </Grid>
-        <Grid item xs={12} lg={3}>
+        <Grid item xs={12} lg={4}>
           <FormGroup>
             <MuiCheckBox
               name="status"
@@ -139,6 +142,14 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
             <MuiCheckBox
               name="is_cancelled"
               label={t('Is-Cancelled ?')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+            <MuiCheckBox
+              name="is_reschedule"
+              label={t('Is-Reschedule ?')}
               control={control}
               rules={{
                 required: false,

@@ -48,6 +48,8 @@ import { ClassPatientConfirmed } from 'src/features/schedules/pages/appointment-
 import { toast } from 'react-toastify';
 import { handleSOFilters } from 'src/features/billing-new/service-orders/config/ServiceOrderSlice';
 import { t } from 'i18next';
+import { handleIsReschModal } from 'src/features/schedules/re-schedule-appt/config/RescheduleApptSlice';
+import { ViewApptInReSchdle } from 'src/features/schedules/re-schedule-appt/config/RescheduleApptApi';
 
 const TableApptStatus = ({ selectedItem, index }) => {
   const dispatch = useDispatch();
@@ -57,24 +59,26 @@ const TableApptStatus = ({ selectedItem, index }) => {
 
   const [show1, setShow1] = useState(null);
 
-  const isDisabled =
-    selectedItem?.appt_status_information?.is_cancelled ||
-    selectedItem?.appt_status_information?.no_edit ||
-    !apptStatus?.view;
+  const isDisabled = selectedItem?.appt_status_information?.no_edit || !apptStatus?.view;
 
   const handleStatus = (item) => {
     setShow1(null);
-    const body1 = {
-      id: selectedItem?.id,
-      appointment_status: item?.id,
-    };
-    dispatch(AppointmentStatus(body1))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          dispatch(handleApptList({ check: 'apptFilter', index, value: item }));
-        }
-      });
+    if (item?.is_reschedule) {
+      if (selectedItem?.id) dispatch(ViewApptInReSchdle(selectedItem?.id));
+      dispatch(handleIsReschModal(true));
+    } else {
+      const body1 = {
+        id: selectedItem?.id,
+        appointment_status: item?.id,
+      };
+      dispatch(AppointmentStatus(body1))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            dispatch(handleApptList({ check: 'apptFilter', index, value: item }));
+          }
+        });
+    }
   };
 
   const handlePatientConfirm = (newValue) => {
@@ -518,9 +522,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
   const ExpandedComponent = React.useCallback(({ data }) => <ServicesDetailsTable selectedItem={data} />, [tableData]);
 
   const contextActions = React.useMemo(() => {
-    const isStatus = selectedRows?.find(
-      (i) => i?.appt_status_information?.is_cancelled || i?.appt_status_information?.no_edit
-    );
+    const isStatus = selectedRows?.find((i) => i?.appt_status_information?.no_edit);
 
     const handleStatus = (newValue) => {
       setStatus(newValue);

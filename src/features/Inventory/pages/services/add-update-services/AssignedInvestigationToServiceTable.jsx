@@ -1,6 +1,6 @@
 import React, {useState, useEffect } from 'react';
 import { Box, IconButton, MenuItem,Typography, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper } from '@mui/material';
-import { StyledDataTable, tableInputStyle, TableInputWrapper } from 'src/services/shared/sharedStyle';
+import { HeadTitle, StyledDataTable, tableInputStyle, TableInputWrapper } from 'src/services/shared/sharedStyle';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useDispatch } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
@@ -48,6 +48,11 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
                 discAmt: false,
               })
             );
+            setSelectedItem();
+            setIsConfirm(false);
+            setOpenDelete(false);
+          }
+          else {
             setSelectedItem();
             setIsConfirm(false);
             setOpenDelete(false);
@@ -324,12 +329,28 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
       </TableContainer>
     );
   };  
+
+  console.log(tableData,"tableData");
+  const groupedData = tableData.reduce((acc, item) => {
+    const key = item.lab_test_id;
+    
+    if (!acc[key]) {
+      acc[key] = {
+        title: item.lab_test_information.title,
+        items: []
+      };
+    }
+  
+    acc[key].items.push(item);
+  
+    return acc;
+  }, {});
   
   return (
     <>
       <Box sx={tableInputStyle}>
           {/* <GroupedTable data={tableData} columns={tableColums} /> */}
-          <StyledDataTable
+          {/* <StyledDataTable
           title=""
           columns={tableColums}
           data={tableData}
@@ -340,7 +361,24 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
           fixedHeader
           highlightOnHover
           pointerOnHover
-        />
+        /> */}
+        {Object.values(groupedData).map((group, index) => (
+        <div key={index}>
+         <HeadTitle style={{ marginTop: '10px', marginBottom: '10px' }}>{group.title}</HeadTitle>
+          <StyledDataTable
+            title=""
+            columns={tableColums}
+            data={group.items}
+            direction="auto"
+            responsive
+            subHeaderAlign="right"
+            subHeaderWrap
+            fixedHeader
+            highlightOnHover
+            pointerOnHover
+          />
+        </div>
+      ))}
       </Box>
       {openDelete && (
         <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>

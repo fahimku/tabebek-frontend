@@ -425,6 +425,7 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
     return lab_investigations?.reduce((total, investigation) => total + investigation.price, 0) || 0;
   };
 
+
   // const handleInvestigationPriceChange = (labInvestigationIndex, parentIndex, newValue, newDiscount, newDiscountType) => {
   //   console.log({ labInvestigationIndex, parentIndex, newValue, newDiscount, newDiscountType }, "change");
   
@@ -588,7 +589,7 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
       <Table>
         <TableHead>
           <TableRow>
-            <TableCell>Expand</TableCell>
+            <TableCell></TableCell>
             <TableCell>Code</TableCell>
             <TableCell>Description</TableCell>
             <TableCell>Price</TableCell>

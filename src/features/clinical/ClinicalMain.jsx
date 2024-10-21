@@ -407,9 +407,7 @@ const ClinicalMain = () => {
                           <Button
                             variant="outlined"
                             disabled={
-                              item?.appt_status_information?.is_cancelled ||
-                              item?.appt_status_information?.no_edit ||
-                              !userData?.user_settings?.allow_status_change
+                              item?.appt_status_information?.no_edit || !userData?.user_settings?.allow_status_change
                             }
                             sx={{
                               display: 'flex',
@@ -448,9 +446,7 @@ const ClinicalMain = () => {
                           >
                             <Checkbox
                               size="small"
-                              disabled={
-                                item?.appt_status_information?.is_cancelled || item?.appt_status_information?.no_edit
-                              }
+                              disabled={item?.appt_status_information?.no_edit}
                               checked={item?.appointment_information?.patient_confirmed}
                               onChange={(e) => handlePatientConfirm(e.target.checked, item, index)}
                             />

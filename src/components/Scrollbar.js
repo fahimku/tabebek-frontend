@@ -6,8 +6,9 @@ import { Box, alpha, styled } from '@mui/material';
 
 const RootStyle = styled('div')({
   flexGrow: 1,
-  height: '100vh',
-  overflow: 'hidden',
+  height: '100%',
+  overflowX: 'hidden',
+  overflowY: 'Scroll',
 });
 
 const SimpleBarStyle = styled(SimpleBarReact)(({ theme }) => ({
@@ -41,13 +42,29 @@ Scrollbar.propTypes = {
 export default function Scrollbar({ children, sx, ...other }) {
   const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
 
-  return isMobile ? (
-    <Box sx={{ overflowX: 'auto', ...sx }} {...other}>
-      {children}
-    </Box>
-  ) : (
-    children
+  if (isMobile) {
+    return (
+      <Box sx={{ overflowX: 'auto', ...sx }} {...other}>
+        {children}
+      </Box>
+    );
+  }
+
+  return (
+    <RootStyle>
+      <SimpleBarStyle timeout={500} clickOnTrack={false} sx={sx} {...other}>
+        {children}
+      </SimpleBarStyle>
+    </RootStyle>
   );
+
+  // return isMobile ? (
+  //   <Box sx={{ overflowX: 'auto', ...sx }} {...other}>
+  //     {children}
+  //   </Box>
+  // ) : (
+  //   children
+  // );
 
   // return (
   //   <RootStyle>

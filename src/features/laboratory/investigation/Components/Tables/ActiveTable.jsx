@@ -118,6 +118,18 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
       minWidth: '6.5rem',
     },  
     {
+      name: 'Sample Type',
+      sortable: false,
+      selector: (row) => row?.sample_type_information?.title || '-',
+      minWidth: '7.5rem',
+    }, 
+    {
+      name: 'Specimen Storage',
+      sortable: false,
+      selector: (row) => <span title={row?.specimen_storage_information?.title }>{row?.specimen_storage_information?.title || '-'}</span>,
+      minWidth: '10rem',
+    }, 
+    {
       name: 'Status',
       sortable: false,
       selector: (row) => row?.status ? "Active" : "In-Active" || '-',

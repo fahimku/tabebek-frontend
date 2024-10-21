@@ -19,7 +19,7 @@ import { PatientNewFileRequest, VerifyFileRequest } from './config/PatientAuthAp
 import moment from 'moment';
 import { VerifyCodeForm } from './components/verify-code';
 import { useDispatch } from 'react-redux';
-import { requestFCMToken } from 'src/fireBase/FireBaseConfig';
+import { useSelector } from 'react-redux';
 
 // ----------------------------------------------------------------------
 
@@ -53,6 +53,8 @@ const ContentStyle = styled('div')(({ theme }) => ({
 export default function PatientRegister() {
   const [step, setStep] = useState(0);
   const dispatch = useDispatch();
+  const { deviceKey } = useSelector((state) => state.AuthSlice);
+
   const [open, setOpen] = useState(false);
 
   const RegisterSchema = Yup.object().shape({
@@ -146,8 +148,6 @@ export default function PatientRegister() {
         dob,
       } = stepOneFormik.values;
 
-      const device_key = await requestFCMToken();
-
       const obj = {
         government_id,
         email,
@@ -159,7 +159,7 @@ export default function PatientRegister() {
         marital_status,
         religion,
         register_type: 'Web',
-        device_key,
+        device_key: deviceKey,
         otp: Object.values(values).join(''),
       };
 
