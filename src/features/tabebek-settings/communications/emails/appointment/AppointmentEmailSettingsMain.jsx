@@ -23,38 +23,36 @@ const AppointmentEmailSettingsMain = () => {
   const { control, watch, setValue } = useForm({
     defaultValues: {
       search: '',
-      type: '',
+      type: 'Email',
       template_type: '',
     },
   });
-  const { ApptConfirmationTemplatesList, isConfirmType } = useSelector((state) => state.CommunicationsEmailSettingSlice);
+  const { ApptConfirmationTemplatesList, isConfirmType } = useSelector(
+    (state) => state.CommunicationsEmailSettingSlice
+  );
 
-  // const [confirmationList, setConfirmationList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
   const [isShow, setIsShow] = useState(true);
-  // console.log(ApptConfirmationTemplatesList);
 
   const body = {
     start_point: 0,
     limit: 10,
     search: watch('search'),
-    type: watch('type'),
+    type: 'Email',
     template_type: watch('template_type'),
   };
 
   const fetchList = () => {
     setLoading(true);
     body.search = watch('search');
-    body.type = watch('type');
     body.template_type = watch('template_type');
 
     dispatch(GetApptConfirmationTemplates(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          // setConfirmationList(data?.data);
           setLoading(false);
           setTotalRows(data?.total_rows);
         }
@@ -82,7 +80,7 @@ const AppointmentEmailSettingsMain = () => {
   };
 
   const handleTempType = (newValue) => {
-    body.temp_type = newValue;
+    body.template_type = newValue;
     fetchList();
   };
 
@@ -115,33 +113,16 @@ const AppointmentEmailSettingsMain = () => {
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={4}>
         <MuiSelect
-          name="type"
-          label="Type"
-          changeHandler={(newValue) => handleType(newValue)}
-          control={control}
-          rules={{
-            required: false,
-          }}
-        >
-          <MenuItem value="">All</MenuItem>
-          {['Email', 'SMS'].map((item) => (
-            <MenuItem key={item} value={item}>
-              {item}
-            </MenuItem>
-          ))}
-        </MuiSelect>
-      </Grid>
-      <Grid item xs={12} sx={6} md={6} lg={4}>
-        <MuiSelect
-          name="temp_type"
+          name="template_type"
           label="Template Type"
+          value={watch('template_type')}
           changeHandler={(newValue) => handleTempType(newValue)}
           control={control}
           rules={{
             required: false,
           }}
         >
-          <MenuItem value="">All</MenuItem>
+          <MenuItem value=" ">All</MenuItem>
           {[1, 2, 3].map((item) => (
             <MenuItem key={item} value={item}>
               {item}
@@ -151,10 +132,6 @@ const AppointmentEmailSettingsMain = () => {
       </Grid>
     </Grid>
   );
-
-  // : isConfirmType === 'SMS' ? (
-  //   <AddUpdateEmailConfirmationSetting fetchList={fetchList} />
-  // )
 
   return (
     <>

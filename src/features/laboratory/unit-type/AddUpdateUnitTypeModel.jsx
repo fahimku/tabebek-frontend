@@ -8,10 +8,6 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiDialog from 'src/components/form/MuiDialog';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
-import {
-  AddAppointmentSettings,
-  UpdateAppointmentSettings,
-} from 'src/features/tabebek-settings/appointment-settings/config/ApptSettingApi';
 import { t } from 'i18next';
 import { AddLabSettings, UpdateLabSettings } from '../config/LaboratorySettingApi';
 

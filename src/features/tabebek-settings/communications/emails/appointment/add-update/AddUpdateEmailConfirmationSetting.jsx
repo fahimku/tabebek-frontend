@@ -18,6 +18,7 @@ import i18n from 'src/i18n/i18n';
 import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
 import { handleApptConfirmFormEdit, handleApptFormType } from '../../config/CommunicationsEmailSettingSlice';
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
+import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 
 const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
   const dispatch = useDispatch();
@@ -41,7 +42,8 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { singleFormData } = useSelector((state) => state.ApptSettingSlice);
+  const { singleFormData } = useSelector((state) => state.CommunicationsEmailSettingSlice);
+  const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
 
   const [branchList, setBranchList] = useState([]);
   const [selectedBranches, setSelectedBranches] = useState([]);
@@ -51,6 +53,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
   const [contentString, setContentString] = useState('');
 
   useEffect(() => {
+    dispatch(GetApptStatus('Appointment Listing in Patient'));
     if (singleFormData?.id) {
       setValue('temp_name', singleFormData?.name);
       setSelectedBranches([
@@ -197,29 +200,18 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
             <Grid item xs={12} md={6}>
               <MuiSelect
                 name="appointment_status"
-                label="Appointment Status"
+                label={t('Appointment Status')}
                 control={control}
                 rules={{
                   required: false,
                 }}
               >
-                {reminderPeriodList.map((item) => (
-                  <MenuItem key={item} value={item}>
-                    {item}
-                  </MenuItem>
+                <MenuItem value="">All</MenuItem>
+                {apptStatusList.map((item) => (
+                  <MenuItem value={item?.id}>{item?.name}</MenuItem>
                 ))}
               </MuiSelect>
             </Grid>
-            {/* <Grid item xs={12}>
-              <MuiCheckBox
-                name="skip_weekends"
-                label="Reminders due to be sent on the weekend will be sent Friday instead"
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid> */}
 
             <Grid item xs={12}>
               <Typography
@@ -343,23 +335,13 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
               </MuiSelect>
             </Grid>
             <Grid item xs={12}>
-              {/* <LabelStyle>Arabic Content</LabelStyle> */}
               <TextSelectionQuillEditor
                 value={quillEmailContent}
                 onChange={handleEmailContent}
                 customString={contentString}
               />
             </Grid>
-            {/* <Grid item xs={12}>
-              <MuiTextField
-                name="apt_reminder"
-                label={t('Appointment Reminder')}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid> */}
+
             <Grid item xs={12} textAlign="right">
               <MuiSubmitBtn variant="contained" text="Save" onClick={() => handleConfirmationTemplate()} />
             </Grid>

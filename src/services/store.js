@@ -39,8 +39,6 @@ import DashboardSlice from 'src/features/dashboard/config/DashboardSlice';
 import TemporaryAptSlice from 'src/features/schedules/pages/temporary-appointments/config/TemporaryAptSlice';
 import ConsentFormsSlice from 'src/features/forms/pages/consent-forms-templates/config/ConsentFormsSlice';
 import AccountsSlice from 'src/features/accounts/config/AccountsSlice';
-import ApptSettingSlice from 'src/features/tabebek-settings/appointment-settings/config/ApptSettingSlice';
-import NotificationSettingsSlice from 'src/features/tabebek-settings/notification-settings/config/NotificationSettingsSlice';
 import TabebekApplicationSettingsSlice from 'src/features/tabebek-settings/tabebek-application-settings/config/TabebekApplicationSettingsSlice';
 import CommunicationsEmailSettingSlice from 'src/features/tabebek-settings/communications/emails/config/CommunicationsEmailSettingSlice';
 import CommunicationsSmsSettingSlice from 'src/features/tabebek-settings/communications/sms/config/CommunicationsSmsSettingSlice';
@@ -120,8 +118,6 @@ const reducers = combineReducers({
   InvoiceSlice,
   AccountsSlice,
   DirectInvoiceSlice,
-  ApptSettingSlice,
-  NotificationSettingsSlice,
   TabebekApplicationSettingsSlice,
   CommunicationsEmailSettingSlice,
   CommunicationsSmsSettingSlice,
@@ -162,9 +158,9 @@ const persistConfig = {
   key: 'root',
   storage,
   whitelist: [
-    // "SharedSlice",
     'AuthSlice',
     'PatientAuthSlice',
+    // "SharedSlice",
     // "HeaderSlice",
     // "CompanyProfileSlice",
     // "BusinessUnitProfileSlice",

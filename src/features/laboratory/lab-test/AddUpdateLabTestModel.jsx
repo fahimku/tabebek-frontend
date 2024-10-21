@@ -8,10 +8,6 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiDialog from 'src/components/form/MuiDialog';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
-import {
-  AddAppointmentSettings,
-  UpdateAppointmentSettings,
-} from 'src/features/tabebek-settings/appointment-settings/config/ApptSettingApi';
 import { t } from 'i18next';
 import { AddLabSettings, UpdateLabSettings } from '../config/LaboratorySettingApi';
 
@@ -37,10 +33,10 @@ const AddUpdateLabTestModel = ({ open, setOpen, setUpdateData, updateData, fetch
   const handleAddUpdate = (data) => {
     const obj = {
       title: data?.name,
-      section: "Lab Test",
+      section: 'Lab Test',
       status: !data?.status,
       sub_title: data?.other_name,
-    };    
+    };
 
     dispatch(!updateData ? AddLabSettings(obj) : UpdateLabSettings({ id: updateData?.id, data: obj }))
       .unwrap()

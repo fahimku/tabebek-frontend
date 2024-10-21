@@ -4,30 +4,12 @@ import { useDispatch, useSelector } from 'react-redux';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import { tabBox } from 'src/services/shared/sharedStyle';
 import ApptDetails from './appt-details/ApptDetails';
-// import ApptBilling from './appt-billing';
+
 import { useForm } from 'react-hook-form';
 import moment from 'moment';
-import {
-  handleApptData,
-  handleApptStaff,
-  handleAptFrom,
-  handleStaffRosterBreak,
-  setApptModal,
-} from './config/AddUpdateApptSlice';
+import { handleApptData } from './config/AddUpdateApptSlice';
 import { fTimeString } from 'src/utils/formatTime';
-import {
-  GetApptServiceType,
-  GetApptStaff,
-  GetApptStaffSp,
-  GetApptStatus,
-  GetApptType,
-  ViewSingleAppt,
-} from './config/AddUpdateApptApi';
-import { handleAptBlockList } from 'src/features/schedules/appt-calendar/config/ApptCalendarSlice';
-// import PatientInsuranceInfo from 'src/features/patients/components/PatientInsuranceInfo';
-import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
-// import PatientCreditInfo from 'src/features/patients/components/PatientCreditInfo';
-// import ApptLogs from './components/ApptLogs';
+import { SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 import { t } from 'i18next';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import { handleOpenAptModel, handleSingleAptModelData } from '../config/PatientAptSlice';
@@ -38,28 +20,17 @@ import {
   GetPractitionerList,
   GetPractitionerSpecialty,
 } from '../config/PatientAptApi';
-// import ApptMyPackages from './appt-my-packages';
 
 const AddPatientUpdateApt = ({ fetchList }) => {
   const dispatch = useDispatch();
   const newApptFetch = useRef(false);
-  const { singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
 
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { patientData } = useSelector((state) => state.PatientAuthSlice);
   const { openAptModel, singleAptModelData, practitionerRosterInfo } = useSelector((state) => state.PatientAptSlice);
   const { aptStatusList, aptTypeList, aptServiceTypeList } = useSelector((state) => state.PatientAptSlice);
 
-  const {
-    appointment,
-    appointment_invoice,
-    appointment_receipt,
-    appointment_billing,
-    appointment_activity_log,
-    appointment_information,
-    patient_creditor_information,
-    patient_insurance_information,
-  } = roleHasPermissionList;
+  const { appointment_information } = roleHasPermissionList;
   const { handleSubmit, control, reset, setValue, watch, getValues, formState, setError, clearErrors } = useForm({
     defaultValues: {
       appointment_id: '',
@@ -96,7 +67,6 @@ const AddPatientUpdateApt = ({ fetchList }) => {
   });
 
   const [select, setSelect] = useState(0);
-  // console.log(staffRosterObj);
 
   const updateApptApi = () => {
     setValue('patient_type', singleAptModelData?.patient_type || '');
@@ -221,9 +191,6 @@ const AddPatientUpdateApt = ({ fetchList }) => {
   const handleClose = () => {
     dispatch(handleOpenAptModel(false));
     dispatch(handleSingleAptModelData(null));
-
-    // rostor infor gores here
-    // dispatch(handlePractitionerRosterInfo(null));
   };
 
   const handleInsCreditTab = (newValue) => {
@@ -294,7 +261,7 @@ const AddPatientUpdateApt = ({ fetchList }) => {
           </Tabs>
         </Box>
         {/* 
-          AUTHOR: RIZWAN ULLAH
+          AUTHOR: ISRAIL GULZAR
           filter applied because showing on issue 
           like on tab click moving to other condition
         */}

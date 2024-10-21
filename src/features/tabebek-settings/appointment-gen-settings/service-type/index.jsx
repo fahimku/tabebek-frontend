@@ -1,11 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import AddBoxIcon from '@mui/icons-material/AddBox';
+
 import { Grid } from '@mui/material';
-import i18next, { t } from 'i18next';
+import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
-import { GetAllPackages, GetServicesOfPackage } from 'src/features/clinical/config/ClinicalApi';
 
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -16,42 +15,28 @@ import {
   TableContainer,
   Table,
   TableHead,
-  Chip,
   TableBody,
   TableRow,
   TableCell,
-  TextField,
-  Autocomplete,
-  Button,
-  Select,
-  MenuItem,
   IconButton,
   Paper,
   Typography,
   Checkbox,
   Box,
-  FormControlLabel,
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 
 import SettingsIcon from '@mui/icons-material/Settings';
 
-import { GetClassification } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
-import { handleSelectedServicesAndPackages } from 'src/features/clinical/config/ClinicalSlice';
 import AddUpdateModel from './AddUpdateModel';
 import AddIcon from '@mui/icons-material/Add';
 import { accountTableStyle } from 'src/features/accounts/styles';
 import MuiDialog from 'src/components/form/MuiDialog';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
-import { position } from 'stylis';
-import {
-  AppointmentSettings,
-  PositionAppointmentSettings,
-  ViewAppointmentSettings,
-} from '../../appointment-settings/config/ApptSettingApi';
-import { useForceUpdate } from 'src/components/ui/CustomTableColumnsDialog';
 
-const ServiceTypeMain = ({ setIsDraft }) => {
+import { AppointmentSettings, PositionAppointmentSettings, ViewAppointmentSettings } from '../config/ApptSettingApi';
+
+const ServiceTypeMain = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue } = useForm({
