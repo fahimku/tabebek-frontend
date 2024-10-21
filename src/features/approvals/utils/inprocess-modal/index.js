@@ -48,9 +48,30 @@ const InprocessModal = ({ open, close, selectedId }) => {
     var aprlExpirtyDate = approval_expiry_date
       ? moment(approval_expiry_date).format('DD-MM-YYYY')
       : moment(new Date()).format('DD-MM-YYYY');
-    var arr = [];
-    inProcessSelectedArr?.map((item) => {
-      arr.push(item?.id);
+    var arr1 = [];
+    var arr2 = [];
+
+    serviceList?.map((item) => {
+      var isTrue = inProcessSelectedArr?.find((i) => i?.id === item?.id);
+      if (isTrue) {
+        if (item?.type === 'Service') {
+          arr1.push(item?.id);
+        }
+        if (item?.type === 'Package') {
+          item?.services?.map((j) => {
+            arr1.push(j?.id);
+          });
+        }
+      } else {
+        if (item?.type === 'Service') {
+          arr2.push(item?.id);
+        }
+        if (item?.type === 'Package') {
+          item?.services?.map((j) => {
+            arr2.push(j?.id);
+          });
+        }
+      }
     });
 
     const body = {
@@ -65,7 +86,8 @@ const InprocessModal = ({ open, close, selectedId }) => {
       approval_number: approval_no,
       approval_date: apptDate,
       approval_expiry_date: aprlExpirtyDate,
-      item_ids: arr.toString(),
+      item_ids: arr1?.toString(),
+      unCheckeServices: arr2?.toString(),
       preauth,
       remarks,
       activity_log: '',
@@ -73,13 +95,13 @@ const InprocessModal = ({ open, close, selectedId }) => {
     };
 
     if (!status || !approval_no || !approval_expiry_date || !preauth) toast.warn('Please fill all fields');
-    else if (arr?.length === 0) toast.warn('Please select atleast one service.');
+    else if (arr1?.length === 0) toast.warn('Please select atleast one service.');
     else {
       dispatch(InprocessAprStatus(body))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            if (serviceList?.length === arr?.length) {
+            if (serviceList?.length === arr1?.length) {
               dispatch(
                 handleApprovalList({
                   check: 'process',
@@ -135,7 +157,7 @@ const InprocessModal = ({ open, close, selectedId }) => {
               <Typography className="title">{t('practitioner')}:</Typography>
               {singleinProgressApr?.practitioners?.map((i) => (
                 <Typography className="content">
-                  {`${i?.staff_information?.name || ''}(${i?.staff_information?.type || ''})`}
+                  {`${i?.staff_information?.name || ''}(${i?.practitioner_type || ''})`}
                 </Typography>
               ))}
             </CollapseStyle>
@@ -285,7 +307,7 @@ const InprocessModal = ({ open, close, selectedId }) => {
                 mb: i === diagnosisInfo?.length ? '0' : '.2rem',
               }}
             >
-              <Typography>{`${item?.icd_code || ''} ${item?.icd_description || ''}  |  ${item?.type || ''} `}</Typography>
+              <Typography>{`${item?.icd_code || ''} ${item?.icd_description || ''}  |  ${item?.diagnosis_type || ''} `}</Typography>
             </Box>
           ))}
         </Grid>

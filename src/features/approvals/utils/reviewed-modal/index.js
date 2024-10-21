@@ -70,9 +70,23 @@ const ReviewedModal = ({ open, close, selectedId }) => {
     serviceList?.map((item) => {
       var isTrue = reviewedSelectedArr?.find((i) => i?.id === item?.id);
       if (isTrue) {
-        arr1.push(item?.id);
+        if (item?.type === 'Service') {
+          arr1.push(item?.id);
+        }
+        if (item?.type === 'Package') {
+          item?.services?.map((j) => {
+            arr1.push(j?.id);
+          });
+        }
       } else {
-        arr2.push(item?.id);
+        if (item?.type === 'Service') {
+          arr2.push(item?.id);
+        }
+        if (item?.type === 'Package') {
+          item?.services?.map((j) => {
+            arr2.push(j?.id);
+          });
+        }
       }
     });
 
@@ -161,7 +175,7 @@ const ReviewedModal = ({ open, close, selectedId }) => {
                 <Typography className="title">{t('practitioner')}:</Typography>
                 {singleReviewApr?.practitioners?.map((i) => (
                   <Typography className="content">
-                    {`${i?.staff_information?.name || ''}(${i?.staff_information?.type || ''})`}
+                    {`${i?.staff_information?.name || ''}(${i?.practitioner_type || ''})`}
                   </Typography>
                 ))}
               </CollapseStyle>
@@ -333,7 +347,7 @@ const ReviewedModal = ({ open, close, selectedId }) => {
                   mb: i === diagnosisInfo?.length ? '0' : '.2rem',
                 }}
               >
-                <Typography>{`${item?.icd_code || ''} ${item?.icd_description || ''}  |  ${item?.type || ''} `}</Typography>
+                <Typography>{`${item?.icd_code || ''} ${item?.icd_description || ''}  |  ${item?.diagnosis_type || ''} `}</Typography>
               </Box>
             ))}
           </Grid>
@@ -355,7 +369,7 @@ const ReviewedModal = ({ open, close, selectedId }) => {
 };
 
 export default ReviewedModal;
-const statusList = ['Approved', 'in process', 'Reviewed', 'Rejected'];
+const statusList = ['Approved', 'In-Process', 'Reviewed', 'Rejected'];
 
 const addPatient = {
   borderRadius: '5px',

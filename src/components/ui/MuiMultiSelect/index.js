@@ -19,7 +19,7 @@ function MultiSelectDropDown({ label, options, selected, setSelected, hideAfter,
   const handleChange = (event) => {
     const value = event.target.value;
     // console.log({ value });
-    
+
     if (value[value.length - 1] === 'all') {
       setSelected(selected?.length === options?.length ? [] : options);
       return;
@@ -91,7 +91,13 @@ function MultiSelectDropDown({ label, options, selected, setSelected, hideAfter,
           <ListItemText classes={{ primary: classes.selectAllText }} primary="Select All" />
         </MenuItem>
         {options.map((option) => (
-          <MenuItem key={option} value={option}>
+          <MenuItem
+            key={option}
+            value={option}
+            sx={{
+              whiteSpace: 'normal',
+            }}
+          >
             <ListItemIcon>
               <Checkbox checked={selected?.indexOf(option) > -1} />
             </ListItemIcon>
