@@ -52,7 +52,7 @@ const CompletedModal = ({ open, close, singleCompletedId }) => {
   const handleSubmitCompleted = () => {
     const body = {
       approval_id: singleCompletedId,
-      approval_number: singleCompletedApr?.approval_number,
+      approval_number: aprNo || '',
     };
 
     dispatch(UpdateCompletedApr(body))
