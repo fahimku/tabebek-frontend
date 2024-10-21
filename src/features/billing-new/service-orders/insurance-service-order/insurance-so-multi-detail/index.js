@@ -31,6 +31,8 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView, aprS
   var isSaveDisable =
     !soPatient?.patient_id?.id || !insDocsWithItems[0]?.staff_id || !insDocsWithItems[0]?.srAndPkgList?.length > 0;
 
+  console.log({ aprStatus, isSaveDisable });
+
   const handleSelectedItems = (selectedItem) => {
     var billArr = [];
     var mDia = [...provisionalDiagnosisArr];
@@ -51,6 +53,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView, aprS
         nphies_code: i?.nphies_code,
         other_code: i?.other_code || '',
         service_type: i?.service_type,
+        type: i?.type,
         english_description: i?.english_description,
         arabic_description: i?.arabic_description,
         classification: i?.classification_information?.name || i?.classification,
@@ -68,8 +71,6 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView, aprS
         tax: i?.tax_information?.precentage || i?.tax || '',
         no_of_session: i?.no_of_session || '',
         quantity: i?.quantity,
-        type: i?.type,
-        approval: i?.approval_status || '',
         diagnosis: diagArr || [],
         allow_bulk: true,
         ins_credit_vat_exempt: i?.ins_credit_vat_exempt || 0,
@@ -80,7 +81,14 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView, aprS
         servicePkgObj.order_item_id = i?.order_item_id;
         servicePkgObj.service_order_id = i?.service_order_id;
         servicePkgObj.service_type = i?.service_type;
+        servicePkgObj.type = 'Service';
         servicePkgObj.appt_qty = i?.appt_qty || 0;
+        servicePkgObj.approval_status = id
+          ? i?.approval_status
+          : i?.approval_status === 'Yes'
+            ? 'Pending'
+            : 'Not Required';
+        servicePkgObj.approval = id ? i?.approval : i?.approval_status;
       } else {
         var pkgPrice = 0;
         var pkgNetAmt = 0;
@@ -115,8 +123,9 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView, aprS
             tax: sI?.tax_information?.precentage || sI?.tax,
             no_of_session: sI?.no_of_session || '',
             quantity: sI?.quantity,
-            type: sI?.type,
-            approval: i?.approval_status || '',
+            type: 'Service',
+            approval: id ? sI?.approval : sI?.approval_status || '',
+            approval_status: id ? sI?.approval_status : sI?.approval_status === 'Yes' ? 'Pending' : 'Not Required',
             allow_bulk: true,
             appt_qty: sI?.appt_qty || 0,
             discount_type: sI?.discount_type || '%',
@@ -356,7 +365,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView, aprS
             <LoadingButton
               loading={soInsLoading}
               type="button"
-              disabled={isSaveDisable || aprStatus}
+              disabled={aprStatus || isSaveDisable}
               width="9rem"
               variant="contained"
               onClick={() => handleInsSO('Approved')}

@@ -12,9 +12,11 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { CompletedModalTable } from './CompletedModalTable';
 import { UpdateCompletedApr } from '../../config/ApprovalApi';
 import { handleApprovalList, handleEmptyData } from '../../config/ApprovalSlice';
+import { useNavigate } from 'react-router-dom';
 
 const CompletedModal = ({ open, close, singleCompletedId }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { singleCompletedApr } = useSelector((state) => state.ApprovalSlice);
   const buID = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]?.id;
@@ -59,12 +61,12 @@ const CompletedModal = ({ open, close, singleCompletedId }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          dispatch(
-            handleApprovalList({
-              check: 'completed',
-              id: selectedId,
-            })
-          );
+          // dispatch(
+          //   handleApprovalList({
+          //     check: 'completed',
+          //     id: singleCompletedId,
+          //   })
+          // );
           dispatch(handleEmptyData());
           close();
         }
@@ -117,6 +119,27 @@ const CompletedModal = ({ open, close, singleCompletedId }) => {
                     {`${i?.staff_information?.name || ''}(${i?.practitioner_type || ''})`}
                   </Typography>
                 ))}
+              </CollapseStyle>
+              <CollapseStyle>
+                <Typography className="title">{t('Order Number')}:</Typography>
+                <Typography className="content">
+                  <Box
+                    className="styledLink"
+                    onClick={() => {
+                      navigate(`/billing/update-service-order/${singleCompletedApr?.service_order_id}`, {
+                        state: {
+                          isView: singleCompletedApr?.order_number ? true : false,
+                          status: singleCompletedApr?.order_number ? 'Approve' : 'Draft',
+                          billType: 'Insurance',
+                        },
+                      });
+                    }}
+                  >
+                    {singleCompletedApr?.order_number
+                      ? `SO - ${singleCompletedApr?.order_number}`
+                      : `DRFT - ${singleCompletedApr?.draft_number}`}
+                  </Box>
+                </Typography>
               </CollapseStyle>
             </Grid>
             <Grid item xs={12} md={6} xl={4}>

@@ -192,6 +192,7 @@ const ApprovalSlice = createSlice({
     ['approval/ViewReviewApr/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singleReviewApr = data?.data;
+        state.reviewedSelectedArr = data?.data?.services || [];
       }
     },
     ['approval/ReviewAprStatus/fulfilled']: (_, { payload: { data, status } }) => {

@@ -8,20 +8,24 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { ReviewAprStatus } from '../../config/ApprovalApi';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import { handleApprovalList, handleEmptyData } from '../../config/ApprovalSlice';
-import { getDateFormate, getToday } from 'src/constants/helper';
 import { toast } from 'react-toastify';
-import { ReviewedModalTable } from './ReviewedModalTable';
 import moment from 'moment';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import { CollapseStyle, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import { StyledDataTable } from 'src/services/shared/sharedStyle';
+import { handleReviewedApprovals } from '../../config/ApprovalSlice';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import ApprovalPkgServices from '../ApprovalPkgServices';
+import { useNavigate } from 'react-router-dom';
 
 const ReviewedModal = ({ open, close, selectedId }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { singleReviewApr, reviewedSelectedArr } = useSelector((state) => state.ApprovalSlice);
-  const buID = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]?.id;
+  const buID = logedinBusinessunitList && logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.id;
 
   const pInfo = singleReviewApr?.patient_information;
   const pInsInfo = singleReviewApr?.patient_insurance_information;
@@ -132,6 +136,83 @@ const ReviewedModal = ({ open, close, selectedId }) => {
     }
   };
 
+  const tableColumns = [
+    {
+      name: 'Code',
+      sortable: false,
+      omit: false,
+      cell: (row) => (
+        <CustomTableCell
+          value={
+            row?.type === 'Service' || row?.type === 'Consultation'
+              ? `SER - ${row?.code || ''}`
+              : `PKG - ${row?.code || ''}` || ''
+          }
+        />
+      ),
+      selector: (row) => (row?.type === 'Service' ? `SER - ${row?.code}` : `PKG - ${row?.code}` || ''),
+    },
+    {
+      name: 'Nphies Code',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.other_code || '',
+    },
+    {
+      name: 'Description',
+      sortable: false,
+      omit: false,
+      cell: (row) => <CustomTableCell value={row?.english_description} />,
+      selector: (row) => row?.english_description || '',
+    },
+    {
+      name: 'Qty',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.quantity || 0,
+    },
+    {
+      name: 'Unit Price',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.price || 0,
+    },
+    {
+      name: 'Discount Amt.',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.discount_amount || 0,
+    },
+    // {
+    //   name: 'Vat Amt.',
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => row?.quantity  || '',
+    // },
+    {
+      name: 'Net Amt.',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.net_amount || 0,
+    },
+  ];
+
+  const handleRowSelected = React.useCallback(
+    (state) => {
+      dispatch(
+        handleReviewedApprovals({
+          check: 'select',
+          newArr: state.selectedRows,
+        })
+      );
+    },
+    [reviewedSelectedArr]
+  );
+
+  const isSelectedRows = React.useCallback((row) => row?.id, []);
+
+  const ExpandedComponent = React.useCallback(({ data }) => <ApprovalPkgServices selectedItem={data} />, []);
+
   return (
     <>
       <MuiSideModal title={t('Reviewed Preview')} open={open} close={close}>
@@ -178,6 +259,27 @@ const ReviewedModal = ({ open, close, selectedId }) => {
                     {`${i?.staff_information?.name || ''}(${i?.practitioner_type || ''})`}
                   </Typography>
                 ))}
+              </CollapseStyle>
+              <CollapseStyle>
+                <Typography className="title">{t('Order Number')}:</Typography>
+                <Typography className="content">
+                  <Box
+                    className="styledLink"
+                    onClick={() => {
+                      navigate(`/billing/update-service-order/${singleReviewApr?.service_order_id}`, {
+                        state: {
+                          isView: singleReviewApr?.order_number ? true : false,
+                          status: singleReviewApr?.order_number ? 'Approve' : 'Draft',
+                          billType: 'Insurance',
+                        },
+                      });
+                    }}
+                  >
+                    {singleReviewApr?.order_number
+                      ? `SO - ${singleReviewApr?.order_number}`
+                      : `DRFT - ${singleReviewApr?.draft_number}`}
+                  </Box>
+                </Typography>
               </CollapseStyle>
             </Grid>
             <Grid item xs={12} md={6} xl={4}>
@@ -357,7 +459,22 @@ const ReviewedModal = ({ open, close, selectedId }) => {
             </TitleWrapper>
           </Grid>
           <Grid item xs={12}>
-            <ReviewedModalTable tableData={serviceList} />
+            <StyledDataTable
+              title=""
+              columns={tableColumns}
+              data={serviceList || []}
+              direction="auto"
+              responsive
+              fixedHeader
+              highlightOnHover
+              pointerOnHover
+              selectableRows
+              selectableRowSelected={isSelectedRows}
+              onSelectedRowsChange={handleRowSelected}
+              expandableRows
+              expandableRowDisabled={(row) => (row?.services?.length > 0 ? false : true)}
+              expandableRowsComponent={ExpandedComponent}
+            />
           </Grid>
           <Grid item xs={12} align="right">
             <MuiSubmitBtn type="button" text="save" onClick={() => handleSubmitPending()} />

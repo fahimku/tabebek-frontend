@@ -40,7 +40,7 @@ const InsuranceSODetails = () => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { approve_service_order } = roleHasPermissionList;
 
-  const [aprStatus, setAprlStatus] = useState(false);
+  const [aprStatus, setAprlStatus] = useState(true);
 
   const { control, reset, setValue, watch } = useForm({
     defaultValues: {
@@ -83,23 +83,22 @@ const InsuranceSODetails = () => {
                   var billArr = [];
                   newObj?.bill_services?.forEach((i) => {
                     if (i?.type === 'Service') {
-                      if (i?.approval) setAprlStatus(true);
+                      if (i?.approval_status === 'Completed') setAprlStatus(false);
                       billArr.push({
                         ...i,
-                        approval_status: i?.approval,
                         discount: i?.implement_discount,
                         discount_amount: i?.implement_discount_amount,
                       });
                     } else {
                       var pArr = [];
                       i?.services?.map((pItem) => {
+                        if (pItem?.approval_status === 'Completed') setAprlStatus(false);
                         pArr.push({
                           ...pItem,
                           discount: pItem?.implement_discount,
                           discount_amount: pItem?.implement_discount_amount,
                         });
                       });
-                      if (i?.approval_status) setAprlStatus(true);
                       billArr.push({
                         ...i,
                         diagnosis: i?.services?.length > 0 ? i?.services[0]?.diagnosis : [],

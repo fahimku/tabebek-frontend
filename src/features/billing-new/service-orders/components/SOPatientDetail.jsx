@@ -21,6 +21,8 @@ import {
   handleSOSelectedItems,
 } from '../cash-service-order/config/CashServiceOrderSlice';
 import MuiModal from 'src/components/ui/MuiModal';
+import { toast } from 'react-toastify';
+import moment from 'moment';
 
 const SOPatientDetail = ({ setValue }) => {
   const dispatch = useDispatch();
@@ -73,7 +75,28 @@ const SOPatientDetail = ({ setValue }) => {
   };
 
   const pIns = (pID) => {
-    dispatch(SinglePatientInsurance(pID));
+    dispatch(SinglePatientInsurance(pID))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const currentDate = moment();
+          const isExpire = moment(data?.expiry_date).isBefore(currentDate);
+          if (isExpire) {
+            dispatch(
+              handleSOPatient({
+                check: 'CHANGE_VALUE',
+                name: 'patient_id',
+                value:
+                  {
+                    ...newValue,
+                    bill_type: 'Cash',
+                  } || null,
+              })
+            );
+            toast.warn('Insurance Expired.');
+          }
+        }
+      });
   };
 
   const pCredit = (pID) => {
@@ -106,6 +129,7 @@ const SOPatientDetail = ({ setValue }) => {
         pCash();
       }
       if (newValue?.bill_type === 'Insurance') {
+        console.log({ newValue });
         pIns(newValue?.id);
       }
       if (newValue?.bill_type === 'Credit') {

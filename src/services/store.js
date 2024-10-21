@@ -69,7 +69,7 @@ import ServiceOrderInsuranceSlice from 'src/features/billing-new/service-orders/
 import CreditServiceOrderSlice from 'src/features/billing-new/service-orders/credit-service-order/config/CreditServiceOrderSlice';
 import CashServiceOrderSlice from 'src/features/billing-new/service-orders/cash-service-order/config/CashServiceOrderSlice';
 import LaboratorySettingSliceSlice from 'src/features/laboratory/config/LaboratorySettingSliceSlice';
-import PatientSettingSlice from 'src/features/tabebek-settings/patient-settings/config/PatitentSettingSlice';
+// import PatientSettingSlice from 'src/features/tabebek-settings/patient-settings/config/PatitentSettingSlice';
 import RescheduleApptSlice from 'src/features/schedules/re-schedule-appt/config/RescheduleApptSlice';
 
 // patient portal slices are goes here
@@ -146,7 +146,7 @@ const reducers = combineReducers({
   ServiceOrderInsuranceSlice,
   CreditServiceOrderSlice,
   LaboratorySettingSliceSlice,
-  PatientSettingSlice,
+  // PatientSettingSlice,
   RescheduleApptSlice,
   PatientAptSlice,
   PatientInvoiceSlice,

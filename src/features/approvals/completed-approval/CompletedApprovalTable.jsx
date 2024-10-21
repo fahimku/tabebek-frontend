@@ -25,15 +25,15 @@ const CompletedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCh
     var pName = `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`;
     return pName;
   };
-  // const handleSOEdit = (row) => {
-  //   navigate(`/billing/update-service-order/${row?.soid}`, {
-  //     state: {
-  //       isView: false,
-  //       status: 'Draft',
-  //       billType: 'Insurance',
-  //     },
-  //   });
-  // };
+  const handleSOEdit = (row) => {
+    navigate(`/billing/update-service-order/${row?.service_order_id}`, {
+      state: {
+        isView: false,
+        status: 'Draft',
+        billType: 'Insurance',
+      },
+    });
+  };
 
   const handleEdit = (row) => {
     dispatch(ViewCompletedApr(row?.id));
@@ -58,13 +58,13 @@ const CompletedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCh
       name: 'Order Number',
       sortable: false,
       omit: false,
-      // cell: (row) => {
-      //   return (
-      //     <Box className="styledLink" onClick={() => handleSOEdit(row)}>
-      //       {row?.order_number ? `SO - ${row?.order_number}` : `DRFT - ${row?.draft_number}`}
-      //     </Box>
-      //   );
-      // },
+      cell: (row) => {
+        return (
+          <Box className="styledLink" onClick={() => handleSOEdit(row)}>
+            {row?.order_number ? `SO - ${row?.order_number}` : `DRFT - ${row?.draft_number}`}
+          </Box>
+        );
+      },
       selector: (row) => (row?.order_number ? `SO - ${row?.order_number}` : `DRFT - ${row?.draft_number}`),
     },
     {
