@@ -53,14 +53,6 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
   useEffect(() => {
     if (singleWelcomeFormData?.id) {
       setValue('temp_name', singleWelcomeFormData?.name);
-      setSelectedBranches([
-        {
-          id: singleWelcomeFormData?.business_unit_id,
-          name: singleWelcomeFormData?.businessUnit,
-          status: 0,
-          color: '',
-        },
-      ]);
       setValue('appointment_type', singleWelcomeFormData?.status);
       setQuillEmailSubject(singleWelcomeFormData?.subject);
       setQuillEmailContent(singleWelcomeFormData?.message);
