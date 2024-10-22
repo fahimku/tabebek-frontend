@@ -287,6 +287,18 @@ const ReportsSlice = createSlice({
       start_point: 0,
       limit: 10,
     },
+    filtersPatientBalance: {
+      patient_id: '',
+      start_date: '',
+      bill_type: '',
+      end_date: '',
+    },
+    filtersPatientsBalance2: {
+      patient_id: '',
+      type: 'All',
+      start_date: '',
+      end_date: '',
+    },
     filtersAllAppointmentReport: {
       patient_ids: '',
       speciality_ids: [],
@@ -349,6 +361,8 @@ const ReportsSlice = createSlice({
       bill_type: '',
       date: '',
     },
+    patientBalancesList: [],
+    patientBalances2List: [],
   },
   reducers: {
     handleSelectedInsurance: (state, { payload }) => {
@@ -356,6 +370,12 @@ const ReportsSlice = createSlice({
     },
     handleFiltersPatientDemographics: (state, { payload }) => {
       state.filtersPatientDemographics[payload.check] = payload.value;
+    },
+    handleFiltersPatientBalance: (state, { payload }) => {
+      state.filtersPatientBalance[payload.check] = payload.value;
+    },
+    handleFiltersPatientsBalance2: (state, { payload }) => {
+      state.filtersPatientsBalance2[payload.check] = payload.value;
     },
     handleFiltersPatientStatusReport: (state, { payload }) => {
       state.filtersPatientStatusReport[payload.check] = payload.value;
@@ -413,6 +433,11 @@ const ReportsSlice = createSlice({
       } else if (check === 'anltcDoc') {
         state.reportDoctorList = newData;
       }
+    },
+    handlePatientBalanceInnerTable: (state, { payload }) => {
+      var arr = [...state.patientBalancesList.data];
+      arr[payload?.index].innerArr = payload?.newList;
+      state.patientBalancesList.data = arr;
     },
   },
   extraReducers: {
@@ -663,6 +688,16 @@ const ReportsSlice = createSlice({
         state.approvalSaleReportList = data;
       }
     },
+    ['reports/GetPatientBalanceReport/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.patientBalancesList = data;
+      }
+    },
+    ['reports/GetPatientDCBalance2Report/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.patientBalances2List = data;
+      }
+    },
   },
 });
 
@@ -672,6 +707,8 @@ export const {
   handleSelectedReceptionist,
   handleFiltersAppointmentDailyReport,
   handleFiltersPatientDemographics,
+  handleFiltersPatientBalance,
+  handleFiltersPatientsBalance2,
   handleFiltersPatientStatusReport,
   handleFiltersAppointmentCancelationReport,
   handleFiltersAppointmentAnalytics,
@@ -680,6 +717,7 @@ export const {
   handleSpSubSpStaff,
   handleFiltersCashCollectionReport,
   handleFilterPackageRefundReport,
+  handlePatientBalanceInnerTable,
 } = ReportsSlice.actions;
 
 export default ReportsSlice.reducer;

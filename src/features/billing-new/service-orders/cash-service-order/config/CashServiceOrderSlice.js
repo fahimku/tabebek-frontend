@@ -38,7 +38,6 @@ const CashServiceOrderSlice = createSlice({
     serviceOrderPatientList: [],
     singleServiceOrderObj: null,
     printObjectServiceOrderView: null,
-    amendSOId: null,
     practitionerList: [staffObj],
     cashMultiStaffList: [cashMultiStaffObj],
     soLoading: false,
@@ -449,19 +448,6 @@ const CashServiceOrderSlice = createSlice({
     handlePrintObjectServiceOrderView: (state, { payload }) => {
       state.printObjectServiceOrderView = payload;
     },
-    handleSOAmendObj: (state, { payload }) => {
-      if (payload?.check === 'amendObj') {
-        state.amendSOId = state.singleServiceOrderObj?.id;
-        var newObj = {
-          ...state.singleServiceOrderObj,
-          status: 'Amend',
-        };
-        // delete newObj.id;
-        state.singleServiceOrderObj = newObj;
-      } else if (payload?.check === 'reset') {
-        state.amendSOId = null;
-      }
-    },
     handleSOCashLogs: (state, { payload }) => {
       const arr = [...state.cashSOLogsArr];
       if (payload.check === 'addUpdate') {
@@ -471,7 +457,6 @@ const CashServiceOrderSlice = createSlice({
       }
     },
     handleCashSOReset: (state, _) => {
-      state.amendSOId = null;
       state.singleServiceOrderObj = null;
       state.selectedItemsList = [];
       state.practitionerList = [staffObj];
@@ -611,7 +596,6 @@ export const {
   handlePrintObjectServiceOrderView,
   handleSOCashLogs,
   handleCashSOReset,
-  handleSOAmendObj,
 } = CashServiceOrderSlice.actions;
 
 export default CashServiceOrderSlice.reducer;

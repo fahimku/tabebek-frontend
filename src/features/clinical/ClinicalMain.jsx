@@ -20,7 +20,7 @@ import MuiTable from '../../components/ui/MuiTable';
 import NoData from '../../components/ui/NoData';
 import { ageCalculator, getToday } from '../../constants/helper';
 import { dPatient, dNurse, dDoctor, dCompleteinvoice } from '../../constants/images';
-import { GetAptClinic } from './config/ClinicalApi';
+import { GetAptClinic, handlePinAppr } from './config/ClinicalApi';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import { DoctorPatientCard } from './styles';
 import { getDateFormate } from '../../constants/helper';
@@ -32,7 +32,6 @@ import MuiPagination from 'src/components/form/MuiPagination';
 import { HtmlTooltip, boxWrapper } from 'src/services/shared/sharedStyle';
 import BodyChart from '../body-chart';
 import { handleClinicalPatientConfirmed, handleClinicalReset, handleFilterObj } from './config/ClinicalSlice';
-import DatePicker from 'react-datepicker';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { ClassPatientConfirmed } from '../schedules/pages/appointment-classes/config/ApptClassApi';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
@@ -41,6 +40,7 @@ import { fTimeString } from 'src/utils/formatTime';
 import Groups2Icon from '@mui/icons-material/Groups2';
 import moment from 'moment';
 import { GetApptStatus } from '../schedules/add-update-appt/config/AddUpdateApptApi';
+import PushPinIcon from '@mui/icons-material/PushPin';
 
 export const checkAptColor = (status) => {
   switch (status) {
@@ -288,6 +288,21 @@ const ClinicalMain = () => {
     dispatch(GetAptClinic(body));
   };
 
+  const handlePinedRow = (item, index) => {
+    dispatch(
+      handlePinAppr({
+        appointment_id: item?.id,
+        pin_status: !item?.pin_status,
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          dispatch(GetAptClinic(body));
+        }
+      });
+  };
+
   return (
     <>
       <Box sx={boxWrapper}>
@@ -363,6 +378,25 @@ const ClinicalMain = () => {
                   {aptClinicList?.data?.map((item, index) => {
                     return (
                       <TableRow key={item?.id}>
+                        <TableCell>
+                          {
+                            <IconButton
+                              onClick={() => handlePinedRow(item, index)}
+                              sx={{
+                                '.MuiSvgIcon-root': {
+                                  fontSize: '20px',
+                                  rotate: '30deg',
+                                  color: item?.pin_status ? 'green' : '#fff',
+                                  '&:hover': {
+                                    color: 'green',
+                                  },
+                                },
+                              }}
+                            >
+                              <PushPinIcon />
+                            </IconButton>
+                          }
+                        </TableCell>
                         <TableCell>
                           {item?.appointment_date ? moment(item?.appointment_date).format('DD-MM-YYYY') : '-'}
                         </TableCell>
@@ -511,6 +545,7 @@ const ClinicalMain = () => {
 export default ClinicalMain;
 
 const tableHead = [
+  '',
   'Date',
   'Name',
   'Gender',

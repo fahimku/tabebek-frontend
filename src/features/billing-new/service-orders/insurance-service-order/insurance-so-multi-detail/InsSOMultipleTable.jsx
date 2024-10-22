@@ -264,7 +264,7 @@ const DiagonsisDropdown = ({ row, index, itemIndex }) => {
   return (
     <MultiSelectDropDown
       label={''}
-      disabled={!provisionalDiagnosisArr?.length || viewOnly}
+      disabled={!provisionalDiagnosisArr?.length || viewOnly || row?.approval_status === 'Completed'}
       options={
         provisionalDiagnosisArr && provisionalDiagnosisArr?.length > 0
           ? provisionalDiagnosisArr?.map((i) => i?.code_description || '')
@@ -645,7 +645,7 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
       name: 'Approval Status',
       sortable: false,
       omit: false,
-      selector: (row) => row?.approval_status || '-',
+      selector: (row) => (row?.services?.length > 0 ? row?.services[0]?.approval_status : row?.approval_status),
     },
     {
       name: 'Diagnosis',

@@ -376,6 +376,10 @@ import ReScheduleAppt from 'src/features/schedules/re-schedule-appt';
 import GeneralSettingsMain from 'src/features/tabebek-settings/gernal-settings';
 import EmailSettingsMain from 'src/features/tabebek-settings/communications/emails';
 import SMSSettingsMain from 'src/features/tabebek-settings/communications/sms';
+
+import PatientBalanceRpt from 'src/features/reports/components/patient-reports/patient-balance/PatientBalanceRpt';
+import PatientBalanceTwoRpt from 'src/features/reports/components/patient-reports/patient-balance-2/PatientBalanceTwoRpt';
+
 import CompanyProfileMain from 'src/features/comapny-profile/components';
 
 
@@ -873,6 +877,8 @@ const MainRoutes = () => {
 
             <Route path="patient-demographics" element={<PatientDemographics />} />
             <Route path="patient-status-report" element={<PatientStatusReport />} />
+            <Route path="patient-balance" element={<PatientBalanceRpt />} />
+            <Route path="patient-balance-2" element={<PatientBalanceTwoRpt />} />
 
             <Route path="Patient-registration-summary" element={<PatientRegistrationSummary />} />
             <Route path="approval-sale-summary" element={<ApprovalSaleReport />} />
