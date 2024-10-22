@@ -6,6 +6,8 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import { useDispatch } from 'react-redux';
 import { AddRescheduleAppt } from './config/RescheduleApptApi';
 import { useSelector } from 'react-redux';
+import { handleIsReschModal } from './config/RescheduleApptSlice';
+import { setApptModal } from '../add-update-appt/config/AddUpdateApptSlice';
 
 const ReScheduleApptTimeSlots = ({ startTime, endTime, watch, setValue, busySlots }) => {
   const dispatch = useDispatch();
@@ -114,7 +116,7 @@ const ReScheduleApptTimeSlots = ({ startTime, endTime, watch, setValue, busySlot
     else {
       var startTime = moment(watch('start_time'), 'HH:mm:ss a');
       var endTime = moment(watch('end_time'), 'HH:mm:ss a');
-      var duration = moment.duration(endTime.diff(startTime));
+      var duration = endTime.diff(startTime, 'minutes');
       const subSp =
         watch('specialty_id')?.sub_specialities?.length > 0 ? watch('specialty_id')?.sub_specialities[0] : null;
       const body = {
@@ -148,10 +150,13 @@ const ReScheduleApptTimeSlots = ({ startTime, endTime, watch, setValue, busySlot
         recuring_appointment: reschedleApptData?.recuring_appointment || '',
         business_unit_id: reschedleApptData?.business_unit_id,
       };
-      console.log({ body });
-      return;
+      // console.log({ body });
+      // return;
 
-      dispatch(AddRescheduleAppt(body));
+      dispatch(AddRescheduleAppt(body)).then(() => {
+        dispatch(handleIsReschModal(false));
+        dispatch(setApptModal(false));
+      });
     }
   };
 

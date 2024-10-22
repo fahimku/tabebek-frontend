@@ -201,7 +201,9 @@ export default function CashPrint({ invoice, printedName }) {
               <Text style={styles.titleEng1}>
                 Nationality / <Text style={styles.titleArabic1}>الجنسية</Text>
               </Text>
-              <Text style={styles.titleArabic1}>{`${invoice?.patient_information?.name || '-'}`}</Text>
+              <Text
+                style={styles.titleArabic1}
+              >{`${invoice?.patient_information?.country_information?.name || '-'}`}</Text>
             </View>
 
             <View style={styles.mtb3}>
