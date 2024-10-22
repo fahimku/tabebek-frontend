@@ -3,7 +3,7 @@ import React from 'react';
 import { defaultCountries, FlagImage, parseCountry, usePhoneInput } from 'react-international-phone';
 import { t } from 'i18next';
 
-export const MuiPhoneNumberField = ({ value, onChange, ...restProps }) => {
+export const MuiPhoneNumberField = ({ value, onChange, label, ...restProps }) => {
   const { inputValue, handlePhoneValueChange, inputRef, country, setCountry } = usePhoneInput({
     defaultCountry: 'sa',
     value,
@@ -17,7 +17,7 @@ export const MuiPhoneNumberField = ({ value, onChange, ...restProps }) => {
     <>
       <TextField
         variant="outlined"
-        label={t('Phone No.')}
+        label={label || t('Phone No.')}
         color="primary"
         size="small"
         fullWidth

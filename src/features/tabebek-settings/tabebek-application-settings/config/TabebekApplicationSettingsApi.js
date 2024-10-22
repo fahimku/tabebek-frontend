@@ -15,6 +15,14 @@ export const GetOnBoardingList = createAsyncThunk(
       .then((response) => response)
       .catch((error) => error.response)
 );
+export const GetAdvertisement = createAsyncThunk(
+  'tabebekApplicationSettings/GetAdvertisement',
+  async () =>
+    await apiInstance
+      .get(`get-advertisement`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
 export const GetSplash = createAsyncThunk(
   'tabebekApplicationSettings/GetSplash',
   async () =>
@@ -28,6 +36,14 @@ export const DeleteSplashScreen = createAsyncThunk(
   async (id) =>
     await apiInstance
       .get(`delete-on-boarding/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+export const DeleteAdvertisement = createAsyncThunk(
+  'tabebekApplicationSettings/DeleteAdvertisement',
+  async (id) =>
+    await apiInstance
+      .get(`delete-advertisement/${id}`)
       .then((response) => response)
       .catch((error) => error.response)
 );
@@ -56,6 +72,37 @@ export const AddOnBoarding = createAsyncThunk('tabebekApplicationSettings/AddOnB
     .then((response) => response)
     .catch((error) => error.response);
 });
+export const AddAdvertisement = createAsyncThunk('tabebekApplicationSettings/AddAdvertisement', async (body) => {
+  const formData = new FormData();
+  formData.append('image', body.image);
+  formData.append('title', body.title);
+  formData.append('link', body.link);
+  formData.append('status', body.status);
+  formData.append('start_date', body.start_date);
+  formData.append('end_date', body.end_date);
+  formData.append('type', body.type);
+
+  return await apiInstance
+    .post(`add-advertisement`, formData, config)
+    .then((response) => response)
+    .catch((error) => error.response);
+});
+export const UpdateAdvertisement = createAsyncThunk('tabebekApplicationSettings/UpdateAdvertisement', async (body) => {
+  const formData = new FormData();
+  formData.append('image', body.image);
+  formData.append('title', body.title);
+  formData.append('link', body.link);
+  formData.append('status', body.status);
+  formData.append('start_date', body.start_date);
+  formData.append('end_date', body.end_date);
+  formData.append('type', body.type);
+
+  return await apiInstance
+    .post(`update-advertisement/${body.id}`, formData, config)
+    .then((response) => response)
+    .catch((error) => error.response);
+});
+
 export const UpdateOnBoarding = createAsyncThunk(
   'tabebekApplicationSettings/UpdateOnBoarding',
   async ({ id, ...body }) => {
@@ -77,6 +124,15 @@ export const ChangeOnBoardingPosition = createAsyncThunk('tabebekApplicationSett
     .then((response) => response)
     .catch((error) => error.response);
 });
+export const ChangeAdvertisementPosition = createAsyncThunk(
+  'tabebekApplicationSettings/ChangeAdvertisementPosition',
+  async (body) => {
+    return await apiInstance
+      .post(`advertisement-position`, body)
+      .then((response) => response)
+      .catch((error) => error.response);
+  }
+);
 export const GetAskTabebek = createAsyncThunk('tabebekApplicationSettings/GetAskTabebek', async (body) => {
   return await apiInstance
     .post(`ask-tabebek`, body)

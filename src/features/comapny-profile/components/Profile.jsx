@@ -124,7 +124,7 @@ const Profile = () => {
 
   return (
     <>
-      <Box sx={boxWrapper}>
+      <Box mt={2}>
         <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit(handleProfileSave)}>
           <Grid item xs={12} lg={7}>
             <Grid container spacing={3}>
@@ -453,7 +453,7 @@ const Profile = () => {
           </Grid>
         </Grid>
       </Box>
-      <Box sx={boxWrapper}>
+      <Box>
         <Grid container>
           <Grid item xs={12} md={7}>
             <GeneralDocuments type="company_document" />
