@@ -24,7 +24,7 @@ import { accountTableStyle } from 'src/features/accounts/styles';
 import MuiDialog from 'src/components/form/MuiDialog';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 
-import { ChangeOnBoardingPosition, GetOnBoardingList } from '../config/TabebekApplicationSettingsApi';
+import { ChangeAdvertisementPosition, GetAdvertisement } from '../config/TabebekApplicationSettingsApi';
 import TableAction from './TableAction';
 import { t } from 'i18next';
 
@@ -42,7 +42,7 @@ const AdvertisementMain = () => {
   const [clmn, setClmn] = useState(0);
 
   const fetchList = () => {
-    dispatch(GetOnBoardingList())
+    dispatch(GetAdvertisement())
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -87,7 +87,7 @@ const AdvertisementMain = () => {
   useEffect(() => {
     if (hitApi) {
       dispatch(
-        ChangeOnBoardingPosition({
+        ChangeAdvertisementPosition({
           positions: displayData.map((v, index) => {
             return { id: v.id, positions: index };
           }),
@@ -214,7 +214,7 @@ const AdvertisementMain = () => {
                                         }}
                                       >
                                         <Box className="styledLink" onClick={() => handleEdit(row)}>
-                                          {row.heading}
+                                          {row.title}
                                         </Box>
                                       </TableCell>
                                     )}
@@ -227,7 +227,7 @@ const AdvertisementMain = () => {
                                           border: '0.0625rem solid rgb(231, 231, 231)',
                                         }}
                                       >
-                                        {row.content}
+                                        {row.status ? 'Active' : 'InActive'}
                                       </TableCell>
                                     )}
 
@@ -271,7 +271,7 @@ const AdvertisementMain = () => {
           size="xs"
         >
           <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-            <Typography>Heading</Typography>
+            <Typography>Title</Typography>
             <Checkbox
               disabled
               checked={isShowColumn('title')}
@@ -281,7 +281,7 @@ const AdvertisementMain = () => {
             />
           </Box>
           <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-            <Typography>Content</Typography>
+            <Typography>Status</Typography>
             <Checkbox
               checked={isShowColumn('status')}
               onChange={() => {

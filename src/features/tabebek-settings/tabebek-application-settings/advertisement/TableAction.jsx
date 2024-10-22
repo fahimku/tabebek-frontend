@@ -8,7 +8,7 @@ import { t } from 'i18next';
 import { useDispatch } from 'react-redux';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
-import { DeleteSplashScreen } from '../config/TabebekApplicationSettingsApi';
+import { DeleteAdvertisement } from '../config/TabebekApplicationSettingsApi';
 
 const TableAction = ({ row, fetchList, handleEdit }) => {
   const dispatch = useDispatch();
@@ -19,7 +19,7 @@ const TableAction = ({ row, fetchList, handleEdit }) => {
 
   useEffect(() => {
     if (isConfirm) {
-      dispatch(DeleteSplashScreen(row.id))
+      dispatch(DeleteAdvertisement(row.id))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {

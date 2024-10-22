@@ -18,6 +18,7 @@ import i18n from 'src/i18n/i18n';
 import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
 import { handleApptFormType, handleWelcomeFormEdit } from '../../config/CommunicationsEmailSettingSlice';
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
+import { toast } from 'react-toastify';
 
 const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
   const dispatch = useDispatch();
@@ -68,31 +69,21 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
         .then(({ data }) => {
           if (data?.success) {
             setBranchList(data?.data);
+
             if (singleWelcomeFormData?.id) {
               let branchArr = [];
               if (singleWelcomeFormData.business_unit_id.includes(',')) {
                 const ids = singleWelcomeFormData.business_unit_id.split(',');
-                const names = singleWelcomeFormData.businessUnit.split(',');
-                branchArr = names.map((name, i) => {
-                  return {
-                    id: Number(ids[i]),
-                    name: name,
-                    status: 0,
-                    slot_info: {},
-                    setting: {},
-                    color: '',
-                  };
+                branchArr = ids.map((id, i) => {
+                  return data?.data?.find((value) => {
+                    return Number(id) === Number(value?.id);
+                  });
                 });
               } else {
                 branchArr = [
-                  {
-                    id: Number(singleWelcomeFormData.business_unit_id),
-                    name: singleWelcomeFormData.businessUnit,
-                    status: 0,
-                    slot_info: {},
-                    setting: {},
-                    color: '',
-                  },
+                  data?.data?.find((value) => {
+                    return Number(singleWelcomeFormData.business_unit_id) === Number(value?.id);
+                  }),
                 ];
               }
               setSelectedBranches(branchArr);
@@ -116,6 +107,9 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
   console.log('selectedBranches', selectedBranches);
 
   const handleConfirmationTemplate = () => {
+    if (!selectedBranches || selectedBranches.length > 0) {
+      return toast.warn('Please select branch');
+    }
     var arr2 = [];
     selectedBranches?.map((item) => {
       arr2.push(item?.id);

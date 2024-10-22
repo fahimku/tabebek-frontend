@@ -80,27 +80,16 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
               let branchArr = [];
               if (singleWelcomeFormData.business_unit_id.includes(',')) {
                 const ids = singleWelcomeFormData.business_unit_id.split(',');
-                const names = singleWelcomeFormData.businessUnit.split(',');
-                branchArr = names.map((name, i) => {
-                  return {
-                    id: Number(ids[i]),
-                    name: name,
-                    status: 0,
-                    slot_info: {},
-                    setting: {},
-                    color: '',
-                  };
+                branchArr = ids.map((id, i) => {
+                  return data?.data?.find((value) => {
+                    return Number(id) === Number(value?.id);
+                  });
                 });
               } else {
                 branchArr = [
-                  {
-                    id: Number(singleWelcomeFormData.business_unit_id),
-                    name: singleWelcomeFormData.businessUnit,
-                    status: 0,
-                    slot_info: {},
-                    setting: {},
-                    color: '',
-                  },
+                  data?.data?.find((value) => {
+                    return Number(singleWelcomeFormData.business_unit_id) === Number(value?.id);
+                  }),
                 ];
               }
               setSelectedBranches(branchArr);

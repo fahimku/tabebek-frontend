@@ -7,9 +7,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { GetApptConfirmationTemplates } from '../config/CommunicationsEmailSettingApi';
 import { useEffect } from 'react';
 import AddIcon from '@mui/icons-material/Add';
-import { Grid, MenuItem, Button } from '@mui/material';
+import { Grid, Button } from '@mui/material';
 import MuiTextField from 'src/components/form/MuiTextField';
-import MuiSelect from 'src/components/form/MuiSelect';
 import { useRef } from 'react';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
@@ -74,11 +73,6 @@ const AppointmentEmailSettingsMain = () => {
     []
   );
 
-  const handleTempType = (newValue) => {
-    body.template_type = newValue;
-    fetchList();
-  };
-
   const handlePageChange = useCallback((page) => {
     body.start_point = page - 1;
     fetchList();
@@ -105,25 +99,6 @@ const AppointmentEmailSettingsMain = () => {
             required: false,
           }}
         />
-      </Grid>
-      <Grid item xs={12} sx={6} md={6} lg={4}>
-        <MuiSelect
-          name="template_type"
-          label="Template Type"
-          value={watch('template_type')}
-          changeHandler={(newValue) => handleTempType(newValue)}
-          control={control}
-          rules={{
-            required: false,
-          }}
-        >
-          <MenuItem value=" ">All</MenuItem>
-          {[1, 2, 3].map((item) => (
-            <MenuItem key={item} value={item}>
-              {item}
-            </MenuItem>
-          ))}
-        </MuiSelect>
       </Grid>
     </Grid>
   );
