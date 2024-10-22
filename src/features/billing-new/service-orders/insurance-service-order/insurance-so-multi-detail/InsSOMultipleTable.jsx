@@ -645,7 +645,17 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
       name: 'Approval Status',
       sortable: false,
       omit: false,
-      selector: (row) => (row?.services?.length > 0 ? row?.services[0]?.approval_status : row?.approval_status),
+      selector: (row) => {
+        var status = '';
+        if (row?.services?.length > 0) {
+          var aprStatus = row?.services[0]?.approval ? row?.services[0]?.approval : row?.services[0]?.approval_status;
+          status = aprStatus === 'Yes' ? 'Pending' : 'Not Required';
+        } else {
+          var aprStatus = row?.approval ? row?.approval : row?.approval_status;
+          status = aprStatus === 'Yes' ? 'Pending' : 'Not Required';
+        }
+        return status;
+      },
     },
     {
       name: 'Diagnosis',

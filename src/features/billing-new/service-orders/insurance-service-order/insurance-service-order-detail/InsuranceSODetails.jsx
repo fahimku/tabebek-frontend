@@ -40,7 +40,6 @@ const InsuranceSODetails = () => {
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { approve_service_order } = roleHasPermissionList;
-  console.log({ aprGLen });
 
   const { control, reset, setValue, watch } = useForm({
     defaultValues: {

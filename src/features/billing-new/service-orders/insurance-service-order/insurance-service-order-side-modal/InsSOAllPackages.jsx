@@ -131,6 +131,11 @@ const InsSOAllPackages = ({ mainArrIndex = 0 }) => {
       selector: (row) => row?.price || 0,
     },
     {
+      name: 'Approval Status',
+      sortable: false,
+      selector: (row) => (row?.approval_status === 'Yes' ? 'Required' : 'Not Required'),
+    },
+    {
       name: 'Action',
       cell: (row) => (
         <IconButton onClick={() => handleAdd(row)}>

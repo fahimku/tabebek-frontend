@@ -41,6 +41,8 @@ import Groups2Icon from '@mui/icons-material/Groups2';
 import moment from 'moment';
 import { GetApptStatus } from '../schedules/add-update-appt/config/AddUpdateApptApi';
 import PushPinIcon from '@mui/icons-material/PushPin';
+import { ViewApptInReSchdle } from '../schedules/re-schedule-appt/config/RescheduleApptApi';
+import { handleIsReschModal } from '../schedules/re-schedule-appt/config/RescheduleApptSlice';
 
 export const checkAptColor = (status) => {
   switch (status) {
@@ -219,17 +221,22 @@ const ClinicalMain = () => {
 
   const handleStatus = (item) => {
     setShow1(null);
-    const body1 = {
-      id: selectedItem?.id,
-      appointment_status: item?.id,
-    };
-    dispatch(AppointmentStatus(body1))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          dispatch(GetAptClinic(body));
-        }
-      });
+    if (item?.is_reschedule) {
+      if (selectedItem?.id) dispatch(ViewApptInReSchdle(selectedItem?.id));
+      dispatch(handleIsReschModal(true));
+    } else {
+      const body1 = {
+        id: selectedItem?.id,
+        appointment_status: item?.id,
+      };
+      dispatch(AppointmentStatus(body1))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            dispatch(GetAptClinic(body));
+          }
+        });
+    }
   };
 
   const handleReferesh = () => {
@@ -301,6 +308,11 @@ const ClinicalMain = () => {
           dispatch(GetAptClinic(body));
         }
       });
+  };
+
+  const handleClinicalStatus = (event, item) => {
+    setSelectedItem(item);
+    setShow1(event?.currentTarget);
   };
 
   return (
@@ -386,7 +398,7 @@ const ClinicalMain = () => {
                                 '.MuiSvgIcon-root': {
                                   fontSize: '20px',
                                   rotate: '30deg',
-                                  color: item?.pin_status ? 'green' : '#fff',
+                                  color: item?.pin_status ? 'green' : '#cfcfcf',
                                   '&:hover': {
                                     color: 'green',
                                   },
@@ -461,10 +473,7 @@ const ClinicalMain = () => {
                                 fontSize: '11px',
                               },
                             }}
-                            onClick={(event) => {
-                              setSelectedItem(item);
-                              setShow1(event.currentTarget);
-                            }}
+                            onClick={(event) => handleClinicalStatus(event, item)}
                             endIcon={<KeyboardArrowDownIcon />}
                           >
                             {item?.appt_status_information?.name}
