@@ -48,16 +48,34 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
 
   const onDrop = useCallback((acceptedFiles) => {
     const selectedFile = acceptedFiles[0];
-    setFile(selectedFile);
-    setFileName(selectedFile.name);
 
-    // Generate a preview only for images
+    if (!selectedFile) return;
+
     const fileType = selectedFile.type;
 
+    // Only process images
     if (fileType.startsWith('image/')) {
-      setFilePreview(URL.createObjectURL(selectedFile)); // For image preview
+      const img = new Image();
+      img.src = URL.createObjectURL(selectedFile);
+
+      img.onload = () => {
+        const { width, height } = img;
+        const aspectRatio = width / height;
+
+        if (aspectRatio === 3 && width === 600 && height === 200) {
+          setFile(selectedFile);
+          setFileName(selectedFile.name);
+          setFilePreview(img.src); // For image preview
+        } else {
+          toast.warn('Please upload an image with a 600x200px (3:1) ratio.');
+        }
+      };
+    } else if (fileType.startsWith('video/')) {
+      setFile(selectedFile); // Set the selected file
+      setFileName(selectedFile.name); // Store the file name
+      setFilePreview(null); // No preview for videos
     } else {
-      setFilePreview(null); // No preview for video, only name will be shown
+      setFilePreview(null); // No preview for non-image files
     }
   }, []);
 
@@ -78,7 +96,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       image: file === null ? '' : file,
       title: data?.title,
       link: data?.link,
-      status: data?.status,
+      status: data?.status || false,
       start_date: data?.start_date ? moment(data?.start_date).format('DD-MM-YYYY') : '',
       end_date: data?.end_date ? moment(data?.end_date).format('DD-MM-YYYY') : '',
       type: data?.type,

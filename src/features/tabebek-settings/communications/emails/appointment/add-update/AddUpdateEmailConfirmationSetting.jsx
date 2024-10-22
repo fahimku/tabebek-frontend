@@ -56,14 +56,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
     dispatch(GetApptStatus('Appointment Listing in Patient'));
     if (singleFormData?.id) {
       setValue('temp_name', singleFormData?.name);
-      setSelectedBranches([
-        {
-          id: singleFormData?.business_unit_id,
-          name: singleFormData?.businessUnit,
-          status: 0,
-          color: '',
-        },
-      ]);
+
       setValue('appointment_status', singleFormData?.status);
       setQuillEmailSubject(singleFormData?.subject);
       setQuillEmailContent(singleFormData?.message);
@@ -79,6 +72,24 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
         .then(({ data }) => {
           if (data?.success) {
             setBranchList(data?.data);
+            if (singleFormData?.id) {
+              let branchArr = [];
+              if (singleFormData.business_unit_id.includes(',')) {
+                const ids = singleFormData.business_unit_id.split(',');
+                branchArr = ids.map((id, i) => {
+                  return data?.data?.find((value) => {
+                    return Number(id) === Number(value?.id);
+                  });
+                });
+              } else {
+                branchArr = [
+                  data?.data?.find((value) => {
+                    return Number(singleFormData.business_unit_id) === Number(value?.id);
+                  }),
+                ];
+              }
+              setSelectedBranches(branchArr);
+            }
           }
         });
     }
