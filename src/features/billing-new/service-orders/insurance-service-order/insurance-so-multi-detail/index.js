@@ -13,15 +13,16 @@ import { handleInsSOReset, handleInsSOSelectedItems, setInsSOLoading } from '../
 import InsuranceSOFooterCalc from '../insurance-service-order-detail/InsuranceSOFooterCalc';
 import { LoadingButton } from '@mui/lab';
 import InsuranceAssignedItemsWithDocs from './InsuranceAssignedItemsWithDocs';
+import { AmendCashServiceOrder } from '../../cash-service-order/config/CashServiceOrderApi';
 
-const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView, aprStatus }) => {
+const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
-  const { insDocsWithItems, insSOFooterObj, insSOObj, soInsLoading, insSOLogsArr, provisionalDiagnosisArr } =
+  const { insDocsWithItems, insSOFooterObj, insSOObj, soInsLoading, insSOLogsArr, provisionalDiagnosisArr, aprGLen } =
     useSelector((state) => state.ServiceOrderInsuranceSlice);
   const { soPatient, serviceOrderStatus } = useSelector((state) => state.ServiceOrderSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
@@ -30,8 +31,6 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView, aprS
   const logedInBUObj = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0];
   var isSaveDisable =
     !soPatient?.patient_id?.id || !insDocsWithItems[0]?.staff_id || !insDocsWithItems[0]?.srAndPkgList?.length > 0;
-
-  console.log({ aprStatus, isSaveDisable });
 
   const handleSelectedItems = (selectedItem) => {
     var billArr = [];
@@ -270,7 +269,39 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView, aprS
     };
     // console.log({ body });
     // return;
-    if (id) {
+    if (insSOObj?.id && state?.isAmendSO) {
+      const amendBody = {
+        id: id || insSOObj?.id,
+        obj: {
+          ...body,
+          master_order_id: id || insSOObj?.id,
+          status: type,
+          cost_center_id: watch('cost_center_id') || '',
+          warehouses_id: watch('warehouses_id') || '',
+          appt_class_id: insSOObj?.appt_class_id || '',
+          type: insSOObj?.type || '',
+          activity_log: [],
+          cash_invoice_id: insSOObj?.cash_so_information?.id || '',
+        },
+      };
+      dispatch(AmendCashServiceOrder(amendBody))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            // console.log('data?.data', data?.data);
+            dispatch(handleInsSOReset());
+            navigate(`/billing/update-service-order/${data?.data}`, {
+              state: {
+                status: 'Draft',
+              },
+            });
+            handleInsSODraft(data?.data);
+            setValue('comment', '');
+          } else {
+            dispatch(setInsSOLoading(false));
+          }
+        });
+    } else if (id) {
       const updateBody = {
         id: id || insSOObj?.id,
         obj: {
@@ -326,6 +357,8 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView, aprS
                 status: 'Draft',
               },
             });
+          } else {
+            dispatch(setInsSOLoading(false));
           }
         });
     }
@@ -339,17 +372,6 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView, aprS
 
   return (
     <>
-      {/* <Grid item xs={12} lg={6}>
-        <InsuranceSOPractitioners />
-      </Grid>
-      <Grid item xs={12}>
-        <TitleWrapper>
-          <HeadTitle>{t('Items')}</HeadTitle>
-        </TitleWrapper>
-      </Grid>
-      <Grid item xs={12}>
-        <InsuranceSOAssignedItemsTable tableData={insSelectedItems} />
-      </Grid> */}
       <Grid item xs={12}>
         <TitleWrapper>
           <HeadTitle>{t('Items')}</HeadTitle>
@@ -365,7 +387,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView, aprS
             <LoadingButton
               loading={soInsLoading}
               type="button"
-              disabled={aprStatus || isSaveDisable}
+              disabled={isSaveDisable} //aprGLen > 0 ||
               width="9rem"
               variant="contained"
               onClick={() => handleInsSO('Approved')}

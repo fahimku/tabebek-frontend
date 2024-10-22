@@ -68,7 +68,7 @@ const InsuranceServiceOrder = () => {
 
   return (
     <>
-      <InsuranceSOHeader />
+      <InsuranceSOHeader setValue={setValue} />
       <Box sx={boxWrapper}>
         <Box sx={tabBox}>
           <Tabs value={value} onChange={handleChange} aria-label="service order">

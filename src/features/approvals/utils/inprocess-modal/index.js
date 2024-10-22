@@ -204,11 +204,12 @@ const InprocessModal = ({ open, close, selectedId }) => {
     [inProcessSelectedArr]
   );
 
-  const isSelectedRows = React.useCallback(
-    (row) => inProcessSelectedArr?.find((i) => i?.id === row?.id),
-    [inProcessSelectedArr]
-  );
+  // const isSelectedRows = React.useCallback(
+  //   (row) => inProcessSelectedArr?.find((i) => i?.id === row?.id),
+  //   [inProcessSelectedArr]
+  // );
 
+  const isSelectedRows = React.useCallback((row) => row?.id, []);
   const ExpandedComponent = React.useCallback(({ data }) => <ApprovalPkgServices selectedItem={data} />, []);
 
   return (

@@ -264,7 +264,7 @@ const DiagonsisDropdown = ({ row, index, itemIndex }) => {
   return (
     <MultiSelectDropDown
       label={''}
-      disabled={!provisionalDiagnosisArr?.length || viewOnly}
+      disabled={!provisionalDiagnosisArr?.length || viewOnly || row?.approval_status === 'Completed'}
       options={
         provisionalDiagnosisArr && provisionalDiagnosisArr?.length > 0
           ? provisionalDiagnosisArr?.map((i) => i?.code_description || '')

@@ -112,6 +112,9 @@ const ReScheduleApptTimeSlots = ({ startTime, endTime, watch, setValue, busySlot
     if (!watch('start_time') || !watch('end_time')) return toast.warn('Select time.');
     else if (hasDisabledSlotsBetween()) return toast.warn('Selected time range contains busy slots. Please reselect.');
     else {
+      var startTime = moment(watch('start_time'), 'HH:mm:ss a');
+      var endTime = moment(watch('end_time'), 'HH:mm:ss a');
+      var duration = moment.duration(endTime.diff(startTime));
       const subSp =
         watch('specialty_id')?.sub_specialities?.length > 0 ? watch('specialty_id')?.sub_specialities[0] : null;
       const body = {
@@ -126,9 +129,9 @@ const ReScheduleApptTimeSlots = ({ startTime, endTime, watch, setValue, busySlot
         patient_type: reschedleApptData?.patient_type,
         visit_type: reschedleApptData?.visit_type,
         appointment_status: reschedleApptData?.appointment_status,
-        appointment_date: watch('date'),
+        appointment_date: moment(watch('date')).format('DD-MM-YYYY'),
         start_time: watch('start_time'),
-        duration: 15,
+        duration: duration,
         end_time: watch('end_time'),
         service_type: reschedleApptData?.service_type,
         appointment_type: reschedleApptData?.appointment_type,
@@ -146,7 +149,7 @@ const ReScheduleApptTimeSlots = ({ startTime, endTime, watch, setValue, busySlot
         business_unit_id: reschedleApptData?.business_unit_id,
       };
       console.log({ body });
-      //   return;
+      return;
 
       dispatch(AddRescheduleAppt(body));
     }
@@ -207,9 +210,8 @@ const ReScheduleApptTimeSlots = ({ startTime, endTime, watch, setValue, busySlot
           </>
         ))}
         <Grid item xs={12} textAlign="right">
-          {/* Save or Close Button */}
-          <Button variant="contained" onClick={handleSave}>
-            {watch('start_time') && watch('end_time') ? 'Save' : 'Close'}
+          <Button variant="contained" disabled={!watch('start_time') || !watch('end_time')} onClick={handleSave}>
+            Save
           </Button>
         </Grid>
       </Grid>

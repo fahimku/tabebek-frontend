@@ -74,13 +74,14 @@ const SOPatientDetail = ({ setValue }) => {
     // dispatch(ServiceOrderCustomers());
   };
 
-  const pIns = (pID) => {
+  const pIns = (pID, newValue) => {
     dispatch(SinglePatientInsurance(pID))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
           const currentDate = moment();
-          const isExpire = moment(data?.expiry_date).isBefore(currentDate);
+          const isExpire = moment(data?.data?.expiry_date).isBefore(currentDate);
+
           if (isExpire) {
             dispatch(
               handleSOPatient({
@@ -129,8 +130,7 @@ const SOPatientDetail = ({ setValue }) => {
         pCash();
       }
       if (newValue?.bill_type === 'Insurance') {
-        console.log({ newValue });
-        pIns(newValue?.id);
+        pIns(newValue?.id, newValue);
       }
       if (newValue?.bill_type === 'Credit') {
         pCredit(newValue?.id);
@@ -182,7 +182,7 @@ const SOPatientDetail = ({ setValue }) => {
       pCredit(soPatient?.patient_id?.id);
     }
     if (newValue === 'Insurance') {
-      pIns(soPatient?.patient_id?.id);
+      pIns(soPatient?.patient_id?.id, soPatient?.patient_id);
     }
     dispatch(
       handleSOSelectedItems({
@@ -284,15 +284,12 @@ const SOPatientDetail = ({ setValue }) => {
 
   const handleSOMultiple = (newValue) => {
     if (cashMultiStaffList[0]?.staff_id) {
-      console.log(1);
       setOpenDelete(true);
       setActionId(newValue);
     } else if (insSelectedItems?.length > 0) {
-      console.log(2);
       setOpenDelete(true);
       setActionId(newValue);
     } else {
-      console.log(3);
       soMultipleChange(newValue);
     }
   };

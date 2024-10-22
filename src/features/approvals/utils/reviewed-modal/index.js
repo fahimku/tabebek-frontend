@@ -49,6 +49,7 @@ const ReviewedModal = ({ open, close, selectedId }) => {
   const [approval_date, setApproval_date] = useState(null);
   const [preauth, setPreauth] = useState(null);
   const [remarks, setRemarks] = useState('');
+  // console.log({ reviewedSelectedArr });
 
   useEffect(() => {
     if (singleReviewApr?.id) {
