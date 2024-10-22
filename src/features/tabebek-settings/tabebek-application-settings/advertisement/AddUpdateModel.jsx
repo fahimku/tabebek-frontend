@@ -6,11 +6,14 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiDialog from 'src/components/form/MuiDialog';
 import { t } from 'i18next';
-import { AddOnBoarding, UpdateOnBoarding } from '../config/TabebekApplicationSettingsApi';
+import { AddAdvertisement, UpdateAdvertisement } from '../config/TabebekApplicationSettingsApi';
 import { useDropzone } from 'react-dropzone';
 import { Box, Grid, Typography } from '@mui/material';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import CustomSwitch from 'src/components/form/CustomSwitch';
+import moment from 'moment';
+import { toast } from 'react-toastify';
+import { urlPattern } from 'src/utils/urlValidation';
 
 const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList }) => {
   const dispatch = useDispatch();
@@ -18,7 +21,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
   const [filePreview, setFilePreview] = useState(null);
   const [fileName, setFileName] = useState('');
 
-  const { handleSubmit, control, setValue, reset, watch } = useForm({
+  const { handleSubmit, setError, control, setValue, reset, watch } = useForm({
     defaultValues: {
       title: '',
       status: false,
@@ -33,10 +36,11 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
   useEffect(() => {
     if (updateData) {
       setValue('image', updateData.image || '');
-      setValue('title', updateData.heading || '');
+      setValue('title', updateData.title || '');
       setValue('start_date', updateData.start_date || '');
       setValue('end_date', updateData.end_date || '');
-      setValue('content', updateData.content || '');
+      setValue('status', updateData.status || '');
+      setValue('link', updateData.link || '');
       setValue('type', updateData?.type || '');
       updateData?.type === 'image' && setFilePreview(updateData?.image);
     }
@@ -66,12 +70,18 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
   });
 
   const handleAddUpdate = (data) => {
-    if (/^(https?:\/\/)?([a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+)([/?].*)?$/.test(data.link)) {
+    if (!data?.type) {
+      return toast.warn('Please upload file');
     }
+
     const obj = {
       image: file === null ? '' : file,
-      heading: data?.heading,
-      content: data?.content,
+      title: data?.title,
+      link: data?.link,
+      status: data?.status,
+      start_date: data?.start_date ? moment(data?.start_date).format('DD-MM-YYYY') : '',
+      end_date: data?.end_date ? moment(data?.end_date).format('DD-MM-YYYY') : '',
+      type: data?.type,
     };
     if (file) {
       const fileType = file.type;
@@ -87,7 +97,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       obj.type = updateData.type;
     }
 
-    dispatch(updateData ? UpdateOnBoarding({ id: updateData?.id, ...obj }) : AddOnBoarding(obj))
+    dispatch(updateData ? UpdateAdvertisement({ id: updateData?.id, ...obj }) : AddAdvertisement(obj))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -98,8 +108,6 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
         }
       });
   };
-
-  console.log('updateData', updateData);
 
   return (
     <MuiDialog
@@ -139,6 +147,9 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
             control={control}
             rules={{
               required: true,
+              pattern: {
+                value: urlPattern,
+              },
             }}
           />
         </Grid>

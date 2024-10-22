@@ -9,6 +9,7 @@ import WelcomeConfirmationTableAction from './WelcomeConfirmationTableAction';
 import { useDispatch } from 'react-redux';
 import { handleApptFormType, handleWelcomeFormEdit } from '../../config/CommunicationsEmailSettingSlice';
 import { Box } from '@mui/material';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const WelcomeConfirmationSettingTable = ({
   tableData,
@@ -36,10 +37,25 @@ const WelcomeConfirmationSettingTable = ({
         </Box>
       ),
     },
+    {
+      name: 'Business Unit',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.businessUnit || '-',
+      cell: (row) => <CustomTableCell value={row?.businessUnit || ''} />,
+    },
+    {
+      name: 'Status',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.status || '-',
+    },
 
     {
       name: 'Action',
-      cell: (row) => <WelcomeConfirmationTableAction size="small" row={row} fetchList={fetchList} />,
+      cell: (row) => (
+        <WelcomeConfirmationTableAction size="small" handleEdit={handleEdit} row={row} fetchList={fetchList} />
+      ),
       allowOverflow: true,
       button: true,
     },

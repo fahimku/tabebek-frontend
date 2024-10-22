@@ -6,6 +6,10 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import ApptConfirmationTableAction from './ApptConfirmationTableAction';
+import { Box } from '@mui/material';
+import { useDispatch } from 'react-redux';
+import { handleApptConfirmFormEdit, handleApptFormType } from '../../config/CommunicationsSmsSettingSlice';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const ApptConfirmationSettingTable = ({
   tableData,
@@ -16,16 +20,42 @@ const ApptConfirmationSettingTable = ({
   handlePageChange,
   fetchList,
 }) => {
+  const dispatch = useDispatch();
+
+  const handleEdit = (row) => {
+    dispatch(handleApptFormType(row?.type));
+    dispatch(handleApptConfirmFormEdit(row));
+  };
   const tableColums = [
     {
       name: 'Name',
       sortable: false,
       omit: false,
       selector: (row) => row?.name || '-',
+      cell: (row) => (
+        <Box className="styledLink" onClick={() => handleEdit(row)}>
+          {row?.name || '-'}
+        </Box>
+      ),
+    },
+    {
+      name: 'Business Unit',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.businessUnit || '-',
+      cell: (row) => <CustomTableCell value={row?.businessUnit || ''} />,
+    },
+    {
+      name: 'Status',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.status || '-',
     },
     {
       name: 'Action',
-      cell: (row) => <ApptConfirmationTableAction size="small" row={row} fetchList={fetchList} />,
+      cell: (row) => (
+        <ApptConfirmationTableAction handleEdit={handleEdit} size="small" row={row} fetchList={fetchList} />
+      ),
       allowOverflow: true,
       button: true,
     },

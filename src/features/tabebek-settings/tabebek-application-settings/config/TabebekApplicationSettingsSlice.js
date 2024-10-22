@@ -28,6 +28,21 @@ const TabebekApplicationSettingsSlice = createSlice({
         toast.success(data?.message);
       }
     },
+    ['tabebekApplicationSettings/ChangeAdvertisementPosition/fulfilled']: (_, { payload: { data } }) => {
+      if (data.success) {
+        toast.success(data?.message);
+      }
+    },
+    ['tabebekApplicationSettings/UpdateAdvertisement/fulfilled']: (_, { payload: { data } }) => {
+      if (data.success) {
+        toast.success(data?.message);
+      }
+    },
+    ['tabebekApplicationSettings/AddAdvertisement/fulfilled']: (_, { payload: { data } }) => {
+      if (data.success) {
+        toast.success(data?.message);
+      }
+    },
     ['tabebekApplicationSettings/AddOnBoarding/fulfilled']: (_, { payload: { data } }) => {
       if (data.success) {
         toast.success(data?.message);

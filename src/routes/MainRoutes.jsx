@@ -376,6 +376,7 @@ import ReScheduleAppt from 'src/features/schedules/re-schedule-appt';
 import GeneralSettingsMain from 'src/features/tabebek-settings/gernal-settings';
 import EmailSettingsMain from 'src/features/tabebek-settings/communications/emails';
 import SMSSettingsMain from 'src/features/tabebek-settings/communications/sms';
+import CompanyProfileMain from 'src/features/comapny-profile/components';
 
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
@@ -490,7 +491,7 @@ const MainRoutes = () => {
           <Route path="company" element={<Company />} />
           <Route path="company" element={<CompanyOutlet />}>
             {/* <Route path="company/view" element={<ProfileView />} /> */}
-            {roleHasPermissionList?.organization?.edit && <Route path="update/:id" element={<Profile />} />}
+            {roleHasPermissionList?.organization?.edit && <Route path="update/:id" element={<CompanyProfileMain />} />}
           </Route>
         </Route>
 

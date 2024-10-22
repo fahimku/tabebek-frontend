@@ -1,8 +1,8 @@
-import { createSlice } from "@reduxjs/toolkit";
-import { toast } from "react-toastify";
+import { createSlice } from '@reduxjs/toolkit';
+import { toast } from 'react-toastify';
 
 const CompanyProfileSlice = createSlice({
-  name: "companyProfile",
+  name: 'companyProfile',
   initialState: {
     companyProfileData: [],
     timeZoneList: [],
@@ -17,15 +17,12 @@ const CompanyProfileSlice = createSlice({
   },
   reducers: {},
   extraReducers: {
-    ["companyProfile/GetCompanyProfile/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['companyProfile/GetCompanyProfile/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.companyProfileData = data;
       }
     },
-    ["companyProfile/GetTimeZoneList/fulfilled"]: (
+    ['companyProfile/GetTimeZoneList/fulfilled']: (
       state,
       {
         payload: {
@@ -38,7 +35,7 @@ const CompanyProfileSlice = createSlice({
         state.timeZoneList = data;
       }
     },
-    ["companyProfile/GetCountryCode/fulfilled"]: (
+    ['companyProfile/GetCountryCode/fulfilled']: (
       state,
       {
         payload: {
@@ -51,7 +48,7 @@ const CompanyProfileSlice = createSlice({
         state.countryCodeList = data;
       }
     },
-    ["companyProfile/GetCurrencyList/fulfilled"]: (
+    ['companyProfile/GetCurrencyList/fulfilled']: (
       state,
       {
         payload: {
@@ -64,47 +61,37 @@ const CompanyProfileSlice = createSlice({
         state.currencyList = data;
       }
     },
-    ["companyProfile/GetTaxApplied/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['companyProfile/GetTaxApplied/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.taxAppliedList = data;
       }
     },
-    ["companyProfile/AddTaxApplied/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['companyProfile/AddTaxApplied/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ["companyProfile/UpdateTaxApplied/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['companyProfile/UpdateTaxApplied/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ["companyProfile/DeleteTaxApplied/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['companyProfile/ManageCompanyLink/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ["companyProfile/UpdateCompanyProfile/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['companyProfile/DeleteTaxApplied/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ["companyProfile/GetAccountType/fulfilled"]: (
+    ['companyProfile/UpdateCompanyProfile/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['companyProfile/GetAccountType/fulfilled']: (
       state,
       {
         payload: {
@@ -117,82 +104,52 @@ const CompanyProfileSlice = createSlice({
         state.accountTypeList = data;
       }
     },
-    ["companyProfile/GetPaymentTerms/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['companyProfile/GetPaymentTerms/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.paymentTermsList = data;
       }
     },
-    ["companyProfile/AddPaymentTerms/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['companyProfile/AddPaymentTerms/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ["companyProfile/UpdatePaymentTerms/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['companyProfile/UpdatePaymentTerms/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ["companyProfile/DeletePaymentTerms/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['companyProfile/DeletePaymentTerms/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ["companyProfile/GetDeliveryMethod/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['companyProfile/GetDeliveryMethod/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.deliveryMethodList = data;
       }
     },
-    ["companyProfile/GetTemplateType/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['companyProfile/GetTemplateType/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.templateTypeList = data;
       }
     },
-    ["companyProfile/GetReminderProfile/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['companyProfile/GetReminderProfile/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.reminderProfileList = data;
       }
     },
-    ["companyProfile/AddReminderProfile/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['companyProfile/AddReminderProfile/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ["companyProfile/UpdateReminderProfile/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['companyProfile/UpdateReminderProfile/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ["companyProfile/DeleteReminderProfile/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['companyProfile/DeleteReminderProfile/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
