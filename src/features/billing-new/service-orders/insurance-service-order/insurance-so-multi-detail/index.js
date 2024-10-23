@@ -296,7 +296,6 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
               },
             });
             handleInsSODraft(data?.data);
-            setValue('comment', '');
           } else {
             dispatch(setInsSOLoading(false));
           }

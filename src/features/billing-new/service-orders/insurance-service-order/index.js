@@ -8,6 +8,8 @@ import InsuranceSODetails from './insurance-service-order-detail/InsuranceSODeta
 import InsuranceSOHeader from './insurance-service-order-header/InsuranceSOHeader';
 import PatientInsuranceInfo from 'src/features/patients/components/PatientInsuranceInfo';
 import { useSelector } from 'react-redux';
+import ServiceOrderConnections from '../service-order-connections';
+import { t } from 'i18next';
 
 const InsuranceServiceOrder = () => {
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
@@ -56,12 +58,8 @@ const InsuranceServiceOrder = () => {
       isShow: true,
     },
     {
-      label: 'Connections',
-      TabPanel: (
-        <Box sx={boxWrapper}>
-          <>Coming Soon</>
-        </Box>
-      ),
+      label: t('connections'),
+      TabPanel: <ServiceOrderConnections />,
       isShow: true,
     },
   ];
