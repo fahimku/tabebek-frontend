@@ -10,6 +10,7 @@ import SOAdvanceConn from './SOAdvanceConn';
 import SOApptConn from './SOApptConn';
 import { GetSOConnections } from '../config/ServiceOrderApi';
 import { handleSOConnections } from '../config/ServiceOrderSlice';
+import SOApprovalsCon from './SOApprovalsCon';
 
 const ServiceOrderConnections = () => {
   const dispatch = useDispatch();
@@ -59,6 +60,13 @@ const ServiceOrderConnections = () => {
     {
       label: 'Appointments',
       content: <SOApptConn />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+    {
+      label: 'Approvals',
+      content: <SOApprovalsCon />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },

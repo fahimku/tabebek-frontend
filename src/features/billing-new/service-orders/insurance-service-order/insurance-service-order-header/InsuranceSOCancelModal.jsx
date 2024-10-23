@@ -43,7 +43,7 @@ const InsuranceSOCancelModal = ({ selectedId, billType, setAnchorEl, changeTab }
           setValue('comment', '');
           setShow(false);
           setAnchorEl(null);
-          changeTab(4);
+          changeTab(5);
         }
       });
   };

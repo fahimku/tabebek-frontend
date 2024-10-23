@@ -51,6 +51,7 @@ const ServiceOrderSlice = createSlice({
     soApptConnections: [],
     soInvConnections: [],
     soPaymentsConnections: [],
+    soApprovalsConnections: [],
   },
   reducers: {
     handleSOFilters: (state, { payload }) => {
@@ -299,6 +300,7 @@ const ServiceOrderSlice = createSlice({
         state.soApptConnections = data?.appt_conn;
         state.soInvConnections = data?.inv_conn;
         state.soPaymentsConnections = data?.rec_conn;
+        state.soApprovalsConnections = data?.approval_conn;
       }
     },
     ['serviceorder/GetCashCustomers/fulfilled']: (state, { payload: { data, status } }) => {

@@ -381,7 +381,7 @@ import PatientBalanceRpt from 'src/features/reports/components/patient-reports/p
 import PatientBalanceTwoRpt from 'src/features/reports/components/patient-reports/patient-balance-2/PatientBalanceTwoRpt';
 
 import CompanyProfileMain from 'src/features/comapny-profile/components';
-
+import PortalNotificationSettings from 'src/features/tabebek-settings/notification-settings';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -1087,6 +1087,7 @@ const MainRoutes = () => {
           <Route path="tabebek-settings" element={<TabebekSettings />} />
           <Route path="tabebek-settings" element={<TabebekSettingsOutlet />}>
             <Route path="tabebek-application-settings" element={<TabebekApplicationNotificationMain />} />
+            <Route path="/tabebek-settings/notifications/portal" element={<PortalNotificationSettings />} />
             <Route path="email-settings" element={<EmailSettingsMain />} />
             <Route path="sms-settings" element={<SMSSettingsMain />} />
             <Route path="general-settings" element={<GeneralSettingsMain />} />
