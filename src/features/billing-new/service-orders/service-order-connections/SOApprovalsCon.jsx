@@ -21,7 +21,7 @@ const SOApprovalsCon = () => {
     var aprlString = `Aprl - ${item?.approval_number}`;
     var aDate = item?.approval_date ? `Approval Date: ${moment(item?.approval_date).format('DD-MM-YYYY')}` : '';
     var cDate = item?.create_date ? `Created Date: ${moment(item?.create_date).format('DD-MM-YYYY')}` : '';
-    var aStatus = item?.approval_status ? `Approval Status: ${item?.approval_status}` : '';
+    var aStatus = item?.approval_status ? `Status: ${item?.approval_status}` : '';
 
     const handleAprlMove = () => {
       navigate(`/approvals`);
@@ -30,7 +30,6 @@ const SOApprovalsCon = () => {
     return (
       <>
         <Box sx={connectionListStyle}>
-          <Typography>{`${aprlString || ''}, ${aDate}, ${cDate}, ${aStatus} .`}</Typography>
           <HtmlTooltip
             title={
               <Typography variant="caption" color="inherit">
@@ -42,6 +41,7 @@ const SOApprovalsCon = () => {
               {aprlString}
             </Box>
           </HtmlTooltip>
+          <Typography>{`${aDate}, ${cDate}, ${aStatus} .`}</Typography>
         </Box>
       </>
     );
