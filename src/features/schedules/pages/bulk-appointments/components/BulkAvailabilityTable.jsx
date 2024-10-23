@@ -15,6 +15,8 @@ import { useSelector } from 'react-redux';
 import { CalendarSpStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 import moment from 'moment';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import { toast } from 'react-toastify';
+import { substr } from 'stylis';
 
 const DoctorChangeList = ({ row, index, watch, docList }) => {
   const dispatch = useDispatch();
@@ -113,7 +115,7 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
       })
     )
       .unwrap()
-      .then(({ data, success }) => {
+      .then(({ data }) => {
         if (data.success) {
           dispatch(handleTableChange({ check: 'date', newValue, slots: data, index }));
         }
@@ -181,7 +183,8 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
           {' '}
           <CustomDatePicker
             label={t('')}
-            selected={row?.date}
+            // selected={row?.date} // Convert the string to a Date object
+            selected={moment(row?.date).toDate()} // Convert the string to a Date object
             onChange={(newValue) => {
               handleTableDate(newValue, index, row);
             }}
