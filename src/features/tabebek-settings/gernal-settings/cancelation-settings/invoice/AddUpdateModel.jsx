@@ -6,7 +6,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiDialog from 'src/components/form/MuiDialog';
 import { t } from 'i18next';
-import { AddCancelationSetting, UpdateCancelationSetting } from '../config/GeneralSettingsApi';
+import { AddCancelationSetting, UpdateCancelationSetting } from '../../config/GeneralSettingsApi';
 import { FormGroup, Grid } from '@mui/material';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import NewMultiSelectDropDown from 'src/components/ui/MuiMultiSelect/NewMultiSelect';
@@ -16,7 +16,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { handleSubmit, control, setValue, watch, reset } = useForm({
     defaultValues: {
-      section: 'Appointment',
+      section: 'Invoice',
       title: '',
       status: false,
       is_other: false,
@@ -26,7 +26,6 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
 
   useEffect(() => {
     if (updateData) {
-      console.log('updateData', updateData);
       setValue('title', updateData.title || '');
       setValue('status', updateData.status || '');
       setValue('is_other', updateData.is_other || '');
@@ -57,7 +56,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
         setOpen(false);
         setUpdateData(null);
       }}
-      title={`${updateData ? 'Update' : 'Add'} Cancelation Settings `}
+      title={`${updateData ? 'Update' : 'Add'} Invoice Cancelation Settings `}
       size="sm"
     >
       <Grid

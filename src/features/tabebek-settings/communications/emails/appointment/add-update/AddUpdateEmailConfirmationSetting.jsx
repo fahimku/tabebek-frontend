@@ -19,6 +19,7 @@ import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
 import { handleApptConfirmFormEdit, handleApptFormType } from '../../config/CommunicationsEmailSettingSlice';
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
 import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
+import { toast } from 'react-toastify';
 
 const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
   const dispatch = useDispatch();
@@ -112,6 +113,15 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
   };
 
   const handleConfirmationTemplate = () => {
+    if (!selectedBranches || selectedBranches.length === 0) {
+      return toast.warn('Please select branch');
+    }
+    if (!quillEmailContent.replace(/<[^>]*>/g, '').trim()) {
+      return toast.warn('Please fill email content');
+    }
+    if (!quillEmailSubject.replace(/<[^>]*>/g, '').trim()) {
+      return toast.warn('Please fill email subject');
+    }
     var arr2 = [];
     selectedBranches?.map((item) => {
       arr2.push(item?.id);

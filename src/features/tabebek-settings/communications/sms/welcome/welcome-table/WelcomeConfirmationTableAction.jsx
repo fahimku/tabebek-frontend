@@ -10,7 +10,7 @@ import { useEffect } from 'react';
 import { t } from 'i18next';
 import { handleApptConfirmationSettingList } from '../../config/CommunicationsSmsSettingSlice';
 
-const WelcomeConfirmationTableAction = ({ row, handleEdit }) => {
+const WelcomeConfirmationTableAction = ({ row, handleEdit, fetchList }) => {
   const dispatch = useDispatch();
 
   const [menu, setMenu] = useState(null);
@@ -23,6 +23,7 @@ const WelcomeConfirmationTableAction = ({ row, handleEdit }) => {
         dispatch(handleApptConfirmationSettingList(row?.id));
         setIsConfirm(false);
         setOpenDelete(false);
+        fetchList();
       });
     }
   }, [isConfirm]);

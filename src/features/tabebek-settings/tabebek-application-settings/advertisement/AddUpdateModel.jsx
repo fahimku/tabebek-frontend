@@ -24,7 +24,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
   const { handleSubmit, setError, control, setValue, reset, watch } = useForm({
     defaultValues: {
       title: '',
-      status: false,
+      status: true,
       start_date: '',
       end_date: '',
       link: '',
@@ -66,6 +66,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
           setFile(selectedFile);
           setFileName(selectedFile.name);
           setFilePreview(img.src); // For image preview
+          setValue('type', selectedFile.type);
         } else {
           toast.warn('Please upload an image with a 600x200px (3:1) ratio.');
         }
@@ -74,6 +75,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       setFile(selectedFile); // Set the selected file
       setFileName(selectedFile.name); // Store the file name
       setFilePreview(null); // No preview for videos
+      setValue('type', selectedFile.type);
     } else {
       setFilePreview(null); // No preview for non-image files
     }
@@ -88,6 +90,9 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
   });
 
   const handleAddUpdate = (data) => {
+    if (!data?.start_date || !data?.end_date) {
+      return toast.warn('Please select the date');
+    }
     if (!data?.type) {
       return toast.warn('Please upload file');
     }
@@ -174,6 +179,8 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
         <Grid item xs={6}>
           <CustomDatePicker
             label={t('start_date')}
+            maxDate={watch('end_date')}
+            minDate={moment().subtract(1, 'days')}
             selected={watch('start_date')}
             onChange={(date) => setValue('start_date', date)}
           />
@@ -181,6 +188,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
         <Grid item xs={6}>
           <CustomDatePicker
             label={t('end_date')}
+            minDate={watch('start_date') || moment()}
             selected={watch('end_date')}
             onChange={(date) => setValue('end_date', date)}
           />

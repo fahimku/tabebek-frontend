@@ -48,7 +48,7 @@ const ApptConfirmationSettingTable = ({
       name: 'Status',
       sortable: false,
       omit: false,
-      selector: (row) => row?.status || '-',
+      selector: (row) => row?.appt_status_information?.name || '-',
     },
     {
       name: 'Action',

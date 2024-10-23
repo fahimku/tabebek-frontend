@@ -62,150 +62,139 @@ const SocialMedia = () => {
   }, []);
 
   return (
-    <>
-      <Grid
-        container
-        spacing={2}
-        marginBottom
-        component={'form'}
-        noValidate
-        onSubmit={handleSubmit((data) => handleAddUpdate(data))}
-        p={1}
-      >
-        <Grid item xs={12}>
-          <TitleWrapper>
-            <GoBack to="/company" />
-            <HeadTitle>{t('social_media_links')}</HeadTitle>
-          </TitleWrapper>
-        </Grid>
-        <Grid item xs={12} md={6}>
-          <MuiTextField
-            name="terms_conditions"
-            label={t('terms_and_conditions')}
-            required={true}
-            control={control}
-            rules={{
-              required: true,
-              pattern: {
-                value: urlPattern,
-              },
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} md={6}>
-          <MuiTextField
-            name="privacy_policy"
-            label={t('privacy_policy')}
-            required={true}
-            control={control}
-            rules={{
-              required: true,
-              pattern: {
-                value: urlPattern,
-              },
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} md={6}>
-          <MuiTextField
-            name="about_us"
-            label={t('about_us')}
-            required={true}
-            control={control}
-            rules={{
-              required: true,
-              pattern: {
-                value: urlPattern,
-              },
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} md={6}>
-          <MuiTextField
-            name="tabebek_website"
-            label={t('tabebek_website')}
-            required={true}
-            control={control}
-            rules={{
-              required: true,
-              pattern: {
-                value: urlPattern,
-              },
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} md={6}>
-          <MuiTextField
-            name="instagram"
-            label={t('instagram')}
-            required={true}
-            control={control}
-            rules={{
-              required: true,
-              pattern: {
-                value: urlPattern,
-              },
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} md={6}>
-          <MuiTextField
-            name="twitter"
-            label={t('twitter')}
-            required={true}
-            control={control}
-            rules={{
-              required: true,
-              pattern: {
-                value: urlPattern,
-              },
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} md={6}>
-          <MuiTextField
-            name="facebook"
-            label={t('facebook')}
-            required={true}
-            control={control}
-            rules={{
-              required: true,
-              pattern: {
-                value: urlPattern,
-              },
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} md={6}>
-          <MuiPhoneNumberField
-            label={t('whatsapp')}
-            value={watch('whatsaap')}
-            onChange={(newValue) => setValue('whatsaap', newValue)}
-          />
-        </Grid>
-        <Grid item xs={12} md={6}>
-          <MuiTextField
-            name="applyjob"
-            label={t('apply_job')}
-            required={true}
-            control={control}
-            rules={{
-              required: true,
-              pattern: {
-                value: urlPattern,
-              },
-            }}
-          />
-        </Grid>
-
-        <Grid item xs={12} textAlign="right">
-          <MuiSubmitBtn variant="contained" type="submit" width="5.5rem" height="2.2rem" text={t('Save')} />
-        </Grid>
+    <Grid
+      mt={1}
+      container
+      spacing={2}
+      component={'form'}
+      noValidate
+      onSubmit={handleSubmit((data) => handleAddUpdate(data))}
+    >
+      <Grid item xs={12} md={6}>
+        <MuiTextField
+          name="terms_conditions"
+          label={t('terms_and_conditions')}
+          required={true}
+          control={control}
+          rules={{
+            required: true,
+            pattern: {
+              value: urlPattern,
+            },
+          }}
+        />
       </Grid>
-    </>
+      <Grid item xs={12} md={6}>
+        <MuiTextField
+          name="privacy_policy"
+          label={t('privacy_policy')}
+          required={true}
+          control={control}
+          rules={{
+            required: true,
+            pattern: {
+              value: urlPattern,
+            },
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} md={6}>
+        <MuiTextField
+          name="about_us"
+          label={t('about_us')}
+          required={true}
+          control={control}
+          rules={{
+            required: true,
+            pattern: {
+              value: urlPattern,
+            },
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} md={6}>
+        <MuiTextField
+          name="tabebek_website"
+          label={t('tabebek_website')}
+          required={true}
+          control={control}
+          rules={{
+            required: true,
+            pattern: {
+              value: urlPattern,
+            },
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} md={6}>
+        <MuiTextField
+          name="instagram"
+          label={t('instagram')}
+          required={true}
+          control={control}
+          rules={{
+            required: true,
+            pattern: {
+              value: urlPattern,
+            },
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} md={6}>
+        <MuiTextField
+          name="twitter"
+          label={t('twitter')}
+          required={true}
+          control={control}
+          rules={{
+            required: true,
+            pattern: {
+              value: urlPattern,
+            },
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} md={6}>
+        <MuiTextField
+          name="facebook"
+          label={t('facebook')}
+          required={true}
+          control={control}
+          rules={{
+            required: true,
+            pattern: {
+              value: urlPattern,
+            },
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} md={6}>
+        <MuiPhoneNumberField
+          label={t('whatsapp')}
+          value={watch('whatsaap')}
+          onChange={(newValue) => setValue('whatsaap', newValue)}
+        />
+      </Grid>
+      <Grid item xs={12} md={6}>
+        <MuiTextField
+          name="applyjob"
+          label={t('apply_job')}
+          required={true}
+          control={control}
+          rules={{
+            required: true,
+            pattern: {
+              value: urlPattern,
+            },
+          }}
+        />
+      </Grid>
+
+      <Grid item xs={12} textAlign="right">
+        <MuiSubmitBtn variant="contained" type="submit" width="5.5rem" height="2.2rem" text={t('Save')} />
+      </Grid>
+    </Grid>
   );
 };
-
-
 
 export default SocialMedia;
