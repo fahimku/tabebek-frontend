@@ -19,7 +19,7 @@ const SOApprovalsCon = () => {
 
   const AprText = ({ item }) => {
     var aprlString = `Aprl - ${item?.approval_number}`;
-    var aDate = item?.approval_date ? `Approval Date: ${moment(item?.approval_date).format('DD-MM-YYYY')}` : '';
+    var aDate = item?.approval_date ? `, Approval Date: ${moment(item?.approval_date).format('DD-MM-YYYY')}` : '';
     var cDate = item?.create_date ? `Created Date: ${moment(item?.create_date).format('DD-MM-YYYY')}` : '';
     var aStatus = item?.approval_status ? `Status: ${item?.approval_status}` : '';
 

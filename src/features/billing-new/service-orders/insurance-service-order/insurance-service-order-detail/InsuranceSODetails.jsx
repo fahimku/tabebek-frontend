@@ -152,6 +152,7 @@ const InsuranceSODetails = () => {
   };
 
   const handleInsSODraft = (dId) => {
+    console.log({ dId });
     dispatch(GetInsServiceOrder(dId))
       .unwrap()
       .then(({ data }) => {
@@ -287,7 +288,7 @@ const InsuranceSODetails = () => {
     if (state?.fromStatus) {
       handleInsSOView(id);
     }
-    if (state?.isAmendSO) {
+    if (state?.isAmendSO && (id || insSOObj?.id)) {
       handleInsSODraft(id || insSOObj?.id);
     }
     if (fetchRef.current) return;

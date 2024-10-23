@@ -276,12 +276,9 @@ const InsuranceAssignedItemsWithDocs = ({ handleSOView }) => {
   };
 
   const handleAddserviceBtn = (row, i) => {
-    if (!row?.staff_id?.id) return toast.warn('Please select practitioner.');
-    else {
-      setShow(true);
-      setMainArrIndex(i);
-      setSelectedStaff(row);
-    }
+    setShow(true);
+    setMainArrIndex(i);
+    setSelectedStaff(row);
   };
 
   const handleDeleteStaff = (index) => {
@@ -329,6 +326,7 @@ const InsuranceAssignedItemsWithDocs = ({ handleSOView }) => {
                         type="button"
                         width="7rem"
                         height="2.3rem"
+                        disabled={!row?.staff_id?.id || !row?.specialty_id?.id}
                         startIcon={<AddIcon />}
                         onClick={() => handleAddserviceBtn(row, index)}
                       />
