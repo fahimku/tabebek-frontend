@@ -14,7 +14,7 @@ import {
   handleApptFormType,
 } from '../../config/CommunicationsSmsSettingSlice';
 
-const ApptConfirmationTableAction = ({ row }) => {
+const ApptConfirmationTableAction = ({ row, fetchList }) => {
   const dispatch = useDispatch();
 
   const [menu, setMenu] = useState(null);
@@ -27,6 +27,7 @@ const ApptConfirmationTableAction = ({ row }) => {
         dispatch(handleApptConfirmationSettingList(row?.id));
         setIsConfirm(false);
         setOpenDelete(false);
+        fetchList();
       });
     }
   }, [isConfirm]);

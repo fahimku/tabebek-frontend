@@ -107,8 +107,14 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
   console.log('selectedBranches', selectedBranches);
 
   const handleConfirmationTemplate = () => {
-    if (!selectedBranches || selectedBranches.length > 0) {
+    if (!selectedBranches || selectedBranches.length === 0) {
       return toast.warn('Please select branch');
+    }
+    if (!quillEmailContent.replace(/<[^>]*>/g, '').trim()) {
+      return toast.warn('Please fill email subject');
+    }
+    if (!quillEmailSubject.replace(/<[^>]*>/g, '').trim()) {
+      return toast.warn('Please fill email content');
     }
     var arr2 = [];
     selectedBranches?.map((item) => {
@@ -165,7 +171,7 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
             spacing={2}
             component={'form'}
             noValidate
-            onSubmit={handleSubmit((data) => handleConfirmationTemplate())}
+            onSubmit={handleSubmit((data) => handleConfirmationTemplate(data))}
           >
             <Grid item xs={12}>
               <TitleWrapper>

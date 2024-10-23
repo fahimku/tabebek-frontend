@@ -124,16 +124,10 @@ const Profile = () => {
 
   return (
     <>
-      <Box mt={2}>
+      <Box mt={3}>
         <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit(handleProfileSave)}>
           <Grid item xs={12} lg={7}>
             <Grid container spacing={3}>
-              <Grid item xs={12}>
-                <TitleWrapper>
-                  <GoBack to="/company" />
-                  <HeadTitle>{t('profile')}</HeadTitle>
-                </TitleWrapper>
-              </Grid>
               <Grid item xs={12} md={6}>
                 <MuiTextField
                   isRequired={true}

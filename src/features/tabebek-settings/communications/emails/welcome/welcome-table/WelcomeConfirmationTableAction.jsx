@@ -14,7 +14,7 @@ import {
   handleWelcomeFormEdit,
 } from '../../config/CommunicationsEmailSettingSlice';
 
-const WelcomeConfirmationTableAction = ({ row, handleEdit }) => {
+const WelcomeConfirmationTableAction = ({ row, handleEdit, fetchList }) => {
   const dispatch = useDispatch();
 
   const [menu, setMenu] = useState(null);
@@ -27,6 +27,7 @@ const WelcomeConfirmationTableAction = ({ row, handleEdit }) => {
         dispatch(handleApptConfirmationSettingList(row?.id));
         setIsConfirm(false);
         setOpenDelete(false);
+        fetchList();
       });
     }
   }, [isConfirm]);

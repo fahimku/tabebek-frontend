@@ -20,11 +20,12 @@ import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
 import { handleApptConfirmFormEdit, handleApptFormType } from '../../config/CommunicationsSmsSettingSlice';
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
 import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
+import { toast } from 'react-toastify';
 
 const AddUpdateSmsConfirmationSetting = ({ fetchList }) => {
   const dispatch = useDispatch();
   const dataFetchRef = useRef(false);
-  const { control, watch, setValue } = useForm({
+  const { control, watch, setValue, handleSubmit } = useForm({
     defaultValues: {
       temp_name: '',
       appointment_status: '',
@@ -108,8 +109,14 @@ const AddUpdateSmsConfirmationSetting = ({ fetchList }) => {
     setQuillEmailContent(html);
   };
 
-  const handleConfirmationTemplate = () => {
-    console.log(quillEmailContent);
+  const handleConfirmationTemplate = (data) => {
+    if (!selectedBranches || selectedBranches.length === 0) {
+      return toast.warn('Please select branch');
+    }
+    if (!quillEmailContent.replace(/<[^>]*>/g, '').trim()) {
+      return toast.warn('Please fill SMS Content');
+    }
+
     var arr2 = [];
     selectedBranches?.map((item) => {
       arr2.push(item?.id);
@@ -159,7 +166,13 @@ const AddUpdateSmsConfirmationSetting = ({ fetchList }) => {
     <>
       <Grid container spacing={2} marginTop={0}>
         <Grid item xs={12} xl={8}>
-          <Grid container spacing={2}>
+          <Grid
+            container
+            spacing={2}
+            component={'form'}
+            noValidate
+            onSubmit={handleSubmit((data) => handleConfirmationTemplate(data))}
+          >
             <Grid item xs={12}>
               <TitleWrapper>
                 <HeadTitle>
@@ -283,25 +296,15 @@ const AddUpdateSmsConfirmationSetting = ({ fetchList }) => {
               </MuiSelect>
             </Grid>
             <Grid item xs={12}>
-              {/* <LabelStyle>Arabic Content</LabelStyle> */}
               <TextSelectionQuillEditor
                 value={quillEmailContent}
                 onChange={handleEmailContent}
                 customString={contentString}
               />
             </Grid>
-            {/* <Grid item xs={12}>
-              <MuiTextField
-                name="apt_reminder"
-                label={t('Appointment Reminder')}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid> */}
+
             <Grid item xs={12} textAlign="right">
-              <MuiSubmitBtn variant="contained" text="Save" onClick={() => handleConfirmationTemplate()} />
+              <MuiSubmitBtn variant="contained" text="Save" />
             </Grid>
           </Grid>
         </Grid>

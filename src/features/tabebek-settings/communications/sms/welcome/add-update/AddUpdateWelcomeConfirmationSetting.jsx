@@ -18,6 +18,7 @@ import i18n from 'src/i18n/i18n';
 import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
 import { handleWelcomeFormEdit, handleApptFormType } from '../../config/CommunicationsSmsSettingSlice';
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
+import { toast } from 'react-toastify';
 
 const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
   const dispatch = useDispatch();
@@ -103,7 +104,17 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
     setQuillEmailContent(html);
   };
 
-  const handleConfirmationTemplate = () => {
+  const handleConfirmationTemplate = (data) => {
+    if (!selectedBranches || selectedBranches.length === 0) {
+      return toast.warn('Please select branch');
+    }
+    if (!quillEmailSubject.replace(/<[^>]*>/g, '').trim()) {
+      return toast.warn('Please fill email subject');
+    }
+    if (!quillEmailContent.replace(/<[^>]*>/g, '').trim()) {
+      return toast.warn('Please fill email content');
+    }
+
     var arr2 = [];
     selectedBranches?.map((item) => {
       arr2.push(item?.id);
