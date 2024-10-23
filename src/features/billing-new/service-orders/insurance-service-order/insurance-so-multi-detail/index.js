@@ -288,7 +288,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            // console.log('data?.data', data?.data);
+            console.log('data?.data', data?.data);
             dispatch(handleInsSOReset());
             navigate(`/billing/update-service-order/${data?.data}`, {
               state: {

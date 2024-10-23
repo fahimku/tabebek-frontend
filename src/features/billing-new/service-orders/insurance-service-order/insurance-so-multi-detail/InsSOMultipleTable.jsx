@@ -330,6 +330,7 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
   };
 
   const handleQty = (newValue, index) => {
+    if (newValue <= 0) return;
     dispatch(handleServiceOrderStatus(true));
     dispatch(
       handleInsSOItemsWithDocs({

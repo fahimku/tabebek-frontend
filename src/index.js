@@ -74,9 +74,9 @@ root.render(
             <CollapseDrawerProvider>
               <BrowserRouter>
                 <AuthProvider>
-                  <StrictMode>
+                  {/* <StrictMode> */}
                     <App />
-                  </StrictMode>
+                  {/* </StrictMode> */}
                 </AuthProvider>
               </BrowserRouter>
             </CollapseDrawerProvider>
