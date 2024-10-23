@@ -45,7 +45,7 @@ const SplashScreenMain = () => {
         const aspectRatio = width / height;
 
         // Validate that the image has a 1:3 aspect ratio and dimensions of 300x900
-        if (aspectRatio === 1 / 3 && width === 300 && height === 900) {
+        if (aspectRatio === 9 / 16 && width === 1080 && height === 1920) {
           setFile(selectedFile); // Set the selected file
           setFileName(selectedFile.name); // Store the file name
           setFilePreview(img.src); // Generate image preview

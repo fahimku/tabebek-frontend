@@ -116,11 +116,11 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
     if (!selectedBranches || selectedBranches.length === 0) {
       return toast.warn('Please select branch');
     }
-    if (!quillEmailContent.replace(/<[^>]*>/g, '').trim()) {
-      return toast.warn('Please fill email content');
-    }
     if (!quillEmailSubject.replace(/<[^>]*>/g, '').trim()) {
       return toast.warn('Please fill email subject');
+    }
+    if (!quillEmailContent.replace(/<[^>]*>/g, '').trim()) {
+      return toast.warn('Please fill email content');
     }
     var arr2 = [];
     selectedBranches?.map((item) => {

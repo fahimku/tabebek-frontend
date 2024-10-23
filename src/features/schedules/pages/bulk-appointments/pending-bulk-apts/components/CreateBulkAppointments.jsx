@@ -1,36 +1,27 @@
 import React, { useEffect, useState } from 'react';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
-import MuiDialog from 'src/components/form/MuiDialog';
-import { Box, Grid, IconButton, MenuItem } from '@mui/material';
+import { Box, Grid, MenuItem } from '@mui/material';
 import MuiTextField from 'src/components/form/MuiTextField';
-import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { useForm } from 'react-hook-form';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSelect from 'src/components/form/MuiSelect';
-import AddBoxIcon from '@mui/icons-material/AddBox';
 import {
   AddBulkAppointment,
   CheckAvailability,
-  CreateBulkAppointment,
   GetApptServiceTypeBulk,
   GetApptStatusBulk,
   GetBulkBusinessUnit,
-  GetBulkDoctors,
-  GetBulkSpecialitySubSp,
   GetCreateBulkAppointment,
 } from '../../config/BulkAppointmentApi';
 import {
   handleAvailability,
-  handleBulkData,
   handleBulkTimeList,
-  handleEmptyBulkModal,
   handleMainDoctorRoster,
   handleSpSubspDocList,
   handleTableChange,
-  handleTableDoc,
   handleWeekDays,
 } from '../../config/BulkAppointmentSlice';
 import { toast } from 'react-toastify';
@@ -83,9 +74,7 @@ const CreateBulkAppointments = () => {
   const { userData } = useSelector((state) => state.AuthSlice);
   // console.log(availabilityList);
 
-  const { apptFilterObj, calSlotObj, selectedDay, viewTypem, calendarStaffList, calendarSpList } = useSelector(
-    (state) => state.ApptCalendarSlice
-  );
+  const { calSlotObj, calendarStaffList, calendarSpList } = useSelector((state) => state.ApptCalendarSlice);
 
   const maxExpiryDate = new Date(
     Math.max(
@@ -262,6 +251,9 @@ const CreateBulkAppointments = () => {
   };
 
   const handleSaveBulk = () => {
+    if (!watch('expiry_date')) {
+      return toast.warn('Please set expire date');
+    }
     if (availabilityList.length === 0) {
       return toast.warn('Please check the availability');
     } else if (availabilityList.length > 0 && availabilityList.some((item) => item.status === 'UnAvailable')) {
@@ -413,8 +405,7 @@ const CreateBulkAppointments = () => {
                     })
                   )
                     .unwrap()
-                    .then(({ data, success }) => {
-                      // if (success) setValue('speciality_id', data.data[1] || '');
+                    .then(({ data }) => {
                       if (data?.success) {
                         dispatch(handleMainDoctorRoster(data?.data));
                         dispatch(
@@ -431,6 +422,11 @@ const CreateBulkAppointments = () => {
                           `${singleBulkData?.patient_information?.first_name || ''} ${singleBulkData?.patient_information?.middle_name || ''} ${
                             singleBulkData?.patient_information?.family_name || ''
                           }`
+                        );
+                        console.log(
+                          'checkking',
+                          singleBulkData?.service_information?.service_duration,
+                          moment.duration(singleBulkData?.service_information?.service_duration).asMinutes().toString()
                         );
                         setValue(
                           'duration',
@@ -469,7 +465,7 @@ const CreateBulkAppointments = () => {
     handleClose();
     handleCreateBulk();
   }, []);
-
+  console.log('calSlotObj?.duration?.split', calSlotObj, calSlotObj?.duration, calSlotObj?.duration?.split(','));
   return (
     <>
       <Box>
@@ -555,19 +551,6 @@ const CreateBulkAppointments = () => {
           />
         </Grid>
 
-        {/* <Grid item xs={12} sx={6} md={3}>
-          <MuiTextField
-            name="appointment_status"
-            label={t('Appointment Status')}
-            disabled={true}
-            inputValue="Scheduled"
-            required={false}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid> */}
         <Grid item xs={12} sx={6} md={3}>
           <MuiAutoComplete
             name="appointment_status"
@@ -649,11 +632,10 @@ const CreateBulkAppointments = () => {
             name="duration"
             label={t('duration')}
             isRequired={true}
-            disabled={true}
             disableClearable={true}
-            list={calSlotObj?.duration?.split(',')}
-            isOptionEqualToValue={(option, value) => option?.name === value?.name}
-            getOptionLabel={(option) => option.name || ''}
+            list={calSlotObj?.duration?.split(',') || []}
+            isOptionEqualToValue={(option, value) => option === value}
+            getOptionLabel={(option) => option || ''}
             changehandler={(newValue) => handleDuration(newValue)}
             control={control}
             rules={{
@@ -817,17 +799,6 @@ const CreateBulkAppointments = () => {
     </>
   );
 };
-const serviceTypeList = [
-  'Consultation',
-  'Free Consultation',
-  'Treatment',
-  'Free Treatment',
-  'Functional',
-  'Home care',
-  'Yoga',
-  'Pilates',
-  'Splint',
-];
 
 export default CreateBulkAppointments;
 
