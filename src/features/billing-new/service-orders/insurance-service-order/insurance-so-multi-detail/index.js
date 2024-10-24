@@ -82,12 +82,8 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
         servicePkgObj.service_type = i?.service_type;
         servicePkgObj.type = 'Service';
         servicePkgObj.appt_qty = i?.appt_qty || 0;
-        servicePkgObj.approval_status = id
-          ? i?.approval_status
-          : i?.approval_status === 'Yes'
-            ? 'Pending'
-            : 'Not Required';
-        servicePkgObj.approval = id ? i?.approval : i?.approval_status;
+        servicePkgObj.approval = i?.approval;
+        servicePkgObj.approval_status = i?.approval_status;
       } else {
         var pkgPrice = 0;
         var pkgNetAmt = 0;
@@ -123,8 +119,8 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
             no_of_session: sI?.no_of_session || '',
             quantity: sI?.quantity,
             type: 'Service',
-            approval: id ? sI?.approval : sI?.approval_status || '',
-            approval_status: id ? sI?.approval_status : sI?.approval_status === 'Yes' ? 'Pending' : 'Not Required',
+            approval: sI?.approval || '',
+            approval_status: sI?.approval_status,
             allow_bulk: true,
             appt_qty: sI?.appt_qty || 0,
             discount_type: sI?.discount_type || '%',

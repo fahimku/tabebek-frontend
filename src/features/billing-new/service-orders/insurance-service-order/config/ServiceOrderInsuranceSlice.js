@@ -303,6 +303,8 @@ const ServiceOrderInsuranceSlice = createSlice({
             vat_exemption: 0,
             before_vat: 0,
             bill_type: payload?.bill_type,
+            approval: payload?.newValue?.approval_status,
+            approval_status: payload?.newValue?.approval_status === 'Yes' ? 'Pending' : 'Not Required',
             discount_type: payload?.item?.discount_type || '%',
           });
         }
@@ -333,6 +335,8 @@ const ServiceOrderInsuranceSlice = createSlice({
             type: 'Package',
             services: serviceArr,
             diagnosis: [],
+            approval: payload?.newValue?.approval_status,
+            approval_status: '',
             bill_type: payload?.bill_type,
           });
         }

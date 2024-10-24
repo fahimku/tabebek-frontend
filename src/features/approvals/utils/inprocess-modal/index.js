@@ -89,18 +89,19 @@ const InprocessModal = ({ open, close, selectedId }) => {
       policy_id: pInsInfo?.policy_id,
       class_id: pInsInfo?.class_id,
       approval_status: status,
-      approval_number: approval_no,
+      approval_number: approval_no || '',
       approval_date: apptDate,
-      approval_expiry_date: aprlExpirtyDate,
+      approval_expiry_date: aprlExpirtyDate || '',
       item_ids: arr1?.toString(),
       unCheckeServices: arr2?.toString(),
-      preauth,
-      remarks,
+      preauth: preauth || '',
+      remarks: remarks || '',
       activity_log: '',
       comment: '',
     };
 
-    if (!status || !approval_no || !approval_expiry_date || !preauth) toast.warn('Please fill all fields');
+    if ((!status || !approval_no || !approval_expiry_date || !preauth) && status !== 'Rejected')
+      toast.warn('Please fill all fields');
     else if (arr1?.length === 0) toast.warn('Please select atleast one service.');
     else {
       // return;
@@ -462,7 +463,7 @@ const InprocessModal = ({ open, close, selectedId }) => {
 
 export default InprocessModal;
 
-const statusList = ['Reviewed'];
+const statusList = ['Reviewed', 'Rejected'];
 
 // 'Approved',
 // 'Approved subject to Medical/Progress note',

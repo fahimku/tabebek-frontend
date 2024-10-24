@@ -434,11 +434,11 @@ const AddUpdateAppt = () => {
     //   TabPanel: <>Receipts</>,
     //   isShow: watch('patient_id')?.id,
     // },
-    // {
-    //   label: 'Consent Forms',
-    //   TabPanel: <>Consent Forms</>,
-    //   isShow: false,
-    // },
+    {
+      label: 'Forms',
+      TabPanel: <>Forms</>,
+      isShow: true,
+    },
     {
       label: t('activity_logs'),
       TabPanel: <ApptLogs />,
