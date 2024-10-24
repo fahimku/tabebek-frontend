@@ -24,7 +24,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
   const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
   const { insDocsWithItems, insSOFooterObj, insSOObj, soInsLoading, insSOLogsArr, provisionalDiagnosisArr, aprGLen } =
     useSelector((state) => state.ServiceOrderInsuranceSlice);
-  const { soPatient, serviceOrderStatus } = useSelector((state) => state.ServiceOrderSlice);
+  const { soPatient, serviceOrderStatus, cashCustomerObj } = useSelector((state) => state.ServiceOrderSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { draft_service_order, approve_service_order, service_order_add_item } = roleHasPermissionList;
@@ -183,6 +183,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
     var finalItemsArr = [];
     var finalUniqueArr = [];
     var finalMainDiagArr = [];
+    var primaryDoc = '';
     insDocsWithItems?.forEach((secItem, index) => {
       var { billArr, getUniqueOrderArr, mDia } = handleSelectedItems(secItem);
       finalItemsArr = [...finalItemsArr, ...billArr];
@@ -195,6 +196,9 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
         sub_specialty_id: secItem?.sub_specialty_id?.id,
         type: secItem?.staff_type?.value || '',
       });
+      if (secItem?.staff_type?.value === 'primary') {
+        primaryDoc = secItem?.staff_id?.id;
+      }
     });
     var mDiagArr = [];
     finalMainDiagArr?.map((dItem) => {
@@ -231,7 +235,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
       pending_total: 0,
       paid_total: 0,
       so_section: staffArr?.length > 1 ? 'Group' : 'Single',
-      cash_customer_id: '',
+      cash_customer_id: cashCustomerObj?.id || '',
       ins_credit_customer_id: selectedPatientInsurance?.customer_id,
       diagnosis: mDiagArr,
       chief_complaints: [
@@ -288,7 +292,6 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            console.log('data?.data', data?.data);
             dispatch(handleInsSOReset());
             navigate(`/billing/update-service-order/${data?.data}`, {
               state: {
@@ -315,6 +318,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
           cash_invoice_id: insSOObj?.cash_so_information?.id || '',
           customer_id: insSOObj?.cash_customer?.id || watch('cash_customer')?.id || '',
           speciality_id: staffSpIDs?.toString() || '',
+          primary_staff_id: primaryDoc || '',
         },
       };
       dispatch(UpdateInsSO(updateBody))

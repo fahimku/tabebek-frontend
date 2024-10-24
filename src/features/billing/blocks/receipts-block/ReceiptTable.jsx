@@ -72,18 +72,24 @@ const ReceiptTable = ({ tableData, loading, totalRows, fetchList, handlePerRowsC
       sortable: false,
       omit: false,
       cell: (row) => {
+        var title = '';
+        if (row?.type === 'Pay') {
+          title = `Pay - ${row?.receipt_number || ''}`;
+        } else if (row?.receipt_status === 'Approved' || row?.receipt_status === 'Cancelled') {
+          title = `REC - ${row?.receipt_number || ''}`;
+        } else {
+          title = `DRFT - ${row?.draft_number || ''}`;
+        }
         return (
           <Tooltip
             placement="left"
             enterDelay={500}
             leaveDelay={200}
-            title={billing_draft_payment?.edit && row?.receipt_status !== 'Approved' ? '' : ''}
+            title={title}
             //You don't have permission
           >
             <Box className="styledLink" onClick={() => handleNavigate(row)}>
-              {row?.receipt_status === 'Approved' || row?.receipt_status === 'Cancelled'
-                ? `REC - ${row?.receipt_number || ''}`
-                : `DRFT - ${row?.draft_number || ''}` || '-'}
+              {title}
             </Box>
           </Tooltip>
         );

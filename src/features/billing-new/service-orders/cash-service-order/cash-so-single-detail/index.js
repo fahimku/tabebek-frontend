@@ -206,6 +206,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
     var staffArr = [];
     var { billArr, getUniqueOrderArr } = handleSelectedItems();
     var staffSpIDs = [];
+    var primaryDoc = '';
 
     practitionerList?.map((i) => {
       staffSpIDs.push(i?.specialty_id?.id);
@@ -215,6 +216,9 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
         sub_specialty_id: i?.sub_specialty_id?.id,
         type: i?.staff_type?.value || '',
       });
+      // if (i?.staff_type?.value === 'primary') {
+        primaryDoc = i?.staff_id?.id;
+      // }
     });
     var body = {
       appointment_id: '',
@@ -315,6 +319,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
           activity_log: cashSOLogsArr,
           cash_invoice_id: singleServiceOrderObj?.cash_so_information?.id || '',
           speciality_id: staffSpIDs?.toString() || '',
+          primary_staff_id: primaryDoc || '',
         },
       };
       dispatch(UpdateCashServiceOrder(updateBody))

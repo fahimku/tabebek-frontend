@@ -66,6 +66,7 @@ const ApprovalSlice = createSlice({
     pendingSelectedArr: [],
     inProcessSelectedArr: [],
     reviewedSelectedArr: [],
+    completedSelectedArr: [],
   },
   reducers: {
     handlePendingFilters: (state, { payload }) => {
@@ -123,6 +124,11 @@ const ApprovalSlice = createSlice({
     handleReviewedApprovals: (state, { payload }) => {
       if (payload?.check === 'select') {
         state.reviewedSelectedArr = payload.newArr;
+      }
+    },
+    handleCompletedApprovals: (state, { payload }) => {
+      if (payload?.check === 'select') {
+        state.completedSelectedArr = payload.newArr;
       }
     },
     handleApprovalList: (state, { payload }) => {
@@ -204,6 +210,7 @@ const ApprovalSlice = createSlice({
     ['approval/GetCompletedApr/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.completedAprList = data;
+        state.completedSelectedArr = data?.data?.services || [];
       }
     },
     ['approval/ViewCompletedApr/fulfilled']: (state, { payload: { data, status } }) => {
@@ -275,6 +282,7 @@ export const {
   handlePendingApprovals,
   handleInprocessApprovals,
   handleReviewedApprovals,
+  handleCompletedApprovals,
   handleEmptyData,
 } = ApprovalSlice.actions;
 
