@@ -1,7 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import DataTable from 'react-data-table-component';
-import { Navigate, useNavigate } from 'react-router-dom';
-import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 import {
   LinearIndeterminate,
   customStyles,
@@ -10,16 +9,13 @@ import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/in
 import { useMemo } from 'react';
 import MuiIcon from 'src/components/ui/MuiIcon';
 import AddBoxIcon from '@mui/icons-material/AddBox';
-import CreateBulkApptModal from './CreateBulkAppointments';
 import { getDateFormate } from 'src/constants/helper';
-import { Box, IconButton, Tooltip } from '@mui/material';
+import { Box, IconButton } from '@mui/material';
 import i18next from 'i18next';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import PendingAccordionDetails from './AccordionDetails';
-import { useSSR } from 'react-i18next';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import SettingsIcon from '@mui/icons-material/Settings';
-import { handleCreateBulkPendingSelectedItem } from '../../config/BulkAppointmentSlice';
 
 const disableIcon = (
   <MuiIcon

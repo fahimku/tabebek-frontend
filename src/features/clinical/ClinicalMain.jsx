@@ -20,7 +20,7 @@ import MuiTable from '../../components/ui/MuiTable';
 import NoData from '../../components/ui/NoData';
 import { ageCalculator, getToday } from '../../constants/helper';
 import { dPatient, dNurse, dDoctor, dCompleteinvoice } from '../../constants/images';
-import { GetAptClinic } from './config/ClinicalApi';
+import { GetAptClinic, handlePinAppr } from './config/ClinicalApi';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import { DoctorPatientCard } from './styles';
 import { getDateFormate } from '../../constants/helper';
@@ -32,7 +32,6 @@ import MuiPagination from 'src/components/form/MuiPagination';
 import { HtmlTooltip, boxWrapper } from 'src/services/shared/sharedStyle';
 import BodyChart from '../body-chart';
 import { handleClinicalPatientConfirmed, handleClinicalReset, handleFilterObj } from './config/ClinicalSlice';
-import DatePicker from 'react-datepicker';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { ClassPatientConfirmed } from '../schedules/pages/appointment-classes/config/ApptClassApi';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
@@ -41,6 +40,9 @@ import { fTimeString } from 'src/utils/formatTime';
 import Groups2Icon from '@mui/icons-material/Groups2';
 import moment from 'moment';
 import { GetApptStatus } from '../schedules/add-update-appt/config/AddUpdateApptApi';
+import PushPinIcon from '@mui/icons-material/PushPin';
+import { ViewApptInReSchdle } from '../schedules/re-schedule-appt/config/RescheduleApptApi';
+import { handleIsReschModal } from '../schedules/re-schedule-appt/config/RescheduleApptSlice';
 
 export const checkAptColor = (status) => {
   switch (status) {
@@ -219,17 +221,22 @@ const ClinicalMain = () => {
 
   const handleStatus = (item) => {
     setShow1(null);
-    const body1 = {
-      id: selectedItem?.id,
-      appointment_status: item?.id,
-    };
-    dispatch(AppointmentStatus(body1))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          dispatch(GetAptClinic(body));
-        }
-      });
+    if (item?.is_reschedule) {
+      if (selectedItem?.id) dispatch(ViewApptInReSchdle(selectedItem?.id));
+      dispatch(handleIsReschModal(true));
+    } else {
+      const body1 = {
+        id: selectedItem?.id,
+        appointment_status: item?.id,
+      };
+      dispatch(AppointmentStatus(body1))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            dispatch(GetAptClinic(body));
+          }
+        });
+    }
   };
 
   const handleReferesh = () => {
@@ -286,6 +293,26 @@ const ClinicalMain = () => {
     });
     body.appointment_status = item?.name === 'Total Patients' ? '' : item?.name;
     dispatch(GetAptClinic(body));
+  };
+
+  const handlePinedRow = (item, index) => {
+    dispatch(
+      handlePinAppr({
+        appointment_id: item?.id,
+        pin_status: !item?.pin_status,
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          dispatch(GetAptClinic(body));
+        }
+      });
+  };
+
+  const handleClinicalStatus = (event, item) => {
+    setSelectedItem(item);
+    setShow1(event?.currentTarget);
   };
 
   return (
@@ -361,22 +388,43 @@ const ClinicalMain = () => {
               <>
                 <MuiTable headlist={tableHead}>
                   {aptClinicList?.data?.map((item, index) => {
+                    var isEdit = item?.appt_status_information?.no_edit;
+                    var isCancel = item?.appt_status_information?.is_cancelled;
                     return (
                       <TableRow key={item?.id}>
+                        <TableCell>
+                          {
+                            <IconButton
+                              onClick={() => handlePinedRow(item, index)}
+                              sx={{
+                                '.MuiSvgIcon-root': {
+                                  fontSize: '20px',
+                                  rotate: '30deg',
+                                  color: item?.pin_status ? 'green' : '#cfcfcf',
+                                  '&:hover': {
+                                    color: 'green',
+                                  },
+                                },
+                              }}
+                            >
+                              <PushPinIcon />
+                            </IconButton>
+                          }
+                        </TableCell>
                         <TableCell>
                           {item?.appointment_date ? moment(item?.appointment_date).format('DD-MM-YYYY') : '-'}
                         </TableCell>
                         <TableCell
                           sx={{
                             fontSize: '14px',
-                            fontWeight: '600',
+                            fontWeight: isEdit ? '' : '600',
                             ':hover': {
-                              color: (t) => t.palette.primary.main,
-                              cursor: 'pointer',
+                              color: (t) => (isEdit ? '' : t.palette.primary.main),
+                              cursor: isEdit ? 'auto' : 'pointer',
                             },
                           }}
                           onClick={() => {
-                            if (clinical_section_module?.view && !item?.appt_status_information?.is_cancelled) {
+                            if (clinical_section_module?.view && !isCancel && !isEdit) {
                               dispatch(handleClinicalReset());
                               navigate(`patient-view/${item?.id}/${item?.patient_id}#invest-proced`);
                             }
@@ -395,7 +443,6 @@ const ClinicalMain = () => {
                         <TableCell>{ageCalculator(item?.patient_information?.date_of_birth)?.age?.years}</TableCell>
                         <TableCell>{isInvoiceType(item?.patient_type)}</TableCell>
                         <TableCell>{item?.service_type_information?.name || ''}</TableCell>
-
                         <TableCell>{fTimeString(item?.appointment_time)}</TableCell>
                         <TableCell>{item?.duration}</TableCell>
                         <TableCell
@@ -406,9 +453,7 @@ const ClinicalMain = () => {
                         >
                           <Button
                             variant="outlined"
-                            disabled={
-                              item?.appt_status_information?.no_edit || !userData?.user_settings?.allow_status_change
-                            }
+                            disabled={isEdit || !userData?.user_settings?.allow_status_change}
                             sx={{
                               display: 'flex',
                               justifyContent: 'space-between',
@@ -427,10 +472,7 @@ const ClinicalMain = () => {
                                 fontSize: '11px',
                               },
                             }}
-                            onClick={(event) => {
-                              setSelectedItem(item);
-                              setShow1(event.currentTarget);
-                            }}
+                            onClick={(event) => handleClinicalStatus(event, item)}
                             endIcon={<KeyboardArrowDownIcon />}
                           >
                             {item?.appt_status_information?.name}
@@ -446,7 +488,7 @@ const ClinicalMain = () => {
                           >
                             <Checkbox
                               size="small"
-                              disabled={item?.appt_status_information?.no_edit}
+                              disabled={isEdit}
                               checked={item?.appointment_information?.patient_confirmed}
                               onChange={(e) => handlePatientConfirm(e.target.checked, item, index)}
                             />
@@ -511,6 +553,7 @@ const ClinicalMain = () => {
 export default ClinicalMain;
 
 const tableHead = [
+  '',
   'Date',
   'Name',
   'Gender',

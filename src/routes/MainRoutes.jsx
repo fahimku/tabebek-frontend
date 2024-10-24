@@ -378,6 +378,11 @@ import EmailSettingsMain from 'src/features/tabebek-settings/communications/emai
 import SMSSettingsMain from 'src/features/tabebek-settings/communications/sms';
 import Meetings from 'src/Meetings';
 
+import PatientBalanceRpt from 'src/features/reports/components/patient-reports/patient-balance/PatientBalanceRpt';
+import PatientBalanceTwoRpt from 'src/features/reports/components/patient-reports/patient-balance-2/PatientBalanceTwoRpt';
+
+import CompanyProfileMain from 'src/features/comapny-profile/components';
+import PortalNotificationSettings from 'src/features/tabebek-settings/notification-settings';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -491,7 +496,7 @@ const MainRoutes = () => {
           <Route path="company" element={<Company />} />
           <Route path="company" element={<CompanyOutlet />}>
             {/* <Route path="company/view" element={<ProfileView />} /> */}
-            {roleHasPermissionList?.organization?.edit && <Route path="update/:id" element={<Profile />} />}
+            {roleHasPermissionList?.organization?.edit && <Route path="update/:id" element={<CompanyProfileMain />} />}
           </Route>
         </Route>
 
@@ -874,6 +879,8 @@ const MainRoutes = () => {
 
             <Route path="patient-demographics" element={<PatientDemographics />} />
             <Route path="patient-status-report" element={<PatientStatusReport />} />
+            <Route path="patient-balance" element={<PatientBalanceRpt />} />
+            <Route path="patient-balance-2" element={<PatientBalanceTwoRpt />} />
 
             <Route path="Patient-registration-summary" element={<PatientRegistrationSummary />} />
             <Route path="approval-sale-summary" element={<ApprovalSaleReport />} />
@@ -1082,6 +1089,7 @@ const MainRoutes = () => {
           <Route path="tabebek-settings" element={<TabebekSettings />} />
           <Route path="tabebek-settings" element={<TabebekSettingsOutlet />}>
             <Route path="tabebek-application-settings" element={<TabebekApplicationNotificationMain />} />
+            <Route path="/tabebek-settings/notifications/portal" element={<PortalNotificationSettings />} />
             <Route path="email-settings" element={<EmailSettingsMain />} />
             <Route path="sms-settings" element={<SMSSettingsMain />} />
             <Route path="general-settings" element={<GeneralSettingsMain />} />

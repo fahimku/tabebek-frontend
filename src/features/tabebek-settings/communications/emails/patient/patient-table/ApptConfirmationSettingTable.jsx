@@ -27,7 +27,7 @@ const ApptConfirmationSettingTable = ({
       name: 'Type',
       sortable: false,
       omit: false,
-      selector: (row) => row?.type || '-',
+      selector: (row) => row?.appt_status_information?.name || '-',
     },
     // {
     //   name: 'Associated Appointment Types',

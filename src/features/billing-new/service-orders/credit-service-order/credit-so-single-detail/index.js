@@ -76,6 +76,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
         discount_type: i?.discount_type || '%',
         type: i?.type,
         approval: 'No',
+        approval_status: false,
         allow_bulk: true,
         ins_credit_vat_exempt: i?.ins_credit_vat_exempt,
         staff_id: i?.staff_id?.toString() || '',
@@ -144,6 +145,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
             quantity: sI?.quantity,
             type: sI?.type,
             approval: 'No',
+            approval_status: false,
             allow_bulk: true,
             service_type: sI?.service_type,
             appt_qty: sI?.appt_qty || 0,
@@ -207,6 +209,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
 
     var { billArr, getUniqueOrderArr } = handleSelectedItems();
     var staffSpIDs = [];
+    var primaryDoc = '';
 
     let staffArr = [];
     practitionerList?.map((i) => {
@@ -217,6 +220,9 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
         sub_specialty_id: i?.sub_specialty_id?.id,
         type: i?.staff_type?.value || '',
       });
+      // if (i?.staff_type?.value === 'primary') {
+        primaryDoc = i?.staff_id?.id;
+      // }
     });
     const body = {
       appointment_id: '',
@@ -320,6 +326,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
           activity_log: [],
           cash_invoice_id: singleCreditSOObj?.cash_so_information?.id || '',
           speciality_id: staffSpIDs?.toString() || '',
+          primary_staff_id: primaryDoc || '',
         },
       };
       dispatch(CreditUpdateServiceOrder(updateBody))

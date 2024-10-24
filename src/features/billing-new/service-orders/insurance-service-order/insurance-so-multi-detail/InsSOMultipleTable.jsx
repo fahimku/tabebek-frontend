@@ -264,7 +264,7 @@ const DiagonsisDropdown = ({ row, index, itemIndex }) => {
   return (
     <MultiSelectDropDown
       label={''}
-      disabled={!provisionalDiagnosisArr?.length || viewOnly}
+      disabled={!provisionalDiagnosisArr?.length || viewOnly || row?.approval_status === 'Completed'}
       options={
         provisionalDiagnosisArr && provisionalDiagnosisArr?.length > 0
           ? provisionalDiagnosisArr?.map((i) => i?.code_description || '')
@@ -330,6 +330,7 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
   };
 
   const handleQty = (newValue, index) => {
+    if (newValue <= 0) return;
     dispatch(handleServiceOrderStatus(true));
     dispatch(
       handleInsSOItemsWithDocs({
@@ -645,7 +646,23 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
       name: 'Approval Status',
       sortable: false,
       omit: false,
-      selector: (row) => row?.approval_status || '-',
+      selector: (row) => {
+        var status = '';
+        if (row?.services?.length > 0) {
+          var aprStatus = '';
+          row?.services[0]?.approval ? row?.services[0]?.approval : row?.services[0]?.approval_status;
+          if (id) {
+            aprStatus = row?.services[0]?.approval_status;
+          } else {
+            aprStatus = row?.services[0]?.approval ? row?.services[0]?.approval : row?.services[0]?.approval_status;
+          }
+          status = aprStatus === 'Yes' ? 'Yes' : 'No';
+        } else {
+          var aprStatus = row?.approval ? row?.approval : row?.approval_status;
+          status = aprStatus === 'Yes' ? 'Yes' : 'No';
+        }
+        return status;
+      },
     },
     {
       name: 'Diagnosis',

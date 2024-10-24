@@ -434,6 +434,30 @@ export const patientRegistrationFileReport = createAsyncThunk(
       .catch((error) => error.response)
 );
 
+export const GetPatientBalanceReport = createAsyncThunk(
+  'reports/GetPatientBalanceReport',
+  async (body) =>
+    await AsyncInstance.post(`patient-balance-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const GetPatientDCBalance2Report = createAsyncThunk(
+  'reports/GetPatientDCBalance2Report',
+  async (body) =>
+    await AsyncInstance.post(`patient-creidt-debit-balance-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const GetPatientPendingInvReport = createAsyncThunk(
+  'reports/GetPatientPendingInvReport',
+  async (body) =>
+    await AsyncInstance.post(`patient-pending-inv-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
 export const getPatientRegistrationFileExport = createAsyncThunk(
   'reports/getPatientRegistrationFileExport',
   async (body) =>

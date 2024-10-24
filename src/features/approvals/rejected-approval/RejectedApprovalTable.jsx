@@ -31,15 +31,15 @@ const RejectedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCha
     setShow(true);
   };
 
-  // const handleSOEdit = (row) => {
-  //   navigate(`/billing/update-service-order/${row?.soid}`, {
-  //     state: {
-  //       isView: false,
-  //       status: 'Draft',
-  //       billType: 'Insurance',
-  //     },
-  //   });
-  // };
+  const handleSOEdit = (row) => {
+    navigate(`/billing/update-service-order/${row?.service_order_id}`, {
+      state: {
+        isView: false,
+        status: 'Draft',
+        billType: 'Insurance',
+      },
+    });
+  };
 
   const tableColums = [
     {
@@ -59,13 +59,13 @@ const RejectedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCha
       name: 'Order Number',
       sortable: false,
       omit: false,
-      // cell: (row) => {
-      //   return (
-      //     <Box className="styledLink" onClick={() => handleSOEdit(row)}>
-      //       {row?.order_number ? `SO - ${row?.order_number}` : `DRFT - ${row?.draft_number}`}
-      //     </Box>
-      //   );
-      // },
+      cell: (row) => {
+        return (
+          <Box className="styledLink" onClick={() => handleSOEdit(row)}>
+            {row?.order_number ? `SO - ${row?.order_number}` : `DRFT - ${row?.draft_number}`}
+          </Box>
+        );
+      },
       selector: (row) => (row?.order_number ? `SO - ${row?.order_number}` : `DRFT - ${row?.draft_number}`),
     },
     {

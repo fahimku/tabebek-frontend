@@ -6,6 +6,8 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import { useDispatch } from 'react-redux';
 import { AddRescheduleAppt } from './config/RescheduleApptApi';
 import { useSelector } from 'react-redux';
+import { handleIsReschModal } from './config/RescheduleApptSlice';
+import { setApptModal } from '../add-update-appt/config/AddUpdateApptSlice';
 
 const ReScheduleApptTimeSlots = ({ startTime, endTime, watch, setValue, busySlots }) => {
   const dispatch = useDispatch();
@@ -112,6 +114,9 @@ const ReScheduleApptTimeSlots = ({ startTime, endTime, watch, setValue, busySlot
     if (!watch('start_time') || !watch('end_time')) return toast.warn('Select time.');
     else if (hasDisabledSlotsBetween()) return toast.warn('Selected time range contains busy slots. Please reselect.');
     else {
+      var startTime = moment(watch('start_time'), 'HH:mm:ss a');
+      var endTime = moment(watch('end_time'), 'HH:mm:ss a');
+      var duration = endTime.diff(startTime, 'minutes');
       const subSp =
         watch('specialty_id')?.sub_specialities?.length > 0 ? watch('specialty_id')?.sub_specialities[0] : null;
       const body = {
@@ -126,9 +131,9 @@ const ReScheduleApptTimeSlots = ({ startTime, endTime, watch, setValue, busySlot
         patient_type: reschedleApptData?.patient_type,
         visit_type: reschedleApptData?.visit_type,
         appointment_status: reschedleApptData?.appointment_status,
-        appointment_date: watch('date'),
+        appointment_date: moment(watch('date')).format('DD-MM-YYYY'),
         start_time: watch('start_time'),
-        duration: 15,
+        duration: duration,
         end_time: watch('end_time'),
         service_type: reschedleApptData?.service_type,
         appointment_type: reschedleApptData?.appointment_type,
@@ -145,10 +150,13 @@ const ReScheduleApptTimeSlots = ({ startTime, endTime, watch, setValue, busySlot
         recuring_appointment: reschedleApptData?.recuring_appointment || '',
         business_unit_id: reschedleApptData?.business_unit_id,
       };
-      console.log({ body });
-      //   return;
+      // console.log({ body });
+      // return;
 
-      dispatch(AddRescheduleAppt(body));
+      dispatch(AddRescheduleAppt(body)).then(() => {
+        dispatch(handleIsReschModal(false));
+        dispatch(setApptModal(false));
+      });
     }
   };
 
@@ -207,9 +215,8 @@ const ReScheduleApptTimeSlots = ({ startTime, endTime, watch, setValue, busySlot
           </>
         ))}
         <Grid item xs={12} textAlign="right">
-          {/* Save or Close Button */}
-          <Button variant="contained" onClick={handleSave}>
-            {watch('start_time') && watch('end_time') ? 'Save' : 'Close'}
+          <Button variant="contained" disabled={!watch('start_time') || !watch('end_time')} onClick={handleSave}>
+            Save
           </Button>
         </Grid>
       </Grid>

@@ -788,8 +788,20 @@ export const updateDoctorClinicComment = createAsyncThunk(
   }
 );
 
-export const SearchClinicalPatient = createAsyncThunk('clinical/SearchClinicalPatient', async (query) => {
-  let result = await AsyncInstance.get(`find-patient?search=${query}`)
+export const SearchClinicalPatient = createAsyncThunk('clinical/SearchClinicalPatient', async (body) => {
+  let result = await AsyncInstance.post(`clincal-patient-filter`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const handlePinAppr = createAsyncThunk('clinical/handlePinAppr', async (body) => {
+  let result = await AsyncInstance.post(`pin-appointment`, body)
     .then((response) => {
       return response;
     })

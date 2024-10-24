@@ -227,6 +227,7 @@ const BulkAppointmentSlice = createSlice({
 
         state.availabilityList = arr;
       } else if (payload?.check === 'date') {
+        console.log('payload', payload);
         arr[payload.index].date = payload.newValue;
         arr[payload.index].roster_info = payload?.slots?.roster_info;
 
@@ -235,10 +236,8 @@ const BulkAppointmentSlice = createSlice({
         const customBreak = payload?.slots?.roster_info?.custom_break;
         const bookTime = payload?.slots?.roster_info?.book_time;
         const tempBreak = payload?.slots?.roster_info?.temp_break;
-
         const startTime = moment(arr[payload.index].startTime, 'hh:mm A').format('HH:mm');
         const endTime = moment(startTime, 'HH:mm').add(arr[payload.index].duration, 'minutes').format('hh:mm A');
-
         arr[payload.index].endTime = endTime;
 
         const checkMainArr = [
@@ -249,25 +248,65 @@ const BulkAppointmentSlice = createSlice({
         ];
 
         if (roster?.available_status) {
+          console.log('come here 1');
           const isTrue = checkBulkTime(checkMainArr, startTime, endTime);
           if (isTrue) {
+            console.log('come here 2');
             arr[payload.index] = { ...arr[payload.index], status: 'UnAvailable', color_code: 'red' };
           } else {
-            if (checkBulkRosterTime(roster, startTime, endTime)) {
-              arr[payload.index] = {
-                ...arr[payload.index],
-                status: 'Available',
-                color_code: '#168949',
-              };
-            } else {
+            console.log('come here 3');
+            const date = moment(payload.newValue).format('DD-MM-YYYY');
+            const sTime = arr[payload.index].startTime;
+            const eTime = arr[payload.index].endTime;
+            const isInvalid = arr.some((item, index) => {
+              console.log(
+                'IG::::',
+                date,
+                moment(item.date).format('DD-MM-YYYY'),
+                sTime === item.startTime,
+                eTime === item.endTime
+              );
+              if (payload.index === index) {
+                return false;
+              }
+              if (
+                date === moment(item.date).format('DD-MM-YYYY') &&
+                sTime === item.startTime &&
+                eTime === item.endTime
+              ) {
+                return true;
+              }
+              return false;
+            });
+
+            if (isInvalid) {
+              console.log('come here 4');
               arr[payload.index] = {
                 ...arr[payload.index],
                 status: 'UnAvailable',
                 color_code: 'red',
               };
+            } else {
+              if (checkBulkRosterTime(roster, startTime, endTime)) {
+                console.log('come here 6');
+
+                arr[payload.index] = {
+                  ...arr[payload.index],
+                  status: 'Available',
+                  color_code: '#168949',
+                };
+              } else {
+                console.log('come here 7');
+                arr[payload.index] = {
+                  ...arr[payload.index],
+                  status: 'UnAvailable',
+                  color_code: 'red',
+                };
+              }
             }
           }
         } else {
+          console.log('come here 8');
           arr[payload.index] = { ...arr[payload.index], status: 'UnAvailable', color_code: 'red' };
         }
 
@@ -277,7 +316,7 @@ const BulkAppointmentSlice = createSlice({
         const startTime = moment(payload.newValue, 'hh:mm A').format('HH:mm');
         const duration = Number(arr[payload.index].duration);
         const endTime = moment(startTime, 'HH:mm').add(duration, 'minutes').format('hh:mm A');
-        console.log(startTime, duration, moment(endTime, 'hh:mm A').format('HH:mm'));
+        console.log('-->',startTime, duration, moment(endTime, 'hh:mm A').format('HH:mm'));
 
         arr[payload.index].endTime = endTime;
 
@@ -1104,8 +1143,8 @@ const checkBulkTime = (breakList, sTime, eTime) => {
   const endTime = moment(e1, 'HH:mm');
 
   const isBlock = breakList?.find((i) => {
-    const sTime = moment(i?.start_time, 'HH:mm');
-    const eTime = moment(i?.end_time, 'HH:mm');
+    const sTime = moment(i?.start_time || i?.startTime, 'HH:mm');
+    const eTime = moment(i?.end_time || i?.endTime, 'HH:mm');
     const isStart = startTime.isBetween(sTime, eTime) || startTime.isSame(sTime, eTime);
     const isEnd = endTime.isBetween(sTime, eTime) || endTime.isSame(sTime, eTime);
     const isStart1 = sTime.isBetween(startTime, endTime) || sTime.isSame(startTime, endTime);

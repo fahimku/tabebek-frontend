@@ -45,13 +45,13 @@ const ServiceOrderSlice = createSlice({
     printObjectServiceOrderView: null,
     unallocatedPaymentList: [],
     totalUnallocatedAmt: 0,
-    amendSOId: null,
     soLinkedTrancObj: null,
     cashCustomerObj: [],
     soAdvanceConnections: [],
     soApptConnections: [],
     soInvConnections: [],
     soPaymentsConnections: [],
+    soApprovalsConnections: [],
   },
   reducers: {
     handleSOFilters: (state, { payload }) => {
@@ -86,7 +86,6 @@ const ServiceOrderSlice = createSlice({
     handleSOReset: (state, _) => {
       state.soStaffSpList = [];
       state.soStaffList = [];
-      state.amendSOId = null;
       state.singleServiceOrderObj = null;
       state.selectedItemsList = [];
       state.footerTotalObj = null;
@@ -112,19 +111,6 @@ const ServiceOrderSlice = createSlice({
     handleSOList: (state, { payload }) => {
       var newArr = [...state.serviceOrderList?.data];
       state.serviceOrderList.data = newArr?.filter((i) => i?.id !== payload);
-    },
-    handleSOAmendObj: (state, { payload }) => {
-      if (payload?.check === 'amendObj') {
-        state.amendSOId = state.singleServiceOrderObj?.id;
-        var newObj = {
-          ...state.singleServiceOrderObj,
-          status: 'Amend',
-        };
-        // delete newObj.id;
-        state.singleServiceOrderObj = newObj;
-      } else if (payload?.check === 'reset') {
-        state.amendSOId = null;
-      }
     },
     handleSOLinkedTranc: (state, { payload }) => {
       if (payload?.check === 'linkTrancObj') {
@@ -314,6 +300,7 @@ const ServiceOrderSlice = createSlice({
         state.soApptConnections = data?.appt_conn;
         state.soInvConnections = data?.inv_conn;
         state.soPaymentsConnections = data?.rec_conn;
+        state.soApprovalsConnections = data?.approval_conn;
       }
     },
     ['serviceorder/GetCashCustomers/fulfilled']: (state, { payload: { data, status } }) => {
@@ -333,7 +320,6 @@ export const {
   handleSOReset,
   handleUnallocateAmount,
   handleSOList,
-  handleSOAmendObj,
   handleSOLinkedTranc,
   handleSODeleteItem,
   handleSOConnections,

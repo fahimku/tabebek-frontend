@@ -180,10 +180,22 @@ const ReportsMain = () => {
         //   isShow: patient_clinic_note_summary_report?.view,
         // },
         {
-          id: 3,
+          id: 4,
           name: 'Patient Status Report',
           to: 'patient-status-report',
           isShow: true,
+        },
+        {
+          id: 5,
+          name: 'Patient Debit Balances',
+          to: 'patient-balance',
+          isShow: patient_clinic_note_summary_report?.view,
+        },
+        {
+          id: 6,
+          name: 'Patient Balances',
+          to: 'patient-balance-2',
+          isShow: patient_clinic_note_summary_report?.view,
         },
       ],
     },

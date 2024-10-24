@@ -9,14 +9,19 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { handleApprovalList } from '../../config/ApprovalSlice';
 import { InprocessAprStatus } from '../../config/ApprovalApi';
 import moment from 'moment';
-import { InporcessModalTable } from './InporcessModalTable';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import { CollapseStyle, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import { StyledDataTable } from 'src/services/shared/sharedStyle';
+import { handleInprocessApprovals } from '../../config/ApprovalSlice';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import ApprovalPkgServices from '../ApprovalPkgServices';
+import { useNavigate } from 'react-router-dom';
 
 const InprocessModal = ({ open, close, selectedId }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { singleinProgressApr, inProcessSelectedArr } = useSelector((state) => state.ApprovalSlice);
   const buID = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]?.id;
@@ -42,6 +47,7 @@ const InprocessModal = ({ open, close, selectedId }) => {
   const [approval_expiry_date, setApproval_expiry_date] = useState(null);
   const [preauth, setPreauth] = useState(null);
   const [remarks, setRemarks] = useState('');
+  // console.log({ inProcessSelectedArr });
 
   const handleSubmitInProcess = () => {
     var apptDate = aptdate ? moment(aptdate).format('DD-MM-YYYY') : moment(new Date()).format('DD-MM-YYYY');
@@ -97,6 +103,7 @@ const InprocessModal = ({ open, close, selectedId }) => {
     if (!status || !approval_no || !approval_expiry_date || !preauth) toast.warn('Please fill all fields');
     else if (arr1?.length === 0) toast.warn('Please select atleast one service.');
     else {
+      // return;
       dispatch(InprocessAprStatus(body))
         .unwrap()
         .then(({ data }) => {
@@ -114,6 +121,96 @@ const InprocessModal = ({ open, close, selectedId }) => {
         });
     }
   };
+
+  const tableColumns = [
+    {
+      name: 'Code',
+      sortable: false,
+      omit: false,
+      cell: (row) => (
+        <CustomTableCell
+          value={
+            row?.type === 'Service' || row?.type === 'Consultation'
+              ? `SER - ${row?.code || ''}`
+              : `PKG - ${row?.code || ''}` || ''
+          }
+        />
+      ),
+      selector: (row) => (row?.type === 'Service' ? `SER - ${row?.code}` : `PKG - ${row?.code}` || ''),
+    },
+    {
+      name: 'Nphies Code',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.other_code || '',
+    },
+    {
+      name: 'Description',
+      sortable: false,
+      omit: false,
+      cell: (row) => <CustomTableCell value={row?.english_description} />,
+      selector: (row) => row?.english_description || '',
+    },
+    {
+      name: 'Qty',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.quantity || 0,
+    },
+    {
+      name: 'Unit Price',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.price || 0,
+    },
+    {
+      name: 'Discount Amt.',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.discount_amount || 0,
+    },
+    // {
+    //   name: 'Vat Amt.',
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => row?.quantity  || '',
+    // },
+    {
+      name: 'Net Amt.',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.net_amount || 0,
+    },
+    {
+      name: 'Diagnosis',
+      sortable: false,
+      omit: false,
+      cell: (row) => <CustomTableCell value={row?.diagnosis?.map((i) => i?.icd_description || '').toString() || ''} />,
+      selector: (row) => row?.diagnosis?.map((i) => i?.icd_description || '').toString() || '',
+    },
+  ];
+
+  const handleRowSelected = React.useCallback(
+    (state) => {
+      // if (state.selectedRows?.length > 0) {
+      dispatch(
+        handleInprocessApprovals({
+          check: 'select',
+          newArr: state.selectedRows,
+        })
+      );
+      // }
+    },
+    [inProcessSelectedArr]
+  );
+
+  // const isSelectedRows = React.useCallback(
+  //   (row) => inProcessSelectedArr?.find((i) => i?.id === row?.id),
+  //   [inProcessSelectedArr]
+  // );
+
+  const isSelectedRows = React.useCallback((row) => row?.id, []);
+  const ExpandedComponent = React.useCallback(({ data }) => <ApprovalPkgServices selectedItem={data} />, []);
 
   return (
     <MuiSideModal title={t('In-process Preview')} open={open} close={close}>
@@ -160,6 +257,27 @@ const InprocessModal = ({ open, close, selectedId }) => {
                   {`${i?.staff_information?.name || ''}(${i?.practitioner_type || ''})`}
                 </Typography>
               ))}
+            </CollapseStyle>
+            <CollapseStyle>
+              <Typography className="title">{t('Order Number')}:</Typography>
+              <Typography className="content">
+                <Box
+                  className="styledLink"
+                  onClick={() => {
+                    navigate(`/billing/update-service-order/${singleinProgressApr?.id}`, {
+                      state: {
+                        isView: false,
+                        status: 'Draft',
+                        billType: 'Insurance',
+                      },
+                    });
+                  }}
+                >
+                  {singleinProgressApr?.order_number
+                    ? `SO - ${singleinProgressApr?.order_number}`
+                    : `DRFT - ${singleinProgressApr?.draft_number}`}
+                </Box>
+              </Typography>
             </CollapseStyle>
           </Grid>
           <Grid item xs={12} md={6} xl={4}>
@@ -317,7 +435,22 @@ const InprocessModal = ({ open, close, selectedId }) => {
           </TitleWrapper>
         </Grid>
         <Grid item xs={12}>
-          <InporcessModalTable tableData={serviceList} />
+          <StyledDataTable
+            title=""
+            columns={tableColumns}
+            data={serviceList || []}
+            direction="auto"
+            responsive
+            fixedHeader
+            highlightOnHover
+            pointerOnHover
+            selectableRows
+            selectableRowSelected={isSelectedRows}
+            onSelectedRowsChange={handleRowSelected}
+            expandableRows
+            expandableRowDisabled={(row) => (row?.services?.length > 0 ? false : true)}
+            expandableRowsComponent={ExpandedComponent}
+          />
         </Grid>
         <Grid item xs={12} align="right">
           <MuiSubmitBtn variant="contained" type="button" text="save" onClick={() => handleSubmitInProcess()} />

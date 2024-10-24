@@ -37,7 +37,7 @@ export default function Input(theme) {
             backgroundColor: theme.palette.action.focus,
           },
           '&.Mui-disabled': {
-            backgroundColor: theme.palette.action.disabledBackground,
+            // backgroundColor: theme.palette.action.disabledBackground,
           },
         },
         underline: {
@@ -54,8 +54,13 @@ export default function Input(theme) {
             borderColor: theme.palette.grey[500_32],
           },
           '&.Mui-disabled': {
+            backgroundColor: theme.palette.common.white,
             '& .MuiOutlinedInput-notchedOutline': {
+              cursor: 'not-allowed',
               borderColor: theme.palette.action.disabledBackground,
+            },
+            '& .MuiOutlinedInput-input': {
+              cursor: 'not-allowed',
             },
           },
           '& fieldset': {

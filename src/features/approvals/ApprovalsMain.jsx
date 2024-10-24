@@ -50,8 +50,8 @@ const ApprovalsMain = () => {
           {pending_approval?.view && <Tab label="pending approvals" value={0} />}
           {in_process_approval?.view && <Tab label="in-process approvals" value={1} />}
           {reviewed_approval?.view && <Tab label="Reviewed Approvals" value={2} />}
-          {completed_approval?.view && <Tab label="approvals" value={3} />}
-          {completed_approval?.view && <Tab label="Rejected approvals" value={4} />}
+          {completed_approval?.view && <Tab label="Rejected approvals" value={3} />}
+          {completed_approval?.view && <Tab label="approvals" value={4} />}
         </Tabs>
       </Box>
       {pending_approval?.view && (
@@ -71,12 +71,12 @@ const ApprovalsMain = () => {
       )}
       {completed_approval?.view && (
         <TabPanel value={value} index={3}>
-          <CompletedApproval />
+          <RejectedApproval />
         </TabPanel>
       )}
       {completed_approval?.view && (
         <TabPanel value={value} index={4}>
-          <RejectedApproval />
+          <CompletedApproval />
         </TabPanel>
       )}
     </>

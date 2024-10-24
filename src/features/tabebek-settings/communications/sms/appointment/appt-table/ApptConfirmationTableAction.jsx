@@ -14,7 +14,7 @@ import {
   handleApptFormType,
 } from '../../config/CommunicationsSmsSettingSlice';
 
-const ApptConfirmationTableAction = ({ row }) => {
+const ApptConfirmationTableAction = ({ row, handleEdit, fetchList }) => {
   const dispatch = useDispatch();
 
   const [menu, setMenu] = useState(null);
@@ -27,17 +27,13 @@ const ApptConfirmationTableAction = ({ row }) => {
         dispatch(handleApptConfirmationSettingList(row?.id));
         setIsConfirm(false);
         setOpenDelete(false);
+        fetchList();
       });
     }
   }, [isConfirm]);
 
   const handleMenu = (event) => {
     setMenu(event.currentTarget);
-  };
-
-  const handleEdit = () => {
-    dispatch(handleApptFormType(row?.type));
-    dispatch(handleApptConfirmFormEdit(row));
   };
 
   const handleDelete = () => {
@@ -60,7 +56,7 @@ const ApptConfirmationTableAction = ({ row }) => {
 
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-            <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>
+            <MenuItem onClick={() => handleEdit(row)}>Edit</MenuItem>
             <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>
           </DropDown>
         )}

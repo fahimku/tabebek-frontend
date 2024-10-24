@@ -13,17 +13,18 @@ import { handleInsSOReset, handleInsSOSelectedItems, setInsSOLoading } from '../
 import InsuranceSOFooterCalc from '../insurance-service-order-detail/InsuranceSOFooterCalc';
 import { LoadingButton } from '@mui/lab';
 import InsuranceAssignedItemsWithDocs from './InsuranceAssignedItemsWithDocs';
+import { AmendCashServiceOrder } from '../../cash-service-order/config/CashServiceOrderApi';
 
-const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView, aprStatus }) => {
+const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
-  const { insDocsWithItems, insSOFooterObj, insSOObj, soInsLoading, insSOLogsArr, provisionalDiagnosisArr } =
+  const { insDocsWithItems, insSOFooterObj, insSOObj, soInsLoading, insSOLogsArr, provisionalDiagnosisArr, aprGLen } =
     useSelector((state) => state.ServiceOrderInsuranceSlice);
-  const { soPatient, serviceOrderStatus } = useSelector((state) => state.ServiceOrderSlice);
+  const { soPatient, serviceOrderStatus, cashCustomerObj } = useSelector((state) => state.ServiceOrderSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { draft_service_order, approve_service_order, service_order_add_item } = roleHasPermissionList;
@@ -51,6 +52,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView, aprS
         nphies_code: i?.nphies_code,
         other_code: i?.other_code || '',
         service_type: i?.service_type,
+        type: i?.type,
         english_description: i?.english_description,
         arabic_description: i?.arabic_description,
         classification: i?.classification_information?.name || i?.classification,
@@ -68,8 +70,6 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView, aprS
         tax: i?.tax_information?.precentage || i?.tax || '',
         no_of_session: i?.no_of_session || '',
         quantity: i?.quantity,
-        type: i?.type,
-        approval: i?.approval_status || '',
         diagnosis: diagArr || [],
         allow_bulk: true,
         ins_credit_vat_exempt: i?.ins_credit_vat_exempt || 0,
@@ -80,7 +80,14 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView, aprS
         servicePkgObj.order_item_id = i?.order_item_id;
         servicePkgObj.service_order_id = i?.service_order_id;
         servicePkgObj.service_type = i?.service_type;
+        servicePkgObj.type = 'Service';
         servicePkgObj.appt_qty = i?.appt_qty || 0;
+        servicePkgObj.approval_status = id
+          ? i?.approval_status
+          : i?.approval_status === 'Yes'
+            ? 'Pending'
+            : 'Not Required';
+        servicePkgObj.approval = id ? i?.approval : i?.approval_status;
       } else {
         var pkgPrice = 0;
         var pkgNetAmt = 0;
@@ -115,8 +122,9 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView, aprS
             tax: sI?.tax_information?.precentage || sI?.tax,
             no_of_session: sI?.no_of_session || '',
             quantity: sI?.quantity,
-            type: sI?.type,
-            approval: i?.approval_status || '',
+            type: 'Service',
+            approval: id ? sI?.approval : sI?.approval_status || '',
+            approval_status: id ? sI?.approval_status : sI?.approval_status === 'Yes' ? 'Pending' : 'Not Required',
             allow_bulk: true,
             appt_qty: sI?.appt_qty || 0,
             discount_type: sI?.discount_type || '%',
@@ -175,6 +183,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView, aprS
     var finalItemsArr = [];
     var finalUniqueArr = [];
     var finalMainDiagArr = [];
+    var primaryDoc = '';
     insDocsWithItems?.forEach((secItem, index) => {
       var { billArr, getUniqueOrderArr, mDia } = handleSelectedItems(secItem);
       finalItemsArr = [...finalItemsArr, ...billArr];
@@ -187,6 +196,9 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView, aprS
         sub_specialty_id: secItem?.sub_specialty_id?.id,
         type: secItem?.staff_type?.value || '',
       });
+      if (secItem?.staff_type?.value === 'primary') {
+        primaryDoc = secItem?.staff_id?.id;
+      }
     });
     var mDiagArr = [];
     finalMainDiagArr?.map((dItem) => {
@@ -223,7 +235,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView, aprS
       pending_total: 0,
       paid_total: 0,
       so_section: staffArr?.length > 1 ? 'Group' : 'Single',
-      cash_customer_id: '',
+      cash_customer_id: cashCustomerObj?.id || '',
       ins_credit_customer_id: selectedPatientInsurance?.customer_id,
       diagnosis: mDiagArr,
       chief_complaints: [
@@ -261,7 +273,37 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView, aprS
     };
     // console.log({ body });
     // return;
-    if (id) {
+    if (insSOObj?.id && state?.isAmendSO) {
+      const amendBody = {
+        id: id || insSOObj?.id,
+        obj: {
+          ...body,
+          master_order_id: id || insSOObj?.id,
+          status: type,
+          cost_center_id: watch('cost_center_id') || '',
+          warehouses_id: watch('warehouses_id') || '',
+          appt_class_id: insSOObj?.appt_class_id || '',
+          type: insSOObj?.type || '',
+          activity_log: [],
+          cash_invoice_id: insSOObj?.cash_so_information?.id || '',
+        },
+      };
+      dispatch(AmendCashServiceOrder(amendBody))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            dispatch(handleInsSOReset());
+            navigate(`/billing/update-service-order/${data?.data}`, {
+              state: {
+                status: 'Draft',
+              },
+            });
+            handleInsSODraft(data?.data);
+          } else {
+            dispatch(setInsSOLoading(false));
+          }
+        });
+    } else if (id) {
       const updateBody = {
         id: id || insSOObj?.id,
         obj: {
@@ -276,6 +318,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView, aprS
           cash_invoice_id: insSOObj?.cash_so_information?.id || '',
           customer_id: insSOObj?.cash_customer?.id || watch('cash_customer')?.id || '',
           speciality_id: staffSpIDs?.toString() || '',
+          primary_staff_id: primaryDoc || '',
         },
       };
       dispatch(UpdateInsSO(updateBody))
@@ -317,6 +360,8 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView, aprS
                 status: 'Draft',
               },
             });
+          } else {
+            dispatch(setInsSOLoading(false));
           }
         });
     }
@@ -330,17 +375,6 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView, aprS
 
   return (
     <>
-      {/* <Grid item xs={12} lg={6}>
-        <InsuranceSOPractitioners />
-      </Grid>
-      <Grid item xs={12}>
-        <TitleWrapper>
-          <HeadTitle>{t('Items')}</HeadTitle>
-        </TitleWrapper>
-      </Grid>
-      <Grid item xs={12}>
-        <InsuranceSOAssignedItemsTable tableData={insSelectedItems} />
-      </Grid> */}
       <Grid item xs={12}>
         <TitleWrapper>
           <HeadTitle>{t('Items')}</HeadTitle>
@@ -356,7 +390,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView, aprS
             <LoadingButton
               loading={soInsLoading}
               type="button"
-              disabled={isSaveDisable || aprStatus}
+              disabled={isSaveDisable} //aprGLen > 0 ||
               width="9rem"
               variant="contained"
               onClick={() => handleInsSO('Approved')}

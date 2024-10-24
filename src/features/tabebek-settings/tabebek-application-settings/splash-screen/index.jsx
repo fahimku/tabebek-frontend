@@ -8,6 +8,7 @@ import { t } from 'i18next';
 import { AddUpdateSplash, GetSplash } from '../config/TabebekApplicationSettingsApi';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
+import { toast } from 'react-toastify';
 
 const SplashScreenMain = () => {
   const dispatch = useDispatch();
@@ -25,21 +26,45 @@ const SplashScreenMain = () => {
   });
 
   // Handle file drop with React Dropzone
+  // onDrop callback to handle file selection
   const onDrop = useCallback((acceptedFiles) => {
-    const selectedFile = acceptedFiles[0];
-    setFile(selectedFile);
-    setFileName(selectedFile.name);
+    const selectedFile = acceptedFiles[0]; // Get the first selected file
 
-    // Generate a preview only for images
+    // Check if a file is selected
+    if (!selectedFile) return;
+
     const fileType = selectedFile.type;
 
+    // Process images only
     if (fileType.startsWith('image/')) {
-      setFilePreview(URL.createObjectURL(selectedFile)); // For image preview
+      const img = new Image();
+      img.src = URL.createObjectURL(selectedFile);
+
+      img.onload = () => {
+        const { width, height } = img;
+        const aspectRatio = width / height;
+
+        // Validate that the image has a 1:3 aspect ratio and dimensions of 300x900
+        if (aspectRatio === 9 / 16 && width === 1080 && height === 1920) {
+          setFile(selectedFile); // Set the selected file
+          setFileName(selectedFile.name); // Store the file name
+          setFilePreview(img.src); // Generate image preview
+        } else {
+          // Alert the user if the image doesn't meet the dimension requirement
+          toast.warn('Please upload an image with a 300x900px (1:3) ratio.');
+        }
+      };
+    } else if (fileType.startsWith('video/')) {
+      setFile(selectedFile); // Set the selected file
+      setFileName(selectedFile.name); // Store the file name
+      setFilePreview(null); // No preview for videos
     } else {
-      setFilePreview(null); // No preview for video, only name will be shown
+      // No preview for non-image files
+      setFilePreview(null);
     }
   }, []);
 
+  // Use Dropzone with custom accept
   const { getRootProps, getInputProps } = useDropzone({
     onDrop,
     accept: {

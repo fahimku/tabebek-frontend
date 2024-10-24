@@ -11,6 +11,7 @@ import MuiTable from 'src/components/ui/MuiTable';
 import NoData from 'src/components/ui/NoData';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { CollapseStyle, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
+import { CompletedModalTable } from '../completed-modal/CompletedModalTable';
 
 const RejectedModal = ({ open, close, singleCompletedId }) => {
   const dispatch = useDispatch();
@@ -80,7 +81,7 @@ const RejectedModal = ({ open, close, singleCompletedId }) => {
                 <Typography className="title">{t('practitioner')}:</Typography>
                 {singleRejectedApr?.practitioners?.map((i) => (
                   <Typography className="content">
-                    {`${i?.staff_information?.name || ''}(${i?.staff_information?.type || ''})`}
+                    {`${i?.staff_information?.name || ''}(${i?.practitioner_type || ''})`}
                   </Typography>
                 ))}
               </CollapseStyle>
@@ -240,34 +241,12 @@ const RejectedModal = ({ open, close, singleCompletedId }) => {
                   mb: i === diagnosisInfo?.length ? '0' : '.2rem',
                 }}
               >
-                <Typography>{`${item?.icd_code || ''} ${item?.icd_description || ''}  |  ${item?.type || ''} `}</Typography>
+                <Typography>{`${item?.icd_code || ''} ${item?.icd_description || ''}  |  ${item?.diagnosis_type || ''} `}</Typography>
               </Box>
             ))}
           </Grid>
           <Grid item xs={12}>
-            {serviceList?.length !== 0 ? (
-              <>
-                <MuiTable headlist={titles}>
-                  {serviceList?.map((item, index) => {
-                    return (
-                      <TableRow key={item?.id}>
-                        <TableCell>{index + 1}</TableCell>
-                        <TableCell>{`SER - ${item?.code}` || ''}</TableCell>
-                        <TableCell>{item?.other_code || ''}</TableCell>
-                        <TableCell>{item?.english_description}</TableCell>
-                        <TableCell>{item?.quantity}</TableCell>
-                        <TableCell>{getFixedAmount(item?.price)}</TableCell>
-                        <TableCell>{getFixedAmount(item?.discount || 0)}</TableCell>
-                        <TableCell>{getFixedAmount(item?.discount_amount || 0)}</TableCell>
-                        <TableCell>{getFixedAmount(item?.net_amount || 0)}</TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </MuiTable>
-              </>
-            ) : (
-              <NoData value={t('services')} />
-            )}
+            <CompletedModalTable tableData={serviceList} />
           </Grid>
         </Grid>
       </MuiSideModal>

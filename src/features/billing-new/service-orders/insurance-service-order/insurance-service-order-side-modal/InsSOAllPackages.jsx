@@ -15,6 +15,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import { handleInsSOItemsWithDocs } from '../config/ServiceOrderInsuranceSlice';
 import { GetSOInsPkgServices, GetSOInsurancePackages } from '../config/ServiceOrderInsuranceApi';
+import { toast } from 'react-toastify';
 
 const InsSOAllPackages = ({ mainArrIndex = 0 }) => {
   const dispatch = useDispatch();
@@ -54,14 +55,16 @@ const InsSOAllPackages = ({ mainArrIndex = 0 }) => {
           setClassff(data?.data);
         }
       });
-    dispatch(GetSOInsurancePackages(body))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setList(data?.data);
-          setValue('search', '');
-        }
-      });
+    if (selectedPatientInsurance?.insurance_id) {
+      dispatch(GetSOInsurancePackages(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setList(data?.data);
+            setValue('search', '');
+          }
+        });
+    }
   }, []);
 
   const isMultipleSO = (item, packageServices) => {};
@@ -126,6 +129,11 @@ const InsSOAllPackages = ({ mainArrIndex = 0 }) => {
       name: 'Price',
       sortable: false,
       selector: (row) => row?.price || 0,
+    },
+    {
+      name: 'Approval Status',
+      sortable: false,
+      selector: (row) => (row?.approval_status === 'Yes' ? 'Required' : 'Not Required'),
     },
     {
       name: 'Action',
