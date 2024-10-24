@@ -376,6 +376,7 @@ import ReScheduleAppt from 'src/features/schedules/re-schedule-appt';
 import GeneralSettingsMain from 'src/features/tabebek-settings/gernal-settings';
 import EmailSettingsMain from 'src/features/tabebek-settings/communications/emails';
 import SMSSettingsMain from 'src/features/tabebek-settings/communications/sms';
+import Meetings from 'src/Meetings';
 
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
@@ -715,6 +716,7 @@ const MainRoutes = () => {
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.appointment} />}>
           {/* <Route path="new-appointment" element={<AppointmentDashboard />} /> */}
           <Route path="appointment" element={<NewApptDashboard />} />
+          
 
           <Route path="appointment" element={<Appointments />} />
           <Route path="waiting-appointments" element={<WaitingAppointmentMain />} />
@@ -1109,6 +1111,13 @@ const MainRoutes = () => {
           </Route>
 
           {/* laboratory module routes ends over here */}
+        </Route>
+
+        {/* Audio Video Meeting */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.appointment} />}>
+          <Route path="meeting" element={<Meetings />} />
+
+          {/* Audio Video Meeting module routes ends over here */}
         </Route>
 
         {/* others */}
