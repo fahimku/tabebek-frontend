@@ -17,7 +17,7 @@ import {
   handleInsuranceProvisionalDiagnosis,
   setInsSOLoading,
 } from '../config/ServiceOrderInsuranceSlice';
-import { GetSOStaff, SOStaffSp } from '../../config/ServiceOrderApi';
+import { GetCashCustomers, GetSOStaff, SOStaffSp } from '../../config/ServiceOrderApi';
 import { SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 import { currentTime } from 'src/constants/helper';
 import InsuranceSOSingleDetail from '../insurance-so-single-detail';
@@ -297,6 +297,8 @@ const InsuranceSODetails = () => {
       handleInsSODraft(id || insSOObj?.id);
     } else if (id) {
       handleInsSOView(id);
+    } else {
+      dispatch(GetCashCustomers());
     }
     setValue('order_type', 'Sales');
   }, [state, id, insSOObj?.id]);

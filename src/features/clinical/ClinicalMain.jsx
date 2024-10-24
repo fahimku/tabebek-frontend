@@ -388,6 +388,8 @@ const ClinicalMain = () => {
               <>
                 <MuiTable headlist={tableHead}>
                   {aptClinicList?.data?.map((item, index) => {
+                    var isEdit = item?.appt_status_information?.no_edit;
+                    var isCancel = item?.appt_status_information?.is_cancelled;
                     return (
                       <TableRow key={item?.id}>
                         <TableCell>
@@ -415,14 +417,14 @@ const ClinicalMain = () => {
                         <TableCell
                           sx={{
                             fontSize: '14px',
-                            fontWeight: '600',
+                            fontWeight: isEdit ? '' : '600',
                             ':hover': {
-                              color: (t) => t.palette.primary.main,
-                              cursor: 'pointer',
+                              color: (t) => (isEdit ? '' : t.palette.primary.main),
+                              cursor: isEdit ? 'auto' : 'pointer',
                             },
                           }}
                           onClick={() => {
-                            if (clinical_section_module?.view && !item?.appt_status_information?.is_cancelled) {
+                            if (clinical_section_module?.view && !isCancel && !isEdit) {
                               dispatch(handleClinicalReset());
                               navigate(`patient-view/${item?.id}/${item?.patient_id}#invest-proced`);
                             }
@@ -441,7 +443,6 @@ const ClinicalMain = () => {
                         <TableCell>{ageCalculator(item?.patient_information?.date_of_birth)?.age?.years}</TableCell>
                         <TableCell>{isInvoiceType(item?.patient_type)}</TableCell>
                         <TableCell>{item?.service_type_information?.name || ''}</TableCell>
-
                         <TableCell>{fTimeString(item?.appointment_time)}</TableCell>
                         <TableCell>{item?.duration}</TableCell>
                         <TableCell
@@ -452,9 +453,7 @@ const ClinicalMain = () => {
                         >
                           <Button
                             variant="outlined"
-                            disabled={
-                              item?.appt_status_information?.no_edit || !userData?.user_settings?.allow_status_change
-                            }
+                            disabled={isEdit || !userData?.user_settings?.allow_status_change}
                             sx={{
                               display: 'flex',
                               justifyContent: 'space-between',
@@ -489,7 +488,7 @@ const ClinicalMain = () => {
                           >
                             <Checkbox
                               size="small"
-                              disabled={item?.appt_status_information?.no_edit}
+                              disabled={isEdit}
                               checked={item?.appointment_information?.patient_confirmed}
                               onChange={(e) => handlePatientConfirm(e.target.checked, item, index)}
                             />

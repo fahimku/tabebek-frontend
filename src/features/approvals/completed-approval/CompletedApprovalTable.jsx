@@ -12,8 +12,7 @@ import { useNavigate } from 'react-router-dom';
 import { Box } from '@mui/material';
 import { useDispatch } from 'react-redux';
 import { ViewCompletedApr } from '../config/ApprovalApi';
-import CompletedModal from '../utils/completed-modal';
-
+import CompletedAprUpdateModal from '../utils/completed-modal/CompletedAprUpdateModal';
 const CompletedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -121,7 +120,7 @@ const CompletedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCh
         pointerOnHover
         customStyles={customStyles}
       />
-      {show && <CompletedModal open={show} close={() => setShow(false)} singleCompletedId={selected?.id} />}
+      {show && <CompletedAprUpdateModal open={show} close={() => setShow(false)} singleCompletedId={selected?.id} />}
     </>
   );
 };

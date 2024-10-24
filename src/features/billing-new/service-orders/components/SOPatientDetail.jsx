@@ -378,7 +378,7 @@ const SOPatientDetail = ({ setValue }) => {
         <Grid item xs={12} md={3}>
           <MuiCheckBox
             name="is_multiple"
-            disabled={!soPatient?.patient_id?.id || viewOnly}
+            disabled={!soPatient?.patient_id?.id || viewOnly || soPatient?.patient_id?.bill_type === 'Insurance'}
             label={`${t('is_multiple')} ?`}
             value={soPatient?.is_multiple}
             changehandler={(newValue) => handleSOMultiple(newValue)}
