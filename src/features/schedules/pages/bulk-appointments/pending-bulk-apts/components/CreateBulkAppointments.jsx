@@ -113,6 +113,56 @@ const CreateBulkAppointments = () => {
   };
 
   const handleBulkBU = (newValue) => {
+    dispatch(CalendarStaff())
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          const index = data?.data?.findIndex((i) => i?.id === singlePendingBulk?.staff_information?.id);
+          setValue('staff_id', data?.data[index]);
+          dispatch(
+            CalendarSpStaff({
+              date: watch('date') ? moment(watch('date')).format('DD-MM-YYYY') : moment().format('DD-MM-YYYY'),
+              practitioner_id: data?.data[index]?.id,
+              allow_multiple_appointments: data?.data[index]?.allow_multiple_appointments,
+            })
+          )
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                dispatch(handleMainDoctorRoster(data?.data));
+                dispatch(
+                  handleSpSubspDocList({
+                    spId: singlePendingBulk?.speciality_information?.id,
+                    subSpId: singlePendingBulk?.sub_speciality_information?.id,
+                  })
+                );
+                setValue('speciality_id', data?.data[0] || '');
+                setValue('date', getToday());
+
+                setValue(
+                  'name',
+                  `${singlePendingBulk?.patient_information?.first_name || ''} ${singlePendingBulk?.patient_information?.middle_name || ''} ${
+                    singlePendingBulk?.patient_information?.family_name || ''
+                  }`
+                );
+
+                setValue(
+                  'duration',
+                  moment.duration(singlePendingBulk?.service_information?.service_duration).asMinutes().toString()
+                );
+
+                setValue('patient_mrn', singlePendingBulk?.patient_information?.patient_mrn);
+                setValue('patient_type', isInvoiceType(singlePendingBulk?.bill_type));
+
+                setValue('visit_type', 'Standard'); // static
+                setValue('session_per_day', singlePendingBulk?.no_of_session);
+                setValue('end_time', '');
+                setValue('start_time', '');
+              }
+            });
+        }
+      });
+
     dispatch(
       handleAvailability({
         check: 'empty',
@@ -465,7 +515,6 @@ const CreateBulkAppointments = () => {
     handleClose();
     handleCreateBulk();
   }, []);
-  console.log('calSlotObj?.duration?.split', calSlotObj, calSlotObj?.duration, calSlotObj?.duration?.split(','));
   return (
     <>
       <Box>
@@ -680,6 +729,11 @@ const CreateBulkAppointments = () => {
             label={t('# Sessions Per Day')}
             changeHandler={(newValue) => {
               dispatch(
+                handleTableChange({
+                  check: 'removeAll',
+                })
+              );
+              dispatch(
                 handleBulkTimeList({
                   doctor: watch('staff_id'),
                   duration: Number(watch('duration')) * Number(newValue),
@@ -782,7 +836,7 @@ const CreateBulkAppointments = () => {
           <MuiSubmitBtn
             type="button"
             text={t('check availability')}
-            width="9rem"
+            width="9.5rem"
             onClick={() => handleCheckAvailability()}
           />
         </Grid>
