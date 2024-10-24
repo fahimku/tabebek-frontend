@@ -260,7 +260,7 @@ const BulkAppointmentSlice = createSlice({
             const eTime = arr[payload.index].endTime;
             const isInvalid = arr.some((item, index) => {
               console.log(
-                'IG',
+                'IG::::',
                 date,
                 moment(item.date).format('DD-MM-YYYY'),
                 sTime === item.startTime,
@@ -316,7 +316,7 @@ const BulkAppointmentSlice = createSlice({
         const startTime = moment(payload.newValue, 'hh:mm A').format('HH:mm');
         const duration = Number(arr[payload.index].duration);
         const endTime = moment(startTime, 'HH:mm').add(duration, 'minutes').format('hh:mm A');
-        console.log(startTime, duration, moment(endTime, 'hh:mm A').format('HH:mm'));
+        console.log('-->',startTime, duration, moment(endTime, 'hh:mm A').format('HH:mm'));
 
         arr[payload.index].endTime = endTime;
 
