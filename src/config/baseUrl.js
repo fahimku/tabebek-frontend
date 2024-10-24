@@ -14,6 +14,7 @@ const sowtpanel = 'https://sowtpanel.tabebek.com';
 
 const workingdirectory = localWorking;
 
+
 const getSideImage = () => {
   var development = '';
   const location = window.location.origin;
