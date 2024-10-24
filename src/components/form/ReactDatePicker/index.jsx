@@ -8,7 +8,6 @@ import { Box, FormHelperText } from '@mui/material';
 import styled from '@emotion/styled';
 
 const CustomDatePicker = (props) => {
-  console.log('value', props);
   const { label, formik, id, ...other } = props;
 
   return (

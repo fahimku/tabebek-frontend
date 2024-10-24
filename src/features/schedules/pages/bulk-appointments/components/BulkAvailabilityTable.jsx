@@ -184,8 +184,7 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
           <CustomDatePicker
             label={t('')}
             isClearable={false}
-            // selected={row?.date} // Convert the string to a Date object
-            selected={moment(row?.date).toDate()} // Convert the string to a Date object
+            selected={moment(row?.date).toDate()}
             onChange={(newValue) => {
               handleTableDate(newValue, index, row);
             }}
