@@ -652,7 +652,7 @@ export const handleViewPaymentArrs = (arr1) => {
     } else if (item?.reference_section === 'Credit Note') {
       mainArr.push({
         id: item?.id,
-        section_number: `REC - ${item?.connection?.receipt_information?.receipt_number}`,
+        section_number: `INV - ${item?.connection?.invoice_information?.invoice_number || ''}`,
         section: `CREDIT - ${item?.connection?.credit_note_information?.credit_number}`,
         unallocated_amount: item?.connection?.unallocated_amount,
         allocated_amount: item?.paid_amount || 0,

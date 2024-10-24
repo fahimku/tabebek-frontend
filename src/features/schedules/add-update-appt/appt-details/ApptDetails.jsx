@@ -375,6 +375,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           charge_consultation: data?.charge_consultation,
           patient_confirmed: data?.patient_confirmed || false,
           recuring_appointment: recurringObj,
+          telehealth_status: 'In Person',
         },
       };
       if (singleApptData?.id) {
@@ -760,6 +761,15 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               name="patient_confirmed"
               label={t('patient_confirmed')}
               disabled={viewOnly}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+            <MuiCheckBox
+              name="call"
+              label={t('Call')}
+              disabled={true}
               control={control}
               rules={{
                 required: false,
