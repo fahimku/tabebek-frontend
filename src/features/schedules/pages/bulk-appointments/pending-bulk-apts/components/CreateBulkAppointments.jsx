@@ -88,6 +88,7 @@ const CreateBulkAppointments = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [durationList, setDurationList] = useState([]);
   const [aptData, setAptData] = useState();
+  const [startTimeReset, setStartTimeReset] = useState(false);
 
   const numberOfSessionsList = Array.from(
     { length: createSelectedItem?.quantity >= 5 ? createSelectedItem?.quantity : 5 },
@@ -119,6 +120,7 @@ const CreateBulkAppointments = () => {
         if (data.success) {
           const index = data?.data?.findIndex((i) => i?.id === singlePendingBulk?.staff_information?.id);
           setValue('staff_id', data?.data[index]);
+          setStartTimeReset(true);
           dispatch(
             CalendarSpStaff({
               date: watch('date') ? moment(watch('date')).format('DD-MM-YYYY') : moment().format('DD-MM-YYYY'),
@@ -156,8 +158,8 @@ const CreateBulkAppointments = () => {
 
                 setValue('visit_type', 'Standard'); // static
                 setValue('session_per_day', singlePendingBulk?.no_of_session);
-                setValue('end_time', '');
-                setValue('start_time', '');
+                setStartTimeReset(false);
+                setValue('start_time', moment(data?.roster_info?.roster?.start_time, 'HH:mm:ss').format('hh:mm A'));
               }
             });
         }

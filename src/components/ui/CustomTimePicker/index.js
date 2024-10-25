@@ -12,7 +12,7 @@ const minutesList = ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45',
 const tFormateList = ['AM', 'PM'];
 
 const CustomTimePicker = ({ timeValue, getValue, label, disabled }) => {
-  const { control, setValue, watch } = useForm({
+  const { control, setValue, watch, reset } = useForm({
     h_time: '00',
     m_time: '00',
     f_time: 'AM',
@@ -26,6 +26,14 @@ const CustomTimePicker = ({ timeValue, getValue, label, disabled }) => {
       setValue('f_time', tArr[2]);
     }
   }, [timeValue]);
+
+// START for reset the UI from internal component
+  // useEffect(() => {
+  //   if (isReset) {
+  //     reset();
+  //   }
+  // }, [isReset]);
+// End for reset the UI from internal component
 
   const handleChangeTime = (newValue, t) => {
     var tStr = '';
