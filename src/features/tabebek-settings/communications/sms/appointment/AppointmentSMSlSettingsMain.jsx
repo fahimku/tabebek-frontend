@@ -7,9 +7,9 @@ import { useDispatch, useSelector } from 'react-redux';
 import { GetApptConfirmationTemplates } from '../config/CommunicationsSmsSettingApi';
 import { useEffect } from 'react';
 import AddIcon from '@mui/icons-material/Add';
-import { Grid, MenuItem, Button } from '@mui/material';
+import { Grid, Button } from '@mui/material';
 import MuiTextField from 'src/components/form/MuiTextField';
-import MuiSelect from 'src/components/form/MuiSelect';
+
 import { useRef } from 'react';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
@@ -29,12 +29,10 @@ const AppointmentSMSlSettingsMain = () => {
   });
   const { ApptConfirmationTemplatesList, isConfirmType } = useSelector((state) => state.CommunicationsSmsSettingSlice);
 
-  // const [confirmationList, setConfirmationList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
   const [isShow, setIsShow] = useState(true);
-  // console.log(ApptConfirmationTemplatesList);
 
   const body = {
     start_point: 0,
@@ -106,24 +104,6 @@ const AppointmentSMSlSettingsMain = () => {
             required: false,
           }}
         />
-      </Grid>
-      <Grid item xs={12} sx={6} md={6} lg={4}>
-        <MuiSelect
-          name="temp_type"
-          label="Template Type"
-          changeHandler={(newValue) => handleTempType(newValue)}
-          control={control}
-          rules={{
-            required: false,
-          }}
-        >
-          <MenuItem value="">All</MenuItem>
-          {[1, 2, 3].map((item) => (
-            <MenuItem key={item} value={item}>
-              {item}
-            </MenuItem>
-          ))}
-        </MuiSelect>
       </Grid>
     </Grid>
   );

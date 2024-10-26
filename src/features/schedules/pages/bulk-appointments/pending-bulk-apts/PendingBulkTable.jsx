@@ -12,6 +12,10 @@ import MuiIcon from 'src/components/ui/MuiIcon';
 import AddBoxIcon from '@mui/icons-material/AddBox';
 import CreateBulkApptModal from './components/CreateBulkAppointments';
 import { getDateFormate } from 'src/constants/helper';
+import { HtmlTooltip } from 'src/services/shared/sharedStyle';
+import { Typography } from '@mui/material';
+import { t } from 'i18next';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const disableIcon = (
   <MuiIcon
@@ -53,6 +57,29 @@ const PendingBulkTable = ({ tableData, filters, loading, totalRows, handlePerRow
         name: 'Patient',
         sortable: true,
         omit: false,
+        cell: (row) => {
+          const iValue = (
+            <HtmlTooltip
+              title={
+                <Typography variant="caption" color="inherit">
+                  {t('go_to_file')}
+                </Typography>
+              }
+            >
+              <Box
+                className="styledLink"
+                onClick={() => {
+                  navigate(`/patient/update/${row?.patient_id}`);
+                }}
+              >
+                {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
+                  row?.patient_information?.middle_name || ''
+                } ${row?.patient_information?.family_name || ''} `}
+              </Box>
+            </HtmlTooltip>
+          );
+          return <CustomTableCell value={iValue} />;
+        },
         selector: (row) =>
           `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
             row?.patient_information?.family_name || ''

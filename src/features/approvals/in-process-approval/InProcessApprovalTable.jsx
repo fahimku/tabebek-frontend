@@ -26,20 +26,19 @@ const InProcessApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCh
   const [show, setShow] = useState(false);
 
   const handleEdit = (row) => {
-    dispatch(ViewInprocessApr(row?.id)).then(() => {
-      setSelected(row);
-      setShow(true);
+    dispatch(ViewInprocessApr(row?.id));
+    setSelected(row);
+    setShow(true);
+  };
+  const handleSOEdit = (row) => {
+    navigate(`/billing/update-service-order/${row?.id}`, {
+      state: {
+        isView: false,
+        status: 'Draft',
+        billType: 'Insurance',
+      },
     });
   };
-  // const handleSOEdit = (row) => {
-  //   navigate(`/billing/update-service-order/${row?.soid}`, {
-  //     state: {
-  //       isView: false,
-  //       status: 'Draft',
-  //       billType: 'Insurance',
-  //     },
-  //   });
-  // };
 
   const tableColums = [
     {
@@ -59,13 +58,13 @@ const InProcessApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCh
       name: 'Order Number',
       sortable: false,
       omit: false,
-      // cell: (row) => {
-      //   return (
-      //     <Box className="styledLink" onClick={() => handleSOEdit(row)}>
-      //       {row?.order_number ? `SO - ${row?.order_number}` : `DRFT - ${row?.draft_number}`}
-      //     </Box>
-      //   );
-      // },
+      cell: (row) => {
+        return (
+          <Box className="styledLink" onClick={() => handleSOEdit(row)}>
+            {row?.order_number ? `SO - ${row?.order_number}` : `DRFT - ${row?.draft_number}`}
+          </Box>
+        );
+      },
       selector: (row) => (row?.order_number ? `SO - ${row?.order_number}` : `DRFT - ${row?.draft_number}`),
     },
     {

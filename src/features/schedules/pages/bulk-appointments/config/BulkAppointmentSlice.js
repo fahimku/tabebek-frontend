@@ -185,6 +185,18 @@ const BulkAppointmentSlice = createSlice({
         const customBreak = payload?.slots?.roster_info?.custom_break;
         const bookTime = payload?.slots?.roster_info?.book_time;
         const tempBreak = payload?.slots?.roster_info?.temp_break;
+        const existingTime = arr.filter((val, i) => {
+          if (
+            i !== payload.index &&
+            moment(val.date).format('DD-MM-YYYY') === moment(arr[payload.index].date).format('DD-MM-YYYY') &&
+            Number(payload.newValue.id) === Number(val.doctor.id)
+          ) {
+            return {
+              start_time: val.startTime,
+              end_time: val.endTime,
+            };
+          }
+        });
 
         const startTime = moment(arr[payload.index].startTime, 'hh:mm A').format('HH:mm');
 
@@ -199,6 +211,7 @@ const BulkAppointmentSlice = createSlice({
           ...(customBreak && customBreak?.length > 0 ? customBreak : []),
           ...(tempBreak && tempBreak?.length > 0 ? tempBreak : []),
           ...(bookTime && bookTime?.length > 0 ? bookTime : []),
+          ...(existingTime && existingTime?.length > 0 ? existingTime : []),
         ];
 
         if (roster?.available_status) {
@@ -235,10 +248,8 @@ const BulkAppointmentSlice = createSlice({
         const customBreak = payload?.slots?.roster_info?.custom_break;
         const bookTime = payload?.slots?.roster_info?.book_time;
         const tempBreak = payload?.slots?.roster_info?.temp_break;
-
         const startTime = moment(arr[payload.index].startTime, 'hh:mm A').format('HH:mm');
         const endTime = moment(startTime, 'HH:mm').add(arr[payload.index].duration, 'minutes').format('hh:mm A');
-
         arr[payload.index].endTime = endTime;
 
         const checkMainArr = [
@@ -249,25 +260,69 @@ const BulkAppointmentSlice = createSlice({
         ];
 
         if (roster?.available_status) {
+          console.log('come here 1');
           const isTrue = checkBulkTime(checkMainArr, startTime, endTime);
           if (isTrue) {
+            console.log('come here 2');
             arr[payload.index] = { ...arr[payload.index], status: 'UnAvailable', color_code: 'red' };
           } else {
-            if (checkBulkRosterTime(roster, startTime, endTime)) {
-              arr[payload.index] = {
-                ...arr[payload.index],
-                status: 'Available',
-                color_code: '#168949',
-              };
-            } else {
+            console.log('come here 3');
+            const date = moment(payload.newValue).format('DD-MM-YYYY');
+            const sTime = arr[payload.index].startTime;
+            const eTime = arr[payload.index].endTime;
+            const isInvalid = arr.some((item, index) => {
+              // console.log(
+              //   'IG::::',
+              //   date,
+              //   moment(item.date).format('DD-MM-YYYY'),
+              //   sTime === item.startTime,
+              //   eTime === item.endTime
+              // );
+              if (
+                payload.index === index ||
+                Number(arr[payload.index].doctor.id) !== Number(item.doctor.id) ||
+                Number(arr[payload.index].speciality.id) !== Number(item.speciality.id)
+              ) {
+                return false;
+              }
+              if (
+                date === moment(item.date).format('DD-MM-YYYY') &&
+                sTime === item.startTime &&
+                eTime === item.endTime
+              ) {
+                return true;
+              }
+              return false;
+            });
+
+            if (isInvalid) {
+              console.log('come here 4');
               arr[payload.index] = {
                 ...arr[payload.index],
                 status: 'UnAvailable',
                 color_code: 'red',
               };
+            } else {
+              if (checkBulkRosterTime(roster, startTime, endTime)) {
+                console.log('come here 6');
+
+                arr[payload.index] = {
+                  ...arr[payload.index],
+                  status: 'Available',
+                  color_code: '#168949',
+                };
+              } else {
+                console.log('come here 7');
+                arr[payload.index] = {
+                  ...arr[payload.index],
+                  status: 'UnAvailable',
+                  color_code: 'red',
+                };
+              }
             }
           }
         } else {
+          console.log('come here 8');
           arr[payload.index] = { ...arr[payload.index], status: 'UnAvailable', color_code: 'red' };
         }
 
@@ -277,7 +332,6 @@ const BulkAppointmentSlice = createSlice({
         const startTime = moment(payload.newValue, 'hh:mm A').format('HH:mm');
         const duration = Number(arr[payload.index].duration);
         const endTime = moment(startTime, 'HH:mm').add(duration, 'minutes').format('hh:mm A');
-        console.log(startTime, duration, moment(endTime, 'hh:mm A').format('HH:mm'));
 
         arr[payload.index].endTime = endTime;
 
@@ -286,12 +340,25 @@ const BulkAppointmentSlice = createSlice({
         const customBreak = arr[payload.index]?.roster_info?.custom_break;
         const tempBreak = arr[payload.index]?.roster_info?.temp_break;
         const bookTime = arr[payload.index]?.roster_info?.book_time;
+        const existingTime = arr.filter((val, i) => {
+          if (
+            i !== payload.index &&
+            moment(val.date).format('DD-MM-YYYY') === moment(arr[payload.index].date).format('DD-MM-YYYY') &&
+            Number(arr[payload.index].doctor.id) === Number(val.doctor.id)
+          ) {
+            return {
+              start_time: val.startTime,
+              end_time: val.endTime,
+            };
+          }
+        });
 
         const checkMainArr = [
           ...(classTime && classTime?.length > 0 ? classTime : []),
           ...(customBreak && customBreak?.length > 0 ? customBreak : []),
           ...(tempBreak && tempBreak?.length > 0 ? tempBreak : []),
           ...(bookTime && bookTime?.length > 0 ? bookTime : []),
+          ...(existingTime && existingTime?.length > 0 ? existingTime : []),
         ];
 
         if (roster?.available_status) {
@@ -620,59 +687,35 @@ const BulkAppointmentSlice = createSlice({
           }
         });
         state.availabilityList = newArr;
-      } else if (payload?.check === 'chkSession') {
+      } else if (payload?.check === 'chkSession1') {
         const chckObj = arr[payload.index];
+        console.log('payload.index', payload.index);
+
         const newArr = arr.map((val, idx) => {
           const obj = { ...val };
 
-          if (idx !== payload.index) {
-            if (obj.date === chckObj.date) {
-              const newStartTime = moment(chckObj.startTime, ['h:mm A']).format('HH:mm');
-              const newEndTime = moment(chckObj.endTime, ['h:mm A']).format('HH:mm');
-              const existingStartTime = moment(obj.startTime, ['h:mm A']).format('HH:mm');
-              const existingEndTime = moment(obj.endTime, ['h:mm A']).format('HH:mm');
+          if (obj.date === chckObj.date && idx !== payload.index) {
+            const newStartTime = moment(chckObj.startTime, ['h:mm A']).format('HH:mm');
+            const newEndTime = moment(chckObj.endTime, ['h:mm A']).format('HH:mm');
+            const existingStartTime = moment(obj.startTime, ['h:mm A']).format('HH:mm');
+            const existingEndTime = moment(obj.endTime, ['h:mm A']).format('HH:mm');
 
-              if (
-                (newStartTime < existingEndTime && newEndTime > existingStartTime) || // Overlaps
-                (newStartTime <= existingStartTime && newEndTime >= existingEndTime) || // Encompasses
-                (newStartTime > existingStartTime && newEndTime < existingEndTime)
-              ) {
-                obj.status = 'Unavailable';
-                obj.color_code = 'red';
-              } else {
-                obj.status = 'Available';
-                obj.color_code = '#168949';
-              }
+            if (
+              (newStartTime < existingEndTime && newEndTime > existingStartTime) || // Overlaps with any part
+              (newStartTime <= existingStartTime && newEndTime >= existingEndTime) || // Completely covers
+              (newStartTime >= existingStartTime && newEndTime <= existingEndTime) // Inside existing slot
+            ) {
+              chckObj.status = 'Unavailable';
+              chckObj.color_code = 'red';
+            } else {
+              chckObj.status = 'Available';
+              chckObj.color_code = '#168949';
             }
           }
           return obj;
-
-          // if (!previous) {
-          //   previous = obj;
-          //   obj.status = 'Available';
-          //   obj.color_code = '#168949';
-          //   return obj;
-          // } else {
-          //   if (obj.date === previous.date) {
-          //     const previousEndTime = moment(previous.endTime, ['h:mm A']).format('HH:mm');
-          //     const currentStartTime = moment(obj.startTime, ['h:mm A']).format('HH:mm');
-
-          //     if (previousEndTime > currentStartTime) {
-          //       obj.status = 'Unavailable';
-          //       obj.color_code = 'red';
-          //     } else {
-          //       obj.status = 'Available';
-          //       obj.color_code = '#168949';
-          //     }
-          //   } else {
-          //     obj.status = 'Available';
-          //     obj.color_code = '#168949';
-          //   }
-          //   previous = obj;
-          //   return obj;
-          // }
         });
-        state.availabilityList = newArr;
+
+        state.availabilityList = arr;
       } else if (payload?.check === 'newList') {
         state.availabilityList = bulkAvailabilityCheck({
           data: payload.newValue.data,
@@ -1104,8 +1147,8 @@ const checkBulkTime = (breakList, sTime, eTime) => {
   const endTime = moment(e1, 'HH:mm');
 
   const isBlock = breakList?.find((i) => {
-    const sTime = moment(i?.start_time, 'HH:mm');
-    const eTime = moment(i?.end_time, 'HH:mm');
+    const sTime = moment(i?.start_time || i?.startTime, 'HH:mm');
+    const eTime = moment(i?.end_time || i?.endTime, 'HH:mm');
     const isStart = startTime.isBetween(sTime, eTime) || startTime.isSame(sTime, eTime);
     const isEnd = endTime.isBetween(sTime, eTime) || endTime.isSame(sTime, eTime);
     const isStart1 = sTime.isBetween(startTime, endTime) || sTime.isSame(startTime, endTime);

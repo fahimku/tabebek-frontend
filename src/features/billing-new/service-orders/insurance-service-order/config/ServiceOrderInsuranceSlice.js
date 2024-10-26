@@ -33,6 +33,7 @@ const ServiceOrderInsuranceSlice = createSlice({
     insSOLogsArr: [],
     provisionalDiagnosisArr: [],
     insDocsWithItems: [insMultiStaffObj],
+    aprGLen: 0,
   },
   reducers: {
     handleInsuranceProvisionalDiagnosis: (state, { payload }) => {
@@ -302,6 +303,8 @@ const ServiceOrderInsuranceSlice = createSlice({
             vat_exemption: 0,
             before_vat: 0,
             bill_type: payload?.bill_type,
+            approval: payload?.newValue?.approval_status,
+            approval_status: payload?.newValue?.approval_status === 'Yes' ? 'Pending' : 'Not Required',
             discount_type: payload?.item?.discount_type || '%',
           });
         }
@@ -332,6 +335,8 @@ const ServiceOrderInsuranceSlice = createSlice({
             type: 'Package',
             services: serviceArr,
             diagnosis: [],
+            approval: payload?.newValue?.approval_status,
+            approval_status: '',
             bill_type: payload?.bill_type,
           });
         }
@@ -512,12 +517,16 @@ const ServiceOrderInsuranceSlice = createSlice({
         state.insSOLogsArr = [];
       }
     },
+    handleAprGLen: (state, { payload }) => {
+      state.aprGLen = payload;
+    },
     handleInsSOReset: (state, { payload }) => {
       state.insSOObj = null;
       state.insSOFooterObj = null;
       state.insDocsWithItems = [];
       state.provisionalDiagnosisArr = [];
       state.insSOLogsArr = [];
+      state.aprGLen = 0;
     },
   },
 
@@ -580,6 +589,7 @@ export const {
   handleInsSOSelectedItems,
   handleInsSOItemsWithDocs,
   handleInsSOReset,
+  handleAprGLen,
   handleSOInsLogs,
   handleInsuranceProvisionalDiagnosis,
 } = ServiceOrderInsuranceSlice.actions;

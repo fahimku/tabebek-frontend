@@ -9,6 +9,7 @@ import { t } from 'i18next';
 import { AddOnBoarding, UpdateOnBoarding } from '../config/TabebekApplicationSettingsApi';
 import { useDropzone } from 'react-dropzone';
 import { Box, Grid, Typography } from '@mui/material';
+import { toast } from 'react-toastify';
 
 const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList }) => {
   const dispatch = useDispatch();
@@ -38,6 +39,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
   const onDrop = useCallback((acceptedFiles) => {
     const selectedFile = acceptedFiles[0];
     setFile(selectedFile);
+    setValue('type', selectedFile.type);
     setFileName(selectedFile.name);
 
     // Generate a preview only for images
@@ -59,6 +61,9 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
   });
 
   const handleAddUpdate = (data) => {
+    if (!data.type) {
+      return toast.warn('Please Select File');
+    }
     const obj = {
       image: file === null ? '' : file,
       heading: data?.heading,
@@ -74,8 +79,6 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       } else {
         obj.type = '';
       }
-    } else {
-      obj.type = updateData.type;
     }
 
     dispatch(updateData ? UpdateOnBoarding({ id: updateData?.id, ...obj }) : AddOnBoarding(obj))

@@ -10,6 +10,7 @@ import ResponsiveLayout from 'src/components/ui/SubModuleLayout/ResponsiveLayout
 import SubModuleResMenu from 'src/components/ui/SubModuleLayout/SubModuleResMenu';
 import { t } from 'i18next';
 import AppointmentSMSlSettingsMain from './appointment/AppointmentSMSlSettingsMain';
+import WelcomeSmsSettingsMain from './welcome/WelcomeSmsSettingsMain';
 
 const SMSSettingsMain = () => {
   const MQ900 = useMediaQuery('(max-width:900px)');
@@ -31,6 +32,15 @@ const SMSSettingsMain = () => {
         setTabIndex(index);
       },
     },
+    
+    {
+      label: 'Welcome',
+      content: <WelcomeSmsSettingsMain />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+
   ];
 
   return (

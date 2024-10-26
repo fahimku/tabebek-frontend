@@ -264,7 +264,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
   return (
     <>
       <Grid
-        container
+        container 
         spacing={2}
         marginTop
         component="form"

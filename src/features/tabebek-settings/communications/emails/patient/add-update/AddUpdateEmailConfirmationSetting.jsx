@@ -23,7 +23,7 @@ import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/Add
 const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
   const dispatch = useDispatch();
   const dataFetchRef = useRef(false);
-  const { control, watch, setValue } = useForm({
+  const { control, watch, setValue, handleSubmit } = useForm({
     defaultValues: {
       temp_name: '',
       appointment_status: '',
@@ -151,7 +151,13 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
     <>
       <Grid container spacing={2} marginTop={0}>
         <Grid item xs={12} xl={8}>
-          <Grid container spacing={2}>
+          <Grid
+            container
+            spacing={2}
+            component={'form'}
+            noValidate
+            onSubmit={handleSubmit((data) => handleConfirmationTemplate())}
+          >
             <Grid item xs={12}>
               <TitleWrapper>
                 <HeadTitle>
@@ -343,7 +349,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
             </Grid>
 
             <Grid item xs={12} textAlign="right">
-              <MuiSubmitBtn variant="contained" text="Save" onClick={() => handleConfirmationTemplate()} />
+              <MuiSubmitBtn variant="contained" text="Save" />
             </Grid>
           </Grid>
         </Grid>

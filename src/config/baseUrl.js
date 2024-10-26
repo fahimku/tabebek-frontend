@@ -1,4 +1,3 @@
-
 // const development = 'http://localhost/backend-before-start-service-order';
 // const eradah = 'https://app.tabebek.com';
 const localWorking = 'http://localhost/tabebek-workingdirectory';
@@ -13,8 +12,8 @@ const bellapanel = 'https://bellapanel.tabebek.com';
 const earthypanel = 'https://earthypanel.tabebek.com';
 const sowtpanel = 'https://sowtpanel.tabebek.com';
 
+const workingdirectory = localWorking;
 
-const workingdirectory = portal;
 
 const getSideImage = () => {
   var development = '';

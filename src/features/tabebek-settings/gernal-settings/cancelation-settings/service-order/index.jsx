@@ -24,11 +24,11 @@ import { accountTableStyle } from 'src/features/accounts/styles';
 import MuiDialog from 'src/components/form/MuiDialog';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 
-import { ChangeCancelationPosition, GetCancelationSetting } from '../config/GeneralSettingsApi';
+import { ChangeCancelationPosition, GetCancelationSetting } from '../../config/GeneralSettingsApi';
 import TableAction from './TableAction';
 import { t } from 'i18next';
 
-const CancelationSettingsMain = () => {
+const ServiceOrderCancelationSettingsMain = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
 
@@ -42,7 +42,7 @@ const CancelationSettingsMain = () => {
   const [clmn, setClmn] = useState(0);
 
   const fetchList = () => {
-    dispatch(GetCancelationSetting('Appointment'))
+    dispatch(GetCancelationSetting('Service Order'))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -57,14 +57,14 @@ const CancelationSettingsMain = () => {
   }, []);
 
   const isShowColumn = (val) => {
-    const obj = JSON.parse(localStorage.getItem('cancelationSettings'));
+    const obj = JSON.parse(localStorage.getItem('soCancelationSettings'));
     return obj[val];
   };
 
   const hideShowTableColumns = (val) => {
-    const obj = JSON.parse(localStorage.getItem('cancelationSettings'));
+    const obj = JSON.parse(localStorage.getItem('soCancelationSettings'));
     obj[val] = !obj[val];
-    localStorage.setItem('cancelationSettings', JSON.stringify(obj));
+    localStorage.setItem('soCancelationSettings', JSON.stringify(obj));
     setClmn(clmn + 1);
   };
   const handleDragEnd = (result) => {
@@ -97,9 +97,9 @@ const CancelationSettingsMain = () => {
     }
   }, [hitApi]);
 
-  if (!localStorage.getItem('cancelationSettings')) {
+  if (!localStorage.getItem('soCancelationSettings')) {
     localStorage.setItem(
-      'cancelationSettings',
+      'soCancelationSettings',
       JSON.stringify({
         title: true,
         businessUnit: true,
@@ -114,7 +114,7 @@ const CancelationSettingsMain = () => {
     <>
       <Box>
         <TitleWrapper>
-          <HeadTitle>{t('cancelation_settings')}</HeadTitle>
+          <HeadTitle>{t('service_order')}</HeadTitle>
           <Wrapper>
             <MuiSubmitBtn
               text="new"
@@ -297,4 +297,4 @@ const CancelationSettingsMain = () => {
   );
 };
 
-export default CancelationSettingsMain;
+export default ServiceOrderCancelationSettingsMain;

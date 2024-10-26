@@ -32,6 +32,8 @@ import { fNumber } from 'src/utils/formatNumber';
 import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 import ApptTempPatientFields from './ApptTempPatientFields';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
+import { ViewApptInReSchdle } from '../../re-schedule-appt/config/RescheduleApptApi';
+import { handleIsReschModal } from '../../re-schedule-appt/config/RescheduleApptSlice';
 
 const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearErrors, isapptEdit }) => {
   const dispatch = useDispatch();
@@ -352,6 +354,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               register_type: 'Permanent',
             } || null,
           patient_type: data?.patient_type || '',
+          bill_type: 'Cash',
           visit_type: data?.visit_type || '',
           appointment_status: data?.appointment_status?.id || '',
           appointment_date: moment(data?.date).format('DD-MM-YYYY') || '',
@@ -372,6 +375,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           charge_consultation: data?.charge_consultation,
           patient_confirmed: data?.patient_confirmed || false,
           recuring_appointment: recurringObj,
+          telehealth_status: 'In Person',
         },
       };
       if (singleApptData?.id) {
@@ -461,6 +465,15 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     }
   };
 
+  const handleApptStatus = (newValue) => {
+    if (newValue?.is_reschedule && singleApptData?.id) {
+      if (singleApptData?.id) dispatch(ViewApptInReSchdle(singleApptData?.id));
+      dispatch(handleIsReschModal(true));
+    } else {
+      setValue('appointment_status', newValue);
+    }
+  };
+
   const pAdvance = watch('patient_id')?.advance_amount;
   const pDue = watch('patient_id')?.due_amount;
 
@@ -509,7 +522,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
             <Box className="pType">
               <MuiAutoComplete
                 name="patient_type"
-                label={t('patient_type')}
+                label={t('Bill Type')}
                 disableClearable={true}
                 isRequired={true}
                 disabled={singleApptData?.id}
@@ -620,9 +633,11 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               isRequired={true}
               disableClearable={true}
               disabled={viewOnly || !appointment_status?.edit}
+              getOptionDisabled={(newValue) => newValue?.is_reschedule && singleApptData?.id}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
               list={apptStatusList}
               getOptionLabel={(option) => option?.name || ''}
+              changehandler={(newValue) => handleApptStatus(newValue)}
               control={control}
               rules={{
                 required: true,
@@ -746,6 +761,15 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               name="patient_confirmed"
               label={t('patient_confirmed')}
               disabled={viewOnly}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+            <MuiCheckBox
+              name="call"
+              label={t('Call')}
+              disabled={true}
               control={control}
               rules={{
                 required: false,

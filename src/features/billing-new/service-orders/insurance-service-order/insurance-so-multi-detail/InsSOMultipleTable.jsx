@@ -264,7 +264,7 @@ const DiagonsisDropdown = ({ row, index, itemIndex }) => {
   return (
     <MultiSelectDropDown
       label={''}
-      disabled={!provisionalDiagnosisArr?.length || viewOnly}
+      disabled={!provisionalDiagnosisArr?.length || viewOnly || row?.approval_status === 'Completed'}
       options={
         provisionalDiagnosisArr && provisionalDiagnosisArr?.length > 0
           ? provisionalDiagnosisArr?.map((i) => i?.code_description || '')
@@ -330,6 +330,7 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
   };
 
   const handleQty = (newValue, index) => {
+    if (newValue <= 0) return;
     dispatch(handleServiceOrderStatus(true));
     dispatch(
       handleInsSOItemsWithDocs({
@@ -645,7 +646,7 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
       name: 'Approval Status',
       sortable: false,
       omit: false,
-      selector: (row) => row?.approval_status || '-',
+      selector: (row) => row?.approval_status,
     },
     {
       name: 'Diagnosis',

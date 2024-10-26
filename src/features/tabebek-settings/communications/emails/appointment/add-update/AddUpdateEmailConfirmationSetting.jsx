@@ -19,11 +19,12 @@ import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
 import { handleApptConfirmFormEdit, handleApptFormType } from '../../config/CommunicationsEmailSettingSlice';
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
 import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
+import { toast } from 'react-toastify';
 
 const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
   const dispatch = useDispatch();
   const dataFetchRef = useRef(false);
-  const { control, watch, setValue } = useForm({
+  const { control, watch, setValue, handleSubmit } = useForm({
     defaultValues: {
       temp_name: '',
       appointment_status: '',
@@ -56,14 +57,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
     dispatch(GetApptStatus('Appointment Listing in Patient'));
     if (singleFormData?.id) {
       setValue('temp_name', singleFormData?.name);
-      setSelectedBranches([
-        {
-          id: singleFormData?.business_unit_id,
-          name: singleFormData?.businessUnit,
-          status: 0,
-          color: '',
-        },
-      ]);
+
       setValue('appointment_status', singleFormData?.status);
       setQuillEmailSubject(singleFormData?.subject);
       setQuillEmailContent(singleFormData?.message);
@@ -79,6 +73,24 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
         .then(({ data }) => {
           if (data?.success) {
             setBranchList(data?.data);
+            if (singleFormData?.id) {
+              let branchArr = [];
+              if (singleFormData.business_unit_id.includes(',')) {
+                const ids = singleFormData.business_unit_id.split(',');
+                branchArr = ids.map((id, i) => {
+                  return data?.data?.find((value) => {
+                    return Number(id) === Number(value?.id);
+                  });
+                });
+              } else {
+                branchArr = [
+                  data?.data?.find((value) => {
+                    return Number(singleFormData.business_unit_id) === Number(value?.id);
+                  }),
+                ];
+              }
+              setSelectedBranches(branchArr);
+            }
           }
         });
     }
@@ -101,6 +113,15 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
   };
 
   const handleConfirmationTemplate = () => {
+    if (!selectedBranches || selectedBranches.length === 0) {
+      return toast.warn('Please select branch');
+    }
+    if (!quillEmailSubject.replace(/<[^>]*>/g, '').trim()) {
+      return toast.warn('Please fill email subject');
+    }
+    if (!quillEmailContent.replace(/<[^>]*>/g, '').trim()) {
+      return toast.warn('Please fill email content');
+    }
     var arr2 = [];
     selectedBranches?.map((item) => {
       arr2.push(item?.id);
@@ -151,7 +172,13 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
     <>
       <Grid container spacing={2} marginTop={0}>
         <Grid item xs={12} xl={8}>
-          <Grid container spacing={2}>
+          <Grid
+            container
+            spacing={2}
+            component={'form'}
+            noValidate
+            onSubmit={handleSubmit((data) => handleConfirmationTemplate())}
+          >
             <Grid item xs={12}>
               <TitleWrapper>
                 <HeadTitle>
@@ -343,7 +370,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
             </Grid>
 
             <Grid item xs={12} textAlign="right">
-              <MuiSubmitBtn variant="contained" text="Save" onClick={() => handleConfirmationTemplate()} />
+              <MuiSubmitBtn variant="contained" text="Save" />
             </Grid>
           </Grid>
         </Grid>
