@@ -681,7 +681,7 @@ export const handleViewPaymentArrs = (arr1) => {
     } else if (item?.reference_section === 'Opening Balance') {
       mainArr.push({
         id: item?.id,
-        section_number: `${item?.reference_section || ''}`,
+        section_number: `${item?.connection?.opening_balance_information?.opening_balance_id || ''}`,
         section: `${item?.connection?.opening_balance_information?.opening_balance_description || ''}`,
         unallocated_amount: item?.connection?.unallocated_amount,
         allocated_amount: item?.paid_amount || 0,
