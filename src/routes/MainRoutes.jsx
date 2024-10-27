@@ -4,7 +4,6 @@ import { Routes, Route, useLocation, Navigate, useNavigate } from 'react-router-
 // others
 import PageNotFound from '../components/ui/PageNotFound';
 import Profile from '../features/comapny-profile/components/Profile';
-// import LandingPage from "../point-of-care/landing-page/LandingPage";
 
 // outlets
 import AuthOutlet from '../outlet/AuthOutlet';
@@ -383,6 +382,7 @@ import PatientBalanceTwoRpt from 'src/features/reports/components/patient-report
 
 import CompanyProfileMain from 'src/features/comapny-profile/components';
 import PortalNotificationSettings from 'src/features/tabebek-settings/notification-settings';
+import LandingPage from 'src/pages/LandingPage';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -422,9 +422,9 @@ const MainRoutes = () => {
     <>
       <Routes>
         {/* home */}
-        {/* <Route path="/" element={<LandingPageOutlet />}>
         <Route path="/" element={<LandingPage />} />
-      </Route> */}
+        {/* <Route path="/" element={<LandingPageOutlet />}>
+        </Route> */}
 
         <Route path="/" element={<Authentication />} />
 
@@ -721,7 +721,6 @@ const MainRoutes = () => {
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.appointment} />}>
           {/* <Route path="new-appointment" element={<AppointmentDashboard />} /> */}
           <Route path="appointment" element={<NewApptDashboard />} />
-          
 
           <Route path="appointment" element={<Appointments />} />
           <Route path="waiting-appointments" element={<WaitingAppointmentMain />} />
