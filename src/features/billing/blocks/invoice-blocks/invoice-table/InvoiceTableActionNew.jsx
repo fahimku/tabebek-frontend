@@ -114,7 +114,6 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
         },
       });
     } else if (invoices_section?.edit) {
-      navigate(`/billing/invoice/cash-invoice/${row?.id}`);
     }
   };
 

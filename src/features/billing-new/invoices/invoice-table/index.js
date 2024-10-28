@@ -138,7 +138,7 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       //     : row?.invoice_type === 'Cash Credit'
       //     ? `/invoice/update-credit-invoice/${row?.id}`
       //     : ``;
-      navigate(`/billing/invoice/cash-invoice/${row?.id}`);
+      navigate(`/billing/invoice/update-invoice/${row?.id}`);
     }
     // if (!row?.appointment_id) {
     //   navigate(`/performa/update-simple-invoice/${row?.id}`, {

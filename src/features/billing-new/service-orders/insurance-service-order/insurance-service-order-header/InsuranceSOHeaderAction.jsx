@@ -51,10 +51,12 @@ const InsuranceSOHeaderAction = ({ setValue }) => {
   const createInvLink = () => {
     dispatch(handleCIAdvance());
     dispatch(handleCashInvoiceStatus(false));
-    navigate(`/invoice/cash-invoice`, {
+    navigate(`/billing/invoices/add-invoice`, {
       state: {
         soId: insSOObj?.id,
         aptType: insSOObj?.type,
+        inv_section: 'Invoice',
+        billType: 'Insurance',
       },
     });
   };

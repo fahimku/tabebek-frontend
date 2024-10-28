@@ -119,7 +119,15 @@ const MyApptServices = ({ isAdded }) => {
     var grandAmt = Number(row?.net_amount); // cash service order net amt
     var sumTotal = Number(row?.paid_amount); // cash so receipt + advance
     var newStatus =
-      sumTotal === 0 ? 'Unpaid' : sumTotal < grandAmt ? 'Partially Paid' : sumTotal >= grandAmt ? 'Paid' : '';
+      grandAmt === 0
+        ? 'Paid'
+        : sumTotal === 0
+          ? 'Unpaid'
+          : sumTotal < grandAmt
+            ? 'Partially Paid'
+            : sumTotal >= grandAmt
+              ? 'Paid'
+              : '';
     // return 'need to work';
     return <CustomTableCell value={handleMyPkgStatus(newStatus)} />;
   };

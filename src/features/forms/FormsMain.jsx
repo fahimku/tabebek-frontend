@@ -65,18 +65,18 @@ const noteList = [
     icon: <FormatListBulletedIcon />,
     to: 'treatment-note-templates',
   },
-  {
-    id: 2,
-    name: 'Patient form templates',
-    icon: <FormatListBulletedIcon />,
-    to: '',
-    // to: 'patient-form-templates',
-  },
-  {
-    id: 3,
-    name: 'Consent Forms',
-    icon: <FormatListBulletedIcon />,
-    // to: '',
-    to: 'consent-forms',
-  },
+  // {
+  //   id: 2,
+  //   name: 'Patient form templates',
+  //   icon: <FormatListBulletedIcon />,
+  //   to: '',
+  //   // to: 'patient-form-templates',
+  // },
+  // {
+  //   id: 3,
+  //   name: 'Consent Forms',
+  //   icon: <FormatListBulletedIcon />,
+  //   // to: '',
+  //   to: 'consent-forms',
+  // },
 ];
