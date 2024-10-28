@@ -1,6 +1,6 @@
 import { createSlice, current } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
-import { cashItemsCalculation, invoiceCreditItemsCalc } from 'src/utils/billingCalculations';
+import { cashItemsCalculation, invoiceCreditItemsCalc, invoiceInsuranceItemsCalc } from 'src/utils/billingCalculations';
 
 const CashInvoiceSlice = createSlice({
   name: 'cashInvoice',
@@ -154,6 +154,51 @@ const CashInvoiceSlice = createSlice({
             vat_on_insurance_credit_receivable: totalCreditReceivableVat,
             citizen_vat_exemption_insurance_credit_receivable: totalCreditVatExmpt,
             net_insurance_credit_receivable: net_credit_receivable,
+          };
+        } else if (payload?.billType === 'Insurance') {
+          var c_id = payload?.c_id || '';
+          var coInsMax = payload?.co_ins_max || 0;
+          var coInsPatientShare = payload?.co_ins_patient_share || 0;
+          var coInsWithVat = 0;
+          var netAmount = 0;
+          var netInsReceivable = 0;
+          const {
+            newArr,
+            totalGrossAmount,
+            totalDiscountAmount,
+            totalBeforeVat,
+            totalVatAmount,
+            totalVatExmpt,
+            totalQty,
+
+            totalPatientShare,
+            totalPatientVat,
+            totalInsuranceReceivable,
+            totalInsuranceReceivableVat,
+          } = invoiceInsuranceItemsCalc(arr, c_id, coInsPatientShare, coInsMax);
+
+          coInsWithVat = totalPatientShare + totalPatientVat;
+          netAmount = coInsWithVat - totalPatientVat;
+          netInsReceivable = totalInsuranceReceivable + totalInsuranceReceivableVat;
+          state.selectedInvServices = newArr;
+          state.invFooterObj = {
+            ...state.invFooterObj,
+            gross_amount: totalGrossAmount,
+            discount_amount: totalDiscountAmount,
+            net_before_vat: totalBeforeVat,
+            tax: totalVatAmount,
+            // cash_invoice_information
+            citizen_vat_exemption: totalVatExmpt,
+            net_amount: netAmount,
+            quantity: totalQty,
+            co_insurance_with_vat: coInsWithVat,
+            co_insurance: totalPatientShare,
+            vat_on_co_insurance: totalPatientVat,
+            // credit invoice info
+            insurance_credit_receivable: totalInsuranceReceivable,
+            vat_on_insurance_credit_receivable: totalInsuranceReceivableVat,
+            citizen_vat_exemption_insurance_credit_receivable: 0,
+            net_insurance_credit_receivable: netInsReceivable,
           };
         }
         // console.log(newArr, footerObj, current(state?.selectedInvServices));

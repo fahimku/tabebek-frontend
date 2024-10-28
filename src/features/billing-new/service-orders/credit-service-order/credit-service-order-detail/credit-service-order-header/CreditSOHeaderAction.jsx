@@ -65,11 +65,12 @@ const CreditSOHeaderAction = () => {
   const createInvLink = () => {
     dispatch(handleCIAdvance());
     dispatch(handleServiceOrderStatus(false));
-    navigate(`/billing/invoice/cash-invoice`, {
+    navigate(`/billing/invoices/add-invoice`, {
       state: {
         soId: singleCreditSOObj?.id,
         aptType: singleCreditSOObj?.type,
         inv_section: 'Invoice',
+        billType: 'Credit',
       },
     });
   };

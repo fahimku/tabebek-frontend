@@ -38,7 +38,7 @@ const CashInvoiceCustomer = ({ control, watch }) => {
       })
     );
   };
-  console.log(watch('customer_id'));
+  // console.log(watch('customer_id'));
 
   return (
     <>
