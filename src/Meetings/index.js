@@ -44,14 +44,14 @@ const MeetingComponent = ({ client }) => {
       setPermissionsGranted(true);
     } catch (error) {
       console.error('Permissions denied:', error);
-      setError("Permissions denied: Please allow camera and microphone access to start the meeting.");
+      setError(error?.toString());
       setPermissionsGranted(false);
     }
   };
 
   useEffect(() => {
     checkPermissions();
-  }, []);
+  }, []);  
 
   useEffect(() => {
     // Handle remote users joining
@@ -94,40 +94,86 @@ const MeetingComponent = ({ client }) => {
       client.off('user-unpublished', handleUserUnpublished);
     };
   }, [client]);
-
+  
   const startMeeting = async () => {
     if (!permissionsGranted) {
       alert('Please allow camera and microphone access to start the meeting.');
       return;
     }
-
+  
     if (!appId || !token || !channelName) {
       console.error('Invalid Agora configurations');
       return;
     }
-
+  
+    let mediaStream = null;
+    let microphoneTrack = null;
+    let cameraTrack = null;
+  
     try {
-      // Create microphone and camera tracks
-      const [microphoneTrack, cameraTrack] = await AgoraRTC.createMicrophoneAndCameraTracks();
+      // Request camera and microphone access
+      mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+      mediaStream.getTracks().forEach((track) => track.stop());
+  
+      // Create Agora microphone and camera tracks
+      [microphoneTrack, cameraTrack] = await AgoraRTC.createMicrophoneAndCameraTracks();
       setLocalTracks({ audio: microphoneTrack, video: cameraTrack });
-
-      // Join the channel with userData?.name as the UID
+  
+      // Attempt to join the channel
       const localUserName = userData?.name || 'Local User';
-      await client.join(appId, channelName, token, localUserName);
-
-      // Store the local user name
-      setUserNames((prev) => ({ ...prev, [client.uid]: localUserName }));
-
-      // Publish local camera and microphone tracks
-      await client.publish([microphoneTrack, cameraTrack]);
-      setStart(true);
-      console.log('Meeting started!');
+      try {
+        await client.join(appId, channelName, token, localUserName);
+        console.log('Joined channel successfully!');
+  
+        // Store the local user name after a successful join
+        setUserNames((prev) => ({ ...prev, [client.uid]: localUserName }));
+  
+        // Publish local tracks after successful join
+        await client.publish([microphoneTrack, cameraTrack]);
+        setStart(true);
+        console.log('Meeting started!');
+      } catch (joinError) {
+        // Handle specific join errors
+        console.error('Failed to join the channel:', joinError);
+        setError("Failed to join the channel. Please check your token or network connection.");
+  
+        // Stop and close Agora tracks if join fails
+        if (microphoneTrack) {
+          microphoneTrack.stop();
+          microphoneTrack.close();
+        }
+        if (cameraTrack) {
+          cameraTrack.stop();
+          cameraTrack.close();
+        }
+  
+        // Force stop any lingering media stream tracks
+        setTimeout(async () => {
+          try {
+            const stopStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+            stopStream.getTracks().forEach((track) => {
+              track.stop();
+              console.log(`Force-stop during join failure: ${track.kind}`);
+            });
+            console.log('Camera and mic fully released after join failure');
+          } catch (err) {
+            console.error('Error during aggressive cleanup after join failure:', err);
+          }
+        }, 500);
+  
+        // Reset local tracks and media stream
+        setLocalTracks({ audio: null, video: null });
+        mediaStream = null;
+  
+        return; // Exit the function after handling join failure
+      }
+  
     } catch (error) {
       console.error('Error starting meeting:', error);
       setError(error?.toString());
     }
   };
-
+  
   const endMeeting = async () => {
     try {
       // Unpublish and stop local tracks
@@ -177,7 +223,7 @@ const MeetingComponent = ({ client }) => {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'left', width: '100%' }}>
       <h1>Meeting</h1>
 
       {error && (
@@ -187,7 +233,7 @@ const MeetingComponent = ({ client }) => {
       )}
 
       {/* Video Container */}
-      <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', width: '100%' }}>
+      <div style={{ display: 'flex', justifyContent: 'left', gap: '10px', width: '100%' }}>
         {/* Local User Video */}
         {start && localTracks.video && (
           <div style={{ position: 'relative', width: '45%', height: '400px', backgroundColor: '#000' }}>
