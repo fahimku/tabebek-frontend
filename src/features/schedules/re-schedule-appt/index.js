@@ -25,7 +25,7 @@ const ReScheduleAppt = () => {
       end_time: '',
     },
   });
-  console.log({ reschedleApptData });
+  // console.log({ reschedleApptData });
 
   const busySlots = [
     ...(staffReschdlRosterObj?.class_time || []),
@@ -82,7 +82,7 @@ const ReScheduleAppt = () => {
   };
 
   const handleApptDate = (newValue) => {
-    setValue('data', newValue);
+    setValue('date', newValue);
     dispatch(
       GetReSStaffRoster({
         practitioner_id: watch('staff_id')?.id,
@@ -119,7 +119,7 @@ const ReScheduleAppt = () => {
               dateValue && moment(dateValue).isValid()
                 ? moment(dateValue).format('DD-MM-YYYY')
                 : moment().format('DD-MM-YYYY');
-            console.log({ formattedDate, dateValue, reschedleApptData });
+            // console.log({ formattedDate, dateValue, reschedleApptData });
             setValue('date', dateValue);
 
             dispatch(

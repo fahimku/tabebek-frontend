@@ -7,10 +7,9 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import PatientTreatmentNoteAction from './PatientAppointmentAction';
-import { Box, Chip, MenuItem, Stack, Tooltip } from '@mui/material';
+import { Box, MenuItem } from '@mui/material';
 import PatientApptInfo from './PatientApptInfo';
 import MuiSelect from 'src/components/form/MuiSelect';
-import { checkAptColor, statusArr } from 'src/features/clinical/ClinicalMain';
 import {
   MultiApptStatus,
   printPatientAppointment,
@@ -22,6 +21,8 @@ import PrintComponent from 'src/components/ui/PrintComponent';
 import { useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import PatientMultiApptPrint from './PatientMultiApptPrint';
+import { fTimeString } from 'src/utils/formatTime';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const patientAptClr = (status) => {
   switch (status) {
@@ -116,10 +117,13 @@ const PatientAppointmentTable = ({
       name: 'Date',
       sortable: false,
       omit: false,
+      cell: (row) => (
+        <CustomTableCell value={row?.appointment_date ? getDateFormate(new Date(row?.appointment_date)) : '-'} />
+      ),
       selector: (row) => (row?.appointment_date ? getDateFormate(new Date(row?.appointment_date)) : '-'),
     },
     {
-      name: 'Appt. Id',
+      name: 'Appt. ID',
       sortable: false,
       omit: false,
       selector: (row) => row?.appointment_id,
@@ -128,27 +132,24 @@ const PatientAppointmentTable = ({
       name: 'Practitioner',
       sortable: false,
       omit: false,
-      selector: (row) => (
-        <Tooltip placement="left" title={row?.staff_information?.name || ''}>
-          <span>{row?.staff_information?.name || ''}</span>
-        </Tooltip>
-      ),
+      cell: (row) => <CustomTableCell value={row?.staff_information?.name || ''} />,
+      selector: (row) => row?.staff_information?.name,
     },
     {
-      name: 'speciality',
+      name: 'Speciality',
       sortable: false,
       omit: false,
-      selector: (row) => (
-        <Tooltip placement="left" title={row?.speciality_information?.name || ''}>
-          <span>{row?.speciality_information?.name || ''}</span>
-        </Tooltip>
-      ),
+      cell: (row) => <CustomTableCell value={row?.speciality_information?.name || ''} />,
+      selector: (row) => row?.speciality_information?.name || '',
     },
     {
       name: 'Time',
       sortable: false,
       omit: false,
-      selector: (row) => `${row?.start_time} - ${row?.end_time}`,
+      cell: (row) => (
+        <CustomTableCell value={`${fTimeString(row?.start_time)} - ${fTimeString(row?.start_time)}` || ''} />
+      ),
+      selector: (row) => `${fTimeString(row?.start_time)} - ${fTimeString(row?.start_time)}`,
     },
     {
       name: 'Appt. Status',

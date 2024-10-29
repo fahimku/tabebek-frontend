@@ -53,16 +53,24 @@ const AddUpdatePatientComment = () => {
       },
     };
     if (UpdateCommentobj?.id) {
-      dispatch(UpdatePatientComment(body));
+      dispatch(UpdatePatientComment(body)).then(() => {
+        dispatch(
+          handlePatientComment({
+            check: 'isAdd',
+            newValue: false,
+          })
+        );
+      });
     } else {
-      dispatch(AddPatientComment(body?.obj));
+      dispatch(AddPatientComment(body?.obj)).then(() => {
+        dispatch(
+          handlePatientComment({
+            check: 'isAdd',
+            newValue: false,
+          })
+        );
+      });
     }
-    dispatch(
-      handlePatientComment({
-        check: 'isAdd',
-        newValue: false,
-      })
-    );
   };
 
   const handleGoBack = () => {

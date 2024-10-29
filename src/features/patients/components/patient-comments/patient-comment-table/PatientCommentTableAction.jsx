@@ -17,24 +17,24 @@ const PatientCommentTableAction = ({ row }) => {
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
 
-  useEffect(() => {
-    if (isConfirm) {
-      dispatch(DeletePatientComment(row?.id))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            dispatch(
-              handlePatientComment({
-                check: 'delete',
-                id: row?.id,
-              })
-            );
-            setIsConfirm(false);
-            setOpenDelete(false);
-          }
-        });
-    }
-  }, [isConfirm]);
+  // useEffect(() => {
+  //   if (isConfirm) {
+  //     dispatch(DeletePatientComment(row?.id))
+  //       .unwrap()
+  //       .then(({ data }) => {
+  //         if (data?.success) {
+  //           dispatch(
+  //             handlePatientComment({
+  //               check: 'delete',
+  //               id: row?.id,
+  //             })
+  //           );
+  //           setIsConfirm(false);
+  //           setOpenDelete(false);
+  //         }
+  //       });
+  //   }
+  // }, [isConfirm]);
 
   const handleEdit = () => {
     dispatch(
@@ -63,14 +63,14 @@ const PatientCommentTableAction = ({ row }) => {
       {menu && (
         <DropDown ddlist={[]} ddWidth="8rem" control={menu} setcontrol={setMenu}>
           <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>
-          <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>
+          {/* <MenuItem onClick={() => handleDelete()}>Delete</MenuItem> */}
         </DropDown>
       )}
-      {openDelete && (
+      {/* {openDelete && (
         <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
           <Typography align="center">{t('delete_confirmation_msg')}</Typography>
         </MuiModal>
-      )}
+      )} */}
     </>
   );
 };

@@ -40,6 +40,10 @@ const InProcessApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCh
     });
   };
 
+  const handlePEdit = (row) => {
+    navigate(`/patient/update/${row?.patient_information?.id}`);
+  };
+
   const tableColums = [
     {
       name: 'Date',
@@ -71,7 +75,14 @@ const InProcessApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCh
       name: 'Patient',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={pName(row)} />,
+      cell: (row) => {
+        var textValue = (
+          <Box className="styledLink" onClick={() => handlePEdit(row)}>
+            {pName(row)}
+          </Box>
+        );
+        return <CustomTableCell value={textValue} />;
+      },
       selector: (row) => pName(row),
     },
     {

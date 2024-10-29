@@ -291,17 +291,17 @@ const PatientSlice = createSlice({
     },
     ['patient/AddPatientComment/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
-        toast.success(data?.message);
+        // toast.success(data?.message);
       }
     },
     ['patient/UpdatePatientComment/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
-        toast.success(data?.message);
+        // toast.success(data?.message);
       }
     },
     ['patient/DeletePatientComment/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
-        toast.success(data?.message);
+        // toast.success(data?.message);
       }
     },
     ['patient/GetPCommentCreators/fulfilled']: (state, { payload: { data, status } }) => {

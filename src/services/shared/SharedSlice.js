@@ -12,8 +12,13 @@ const SharedSlice = createSlice({
     buUserList: [],
     searchedICDCodeList: [],
     randomCode: '',
+    isNotify: false,
   },
-  reducers: {},
+  reducers: {
+    handleNotify: (state, { payload }) => {
+      state.isNotify = payload;
+    },
+  },
   extraReducers: {
     ['shared/GetDocuments/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
@@ -85,6 +90,6 @@ const SharedSlice = createSlice({
   },
 });
 
-export const {} = SharedSlice.actions;
+export const { handleNotify } = SharedSlice.actions;
 
 export default SharedSlice.reducer;
