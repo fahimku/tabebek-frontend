@@ -1,288 +1,303 @@
-// import React, { useState, useEffect, useRef } from 'react';
-// import AgoraRTC from 'agora-rtc-sdk-ng';
-// import { AgoraRTCProvider } from 'agora-rtc-react';
-// import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-// import { useSelector } from 'react-redux';
-// import { agoraConfig } from './AgoraConfig';
 
-// // Agora configurations
-// const appId = agoraConfig?.appId;
-// const token = agoraConfig?.token;
-// const channelName = agoraConfig?.channelName;
+import React, { useState, useEffect, useRef } from 'react';
+import { useSelector } from 'react-redux';
+import AgoraRTC from 'agora-rtc-sdk-ng';
+import { AgoraRTCProvider } from 'agora-rtc-react';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { agoraConfig } from './AgoraConfig';
+import MicIcon from '@mui/icons-material/Mic';
+import MicOffIcon from '@mui/icons-material/MicOff';
+import VideocamIcon from '@mui/icons-material/Videocam';
+import VideocamOffIcon from '@mui/icons-material/VideocamOff';
 
-// const Meetings = () => {
-//   const client = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
+// Agora configurations
+const appId = agoraConfig?.appId;
+const token = agoraConfig?.token;
+const channelName = agoraConfig?.channelName;
 
-//   return (
-//     <AgoraRTCProvider client={client}>
-//       <MeetingComponent client={client} />
-//     </AgoraRTCProvider>
-//   );
-// };
+// Main Meeting Component
+const Meetings = () => {
+  // Initialize the RTC client
+  const client = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
 
-// const MeetingComponent = ({ client }) => {
-//   const [start, setStart] = useState(false);
-//   const [permissionsGranted, setPermissionsGranted] = useState(null);
-//   const [localTracks, setLocalTracks] = useState({ audio: null, video: null });
-//   const [isAudioEnabled, setIsAudioEnabled] = useState(true);
-//   const [isVideoEnabled, setIsVideoEnabled] = useState(true);
-//   const [remoteUsers, setRemoteUsers] = useState([]);
-//   const [error, setError] = useState(null);
-//   const localVideoRef = useRef(null);
+  return (
+    <AgoraRTCProvider client={client}>
+      <MeetingComponent client={client} />
+    </AgoraRTCProvider>
+  );
+};
 
-//   const { userData } = useSelector((state) => state.AuthSlice);
-//   const isHost = userData?.role_id === 32; // Assume user role is stored in userData
+const MeetingComponent = ({ client }) => {
+  const { userData } = useSelector((state) => state.AuthSlice);
+  const [start, setStart] = useState(false);
+  const [localTracks, setLocalTracks] = useState({ audio: null, video: null });
+  const [remoteUsers, setRemoteUsers] = useState([]); 
+  const [permissionsGranted, setPermissionsGranted] = useState(false);
+  const [isAudioEnabled, setIsAudioEnabled] = useState(true);
+  const [isVideoEnabled, setIsVideoEnabled] = useState(true);
+  const [userNames, setUserNames] = useState({});
+  const [error, setError] = useState(null);
 
-//   console.log(userData, "userData");
+  const checkPermissions = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+      stream.getTracks().forEach((track) => track.stop());
+      setPermissionsGranted(true);
+    } catch (error) {
+      console.error('Permissions denied:', error);
+      setError("Permissions denied: Please allow camera and microphone access to start the meeting.");
+      setPermissionsGranted(false);
+    }
+  };
 
-//   const checkPermissions = async () => {
-//     try {
-//       const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
-//       stream.getTracks().forEach((track) => track.stop());
-//       setPermissionsGranted(true);
-//     } catch (error) {
-//       console.error('Permissions denied:', error);
-//       setPermissionsGranted(false);
-//     }
-//   };
+  useEffect(() => {
+    checkPermissions();
+  }, []);
 
-//   useEffect(() => {
-//     checkPermissions(); // Check permissions on component mount
-//   }, []);
+  useEffect(() => {
+    // Handle remote users joining
+    const handleUserPublished = async (user, mediaType) => {
+      await client.subscribe(user, mediaType);
+      console.log(`Remote user published: ${user.uid}`);
 
-//   // Handle Join Meeting as Host or Audience
-//   const handleJoin = async () => {
-//     if (!permissionsGranted) {
-//       setError('Please allow access to the camera and microphone.');
-//       return;
-//     }
+      if (mediaType === 'video') {
+        setRemoteUsers((prevUsers) => [...prevUsers, user]);
+      }
 
-//     try {
-//       const [microphoneTrack, cameraTrack] = await AgoraRTC.createMicrophoneAndCameraTracks();
-//       setLocalTracks({ audio: microphoneTrack, video: cameraTrack });
+      if (mediaType === 'audio') {
+        user.audioTrack.play();
+      }
 
-//       // Join the channel with user ID and name
-//       await client.join(appId, channelName, token, userData?.name);
+      setUserNames((prev) => ({ ...prev, [user.uid]: user.uid }));
+    };
 
-//       setStart(true);
-//       setError(null);
+    // Handle remote users leaving
+    const handleUserUnpublished = (user, mediaType) => {
+      console.log(`Remote user unpublished: ${user.uid}`);
 
-//       // Wait for video container to render
-//       setTimeout(() => {
-//         if (localVideoRef.current && cameraTrack) {
-//           cameraTrack.play(localVideoRef.current);
-//           microphoneTrack.setEnabled(true);
-//         }
-//       }, 300);
+      if (mediaType === 'video') {
+        setRemoteUsers((prevUsers) => prevUsers.filter((u) => u.uid !== user.uid));
+        setUserNames((prev) => {
+          const updatedNames = { ...prev };
+          delete updatedNames[user.uid];
+          return updatedNames;
+        });
+      }
+    };
 
-//       // Publish local tracks if the user is the host
-//       if (isHost) {
-//         await client.publish([microphoneTrack, cameraTrack]);
-//       }
+    // Register event handlers
+    client.on('user-published', handleUserPublished);
+    client.on('user-unpublished', handleUserUnpublished);
 
-//       // Listen for remote users
-//       client.on('user-published', handleUserPublished);
-//       client.on('user-unpublished', handleUserUnpublished);
-//     } catch (err) {
-//       console.error('Error joining the channel:', err);
-//       setError(err?.toString());
-//     }
-//   };
+    return () => {
+      // Unregister event handlers on cleanup
+      client.off('user-published', handleUserPublished);
+      client.off('user-unpublished', handleUserUnpublished);
+    };
+  }, [client]);
 
-//   // Handle User Published
-// const handleUserPublished = async (user, mediaType) => {
-//   try {
-//     await client.subscribe(user, mediaType);
+  const startMeeting = async () => {
+    if (!permissionsGranted) {
+      alert('Please allow camera and microphone access to start the meeting.');
+      return;
+    }
 
-//     // Play the remote video/audio track
-//     if (mediaType === 'video' && user.videoTrack) {
-//       const remoteVideoContainer = document.getElementById(`remote-video-${user.uid}`);
+    if (!appId || !token || !channelName) {
+      console.error('Invalid Agora configurations');
+      return;
+    }
 
-//       // Check if the container exists before playing the video
-//       // if (remoteVideoContainer) {
-//       //   user.videoTrack.play(remoteVideoContainer);
-//       // }
-//       setTimeout(() => {
-//         if (user.videoTrack && remoteVideoContainer) {
-//           user.videoTrack.play(remoteVideoContainer);
-//         }
-//       }, 300);
-//     }
+    try {
+      // Create microphone and camera tracks
+      const [microphoneTrack, cameraTrack] = await AgoraRTC.createMicrophoneAndCameraTracks();
+      setLocalTracks({ audio: microphoneTrack, video: cameraTrack });
 
-//     if (mediaType === 'audio' && user.audioTrack) {
-//       user.audioTrack.play();
-//     }
+      // Join the channel with userData?.name as the UID
+      const localUserName = userData?.name || 'Local User';
+      await client.join(appId, channelName, token, localUserName);
 
-//     // Add the remote user to the state
-//     setRemoteUsers((prevUsers) => {
-//       const isUserAlreadyAdded = prevUsers.some((u) => u.uid === user.uid);
-//       if (!isUserAlreadyAdded) {
-//         return [...prevUsers, { uid: user.uid, name: user.uid }];
-//       }
-//       return prevUsers;
-//     });
-//   } catch (error) {
-//     console.error('Error subscribing to user:', error);
-//   }
-// };
-//   // Handle User Unpublished
-//   const handleUserUnpublished = (user) => {
-//     setRemoteUsers((prevUsers) => prevUsers.filter((u) => u.uid !== user.uid));
-//   };
+      // Store the local user name
+      setUserNames((prev) => ({ ...prev, [client.uid]: localUserName }));
 
-//   // Stop audio and video tracks
-//   const stopAudioVideo = () => {
-//     if (localTracks.audio) {
-//       localTracks.audio.stop();
-//       localTracks.audio.close(); // Stop and release the audio
-//     }
-//     if (localTracks.video) {
-//       localTracks.video.stop();
-//       localTracks.video.close(); // Stop and release the video
-//     }
-//   };
+      // Publish local camera and microphone tracks
+      await client.publish([microphoneTrack, cameraTrack]);
+      setStart(true);
+      console.log('Meeting started!');
+    } catch (error) {
+      console.error('Error starting meeting:', error);
+      setError(error?.toString());
+    }
+  };
 
-//   // Handle Leave Meeting
-//   const handleLeave = async () => {
-//     try {
-//       stopAudioVideo(); // Stop and close local tracks
+  const endMeeting = async () => {
+    try {
+      // Unpublish and stop local tracks
+      if (localTracks.audio) {
+        await client.unpublish(localTracks.audio);
+        localTracks.audio.stop();
+        localTracks.audio.close();
+      }
+      if (localTracks.video) {
+        await client.unpublish(localTracks.video);
+        localTracks.video.stop();
+        localTracks.video.close();
+      }
 
-//       await client.leave(); // Leave the Agora channel
+      // Leave the channel
+      await client.leave();
+      setStart(false);
+      setIsAudioEnabled(true);
+      setIsVideoEnabled(true);
+      setRemoteUsers([]); // Clear remote users
+      setUserNames({}); // Clear user names
+      console.log('Meeting ended');
+    } catch (error) {
+      console.error('Error ending meeting:', error);
+      setError(error?.toString());
+    }
+  };
 
-//       setStart(false);
-//       setRemoteUsers([]);
-//     } catch (error) {
-//       console.error('Error leaving the meeting:', error);
-//     }
-//   };
+  // Toggle microphone
+  const toggleMic = async () => {
+    if (localTracks.audio) {
+      const newState = !isAudioEnabled;
+      await localTracks.audio.setEnabled(newState); // Toggle audio track
+      console.log(`Microphone ${newState ? 'unmuted' : 'muted'}`);
+      setIsAudioEnabled(newState);
+    }
+  };
 
-//   // Toggle Audio
-//   const toggleAudio = () => {
-//     if (localTracks.audio) {
-//       localTracks.audio.setEnabled(!isAudioEnabled);
-//       setIsAudioEnabled(!isAudioEnabled);
-//     }
-//   };
+  // Toggle video
+  const toggleVideo = async () => {
+    if (localTracks.video) {
+      const newState = !isVideoEnabled;
+      await localTracks.video.setEnabled(newState); // Toggle video track
+      console.log(`Video ${newState ? 'enabled' : 'disabled'}`);
+      setIsVideoEnabled(newState);
+    }
+  };
 
-//   // Toggle Video
-//   const toggleVideo = () => {
-//     if (localTracks.video) {
-//       if (isVideoEnabled) {
-//         localTracks.video.setEnabled(false);
-//         localTracks.video.stop();
-//       } else {
-//         localTracks.video.setEnabled(true);
-//         localTracks.video.play(localVideoRef.current);
-//       }
-//       setIsVideoEnabled(!isVideoEnabled);
-//     }
-//   };
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
+      <h1>Meeting</h1>
 
-//   return (
-//     <div>
-//       <h1>Meeting</h1>
+      {error && (
+        <div style={{ color: 'red', marginBottom: '10px' }}>
+          {error}
+        </div>
+      )}
 
-//       {error && (
-//         <div style={{ color: 'red', marginBottom: '10px' }}>
-//           {error}
-//         </div>
-//       )}
+      {/* Video Container */}
+      <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', width: '100%' }}>
+        {/* Local User Video */}
+        {start && localTracks.video && (
+          <div style={{ position: 'relative', width: '45%', height: '400px', backgroundColor: '#000' }}>
+            <VideoPlayer track={localTracks.video} />
+            <div style={{ position: 'absolute', bottom: '10px', left: '10px', color: '#fff' }}>
+              {userNames[client.uid] || 'Local User'}
+            </div>
+          </div>
+        )}
 
-//       {permissionsGranted === false && (
-//         <div style={{ color: 'red', marginBottom: '10px' }}>
-//           Please allow access to the camera and microphone to join the meeting.
-//         </div>
-//       )}
+        {/* Remote Users Video */}
+        {start && remoteUsers.map((user) => (
+          user.videoTrack && (
+            <div key={user.uid} style={{ position: 'relative', width: '45%', height: '400px', backgroundColor: '#000' }}>
+              <VideoPlayer track={user.videoTrack} />
+              <div style={{ position: 'absolute', bottom: '10px', left: '10px', color: '#fff' }}>
+                {userNames[user.uid] || `User ${user.uid}`}
+              </div>
+            </div>
+          )
+        ))}
+      </div>
 
-//       {!start && permissionsGranted && (
-//         <MuiSubmitBtn
-//           text={isHost ? 'Start Meeting' : 'Join Meeting'}
-//           type="button"
-//           onClick={handleJoin}
-//         />
-//       )}
+      {/* Control Buttons with Icons */}
+      <div style={{ marginTop: '20px', display: 'flex', gap: '10px' }}>
+        {start && (
+          <>
+            <MuiSubmitBtn
+              text={
+                isAudioEnabled ? (
+                  <>
+                    <MicIcon style={{ marginRight: '5px' }} /> Mute Audio
+                  </>
+                ) : (
+                  <>
+                    <MicOffIcon style={{ marginRight: '5px' }} /> Unmute Audio
+                  </>
+                )
+              }
+              type="button"
+              onClick={toggleMic}
+            />
+            <MuiSubmitBtn
+              text={
+                isVideoEnabled ? (
+                  <>
+                    <VideocamIcon style={{ marginRight: '5px' }} /> Disable Video
+                  </>
+                ) : (
+                  <>
+                    <VideocamOffIcon style={{ marginRight: '5px' }} /> Enable Video
+                  </>
+                )
+              }
+              type="button"
+              onClick={toggleVideo}
+            />
+            <MuiSubmitBtn
+              text="Leave Meeting"
+              type="button"
+              onClick={endMeeting}
+            />
+          </>
+        )}
 
-//       {start && (
-//         <>
-//           <div
-//             className="video-frame"
-//             style={{
-//               display: 'flex',
-//               gap: '3px',
-//               height: '500px',
-//               width: '800px',
-//               overflow: 'hidden',
-//             }}
-//           >
-//             {/* Local video container */}
-//             <div
-//               className="video-container"
-//               ref={localVideoRef}
-//               style={{
-//                 flex: '1',
-//                 width: remoteUsers.length > 0 ? '50%' : '100%',
-//                 height: '100%',
-//                 position: 'relative',
-//               }}
-//             >
-//               <div className="label" style={labelStyle}>
-//                 {userData?.name}
-//               </div>
-//             </div>
+        {/* Start Meeting Button */}
+        {!start && permissionsGranted && (
+          <MuiSubmitBtn
+            text="Join Meeting"
+            type="button"
+            onClick={startMeeting}
+          />
+        )}
 
-//             {/* Remote video containers */}
-//             {remoteUsers.map((user) => (
-//               <div
-//                 key={user.uid}
-//                 id={`remote-video-${user.uid}`}
-//                 className="video-container"
-//                 style={{
-//                   flex: '1',
-//                   width: '50%',
-//                   height: '100%',
-//                   position: 'relative',
-//                 }}
-//               >
-//                 <div className="label" style={labelStyle}>
-//                   {user.name}
-//                 </div>
-//               </div>
-//             ))}
-//           </div>
+        {/* Disabled state if permissions are not granted */}
+        {!start && !permissionsGranted && (
+          <MuiSubmitBtn
+            text="Join Meeting"
+            type="button"
+            onClick={() => alert('Please allow camera and mic access.')}
+            disabled
+          />
+        )}
+      </div>
+    </div>
+  );
+};
 
-//           <div style={{ display: 'flex', gap: '3px', marginTop: '20px' }}>
-//             <MuiSubmitBtn
-//               text={isAudioEnabled ? 'Mute Audio' : 'Unmute Audio'}
-//               type="button"
-//               onClick={toggleAudio}
-//             />
-//             <MuiSubmitBtn
-//               text={isVideoEnabled ? 'Disable Video' : 'Enable Video'}
-//               type="button"
-//               onClick={toggleVideo}
-//             />
-//             <MuiSubmitBtn
-//               text={'Leave Meeting'}
-//               type="button"
-//               onClick={handleLeave}
-//             />
-//           </div>
-//         </>
-//       )}
-//     </div>
-//   );
-// };
+// VideoPlayer Component to display video tracks
+const VideoPlayer = ({ track }) => {
+  const ref = useRef();
 
-// const labelStyle = {
-//   position: 'absolute',
-//   top: '10px',
-//   left: '10px',
-//   padding: '5px 10px',
-//   backgroundColor: 'rgba(0, 0, 0, 0.6)',
-//   color: '#fff',
-//   borderRadius: '5px',
-//   fontSize: '14px',
-//   zIndex: 10,
-// };
+  useEffect(() => {
+    if (track && ref.current) {
+      // Delay to ensure the element is mounted
+      setTimeout(() => {
+        track.play(ref.current);
+        console.log('Playing video track in VideoPlayer');
+      }, 300); // Delay by 300ms to ensure readiness
+    }
 
-// export default Meetings;
+    return () => {
+      if (track) {
+        track.stop();
+      }
+    };
+  }, [track]);
+
+  return <div ref={ref} style={{ width: '100%', height: '100%' }}></div>;
+};
+
+export default Meetings;
