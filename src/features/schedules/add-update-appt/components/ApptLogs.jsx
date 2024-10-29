@@ -16,11 +16,15 @@ import { fSplitString } from 'src/utils/formatString';
 // import ArrowDropUpIcon from '@mui/icons-material/ArrowDropUp';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
+import { fTimeString } from 'src/utils/formatTime';
 
 const ApptLogs = () => {
   const dispatch = useDispatch();
   const { singleApptData, singleApptLogs } = useSelector((state) => state?.AddUpdateApptSlice);
   const [isArrow, setArrow] = useState(false);
+
+  const reschdlFromInfo = singleApptData?.reschedule_from_information || null;
+  const reschdlToInfo = singleApptData?.reschedule_to_information || null;
 
   useEffect(() => {
     if (singleApptData?.id) {
@@ -34,6 +38,7 @@ const ApptLogs = () => {
     }
     setArrow(!isArrow);
   };
+
   return (
     <>
       {/* <Box sx={apptLogStyle}>
@@ -101,6 +106,30 @@ const ApptLogs = () => {
               </TimelineItem>
             );
           })}
+          {reschdlFromInfo?.id && (
+            <TimelineItem>
+              <TimelineSeparator>
+                <TimelineDot variant="outlined" color="primary" />
+                <TimelineConnector />
+              </TimelineSeparator>
+              <TimelineContent>
+                {`Appointment Rescheduled From: Appointment ID: ${reschdlFromInfo?.appointment_number}, ${`${moment(reschdlFromInfo?.appointment_date).format('DD-MM-YYYY')}, `} ${fTimeString(reschdlFromInfo?.start_time)}.`}
+              </TimelineContent>
+            </TimelineItem>
+          )}
+
+          {reschdlToInfo?.id && (
+            <TimelineItem>
+              <TimelineSeparator>
+                <TimelineDot variant="outlined" color="primary" />
+                <TimelineConnector />
+              </TimelineSeparator>
+              <TimelineContent>
+                {`Appointment Rescheduled To: Appointment ID: ${reschdlToInfo?.appointment_number}, ${`${moment(reschdlToInfo?.appointment_date).format('DD-MM-YYYY')}, `} 
+                ${fTimeString(reschdlToInfo?.start_time)}.`}
+              </TimelineContent>
+            </TimelineItem>
+          )}
         </StyledTimeLine>
       </Box>
       {/* )} */}

@@ -16,7 +16,7 @@ import ApptSOTable from './appt-assigned-items/ApptSOTable';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { handleBillPackageService } from '../config/AddUpdateApptSlice';
 
-const ApptBilling = ({ watch }) => {
+const ApptBilling = ({ watch, viewOnly }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const {
@@ -34,7 +34,6 @@ const ApptBilling = ({ watch }) => {
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { appointment_services } = roleHasPermissionList;
   const logedInBUObj = logedinBusinessunitList.length > 0 && logedinBusinessunitList[0];
-  const viewOnly = singleApptData?.appointment_status === 'Cancelled';
 
   const pType = apptModalDetails?.patient_type;
 

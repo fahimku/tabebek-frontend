@@ -43,6 +43,7 @@ import { GetApptStatus } from '../schedules/add-update-appt/config/AddUpdateAppt
 import PushPinIcon from '@mui/icons-material/PushPin';
 import { ViewApptInReSchdle } from '../schedules/re-schedule-appt/config/RescheduleApptApi';
 import { handleIsReschModal } from '../schedules/re-schedule-appt/config/RescheduleApptSlice';
+import { handleNotify } from 'src/services/shared/SharedSlice';
 
 export const checkAptColor = (status) => {
   switch (status) {
@@ -105,6 +106,7 @@ const ClinicalMain = () => {
   const navigate = useNavigate();
   const dataFetchedRef = useRef(false);
   const { userData } = useSelector((state) => state.AuthSlice);
+  const { isNotify } = useSelector((state) => state.SharedSlice);
   const { aptClinicList, filterObj } = useSelector((state) => state.ClinicalSlice);
   const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
   const { control, watch, setValue, reset } = useForm({
@@ -137,11 +139,16 @@ const ClinicalMain = () => {
   };
 
   useEffect(() => {
+    if (isNotify) {
+      dispatch(GetApptStatus('Clinical'));
+      dispatch(GetAptClinic(body));
+      if (isNotify) dispatch(handleNotify(false));
+    }
     if (dataFetchedRef.current) return;
     dataFetchedRef.current = true;
     dispatch(GetApptStatus('Clinical'));
     dispatch(GetAptClinic(body));
-  }, []);
+  }, [isNotify]);
 
   const handleFilter = (args) => {
     dispatch(handleFilterObj(args));

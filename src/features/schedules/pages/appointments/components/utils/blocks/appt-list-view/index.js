@@ -17,6 +17,7 @@ import { CalendarStaff } from 'src/features/schedules/appt-calendar/config/ApptC
 import { handleApptFilterIcons } from 'src/features/schedules/appt-calendar/config/ApptCalendarSlice';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
+import { handleNotify } from 'src/services/shared/SharedSlice';
 
 const ApptListView = () => {
   const dispatch = useDispatch();
@@ -25,6 +26,7 @@ const ApptListView = () => {
   const { aptPatientsList, searchAppointmentList, searchApptFilterObj, isApptListReset } = useSelector(
     (state) => state.AppointmentSlice
   );
+  const { isNotify } = useSelector((state) => state.SharedSlice);
   const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
   const { calendarStaffList, isShowApptFilter, apptListReset } = useSelector((state) => state.ApptCalendarSlice);
   const { control, watch, reset } = useForm({
@@ -76,11 +78,15 @@ const ApptListView = () => {
   };
 
   useEffect(() => {
+    if (isNotify) {
+      fetchList();
+      if (isNotify) dispatch(handleNotify(false));
+    }
     if (fetchRef.current) return;
     fetchRef.current = true;
     fetchList();
     dispatch(GetApptStatus('Appointment Listing'));
-  }, []);
+  }, [isNotify]);
 
   // const handleApptStatusOpen = () => {
   //   dispatch(GetApptStatus())

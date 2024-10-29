@@ -720,8 +720,8 @@ const CashInvoiceDetails = () => {
         pType = 'Credit';
       }
 
-      var pShare = SOInvData?.visit_information?.patient_share;
-      var pMaxAmt = SOInvData?.visit_information?.patient_max_payable - SOInvData?.visit_payable;
+      var pShare = SOInvData?.coinsurance_patient_share; // need to change opr sy lana h 
+      var pMaxAmt = SOInvData?.visit_information?.patient_max_payable - SOInvData?.visit_payable;// need to change opr sy lana h 
 
       const body = {
         id,

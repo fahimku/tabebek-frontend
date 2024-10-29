@@ -50,21 +50,21 @@ export default function Scrollbar({ children, sx, ...other }) {
     );
   }
 
-  return (
-    <RootStyle>
-      <SimpleBarStyle timeout={500} clickOnTrack={false} sx={sx} {...other}>
-        {children}
-      </SimpleBarStyle>
-    </RootStyle>
-  );
-
-  // return isMobile ? (
-  //   <Box sx={{ overflowX: 'auto', ...sx }} {...other}>
-  //     {children}
-  //   </Box>
-  // ) : (
-  //   children
+  // return (
+  //   <RootStyle>
+  //     <SimpleBarStyle timeout={500} clickOnTrack={false} sx={sx} {...other}>
+  //       {children}
+  //     </SimpleBarStyle>
+  //   </RootStyle>
   // );
+
+  return isMobile ? (
+    <Box sx={{ overflowX: 'auto', ...sx }} {...other}>
+      {children}
+    </Box>
+  ) : (
+    children
+  );
 
   // return (
   //   <RootStyle>
