@@ -35,7 +35,7 @@ import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import { ViewApptInReSchdle } from '../../re-schedule-appt/config/RescheduleApptApi';
 import { handleIsReschModal } from '../../re-schedule-appt/config/RescheduleApptSlice';
 
-const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearErrors, isapptEdit }) => {
+const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearErrors, viewOnly }) => {
   const dispatch = useDispatch();
   const {
     singleApptData,
@@ -57,8 +57,6 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { appointment_status, patient_advance_balance, patient_due_balance } = roleHasPermissionList;
-  const statusObj = apptStatusList?.find((i) => i?.id === singleApptData?.appointment_status);
-  const viewOnly = statusObj?.no_edit || isapptEdit;
   const buID = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0]?.id : '';
 
   const [isCancelAppt, setCancelAppt] = useState(false);
@@ -487,7 +485,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               control={control}
               setValue={setValue}
               watch={watch}
-              isapptEdit={isapptEdit}
+              isapptEdit={viewOnly}
             />
           </Grid>
           <Grid item xs={12} md={4} sx={apptPatientStyle}>
@@ -749,6 +747,24 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               }}
             />
             <MuiCheckBox
+              name="send_whatsapp"
+              label={t('send_whatsapp')}
+              disabled={true}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+            <MuiCheckBox
+              name="call"
+              label={t('Call')}
+              disabled={true}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+            <MuiCheckBox
               name="send_email"
               label={t('send_email')}
               disabled={viewOnly}
@@ -761,15 +777,6 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               name="patient_confirmed"
               label={t('patient_confirmed')}
               disabled={viewOnly}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-            <MuiCheckBox
-              name="call"
-              label={t('Call')}
-              disabled={true}
               control={control}
               rules={{
                 required: false,
@@ -901,6 +908,7 @@ const detailStyle = {
     },
     '.MuiFormControlLabel-root': {
       marginRight: '0px',
+      width: '100%',
     },
   },
   '.footerBtnStyle': {

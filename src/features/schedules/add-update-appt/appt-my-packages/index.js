@@ -12,7 +12,7 @@ import { tabBox } from 'src/services/shared/sharedStyle';
 import ApptBillingUsedServicesPackages from '../appt-billing/appt-assigned-items/ApptBillingUsedServicesPackages';
 import { TabPanel } from 'src/components/ui/TabPanel';
 
-const ApptMyPackages = ({ watch }) => {
+const ApptMyPackages = ({ watch, viewOnly }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { selectedBulkServices, apptModalDetails, singleApptData, singlebillApptUsedList } = useSelector(
@@ -20,7 +20,6 @@ const ApptMyPackages = ({ watch }) => {
   );
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { appointment_services } = roleHasPermissionList;
-  const viewOnly = singleApptData?.appointment_status === 'Cancelled';
 
   const pType = apptModalDetails?.patient_type;
 

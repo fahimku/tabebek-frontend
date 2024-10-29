@@ -41,6 +41,10 @@ const PendingApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChan
     });
   };
 
+  const handlePEdit = (row) => {
+    navigate(`/patient/update/${row?.patient_information?.id}`);
+  };
+
   const tableColums = [
     {
       name: 'Date',
@@ -72,7 +76,14 @@ const PendingApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChan
       name: 'Patient',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={pName(row)} />,
+      cell: (row) => {
+        var textValue = (
+          <Box className="styledLink" onClick={() => handlePEdit(row)}>
+            {pName(row)}
+          </Box>
+        );
+        return <CustomTableCell value={textValue} />;
+      },
       selector: (row) => pName(row),
     },
     {

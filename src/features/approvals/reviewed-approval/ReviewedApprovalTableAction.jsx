@@ -8,15 +8,19 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { GetUcafData, ViewReviewApr } from '../config/ApprovalApi';
 import { useDispatch } from 'react-redux';
 import ReviewedModal from '../utils/reviewed-modal';
+import PrintComponent from 'src/components/ui/PrintComponent';
+import UCAFPDF from '../utils/UCAFPDF';
 
 const ReviewedApprovalTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
+  const { userData } = useSelector((state) => state.AuthSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { reviewed_approval } = roleHasPermissionList;
 
   const [show, setShow] = useState(false);
   const [show1, setShow1] = useState(false);
   const [showDropDown, setShowDropDown] = useState(null);
+  const [printableObj, setPrintableObj] = useState(null);
 
   const handleEdit = () => {
     dispatch(ViewReviewApr(selectedItem?.id));
@@ -30,11 +34,17 @@ const ReviewedApprovalTableAction = ({ selectedItem }) => {
   };
 
   const handleViewForm = () => {
-    dispatch(GetUcafData(selectedItem?.id)).then(() => {
-      setShowDropDown(null);
-      setShow1(true);
-    });
+    setShowDropDown(null);
+    dispatch(ViewReviewApr(selectedItem?.id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setPrintableObj(data?.data);
+          setShow1(true);
+        }
+      });
   };
+
   const handlePreAuth = () => {
     window.open(`${selectedItem?.preauth}`, '_blank');
     setShowDropDown(null);
@@ -46,6 +56,16 @@ const ReviewedApprovalTableAction = ({ selectedItem }) => {
 
   return (
     <>
+      {show1 && (
+        <PrintComponent
+          text={''}
+          onPrintOpen={() => {
+            setShow1(false);
+            setPrintableObj(null);
+          }}
+          child={<UCAFPDF printObj={printableObj} printedName={userData?.name} />}
+        />
+      )}
       <IconButton onClick={(event) => handleOpen(event)}>
         <MoreVertIcon />
       </IconButton>
@@ -53,8 +73,8 @@ const ReviewedApprovalTableAction = ({ selectedItem }) => {
       <DropDown ddlist={[]} control={showDropDown} setcontrol={setShowDropDown}>
         {reviewed_approval?.edit && <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>}
         {/* <MenuItem onClick={() => handleClinical()}>Clinical</MenuItem> */}
-        {/* <MenuItem onClick={() => handleViewForm()}>View Form</MenuItem>
-        <MenuItem onClick={() => handlePreAuth()}>PreAuth</MenuItem> */}
+        <MenuItem onClick={() => handleViewForm()}>View Form</MenuItem>
+        <MenuItem onClick={() => handlePreAuth()}>PreAuth</MenuItem>
       </DropDown>
       {show && (
         <ReviewedModal
@@ -66,7 +86,7 @@ const ReviewedApprovalTableAction = ({ selectedItem }) => {
           selectedId={selectedItem?.id}
         />
       )}
-      {show1 && <UcafModal open={show1} close={() => setShow1(false)} />}
+      {/* {show1 && <UcafModal open={show1} close={() => setShow1(false)} />} */}
     </>
   );
 };

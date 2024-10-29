@@ -412,7 +412,7 @@ export default function BulkPrint({ bulkData }) {
                   <Text>{`${item?.end_time?.slice(0, 5)}`}</Text>
                 </View>
                 <View style={[styles.tableCell_4, styles.tableBorder]}>
-                  <Text>{item?.status}</Text>
+                  <Text>{item?.bulk_status_information?.name}</Text>
                 </View>
               </View>
             ))}

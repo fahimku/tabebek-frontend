@@ -36,6 +36,7 @@ import { handleAptList } from 'src/features/schedules/appt-calendar/config/ApptC
 import { ViewSingleAppt } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 import { UserNotificationList } from 'src/features/header/config/HeaderApi';
 import NotificationSound from './message-pop-alert.mp3';
+import { handleNotify } from 'src/services/shared/SharedSlice';
 
 // ----------------------------------------------------------------------
 
@@ -124,15 +125,18 @@ export default function NotificationsPopover() {
   onMessageListener()
     .then((payload) => {
       if (payload?.notification) {
+        audioPlayer.current.play();
         dispatch(handleNotifications({ check: 'NOTIFY_COUNT', newObj: payload }));
         if (payload?.data?.type === 'Appointment' && location?.pathname === '/appointment') {
           dispatch(ViewSingleAppt(payload?.data?.main_id))
             .unwrap()
             .then(({ data }) => {
               dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));
-              audioPlayer.current.play();
+              // dispatch(handleNotify(false));
             });
-        } else {
+          dispatch(handleNotify(true));
+        } else if (payload?.data?.type === 'Appointment' && location?.pathname === '/clinical') {
+          dispatch(handleNotify(true));
         }
       }
     })
