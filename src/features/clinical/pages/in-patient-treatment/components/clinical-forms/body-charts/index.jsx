@@ -56,7 +56,7 @@ const ImgviewModal = ({ open, close, selectedImg }) => {
   );
 };
 
-const BodyCharts = ({}) => {
+const BodyCharts = ({ isMainSection }) => {
   const dispatch = useDispatch();
   const { pathname } = useLocation();
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -154,7 +154,7 @@ const BodyCharts = ({}) => {
           </Box>
         </AccordionDetails>
       </Accordion>
-      {open && <BodyChart {...{ open, setOpen }} />}
+      {open && <BodyChart {...{ open, setOpen, isMainSection }} />}
 
       {showModal && <ImgviewModal open={showModal} close={() => setShowModal(false)} selectedImg={selectedImg} />}
     </>

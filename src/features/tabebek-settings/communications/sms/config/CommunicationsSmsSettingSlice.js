@@ -11,6 +11,7 @@ const CommunicationsSmsSettingSlice = createSlice({
     patientIsConfirmType: '',
     patientSingleFormData: null,
     singleWelcomeFormData: null,
+    singleWhatsAppFormData: null,
   },
   reducers: {
     handleApptFormType: (state, { payload }) => {
@@ -35,6 +36,9 @@ const CommunicationsSmsSettingSlice = createSlice({
     },
     handleWelcomeFormEdit: (state, { payload }) => {
       state.singleWelcomeFormData = payload;
+    },
+    handleWhatsAppFormEdit: (state, { payload }) => {
+      state.singleWhatsAppFormData = payload;
     },
   },
   extraReducers: {
@@ -81,6 +85,7 @@ export const {
   handleWelcomeFormEdit,
   handleApptConfirmFormEdit,
   handleApptConfirmationSettingList,
+  handleWhatsAppFormEdit,
 } = CommunicationsSmsSettingSlice.actions;
 
 export default CommunicationsSmsSettingSlice.reducer;

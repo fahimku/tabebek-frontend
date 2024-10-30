@@ -1,7 +1,6 @@
 import React, { useCallback } from 'react';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import { useState } from 'react';
-import AddUpdateSMSConfirmationSetting from './add-update/AddUpdateSmsConfirmationSetting';
 import ApptConfirmationSettingTable from './appt-table/ApptConfirmationSettingTable';
 import { useDispatch, useSelector } from 'react-redux';
 import { GetApptConfirmationTemplates } from '../config/CommunicationsSmsSettingApi';
@@ -15,6 +14,7 @@ import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { debounceFunc } from 'src/constants/helper';
 import { handleApptFormType } from '../config/CommunicationsSmsSettingSlice';
+import AddUpdateSmsConfirmationSetting from './add-update/AddUpdateSmsConfirmationSetting';
 
 const AppointmentSMSlSettingsMain = () => {
   const dispatch = useDispatch();
@@ -24,7 +24,7 @@ const AppointmentSMSlSettingsMain = () => {
     defaultValues: {
       search: '',
       type: '',
-      template_type: '',
+      template_type: 'Appointment',
     },
   });
   const { ApptConfirmationTemplatesList, isConfirmType } = useSelector((state) => state.CommunicationsSmsSettingSlice);
@@ -111,7 +111,7 @@ const AppointmentSMSlSettingsMain = () => {
   return (
     <>
       {isConfirmType === 'SMS' ? (
-        <AddUpdateSMSConfirmationSetting fetchList={fetchList} />
+        <AddUpdateSmsConfirmationSetting fetchList={fetchList} />
       ) : (
         <>
           <TitleWrapper>

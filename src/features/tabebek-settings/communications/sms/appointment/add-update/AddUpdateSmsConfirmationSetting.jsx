@@ -7,7 +7,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import MuiSelect from 'src/components/form/MuiSelect';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiTextField from 'src/components/form/MuiTextField';
-import { QuillEditor } from 'src/components/form/editor';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { HeadTitle, TitleWrapper, backIconStyle, insuranceStyle } from 'src/services/shared/sharedStyle';
@@ -110,6 +109,9 @@ const AddUpdateSmsConfirmationSetting = ({ fetchList }) => {
   };
 
   const handleConfirmationTemplate = (data) => {
+    if (!watch('appointment_status')) {
+      return toast.warn('status is required');
+    }
     if (!selectedBranches || selectedBranches.length === 0) {
       return toast.warn('Please select branch');
     }
@@ -179,7 +181,7 @@ const AddUpdateSmsConfirmationSetting = ({ fetchList }) => {
                   <Typography component="span" sx={backIconStyle} onClick={() => handleReset()}>
                     {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
                   </Typography>
-                  {singleFormData?.id ? 'Update SMS Template' : 'New SMS Template'}
+                  {singleFormData?.id ? 'Update Appointment SMS Template' : 'New Appointment SMS Template'}
                 </HeadTitle>
               </TitleWrapper>
             </Grid>
