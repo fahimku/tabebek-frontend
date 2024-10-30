@@ -10,6 +10,7 @@ import { useParams } from 'react-router-dom';
 import InvSOConn from './InvSOConn';
 import InvAdvanceConn from './InvAdvanceConn';
 import InvApptConn from './InvApptConn';
+import InvApprovalsCon from './InvApprovalsCon';
 
 const CashInvoiceConnections = () => {
   const dispatch = useDispatch();
@@ -63,6 +64,13 @@ const CashInvoiceConnections = () => {
     {
       label: 'Appointments',
       content: <InvApptConn />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+    {
+      label: 'Approvals',
+      content: <InvApprovalsCon />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },

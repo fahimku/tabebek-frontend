@@ -96,7 +96,7 @@ const CashSOHeaderAction = ({ setValue }) => {
       .then(({ data }) => {
         if (data?.success) {
           console.log(data);
-          navigate(`/billing/invoice/update-invoice`, {
+          navigate(`/billing/invoices/update-invoice`, {
             state: {
               soId: singleServiceOrderObj?.id,
               aptType: singleServiceOrderObj?.type,

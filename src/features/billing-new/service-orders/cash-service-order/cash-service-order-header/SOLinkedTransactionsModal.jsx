@@ -36,7 +36,7 @@ const SOLinkedTransactionsModal = ({ open, close }) => {
     const handleInvMove = () => {
       //   dispatch(handleCIAdvance());
       //   dispatch(handleCashInvoiceStatus(false));
-      navigate(`/billing/invoice/view-invoice/${item?.brach_invoice_id}`, {
+      navigate(`/billing/invoices/view-invoice/${item?.brach_invoice_id}`, {
         state: {
           isView: true,
         },

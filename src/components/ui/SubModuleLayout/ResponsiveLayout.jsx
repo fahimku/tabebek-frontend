@@ -15,6 +15,7 @@ const ResponsiveLayout = ({ tabs, tabIndex, setTabIndex, isHideLeftBar }) => {
           <Grid item xs={12} md={3} display={{ xs: 'block', lg: 'block' }}>
             <Box sx={reportTableWrapper}>
               <Tabs
+
                 orientation="vertical"
                 value={tabIndex}
                 // onChange={(e) => tabs.handleTabChange(e)}
@@ -55,14 +56,15 @@ const ResponsiveLayout = ({ tabs, tabIndex, setTabIndex, isHideLeftBar }) => {
                   },
                 }}
               >
-                {tabs.map((tab, index) => (
+                {tabs?.map((tab, index) => (
                   <Tab
+                    disabled={tab?.isDisabled}
                     onClick={(e) => {
                       tab.handleTabChange(e, index);
                     }}
                     sx={{ fontSize: '1rem', textTransform: 'capitalize !important' }}
                     key={index}
-                    label={tab.label}
+                    label={tab?.label}
                   />
                 ))}
               </Tabs>

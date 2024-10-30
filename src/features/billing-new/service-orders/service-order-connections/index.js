@@ -11,11 +11,13 @@ import SOApptConn from './SOApptConn';
 import { GetSOConnections } from '../config/ServiceOrderApi';
 import { handleSOConnections } from '../config/ServiceOrderSlice';
 import SOApprovalsCon from './SOApprovalsCon';
+import { useSelector } from 'react-redux';
 
 const ServiceOrderConnections = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { id } = useParams();
+  const { soPatient } = useSelector((state) => state?.ServiceOrderSlice);
 
   const MQ900 = useMediaQuery('(max-width:900px)');
 
@@ -67,6 +69,7 @@ const ServiceOrderConnections = () => {
     {
       label: 'Approvals',
       content: <SOApprovalsCon />,
+      // isShow: soPatient?.patient_id?.bill_type === 'Insurance',
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },

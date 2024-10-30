@@ -1,8 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
-import { handleIsReschModal, handleReschdlStaffRosterInfo } from './config/RescheduleApptSlice';
+import { handleIsReschModal, handleReschdlApptData, handleReschdlStaffRosterInfo } from './config/RescheduleApptSlice';
 import moment from 'moment';
 import { Grid } from '@mui/material';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
@@ -11,6 +11,7 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { useForm } from 'react-hook-form';
 import ReScheduleApptTimeSlots from './ReScheduleApptTimeSlots';
 import { GetReScheduleApptStaff, GetReScheduleApptStaffSp, GetReSStaffRoster } from './config/RescheduleApptApi';
+import { setApptModal } from '../add-update-appt/config/AddUpdateApptSlice';
 
 const ReScheduleAppt = () => {
   const dispatch = useDispatch();
@@ -26,6 +27,7 @@ const ReScheduleAppt = () => {
     },
   });
   // console.log({ reschedleApptData });
+  const [loading, setLoading] = useState(false);
 
   const busySlots = [
     ...(staffReschdlRosterObj?.class_time || []),
@@ -36,30 +38,8 @@ const ReScheduleAppt = () => {
 
   const filteredBusySlots = reschedleApptData ? busySlots.filter(({ id }) => id !== reschedleApptData?.id) : busySlots;
 
-  const checkBlockTime = () => {
-    var s1 = moment(watch('start_time'), 'h:mm A').clone().add(1, 'minutes');
-    var e1 = moment(watch('end_time'), 'h:mm A').clone().subtract(1, 'minutes');
-    const startTime = moment(s1, 'HH:mm');
-    const endTime = moment(e1, 'HH:mm');
-
-    const isBlock = filteredBusySlots?.find((i) => {
-      const sTime = moment(i?.start_time, 'HH:mm');
-      const eTime = moment(i?.end_time, 'HH:mm');
-
-      const isStart = startTime.isBetween(sTime, eTime) || startTime.isSame(sTime, eTime);
-      const isEnd = endTime.isBetween(sTime, eTime) || endTime.isSame(sTime, eTime);
-      const isStart1 = sTime.isBetween(startTime, endTime) || sTime.isSame(startTime, endTime);
-      const isEnd1 = eTime.isBetween(startTime, endTime) || eTime.isSame(startTime, endTime);
-
-      return isStart || isEnd || isStart1 || isEnd1;
-    });
-    return isBlock;
-  };
-
-  const isValidTime = (time) =>
-    /am|pm/i.test(time) ? moment(time, 'hh:mm A', true).isValid() : moment(time, 'HH:mm:ss', true).isValid();
-
   const handleReSApptStaff = (newValue) => {
+    setLoading(true);
     setValue('staff_id', newValue);
     setValue('start_time', '');
     setValue('end_time', '');
@@ -78,6 +58,7 @@ const ReScheduleAppt = () => {
         if (data.success) {
           setValue('specialty_id', data?.data && data?.data.length > 0 && data?.data[0]);
         }
+        setLoading(false);
       });
   };
 
@@ -105,6 +86,7 @@ const ReScheduleAppt = () => {
 
   useEffect(() => {
     if (reschedleApptData?.id) {
+      setLoading(true);
       dispatch(GetReScheduleApptStaff())
         .unwrap()
         .then(({ data }) => {
@@ -146,14 +128,20 @@ const ReScheduleAppt = () => {
                     setValue('specialty_id', data?.data && data?.data?.length > 0 && data?.data[0]);
                   }
                 }
+                setLoading(false);
               });
+          } else {
+            setLoading(false);
           }
         });
     }
   }, [reschedleApptData]);
 
   const handleClose = () => {
+    dispatch(handleReschdlStaffRosterInfo(null));
+    dispatch(handleReschdlApptData(null));
     dispatch(handleIsReschModal(false));
+    dispatch(setApptModal(false));
   };
 
   return (
@@ -199,11 +187,12 @@ const ReScheduleAppt = () => {
           </Grid>
           <Grid item xs={12}>
             <ReScheduleApptTimeSlots
-              startTime={staffReschdlRosterObj?.roster?.start_time || '00:00:00'}
-              endTime={staffReschdlRosterObj?.roster?.end_time || '23:00:00'}
+              startTime={staffReschdlRosterObj?.roster?.start_time}
+              endTime={staffReschdlRosterObj?.roster?.end_time}
               watch={watch}
               setValue={setValue}
               busySlots={filteredBusySlots}
+              loading={loading}
             />
           </Grid>
         </Grid>

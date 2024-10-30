@@ -36,7 +36,7 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
               <TableCell>{item?.date || '-'}</TableCell>
               <TableCell>{item?.start_time?.slice(0, 5) || '-'}</TableCell>
               <TableCell>{item?.end_time?.slice(0, 5) || '-'}</TableCell>
-              <TableCell>{item?.status || '-'}</TableCell>
+              <TableCell>{item?.bulk_status_information?.name || '-'}</TableCell>
             </TableRow>
           ))}
         </MuiTable>

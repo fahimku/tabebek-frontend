@@ -144,6 +144,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
+  stampImgBox: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+  },
   table: { display: 'flex', width: 'auto', marginBottom: 10 },
   tableHeader: {
     backgroundColor: '#EBEAEA',
@@ -471,20 +475,20 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                   <View
                     style={
                       styles[
-                        // questItem?.details
-                        //   ? {
-                        //       padding: '8px 0',
-                        //       flexDirection: 'row',
-                        //       width: '100%',
-                        //     }
-                        //   : qestIndex === length - 1
-                        //     ? 'tableRow'
-                        //     : 'tableRowDashedBorder'
-                        {
-                          padding: '8px 0',
-                          flexDirection: 'row',
-                          width: '100%',
-                        }
+                      // questItem?.details
+                      //   ? {
+                      //       padding: '8px 0',
+                      //       flexDirection: 'row',
+                      //       width: '100%',
+                      //     }
+                      //   : qestIndex === length - 1
+                      //     ? 'tableRow'
+                      //     : 'tableRowDashedBorder'
+                      {
+                        padding: '8px 0',
+                        flexDirection: 'row',
+                        width: '100%',
+                      }
                       ]
                     }
                     key={questItem?.id}
@@ -650,20 +654,22 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                       <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
                     )}
                   </View>
-                  <View
-                    style={{
-                      padding: '0px 0',
-                      flexDirection: 'row',
-                    }}
-                  >
-                    <Text style={{ paddingLeft: 10, fontWeight: 'medium' }}>
-                      {questItem?.qType === 'Long Text'
-                        ? htmlToPdfComponents(showAns)
-                        : questItem?.qType === 'Drop Down'
+                  {questItem?.qType === 'Long Text' ? (
+                    htmlToPdfComponents(showAns)
+                  ) : (
+                    <View
+                      style={{
+                        padding: '0px 0',
+                        flexDirection: 'row',
+                      }}
+                    >
+                      <Text style={{ paddingLeft: 10, fontWeight: 'medium' }}>
+                        {questItem?.qType === 'Drop Down'
                           ? `${showAns.value || ''} ${showAns.subValue ? ' - ' + showAns.subValue : ''}`
                           : showAns || ''}
-                    </Text>
-                  </View>
+                      </Text>
+                    </View>
+                  )}
                   {questItem?.details && <ShowDetail detailTxt={questItem?.details} />}
                 </View>
               ))}
@@ -742,9 +748,8 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                 </Text>
                 <Text
                   style={styles.subTitle}
-                >{`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${
-                  invoice?.patient_information?.family_name || ''
-                } `}</Text>
+                >{`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${invoice?.patient_information?.family_name || ''
+                  } `}</Text>
               </View>
 
               <View style={styles.mtb3}>
@@ -787,9 +792,8 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                   <Text style={styles.titleEng1}>
                     Appointment Date / <Text style={styles.titleArabic1}>تاريخ الموعد</Text>
                   </Text>
-                  <Text style={styles.subTitle}>{`${
-                    invoice?.appointment_date ? getDateFormate(new Date(invoice?.appointment_date)) : ''
-                  }`}</Text>
+                  <Text style={styles.subTitle}>{`${invoice?.appointment_date ? getDateFormate(new Date(invoice?.appointment_date)) : ''
+                    }`}</Text>
                 </View>
 
                 <View style={styles.mtb3}>
@@ -923,6 +927,10 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
               </View>
             </>
           )}
+        </View>
+        <View style={[styles.stampImgBox, styles.mb40]}>
+          <Image source={invoice?.staff_basic_information?.signature} style={{ height: 50, marginRight: 2 }} />
+          <Image source={invoice?.staff_basic_information?.stamp} style={{ height: 50, marginLeft: 2 }} />
         </View>
         {/* page numbering */}
         <Text style={styles.createdBy} fixed>

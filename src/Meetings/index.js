@@ -37,6 +37,8 @@ const MeetingComponent = ({ client }) => {
   const [isVideoEnabled, setIsVideoEnabled] = useState(true);
   const [userNames, setUserNames] = useState({});
   const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(false);
+
 
   const checkPermissions = async () => {
     try {
@@ -106,6 +108,7 @@ const MeetingComponent = ({ client }) => {
       console.error('Invalid Agora configurations');
       return;
     }
+
   
     let mediaStream = null;
     let microphoneTrack = null;
@@ -131,13 +134,14 @@ const MeetingComponent = ({ client }) => {
   
         // Publish local tracks after successful join
         await client.publish([microphoneTrack, cameraTrack]);
+
         setStart(true);
         console.log('Meeting started!');
       } catch (joinError) {
         // Handle specific join errors
         console.error('Failed to join the channel:', joinError);
         setError("Failed to join the channel. Please check your token or network connection.");
-  
+
         // Stop and close Agora tracks if join fails
         if (microphoneTrack) {
           microphoneTrack.stop();
@@ -172,11 +176,13 @@ const MeetingComponent = ({ client }) => {
     } catch (error) {
       console.error('Error starting meeting:', error);
       setError(error?.toString());
+      setLoading(false);
     }
   };
   
   const endMeeting = async () => {
     try {
+      setLoading(true);
       // Unpublish and stop local tracks
       if (localTracks.audio) {
         await client.unpublish(localTracks.audio);
@@ -191,6 +197,7 @@ const MeetingComponent = ({ client }) => {
 
       // Leave the channel
       await client.leave();
+      setLoading(false);
       setStart(false);
       setIsAudioEnabled(true);
       setIsVideoEnabled(true);
@@ -200,6 +207,7 @@ const MeetingComponent = ({ client }) => {
     } catch (error) {
       console.error('Error ending meeting:', error);
       setError(error?.toString());
+      setLoading(false);
     }
   };
 
@@ -296,6 +304,7 @@ const MeetingComponent = ({ client }) => {
               text="Leave Meeting"
               type="button"
               onClick={endMeeting}
+              disabled={loading}
             />
           </>
         )}
@@ -306,6 +315,7 @@ const MeetingComponent = ({ client }) => {
             text="Join Meeting"
             type="button"
             onClick={startMeeting}
+            disabled={loading}
           />
         )}
 

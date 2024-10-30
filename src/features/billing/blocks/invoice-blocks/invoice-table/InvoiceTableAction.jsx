@@ -97,7 +97,7 @@ const InvoiceTableAction = ({ row, fetchList }) => {
   };
 
   const handleView = () => {
-    navigate(`/billing/invoice/view-invoice/${row?.id}`);
+    navigate(`/billing/invoices/view-invoice/${row?.id}`);
   };
 
   const handleMoveToReceipt = () => {

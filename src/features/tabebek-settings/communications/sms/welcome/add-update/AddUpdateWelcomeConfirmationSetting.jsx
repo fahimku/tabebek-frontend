@@ -7,6 +7,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import MuiSelect from 'src/components/form/MuiSelect';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiTextField from 'src/components/form/MuiTextField';
+import { QuillEditor } from 'src/components/form/editor';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { HeadTitle, TitleWrapper, backIconStyle, insuranceStyle } from 'src/services/shared/sharedStyle';
@@ -18,6 +19,7 @@ import i18n from 'src/i18n/i18n';
 import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
 import { handleWelcomeFormEdit, handleApptFormType } from '../../config/CommunicationsSmsSettingSlice';
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
+import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 import { toast } from 'react-toastify';
 
 const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
@@ -26,7 +28,7 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
   const { control, watch, setValue, handleSubmit } = useForm({
     defaultValues: {
       temp_name: '',
-      appointment_type: 'User',
+      appointment_status: '',
       reminder_time: '',
       skip_weekends: false,
       apt_subject: '',
@@ -43,19 +45,20 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
   });
   const { userData } = useSelector((state) => state.AuthSlice);
   const { singleWelcomeFormData } = useSelector((state) => state.CommunicationsSmsSettingSlice);
+  const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
 
   const [branchList, setBranchList] = useState([]);
   const [selectedBranches, setSelectedBranches] = useState([]);
-  const [quillEmailSubject, setQuillEmailSubject] = useState('');
   const [quillEmailContent, setQuillEmailContent] = useState('');
-  const [subjectString, setSubjectString] = useState('');
   const [contentString, setContentString] = useState('');
+  //   console.log(list);
 
   useEffect(() => {
+    dispatch(GetApptStatus('Appointment Listing in Patient'));
+
     if (singleWelcomeFormData?.id) {
       setValue('temp_name', singleWelcomeFormData?.name);
-      setValue('appointment_type', singleWelcomeFormData?.status);
-      setQuillEmailSubject(singleWelcomeFormData?.subject);
+      setValue('appointment_status', singleWelcomeFormData?.status);
       setQuillEmailContent(singleWelcomeFormData?.message);
     }
   }, []);
@@ -93,11 +96,13 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
   }, []);
 
   const handleContentChange = (newValue, type) => {
-    setContentString(` <span>{{ $${newValue} }}</span> `);
-  };
-
-  const handleEmailSubject = (html) => {
-    setQuillEmailSubject(html);
+    if (type === 'Patient') {
+      setContentString(` <span>{{ $Pa-${newValue} }}</span> `);
+    } else if (type === 'Practitioner') {
+      setContentString(` <span>{{ $Pr-${newValue} }}</span> `);
+    } else {
+      setContentString(` <span>{{ $${newValue} }}</span> `);
+    }
   };
 
   const handleEmailContent = (html) => {
@@ -105,14 +110,14 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
   };
 
   const handleConfirmationTemplate = (data) => {
+    if (!watch('appointment_status')) {
+      return toast.warn('status is required');
+    }
     if (!selectedBranches || selectedBranches.length === 0) {
       return toast.warn('Please select branch');
     }
-    if (!quillEmailSubject.replace(/<[^>]*>/g, '').trim()) {
-      return toast.warn('Please fill email subject');
-    }
     if (!quillEmailContent.replace(/<[^>]*>/g, '').trim()) {
-      return toast.warn('Please fill email content');
+      return toast.warn('Please fill SMS Content');
     }
 
     var arr2 = [];
@@ -123,8 +128,8 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
       id: singleWelcomeFormData?.id,
       obj: {
         name: watch('temp_name'),
-        status: watch('appointment_type'),
-        subject: quillEmailSubject,
+        status: watch('appointment_status'),
+        subject: '',
         message: quillEmailContent,
         type: 'SMS',
         template_type: 'Welcome',
@@ -154,10 +159,9 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
 
   const handleReset = () => {
     dispatch(handleApptFormType(''));
-    setQuillEmailSubject('');
     setQuillEmailContent('');
     setSelectedBranches([]);
-    setValue('appointment_type', '');
+    setValue('appointment_status', '');
     dispatch(handleWelcomeFormEdit(null));
   };
 
@@ -170,7 +174,7 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
             spacing={2}
             component={'form'}
             noValidate
-            onSubmit={handleSubmit((data) => handleConfirmationTemplate())}
+            onSubmit={handleSubmit((data) => handleConfirmationTemplate(data))}
           >
             <Grid item xs={12}>
               <TitleWrapper>
@@ -178,7 +182,7 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
                   <Typography component="span" sx={backIconStyle} onClick={() => handleReset()}>
                     {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
                   </Typography>
-                  {singleWelcomeFormData?.id ? 'Update Welcome Template' : 'New Welcome Template'}
+                  {singleWelcomeFormData?.id ? 'Update Welcome SMS Template' : 'New Welcome SMS Template'}
                 </HeadTitle>
               </TitleWrapper>
             </Grid>
@@ -207,11 +211,11 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
                 renderTags={(tagValue, getTagProps) =>
                   tagValue
                     ?.slice(0, 2)
-                    ?.map((option, index) => <Chip {...getTagProps({ index })} label={option?.name || ''} />)
+                    ?.map((option, index) => <Chip {...getTagProps({ index })} label={option.name} />)
                 }
                 renderOption={(props, option, { selected }) => (
                   <li {...props}>
-                    <FormControlLabel label={option?.name || ''} control={<Checkbox size="sm" checked={selected} />} />
+                    <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
                   </li>
                 )}
                 renderInput={(params) => <TextField focused {...params} label={t('Branch')} placeholder="Choose.." />}
@@ -219,19 +223,16 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
             </Grid>
             <Grid item xs={12} md={6}>
               <MuiSelect
-                name="appointment_type"
-                label={t('type')}
+                name="appointment_status"
+                label={t('Appointment Status')}
                 control={control}
-                changeHandler={() => {
-                  handleEmailContent('');
-                }}
                 rules={{
                   required: false,
                 }}
               >
-                {/* <MenuItem value="">All</MenuItem> */}
-                {['User', 'Patient'].map((item) => (
-                  <MenuItem value={item}>{item}</MenuItem>
+                <MenuItem value="">All</MenuItem>
+                {apptStatusList.map((item) => (
+                  <MenuItem value={item?.id}>{item?.name}</MenuItem>
                 ))}
               </MuiSelect>
             </Grid>
@@ -244,58 +245,39 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
                   color: (t) => t.palette.primary.main,
                 }}
               >
-                Email Subject
+                SMS Content
               </Typography>
             </Grid>
-
-            <Grid item xs={12}>
-              <TextSelectionQuillEditor
-                value={quillEmailSubject}
-                onChange={handleEmailSubject}
-                customString={subjectString}
-              />
+            <Grid item xs={12} md={3}>
+              <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'Appointment')}>
+                <MenuItem value="">Appointment</MenuItem>
+                {apptContentList.map((item) => (
+                  <MenuItem key={item} value={item}>
+                    {item}
+                  </MenuItem>
+                ))}
+              </MuiSelect>
             </Grid>
-
-            <Grid item xs={12}>
-              <Typography
-                variant="h6"
-                component="div"
-                sx={{
-                  color: (t) => t.palette.primary.main,
-                }}
-              >
-                Email Content
-              </Typography>
+            <Grid item xs={12} md={3}>
+              <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'Patient')}>
+                <MenuItem value="">Patient</MenuItem>
+                {patientContentList.map((item) => (
+                  <MenuItem key={item} value={item}>
+                    {item}
+                  </MenuItem>
+                ))}
+              </MuiSelect>
             </Grid>
-            {watch('appointment_type') === 'Patient' && (
-              <Grid item xs={12} md={3}>
-                <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'Patient')}>
-                  <MenuItem value="">Patient</MenuItem>
-                  {patientContentList.map((item) => (
-                    <MenuItem key={item} value={item}>
-                      {item}
-                    </MenuItem>
-                  ))}
-                </MuiSelect>
-              </Grid>
-            )}
-            {watch('appointment_type') === 'User' && (
-              <Grid item xs={12} md={3}>
-                <MuiSelect
-                  label=""
-                  value=""
-                  changeHandler={(newValue) => handleContentChange(newValue, 'Practitioner')}
-                >
-                  <MenuItem value="">User</MenuItem>
-                  {userContentList.map((item) => (
-                    <MenuItem key={item} value={item}>
-                      {item}
-                    </MenuItem>
-                  ))}
-                </MuiSelect>
-              </Grid>
-            )}
-
+            <Grid item xs={12} md={3}>
+              <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'Practitioner')}>
+                <MenuItem value="">Practitioner</MenuItem>
+                {practitionerContentList.map((item) => (
+                  <MenuItem key={item} value={item}>
+                    {item}
+                  </MenuItem>
+                ))}
+              </MuiSelect>
+            </Grid>
             <Grid item xs={12} md={3}>
               <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'Business')}>
                 <MenuItem value="">Business</MenuItem>
@@ -345,8 +327,189 @@ export const appointmentStatusList = [
   'Walk In',
 ];
 
-const patientContentList = ['First Name', 'Middle Name', 'Last Name', 'Email', 'Password'];
+const reminderPeriodList = ['Scheduled', 'Confirmed', 'Arrived', 'Visited', 'Cancelled', 'No Show', 'Walk In'];
+const apptSbjList = [
+  'Date',
+  'StartTime',
+  'StartTime24h',
+  'EndTime',
+  'EndTime24h',
+  'Type',
+  // 'DateShort',
+  // 'StartTimeWithZone',
+  // 'StartTime24hWithZone',
+  // 'EndTimeWithZone',
+  // 'EndTime24hWithZone',
+];
+const patientSbjList = [
+  'FullName',
+  'Title',
+  'FirstName',
+  'MiddleName',
+  'FamilyName',
+  'DateOfBirth',
 
-const userContentList = ['FullName Email', 'Password'];
+  // 'PreferredFullName',
+  // 'PreferredFirstName',
+  // 'LastName',
+  // 'Pronoun',
+  // 'they',
+  // 'them',
+  // 'their',
+  // 'theirs',
+  // 'themselves',
+  // 'Occupation',
+];
+const practitionerSbjList = ['FullName', 'Title', 'FirstName', 'LastName', 'Designation'];
+// const practitionerSbjList = ['FullName', 'FullNameWithTitle', 'Title', 'FirstName', 'LastName', 'Designation'];
+const businessSbjList = ['Name', 'Address1', 'Address2', 'City', 'State', 'PostCode', 'Country'];
+// const businessSbjList = ['Name', 'Address1', 'Address2', 'City', 'State', 'PostCode', 'Country'];
+const apptContentList = [
+  'Date',
+  'StartTime',
+  'StartTime24h',
+  'EndTime',
+  'EndTime24h',
+  'Type',
+  'CancellationLink',
+  'TelehealthLink',
+];
+// const apptContentList = [
+//   'Date',
+//   'DateShort',
+//   'StartTime',
+//   'StartTimeWithZone',
+//   'StartTime24h',
+//   'StartTime24hWithZone',
+//   'EndTime',
+//   'EndTimeWithZone',
+//   'EndTime24h',
+//   'EndTime24hWithZone',
+//   'Type',
+//   'CancellationLink',
+//   'TelehealthLink',
+// ];
+const patientContentList = [
+  'FullName',
+  'Title',
+  'FirstName',
+  'MiddleName',
+  'FamilyName',
+  'MobileNumber',
+  'Email',
+  'Address',
+  'Country',
+  'DateOfBirth',
+  'CurrentAge',
+  'Sex',
+  'EmergencyContact',
+  'ReferredBy',
+  'FirstAppointmentDate',
+  'FirstAppointmentTime',
+  'FirstAppointmentTime24h',
+  'MostRecentAppointmentDate',
+  'MostRecentAppointmentTime',
+  'MostRecentAppointmentTime24h',
+  'NextAppointmentDate',
+  'NextAppointmentTime',
+  'NextAppointmentTime24h',
+];
+// const patientContentList = [
+//   'FullName',
+//   'PreferredFullName',
+//   'Title',
+//   'FirstName',
+//   'PreferredFirstName',
+//   'LastName',
+//   'MobileNumber',
+//   'FaxNumber',
+//   'OtherNumber',
+//   'Email',
+//   'Address1',
+//   'Address2',
+//   'Address3',
+//   'City',
+//   'PostCode',
+//   'State',
+//   'Country',
+//   'DateOfBirth',
+//   'CurrentAge',
+//   'Sex',
+//   'GenderIdentity',
+//   'Pronoun',
+//   'they',
+//   'them',
+//   'their',
+//   'theirs',
+//   'themselves',
+//   'Occupation',
+//   'EmergencyContact',
+//   'ReferralType',
+//   'ReferredBy',
+//   'ReferralExtraInfo',
+//   'Notes',
+//   'FirstAppointmentDate',
+//   'FirstAppointmentTime',
+//   'FirstAppointmentTimeWithZone',
+//   'FirstAppointmentTime24h',
+//   'FirstAppointmentTime24hWithZone',
+//   'MostRecentAppointmentDate',
+//   'MostRecentAppointmentTime',
+//   'MostRecentAppointmentTimeWithZone',
+//   'MostRecentAppointmentTime24h',
+//   'MostRecentAppointmentTime24hWithZone',
+//   'NextAppointmentDate',
+//   'NextAppointmentTime',
+//   'NextAppointmentTimeWithZone',
+//   'NextAppointmentTime24h',
+//   'NextAppointmentTime24hWithZone',
+// ];
 
-const businessContentList = ['Name', 'Full Address'];
+const practitionerContentList = ['FullName', 'Title', 'FirstName', 'LastName', 'Designation', 'Email', 'MobileNumber'];
+
+// const practitionerContentList = [
+//   'FullName',
+//   'FullNameWithTitle',
+//   'Title',
+//   'FirstName',
+//   'LastName',
+//   'Designation',
+//   'Description',
+//   'Email',
+//   'MobileNumber',
+//   'HomeNumber',
+//   'WorkNumber',
+//   'FaxNumber',
+//   'OtherNumber',
+// ];
+const businessContentList = [
+  'Name',
+  'FullAddress',
+  'Address1',
+  'Address2',
+  'City',
+  'State',
+  'PostCode',
+  'Country',
+  'RegistrationName',
+  'RegistrationValue',
+  'WebsiteAddress',
+  'ContactInformation',
+  'AdditionalInformation',
+];
+
+// const businessContentList = [
+//   'Name',
+//   'FullAddress',
+//   'Address1',
+//   'Address2',
+//   'City',
+//   'State',
+//   'PostCode',
+//   'Country',
+//   'RegistrationName',
+//   'RegistrationValue',
+//   'WebsiteAddress',
+//   'ContactInformation',
+//   'AdditionalInformation',
+// ];

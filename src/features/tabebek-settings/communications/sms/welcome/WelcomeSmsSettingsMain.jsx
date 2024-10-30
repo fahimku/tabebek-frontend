@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import { useState } from 'react';
-import AddUpdateEmailConfirmationSetting from './add-update/AddUpdateWelcomeConfirmationSetting';
+import AddUpdateWelcomeConfirmationSetting from './add-update/AddUpdateWelcomeConfirmationSetting';
 import WelcomeConfirmationSettingTable from './welcome-table/WelcomeConfirmationSettingTable';
 import { useDispatch, useSelector } from 'react-redux';
 import { GetApptConfirmationTemplates } from '../config/CommunicationsSmsSettingApi';
@@ -23,8 +23,8 @@ const WelcomeSmsSettingsMain = () => {
   const { control, watch } = useForm({
     defaultValues: {
       search: '',
-      type: 'Email',
-      template_type: '',
+      type: 'SMS',
+      template_type: 'Welcome',
     },
   });
   const { ApptConfirmationTemplatesList, isConfirmType } = useSelector((state) => state.CommunicationsSmsSettingSlice);
@@ -71,11 +71,6 @@ const WelcomeSmsSettingsMain = () => {
     []
   );
 
-  const handleTempType = (newValue) => {
-    body.template_type = newValue;
-    fetchList();
-  };
-
   const handlePageChange = useCallback((page) => {
     body.start_point = page - 1;
     fetchList();
@@ -109,7 +104,8 @@ const WelcomeSmsSettingsMain = () => {
   return (
     <>
       {isConfirmType === 'Welcome' ? (
-        <AddUpdateEmailConfirmationSetting fetchList={fetchList} />
+        <AddUpdateWelcomeConfirmationSetting
+          fetchList={fetchList} />
       ) : (
         <>
           <TitleWrapper>

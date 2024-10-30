@@ -207,11 +207,22 @@ const ClinicalTreatmentForm = ({
     if (typeof indx !== 'undefined' && indx !== -1) {
       const newArr = selectedTemplate;
       newArr[indx] = prevNote?.content?.sections[indx];
-
-      console.log('come iff', newArr);
-
       setSelectedTemplate(newArr);
     } else {
+      prevNote?.body_chart && prevNote?.body_chart.length > 0 && prevNote?.body_chart.map(({ chart }) => {
+        dispatch(
+          handleBodyCharts({
+            check: 'add',
+            imgObj: {
+              id: '',
+              chart: chart,
+            },
+          })
+        );
+      })
+
+      console.log('prevNote?.content?.sections', prevNote?.content?.sections);
+      console.log('prevNote', prevNote);
       setSelectedTemplate(prevNote?.content?.sections);
     }
     setTimeout(() => {
@@ -245,7 +256,7 @@ const ClinicalTreatmentForm = ({
   );
 
   const saveAptTmpltNote = () => {
-    console.log('selectedTemplate main form api', selectedTemplate);
+    console.log('selectedTemplate main form api', selectedTemplate, bodyCharts);
     // return
     let err = false;
 
@@ -358,12 +369,12 @@ const ClinicalTreatmentForm = ({
   const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
 
   const handleEdit = (data) => {
-    // dispatch(getSingleAppointmentTemplateNote(aptId));
+
     setShow(true);
     dispatch(viewAppointmentTemplateNote(data?.id))
       .unwrap()
       .then(({ data }) => {
-        // console.log('viewAppointmentTemplateNote', data);
+
         if (data.success) {
           setSelectedTemplate(null);
           setLoading(true);
@@ -379,19 +390,6 @@ const ClinicalTreatmentForm = ({
           }, 1000);
         }
       });
-
-    // dispatch(
-    //   GetClassSpeciality({
-    //     user_id: userData?.id,
-    //     business_unit_id: bData && bData?.id,
-    //   })
-    //     .unwrap()
-    //     .then(({ data }) => {
-    //       if (data?.success) {
-    //         setSpList(data?.data);
-    //       }
-    //     })
-    // );
   };
 
   const handleBackToList = () => {
@@ -502,7 +500,9 @@ const ClinicalTreatmentForm = ({
                   </>
                 ) : null}
                 {loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))}
-                {singleNoteId || tempObj ? <>{mainObject.attach_body_charts && <BodyCharts />} </> : null}
+                {singleNoteId || tempObj ? <>{mainObject.attach_body_charts && <BodyCharts isMainSection={true} />} </> : null}
+
+
               </Grid>
               <Grid xs={12} display={'flex'} justifyContent={'flex-end'}>
                 <Button
@@ -563,7 +563,7 @@ const ClinicalTreatmentForm = ({
             })}
           </>
         )}
-      </Grid>
+      </Grid >
     </>
   );
 };

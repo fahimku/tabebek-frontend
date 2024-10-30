@@ -22,6 +22,7 @@ const WelcomeConfirmationSettingTable = ({
 }) => {
   const dispatch = useDispatch();
   const handleEdit = (row) => {
+    console.log('row', row)
     dispatch(handleApptFormType('Welcome'));
     dispatch(handleWelcomeFormEdit(row));
   };
@@ -48,7 +49,7 @@ const WelcomeConfirmationSettingTable = ({
       name: 'Status',
       sortable: false,
       omit: false,
-      selector: (row) => row?.status || '-',
+      selector: (row) => row?.appt_status_information?.name || '-',
     },
 
     {

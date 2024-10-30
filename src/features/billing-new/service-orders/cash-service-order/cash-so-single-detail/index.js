@@ -217,7 +217,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
         type: i?.staff_type?.value || '',
       });
       // if (i?.staff_type?.value === 'primary') {
-        primaryDoc = i?.staff_id?.id;
+      primaryDoc = i?.staff_id?.id;
       // }
     });
     var body = {
@@ -320,6 +320,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
           cash_invoice_id: singleServiceOrderObj?.cash_so_information?.id || '',
           speciality_id: staffSpIDs?.toString() || '',
           primary_staff_id: primaryDoc || '',
+          allow_auto_bulk: true,
         },
       };
       dispatch(UpdateCashServiceOrder(updateBody))
