@@ -636,7 +636,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
               <MuiSelect label="Status" value={status} changeHandler={(newValue) => handleStatus(newValue)}>
                 <MenuItem value="">Choose</MenuItem>
                 {apptStatusList?.map((option, index) => (
-                  <MenuItem key={`${option?.id}_${index}`} value={option?.id}>
+                  <MenuItem key={`${option?.id}_${index}`} disabled={option?.is_reschedule} value={option?.id}>
                     {option?.name}
                   </MenuItem>
                 ))}

@@ -72,10 +72,10 @@ const noteList = [
   //   to: '',
   //   to: 'patient-form-templates',
   // },
-  {
-    id: 3,
-    name: 'Consent Forms',
-    icon: <FormatListBulletedIcon />,
-    to: 'consent-forms',
-  },
+  // {
+  //   id: 3,
+  //   name: 'Consent Forms',
+  //   icon: <FormatListBulletedIcon />,
+  //   to: 'consent-forms',
+  // },
 ];

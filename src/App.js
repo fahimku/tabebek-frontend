@@ -52,9 +52,10 @@ const App = () => {
         vapidKey: vapidKey,
       });
       dispatch(handleFireBaseDeviceKey(token));
-    } else if (permission === 'denied') {
-      alert('You denied for the notification');
     }
+    // else if (permission === 'denied') {
+    //   alert('You denied for the notification');
+    // }
   }
 
   // useEffect(() => {

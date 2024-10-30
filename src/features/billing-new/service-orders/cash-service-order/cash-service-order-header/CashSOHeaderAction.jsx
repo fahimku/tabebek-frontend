@@ -72,11 +72,12 @@ const CashSOHeaderAction = ({ setValue }) => {
   const createInvLink = () => {
     dispatch(handleCIAdvance());
     dispatch(handleCashInvoiceStatus(false));
-    navigate(`/billing/invoice/${singleServiceOrderObj?.bill_type?.toLowerCase()}-invoice`, {
+    navigate(`/billing/invoices/add-invoice`, {
       state: {
         soId: singleServiceOrderObj?.id,
         aptType: singleServiceOrderObj?.type,
         inv_section: 'Invoice',
+        billType: 'Cash',
       },
     });
   };
@@ -95,7 +96,7 @@ const CashSOHeaderAction = ({ setValue }) => {
       .then(({ data }) => {
         if (data?.success) {
           console.log(data);
-          navigate(`/billing/invoice/${singleServiceOrderObj?.bill_type?.toLowerCase()}-invoice`, {
+          navigate(`/billing/invoices/update-invoice`, {
             state: {
               soId: singleServiceOrderObj?.id,
               aptType: singleServiceOrderObj?.type,

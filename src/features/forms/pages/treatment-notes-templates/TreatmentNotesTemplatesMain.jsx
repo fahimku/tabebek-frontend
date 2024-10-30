@@ -36,7 +36,7 @@ const TreatmentNotesTemplatesMain = () => {
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/forms" />
-          {t('treatment note templates')}
+          {t('Templates')}
         </HeadTitle>
         <MuiSubmitBtn text={t('add new ')} startIcon={<AddIcon />} onClick={() => handleNewTemplate()} />
       </TitleWrapper>

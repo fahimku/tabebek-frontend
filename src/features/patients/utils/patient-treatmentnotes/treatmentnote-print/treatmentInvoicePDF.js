@@ -654,20 +654,22 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                       <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
                     )}
                   </View>
-                  <View
-                    style={{
-                      padding: '0px 0',
-                      flexDirection: 'row',
-                    }}
-                  >
-                    <Text style={{ paddingLeft: 10, fontWeight: 'medium' }}>
-                      {questItem?.qType === 'Long Text'
-                        ? htmlToPdfComponents(showAns)
-                        : questItem?.qType === 'Drop Down'
+                  {questItem?.qType === 'Long Text' ? (
+                    htmlToPdfComponents(showAns)
+                  ) : (
+                    <View
+                      style={{
+                        padding: '0px 0',
+                        flexDirection: 'row',
+                      }}
+                    >
+                      <Text style={{ paddingLeft: 10, fontWeight: 'medium' }}>
+                        {questItem?.qType === 'Drop Down'
                           ? `${showAns.value || ''} ${showAns.subValue ? ' - ' + showAns.subValue : ''}`
                           : showAns || ''}
-                    </Text>
-                  </View>
+                      </Text>
+                    </View>
+                  )}
                   {questItem?.details && <ShowDetail detailTxt={questItem?.details} />}
                 </View>
               ))}

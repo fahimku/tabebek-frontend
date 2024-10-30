@@ -4,16 +4,32 @@ import { Button, Grid, Box, Typography, useMediaQuery, IconButton } from '@mui/m
 import { toast } from 'react-toastify';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { useDispatch } from 'react-redux';
-import { AddRescheduleAppt } from './config/RescheduleApptApi';
 import { useSelector } from 'react-redux';
+import { handleIsReschModal, handleReschdlApptData, handleReschdlStaffRosterInfo } from './config/RescheduleApptSlice';
+import { setApptModal } from '../add-update-appt/config/AddUpdateApptSlice';
+import { AddRescheduleAppt } from './config/RescheduleApptApi';
+import { LoadingButton } from '@mui/lab';
 
-const ReScheduleApptTimeSlots = ({ startTime, endTime, watch, setValue, busySlots }) => {
+const ReScheduleApptTimeSlots = ({ startTime, endTime, watch, setValue, busySlots, loading }) => {
   const dispatch = useDispatch();
-  const { isReschModal, reschedleApptData, staffReschdlRosterObj, reschdlApptStaffList, staffReschdlSpList } =
-    useSelector((state) => state.RescheduleApptSlice);
+  const { reschedleApptData } = useSelector((state) => state.RescheduleApptSlice);
 
   const [slots, setSlots] = useState([]);
+  const [isSumbiting, setSumbiting] = useState(false);
   const isMobile = useMediaQuery('(max-width:600px)');
+
+  useEffect(() => {
+    const isValidTime = (time) => moment(time, 'HH:mm:ss', true).isValid();
+    const formatTime = (time) => moment(time, 'hh:mm A').format('HH:mm:ss');
+
+    if (isValidTime(watch('end_time')) && isValidTime(watch('start_time'))) {
+      setValue('start_time', watch('start_time'));
+      setValue('end_time', watch('end_time'));
+    } else if (/am|pm/i.test(watch('start_time')) || /am|pm/i.test(watch('end_time'))) {
+      setValue('start_time', formatTime(watch('start_time')));
+      setValue('end_time', formatTime(watch('end_time')));
+    }
+  }, []);
 
   // Function to generate time slots with 15-minute intervals
   const generateSlots = (start, end) => {
@@ -31,7 +47,7 @@ const ReScheduleApptTimeSlots = ({ startTime, endTime, watch, setValue, busySlot
 
   // Generate the slots when the component mounts
   React.useEffect(() => {
-    generateSlots(startTime, endTime);
+    if (startTime || endTime) generateSlots(startTime, endTime);
   }, [startTime, endTime]);
 
   // Function to check if a time slot is busy
@@ -95,23 +111,14 @@ const ReScheduleApptTimeSlots = ({ startTime, endTime, watch, setValue, busySlot
     return false;
   };
 
-  useEffect(() => {
-    const isValidTime = (time) => moment(time, 'HH:mm:ss', true).isValid();
-    const formatTime = (time) => moment(time, 'hh:mm A').format('HH:mm:ss');
-
-    if (isValidTime(watch('end_time')) && isValidTime(watch('start_time'))) {
-      setValue('start_time', watch('start_time'));
-      setValue('end_time', watch('end_time'));
-    } else if (/am|pm/i.test(watch('start_time')) || /am|pm/i.test(watch('end_time'))) {
-      setValue('start_time', formatTime(watch('start_time')));
-      setValue('end_time', formatTime(watch('end_time')));
-    }
-  }, []);
-
   const handleSave = () => {
+    setSumbiting(true);
     if (!watch('start_time') || !watch('end_time')) return toast.warn('Select time.');
     else if (hasDisabledSlotsBetween()) return toast.warn('Selected time range contains busy slots. Please reselect.');
     else {
+      var startTime = moment(watch('start_time'), 'HH:mm:ss a');
+      var endTime = moment(watch('end_time'), 'HH:mm:ss a');
+      var duration = endTime.diff(startTime, 'minutes');
       const subSp =
         watch('specialty_id')?.sub_specialities?.length > 0 ? watch('specialty_id')?.sub_specialities[0] : null;
       const body = {
@@ -126,9 +133,9 @@ const ReScheduleApptTimeSlots = ({ startTime, endTime, watch, setValue, busySlot
         patient_type: reschedleApptData?.patient_type,
         visit_type: reschedleApptData?.visit_type,
         appointment_status: reschedleApptData?.appointment_status,
-        appointment_date: watch('date'),
+        appointment_date: moment(watch('date')).format('DD-MM-YYYY'),
         start_time: watch('start_time'),
-        duration: 15,
+        duration: duration,
         end_time: watch('end_time'),
         service_type: reschedleApptData?.service_type,
         appointment_type: reschedleApptData?.appointment_type,
@@ -145,10 +152,17 @@ const ReScheduleApptTimeSlots = ({ startTime, endTime, watch, setValue, busySlot
         recuring_appointment: reschedleApptData?.recuring_appointment || '',
         business_unit_id: reschedleApptData?.business_unit_id,
       };
-      console.log({ body });
-      //   return;
+      // console.log({ body });
+      // return;
 
-      dispatch(AddRescheduleAppt(body));
+      dispatch(AddRescheduleAppt(body)).then(() => {
+        setSlots([]);
+        dispatch(handleReschdlStaffRosterInfo(null));
+        dispatch(handleReschdlApptData(null));
+        dispatch(handleIsReschModal(false));
+        dispatch(setApptModal(false));
+        setSumbiting(false);
+      });
     }
   };
 
@@ -169,48 +183,59 @@ const ReScheduleApptTimeSlots = ({ startTime, endTime, watch, setValue, busySlot
         )}
       </Box>
       <Grid container spacing={2}>
-        {slots.map((slot, index) => (
-          <>
-            {!isSlotDisabled(slot) && (
-              <Grid item xs={1} key={index}>
-                <Button
-                  size="small"
-                  variant={
-                    slot === watch('start_time') || slot === watch('end_time')
-                      ? 'contained'
-                      : isSlotInRange(slot)
+        {loading ? (
+          <Grid item xs={12}>
+            {'Generating Slots...'}
+          </Grid>
+        ) : (
+          slots?.map((slot, index) => (
+            <>
+              {!isSlotDisabled(slot) && (
+                <Grid item xs={1}>
+                  <Button
+                    key={index}
+                    size="small"
+                    variant={
+                      slot === watch('start_time') || slot === watch('end_time')
                         ? 'contained'
-                        : 'outlined'
-                  }
-                  color={
-                    slot === watch('start_time')
-                      ? 'primary'
-                      : slot === watch('end_time')
-                        ? 'secondary'
                         : isSlotInRange(slot)
-                          ? 'info'
-                          : 'success'
-                  }
-                  // disabled={isSlotDisabled(slot)} // Disable button if the slot is busy
-                  onClick={() => {
-                    if (watch('start_time')) {
-                      handleEndSelect(slot); // If start is already selected, handle end selection
-                    } else {
-                      handleStartSelect(slot); // Otherwise, handle start selection
+                          ? 'contained'
+                          : 'outlined'
                     }
-                  }}
-                >
-                  {moment(slot, 'HH:mm:ss').format('hh:mm A')}
-                </Button>
-              </Grid>
-            )}
-          </>
-        ))}
+                    color={
+                      slot === watch('start_time')
+                        ? 'primary'
+                        : slot === watch('end_time')
+                          ? 'secondary'
+                          : isSlotInRange(slot)
+                            ? 'info'
+                            : 'success'
+                    }
+                    // disabled={isSlotDisabled(slot)} // Disable button if the slot is busy
+                    onClick={() => {
+                      if (watch('start_time')) {
+                        handleEndSelect(slot); // If start is already selected, handle end selection
+                      } else {
+                        handleStartSelect(slot); // Otherwise, handle start selection
+                      }
+                    }}
+                  >
+                    {moment(slot, 'HH:mm:ss').format('hh:mm A')}
+                  </Button>
+                </Grid>
+              )}
+            </>
+          ))
+        )}
         <Grid item xs={12} textAlign="right">
-          {/* Save or Close Button */}
-          <Button variant="contained" onClick={handleSave}>
-            {watch('start_time') && watch('end_time') ? 'Save' : 'Close'}
-          </Button>
+          <LoadingButton
+            variant="contained"
+            loading={isSumbiting}
+            disabled={!watch('start_time') || !watch('end_time')}
+            onClick={handleSave}
+          >
+            Save
+          </LoadingButton>
         </Grid>
       </Grid>
     </>

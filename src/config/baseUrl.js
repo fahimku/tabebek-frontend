@@ -1,4 +1,3 @@
-
 // const development = 'http://localhost/backend-before-start-service-order';
 // const eradah = 'https://app.tabebek.com';
 const localWorking = 'http://localhost/tabebek-workingdirectory';
@@ -12,7 +11,6 @@ const bhcfmspanel = 'https://bhcfmspanel.tabebek.com';
 const bellapanel = 'https://bellapanel.tabebek.com';
 const earthypanel = 'https://earthypanel.tabebek.com';
 const sowtpanel = 'https://sowtpanel.tabebek.com';
-
 
 const workingdirectory = localWorking;
 
@@ -41,8 +39,8 @@ const getSideImage = () => {
 };
 // export const baseUrl =
 //   process.env.NODE_ENV === "development" ? development : production;
-// export const baseUrl = `${getSideImage()?.development}/public/apiV1/`;
-// export const patientPortalBaseUrl = `${getSideImage()?.development}/public/webptPortal/`;
+export const baseUrl = `${getSideImage()?.development}/public/apiV1/`;
+export const patientPortalBaseUrl = `${getSideImage()?.development}/public/webptPortal/`;
 
-export const baseUrl = 'https://portal.tabebek.com/public/apiV1/';
-export const patientPortalBaseUrl = 'https://portal.tabebek.com/public/webptPortal/';
+// export const baseUrl = 'https://portal.tabebek.com/public/apiV1/';
+// export const patientPortalBaseUrl = 'https://portal.tabebek.com/public/webptPortal/';

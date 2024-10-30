@@ -839,6 +839,7 @@ const InPatientTreatment = () => {
             )}
             {active === 'soap-notes' && <SoapForms setIsDraft={setIsDraft} />}
             {active === 'notes' && <NoteForms setIsDraft={setIsDraft} />}
+            {active === 'medicines' && <>Medicines</>}
             {active === 'documents' && <DocumentForm setIsDraft={setIsDraft} />}
             {active === 'referral' && <Referral setIsDraft={setIsDraft} />}
             {active === 'comments' && <Comments setIsDraft={setIsDraft} />}

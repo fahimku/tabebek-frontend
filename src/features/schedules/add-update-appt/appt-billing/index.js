@@ -16,7 +16,7 @@ import ApptSOTable from './appt-assigned-items/ApptSOTable';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { handleBillPackageService } from '../config/AddUpdateApptSlice';
 
-const ApptBilling = ({ watch }) => {
+const ApptBilling = ({ watch, viewOnly }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const {
@@ -34,7 +34,6 @@ const ApptBilling = ({ watch }) => {
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { appointment_services } = roleHasPermissionList;
   const logedInBUObj = logedinBusinessunitList.length > 0 && logedinBusinessunitList[0];
-  const viewOnly = singleApptData?.appointment_status === 'Cancelled';
 
   const pType = apptModalDetails?.patient_type;
 
@@ -95,6 +94,7 @@ const ApptBilling = ({ watch }) => {
         tax: i?.tax_information?.precentage || i?.tax || '',
         discount_type: i?.discount_type || '%',
         approval: 'No',
+        approval_status: false,
         allow_bulk: true,
         ins_credit_vat_exempt: i?.ins_credit_vat_exempt || 0,
         staff_id: apptModalDetails?.staff_id?.id || '',
@@ -125,10 +125,11 @@ const ApptBilling = ({ watch }) => {
             vat: sI?.vat_amount,
             tax: sI?.tax_information?.precentage || sI?.tax,
             approval: 'No',
+            approval_status: false,
             allow_bulk: true,
             appt_qty: sI?.appt_qty || 0,
             discount_type: sI?.discount_type || '%',
-            ins_credit_vat_exempt: sI?.ins_credit_vat_exempt,
+            ins_credit_vat_exempt: sI?.ins_credit_vat_exempt || 0,
             staff_id: apptModalDetails?.staff_id?.id || '',
             bill_type: sI?.bill_type,
           };

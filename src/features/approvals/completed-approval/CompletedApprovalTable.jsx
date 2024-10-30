@@ -12,8 +12,7 @@ import { useNavigate } from 'react-router-dom';
 import { Box } from '@mui/material';
 import { useDispatch } from 'react-redux';
 import { ViewCompletedApr } from '../config/ApprovalApi';
-import CompletedModal from '../utils/completed-modal';
-
+import CompletedAprUpdateModal from '../utils/completed-modal/CompletedAprUpdateModal';
 const CompletedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -25,15 +24,19 @@ const CompletedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCh
     var pName = `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`;
     return pName;
   };
-  // const handleSOEdit = (row) => {
-  //   navigate(`/billing/update-service-order/${row?.soid}`, {
-  //     state: {
-  //       isView: false,
-  //       status: 'Draft',
-  //       billType: 'Insurance',
-  //     },
-  //   });
-  // };
+  const handleSOEdit = (row) => {
+    navigate(`/billing/update-service-order/${row?.service_order_id}`, {
+      state: {
+        isView: false,
+        status: 'Draft',
+        billType: 'Insurance',
+      },
+    });
+  };
+
+  const handlePEdit = (row) => {
+    navigate(`/patient/update/${row?.patient_information?.id}`);
+  };
 
   const handleEdit = (row) => {
     dispatch(ViewCompletedApr(row?.id));
@@ -58,20 +61,27 @@ const CompletedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCh
       name: 'Order Number',
       sortable: false,
       omit: false,
-      // cell: (row) => {
-      //   return (
-      //     <Box className="styledLink" onClick={() => handleSOEdit(row)}>
-      //       {row?.order_number ? `SO - ${row?.order_number}` : `DRFT - ${row?.draft_number}`}
-      //     </Box>
-      //   );
-      // },
+      cell: (row) => {
+        return (
+          <Box className="styledLink" onClick={() => handleSOEdit(row)}>
+            {row?.order_number ? `SO - ${row?.order_number}` : `DRFT - ${row?.draft_number}`}
+          </Box>
+        );
+      },
       selector: (row) => (row?.order_number ? `SO - ${row?.order_number}` : `DRFT - ${row?.draft_number}`),
     },
     {
       name: 'Patient',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={pName(row)} />,
+      cell: (row) => {
+        var textValue = (
+          <Box className="styledLink" onClick={() => handlePEdit(row)}>
+            {pName(row)}
+          </Box>
+        );
+        return <CustomTableCell value={textValue} />;
+      },
       selector: (row) => pName(row),
     },
     {
@@ -121,7 +131,7 @@ const CompletedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCh
         pointerOnHover
         customStyles={customStyles}
       />
-      {show && <CompletedModal open={show} close={() => setShow(false)} singleCompletedId={selected?.id} />}
+      {show && <CompletedAprUpdateModal open={show} close={() => setShow(false)} singleCompletedId={selected?.id} />}
     </>
   );
 };

@@ -36,7 +36,7 @@ const TreatmentNotesTemplatesMain = () => {
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/forms" />
-          {t('treatment note templates')}
+          {t('Templates')}
         </HeadTitle>
         <MuiSubmitBtn
           text="new"
@@ -49,7 +49,7 @@ const TreatmentNotesTemplatesMain = () => {
         />
       </TitleWrapper>
       <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-        <Tabs value={value} onChange={handleChange} aria-label="treatment note templates">
+        <Tabs value={value} onChange={handleChange} aria-label="Templates">
           <Tab label="Active Templates" {...a11yProps(0)} />
           <Tab label="Archived Templates" {...a11yProps(1)} />
         </Tabs>

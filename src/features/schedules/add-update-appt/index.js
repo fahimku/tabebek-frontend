@@ -37,7 +37,7 @@ const AddUpdateAppt = () => {
   const dispatch = useDispatch();
   const newApptFetch = useRef(false);
   const { singlePatientView } = useSelector((state) => state.PatientSlice);
-  const { apptModalDetails, singleApptData, apptModal, calSlotObj, aptViewFrom, isApptNotify } = useSelector(
+  const { apptModalDetails, singleApptData, apptModal, calSlotObj, aptViewFrom, apptStatusList } = useSelector(
     (state) => state.AddUpdateApptSlice
   );
   const { apptFilterObj, calendarStaffList, SpListForPopUp, viewType, apptBlockTimeList, staffRosterObj } = useSelector(
@@ -310,7 +310,7 @@ const AddUpdateAppt = () => {
         sList: SpListForPopUp,
       })
     );
-    if (calSlotObj?.id || isApptNotify) {
+    if (calSlotObj?.id) {
       updateApptApi();
     } else {
       addAppApi();
@@ -381,7 +381,8 @@ const AddUpdateAppt = () => {
     }
   };
 
-  let isapptEdit = !appointment_information?.edit;
+  const statusObj = apptStatusList?.find((i) => i?.id === singleApptData?.appointment_status);
+  let isapptEdit = !appointment_information?.edit || statusObj?.no_edit;
   let isInsPatient = singleApptData?.id && watch('patient_type') === 'Insurance' && patient_insurance_information?.view;
   let isCreditPatient = singleApptData?.id && watch('patient_type') === 'Credit' && patient_creditor_information?.view;
   let isActivityLog = singleApptData?.id && appointment_activity_log?.view;
@@ -399,19 +400,19 @@ const AddUpdateAppt = () => {
           getValues={getValues}
           setError={setError}
           clearErrors={clearErrors}
-          isapptEdit={isapptEdit}
+          viewOnly={isapptEdit}
         />
       ),
       isShow: true,
     },
     {
       label: t('billing'),
-      TabPanel: <ApptBilling watch={watch} />,
+      TabPanel: <ApptBilling watch={watch} viewOnly={isapptEdit} />,
       isShow: is_billing(),
     },
     {
       label: t('My Packages'),
-      TabPanel: <ApptMyPackages watch={watch} />,
+      TabPanel: <ApptMyPackages watch={watch} viewOnly={isapptEdit} />,
       isShow: is_billing(),
     },
     {
@@ -434,11 +435,11 @@ const AddUpdateAppt = () => {
     //   TabPanel: <>Receipts</>,
     //   isShow: watch('patient_id')?.id,
     // },
-    // {
-    //   label: 'Consent Forms',
-    //   TabPanel: <>Consent Forms</>,
-    //   isShow: false,
-    // },
+    {
+      label: 'Forms',
+      TabPanel: <>Forms</>,
+      isShow: true,
+    },
     {
       label: t('activity_logs'),
       TabPanel: <ApptLogs />,

@@ -31,15 +31,19 @@ const PendingApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChan
     setShow(true);
   };
 
-  // const handleSOEdit = (row) => {
-  //   navigate(`/billing/update-service-order/${row?.soid}`, {
-  //     state: {
-  //       isView: false,
-  //       status: 'Draft',
-  //       billType: 'Insurance',
-  //     },
-  //   });
-  // };
+  const handleSOEdit = (row) => {
+    navigate(`/billing/update-service-order/${row?.id}`, {
+      state: {
+        isView: false,
+        status: 'Draft',
+        billType: 'Insurance',
+      },
+    });
+  };
+
+  const handlePEdit = (row) => {
+    navigate(`/patient/update/${row?.patient_information?.id}`);
+  };
 
   const tableColums = [
     {
@@ -59,20 +63,27 @@ const PendingApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChan
       name: 'Order Number',
       sortable: false,
       omit: false,
-      // cell: (row) => {
-      //   return (
-      //     <Box className="styledLink" onClick={() => handleSOEdit(row)}>
-      //       {row?.order_number ? `SO - ${row?.order_number}` : `DRFT - ${row?.draft_number}`}
-      //     </Box>
-      //   );
-      // },
+      cell: (row) => {
+        return (
+          <Box className="styledLink" onClick={() => handleSOEdit(row)}>
+            {row?.order_number ? `SO - ${row?.order_number}` : `DRFT - ${row?.draft_number}`}
+          </Box>
+        );
+      },
       selector: (row) => (row?.order_number ? `SO - ${row?.order_number}` : `DRFT - ${row?.draft_number}`),
     },
     {
       name: 'Patient',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={pName(row)} />,
+      cell: (row) => {
+        var textValue = (
+          <Box className="styledLink" onClick={() => handlePEdit(row)}>
+            {pName(row)}
+          </Box>
+        );
+        return <CustomTableCell value={textValue} />;
+      },
       selector: (row) => pName(row),
     },
     {

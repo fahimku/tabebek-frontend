@@ -78,6 +78,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
         discount_type: i?.discount_type || '%',
         type: i?.type,
         approval: 'No',
+        approval_status: false,
         allow_bulk: true,
         ins_credit_vat_exempt: '',
         staff_id: staffIDs || '',
@@ -141,6 +142,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
             quantity: sI?.quantity,
             type: sI?.type,
             approval: 'No',
+            approval_status: false,
             allow_bulk: true,
             // allow_bulk: bStatus,
             service_type: sI?.service_type,
@@ -204,6 +206,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
     var staffArr = [];
     var { billArr, getUniqueOrderArr } = handleSelectedItems();
     var staffSpIDs = [];
+    var primaryDoc = '';
 
     practitionerList?.map((i) => {
       staffSpIDs.push(i?.specialty_id?.id);
@@ -213,6 +216,9 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
         sub_specialty_id: i?.sub_specialty_id?.id,
         type: i?.staff_type?.value || '',
       });
+      // if (i?.staff_type?.value === 'primary') {
+      primaryDoc = i?.staff_id?.id;
+      // }
     });
     var body = {
       appointment_id: '',
@@ -313,6 +319,8 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
           activity_log: cashSOLogsArr,
           cash_invoice_id: singleServiceOrderObj?.cash_so_information?.id || '',
           speciality_id: staffSpIDs?.toString() || '',
+          primary_staff_id: primaryDoc || '',
+          allow_auto_bulk: true,
         },
       };
       dispatch(UpdateCashServiceOrder(updateBody))

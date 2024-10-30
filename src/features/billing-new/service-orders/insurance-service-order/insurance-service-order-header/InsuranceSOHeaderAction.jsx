@@ -11,10 +11,11 @@ import {
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import ServiceOrderDraftPrint from 'src/features/billing-new/billing-prints/service-order-prints/ServiceOrderDraftPrint';
 import ServiceOrderApprovedPrint from 'src/features/billing-new/billing-prints/service-order-prints/ServiceOrderApprovedPrint';
-import { handleSOAmendObj, handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
+import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import InsuranceServiceOrderStatus from './InsuranceServiceOrderStatus';
+import InsuranceSOCancelModal from './InsuranceSOCancelModal';
 
-const InsuranceSOHeaderAction = () => {
+const InsuranceSOHeaderAction = ({ setValue }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { state } = useLocation();
@@ -50,22 +51,24 @@ const InsuranceSOHeaderAction = () => {
   const createInvLink = () => {
     dispatch(handleCIAdvance());
     dispatch(handleCashInvoiceStatus(false));
-    navigate(`/invoice/cash-invoice`, {
+    navigate(`/billing/invoices/add-invoice`, {
       state: {
         soId: insSOObj?.id,
         aptType: insSOObj?.type,
+        inv_section: 'Invoice',
+        billType: 'Insurance',
       },
     });
   };
 
   const handleSOAmend = () => {
     dispatch(handleServiceOrderStatus(true));
-    dispatch(
-      handleSOAmendObj({
-        check: 'amendObj',
-      })
-    );
-    navigate(`/add-service-order`);
+
+    navigate(`/billing/add-service-order`, {
+      state: {
+        isAmendSO: true,
+      },
+    });
     setAnchorEl(null);
   };
 
@@ -128,7 +131,14 @@ const InsuranceSOHeaderAction = () => {
         <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
           {isPaymentCreate && <MenuItem onClick={() => handleSOPayment()}>Create Payment</MenuItem>}
           {isInvCreate && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>}
-
+          {isCancelSO && (
+            <InsuranceSOCancelModal
+              selectedId={insSOObj?.id}
+              billType={insSOObj?.bill_type}
+              setAnchorEl={setAnchorEl}
+              changeTab={setValue}
+            />
+          )}
           {isAmendSO && <MenuItem onClick={() => handleSOAmend()}>Amend</MenuItem>}
         </DropDown>
       )}

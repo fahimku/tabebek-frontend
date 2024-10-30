@@ -4,7 +4,6 @@ import { Routes, Route, useLocation, Navigate, useNavigate } from 'react-router-
 // others
 import PageNotFound from '../components/ui/PageNotFound';
 import Profile from '../features/comapny-profile/components/Profile';
-// import LandingPage from "../point-of-care/landing-page/LandingPage";
 
 // outlets
 import AuthOutlet from '../outlet/AuthOutlet';
@@ -126,10 +125,6 @@ import UpdateCreditInvoice from 'src/features/billing/utils/UpdateCreditInvoice'
 import UpdateInsuranceInvoice from 'src/features/billing/utils/UpdateInsuranceInvoice';
 import { useRef } from 'react';
 import { GetLogedinBusinessUnits } from 'src/features/header/config/HeaderApi';
-import AddCashInvoice from 'src/features/billing-new/invoices/cash-invoice/add-cash-invoice';
-// import CreateCashInvoice from 'src/features/billing-new/invoices/create-invoice/cash-create/CreateCashInvoice';
-// import CreateInsuranceInvoice from 'src/features/billing-new/invoices/create-invoice/insurance-create/CreateInsuranceInvoice';
-// import CreateCreditInvoice from 'src/features/billing-new/invoices/create-invoice/credit-create/CreateCreditInvoice';
 import TawuniyaReport from 'src/features/reports/components/insuranceCompanyReports/tawuniya-report/TawuniyaReport';
 import BupaReport from 'src/features/reports/components/insuranceCompanyReports/bupa-report/BupaReport';
 import MedgulfReport from 'src/features/reports/components/insuranceCompanyReports/medgulf-report/MedgulfReport';
@@ -153,7 +148,6 @@ import AppointmentReport from 'src/features/reports/components/appointment-repor
 import AgingReport from 'src/features/reports/components/billing-reports/aging-report/AgingReport';
 import MonthlySalesReport from 'src/features/reports/components/billing-reports/monthly-sale-report/MonthlySalesReport';
 import IncentiveReport from 'src/features/reports/components/users-reports/incentive-report/IncentiveReport';
-import InvoiceView from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceView';
 import Accounts from 'src/pages/Accounts';
 import AccountOutlet from 'src/outlet/AccountOutlet';
 import AddReceipt from 'src/features/billing/utils/add-update-receipt/AddReceipt';
@@ -376,8 +370,14 @@ import ReScheduleAppt from 'src/features/schedules/re-schedule-appt';
 import GeneralSettingsMain from 'src/features/tabebek-settings/gernal-settings';
 import EmailSettingsMain from 'src/features/tabebek-settings/communications/emails';
 import SMSSettingsMain from 'src/features/tabebek-settings/communications/sms';
-import CompanyProfileMain from 'src/features/comapny-profile/components';
+// import Meetings from 'src/Meetings';
 
+import PatientBalanceRpt from 'src/features/reports/components/patient-reports/patient-balance/PatientBalanceRpt';
+import PatientBalanceTwoRpt from 'src/features/reports/components/patient-reports/patient-balance-2/PatientBalanceTwoRpt';
+
+import CompanyProfileMain from 'src/features/comapny-profile/components';
+import PortalNotificationSettings from 'src/features/tabebek-settings/notification-settings';
+import LandingPage from 'src/pages/LandingPage';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -417,9 +417,9 @@ const MainRoutes = () => {
     <>
       <Routes>
         {/* home */}
+        {/* <Route path="/" element={<LandingPage />} /> */}
         {/* <Route path="/" element={<LandingPageOutlet />}>
-        <Route path="/" element={<LandingPage />} />
-      </Route> */}
+        </Route> */}
 
         <Route path="/" element={<Authentication />} />
 
@@ -780,14 +780,10 @@ const MainRoutes = () => {
 
             <Route path="invoices" element={<Invoices />} />
             {/* invoice new routes */}
-            <Route path="add-invoice" element={<AddUpdateInvoice />} />
-            <Route path="update-invoice/:id" element={<AddUpdateInvoice />} />
-            <Route path="view-invoice/:id" element={<AddUpdateInvoice />} />
+            <Route path="invoices/add-invoice" element={<AddUpdateInvoice />} />
+            <Route path="invoices/update-invoice/:id" element={<AddUpdateInvoice />} />
+            <Route path="invoices/view-invoice/:id" element={<AddUpdateInvoice />} />
 
-            <Route path="invoice/view-invoice/:id" element={<AddCashInvoice />} />
-            {/* <Route path="invoice/create-cash-invoice" element={<CreateCashInvoice />} /> */}
-            <Route path="invoice/cash-invoice" element={<AddCashInvoice />} />
-            <Route path="invoice/cash-invoice/:id" element={<AddCashInvoice />} />
             {/* <Route path="invoice/create-credit-invoice" element={<CreateCreditInvoice />} /> */}
             <Route path="invoice/update-credit-invoice/:id" element={<UpdateCreditInvoice />} />
             {/* <Route path="invoice/create-insurance-invoice" element={<CreateInsuranceInvoice />} /> */}
@@ -873,6 +869,8 @@ const MainRoutes = () => {
 
             <Route path="patient-demographics" element={<PatientDemographics />} />
             <Route path="patient-status-report" element={<PatientStatusReport />} />
+            <Route path="patient-balance" element={<PatientBalanceRpt />} />
+            <Route path="patient-balance-2" element={<PatientBalanceTwoRpt />} />
 
             <Route path="Patient-registration-summary" element={<PatientRegistrationSummary />} />
             <Route path="approval-sale-summary" element={<ApprovalSaleReport />} />
@@ -1081,6 +1079,7 @@ const MainRoutes = () => {
           <Route path="tabebek-settings" element={<TabebekSettings />} />
           <Route path="tabebek-settings" element={<TabebekSettingsOutlet />}>
             <Route path="tabebek-application-settings" element={<TabebekApplicationNotificationMain />} />
+            <Route path="/tabebek-settings/notifications/portal" element={<PortalNotificationSettings />} />
             <Route path="email-settings" element={<EmailSettingsMain />} />
             <Route path="sms-settings" element={<SMSSettingsMain />} />
             <Route path="general-settings" element={<GeneralSettingsMain />} />
@@ -1111,6 +1110,13 @@ const MainRoutes = () => {
 
           {/* laboratory module routes ends over here */}
         </Route>
+
+        {/* Audio Video Meeting */}
+        {/* <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.appointment} />}> */}
+        {/* <Route path="meeting" element={<Meetings />} /> */}
+
+        {/* Audio Video Meeting module routes ends over here */}
+        {/* </Route> */}
 
         {/* others */}
         {/* <Route path="*" element={<Navigate to="/dashboard" />} /> */}

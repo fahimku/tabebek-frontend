@@ -263,7 +263,7 @@ export default function BulkPrint({ bulkData }) {
                         : 'Service Order No-' + bulkData?.service_order_information?.draft_number
                       : bulkData?.invoice_information && bulkData?.invoice_information?.invoice_number
                         ? 'Invoice No-' + bulkData?.invoice_information?.invoice_number
-                        : 'Performa No-' + bulkData?.invoice_information?.performa_number
+                        : 'Performa No-' + bulkData?.invoice_information?.performa_number || ''
                   }` || '-'}
                 </Text>
               </Text>
@@ -412,7 +412,7 @@ export default function BulkPrint({ bulkData }) {
                   <Text>{`${item?.end_time?.slice(0, 5)}`}</Text>
                 </View>
                 <View style={[styles.tableCell_4, styles.tableBorder]}>
-                  <Text>{item?.status}</Text>
+                  <Text>{item?.bulk_status_information?.name}</Text>
                 </View>
               </View>
             ))}

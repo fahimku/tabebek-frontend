@@ -120,7 +120,7 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
     dispatch(handleCashInvoiceStatus(false));
     var move = '';
     if (invoices_section?.view && row?.invoice_status !== 'Draft') {
-      navigate(`/billing/invoice/view-invoice/${row?.id}`, {
+      navigate(`/billing/invoices/view-invoice/${row?.id}`, {
         state: {
           isView: true,
         },
@@ -138,7 +138,7 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       //     : row?.invoice_type === 'Cash Credit'
       //     ? `/invoice/update-credit-invoice/${row?.id}`
       //     : ``;
-      navigate(`/billing/invoice/cash-invoice/${row?.id}`);
+      navigate(`/billing/invoices/update-invoice/${row?.id}`);
     }
     // if (!row?.appointment_id) {
     //   navigate(`/performa/update-simple-invoice/${row?.id}`, {
@@ -148,7 +148,7 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
     //   });
     // } else {
     //   if (invoices_section?.view && row?.invoice_status !== 'Draft') {
-    //     navigate(`/invoice/view-invoice/${row?.id}`, {
+    //     navigate(`/invoices/view-invoice/${row?.id}`, {
     //       state: {
     //         isView: true,
     //       },

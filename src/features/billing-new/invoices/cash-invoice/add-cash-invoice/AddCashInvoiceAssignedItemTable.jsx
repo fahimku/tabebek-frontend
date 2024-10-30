@@ -32,6 +32,32 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue, watch }) => {
   const [openDelete, setOpenDelete] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
 
+  const calcFunc = () => {
+    var coInsMax = 0;
+    var coInsPshare = 0;
+    if (watch('customer_id')?.bill_type === 'Cash') {
+      coInsMax = 0;
+      coInsPshare = 0;
+    }
+    if (watch('customer_id')?.bill_type === 'Credit') {
+      coInsMax = watch('customer_id')?.patient_credit_information?.maximum_payable;
+      coInsPshare = watch('customer_id')?.patient_credit_information?.patient_share;
+    }
+    if (watch('customer_id')?.bill_type === 'Insurance') {
+      coInsMax = Number(SOInvData?.coinsurance_max || 0) - Number(SOInvData?.visit_payable || 0);
+      coInsPshare = Number(SOInvData?.coinsurance_patient_share || 0);
+    }
+    dispatch(
+      handleInvPkgServices({
+        check: 'calc',
+        c_id: SOInvData?.patient_information?.country_id,
+        billType: watch('bill_type'),
+        co_ins_max: coInsMax,
+        co_ins_patient_share: coInsPshare,
+      })
+    );
+  };
+
   const handleQty = (newValue, row, index) => {
     if (newValue < 1) return;
     dispatch(handleCashInvoiceStatus(true));
@@ -44,15 +70,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue, watch }) => {
         index,
       })
     );
-    dispatch(
-      handleInvPkgServices({
-        check: 'calc',
-        c_id: SOInvData?.patient_information?.country_id,
-        billType: watch('bill_type'),
-        co_ins_max: watch('customer_id')?.patient_credit_information?.maximum_payable,
-        co_ins_patient_share: watch('customer_id')?.patient_credit_information?.patient_share,
-      })
-    );
+    calcFunc();
   };
 
   const handleDiscount = (newValue, row, index) => {
@@ -73,15 +91,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue, watch }) => {
           index,
         })
       );
-      dispatch(
-        handleInvPkgServices({
-          check: 'calc',
-          c_id: SOInvData?.patient_information?.country_id,
-          billType: watch('bill_type'),
-          co_ins_max: watch('customer_id')?.patient_credit_information?.maximum_payable,
-          co_ins_patient_share: watch('customer_id')?.patient_credit_information?.patient_share,
-        })
-      );
+      calcFunc();
     }
   };
 
@@ -103,15 +113,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue, watch }) => {
           index,
         })
       );
-      dispatch(
-        handleInvPkgServices({
-          check: 'calc',
-          c_id: SOInvData?.patient_information?.country_id,
-          billType: watch('bill_type'),
-          co_ins_max: watch('customer_id')?.patient_credit_information?.maximum_payable,
-          co_ins_patient_share: watch('customer_id')?.patient_credit_information?.patient_share,
-        })
-      );
+      calcFunc();
     }
   };
 
@@ -137,15 +139,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue, watch }) => {
       })
     );
 
-    dispatch(
-      handleInvPkgServices({
-        check: 'calc',
-        c_id: SOInvData?.patient_information?.country_id,
-        billType: watch('bill_type'),
-        co_ins_max: watch('customer_id')?.patient_credit_information?.maximum_payable,
-        co_ins_patient_share: watch('customer_id')?.patient_credit_information?.patient_share,
-      })
-    );
+    calcFunc();
   };
 
   useEffect(() => {
@@ -156,15 +150,8 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue, watch }) => {
           index: actionId?.index,
         })
       );
-      dispatch(
-        handleInvPkgServices({
-          check: 'calc',
-          c_id: SOInvData?.patient_information?.country_id,
-          billType: watch('bill_type'),
-          co_ins_max: watch('customer_id')?.patient_credit_information?.maximum_payable,
-          co_ins_patient_share: watch('customer_id')?.patient_credit_information?.patient_share,
-        })
-      );
+
+      calcFunc();
       dispatch(handleCashInvoiceStatus(true));
       setIsConfirm(false);
       setOpenDelete(false);

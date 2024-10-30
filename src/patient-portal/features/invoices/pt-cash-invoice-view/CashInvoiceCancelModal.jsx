@@ -37,7 +37,7 @@ const CashInvoiceCancelModal = ({ selectedId, billType, setMenu, changeTab }) =>
           //     check: 'reset',
           //   })
           // );
-          navigate(`/billing/invoice/view-invoice/${id}`, {
+          navigate(`/billing/invoices/view-invoice/${id}`, {
             state: {
               id,
               isView: true,

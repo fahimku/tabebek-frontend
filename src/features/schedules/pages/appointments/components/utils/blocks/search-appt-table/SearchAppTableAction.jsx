@@ -115,7 +115,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
 
   const handleCreateInv = () => {
     if (isShowCreateInv) {
-      navigate(`/billing/invoice/cash-invoice`, {
+      navigate(`/billing/invoices/add-invoice`, {
         state: {
           appointment_id: selectedItem?.id,
           patient_id: selectedItem?.patient_id,

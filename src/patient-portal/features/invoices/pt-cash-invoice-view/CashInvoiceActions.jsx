@@ -79,7 +79,7 @@ const CashInvoiceActions = ({ setValue }) => {
   };
 
   const handleInvAmend = () => {
-    navigate(`/billing/invoice/cash-invoice`, {
+    navigate(`/billing/invoices/add-invoice`, {
       state: {
         isAmend: true,
         id,

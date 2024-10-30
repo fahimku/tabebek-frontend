@@ -196,6 +196,7 @@ const CashSOMultiDetails = ({ control, watch, handleSODraft, handleSOView }) => 
       var staffArr = [];
       var finalItemsArr = [];
       var finalUniqueArr = [];
+      var primaryDoc = '';
       cashMultiStaffList?.forEach((secItem, index) => {
         var { billArr, getUniqueOrderArr } = handleSelectedItems(secItem);
         finalItemsArr = [...finalItemsArr, ...billArr];
@@ -206,6 +207,9 @@ const CashSOMultiDetails = ({ control, watch, handleSODraft, handleSOView }) => 
           sub_specialty_id: secItem?.sub_specialty_id?.id,
           type: secItem?.staff_type?.value || '',
         });
+        if (secItem?.staff_type?.value === 'primary') {
+          primaryDoc = secItem?.staff_id?.id;
+        }
       });
 
       var body = {
@@ -300,6 +304,7 @@ const CashSOMultiDetails = ({ control, watch, handleSODraft, handleSOView }) => 
             ins_credit_customer_id: '',
             cash_invoice_id: singleServiceOrderObj?.cash_so_information?.id || '',
             customer_id: singleServiceOrderObj?.cash_customer?.id || watch('cash_customer')?.id,
+            primary_staff_id: primaryDoc,
           },
         };
         dispatch(UpdateCashServiceOrder(updateBody))
