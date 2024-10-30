@@ -23,7 +23,7 @@ const AppointmentEmailSettingsMain = () => {
     defaultValues: {
       search: '',
       type: 'Email',
-      template_type: '',
+      template_type: 'Appointment',
     },
   });
   const { ApptConfirmationTemplatesList, isConfirmType } = useSelector(

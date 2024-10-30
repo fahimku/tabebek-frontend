@@ -11,10 +11,15 @@ const CommunicationsEmailSettingSlice = createSlice({
     patientIsConfirmType: '',
     patientSingleFormData: null,
     singleWelcomeFormData: null,
+    singleWhatsAppFormData: null,
+
   },
   reducers: {
     handleApptFormType: (state, { payload }) => {
       state.isConfirmType = payload;
+    },
+    handleWhatsAppFormEdit: (state, { payload }) => {
+      state.singleWhatsAppFormData = payload;
     },
     handleApptConfirmFormEdit: (state, { payload }) => {
       state.singleFormData = payload;
@@ -80,6 +85,7 @@ export const {
   handleApptFormType,
   handleWelcomeFormEdit,
   handleApptConfirmFormEdit,
+  handleWhatsAppFormEdit,
   handleApptConfirmationSettingList,
 } = CommunicationsEmailSettingSlice.actions;
 

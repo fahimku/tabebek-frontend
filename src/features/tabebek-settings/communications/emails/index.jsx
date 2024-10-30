@@ -8,6 +8,7 @@ import SubModuleResMenu from 'src/components/ui/SubModuleLayout/SubModuleResMenu
 import { t } from 'i18next';
 import AppointmentEmailSettingsMain from './appointment/AppointmentEmailSettingsMain';
 import WelcomeEmailSettingsMain from './welcome/WelcomeEmailSettingsMain';
+import WhatsAppEmailSettingsMain from './whatsapp/WhatsAppEmailSettingsMain';
 
 const EmailSettingsMain = () => {
   const MQ900 = useMediaQuery('(max-width:900px)');
@@ -21,17 +22,28 @@ const EmailSettingsMain = () => {
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
+      isDisabled: false
     },
     {
       label: 'Patients',
       content: <AppointmentEmailSettingsMain />,
+      isDisabled: true,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
     },
     {
       label: 'Welcome',
+      isDisabled: false,
       content: <WelcomeEmailSettingsMain />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+    {
+      label: 'WhatsApp',
+      isDisabled: false,
+      content: <WhatsAppEmailSettingsMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },

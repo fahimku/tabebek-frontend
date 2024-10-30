@@ -12,7 +12,7 @@ const Transition = React.forwardRef(function Transition(props, ref) {
   return <Slide direction="up" ref={ref} {...props} />;
 });
 
-const BodyChart = ({ open, setOpen, setBase64Img }) => {
+const BodyChart = ({ open, setOpen, setBase64Img, isMainSection }) => {
   const dispatch = useDispatch();
   const canvasRef = useRef(null);
   const [imageUrl, setImageUrl] = useState('');
@@ -177,18 +177,21 @@ const BodyChart = ({ open, setOpen, setBase64Img }) => {
   const sendBase64ToServer = (base64Data) => {
     // Here you can implement the logic to send the base64 data to your server
     // console.log('Sending base64 data to server:', base64Data);
+
     if (setBase64Img) {
       setBase64Img(base64Data);
     }
-    dispatch(
-      handleBodyCharts({
-        check: 'add',
-        imgObj: {
-          id: '',
-          chart: base64Data,
-        },
-      })
-    );
+    if (isMainSection) {
+      dispatch(
+        handleBodyCharts({
+          check: 'add',
+          imgObj: {
+            id: '',
+            chart: base64Data,
+          },
+        })
+      );
+    }
     // You can use fetch or any other method to send the data to the server
     setOpen(false);
   };
