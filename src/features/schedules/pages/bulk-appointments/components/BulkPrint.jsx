@@ -263,7 +263,7 @@ export default function BulkPrint({ bulkData }) {
                         : 'Service Order No-' + bulkData?.service_order_information?.draft_number
                       : bulkData?.invoice_information && bulkData?.invoice_information?.invoice_number
                         ? 'Invoice No-' + bulkData?.invoice_information?.invoice_number
-                        : 'Performa No-' + bulkData?.invoice_information?.performa_number
+                        : 'Performa No-' + bulkData?.invoice_information?.performa_number || ''
                   }` || '-'}
                 </Text>
               </Text>

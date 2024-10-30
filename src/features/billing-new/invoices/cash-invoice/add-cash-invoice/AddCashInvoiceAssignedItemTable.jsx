@@ -44,8 +44,8 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue, watch }) => {
       coInsPshare = watch('customer_id')?.patient_credit_information?.patient_share;
     }
     if (watch('customer_id')?.bill_type === 'Insurance') {
-      coInsMax = SOInvData?.visit_information?.patient_max_payable - SOInvData?.visit_payable;
-      coInsPshare = SOInvData?.visit_information?.patient_share;
+      coInsMax = Number(SOInvData?.coinsurance_max || 0) - Number(SOInvData?.visit_payable || 0);
+      coInsPshare = Number(SOInvData?.coinsurance_patient_share || 0);
     }
     dispatch(
       handleInvPkgServices({

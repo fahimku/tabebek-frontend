@@ -14,7 +14,6 @@ export function fSplitString(str, t) {
     .join(' ');
 }
 
-// Utility function to parse style strings to React PDF styles
 const parseHtmlStyles = (styleString) => {
   const style = {};
   const styleEntries = styleString.split(';').filter(Boolean);
@@ -28,63 +27,111 @@ const parseHtmlStyles = (styleString) => {
   return style;
 };
 
-// Function to convert HTML content to an array of React PDF components
+// Function to detect if text is RTL
+const isRTLText = (text) => /[\u0600-\u06FF]/.test(text);
+
+// Main function to convert HTML content to React PDF components with tag and styling support
 export const htmlToPdfComponents = (html) => {
   const elements = [];
-  const tagRegex = /<\/?([a-z][a-z0-9]*)\b[^>]*>/gi;
-  let lastIndex = 0;
-  let inText = true;
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, 'text/html');
 
-  html?.replace(tagRegex, (match, tag, offset) => {
-    if (offset > lastIndex) {
-      const text = html.substring(lastIndex, offset);
-      if (text.trim()) {
-        elements.push(
-          <Text key={`text-${elements.length}`} style={{ fontSize: 10 }}>
-            {text}
-          </Text>
-        );
-      }
+  const processElement = (element, index) => {
+    const tag = element.tagName.toLowerCase();
+    const textContent = element.textContent || '';
+    const isRTL = element.classList.contains('ql-direction-rtl');
+    const alignment = isRTL ? 'right' : 'left';
+
+    // Apply styles based on tag and inline styles
+    let baseStyle = {
+      fontSize: 10,
+      fontWeight: element.classList.contains('ql-bold') ? 'bold' : 'normal',
+      fontStyle: element.classList.contains('ql-italic') ? 'italic' : 'normal',
+      textDecoration: [
+        element.classList.contains('ql-underline') ? 'underline' : null,
+        element.classList.contains('ql-strike') ? 'line-through' : null,
+      ]
+        .filter(Boolean)
+        .join(' '),
+      color: element.style.color || 'black',
+      backgroundColor: element.style.backgroundColor || 'transparent',
+      textAlign: alignment,
+      direction: isRTL ? 'rtl' : 'ltr',
+      marginBottom: 4,
+    };
+
+    // Set specific styles based on HTML tag
+    switch (tag) {
+      case 'h1':
+        baseStyle.fontSize = 24;
+        baseStyle.fontWeight = 'bold';
+        break;
+      case 'h2':
+        console.log({ baseStyle, isRTL, alignment });
+        baseStyle.fontSize = 20;
+        baseStyle.fontWeight = 'bold';
+        break;
+      case 'h3':
+        baseStyle.fontSize = 18;
+        baseStyle.fontWeight = 'bold';
+        break;
+      case 'h4':
+        baseStyle.fontSize = 16;
+        baseStyle.fontWeight = 'bold';
+        break;
+      case 'h5':
+        baseStyle.fontSize = 14;
+        baseStyle.fontWeight = 'bold';
+        break;
+      case 'h6':
+        baseStyle.fontSize = 12;
+        baseStyle.fontWeight = 'bold';
+        break;
+      case 'p':
+        baseStyle.fontSize = parseInt(element.style.fontSize) || 10;
+        break;
+      case 'span':
+        // Parse any additional inline styles for spans
+        baseStyle = { ...baseStyle, ...parseHtmlStyles(element.getAttribute('style') || '') };
+        break;
+      case 'br':
+        // Add an empty Text component with marginBottom to act as a line break
+        elements.push(<Text key={`br-${index}`} style={{ marginBottom: 4 }} />);
+        return; // No further processing needed for <br>
+      default:
+        break;
     }
 
-    if (match.startsWith('</')) {
-      inText = true;
-    } else {
-      inText = false;
-      const styleMatch = match.match(/style="([^"]*)"/);
-      const style = styleMatch ? parseHtmlStyles(styleMatch[1]) : {};
-      switch (tag) {
-        case 'h1':
-          elements.push(<View key={`h1-${elements.length}`} style={{ ...style, fontSize: 24, fontWeight: 'bold' }} />);
-          break;
-        case 'p':
-          elements.push(<View key={`p-${elements.length}`} style={{ ...style, fontSize: 8 }} />);
-          break;
-        case 'span':
-          elements.push(<Text key={`span-${elements.length}`} style={style} />);
-          break;
-        default:
-          break;
-      }
-    }
-
-    lastIndex = offset + match.length;
-    return match;
-  });
-
-  if (lastIndex < html.length) {
-    const text = html.substring(lastIndex);
-    if (text.trim()) {
+    // Only render if text content is not empty
+    if (textContent.trim()) {
       elements.push(
-        <Text
-          key={`text-${elements.length}`}
-          // style={{ fontSize: 10 }}
-        >
-          {text}
+        <Text key={`${tag}-${index}`} style={baseStyle}>
+          {textContent}
         </Text>
       );
     }
-  }
+  };
+
+  // Process each element
+  doc.body.childNodes.forEach((node, index) => {
+    if (node.nodeType === Node.ELEMENT_NODE) {
+      console.log({ node, index });
+      processElement(node, index);
+    } else if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
+      // Handle any stray text nodes directly
+      elements.push(
+        <Text
+          key={`text-${index}`}
+          style={{
+            fontSize: 10,
+            marginBottom: 4,
+          }}
+        >
+          {node.textContent}
+        </Text>
+      );
+    }
+  });
 
   return elements;
 };
