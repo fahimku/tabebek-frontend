@@ -14,7 +14,7 @@ const QuickSettings = () => {
   const { id } = useParams();
   const dispatch = useDispatch();
 
-  const { handleSubmit, control, setValue } = useForm({
+  const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
       see_income: false,
       allow_status_change: false,
@@ -61,8 +61,11 @@ const QuickSettings = () => {
     setValue('inactive_user', data?.inactive_user === 'Active' ? false : true);
     setValue('allow_all_speciality_packages', data?.allow_all_speciality_packages || false);
     setValue('allow_same_speciality_packages', data?.allow_same_speciality_packages || false);
+    setValue('allow_tele_health_appointment', data?.allow_tele_health_appointment || false);
   };
 
+  console.log(watch(),"watch");
+  
   useEffect(() => {
     if (singleUserData?.id || id) {
       dispatch(GetQuickSettings(singleUserData?.id || id))
@@ -99,6 +102,7 @@ const QuickSettings = () => {
       allow_same_speciality_packages: data?.allow_same_speciality_packages,
       comment: '',
       activity_log: quick_setting_activity_log,
+      allow_tele_health_appointment : data?.allow_tele_health_appointment
     };
     dispatch(AddUpdateQuickSettings(body))
       .unwrap()
@@ -262,7 +266,7 @@ const QuickSettings = () => {
             />
             <MuiCheckBox
               label={t('Allow Tele-Health Appointments?')}
-              name="is_tele_health"
+              name="allow_tele_health_appointment"
               control={control}
               changehandler={(e) => {
                 dispatch(
@@ -271,7 +275,7 @@ const QuickSettings = () => {
                     id: `Allow Tele-Health Appointments`,
                     newLog: e.target.checked ? `active` : 'inactive',
                     updatedBy: userData?.name,
-                    prevValue: quickSettingOld?.is_tele_health ? `active` : 'inactive',
+                    prevValue: quickSettingOld?.allow_tele_health_appointment ? `active` : 'inactive',
                   })
                 );
               }}
