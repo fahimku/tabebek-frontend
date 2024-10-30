@@ -160,6 +160,12 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       // print: <></>,
     },
     {
+      title: 'Medicines',
+      to: 'medicines',
+      role: clinical_treatment_forms_module?.view, // change the permission
+      // print: <></>,
+    },
+    {
       title: 'Documents',
       to: 'documents',
       role: clinical_treatment_forms_module?.view, // change the permission

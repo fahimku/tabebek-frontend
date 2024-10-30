@@ -20,6 +20,9 @@ const RescheduleApptSlice = createSlice({
     handleReschdlStaffRosterInfo: (state, { payload }) => {
       state.staffReschdlRosterObj = payload;
     },
+    handleReschdlApptData: (state, { payload }) => {
+      state.reschedleApptData = payload;
+    },
   },
   extraReducers: {
     ['rescheduleappt/ViewApptInReSchdle/fulfilled']: (state, { payload: { data, status } }) => {
@@ -46,6 +49,6 @@ const RescheduleApptSlice = createSlice({
   },
 });
 
-export const { handleIsReschModal, handleReschdlStaffRosterInfo } = RescheduleApptSlice.actions;
+export const { handleIsReschModal, handleReschdlStaffRosterInfo, handleReschdlApptData } = RescheduleApptSlice.actions;
 
 export default RescheduleApptSlice.reducer;

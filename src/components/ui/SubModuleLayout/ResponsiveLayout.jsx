@@ -55,14 +55,14 @@ const ResponsiveLayout = ({ tabs, tabIndex, setTabIndex, isHideLeftBar }) => {
                   },
                 }}
               >
-                {tabs.map((tab, index) => (
+                {tabs?.map((tab, index) => (
                   <Tab
                     onClick={(e) => {
                       tab.handleTabChange(e, index);
                     }}
                     sx={{ fontSize: '1rem', textTransform: 'capitalize !important' }}
                     key={index}
-                    label={tab.label}
+                    label={tab?.label}
                   />
                 ))}
               </Tabs>
