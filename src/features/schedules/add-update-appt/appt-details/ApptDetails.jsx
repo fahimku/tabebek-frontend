@@ -296,7 +296,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     return isBlock;
   };
 
-  const handleAppointment = (data) => {
+  const handleAppointment = (data) => {    
     const isBlock = checkBlockTime();
     const isRecurringUnAvailable = recurringList?.find((i) => !i?.isAvailable);
     // console.log(isBlock, 'isBlock');
@@ -373,7 +373,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           charge_consultation: data?.charge_consultation,
           patient_confirmed: data?.patient_confirmed || false,
           recuring_appointment: recurringObj,
-          telehealth_status: data?.telehealth_status || 'In Person',
+          telehealth_status: data?.staff_id?.allow_tele_health_appointment === 1 ? data?.telehealth_status : 'In Person',
         },
       };
       if (singleApptData?.id) {
@@ -428,7 +428,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
             comment: data?.comment || '',
             appointment_unique_id: '',
             patient_confirmed: data?.patient_confirmed || false,
-            telehealth_status: data?.telehealth_status,
+            telehealth_status: data?.staff_id?.allow_tele_health_appointment === 1 ? data?.telehealth_status : 'In Person',
           };
           dispatch(CreateTempAppt(tempObj))
             .unwrap()

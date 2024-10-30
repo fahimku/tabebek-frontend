@@ -41,6 +41,7 @@ const QuickSettings = () => {
   });
   const { singleUserData, quickSettingOld, quick_setting_activity_log } = useSelector((state) => state.UsersSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);  
 
   const updateQuickSett = (data) => {
     setValue('see_income', data?.see_income || false);
@@ -63,8 +64,6 @@ const QuickSettings = () => {
     setValue('allow_same_speciality_packages', data?.allow_same_speciality_packages || false);
     setValue('allow_tele_health_appointment', data?.allow_tele_health_appointment || false);
   };
-
-  console.log(watch(),"watch");
   
   useEffect(() => {
     if (singleUserData?.id || id) {
@@ -268,6 +267,7 @@ const QuickSettings = () => {
               label={t('Allow Tele-Health Appointments?')}
               name="allow_tele_health_appointment"
               control={control}
+              disabled={logedinBusinessunitList[0]?.setting?.allow_telehealth_appointment ? false : true}
               changehandler={(e) => {
                 dispatch(
                   handleQuickSettingActivityLogs({
