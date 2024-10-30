@@ -108,7 +108,7 @@ const MeetingComponent = ({ client }) => {
       console.error('Invalid Agora configurations');
       return;
     }
-    setLoading(true);
+
   
     let mediaStream = null;
     let microphoneTrack = null;
@@ -134,14 +134,14 @@ const MeetingComponent = ({ client }) => {
   
         // Publish local tracks after successful join
         await client.publish([microphoneTrack, cameraTrack]);
-        setLoading(false);
+
         setStart(true);
         console.log('Meeting started!');
       } catch (joinError) {
         // Handle specific join errors
         console.error('Failed to join the channel:', joinError);
         setError("Failed to join the channel. Please check your token or network connection.");
-        setLoading(false);
+
         // Stop and close Agora tracks if join fails
         if (microphoneTrack) {
           microphoneTrack.stop();
