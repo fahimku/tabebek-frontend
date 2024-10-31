@@ -115,6 +115,7 @@ const AddUpdateAppt = () => {
           setValue('date', newObj?.appointment_date);
           setValue('till_date', newObj?.recuring_appointment?.end_date);
           setValue('visit_type', newObj?.visit_type);
+          setValue('telehealth_status', newObj?.telehealth_status);
           setValue('start_time', fTimeString(newObj?.start_time));
           setValue('duration', newObj?.duration);
           setValue('end_time', fTimeString(newObj?.end_time));
@@ -217,6 +218,7 @@ const AddUpdateAppt = () => {
     setValue('start_time', apptModalDetails?.start_time);
     setValue('duration', apptModalDetails?.duration);
     setValue('end_time', apptModalDetails?.end_time);
+    setValue('telehealth_status', apptModalDetails?.telehealth_status);
 
     dispatch(GetApptType())
       ?.unwrap()

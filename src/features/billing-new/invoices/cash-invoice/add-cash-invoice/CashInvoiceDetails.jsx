@@ -41,6 +41,7 @@ import { LoadingButton } from '@mui/lab';
 import { t } from 'i18next';
 import InvCreditFooter from './InvCreditFooter';
 import InsuranceInvFooter from './InsuranceInvFooter';
+import InvInfoModal from 'src/features/billing-new/components/InvInfoModal';
 
 const CashInvoiceDetails = () => {
   const dispatch = useDispatch();
@@ -76,6 +77,16 @@ const CashInvoiceDetails = () => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { draft_invoice, approve_invoice } = roleHasPermissionList;
   const logedInBUObj = logedinBusinessunitList[0];
+
+  const [infoData, setInfoData] = useState({
+    ins: '',
+    policy: '',
+    class: '',
+  });
+  const [isConfirm, setIsConfirm] = useState({
+    status: false,
+    type: 2,
+  });
 
   const handleInvFromAppt = (apptId, pId) => {
     dispatch(
@@ -688,7 +699,6 @@ const CashInvoiceDetails = () => {
     return { invType, pairTo };
   };
 
-
   const handleCreateCashInvoice = (type) => {
     var advanceAmt = getFixedAmount(watch('advance_amount')) || 0;
     var netAmt = Number(invFooterObj?.net_amount)?.toFixed(2) || 0;
@@ -696,7 +706,42 @@ const CashInvoiceDetails = () => {
     var diffAmt = netAmt - receiptAmt;
     var totalReceived = receiptAmt + advanceAmt;
     var pendingAmt = netAmt - totalReceived;
+
+    // var expirtyDate=
     // console.log(diffAmt, advanceAmt);
+    if (watch('customer_id')?.bill_type === 'Insurance') {
+      if (isConfirm?.type === 2) {
+        if (SOInvData?.insurance_company_id != SOInvData?.insurance_customer_information?.insurance_id) {
+          setInfoData({
+            ...infoData,
+            ins: 'Insurance Company Changed.',
+            policy: 'Policy Changed',
+            class: 'Class Changed',
+          });
+        } else if (SOInvData?.policy_id != SOInvData?.insurance_customer_information?.policy_id) {
+          setInfoData({
+            ...infoData,
+            policy: 'Policy Changed',
+            class: 'Class Changed',
+          });
+        } else if (SOInvData?.class_id != SOInvData?.insurance_customer_information?.class_id) {
+          setInfoData({
+            ...infoData,
+            class: 'Class Changed',
+          });
+        }
+        setIsConfirm({
+          status: true,
+          type: 1,
+        });
+      } else {
+        setIsConfirm({
+          status: true,
+          type: 2,
+        });
+      }
+    }
+    // return;
 
     var modeArr = [];
     var isFilled = [];
@@ -719,6 +764,7 @@ const CashInvoiceDetails = () => {
     if (diffAmt < advanceAmt) toast.warn('Please adjust your advance amount');
     else if (isFilled?.length > 0 && receiptAmt > 0) toast.warn('Payment mode fields should not be empty.');
     else if (modeAmtSum > 0 && receiptAmt <= 0) toast.warn('Payment mode amount incorrect.');
+    else if (modeAmtSum !== receiptAmt && receiptAmt > 0) toast.warn('Payment mode amount incorrect.');
     else if (modeAmtSum !== receiptAmt && receiptAmt > 0) toast.warn('Payment mode amount incorrect.');
     else {
       var usedAdvance = [];
@@ -1021,6 +1067,17 @@ const CashInvoiceDetails = () => {
           isAdded={handleAdded}
         />
       )} */}
+      <InvInfoModal
+        open={isConfirm?.status}
+        close={() =>
+          setIsConfirm({
+            status: false,
+            type: 1,
+          })
+        }
+        data={infoData}
+        title="Below information changed in patient file:"
+      />
     </>
   );
 };
