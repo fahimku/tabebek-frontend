@@ -608,12 +608,12 @@ const AddUpdateApptSlice = createSlice({
     ['apptAddUpdate/CreateAppt/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singleApptData = data?.data;
-        toast.success(data?.message);
+        // toast.success(data?.message);
       }
     },
     ['apptAddUpdate/UpdateAppt/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
-        toast.success(data.message);
+        // toast.success(data.message);
       }
     },
     ['apptAddUpdate/ViewSingleAppt/fulfilled']: (state, { payload: { data, status } }) => {
