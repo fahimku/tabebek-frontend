@@ -26,7 +26,9 @@ const GeneralSettings = () => {
       dispaly_in_online_booking: '',
       dispaly_address_in_online_bookings: '',
       send_appointment_reminders: '',
-      allow_bulk: '',
+      allow_auto_bulk: false,
+      allow_bulk_wihtout_invoice: false,
+      allow_bulk_without_payment: false,
       so_by_multiple: false,
       so_by_group: false,
       allow_telehealth_appointment: false,
@@ -55,7 +57,9 @@ const GeneralSettings = () => {
           setValue('dispaly_in_online_booking', data?.dispaly_in_online_booking);
           setValue('dispaly_address_in_online_bookings', data?.dispaly_address_in_online_bookings);
           setValue('send_appointment_reminders', data?.send_appointment_reminders);
-          setValue('allow_bulk', data?.allow_bulk);
+          setValue('allow_auto_bulk', data?.allow_auto_bulk);
+          setValue('allow_bulk_wihtout_invoice', data?.allow_bulk_wihtout_invoice);
+          setValue('allow_bulk_without_payment', data?.allow_bulk_without_payment);
           setValue('so_by_multiple', data?.so_by_multiple);
           setValue('so_by_group', data?.so_by_group);
           setValue('allow_telehealth_appointment', data?.allow_telehealth_appointment);
@@ -70,7 +74,14 @@ const GeneralSettings = () => {
         settingObj: data,
       })
     );
-  };  
+  };
+  const handleAutoBulk = (e) => {
+    setValue('allow_auto_bulk', e?.target?.checked);
+    if (e?.target?.checked) {
+      setValue('allow_bulk_wihtout_invoice', false);
+      setValue('allow_bulk_without_payment', false);
+    }
+  };
 
   return (
     <>
@@ -199,8 +210,29 @@ const GeneralSettings = () => {
             />
             <br />
             <MuiCheckBox
-              name="allow_bulk"
-              label={t('Bulk Allowed Without Payment & Invoice')}
+              name="allow_auto_bulk"
+              label={t('Allow Auto Bulk')}
+              changehandler={(e) => handleAutoBulk(e)}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+            <br />
+            <MuiCheckBox
+              name="allow_bulk_wihtout_invoice"
+              label={t('Bulk Allowed With Invoice')}
+              disabled={watch('allow_auto_bulk')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+            <br />
+            <MuiCheckBox
+              name="allow_bulk_without_payment"
+              label={t('Bulk Allowed With Payment')}
+              disabled={watch('allow_auto_bulk')}
               control={control}
               rules={{
                 required: false,

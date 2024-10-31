@@ -320,7 +320,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
           cash_invoice_id: singleServiceOrderObj?.cash_so_information?.id || '',
           speciality_id: staffSpIDs?.toString() || '',
           primary_staff_id: primaryDoc || '',
-          allow_auto_bulk: true,
+          allow_auto_bulk: logedInBUObj?.setting?.allow_auto_bulk,
         },
       };
       dispatch(UpdateCashServiceOrder(updateBody))

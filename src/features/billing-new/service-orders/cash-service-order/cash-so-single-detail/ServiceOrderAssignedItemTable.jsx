@@ -110,8 +110,10 @@ const InnerPackageServices = ({ selectedItem }) => {
     // parseFloat(row?.max_discount_amount) || 0;
     // parseFloat(row?.max_discount) || 0 changed 10-09-24
     var totalDiscAmt = getDiscountAmount(userMaxDisc, row?.quantity, row?.price);
+    console.log({ idsfasfd: totalDiscAmt });
 
     if (itemMaxDiscAmt < totalDiscAmt) totalDiscAmt = itemMaxDiscAmt;
+    console.log({ itemMaxDiscAmt, totalDiscAmt });
 
     if (parseFloat(newValue) > totalDiscAmt)
       toast.warn(`Maximum discount Amount limit on this Item is ${totalDiscAmt}.`);
@@ -449,7 +451,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
     var itemMaxDiscAmt = getDiscountAmount(itemMaxDisc, row?.quantity, row?.price);
     // parseFloat(row?.max_discount_amount) || 0;
     var totalDiscAmt = getDiscountAmount(userMaxDisc, row?.quantity, row?.price);
-    if (itemMaxDiscAmt < userMaxDisc) totalDiscAmt = itemMaxDiscAmt;
+    if (itemMaxDiscAmt < totalDiscAmt) totalDiscAmt = itemMaxDiscAmt;
 
     if (newValue > totalDiscAmt) toast.warn(`Maximum discount Amount limit on this Item is ${totalDiscAmt}.`);
     else {

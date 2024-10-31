@@ -58,6 +58,7 @@ const InsuranceSODetails = () => {
   const handleIsMultipleData = () => {};
 
   const handleIsSingleData = (newObj) => {
+    dispatch(handleAprGLen(0));
     dispatch(GetSOStaff())
       .unwrap()
       .then(({ data }) => {

@@ -32,12 +32,28 @@ const ApptCard = ({ event }) => {
   return (
     <Box>
       <Box sx={iconsWrapper}>
-        {event?.telehealth_status === 'Video' && <VideocamIcon />}
-        {event?.telehealth_status === 'Audio' && <MicIcon />}
-        <TextsmsIcon />
-        <WhatsAppIcon />
-        <DescriptionIcon />
-        <ReceiptIcon />
+        {event?.telehealth_status === 'Video' && (
+          <IconButton>
+            <VideocamIcon />
+          </IconButton>
+        )}
+        {event?.telehealth_status === 'Audio' && (
+          <IconButton>
+            <MicIcon />
+          </IconButton>
+        )}
+        <IconButton>
+          <TextsmsIcon />
+        </IconButton>
+        <IconButton>
+          <WhatsAppIcon />
+        </IconButton>
+        <IconButton>
+          <DescriptionIcon />
+        </IconButton>
+        <IconButton>
+          <ReceiptIcon />
+        </IconButton>
       </Box>
       <Box>
         {pString}
@@ -105,6 +121,9 @@ const iconsWrapper = {
   right: '0',
   top: '0',
   justifyContent: 'start',
+  '.MuiIconButton-root': {
+    padding: '1px',
+  },
   '.MuiSvgIcon-root': {
     fontSize: '.8rem',
     // marginLeft: '3px',

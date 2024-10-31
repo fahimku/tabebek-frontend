@@ -31,8 +31,9 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
   const { userData, roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
   const { service_order_discount } = roleHasPermissionList;
-  const IsDisableDisc = !service_order_discount?.add;
-  const IsDisableDiscAmt = !service_order_discount?.add;
+
+  const IsDisableDisc = (row) =>
+    !service_order_discount?.add || row?.type === 'Package' || row?.approval_status === 'Completed';
 
   const handleInnerDiscount = (newValue, row, index) => {
     if (newValue < 0) return;
@@ -169,13 +170,13 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
         viewOnly ? (
           row?.discount
         ) : (
-          <TableInputWrapper isStyle={IsDisableDisc}>
+          <TableInputWrapper isStyle={IsDisableDisc(row)}>
             <MuiTextField
               inputValue={Number(
                 getFixedAmount(row?.discount_type === '%' ? row?.discount : row?.discount_amount)
               ).toString()}
               type="number"
-              disabled={IsDisableDisc}
+              disabled={IsDisableDisc(row)}
               changehandler={(newValue) => handleDiscountWithType(newValue, row, index)}
             />
             <Box className="discDropDown">
@@ -306,6 +307,32 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
   useEffect(() => {
     setToggleClearRows(!toggledClearRows);
   }, [viewOnly && isChecked]);
+
+  useEffect(() => {
+    if (isConfirm && service_order_add_item?.delete) {
+      if (actionId?.row?.approval_status === 'Completed') return toast.warn('This Service have linked approval.');
+      dispatch(handleServiceOrderStatus(true));
+      dispatch(
+        handleInsSOItemsWithDocs({
+          check: 'DELETE',
+          index: mainIndex,
+          itemIndex: actionId?.index,
+        })
+      );
+      setIsConfirm(false);
+      setOpenDelete(false);
+      setActionId(null);
+
+      dispatch(
+        handleInsSOItemsWithDocs({
+          check: 'INS_MULTI_CALC',
+          c_id: soPatient?.patient_id?.country_id,
+          coInsMax: selectedPatientInsurance?.coinsurance_maximum,
+          coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
+        })
+      );
+    }
+  }, [isConfirm]);
 
   const handlePrice = (newValue, index) => {
     if (newValue < 1) return;
@@ -444,34 +471,10 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
     );
   };
 
-  useEffect(() => {
-    if (isConfirm && service_order_add_item?.delete) {
-      dispatch(handleServiceOrderStatus(true));
-      dispatch(
-        handleInsSOItemsWithDocs({
-          check: 'DELETE',
-          index: mainIndex,
-          itemIndex: actionId?.index,
-        })
-      );
-      setIsConfirm(false);
-      setOpenDelete(false);
-      setActionId(null);
-
-      dispatch(
-        handleInsSOItemsWithDocs({
-          check: 'INS_MULTI_CALC',
-          c_id: soPatient?.patient_id?.country_id,
-          coInsMax: selectedPatientInsurance?.coinsurance_maximum,
-          coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
-        })
-      );
-    }
-  }, [isConfirm]);
-
-  const IsDisableQty = (row) => row?.service_type === 'Consultation' || !service_order_qty?.add;
-  const IsDisableDisc = !service_order_discount?.add;
-  const IsDisableDiscAmt = !service_order_discount?.add;
+  const IsDisableQty = (row) =>
+    row?.service_type === 'Consultation' || !service_order_qty?.add || row?.approval_status === 'Completed';
+  const IsDisableDisc = (row) =>
+    !service_order_discount?.add || row?.type === 'Package' || row?.approval_status === 'Completed';
 
   const tableColums = [
     {
@@ -578,13 +581,13 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
             `${row?.discount_amount}(AMT)`
           )
         ) : (
-          <TableInputWrapper isStyle={IsDisableDisc || row?.type === 'Package'}>
+          <TableInputWrapper isStyle={IsDisableDisc(row)}>
             <MuiTextField
               inputValue={Number(
                 getFixedAmount(row?.discount_type === '%' ? row?.discount : row?.discount_amount)
               ).toString()}
               type="number"
-              disabled={IsDisableDisc || row?.type === 'Package'}
+              disabled={IsDisableDisc(row)}
               changehandler={(newValue) => handleDiscountWithType(newValue, row, index)}
             />
             {row?.type !== 'Package' && (

@@ -315,6 +315,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
           customer_id: insSOObj?.cash_customer?.id || watch('cash_customer')?.id || '',
           speciality_id: staffSpIDs?.toString() || '',
           primary_staff_id: primaryDoc || '',
+          allow_auto_bulk: logedInBUObj?.setting?.allow_auto_bulk,
         },
       };
       dispatch(UpdateInsSO(updateBody))
@@ -386,7 +387,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
             <LoadingButton
               loading={soInsLoading}
               type="button"
-              disabled={isSaveDisable} //aprGLen > 0 ||
+              disabled={isSaveDisable || aprGLen > 0}
               width="9rem"
               variant="contained"
               onClick={() => handleInsSO('Approved')}
