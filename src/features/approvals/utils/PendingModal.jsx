@@ -13,9 +13,11 @@ import MuiSideModal from 'src/components/ui/MuiSideModal';
 import MuiTextField from 'src/components/form/MuiTextField';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import ApprovalPkgServices from './ApprovalPkgServices';
+import { useNavigate } from 'react-router-dom';
 
 const PendingModal = ({ open, close, id }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { singlePendingApr, pendingSelectedArr } = useSelector((state) => state.ApprovalSlice);
   const pInfo = singlePendingApr?.patient_information;
   const pInsInfo = singlePendingApr?.patient_insurance_information;
@@ -204,6 +206,27 @@ const PendingModal = ({ open, close, id }) => {
                   {`${i?.staff_information?.name || ''}(${i?.practitioner_type || ''})`}
                 </Typography>
               ))}
+            </CollapseStyle>
+            <CollapseStyle>
+              <Typography className="title">{t('Order Number')}:</Typography>
+              <Typography className="content">
+                <Box
+                  className="styledLink"
+                  onClick={() => {
+                    navigate(`/billing/update-service-order/${singlePendingApr?.id}`, {
+                      state: {
+                        isView: false,
+                        status: 'Draft',
+                        billType: 'Insurance',
+                      },
+                    });
+                  }}
+                >
+                  {singlePendingApr?.order_number
+                    ? `SO - ${singlePendingApr?.order_number}`
+                    : `DRFT - ${singlePendingApr?.draft_number}`}
+                </Box>
+              </Typography>
             </CollapseStyle>
           </Grid>
           <Grid item xs={12} md={6} xl={4}>

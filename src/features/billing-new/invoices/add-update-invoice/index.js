@@ -10,11 +10,12 @@ const AddUpdateInvoice = () => {
   const { invoicePatientObj } = useSelector((state) => state?.InvoiceSlice);
 
   const pType = state?.billType || invoicePatientObj?.bill_type;
-  // console.log(state?.billType, invoicePatientObj?.bill_type);
+  // console.log(state?.billType);
 
   return (
     <>
-      {pType === 'Insurance' ? (
+      <CashInvoice />
+      {/* {pType === 'Insurance' ? (
         <InsuranceInvoice />
       ) : pType === 'Credit' ? (
         <CreditInvoice />
@@ -22,7 +23,7 @@ const AddUpdateInvoice = () => {
         <CashInvoice />
       ) : (
         <CashInvoice />
-      )}
+      )} */}
     </>
   );
 };

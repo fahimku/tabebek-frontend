@@ -824,7 +824,7 @@ const AddUpdateSimplePayment = () => {
         if (data?.success) {
           setValue('comment', '');
           dispatch(handleSOPaymentStatus(false));
-          navigate(`/billing/invoice/view-invoice/${singlePaymentObj?.brach_invoice_id}`, {
+          navigate(`/billing/invoices/view-invoice/${singlePaymentObj?.brach_invoice_id}`, {
             state: {
               isView: true,
             },

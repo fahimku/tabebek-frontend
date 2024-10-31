@@ -8,7 +8,7 @@ import { useDispatch } from 'react-redux';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import PrintComponent from 'src/components/ui/PrintComponent';
 import UCAFPDF from '../utils/UCAFPDF';
-import CompletedModal from '../utils/completed-modal';
+import CompletedAprUpdateModal from '../utils/completed-modal/CompletedAprUpdateModal';
 
 const CompletedApprovalTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
@@ -95,7 +95,9 @@ const CompletedApprovalTableAction = ({ selectedItem }) => {
         </MenuItem> */}
       </DropDown>
 
-      {show && <CompletedModal open={show} close={() => setShow(false)} singleCompletedId={selectedItem?.id} />}
+      {show && (
+        <CompletedAprUpdateModal open={show} close={() => setShow(false)} singleCompletedId={selectedItem?.id} />
+      )}
       {/* {show1 && <UcafModal open={show1} close={() => setShow1(false)} />} */}
     </>
   );

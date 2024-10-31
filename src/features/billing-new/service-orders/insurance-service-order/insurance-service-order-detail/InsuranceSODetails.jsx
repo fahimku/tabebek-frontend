@@ -12,11 +12,12 @@ import { t } from 'i18next';
 import { useSelector } from 'react-redux';
 import { GetInsServiceOrder, InsSoView } from '../config/ServiceOrderInsuranceApi';
 import {
+  handleAprGLen,
   handleInsSOItemsWithDocs,
   handleInsuranceProvisionalDiagnosis,
   setInsSOLoading,
 } from '../config/ServiceOrderInsuranceSlice';
-import { GetSOStaff, SOStaffSp } from '../../config/ServiceOrderApi';
+import { GetCashCustomers, GetSOStaff, SOStaffSp } from '../../config/ServiceOrderApi';
 import { SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 import { currentTime } from 'src/constants/helper';
 import InsuranceSOSingleDetail from '../insurance-so-single-detail';
@@ -35,12 +36,10 @@ const InsuranceSODetails = () => {
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
-  const { insSOObj } = useSelector((state) => state.ServiceOrderInsuranceSlice);
+  const { insSOObj, aprGLen } = useSelector((state) => state.ServiceOrderInsuranceSlice);
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { approve_service_order } = roleHasPermissionList;
-
-  const [aprStatus, setAprlStatus] = useState(false);
 
   const { control, reset, setValue, watch } = useForm({
     defaultValues: {
@@ -83,23 +82,22 @@ const InsuranceSODetails = () => {
                   var billArr = [];
                   newObj?.bill_services?.forEach((i) => {
                     if (i?.type === 'Service') {
-                      if (i?.approval) setAprlStatus(true);
+                      if (i?.approval_status !== 'Completed') dispatch(handleAprGLen(aprGLen + 1));
                       billArr.push({
                         ...i,
-                        approval_status: i?.approval,
                         discount: i?.implement_discount,
                         discount_amount: i?.implement_discount_amount,
                       });
                     } else {
                       var pArr = [];
                       i?.services?.map((pItem) => {
+                        if (pItem?.approval_status !== 'Completed') dispatch(handleAprGLen(aprGLen + 1));
                         pArr.push({
                           ...pItem,
                           discount: pItem?.implement_discount,
                           discount_amount: pItem?.implement_discount_amount,
                         });
                       });
-                      if (i?.approval_status) setAprlStatus(true);
                       billArr.push({
                         ...i,
                         diagnosis: i?.services?.length > 0 ? i?.services[0]?.diagnosis : [],
@@ -154,6 +152,7 @@ const InsuranceSODetails = () => {
   };
 
   const handleInsSODraft = (dId) => {
+    console.log({ dId });
     dispatch(GetInsServiceOrder(dId))
       .unwrap()
       .then(({ data }) => {
@@ -289,7 +288,7 @@ const InsuranceSODetails = () => {
     if (state?.fromStatus) {
       handleInsSOView(id);
     }
-    if (state?.isAmendSO) {
+    if (state?.isAmendSO && (id || insSOObj?.id)) {
       handleInsSODraft(id || insSOObj?.id);
     }
     if (fetchRef.current) return;
@@ -298,6 +297,8 @@ const InsuranceSODetails = () => {
       handleInsSODraft(id || insSOObj?.id);
     } else if (id) {
       handleInsSOView(id);
+    } else {
+      dispatch(GetCashCustomers());
     }
     setValue('order_type', 'Sales');
   }, [state, id, insSOObj?.id]);
@@ -318,10 +319,10 @@ const InsuranceSODetails = () => {
           />
         </Grid>
         <Grid item xs={12} lg={6}>
-          <InsuranceProvisionalDiagnosis control={control} watch={watch} setValue={setValue} />
+          <InsuranceProvisionalDiagnosis />
         </Grid>
         <Grid item xs={12} lg={6}>
-          <InsuranceSOCheifComplaint control={control} watch={watch} setValue={setValue} />
+          <InsuranceSOCheifComplaint control={control} />
         </Grid>
         {soPatient?.is_multiple ? (
           <InsuranceSOMultiDetail
@@ -337,12 +338,7 @@ const InsuranceSODetails = () => {
             handleInsSOView={handleInsSOView}
           />
         ) : (
-          <InsuranceSOMultiDetail
-            watch={watch}
-            handleInsSODraft={handleInsSODraft}
-            handleInsSOView={handleInsSOView}
-            aprStatus={aprStatus}
-          />
+          <InsuranceSOMultiDetail watch={watch} handleInsSODraft={handleInsSODraft} handleInsSOView={handleInsSOView} />
         )}
         <Grid item xs={12}>
           <AccordionStyle>

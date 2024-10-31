@@ -1,0 +1,225 @@
+import { Box, IconButton, Tooltip } from '@mui/material';
+import React, { useState } from 'react';
+import DataTable from 'react-data-table-component';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+import {
+  LinearIndeterminate,
+  customStyles,
+} from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
+import SettingsIcon from '@mui/icons-material/Settings';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import moment from 'moment';
+import { useDispatch } from 'react-redux';
+import { getFixedAmount } from 'src/constants/helper';
+import { useNavigate } from 'react-router-dom';
+
+const PatientBalanceTwoRptTable = ({
+  tableData,
+  filters,
+  loading,
+  totalRows,
+  handlePerRowsChange,
+  handlePageChange,
+}) => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const [open, setOpen] = useState(false);
+  const [omittedColumns, setOmittedColumns] = useState([]);
+
+  const PBalance = ({ row }) => {
+    var pBalance = <>0</>;
+    if (row?.patient_balance?.advance_balance > row?.patient_balance?.due_balance) {
+      var value = row?.patient_balance?.advance_balance - row?.patient_balance?.due_balance;
+      pBalance = (
+        <Box
+          sx={{
+            color: '#008000',
+          }}
+        >
+          {`(${getFixedAmount(value) || 0})` || 0}
+        </Box>
+      );
+    }
+    if (row?.patient_balance?.due_balance > row?.patient_balance?.advance_balance) {
+      var value = row?.patient_balance?.due_balance - row?.patient_balance?.advance_balance;
+      pBalance = (
+        <Box
+          sx={{
+            color: 'red',
+          }}
+        >
+          {`${getFixedAmount(value)}` || 0}
+        </Box>
+      );
+    }
+    return pBalance || 0;
+  };
+
+  const tableColums = [
+    {
+      name: 'Patient MRN',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.patient_mrn || '-',
+    },
+    {
+      name: 'Patient Name',
+      sortable: false,
+      omit: false,
+      cell: (row) => {
+        const iValue = (
+          <Box
+            className="styledLink"
+            onClick={() => {
+              navigate(`/patient/update/${row?.id}`);
+            }}
+          >
+            {`${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''} `}
+          </Box>
+        );
+        return (
+          <Tooltip title="Go to file">
+            <CustomTableCell value={iValue} />
+          </Tooltip>
+        );
+      },
+      selector: (row) =>
+        `${row?.first_name || ''} ${row?.middle_name || ''} ${row?.patient_information?.family_name || ''} `,
+    },
+    {
+      name: 'Iqama / ID',
+      sortable: false,
+      omit: false,
+      cell: (row) => <CustomTableCell value={row?.iqama_id_no || '-'} />,
+      selector: (row) => (
+        <Tooltip placement="left" title={row?.iqama_id_no}>
+          <span>{row?.iqama_id_no}</span>
+        </Tooltip>
+      ),
+    },
+    {
+      name: 'Phone',
+      sortable: false,
+      omit: false,
+      cell: (row) => <CustomTableCell value={row?.phone || '-'} />,
+      selector: (row) => row?.phone || '-',
+    },
+    {
+      name: 'ID Type',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.id_type || '-',
+    },
+    {
+      name: 'Gender',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.gender || '-',
+    },
+    {
+      name: 'Date Of Birth',
+      sortable: false,
+      omit: false,
+      selector: (row) => (row?.date_of_birth ? moment(row?.date_of_birth).format('DD-MM-YYYY') : '-'),
+    },
+    {
+      name: 'Bill Type',
+      sortable: false,
+      omit: false,
+      selector: (row) => row.bill_type || '-',
+    },
+    {
+      name: 'Nationality',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.name || '-',
+    },
+    {
+      name: 'Debit',
+      sortable: false,
+      omit: false,
+      selector: (row) => getFixedAmount(row?.patient_balance?.due_balance) || 0,
+    },
+    {
+      name: 'Credit',
+      sortable: false,
+      omit: false,
+      selector: (row) => getFixedAmount(row?.patient_balance?.advance_balance) || 0,
+    },
+    {
+      name: 'Balance',
+      sortable: false,
+      omit: false,
+      selector: (row) => <PBalance row={row} />,
+    },
+    {
+      name: (
+        <>
+          <IconButton
+            onClick={() => {
+              setOpen(!open);
+            }}
+          >
+            <SettingsIcon />
+          </IconButton>
+        </>
+      ),
+      cell: () => <></>,
+      maxWidth: '0',
+    },
+  ];
+
+  const visibleColumns = tableColums.filter((column) => {
+    return !omittedColumns?.includes(column?.name);
+  });
+
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
+
+  return (
+    <>
+      <Box>
+        {filters}
+        <Box sx={{ pt: 4 }}>
+          <DataTable
+            columns={visibleColumns}
+            data={tableData}
+            pagination
+            paginationComponent={CustomTablePagination}
+            progressPending={loading}
+            progressComponent={<LinearIndeterminate />}
+            paginationServer
+            paginationTotalRows={totalRows}
+            onChangeRowsPerPage={handlePerRowsChange}
+            onChangePage={handlePageChange}
+            direction="auto"
+            fixedHeaderScrollHeight="75vh"
+            responsive
+            subHeaderAlign="right"
+            subHeaderWrap
+            fixedHeader
+            highlightOnHover
+            pointerOnHover
+            customStyles={customStyles}
+          />
+        </Box>
+      </Box>
+      <DataTableSettingModal
+        open={open}
+        close={() => setOpen(false)}
+        tableColums={tableColums}
+        omittedColumns={omittedColumns}
+        preDisabled={['Patient mrn', 'Patient Name']}
+        handleCheckboxChange={handleCheckboxChange}
+      />
+    </>
+  );
+};
+
+export default PatientBalanceTwoRptTable;

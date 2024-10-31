@@ -189,21 +189,6 @@ const styles = StyleSheet.create({
 export default function UCAFPDF({
   printObj,
   printedName,
-  provider_name,
-  insurance_company_information,
-  patient_mrn,
-  speciality_name,
-  marital_status,
-  appointment_date,
-  appointment_type,
-  visit_type,
-  patient_name,
-  iqama_id_no,
-  gender,
-  date_of_birth,
-  policy_information,
-  class_information,
-  approval_number,
   bp,
   pulse,
   temperature,
@@ -211,15 +196,23 @@ export default function UCAFPDF({
   height,
   rr,
   duration_of_illness,
-  chief_complaints,
   significant_signs,
   other_conditions,
-  diagnosis,
   principal_code,
   secondary_codes,
-  medication_list,
-  suggestive_managements,
 }) {
+  console.log({ printObj });
+  const insInfo = printObj?.insurance_information || null;
+  const pInfo = printObj?.patient_information || null;
+  const pName = `${pInfo?.first_name || ''} ${pInfo?.middle_name || ''} ${pInfo?.family_name || ''}`;
+  const pDOB = pInfo?.date_of_birth ? moment(pInfo?.date_of_birth).format('DD-MM-YYYY') : '';
+  const aprlDate = printObj?.approval_date ? moment(printObj?.approval_date).format('DD-MM-YYYY') : '';
+  const aprExpDate = printObj?.approval_expiry_date ? moment(printObj?.approval_expiry_date).format('DD-MM-YYYY') : '';
+  const expDate = printObj?.approval_expiry_date ? moment(printObj?.approval_expiry_date, 'DD-MM-YYYY') : '';
+  const aDate = printObj?.approval_date ? moment(printObj?.approval_date, 'DD-MM-YYYY') : '';
+  const aprlValid = expDate.diff(aDate, 'days');
+  console.log({ aprlValid });
+
   return (
     <Document>
       <Page size="A3" style={styles.page}>
@@ -230,32 +223,39 @@ export default function UCAFPDF({
             <Text style={styles.title}>To be completed & ID verified by the reception/nurse:</Text>
             <Text style={styles.dottedLine}>
               <Text style={styles.s1textLabel}>Provider Name: </Text>
-              {provider_name || '-'}
+              {printObj?.business_unit_information?.name || '-'}
             </Text>
             <Text style={styles.dottedLine}>
               <Text style={styles.s1textLabel}>Insurance Company Name: </Text>
-              {insurance_company_information?.name || '-'}
+              {insInfo?.insurance_name || '-'}
             </Text>
             <Text style={styles.dottedLine}>
               <Text style={styles.s1textLabel}>TPA Company Name: </Text>
-              {insurance_company_information?.tpa_name || '-'}
+              {insInfo?.tpa_information?.name || '-'}
             </Text>
             <Text style={styles.dottedLine}>
               <Text style={styles.s1textLabel}>Patient File Number: </Text>
-              {patient_mrn || '-'}
+              {pInfo?.patient_mrn || '-'}
             </Text>
             <Text style={styles.dottedLine}>
               <Text style={styles.s1textLabel}>Dept: </Text>
-              {speciality_name || '-'}
+              {printObj?.practitioners?.map((i) => i?.speciality_information?.name)?.toString() || '-'}
             </Text>
             <View style={styles.flexRow}>
-              <Text style={styles.checkItem}>Single ( )</Text>
-              <Text style={styles.checkItem}>Married ( ✓ )</Text>
+              <Text style={styles.checkItem}>
+                Single {'('} {`${pInfo?.marital_status === 'Unmarried' ? `✓` : ''}`}
+                {')'}
+              </Text>
+              <Text style={styles.checkItem}>
+                Married {'('}
+                {`${pInfo?.marital_status === 'Married' ? `✓` : ''}`}
+                {')'}
+              </Text>
               <Text style={styles.checkItem}>Plan Type ( )</Text>
             </View>
             <Text>
               <Text style={styles.s1textLabel}>Date of visit: </Text>
-              {appointment_date || '-'}
+              {aprlDate || '-'}
             </Text>
             <View style={styles.flexRow}>
               <Text style={styles.checkItem}>New visit ( )</Text>
@@ -265,10 +265,10 @@ export default function UCAFPDF({
               <Text style={styles.checkItem}>Referral ( )</Text>
             </View>
             <Text style={{ marginRight: 5 }}>
-              <Text style={styles.s1textLabel}>Approval Date/Time: {visit_type || '-'} </Text>
+              <Text style={styles.s1textLabel}>Approval Date/Time: {aprlDate || '-'} </Text>
             </Text>
             <Text style={{ marginRight: 5 }}>
-              <Text style={styles.s1textLabel}>Approval Validity: {'21 Days' || '-'} </Text>
+              <Text style={styles.s1textLabel}>Approval Validity: {aprlValid || '-'} </Text>
             </Text>
           </View>
 
@@ -277,73 +277,73 @@ export default function UCAFPDF({
             <Text style={styles.title}>Print/Fill in clear letters or Emboss Card:</Text>
             <Text style={styles.dottedLine}>
               <Text style={styles.s1textLabel}>Insured Name: </Text>
-              {patient_name || '-'}
+              {pName || '-'}
             </Text>
             <View style={[styles.flexRow, styles.mt2]}>
               <Text style={styles.dottedLine}>
                 <Text style={styles.s1textLabel}>ID.Card No.: </Text>
-                {iqama_id_no || '-'}
+                {insInfo?.member_id || '-'}
               </Text>
               <Text style={styles.dottedLine}>
                 <Text style={styles.s1textLabel}>National ID: </Text>
-                {gender || '-'}
+                {pInfo?.iqama_id_no || '-'}
               </Text>
             </View>
             <View style={[styles.flexRow, styles.mt2]}>
               <Text style={styles.dottedLine}>
                 <Text style={styles.s1textLabel}>Sex: </Text>
-                {gender || '-'}
+                {pInfo?.gender || '-'}
               </Text>
               <Text style={styles.dottedLine}>
                 <Text style={styles.s1textLabel}>Age: </Text>
-                {date_of_birth || '-'}
+                {pDOB || '-'}
               </Text>
             </View>
             <Text style={styles.dottedLine}>
               <Text style={styles.s1textLabel}>Policy Holder: </Text>
-              {policy_information?.policy_holder_name || '-'}
+              {insInfo?.policy_holder_name || '-'}
             </Text>
             <Text style={styles.dottedLine}>
               <Text style={styles.s1textLabel}>Policy No: </Text>
-              {policy_information?.policy_number || '-'}
+              {insInfo?.policy_number || '-'}
             </Text>
             <View style={[styles.flexRow, styles.mt2]}>
               <Text style={styles.dottedLine}>
                 <Text style={styles.s1textLabel}>Member Since: </Text>
-                {policy_information?.expiry_date || '-'}
+                {'-'}
               </Text>
               <Text style={styles.dottedLine}>
                 <Text style={styles.s1textLabel}>Member Type: </Text>
-                {policy_information?.expiry_date || '-'}
+                {'-'}
               </Text>
             </View>
             <View style={[styles.flexRow, styles.mt2]}>
               <Text style={styles.dottedLine}>
                 <Text style={styles.s1textLabel}>Expiry Date: </Text>
-                {policy_information?.expiry_date || '-'}
+                {aprExpDate || '-'}
               </Text>
               <Text style={styles.dottedLine}>
                 <Text style={styles.s1textLabel}>Class: </Text>
-                {class_information?.class_name || '-'}
+                {insInfo?.class_name || '-'}
               </Text>
             </View>
             <Text style={[styles.dottedLine, styles.mt2]}>
               <Text style={styles.s1textLabel}>Approval Reference Number: </Text>
-              {approval_number || '-'}
+              {printObj?.approval_number || '-'}
             </Text>
             <View style={[styles.flexRow, styles.mt2]}>
               <Text style={styles.dottedLine}>
                 <Text style={styles.s1textLabel}>Approval Status: </Text>
-                {policy_information?.expiry_date || '-'}
+                {printObj?.approval_status === 'Completed' ? 'Approved' : printObj?.approval_status || '-'}
               </Text>
               <Text style={styles.dottedLine}>
                 <Text style={styles.s1textLabel}>Approval Type: </Text>
-                {class_information?.class_name || '-'}
+                {'-'}
               </Text>
             </View>
             <Text style={styles.dottedLine}>
               <Text style={styles.s1textLabel}>Message: </Text>
-              {class_information?.class_name || '-'}
+              {'-'}
             </Text>
           </View>
         </View>
@@ -362,7 +362,7 @@ export default function UCAFPDF({
           </View>
           <Text style={styles.dottedLine}>
             <Text style={styles.s1textLabel}>Physician Name[ID]: </Text>
-            {patient_name || '-'}
+            {printObj?.practitioners?.map((i) => i?.staff_information?.name)?.toString() || '-'}
           </Text>
           {/* Vitals and Information Section */}
           <View style={styles.labelRow}>
@@ -391,7 +391,8 @@ export default function UCAFPDF({
           {/* Other Details */}
           <View>
             <Text style={styles.dottedLine}>
-              <Text style={styles.textLabel}>Chief Complaints and Main Symptoms:</Text> {chief_complaints || '-'}
+              <Text style={styles.textLabel}>Chief Complaints and Main Symptoms:</Text>{' '}
+              {printObj?.chief_complaints?.map((i) => i?.chief_complaint || '')?.toString() || '-'}
             </Text>
             <Text style={styles.dottedLine}>
               <Text style={styles.textLabel}>Significant Signs:</Text> {significant_signs || '-'}
@@ -405,30 +406,18 @@ export default function UCAFPDF({
             <Text style={styles.dottedLine}>
               <Text style={styles.title}>Diagnosis:</Text> {other_conditions || '-'}
             </Text>
-
-            <View style={styles.labelRow}>
-              <Text style={styles.dottedLine}>
-                <Text style={styles.title}>Principal Code:</Text>
-                {principal_code || '-'}
-              </Text>
-              <Text style={styles.dottedLine}>
-                <Text style={styles.textLabel}> 2nd Code:</Text> {secondary_codes?.[0] || '-'}
-              </Text>
-              <Text style={styles.dottedLine}>
-                <Text style={styles.textLabel}> 3rd Code:</Text> {secondary_codes?.[1] || '-'}
-              </Text>
-            </View>
-            <View style={styles.labelRow}>
-              <Text style={styles.dottedLine}>
-                <Text style={styles.textLabel}> 4nd Code:</Text> {secondary_codes?.[0] || '-'}
-              </Text>
-              <Text style={styles.dottedLine}>
-                <Text style={styles.textLabel}> 5nd Code:</Text> {secondary_codes?.[0] || '-'}
-              </Text>
-              <Text style={styles.dottedLine}>
-                <Text style={styles.textLabel}> 6rd Code:</Text> {secondary_codes?.[1] || '-'}
-              </Text>
-            </View>
+            {printObj?.diagnosis?.map((i, index) => {
+              return (
+                <View style={styles.labelRow}>
+                  <Text style={styles.dottedLine}>
+                    <Text style={styles.title}>
+                      {i?.type === 'principal' ? 'Principal Code:' : `${index + 2}nd Code:`}:
+                    </Text>
+                    {`${i?.icd_description} | ${i?.diagnosis_type}` || '-'}
+                  </Text>
+                </View>
+              );
+            })}
           </View>
           <View style={styles.commentLine} />
           <Text style={styles.title}>To be Completed by the Attending PHYSICIAN: Please tick(✓)</Text>
@@ -453,32 +442,38 @@ export default function UCAFPDF({
           </Text>
 
           {/* Management Table */}
-          <View style={styles.table}>
-            <View style={styles.tableRow}>
-              <Text style={styles.tableCell}>(Code) Service</Text>
-              <Text style={styles.tableCell}>Type</Text>
-              <Text style={styles.tableCell}>Req. Qty</Text>
-              <Text style={styles.tableCell}>Req. Cost</Text>
+          {printObj?.services?.length > 0 && (
+            <View style={styles.table}>
+              <View style={styles.tableRow}>
+                <Text style={styles.tableCell}>(Code) Service</Text>
+                <Text style={styles.tableCell}>Description</Text>
+                <Text style={styles.tableCell}>Req. Qty</Text>
+                <Text style={styles.tableCell}>Discount Amount</Text>
+                {/* <Text style={styles.tableCell}>Req. Cost</Text>
               <Text style={styles.tableCell}>Gross amount</Text>
               <Text style={styles.tableCell}>App. Qty</Text>
               <Text style={styles.tableCell}>App. Cost</Text>
-              <Text style={styles.tableCell}>App. Gross</Text>
-              <Text style={styles.tableCell}>Note</Text>
-            </View>
-            {[1, 2]?.map((item, index) => (
-              <View style={styles.tableRow} key={index}>
-                <Text style={styles.tableCell}>{item?.code || ''}</Text>
-                <Text style={styles.tableCell}>{item?.description || ''}</Text>
-                <Text style={styles.tableCell}>{item?.quantity || ''}</Text>
-                <Text style={styles.tableCell}>{item?.cost || ''}</Text>
-                <Text style={styles.tableCell}>{item?.code || ''}</Text>
-                <Text style={styles.tableCell}>{item?.description || ''}</Text>
-                <Text style={styles.tableCell}>{item?.quantity || ''}</Text>
-                <Text style={styles.tableCell}>{item?.cost || ''}</Text>
-                <Text style={styles.tableCell}>{item?.code || ''}</Text>
+              <Text style={styles.tableCell}>App. Gross</Text> */}
+                <Text style={styles.tableCell}>Cost</Text>
               </View>
-            ))}
-          </View>
+              {printObj?.services?.map((item, index) => (
+                <View style={styles.tableRow} key={index}>
+                  <Text style={styles.tableCell}>
+                    {item?.type === 'Service' ? `SER - ${item?.code}` : `PKG - ${item?.code}` || ''}
+                  </Text>
+                  <Text style={styles.tableCell}>{item?.english_description || ''}</Text>
+                  <Text style={styles.tableCell}>{item?.quantity || ''}</Text>
+                  <Text style={styles.tableCell}>{item?.discount_amount || ''}</Text>
+                  {/* <Text style={styles.tableCell}>{item?.cost || ''}</Text>
+                <Text style={styles.tableCell}>{item?.code || ''}</Text>
+                <Text style={styles.tableCell}>{item?.description || ''}</Text>
+                <Text style={styles.tableCell}>{item?.quantity || ''}</Text>
+                <Text style={styles.tableCell}>{item?.cost || ''}</Text> */}
+                  <Text style={styles.tableCell}>{parseInt(item?.net_amount)}</Text>
+                </View>
+              ))}
+            </View>
+          )}
           <Text style={styles.textLabel}>
             Providers Approval/Coding Staff must review/code the recommended service(s) and allocate cost and complete
             the following:
@@ -499,7 +494,7 @@ export default function UCAFPDF({
               <Text>........ / ........ / ........</Text>
             </View>
           </View>
-          <View style={styles.table}>
+          {/* <View style={styles.table}>
             <View style={styles.tableRow}>
               <Text style={styles.tableCell}>Medication Name (Generic Name)</Text>
               <Text style={styles.tableCell}>Type</Text>
@@ -524,7 +519,7 @@ export default function UCAFPDF({
                 <Text style={styles.tableCell}>{med?.quantity || ''}</Text>
               </View>
             ))}
-          </View>
+          </View> */}
           <Text style={styles.textLabel}>
             In case Management Form (CMF1.0) included
             <View style={styles.flexRow}>
@@ -557,26 +552,41 @@ export default function UCAFPDF({
         {/* Certification Section */}
         <View style={styles.flexRow}>
           {/* Left Side Certification */}
-          <View style={styles.cardStyle}>
-            <Text style={styles.text}>
-              I hereby certify that ALL information mentioned are correct and that the medical services shown on this
-              form were medically indicated and necessary for the management of this case.
-            </Text>
-            <View style={styles.signatureSection}>
-              <View>
-                <Text>Physician</Text>
-                <View style={styles.line} />
+          {printObj?.practitioners?.map((item) => {
+            return (
+              <View style={styles.cardStyle}>
+                <Text style={styles.text}>
+                  I hereby certify that ALL information mentioned are correct and that the medical services shown on
+                  this form were medically indicated and necessary for the management of this case.
+                </Text>
+                <View style={styles.signatureSection}>
+                  <View>
+                    <Text>Physician</Text>
+                    <View style={styles.line} />
+                    <Text>{item?.staff_information?.name || ''}</Text>
+                  </View>
+                  <View>
+                    <Text>Signature</Text>
+                    <View style={styles.line} />
+                    {item?.staff_information?.signature ? (
+                      <Image source={item?.staff_information?.signature} style={{ height: 70 }} alt="signature" />
+                    ) : (
+                      ''
+                    )}
+                  </View>
+                  <View>
+                    <Text>Stamp</Text>
+                    <View style={styles.line} />
+                    {item?.staff_information?.stamp ? (
+                      <Image source={item?.staff_information?.stamp} style={{ height: 70 }} alt="stamp" />
+                    ) : (
+                      ''
+                    )}
+                  </View>
+                </View>
               </View>
-              <View>
-                <Text>Signature</Text>
-                <View style={styles.line} />
-              </View>
-              <View>
-                <Text>Date</Text>
-                <Text>........ / ........ / ........</Text>
-              </View>
-            </View>
-          </View>
+            );
+          })}
 
           {/* Right Side Certification */}
           <View style={styles.cardStyle}>

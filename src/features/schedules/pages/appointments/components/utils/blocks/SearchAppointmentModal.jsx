@@ -13,6 +13,7 @@ import { AptDoctors, AptPatients, SearchAppointment } from '../../../config/Appo
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { useCallback } from 'react';
 import SearchApptTable from './search-appt-table/SearchApptTable';
+import { handleNotify } from 'src/services/shared/SharedSlice';
 
 const SearchAppointmentModal = ({ close }) => {
   const dispatch = useDispatch();
@@ -26,6 +27,7 @@ const SearchAppointmentModal = ({ close }) => {
     },
   });
   const { aptDoctorsList, aptPatientsList, searchAppointmentList } = useSelector((state) => state.AppointmentSlice);
+  const { isNotify } = useSelector((state) => state.SharedSlice);
 
   const [show, setShow] = useState(false);
   const [page1, setPage1] = useState(0);
@@ -45,6 +47,7 @@ const SearchAppointmentModal = ({ close }) => {
     start_point: page1,
     limit: rowsPerPage1,
   };
+  console.log('ASDFFA');
 
   const fetchList = () => {
     setLoading(true);
@@ -61,9 +64,17 @@ const SearchAppointmentModal = ({ close }) => {
   };
 
   useEffect(() => {
+    console.log(isNotify);
+    if (isNotify) {
+      fetchList();
+      if (isNotify) dispatch(handleNotify(false));
+    }
+  }, [isNotify]);
+
+  useEffect(() => {
     show && fetchList();
   }, [page1, rowsPerPage1]);
-
+ 
   const handleDocList = () => {
     if (aptDoctorsList?.length === 0) {
       dispatch(AptDoctors());

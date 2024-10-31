@@ -22,7 +22,7 @@ const InsuranceProvisionalDiagnosis = () => {
   const viewOnly = state?.isView;
   const searchRef = useRef('');
   const { nphiesRelatedLists, diagnosisTypeList } = useSelector((state) => state.PatientSlice);
-  const { provisionalDiagnosisArr, insDocsWithItems } = useSelector((state) => state.ServiceOrderInsuranceSlice);
+  const { provisionalDiagnosisArr, aprGLen } = useSelector((state) => state.ServiceOrderInsuranceSlice);
   const { control, handleSubmit, setValue, reset } = useForm({
     defaultValues: {
       search: '',
@@ -180,6 +180,7 @@ const InsuranceProvisionalDiagnosis = () => {
                 <EditIcon />
               </IconButton> */}
             <IconButton disabled={viewOnly} sx={{ marginTop: '-0.3125rem' }}>
+              {/*|| aprGLen */}
               <DeleteIcon onClick={() => handleRemove(item)} />
             </IconButton>
           </Box>

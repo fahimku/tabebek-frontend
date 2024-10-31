@@ -29,12 +29,19 @@ const ClinicalPatientSearch = ({ control, setValue }) => {
     debounceFunc(() => {
       if (searchRef.current) {
         setLoading(true);
-        return dispatch(SearchClinicalPatient(searchRef.current)).then(() => {
+        return dispatch(
+          SearchClinicalPatient({
+            staff_id: userData?.id,
+            start_date: getDateFormate(filterObj.start_date) || '',
+            end_date: getDateFormate(filterObj.end_date) || ''  ,
+            search: searchRef.current,
+          })
+        ).then(() => {
           setLoading(false);
         });
       }
     }, 1000),
-    []
+    [filterObj]
   );
 
   const handlePatient = (newValue) => {

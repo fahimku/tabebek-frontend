@@ -32,8 +32,10 @@ import { fNumber } from 'src/utils/formatNumber';
 import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 import ApptTempPatientFields from './ApptTempPatientFields';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
+import { ViewApptInReSchdle } from '../../re-schedule-appt/config/RescheduleApptApi';
+import { handleIsReschModal } from '../../re-schedule-appt/config/RescheduleApptSlice';
 
-const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearErrors, isapptEdit }) => {
+const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearErrors, viewOnly }) => {
   const dispatch = useDispatch();
   const {
     singleApptData,
@@ -55,8 +57,6 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { appointment_status, patient_advance_balance, patient_due_balance } = roleHasPermissionList;
-  const statusObj = apptStatusList?.find((i) => i?.id === singleApptData?.appointment_status);
-  const viewOnly = statusObj?.no_edit || isapptEdit;
   const buID = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0]?.id : '';
 
   const [isCancelAppt, setCancelAppt] = useState(false);
@@ -352,6 +352,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               register_type: 'Permanent',
             } || null,
           patient_type: data?.patient_type || '',
+          bill_type: 'Cash',
           visit_type: data?.visit_type || '',
           appointment_status: data?.appointment_status?.id || '',
           appointment_date: moment(data?.date).format('DD-MM-YYYY') || '',
@@ -372,6 +373,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           charge_consultation: data?.charge_consultation,
           patient_confirmed: data?.patient_confirmed || false,
           recuring_appointment: recurringObj,
+          telehealth_status: 'In Person',
         },
       };
       if (singleApptData?.id) {
@@ -461,6 +463,15 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     }
   };
 
+  const handleApptStatus = (newValue) => {
+    if (newValue?.is_reschedule && singleApptData?.id) {
+      if (singleApptData?.id) dispatch(ViewApptInReSchdle(singleApptData?.id));
+      dispatch(handleIsReschModal(true));
+    } else {
+      setValue('appointment_status', newValue);
+    }
+  };
+
   const pAdvance = watch('patient_id')?.advance_amount;
   const pDue = watch('patient_id')?.due_amount;
 
@@ -474,7 +485,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               control={control}
               setValue={setValue}
               watch={watch}
-              isapptEdit={isapptEdit}
+              isapptEdit={viewOnly}
             />
           </Grid>
           <Grid item xs={12} md={4} sx={apptPatientStyle}>
@@ -509,7 +520,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
             <Box className="pType">
               <MuiAutoComplete
                 name="patient_type"
-                label={t('patient_type')}
+                label={t('Bill Type')}
                 disableClearable={true}
                 isRequired={true}
                 disabled={singleApptData?.id}
@@ -620,9 +631,11 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               isRequired={true}
               disableClearable={true}
               disabled={viewOnly || !appointment_status?.edit}
+              getOptionDisabled={(newValue) => newValue?.is_reschedule && singleApptData?.id}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
               list={apptStatusList}
               getOptionLabel={(option) => option?.name || ''}
+              changehandler={(newValue) => handleApptStatus(newValue)}
               control={control}
               rules={{
                 required: true,
@@ -728,6 +741,24 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               name="allow_sms"
               label={t('send_sms')}
               disabled={viewOnly}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+            <MuiCheckBox
+              name="send_whatsapp"
+              label={t('send_whatsapp')}
+              disabled={true}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+            <MuiCheckBox
+              name="call"
+              label={t('Call')}
+              disabled={true}
               control={control}
               rules={{
                 required: false,
@@ -877,6 +908,7 @@ const detailStyle = {
     },
     '.MuiFormControlLabel-root': {
       marginRight: '0px',
+      width: '100%',
     },
   },
   '.footerBtnStyle': {

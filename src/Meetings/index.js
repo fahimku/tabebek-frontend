@@ -1,8 +1,8 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useSelector } from 'react-redux';
-// import AgoraRTC from 'agora-rtc-sdk-ng';
-// import { AgoraRTCProvider } from 'agora-rtc-react';
+import AgoraRTC from 'agora-rtc-sdk-ng';
+import { AgoraRTCProvider } from 'agora-rtc-react';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { agoraConfig } from './AgoraConfig';
 import MicIcon from '@mui/icons-material/Mic';

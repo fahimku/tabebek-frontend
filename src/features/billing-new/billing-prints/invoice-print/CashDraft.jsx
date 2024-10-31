@@ -223,7 +223,7 @@ export default function CashDraft({ invoice }) {
               <Text style={printstyles.titleEng1}>
                 Nationality / <Text style={printstyles.titleArabic1}>الجنسية</Text>
               </Text>
-              <Text style={printstyles.titleArabic1}>{`${patientInfo?.name || '-'}`}</Text>
+              <Text style={printstyles.titleArabic1}>{`${patientInfo?.country_information?.name || '-'}`}</Text>
             </View>
 
             <View style={printstyles.mtb3}>
@@ -548,7 +548,6 @@ CashDraft.propTypes = {
   invoice: PropTypes.object.isRequired,
 };
 
-
 Font.register({
   family: 'Abel',
   src: pdfAbelFont,
@@ -559,4 +558,3 @@ Font.register({
   family: 'IBM Plex Sans Arabic',
   src: iBMPlexRegularFont,
 });
-

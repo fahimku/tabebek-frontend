@@ -108,13 +108,12 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
     dispatch(handleCIAdvance());
     dispatch(handleCashInvoiceStatus(false));
     if (invoices_section?.view && row?.invoice_status !== 'Draft') {
-      navigate(`/billing/invoice/view-invoice/${row?.id}`, {
+      navigate(`/billing/invoices/view-invoice/${row?.id}`, {
         state: {
           isView: true,
         },
       });
     } else if (invoices_section?.edit) {
-      navigate(`/billing/invoice/cash-invoice/${row?.id}`);
     }
   };
 

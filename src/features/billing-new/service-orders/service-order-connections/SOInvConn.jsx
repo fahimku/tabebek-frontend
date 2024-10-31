@@ -18,7 +18,7 @@ const SOInvConn = () => {
 
   const InvText = ({ item }) => {
     const handleInvMove = () => {
-      navigate(`/billing/invoice/view-invoice/${item?.brach_invoice_id}`, {
+      navigate(`/billing/invoices/view-invoice/${item?.brach_invoice_id}`, {
         state: {
           isView: true,
         },

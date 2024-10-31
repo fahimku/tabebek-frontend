@@ -56,7 +56,7 @@ const ResponsiveLayout = ({ tabs, tabIndex, setTabIndex, isHideLeftBar }) => {
                   },
                 }}
               >
-                {tabs.map((tab, index) => (
+                {tabs?.map((tab, index) => (
                   <Tab
                     disabled={tab?.isDisabled}
                     onClick={(e) => {
@@ -64,7 +64,7 @@ const ResponsiveLayout = ({ tabs, tabIndex, setTabIndex, isHideLeftBar }) => {
                     }}
                     sx={{ fontSize: '1rem', textTransform: 'capitalize !important' }}
                     key={index}
-                    label={tab.label}
+                    label={tab?.label}
                   />
                 ))}
               </Tabs>
