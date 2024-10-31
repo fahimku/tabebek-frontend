@@ -295,6 +295,8 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
           type: singleCreditSOObj?.type || '',
           activity_log: [],
           cash_invoice_id: singleCreditSOObj?.cash_so_information?.id || '',
+          speciality_id: staffSpIDs?.toString() || '',
+          primary_staff_id: primaryDoc || '',
         },
       };
       dispatch(AmendServiceOrder(amendBody))
@@ -327,6 +329,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
           cash_invoice_id: singleCreditSOObj?.cash_so_information?.id || '',
           speciality_id: staffSpIDs?.toString() || '',
           primary_staff_id: primaryDoc || '',
+          allow_auto_bulk: logedInBUObj?.setting?.allow_auto_bulk,
         },
       };
       dispatch(CreditUpdateServiceOrder(updateBody))
