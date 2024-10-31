@@ -2,12 +2,8 @@ import { Autocomplete, Box, Chip, Stack, TextField } from '@mui/material';
 import React, { useEffect } from 'react';
 import DataTable from 'react-data-table-component';
 import { useDispatch } from 'react-redux';
-import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import { handleAvailability, handleTableChange } from '../config/BulkAppointmentSlice';
-import { BulkSingleDoctor, GetBulkDoctors } from '../config/BulkAppointmentApi';
-import { getDateFormate } from 'src/constants/helper';
-import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import { handleTableChange } from '../config/BulkAppointmentSlice';
 import { useForm } from 'react-hook-form';
 import CustomTimePicker from 'src/components/ui/CustomTimePicker';
 import { t } from 'i18next';
@@ -15,8 +11,6 @@ import { useSelector } from 'react-redux';
 import { CalendarSpStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 import moment from 'moment';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
-import { toast } from 'react-toastify';
-import { substr } from 'stylis';
 
 const DoctorChangeList = ({ row, index, watch, docList }) => {
   const dispatch = useDispatch();
@@ -300,8 +294,13 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
   ];
 
   return (
-    <>
+    <Box sx={{
+      'div.sc-eUlrpB.dZYcTC': {
+        overflow: 'visible',
+      },
+    }}>
       <DataTable
+
         columns={tableColums}
         data={data || []}
         direction="auto"
@@ -313,7 +312,7 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
         pointerOnHover
         customStyles={customStyles}
       />
-    </>
+    </Box>
   );
 };
 

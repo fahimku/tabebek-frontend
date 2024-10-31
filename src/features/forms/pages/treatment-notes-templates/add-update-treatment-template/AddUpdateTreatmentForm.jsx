@@ -30,6 +30,7 @@ export const newTempQstObj = () => ({
   questionDescription: '',
   isShowQuestionDesc: false,
   qType: 'Short Text',
+  inputLimit: 20,
   isRequired: false,
   questionAns: '',
   isShowDetail: false,
@@ -41,7 +42,6 @@ export const newTempQstObj = () => ({
   matrixRowsArr: [{ id: 1, columns: Array(3).fill(false), name: '' }],
   signatureType: 'Type',
   signature: '',
-
   radioBtnContent: [
     {
       id: uuidv4(),
@@ -256,8 +256,6 @@ const AddUpdateTreatmentForm = () => {
       qCount += item?.questionsContent?.length;
     });
 
-    console.log('sectionContent', sectionContent);
-    
     const body = {
       id,
       obj: {

@@ -18,6 +18,7 @@ import { RandomGeneratedCode } from '../../../../../services/shared/SharedApi';
 import { getDateFormate, getFixedAmount, getToday } from '../../../../../constants/helper';
 import ServicesInPackageSideModal from './package-detail/ServicesInPackageSideModal';
 import AssignedServiceToPackageTable from './package-detail/AssignedServiceToPackageTable';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const PackageDetails = ({ handleChange }) => {
   const dispatch = useDispatch();
@@ -34,11 +35,13 @@ const PackageDetails = ({ handleChange }) => {
       classification_id: null,
       sub_classification_id: null,
       gender: '',
-      start_date: getToday(),
-      end_date: getToday(),
+      start_date: '',
+      end_date: '',
       price: '',
       low_price: '',
       note: '',
+      commission: '',
+
     },
   });
   const { serviceClassificationList } = useSelector((state) => state.ServiceSlice);
@@ -71,6 +74,7 @@ const PackageDetails = ({ handleChange }) => {
             setValue('note', dataObj?.note);
             setValue('note', dataObj?.note);
             setValue('gender', dataObj?.gender);
+            setValue('commission', dataObj?.commission || '');
             setValue('start_date', new Date(dataObj?.start_date));
             setValue('end_date', new Date(dataObj?.end_date));
 
@@ -84,29 +88,29 @@ const PackageDetails = ({ handleChange }) => {
                   setValue('sub_classification_id', dataObj?.sub_classification_information);
                 }
               });
-    
-              const transformedData = transformObjData(dataObj);
-                
-              dispatch(
-                handlePackageSingleServices({
-                  check: 'update',
-                  item: transformedData,
-                })
-              );
-                // dispatch(
-                //   handleServiceSingleInvestigation({
-                //     check: 'calc',
-                //     discAmt: false,
-                //   })
-                // );
-             
-              // dispatch(
-              //   handlePackageSingleServices({
-              //     check: 'update',
-              //     item: dataObj.services,
-              //   })
-              // );
-          
+
+            const transformedData = transformObjData(dataObj);
+
+            dispatch(
+              handlePackageSingleServices({
+                check: 'update',
+                item: transformedData,
+              })
+            );
+            // dispatch(
+            //   handleServiceSingleInvestigation({
+            //     check: 'calc',
+            //     discAmt: false,
+            //   })
+            // );
+
+            // dispatch(
+            //   handlePackageSingleServices({
+            //     check: 'update',
+            //     item: dataObj.services,
+            //   })
+            // );
+
           }
         });
     }
@@ -148,7 +152,7 @@ const PackageDetails = ({ handleChange }) => {
             lab_test_id: lab.lab_test_id,
           }));
         });
-  
+
         // Return the transformed service with the new lab_investigation structure
         return {
           id: service.id,
@@ -192,24 +196,24 @@ const PackageDetails = ({ handleChange }) => {
   }
 
   const transformData = (data) => {
-    console.log(data,"currentItem");
+    console.log(data, "currentItem");
 
-    const groupedData = data.reduce((acc, currentItem) => {    
-        
+    const groupedData = data.reduce((acc, currentItem) => {
+
       const { lab_test_id, id, service_investigate_id, investigation_id, price, discount_type, discount, discount_amount, net_amount } = currentItem;
-      
+
       const existingLabTest = acc.find(item => item.lab_test_id === lab_test_id);
-      
+
       const investigationData = {
-        service_investigate_id : id,
-        investigation_id : investigation_id,
-        price : price,
-        discount_type : discount_type || "%",
-        discount : Number(discount) || 0,
-        discount_amount : Number(discount_amount) || 0,
+        service_investigate_id: id,
+        investigation_id: investigation_id,
+        price: price,
+        discount_type: discount_type || "%",
+        discount: Number(discount) || 0,
+        discount_amount: Number(discount_amount) || 0,
         net_amount: net_amount ? getFixedAmount(net_amount) : 0,
       };
-  
+
       if (existingLabTest) {
         existingLabTest.test_investigation.push(investigationData);
       } else {
@@ -218,19 +222,20 @@ const PackageDetails = ({ handleChange }) => {
           test_investigation: [investigationData]
         });
       }
-  
+
       return acc;
     }, []);
-  
+
     return groupedData;
-  };    
+  };
 
   const handlePackage = (data) => {
+    console.log('hello ->')
     var newArr = [];
     let lab_investigation;
     singlePackageServices?.map((i) => {
-      if(i.lab_investigation?.length) {
-        lab_investigation = transformData(i.lab_investigation);      
+      if (i.lab_investigation?.length) {
+        lab_investigation = transformData(i.lab_investigation);
       }
       const newItem = {
         id: i?.id,
@@ -248,7 +253,7 @@ const PackageDetails = ({ handleChange }) => {
       }
       newArr.push(newItem);
     });
-     
+
     data.classification_id = data?.classification_id?.id;
     data.sub_classification_id = data?.sub_classification_id?.id;
     data.services = newArr;
@@ -262,7 +267,7 @@ const PackageDetails = ({ handleChange }) => {
       data,
     };
 
-    console.log(body,"body");
+    console.log(body, "body");
 
     if (singlePackageServices?.length !== 0) {
       if (id) {
@@ -303,19 +308,19 @@ const PackageDetails = ({ handleChange }) => {
     );
     // navigate(`/services/packages/update/${id}`, { replace: true });
     // handleChange('', 2);
-  };   
+  };
 
   return (
     <>
-      <Box sx={boxWrapper}>
+      <Box sx={boxWrapper} component="form"
+        noValidate
+        onSubmit={handleSubmit((data) => handlePackage(data))}
+        onReset={() => handleReset()}>
         <Grid
           container
           spacing={2}
           marginTop
-          component="form"
-          noValidate
-          onSubmit={handleSubmit((data) => handlePackage(data))}
-          onReset={() => handleReset()}
+
         >
           <Grid item xs={12} md={3}>
             <MuiTextField
@@ -372,8 +377,8 @@ const PackageDetails = ({ handleChange }) => {
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
               getOptionLabel={(option) => option.name || ''}
               changehandler={(data) => {
-                setValue('sub_classification_id', {});
                 setSubClassificationList(data?.sub_classification);
+                setValue('sub_classification_id', data?.sub_classification[0]);
                 dispatch(
                   handlePackageSingleServices({
                     check: 'reset',
@@ -399,7 +404,7 @@ const PackageDetails = ({ handleChange }) => {
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
               changehandler={(newValue) => {
                 if (newValue) {
-                  clearErrors('sub_classification_id');
+                  // clearErrors('sub_classification_id');
                   dispatch(
                     handlePackageSingleServices({
                       check: 'reset',
@@ -473,7 +478,12 @@ const PackageDetails = ({ handleChange }) => {
             />
           </Grid>
           <Grid item xs={12} md={3}>
-            <MuiDatePicker
+            <CustomDatePicker
+              label="Start Date"
+              selected={watch('start_date')}
+              onChange={(date) => setValue('start_date', date)}
+            />
+            {/* <MuiDatePicker
               name="start_date"
               ispast={true}
               label={t('Start Date')}
@@ -483,20 +493,27 @@ const PackageDetails = ({ handleChange }) => {
               rules={{
                 required: true,
               }}
-            />
+            /> */}
           </Grid>
           <Grid item xs={12} md={3}>
-            <MuiDatePicker
+            <CustomDatePicker
+              label={t('End Date')}
+              selected={watch('end_date')}
+              onChange={(date) => setValue('end_date', date)}
+            />
+            {/* <MuiDatePicker
               name="end_date"
               ispast={true}
-              label={t('End Date')}
               isRequired={true}
               minDate={watch('start_date')}
               control={control}
               rules={{
                 required: true,
               }}
-            />
+            /> */}
+          </Grid>
+          <Grid item xs={12} md={3}>
+            <MuiTextField name="commission" label={t('Commission')} control={control} />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
@@ -527,13 +544,13 @@ const PackageDetails = ({ handleChange }) => {
               }}
             />
           </Grid>
-          <Grid item xs={12}>
-            <AssignedServiceToPackageTable tableData={singlePackageServices} />
-          </Grid>
-          <Grid item xs={12} textAlign="right">
-            <MuiSubmitBtn text={t('Cancel')} color="btnColor" type="reset" />
-            <MuiSubmitBtn variant="contained" text={t('save')} />
-          </Grid>
+        </Grid>
+        <Grid item xs={12}>
+          <AssignedServiceToPackageTable tableData={singlePackageServices} />
+        </Grid>
+        <Grid item xs={12} textAlign="right">
+          <MuiSubmitBtn text={t('Cancel')} color="btnColor" type="reset" />
+          <MuiSubmitBtn variant="contained" text={t('save')} type="submit" />
         </Grid>
       </Box>
       {show && (

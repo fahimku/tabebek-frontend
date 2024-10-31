@@ -26,6 +26,7 @@ import TermsAndConditions from '../TermsAndConditions';
 import StarRating from '../StarRating';
 import SelectMatrix from '../SelectMatrix';
 import Signature from '../Signature';
+import Grid from 'src/theme/overrides/Grid';
 
 const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, questionCard }) => {
   const ref = useRef(null);
@@ -169,6 +170,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
       matrixRowsArr: questionCard?.matrixRowsArr,
       signatureType: questionCard?.signatureType,
       signature: questionCard?.signature,
+      inputLimit: questionCard?.inputLimit,
     };
 
     setQuestionCards((prevCards) => {
@@ -227,75 +229,84 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
           </Box>
         </AccordionSummary>
         <AccordionDetails>
-          {questionCard?.isShowQuestionDesc && (
-            <Box pb={1}>
-              <MuiTextField
-                inputValue={questionCard?.questionDescription}
-                changehandler={handleQstDes}
-                placeholder="What is question description ?"
-              />
-            </Box>
-          )}
-          {questionCard?.qType === 'Short Text' ? (
-            <SingleLineInput type="text" />
-          ) : questionCard?.qType === 'Date' ? (
-            <SingleLineInput type="date" />
-          ) : questionCard?.qType === 'Long Text' ? (
-            <SingleLineInput type="textarea" rows="4" multiline={true} />
-          ) : questionCard?.qType === 'Radio Button' ? (
-            <RadioDragDrop
-              index={index}
-              questionCards={questionCards}
-              setQuestionCards={setQuestionCards}
-              questionCard={questionCard}
-            />
-          ) : questionCard?.qType === 'Checkboxes' ? (
-            <CheckboxDragDrop
-              index={index}
-              questionCards={questionCards}
-              setQuestionCards={setQuestionCards}
-              questionCard={questionCard}
-            />
-          ) : questionCard?.qType === 'Yes/No (Boolean)' ? (
-            <SwitchBtn />
-          ) : questionCard?.qType === 'Drop Down' ? (
-            <DropdownDragDrop
-              index={index}
-              questionCards={questionCards}
-              setQuestionCards={setQuestionCards}
-              questionCard={questionCard}
-            />
-          ) : questionCard?.qType === 'Terms and Conditions' ? (
-            <TermsAndConditions
-              index={index}
-              questionCards={questionCards}
-              setQuestionCards={setQuestionCards}
-              questionCard={questionCard}
-            />
-          ) : questionCard?.qType === 'Star Rating' ? (
-            <StarRating
-              index={index}
-              questionCards={questionCards}
-              setQuestionCards={setQuestionCards}
-              questionCard={questionCard}
-            />
-          ) : questionCard?.qType === 'Select Matrix' ? (
-            <SelectMatrix
-              index={index}
-              questionCards={questionCards}
-              setQuestionCards={setQuestionCards}
-              questionCard={questionCard}
-            />
-          ) : questionCard?.qType === 'Signature' ? (
-            <Signature
-              index={index}
-              questionCards={questionCards}
-              setQuestionCards={setQuestionCards}
-              questionCard={questionCard}
-            />
-          ) : (
-            ''
-          )}
+          <>
+            <>
+              {questionCard?.isShowQuestionDesc && (
+                <Box pb={1}>
+                  <MuiTextField
+                    inputValue={questionCard?.questionDescription}
+                    changehandler={handleQstDes}
+                    placeholder="What is question description ?"
+                  />
+                </Box>
+              )}
+            </>
+            <>
+              {questionCard?.qType === 'Short Text' ? (
+                <Box sx={{ display: 'flex' }}>
+                  <SingleLineInput type="text" />
+                  <SingleLineInput type="text" />
+                </Box>
+              ) : questionCard?.qType === 'Date' ? (
+                <SingleLineInput type="date" />
+              ) : questionCard?.qType === 'Long Text' ? (
+                <SingleLineInput type="textarea" rows="4" multiline={true} />
+              ) : questionCard?.qType === 'Radio Button' ? (
+                <RadioDragDrop
+                  index={index}
+                  questionCards={questionCards}
+                  setQuestionCards={setQuestionCards}
+                  questionCard={questionCard}
+                />
+              ) : questionCard?.qType === 'Checkboxes' ? (
+                <CheckboxDragDrop
+                  index={index}
+                  questionCards={questionCards}
+                  setQuestionCards={setQuestionCards}
+                  questionCard={questionCard}
+                />
+              ) : questionCard?.qType === 'Yes/No (Boolean)' ? (
+                <SwitchBtn />
+              ) : questionCard?.qType === 'Drop Down' ? (
+                <DropdownDragDrop
+                  index={index}
+                  questionCards={questionCards}
+                  setQuestionCards={setQuestionCards}
+                  questionCard={questionCard}
+                />
+              ) : questionCard?.qType === 'Terms and Conditions' ? (
+                <TermsAndConditions
+                  index={index}
+                  questionCards={questionCards}
+                  setQuestionCards={setQuestionCards}
+                  questionCard={questionCard}
+                />
+              ) : questionCard?.qType === 'Star Rating' ? (
+                <StarRating
+                  index={index}
+                  questionCards={questionCards}
+                  setQuestionCards={setQuestionCards}
+                  questionCard={questionCard}
+                />
+              ) : questionCard?.qType === 'Select Matrix' ? (
+                <SelectMatrix
+                  index={index}
+                  questionCards={questionCards}
+                  setQuestionCards={setQuestionCards}
+                  questionCard={questionCard}
+                />
+              ) : questionCard?.qType === 'Signature' ? (
+                <Signature
+                  index={index}
+                  questionCards={questionCards}
+                  setQuestionCards={setQuestionCards}
+                  questionCard={questionCard}
+                />
+              ) : (
+                <></>
+              )}
+            </>
+          </>
         </AccordionDetails>
         <AccordionDetails sx={sectionFooter}>
           <Box width={175}>
@@ -327,15 +338,15 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
               questionCard?.qType === 'Date' ||
               questionCard?.qType === 'Terms and Conditions' ||
               questionCard?.qType === 'Long Text') && (
-              <MuiSubmitBtn
-                type="button"
-                text="Required"
-                width="6rem"
-                startIcon={questionCard?.isRequired ? <RadioButtonCheckedIcon /> : <RadioButtonUncheckedIcon />}
-                variant="text"
-                onClick={() => handleRequiredQuestion()}
-              />
-            )}
+                <MuiSubmitBtn
+                  type="button"
+                  text="Required"
+                  width="6rem"
+                  startIcon={questionCard?.isRequired ? <RadioButtonCheckedIcon /> : <RadioButtonUncheckedIcon />}
+                  variant="text"
+                  onClick={() => handleRequiredQuestion()}
+                />
+              )}
             {index !== 0 && (
               <MuiSubmitBtn
                 type="button"
@@ -356,7 +367,7 @@ export default QuestionAccordion;
 const typeList = [
   'Short Text',
   'Long Text',
-  'Radio Button', 
+  'Radio Button',
   'Checkboxes',
   'Date',
   'Yes/No (Boolean)',

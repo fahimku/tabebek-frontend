@@ -85,6 +85,7 @@ const PolicyServicesModal = ({ title, open, close }) => {
       sortable: false,
 
       cell: (row) => row?.code || '-',
+      selector: (row) => 'SER - ' + row?.code,
       width: 20,
     },
     {
