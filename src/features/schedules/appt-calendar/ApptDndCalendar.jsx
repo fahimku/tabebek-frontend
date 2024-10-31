@@ -18,9 +18,38 @@ import { handleClsObj } from '../class-appointments/config/ClassApptSlice';
 import AddUpdateClassAppointment from '../class-appointments/add-update-class-appointment';
 import ApptDragDropModal from './components/ApptDragDropModal';
 import { checkDragblockTime, isDisabledSlot } from './utils/disableSlots';
+import styled from '@emotion/styled';
 
 const localizer = momentLocalizer(moment);
 const DnDCalendar = withDragAndDrop(Calendar);
+
+// Create styled components for customizing react-big-calendar
+const StyledCalendar = styled(DnDCalendar)(({ theme }) => ({
+  '& .rbc-toolbar': {
+    backgroundColor: theme.palette.primary.main,
+    color: theme.palette.common.white,
+    '& button': {
+      color: theme.palette.common.white,
+    },
+  },
+  '& .rbc-month-view': {
+    backgroundColor: theme.palette.background.default,
+    '& .rbc-header': {
+      color: theme.palette.text.primary,
+    },
+  },
+  '& .rbc-event': {
+    backgroundColor: theme.palette.secondary.main,
+    color: theme.palette.common.white,
+    borderRadius: theme.shape.borderRadius,
+    padding: theme.spacing(0.5),
+  },
+  '& .rbc-addons-dnd-resizable': {
+    position: 'relative',
+    width: '100%',
+  },
+  // Add more customizations as needed
+}));
 
 const ApptDndCalendar = () => {
   const dispatch = useDispatch();
@@ -190,7 +219,7 @@ const ApptDndCalendar = () => {
   return (
     <>
       <div style={{ height: '75vh' }}>
-        <DnDCalendar
+        <StyledCalendar
           ref={calendarRef}
           localizer={localizer}
           defaultDate={defaultDate}

@@ -1112,11 +1112,11 @@ const MainRoutes = () => {
         </Route>
 
         {/* Audio Video Meeting */}
-        {/* <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.appointment} />}> */}
-        {/* <Route path="meeting" element={<Meetings />} /> */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.appointment} />}>
+          {/* <Route path="meeting" element={<Meetings />} /> */}
 
-        {/* Audio Video Meeting module routes ends over here */}
-        {/* </Route> */}
+          {/* Audio Video Meeting module routes ends over here */}
+        </Route>
 
         {/* others */}
         {/* <Route path="*" element={<Navigate to="/dashboard" />} /> */}
