@@ -60,6 +60,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
       end_date: '',
       commission: '',
       special_code: '',
+      sample_type_id: ''
     },
   });
   const { 
@@ -383,7 +384,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
         english_description: data?.english_description || '',
         arabic_description: data?.arabic_description || '',
         service_type: data?.service_type?.title || '',
-        sample_type_id: data?.sample_type?.id,
+        sample_type_id: data?.sample_type?.id || '',
         classification_id: data?.classification_id?.id,
         sub_classification_id: data?.sub_classification_id?.id,
         service_duration: toHoursAndMinutes(data?.service_duration * 60),
@@ -482,7 +483,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
     }
 
     // setValue("minmum_price", maxPrice - newAmount);
-  };  
+  };
   
   return (
     <>
@@ -602,11 +603,11 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
               name="sample_type"
               label={t('Sample Type')}
               control={control}
-              isRequired={true}
+              isRequired={watch('service_type')?.title === "Laboratory" ? true : false}
               list={sampleTypeListOptions?.data || []}
               getOptionLabel={(option) => option.title || ''}
               rules={{
-                required: true,
+                required: watch('service_type')?.title === "Laboratory" ? true : false,
               }}
               changehandler={(newValue) => {
                 if (newValue) {
