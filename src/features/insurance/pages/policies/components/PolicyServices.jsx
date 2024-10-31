@@ -66,7 +66,7 @@ const PolicyServices = () => {
       hideShowValue: 'code',
       sortable: false,
 
-      cell: (row) => row?.code || '-',
+      cell: (row) => 'SER - ' + row?.code || '-',
       width: 20,
     },
     {

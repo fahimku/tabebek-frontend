@@ -32,11 +32,11 @@ import { handleEditData } from '../config/SpecialitiesSlice';
 const validationSchema = Yup.object().shape({
   code: Yup.string().required(t('Code is required')),
   name: Yup.string().required(t('Name is required')),
-  other_name: Yup.string().required(t('Other Name is required')),
+  other_name: Yup.string(),
   sub_speciality: Yup.array().of(
     Yup.object().shape({
       name: Yup.string().required(t('Sub Name is required')),
-      other_name: Yup.string().required(t('Sub Other Name is required')),
+      other_name: Yup.string(),
     })
   ),
 });
@@ -245,7 +245,7 @@ const AddUpdateClassification = ({ show, setShow, mode, fetchList, setMode }) =>
                               sx={{
                                 outline:
                                   formik.touched.sub_speciality?.[index]?.name &&
-                                  Boolean(formik.errors.sub_speciality?.[index]?.name)
+                                    Boolean(formik.errors.sub_speciality?.[index]?.name)
                                     ? `1px solid #d32f2f`
                                     : `0.0625rem solid rgb(231, 231, 231)`,
                               }}
@@ -272,7 +272,7 @@ const AddUpdateClassification = ({ show, setShow, mode, fetchList, setMode }) =>
                               sx={{
                                 outline:
                                   formik.touched.sub_speciality?.[index]?.other_name &&
-                                  Boolean(formik.errors.sub_speciality?.[index]?.other_name)
+                                    Boolean(formik.errors.sub_speciality?.[index]?.other_name)
                                     ? `1px solid #d32f2f`
                                     : `0.0625rem solid rgb(231, 231, 231)`,
                               }}

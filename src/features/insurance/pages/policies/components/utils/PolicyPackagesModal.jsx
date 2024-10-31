@@ -58,7 +58,7 @@ const PolicyPackagesModal = ({ type, title, open, close }) => {
       omit: false,
       grow: 0,
       maxWidth: '10%',
-      selector: (row) => row?.code,
+      selector: (row) => 'PKG - ' + row?.code,
     },
     // {
     //   name: 'Nphies Code',
@@ -145,7 +145,7 @@ const PolicyPackagesModal = ({ type, title, open, close }) => {
         component="form"
         noValidate
         onSubmit={handleSubmit(handleFilter)}
-        //   onReset={() => handleReset()}
+      //   onReset={() => handleReset()}
       >
         {/* <Grid item xs={12} md={4}>
           <MuiTextField

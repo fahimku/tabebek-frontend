@@ -17,6 +17,7 @@ import { accountTableStyle } from 'src/features/accounts/styles';
 import Action from './Action';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import i18next from 'i18next';
+import { t } from 'i18next';
 
 const SpecialityTable = ({
   show,
@@ -72,7 +73,7 @@ const SpecialityTable = ({
                 <Table stickyHeader aria-label="sticky table">
                   <TableHead>
                     <TableRow>
-                      <TableCell>Sub Classification</TableCell>
+                      <TableCell>{t('sub_speciality')}</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>

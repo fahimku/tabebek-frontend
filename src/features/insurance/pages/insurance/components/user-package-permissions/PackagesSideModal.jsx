@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect } from 'react';
 import { Autocomplete, Box, Checkbox, Chip, FormControlLabel, Grid, TextField } from '@mui/material';
-import { t } from 'i18next';
+import i18next, { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -8,7 +8,7 @@ import { insuranceStyle } from 'src/services/shared/sharedStyle';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import MuiTextField from 'src/components/form/MuiTextField';
 import AddIcon from '@mui/icons-material/Add';
-
+import * as Yup from 'yup';
 import { handleClinicalRole } from 'src/features/business-unit/Users/config/UsersSlice';
 import { GetClassificationPackages, SinglePackageServices } from 'src/features/business-unit/Users/config/UsersApi';
 import { useState } from 'react';
@@ -18,6 +18,8 @@ import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTabl
 import i18n from 'src/i18n/i18n';
 
 import { HandleInsuranceActivePackagesList } from '../../config/InsuranceSlice';
+import { GetClassificationList } from '../../config/InsuranceApi';
+import { useFormik } from 'formik';
 
 const PackagesSideModal = ({ isShowButton }) => {
   const dispatch = useDispatch();
@@ -27,21 +29,42 @@ const PackagesSideModal = ({ isShowButton }) => {
     },
   });
   const {
-    userClassificationList,
+
     userSubClassificationList,
-    selectedUserClassification,
-    selectedUserSubClassification,
     classificationPackagesList,
   } = useSelector((state) => state.UsersSlice);
 
   const { userData } = useSelector((state) => state.AuthSlice);
+
   const { insuranceActivePackagesList, insuranceArchivedPackagesList } = useSelector((state) => state.InsuranceSlice);
 
   const [open, setOpen] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
-  const [filteredData, setFilteredData] = useState([]);
   const [tableData, setTableData] = useState([]);
+  const [serviceClassificationList, setServiceClassificationList] = useState([]);
   const [clearSelectedRows, setClearSelectedRows] = useState(false);
+  const [originalData, setOriginalData] = useState([]);
+  const [displayedData, setDisplayedData] = useState([]);
+
+  const validationSchema = Yup.object().shape({
+    search: Yup.string().optional(),
+    classification_id: Yup.object().nullable().optional(),
+    sub_classification_id: Yup.object().nullable().optional(),
+  });
+
+
+
+  const formik = useFormik({
+    initialValues: {
+      search: '',
+      classification_id: null,
+      sub_classification_id: null,
+    },
+    validationSchema,
+    onSubmit: (values) => {
+      handleFilter(values);
+    },
+  });
 
   const handleAssignPackage = () => {
     dispatch(
@@ -57,7 +80,7 @@ const PackagesSideModal = ({ isShowButton }) => {
       })
     );
     setValue('search', '');
-    var arr1 = userClassificationList?.map((item) => item?.parent_classifiction_id);
+    var arr1 = serviceClassificationList?.map((item) => item?.parent_classifiction_id);
     var arr2 = userSubClassificationList?.map((item) => item?.id);
 
     const body = {
@@ -117,167 +140,122 @@ const PackagesSideModal = ({ isShowButton }) => {
   ];
 
   useEffect(() => {
-    setFilteredData(classificationPackagesList);
+    setDisplayedData(classificationPackagesList)
+    setOriginalData(classificationPackagesList)
   }, [open]);
 
+  useEffect(() => {
+
+    dispatch(GetClassificationList(userData.default_login_business_unit_id)).unwrap().then(({ data }) => {
+      if (data.success) {
+        setServiceClassificationList(data?.data);
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    // Form a filter object based on formik.values
+    const filters = {
+      classification_id: formik.values.classification_id?.classification_information?.id || null,
+      sub_classification_id: formik.values.sub_classification_id?.id || null,
+      search: formik.values.search || '',
+    };
+
+    console.log('filters->>', filters)
+
+    // Filter the originalData based on formik values
+    const filteredList = originalData.filter((item) => {
+      const matchClassification =
+        filters?.classification_id === null || Number(item?.classification_id) === Number(filters?.classification_id);
+
+      const matchSubClassification =
+        filters?.sub_classification_id === null ||
+        (filters?.classification_id === null
+          ? true // If classification is null, consider all sub-classifications
+          : Number(item?.sub_classification_id) === Number(filters?.sub_classification_id));
+
+      const matchSearch =
+        filters.search === '' ||
+        item[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description']
+          ?.toLowerCase()
+          .includes(filters?.search?.toLowerCase()) ||
+        item?.code?.toString()?.toLowerCase().includes(filters?.search?.toLowerCase()) ||
+        item?.nphies_code?.toString()?.toLowerCase().includes(filters?.search?.toLowerCase());
+
+      return matchClassification && matchSubClassification && matchSearch;
+    });
+
+    setDisplayedData(filteredList);
+  }, [formik.values, originalData]);
+
+  useEffect(() => {
+    formik.setFieldValue('sub_classification_id', null);
+  }, [formik?.values?.classification_id]);
+
   const filters = (
-    <Grid container marginTop spacing={2}>
-      <Grid item xs={12} md={3}>
-        <MuiTextField
+    <Grid container spacing={2} marginTop component="form" noValidate onSubmit={formik.handleSubmit}>
+      <Grid item xs={12} md={4}>
+        <TextField
+          fullWidth
+          id="search"
           name="search"
-          label={t('Search')}
-          control={control}
-          rules={{
-            required: false,
+          label="Search"
+          variant="outlined"
+          size="small"
+          InputLabelProps={{
+            shrink: true,
           }}
+          value={formik.values.search}
+          onChange={formik.handleChange}
         />
       </Grid>
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} md={4}>
         <Autocomplete
-          multiple
-          sx={insuranceStyle}
-          limitTags={1}
+          options={serviceClassificationList}
+          getOptionLabel={(option) => option?.classification_information?.name || ''}
           size="small"
-          options={userClassificationList}
-          isOptionEqualToValue={(option, value) => option.id === value.id}
+          InputLabelProps={{ shrink: true }}
+          value={formik.values.classification_id}
+          name={'classification_id'}
+          onChange={(_, newValue) => formik.setFieldValue('classification_id', newValue)}
+          renderInput={(params) => (
+            <TextField
+              {...params}
+              size="small"
+              InputLabelProps={{
+                shrink: true,
+              }}
+              label={t('classification')}
+              variant="outlined"
+              placeholder="Chose"
+            />
+          )}
+        />
+      </Grid>
+      <Grid item xs={12} md={4}>
+        <Autocomplete
+          options={formik.values.classification_id?.sub_classification || []}
           getOptionLabel={(option) => option?.name || ''}
-          value={selectedUserClassification || userClassificationList[0]}
-          // onChange={(_, newValue) => {
-          //   dispatch(
-          //     handleClinicalRole({
-          //       check: 'userclassification',
-          //       value: newValue,
-          //     })
-          //   );
-          // }}
-
-          onChange={(_, newValue) => {
-            setValue('search', '');
-            dispatch(
-              handleClinicalRole({
-                check: 'userclassification',
-                value: newValue,
-              })
-            );
-            if (newValue.length === 0) {
-              return setFilteredData(classificationPackagesList);
-            }
-            const newArr = [];
-            newValue.forEach((element) => {
-              classificationPackagesList.map((val) => {
-                if (val.classification_id === element.parent_classifiction_id) {
-                  newArr.push(val);
-                }
-              });
-            });
-
-            const uniqueArr = new Set();
-
-            // Filter the array based on whether the 'id' property is already in the Set
-            const uniqueArray = newArr.filter((obj) => {
-              const isUnique = !uniqueArr.has(obj.id);
-              uniqueArr.add(obj.id); // Add the 'id' to the Set for future checks
-              return isUnique;
-            });
-
-            setFilteredData(uniqueArray);
-          }}
-          renderTags={(tagValue, getTagProps) =>
-            tagValue?.map((option, index) => (
-              <Chip
-                {...getTagProps({ index })}
-                sx={{
-                  display: index > 1 ? 'none' : '',
-                }}
-                label={option?.name}
-              />
-            ))
-          }
-          renderOption={(props, option, { selected }) => (
-            <li {...props}>
-              <FormControlLabel label={option?.name} control={<Checkbox size="sm" checked={selected} />} />
-            </li>
-          )}
-          renderInput={(params) => (
-            <TextField focused {...params} label={t('Classification')} placeholder="Choose multiple.." />
-          )}
-        />
-      </Grid>
-      <Grid item xs={12} md={3}>
-        <Autocomplete
-          multiple
-          sx={insuranceStyle}
-          limitTags={1}
           size="small"
-          options={userSubClassificationList}
-          isOptionEqualToValue={(option, value) => option.value === value.value}
-          getOptionLabel={(option) => option?.name || userSubClassificationList[0]?.name}
-          value={selectedUserSubClassification || [userSubClassificationList[0]]}
-          onChange={(_, newValue) => {
-            // console.log('newValue', newValue);
-            dispatch(
-              handleClinicalRole({
-                check: 'usersubclassification',
-                value: newValue,
-              })
-            );
-
-            setValue('search', '');
-
-            if (newValue.length === 0) {
-              return setFilteredData(classificationPackagesList);
-            }
-            const newArr = [];
-            newValue.forEach((element) => {
-              classificationPackagesList.map((val) => {
-                console.log(Number(val.sub_classification_id), Number(element.id));
-                if (Number(val.sub_classification_id) === Number(element.id)) {
-                  newArr.push(val);
-                }
-              });
-            });
-
-            const uniqueArr = new Set();
-
-            // Filter the array based on whether the 'id' property is already in the Set
-            const uniqueArray = newArr.filter((obj) => {
-              const isUnique = !uniqueArr.has(obj.id);
-              uniqueArr.add(obj.id); // Add the 'id' to the Set for future checks
-              return isUnique;
-            });
-
-            setFilteredData(uniqueArray);
-          }}
-          renderTags={(tagValue, getTagProps) =>
-            tagValue?.map((option, index) => (
-              <Chip
-                {...getTagProps({ index })}
-                sx={{
-                  display: index > 1 ? 'none' : '',
-                }}
-                label={option?.name}
-              />
-            ))
-          }
-          renderOption={(props, option, { selected }) => (
-            <li {...props}>
-              <FormControlLabel label={option?.name} control={<Checkbox size="sm" checked={selected} />} />
-            </li>
-          )}
+          disabled={formik.values.classification_id === null ? true : false}
+          InputLabelProps={{ shrink: true }}
+          value={formik.values.sub_classification_id}
+          name={'sub_classification_id'}
+          onChange={(_, newValue) => formik.setFieldValue('sub_classification_id', newValue)}
           renderInput={(params) => (
-            <TextField focused {...params} label={t('Sub Classification')} placeholder="Choose multiple.." />
+            <TextField
+              {...params}
+              size="small"
+              InputLabelProps={{
+                shrink: true,
+              }}
+              label={t('sub_classification')}
+              variant="outlined"
+              placeholder="Chose"
+            />
           )}
         />
       </Grid>
-      {/* <Grid item xs={12} md={2} textAlign="left">
-        <MuiSubmitBtn
-          variant="contained"
-          type="button"
-          marginLeft="0"
-          text={t('Search')}
-          onClick={() => handlePackagePermission()}
-        />
-      </Grid> */}
     </Grid>
   );
 
@@ -350,9 +328,9 @@ const PackagesSideModal = ({ isShowButton }) => {
   const handleSearch = useCallback(
     (newValue = watch('search')) => {
       if (watch('search') === '') {
-        return setFilteredData(classificationPackagesList);
+        return (classificationPackagesList);
       }
-      const filterList = filteredData
+      const filterList = displayedData
         ?.filter((item) => {
           if (!newValue) {
             return item;
@@ -369,9 +347,9 @@ const PackagesSideModal = ({ isShowButton }) => {
         })
         .map((i) => i);
 
-      setFilteredData(filterList); // Update filteredData state
+      (filterList); // Update displayedData state
     },
-    [filteredData]
+    [displayedData]
   );
 
   useEffect(() => {
@@ -385,7 +363,7 @@ const PackagesSideModal = ({ isShowButton }) => {
           <DataTable
             title={filters}
             columns={tableColums}
-            data={filteredData}
+            data={displayedData}
             pagination
             paginationComponent={DataTablePagination}
             direction="auto"
