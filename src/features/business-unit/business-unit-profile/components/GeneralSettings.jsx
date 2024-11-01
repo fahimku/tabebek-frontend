@@ -29,6 +29,7 @@ const GeneralSettings = () => {
       allow_bulk: '',
       so_by_multiple: false,
       so_by_group: false,
+      allow_telehealth_appointment: false,
     },
   });
   const { BUGenSettingsObjsList, singleBusinessUnitData } = useSelector((state) => state.BusinessUnitProfileSlice);
@@ -57,6 +58,7 @@ const GeneralSettings = () => {
           setValue('allow_bulk', data?.allow_bulk);
           setValue('so_by_multiple', data?.so_by_multiple);
           setValue('so_by_group', data?.so_by_group);
+          setValue('allow_telehealth_appointment', data?.allow_telehealth_appointment);
         });
     }
   }, []);
@@ -68,7 +70,7 @@ const GeneralSettings = () => {
         settingObj: data,
       })
     );
-  };
+  };  
 
   return (
     <>
@@ -217,6 +219,15 @@ const GeneralSettings = () => {
             <MuiCheckBox
               name="so_by_group"
               label={t('Allow service order by group')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+            <br />
+            <MuiCheckBox
+              name="allow_telehealth_appointment"
+              label={t('Allow Tele-Health Appointments?')}
               control={control}
               rules={{
                 required: false,

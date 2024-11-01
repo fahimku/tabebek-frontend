@@ -320,6 +320,24 @@ const PatientSettings = () => {
             }}
           >
             <MuiCheckBox
+              name="in_active"
+              label={t('In-active')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid
+            item
+            xs={12}
+            sx={{
+              '.MuiTypography-root': {
+                color: (t) => t.palette.secondary.main,
+              },
+            }}
+          >
+            <MuiCheckBox
               name="black_list"
               label={t('BLACK LIST THIS PATIENT')}
               control={control}

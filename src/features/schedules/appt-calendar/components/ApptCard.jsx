@@ -5,6 +5,12 @@ import { Box, IconButton, Typography } from '@mui/material';
 import Groups2Icon from '@mui/icons-material/Groups2';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
+import VideocamIcon from '@mui/icons-material/Videocam';
+import MicIcon from '@mui/icons-material/Mic';
+import TextsmsIcon from '@mui/icons-material/Textsms';
+import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import DescriptionIcon from '@mui/icons-material/Description';
+import ReceiptIcon from '@mui/icons-material/Receipt';
 
 const ApptCard = ({ event }) => {
   // console.log(event, 'ASF');
@@ -24,29 +30,38 @@ const ApptCard = ({ event }) => {
   );
 
   return (
-    <div>
-      {pString}
-      <span
-        style={{
-          color: event?.patient_information?.gender === 'Male' ? '#49d364' : '#f33cc7',
-        }}
-      >
-        {event?.patient_information?.gender || ''}
-        {event?.comment && (
-          <HtmlTooltip
-            title={
-              <Typography color="inherit" variant="caption">
-                {event?.comment}
-              </Typography>
-            }
-          >
-            <IconButton sx={msgStyle}>
-              <InsertCommentIcon />
-            </IconButton>
-          </HtmlTooltip>
-        )}
-      </span>
-      {/* {event?.comment && (
+    <Box>
+      <Box sx={iconsWrapper}>
+        {event?.telehealth_status === 'Video' && <VideocamIcon />}
+        {event?.telehealth_status === 'Audio' && <MicIcon />}
+        <TextsmsIcon />
+        <WhatsAppIcon />
+        <DescriptionIcon />
+        <ReceiptIcon />
+      </Box>
+      <Box>
+        {pString}
+        <span
+          style={{
+            color: event?.patient_information?.gender === 'Male' ? '#49d364' : '#f33cc7',
+          }}
+        >
+          {event?.patient_information?.gender || ''}
+          {event?.comment && (
+            <HtmlTooltip
+              title={
+                <Typography color="inherit" variant="caption">
+                  {event?.comment}
+                </Typography>
+              }
+            >
+              <IconButton sx={msgStyle}>
+                <InsertCommentIcon />
+              </IconButton>
+            </HtmlTooltip>
+          )}
+        </span>
+        {/* {event?.comment && (
         <HtmlTooltip
           title={
             <Typography color="inherit" variant="caption">
@@ -59,7 +74,8 @@ const ApptCard = ({ event }) => {
           </Box>
         </HtmlTooltip>
       )} */}
-    </div>
+      </Box>
+    </Box>
   );
 };
 export default ApptCard;
@@ -81,4 +97,17 @@ const genderIconStyle = {
   color: '#fff !important',
   // marginLeft: '5px',
   marginRight: '5px',
+};
+
+const iconsWrapper = {
+  display: 'flex',
+  position: 'absolute',
+  right: '0',
+  top: '0',
+  justifyContent: 'start',
+  '.MuiSvgIcon-root': {
+    fontSize: '.8rem',
+    // marginLeft: '3px',
+    // fill: '#fff',
+  },
 };

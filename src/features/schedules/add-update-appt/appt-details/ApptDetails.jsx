@@ -296,7 +296,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     return isBlock;
   };
 
-  const handleAppointment = (data) => {
+  const handleAppointment = (data) => {    
     const isBlock = checkBlockTime();
     const isRecurringUnAvailable = recurringList?.find((i) => !i?.isAvailable);
     // console.log(isBlock, 'isBlock');
@@ -373,7 +373,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           charge_consultation: data?.charge_consultation,
           patient_confirmed: data?.patient_confirmed || false,
           recuring_appointment: recurringObj,
-          telehealth_status: 'In Person',
+          telehealth_status: data?.staff_id?.allow_tele_health_appointment === 1 ? data?.telehealth_status : 'In Person',
         },
       };
       if (singleApptData?.id) {
@@ -428,6 +428,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
             comment: data?.comment || '',
             appointment_unique_id: '',
             patient_confirmed: data?.patient_confirmed || false,
+            telehealth_status: data?.staff_id?.allow_tele_health_appointment === 1 ? data?.telehealth_status : 'In Person',
           };
           dispatch(CreateTempAppt(tempObj))
             .unwrap()
@@ -474,6 +475,11 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
 
   const pAdvance = watch('patient_id')?.advance_amount;
   const pDue = watch('patient_id')?.due_amount;
+  
+  const matchedStaff = apptStaffList?.find(
+    (staff) => staff?.id === watch('staff_id')?.id
+  );
+  const showTeleHealthField = matchedStaff?.allow_tele_health_appointment === 1;
 
   return (
     <>
@@ -697,6 +703,23 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               }}
             />
           </Grid>
+          {showTeleHealthField &&
+          <Grid item xs={12} md={4}>
+            <MuiAutoComplete
+              name="telehealth_status"
+              label={"Tele-Health"}
+              disabled={viewOnly}
+              disableClearable={true}
+              placeholder="Choose"
+              isOptionEqualToValue={(option, value) => option === value}
+              list={teleHealthList}
+              getOptionLabel={(option) => option}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>}
           <Grid item xs={12}>
             <MuiTextField
               name="comment"
@@ -852,6 +875,8 @@ export default ApptDetails;
 const pTypeList = ['Cash', 'Insurance', , 'Credit'];
 
 const visitTypeList = ['Standard', 'Followup'];
+
+const teleHealthList = ['In Person', 'Audio', 'Video'];
 
 export const appointmentTypeList = [
   'Standard Appt',
