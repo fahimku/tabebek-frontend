@@ -18,6 +18,7 @@ const SubPatientTNoteRadioBtn = ({ index, questionCard, setQuestionCards }) => {
             name="controlled-radio-buttons-group"
             value={questionCard?.questionAns}
             onChange={(e) => handleRadioChange(e.target.value)}
+            row={questionCard?.alignmentRdoOrChbx === 'horizontal'}
           >
             {questionCard?.radioBtnContent?.map((ansItem, ansIndex) => {
               return (

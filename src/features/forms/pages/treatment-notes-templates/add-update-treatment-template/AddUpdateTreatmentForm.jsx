@@ -42,6 +42,7 @@ export const newTempQstObj = () => ({
   matrixRowsArr: [{ id: 1, columns: Array(3).fill(false), name: '' }],
   signatureType: 'Type',
   signature: '',
+  alignmentRdoOrChbx: 'horizontal',
   radioBtnContent: [
     {
       id: uuidv4(),
