@@ -233,8 +233,6 @@ const MeetingComponent = ({ client }) => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'left', width: '100%' }}>
-      <h1>Meeting</h1>
-
       {error && (
         <div style={{ color: 'red', marginBottom: '10px' }}>
           {error}
@@ -244,14 +242,16 @@ const MeetingComponent = ({ client }) => {
       {/* Video Container */}
       <div style={{ display: 'flex', justifyContent: 'left', gap: '10px', width: '100%' }}>
         {/* Local User Video */}
+        <div style={{ position: 'relative', width: '45%', height: '400px', backgroundColor: '#000' }}>
         {start && localTracks.video && (
-          <div style={{ position: 'relative', width: '45%', height: '400px', backgroundColor: '#000' }}>
+          <>
             <VideoPlayer track={localTracks.video} />
-            <div style={{ position: 'absolute', bottom: '10px', left: '10px', color: '#fff' }}>
+            <div style={{ position: 'absolute', bottom: '10px', left: '10px', color: '#fff', backgroundColor: '#222', padding: '0 4px' , borderRadius: '4px' }}>
               {userNames[client.uid] || 'Local User'}
             </div>
-          </div>
+          </>
         )}
+        </div>
 
         {/* Remote Users Video */}
         {start && remoteUsers.map((user) => (
