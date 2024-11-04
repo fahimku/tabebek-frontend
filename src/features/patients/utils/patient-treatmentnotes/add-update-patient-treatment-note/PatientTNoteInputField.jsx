@@ -26,7 +26,7 @@ const PatientTNoteInputField = ({ index, questionCard, setQuestionCards, control
           // isRequired={true}
           control={control}
         // rules={{
-        //   // required: true,
+        //   required: true,
         //   // required: questionCard?.isRequired || false,
         // }}
         // rules={{

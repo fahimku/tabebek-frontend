@@ -77,6 +77,7 @@ const ClinicalTreatmentForm = ({
     clearErrors,
     formState: { errors },
   } = useForm({
+    // handleSubmit,
     defaultValues: {
       speciality_id: '',
       sub_speciality_id: '',
@@ -255,11 +256,15 @@ const ClinicalTreatmentForm = ({
     [selectedTemplate, prevNote, handleCopyPrevious]
   );
 
+<<<<<<< Updated upstream
   const saveAptTmpltNote = () => {
     console.log('selectedTemplate main form api', selectedTemplate, bodyCharts);
     // return
+=======
+  const saveAptTmpltNote = (data) => {
+    console.log('data::', data);
+>>>>>>> Stashed changes
     let err = false;
-
     const hasEmptyRequiredField = selectedTemplate?.find((value) => {
       if (err) {
         return;
@@ -267,6 +272,7 @@ const ClinicalTreatmentForm = ({
       value?.questionsContent &&
         value?.questionsContent.length > 0 &&
         value?.questionsContent.find((item) => {
+          
           if (err) {
             return;
           }
@@ -407,7 +413,14 @@ const ClinicalTreatmentForm = ({
       <Grid container spacing={2}>
         {show && !disabledStatus && (
           <Grid item xs={12}>
-            <Grid container sx={treatmentFormStyle} spacing={1}>
+            <Grid
+              container
+              sx={treatmentFormStyle}
+              spacing={1}
+              component={'form'}
+              noValidate
+              onSubmit={handleSubmit((data) => saveAptTmpltNote(data))}
+            >
               <Grid item xs={12}>
                 <TitleWrapper>
                   <HeadTitle>
@@ -505,12 +518,7 @@ const ClinicalTreatmentForm = ({
 
               </Grid>
               <Grid xs={12} display={'flex'} justifyContent={'flex-end'}>
-                <Button
-                  disabled={singleNoteId ? false : !Boolean(tempSearch)}
-                  variant="contained"
-                  onClick={saveAptTmpltNote}
-                >
-                  {/* <Button variant="contained" onClick={saveAptTmpltNote}> */}
+                <Button type="submit" disabled={singleNoteId ? false : !Boolean(tempSearch)} variant="contained">
                   Save
                 </Button>
               </Grid>
