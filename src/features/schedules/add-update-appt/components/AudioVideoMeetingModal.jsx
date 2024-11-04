@@ -10,25 +10,23 @@ import Meetings from 'src/Meetings';
 const AudioVideoMeetingModal = ({ open, setOpen, title }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { id } = useParams();
-
-  console.log(title,"title");
-  
+  const { id } = useParams();  
 
   return (
     <>
       <MuiDialog
         title={title + " Meeting"}
         open={open}
-        close={() => {
-          setOpen(!open);
-        }}
+        // close={() => {
+        //   setOpen(!open);
+        // }}
         size="md"
-        height="500px"
+        // height="500px"
       >
-       <Meetings />
+       <Meetings open={open} setOpen={setOpen} title={title}/>
       </MuiDialog>
     </>
+    
   );
 };
 

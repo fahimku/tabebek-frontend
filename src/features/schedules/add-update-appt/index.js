@@ -33,6 +33,8 @@ import { t } from 'i18next';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import ApptMyPackages from './appt-my-packages';
 import AudioVideoMeetingModal from './components/AudioVideoMeetingModal';
+import VideocamIcon from '@mui/icons-material/Videocam';
+import MicIcon from '@mui/icons-material/Mic';
 
 const AddUpdateAppt = () => {
   const dispatch = useDispatch();
@@ -474,14 +476,14 @@ const AddUpdateAppt = () => {
             variant="outlined"
             type="submit"
             sx={{
-              width: '8rem',
+              width: '9rem',
               height: '2rem',
               marginLeft: '15px',
             }}
             onClick={()=> setMeetingModal(true)}
           >
-          {singleApptData.telehealth_status === "Video" && "Video Meeting"}
-          {singleApptData.telehealth_status === "Audio" && "Audio Meeting"}
+          {singleApptData.telehealth_status === "Video" && <><VideocamIcon style={{ fontSize: '17px' }} /> Video Meeting</> }
+          {singleApptData.telehealth_status === "Audio" && <><MicIcon style={{ fontSize: '17px' }} /> Audio Meeting</> }
         </Button>
         : null
       }
@@ -511,7 +513,11 @@ const AddUpdateAppt = () => {
           ))}
       </MuiSideModal>
       {meetingModal && (
-        <AudioVideoMeetingModal setOpen={setMeetingModal} open={meetingModal} title={singleApptData?.telehealth_status}/>
+        <AudioVideoMeetingModal 
+          setOpen={setMeetingModal} 
+          open={meetingModal} 
+          title={singleApptData?.telehealth_status}
+        />
       )}
     </>
   );
