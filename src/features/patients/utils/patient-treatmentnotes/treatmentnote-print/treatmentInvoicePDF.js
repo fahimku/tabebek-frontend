@@ -499,7 +499,7 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                         <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
                       )}
                     </View>
-                    <View style={styles.tableCell_2}>
+                    <View style={[styles.tableCell_2, { display: 'flex', flexDirection: questItem?.alignmentRdoOrChbx === 'horizontal' ? 'row' : 'column' }]}>
                       {questItem?.radioBtnContent?.map((radioItem, index) => {
                         var isRadioAns = questItem?.questionAns === radioItem?.value;
                         return (
@@ -533,7 +533,7 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                         )}
                       </View>
 
-                      <View style={styles.tableCell_2}>
+                      <View style={[styles.tableCell_2, { display: 'flex', flexDirection: questItem?.alignmentRdoOrChbx === 'horizontal' ? 'row' : 'column' }]}>
                         {questItem?.checkBoxContent?.map((checkBoxItem, index) => {
                           var isCheckBoxAns = checkedArr?.find((i) => i === checkBoxItem?.value);
                           return (

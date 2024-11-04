@@ -134,6 +134,14 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
       return update(prevCards, { [index]: { $merge: { questionDescription: value } } });
     });
   };
+  const handleQstLmt = (value) => {
+    if (Number(value) === 0 || !value) {
+      value = 2
+    }
+    setQuestionCards((prevCards) => {
+      return update(prevCards, { [index]: { $merge: { inputLimit: value } } });
+    });
+  };
 
   const handleRemoveQuestion = () => {
     setQuestionCards((prevCards) => {
@@ -171,6 +179,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
       signatureType: questionCard?.signatureType,
       signature: questionCard?.signature,
       inputLimit: questionCard?.inputLimit,
+      alignmentRdoOrChbx: questionCard?.alignmentRdoOrChbx,
     };
 
     setQuestionCards((prevCards) => {
@@ -245,12 +254,31 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
               {questionCard?.qType === 'Short Text' ? (
                 <Box sx={{ display: 'flex' }}>
                   <SingleLineInput type="text" />
-                  <SingleLineInput type="text" />
+                  <Box sx={{ ml: '.75rem' }}>
+                    <MuiTextField
+                      type='number'
+                      label='Set Limit'
+                      inputValue={questionCard?.inputLimit}
+                      changehandler={handleQstLmt}
+                      placeholder="Set limit for text"
+                    />
+                  </Box>
                 </Box>
               ) : questionCard?.qType === 'Date' ? (
                 <SingleLineInput type="date" />
               ) : questionCard?.qType === 'Long Text' ? (
-                <SingleLineInput type="textarea" rows="4" multiline={true} />
+                <Box>
+                  <SingleLineInput type="textarea" rows="4" multiline={true} />
+                  <Box sx={{ mt: '.75rem' }}>
+                    <MuiTextField
+                      type='number'
+                      label='Set Limit'
+                      inputValue={questionCard?.inputLimit}
+                      changehandler={handleQstLmt}
+                      placeholder="Set limit for text"
+                    />
+                  </Box>
+                </Box>
               ) : questionCard?.qType === 'Radio Button' ? (
                 <RadioDragDrop
                   index={index}
@@ -329,7 +357,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
             <MuiSubmitBtn
               type="button"
               text="Duplicate"
-              width="6rem"
+              width="6.75rem"
               startIcon={<ContentCopyIcon />}
               variant="text"
               onClick={() => handleDuplicate()}
@@ -341,7 +369,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
                 <MuiSubmitBtn
                   type="button"
                   text="Required"
-                  width="6rem"
+                  width="6.75rem"
                   startIcon={questionCard?.isRequired ? <RadioButtonCheckedIcon /> : <RadioButtonUncheckedIcon />}
                   variant="text"
                   onClick={() => handleRequiredQuestion()}
@@ -351,7 +379,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
               <MuiSubmitBtn
                 type="button"
                 text="Delete"
-                width="6rem"
+                width="6.75rem"
                 startIcon={<DeleteIcon />}
                 variant="text"
                 onClick={() => handleRemoveQuestion()}
