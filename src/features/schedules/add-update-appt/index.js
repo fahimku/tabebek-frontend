@@ -1,4 +1,4 @@
-import { Box, Tab, Tabs } from '@mui/material';
+import { Box, Button, Tab, Tabs } from '@mui/material';
 import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { TabPanel } from 'src/components/ui/TabPanel';
@@ -32,6 +32,9 @@ import ApptLogs from './components/ApptLogs';
 import { t } from 'i18next';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import ApptMyPackages from './appt-my-packages';
+import AudioVideoMeetingModal from './components/AudioVideoMeetingModal';
+import VideocamIcon from '@mui/icons-material/Videocam';
+import MicIcon from '@mui/icons-material/Mic';
 
 const AddUpdateAppt = () => {
   const dispatch = useDispatch();
@@ -86,10 +89,13 @@ const AddUpdateAppt = () => {
       name: '',
       phone: '',
       iqama_id_no: '',
+      telehealth_status: 'In Person'
     },
   });
 
   const [select, setSelect] = useState(0);
+  const [meetingModal, setMeetingModal] = useState(false);
+
 
   const updateApptApi = () => {
     dispatch(ViewSingleAppt(calSlotObj?.id))
@@ -449,6 +455,9 @@ const AddUpdateAppt = () => {
     },
   ];
 
+  console.log(singleApptData,"singleApptData");
+  
+
   const apptTitle = viewOnly
     ? `${t('appointment')} - ${singleApptData?.appointment_id ? singleApptData?.appointment_id : ''}`
     : singleApptData?.id
@@ -457,7 +466,30 @@ const AddUpdateAppt = () => {
 
   return (
     <>
-      <MuiSideModal title={apptTitle} open={apptModal} close={handleClose}>
+      <MuiSideModal title={
+        // <Box display="flex" alignItems="center" justifyContent="space-between" width="50%">
+        <Box>
+        <span>{apptTitle}</span>
+        
+        {singleApptData?.telehealth_status === "Video" || singleApptData?.telehealth_status === "Audio" ?
+          <Button
+            variant="outlined"
+            type="submit"
+            sx={{
+              width: '9rem',
+              height: '2rem',
+              marginLeft: '15px',
+            }}
+            onClick={()=> setMeetingModal(true)}
+          >
+          {singleApptData.telehealth_status === "Video" && <><VideocamIcon style={{ fontSize: '17px' }} /> Video Meeting</> }
+          {singleApptData.telehealth_status === "Audio" && <><MicIcon style={{ fontSize: '17px' }} /> Audio Meeting</> }
+        </Button>
+        : null
+      }
+      </Box>
+      } open={apptModal} close={handleClose}>
+        
         <Box sx={tabBox}>
           <Tabs value={select} onChange={handleChange} aria-label="simple appt">
             {tabs
@@ -480,6 +512,13 @@ const AddUpdateAppt = () => {
             </TabPanel>
           ))}
       </MuiSideModal>
+      {meetingModal && (
+        <AudioVideoMeetingModal 
+          setOpen={setMeetingModal} 
+          open={meetingModal} 
+          title={singleApptData?.telehealth_status}
+        />
+      )}
     </>
   );
 };

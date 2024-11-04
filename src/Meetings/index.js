@@ -1,48 +1,45 @@
-
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, memo  } from 'react';
 import { useSelector } from 'react-redux';
 import AgoraRTC from 'agora-rtc-sdk-ng';
 import { AgoraRTCProvider } from 'agora-rtc-react';
-import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import { agoraConfig } from './AgoraConfig';
 import MicIcon from '@mui/icons-material/Mic';
 import MicOffIcon from '@mui/icons-material/MicOff';
 import VideocamIcon from '@mui/icons-material/Videocam';
 import VideocamOffIcon from '@mui/icons-material/VideocamOff';
+import CallEndIcon from '@mui/icons-material/CallEnd';
+import FlipCameraIosIcon from '@mui/icons-material/FlipCameraIos';
+import { IconButton, Box, Button } from '@mui/material';
+import { agoraConfig } from './AgoraConfig';
 
-// Agora configurations
 const appId = agoraConfig?.appId;
 const token = agoraConfig?.token;
 const channelName = agoraConfig?.channelName;
 
-// Main Meeting Component
-const Meetings = () => {
-  // Initialize the RTC client
+const Meetings = memo(({open, setOpen, title}) => {
   const client = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
-
   return (
     <AgoraRTCProvider client={client}>
-      <MeetingComponent client={client} />
+      <MeetingComponent client={client} open={open} setOpen={setOpen} title={title}/>
     </AgoraRTCProvider>
   );
-};
+});
 
-const MeetingComponent = ({ client }) => {
+const MeetingComponent = ({ client, open, setOpen, title }) => {
   const { userData } = useSelector((state) => state.AuthSlice);
   const [start, setStart] = useState(false);
   const [localTracks, setLocalTracks] = useState({ audio: null, video: null });
   const [remoteUsers, setRemoteUsers] = useState([]); 
   const [permissionsGranted, setPermissionsGranted] = useState(false);
   const [isAudioEnabled, setIsAudioEnabled] = useState(true);
-  const [isVideoEnabled, setIsVideoEnabled] = useState(true);
-  const [userNames, setUserNames] = useState({});
-  const [error, setError] = useState(null);
+  const [isVideoEnabled, setIsVideoEnabled] = useState(title !== "Audio"); // Disable video initially if title is "Audio"
+  const [activeSpeaker, setActiveSpeaker] = useState(null); // Tracks the active speaker
   const [loading, setLoading] = useState(false);
-
+  const [error, setError] = useState(null);
+  const [userNames, setUserNames] = useState({});
 
   const checkPermissions = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: title !== "Audio" });
       stream.getTracks().forEach((track) => track.stop());
       setPermissionsGranted(true);
     } catch (error) {
@@ -54,9 +51,31 @@ const MeetingComponent = ({ client }) => {
 
   useEffect(() => {
     checkPermissions();
-  }, []);  
+    return () => {
+      client.leave();
+      if (localTracks.audio) {
+        localTracks.audio.stop();
+        localTracks.audio.close();
+      }
+      if (localTracks.video) {
+        localTracks.video.stop();
+        localTracks.video.close();
+      }
+      console.log('Agora client resources released');
+    };
+  }, []);
 
   useEffect(() => {
+
+    // Enable volume indicator to track active speakers
+    client.enableAudioVolumeIndicator(); // Enables volume indication
+    client.on('volume-indicator', (volumes) => {
+      if (volumes.length) {
+        const loudestUser = volumes.reduce((prev, curr) => (curr.level > prev.level ? curr : prev));
+        setActiveSpeaker(loudestUser.uid); // Update active speaker based on highest volume
+      }
+    });
+
     // Handle remote users joining
     const handleUserPublished = async (user, mediaType) => {
       await client.subscribe(user, mediaType);
@@ -95,16 +114,17 @@ const MeetingComponent = ({ client }) => {
       // Unregister event handlers on cleanup
       client.off('user-published', handleUserPublished);
       client.off('user-unpublished', handleUserUnpublished);
+      client.off('volume-indicator');
     };
   }, [client]);
-  
+
   const startMeeting = async () => {
     if (!permissionsGranted) {
       alert('Please allow camera and microphone access to start the meeting.');
       return;
     }
   
-    if (!appId || !token || !channelName) {
+    if (!appId || !channelName) {
       console.error('Invalid Agora configurations');
       return;
     }
@@ -113,6 +133,7 @@ const MeetingComponent = ({ client }) => {
     let mediaStream = null;
     let microphoneTrack = null;
     let cameraTrack = null;
+    setLoading(true);
   
     try {
       // Request camera and microphone access
@@ -136,10 +157,12 @@ const MeetingComponent = ({ client }) => {
         await client.publish([microphoneTrack, cameraTrack]);
 
         setStart(true);
+        setLoading(false);
         console.log('Meeting started!');
       } catch (joinError) {
         // Handle specific join errors
         console.error('Failed to join the channel:', joinError);
+        setLoading(false);
         setError("Failed to join the channel. Please check your token or network connection.");
 
         // Stop and close Agora tracks if join fails
@@ -179,7 +202,7 @@ const MeetingComponent = ({ client }) => {
       setLoading(false);
     }
   };
-  
+
   const endMeeting = async () => {
     try {
       setLoading(true);
@@ -211,149 +234,156 @@ const MeetingComponent = ({ client }) => {
     }
   };
 
-  // Toggle microphone
   const toggleMic = async () => {
     if (localTracks.audio) {
       const newState = !isAudioEnabled;
-      await localTracks.audio.setEnabled(newState); // Toggle audio track
-      console.log(`Microphone ${newState ? 'unmuted' : 'muted'}`);
+      await localTracks.audio.setEnabled(newState);
       setIsAudioEnabled(newState);
     }
   };
 
-  // Toggle video
   const toggleVideo = async () => {
     if (localTracks.video) {
       const newState = !isVideoEnabled;
-      await localTracks.video.setEnabled(newState); // Toggle video track
-      console.log(`Video ${newState ? 'enabled' : 'disabled'}`);
+      await localTracks.video.setEnabled(newState);
       setIsVideoEnabled(newState);
     }
   };
 
+  const flipCamera = async () => {
+    try {
+      if (localTracks.video) {
+        const devices = await AgoraRTC.getCameras();        
+        
+        if (devices.length > 1) {
+          // Find the current device index
+          const currentDeviceIndex = devices.findIndex(device => device.deviceId === localTracks.video._deviceId);
+  
+          // Get the next device in the list, or loop back to the first device
+          const nextDevice = devices[(currentDeviceIndex + 1) % devices.length];
+  
+          // Stop the current video track
+          await localTracks.video.stop();
+          await localTracks.video.close();
+  
+          // Create a new video track with the new device
+          const newVideoTrack = await AgoraRTC.createCameraVideoTrack({
+            cameraId: nextDevice.deviceId,
+          });
+  
+          // Update the localTracks state
+          setLocalTracks(prev => ({ ...prev, video: newVideoTrack }));
+  
+          // Publish the new track
+          await client.unpublish(localTracks.video);
+          await client.publish(newVideoTrack);
+  
+          console.log(`Camera flipped to device: ${nextDevice.label}`);
+        } else {
+          console.warn('No other camera devices found.');
+        }
+      }
+    } catch (error) {
+      console.error('Error flipping camera:', error);
+    }
+  };
+
+  const containerStyle = (isActive) => ({
+    position: 'relative',
+    width: '45%',
+    height: '400px',
+    backgroundColor: '#000',
+    border: isActive ? '2px solid #099dfd' : '2px solid transparent',
+    borderRadius: '4px'
+  });
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'left', width: '100%' }}>
-      <h1>Meeting</h1>
-
-      {error && (
-        <div style={{ color: 'red', marginBottom: '10px' }}>
-          {error}
-        </div>
-      )}
-
-      {/* Video Container */}
-      <div style={{ display: 'flex', justifyContent: 'left', gap: '10px', width: '100%' }}>
+    <Box sx={{ backgroundColor: '#000', padding: '20px', borderRadius: '8px' }}>
+      {error && <Box color="red" mb={2}>{error}</Box>}
+      
+      <Box display="flex" justifyContent="center" gap="10px" flexWrap="wrap">
         {/* Local User Video */}
-        {start && localTracks.video && (
-          <div style={{ position: 'relative', width: '45%', height: '400px', backgroundColor: '#000' }}>
-            <VideoPlayer track={localTracks.video} />
-            <div style={{ position: 'absolute', bottom: '10px', left: '10px', color: '#fff' }}>
-              {userNames[client.uid] || 'Local User'}
-            </div>
+        <div style={containerStyle(activeSpeaker === client.uid)}>
+          {start && localTracks.video && title !== "Audio" && (<><VideoPlayer track={localTracks.video} />
+          <div style={{ position: 'absolute', bottom: '10px', left: '10px', color: '#fff', backgroundColor: '#222', padding: '0 4px' , borderRadius: '4px' }}>
+            {userNames[client.uid] || 'Local User'}
           </div>
-        )}
+          </>
+          )}
+        </div>
 
-        {/* Remote Users Video */}
+        {/* Remote Users */}
         {start && remoteUsers.map((user) => (
-          user.videoTrack && (
-            <div key={user.uid} style={{ position: 'relative', width: '45%', height: '400px', backgroundColor: '#000' }}>
-              <VideoPlayer track={user.videoTrack} />
-              <div style={{ position: 'absolute', bottom: '10px', left: '10px', color: '#fff' }}>
-                {userNames[user.uid] || `User ${user.uid}`}
-              </div>
+          <div key={user.uid} style={containerStyle(activeSpeaker === user.uid)}>
+            {user.videoTrack && title !== "Audio" && ( <><VideoPlayer track={user.videoTrack} />
+            <div style={{ position: 'absolute', bottom: '10px', left: '10px', color: '#fff' }}>
+              {userNames[user.uid] || `User ${user.uid}`}
             </div>
-          )
+            </>
+            )}
+          </div>
         ))}
-      </div>
+      </Box>
 
-      {/* Control Buttons with Icons */}
-      <div style={{ marginTop: '20px', display: 'flex', gap: '10px' }}>
-        {start && (
+      {/* Controls */}
+      <Box display="flex" justifyContent="center" gap="20px" mt={2}>
+        {/* Start Meeting Button */}
+        {!start && (
           <>
-            <MuiSubmitBtn
-              text={
-                isAudioEnabled ? (
-                  <>
-                    <MicIcon style={{ marginRight: '5px' }} /> Mute Audio
-                  </>
-                ) : (
-                  <>
-                    <MicOffIcon style={{ marginRight: '5px' }} /> Unmute Audio
-                  </>
-                )
-              }
-              type="button"
-              onClick={toggleMic}
-            />
-            <MuiSubmitBtn
-              text={
-                isVideoEnabled ? (
-                  <>
-                    <VideocamIcon style={{ marginRight: '5px' }} /> Disable Video
-                  </>
-                ) : (
-                  <>
-                    <VideocamOffIcon style={{ marginRight: '5px' }} /> Enable Video
-                  </>
-                )
-              }
-              type="button"
-              onClick={toggleVideo}
-            />
-            <MuiSubmitBtn
-              text="Leave Meeting"
-              type="button"
-              onClick={endMeeting}
-              disabled={loading}
-            />
+          <Button
+            variant="contained"
+            onClick={startMeeting}
+            disabled={!permissionsGranted || loading}
+            sx={{ mb: 2 }}
+          >
+            {loading ? 'Starting...' : 'join Meeting'}
+          </Button>
+          <Button
+            variant="contained"
+            onClick={() =>setOpen(!open)}
+            sx={{ mb: 2 }}
+          >
+            Close
+          </Button>
           </>
         )}
 
-        {/* Start Meeting Button */}
-        {!start && permissionsGranted && (
-          <MuiSubmitBtn
-            text="Join Meeting"
-            type="button"
-            onClick={startMeeting}
-            disabled={loading}
-          />
+        {start && (
+          <>
+            <IconButton onClick={toggleMic} style={{ color: isAudioEnabled ? '#333' : '#999' }}>
+              {isAudioEnabled ? <MicIcon /> : <MicOffIcon />}
+            </IconButton>
+            {title !== "Audio" && (
+            <>
+            <IconButton onClick={toggleVideo} style={{ color: isVideoEnabled ? '#333' : '#999' }}>
+              {isVideoEnabled ? <VideocamIcon /> : <VideocamOffIcon />}
+            </IconButton>
+            <IconButton onClick={flipCamera} style={{ color: '#333' }}>
+              <FlipCameraIosIcon />
+            </IconButton>
+            </>
+            )}
+            <IconButton onClick={endMeeting} style={{ color: 'red' }}>
+              <CallEndIcon />
+            </IconButton>
+          </>
         )}
-
-        {/* Disabled state if permissions are not granted */}
-        {!start && !permissionsGranted && (
-          <MuiSubmitBtn
-            text="Join Meeting"
-            type="button"
-            onClick={() => alert('Please allow camera and mic access.')}
-            disabled
-          />
-        )}
-      </div>
-    </div>
+      </Box>
+    </Box>
   );
 };
 
-// VideoPlayer Component to display video tracks
 const VideoPlayer = ({ track }) => {
   const ref = useRef();
-
   useEffect(() => {
     if (track && ref.current) {
-      // Delay to ensure the element is mounted
-      setTimeout(() => {
-        track.play(ref.current);
-        console.log('Playing video track in VideoPlayer');
-      }, 300); // Delay by 300ms to ensure readiness
+      track.play(ref.current);
     }
-
     return () => {
-      if (track) {
-        track.stop();
-      }
+      if (track) track.stop();
     };
   }, [track]);
-
-  return <div ref={ref} style={{ width: '100%', height: '100%' }}></div>;
+  return <div ref={ref} style={{ width: '100%', height: '100%', borderRadius: '4px' }}></div>;
 };
 
 export default Meetings;
