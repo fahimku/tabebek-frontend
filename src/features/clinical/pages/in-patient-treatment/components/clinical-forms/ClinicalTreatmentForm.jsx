@@ -210,17 +210,19 @@ const ClinicalTreatmentForm = ({
       newArr[indx] = prevNote?.content?.sections[indx];
       setSelectedTemplate(newArr);
     } else {
-      prevNote?.body_chart && prevNote?.body_chart.length > 0 && prevNote?.body_chart.map(({ chart }) => {
-        dispatch(
-          handleBodyCharts({
-            check: 'add',
-            imgObj: {
-              id: '',
-              chart: chart,
-            },
-          })
-        );
-      })
+      prevNote?.body_chart &&
+        prevNote?.body_chart.length > 0 &&
+        prevNote?.body_chart.map(({ chart }) => {
+          dispatch(
+            handleBodyCharts({
+              check: 'add',
+              imgObj: {
+                id: '',
+                chart: chart,
+              },
+            })
+          );
+        });
 
       console.log('prevNote?.content?.sections', prevNote?.content?.sections);
       console.log('prevNote', prevNote);
@@ -256,14 +258,8 @@ const ClinicalTreatmentForm = ({
     [selectedTemplate, prevNote, handleCopyPrevious]
   );
 
-<<<<<<< Updated upstream
-  const saveAptTmpltNote = () => {
-    console.log('selectedTemplate main form api', selectedTemplate, bodyCharts);
-    // return
-=======
   const saveAptTmpltNote = (data) => {
     console.log('data::', data);
->>>>>>> Stashed changes
     let err = false;
     const hasEmptyRequiredField = selectedTemplate?.find((value) => {
       if (err) {
@@ -272,7 +268,6 @@ const ClinicalTreatmentForm = ({
       value?.questionsContent &&
         value?.questionsContent.length > 0 &&
         value?.questionsContent.find((item) => {
-          
           if (err) {
             return;
           }
@@ -375,12 +370,10 @@ const ClinicalTreatmentForm = ({
   const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
 
   const handleEdit = (data) => {
-
     setShow(true);
     dispatch(viewAppointmentTemplateNote(data?.id))
       .unwrap()
       .then(({ data }) => {
-
         if (data.success) {
           setSelectedTemplate(null);
           setLoading(true);
@@ -513,9 +506,9 @@ const ClinicalTreatmentForm = ({
                   </>
                 ) : null}
                 {loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))}
-                {singleNoteId || tempObj ? <>{mainObject.attach_body_charts && <BodyCharts isMainSection={true} />} </> : null}
-
-
+                {singleNoteId || tempObj ? (
+                  <>{mainObject.attach_body_charts && <BodyCharts isMainSection={true} />} </>
+                ) : null}
               </Grid>
               <Grid xs={12} display={'flex'} justifyContent={'flex-end'}>
                 <Button type="submit" disabled={singleNoteId ? false : !Boolean(tempSearch)} variant="contained">
@@ -571,7 +564,7 @@ const ClinicalTreatmentForm = ({
             })}
           </>
         )}
-      </Grid >
+      </Grid>
     </>
   );
 };
