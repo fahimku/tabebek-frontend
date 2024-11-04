@@ -128,7 +128,6 @@ const MeetingComponent = ({ client, open, setOpen, title }) => {
       console.error('Invalid Agora configurations');
       return;
     }
-
   
     let mediaStream = null;
     let microphoneTrack = null;
@@ -136,13 +135,22 @@ const MeetingComponent = ({ client, open, setOpen, title }) => {
     setLoading(true);
   
     try {
-      // Request camera and microphone access
-      mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+      // Request camera and microphone access based on title
+      mediaStream = await navigator.mediaDevices.getUserMedia({ 
+        audio: true, 
+        video: title !== "Audio" 
+      });
       mediaStream.getTracks().forEach((track) => track.stop());
   
-      // Create Agora microphone and camera tracks
-      [microphoneTrack, cameraTrack] = await AgoraRTC.createMicrophoneAndCameraTracks();
-      setLocalTracks({ audio: microphoneTrack, video: cameraTrack });
+      // Create Agora microphone and optionally camera tracks
+      microphoneTrack = await AgoraRTC.createMicrophoneAudioTrack();
+      setLocalTracks({ audio: microphoneTrack, video: null });
+  
+      if (title !== "Audio") {
+        // Create camera track only if title is not "Audio"
+        cameraTrack = await AgoraRTC.createCameraVideoTrack();
+        setLocalTracks({ audio: microphoneTrack, video: cameraTrack });
+      }
   
       // Attempt to join the channel
       const localUserName = userData?.name || 'Local User';
@@ -153,9 +161,13 @@ const MeetingComponent = ({ client, open, setOpen, title }) => {
         // Store the local user name after a successful join
         setUserNames((prev) => ({ ...prev, [client.uid]: localUserName }));
   
-        // Publish local tracks after successful join
-        await client.publish([microphoneTrack, cameraTrack]);
-
+        // Publish only microphone track if title is "Audio", otherwise publish both
+        if (title !== "Audio") {
+          await client.publish([microphoneTrack, cameraTrack]);
+        } else {
+          await client.publish([microphoneTrack]);
+        }
+  
         setStart(true);
         setLoading(false);
         console.log('Meeting started!');
@@ -164,7 +176,7 @@ const MeetingComponent = ({ client, open, setOpen, title }) => {
         console.error('Failed to join the channel:', joinError);
         setLoading(false);
         setError("Failed to join the channel. Please check your token or network connection.");
-
+  
         // Stop and close Agora tracks if join fails
         if (microphoneTrack) {
           microphoneTrack.stop();
@@ -202,6 +214,7 @@ const MeetingComponent = ({ client, open, setOpen, title }) => {
       setLoading(false);
     }
   };
+  
 
   const endMeeting = async () => {
     try {
