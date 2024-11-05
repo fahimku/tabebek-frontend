@@ -18,22 +18,22 @@ const PatientTNoteRadioBtn = ({ index, questionCard, setQuestionCards }) => {
             name="controlled-radio-buttons-group"
             value={questionCard?.questionAns}
             onChange={(e) => handleRadioChange(e.target.value)}
+            row={questionCard?.alignmentRdoOrChbx === 'horizontal'}
           >
             {questionCard?.radioBtnContent?.map((ansItem, ansIndex) => {
               return (
-                <>
-                  {ansItem?.isAdd && (
-                    <FormControlLabel
-                      key={ansIndex + 1}
-                      value={ansItem?.value}
-                      label={ansItem?.value}
-                      control={<Radio size="small" />}
-                    />
-                  )}
-                </>
+                ansItem?.isAdd && (
+                  <FormControlLabel
+                    key={ansIndex}
+                    value={ansItem?.value}
+                    label={ansItem?.value}
+                    control={<Radio size="small" />}
+                  />
+                )
               );
             })}
           </RadioGroup>
+
         </FormControl>
       </Grid>
       {/* {watch(`radiobutton_answer_${sectionIndex}_${qstIndex}`) === 'other' && (

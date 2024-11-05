@@ -26,11 +26,17 @@ const SubPatientTNoteCheckBox = ({ index, questionCards, questionCard, setQuesti
 
   return (
     <>
-      <Grid item xs={12} className="checkboxsMain">
+      <Grid
+        item
+        xs={12}
+        className="checkboxsMain"
+        sx={{ display: 'flex', flexDirection: questionCard?.alignmentRdoOrChbx === 'horizontal' ? 'row' : 'column', flexWrap: 'wrap' }}
+      >
         {checkBoxCards?.map((ansItem, ansIndex) => {
           return (
             ansItem?.isAdd && (
               <FormControlLabel
+                key={ansIndex}
                 control={
                   <Checkbox
                     checked={ansItem?.valueAns}
@@ -43,6 +49,7 @@ const SubPatientTNoteCheckBox = ({ index, questionCards, questionCard, setQuesti
           );
         })}
       </Grid>
+
       {/* {watch(`other_checkbox_${sectionIndex}_${qstIndex}`) && (
         <Grid item xs={12}>
           <MuiTextField

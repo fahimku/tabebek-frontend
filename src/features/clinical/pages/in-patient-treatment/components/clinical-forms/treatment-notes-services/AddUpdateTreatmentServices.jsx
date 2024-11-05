@@ -20,7 +20,7 @@ import moment from 'moment';
 
 const AddUpdateTreatmentServices = ({
   handleSubmit,
-  control,
+  formControl,
   setValue,
   watch,
   reset,
@@ -155,7 +155,7 @@ const AddUpdateTreatmentServices = ({
                     });
                 }}
                 list={docList || []}
-                control={control}
+                formControl={formControl}
                 rules={{
                   required: true,
                 }}
@@ -178,7 +178,7 @@ const AddUpdateTreatmentServices = ({
                 //     })
                 //   );
                 // }}
-                control={control}
+                formControl={formControl}
                 rules={{
                   required: true,
                 }}
@@ -195,7 +195,7 @@ const AddUpdateTreatmentServices = ({
                 getOptionLabel={(option) => option?.speciality_name || ''}
                 changehandler={(newValue) => handleSpChange(newValue)}
                 onOpen={() => handleSpOpen()}
-                control={control}
+                formControl={formControl}
                 rules={{
                   required: true,
                 }}
@@ -211,7 +211,7 @@ const AddUpdateTreatmentServices = ({
                 // isOptionEqualToValue={(option, value) => option?.id === value?.id}
                 getOptionLabel={(option) => option?.name || option?.speciality_name || ''}
                 changehandler={(newValue) => handleSubSpChange(newValue)}
-                control={control}
+                formControl={formControl}
                 rules={{
                   required: true,
                 }}
@@ -227,7 +227,7 @@ const AddUpdateTreatmentServices = ({
                 isOptionEqualToValue={(option, value) => option.id === value.id}
                 getOptionLabel={(option) => option?.name || ''}
                 //   changehandler={(newValue) => handleStaffChange(newValue)}
-                control={control}
+                formControl={formControl}
                 rules={{
                   required: true,
                 }}
@@ -239,7 +239,7 @@ const AddUpdateTreatmentServices = ({
                 multiline
                 label={t('Note')}
                 rows={3.4}
-                control={control}
+                formControl={formControl}
                 rules={{
                   required: false,
                 }}

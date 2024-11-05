@@ -77,6 +77,7 @@ const ClinicalTreatmentForm = ({
     clearErrors,
     formState: { errors },
   } = useForm({
+    // handleSubmit,
     defaultValues: {
       speciality_id: '',
       sub_speciality_id: '',
@@ -209,17 +210,19 @@ const ClinicalTreatmentForm = ({
       newArr[indx] = prevNote?.content?.sections[indx];
       setSelectedTemplate(newArr);
     } else {
-      prevNote?.body_chart && prevNote?.body_chart.length > 0 && prevNote?.body_chart.map(({ chart }) => {
-        dispatch(
-          handleBodyCharts({
-            check: 'add',
-            imgObj: {
-              id: '',
-              chart: chart,
-            },
-          })
-        );
-      })
+      prevNote?.body_chart &&
+        prevNote?.body_chart.length > 0 &&
+        prevNote?.body_chart.map(({ chart }) => {
+          dispatch(
+            handleBodyCharts({
+              check: 'add',
+              imgObj: {
+                id: '',
+                chart: chart,
+              },
+            })
+          );
+        });
 
       console.log('prevNote?.content?.sections', prevNote?.content?.sections);
       console.log('prevNote', prevNote);
@@ -255,11 +258,9 @@ const ClinicalTreatmentForm = ({
     [selectedTemplate, prevNote, handleCopyPrevious]
   );
 
-  const saveAptTmpltNote = () => {
-    console.log('selectedTemplate main form api', selectedTemplate, bodyCharts);
-    // return
+  const saveAptTmpltNote = (data) => {
+    console.log('data::', data);
     let err = false;
-
     const hasEmptyRequiredField = selectedTemplate?.find((value) => {
       if (err) {
         return;
@@ -369,12 +370,10 @@ const ClinicalTreatmentForm = ({
   const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
 
   const handleEdit = (data) => {
-
     setShow(true);
     dispatch(viewAppointmentTemplateNote(data?.id))
       .unwrap()
       .then(({ data }) => {
-
         if (data.success) {
           setSelectedTemplate(null);
           setLoading(true);
@@ -407,7 +406,14 @@ const ClinicalTreatmentForm = ({
       <Grid container spacing={2}>
         {show && !disabledStatus && (
           <Grid item xs={12}>
-            <Grid container sx={treatmentFormStyle} spacing={1}>
+            <Grid
+              container
+              sx={treatmentFormStyle}
+              spacing={1}
+              component={'form'}
+              noValidate
+              onSubmit={handleSubmit((data) => saveAptTmpltNote(data))}
+            >
               <Grid item xs={12}>
                 <TitleWrapper>
                   <HeadTitle>
@@ -500,17 +506,12 @@ const ClinicalTreatmentForm = ({
                   </>
                 ) : null}
                 {loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))}
-                {singleNoteId || tempObj ? <>{mainObject.attach_body_charts && <BodyCharts isMainSection={true} />} </> : null}
-
-
+                {singleNoteId || tempObj ? (
+                  <>{mainObject.attach_body_charts && <BodyCharts isMainSection={true} />} </>
+                ) : null}
               </Grid>
               <Grid xs={12} display={'flex'} justifyContent={'flex-end'}>
-                <Button
-                  disabled={singleNoteId ? false : !Boolean(tempSearch)}
-                  variant="contained"
-                  onClick={saveAptTmpltNote}
-                >
-                  {/* <Button variant="contained" onClick={saveAptTmpltNote}> */}
+                <Button type="submit" disabled={singleNoteId ? false : !Boolean(tempSearch)} variant="contained">
                   Save
                 </Button>
               </Grid>
@@ -563,7 +564,7 @@ const ClinicalTreatmentForm = ({
             })}
           </>
         )}
-      </Grid >
+      </Grid>
     </>
   );
 };

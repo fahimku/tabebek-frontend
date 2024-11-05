@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 import CheckboxBtnGroup from './CheckboxBtnGroup';
 import { useState } from 'react';
 import { useEffect } from 'react';
-import { Box, Checkbox, FormControlLabel } from '@mui/material';
+import { Box, Checkbox, FormControlLabel, FormLabel, Radio, RadioGroup } from '@mui/material';
 import { t } from 'i18next';
 
 export const CheckboxDragDrop = ({ index, questionCards, setQuestionCards, questionCard }) => {
@@ -22,6 +22,11 @@ export const CheckboxDragDrop = ({ index, questionCards, setQuestionCards, quest
     },
     [checkboxCards]
   );
+  const handleQstLayout = ({ target: { value } }) => {
+    setQuestionCards((prevCards) => {
+      return update(prevCards, { [index]: { $merge: { alignmentRdoOrChbx: value } } });
+    });
+  };
 
   useEffect(() => {
     var newArr = questionCards?.map((item, qstIndex) =>
@@ -61,6 +66,15 @@ export const CheckboxDragDrop = ({ index, questionCards, setQuestionCards, quest
   return (
     <div>
       {checkboxCards?.map((card, i) => renderCard(card, i))}
+      <FormLabel component="label">Select Layout</FormLabel>
+      <RadioGroup
+        row={'horizontal'} // Set row layout based on the selected option
+        value={questionCard?.alignmentRdoOrChbx}
+        onChange={handleQstLayout}
+      >
+        <FormControlLabel value="horizontal" control={<Radio size='small' />} label="Horizontal" />
+        <FormControlLabel value="vertical" control={<Radio size='small' />} label="Vertical" />
+      </RadioGroup>
       <Box style={{ fontSize: '.15rem' }}>
         <FormControlLabel
           control={<Checkbox size="small" checked={questionCards[index]?.isShowDetail} onChange={toggleCheckBox} />}
