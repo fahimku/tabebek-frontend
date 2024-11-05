@@ -21,6 +21,7 @@ const CashInvoice = () => {
   const dispatch = useDispatch();
   const { state } = useLocation();
   const viewOnly = state?.isView;
+  var invType = state?.billType || SOInvData?.actual_type || SOInvData?.bill_type;
 
   const [value, setValue] = useState(0);
 
@@ -78,12 +79,14 @@ const CashInvoice = () => {
   ];
 
   var invTitle = '';
-  if (state?.billType === 'Insurance') {
+  if (invType === 'Insurance') {
     invTitle = t(viewOnly ? t('Insurance Invoice') : id ? t('Insurance Invoice') : t('Insurance Invoice'));
-  } else if (state?.billType === 'Credit') {
+  } else if (invType === 'Credit') {
     invTitle = t(viewOnly ? t('Credit Invoice') : id ? t('Credit Invoice') : t('Credit Invoice'));
-  } else {
+  } else if (invType === 'Cash') {
     invTitle = t(viewOnly ? t('cash_invoice') : id ? t('cash_invoice') : t('cash_invoice'));
+  } else {
+    invTitle = t(viewOnly ? '' : id ? '' : t('cash_invoice'));
   }
   return (
     <>

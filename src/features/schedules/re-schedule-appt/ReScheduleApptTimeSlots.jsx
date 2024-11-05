@@ -151,6 +151,7 @@ const ReScheduleApptTimeSlots = ({ startTime, endTime, watch, setValue, busySlot
         patient_confirmed: reschedleApptData?.appointment_information?.patient_confirmed || false,
         recuring_appointment: reschedleApptData?.recuring_appointment || '',
         business_unit_id: reschedleApptData?.business_unit_id,
+        bulk_appointment_id: reschedleApptData?.bulk_appointment_id,
       };
       // console.log({ body });
       // return;

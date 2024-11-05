@@ -12,6 +12,7 @@ import CashDraft from 'src/features/billing-new/billing-prints/invoice-print/Cas
 import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
 import PrintComponent from 'src/components/ui/PrintComponent';
 import CashInvoiceCancelModal from './CashInvoiceCancelModal';
+import InsuranceInvDraft from 'src/features/billing-new/billing-prints/invoice-print/InsuranceInvDraft';
 
 const CashInvoiceActions = ({ setValue }) => {
   const dispatch = useDispatch();
@@ -131,6 +132,31 @@ const CashInvoiceActions = ({ setValue }) => {
             </Stack>
             {openPrint && (
               <PrintComponent
+                text={'ins Inv'}
+                onPrintOpen={() => {
+                  // setOpenPrint(false);
+                }}
+                child={<InsuranceInvDraft invoice={printAbleInvoice} />}
+              />
+            )}
+          </>
+        )}
+        {/* {isDraftPrint && (
+          <>
+            <Stack direction="row" justifyContent="center" spacing={1.5}>
+              <IconButton
+                onClick={() => handleDraftPreview(SOInvData?.id)}
+                sx={{
+                  ':hover': {
+                    color: (t) => t.palette.primary.main,
+                  },
+                }}
+              >
+                <LocalPrintshopTwoToneIcon />
+              </IconButton>
+            </Stack>
+            {openPrint && (
+              <PrintComponent
                 text={'Visit summary'}
                 onPrintOpen={() => {
                   // setOpenPrint(false);
@@ -139,12 +165,8 @@ const CashInvoiceActions = ({ setValue }) => {
               />
             )}
           </>
-
-          // <InvoiceToolbar handleOpen={() => handleDraftPreview(SOInvData?.id)}>
-          //   <CashDraft invoice={printAbleInvoice} />
-          // </InvoiceToolbar>
-        )}
-        {isApprovePrint && (
+        )} */}
+        {/* {isApprovePrint && (
           <>
             {' '}
             <Stack direction="row" justifyContent="center" spacing={1.5}>
@@ -169,7 +191,7 @@ const CashInvoiceActions = ({ setValue }) => {
               />
             )}
           </>
-        )}
+        )} */}
 
         {(isPayment || isCreditNote || isCancelInv) && (
           <IconButton onClick={(event) => setMenu(event.currentTarget)}>
