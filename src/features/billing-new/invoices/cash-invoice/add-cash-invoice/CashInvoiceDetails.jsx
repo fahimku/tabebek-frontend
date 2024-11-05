@@ -124,45 +124,36 @@ const CashInvoiceDetails = () => {
           const soArr = newObj?.services?.map((i) => i?.service_order_id);
           var isCashType = newObj?.services?.find((i) => i?.bill_type === 'Cash');
 
-          if (newObj?.bill_type === 'Cash') {
-            setValue('customer_id', {
-              ...newObj?.cusotmers[0],
-              bill_type: newObj?.cusotmers[0]?.actual_type,
-            });
+          if (pInfo?.bill_type === 'Cash') {
+            setValue('customer_id', newObj?.cusotmers[0]);
             dispatch(
               handleInvPkgServices({
                 check: 'calc',
                 c_id: pInfo?.country_id,
-                billType: newObj?.bill_type,
+                billType: pInfo?.bill_type,
               })
             );
-          } else if (newObj?.bill_type === 'Credit') {
-            var customerObj = newObj?.cusotmers?.find((i) => i?.actual_type === newObj?.actual_type);
-            setValue('customer_id', {
-              ...customerObj,
-              bill_type: newObj?.actual_type,
-            });
+          } else if (pInfo?.bill_type === 'Credit') {
+            var customerObj = newObj?.cusotmers?.find((i) => i?.bill_type === pInfo?.bill_type);
+            setValue('customer_id', customerObj);
             dispatch(
               handleInvPkgServices({
                 check: 'calc',
                 c_id: pInfo?.country_id,
-                billType: newObj?.bill_type,
+                billType: pInfo?.bill_type,
                 co_ins_max: customerObj?.patient_credit_information?.maximum_payable,
                 co_ins_patient_share: customerObj?.patient_credit_information?.patient_share,
               })
             );
-          } else if (newObj?.bill_type === 'Insurance') {
-            var customerObj = newObj?.cusotmers?.find((i) => i?.actual_type === newObj?.actual_type);
-            setValue('customer_id', {
-              ...customerObj,
-              bill_type: newObj?.actual_type,
-            });
+          } else if (pInfo?.bill_type === 'Insurance') {
+            var customerObj = newObj?.cusotmers?.find((i) => i?.bill_type === pInfo?.bill_type);
+            setValue('customer_id', customerObj);
             var coInsMax = Number(newObj?.coinsurance_max || 0) - Number(newObj?.visit_payable || 0);
             dispatch(
               handleInvPkgServices({
                 check: 'calc',
                 c_id: pInfo?.country_id,
-                billType: newObj?.bill_type,
+                billType: pInfo?.bill_type,
                 co_ins_max: coInsMax || 0,
                 co_ins_patient_share: Number(newObj?.coinsurance_patient_share || 0),
               })
@@ -170,19 +161,9 @@ const CashInvoiceDetails = () => {
           }
 
           if (isCashType) {
-            dispatch(
-              setInvCustomers(
-                newObj?.cusotmers?.map((i) => ({
-                  bill_type: i?.actual_type,
-                }))
-              )
-            );
+            dispatch(setInvCustomers(newObj?.cusotmers));
           } else {
-            dispatch(
-              setInvCustomers(newObj?.cusotmers?.filter((i) => i?.bill_type !== 'Cash'))?.map((i) => ({
-                bill_type: i?.actual_type,
-              }))
-            );
+            dispatch(setInvCustomers(newObj?.cusotmers?.filter((i) => i?.bill_type !== 'Cash')));
           }
 
           dispatch(
@@ -382,12 +363,17 @@ const CashInvoiceDetails = () => {
 
           const soArr = newObj?.services?.map((i) => i?.service_order_id);
           var isCashType = newObj?.services?.find((i) => i?.bill_type === 'Cash');
+          var customerNewArr = newObj?.cusotmers?.map((i) => {
+            return {
+              ...i,
+              bill_type: i?.actual_type,
+            };
+          });
+
+          console.log({ customerNewArr });
 
           if (newObj?.actual_type === 'Cash') {
-            setValue('customer_id', {
-              ...newObj?.cusotmers[0],
-              bill_type: newObj?.cusotmers[0]?.actual_type,
-            });
+            setValue('customer_id', customerNewArr[0]);
             dispatch(
               handleInvPkgServices({
                 check: 'calc',
@@ -396,11 +382,8 @@ const CashInvoiceDetails = () => {
               })
             );
           } else if (newObj?.actual_type === 'Credit') {
-            var customerObj = newObj?.cusotmers?.find((i) => i?.actual_type === newObj?.actual_type);
-            setValue('customer_id', {
-              ...customerObj,
-              bill_type: newObj?.actual_type,
-            });
+            var customerObj = customerNewArr?.find((i) => i?.bill_type === newObj?.actual_type);
+            setValue('customer_id', customerObj);
             dispatch(
               handleInvPkgServices({
                 check: 'calc',
@@ -411,11 +394,8 @@ const CashInvoiceDetails = () => {
               })
             );
           } else if (newObj?.actual_type === 'Insurance') {
-            var customerObj = newObj?.cusotmers?.find((i) => i?.actual_type === newObj?.actual_type);
-            setValue('customer_id', {
-              ...customerObj,
-              bill_type: newObj?.actual_type,
-            });
+            var customerObj = customerNewArr?.find((i) => i?.bill_type === newObj?.actual_type);
+            setValue('customer_id', customerObj);
             var coInsMax = Number(newObj?.coinsurance_max || 0) - Number(newObj?.visit_payable || 0);
             dispatch(
               handleInvPkgServices({
@@ -429,9 +409,9 @@ const CashInvoiceDetails = () => {
           }
 
           if (isCashType) {
-            dispatch(setInvCustomers(newObj?.cusotmers));
+            dispatch(setInvCustomers(customerNewArr));
           } else {
-            dispatch(setInvCustomers(newObj?.cusotmers?.filter((i) => i?.bill_type !== 'Cash')));
+            dispatch(setInvCustomers(customerNewArr?.filter((i) => i?.bill_type !== 'Cash')));
           }
 
           var pArr = [];
@@ -650,12 +630,12 @@ const CashInvoiceDetails = () => {
             approval: 'No',
             approval_status: false,
             bulk_status: i?.bulk_status,
-            delivery_note_id: i?.delivery_note_id || '',
             allow_bulk: i?.inventory_setting_information?.bulk_status || false,
             staff_id: i?.staff_id,
             delivery_note_id: i?.delivery_note_id || '', // this will come when invoice create from appt seciton [bagicha sir]
             ins_credit_vat_exempt: i?.ins_credit_vat_exempt,
             credit_insurance_share: '',
+            approval_information: i?.approval_information,
           });
         }
       }
@@ -707,41 +687,61 @@ const CashInvoiceDetails = () => {
     var totalReceived = receiptAmt + advanceAmt;
     var pendingAmt = netAmt - totalReceived;
 
-    // var expirtyDate=
-    // console.log(diffAmt, advanceAmt);
+    var expiryDate = null;
+    var isDateExpired = false;
     if (watch('customer_id')?.bill_type === 'Insurance') {
+      const currentDate = moment();
       if (isConfirm?.type === 2) {
         if (SOInvData?.insurance_company_id != SOInvData?.insurance_customer_information?.insurance_id) {
+          expiryDate = SOInvData?.policy_information?.expiry_date;
+          isDateExpired = moment(expiryDate).isBefore(currentDate);
+          if (isDateExpired) return toast.warn('Policy expired.');
           setInfoData({
             ...infoData,
-            ins: 'Insurance Company Changed.',
-            policy: 'Policy Changed',
-            class: 'Class Changed',
+            ins: 'Insurance Company',
+            policy: 'Policy',
+            class: 'Class',
           });
+          setIsConfirm({
+            status: true,
+            type: 1,
+          });
+          return;
         } else if (SOInvData?.policy_id != SOInvData?.insurance_customer_information?.policy_id) {
+          expiryDate = SOInvData?.policy_information?.expiry_date;
+          isDateExpired = moment(expiryDate).isBefore(currentDate);
+          if (isDateExpired) return toast.warn('Policy expired.');
           setInfoData({
             ...infoData,
-            policy: 'Policy Changed',
-            class: 'Class Changed',
+            policy: 'Policy',
+            class: 'Class',
           });
+          setIsConfirm({
+            status: true,
+            type: 1,
+          });
+          return;
         } else if (SOInvData?.class_id != SOInvData?.insurance_customer_information?.class_id) {
           setInfoData({
             ...infoData,
-            class: 'Class Changed',
+            class: 'Class',
           });
+          setIsConfirm({
+            status: true,
+            type: 1,
+          });
+          return;
         }
-        setIsConfirm({
-          status: true,
-          type: 1,
-        });
       } else {
+        expiryDate = SOInvData?.insurance_customer_information?.expiry_date;
+        isDateExpired = moment(expiryDate).isBefore(currentDate);
+        if (isDateExpired) return toast.warn('Policy expired.');
         setIsConfirm({
-          status: true,
+          status: false,
           type: 2,
         });
       }
     }
-    // return;
 
     var modeArr = [];
     var isFilled = [];
@@ -761,7 +761,8 @@ const CashInvoiceDetails = () => {
       return i.mode_of_payment?.mode;
     });
 
-    if (diffAmt < advanceAmt) toast.warn('Please adjust your advance amount');
+    // return;
+    if (diffAmt < advanceAmt) toast.warn('Please adjust your advance amount.');
     else if (isFilled?.length > 0 && receiptAmt > 0) toast.warn('Payment mode fields should not be empty.');
     else if (modeAmtSum > 0 && receiptAmt <= 0) toast.warn('Payment mode amount incorrect.');
     else if (modeAmtSum !== receiptAmt && receiptAmt > 0) toast.warn('Payment mode amount incorrect.');
@@ -795,13 +796,13 @@ const CashInvoiceDetails = () => {
         pType = 'Cash';
       }
       if (watch('customer_id')?.bill_type === 'Credit') {
-        cashObj = SOInvData?.cusotmers?.find((i) => i?.bill_type === 'Cash') || '';
+        cashObj = SOInvData?.cusotmers?.find((i) => i?.bill_type === 'Cash' || i?.actual_type === 'Cash') || '';
         insCreditObj = watch('customer_id');
         invType = 'Cash Credit';
         pType = 'Credit';
       }
       if (watch('customer_id')?.bill_type === 'Insurance') {
-        cashObj = SOInvData?.cusotmers?.find((i) => i?.bill_type === 'Cash') || '';
+        cashObj = SOInvData?.cusotmers?.find((i) => i?.bill_type === 'Cash' || i?.actual_type === 'Cash') || '';
         insCreditObj = watch('customer_id');
         invType = 'Cash Insurance';
         pType = 'Insurance';
@@ -837,21 +838,21 @@ const CashInvoiceDetails = () => {
           cash_invoice_id: SOInvData?.cash_invoice_information?.id,
           speciality_id: staffSpIDs?.toString() || '',
           invoice_information: {
-            gross_amount: invFooterObj?.gross_amount,
-            discount_amount: invFooterObj?.discount_amount,
-            net_before_vat: invFooterObj?.net_before_vat,
-            tax: invFooterObj?.tax,
-            net_amount: getFixedAmount(netAmt),
-            receipt_amount: receiptAmt,
-            pending_amount: getFixedAmount(pendingAmt),
-            citizen_vat_exemption: invFooterObj?.citizen_vat_exemption,
-            credit_applied: advanceAmt,
+            gross_amount: invFooterObj?.gross_amount || 0,
+            discount_amount: invFooterObj?.discount_amount || 0,
+            net_before_vat: invFooterObj?.net_before_vat || 0,
+            tax: invFooterObj?.tax || 0,
+            net_amount: getFixedAmount(netAmt) || 0,
+            receipt_amount: receiptAmt || 0,
+            pending_amount: getFixedAmount(pendingAmt) || 0,
+            citizen_vat_exemption: invFooterObj?.citizen_vat_exemption || 0,
+            credit_applied: advanceAmt || 0,
             credit_by_id: null,
             paid_status: '',
             credit_id: SOInvData?.patient_credit_information?.credit_id || '',
-            insurance_id: SOInvData?.insurance_company_id,
-            policy_id: SOInvData?.policy_id,
-            class_id: SOInvData?.class_id,
+            insurance_id: SOInvData?.insurance_company_id || '',
+            policy_id: SOInvData?.policy_id || '',
+            class_id: SOInvData?.class_id || '',
             co_insurance: pType === 'Cash' ? invFooterObj?.net_before_vat : invFooterObj?.co_insurance || '',
             vat_on_co_insurance: pType === 'Cash' ? invFooterObj?.tax : invFooterObj?.vat_on_co_insurance || '',
             coInsurance: pShare || 0, //patient share (%) applicable
@@ -885,6 +886,7 @@ const CashInvoiceDetails = () => {
           body.obj.appointment_id = SOInvData?.appointment_information?.id || '';
           body.obj.is_so = SOInvData?.is_so || '';
           body.obj.credit_invoice_id = SOInvData?.credit_invoice_information?.id || '';
+          body.obj.performa_invoice_id = SOInvData?.performa_invoice_information?.id || '';
           dispatch(UpdateDraftCashInvoice(body))
             .unwrap()
             .then(({ data }) => {
@@ -904,6 +906,7 @@ const CashInvoiceDetails = () => {
           body.obj.is_so = SOInvData?.is_so || '';
           body.obj.invoice_information.paid_status = soStatus;
           body.obj.credit_invoice_id = SOInvData?.credit_invoice_information?.id || '';
+          body.obj.performa_invoice_id = SOInvData?.performa_invoice_information?.id || '';
           body.obj.invoice_type = invType;
           body.obj.pair_to = pairTo;
 

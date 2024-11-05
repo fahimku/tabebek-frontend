@@ -259,12 +259,16 @@ const CreditSOAssignedItemsTable = ({ tableData, handleSOView }) => {
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
-  const { singleCreditSOObj } = useSelector((state) => state.CreditServiceOrderSlice);
+  const { singleCreditSOObj, creditPkgDetails } = useSelector((state) => state.CreditServiceOrderSlice);
   const { service_order_qty, service_order_discount, service_order_add_item } = roleHasPermissionList;
   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
+  const logedInBUObj = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0];
+  const isMoveWithInv = logedInBUObj?.setting?.allow_bulk_wihtout_invoice;
+  const isMoveWithPayment = logedInBUObj?.setting?.allow_bulk_without_payment;
 
   const isChecked =
     singleCreditSOObj?.status === 'To Bill' ||
@@ -673,16 +677,26 @@ const CreditSOAssignedItemsTable = ({ tableData, handleSOView }) => {
     const handleMoveItemToBulk = () => {
       setToggleClearRows(!toggledClearRows);
       let arr = [];
+      let sArr = [];
       selectedRows.length > 0 &&
         selectedRows.map((v) => {
           if (v.type === 'Package') {
             v.services.map((item) => {
+              if (isMoveWithInv && Number(item?.inv_quantity || 0) === 0) {
+                sArr.push(v);
+              }
               arr.push(item.id);
             });
           } else {
+            if (isMoveWithInv && Number(v?.inv_quantity || 0) === 0) {
+              sArr.push(v);
+            }
             arr.push(v.id);
           }
         });
+      if (sArr?.length > 0) return toast.warn('Without invoice move to bulk restricted.');
+      if (isMoveWithPayment && creditPkgDetails?.recPaid === 0)
+        return toast.warn('Without Payment move to bulk restricted.');
 
       dispatch(
         SoItemMoveBulk({

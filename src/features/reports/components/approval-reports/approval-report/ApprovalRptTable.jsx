@@ -1,7 +1,8 @@
 import { Tooltip } from '@mui/material';
 import React from 'react';
 import DataTable from 'react-data-table-component';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
+
 import {
   LinearIndeterminate,
   customStyles,
@@ -161,7 +162,7 @@ const ApprovalRptTable = ({ tableData, filters, loading, totalRows, handlePerRow
         columns={tableColums}
         data={tableData}
         pagination
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressPending={loading}
         progressComponent={<LinearIndeterminate />}
         paginationServer

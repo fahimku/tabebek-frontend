@@ -1,8 +1,8 @@
 import { Box, IconButton } from '@mui/material';
 import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
+
 import {
   LinearIndeterminate,
   customStyles,
@@ -150,7 +150,7 @@ const PatientClinicNoteReportTable = ({ tableData, loading, totalRows, handlePer
             columns={visibleColumns}
             data={tableData}
             pagination
-            paginationComponent={CustomTablePagination}
+            paginationComponent={DataTablePagination}
             progressPending={loading}
             progressComponent={<LinearIndeterminate />}
             paginationServer

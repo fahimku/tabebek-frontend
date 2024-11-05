@@ -2,12 +2,13 @@ import { Tooltip } from '@mui/material';
 import React from 'react';
 import DataTable from 'react-data-table-component';
 import { getFixedAmount } from 'src/constants/helper';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import IncentivePlanModal from '../IncentivePlanModal';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const IncentiveContractualHrsTable = ({
   tableData,
@@ -85,7 +86,7 @@ const IncentiveContractualHrsTable = ({
         columns={tableColums}
         data={tableData}
         pagination
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressPending={loading}
         progressComponent={<LinearIndeterminate />}
         paginationServer

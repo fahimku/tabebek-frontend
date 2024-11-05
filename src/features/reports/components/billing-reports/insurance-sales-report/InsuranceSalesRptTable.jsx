@@ -1,7 +1,8 @@
 import React from 'react';
 import DataTable from 'react-data-table-component';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 import { getDateFormate, getFixedAmount } from 'src/constants/helper';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import {
   LinearIndeterminate,
   customStyles,
@@ -104,7 +105,7 @@ const InsuranceSalesRptTable = ({ tableData, filters, loading, totalRows, handle
         columns={tableColums}
         data={tableData}
         pagination
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressPending={loading}
         progressComponent={<LinearIndeterminate />}
         paginationServer

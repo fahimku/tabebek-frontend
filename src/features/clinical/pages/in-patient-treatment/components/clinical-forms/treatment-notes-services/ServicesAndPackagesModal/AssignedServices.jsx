@@ -7,9 +7,10 @@ import { useDispatch, useSelector } from 'react-redux';
 import MuiTextField from '../../../../../../../../components/form/MuiTextField';
 import { ApptAssignedServices } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import DataTable from 'react-data-table-component';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { handleTreatmentSelectedServicesAndPackages } from 'src/features/clinical/config/ClinicalSlice';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const AssignedServices = ({ setModelData }) => {
   const dispatch = useDispatch();
@@ -131,7 +132,7 @@ const AssignedServices = ({ setModelData }) => {
       columns={tableColums}
       data={list}
       pagination
-      paginationComponent={CustomTablePagination}
+      paginationComponent={DataTablePagination}
       direction="auto"
       responsive
       subHeaderAlign="right"

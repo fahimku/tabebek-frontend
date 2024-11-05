@@ -27,8 +27,7 @@ const InsuranceSOCheifComplaint = ({ control }) => {
           <MuiTextField
             name="cheifComplaint"
             label={t('Cheif Complaint')}
-            disabled={viewOnly}
-            //|| (aprGLen === 0 && id)
+            disabled={viewOnly || (aprGLen === 0 && id)}
             type="textarea"
             placeholder="Write minimum 100 words..."
             multiline={true}

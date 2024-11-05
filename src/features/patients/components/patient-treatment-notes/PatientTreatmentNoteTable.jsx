@@ -1,13 +1,14 @@
 import React from 'react';
 import DataTable from 'react-data-table-component';
 import { getDateFormate } from 'src/constants/helper';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import PatientTreatmentNoteAction from './PatientTreatmentNoteAction';
 import { Chip, Stack, Tooltip } from '@mui/material';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const PatientTreatmentNoteTable = ({
   tableData,
@@ -140,7 +141,7 @@ const PatientTreatmentNoteTable = ({
         data={tableData}
         pagination
         progressPending={loading}
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressComponent={<LinearIndeterminate />}
         paginationServer
         paginationTotalRows={totalRows}

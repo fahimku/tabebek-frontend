@@ -2,6 +2,7 @@ import { createSlice, current } from '@reduxjs/toolkit';
 import { serviceOrderInsCalc } from '../utils';
 import { toast } from 'react-toastify';
 import { addOrReplace } from 'src/utils/removeDuplicateValue';
+import { insSingleFooterCalc } from '../insurance-so-multi-detail';
 
 const staffObj = {
   staff_id: null,
@@ -34,6 +35,15 @@ const ServiceOrderInsuranceSlice = createSlice({
     provisionalDiagnosisArr: [],
     insDocsWithItems: [insMultiStaffObj],
     aprGLen: 0,
+    insPkgDetails: {
+      availed_sess: 0,
+      availed_amt: 0,
+      balance_amt: 0,
+      amtnew: 0,
+      pendingTotal: 0,
+      recPaid: 0,
+      invAvailedSess: 0,
+    },
   },
   reducers: {
     handleInsuranceProvisionalDiagnosis: (state, { payload }) => {
@@ -336,7 +346,7 @@ const ServiceOrderInsuranceSlice = createSlice({
             services: serviceArr,
             diagnosis: [],
             approval: payload?.newValue?.approval_status,
-            approval_status: '',
+            approval_status: payload?.newValue?.approval_status === 'Yes' ? 'Pending' : 'Not Required',
             bill_type: payload?.bill_type,
           });
         }
@@ -564,20 +574,65 @@ const ServiceOrderInsuranceSlice = createSlice({
     },
     ['SOInsurance/GetInsServiceOrder/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.insSOObj = data?.data;
-        // var arr = data?.data?.bill_services?.map((item) => {
-        //   return {
-        //     ...item,
-        //     appt_qty: 0,
-        //     diagnosis: [...item?.diagnosis, ...state.provisionalDiagnosisArr],
-        //   };
-        // });
-        // state.insSelectedItems = arr;
+        var newObj = data?.data;
+        state.insSOObj = newObj;
+        var newDigList = newObj?.diagnosis;
+
+        newObj?.bill_services?.map((i) => {
+          if (i?.type === 'Service' && i?.approval_status === 'Completed') {
+            newDigList?.map((j, index) => {
+              var nObj = i?.diagnosis?.find((x) => x?.id === j?.id);
+              if (nObj?.id) {
+                newDigList[index] = {
+                  ...nObj,
+                  approval_status: true,
+                };
+              }
+            });
+          }
+          if (i?.type === 'Package' && i?.approval_status === 'Completed') {
+            var pkgSArr = i?.services[0]?.diagnosis || [];
+            newDigList?.map((j, index) => {
+              var nObj = pkgSArr?.find((x) => x?.id === j?.id);
+              if (nObj?.id) {
+                newDigList[index] = {
+                  ...nObj,
+                  approval_status: true,
+                };
+              }
+            });
+          }
+          if (i?.approval_status !== 'Completed') state.aprGLen = state.aprGLen + 1;
+        });
+        state.provisionalDiagnosisArr = newDigList;
       }
     },
     ['SOInsurance/InsSoView/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.insSOObj = data?.data;
+        const {
+          availed_sess,
+          availed_amt,
+          balance_amt,
+          amtnew,
+          pendingTotal,
+          recPaid,
+          isDiscInv,
+          balance_sess,
+          creditNoteQty,
+        } = insSingleFooterCalc(data?.data);
+
+        state.insPkgDetails = {
+          availed_sess,
+          availed_amt,
+          balance_amt,
+          amtnew,
+          pendingTotal,
+          recPaid,
+          isDiscInv,
+          balance_sess,
+          creditNoteQty,
+        };
       }
     },
   },

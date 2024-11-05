@@ -9,7 +9,7 @@ import { getDateFormate } from 'src/constants/helper';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import SettingsIcon from '@mui/icons-material/Settings';
 
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import {
   LinearIndeterminate,
   customStyles,
@@ -20,7 +20,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import PrintComponent from 'src/components/ui/PrintComponent';
 
 import PatientMultiApptPrint from './print/PatientMultiApptPrint';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { fNumber } from 'src/utils/formatNumber';
 import { checkInvoiceType } from 'src/features/billing-new/invoices/invoice-table';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
@@ -276,7 +276,7 @@ const PatientInvoiceTable = ({ tableData, filters, loading, totalRows, handlePag
         data={tableData}
         pagination
         progressPending={loading}
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressComponent={<LinearIndeterminate />}
         paginationServer
         paginationTotalRows={totalRows}

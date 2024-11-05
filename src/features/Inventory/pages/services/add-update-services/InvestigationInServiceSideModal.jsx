@@ -5,11 +5,12 @@ import MuiTextField from '../../../../../components/form/MuiTextField';
 import { useDispatch } from 'react-redux';
 import MuiSideModal from '../../../../../components/ui/MuiSideModal';
 import DataTable from 'react-data-table-component';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import AddBoxIcon from '@mui/icons-material/AddBox';
 import { customStyles, LinearIndeterminate } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { handleServiceSingleInvestigation } from '../config/ServiceSlice';
 import { fNumber } from 'src/utils/formatNumber';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const InvestigationInServiceSideModal = ({ tableData, open, close, fetchList, loading }) => {
   const dispatch = useDispatch();
@@ -102,7 +103,7 @@ const InvestigationInServiceSideModal = ({ tableData, open, close, fetchList, lo
         columns={tableColums}
         data={tableData}
         pagination
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressComponent={<LinearIndeterminate />}
         progressPending={loading}
         //  defaultSortFieldId={1}

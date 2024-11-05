@@ -1,8 +1,7 @@
 import { Box, Grid, MenuItem } from '@mui/material';
 import React, { useEffect } from 'react';
 import GoBack from 'src/components/ui/GoBack';
-import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
-import { invoiceWrapper } from '../../components/Invoices';
+import { boxWrapper, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
 import { useLocation, useParams } from 'react-router-dom';
 import { useState } from 'react';
@@ -43,7 +42,7 @@ const AddSimpleInvoice = () => {
           </HeadTitle>
         </TitleWrapper>
       </Box>
-      <Box sx={invoiceWrapper}>
+      <Box sx={boxWrapper}>
         <PermissionsGate access={billing_advance_receipt?.add}>
           <Grid container spacing={2} marginTop={0}>
             <Grid item xs={12} md={7}>

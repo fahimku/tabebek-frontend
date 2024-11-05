@@ -4,8 +4,6 @@ import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
-import { invoiceWrapper } from 'src/features/billing/components/Invoices';
-import { debounceFunc, getDateFormate, getToday } from 'src/constants/helper';
 import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
 import { GetCompletedBulkApts } from '../config/BulkAppointmentApi';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
@@ -21,6 +19,7 @@ import { handleCompleteFiltersBulkApt, handleCompleteResetFilters } from '../con
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import moment from 'moment';
 import MuiSelect from 'src/components/form/MuiSelect';
+import { boxWrapper } from 'src/services/shared/sharedStyle';
 
 const CompletedBulkApts = () => {
   const dispatch = useDispatch();
@@ -281,7 +280,7 @@ const CompletedBulkApts = () => {
 
   return (
     <>
-      <Box sx={invoiceWrapper}>
+      <Box sx={boxWrapper}>
         <CompletedBulkTable
           tableData={bulkAppoinmentList?.data}
           filters={filters}

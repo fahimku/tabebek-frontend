@@ -36,7 +36,7 @@ const InsuranceSODetails = () => {
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
-  const { insSOObj, aprGLen } = useSelector((state) => state.ServiceOrderInsuranceSlice);
+  const { insSOObj } = useSelector((state) => state.ServiceOrderInsuranceSlice);
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { approve_service_order } = roleHasPermissionList;
@@ -46,6 +46,7 @@ const InsuranceSODetails = () => {
       customer_id: '',
       create_date: new Date(),
       delivery_date: new Date(),
+      expiry_date: new Date(),
       create_time: currentTime(),
       warehouses_id: '',
       comment: '',
@@ -58,7 +59,6 @@ const InsuranceSODetails = () => {
   const handleIsMultipleData = () => {};
 
   const handleIsSingleData = (newObj) => {
-    dispatch(handleAprGLen(0));
     dispatch(GetSOStaff())
       .unwrap()
       .then(({ data }) => {
@@ -83,7 +83,6 @@ const InsuranceSODetails = () => {
                   var billArr = [];
                   newObj?.bill_services?.forEach((i) => {
                     if (i?.type === 'Service') {
-                      if (i?.approval_status !== 'Completed') dispatch(handleAprGLen(aprGLen + 1));
                       billArr.push({
                         ...i,
                         discount: i?.implement_discount,
@@ -92,7 +91,6 @@ const InsuranceSODetails = () => {
                     } else {
                       var pArr = [];
                       i?.services?.map((pItem) => {
-                        if (pItem?.approval_status !== 'Completed') dispatch(handleAprGLen(aprGLen + 1));
                         pArr.push({
                           ...pItem,
                           discount: pItem?.implement_discount,
@@ -132,6 +130,7 @@ const InsuranceSODetails = () => {
                       coInsPatientShare: newObj?.insurance_customer_information?.coinsurance_patient_share,
                     })
                   );
+                  setValue('cheifComplaint', newObj?.chief_complaints[0]?.chief_complaint || '');
                   dispatch(setInsSOLoading(false));
 
                   if (approve_service_order?.add && !state?.isAmendSO) {
@@ -153,7 +152,6 @@ const InsuranceSODetails = () => {
   };
 
   const handleInsSODraft = (dId) => {
-    console.log({ dId });
     dispatch(GetInsServiceOrder(dId))
       .unwrap()
       .then(({ data }) => {
@@ -163,13 +161,12 @@ const InsuranceSODetails = () => {
           var cdate = newObj?.create_date?.split(' ')[0];
           var ctime = newObj?.create_date?.split(' ')[1];
           setValue('create_date', new Date(cdate) || new Date());
+          setValue('expiry_date', newObj?.expiry_date || new Date());
           setValue('create_time', ctime || currentTime());
           setValue('customer_purchase_order', '');
           setValue('order_type', '');
           setValue('warehouses_id', '');
           dispatch(SinglePatientInsurance(newObj?.patient_id));
-          dispatch(handleInsuranceProvisionalDiagnosis({ check: 'list', value: newObj?.diagnosis }));
-          setValue('cheifComplaint', newObj?.chief_complaints[0]?.chief_complaint || '');
 
           dispatch(
             handleSOPatient({
@@ -209,6 +206,7 @@ const InsuranceSODetails = () => {
           var cdate = newObj?.create_date?.split(' ')[0];
           var ctime = newObj?.create_date?.split(' ')[1];
           setValue('create_date', new Date(cdate) || new Date());
+          setValue('expiry_date', newObj?.expiry_date || new Date());
           setValue('create_time', ctime || currentTime());
           setValue('customer_purchase_order', '');
           setValue('order_type', '');

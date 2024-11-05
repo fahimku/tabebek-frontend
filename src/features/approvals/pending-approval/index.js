@@ -6,13 +6,12 @@ import { useDispatch, useSelector } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { debounceFunc } from 'src/constants/helper';
 import { useCallback } from 'react';
-import { invoiceWrapper } from 'src/features/billing/components/Invoices';
 import { GetApprovalDoctors, GetAprlInsurances, GetPendingApr } from '../config/ApprovalApi';
 import PendingApprovalTable from './PendingApprovalTable';
 import moment from 'moment';
 import { handlePendingFilters } from '../config/ApprovalSlice';
 import { CalendarPatient } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
-import { insuranceStyle } from 'src/services/shared/sharedStyle';
+import { boxWrapper, insuranceStyle } from 'src/services/shared/sharedStyle';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
@@ -286,7 +285,7 @@ const PendingApproval = () => {
 
   return (
     <>
-      <Box sx={invoiceWrapper}>
+      <Box sx={boxWrapper}>
         <Box mb={2}>{filters}</Box>
         <PendingApprovalTable
           tableData={pendingAprList?.data}

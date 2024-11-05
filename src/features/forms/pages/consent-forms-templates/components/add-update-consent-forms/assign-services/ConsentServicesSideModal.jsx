@@ -189,7 +189,7 @@ const Titles = ['code', 'description', 'action'];
 // import { handleConsentServices } from '../../../config/ConsentFormsSlice';
 // import DataTable from 'react-data-table-component';
 // import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-// import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+// 
 
 // const ConsentServicesSideModal = ({ buId, index }) => {
 //   const dispatch = useDispatch();
@@ -316,7 +316,7 @@ const Titles = ['code', 'description', 'action'];
 //               columns={tableColums}
 //               data={listDate}
 //               pagination
-//               paginationComponent={CustomTablePagination}
+//               paginationComponent={DataTablePagination}
 //               direction="auto"
 //               fixedHeaderScrollHeight="75vh"
 //               responsive

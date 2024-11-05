@@ -45,7 +45,7 @@ const InsuranceSOCustomerDetail = ({ control, watch, setValue, amendTo, amendFro
             }}
           />
         </Grid>
-        <Grid item xs={12} marginBottom="6px">
+        <Grid item xs={12} md={6} marginBottom="6px">
           <MuiCheckBox
             name="show_time_date"
             disabled={viewOnly}
@@ -53,6 +53,17 @@ const InsuranceSOCustomerDetail = ({ control, watch, setValue, amendTo, amendFro
             control={control}
             rules={{
               required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <CustomDatePicker
+            label={t('Expiry Date')}
+            selected={watch('expiry_date')}
+            disabled={viewOnly}
+            onChange={(date) => {
+              setValue('expiry_date', date);
+              dispatch(handleServiceOrderStatus(true));
             }}
           />
         </Grid>

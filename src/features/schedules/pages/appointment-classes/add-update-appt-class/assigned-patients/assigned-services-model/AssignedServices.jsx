@@ -8,7 +8,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 // import { ApptAssignedServices } from '../../../../config/AppointmentApi';
 // import { handleBillPackageService, handleConsentApiCall } from '../../../../config/AppointmentSlice';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import {
   handleAddGlobalServices,
@@ -22,6 +22,7 @@ import i18n from 'src/i18n/i18n';
 import ConfirmDialog from './ConfirmDialog';
 import { fNumber } from 'src/utils/formatNumber';
 import { ClassAssignedServices } from '../../../config/ApptClassApi';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const AssignedServices = () => {
   const dispatch = useDispatch();
@@ -273,7 +274,7 @@ const AssignedServices = () => {
         columns={tableColums}
         data={filteredData}
         pagination
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         direction="auto"
         responsive
         subHeaderAlign="right"

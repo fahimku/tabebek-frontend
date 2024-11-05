@@ -1,6 +1,6 @@
 import React from 'react';
 import DataTable from 'react-data-table-component';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import { getDateFormate } from 'src/constants/helper';
 import ApptClassTableAction from './ApptClassTableAction';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
@@ -9,7 +9,7 @@ import { Box } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { handleCleanData } from '../config/ApptClassSlice';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { fTimeString } from 'src/utils/formatTime';
 import moment from 'moment';
 import MuiChip from 'src/components/form/MuiChip';
@@ -162,7 +162,7 @@ const ApptClassTable = ({
         pagination
         paginationServer
         paginationTotalRows={totalRows}
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressPending={loading}
         progressComponent={<LinearIndeterminate />}
         onChangeRowsPerPage={handlePerRowsChange}

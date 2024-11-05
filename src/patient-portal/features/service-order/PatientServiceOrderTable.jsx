@@ -7,7 +7,7 @@ import { IconButton, Box, Tooltip } from '@mui/material';
 import { getDateFormate } from 'src/constants/helper';
 import SettingsIcon from '@mui/icons-material/Settings';
 
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import {
   LinearIndeterminate,
   customStyles,
@@ -20,7 +20,7 @@ import { handlePaymentStatus } from 'src/features/billing-new/payments/service-o
 import { handlePaymentReset } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 import PatientServicesOrderAction from './PatientServicesOrderAction';
 import { useNavigate } from 'react-router-dom';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import moment from 'moment';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
@@ -254,7 +254,7 @@ const PatientServiceOrderTable = ({
         data={tableData}
         pagination
         progressPending={loading}
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressComponent={<LinearIndeterminate />}
         paginationServer
         paginationTotalRows={totalRows}

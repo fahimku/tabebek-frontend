@@ -2,12 +2,13 @@ import { Tooltip, Typography } from '@mui/material';
 import React from 'react';
 import DataTable from 'react-data-table-component';
 import { useNavigate } from 'react-router-dom';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import PatientFilesAction from './PatientFilesAction';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const PatientFiles = ({
   fileType,
@@ -87,7 +88,7 @@ const PatientFiles = ({
         pagination
         paginationServer
         paginationTotalRows={totalRows}
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressPending={loading}
         progressComponent={<LinearIndeterminate />}
         onChangeRowsPerPage={handlePerRowsChange}

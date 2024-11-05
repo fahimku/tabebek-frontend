@@ -2,12 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import DataTable from 'react-data-table-component';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { getRecordSingleAppointmentTemplateNote } from 'src/features/clinical/config/ClinicalApi';
 import TreatmentNoteInvoicePDF from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print/treatmentInvoicePDF';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import { useSelector } from 'react-redux';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const TreatmentForms = () => {
   const dispatch = useDispatch();
@@ -66,7 +67,7 @@ const TreatmentForms = () => {
       columns={tableColumns}
       data={list}
       pagination
-      paginationComponent={CustomTablePagination}
+      paginationComponent={DataTablePagination}
       direction="auto"
       responsive
       subHeaderAlign="right"

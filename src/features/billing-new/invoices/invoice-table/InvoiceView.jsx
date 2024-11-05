@@ -17,9 +17,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import GoBack from 'src/components/ui/GoBack';
 import { GenerateInvoicePdf, SingleInvoiceView, ViewPerformaTaxInvoice } from 'src/features/billing/config/BillingApi';
 import { calcWrapper } from 'src/features/billing/create-invoice/cash-create/CreateCashInvoice';
-import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
+import { boxWrapper, HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import InvoiceActivityLogs from '../update-invoice/cash-invoice/InvoiceActivityLogs';
-import { invoiceWrapper } from 'src/features/billing/components/Invoices';
 import { getFixedAmount } from 'src/constants/helper';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import MuiTable from 'src/components/ui/MuiTable';
@@ -152,7 +151,7 @@ const InvoiceView = () => {
           </Wrapper>
         </TitleWrapper>
       </Box>
-      <Box sx={invoiceWrapper}>
+      <Box sx={boxWrapper}>
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <InvoiceDetailView selectedItem={viewInvObj} isStatus={true} />

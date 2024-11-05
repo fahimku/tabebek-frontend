@@ -221,7 +221,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
         type: i?.staff_type?.value || '',
       });
       // if (i?.staff_type?.value === 'primary') {
-        primaryDoc = i?.staff_id?.id;
+      primaryDoc = i?.staff_id?.id;
       // }
     });
     const body = {
@@ -232,8 +232,9 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
       bill_type: 'Credit',
       business_unit_id: logedInBUObj?.id,
       comment: watch('comment') || '',
-      create_date: moment(watch('create_date')).format('DD-MM-YYYY'),
       delivery_date: moment(watch('delivery_date')).format('DD-MM-YYYY'),
+      create_date: moment(watch('create_date')).format('DD-MM-YYYY'),
+      expiry_date: moment(watch('expiry_date')).format('DD-MM-YYYY'),
       create_time: watch('create_time'),
       allow_bulk: logedInBUObj?.setting?.allow_bulk,
       gross_amt: creditSOFooterObj?.gross_amount,
@@ -418,7 +419,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
           />
         )}
       </Grid>
-      <CreditSOFooterCalc footerCalc={CreditSingleFooterCalc(singleCreditSOObj)} />
+      <CreditSOFooterCalc />
       {!viewOnly && (
         <Grid item xs={12} align="right">
           {!serviceOrderStatus && approve_service_order?.add ? (

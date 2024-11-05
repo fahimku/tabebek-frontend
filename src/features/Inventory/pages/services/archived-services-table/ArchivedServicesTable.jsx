@@ -9,7 +9,7 @@ import { Link } from 'react-router-dom';
 import { t } from 'i18next';
 import { Box, Typography, IconButton, Checkbox, Button, TextField, Autocomplete } from '@mui/material';
 import ArchivedTableAction from './ArchivedTableAction';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import SettingsIcon from '@mui/icons-material/Settings';
 import MuiDialog from 'src/components/form/MuiDialog';
 import {
@@ -18,6 +18,7 @@ import {
   assignMultipleInventoryService,
 } from '../config/ServicesApi';
 import MuiModal from 'src/components/ui/MuiModal';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const ArchivedServicesTable = ({
   tableData,
@@ -277,7 +278,7 @@ const ArchivedServicesTable = ({
           pagination
           paginationServer
           paginationTotalRows={totalRows}
-          paginationComponent={CustomTablePagination}
+          paginationComponent={DataTablePagination}
           progressPending={loading}
           progressComponent={<LinearIndeterminate />}
           onChangeRowsPerPage={handlePerRowsChange}

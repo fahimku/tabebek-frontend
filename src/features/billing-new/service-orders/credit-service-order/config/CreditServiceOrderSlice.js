@@ -3,6 +3,7 @@ import { invoiceCreditServicesCalc } from '../credit-service-order-detail/utils'
 import { toast } from 'react-toastify';
 import { getFixedAmount } from 'src/constants/helper';
 import { addOrReplace } from 'src/utils/removeDuplicateValue';
+import { CreditSingleFooterCalc } from '../credit-so-single-detail';
 
 const staffObj = {
   staff_id: null,
@@ -32,6 +33,15 @@ const CreditServiceOrderSlice = createSlice({
     multiPractitionerList: [staffObjMulti],
     creditSOLogsArr: [],
     soCreditLoading: false,
+    creditPkgDetails: {
+      availed_sess: 0,
+      availed_amt: 0,
+      balance_amt: 0,
+      amtnew: 0,
+      pendingTotal: 0,
+      recPaid: 0,
+      invAvailedSess: 0,
+    },
   },
   reducers: {
     setSOCreditLoading: (state, { payload }) => {
@@ -535,6 +545,30 @@ const CreditServiceOrderSlice = createSlice({
       if (status === 200) {
         state.singleCreditSOObj = data?.data;
         state.creditSelectedItems = data?.data?.bill_services;
+
+        const {
+          availed_sess,
+          availed_amt,
+          balance_amt,
+          amtnew,
+          pendingTotal,
+          recPaid,
+          isDiscInv,
+          balance_sess,
+          creditNoteQty,
+        } = CreditSingleFooterCalc(data?.data);
+
+        state.creditPkgDetails = {
+          availed_sess,
+          availed_amt,
+          balance_amt,
+          amtnew,
+          pendingTotal,
+          recPaid,
+          isDiscInv,
+          balance_sess,
+          creditNoteQty,
+        };
       }
     },
   },

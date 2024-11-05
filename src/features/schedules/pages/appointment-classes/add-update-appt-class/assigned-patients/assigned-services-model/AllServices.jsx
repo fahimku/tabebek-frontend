@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import DataTable from 'react-data-table-component';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -25,6 +25,7 @@ import DoubleCheckModal from 'src/features/schedules/components/DoubleCheckModal
 import ConfirmDialog from './ConfirmDialog';
 import { toast } from 'react-toastify';
 import { fNumber } from 'src/utils/formatNumber';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const AllServices = () => {
   const [list, setList] = useState([]);
@@ -338,7 +339,7 @@ const AllServices = () => {
         columns={tableColumns}
         data={filteredData}
         pagination
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         direction="auto"
         responsive
         subHeaderAlign="right"

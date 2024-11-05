@@ -6,7 +6,7 @@ import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import { useMemo } from 'react';
 import MuiIcon from 'src/components/ui/MuiIcon';
 import AddBoxIcon from '@mui/icons-material/AddBox';
@@ -15,7 +15,7 @@ import { getDateFormate } from 'src/constants/helper';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import { Typography } from '@mui/material';
 import { t } from 'i18next';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const disableIcon = (
   <MuiIcon
@@ -143,7 +143,7 @@ const PendingBulkTable = ({ tableData, filters, loading, totalRows, handlePerRow
         pagination
         paginationServer
         paginationTotalRows={totalRows}
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressPending={loading}
         progressComponent={<LinearIndeterminate />}
         onChangeRowsPerPage={handlePerRowsChange}
