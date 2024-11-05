@@ -187,3 +187,9 @@ scrollbar-width: thin; */
 .blinking {
   animation: blink 1.5s infinite; /* 1 second cycle, repeating infinitely */
 }
+
+.meetingWrapper {
+  .MuiDialogContent-root {
+    padding: 0px;
+  }
+}

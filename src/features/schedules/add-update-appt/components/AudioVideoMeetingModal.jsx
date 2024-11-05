@@ -5,6 +5,7 @@ import { useDispatch } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import MuiDialog from 'src/components/form/MuiDialog';
 import Meetings from 'src/Meetings';
+import { Padding } from '@mui/icons-material';
 
 
 const AudioVideoMeetingModal = ({ open, setOpen, title }) => {
@@ -22,11 +23,11 @@ const AudioVideoMeetingModal = ({ open, setOpen, title }) => {
         // }}
         size="md"
         // height="500px"
+        className={"meetingWrapper"}
       >
        <Meetings open={open} setOpen={setOpen} title={title}/>
       </MuiDialog>
     </>
-    
   );
 };
 

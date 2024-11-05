@@ -97,7 +97,7 @@ const AddUpdateAppt = () => {
 
   const [select, setSelect] = useState(0);
   const [meetingModal, setMeetingModal] = useState(false);
-
+  const [isBlinking, setIsBlinking] = useState(false);
 
   const updateApptApi = () => {
     dispatch(ViewSingleAppt(calSlotObj?.id))
@@ -327,6 +327,34 @@ const AddUpdateAppt = () => {
     }
   }, []);
 
+  useEffect(() => {
+    const checkTime = () => {
+      if(singleApptData?.start && singleApptData?.start_time) {
+      // Get date from singleApptData.start and time from singleApptData.start_time
+      const appointmentDate = new Date(singleApptData?.start);
+      const [hours, minutes, seconds] = singleApptData?.start_time?.split(':').map(Number);
+  
+      // Set the time part of the appointment date
+      appointmentDate.setHours(hours, minutes, seconds || 0);
+  
+      const currentTime = new Date();
+      const timeDifference = appointmentDate - currentTime;
+  
+      // 5 minutes in milliseconds
+      const fiveMinutes = 5 * 60 * 1000;
+  
+      // If within 5 minutes, enable blinking
+      setIsBlinking(timeDifference <= fiveMinutes && timeDifference > 0);
+      }
+    };
+  
+    // Check every second
+    const interval = setInterval(checkTime, 1000);
+  
+    return () => clearInterval(interval);
+  }, [singleApptData?.start, singleApptData?.start_time]);
+  
+
   const handleAptTab = (newValue) => {
     setSelect(newValue);
   };
@@ -481,14 +509,39 @@ const AddUpdateAppt = () => {
               width: '9rem',
               height: '2rem',
               marginLeft: '15px',
+              position: 'relative'
             }}
             onClick={()=> setMeetingModal(true)}
           >
+          {isBlinking && (
+            <Box
+              sx={{
+                width: '8px',
+                height: '8px',
+                backgroundColor: 'red',
+                borderRadius: '50%',
+                position: 'absolute',
+                left: '5px',
+                animation: 'blinking 1s infinite'
+              }}
+            />
+          )}
           {singleApptData.telehealth_status === "Video" && <><VideocamIcon style={{ fontSize: '17px' }} /> Video Meeting</> }
           {singleApptData.telehealth_status === "Audio" && <><MicIcon style={{ fontSize: '17px' }} /> Audio Meeting</> }
         </Button>
         : null
       }
+      {/* CSS keyframes for blinking */}
+      <style>
+        {`
+          @keyframes blinking {
+            0% { opacity: 1; }
+            40% { opacity: 1; }
+            60% { opacity: 0; }
+            100% { opacity: 1; }
+          }
+        `}
+      </style>
       </Box>
       } open={apptModal} close={handleClose}>
         

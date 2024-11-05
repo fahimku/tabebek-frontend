@@ -66,25 +66,28 @@ const MeetingComponent = ({ client, open, setOpen, title }) => {
   }, []);
 
   useEffect(() => {
-
-    // Enable volume indicator to track active speakers
-    client.enableAudioVolumeIndicator(); // Enables volume indication
-    client.on('volume-indicator', (volumes) => {
-      if (volumes.length) {
-        const loudestUser = volumes.reduce((prev, curr) => (curr.level > prev.level ? curr : prev));
-        setActiveSpeaker(loudestUser.uid); // Update active speaker based on highest volume
-      }
-    });
-
+        
     // Handle remote users joining
     const handleUserPublished = async (user, mediaType) => {
       await client.subscribe(user, mediaType);
       console.log(`Remote user published: ${user.uid}`);
 
-      if (mediaType === 'video') {
-        setRemoteUsers((prevUsers) => [...prevUsers, user]);
+      if(title === "Audio") {
+        setRemoteUsers((prevUsers) => {
+          // Check if user is already in the list to avoid duplicates
+          const userExists = prevUsers.some((u) => u.uid === user.uid);
+          if (userExists) return prevUsers;
+    
+          // Add user with video or audio-only indication
+          return [...prevUsers, { ...user, isAudioOnly: mediaType === 'audio' }];
+        });
       }
-
+      else {
+        if (mediaType === 'video') {
+          setRemoteUsers((prevUsers) => [...prevUsers, user]);
+        }
+      }
+      
       if (mediaType === 'audio') {
         user.audioTrack.play();
       }
@@ -105,6 +108,15 @@ const MeetingComponent = ({ client, open, setOpen, title }) => {
         });
       }
     };
+
+    // Enable volume indicator to track active speakers
+    client.enableAudioVolumeIndicator(); // Enables volume indication
+    client.on('volume-indicator', (volumes) => {
+      if (volumes.length) {
+        const loudestUser = volumes.reduce((prev, curr) => (curr.level > prev.level ? curr : prev));
+        setActiveSpeaker(loudestUser.uid); // Update active speaker based on highest volume
+      }
+    });
 
     // Register event handlers
     client.on('user-published', handleUserPublished);
@@ -128,21 +140,25 @@ const MeetingComponent = ({ client, open, setOpen, title }) => {
       console.error('Invalid Agora configurations');
       return;
     }
-
   
-    let mediaStream = null;
     let microphoneTrack = null;
     let cameraTrack = null;
     setLoading(true);
   
     try {
-      // Request camera and microphone access
-      mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
-      mediaStream.getTracks().forEach((track) => track.stop());
-  
-      // Create Agora microphone and camera tracks
-      [microphoneTrack, cameraTrack] = await AgoraRTC.createMicrophoneAndCameraTracks();
-      setLocalTracks({ audio: microphoneTrack, video: cameraTrack });
+      // Request only audio if the title is "Audio"
+      if (title === "Audio") {
+        const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioStream.getTracks().forEach(track => track.stop()); // Stop the stream after permissions
+        microphoneTrack = await AgoraRTC.createMicrophoneAudioTrack();
+        setLocalTracks({ audio: microphoneTrack, video: null });
+      } else {
+        // Request both audio and video streams
+        const mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+        mediaStream.getTracks().forEach(track => track.stop());
+        [microphoneTrack, cameraTrack] = await AgoraRTC.createMicrophoneAndCameraTracks();
+        setLocalTracks({ audio: microphoneTrack, video: cameraTrack });
+      }
   
       // Attempt to join the channel
       const localUserName = userData?.name || 'Local User';
@@ -151,20 +167,23 @@ const MeetingComponent = ({ client, open, setOpen, title }) => {
         console.log('Joined channel successfully!');
   
         // Store the local user name after a successful join
-        setUserNames((prev) => ({ ...prev, [client.uid]: localUserName }));
+        setUserNames(prev => ({ ...prev, [client.uid]: localUserName }));
   
         // Publish local tracks after successful join
-        await client.publish([microphoneTrack, cameraTrack]);
-
+        if (title !== "Audio" && cameraTrack) {
+          await client.publish([microphoneTrack, cameraTrack]);
+        } else {
+          await client.publish([microphoneTrack]);
+        }
+  
         setStart(true);
         setLoading(false);
         console.log('Meeting started!');
       } catch (joinError) {
-        // Handle specific join errors
         console.error('Failed to join the channel:', joinError);
         setLoading(false);
         setError("Failed to join the channel. Please check your token or network connection.");
-
+  
         // Stop and close Agora tracks if join fails
         if (microphoneTrack) {
           microphoneTrack.stop();
@@ -179,10 +198,7 @@ const MeetingComponent = ({ client, open, setOpen, title }) => {
         setTimeout(async () => {
           try {
             const stopStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-            stopStream.getTracks().forEach((track) => {
-              track.stop();
-              console.log(`Force-stop during join failure: ${track.kind}`);
-            });
+            stopStream.getTracks().forEach(track => track.stop());
             console.log('Camera and mic fully released after join failure');
           } catch (err) {
             console.error('Error during aggressive cleanup after join failure:', err);
@@ -191,18 +207,16 @@ const MeetingComponent = ({ client, open, setOpen, title }) => {
   
         // Reset local tracks and media stream
         setLocalTracks({ audio: null, video: null });
-        mediaStream = null;
   
         return; // Exit the function after handling join failure
       }
-  
     } catch (error) {
       console.error('Error starting meeting:', error);
       setError(error?.toString());
       setLoading(false);
     }
   };
-
+  
   const endMeeting = async () => {
     try {
       setLoading(true);
@@ -238,6 +252,7 @@ const MeetingComponent = ({ client, open, setOpen, title }) => {
     if (localTracks.audio) {
       const newState = !isAudioEnabled;
       await localTracks.audio.setEnabled(newState);
+      console.log(`Microphone ${newState ? 'unmuted' : 'muted'}`);
       setIsAudioEnabled(newState);
     }
   };
@@ -246,6 +261,7 @@ const MeetingComponent = ({ client, open, setOpen, title }) => {
     if (localTracks.video) {
       const newState = !isVideoEnabled;
       await localTracks.video.setEnabled(newState);
+      console.log(`Video ${newState ? 'enabled' : 'disabled'}`);
       setIsVideoEnabled(newState);
     }
   };
@@ -298,7 +314,7 @@ const MeetingComponent = ({ client, open, setOpen, title }) => {
   });
 
   return (
-    <Box sx={{ backgroundColor: '#000', padding: '20px', borderRadius: '8px' }}>
+    <Box sx={{ backgroundColor: '#000', padding: '20px' }}>
       {error && <Box color="red" mb={2}>{error}</Box>}
       
       <Box display="flex" justifyContent="center" gap="10px" flexWrap="wrap">
@@ -310,16 +326,27 @@ const MeetingComponent = ({ client, open, setOpen, title }) => {
           </div>
           </>
           )}
+          {start && title === "Audio" && 
+          <div style={{ position: 'absolute', bottom: '10px', left: '10px', color: '#fff', backgroundColor: '#222', padding: '0 4px' , borderRadius: '4px' }}>
+            {userNames[client.uid] || 'Local User'}
+          </div>
+          }
         </div>
 
         {/* Remote Users */}
         {start && remoteUsers.map((user) => (
           <div key={user.uid} style={containerStyle(activeSpeaker === user.uid)}>
-            {user.videoTrack && title !== "Audio" && ( <><VideoPlayer track={user.videoTrack} />
-            <div style={{ position: 'absolute', bottom: '10px', left: '10px', color: '#fff' }}>
-              {userNames[user.uid] || `User ${user.uid}`}
-            </div>
-            </>
+            {user.videoTrack ? (
+              <>
+                <VideoPlayer track={user.videoTrack} />
+                <div style={{ position: 'absolute', bottom: '10px', left: '10px', color: '#fff' }}>
+                  {userNames[user.uid] || `User ${user.uid}`}
+                </div>
+              </>
+            ) : (
+              <div style={{ position: 'absolute', bottom: '10px', left: '10px', color: '#fff', backgroundColor: '#222', padding: '0 4px' , borderRadius: '4px' }}>
+                {userNames[user.uid] || `User ${user.uid}`}
+              </div>
             )}
           </div>
         ))}
@@ -336,7 +363,7 @@ const MeetingComponent = ({ client, open, setOpen, title }) => {
             disabled={!permissionsGranted || loading}
             sx={{ mb: 2 }}
           >
-            {loading ? 'Starting...' : 'join Meeting'}
+            {loading ? 'joining...' : 'join Meeting'}
           </Button>
           <Button
             variant="contained"

@@ -7,10 +7,10 @@ import ClearIcon from '@mui/icons-material/Clear';
 import { IconButton } from '@mui/material';
 
 const MuiDialog = (props) => {
-  const { children, open, close, title, height, size, ...other } = props;
+  const { children, open, close, title, height, size, className, ...other } = props;
 
   return (
-    <Dialog maxWidth={size} fullWidth aria-labelledby="title" open={open}>
+    <Dialog maxWidth={size} fullWidth aria-labelledby="title" open={open} className={className}>
       <DialogTitle sx={headerWrapper} {...other}>
         {title}
         {close ? (
