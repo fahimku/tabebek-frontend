@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import Box from '@mui/material/Box';
-import { Button, IconButton } from '@mui/material';
+import { Button, IconButton, ListItemIcon, ListItemText, MenuItem, Typography } from '@mui/material';
 import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -18,6 +18,12 @@ import {
 } from '../config/ApptCalendarApi';
 import { t } from 'i18next';
 import i18n from 'src/i18n/i18n';
+import DropDown from 'src/components/ui/DropDown';
+import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
+import CalendarMonthRoundedIcon from '@mui/icons-material/CalendarMonthRounded';
+import CalendarViewWeekRoundedIcon from '@mui/icons-material/CalendarViewWeekRounded';
+import TodayRoundedIcon from '@mui/icons-material/TodayRounded';
+import ReorderRoundedIcon from '@mui/icons-material/ReorderRounded';
 
 const ApptCalendarToolBar = (props) => {
   const dispatch = useDispatch();
@@ -25,6 +31,7 @@ const ApptCalendarToolBar = (props) => {
     (state) => state.ApptCalendarSlice
   );
   //&& CalendarApptListView?.length === 0
+  const [calView, setCalView] = useState(false);
 
   const handleApptCalList = (dObj, vType) => {
     if (vType === 'agenda') {
@@ -67,6 +74,7 @@ const ApptCalendarToolBar = (props) => {
         newValue: false,
       })
     );
+    setCalView(null);
     // }
   };
 
@@ -132,21 +140,15 @@ const ApptCalendarToolBar = (props) => {
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          mt: 1.5,
-          mb: 1,
+          pt: 2,
+          pb: 2,
           flexWrap: 'wrap',
         }}
       >
-        <h4>{props?.label}</h4>
-        <ApptCalendarToolBarView
-          item
-          xs={12}
-          md={6}
-          sx={{
-            justifyContent: 'flex-end !important',
-            flexWrap: 'wrap',
-          }}
-        >
+        <Button variant="outlined" onClick={() => handleToday()}>
+          {t('today')}
+        </Button>
+        <ApptCalendarToolBarView item xs={12} md={6}>
           <IconButton onClick={() => handlePrevDate()}>
             <ArrowBackIosNewIcon
               sx={{
@@ -155,9 +157,9 @@ const ApptCalendarToolBar = (props) => {
               color="primary"
             />
           </IconButton>
-          <Button sx={todayStyle} onClick={() => handleToday()}>
-            {t('today')}
-          </Button>
+          <Typography variant="h5" mx={1}>
+            {props?.label}
+          </Typography>
           <IconButton onClick={() => handleNxtDate()}>
             <ArrowForwardIosIcon
               sx={{
@@ -166,19 +168,48 @@ const ApptCalendarToolBar = (props) => {
               color="primary"
             />
           </IconButton>
-          {props?.views?.map((i) => {
-            return (
-              <MuiSubmitBtn
-                variant={viewType === i ? 'contained' : 'outlined'}
-                text={i === 'agenda' ? t('list') : t(i)}
-                width="4rem"
-                height="1.5rem"
-                onClick={() => handleView(i)}
-              />
-            );
-          })}
         </ApptCalendarToolBarView>
+        <Button
+          variant="outlined"
+          type="button"
+          endIcon={<KeyboardArrowDownIcon />}
+          startIcon={
+            viewType === 'month' ? (
+              <CalendarMonthRoundedIcon />
+            ) : viewType === 'week' ? (
+              <CalendarViewWeekRoundedIcon />
+            ) : viewType === 'day' ? (
+              <TodayRoundedIcon />
+            ) : (
+              <ReorderRoundedIcon />
+            )
+          }
+          onClick={(e) => setCalView(e.currentTarget)}
+        >
+          {viewType === 'agenda' ? t('list') : t(viewType)}
+        </Button>
       </Box>
+
+      <DropDown ddlist={[]} ddWidth="8rem" control={calView} setcontrol={setCalView}>
+        {props?.views?.map((i) => {
+          return (
+            <MenuItem selected={i === viewType} onClick={() => handleView(i)}>
+              <ListItemIcon>
+                {i === 'month' ? (
+                  <CalendarMonthRoundedIcon />
+                ) : i === 'week' ? (
+                  <CalendarViewWeekRoundedIcon />
+                ) : i === 'day' ? (
+                  <TodayRoundedIcon />
+                ) : (
+                  <ReorderRoundedIcon />
+                )}
+              </ListItemIcon>
+              <ListItemText primary={i === 'agenda' ? t('list') : t(i)} />
+            </MenuItem>
+          );
+        })}
+      </DropDown>
     </>
   );
 };
@@ -225,11 +256,6 @@ export default ApptCalendarToolBar;
 // ApptCalendarToolBar.title = (date) => {
 //   return moment(date).format('MMMM DD, YYYY');
 // };
-
-const todayStyle = {
-  width: '4rem',
-  height: '1.5rem',
-};
 
 {
   /* <LocalizationProvider dateAdapter={AdapterDayjs}>

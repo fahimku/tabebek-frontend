@@ -50,9 +50,8 @@ import PatientViewOnReceipt from '../../../billing/utils/add-update-receipt/Pati
 import ReceiptSideModal from '../../../billing/utils/add-update-receipt/side-modal/ReceiptSideModal';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import { paymentMethodsList } from 'src/services/shared/SharedObjects';
-import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
+import { boxWrapper, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
-import { invoiceWrapper } from 'src/features/billing-new/invoices';
 
 const AddUpdateServiceOrderPaymentsd = ({ setIsAdvanceReceipt }) => {
   const dispatch = useDispatch();
@@ -314,7 +313,7 @@ const AddUpdateServiceOrderPaymentsd = ({ setIsAdvanceReceipt }) => {
           </HeadTitle>
         </TitleWrapper>
       </Box>
-      <Box sx={invoiceWrapper}>
+      <Box sx={boxWrapper}>
         <Grid
           container
           spacing={2}

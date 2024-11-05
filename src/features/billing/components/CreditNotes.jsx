@@ -7,12 +7,11 @@ import { useNavigate } from 'react-router-dom';
 import MuiDatePicker from '../../../components/form/MuiDatePicker';
 import MuiTextField from '../../../components/form/MuiTextField';
 import { debounceFunc, getDateFormate } from '../../../constants/helper';
-import { HeadTitle, TitleWrapper, Wrapper } from '../../../services/shared/sharedStyle';
+import { boxWrapper, HeadTitle, TitleWrapper, Wrapper } from '../../../services/shared/sharedStyle';
 import { PatientCreditNotes } from '../config/BillingApi';
 import AddIcon from '@mui/icons-material/Add';
 import SearchInvoicePatient from '../blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
 import { useRef } from 'react';
-import { invoiceWrapper } from './Invoices';
 import { useEffect } from 'react';
 import MuiSelect from 'src/components/form/MuiSelect';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
@@ -303,7 +302,7 @@ const CreditNotes = () => {
           <ImportExportDropdownCreditNote watch={watch} />
         </Wrapper>
       </TitleWrapper>
-      <Box sx={invoiceWrapper}>
+      <Box sx={boxWrapper}>
         <CreditNoteListTable
           tableData={patientCreditNotesList?.data}
           filters={isShow ? filters : ''}

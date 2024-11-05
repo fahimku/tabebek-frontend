@@ -1,13 +1,13 @@
 import { IconButton, MenuItem, Tooltip } from '@mui/material';
 import React, { useMemo, useState } from 'react';
 import DataTable from 'react-data-table-component';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import {
   customStyles,
   LinearIndeterminate,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 
 import CategoryTableAction from './CategoryTableAction';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const CategoryTable = ({ tableData, filters, setShow, setItem, handleEdit }) => {
   const tableColums = useMemo(() => [
@@ -31,7 +31,12 @@ const CategoryTable = ({ tableData, filters, setShow, setItem, handleEdit }) => 
       sortable: false,
       omit: false,
       selector: (row) => {
-        return <>{row?.account_category }{" / "} {row?.arabic_account_category}</>
+        return (
+          <>
+            {row?.account_category}
+            {' / '} {row?.arabic_account_category}
+          </>
+        );
       },
     },
     // {
@@ -66,7 +71,7 @@ const CategoryTable = ({ tableData, filters, setShow, setItem, handleEdit }) => 
         columns={tableColums}
         data={tableData}
         pagination
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressComponent={<LinearIndeterminate />}
         fixedHeaderScrollHeight="75vh"
         responsive

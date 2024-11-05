@@ -15,6 +15,7 @@ import { AccordionStyle, HeadTitle, StyledTimeLine, TitleWrapper } from 'src/ser
 import { TimelineConnector, TimelineContent, TimelineDot, TimelineItem, TimelineSeparator } from '@mui/lab';
 import { getDateFormate } from 'src/constants/helper';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const PatientCreditInfo = ({ pId }) => {
   const dispatch = useDispatch();
@@ -22,7 +23,7 @@ const PatientCreditInfo = ({ pId }) => {
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const logedInBUObj = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
 
-  const { control, setValue, watch } = useForm({
+  const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
       selectedCredit: '',
       patient_share: '',
@@ -41,7 +42,7 @@ const PatientCreditInfo = ({ pId }) => {
       });
       setValue('patient_share', selectedPatientCredit?.patient_share || 0);
       setValue('maximum_payable', selectedPatientCredit?.maximum_payable || 0);
-      setValue('expiry_date', moment(selectedPatientCredit?.expiry_limit, 'DD-MM-YYYY'));
+      setValue('expiry_date', selectedPatientCredit?.expiry_limit);
     }
   }, [selectedPatientCredit]);
 
@@ -93,12 +94,19 @@ const PatientCreditInfo = ({ pId }) => {
   };
 
   return (
-    <Grid container spacing={2} marginTop>
+    <Grid
+      container
+      spacing={2}
+      marginTop
+      component="form"
+      noValidate
+      onSubmit={handleSubmit((data) => handleSave(data))}
+    >
       <Grid item xs={12} md={4}>
         <MuiAutoComplete
           name="selectedCredit"
           label={t('Credit Company')}
-          isRequired={false}
+          isRequired={true}
           list={creditorCompanies}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
           getOptionLabel={(option) => option?.name || ''}
@@ -106,7 +114,7 @@ const PatientCreditInfo = ({ pId }) => {
           onOpen={() => handleOpenCredit()}
           control={control}
           rules={{
-            required: false,
+            required: true,
           }}
         />
       </Grid>
@@ -114,10 +122,11 @@ const PatientCreditInfo = ({ pId }) => {
         <MuiTextField
           name="patient_share"
           label={t('Patient Share(%)')}
+          isRequired={true}
           changehandler={(newValue) => handlePatientShare(newValue)}
           control={control}
           rules={{
-            required: false,
+            required: true,
           }}
         >
           <ShowInfoIcon title="Maximum patient share" type="hover" />
@@ -127,29 +136,26 @@ const PatientCreditInfo = ({ pId }) => {
         <MuiTextField
           name="maximum_payable"
           label={t('Max Payable(Amt.)')}
+          isRequired={true}
           type="number"
           control={control}
           rules={{
-            required: false,
+            required: true,
           }}
         >
           <ShowInfoIcon title="Maximum Creditor Payable" type="hover" />
         </MuiTextField>
       </Grid>
       <Grid item xs={12} md={4}>
-        <MuiDatePicker
-          name="expiry_date"
+        <CustomDatePicker
           label={t('Expiry Date')}
-          inputFormat="dd-MM-yyyy"
           ispast={true}
-          control={control}
-          rules={{
-            required: false,
-          }}
+          selected={watch('expiry_date')}
+          onChange={(date) => setValue('expiry_date', date)}
         />
       </Grid>
       <Grid item xs={12} align="right">
-        <MuiSubmitBtn type="button" variant="contained" text="Save" onClick={() => handleSave()} />
+        <MuiSubmitBtn variant="contained" text="Save" />
       </Grid>
       <Grid item xs={12}>
         <AccordionStyle>

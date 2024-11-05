@@ -188,7 +188,7 @@ const PatientSlice = createSlice({
     },
     ['patient/AddUpdatePatientCredit/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
-        toast.success(data?.message);
+        // toast.success(data?.message);
       }
     },
     ['patient/AddUpdatePatientInsurance/fulfilled']: (_, { payload: { data, status } }) => {
@@ -220,7 +220,7 @@ const PatientSlice = createSlice({
     },
     ['patient/PatientOpeningBalance/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
-        toast.success(data?.message);
+        // toast.success(data?.message);
       }
     },
     ['patient/GetPatientTemplateNotes/fulfilled']: (state, { payload: { data, status } }) => {
@@ -235,12 +235,12 @@ const PatientSlice = createSlice({
     },
     ['patient/CreatePatientTreatmentNote/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
-        toast.success(data?.message);
+        // toast.success(data?.message);
       }
     },
     ['patient/UpdatePatientTreatmentNote/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
-        toast.success(data?.message);
+        // toast.success(data?.message);
       }
     },
     ['patient/GetPatientAppointments/fulfilled']: (state, { payload: { data, status } }) => {
@@ -265,12 +265,12 @@ const PatientSlice = createSlice({
     },
     ['patient/PatientOtpBalanceTransfer/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
-        toast.success(data?.message);
+        // toast.success(data?.message);
       }
     },
     ['patient/PatientVerifyOtpBalanceTransfer/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
-        toast.success(data?.message);
+        // toast.success(data?.message);
       }
     },
     ['patient/GetPatientSettings/fulfilled']: (state, { payload: { data, status } }) => {
@@ -280,7 +280,7 @@ const PatientSlice = createSlice({
     },
     ['patient/UpdatePatientSettings/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
-        toast.success(data?.message);
+        // toast.success(data?.message);
       }
     },
 

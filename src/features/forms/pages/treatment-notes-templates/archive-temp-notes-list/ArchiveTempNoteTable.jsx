@@ -1,12 +1,12 @@
 import React from 'react';
 import DataTable from 'react-data-table-component';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import ArchiveTempNoteAction from './ArchiveTempNoteAction';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const ArchiveTempNoteTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange, fetchList }) => {
   const tableColums = [
@@ -54,7 +54,7 @@ const ArchiveTempNoteTable = ({ tableData, loading, totalRows, handlePerRowsChan
         pagination
         paginationServer
         paginationTotalRows={totalRows}
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressPending={loading}
         progressComponent={<LinearIndeterminate />}
         onChangeRowsPerPage={handlePerRowsChange}

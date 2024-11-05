@@ -1,12 +1,12 @@
 import React from 'react';
 import DataTable from 'react-data-table-component';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import ApptConfirmationTableAction from './ApptConfirmationTableAction';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { handleApptConfirmFormEdit, handleApptFormType } from '../../config/CommunicationsEmailSettingSlice';
 import { Box } from '@mui/material';
 import { useDispatch } from 'react-redux';
@@ -67,7 +67,7 @@ const ApptConfirmationSettingTable = ({
         columns={tableColums}
         data={tableData}
         pagination
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressPending={loading}
         progressComponent={<LinearIndeterminate />}
         paginationServer

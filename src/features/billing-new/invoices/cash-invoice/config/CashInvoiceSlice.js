@@ -279,12 +279,19 @@ const CashInvoiceSlice = createSlice({
     },
     ['cashInvoice/InvDeliveryNotesItems/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
+        // previous one
+        // state.SOInvData = data?.data;
+        // var customerObj = data?.data?.customer_information?.find(
+        //   (i) => i?.bill_type === data?.data?.patient_information?.bill_type
+        // );
+        // state.selectedInvServices = data?.data?.services?.filter((i) => i?.bill_type === customerObj?.bill_type);
+        // state.allInvServices = data?.data?.services;
+
+        // new one
         state.SOInvData = data?.data;
-        var customerObj = data?.data?.customer_information?.find(
+        state.selectedInvServices = data?.data?.services?.filter(
           (i) => i?.bill_type === data?.data?.patient_information?.bill_type
         );
-        // state.selectedInvServices = data?.data?.services;
-        state.selectedInvServices = data?.data?.services?.filter((i) => i?.bill_type === customerObj?.bill_type);
         state.allInvServices = data?.data?.services;
       }
     },

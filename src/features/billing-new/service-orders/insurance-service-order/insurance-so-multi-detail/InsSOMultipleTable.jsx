@@ -16,10 +16,10 @@ import { getDiscountAmount, getFixedAmount } from 'src/constants/helper';
 import { toast } from 'react-toastify';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-// import { SoItemMoveBulk } from '../config/CashServiceOrderApi';
 import MuiSelect from 'src/components/form/MuiSelect';
 import { handleInsSOItemsWithDocs } from '../config/ServiceOrderInsuranceSlice';
 import MultiSelectDropDown from 'src/components/ui/MuiMultiSelect';
+import { SoItemMoveBulk } from '../../cash-service-order/config/CashServiceOrderApi';
 
 const InnerPackageServices = ({ selectedItem, mainIndex }) => {
   const dispatch = useDispatch();
@@ -277,18 +277,22 @@ const DiagonsisDropdown = ({ row, index, itemIndex }) => {
   );
 };
 
-const InsSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
+const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const navigate = useNavigate();
   const { state } = useLocation();
   const viewOnly = state?.isView;
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
-  const { singleServiceOrderObj } = useSelector((state) => state.CashServiceOrderSlice);
+  const { insSOObj, insPkgDetails } = useSelector((state) => state.ServiceOrderInsuranceSlice);
   const { service_order_qty, service_order_discount, service_order_add_item } = roleHasPermissionList;
   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
+  const logedInBUObj = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0];
+  const isMoveWithInv = logedInBUObj?.setting?.allow_bulk_wihtout_invoice;
+  const isMoveWithPayment = logedInBUObj?.setting?.allow_bulk_without_payment;
 
   const [actionId, setActionId] = useState(null);
   const [isConfirm, setIsConfirm] = useState(false);
@@ -299,10 +303,10 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
   const [selectedRows, setSelectedRows] = useState(false);
 
   const isChecked =
-    singleServiceOrderObj?.status === 'To Bill' ||
-    singleServiceOrderObj?.status === 'To Deliver' ||
-    singleServiceOrderObj?.status === 'To Deliver and Bill' ||
-    singleServiceOrderObj?.status === 'Completed';
+    insSOObj?.status === 'To Bill' ||
+    insSOObj?.status === 'To Deliver' ||
+    insSOObj?.status === 'To Deliver and Bill' ||
+    insSOObj?.status === 'Completed';
 
   useEffect(() => {
     setToggleClearRows(!toggledClearRows);
@@ -469,6 +473,16 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
         coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
       })
     );
+  };
+
+  const AprlStatus = ({ row }) => {
+    var status = '';
+    if (row?.approval_status === 'Completed') {
+      status = `${row?.approval_status || ''} / ${row?.approval_information?.approval_number || ''}`;
+    } else {
+      status = `${row?.approval_status || ''}`;
+    }
+    return status;
   };
 
   const IsDisableQty = (row) =>
@@ -649,7 +663,7 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
       name: 'Approval Status',
       sortable: false,
       omit: false,
-      selector: (row) => row?.approval_status,
+      selector: (row) => <AprlStatus row={row} />,
     },
     {
       name: 'Diagnosis',
@@ -673,7 +687,7 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
       omit: viewOnly,
       cell: (row, index) => (
         <IconButton
-          disabled={viewOnly}
+          disabled={viewOnly || row?.approval_status === 'Completed'}
           onClick={() => {
             setActionId({
               index,
@@ -698,35 +712,45 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
     const handleMoveItemToBulk = () => {
       setToggleClearRows(!toggledClearRows);
       let arr = [];
+      let sArr = [];
       selectedRows.length > 0 &&
         selectedRows.map((v) => {
           if (v.type === 'Package') {
             v.services.map((item) => {
-              arr.push(item.id);
+              if (isMoveWithInv && Number(item?.inv_quantity || 0) === 0) {
+                sArr.push(v);
+              }
+              arr.push(item?.id);
             });
           } else {
-            arr.push(v.id);
+            if (isMoveWithInv && Number(v?.inv_quantity || 0) === 0) {
+              sArr.push(v);
+            }
+            arr.push(v?.id);
           }
         });
+      if (sArr?.length > 0) return toast.warn('Without invoice move to bulk restricted.');
+      if (isMoveWithPayment && insPkgDetails?.recPaid === 0)
+        return toast.warn('Without Payment move to bulk restricted.');
 
-      //   dispatch(
-      //     SoItemMoveBulk({
-      //       service_order_id: id,
-      //       items: arr,
-      //     })
-      //   )
-      //     .unwrap()
-      //     .then(({ data }) => {
-      //       if (data.success) {
-      //         handleClearRows();
-      //         handleSOView(id);
-      //         navigate(`/billing/view-service-order/${id}`, {
-      //           state: {
-      //             isView: true,
-      //           },
-      //         });
-      //       }
-      //     });
+      dispatch(
+        SoItemMoveBulk({
+          service_order_id: id,
+          items: arr,
+        })
+      )
+        .unwrap()
+        .then(({ data }) => {
+          if (data.success) {
+            handleClearRows();
+            handleInsSOView(id);
+            navigate(`/billing/view-service-order/${id}`, {
+              state: {
+                isView: true,
+              },
+            });
+          }
+        });
     };
 
     return (

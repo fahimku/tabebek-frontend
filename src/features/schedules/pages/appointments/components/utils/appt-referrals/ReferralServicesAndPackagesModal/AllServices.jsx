@@ -7,14 +7,14 @@ import { useDispatch, useSelector } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 // import { handleBillPackageService, handleConsentApiCall } from '../../../../config/AppointmentSlice';
 import DataTable from 'react-data-table-component';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { GetClassification } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
 import { GetAllServices } from 'src/features/clinical/config/ClinicalApi';
 import { handleReferralServicesAndPackagesApt } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import i18n from 'src/i18n/i18n';
 
 const AllServices = ({ watch }) => {
@@ -221,7 +221,7 @@ const AllServices = ({ watch }) => {
       columns={tableColums}
       data={displayData}
       pagination
-      paginationComponent={CustomTablePagination}
+      paginationComponent={DataTablePagination}
       direction="auto"
       responsive
       subHeaderAlign="right"

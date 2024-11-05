@@ -7,15 +7,17 @@ import { t } from 'i18next';
 import { AccordionStyle, HeadTitle } from 'src/services/shared/sharedStyle';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
-const CreditSOFooterCalc = ({ footerCalc }) => {
+const CreditSOFooterCalc = () => {
   const { state } = useLocation();
   const viewOnly = state?.isView;
-  const { singleCreditSOObj, creditSOFooterObj } = useSelector((state) => state.CreditServiceOrderSlice);
+  const { singleCreditSOObj, creditSOFooterObj, creditPkgDetails } = useSelector(
+    (state) => state.CreditServiceOrderSlice
+  );
 
   return (
     <>
-      <Grid item xs={12} md={2} lg={5} xl={6}></Grid>
-      <Grid item xs={12} md={5} lg={3.5} xl={3}>
+      <Grid item xs={12} lg={6} xl={8} />
+      <Grid item xs={12} md={6} lg={3} xl={2}>
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <MuiTextField
@@ -68,7 +70,7 @@ const CreditSOFooterCalc = ({ footerCalc }) => {
           </Grid>
         </Grid>
       </Grid>
-      <Grid item xs={12} md={5} lg={3.5} xl={3}>
+      <Grid item xs={12} md={6} lg={3} xl={2}>
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <MuiTextField
@@ -115,24 +117,24 @@ const CreditSOFooterCalc = ({ footerCalc }) => {
                     <MuiTextField
                       label={t('paid_amount')}
                       disabled={true}
-                      inputValue={Number(footerCalc?.recPaid || 0)?.toFixed(2)}
+                      inputValue={Number(creditPkgDetails?.recPaid || 0)?.toFixed(2)}
                     />
                   </Grid>
                   <Grid item xs={12} md={12} lg={6}>
                     <MuiTextField
                       label={t('outstanding_amount')}
                       disabled={true}
-                      inputValue={Number(footerCalc?.pendingTotal || 0)?.toFixed(2)}
+                      inputValue={Number(creditPkgDetails?.pendingTotal || 0)?.toFixed(2)}
                     />
                   </Grid>
                   <Grid item xs={12} md={12} lg={6}>
-                    <MuiTextField label={t('patient_balance')} disabled={true} inputValue={footerCalc?.amtnew} />
+                    <MuiTextField label={t('patient_balance')} disabled={true} inputValue={creditPkgDetails?.amtnew} />
                   </Grid>
                   <Grid item xs={12} md={12} lg={6}>
                     <MuiTextField
                       label={t('availed_session')}
                       disabled={true}
-                      inputValue={Number(footerCalc?.availed_sess || 0)?.toFixed(2) || 0}
+                      inputValue={Number(creditPkgDetails?.availed_sess || 0)?.toFixed(2) || 0}
                     />
                   </Grid>
                   <Grid item xs={12} md={12} lg={6}>
@@ -140,8 +142,9 @@ const CreditSOFooterCalc = ({ footerCalc }) => {
                       label={t('balance_session')}
                       disabled={true}
                       inputValue={
-                        (singleCreditSOObj?.quantity - parseFloat(Number(footerCalc?.availed_sess)) || 0)?.toFixed(2) ||
-                        0
+                        (
+                          singleCreditSOObj?.quantity - parseFloat(Number(creditPkgDetails?.availed_sess)) || 0
+                        )?.toFixed(2) || 0
                       }
                     />
                   </Grid>
@@ -149,14 +152,14 @@ const CreditSOFooterCalc = ({ footerCalc }) => {
                     <MuiTextField
                       label={t('availed_amount')}
                       disabled={true}
-                      inputValue={Number(footerCalc?.availed_amt || 0)?.toFixed(2)}
+                      inputValue={Number(creditPkgDetails?.availed_amt || 0)?.toFixed(2)}
                     />
                   </Grid>
                   <Grid item xs={12} md={12} lg={6}>
                     <MuiTextField
                       label={t('balance_amount')}
                       disabled={true}
-                      inputValue={Number(footerCalc?.balance_amt || 0)?.toFixed(2)}
+                      inputValue={Number(creditPkgDetails?.balance_amt || 0)?.toFixed(2)}
                     />
                   </Grid>
                 </Grid>

@@ -4,9 +4,9 @@ import React from 'react';
 import DataTable from 'react-data-table-component';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import {
   LinearIndeterminate,
   customStyles,
@@ -114,7 +114,7 @@ const PatientFileRequestsTable = ({
         pagination
         paginationServer
         paginationTotalRows={totalRows}
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressPending={loading}
         progressComponent={<LinearIndeterminate />}
         onChangeRowsPerPage={handlePerRowsChange}

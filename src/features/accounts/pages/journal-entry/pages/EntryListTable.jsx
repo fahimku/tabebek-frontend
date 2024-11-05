@@ -8,7 +8,6 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import StatusChip from './StatusChip';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import DropDown from 'src/components/ui/DropDown';
 import DeleteModal from './DeleteModal';
 import ExpandedComponent from './ExpandedComponent';
@@ -19,6 +18,7 @@ import { approveJournal, getSingleJournal, updateJournal } from '../config/Journ
 import MuiDialog from 'src/components/form/MuiDialog';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const EntryListActions = ({ row, setItem, fetchList }) => {
   const navigate = useNavigate();
@@ -230,7 +230,7 @@ const EntryListTable = ({
         data={journalList}
         pagination
         progressPending={loading}
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressComponent={<LinearIndeterminate />}
         paginationServer
         paginationTotalRows={totalRows}

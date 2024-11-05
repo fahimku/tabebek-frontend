@@ -20,7 +20,7 @@ const PatientInsuranceInfo = ({ pId }) => {
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const logedInBUObj = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
 
-  const { control, setValue, watch, setError, clearErrors } = useForm({
+  const { handleSubmit, control, setValue, watch, setError, clearErrors } = useForm({
     defaultValues: {
       selectedInsurance: '',
       selectedPolicy: '',
@@ -148,12 +148,19 @@ const PatientInsuranceInfo = ({ pId }) => {
   };
 
   return (
-    <Grid container spacing={2} marginTop>
+    <Grid
+      container
+      spacing={2}
+      marginTop
+      component="form"
+      noValidate
+      onSubmit={handleSubmit((data) => handlePInsurance(data))}
+    >
       <Grid item xs={12} md={4}>
         <MuiAutoComplete
           name="selectedInsurance"
           label={t('Insurance Company')}
-          isRequired={false}
+          isRequired={true}
           list={patientInsuranceList}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
           getOptionLabel={(option) => option?.name || ''}
@@ -161,7 +168,7 @@ const PatientInsuranceInfo = ({ pId }) => {
           onOpen={() => handleOpenInsurance()}
           control={control}
           rules={{
-            required: false,
+            required: true,
           }}
         />
       </Grid>
@@ -169,7 +176,7 @@ const PatientInsuranceInfo = ({ pId }) => {
         <MuiAutoComplete
           name="selectedPolicy"
           label={t('Policy Name')}
-          isRequired={false}
+          isRequired={true}
           list={selectedPolicyList}
           isOptionEqualToValue={(option, value) =>
             `${option?.policy_holder_name}(${option?.policy_number})` ===
@@ -204,7 +211,7 @@ const PatientInsuranceInfo = ({ pId }) => {
           changehandler={(newValue) => handlePolicy(newValue)}
           control={control}
           rules={{
-            required: false,
+            required: true,
           }}
         />
       </Grid>
@@ -223,14 +230,14 @@ const PatientInsuranceInfo = ({ pId }) => {
         <MuiAutoComplete
           name="selectedClass"
           label={t('Class')}
-          isRequired={false}
+          isRequired={true}
           list={selectedClassList}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
           getOptionLabel={(option) => option?.class || ''}
           changehandler={(newValue) => handleClass(newValue)}
           control={control}
           rules={{
-            required: false,
+            required: true,
           }}
         />
       </Grid>
@@ -328,13 +335,7 @@ const PatientInsuranceInfo = ({ pId }) => {
         />
       </Grid>
       <Grid item xs={12} align="right">
-        <MuiSubmitBtn
-          type="button"
-          variant="contained"
-          disabled={dataLoading}
-          text="Save"
-          onClick={() => handlePInsurance()}
-        />
+        <MuiSubmitBtn variant="contained" disabled={dataLoading} text="Save" />
       </Grid>
     </Grid>
   );

@@ -20,13 +20,13 @@ import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
-import CustomTablePagination from 'src/features/billing-new/invoices/invoice-table/CustomTablePagination';
 import DataTable from 'react-data-table-component';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import MuiModal from 'src/components/ui/MuiModal';
 import { useForm } from 'react-hook-form';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const Menu1 = () => {
   const [menu1, setMenu1] = useState(null);
@@ -289,7 +289,7 @@ const AssetsCategoryMain = () => {
           pagination
           paginationServer
           paginationTotalRows={vendorsList?.total_rows || 0}
-          paginationComponent={CustomTablePagination}
+          paginationComponent={DataTablePagination}
           progressPending={loading}
           progressComponent={<LinearIndeterminate />}
           onChangeRowsPerPage={handlePerRowsChange}

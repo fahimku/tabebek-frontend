@@ -18,7 +18,7 @@ const PerformaSkeleton = () => {
               <Skeleton variant="text" sx={{ fontSize: '1.5rem' }} />
             </TableCell>
             <TableCell>
-              <Skeleton variant="text" sx={{ fontSize: '1.5rem' }} />
+              <Skeleton variant="text" sx={{ fontSize: '1.5rem' }} /> 
             </TableCell>
             <TableCell>
               <Skeleton variant="text" sx={{ fontSize: '1.5rem' }} />

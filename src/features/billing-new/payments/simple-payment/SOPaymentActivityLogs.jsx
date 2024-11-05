@@ -12,9 +12,9 @@ import { useSelector } from 'react-redux';
 import { getDateFormate } from 'src/constants/helper';
 
 const SOLogs = () => {
-  const { singleSOPaymentObj, draftRefundSinglePayment } = useSelector((state) => state?.BillsPaymentSlice);
+  const { singlePaymentObj, draftRefundSinglePayment } = useSelector((state) => state?.BillsPaymentSlice);
 
-  const newObj = singleSOPaymentObj || draftRefundSinglePayment;
+  const newObj = singlePaymentObj || draftRefundSinglePayment;
   return (
     <StyledTimeLine>
       {newObj?.receipt_log?.map((item) => {

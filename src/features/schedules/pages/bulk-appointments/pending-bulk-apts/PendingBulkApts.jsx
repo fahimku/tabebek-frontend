@@ -13,7 +13,6 @@ import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
-import { invoiceWrapper } from 'src/features/billing/components/Invoices';
 import PendingBulkTable from './components/PendingBulkTable';
 import { debounceFunc } from 'src/constants/helper';
 
@@ -30,6 +29,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 
 import moment from 'moment';
 import MuiSelect from 'src/components/form/MuiSelect';
+import { boxWrapper } from 'src/services/shared/sharedStyle';
 
 const PendingBulkApts = () => {
   const dispatch = useDispatch();
@@ -324,7 +324,7 @@ const PendingBulkApts = () => {
 
   return (
     <>
-      <Box sx={invoiceWrapper}>
+      <Box sx={boxWrapper}>
         <PendingBulkTable
           tableData={bulkAppoinmentList?.data}
           filters={filters}

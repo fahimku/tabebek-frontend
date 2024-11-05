@@ -7,7 +7,7 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { deleteProduct, restoreProduct } from '../../configs/ProductCategoryApi';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import DataTable from 'react-data-table-component';
 import i18n from 'src/i18n/i18n';
 import { MoreIcon } from 'src/services/shared/sharedStyle';
@@ -16,6 +16,7 @@ import { useNavigate } from 'react-router-dom';
 import MuiModal from 'src/components/ui/MuiModal';
 import SettingsIcon from '@mui/icons-material/Settings';
 import MuiDialog from 'src/components/form/MuiDialog';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 export default function ActiveTable({ loading, totalRows, setPage, page, rowsPerPage, setRowsPerPage, fetchList }) {
   const { inventoryProducts } = useSelector((s) => s.InventoryProductsSlice);
@@ -226,7 +227,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
           data={inventoryProducts}
           pagination
           progressPending={loading}
-          paginationComponent={CustomTablePagination}
+          paginationComponent={DataTablePagination}
           progressComponent={<LinearIndeterminate />}
           paginationServer
           paginationTotalRows={totalRows}

@@ -16,7 +16,6 @@ import {
 import { useSelector } from 'react-redux';
 import { HeadTitle, StyledDataTable, TitleWrapper, Wrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import { accountTableStyle } from 'src/features/accounts/styles';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { t } from 'i18next';
 import AddIcon from '@mui/icons-material/Add';
 import { useNavigate } from 'react-router-dom';
@@ -29,6 +28,7 @@ import Action from './Action';
 import DataTable from 'react-data-table-component';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const PaymentModes = () => {
   const [isShowFilter, setIsShowFilter] = useState(false);
@@ -161,7 +161,7 @@ const PaymentModes = () => {
       </Box>
       <DataTable
         title=""
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressPending={loading}
         progressComponent={<LinearIndeterminate />}
         pagination

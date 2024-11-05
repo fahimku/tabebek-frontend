@@ -24,8 +24,8 @@ import {
   InsurancePatientsCard,
   TotalPatientsCard,
   TotalSaudiPatientsCard,
+  TotalNonSaudiPatientsCard,
 } from './components/patient-cards';
-import TotalNonSaudiPatientsCard from './components/patient-cards/TotalSaudiPatientsCard';
 
 const PatientMain = () => {
   const dispatch = useDispatch();

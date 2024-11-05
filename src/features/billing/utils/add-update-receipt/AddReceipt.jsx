@@ -1,8 +1,7 @@
 import { Box } from '@mui/material';
 import React from 'react';
 import GoBack from 'src/components/ui/GoBack';
-import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
-import { invoiceWrapper } from '../../components/Invoices';
+import { boxWrapper, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import { t } from 'i18next';
 import { useLocation, useParams } from 'react-router-dom';
@@ -37,7 +36,7 @@ const AddReceipt = () => {
         </TitleWrapper>
       </Box>
       {/* <CustomAutocomplete />/ */}
-      <Box sx={invoiceWrapper}>
+      <Box sx={boxWrapper}>
         <PermissionsGate access={billing_advance_receipt?.add}>
           <Box
             sx={{

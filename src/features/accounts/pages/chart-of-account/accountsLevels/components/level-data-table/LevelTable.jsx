@@ -1,11 +1,11 @@
 import React from 'react';
 import DataTable from 'react-data-table-component';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import {
   customStyles,
   LinearIndeterminate,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import LevelTableAction from './LevelTableAction';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const LevelTable = ({ filters, tableData }) => {
   const tableColums = [
@@ -44,7 +44,7 @@ const LevelTable = ({ filters, tableData }) => {
         columns={tableColums}
         data={tableData}
         pagination
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressComponent={<LinearIndeterminate />}
         responsive
         subHeaderAlign="right"

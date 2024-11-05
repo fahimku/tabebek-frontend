@@ -4,7 +4,7 @@ import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import { useMemo } from 'react';
 import UpdateBulkApptModal from './OldUpdateBulkApptModal';
 import ViewBulkCompletedModal from '../../components/ViewBulkCompletedModal';
@@ -18,7 +18,7 @@ import SettingsIcon from '@mui/icons-material/Settings';
 
 import i18next from 'i18next';
 import ActionComplete from './ActionComplete';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import CompleteAccordionDetails from './AccordionDetails';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 
@@ -314,7 +314,7 @@ const CompletedBulkTable = ({
             pagination
             paginationServer
             paginationTotalRows={totalRows}
-            paginationComponent={CustomTablePagination}
+            paginationComponent={DataTablePagination}
             progressPending={loading}
             progressComponent={<LinearIndeterminate />}
             onChangeRowsPerPage={handlePerRowsChange}

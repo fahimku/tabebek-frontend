@@ -32,6 +32,7 @@ import ApptLogs from './components/ApptLogs';
 import { t } from 'i18next';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import ApptMyPackages from './appt-my-packages';
+import ApptForms from './appt-forms';
 
 const AddUpdateAppt = () => {
   const dispatch = useDispatch();
@@ -439,7 +440,7 @@ const AddUpdateAppt = () => {
     // },
     {
       label: 'Forms',
-      TabPanel: <>Forms</>,
+      TabPanel: <ApptForms />,
       isShow: true,
     },
     {

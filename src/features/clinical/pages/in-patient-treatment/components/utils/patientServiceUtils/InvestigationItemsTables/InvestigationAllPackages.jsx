@@ -8,7 +8,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { GetAllPackages, GetServicesOfPackage } from 'src/features/clinical/config/ClinicalApi';
 // import { handleBillPackageService, handleConsentApiCall } from '../../../../config/AppointmentSlice';
 import DataTable from 'react-data-table-component';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -17,6 +17,7 @@ import {
   handleSelectedServicesAndPackages,
   handleServicePackageList,
 } from 'src/features/clinical/config/ClinicalSlice';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const AllPackages = ({ setIsDraft }) => {
   const dispatch = useDispatch();
@@ -240,7 +241,7 @@ const AllPackages = ({ setIsDraft }) => {
       columns={tableColums}
       data={displayData}
       pagination
-      paginationComponent={CustomTablePagination}
+      paginationComponent={DataTablePagination}
       direction="auto"
       responsive
       subHeaderAlign="right"

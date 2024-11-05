@@ -6,7 +6,7 @@ import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { ConvertUsersToEmp } from '../../../config/DimentionsApi';
 import { toast } from 'react-toastify';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const UserListTable = ({ usersList, close, fetchList }) => {
   const dispatch = useDispatch();
@@ -71,7 +71,7 @@ const UserListTable = ({ usersList, close, fetchList }) => {
         data={usersList}
         pagination
         paginationTotalRows={usersList?.length}
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         defaultSortFieldId={1}
         direction="auto"
         fixedHeaderScrollHeight="75vh"

@@ -28,7 +28,6 @@ import {
   ApproveCreditNote,
   CreditNoteFromInvoice,
 } from '../../config/BillingApi';
-import { invoiceWrapper } from '../../components/Invoices';
 import CreditNoteActivityLogs from './CreditNoteActivityLogs';
 import CreditNoteServices from './CreditNoteServices';
 import CreditNoteServicesFooter from './CreditNoteServicesFooter';

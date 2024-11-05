@@ -7,10 +7,10 @@ import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { handleDirectInvTable } from '../config/DirectInvoiceSlice';
 import { useParams } from 'react-router-dom';
 import { handleInvActivityLogs } from 'src/features/billing/config/BillingSlice';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const ServicesPart = ({ data, filters, handlePerRowsChange, handlePageChange, totalRows, loading }) => {
   const dispatch = useDispatch();
@@ -100,7 +100,7 @@ const ServicesPart = ({ data, filters, handlePerRowsChange, handlePageChange, to
         pagination
         paginationServer
         paginationTotalRows={totalRows}
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         onChangeRowsPerPage={handlePerRowsChange}
         onChangePage={handlePageChange}
         progressPending={loading}

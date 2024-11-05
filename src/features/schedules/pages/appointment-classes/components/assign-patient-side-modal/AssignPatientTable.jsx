@@ -7,7 +7,8 @@ import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
+
 
 const AssignPatientTable = ({ data, filters, handlePerRowsChange, handlePageChange, totalRows, loading, invType }) => {
   const dispatch = useDispatch();
@@ -88,7 +89,7 @@ const AssignPatientTable = ({ data, filters, handlePerRowsChange, handlePageChan
         pagination
         paginationServer
         paginationTotalRows={totalRows}
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         onChangeRowsPerPage={handlePerRowsChange}
         onChangePage={handlePageChange}
         progressPending={loading}

@@ -8,7 +8,7 @@ import {
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import ArchivedTableAction from './ArchivedTableAction';
 import DataTable from 'react-data-table-component';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import { getDateFormate } from 'src/constants/helper';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { IconButton, Box, Button, Typography } from '@mui/material';
@@ -16,6 +16,7 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import i18next from 'i18next';
 import MuiModal from 'src/components/ui/MuiModal';
 import { DeleteMultiplePackage, RestoreMultiplePackages } from '../config/PackagesApi';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const ArchivedPackagesTable = ({ tableData, fetchList, totalRows, loading, handlePerRowsChange, handlePageChange }) => {
   const [omittedColumns, setOmittedColumns] = useState([]);
@@ -174,7 +175,7 @@ const ArchivedPackagesTable = ({ tableData, fetchList, totalRows, loading, handl
         pagination
         paginationServer
         paginationTotalRows={totalRows}
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressPending={loading}
         progressComponent={<LinearIndeterminate />}
         onChangeRowsPerPage={handlePerRowsChange}

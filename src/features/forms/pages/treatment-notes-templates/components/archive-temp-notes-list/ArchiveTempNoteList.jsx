@@ -7,9 +7,9 @@ import { useDispatch, useSelector } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { debounceFunc } from 'src/constants/helper';
 import { useCallback } from 'react';
-import { invoiceWrapper } from 'src/features/billing/components/Invoices';
 import { GetArchivedTemplateNotes } from '../../config/TreatmentNotesTemplatesApi';
 import ArchiveTempNoteTable from './ArchiveTempNoteTable';
+import { boxWrapper } from 'src/services/shared/sharedStyle';
 
 const ArchiveTempNoteList = () => {
   const dispatch = useDispatch();
@@ -92,7 +92,7 @@ const ArchiveTempNoteList = () => {
 
   return (
     <>
-      <Box sx={invoiceWrapper}>
+      <Box sx={boxWrapper}>
         <ArchiveTempNoteTable
           tableData={archivedTemplateNotesList?.data}
           filters={filters}

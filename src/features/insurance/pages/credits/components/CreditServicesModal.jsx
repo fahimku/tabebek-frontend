@@ -10,12 +10,13 @@ import AddBoxIcon from '@mui/icons-material/AddBox';
 import { BUServiceClassification, labInvestigationServicesListBranch } from '../../../../Inventory/pages/services/config/ServicesApi';
 import { SvgIconStyle } from '../../../../../services/shared/sharedStyle';
 import { SharedServiceTableBU, GetClassificationList } from '../config/CreditApi';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import MuiSideModal from '../../../../../components/ui/MuiSideModal';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import CustomTableColumnsDialog, { useForceUpdate } from 'src/components/ui/CustomTableColumnsDialog';
 import SettingsIcon from '@mui/icons-material/Settings';
 import { handlePayersSelectedServices } from '../config/CreditSlice';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const CreditServicesModal = ({ type, title, open, close, formik: formikTable }) => {
   const [forceUpdate, setForceUpdate] = useState(1);
@@ -462,7 +463,7 @@ const CreditServicesModal = ({ type, title, open, close, formik: formikTable }) 
               </Grid>
             </Grid>
           }
-          paginationComponent={CustomTablePagination}
+          paginationComponent={DataTablePagination}
           pagination
           columns={forceUpdate > 0 && tableColumns}
           data={displayedData}

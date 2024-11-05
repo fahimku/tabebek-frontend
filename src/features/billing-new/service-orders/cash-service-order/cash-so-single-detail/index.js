@@ -230,6 +230,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
       comment: watch('comment') || '',
       delivery_date: moment(watch('delivery_date')).format('DD-MM-YYYY'),
       create_date: moment(watch('create_date')).format('DD-MM-YYYY'),
+      expiry_date: moment(watch('expiry_date')).format('DD-MM-YYYY'),
       create_time: watch('create_time'),
       allow_bulk: logedInBUObj?.setting?.allow_bulk,
       gross_amt: footerTotalObj?.gross_amount,
@@ -421,7 +422,7 @@ const CashSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleSOV
       </Grid>
       <Grid item xs={12} md={6} lg={5} xl={8}></Grid>
       <Grid item xs={12} md={6} lg={7} xl={4}>
-        <ServiceOrderFooter footerCalc={cashSingleFooterCalc(singleServiceOrderObj)} />
+        <ServiceOrderFooter />
       </Grid>
       {!viewOnly && (
         <Grid item xs={12} align="right">

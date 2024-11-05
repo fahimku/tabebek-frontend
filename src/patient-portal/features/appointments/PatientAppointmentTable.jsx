@@ -5,7 +5,7 @@ import { useDispatch } from 'react-redux';
 import DataTable from 'react-data-table-component';
 import { Tooltip, IconButton   } from '@mui/material';
 import { getDateFormate } from 'src/constants/helper';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import {
   LinearIndeterminate,
   customStyles,
@@ -21,6 +21,7 @@ import PatientMultiApptPrint from './print-apt/PatientMultiApptPrint';
 import { PrintMultiAppointment } from './config/PatientAptApi';
 import { t } from 'i18next';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handlePageChange, handlePerRowsChange }) => {
   const dispatch = useDispatch();
@@ -188,7 +189,7 @@ const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handl
         data={tableData}
         pagination
         progressPending={loading}
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressComponent={<LinearIndeterminate />}
         paginationServer
         paginationTotalRows={totalRows}
