@@ -32,6 +32,7 @@ const AddSubPatientTreatmentNote = ({
   // console.log('sectionCard?.questionsContent::', secQuestIndex, sectionContent[secQuestIndex]);
 
   useEffect(() => {
+    console.log('grandIndex secQuestIndex', grandIndex, secQuestIndex);
     setSectionContent((prevCards) => {
       return update(prevCards, {
         [grandIndex]: {

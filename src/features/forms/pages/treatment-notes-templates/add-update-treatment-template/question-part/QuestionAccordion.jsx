@@ -268,7 +268,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
               setQuestionCards={setQuestionCards}
               questionCard={questionCard}
             />
-          ) : questionCard?.qType === 'Yes/No (Boolean)' ? (
+          ) : questionCard?.qType === 'Yes/No' ? (
             <YesNoToggle disabled={true} />
           ) : questionCard?.qType === 'Drop Down' ? (
             <DropdownDragDrop
@@ -338,6 +338,12 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
             {(questionCard?.qType === 'Short Text' ||
               questionCard?.qType === 'Date' ||
               questionCard?.qType === 'Terms and Conditions' ||
+              questionCard?.qType === 'Yes/No' ||
+              questionCard?.qType === 'Select Matrix' ||
+              questionCard?.qType === 'Checkboxes' ||
+              questionCard?.qType === 'Radio Button' ||
+              questionCard?.qType === 'Drop Down' ||
+              questionCard?.qType === 'Signature' ||
               questionCard?.qType === 'Long Text') && (
               <MuiSubmitBtn
                 type="button"
@@ -371,7 +377,7 @@ const typeList = [
   'Radio Button',
   'Checkboxes',
   'Date',
-  'Yes/No (Boolean)',
+  'Yes/No',
   'Drop Down',
   'Star Rating',
   'Select Matrix',
@@ -458,7 +464,7 @@ const sectionFooter = {
 //   },
 //   {
 //     id: 5,
-//     value: 'Yes/No (Boolean)',
+//     value: 'Yes/No',
 //   },
 //   // {
 //   //   id: 6,

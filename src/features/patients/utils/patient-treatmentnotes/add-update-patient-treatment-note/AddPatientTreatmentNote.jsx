@@ -37,11 +37,9 @@ const AddPatientTreatmentNote = ({
   const [questionCards, setQuestionCards] = useState(sectionCard?.questionsContent);
   const [isExpand, setIsExpand] = useState(false);
 
-  // console.log('sectionCard?.questionsContent', questionCards, sectionCard?.questionsContent);
-
   useEffect(() => {
     var newArr = sectionContent?.map((item, secIndex) => {
-      // console.log('item=>', item?.type);
+      // return secIndex === index && item?.type === 'question' ? { ...item, questionsContent: questionCards } : item; // checkin over here
       return secIndex === index && item?.type === 'question' ? { ...item, questionsContent: questionCards } : item;
     });
     setSectionContent(newArr);
