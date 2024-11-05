@@ -31,7 +31,6 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import AddUpdateTreatmentServices from './treatment-notes-services/AddUpdateTreatmentServices';
 import { toast } from 'react-toastify';
-import { GetClassSpeciality } from 'src/features/schedules/pages/appointment-classes/config/ApptClassApi';
 import BodyCharts from './body-charts';
 import AddIcon from '@mui/icons-material/Add';
 import i18n from 'src/i18n/i18n';
@@ -259,22 +258,63 @@ const ClinicalTreatmentForm = ({
   );
 
   const saveAptTmpltNote = (data) => {
-    console.log('data::', data);
     let err = false;
-    const hasEmptyRequiredField = selectedTemplate?.find((value) => {
+    selectedTemplate?.find((value) => {
       if (err) {
         return;
       }
+      const chkArr = [
+        'Short Text',
+        'Date',
+        'Long Text',
+        'Terms and Conditions',
+        'Yes/No',
+        'Checkboxes',
+        'Radio Button',
+        'Star Rating',
+      ];
+      console.log('value?.questionsContent', value?.questionsContent);
       value?.questionsContent &&
         value?.questionsContent.length > 0 &&
         value?.questionsContent.find((item) => {
-          if (err) {
+          if ((!item?.isRequired && item?.type !== 'section') || err) {
             return;
           }
-          const isRelevantType = ['Single-Line Input', 'Date', 'Long Text', 'Terms and Conditions'].includes(
-            item?.qType
-          );
-          if (isRelevantType && item?.isRequired && !item?.questionAns) {
+
+          if (
+            item?.qType === 'Select Matrix' &&
+            item?.isRequired &&
+            item?.matrixRowsArr.some((item) => item.columns.includes(true)) === false
+          ) {
+            err = true;
+            return;
+          }
+
+          if (item?.type === 'section') {
+            item?.questionsContent.find((val) => {
+              if (
+                val?.qType === 'Select Matrix' &&
+                val?.isRequired &&
+                val?.matrixRowsArr?.some((item) => item.columns.includes(true)) === false
+              ) {
+                err = true;
+                return;
+              }
+
+              if (chkArr.includes(val?.qType) && !val?.questionAns) {
+                err = true;
+                return;
+              } else if (val?.qType === 'Signature' && !val?.signature) {
+                err = true;
+                return;
+              }
+            });
+          }
+
+          if (chkArr.includes(item?.qType) && !item?.questionAns) {
+            err = true;
+            return;
+          } else if (item?.qType === 'Signature' && !item?.signature) {
             err = true;
             return;
           }
@@ -284,6 +324,7 @@ const ClinicalTreatmentForm = ({
     if (err) {
       return toast.warning('Please fill up required fields.');
     }
+    return;
 
     const packages = [];
     const services = treatmentSelectedServicesAndPackages.filter(({ type, quantity, id }) => {
@@ -464,14 +505,15 @@ const ClinicalTreatmentForm = ({
                   </Grid>
                   {prevNote?.id && (
                     <Grid item xs={12}>
-                      <MuiSubmitBtn
+                      <Button
                         disabled={disabledStatus}
-                        text="Copy Previous Note"
                         width="12rem"
                         marginLeft="0px"
                         startIcon={<ContentCopyIcon />}
                         onClick={() => handleCopyPrevious()}
-                      />
+                      >
+                        Copy Previous Note
+                      </Button>
                     </Grid>
                   )}
                 </>

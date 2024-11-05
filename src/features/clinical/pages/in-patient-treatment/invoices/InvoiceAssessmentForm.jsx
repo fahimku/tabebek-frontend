@@ -180,7 +180,7 @@ export default function InvoiceAssessmentForm({ invoice, data, isPrintAll, index
 
   const RenderQuestion = ({ questItem, qestIndex }) => {
     const showAns =
-      questItem?.qType === 'Yes/No (Boolean)' ? (questItem?.questionAns ? 'Yes' : 'No') : questItem?.questionAns;
+      questItem?.qType === 'Yes/No' ? (questItem?.questionAns ? 'Yes' : 'No') : questItem?.questionAns;
     return (
       <>
         <View style={styles.table}>

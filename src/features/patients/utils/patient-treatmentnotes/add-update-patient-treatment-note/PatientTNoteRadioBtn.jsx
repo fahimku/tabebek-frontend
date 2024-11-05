@@ -4,98 +4,43 @@ import update from 'immutability-helper';
 
 const PatientTNoteRadioBtn = ({ index, questionCard, setQuestionCards }) => {
   const handleRadioChange = (newValue) => {
+    // If the new value is the same as the current answer, reset it to null
+    const updatedValue = newValue === questionCard?.questionAns ? null : newValue;
+    
     setQuestionCards((prevCards) => {
-      return update(prevCards, { [index]: { $merge: { questionAns: newValue } } });
+      return update(prevCards, { [index]: { $merge: { questionAns: updatedValue } } });
     });
   };
 
   return (
-    <>
-      <Grid item xs={12}>
-        <FormControl>
-          <RadioGroup
-            aria-labelledby="demo-controlled-radio-buttons-group"
-            name="controlled-radio-buttons-group"
-            value={questionCard?.questionAns}
-            onChange={(e) => handleRadioChange(e.target.value)}
-            row={questionCard?.alignmentRdoOrChbx === 'horizontal'}
-          >
-            {questionCard?.radioBtnContent?.map((ansItem, ansIndex) => {
-              return (
-                ansItem?.isAdd && (
-                  <FormControlLabel
-                    key={ansIndex}
-                    value={ansItem?.value}
-                    label={ansItem?.value}
-                    control={<Radio size="small" />}
+    <Grid item xs={12}>
+      <FormControl>
+        <RadioGroup
+          aria-labelledby="demo-controlled-radio-buttons-group"
+          name="controlled-radio-buttons-group"
+          value={questionCard?.questionAns || ''}
+          row={questionCard?.alignmentRdoOrChbx === 'horizontal'}
+        >
+          {questionCard?.radioBtnContent?.map((ansItem, ansIndex) => (
+            ansItem?.isAdd && (
+              <FormControlLabel
+                key={ansIndex}
+                value={ansItem?.value}
+                label={ansItem?.value}
+                control={
+                  <Radio
+                    size="small"
+                    checked={questionCard?.questionAns === ansItem?.value}
+                    onClick={() => handleRadioChange(ansItem?.value)}
                   />
-                )
-              );
-            })}
-          </RadioGroup>
-
-        </FormControl>
-      </Grid>
-      {/* {watch(`radiobutton_answer_${sectionIndex}_${qstIndex}`) === 'other' && (
-        <Grid item xs={12}>
-          <MuiTextField
-            name={`other_radio_ans_${sectionIndex}_${qstIndex}`}
-            label=""
-           
-          />
-        </Grid>
-      )} */}
-    </>
+                }
+              />
+            )
+          ))}
+        </RadioGroup>
+      </FormControl>
+    </Grid>
   );
 };
 
 export default PatientTNoteRadioBtn;
-
-// <Grid item xs={12}>
-// <FormControl component="fieldset">
-//   <FormLabel id="demo-controlled-radio-buttons-group">asadfasd</FormLabel>
-//   <Controller
-//     name={`tn_radiobtn_${questionCard?.id}`}
-//     control={control}
-//     rules={{
-//       required: questionCard?.isRequired || false,
-//     }}
-//     render={({ field }) => {
-//       return (
-//         <RadioGroup
-//           {...field}
-//           aria-labelledby="demo-controlled-radio-buttons-group"
-//           value={questionCard?.questionAns || field.value}
-//           onChange={(e) => {
-//             field.onChange(e);
-//             handleRadioChange(e.target.value);
-//           }}
-//         >
-//           {questionCard?.radioBtnContent?.map((ansItem, ansIndex) => {
-//             return (
-//               <>
-//                 <FormControlLabel
-//                   key={ansIndex + 1}
-//                   value={ansItem?.value}
-//                   label={ansItem?.value}
-//                   control={
-//                     <Radio
-//                       size="small"
-//                       sx={{
-//                         '.MuiFormControlLabel-asterisk': {
-//                           color: field.value ? '' : 'red',
-//                         },
-//                       }}
-//                       required={questionCard?.isRequired || false}
-//                     />
-//                   }
-//                 />
-//               </>
-//             );
-//           })}
-//         </RadioGroup>
-//       );
-//     }}
-//   />
-// </FormControl>
-// </Grid>

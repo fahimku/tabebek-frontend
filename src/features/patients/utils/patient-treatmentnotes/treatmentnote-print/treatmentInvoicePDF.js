@@ -467,37 +467,24 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
   };
 
   const RenderQuestion = ({ length, questItem, qestIndex }) => {
-    const showAns =
-      questItem?.qType === 'Yes/No (Boolean)' ? (questItem?.questionAns ? 'Yes' : 'No') : questItem?.questionAns;
+    const showAns = questItem?.questionAns;
     var checkedArr = questItem?.qType === 'Checkboxes' && questItem?.questionAns?.split(',');
     console.log(questItem?.qType === 'Long Text' ? questItem : '');
     return (
       <>
         <View style={styles.table}>
           <>
-            {(questItem?.questionAns ||
-              questItem.qType === 'Select Matrix' ||
-              // questItem.qType === 'Yes/No (Boolean)' ||
-              questItem.qType === 'Signature') &&
+            {(questItem?.questionAns || questItem.qType === 'Select Matrix' || questItem.qType === 'Signature') &&
               (questItem?.qType === 'Radio Button' ? (
                 <>
                   <View
                     style={
                       styles[
-                      // questItem?.details
-                      //   ? {
-                      //       padding: '8px 0',
-                      //       flexDirection: 'row',
-                      //       width: '100%',
-                      //     }
-                      //   : qestIndex === length - 1
-                      //     ? 'tableRow'
-                      //     : 'tableRowDashedBorder'
-                      {
-                        padding: '8px 0',
-                        flexDirection: 'row',
-                        width: '100%',
-                      }
+                       {
+                          padding: '8px 0',
+                          flexDirection: 'row',
+                          width: '100%',
+                        }
                       ]
                     }
                     key={questItem?.id}
@@ -508,7 +495,15 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                         <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
                       )}
                     </View>
-                    <View style={[styles.tableCell_2, { display: 'flex', flexDirection: questItem?.alignmentRdoOrChbx === 'horizontal' ? 'row' : 'column' }]}>
+                    <View
+                      style={[
+                        styles.tableCell_2,
+                        {
+                          display: 'flex',
+                          flexDirection: questItem?.alignmentRdoOrChbx === 'horizontal' ? 'row' : 'column',
+                        },
+                      ]}
+                    >
                       {questItem?.radioBtnContent?.map((radioItem, index) => {
                         var isRadioAns = questItem?.questionAns === radioItem?.value;
                         return (
@@ -542,7 +537,15 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                         )}
                       </View>
 
-                      <View style={[styles.tableCell_2, { display: 'flex', flexDirection: questItem?.alignmentRdoOrChbx === 'horizontal' ? 'row' : 'column' }]}>
+                      <View
+                        style={[
+                          styles.tableCell_2,
+                          {
+                            display: 'flex',
+                            flexDirection: questItem?.alignmentRdoOrChbx === 'horizontal' ? 'row' : 'column',
+                          },
+                        ]}
+                      >
                         {questItem?.checkBoxContent?.map((checkBoxItem, index) => {
                           var isCheckBoxAns = checkedArr?.find((i) => i === checkBoxItem?.value);
                           return (
@@ -765,8 +768,9 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                 </Text>
                 <Text
                   style={styles.subTitle}
-                >{`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${invoice?.patient_information?.family_name || ''
-                  } `}</Text>
+                >{`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${
+                  invoice?.patient_information?.family_name || ''
+                } `}</Text>
               </View>
 
               <View style={styles.mtb3}>
@@ -809,8 +813,9 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                   <Text style={styles.titleEng1}>
                     Appointment Date / <Text style={styles.titleArabic1}>تاريخ الموعد</Text>
                   </Text>
-                  <Text style={styles.subTitle}>{`${invoice?.appointment_date ? getDateFormate(new Date(invoice?.appointment_date)) : ''
-                    }`}</Text>
+                  <Text style={styles.subTitle}>{`${
+                    invoice?.appointment_date ? getDateFormate(new Date(invoice?.appointment_date)) : ''
+                  }`}</Text>
                 </View>
 
                 <View style={styles.mtb3}>

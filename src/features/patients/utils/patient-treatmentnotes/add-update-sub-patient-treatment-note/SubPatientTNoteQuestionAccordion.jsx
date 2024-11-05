@@ -5,7 +5,7 @@ import SubPatientTNoteDate from './SubPatientTNoteDate';
 import SubPatientTNoteRadioBtn from './SubPatientTNoteRadioBtn';
 import SubPatientTNoteCheckBox from './SubPatientTNoteCheckBox';
 import SubPatientTNoteBoolean from './SubPatientTNoteBoolean';
-import { Box, Grid, Typography } from '@mui/material';
+import { Box, Checkbox, FormControlLabel, Grid, Typography } from '@mui/material';
 import { useState } from 'react';
 import MuiTextField from 'src/components/form/MuiTextField';
 import update from 'immutability-helper';
@@ -27,6 +27,11 @@ const SubPatientTNoteQuestionAccordion = ({
   grandIndex,
   sectionContent,
 }) => {
+  const handleInputAreaChange = (newValue) => {
+    setQuestionCards((prevCards) => {
+      return update(prevCards, { [innerQstIndex]: { $merge: { questionAns: newValue } } });
+    });
+  };
   return (
     <>
       <Grid
@@ -36,7 +41,25 @@ const SubPatientTNoteQuestionAccordion = ({
           marginBottom: '10px',
         }}
       >
-        <Typography>{`${questionCard?.questionTitle || ''}`}</Typography>
+        <Typography>
+          {questionCard.qType === 'Terms and Conditions' ? (
+            <FormControlLabel
+              control={
+                <Checkbox
+                  size="small"
+                  checked={Boolean(questionCard?.questionAns)}
+                  onChange={(e) => handleInputAreaChange(e.target.checked)}
+                />
+              }
+              label={`${questionCard?.questionTitle || ''}`}
+            />
+          ) : (
+            <>{`${questionCard?.questionTitle || ''}`}</>
+          )}
+
+          <Typography color={'red'} component={'span'}>{`${questionCard?.isRequired ? ' *' : ''}`}</Typography>
+        </Typography>
+
         <Typography variant="caption">{`${questionCard?.questionDescription || ''}`}</Typography>
       </Grid>
       {questionCard?.qType === 'Short Text' && (
@@ -89,7 +112,7 @@ const SubPatientTNoteQuestionAccordion = ({
           control={control}
         />
       )}
-      {questionCard?.qType === 'Yes/No (Boolean)' && (
+      {questionCard?.qType === 'Yes/No' && (
         <SubPatientTNoteBoolean
           index={innerQstIndex}
           mainIndex={secQuestIndex}

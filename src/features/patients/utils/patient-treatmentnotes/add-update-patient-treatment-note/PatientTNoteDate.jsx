@@ -6,8 +6,7 @@ import { getDateFormate } from 'src/constants/helper';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const PatientTNoteDate = ({ index, questionCard, setQuestionCards, control }) => {
-  // selector: (row) => new Date(row?.approval_information?.approval_date)?.toLocaleDateString() || '-'
-
+  
   const handleDateChange = (newValue) => {
     setQuestionCards((prevCards) => {
       return update(prevCards, {
@@ -30,22 +29,9 @@ const PatientTNoteDate = ({ index, questionCard, setQuestionCards, control }) =>
         name={`tn_date_${questionCard?.id}`}
         label={''}
         value={questionCard?.questionAns}
-        onChange={(date) => handleDateChange(date)}
-
-        // onKeyDown={handleKeyPress}
+        onChange={(date) => handleDateChange(date)}    
       />
-      {/* <MuiDatePicker
-        name={`tn_date_${questionCard?.id}`}
-        label=""
-        inputFormat="dd-MM-yyyy"
-        isfuture={true}
-        value={questionCard?.questionAns}
-        handleChange={(newValue) => handleDateChange(newValue)}
-        // control={control}
-        // rules={{
-        //   required: false,
-        // }}
-      /> */}
+     
     </Grid>
   );
 };

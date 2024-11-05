@@ -215,7 +215,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
               setQuestionCards={setQuestionCards}
               questionCard={questionCard}
             />
-          ) : questionCard?.qType === 'Yes/No (Boolean)' ? (
+          ) : questionCard?.qType === 'Yes/No' ? (
             <YesNoToggle />
           ) : (
             ''
@@ -274,7 +274,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
   );
 };
 export default QuestionAccordion;
-const typeList = ['Short Text', 'Date', 'Long Text', 'Radio Button', 'Checkboxes', 'Yes/No (Boolean)'];
+const typeList = ['Short Text', 'Date', 'Long Text', 'Radio Button', 'Checkboxes', 'Yes/No'];
 
 const style = {
   border: '1px dashed gray',
@@ -355,7 +355,7 @@ const sectionFooter = {
 //   },
 //   {
 //     id: 5,
-//     value: 'Yes/No (Boolean)',
+//     value: 'Yes/No',
 //   },
 //   // {
 //   //   id: 6,
