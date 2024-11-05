@@ -7,11 +7,11 @@ import styled from '@emotion/styled';
 
 const SubPatientTNoteStarsRating = ({ index, questionCard, setQuestionCards, control }) => {
   const handleInputAreaChange = (newValue) => {
+    const valueToSet = newValue === questionCard?.questionAns ? 0 : newValue;
     setQuestionCards((prevCards) => {
-      return update(prevCards, { [index]: { $merge: { questionAns: newValue } } });
+      return update(prevCards, { [index]: { $merge: { questionAns: valueToSet } } });
     });
   };
-
   const StyledRating = styled(Rating)({
     '& .MuiRating-iconFilled': {
       color: '#ff6d75',

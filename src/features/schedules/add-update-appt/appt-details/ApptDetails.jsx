@@ -479,7 +479,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
   const matchedStaff = apptStaffList?.find(
     (staff) => staff?.id === watch('staff_id')?.id
   );
-  const showTeleHealthField = matchedStaff?.allow_tele_health_appointment === 1;
+  const showTeleHealthField = matchedStaff?.allow_tele_health_appointment === 1;  
 
   return (
     <>

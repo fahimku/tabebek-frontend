@@ -27,34 +27,6 @@ const SubPatientTNoteQuestionAccordion = ({
   grandIndex,
   sectionContent,
 }) => {
-  useEffect(() => {
-    // var newArr = questionCards?.map((item, secIndex) => {
-    //   if (secIndex === innerQstIndex) {
-    //     setQuestionCards((prevCards) => {
-    //       return update(prevCards, {
-    //         [index]: {
-    //           $merge: {
-    //             questionsContent: questionCards,
-    //           },
-    //         },
-    //       });
-    //     });
-    //   }
-    // });
-
-    // console.log(secQuestIndex, innerQstIndex, questionCards[innerQstIndex]);
-
-    // setQuestionCards((prevCards) => {
-    //   return update(prevCards, {
-    //     [innerQstIndex]: {
-    //       $merge: { questionCards },
-    //     },
-    //   });
-    // });
-
-    // setQuestionCards(newArr);
-  }, [questionCards]);
-
   return (
     <>
       <Grid
