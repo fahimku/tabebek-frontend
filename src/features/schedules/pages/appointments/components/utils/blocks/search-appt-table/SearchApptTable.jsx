@@ -705,9 +705,9 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
           {window.location.origin === 'https://bhcfms.tabebek.com' && apptSendWhatsapp?.view && (
             <MuiSubmitBtn type="button" text="Whatsapp" variant="outlined" onClick={() => handleWhatsappLink()} />
           )}
-          {/* {window.location.origin === 'https://sowt.tabebek.com' && apptSendWhatsapp?.view && ( */}
-          <MuiSubmitBtn type="button" text="Whatsapp" variant="outlined" onClick={() => handleSowtWhatsappLink()} />
-          {/* )} */}
+          {window.location.origin === 'https://sowt.tabebek.com' && apptSendWhatsapp?.view && (
+            <MuiSubmitBtn type="button" text="Whatsapp" variant="outlined" onClick={() => handleSowtWhatsappLink()} />
+          )}
         </Box>
       </>
     );

@@ -232,7 +232,8 @@ const PatientProfile = () => {
       var newone = hijriInput?.value?.split('-');
       var newdate = new hijriDate(Number(newone[2]), Number(newone[1]), Number(newone[0]));
       const dayGreg = newdate.toGregorian();
-      setValue('date_of_birth', dayGreg);
+      // setValue('date_of_birth', dayGreg);
+      handleDateOfBirth(dayGreg);
       dispatch(
         handlePatientActivityLogs({
           check: 'addUpdate',
@@ -725,7 +726,7 @@ const PatientProfile = () => {
               </Grid>
               <Grid item xs={12} md={3}>
                 <CustomDatePicker
-                  label="Date Of Birth(Gregorian)"
+                  label="Date Of Birth"
                   selected={watch('date_of_birth')}
                   maxDate={new Date()}
                   onChange={(newValue) => handleDateOfBirth(newValue)}
@@ -746,7 +747,8 @@ const PatientProfile = () => {
                       label={t('hijri_date_of_birth')}
                       size="small"
                       onChange={(e) => {
-                        // console.log(e.target.value);
+                        setValue('date_of_birth', null);
+                        setValue('age', ``);
                       }}
                     />
                   </FormControl>

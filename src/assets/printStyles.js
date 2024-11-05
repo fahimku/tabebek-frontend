@@ -2,7 +2,7 @@ import { StyleSheet } from '@react-pdf/renderer';
 
 export const printstyles = StyleSheet.create({
   page: {
-    paddingTop: 20,
+    paddingTop: 10,
     paddingBottom: 30,
     paddingHorizontal: 10,
     fontSize: 9,
@@ -121,6 +121,7 @@ export const printstyles = StyleSheet.create({
   tableCell_4: { width: '20%' },
   tableCell_5: { width: '90%' },
   tableCell_6: { width: '25%' },
+  tableCell_7: { width: '5%' },
   tableBorder: {
     borderTopWidth: '.3px',
     borderBottomWidth: '.3px',

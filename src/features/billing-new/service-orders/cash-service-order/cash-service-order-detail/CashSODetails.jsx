@@ -44,6 +44,7 @@ const CashSODetails = () => {
       order_type: '',
       delivery_date: new Date(),
       create_date: new Date(),
+      expiry_date: new Date(),
       create_time: currentTime(),
       warehouses_id: '',
       comment: '',

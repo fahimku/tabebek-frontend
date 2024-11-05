@@ -1,6 +1,6 @@
 import * as React from 'react';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import { Box, IconButton, MenuItem } from '@mui/material';
+import { Box, IconButton, MenuItem, Stack } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 import DropDown from 'src/components/ui/DropDown';
@@ -8,18 +8,18 @@ import {
   handleCIAdvance,
   handleCashInvoiceStatus,
 } from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceSlice';
-import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
-import ServiceOrderDraftPrint from 'src/features/billing-new/billing-prints/service-order-prints/ServiceOrderDraftPrint';
-import ServiceOrderApprovedPrint from 'src/features/billing-new/billing-prints/service-order-prints/ServiceOrderApprovedPrint';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import InsuranceServiceOrderStatus from './InsuranceServiceOrderStatus';
 import InsuranceSOCancelModal from './InsuranceSOCancelModal';
+import PrintComponent from 'src/components/ui/PrintComponent';
+import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
+import InsuranceSODraftPrint from 'src/features/billing-new/billing-prints/service-order-prints/InsuranceSODraftPrint';
 
 const InsuranceSOHeaderAction = ({ setValue }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { state } = useLocation();
-  const { insSOObj } = useSelector((state) => state.ServiceOrderInsuranceSlice);
+  const { insSOObj, insDocsWithItems, insSOFooterObj } = useSelector((state) => state.ServiceOrderInsuranceSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const {
     billing_service_order,
@@ -31,10 +31,13 @@ const InsuranceSOHeaderAction = ({ setValue }) => {
   const amendTo = insSOObj?.ahmed_to_information;
   // const amendFrom = insSOObj?.ahmed_from_information;
 
+  console.log({ insDocsWithItems });
+
   const isStatus = insSOObj?.status;
 
   const [anchorEl, setAnchorEl] = React.useState(null);
   const [printableObj, setPrintableObj] = React.useState(null);
+  const [openPrint, setOpenPrint] = React.useState(false);
 
   const handleOpen = (event) => {
     setAnchorEl(event.currentTarget);
@@ -73,21 +76,14 @@ const InsuranceSOHeaderAction = ({ setValue }) => {
   };
 
   const handleDraftPreview = () => {
-    if (isStatus === 'Draft') {
-      const obj = {
-        ...insSOObj,
-        bill_services: [],
-      };
-      setPrintableObj(obj);
-    } else {
-      // dispatch(GetApprovedServiceOrderView(selectedId))
-      //   .unwrap()
-      //   .then(({ data }) => {
-      //     if (data?.success) {
-      //       setPrintableObj(data?.data);
-      //     }
-      //   });
-    }
+    const obj = {
+      ...insSOObj,
+      bill_services: insDocsWithItems,
+    };
+    setPrintableObj(obj);
+    setTimeout(() => {
+      setOpenPrint(true);
+    }, 1000); // 1 second delay
   };
 
   const isPaymentCreate =
@@ -119,6 +115,38 @@ const InsuranceSOHeaderAction = ({ setValue }) => {
 
   return (
     <Box display="flex" alignItems="center">
+      {(isDraftPrint || isApprovePrint) && (
+        <>
+          <Stack direction="row" justifyContent="center" spacing={1.5}>
+            <IconButton
+              onClick={() => handleDraftPreview()}
+              sx={{
+                ':hover': {
+                  color: (t) => t.palette.primary.main,
+                },
+              }}
+            >
+              <LocalPrintshopTwoToneIcon />
+            </IconButton>
+          </Stack>
+          {printableObj && openPrint && (
+            <PrintComponent
+              text={'insurance'}
+              onPrintOpen={() => {
+                setOpenPrint(false);
+                setPrintableObj(null);
+              }}
+              child={
+                <InsuranceSODraftPrint
+                  printObj={printableObj}
+                  footerTotalObj={insSOFooterObj}
+                  printedName={userData?.name}
+                />
+              }
+            />
+          )}
+        </>
+      )}
       {isHoldClose && <InsuranceServiceOrderStatus />}
 
       {(isPaymentCreate || isInvCreate || isCancelSO || isAmendSO) && (
