@@ -212,6 +212,12 @@ const styles = StyleSheet.create({
     margin: 10,
     margin: 10,
   },
+  starsStyle: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    margin: 10,
+    margin: 10,
+  },
   checkBoxButton: {
     width: 10,
     height: 10,
@@ -469,7 +475,10 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
       <>
         <View style={styles.table}>
           <>
-            {(questItem?.questionAns || questItem.qType === 'Select Matrix' || questItem.qType === 'Signature') &&
+            {(questItem?.questionAns ||
+              questItem.qType === 'Select Matrix' ||
+              // questItem.qType === 'Yes/No (Boolean)' ||
+              questItem.qType === 'Signature') &&
               (questItem?.qType === 'Radio Button' ? (
                 <>
                   <View
@@ -593,24 +602,32 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                   style={styles[qestIndex === length - 1 ? 'tableRow' : 'tableRowDashedBorder']}
                   key={questItem?.id}
                 >
-                  <View style={styles.tableCell_2}>
-                    <Text style={styles.subtitle2}>{`${qestIndex} ${questItem?.questionTitle || ''}` || ''}</Text>
-                    {questItem?.questionDescription && (
-                      <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
-                    )}
-                  </View>
-                  <View style={styles.checkBoxOption}>
-                    {Array(5)
-                      .fill('')
-                      .map((_, i) => (
-                        <Svg width="25" height="25" viewBox="0 0 100 100">
-                          <Polygon
-                            points="50,10 61,35 88,35 66,50 76,76 50,60 24,76 34,50 12,35 39,35"
-                            fill={questItem?.questionAns >= i + 1 ? '#000' : '#ddd'}
-                            strokeWidth={'1'}
-                          />
-                        </Svg>
-                      ))}
+                  <View style={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
+                    <View style={{ width: '100%' }}>
+                      <Text style={styles.subtitle2}>{`${qestIndex} ${questItem?.questionTitle || ''}` || ''}</Text>
+                      {questItem?.questionDescription && (
+                        <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
+                      )}
+                    </View>
+                    <View
+                      style={{
+                        width: '100%',
+                        padding: '0px 0',
+                        flexDirection: 'row',
+                      }}
+                    >
+                      {Array(5)
+                        .fill('')
+                        .map((_, i) => (
+                          <Svg width="25" height="25" viewBox="0 0 100 100">
+                            <Polygon
+                              points="50,10 61,35 88,35 66,50 76,76 50,60 24,76 34,50 12,35 39,35"
+                              fill={questItem?.questionAns >= i + 1 ? '#000' : '#ddd'}
+                              strokeWidth={'1'}
+                            />
+                          </Svg>
+                        ))}
+                    </View>
                   </View>
                 </View>
               ) : questItem?.qType === 'Select Matrix' ? (
