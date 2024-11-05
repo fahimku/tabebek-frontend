@@ -646,8 +646,10 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
       //   .filter(Boolean)
       //   .join(' ');
 
-      let totalStr = ``;
-      totalStr += 'مرحبا, تم تأكيد موعدكم\n';
+      let arabicStr = ``;
+      let engStr = ``;
+      arabicStr += 'مرحبا, تم تأكيد موعدكم\n';
+      engStr += `Hello, your appointment has been confirmed for \n`;
 
       let hasMultiplePatients = false;
 
@@ -657,17 +659,20 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
         } else {
           const ApptTime = fTimeString(item?.start_time) || '';
           const apptDate = moment(item?.appointment_date).format('DD-MM-YYYY');
-          totalStr += `جلسة في ${apptDate} ${item?.duration}m ${item?.service_type_information?.name || ''} ${ApptTime}\n`;
+          arabicStr += `تاريخ ${apptDate} الساعة ${ApptTime}\n`;
+          engStr += `Date ${apptDate} Time ${ApptTime}.\n`;
         }
       });
 
-      totalStr += '*يرجى منكم تأكيد او الغاء الحضور للموعد, نشكر تعاونكم';
+      arabicStr += '*يرجى منكم تأكيد او الغاء الحضور للموعد, نشكر تعاونكم\n';
+      engStr += `*Please confirm or cancel attendance for the appointment. We thank you for your cooperation.`;
+      var totalPart = `${arabicStr} \n ${engStr}`;
 
       if (hasMultiplePatients) {
         return toast.warn('Please select one patient at a time.');
       } else {
         window.open(
-          `https://api.whatsapp.com/send?phone=${firstItem.patient_information.phone}&text=${encodeURIComponent(totalStr)}`
+          `https://api.whatsapp.com/send?phone=${firstItem.patient_information.phone}&text=${encodeURIComponent(totalPart)}`
         );
         handleClearRows();
       }
@@ -700,9 +705,9 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
           {window.location.origin === 'https://bhcfms.tabebek.com' && apptSendWhatsapp?.view && (
             <MuiSubmitBtn type="button" text="Whatsapp" variant="outlined" onClick={() => handleWhatsappLink()} />
           )}
-          {window.location.origin === 'https://sowt.tabebek.com' && apptSendWhatsapp?.view && (
-            <MuiSubmitBtn type="button" text="Whatsapp" variant="outlined" onClick={() => handleSowtWhatsappLink()} />
-          )}
+          {/* {window.location.origin === 'https://sowt.tabebek.com' && apptSendWhatsapp?.view && ( */}
+          <MuiSubmitBtn type="button" text="Whatsapp" variant="outlined" onClick={() => handleSowtWhatsappLink()} />
+          {/* )} */}
         </Box>
       </>
     );

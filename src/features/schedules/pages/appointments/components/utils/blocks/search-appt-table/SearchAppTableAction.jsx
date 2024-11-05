@@ -177,12 +177,12 @@ const SearchAppTableAction = ({ selectedItem }) => {
     const arabicPart = ` 
   مرحبا, تم تأكيد موعدكم .
   تاريخ ${apptDate}
-  جلسة    ${selectedItem?.service_type_information?.name || ''} 
   الساعة ${ApptTime}
-  مدة ${selectedItem?.duration}m
   *يرجى منكم تأكيد او الغاء الحضور للموعد, نشكر تعاونكم`;
+  var engPart = `Hello, your appointment has been confirmed for ${apptDate}  at ${ApptTime}. *Please confirm or cancel attendance for the appointment. We thank you for your cooperation.`;
+  var totalPart = `${arabicPart} \n ${engPart}`;
 
-    window.open(`https://api.whatsapp.com/send?phone=${pPhone}&text=${encodeURIComponent(arabicPart)}`);
+    window.open(`https://api.whatsapp.com/send?phone=${pPhone}&text=${encodeURIComponent(totalPart)}`);
   };
 
   const isViewAppt = apptPermissions?.view;
@@ -257,9 +257,9 @@ const SearchAppTableAction = ({ selectedItem }) => {
         {window.location.origin === 'https://bhcfms.tabebek.com' && isViewWhtsap && (
           <MenuItem onClick={() => handleWhatsappLink()}>{t('send_whatsapp')}</MenuItem>
         )}
-        {window.location.origin === 'https://sowt.tabebek.com' && isViewWhtsap && (
-          <MenuItem onClick={() => handleSowtWhatsappLink()}>{t('send_whatsapp')}</MenuItem>
-        )}
+        {/* {window.location.origin === 'https://sowt.tabebek.com' && isViewWhtsap && ( */}
+        <MenuItem onClick={() => handleSowtWhatsappLink()}>{t('send_whatsapp')}</MenuItem>
+        {/* )} */}
         {/* <MenuItem onClick={() => handleWhatsappLink()}>{t('send_whatsapp')}</MenuItem> */}
         {isViewInv && <MenuItem onClick={() => handleInvListing()}>{t('view_invoice')}</MenuItem>}
       </DropDown>
