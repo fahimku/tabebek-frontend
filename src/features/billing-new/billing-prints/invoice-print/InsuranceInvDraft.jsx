@@ -1,35 +1,19 @@
 import PropTypes from 'prop-types';
-import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
-import { iBMPlexRegularFont, pdfAbelFont, pdfTajawalFont } from 'src/fonts/fonts';
+import { Page, View, Text, Image, Document } from '@react-pdf/renderer';
 import { currencyFormate, getDateFormate, getToday } from 'src/constants/helper';
-import { isInvoiceType } from 'src/features/billing/utils/UpdateCashInvoice';
 import { fNumber } from 'src/utils/formatNumber';
 import { printstyles } from 'src/assets/printStyles';
+import moment from 'moment';
 // utils
 
 // ----------------------------------------------------------------------
 
-export default function InsuranceInvDraft({ invoice }) {
+export default function InsuranceInvDraft({ invoice, printedName }) {
   // console.log(invoice);
-  const invType = isInvoiceType(invoice?.invoice_type);
   const buInfo = invoice?.business_unit_information || null;
   const patientInfo = invoice?.patient_information;
-
-  const insCredit = invType === 'Insurance' ? 'التأمين' : 'الائتمان';
-
-  //   console.log(invType);
-
-  const dummyBox = (
-    <>
-      <View style={printstyles.tableCell_5}>
-        <Text style={[printstyles.lowerTitle]}></Text>
-        <Text style={printstyles.titleArabic1}></Text>
-      </View>
-      <View style={[printstyles.tableCell_2, printstyles.alignRight, printstyles.lowerTitle, printstyles.padding_r]}>
-        <Text></Text>
-      </View>
-    </>
-  );
+  const cashInvInfo = invoice?.cash_invoice_information || null;
+  var invDate = invoice?.create_date ? moment(invoice?.create_date).format('DD-MM-YYYY') : '-';
 
   return (
     <Document>
@@ -95,44 +79,74 @@ export default function InsuranceInvDraft({ invoice }) {
             </View>
           </View>
 
+          <View style={printstyles.col3}>
+            <View style={printstyles.mtb3}>
+              <Text style={printstyles.titleEng1}>
+                Date / <Text style={printstyles.titleArabic1}>تاريخ</Text>
+              </Text>
+              <Text style={printstyles.titleArabic1}>{invDate || '-'}</Text>
+            </View>
+            <View style={printstyles.mtb3}>
+              <Text style={printstyles.titleEng1}>
+                Created by: / <Text style={printstyles.titleArabic1}>أنشأه</Text>
+              </Text>
+              <Text style={printstyles.titleArabic1}>{`${invoice?.created_by_information?.name || '-'}`}</Text>
+            </View>
+          </View>
+
           <View style={[{ marginTop: 20 }]}>
             <Text style={printstyles.titleEng}>{buInfo?.name}</Text>
             <Text style={printstyles.titleArabic1}>{`${buInfo?.address}` || '-'}</Text>
             <Text style={printstyles.titleEng1}>Vat Registration No.</Text>
             <Text style={printstyles.titleArabic1}>رقم تسجيل ضريبة القيمة المضافة</Text>
             <Text style={printstyles.titleArabic1}>{`${buInfo?.tax_number}` || '-'}</Text>
-            <View style={[{ marginTop: 20 }]}>
+            {/* <View style={[{ marginTop: 20 }]}>
               <Text style={printstyles.titleEng}>
                 Total due. / <Text style={printstyles.titleArabic1}>رقم اﻻﺟﻤﺎﻟﻲ اﻟﻤﺴﺘﺤﻖ </Text>
               </Text>
               <Text style={[printstyles.headEng, { marginTop: 2 }]}>
-                SAR. {invoice?.cash_invoice_information?.pending_amount}
+                SAR. {invoice?.cash_invoice_information?.pending_amount || 0}
               </Text>
-            </View>
+            </View> */}
           </View>
-
-          {/* <View style={[printstyles.col3, { textAlign: 'right', marginTop: 30 }]}>
-            <Text style={printstyles.titleEng}>{buInfo?.name}</Text>
-            <Text style={printstyles.titleArabic1}>{`${buInfo?.address || '-'}`}</Text>
-            <Text style={printstyles.titleEng1}>Vat Registration No.</Text>
-            <Text style={printstyles.titleArabic1}>رقم تسجيل ضريبة القيمة المضافة</Text>
-            <Text style={printstyles.titleArabic1}>{`${buInfo?.tax_number || '-'}`}</Text>
-            <View style={[printstyles.gridContainer, { marginTop: 20 }]}>
-              <View style={[printstyles.col4]}></View>
-              <View style={[printstyles.col8, { textAlign: 'right' }]}>
-                <Text style={printstyles.titleEng}>Total due.</Text>
-                <Text style={printstyles.headArabic}> رقم اﻻﺟﻤﺎﻟﻲ اﻟﻤﺴﺘﺤﻖ</Text>
-                <Text style={[printstyles.headEng, { marginTop: 2 }]}>
-                  SAR.
-                  {invType === 'Cash'
-                    ? invoice?.cash_invoice_information?.pending_amount
-                    : invType === 'Insurance'
-                    ? invoice?.performa_invoice_information?.net_insurance_receivable
-                    : invoice?.credit_invoice_information?.net_credit_receivable}
-                </Text>
-              </View>
-            </View>
-          </View> */}
+        </View>
+        <View style={[printstyles.gridContainer, { marginTop: 10 }]}>
+          {invoice?.practitioners?.length > 0 &&
+            invoice?.practitioners?.map((i) => {
+              return (
+                <>
+                  <View style={printstyles.col3}>
+                    <View style={printstyles.mtb3}>
+                      <Text style={printstyles.titleEng1}>
+                        Practitioner / <Text style={printstyles.titleArabic1}>اسم الأخصائي / الدكتور </Text>
+                      </Text>
+                      <Text style={printstyles.titleArabic1}>{i?.staff_information?.name || ''}</Text>
+                    </View>
+                  </View>
+                  <View style={printstyles.col3}>
+                    <View style={printstyles.mtb3}>
+                      <Text style={printstyles.titleEng1}>
+                        Speciality / <Text style={printstyles.titleArabic1}>التخصص </Text>
+                      </Text>
+                      <Text style={printstyles.titleArabic1}>{i?.speciality_information?.name || ''}</Text>
+                    </View>
+                  </View>
+                  <View style={printstyles.col3}>
+                    <View style={printstyles.mtb3}>
+                      <Text style={printstyles.titleEng1}>
+                        Practitioner Type / <Text style={printstyles.titleArabic1}> </Text>
+                      </Text>
+                      <Text style={printstyles.titleArabic1}>{i?.type || ''}</Text>
+                    </View>
+                  </View>
+                </>
+              );
+            })}
+        </View>
+        <View style={{ marginTop: 2 }}>
+          <Text style={printstyles.titleEng}>
+            Services And Packages / <Text style={printstyles.titleArabic1}>الخدمات والباقات </Text>
+          </Text>
         </View>
 
         <View style={printstyles.table}>
@@ -221,150 +235,139 @@ export default function InsuranceInvDraft({ invoice }) {
             ))}
           </View>
         </View>
-
         <View style={[printstyles.tableRow1, printstyles.noBorder]}>
-          <View style={printstyles.tableCell_4}></View>
-          <View style={printstyles.tableCell_5}>
+          <View style={printstyles.tableCell_4} />
+          <View style={printstyles.tableCell_3}>
             <View style={[printstyles.tableRow1, printstyles.noBorder]}>
-              {dummyBox}
+              <View style={printstyles.tableCell_7} />
+              <View style={printstyles.tableCell_5}>
+                <Text style={[printstyles.lowerTitle]}>
+                  Patient share with VAT / <Text style={printstyles.titleArabic1}>المبلغ الإجمالي</Text>
+                </Text>
+              </View>
+              <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
+                <Text style={printstyles.titleArabic1}>{currencyFormate(cashInvInfo?.co_insurance_with_vat) || 0}</Text>
+              </View>
+            </View>
 
+            <View style={[printstyles.tableRow1, printstyles.noBorder]}>
+              <View style={printstyles.tableCell_7} />
+              <View style={printstyles.tableCell_5}>
+                <Text style={[printstyles.lowerTitle]}>
+                  Citizen VAT Exemption / <Text style={printstyles.titleArabic1}>الخصم</Text>
+                </Text>
+              </View>
+              <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
+                <Text style={printstyles.titleArabic1}>{currencyFormate(cashInvInfo?.citizen_vat_exemption || 0)}</Text>
+              </View>
+            </View>
+
+            <View style={[printstyles.tableRow1, printstyles.noBorder]}>
+              <View style={printstyles.tableCell_7} />
+              <View style={printstyles.tableCell_5}>
+                <Text style={[printstyles.lowerTitle]}>
+                  Net Amount / <Text style={printstyles.titleArabic1}> قبل ض ق م</Text>
+                </Text>
+              </View>
+              <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
+                <Text style={printstyles.titleArabic1}>{currencyFormate(cashInvInfo?.net_amount || 0)}</Text>
+              </View>
+            </View>
+          </View>
+          <View style={printstyles.tableCell_3}>
+            <View style={[printstyles.tableRow1, printstyles.noBorder]}>
+              <View style={printstyles.tableCell_7} />
               <View style={printstyles.tableCell_5}>
                 <Text style={[printstyles.lowerTitle]}>
                   Gross Amount / <Text style={printstyles.titleArabic1}>المبلغ الإجمالي</Text>
                 </Text>
               </View>
-              <View style={[printstyles.tableCell_2, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.gross_amount) || '0'}</Text>
+              <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
+                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.gross_amount) || 0}</Text>
               </View>
             </View>
 
             <View style={[printstyles.tableRow1, printstyles.noBorder]}>
-              {dummyBox}
-
+              <View style={printstyles.tableCell_7} />
               <View style={printstyles.tableCell_5}>
                 <Text style={[printstyles.lowerTitle]}>
-                  Discount Amount / <Text style={printstyles.titleArabic1}> الخصم</Text>
+                  Discount Amount / <Text style={printstyles.titleArabic1}>الخصم</Text>
                 </Text>
               </View>
-              <View style={[printstyles.tableCell_2, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.discount_amount)}</Text>
+              <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
+                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.discount_amount || 0)}</Text>
               </View>
             </View>
 
             <View style={[printstyles.tableRow1, printstyles.noBorder]}>
-              {dummyBox}
+              <View style={printstyles.tableCell_7} />
               <View style={printstyles.tableCell_5}>
                 <Text style={[printstyles.lowerTitle]}>
-                  Before Vat / <Text style={printstyles.titleArabic1}> قبل ض ق م</Text>
+                  Total Before Vat / <Text style={printstyles.titleArabic1}> قبل ض ق م</Text>
                 </Text>
               </View>
-              <View style={[printstyles.tableCell_2, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.net_before_vat || '0')}</Text>
+              <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
+                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.net_before_vat || 0)}</Text>
               </View>
             </View>
 
             <View style={[printstyles.tableRow1, printstyles.noBorder]}>
-              {dummyBox}
-
-              {invoice?.cash_invoice_information?.citizen_vat_exemption <= 0 && (
-                <>
-                  <View style={printstyles.tableCell_5}>
-                    <Text style={[printstyles.lowerTitle]}>
-                      VAT / <Text style={printstyles.titleArabic1}>ض ق م</Text>
-                    </Text>
-                  </View>
-                  <View style={[printstyles.tableCell_2, printstyles.alignRight, printstyles.lowerTitle]}>
-                    <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.tax || '0')}</Text>
-                  </View>
-                </>
-              )}
-            </View>
-
-            <View style={[printstyles.tableRow1, printstyles.noBorder]}>
-              {dummyBox}
-
+              <View style={printstyles.tableCell_7} />
               <View style={printstyles.tableCell_5}>
                 <Text style={[printstyles.lowerTitle]}>
-                  Net Amount / <Text style={printstyles.titleArabic1}>صافي المبلغ </Text>
+                  Total VAT / <Text style={printstyles.titleArabic1}>ض ق م</Text>
                 </Text>
               </View>
-              <View style={[printstyles.tableCell_2, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>
-                  {currencyFormate(invoice?.cash_invoice_information?.net_amount || '0')}
-                </Text>
+              <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
+                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.tax || 0)}</Text>
               </View>
             </View>
-
-            <View style={[printstyles.tableRow1, printstyles.noBorder]}>
-              {dummyBox}
-
-              <View style={printstyles.tableCell_5}></View>
-              <View style={[printstyles.tableCell_2, printstyles.alignRight, printstyles.lowerTitle]}></View>
-            </View>
-
-            <View style={[printstyles.tableRow1, printstyles.noBorder]}>
-              <>
-                <View style={printstyles.tableCell_5}>
-                  <Text style={[printstyles.lowerTitle]}></Text>
-                  <Text style={printstyles.titleArabic1}></Text>
-                </View>
-                <View
-                  style={[
-                    printstyles.tableCell_2,
-                    printstyles.alignRight,
-                    printstyles.lowerTitle,
-                    printstyles.padding_r,
-                  ]}
-                >
-                  <Text style={printstyles.titleArabic1}></Text>
-                </View>
-              </>
-            </View>
-            {invoice?.payment_method?.map((modeItem) => {
-              return (
-                <>
-                  <View style={[printstyles.tableRow1, printstyles.noBorder]}>
-                    {dummyBox}
-                    <View style={printstyles.tableCell_5}>
-                      <Text style={[printstyles.lowerTitle]}>
-                        Payment Mode / <Text style={printstyles.titleArabic1}>طريقه الدفع أ ولا</Text>
-                      </Text>
+            {invoice?.payment_method?.length > 0 &&
+              invoice?.payment_method?.map((modeItem) => {
+                return (
+                  <>
+                    <View style={[printstyles.tableRow1, printstyles.noBorder]}>
+                      <View style={printstyles.tableCell_7} />
+                      <View style={printstyles.tableCell_5}>
+                        <Text style={[printstyles.lowerTitle]}>
+                          Payment Mode / <Text style={printstyles.titleArabic1}>طريقه الدفع أ ولا</Text>
+                        </Text>
+                      </View>
+                      <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
+                        <Text style={printstyles.titleArabic1}>{modeItem?.payment_method || '-'}</Text>
+                      </View>
                     </View>
-                    <View style={[printstyles.tableCell_2, printstyles.alignRight, printstyles.lowerTitle]}>
-                      <Text style={printstyles.titleArabic1}>{modeItem?.payment_method || '-'}</Text>
+                    <View style={[printstyles.tableRow1, printstyles.noBorder]}>
+                      <View style={printstyles.tableCell_7} />
+                      <View style={printstyles.tableCell_5}>
+                        <Text style={[printstyles.lowerTitle]}>
+                          Amount / <Text style={printstyles.titleArabic1}>طريقه الدفع المبلغ</Text>
+                        </Text>
+                      </View>
+                      <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
+                        <Text style={printstyles.titleArabic1}>{modeItem?.amount || '-'}</Text>
+                      </View>
                     </View>
-                  </View>
-                  <View style={[printstyles.tableRow1, printstyles.noBorder]}>
-                    {dummyBox}
-                    <View style={printstyles.tableCell_5}>
-                      <Text style={[printstyles.lowerTitle]}>
-                        Amount / <Text style={printstyles.titleArabic1}>طريقه الدفع المبلغ</Text>
-                      </Text>
+                    <View style={[printstyles.tableRow1, printstyles.noBorder]}>
+                      <View style={printstyles.tableCell_7} />
+                      <View style={printstyles.tableCell_5}>
+                        <Text style={[printstyles.lowerTitle]}>
+                          Reference ID / <Text style={printstyles.titleArabic1}> الرقم المرجعي</Text>
+                        </Text>
+                      </View>
+                      <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
+                        <Text style={printstyles.titleArabic1}>{modeItem?.payment_transaction_id || '-'}</Text>
+                      </View>
                     </View>
-                    <View style={[printstyles.tableCell_2, printstyles.alignRight, printstyles.lowerTitle]}>
-                      <Text style={printstyles.titleArabic1}>{modeItem?.amount || '-'}</Text>
-                    </View>
-                  </View>
-                  <View style={[printstyles.tableRow1, printstyles.noBorder]}>
-                    {dummyBox}
-                    <View style={printstyles.tableCell_5}>
-                      <Text style={[printstyles.lowerTitle]}>
-                        Reference ID / <Text style={printstyles.titleArabic1}> الرقم المرجعي</Text>
-                      </Text>
-                    </View>
-                    <View style={[printstyles.tableCell_2, printstyles.alignRight, printstyles.lowerTitle]}>
-                      <Text style={printstyles.titleArabic1}>{modeItem?.payment_transaction_id || '-'}</Text>
-                    </View>
-                  </View>
-                </>
-              );
-            })}
+                  </>
+                );
+              })}
           </View>
         </View>
 
         {/* page numbering */}
         <Text style={printstyles.createdBy} fixed>
-          {`Created by: ${invoice?.created_information?.name}`}
+          {`Printed by: | ${printedName || ''} ${moment().format('lll')}`}
         </Text>
         <Text
           style={printstyles.pageNumber}
@@ -381,14 +384,3 @@ export default function InsuranceInvDraft({ invoice }) {
 InsuranceInvDraft.propTypes = {
   invoice: PropTypes.object.isRequired,
 };
-
-Font.register({
-  family: 'Abel',
-  src: pdfAbelFont,
-});
-
-// Register Font
-Font.register({
-  family: 'IBM Plex Sans Arabic',
-  src: iBMPlexRegularFont,
-});
