@@ -104,8 +104,7 @@ const AddUpdatePatient = () => {
           <PatientInsuranceInfo pId={id || singlePatientView?.id} />
         </Box>
       ),
-      isShow: patient_insurance_Information?.view,
-      // isShow: isCash === 'Insurance' && patient_insurance_Information?.view,
+      isShow: isCash === 'Insurance' && patient_insurance_Information?.view,
     },
     {
       label: isCash,
@@ -114,8 +113,7 @@ const AddUpdatePatient = () => {
           <PatientCreditInfo pId={id || singlePatientView?.id} />
         </Box>
       ),
-      isShow: true,
-      // isShow: isCash === 'Credit',
+      isShow: isCash === 'Credit',
     },
     {
       label: 'Appointments',
