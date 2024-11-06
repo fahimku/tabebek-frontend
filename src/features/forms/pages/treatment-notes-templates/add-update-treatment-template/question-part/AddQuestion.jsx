@@ -5,7 +5,7 @@ import { Grid } from '@mui/material';
 import QuestionAccordion from './QuestionAccordion';
 import SubSectionAccordion from '../section-part/SubSectionAccordion';
 
-const AddQuestion = ({ questionCards, setQuestionCards }) => {
+const AddQuestion = ({ isSubSection, questionCards, setQuestionCards }) => {
   const moveCard = useCallback((dragIndex, hoverIndex) => {
     setQuestionCards((prevCards) => {
       return update(prevCards, {
@@ -23,6 +23,7 @@ const AddQuestion = ({ questionCards, setQuestionCards }) => {
         <QuestionAccordion
           key={card?.id}
           index={index}
+          isSubSection={isSubSection}
           moveCard={moveCard}
           questionCards={questionCards}
           setQuestionCards={setQuestionCards}

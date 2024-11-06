@@ -2,18 +2,11 @@ import { Grid, Typography } from '@mui/material';
 import React, { useRef } from 'react';
 import update from 'immutability-helper';
 import { QuillEditor } from 'src/components/form/editor';
-import { toast } from 'react-toastify';
 
 const PatientTNoteTextArea = ({ index, questionCard, setQuestionCards, control }) => {
   const reactQuillRef = useRef();
 
   const handleInputAreaChange = (newValue) => {
-    const textLength = newValue.replace(/<[^>]*>/g, '').length;
-    if (textLength > Number(questionCard?.inputLimit)) {
-      toast.warn(`Please do not exceed the limit of ${questionCard?.inputLimit} characters`);
-      return;
-    }
-
     setQuestionCards((prevCards) => {
       return update(prevCards, { [index]: { $merge: { questionAns: newValue } } });
     });
@@ -29,7 +22,7 @@ const PatientTNoteTextArea = ({ index, questionCard, setQuestionCards, control }
         xs={12}
         sx={{
           '& > div > div:nth-child(2)': {
-            bgcolor: '#efefef',
+            // bgcolor: '#efefef',
             borderTop: '1px solid #cfcfcf',
           },
         }}
@@ -41,8 +34,16 @@ const PatientTNoteTextArea = ({ index, questionCard, setQuestionCards, control }
           onChange={(val) => handleInputAreaChange(val)}
         />
       </Grid>
-      <Grid item xs={12}>
-        <Typography variant="caption" mt={0.5} align="right">
+      <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'space-between' }}>
+        <Typography variant="caption" mt={0.5} align="left">
+          Min: {questionCard?.inputLimit}
+        </Typography>
+        <Typography
+          variant="caption"
+          mt={0.5}
+          align="right"
+          color={currentLength > Number(questionCard?.inputLimit) ? 'primary' : 'error'}
+        >
           {currentLength}/{questionCard?.inputLimit}
         </Typography>
       </Grid>

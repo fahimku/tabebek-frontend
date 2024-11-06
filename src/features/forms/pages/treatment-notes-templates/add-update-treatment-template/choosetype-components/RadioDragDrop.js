@@ -71,6 +71,7 @@ export const RadioDragDrop = ({ index, questionCards, setQuestionCards, question
       >
         <FormControlLabel value="horizontal" control={<Radio size='small' />} label="Horizontal" />
         <FormControlLabel value="vertical" control={<Radio size='small' />} label="Vertical" />
+        <FormControlLabel value="columns" control={<Radio size='small' />} label="Columns" />
       </RadioGroup>
       <Box style={{ fontSize: '.15rem' }}>
         <FormControlLabel

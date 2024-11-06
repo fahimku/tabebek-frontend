@@ -15,7 +15,7 @@ import update from 'immutability-helper';
 import { useEffect } from 'react';
 import { newTempObj, newTempQstObj } from '../AddUpdateTreatmentForm';
 import MuiTextField from 'src/components/form/MuiTextField';
-import SubSectionAccordion from './SubSectionAccordion';
+
 import { t } from 'i18next';
 
 export default function SectionAccordion({ index, sectionItem, sectionContent, setSectionContent, moveCard }) {
