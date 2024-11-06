@@ -4,7 +4,6 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import update from 'immutability-helper';
 import { toast } from 'react-toastify';
 
-
 const SubPatientTNoteInputField = ({
   index,
   mainIndex,
@@ -19,9 +18,6 @@ const SubPatientTNoteInputField = ({
 }) => {
   // console.log('questionCard:::::', questionCard);
   const handleInputChange = (newValue) => {
-    if (newValue.length > Number(questionCard?.inputLimit)) {
-      return toast.warn('Please do not cross the limit ' + questionCard?.inputLimit)
-    }
     // Validate the structure before proceeding to avoid errors.
     setQuestionCards((prevCards) => {
       return update(prevCards, { [index]: { $merge: { questionAns: newValue } } });
@@ -42,9 +38,17 @@ const SubPatientTNoteInputField = ({
           }}
         />
       </Grid>
-      <Grid item xs={12}>
-        <Typography varient='caption' mt={.5} align='right'>
-          {(questionCard?.questionAns && questionCard?.questionAns?.length || 0) + '/' + questionCard?.inputLimit}
+      <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'space-between' }}>
+        <Typography color="primary" variant="caption" mt={0.5} align="left">
+          Min: {questionCard?.inputLimit}
+        </Typography>
+        <Typography
+          variant="caption"
+          mt={0.5}
+          align="right"
+          color={(questionCard?.questionAns?.length || 0) > questionCard?.inputLimit ? 'primary' : 'error'}
+        >
+          {(questionCard?.questionAns?.length || 0) + '/' + questionCard?.inputLimit}
         </Typography>
       </Grid>
     </>

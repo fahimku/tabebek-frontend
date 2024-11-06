@@ -273,50 +273,103 @@ const ClinicalTreatmentForm = ({
         'Radio Button',
         'Star Rating',
       ];
-      console.log('value?.questionsContent', value?.questionsContent);
+
       value?.questionsContent &&
         value?.questionsContent.length > 0 &&
         value?.questionsContent.find((item) => {
-          if ((!item?.isRequired && item?.type !== 'section') || err) {
-            return;
-          }
+          if (1) {
+            // if (item?.isRequired) {
+            if (item.qType === 'Short Text' && (item?.questionAns?.length || 0) < Number(item?.inputLimit)) {
+              return toast.warn(`Please Enter at least ${item?.inputLimit} characters`);
+            }
+            if (item.qType === 'Long Text') {
+              const textLength = (item?.questionAns && item?.questionAns.replace(/<[^>]*>/g, '').length) || 0;
 
-          if (
-            item?.qType === 'Select Matrix' &&
-            item?.isRequired &&
-            item?.matrixRowsArr.some((item) => item.columns.includes(true)) === false
-          ) {
-            err = true;
-            return;
-          }
-
-          if (item?.type === 'section') {
-            item?.questionsContent.find((val) => {
-              if (
-                val?.qType === 'Select Matrix' &&
-                val?.isRequired &&
-                val?.matrixRowsArr?.some((item) => item.columns.includes(true)) === false
-              ) {
-                err = true;
-                return;
+              if (textLength && textLength < Number(item?.inputLimit)) {
+                return toast.warn(`Please do not exceed the limit of ${item?.inputLimit} characters`);
               }
-
-              if (chkArr.includes(val?.qType) && !val?.questionAns) {
-                err = true;
-                return;
-              } else if (val?.qType === 'Signature' && !val?.signature) {
-                err = true;
-                return;
-              }
-            });
+            }
           }
+          if (item?.isRequired || item?.type === 'section') {
+            if (err) {
+              return;
+            }
 
-          if (chkArr.includes(item?.qType) && !item?.questionAns) {
-            err = true;
-            return;
-          } else if (item?.qType === 'Signature' && !item?.signature) {
-            err = true;
-            return;
+            if (item?.qType === 'Drop Down' && item?.isRequired) {
+              if (item?.questionAns?.subDropDownContent.length > 0) {
+                if (!item?.questionAns?.value || !item?.questionAns?.subValue) {
+                  err = true;
+                  return;
+                }
+              } else {
+                if (!item?.questionAns?.value) {
+                  err = true;
+                  return;
+                }
+              }
+            }
+            if (
+              item?.qType === 'Select Matrix' &&
+              item?.isRequired &&
+              item?.matrixRowsArr.some((item) => item.columns.includes(true)) === false
+            ) {
+              err = true;
+              return;
+            }
+
+            if (item?.type === 'section') {
+              item?.questionsContent.find((val) => {
+                // if (item?.isRequired) {
+                if (1) {
+                  if (
+                    val?.qType &&
+                    ['Short Text', 'Long Text'].includes(val.qType) &&
+                    (val?.questionAns?.length || 0) < Number(val?.inputLimit)
+                  ) {
+                    return toast.warn(`Please enter at least ${val?.inputLimit} characters.`);
+                  }
+                }
+                if (val?.isRequired) {
+                  if (val?.qType === 'Drop Down' && val?.isRequired) {
+                    if (val?.questionAns?.subDropDownContent.length > 0) {
+                      if (!val?.questionAns?.value || !val?.questionAns?.subValue) {
+                        err = true;
+                        return;
+                      }
+                    } else {
+                      if (!val?.questionAns?.value) {
+                        err = true;
+                        return;
+                      }
+                    }
+                  }
+                  if (
+                    val?.qType === 'Select Matrix' &&
+                    val?.isRequired &&
+                    val?.matrixRowsArr?.some((item) => item.columns.includes(true)) === false
+                  ) {
+                    err = true;
+                    return;
+                  }
+
+                  if (chkArr.includes(val?.qType) && !val?.questionAns) {
+                    err = true;
+                    return;
+                  } else if (val?.qType === 'Signature' && !val?.signature) {
+                    err = true;
+                    return;
+                  }
+                }
+              });
+            }
+
+            if (chkArr.includes(item?.qType) && !item?.questionAns) {
+              err = true;
+              return;
+            } else if (item?.qType === 'Signature' && !item?.signature) {
+              err = true;
+              return;
+            }
           }
         });
     });
@@ -324,7 +377,6 @@ const ClinicalTreatmentForm = ({
     if (err) {
       return toast.warning('Please fill up required fields.');
     }
-    return;
 
     const packages = [];
     const services = treatmentSelectedServicesAndPackages.filter(({ type, quantity, id }) => {

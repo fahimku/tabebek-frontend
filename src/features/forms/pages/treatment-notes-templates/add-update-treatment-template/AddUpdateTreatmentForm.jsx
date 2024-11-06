@@ -43,6 +43,7 @@ export const newTempQstObj = () => ({
   signatureType: 'Type',
   signature: '',
   alignmentRdoOrChbx: 'horizontal',
+  alignmentRdoOrChbxClmns: 3,
   radioBtnContent: [
     {
       id: uuidv4(),
@@ -183,7 +184,6 @@ const AddUpdateTreatmentForm = () => {
           //   setSectionContent([]);
           // }
 
-          console.log('typeof data?.content', typeof data?.content);
           if (typeof data?.content === 'object' && typeof data?.content !== 'string') {
             setSectionContent(data?.content);
           } else {
@@ -381,7 +381,6 @@ const AddUpdateTreatmentForm = () => {
             </Grid>
           </Grid>
         </Grid>
-        {console.log({ sectionContent })}
 
         <Grid item xs={12} md={10}>
           {sectionContent && sectionContent?.length > 0 && sectionContent?.map((card, i) => renderCard(card, i))}

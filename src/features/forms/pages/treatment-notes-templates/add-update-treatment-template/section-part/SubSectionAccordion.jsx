@@ -17,7 +17,13 @@ import { newTempObj, newTempQstObj } from '../AddUpdateTreatmentForm';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { t } from 'i18next';
 
-export default function SubSectionAccordion({ index, sectionItem, sectionContent, setSectionContent, moveCard }) {
+export default function SubSectionAccordion({
+  index,
+  sectionItem,
+  sectionContent,
+  setSectionContent,
+  moveCard,
+}) {
   const ref = useRef(null);
 
   const [expand, setExpand] = useState(true);
@@ -193,7 +199,7 @@ export default function SubSectionAccordion({ index, sectionItem, sectionContent
             />
           )}
 
-          <AddQuestion questionCards={questionCards} setQuestionCards={setQuestionCards} />
+          <AddQuestion isSubSection={true} questionCards={questionCards} setQuestionCards={setQuestionCards} />
         </AccordionDetails>
         <AccordionDetails sx={sectionFooter}>
           <MuiSubmitBtn

@@ -29,7 +29,7 @@ import Signature from '../Signature';
 import Grid from 'src/theme/overrides/Grid';
 import YesNoToggle from 'src/components/ui/YesNoToggle';
 
-const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, questionCard }) => {
+const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQuestionCards, questionCard }) => {
   const ref = useRef(null);
 
   const [expand, setExpand] = useState(true);
@@ -181,6 +181,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
       signature: questionCard?.signature,
       inputLimit: questionCard?.inputLimit,
       alignmentRdoOrChbx: questionCard?.alignmentRdoOrChbx,
+      alignmentRdoOrChbxClmns: questionCard?.alignmentRdoOrChbxClmns,
     };
 
     setQuestionCards((prevCards) => {
@@ -202,7 +203,19 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
       return update(prevCards, { [index]: { $merge: { isShowQuestionDesc: value } } });
     });
   };
-
+  const typeList = [
+    'Short Text',
+    'Long Text',
+    'Radio Button',
+    'Checkboxes',
+    'Date',
+    'Yes/No',
+    'Drop Down',
+    'Star Rating',
+    'Select Matrix',
+    'Terms and Conditions',
+    !isSubSection && 'Signature',
+  ];
   return (
     <>
       <Accordion key={questionCard?.id} sx={style} expanded={expand}>
@@ -249,11 +262,33 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
             </Box>
           )}
           {questionCard?.qType === 'Short Text' ? (
-            <SingleLineInput type="text" />
+            <Box sx={{ display: 'flex' }}>
+              <SingleLineInput type="text" />
+              <Box ml={1.5}>
+                <MuiTextField
+                  label="Minimum Limit"
+                  placeholder="Minimum Limit"
+                  type={'number'}
+                  changehandler={handleQstLmt}
+                  inputValue={questionCard?.inputLimit}
+                />
+              </Box>
+            </Box>
           ) : questionCard?.qType === 'Date' ? (
             <SingleLineInput type="date" />
           ) : questionCard?.qType === 'Long Text' ? (
-            <SingleLineInput type="textarea" rows="4" multiline={true} />
+            <>
+              <SingleLineInput type="textarea" rows="4" multiline={true} />
+              <Box mt={1.5}>
+                <MuiTextField
+                  label="Minimum Limit"
+                  placeholder="Minimum Limit"
+                  type={'number'}
+                  changehandler={handleQstLmt}
+                  inputValue={questionCard?.inputLimit}
+                />
+              </Box>
+            </>
           ) : questionCard?.qType === 'Radio Button' ? (
             <RadioDragDrop
               index={index}
@@ -298,7 +333,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
               setQuestionCards={setQuestionCards}
               questionCard={questionCard}
             />
-          ) : questionCard?.qType === 'Signature' ? (
+          ) : questionCard?.qType === 'Signature' && !isSubSection ? (
             <Signature
               index={index}
               questionCards={questionCards}
@@ -371,19 +406,6 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
   );
 };
 export default QuestionAccordion;
-const typeList = [
-  'Short Text',
-  'Long Text',
-  'Radio Button',
-  'Checkboxes',
-  'Date',
-  'Yes/No',
-  'Drop Down',
-  'Star Rating',
-  'Select Matrix',
-  'Terms and Conditions',
-  'Signature',
-];
 
 const style = {
   border: '1px dashed gray',

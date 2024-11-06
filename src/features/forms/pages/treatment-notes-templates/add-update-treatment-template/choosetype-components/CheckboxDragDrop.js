@@ -72,8 +72,9 @@ export const CheckboxDragDrop = ({ index, questionCards, setQuestionCards, quest
         value={questionCard?.alignmentRdoOrChbx}
         onChange={handleQstLayout}
       >
-        <FormControlLabel value="horizontal" control={<Radio size='small' />} label="Horizontal" />
-        <FormControlLabel value="vertical" control={<Radio size='small' />} label="Vertical" />
+        <FormControlLabel value="horizontal" control={<Radio size="small" />} label="Horizontal" />
+        <FormControlLabel value="vertical" control={<Radio size="small" />} label="Vertical" />
+        <FormControlLabel value="columns" control={<Radio size="small" />} label="Columns" />
       </RadioGroup>
       <Box style={{ fontSize: '.15rem' }}>
         <FormControlLabel
