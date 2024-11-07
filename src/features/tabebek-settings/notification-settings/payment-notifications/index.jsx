@@ -11,7 +11,7 @@ import AddIcon from '@mui/icons-material/Add';
 import { dataTableStyle, HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import DataTable from 'react-data-table-component';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
-import DataTablePagination from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { getBusinessUnits, GetNotificationList } from '../config/NotificationSettingsApi';
 import { handleNotificationsFilters } from '../config/NotificationSettingsSlice';
 import TableAction from './TableAction';
@@ -33,7 +33,7 @@ const PaymentsNotificationMain = () => {
   const fetchList = (buId) => {
     dispatch(
       GetNotificationList({
-        section: 'Payments',
+        section: 'Payment',
         business_unit_id: paymentNtsFilters?.business_unit_id?.id || buId || '',
       })
     );
@@ -115,6 +115,7 @@ const PaymentsNotificationMain = () => {
       name: t('no'),
       sortable: false,
       omit: false,
+      width: '70px',
       cell: (row, i) => {
         return (
           <Box className="styledLink" onClick={() => handleEdit(row)}>
@@ -127,7 +128,44 @@ const PaymentsNotificationMain = () => {
       name: t('users'),
       sortable: false,
       omit: false,
-      selector: (row) => row?.users.map(({ name }) => ' ' + name).toString() || '',
+      selector: (row) => {
+        const userNames = row?.users.map(({ name }) => name) || [];
+        if (userNames.length > 2) {
+          return `${userNames.slice(0, 2).join(', ')}, +${userNames.length - 2}`;
+        }
+        return <CustomTableCell value={userNames.join(', ') || ''} />;
+      },
+      cell: (row) => {
+        const userNames = row?.users.map(({ name }) => name) || [];
+        if (userNames.length > 2) {
+          return `${userNames.slice(0, 2).join(', ')}, +${userNames.length - 2}`;
+        }
+        return <CustomTableCell value={userNames.join(', ') || ''} />;
+      },
+    },
+    {
+      name: t('type'),
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.type || '',
+    },
+    {
+      name: t('section'),
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.section || '',
+    },
+    {
+      name: t('Linked Patient'),
+      sortable: false,
+      omit: false,
+      selector: (row) => (row?.linked_patient ? 'Yes' : 'No'),
+    },
+    {
+      name: t('Linked Doctor'),
+      sortable: false,
+      omit: false,
+      selector: (row) => (row?.linked_patient ? 'Yes' : 'No'),
     },
 
     {
