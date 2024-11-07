@@ -1,17 +1,8 @@
-import React, { useRef } from 'react';
-import { Button, Grid } from '@mui/material';
-import { t } from 'i18next';
-import { useDispatch } from 'react-redux';
-import { useNavigate, useParams } from 'react-router-dom';
+import React from 'react';
 import MuiDialog from 'src/components/form/MuiDialog';
 import Meetings from 'src/Meetings';
-import { Padding } from '@mui/icons-material';
 
-
-const AudioVideoMeetingModal = ({ open, setOpen, title }) => {
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const { id } = useParams();  
+const AudioVideoMeetingModal = ({ open, setOpen, title, duration }) => {
 
   return (
     <>
@@ -25,7 +16,7 @@ const AudioVideoMeetingModal = ({ open, setOpen, title }) => {
         // height="500px"
         className={"meetingWrapper"}
       >
-       <Meetings open={open} setOpen={setOpen} title={title}/>
+       <Meetings open={open} setOpen={setOpen} title={title} duration={duration}/>
       </MuiDialog>
     </>
   );

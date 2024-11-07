@@ -8,34 +8,57 @@ import VideocamIcon from '@mui/icons-material/Videocam';
 import VideocamOffIcon from '@mui/icons-material/VideocamOff';
 import CallEndIcon from '@mui/icons-material/CallEnd';
 import FlipCameraIosIcon from '@mui/icons-material/FlipCameraIos';
-import { IconButton, Box, Button } from '@mui/material';
+import { IconButton, Box, Button, Typography  } from '@mui/material';
 import { agoraConfig } from './AgoraConfig';
 
 const appId = agoraConfig?.appId;
 const token = agoraConfig?.token;
 const channelName = agoraConfig?.channelName;
 
-const Meetings = memo(({open, setOpen, title}) => {
+const Meetings = memo(({open, setOpen, title, duration}) => {
   const client = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
   return (
     <AgoraRTCProvider client={client}>
-      <MeetingComponent client={client} open={open} setOpen={setOpen} title={title}/>
+      <MeetingComponent client={client} open={open} setOpen={setOpen} title={title} duration={duration}/>
     </AgoraRTCProvider>
   );
 });
 
-const MeetingComponent = ({ client, open, setOpen, title }) => {
+const MeetingComponent = ({ client, open, setOpen, title, duration }) => {
   const { userData } = useSelector((state) => state.AuthSlice);
   const [start, setStart] = useState(false);
   const [localTracks, setLocalTracks] = useState({ audio: null, video: null });
   const [remoteUsers, setRemoteUsers] = useState([]); 
   const [permissionsGranted, setPermissionsGranted] = useState(false);
   const [isAudioEnabled, setIsAudioEnabled] = useState(true);
-  const [isVideoEnabled, setIsVideoEnabled] = useState(title !== "Audio"); // Disable video initially if title is "Audio"
-  const [activeSpeaker, setActiveSpeaker] = useState(null); // Tracks the active speaker
+  const [isVideoEnabled, setIsVideoEnabled] = useState(title !== "Audio");
+  const [activeSpeaker, setActiveSpeaker] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [userNames, setUserNames] = useState({});
+  const [remainingTime, setRemainingTime] = useState(duration * 60); // convert minutes to seconds
+  const [hasJoined, setHasJoined] = useState(false);
+
+  useEffect(() => {
+    let timer;
+    if (start && hasJoined && remainingTime > 0) {
+      timer = setInterval(() => {
+        setRemainingTime((prevTime) => prevTime - 1);
+      }, 1000);
+    } else if (remainingTime === 0 && hasJoined) {
+      if (userData?.role_id === 32) {
+        endMeeting(); // Automatically end meeting for local user when time reaches zero
+      }
+    }
+    return () => clearInterval(timer);
+  }, [start, remainingTime, hasJoined]);
+  
+  // Format remaining time as mm:ss
+  const formatTime = (seconds) => {
+    const minutes = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  };
 
   const checkPermissions = async () => {
     try {
@@ -65,8 +88,10 @@ const MeetingComponent = ({ client, open, setOpen, title }) => {
     };
   }, []);
 
+  console.log(userData,"userData");
+  console.log(client,"client");
+
   useEffect(() => {
-        
     // Handle remote users joining
     const handleUserPublished = async (user, mediaType) => {
       await client.subscribe(user, mediaType);
@@ -178,6 +203,7 @@ const MeetingComponent = ({ client, open, setOpen, title }) => {
   
         setStart(true);
         setLoading(false);
+        setHasJoined(true);
         console.log('Meeting started!');
       } catch (joinError) {
         console.error('Failed to join the channel:', joinError);
@@ -216,30 +242,34 @@ const MeetingComponent = ({ client, open, setOpen, title }) => {
       setLoading(false);
     }
   };
-  
+
   const endMeeting = async () => {
     try {
       setLoading(true);
-      // Unpublish and stop local tracks
-      if (localTracks.audio) {
-        await client.unpublish(localTracks.audio);
-        localTracks.audio.stop();
-        localTracks.audio.close();
-      }
-      if (localTracks.video) {
-        await client.unpublish(localTracks.video);
-        localTracks.video.stop();
-        localTracks.video.close();
+      // Only try to unpublish and leave if the user has joined
+      if (hasJoined) {
+        if (localTracks.audio) {
+          await client.unpublish(localTracks.audio);
+          localTracks.audio.stop();
+          localTracks.audio.close();
+        }
+        if (localTracks.video) {
+          await client.unpublish(localTracks.video);
+          localTracks.video.stop();
+          localTracks.video.close();
+        }
+
+        await client.leave();
       }
 
-      // Leave the channel
-      await client.leave();
       setLoading(false);
       setStart(false);
+      setHasJoined(false);
       setIsAudioEnabled(true);
       setIsVideoEnabled(true);
-      setRemoteUsers([]); // Clear remote users
-      setUserNames({}); // Clear user names
+      setRemainingTime(duration * 60);
+      setRemoteUsers([]);
+      setUserNames({});
       console.log('Meeting ended');
     } catch (error) {
       console.error('Error ending meeting:', error);
@@ -247,7 +277,7 @@ const MeetingComponent = ({ client, open, setOpen, title }) => {
       setLoading(false);
     }
   };
-
+  
   const toggleMic = async () => {
     if (localTracks.audio) {
       const newState = !isAudioEnabled;
@@ -309,13 +339,18 @@ const MeetingComponent = ({ client, open, setOpen, title }) => {
     width: '45%',
     height: '400px',
     backgroundColor: '#000',
-    border: isActive ? '2px solid #099dfd' : '2px solid transparent',
+    border: isActive ? '2px solid #099dfd' : '2px solid #222',
     borderRadius: '4px'
   });
 
   return (
     <Box sx={{ backgroundColor: '#000', padding: '20px' }}>
       {error && <Box color="red" mb={2}>{error}</Box>}
+      {start && userData?.role_id === 32 && (
+        <Typography variant="h6" color="white" align="center" sx={{ mb: 2 }}>
+          Time Remaining: {formatTime(remainingTime)}
+        </Typography>
+      )}
       
       <Box display="flex" justifyContent="center" gap="10px" flexWrap="wrap">
         {/* Local User Video */}
@@ -326,10 +361,11 @@ const MeetingComponent = ({ client, open, setOpen, title }) => {
           </div>
           </>
           )}
-          {start && title === "Audio" && 
+          {start && title === "Audio" && <>
           <div style={{ position: 'absolute', bottom: '10px', left: '10px', color: '#fff', backgroundColor: '#222', padding: '0 4px' , borderRadius: '4px' }}>
             {userNames[client.uid] || 'Local User'}
           </div>
+          </>
           }
         </div>
 
@@ -377,20 +413,68 @@ const MeetingComponent = ({ client, open, setOpen, title }) => {
 
         {start && (
           <>
-            <IconButton onClick={toggleMic} style={{ color: isAudioEnabled ? '#333' : '#999' }}>
+            <IconButton 
+              onClick={toggleMic} 
+              sx={{
+                backgroundColor: '#333',
+                color: isAudioEnabled ? '#fff' : '#999',
+                borderRadius: '50%',
+                width: '50px',
+                height: '50px',
+                '&:hover': {
+                  backgroundColor: '#444',
+                },
+              }}
+            >
               {isAudioEnabled ? <MicIcon /> : <MicOffIcon />}
             </IconButton>
             {title !== "Audio" && (
             <>
-            <IconButton onClick={toggleVideo} style={{ color: isVideoEnabled ? '#333' : '#999' }}>
+            <IconButton 
+              onClick={toggleVideo} 
+              sx={{
+                backgroundColor: '#333',
+                color: isVideoEnabled ? '#fff' : '#999',
+                borderRadius: '50%',
+                width: '50px',
+                height: '50px',
+                '&:hover': {
+                  backgroundColor: '#444',
+                },
+              }}
+            >
               {isVideoEnabled ? <VideocamIcon /> : <VideocamOffIcon />}
             </IconButton>
-            <IconButton onClick={flipCamera} style={{ color: '#333' }}>
+            <IconButton 
+              onClick={flipCamera} 
+              sx={{
+                backgroundColor: '#333',
+                color: '#fff',
+                borderRadius: '50%',
+                width: '50px',
+                height: '50px',
+                '&:hover': {
+                  backgroundColor: '#444',
+                },
+              }}
+            >
               <FlipCameraIosIcon />
             </IconButton>
             </>
             )}
-            <IconButton onClick={endMeeting} style={{ color: 'red' }}>
+            <IconButton 
+              onClick={endMeeting} 
+              sx={{
+                backgroundColor: '#e53935',
+                color: '#fff',
+                borderRadius: '50%',
+                width: '50px',
+                height: '50px',
+                '&:hover': {
+                  backgroundColor: '#d32f2f',
+                },
+              }}
+            >
               <CallEndIcon />
             </IconButton>
           </>

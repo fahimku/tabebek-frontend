@@ -192,4 +192,10 @@ scrollbar-width: thin; */
   .MuiDialogContent-root {
     padding: 0px;
   }
+  .MuiPaper-root {
+    background-color: #000;
+  }
+  #title {
+    color: #fff;
+  }
 }

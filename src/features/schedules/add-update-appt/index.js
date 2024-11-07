@@ -352,7 +352,6 @@ const AddUpdateAppt = () => {
     return () => clearInterval(interval);
   }, [singleApptData?.start, singleApptData?.start_time]);
   
-
   const handleAptTab = (newValue) => {
     setSelect(newValue);
   };
@@ -504,41 +503,29 @@ const AddUpdateAppt = () => {
             variant="outlined"
             type="submit"
             sx={{
-              width: '9rem',
+              width: isBlinking ? '10rem' : "9rem",
               height: '2rem',
               marginLeft: '15px',
-              position: 'relative'
+              position: 'relative',
+              borderColor: isBlinking ? '#4fb6bb' : 'primary.main',
+              animation: isBlinking ? 'blinking-border 1s infinite' : 'none',
+              borderWidth : isBlinking ? "2px !important" : "1px"
             }}
             onClick={()=> setMeetingModal(true)}
           >
-          {isBlinking && (
-            <Box
-              sx={{
-                width: '8px',
-                height: '8px',
-                backgroundColor: 'red',
-                borderRadius: '50%',
-                position: 'absolute',
-                left: '5px',
-                animation: 'blinking 1s infinite'
-              }}
-            />
-          )}
-          {singleApptData.telehealth_status === "Video" && <><VideocamIcon style={{ fontSize: '17px' }} /> Video Meeting</> }
+          {singleApptData.telehealth_status === "Video" && <><VideocamIcon style={{ fontSize: '17px'}} /> Video Meeting</> }
           {singleApptData.telehealth_status === "Audio" && <><MicIcon style={{ fontSize: '17px' }} /> Audio Meeting</> }
         </Button>
         : null
       }
       {/* CSS keyframes for blinking */}
       <style>
-        {`
-          @keyframes blinking {
-            0% { opacity: 1; }
-            40% { opacity: 1; }
-            60% { opacity: 0; }
-            100% { opacity: 1; }
-          }
-        `}
+      {`
+        @keyframes blinking-border {
+          0%, 100% { border-color: #4fb6bb; }
+          50% { border-color: transparent; }
+        }
+      `}
       </style>
       </Box>
       } open={apptModal} close={handleClose}>
@@ -570,6 +557,7 @@ const AddUpdateAppt = () => {
           setOpen={setMeetingModal} 
           open={meetingModal} 
           title={singleApptData?.telehealth_status}
+          duration={singleApptData?.duration}
         />
       )}
     </>
