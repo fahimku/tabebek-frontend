@@ -23,7 +23,98 @@ import { useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useRef } from 'react';
 import MuiSelect from 'src/components/form/MuiSelect';
+import CfSectionAccordion from './consent-forms/CfSectionAccordion';
 
+export const newConFrmTempQstObj = () => ({
+  id: uuidv4(),
+  questionTitle: '',
+  questionTitleArabic: '',
+  questionDescriptionArabic: '',
+  longText: '',
+  longTextArabic: '',
+  isShowQuestionDesc: false,
+  qType: 'Short Text',
+  isRequired: false,
+  questionAns: '',
+  isShowDetail: false,
+  details: '',
+  detailsArabic: '',
+  termsAndConditions: '',
+  termsAndConditionsArabic: '',
+  isAttachBodyChart: false,
+  bodyCharts: [],
+  alignmentRdoOrChbx: 'horizontal',
+  alignmentRdoOrChbxClmns: 3,
+  radioBtnContent: [
+    {
+      id: uuidv4(),
+      isAdd: true,
+      value: '',
+      valueArabic: '',
+    },
+    {
+      id: uuidv4(),
+      isAdd: true,
+      value: '',
+      valueArabic: '',
+    },
+    {
+      id: uuidv4(),
+      isAdd: false,
+      valueArabic: '',
+      value: '',
+    },
+    {
+      id: uuidv4(),
+      isAdd: false,
+      value: 'None',
+      value: 'None Arabic',
+    },
+    {
+      id: uuidv4(),
+      isAdd: false,
+      value: 'Other',
+      value: 'Other Arabic',
+    },
+  ],
+  checkBoxContent: [
+    {
+      id: uuidv4(),
+      isAdd: true,
+      value: '',
+      valueArabic: '',
+      valueAns: false,
+    },
+    {
+      id: uuidv4(),
+      isAdd: true,
+      value: '',
+      valueArabic: '',
+      valueAns: false,
+    },
+    {
+      id: uuidv4(),
+      isAdd: false,
+      value: '',
+      valueArabic: '',
+      valueAns: false,
+    },
+    {
+      id: uuidv4(),
+      isAdd: false,
+      value: 'None',
+      valueArabic: 'None Arabic',
+      valueAns: false,
+    },
+    {
+      id: uuidv4(),
+      isAdd: false,
+      value: 'Other',
+      valueArabic: 'Other Arabic',
+      valueAns: false,
+    },
+  ],
+});
 export const newTempQstObj = () => ({
   id: uuidv4(),
   questionTitle: '',
@@ -113,6 +204,11 @@ export const newTempQstObj = () => ({
   ],
 });
 
+export const newConFrmTempObj = () => {
+  return {
+    questionsContent: [newConFrmTempQstObj()],
+  };
+};
 export const newTempObj = (type) => {
   return {
     id: uuidv4(),
@@ -125,11 +221,11 @@ export const newTempObj = (type) => {
 };
 
 const tempState = [newTempObj()];
+const tempCfState = [newConFrmTempObj()];
 
 const AddUpdateTreatmentForm = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
-  const navigate = useNavigate();
   const fetchRef = useRef(false);
   const { handleSubmit, control, watch, setValue } = useForm({
     defaultValues: {
@@ -218,7 +314,16 @@ const AddUpdateTreatmentForm = () => {
 
   const renderCard = useCallback(
     (card, index) => {
-      return (
+      return watch('template_type') === 'For Consent' ? (
+        <CfSectionAccordion
+          key={card.id}
+          index={index}
+          sectionItem={card}
+          sectionContent={sectionContent}
+          setSectionContent={setSectionContent}
+          moveCard={moveCard}
+        />
+      ) : (
         <SectionAccordion
           key={card.id}
           index={index}
@@ -311,6 +416,7 @@ const AddUpdateTreatmentForm = () => {
     'For Policy',
     'For Assessment Form',
     'For Attendance',
+    'For Consent',
   ];
 
   return (
@@ -363,7 +469,12 @@ const AddUpdateTreatmentForm = () => {
                 name="template_type"
                 label={t('Template Type')}
                 isRequired={true}
-                changeHandler={(newValue) => setValue('template_type', newValue)}
+                changeHandler={(newValue) => {
+                  if (newValue === 'For Consent') {
+                    setSectionContent(tempCfState);
+                  }
+                  setValue('template_type', newValue);
+                }}
                 control={control}
                 rules={{
                   required: true,

@@ -1,0 +1,71 @@
+import React, { useRef } from 'react';
+import { Box, Checkbox, Grid } from '@mui/material';
+import update from 'immutability-helper';
+import { QuillEditor } from 'src/components/form/editor';
+
+const CfTermsAndConditions = ({ index, questionCards, setQuestionCards }) => {
+  const reactQuillRef = useRef();
+  const reactQuillRefArabic = useRef();
+
+  const changeValue = (value, key) => {
+    setQuestionCards((prevCards) => {
+      return update(prevCards, { [index]: { $merge: { [key]: value } } });
+    });
+  };
+
+  return (
+    <Box sx={{ width: '100%', display: 'flex' }}>
+      <Box mr={2}>
+        <Checkbox size="small" checked disabled={true} />
+      </Box>
+
+      <Grid container spacing={2}>
+        <Grid
+          item
+          md={6}
+          xs={12}
+          sx={{
+            width: '100%',
+            '& > div > div:nth-child(2)': {
+              bgcolor: '#efefef',
+              borderTop: '1px solid #cfcfcf',
+            },
+          }}
+        >
+          <QuillEditor
+            style={{ width: '100%' }}
+            id={`terms_and_conditions_${questionCards[index]?.id}_${index}_`}
+            reactQuillRef={reactQuillRef}
+            placeholder="Enter English terms and conditions"
+            value={questionCards[index]?.termsAndConditions || ''}
+            onChange={(val) => changeValue(val, 'termsAndConditions')}
+          />
+        </Grid>
+        <Grid
+          item
+          md={6}
+          xs={12}
+          sx={{
+            width: '100%',
+            '& > div > div:nth-child(2)': {
+              bgcolor: '#efefef',
+              borderTop: '1px solid #cfcfcf',
+            },
+          }}
+        >
+          <QuillEditor
+            id={`terms_and_conditions_arabic_${questionCards[index]?.id}_${index}_`}
+            reactQuillRef={reactQuillRefArabic}
+            value={questionCards[index]?.termsAndConditionsArabic || ''}
+            formats={['align']}
+            onChange={(val) => changeValue(val, 'termsAndConditionsArabic')}
+            placeholder="Enter Arabic terms and conditions"
+            style={{ width: '100%', direction: 'rtl', textAlign: 'right' }}
+          />
+        </Grid>
+      </Grid>
+    </Box>
+  );
+};
+
+export default CfTermsAndConditions;

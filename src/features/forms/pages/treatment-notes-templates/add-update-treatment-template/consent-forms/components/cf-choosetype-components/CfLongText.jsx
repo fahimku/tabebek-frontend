@@ -1,0 +1,65 @@
+import React, { useRef } from 'react';
+import { Box, Checkbox, Grid } from '@mui/material';
+import update from 'immutability-helper';
+import { QuillEditor } from 'src/components/form/editor';
+
+const CfLongText = ({ index, questionCards, setQuestionCards }) => {
+  const reactQuillRef = useRef();
+  const reactQuillRefArabic = useRef();
+
+  const changeValue = (value, key) => {
+    setQuestionCards((prevCards) => {
+      return update(prevCards, { [index]: { $merge: { [key]: value } } });
+    });
+  };
+
+  return (
+    <Grid container spacing={2}>
+      <Grid
+        item
+        md={6}
+        xs={12}
+        sx={{
+          width: '100%',
+          '& > div > div:nth-child(2)': {
+            bgcolor: '#efefef',
+            borderTop: '1px solid #cfcfcf',
+          },
+        }}
+      >
+        <QuillEditor
+          style={{ width: '100%' }}
+          id={`longText${questionCards[index]?.id}_${index}_`}
+          reactQuillRef={reactQuillRef}
+          placeholder="Enter English text..."
+          value={questionCards[index]?.longText || ''}
+          onChange={(val) => changeValue(val, 'longText')}
+        />
+      </Grid>
+      <Grid
+        item
+        md={6}
+        xs={12}
+        sx={{
+          width: '100%',
+          '& > div > div:nth-child(2)': {
+            bgcolor: '#efefef',
+            borderTop: '1px solid #cfcfcf',
+          },
+        }}
+      >
+        <QuillEditor
+          id={`longTextArabic${questionCards[index]?.id}_${index}_`}
+          reactQuillRef={reactQuillRefArabic}
+          value={questionCards[index]?.longTextArabic || ''}
+          formats={['align']}
+          onChange={(val) => changeValue(val, 'longTextArabic')}
+          placeholder="Enter arabic text..."
+          style={{ width: '100%', direction: 'rtl', textAlign: 'right' }}
+        />
+      </Grid>
+    </Grid>
+  );
+};
+
+export default CfLongText;

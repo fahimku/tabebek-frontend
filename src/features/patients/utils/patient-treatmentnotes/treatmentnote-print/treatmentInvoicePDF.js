@@ -548,47 +548,57 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                             flexDirection: questItem?.alignmentRdoOrChbx === 'horizontal' ? 'row' : 'column',
                             justifyContent:
                               questItem?.alignmentRdoOrChbx === 'horizontal' ? 'space-around' : 'flex-end',
+                            flexWrap: 'nowrap',
+                            width: '400px', // Adjust based on your layout width
                           },
                         ]}
                       >
                         {questItem?.checkBoxContent?.map((checkBoxItem, index) => {
-                          var isCheckBoxAns = checkedArr?.find((i) => i === checkBoxItem?.value);
+                          const isCheckBoxAns = checkedArr?.find((i) => i === checkBoxItem?.value);
+
                           return (
                             checkBoxItem?.isAdd && (
                               <View
-                                style={
-                                  [
-                                    // styles.checkBoxOption,
-                                    // {
-                                    //   marginLeft: questItem?.alignmentRdoOrChbx === 'horizontal' && 10,
-                                    //   marginRight: questItem?.alignmentRdoOrChbx === 'horizontal' && 10,
-                                    // },
-                                  ]
-                                }
                                 key={index}
+                                style={{
+                                  display: 'flex',
+                                  flexDirection: 'row',
+                                  alignItems: 'center',
+                                  width: '300px', // Fixed width for each checkbox container
+                                  marginRight: index < 4 ? '10px' : '0', // Space between checkboxes
+                                }}
                               >
                                 <View
                                   style={{
+                                    width: '20px',
+                                    height: '20px',
+                                    border: '1px solid blue',
                                     display: 'flex',
-                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    justifyContent: 'center', // Centers the SVG within the checkbox container
                                   }}
                                 >
-                                  <View style={{ width: '20px', height: '10px' }}>
-                                    <Svg width={25} height={25} viewBox="0 0 100 100">
-                                      <Rect
-                                        x="10"
-                                        y="10"
-                                        width={80} // Use fixed width to match aspect ratio
-                                        height={80} // Use fixed height to match aspect ratio
-                                        fill={isCheckBoxAns ? '#000' : '#ddd'} // Conditional fill color
-                                        strokeWidth="1"
-                                        stroke="#000"
-                                      />
-                                    </Svg>
-                                  </View>
-                                  <View style={{ marginRight: 10 }}>
-                                    <Text> ✅ {checkBoxItem?.value || ''}</Text>
-                                  </View>
+                                  <Svg width={25} height={25} viewBox="0 0 100 100">
+                                    <Rect
+                                      x="10"
+                                      y="10"
+                                      width={80} // Fixed width for aspect ratio
+                                      height={80} // Fixed height for aspect ratio
+                                      fill={isCheckBoxAns ? '#000' : '#ddd'} // Conditional fill color
+                                      strokeWidth="1"
+                                      stroke="#000"
+                                    />
+                                  </Svg>
+                                </View>
+
+                                <View
+                                  style={{
+                                    marginLeft: '10px', // Adds space between the checkbox and label
+                                    border: '1px solid red',
+                                    padding: '5px',
+                                  }}
+                                >
+                                  <Text>{checkBoxItem?.value ? `✅ ${checkBoxItem.value}` : ''}</Text>
                                 </View>
                               </View>
                             )
