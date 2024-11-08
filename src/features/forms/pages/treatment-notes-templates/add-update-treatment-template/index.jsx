@@ -23,17 +23,17 @@ const AddUpdateTreatmentFormMain = () => {
   const tabs = [
     {
       label: t('details'),
-      TabPanel: <AddUpdateTreatmentForm />,
+      TabPanel: <AddUpdateTreatmentForm setValue={setValue} />,
       isDisabled: false,
     },
     {
       label: t('assign_business_units'),
-      TabPanel: <AssignBusinessUnit />,
+      TabPanel: <AssignBusinessUnit setValue={setValue} />,
       isDisabled: !id,
     },
     {
       label: t('settings'),
-      TabPanel: <TemplateSettings />,
+      TabPanel: <TemplateSettings setValue={setValue} />,
       isDisabled: !id,
     },
   ];

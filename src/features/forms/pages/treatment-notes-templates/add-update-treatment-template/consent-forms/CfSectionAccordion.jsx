@@ -17,17 +17,17 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { t } from 'i18next';
 import AddCfQuestion from './components/cf-question-part/AddCfQuestion';
 
-export default function CfSectionAccordion({ index, sectionItem, sectionContent, setSectionContent, moveCard }) {
+export default function CfSectionAccordion({ sectionContent, setSectionContent, moveCard }) {
   const ref = useRef(null);
 
   const [expand, setExpand] = useState(true);
-  const [questionCards, setQuestionCards] = useState(sectionItem?.questionsContent);
+  const [questionCards, setQuestionCards] = useState(sectionContent);
 
   useEffect(() => {
-    var newArr = sectionContent?.map((item, secIndex) =>
-      secIndex === index ? { ...item, questionsContent: questionCards } : item
-    );
-    setSectionContent(newArr);
+    // var newArr = sectionContent?.map((item, secIndex) =>
+    //   secIndex === index ? { ...item, questionsContent: questionCards } : item
+    // );
+    setSectionContent(questionCards);
   }, [questionCards]);
 
   const [{ handlerId }, drop] = useDrop({
@@ -76,7 +76,7 @@ export default function CfSectionAccordion({ index, sectionItem, sectionContent,
   const [{ isDragging }, drag, preview] = useDrag({
     type: 'section',
     item: () => {
-      return { id: sectionItem?.id, index };
+      return { id: sectionContent?.id, index };
     },
     collect: (monitor) => ({
       isDragging: monitor.isDragging(),
@@ -126,74 +126,17 @@ export default function CfSectionAccordion({ index, sectionItem, sectionContent,
       return update(prevCards, { [index]: { $merge: { isShowSectionDesc: value } } });
     });
   };
-  // console.log('sectionItem::::', sectionItem)
+  // console.log('sectionContent::::', sectionContent)
   return (
     <>
-      <Accordion sx={style} expanded={expand}>
-        <AccordionSummary
-          expandIcon={toggleIcon}
-          aria-controls={sectionItem?.id}
-          id={`panel-${sectionItem?.id}`}
-          ref={preview}
-          data-handler-id={handlerId}
-          sx={{ ...summaryStyle, opacity }}
-        >
-          <Box className="summaryBox">
-            <IconButton ref={drag(drop(ref))} className="dragIcon">
-              <DragIndicatorIcon />
-            </IconButton>
-            <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-              <input
-                placeholder="What is your Section Title?"
-                className="secTitleStyle"
-                value={sectionItem?.sectionTitle}
-                onChange={(e) => handleSecTitle(e)}
-              />
-              <Typography
-                variant="overline"
-                sx={{ textDecoration: 'underline', fontStyle: 'italic' }}
-                color={'#757575'}
-              >
-                <span onClick={() => toggleSectionDescription(!sectionItem.isShowSectionDesc)}>
-                  {!sectionItem.isShowSectionDesc ? 'Show' : 'Hide'} Description
-                </span>
-              </Typography>
-            </Box>
-            {index !== 0 && (
-              <MuiSubmitBtn
-                type="button"
-                text="Remove"
-                width="8rem"
-                startIcon={<DeleteIcon />}
-                variant="contained"
-                onClick={() => handleRemoveTemp()}
-              />
-            )}
-          </Box>
-        </AccordionSummary>
-        <AccordionDetails>
-          {sectionItem.isShowSectionDesc && (
-            <MuiTextField
-              sx={{ fontStyle: 'italic' }}
-              placeholder="What is your Section Description ?"
-              className="secTitleStyle"
-              inputValue={sectionItem?.sectionDescription}
-              changehandler={(e) => handleSecDesc(e)}
-            />
-          )}
-
-          <AddCfQuestion questionCards={questionCards} setQuestionCards={setQuestionCards} />
-        </AccordionDetails>
-        <AccordionDetails sx={sectionFooter}>
-          <MuiSubmitBtn
-            type="button"
-            text={t('add_question')}
-            width="15rem"
-            variant="contained"
-            onClick={() => handleAddQuestion()}
-          />
-        </AccordionDetails>
-      </Accordion>
+      <AddCfQuestion questionCards={questionCards} setQuestionCards={setQuestionCards} />
+      <MuiSubmitBtn
+        type="button"
+        text={t('add_question')}
+        width="15rem"
+        variant="contained"
+        onClick={() => handleAddQuestion()}
+      />
     </>
   );
 }
