@@ -358,7 +358,7 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
         template_type: data?.template_type,
         content: sectionContent,
         section_count: sectionContent?.length || 0,
-        question_count: qCount,
+        question_count: data?.template_type === 'For Consent' ? sectionContent?.length : qCount,
         print_title: 'Treatment note Template 111',
         template_code: data?.template_code,
         version_code: data?.template_ver,
@@ -460,9 +460,7 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
                 label={t('Template Type')}
                 isRequired={true}
                 changeHandler={(newValue) => {
-                  if (newValue === 'For Consent') {
-                    setSectionContent(tempCfState);
-                  }
+                  setSectionContent(newValue === 'For Consent' ? tempCfState : tempState);
                   setValue('template_type', newValue);
                 }}
                 control={control}

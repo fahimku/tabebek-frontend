@@ -214,7 +214,7 @@ const InvoiceNotificationMain = () => {
         </Grid>
         <Grid item xs={12}>
           <DataTable
-            title=" "
+            title=""
             columns={visibleColumns}
             data={invoicesNtsList || []}
             pagination

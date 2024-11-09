@@ -216,7 +216,7 @@ const AppointmentNotificationMain = () => {
         </Grid>
         <Grid item xs={12}>
           <DataTable
-            title=" "
+            title=""
             columns={visibleColumns}
             data={appointmentNtsList || []}
             pagination

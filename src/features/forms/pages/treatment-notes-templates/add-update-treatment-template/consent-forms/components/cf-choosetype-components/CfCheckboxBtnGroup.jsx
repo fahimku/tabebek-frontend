@@ -128,7 +128,7 @@ const CfCheckboxBtnGroup = ({ checkboxCards, setCheckboxCards, item, index, move
           className="secTitleStyle"
           style={{ direction: 'rtl' }}
           disabled={!isShowDragIcon}
-          placeholder="Answer Arabic text..."
+          placeholder="أجب عن النص العربي..."
           value={item?.valueArabic}
           onChange={(e) => handleBoxInputChange(e, 'valueArabic')}
         />
