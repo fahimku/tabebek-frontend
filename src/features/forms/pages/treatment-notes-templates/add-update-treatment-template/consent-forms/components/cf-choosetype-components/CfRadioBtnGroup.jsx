@@ -125,7 +125,7 @@ const CfRadioBtnGroup = ({ radioCards, setRadioCards, item, index, moveCard }) =
         className="secTitleStyle"
         style={{ direction: 'rtl' }}
         disabled={!isShowDragIcon}
-        placeholder="Arabic Answer text..."
+        placeholder="أجب عن النص العربي..."
         value={item?.valueArabic}
         onChange={(e) => handleRadioInputChange(e, 'valueArabic')}
       />

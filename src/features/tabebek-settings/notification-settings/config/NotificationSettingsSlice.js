@@ -40,10 +40,10 @@ const NotificationSettingsSlice = createSlice({
         if (arg.section === 'Service Order') {
           state.serviceOrderNtsList = data?.data;
         }
-        if (arg.section === 'Invoices') {
+        if (arg.section === 'Invoice') {
           state.invoicesNtsList = data?.data;
         }
-        if (arg.section === 'Payments') {
+        if (arg.section === 'Payment') {
           state.paymentNtsList = data?.data;
         }
       }

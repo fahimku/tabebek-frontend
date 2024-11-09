@@ -214,7 +214,7 @@ const PaymentsNotificationMain = () => {
         </Grid>
         <Grid item xs={12}>
           <DataTable
-            title=" "
+            title=""
             columns={visibleColumns}
             data={paymentNtsList || []}
             pagination

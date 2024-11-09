@@ -54,7 +54,7 @@ const CfLongText = ({ index, questionCards, setQuestionCards }) => {
           value={questionCards[index]?.longTextArabic || ''}
           formats={['align']}
           onChange={(val) => changeValue(val, 'longTextArabic')}
-          placeholder="Enter arabic text..."
+          placeholder="أدخل النص بالعربية..."
           style={{ width: '100%', direction: 'rtl', textAlign: 'right' }}
         />
       </Grid>

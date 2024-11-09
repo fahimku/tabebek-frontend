@@ -12,6 +12,7 @@ const TemplateSettings = () => {
       include_patient_address: false,
       include_patient_dob: false,
       include_patient_medicare: false,
+      show_specialist_profession: false,
       include_patient_occupation: false,
       include_patient_reference_number: false,
       attach_service: false,
@@ -72,6 +73,16 @@ const TemplateSettings = () => {
         <MuiCheckBox
           name="include_patient_occupation"
           label="show the patient's occupation"
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12}>
+        <MuiCheckBox
+          name="show_specialist_profession"
+          label={t('show_specialist_profession')}
           control={control}
           rules={{
             required: false,

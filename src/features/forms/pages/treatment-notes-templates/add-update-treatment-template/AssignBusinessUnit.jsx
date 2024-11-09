@@ -66,14 +66,17 @@ const BranchSelect = ({ row, index, branchList, data }) => {
         inputValue={search}
         onInputChange={(newValue) => setSearch(newValue)}
         value={row?.business_unit_information}
-        changehandler={(value) => dispatch(handleBsPermissions({ index, check: 'business_unit_information', value }))}
+        changehandler={(value) => {
+          console.log('newList -->', newList, value);
+          dispatch(handleBsPermissions({ index, check: 'business_unit_information', value }));
+        }}
         onOpen={() => handleOpen()}
       />
     </Box>
   );
 };
 
-const AssignBusinessUnit = () => {
+const AssignBusinessUnit = ({ setValue }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { businessUnitPermissions: data } = useSelector((state) => state.TreatmentNotesTemplatesSlice);
@@ -211,35 +214,44 @@ const AssignBusinessUnit = () => {
     const lastObj = data[data?.length - 1];
 
     // Check if the last object has a valid business unit ID
-    if (lastObj?.business_unit_information?.id) {
+    if (lastObj?.business_unit_information?.id && lastObj?.speciality?.length > 0) {
       // Create an array to store the processed business units
-      const arr = data.map((i) => {
-        // Return the formatted object for each business unit
-        return {
-          business_unit_id: i?.business_unit_information?.id,
-          status: i?.status === 'Active', // Convert status to a boolean
+      let err = false;
+      const arr = data
+        .map((i) => {
+          // Check if required fields are missing
+          if (!i?.business_unit_information?.id || !i?.status) {
+            err = true;
+            return null;
+          }
 
           // Process the speciality array
-          speciality:
+          const specialityArr =
             i.speciality && i.speciality.length > 0
-              ? i.speciality.map((val) => {
-                  console.log('Processing Speciality:', val);
+              ? i.speciality
+                  .map((val) => {
+                    if (!val.speciality_id?.id || !val.doctor_id || val.doctor_id.length === 0) {
+                      err = true;
+                      return null;
+                    }
 
-                  // Filter the doctor IDs and include only those after the first one
-                  const docIds =
-                    val.doctor_id && val.doctor_id.length > 0
-                      ? // ? val.doctor_id.filter((_, idx) => idx > 1).map((doc) => doc.id)
-                        val?.doctor_id.map((doc) => doc.id)
-                      : [];
+                    // Filter and map doctor IDs
+                    const docIds = val.doctor_id.map((doc) => doc.id);
+                    return {
+                      speciality_id: val.speciality_id?.id,
+                      doctor_id: docIds.toString(),
+                    };
+                  })
+                  .filter(Boolean) // Remove any null items in the array due to missing fields
+              : [];
 
-                  return {
-                    speciality_id: val.speciality_id?.id,
-                    doctor_id: docIds.toString(),
-                  };
-                })
-              : [],
-        };
-      });
+          return {
+            business_unit_id: i?.business_unit_information?.id,
+            status: i?.status === 'Active', // Convert status to a boolean
+            speciality: specialityArr,
+          };
+        })
+        .filter(Boolean); // Remove any null objects in the array due to missing fields
 
       // Prepare the final body object to be sent to the API
       const body = {
@@ -247,9 +259,19 @@ const AssignBusinessUnit = () => {
         business_units: arr,
       };
 
-      dispatch(AssignTemplateNotePermisson(body));
+      if (err) {
+        return toast.warn('Please fill all required data first.');
+      }
+
+      dispatch(AssignTemplateNotePermisson(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data.success) {
+            setValue((o) => o + 1);
+          }
+        });
     } else {
-      toast.warn('Please fill data first.');
+      toast.warn('Please fill all required data first.');
     }
   };
 
@@ -321,7 +343,6 @@ const AssignBusinessUnit = () => {
           />
         ),
       },
-
       {
         name: 'Action',
         width: '20%',

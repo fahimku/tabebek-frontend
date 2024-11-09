@@ -208,7 +208,7 @@ const CfQuestionAccordion = ({ isSubSection, index, moveCard, questionCards, set
                   onChange={(e) => handleQstTitle(e, 'questionTitle')}
                 />
                 <input
-                  placeholder="Enter your Arabic question here"
+                  placeholder="أدخل سؤالك بالعربية هنا"
                   className="secTitleStyle"
                   style={{
                     direction: 'rtl',
@@ -236,7 +236,7 @@ const CfQuestionAccordion = ({ isSubSection, index, moveCard, questionCards, set
                 size="small"
                 fullWidth
                 sx={{ mr: 1 }}
-                placeholder="Enter your question here"
+                placeholder="What is question description ?"
                 value={questionCard?.questionDescription}
                 onChange={(e) => handleQstDes(e, 'questionDescription')}
               />
@@ -244,7 +244,7 @@ const CfQuestionAccordion = ({ isSubSection, index, moveCard, questionCards, set
                 size="small"
                 sx={{ ml: 1 }}
                 fullWidth
-                placeholder="Enter your Arabic question here"
+                placeholder="ما هو وصف السؤال؟"
                 style={{
                   direction: 'rtl',
                 }}
