@@ -37,7 +37,6 @@ import AudioVideoMeetingModal from './components/AudioVideoMeetingModal';
 import VideocamIcon from '@mui/icons-material/Videocam';
 import MicIcon from '@mui/icons-material/Mic';
 
-
 const AddUpdateAppt = () => {
   const dispatch = useDispatch();
   const newApptFetch = useRef(false);
@@ -91,7 +90,7 @@ const AddUpdateAppt = () => {
       name: '',
       phone: '',
       iqama_id_no: '',
-      telehealth_status: 'In Person'
+      telehealth_status: 'In Person',
     },
   });
 
@@ -329,31 +328,30 @@ const AddUpdateAppt = () => {
 
   useEffect(() => {
     const checkTime = () => {
-      if(singleApptData?.start && singleApptData?.start_time) {
-      // Get date from singleApptData.start and time from singleApptData.start_time
-      const appointmentDate = new Date(singleApptData?.start);
-      const [hours, minutes, seconds] = singleApptData?.start_time?.split(':').map(Number);
-  
-      // Set the time part of the appointment date
-      appointmentDate.setHours(hours, minutes, seconds || 0);
-  
-      const currentTime = new Date();
-      const timeDifference = appointmentDate - currentTime;
-  
-      // 5 minutes in milliseconds
-      const fiveMinutes = 5 * 60 * 1000;
-  
-      // If within 5 minutes, enable blinking
-      setIsBlinking(timeDifference <= fiveMinutes && timeDifference > 0);
+      if (singleApptData?.start && singleApptData?.start_time) {
+        // Get date from singleApptData.start and time from singleApptData.start_time
+        const appointmentDate = new Date(singleApptData?.start);
+        const [hours, minutes, seconds] = singleApptData?.start_time?.split(':').map(Number);
+
+        // Set the time part of the appointment date
+        appointmentDate.setHours(hours, minutes, seconds || 0);
+
+        const currentTime = new Date();
+        const timeDifference = appointmentDate - currentTime;
+
+        // 5 minutes in milliseconds
+        const fiveMinutes = 5 * 60 * 1000;
+
+        // If within 5 minutes, enable blinking
+        setIsBlinking(timeDifference <= fiveMinutes && timeDifference > 0);
       }
     };
-  
+
     // Check every second
     const interval = setInterval(checkTime, 1000);
-  
+
     return () => clearInterval(interval);
   }, [singleApptData?.start, singleApptData?.start_time]);
-  
 
   const handleAptTab = (newValue) => {
     setSelect(newValue);
@@ -476,7 +474,7 @@ const AddUpdateAppt = () => {
     {
       label: 'Forms',
       TabPanel: <ApptForms />,
-      isShow: true,
+      isShow: singleApptData?.id,
     },
     {
       label: t('activity_logs'),
@@ -484,9 +482,6 @@ const AddUpdateAppt = () => {
       isShow: isActivityLog,
     },
   ];
-
-  console.log(singleApptData,"singleApptData");
-  
 
   const apptTitle = viewOnly
     ? `${t('appointment')} - ${singleApptData?.appointment_id ? singleApptData?.appointment_id : ''}`
@@ -496,44 +491,52 @@ const AddUpdateAppt = () => {
 
   return (
     <>
-      <MuiSideModal title={
-        // <Box display="flex" alignItems="center" justifyContent="space-between" width="50%">
-        <Box>
-        <span>{apptTitle}</span>
-        
-        {singleApptData?.telehealth_status === "Video" || singleApptData?.telehealth_status === "Audio" ?
-          <Button
-            variant="outlined"
-            type="submit"
-            sx={{
-              width: '9rem',
-              height: '2rem',
-              marginLeft: '15px',
-              position: 'relative'
-            }}
-            onClick={()=> setMeetingModal(true)}
-          >
-          {isBlinking && (
-            <Box
-              sx={{
-                width: '8px',
-                height: '8px',
-                backgroundColor: 'red',
-                borderRadius: '50%',
-                position: 'absolute',
-                left: '5px',
-                animation: 'blinking 1s infinite'
-              }}
-            />
-          )}
-          {singleApptData.telehealth_status === "Video" && <><VideocamIcon style={{ fontSize: '17px' }} /> Video Meeting</> }
-          {singleApptData.telehealth_status === "Audio" && <><MicIcon style={{ fontSize: '17px' }} /> Audio Meeting</> }
-        </Button>
-        : null
-      }
-      {/* CSS keyframes for blinking */}
-      <style>
-        {`
+      <MuiSideModal
+        title={
+          // <Box display="flex" alignItems="center" justifyContent="space-between" width="50%">
+          <Box>
+            <span>{apptTitle}</span>
+
+            {singleApptData?.telehealth_status === 'Video' || singleApptData?.telehealth_status === 'Audio' ? (
+              <Button
+                variant="outlined"
+                type="submit"
+                sx={{
+                  width: '9rem',
+                  height: '2rem',
+                  marginLeft: '15px',
+                  position: 'relative',
+                }}
+                onClick={() => setMeetingModal(true)}
+              >
+                {isBlinking && (
+                  <Box
+                    sx={{
+                      width: '8px',
+                      height: '8px',
+                      backgroundColor: 'red',
+                      borderRadius: '50%',
+                      position: 'absolute',
+                      left: '5px',
+                      animation: 'blinking 1s infinite',
+                    }}
+                  />
+                )}
+                {singleApptData.telehealth_status === 'Video' && (
+                  <>
+                    <VideocamIcon style={{ fontSize: '17px' }} /> Video Meeting
+                  </>
+                )}
+                {singleApptData.telehealth_status === 'Audio' && (
+                  <>
+                    <MicIcon style={{ fontSize: '17px' }} /> Audio Meeting
+                  </>
+                )}
+              </Button>
+            ) : null}
+            {/* CSS keyframes for blinking */}
+            <style>
+              {`
           @keyframes blinking {
             0% { opacity: 1; }
             40% { opacity: 1; }
@@ -541,10 +544,12 @@ const AddUpdateAppt = () => {
             100% { opacity: 1; }
           }
         `}
-      </style>
-      </Box>
-      } open={apptModal} close={handleClose}>
-        
+            </style>
+          </Box>
+        }
+        open={apptModal}
+        close={handleClose}
+      >
         <Box sx={tabBox}>
           <Tabs value={select} onChange={handleChange} aria-label="simple appt">
             {tabs
@@ -568,9 +573,9 @@ const AddUpdateAppt = () => {
           ))}
       </MuiSideModal>
       {meetingModal && (
-        <AudioVideoMeetingModal 
-          setOpen={setMeetingModal} 
-          open={meetingModal} 
+        <AudioVideoMeetingModal
+          setOpen={setMeetingModal}
+          open={meetingModal}
           title={singleApptData?.telehealth_status}
         />
       )}

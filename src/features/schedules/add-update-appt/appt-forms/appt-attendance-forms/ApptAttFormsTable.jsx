@@ -1,0 +1,151 @@
+import React, { useEffect, useState } from 'react';
+import { Box, IconButton, ListItemIcon, ListItemText, MenuItem, Typography } from '@mui/material';
+import { t } from 'i18next';
+import { useDispatch, useSelector } from 'react-redux';
+import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import DropDown from 'src/components/ui/DropDown';
+import { handleApptAttendanceForm } from '../config/ApptFormsSlice';
+import DeleteIcon from '@mui/icons-material/Delete';
+import ShareIcon from '@mui/icons-material/Share';
+import MuiModal from 'src/components/ui/MuiModal';
+import { DeleteAttForm } from '../config/ApptFormsApi';
+import SendToPApptAttendanceForm from './SendToPApptAttendanceForm';
+
+const ApptFormAction = ({ row }) => {
+  const dispatch = useDispatch();
+  const [menu, setMenu] = useState(null);
+  const [isConfirm, setIsConfirm] = useState(false);
+  const [openDelete, setOpenDelete] = useState(false);
+  const [show, setShow] = useState(false);
+
+  useEffect(() => {
+    if (isConfirm) {
+      if (row?.hash_id) {
+        dispatch(DeleteAttForm(row?.id))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              dispatch(
+                handleApptAttendanceForm({
+                  check: 'DELETE',
+                })
+              );
+            }
+            setIsConfirm(false);
+            setOpenDelete(false);
+          });
+      } else {
+        dispatch(
+          handleApptAttendanceForm({
+            check: 'DELETE',
+          })
+        );
+        setIsConfirm(false);
+        setOpenDelete(false);
+      }
+    }
+  }, [isConfirm]);
+
+  const handleShareWithPatient = () => {
+    setShow(true);
+  };
+
+  const handleDelete = () => {
+    setOpenDelete(true);
+  };
+  return (
+    <>
+      <IconButton onClick={(event) => setMenu(event.currentTarget)}>
+        <MoreVertIcon />
+      </IconButton>
+      {menu && (
+        <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
+          {row?.status === 'Pending' && (
+            <MenuItem onClick={() => handleShareWithPatient()}>
+              <ListItemIcon>
+                <ShareIcon />
+              </ListItemIcon>
+              <ListItemText primary={t('Share')} />
+            </MenuItem>
+          )}
+          {row?.status === 'Pending' && (
+            <MenuItem onClick={() => handleDelete()}>
+              <ListItemIcon>
+                <DeleteIcon />
+              </ListItemIcon>
+              <ListItemText primary={t('Delete')} />
+            </MenuItem>
+          )}
+        </DropDown>
+      )}
+      <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+        <Typography align="center" fontSize={18}>
+          {t('delete_confirmation_msg')}
+        </Typography>
+      </MuiModal>
+      <SendToPApptAttendanceForm open={show} close={() => setShow(false)} row={row} />
+    </>
+  );
+};
+
+const ApptAttFormsTable = () => {
+  const dispatch = useDispatch();
+  const { selectedAttendanceForm, singleApptData } = useSelector((state) => state.ApptFormsSlice);
+
+  const tableColums = [
+    {
+      name: t('Name'),
+      sortable: false,
+      cell: (row) => <CustomTableCell value={row?.name || row?.template_information?.name || ''} />,
+      selector: (row) => row?.name || row?.template_information?.name || '',
+    },
+    {
+      name: t('Version Code'),
+      sortable: false,
+      selector: (row) => row?.version_code || row?.template_information?.version_code || '',
+    },
+    {
+      name: t('Template Code'),
+      sortable: false,
+      selector: (row) => row?.template_code || row?.template_information?.template_code || '',
+    },
+    {
+      name: t('Template Type'),
+      sortable: false,
+      selector: (row) => row?.template_type || row?.template_information?.template_type || '',
+    },
+    {
+      name: t('Status'),
+      sortable: false,
+      selector: (row) => row?.status,
+    },
+    {
+      name: t('action'),
+      cell: (row, index) => <ApptFormAction row={row} />,
+      allowOverflow: true,
+      button: true,
+    },
+  ];
+
+  return (
+    <>
+      <Box sx={tableInputStyle}>
+        <StyledDataTable
+          title=""
+          columns={tableColums}
+          data={selectedAttendanceForm || []}
+          direction="auto"
+          responsive
+          subHeaderAlign="right"
+          fixedHeader
+          highlightOnHover
+          pointerOnHover
+        />
+      </Box>
+    </>
+  );
+};
+
+export default ApptAttFormsTable;

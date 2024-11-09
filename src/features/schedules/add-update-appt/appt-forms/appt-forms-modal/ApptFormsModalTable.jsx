@@ -6,25 +6,31 @@ import { useDispatch, useSelector } from 'react-redux';
 import DataTable from 'react-data-table-component';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
-import { ApptInsServices } from '../../config/AddUpdateApptApi';
 import { handleBillPackageService } from '../../config/AddUpdateApptSlice';
+import { ApptFormsSearch } from '../config/ApptFormsApi';
+import { handleApptAttendanceForm } from '../config/ApptFormsSlice';
 
-const ApptFormsModalTable = () => {
+const ApptFormsModalTable = ({ tempType }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
-  const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const buID = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0]?.id : '';
   const [list, setList] = useState([]);
 
   const body = {
-    insurance_id: selectedPatientInsurance?.insurance_id || '',
-    policy_id: selectedPatientInsurance?.policy_id || '',
-    class_id: selectedPatientInsurance?.class_id || '',
+    business_unit_id: buID,
+    staff_id: '',
+    speciality_id: '',
+    search: '',
+    template_type: tempType,
+    start_point: 0,
+    limit: 100000,
   };
 
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    dispatch(ApptInsServices(body))
+    dispatch(ApptFormsSearch(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -35,36 +41,34 @@ const ApptFormsModalTable = () => {
 
   const handleAdd = (item) => {
     dispatch(
-      handleBillPackageService({
-        check: 'addService',
-        item,
+      handleApptAttendanceForm({
+        check: 'ADD',
+        newValue: { ...item, status: 'Pending' },
       })
     );
   };
 
   const tableColums = [
     {
-      name: '#',
+      name: t('Name'),
       sortable: false,
-      grow: '0',
-      selector: (row, index) => `${index}.` || '',
+      cell: (row) => <CustomTableCell value={row?.name || ''} />,
+      selector: (row) => row?.name || '' || '',
     },
     {
-      name: t('desc'),
+      name: t('Version Code'),
       sortable: false,
-      grow: '3',
-      cell: (row) => <CustomTableCell value={row?.english_description} />,
-      selector: (row) => row?.english_description || '',
+      selector: (row) => row?.version_code || '',
     },
     {
-      name: t('price'),
+      name: t('Template Code'),
       sortable: false,
-      selector: (row) => row?.price || 0,
+      selector: (row) => row?.template_code || '',
     },
     {
-      name: t('net_amt'),
+      name: t('Template Type'),
       sortable: false,
-      selector: (row) => row?.net_amount || 0,
+      selector: (row) => row?.template_type || '',
     },
     {
       name: t('action'),

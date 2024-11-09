@@ -189,7 +189,6 @@ const SearchAppTableAction = ({ selectedItem }) => {
   const isViewPrint = apptPrints?.view;
   const isViewWhtsap = apptSendWhatsapp?.view;
   const isViewInv = apptInvoices?.view;
-  console.log(window.location.origin);
 
   return (
     <>

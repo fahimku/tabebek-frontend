@@ -23,7 +23,6 @@ import {
 } from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceSlice';
 import PrintComponent from 'src/components/ui/PrintComponent';
 import { t } from 'i18next';
-import { pdf, Text, Document, Page } from '@react-pdf/renderer';
 
 const InvoiceTableActionNew = ({ row, fetchList }) => {
   const dispatch = useDispatch();
@@ -127,20 +126,18 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
     });
     setMenu(null);
   };
-  const isDraftPrint = row && row.invoice_status === 'Draft';
+  const isDraftPrint = row?.invoice_status === 'Draft';
 
   const isApprovePrint =
-    row &&
-    row.invoice_status === 'Approved' &&
-    approve_invoice &&
-    (approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit);
+    row?.invoice_status === 'Approved' && (approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit);
 
   const handleDraftPreview = (selectedId) => {
+    setPrintAbleInvoice(null);
     dispatch(DraftPDF(selectedId))
       .unwrap()
       .then(({ data }) => {
-        if (data && data.success) {
-          setPrintAbleInvoice(data && data.data);
+        if (data?.success) {
+          setPrintAbleInvoice(data?.data);
           setOpenPrint(true);
           setMenu(null);
         }
@@ -148,6 +145,7 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
   };
 
   const handleApprovePreview = (id) => {
+    setPrintAbleInvoice(null);
     const body = {
       invoiceid: id,
       apiType: 'print-branch-invoice',
@@ -156,7 +154,7 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          setPrintAbleInvoice(data && data.data);
+          setPrintAbleInvoice(data?.data);
           setOpenPrint(true);
           setMenu(null);
         }
@@ -167,23 +165,6 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
     const printLink = `${window.location.origin}/invoice/${row?.id}`;
     window.open(`https://api.whatsapp.com/send?phone=+${pPhone}&text=${encodeURIComponent(printLink)}`);
   };
-
-  const generatePdf = async (document) => {
-    try {
-      const instance = pdf(document);
-      const blob = await instance.toBlob();
-      // Create a URL for the Blob and open it in a new window
-      const url = URL.createObjectURL(blob);
-      // const newWindow = window.open();
-      // newWindow.location.href = url;
-      console.log({ url });
-      window.open(url);
-      // Do something with the blob, like opening or downloading it
-    } catch (error) {
-      console.error('Error generating PDF:', error);
-    }
-  };
-
   return (
     <>
       <Box
@@ -232,7 +213,7 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
                 <ListItemText>{t('edit')}</ListItemText>
               </MenuItem>
             )}
-            {row && row.invoice_status !== 'Draft' && approve_invoice.view && (
+            {row?.invoice_status !== 'Draft' && approve_invoice?.view && (
               <MenuItem onClick={() => handleView()}>
                 <ListItemIcon>
                   <RemoveRedEyeIcon fontSize="small" />
@@ -276,29 +257,21 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
         )}
       </Box>
 
-      {
-        openPrint &&
-          generatePdf(
-            <Document>
-              <Page>
-                <Text>Simple Test PDF</Text>
-              </Page>
-            </Document>
-          )
-        // <PrintComponent
-        //   text={t('')}
-        //   onPrintOpen={() => {
-        //     setOpenPrint(false);
-        //   }}
-        //   child={
-        //     isDraftPrint ? (
-        //       <CashDraft invoice={printAbleInvoice} printedName={userData?.name || ''} />
-        //     ) : (
-        //       <CashPrint invoice={printAbleInvoice} printedName={userData?.name || ''} />
-        //     )
-        //   }
-        // />
-      }
+      {openPrint && (
+        <PrintComponent
+          text={t('')}
+          onPrintOpen={() => {
+            setOpenPrint(false);
+          }}
+          child={
+            isDraftPrint ? (
+              <CashDraft invoice={printAbleInvoice} printedName={userData?.name || ''} />
+            ) : (
+              <CashPrint invoice={printAbleInvoice} printedName={userData?.name || ''} />
+            )
+          }
+        />
+      )}
       {/* {isApprovePrint && (
         <>
           {openPrint && (

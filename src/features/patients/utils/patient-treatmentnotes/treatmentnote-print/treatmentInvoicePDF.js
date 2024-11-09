@@ -3,7 +3,6 @@ import React from 'react';
 import { Page, Svg, Rect, View, Polygon, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
 import { getDateFormate, getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 import { fNumber } from 'src/utils/formatNumber';
-import { IoIosCheckbox } from 'react-icons/io';
 
 import { extractContent, getAlphaLabel, htmlToPdfComponents } from 'src/utils/formatString';
 
