@@ -445,7 +445,8 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
             <LoadingButton
               loading={soInsLoading}
               type="button"
-              disabled={isSaveDisable || aprGLen > 0}
+              disabled={isSaveDisable}
+              // || aprGLen > 0
               width="9rem"
               variant="contained"
               onClick={() => handleInsSO('Approved')}

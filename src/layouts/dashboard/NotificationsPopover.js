@@ -126,6 +126,7 @@ export default function NotificationsPopover() {
     .then((payload) => {
       if (payload?.notification) {
         audioPlayer.current.play();
+        audioPlayer.current.play();
         dispatch(handleNotifications({ check: 'NOTIFY_COUNT', newObj: payload }));
         if (payload?.data?.type === 'Appointment' && location?.pathname === '/appointment') {
           dispatch(ViewSingleAppt(payload?.data?.main_id))
