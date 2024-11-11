@@ -370,7 +370,7 @@ import ReScheduleAppt from 'src/features/schedules/re-schedule-appt';
 import GeneralSettingsMain from 'src/features/tabebek-settings/gernal-settings';
 import EmailSettingsMain from 'src/features/tabebek-settings/communications/emails';
 import SMSSettingsMain from 'src/features/tabebek-settings/communications/sms';
-// import Meetings from 'src/Meetings';
+import Meetings from 'src/Meetings';
 
 import PatientBalanceRpt from 'src/features/reports/components/patient-reports/patient-balance/PatientBalanceRpt';
 import PatientBalanceTwoRpt from 'src/features/reports/components/patient-reports/patient-balance-2/PatientBalanceTwoRpt';
@@ -460,6 +460,7 @@ const MainRoutes = () => {
           <Route path="forgot-password" element={<ForgotPassword />} />
           <Route path="change-password-with-otp/:id" element={<ChangePasswordWithOtp />} />
           <Route path="reset-password" element={<ResetPassword />} />
+          <Route path="meeting/:id" element={<Meetings />} />
         </Route>
 
         {/* forms route */}
@@ -1113,7 +1114,7 @@ const MainRoutes = () => {
 
         {/* Audio Video Meeting */}
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.appointment} />}>
-          {/* <Route path="meeting" element={<Meetings />} /> */}
+          {/* <Route path="meeting/:id" element={<Meetings />} /> */}
 
           {/* Audio Video Meeting module routes ends over here */}
         </Route>

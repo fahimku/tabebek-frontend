@@ -32,7 +32,6 @@ import ApptLogs from './components/ApptLogs';
 import { t } from 'i18next';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import ApptMyPackages from './appt-my-packages';
-import AudioVideoMeetingModal from './components/AudioVideoMeetingModal';
 import VideocamIcon from '@mui/icons-material/Videocam';
 import MicIcon from '@mui/icons-material/Mic';
 
@@ -482,9 +481,6 @@ const AddUpdateAppt = () => {
     },
   ];
 
-  console.log(singleApptData,"singleApptData");
-  
-
   const apptTitle = viewOnly
     ? `${t('appointment')} - ${singleApptData?.appointment_id ? singleApptData?.appointment_id : ''}`
     : singleApptData?.id
@@ -511,13 +507,17 @@ const AddUpdateAppt = () => {
               animation: isBlinking ? 'blinking-border 1s infinite' : 'none',
               borderWidth : isBlinking ? "2px !important" : "1px"
             }}
-            onClick={()=> setMeetingModal(true)}
+            // onClick={()=> setMeetingModal(true)}
+            onClick={() => {
+              const meetingId = singleApptData?.id;
+              window.open(`/auth/meeting/${meetingId}`, '_blank');
+            }}
           >
           {singleApptData.telehealth_status === "Video" && <><VideocamIcon style={{ fontSize: '17px'}} /> Video Meeting</> }
           {singleApptData.telehealth_status === "Audio" && <><MicIcon style={{ fontSize: '17px' }} /> Audio Meeting</> }
         </Button>
         : null
-      }
+        }
       {/* CSS keyframes for blinking */}
       <style>
       {`
@@ -552,14 +552,6 @@ const AddUpdateAppt = () => {
             </TabPanel>
           ))}
       </MuiSideModal>
-      {meetingModal && (
-        <AudioVideoMeetingModal 
-          setOpen={setMeetingModal} 
-          open={meetingModal} 
-          title={singleApptData?.telehealth_status}
-          duration={singleApptData?.duration}
-        />
-      )}
     </>
   );
 };
