@@ -7,7 +7,7 @@ import MuiAutoComplete from '../../../components/form/MuiAutoComplete';
 import MuiDatePicker from '../../../components/form/MuiDatePicker';
 import MuiSubmitBtn from '../../../components/form/MuiSubmitBtn';
 import MuiTextField from '../../../components/form/MuiTextField';
-import { AddUpdatePatientCredit, GetPatientCreditors } from '../config/PatientApi';
+import { AddUpdatePatientCredit, GetPatientCreditors, PatientCredit } from '../config/PatientApi';
 import { useForm } from 'react-hook-form';
 import ShowInfoIcon from 'src/components/ui/ShowInfoIcon';
 import moment from 'moment';
@@ -43,6 +43,8 @@ const PatientCreditInfo = ({ pId }) => {
       setValue('patient_share', selectedPatientCredit?.patient_share || 0);
       setValue('maximum_payable', selectedPatientCredit?.maximum_payable || 0);
       setValue('expiry_date', selectedPatientCredit?.expiry_limit);
+    } else {
+      dispatch(PatientCredit(pId));
     }
   }, [selectedPatientCredit]);
 

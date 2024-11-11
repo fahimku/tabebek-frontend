@@ -478,7 +478,7 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
   const AprlStatus = ({ row }) => {
     var status = '';
     if (row?.approval_status === 'Completed') {
-      status = `${row?.approval_status || ''} / ${row?.approval_information?.approval_number || ''}`;
+      status = `Approved / ${row?.approval_information?.approval_number || ''}`;
     } else {
       status = `${row?.approval_status || ''}`;
     }

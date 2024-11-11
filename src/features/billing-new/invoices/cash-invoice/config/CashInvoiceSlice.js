@@ -176,6 +176,19 @@ const CashInvoiceSlice = createSlice({
             totalInsuranceReceivable,
             totalInsuranceReceivableVat,
           } = invoiceInsuranceItemsCalc(arr, c_id, coInsPatientShare, coInsMax);
+          // console.log({arr,
+          //   totalGrossAmount,
+          //   totalDiscountAmount,
+          //   totalBeforeVat,
+          //   totalVatAmount,
+          //   totalVatExmpt,
+          //   totalQty,
+
+          //   totalPatientShare,
+          //   totalPatientVat,
+          //   totalInsuranceReceivable,
+          //   totalInsuranceReceivableVat,
+          // });
 
           coInsWithVat = totalPatientShare + totalPatientVat;
           netAmount = coInsWithVat - totalPatientVat;
@@ -270,6 +283,8 @@ const CashInvoiceSlice = createSlice({
     ['cashInvoice/ViewInvoice/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.SOInvData = data?.data;
+        state.selectedInvServices = data?.data?.services;
+        state.allInvServices = data?.data?.services;
       }
     },
     ['cashInvoice/GetCIAdvancePayments/fulfilled']: (state, { payload: { data, status } }) => {
