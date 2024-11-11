@@ -1,4 +1,4 @@
-import { Box, FormControl, FormControlLabel, Grid, Paper, Radio } from '@mui/material';
+import { Box, FormControl, FormControlLabel, Grid, Paper, Radio, Typography } from '@mui/material';
 import React, { useState } from 'react';
 import SignatureCanvas from 'react-signature-canvas';
 import { Controller, useForm } from 'react-hook-form';
@@ -14,6 +14,8 @@ import MuiRadioBtn from 'src/components/form/MuiRadioBtn';
 import { t } from 'i18next';
 import { logoname } from 'src/constants/images';
 import { ConsentHashedInfo, StoreConsentInfo } from 'src/services/shared/SharedApi';
+import AttTemplateHeader from '../attendance-certificate/AttTemplateHeader';
+import DynamicFields from './DynamicFields';
 
 const SuccessBox = ({ isSubmitted }) => {
   return (
@@ -68,7 +70,6 @@ const SuccessBox = ({ isSubmitted }) => {
 const ConsentSignatureForm = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
-  const signatureRef = useRef();
   const { hash } = useLocation();
   const { handleSubmit, control, setValue } = useForm({
     defaultValues: {
@@ -81,6 +82,7 @@ const ConsentSignatureForm = () => {
 
   const [consentData, setConsentData] = useState(null);
   const [isSubmitted, setIsSubmitted] = useState('');
+  const signatureRef = useRef();
 
   const jsonContent = JSON.parse(consentData?.content || null);
   const patientInfo = consentData?.patient_information;
@@ -126,6 +128,7 @@ const ConsentSignatureForm = () => {
       });
   };
 
+  const pName = `${patientInfo?.first_name || ''} ${patientInfo?.middle_name || ''} ${patientInfo?.family_name || ''}`;
   const formatIntoPng = () => {
     if (signatureRef.current) {
       const dataURL = signatureRef.current.toDataURL();
@@ -133,295 +136,125 @@ const ConsentSignatureForm = () => {
     }
   };
 
-  // const saveSignature = () => {
-  //   const signatureDataUrl = signatureRef.current.toDataURL();
-  //   console.log('Signature Data URL:', signatureDataUrl);
-  // };
+  const saveSignature = () => {
+    const signatureDataUrl = signatureRef.current.toDataURL();
+    console.log('Signature Data URL:', signatureDataUrl);
+  };
 
   return (
     <>
       {isSubmitted === 'form' ? (
-        <Box sx={consentSignStyle}>
-          <Grid
-            container
+        <>
+          <Box
             sx={{
-              justifyContent: 'center',
+              backgroundColor: '#fff',
+              padding: 4,
+              borderRadius: 2,
+              maxWidth: '1000px',
+              margin: '5rem auto',
+              boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
             }}
           >
-            <Grid item xs={11.5} lg={6}>
-              <Paper className="A4Size">
-                <Box className="logoHead">
-                  <Box className="buName">
-                    <h4>{consentData?.business_unit_info?.name}</h4>
-                    {/* <h4>فاتورة ضريبية</h4> */}
-                    <p className="buAddress">{consentData?.business_unit_info?.address}</p>
-                  </Box>
-                  <img src={logoname} width="10%" alt="logoname" />
-                </Box>
-                <Box className="title flexBox">
-                  <h3>Surgery Consent Form</h3>
-                  <h3>إقرار بالموافقة على علاج جراحي</h3>
-                </Box>
-                <Grid container spacing={2} marginTop marginBottom={2}>
-                  <Grid item xs={12} md={6} className="leftContent">
-                    <ul className="engContent">
-                      <li>Please complete all blanks either in English or Arabic.</li>
-                      <li>
-                        The validity of this consent form is for dental surgery clinics at My Clinic and all dentists
-                        taking part in this treatment plan
-                      </li>
-                    </ul>
-                  </Grid>
-                  <Grid item xs={12} md={6} className="rightContent">
-                    <ul className="arabicContent">
-                      <li> الرجاء إكمال جميع الفراغات باللغة العربية او الإنجليزية</li>
-                      <li>
-                        صلاحية هذه الموافقة سارية على عيادات الجراحة في مجمع عيادتي وجميع الأطباء المشتركين في خطة
-                        المعالجة
-                      </li>
-                    </ul>
-                  </Grid>
-                </Grid>
-                <Box className="patientInfo">
-                  <Box className="pTitle flexBox">
-                    <h5>Patient Information</h5>
-                    <h5>معلومات المريض</h5>
-                  </Box>
-                  <Box className="pData flexBox">
-                    <p className="startText">Patient’s Full Name:</p>
-                    <p className="centerText">{`${patientInfo?.first_name || ''} ${patientInfo?.middle_name || ''} ${
-                      patientInfo?.family_name || ''
-                    }`}</p>
-                    <p className="endText"> اسم المريض الرباعي :</p>
-                  </Box>
-                  <Box className="pData flexBox">
-                    <p className="startText">MRN:</p>
-                    <p className="centerText">{patientInfo?.patient_mrn}</p>
-                    <p className="endText"> رقم الملف :</p>
-                  </Box>
-                  <Box className="pData flexBox">
-                    <p className="startText">Phone Number:</p>
-                    <p className="centerText">{patientInfo?.phone}</p>
-                    <p className="endText"> رقم الجوال :</p>
-                  </Box>
-                </Box>
+            <AttTemplateHeader
+              title={consentData?.template_information?.name || ''}
+              buImg={consentData?.business_unit_information?.image || ''}
+            />
+            <Box
+              sx={{
+                marginTop: '1rem',
+                backgroundColor: '#f3f3f3',
+                '.pTitle': {
+                  padding: '5px 10px',
+                  backgroundColor: '#dcdcdc',
+                  fontSize: '13px',
+                },
+                '.pData': {
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '5px 10px',
+                  fontSize: '13px',
+                  '.leftText': {
+                    width: { xs: '25%', md: '20%' },
+                    textAlign: 'left',
+                  },
+                  '.centerText': {
+                    width: { xs: '50%', md: '40%' },
+                    textAlign: 'center',
+                  },
+                  '.rightText': {
+                    width: { xs: '25%', md: '20%' },
+                    textAlign: 'right',
+                    direction: 'rtl', // Ensures Arabic text flows correctly
+                  },
+                },
+              }}
+            >
+              <Box className="pTitle">
+                <Typography variant="h6" fontWeight="bold">
+                  Patient Information
+                </Typography>
+              </Box>
+              <Box className="pData">
+                <Typography className="leftText" component="p">
+                  Patient’s Full Name:
+                </Typography>
+                <Typography className="centerText" component="p">
+                  {pName}
+                </Typography>
+                <Typography className="rightText" component="p">
+                  اسم المريض الكامل
+                </Typography>
+              </Box>
+              <Box className="pData">
+                <Typography className="leftText" component="p">
+                  MRN:
+                </Typography>
+                <Typography className="centerText" component="p">
+                  {patientInfo?.patient_mrn || ''}
+                </Typography>
+                <Typography className="rightText" component="p">
+                  رقم السجل الطبي
+                </Typography>
+              </Box>
+              <Box className="pData">
+                <Typography className="leftText" component="p">
+                  ID Number:
+                </Typography>
+                <Typography className="centerText" component="p">
+                  {patientInfo?.iqama_id_no || ''}
+                </Typography>
+                <Typography className="rightText" component="p">
+                  رقم الهوية
+                </Typography>
+              </Box>
+              <Box className="pData">
+                <Typography className="leftText" component="p">
+                  Nationality:
+                </Typography>
+                <Typography className="centerText" component="p">
+                  {patientInfo?.country_information?.name || ''}
+                </Typography>
+                <Typography className="rightText" component="p">
+                  الجنسية
+                </Typography>
+              </Box>
+            </Box>
 
-                <Grid container spacing={2} marginTop marginBottom={2}>
-                  <Grid item xs={12} md={6} className="leftContent">
-                    <ReactQuill
-                      readOnly
-                      modules={{
-                        toolbar: null,
-                      }}
-                      value={jsonContent?.english_content}
-                    />
-                  </Grid>
-                  <Grid item xs={12} md={6} className="rightContent">
-                    <ReactQuill
-                      readOnly
-                      modules={{
-                        toolbar: null,
-                      }}
-                      value={jsonContent?.arabic_content}
-                    />
-                  </Grid>
-                </Grid>
-
-                <Box className="patientInfo" component="form" noValidate onSubmit={handleSubmit(handleSignSubmit)}>
-                  <Box className="pTitle flexBox">
-                    <h5>Treatment Agreement</h5>
-                    <h5>الموافقة على العلاج</h5>
-                  </Box>
-
-                  <Grid container spacing={2} paddingTop paddingBottom>
-                    <Grid item xs={12} md={6} className="leftContent">
-                      <p className="engContent">
-                        A copy of this Consent shall be considered as effective and valid as an original. I have read,
-                        understand and agree to the terms set forth in this Consent as indicated by my signature below:
-                      </p>
-                    </Grid>
-                    <Grid item xs={12} md={6} className="rightContent">
-                      <p className="arabicContent">
-                        تعتبر نسخة ھذه الموافقة نسخة أصلیة ساریة وصحیحة. لقد قرأت وفھمت وأوافق على الشروط المنصوص علیھا
-                        في ھذه الموافقة كما ھو المبین بتوقیعي أدناه:
-                      </p>
-                    </Grid>
-                  </Grid>
-                  <Grid container spacing={2} paddingTop paddingBottom>
-                    <Grid item xs={12} md={6} className="leftContent">
-                      <Box
-                        sx={{
-                          '.MuiFormControlLabel-root': {
-                            marginRight: '0 !important',
-                            marginLeft: '0 !important',
-                            '.MuiTypography-root': {
-                              fontSize: '14px',
-                            },
-                          },
-                        }}
-                      >
-                        <MuiRadioBtn
-                          name="sign_relation"
-                          defaultSelected="Patient"
-                          radioDir="row"
-                          // option={setCompanyOption}
-                          control={control}
-                          rules={{
-                            required: true,
-                          }}
-                        >
-                          <FormControlLabel value="Patient" control={<Radio size="sm" />} label={t('Patient ?')} />
-                          <FormControlLabel value="TPA" control={<Radio size="sm" />} label={t('Legal Guardian ?')} />
-                          <FormControlLabel value="Creditor" control={<Radio size="sm" />} label={t('Relative ?')} />
-                        </MuiRadioBtn>
-                      </Box>
-                    </Grid>
-                    <Grid item xs={12} md={6} className="rightContent">
-                      <Box
-                        sx={{
-                          textAlign: 'right !important',
-                          fontSize: '14px',
-                          '.MuiFormControlLabel-root': {
-                            marginRight: '0 !important',
-                            marginLeft: '0 !important',
-                            '.MuiTypography-root': {
-                              fontSize: '14px',
-                            },
-                          },
-                        }}
-                      >
-                        <MuiRadioBtn
-                          name="sign_relation"
-                          defaultSelected="Patient"
-                          radioDir="row"
-                          // option={setCompanyOption}
-                          control={control}
-                          rules={{
-                            required: true,
-                          }}
-                        >
-                          <FormControlLabel value="Patient" control={<Radio size="sm" />} label="المريض ؟" />
-                          <FormControlLabel value="TPA" control={<Radio size="sm" />} label="ولي الامر القانوني ؟" />
-                          <FormControlLabel value="Creditor" control={<Radio size="sm" />} label="القريب ؟" />
-                        </MuiRadioBtn>
-                      </Box>
-                    </Grid>
-
-                    <Grid item xs={12}>
-                      <Box className="pData flexBox">
-                        <p className="startText">Full Name:</p>
-                        <Box className="inputStyle">
-                          <MuiTextField
-                            name="sign_name"
-                            label=""
-                            required={false}
-                            control={control}
-                            rules={{
-                              required: true,
-                            }}
-                          />
-                        </Box>
-                        <p className="endText"> الاسم بالكامل :</p>
-                      </Box>
-                    </Grid>
-                    <Grid item xs={12}>
-                      <Box className="pData flexBox">
-                        <p className="startText">ID No.:</p>
-                        <Box className="inputStyle">
-                          <MuiTextField
-                            name="sign_mrn"
-                            label=""
-                            type="number"
-                            required={false}
-                            control={control}
-                            rules={{
-                              required: false,
-                            }}
-                          />
-                        </Box>
-                        <p className="endText"> رقم البطاقة :</p>
-                      </Box>
-                    </Grid>
-
-                    <Grid item xs={12} md={6} className="leftContent">
-                      <h5 className="engContent">Signature of Consenting Person</h5>
-                    </Grid>
-                    <Grid item xs={12} md={6} className="rightContent">
-                      <h5 className="arabicContent"> توقيع صاحب الموافقة :</h5>
-                    </Grid>
-
-                    <Grid item xs={12} display="flex" justifyContent="center" flexWrap="wrap">
-                      <Paper>
-                        <Controller
-                          name="consentSign"
-                          control={control}
-                          rules={{
-                            required: true,
-                          }}
-                          required={true}
-                          render={({ field, fieldState }) => {
-                            return (
-                              <FormControl
-                                sx={{
-                                  width: '100%',
-                                  borderRadius: '5px',
-                                  border: fieldState?.error ? '1px solid red' : '',
-                                }}
-                              >
-                                <SignatureCanvas
-                                  canvasProps={{
-                                    width: 600,
-                                    height: 200,
-                                    className: 'signature-canvas',
-                                  }}
-                                  ref={signatureRef}
-                                  onEnd={() => field.onChange(formatIntoPng())}
-                                />
-                              </FormControl>
-                            );
-                          }}
-                          defaultValue=""
-                        />
-                      </Paper>
-                      <MuiSubmitBtn
-                        variant="contained"
-                        type="button"
-                        width="5rem"
-                        height="2rem"
-                        text="clear"
-                        startIcon={<ClearAllIcon />}
-                        onClick={() => clearSignature()}
-                      />
-                    </Grid>
-                    {/* <Grid item xs={2}>
-                </Grid> */}
-                    <Grid
-                      item
-                      xs={12}
-                      display="flex"
-                      justifyContent="flex-end"
-                      sx={{
-                        marginRight: '10px',
-                        marginBottom: '1rem',
-                      }}
-                    >
-                      <MuiSubmitBtn
-                        variant="contained"
-                        width="5.5rem"
-                        height="2.2rem"
-                        text="Submit"
-                        // onClick={() => handleSignSubmit()}
-                      />
-                    </Grid>
-                  </Grid>
-                </Box>
-              </Paper>
-            </Grid>
-          </Grid>
-        </Box>
+            {/* <DynamicForm attID={consentData?.id} content={consentData?.template_information?.content || []} /> */}
+            {/* <Typography variant="h6" fontWeight="bold" mt={2}>
+              Note:
+              <Typography variant="span" fontWeight="normal" fontSize={14} color="red">
+                {` This notice is proof of a visit to the center only and is not considered a sick leave report`}
+              </Typography>
+            </Typography> */}
+            <DynamicFields attID={consentData?.id} content={consentData?.template_information?.content || []} />
+          </Box>
+        </>
       ) : isSubmitted === 'submited' || isSubmitted === 'submit' ? (
-        <SuccessBox isSubmitted={isSubmitted} />
+        <></>
       ) : (
+        // <SuccessBox isSubmitted={isSubmitted} />
         ''
       )}
     </>
