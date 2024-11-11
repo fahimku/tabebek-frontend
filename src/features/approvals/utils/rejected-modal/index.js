@@ -12,6 +12,7 @@ import NoData from 'src/components/ui/NoData';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { CollapseStyle, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { CompletedModalTable } from '../completed-modal/CompletedModalTable';
+import ApprovalRemarks from '../../components/ApprovalRemarks';
 
 const RejectedModal = ({ open, close, singleCompletedId }) => {
   const dispatch = useDispatch();
@@ -204,13 +205,7 @@ const RejectedModal = ({ open, close, singleCompletedId }) => {
               </IconButton>
             </Grid>
           )}
-          <Grid item xs={12} md={9}>
-            <MuiTextField
-              label={t('Remarks')}
-              disabled={true}
-              inputValue={singleRejectedApr?.remarks?.map((i) => i?.remarks)?.toString() || ''}
-            />
-          </Grid>
+          <ApprovalRemarks remarks={singleRejectedApr?.remarks} />
 
           <Grid item xs={12}>
             <MuiTextField

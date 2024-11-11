@@ -24,13 +24,22 @@ const CompletedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCh
     return pName;
   };
   const handleSOEdit = (row) => {
-    navigate(`/billing/update-service-order/${row?.service_order_id}`, {
-      state: {
-        isView: false,
-        status: 'Draft',
-        billType: 'Insurance',
-      },
-    });
+    if (row?.order_number) {
+      navigate(`/billing/view-service-order/${row?.service_order_id}`, {
+        state: {
+          isView: true,
+          status: 'Approved',
+        },
+      });
+    } else {
+      navigate(`/billing/update-service-order/${row?.service_order_id}`, {
+        state: {
+          isView: false,
+          status: 'Draft',
+          billType: 'Insurance',
+        },
+      });
+    }
   };
 
   const handlePEdit = (row) => {

@@ -1,4 +1,4 @@
-import { Box, Card, Grid, IconButton, MenuItem, TextField, Tooltip, Typography } from '@mui/material';
+import { Box, Card, Grid, IconButton, MenuItem, Stack, TextField, Tooltip, Typography } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -11,7 +11,7 @@ import { handleApprovalList, handleEmptyData } from '../../config/ApprovalSlice'
 import { toast } from 'react-toastify';
 import moment from 'moment';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
-import { CollapseStyle, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
+import { CollapseStyle, HeadTitle, StyledTimeLine, TitleWrapper } from 'src/services/shared/sharedStyle';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
@@ -19,6 +19,7 @@ import { handleReviewedApprovals } from '../../config/ApprovalSlice';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import ApprovalPkgServices from '../ApprovalPkgServices';
 import { useNavigate } from 'react-router-dom';
+import ApprovalRemarks from '../../components/ApprovalRemarks';
 
 const ReviewedModal = ({ open, close, selectedId }) => {
   const dispatch = useDispatch();
@@ -61,9 +62,9 @@ const ReviewedModal = ({ open, close, selectedId }) => {
       setApproval_no(singleReviewApr?.approval_number || '');
       setApproval_date(singleReviewApr?.approval_date || '');
       setApproval_expiry_date(singleReviewApr?.approval_expiry_date || '');
-      setRemarks(
-        singleReviewApr?.remarks?.length > 0 ? singleReviewApr?.remarks?.map((i) => i?.remarks)?.toString() : ''
-      );
+      // setRemarks(
+      //   singleReviewApr?.remarks?.length > 0 ? singleReviewApr?.remarks?.map((i) => i?.remarks)?.toString() : ''
+      // );
     }
   }, [singleReviewApr]);
 
@@ -122,7 +123,7 @@ const ReviewedModal = ({ open, close, selectedId }) => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            if (serviceList?.length === arr1?.length) {
+            if (serviceList?.length === arr1?.length && status !== 'Reviewed') {
               dispatch(
                 handleApprovalList({
                   check: 'reviewed',
@@ -480,6 +481,7 @@ const ReviewedModal = ({ open, close, selectedId }) => {
           <Grid item xs={12} align="right">
             <MuiSubmitBtn type="button" text="save" onClick={() => handleSubmitPending()} />
           </Grid>
+          <ApprovalRemarks remarks={singleReviewApr?.remarks} />
         </Grid>
       </MuiSideModal>
     </>

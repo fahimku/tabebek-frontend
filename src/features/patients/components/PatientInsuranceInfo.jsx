@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import MuiAutoComplete from '../../../components/form/MuiAutoComplete';
 import MuiSubmitBtn from '../../../components/form/MuiSubmitBtn';
 import MuiTextField from '../../../components/form/MuiTextField';
-import { AddUpdatePatientInsurance, GetPatientInsurances, PolicyWithInsuranceId } from '../config/PatientApi';
+import { AddUpdatePatientInsurance, GetPatientInsurances, PolicyWithInsuranceId, SinglePatientInsurance } from '../config/PatientApi';
 import { handleSelectedClass } from '../config/PatientSlice';
 import match from 'autosuggest-highlight/match';
 import parse from 'autosuggest-highlight/parse';
@@ -77,6 +77,8 @@ const PatientInsuranceInfo = ({ pId }) => {
             dispatch(handleSelectedClass(findPolicy?.class_list));
           }
         });
+    } else {
+      dispatch(SinglePatientInsurance(pId));
     }
   }, [selectedPatientInsurance]);
 
