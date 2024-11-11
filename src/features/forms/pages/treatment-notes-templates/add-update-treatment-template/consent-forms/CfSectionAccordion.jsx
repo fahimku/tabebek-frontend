@@ -8,97 +8,20 @@ import { useRef } from 'react';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import { useState } from 'react';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import { Box, IconButton, Typography } from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Delete';
 import update from 'immutability-helper';
 import { useEffect } from 'react';
-import { newTempObj, newTempQstObj } from '../AddUpdateTreatmentForm';
-import MuiTextField from 'src/components/form/MuiTextField';
+import { newTempQstObj } from '../AddUpdateTreatmentForm';
 import { t } from 'i18next';
 import AddCfQuestion from './components/cf-question-part/AddCfQuestion';
 
 export default function CfSectionAccordion({ sectionContent, setSectionContent, moveCard }) {
   const ref = useRef(null);
 
-  const [expand, setExpand] = useState(true);
   const [questionCards, setQuestionCards] = useState(sectionContent);
 
   useEffect(() => {
-    // var newArr = sectionContent?.map((item, secIndex) =>
-    //   secIndex === index ? { ...item, questionsContent: questionCards } : item
-    // );
     setSectionContent(questionCards);
   }, [questionCards]);
-
-  const [{ handlerId }, drop] = useDrop({
-    accept: 'section',
-    collect(monitor) {
-      return {
-        handlerId: monitor.getHandlerId(),
-      };
-    },
-    hover(item, monitor) {
-      if (!ref.current) {
-        return;
-      }
-      const dragIndex = item.index;
-      const hoverIndex = index;
-      // Don't replace items with themselves
-      if (dragIndex === hoverIndex) {
-        return;
-      }
-      // Determine rectangle on screen
-      const hoverBoundingRect = ref.current?.getBoundingClientRect();
-      // Get vertical middle
-      const hoverMiddleY = (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2;
-      // Determine mouse position
-      const clientOffset = monitor.getClientOffset();
-      // Get pixels to the top
-      const hoverClientY = clientOffset.y - hoverBoundingRect.top;
-      // Only perform the move when the mouse has crossed half of the items height
-      // When dragging downwards, only move when the cursor is below 50%
-      // When dragging upwards, only move when the cursor is above 50%
-      // Dragging downwards
-      if (dragIndex < hoverIndex && hoverClientY < hoverMiddleY) {
-        return;
-      }
-      // Dragging upwards
-      if (dragIndex > hoverIndex && hoverClientY > hoverMiddleY) {
-        return;
-      }
-
-      moveCard(dragIndex, hoverIndex);
-
-      item.index = hoverIndex;
-    },
-  });
-
-  const [{ isDragging }, drag, preview] = useDrag({
-    type: 'section',
-    item: () => {
-      return { id: sectionContent?.id, index };
-    },
-    collect: (monitor) => ({
-      isDragging: monitor.isDragging(),
-    }),
-  });
-
-  const opacity = isDragging ? 0 : 1;
-  drag(drop(ref));
-
-  const toggleIcon = (
-    <IconButton onClick={() => setExpand((prev) => !prev)} className="toggleStyle">
-      <ExpandMoreIcon />
-    </IconButton>
-  );
-
-  const handleRemoveTemp = () => {
-    setSectionContent((prevCards) => {
-      return update(prevCards, {
-        $splice: [[index, 1]],
-      });
-    });
-  };
 
   const handleAddQuestion = () => {
     setQuestionCards((prevCards) => {
@@ -108,96 +31,16 @@ export default function CfSectionAccordion({ sectionContent, setSectionContent, 
     });
   };
 
-  const handleSecTitle = (e) => {
-    const { value } = e.target;
-    setSectionContent((prevCards) => {
-      return update(prevCards, { [index]: { $merge: { sectionTitle: value } } });
-    });
-  };
-
-  const handleSecDesc = (value) => {
-    setSectionContent((prevCards) => {
-      return update(prevCards, { [index]: { $merge: { sectionDescription: value } } });
-    });
-  };
-
-  const toggleSectionDescription = (value) => {
-    setSectionContent((prevCards) => {
-      return update(prevCards, { [index]: { $merge: { isShowSectionDesc: value } } });
-    });
-  };
-  // console.log('sectionContent::::', sectionContent)
   return (
     <>
       <AddCfQuestion questionCards={questionCards} setQuestionCards={setQuestionCards} />
       <MuiSubmitBtn
         type="button"
         text={t('add_question')}
-        width="15rem"
+        // width="15rem"
         variant="contained"
         onClick={() => handleAddQuestion()}
       />
     </>
   );
 }
-
-const style = {
-  marginBottom: '.5rem',
-  backgroundColor: 'white',
-  borderRadius: '5px',
-};
-
-const sectionFooter = {
-  display: 'flex',
-  justifyContent: 'center',
-  alignItems: 'center',
-  height: '5rem',
-  backgroundColor: (t) => t.palette.grey[300],
-  borderRadius: '0 0 5px 5px',
-};
-
-const summaryStyle = {
-  display: 'flex',
-  justifyContent: 'flex-start',
-  alignItems: 'center',
-  fontSize: { xs: '12px', lg: '16px' },
-  fontWeight: '600',
-  textTransform: 'capitalize',
-  width: '100%',
-  backgroundColor: (t) => t.palette.grey[300],
-  color: (t) => t.palette.grey[300],
-  borderRadius: '5px 5px 0 0',
-  '.secTitleStyle': {
-    height: '2.2rem',
-    background: 'transparent',
-    border: 'none',
-    padding: '5px',
-    width: '80%',
-    ':hover': {
-      border: (t) => `2px solid ${t.palette.primary.main}`,
-      borderRadius: '5px',
-    },
-    ':focus': {
-      outlineColor: (t) => t.palette.primary.main,
-    },
-  },
-  '.toggleStyle': {
-    borderRadius: '50%',
-    width: '3rem',
-    height: '3rem',
-  },
-  '.summaryBox': {
-    display: 'flex',
-    alignItems: 'center',
-    width: '95%',
-  },
-  '.dragIcon': {
-    marginRight: '5px',
-    cursor: 'move',
-    borderRadius: '50%',
-    '.MuiSvgIcon-root': {
-      cursor: 'move',
-      fontSize: '1.6rem',
-    },
-  },
-};
