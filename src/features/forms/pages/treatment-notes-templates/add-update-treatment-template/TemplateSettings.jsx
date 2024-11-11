@@ -29,16 +29,7 @@ const TemplateSettings = () => {
       <Grid item xs={12}>
         <HeadTitle>{t('Printing settings')}</HeadTitle>
       </Grid>
-      <Grid item xs={12}>
-        <MuiCheckBox
-          name="include_patient_address"
-          label="show the patient's address"
-          control={control}
-          rules={{
-            required: false,
-          }}
-        />
-      </Grid>
+
       <Grid item xs={12}>
         <MuiCheckBox
           name="include_patient_dob"
@@ -59,26 +50,7 @@ const TemplateSettings = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12}>
-        <MuiCheckBox
-          name="include_patient_reference_number"
-          label="show the patient's reference number"
-          control={control}
-          rules={{
-            required: false,
-          }}
-        />
-      </Grid>
-      <Grid item xs={12}>
-        <MuiCheckBox
-          name="include_patient_occupation"
-          label="show the patient's occupation"
-          control={control}
-          rules={{
-            required: false,
-          }}
-        />
-      </Grid>
+
       <Grid item xs={12}>
         <MuiCheckBox
           name="show_specialist_profession"
