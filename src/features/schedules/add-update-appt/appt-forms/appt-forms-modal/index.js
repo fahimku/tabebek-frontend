@@ -7,7 +7,7 @@ const ApptFormsModal = ({ open, close, tempType }) => {
   return (
     <>
       <MuiSideModal open={open} close={close} title={t('Forms')} width={40}>
-        <ApptFormsModalTable tempType={tempType} />
+        <ApptFormsModalTable tempType={tempType} close={close} />
       </MuiSideModal>
     </>
   );

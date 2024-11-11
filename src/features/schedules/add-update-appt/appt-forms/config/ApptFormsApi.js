@@ -15,7 +15,8 @@ export const ApptFormsSearch = createAsyncThunk('apptforms/ApptFormsSearch', asy
 });
 
 export const AssignAttendanceToAppt = createAsyncThunk('apptforms/AssignAttendanceToAppt', async (body) => {
-  let result = await apiInstance.post(`assign-patient-attendance`, body)
+  let result = await apiInstance
+    .post(`assign-patient-attendance`, body)
     .then(function (response) {
       return response;
     })
@@ -42,6 +43,47 @@ export const ViewAssignedAtts = createAsyncThunk('apptforms/ViewAssignedAtts', a
 export const DeleteAttForm = createAsyncThunk('apptforms/DeleteAttForm', async (id) => {
   let result = await apiInstance
     .get(`delete-patient-attendance/${id}`)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+// consent forms ....
+
+export const AssignConsentToAppt = createAsyncThunk('apptforms/AssignConsentToAppt', async (body) => {
+  let result = await apiInstance
+    .post(`assign-patient-consent-form`, body)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ViewAssignedConsents = createAsyncThunk('apptforms/ViewAssignedConsents', async (body) => {
+  let result = await apiInstance
+    .post(`patient-consent-forms`, body)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const DeleteConsentsForm = createAsyncThunk('apptforms/DeleteConsentsForm', async (id) => {
+  let result = await apiInstance
+    .get(`delete-patient-consent-form/${id}`)
     .then(function (response) {
       return response;
     })

@@ -6,6 +6,7 @@ const ApptFormsSlice = createSlice({
   initialState: {
     attendanceFormsList: [],
     selectedAttendanceForm: [],
+    selectedConsentForm: [],
   },
   reducers: {
     handleApptAttendanceForm: (state, { payload }) => {
@@ -13,6 +14,13 @@ const ApptFormsSlice = createSlice({
         state.selectedAttendanceForm = [...state.selectedAttendanceForm, payload?.newValue];
       } else if (payload?.check === 'DELETE') {
         state.selectedAttendanceForm = [];
+      }
+    },
+    handleApptConsentForm: (state, { payload }) => {
+      if (payload?.check === 'ADD') {
+        state.selectedConsentForm = [...state.selectedConsentForm, payload?.newValue];
+      } else if (payload?.check === 'DELETE') {
+        state.selectedConsentForm = [];
       }
     },
   },
@@ -37,9 +45,25 @@ const ApptFormsSlice = createSlice({
         toast.success(data?.message);
       }
     },
+    // consents
+    ['apptforms/AssignConsentToAppt/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['apptforms/ViewAssignedConsents/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.selectedConsentForm = data?.data;
+      }
+    },
+    ['apptforms/DeleteConsentsForm/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
   },
 });
 
-export const { handleApptAttendanceForm } = ApptFormsSlice.actions;
+export const { handleApptAttendanceForm, handleApptConsentForm } = ApptFormsSlice.actions;
 
 export default ApptFormsSlice.reducer;

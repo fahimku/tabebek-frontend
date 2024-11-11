@@ -10,6 +10,10 @@ import QRCode from 'react-qr-code';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import LinkIcon from '@mui/icons-material/Link';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import DoneIcon from '@mui/icons-material/Done';
 
 const SendToPApptAttendanceForm = ({ open, close, row }) => {
   const [qrString, setQrString] = useState();
@@ -70,13 +74,25 @@ const SendToPApptAttendanceForm = ({ open, close, row }) => {
                 overflow: 'scroll',
               }}
             />
-            <MuiSubmitBtn
-              variant="text"
-              width="9rem"
-              height="2rem"
-              text={isCopy ? 'Copied' : 'copy'}
-              onClick={() => handleCopyLink()}
-            />
+
+            <IconButton onClick={() => handleCopyLink()}>{isCopy ? <DoneIcon /> : <ContentCopyIcon />}</IconButton>
+            <IconButton
+              onClick={() => {
+                window.open(`/attendance-certificate#${row?.hash_id}`);
+              }}
+            >
+              <OpenInNewIcon />
+            </IconButton>
+            <IconButton
+              onClick={() => {
+                console.log(row?.patient_information?.phone);
+                window.open(
+                  `https://api.whatsapp.com/send?phone=${row?.patient_information?.phone}&text=${encodeURIComponent(send_link)}`
+                );
+              }}
+            >
+              <WhatsAppIcon />
+            </IconButton>
           </ListItem>
         </List>
       </MuiSideModal>

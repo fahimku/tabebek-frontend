@@ -11,7 +11,7 @@ import { TabPanel } from 'src/components/ui/TabPanel';
 import { useSelector } from 'react-redux';
 
 const ApptForms = () => {
-  const { selectedAttendanceForm, singleApptData } = useSelector((state) => state.ApptFormsSlice);
+  const { selectedAttendanceForm, selectedConsentForm } = useSelector((state) => state.ApptFormsSlice);
   const [isShow, setShow] = useState(false);
   const [value, setValue] = useState(0);
   const [tempType, setTempType] = useState('');
@@ -31,12 +31,12 @@ const ApptForms = () => {
   };
 
   const handleConsentForm = () => {
-    setTempType('For Attendance');
+    setTempType('For Consent');
     setShow(true);
   };
 
   var isAtt = value === 0 && selectedAttendanceForm?.length > 0;
-  // var isConsent = value === 0 && selectedAttendanceForm?.length > 0;
+  var isConsent = value === 1 && selectedConsentForm?.length > 0;
 
   return (
     <>
@@ -53,7 +53,7 @@ const ApptForms = () => {
           <MuiSubmitBtn
             text={t('add_item')}
             variant="contained"
-            disabled={isAtt}
+            disabled={isAtt || isConsent}
             type="button"
             height="2.3rem"
             startIcon={<AddIcon />}
