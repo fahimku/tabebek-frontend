@@ -9,14 +9,11 @@ import { useRef } from 'react';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
-import {
-  SaveSignatureConsent,
-  SingleAptConsentForms,
-} from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import { useLocation } from 'react-router-dom';
 import MuiRadioBtn from 'src/components/form/MuiRadioBtn';
 import { t } from 'i18next';
 import { logoname } from 'src/constants/images';
+import { ConsentHashedInfo, StoreConsentInfo } from 'src/services/shared/SharedApi';
 
 const SuccessBox = ({ isSubmitted }) => {
   return (
@@ -92,7 +89,7 @@ const ConsentSignatureForm = () => {
     if (fetchRef.current) return;
     fetchRef.current = true;
     if (hash) {
-      dispatch(SingleAptConsentForms(hash?.slice(1)))
+      dispatch(ConsentHashedInfo(hash))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
@@ -119,7 +116,7 @@ const ConsentSignatureForm = () => {
       signature: data?.consentSign,
       key: hash?.slice(1),
     };
-    dispatch(SaveSignatureConsent(body))
+    dispatch(StoreConsentInfo(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {

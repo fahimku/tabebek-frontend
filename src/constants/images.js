@@ -17,3 +17,4 @@ export const selectPlan = require('../assets/images/selectplan.png');
 export const needHelp = require('../assets/images/needhelp.png');
 export const waseelImage = require('../assets/images/waseel-logo.svg');
 export const stathoscop = require('../assets/images/sampleimg.png');
+export const thankYouImage = require('../assets/images/Thankyou.png');

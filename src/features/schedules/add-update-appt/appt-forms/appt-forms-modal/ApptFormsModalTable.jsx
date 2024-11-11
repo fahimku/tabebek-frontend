@@ -8,9 +8,9 @@ import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { handleBillPackageService } from '../../config/AddUpdateApptSlice';
 import { ApptFormsSearch } from '../config/ApptFormsApi';
-import { handleApptAttendanceForm } from '../config/ApptFormsSlice';
+import { handleApptAttendanceForm, handleApptConsentForm } from '../config/ApptFormsSlice';
 
-const ApptFormsModalTable = ({ tempType }) => {
+const ApptFormsModalTable = ({ tempType, close }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
@@ -40,12 +40,23 @@ const ApptFormsModalTable = ({ tempType }) => {
   }, []);
 
   const handleAdd = (item) => {
-    dispatch(
-      handleApptAttendanceForm({
-        check: 'ADD',
-        newValue: { ...item, status: 'Pending' },
-      })
-    );
+    if (tempType === 'For Attendance') {
+      dispatch(
+        handleApptAttendanceForm({
+          check: 'ADD',
+          newValue: { ...item, status: 'Pending' },
+        })
+      );
+    }
+    if (tempType === 'For Consent') {
+      dispatch(
+        handleApptConsentForm({
+          check: 'ADD',
+          newValue: { ...item, status: 'Pending' },
+        })
+      );
+    }
+    close();
   };
 
   const tableColums = [

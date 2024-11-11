@@ -163,7 +163,6 @@ import DimentionsIndex from 'src/features/accounts/pages/dimentions';
 import AddConsentMain from 'src/features/forms/pages/consent-forms-templates/components/add-update-consent-forms';
 import JournalEntryMain from 'src/features/accounts/pages/journal-entry/';
 import AddEditJournal from 'src/features/accounts/pages/journal-entry/AddEditJournal';
-import { ConsentSignatureForm } from 'src/components/_external-pages/consent-form';
 import AccountDashboard from 'src/features/accounts/pages/AccountDashboard';
 import AlrajhiReport from 'src/features/reports/components/insuranceCompanyReports/alrajhi-report/AlrajhiReport';
 import AppointmentClassesOutlet from 'src/outlet/AppointmentClassesOutlet';
@@ -378,6 +377,8 @@ import PatientBalanceTwoRpt from 'src/features/reports/components/patient-report
 import CompanyProfileMain from 'src/features/comapny-profile/components';
 import PortalNotificationSettings from 'src/features/tabebek-settings/notification-settings';
 import LandingPage from 'src/pages/LandingPage';
+import { AttendanceCertificateForm, ConsentSignatureForm } from 'src/components/_external-pages';
+import ThankYouPage from 'src/components/_external-pages/ThankYouPage';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -444,6 +445,8 @@ const MainRoutes = () => {
         <Route path="view-ucaf/:id" element={<CompletedUcaf />} />
         <Route path="eligilibility-view/:id" element={<EligilibilityPrint />} />
         <Route path="cf" element={<ConsentSignatureForm />} />
+        <Route path="attendance-certificate" element={<AttendanceCertificateForm />} />
+        <Route path="thank-you" element={<ThankYouPage />} />
         <Route path="test" element={<TestingPdf />} />
 
         {/* whats app routes are starting over here */}

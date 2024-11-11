@@ -62,7 +62,7 @@ const ApptFormAction = ({ row }) => {
       </IconButton>
       {menu && (
         <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-          {row?.status === 'Pending' && (
+          {row?.hash_id && (
             <MenuItem onClick={() => handleShareWithPatient()}>
               <ListItemIcon>
                 <ShareIcon />

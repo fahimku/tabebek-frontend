@@ -42,7 +42,7 @@ const MuiDatePicker = ({
                 readOnly={readOnly}
                 maxDate={maxDate || ''}
                 minDate={minDate || ''}
-                value={field?.value}
+                value={field?.value || null}
                 onChange={(newValue) => {
                   // field.onChange(format(newValue, 'dd-MM-yyyy'));
                   // console.log(format(newValue, 'dd-MM-yyyy'))

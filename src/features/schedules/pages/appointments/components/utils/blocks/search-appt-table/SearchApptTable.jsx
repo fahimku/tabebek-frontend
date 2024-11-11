@@ -622,7 +622,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
         return toast.warn('Please select one patient at a time.');
       } else {
         window.open(
-          `https://api.whatsapp.com/send?phone=${firstItem.patient_information.phone}&text=${encodeURIComponent(totalStr)}`
+          `https://api.whatsapp.com/send?phone=${firstItem?.patient_information?.phone}&text=${encodeURIComponent(totalStr)}`
         );
         handleClearRows();
       }

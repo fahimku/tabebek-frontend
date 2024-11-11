@@ -1,9 +1,75 @@
-import React from 'react'
+import React, { useEffect, useRef } from 'react';
+import ApptConsentFormsTable from './ApptConsentFormsTable';
+import { Button, Grid } from '@mui/material';
+import { t } from 'i18next';
+import { useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
+import { AssignConsentToAppt, ViewAssignedConsents } from '../config/ApptFormsApi';
 
 const ApptConsentForms = () => {
-  return (
-    <div>Coming soon...</div>
-  )
-}
+  const dispatch = useDispatch();
+  const fetchRef = useRef(false);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const { singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
+  const { selectedConsentForm } = useSelector((state) => state.ApptFormsSlice);
+  const buID = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0]?.id : '';
+  const body = {
+    business_unit_id: buID,
+    speciality_id: '',
+    staff_id: singleApptData?.staff_id?.id || '',
+    search: '',
+    appointment_id: singleApptData?.id || '',
+    patient_id: singleApptData?.patient_id || '',
+    status: '',
+    start_date: '',
+    end_date: '',
+    start_point: 0,
+    limit: 100000,
+  };
 
-export default ApptConsentForms
+  useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
+    dispatch(ViewAssignedConsents(body));
+  }, []);
+
+  const handleAttSave = () => {
+    const saveObj = {
+      patient_id: singleApptData?.patient_id || '',
+      appointment_id: singleApptData?.id || '',
+      template_id: selectedConsentForm[0]?.id || '',
+      staff_id: singleApptData?.staff_id?.id || '',
+      specialty_id: singleApptData?.speciality_information?.id || '',
+      business_unit_id: singleApptData?.business_unit_id || '',
+    };
+    dispatch(AssignConsentToAppt(saveObj)).then(() => {
+      dispatch(ViewAssignedConsents(body));
+    });
+  };
+  return (
+    <>
+      <Grid container spacing={2} marginBottom={2} marginTop={0}>
+        <Grid item xs={12}>
+          <ApptConsentFormsTable />
+        </Grid>
+        <Grid item xs={12} textAlign="right">
+          {!selectedConsentForm[0]?.hash_id && (
+            <Button
+              variant="outlined"
+              type="button"
+              sx={{
+                width: '6rem',
+                height: '2.2rem',
+              }}
+              onClick={() => handleAttSave()}
+            >
+              {t('save')}
+            </Button>
+          )}
+        </Grid>
+      </Grid>
+    </>
+  );
+};
+
+export default ApptConsentForms;
