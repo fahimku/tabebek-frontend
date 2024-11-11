@@ -32,13 +32,11 @@ const AddCfQuestion = ({ isSubSection, questionCards, setQuestionCards }) => {
   );
 
   return (
-    <>
-      <Grid container spacing={2} marginBottom="2rem">
-        <Grid item xs={12} md={12}>
-          {questionCards?.map((card, i) => renderCard(card, i))}
-        </Grid>
+    <Grid container spacing={2} marginBottom="2rem">
+      <Grid item xs={12} md={12}>
+        {questionCards?.map((card, i) => renderCard(card, i))}
       </Grid>
-    </>
+    </Grid>
   );
 };
 
