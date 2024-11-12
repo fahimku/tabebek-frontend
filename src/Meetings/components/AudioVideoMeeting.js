@@ -641,7 +641,7 @@ const MeetingComponent = ({ client, title, duration }) => {
                         borderRadius: '4px',
                       }}
                     >
-                      {userNames[user.uid] || `User ${user.uid}`}
+                      {userNames[user.uid] || `User ${user.uid}`} 
                     </div>
                   )}
                 </div>
