@@ -4,7 +4,6 @@ import { getDateFormate } from 'src/constants/helper';
 import StatusChip from './StatusChip';
 import CustomTablePagination from './CustomTablePagination';
 import { Box, IconButton, LinearProgress, Tooltip } from '@mui/material';
-import InvoiceDetailView from 'src/features/billing/blocks/invoice-blocks/InvoiceDetailView';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { handleCIAdvance, handleCashInvoiceStatus } from '../cash-invoice/config/CashInvoiceSlice';
@@ -22,6 +21,7 @@ import MultiInvoiceprint from '../../billing-prints/MultiInvoiceprint';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import InvoiceTableActionNew from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTableActionNew';
 import { t } from 'i18next';
+import InvoiceDetailView from 'src/features/billing/blocks/invoice-blocks/InvoiceDetailView';
 
 export const checkInvoiceType = (row) => {
   const type = row?.invoice_type;

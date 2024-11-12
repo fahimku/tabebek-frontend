@@ -6,9 +6,9 @@ import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 // import { handleConsentApiCall } from '../../../../config/AppointmentSlice';
 import DataTable from 'react-data-table-component';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { ApptAssignedServices } from '../../config/AddUpdateApptApi';
 import { handleBillPackageService } from '../../config/AddUpdateApptSlice';
@@ -144,7 +144,7 @@ const AssignedServices = ({ isAdded, c_id }) => {
       columns={tableColums}
       data={list}
       pagination
-      paginationComponent={CustomTablePagination}
+      paginationComponent={DataTablePagination}
       direction="auto"
       responsive
       subHeaderAlign="right"

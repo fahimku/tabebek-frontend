@@ -8,7 +8,7 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { deleteProduct } from '../../configs/ProductCategoryApi';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import DataTable from 'react-data-table-component';
 import i18n from 'src/i18n/i18n';
 import { MoreIcon } from 'src/services/shared/sharedStyle';
@@ -18,6 +18,7 @@ import MuiModal from 'src/components/ui/MuiModal';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { DeleteInvestigation } from 'src/features/laboratory/config/LaboratorySettingApi';
 import { fNumber } from 'src/utils/formatNumber';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 export default function ActiveTable({ loading, totalRows, setPage, page, rowsPerPage, setRowsPerPage, fetchList }) {
   const { investigationList } = useSelector((state) => state.LaboratorySettingSliceSlice);
@@ -186,7 +187,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
           data={investigationList?.data}
           pagination
           progressPending={loading}
-          paginationComponent={CustomTablePagination}
+          paginationComponent={DataTablePagination}
           progressComponent={<LinearIndeterminate />}
           paginationServer
           paginationPerPage={rowsPerPage}

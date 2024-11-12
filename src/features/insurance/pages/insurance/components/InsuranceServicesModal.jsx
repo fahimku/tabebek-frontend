@@ -10,12 +10,14 @@ import AddBoxIcon from '@mui/icons-material/AddBox';
 import { BUServiceClassification, labInvestigationServicesListBranch } from '../../../../Inventory/pages/services/config/ServicesApi';
 import { SvgIconStyle } from '../../../../../services/shared/sharedStyle';
 import { SharedServiceTableBU, GetClassificationList } from '../config/InsuranceApi';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import MuiSideModal from '../../../../../components/ui/MuiSideModal';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import CustomTableColumnsDialog, { useForceUpdate } from 'src/components/ui/CustomTableColumnsDialog';
 import SettingsIcon from '@mui/icons-material/Settings';
 import { handlePayersSelectedServices } from '../config/InsuranceSlice';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable }) => {
   const [forceUpdate, setForceUpdate] = useState(1);
@@ -23,9 +25,12 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
   const [hideShowOpen, setHideShowOpen] = useState(false);
   const [clearSelectedRows, setClearSelectedRows] = useState(false);
+  const [openM, setOpenM] = useState(false);
   const [originalData, setOriginalData] = useState([]);
   const [displayedData, setDisplayedData] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
+  const [omittedColumns, setOmittedColumns] = useState([]);
+
   const [serviceClassificationList, setServiceClassificationList] = useState([]);
 
   const dispatch = useDispatch();
@@ -254,6 +259,8 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
         <IconButton
           onClick={() => {
             setHideShowOpen(!hideShowOpen);
+            setOpenM(!hideShowOpen);
+
           }}
         >
           <SettingsIcon />
@@ -314,7 +321,7 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
   const handleAddFields = (data = []) => {
     const rowsToAdd = [];
     // const addedServices = [...(insuranceActiveServicesList || []), ...(insuranceArchivedServicesList || [])];
-    const addedServices = insuranceActiveServicesList;  
+    const addedServices = insuranceActiveServicesList;
 
     for (const item of data && data.length > 0 ? data : selectedRows) {
       const existingRow = addedServices.length > 0 && addedServices?.find((row) => row.code === item.code);
@@ -344,11 +351,11 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
           max_discount_amount: item?.max_discount_amount,
         };
 
-        if(item.service_type === "Laboratory") {
+        if (item.service_type === "Laboratory") {
           dispatch(labInvestigationServicesListBranch(item?.id))
             .unwrap()
             .then(({ data }) => {
-              if (data?.success) {                     
+              if (data?.success) {
                 const flattenedData = data?.data?.reduce((acc, labTest) => {
                   const investigations = labTest?.test_investigation.map(investigation => ({
                     ...investigation,
@@ -356,7 +363,7 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
                     lab_test_id: labTest.lab_test_id,
                   }));
                   return [...acc, ...investigations];
-                }, []);   
+                }, []);
                 const newLabRow = {
                   ...newRow,
                   lab_investigation: flattenedData,
@@ -378,7 +385,7 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
             })
           );
         }
-        
+
       }
     }
     // selectedRows([]);
@@ -393,7 +400,13 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
     ),
     [selectedRows]
   );
-
+  const visibleColumns = tableColumns.filter((column) => !omittedColumns?.includes(column?.name));
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
   return (
     <>
       <MuiSideModal title={title} open={open} close={() => close()}>
@@ -464,9 +477,10 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
               </Grid>
             </Grid>
           }
-          paginationComponent={CustomTablePagination}
+          paginationComponent={DataTablePagination}
           pagination
-          columns={forceUpdate > 0 && tableColumns}
+          // columns={forceUpdate > 0 && tableColumns}
+          columns={visibleColumns}
           data={displayedData}
           direction="auto"
           responsive
@@ -482,7 +496,16 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
           customStyles={customStyles}
         />
       </MuiSideModal>
-      {open && (
+
+      <DataTableSettingModal
+        open={openM}
+        close={() => setOpenM(false)}
+        tableColums={tableColumns}
+        omittedColumns={omittedColumns}
+        preDisabled={['Code', 'Nphies Code', 'Description']}
+        handleCheckboxChange={handleCheckboxChange}
+      />
+      {/* {open && (
         <CustomTableColumnsDialog
           {...{
             columns,
@@ -492,7 +515,7 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
             handleColumn: () => setForceUpdate(forceUpdate + 1),
           }}
         />
-      )}
+      )} */}
     </>
   );
 };

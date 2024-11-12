@@ -113,12 +113,12 @@ const UsersTable = ({ tableData, setSearch }) => {
       cell: (row) => <CustomTableCell value={row?.role} />,
       selector: (row) => row?.role || '-',
     },
-    {
-      name: 'Post User',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.user_type || '-',
-    },
+    // {
+    //   name: 'Post User',
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => row?.user_type || '-',
+    // },
     {
       name: 'Last Login',
       sortable: false,

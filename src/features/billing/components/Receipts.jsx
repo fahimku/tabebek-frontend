@@ -7,12 +7,11 @@ import { useNavigate } from 'react-router-dom';
 import MuiDatePicker from '../../../components/form/MuiDatePicker';
 import MuiTextField from '../../../components/form/MuiTextField';
 import { getDateFormate } from '../../../constants/helper';
-import { HeadTitle, TitleWrapper, Wrapper } from '../../../services/shared/sharedStyle';
+import { boxWrapper, HeadTitle, TitleWrapper, Wrapper } from '../../../services/shared/sharedStyle';
 import { GetReceipts, ReceiptCustomers } from '../config/BillingApi';
 import AddIcon from '@mui/icons-material/Add';
 import SearchInvoicePatient from '../blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
 import { useRef } from 'react';
-import { invoiceWrapper } from './Invoices';
 import ReceiptTable from '../blocks/receipts-block/ReceiptTable';
 import { useEffect } from 'react';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
@@ -302,7 +301,7 @@ const Receipts = () => {
           <ImportExportDropdownReceipt watch={watch} />
         </Wrapper>
       </TitleWrapper>
-      <Box sx={invoiceWrapper}>
+      <Box sx={boxWrapper}>
         <Box mb={2}>{isShow ? filters : ''}</Box>
         <ReceiptTable
           tableData={receiptsList?.data}

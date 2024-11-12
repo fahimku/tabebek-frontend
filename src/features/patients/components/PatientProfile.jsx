@@ -204,20 +204,27 @@ const PatientProfile = () => {
   }, [watch('id_type')]);
 
   const handleDateOfBirth = (newValue) => {
-    setValue('date_of_birth', newValue);
-    const { age, ageInHijri } = ageCalculator(newValue);
-    setValue('age', `${age?.years} year, ${age?.months} month, ${age?.days} days. `);
-    setValue('hijri_date_of_birth', `${ageInHijri?.hijriYear}-${ageInHijri?.hijriMonth}-${ageInHijri?.hijriDay}`);
-    hijriInput.value = `${ageInHijri?.hijriYear}-${ageInHijri?.hijriMonth}-${ageInHijri?.hijriDay}`;
-    dispatch(
-      handlePatientActivityLogs({
-        check: 'addUpdate',
-        id: `Date of Birth`,
-        newLog: moment(newValue).format('DD-MM-YYYY'),
-        updatedBy: userData?.name,
-        prevValue: moment(singlePatientView?.date_of_birth).format('DD-MM-YYYY'),
-      })
-    );
+    if (!newValue) {
+      setValue('date_of_birth', null);
+      setValue('hijri_date_of_birth', ``);
+      hijriInput.value = '';
+      setValue('age', ``);
+    } else {
+      setValue('date_of_birth', newValue);
+      const { age, ageInHijri } = ageCalculator(newValue);
+      setValue('age', `${age?.years} year, ${age?.months} month, ${age?.days} days. `);
+      setValue('hijri_date_of_birth', `${ageInHijri?.hijriYear}-${ageInHijri?.hijriMonth}-${ageInHijri?.hijriDay}`);
+      hijriInput.value = `${ageInHijri?.hijriYear}-${ageInHijri?.hijriMonth}-${ageInHijri?.hijriDay}`;
+      dispatch(
+        handlePatientActivityLogs({
+          check: 'addUpdate',
+          id: `Date of Birth`,
+          newLog: moment(newValue).format('DD-MM-YYYY'),
+          updatedBy: userData?.name,
+          prevValue: moment(singlePatientView?.date_of_birth).format('DD-MM-YYYY'),
+        })
+      );
+    }
   };
 
   const handleHijriDate = () => {
@@ -225,7 +232,8 @@ const PatientProfile = () => {
       var newone = hijriInput?.value?.split('-');
       var newdate = new hijriDate(Number(newone[2]), Number(newone[1]), Number(newone[0]));
       const dayGreg = newdate.toGregorian();
-      setValue('date_of_birth', dayGreg);
+      // setValue('date_of_birth', dayGreg);
+      handleDateOfBirth(dayGreg);
       dispatch(
         handlePatientActivityLogs({
           check: 'addUpdate',
@@ -718,11 +726,10 @@ const PatientProfile = () => {
               </Grid>
               <Grid item xs={12} md={3}>
                 <CustomDatePicker
-                  label="Date Of Birth(Gregorian)"
+                  label="Date Of Birth"
                   selected={watch('date_of_birth')}
                   maxDate={new Date()}
                   onChange={(newValue) => handleDateOfBirth(newValue)}
-                  required={true}
                 />
               </Grid>
               <Grid item xs={12} md={3}>
@@ -740,7 +747,8 @@ const PatientProfile = () => {
                       label={t('hijri_date_of_birth')}
                       size="small"
                       onChange={(e) => {
-                        // console.log(e.target.value);
+                        setValue('date_of_birth', null);
+                        setValue('age', ``);
                       }}
                     />
                   </FormControl>

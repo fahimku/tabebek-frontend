@@ -148,7 +148,7 @@ const Users = () => {
                       <TableCell>{item?.email}</TableCell>
                       <TableCell>{item?.phone}</TableCell>
                       <TableCell>{item?.role}</TableCell>
-                      <TableCell>{item?.user_type}</TableCell>
+                      {/* <TableCell>{item?.user_type}</TableCell> */}
                       <TableCell>{item?.last_login}</TableCell>
                       <TableCell
                         sx={{
@@ -420,7 +420,6 @@ const userTitles = [
   'email',
   'contact',
   'role',
-  'post_user',
   'last_login',
   '2fa',
   'status',

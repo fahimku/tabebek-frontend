@@ -8,9 +8,9 @@ import MuiTextField from '../../../../../../../../components/form/MuiTextField';
 import { ApptAssignedPackages, SingleBillingPackageServices } from '../../../../config/AppointmentApi';
 import { handleBillPackageService, handleConsentApiCall } from '../../../../config/AppointmentSlice';
 import DataTable from 'react-data-table-component';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const AssignedPackages = ({ isAdded }) => {
   const dispatch = useDispatch();
@@ -144,7 +144,7 @@ const AssignedPackages = ({ isAdded }) => {
         columns={tableColums}
         data={list}
         pagination
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         direction="auto"
         responsive
         subHeaderAlign="right"

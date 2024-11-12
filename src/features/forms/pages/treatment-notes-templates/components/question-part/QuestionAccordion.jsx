@@ -20,6 +20,7 @@ import SwitchBtn from '../choosetype-components/SwitchBtn';
 import { useEffect } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import update from 'immutability-helper';
+import YesNoToggle from 'src/components/ui/YesNoToggle';
 
 const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, questionCard }) => {
   const ref = useRef(null);
@@ -214,8 +215,8 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
               setQuestionCards={setQuestionCards}
               questionCard={questionCard}
             />
-          ) : questionCard?.qType === 'Yes/No (Boolean)' ? (
-            <SwitchBtn />
+          ) : questionCard?.qType === 'Yes/No' ? (
+            <YesNoToggle />
           ) : (
             ''
           )}
@@ -273,7 +274,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
   );
 };
 export default QuestionAccordion;
-const typeList = ['Short Text', 'Date', 'Long Text', 'Radio Button', 'Checkboxes', 'Yes/No (Boolean)'];
+const typeList = ['Short Text', 'Date', 'Long Text', 'Radio Button', 'Checkboxes', 'Yes/No'];
 
 const style = {
   border: '1px dashed gray',
@@ -354,7 +355,7 @@ const sectionFooter = {
 //   },
 //   {
 //     id: 5,
-//     value: 'Yes/No (Boolean)',
+//     value: 'Yes/No',
 //   },
 //   // {
 //   //   id: 6,

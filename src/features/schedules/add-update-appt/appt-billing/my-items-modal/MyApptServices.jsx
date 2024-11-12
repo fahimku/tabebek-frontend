@@ -5,12 +5,12 @@ import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import DataTable from 'react-data-table-component';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import moment from 'moment';
 import MuiChip from 'src/components/form/MuiChip';
 import MuiModal from 'src/components/ui/MuiModal';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { ApptStaffPrice, GetApptMyServices } from '../../config/AddUpdateApptApi';
 import { handleApptBulkServices } from '../../config/AddUpdateApptSlice';
 
@@ -208,7 +208,7 @@ const MyApptServices = ({ isAdded }) => {
             columns={tableColums}
             data={list}
             pagination
-            paginationComponent={CustomTablePagination}
+            paginationComponent={DataTablePagination}
             direction="auto"
             responsive
             subHeaderAlign="right"

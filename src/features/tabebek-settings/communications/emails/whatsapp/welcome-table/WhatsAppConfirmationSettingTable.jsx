@@ -1,6 +1,6 @@
 import React from 'react';
 import DataTable from 'react-data-table-component';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import {
   LinearIndeterminate,
   customStyles,
@@ -9,7 +9,7 @@ import WhatsAppConfirmationTableAction from './WhatsAppConfirmationTableAction';
 import { useDispatch } from 'react-redux';
 import { handleApptFormType, handleWhatsAppFormEdit } from '../../config/CommunicationsEmailSettingSlice';
 import { Box } from '@mui/material';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const WhatsAppConfirmationSettingTable = ({
   tableData,
@@ -68,7 +68,7 @@ const WhatsAppConfirmationSettingTable = ({
         columns={tableColums}
         data={tableData}
         pagination
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressPending={loading}
         progressComponent={<LinearIndeterminate />}
         paginationServer

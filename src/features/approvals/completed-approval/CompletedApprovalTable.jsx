@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import CompletedApprovalTableAction from './CompletedApprovalTableAction';
 import moment from 'moment';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { useNavigate } from 'react-router-dom';
 import { Box } from '@mui/material';
 import { useDispatch } from 'react-redux';
@@ -25,13 +24,22 @@ const CompletedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCh
     return pName;
   };
   const handleSOEdit = (row) => {
-    navigate(`/billing/update-service-order/${row?.service_order_id}`, {
-      state: {
-        isView: false,
-        status: 'Draft',
-        billType: 'Insurance',
-      },
-    });
+    if (row?.order_number) {
+      navigate(`/billing/view-service-order/${row?.service_order_id}`, {
+        state: {
+          isView: true,
+          status: 'Approved',
+        },
+      });
+    } else {
+      navigate(`/billing/update-service-order/${row?.service_order_id}`, {
+        state: {
+          isView: false,
+          status: 'Draft',
+          billType: 'Insurance',
+        },
+      });
+    }
   };
 
   const handlePEdit = (row) => {
@@ -115,7 +123,7 @@ const CompletedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCh
         pagination
         paginationServer
         paginationTotalRows={totalRows}
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressPending={loading}
         progressComponent={<LinearIndeterminate />}
         onChangeRowsPerPage={handlePerRowsChange}

@@ -3,14 +3,14 @@ import React, { useCallback, useState } from 'react';
 import DataTable from 'react-data-table-component';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { getDateFormate, getFixedAmount } from 'src/constants/helper';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { isInvoiceType } from 'src/features/billing/utils/UpdateCashInvoice';
 import SettingsIcon from '@mui/icons-material/Settings';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const InvSalesRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const buInfo = (row) => JSON.parse(row?.invoice_information?.business_unit_info);
@@ -218,7 +218,7 @@ const InvSalesRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, 
         columns={visibleColumns}
         data={tableData}
         pagination
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressPending={loading}
         progressComponent={<LinearIndeterminate />}
         paginationServer

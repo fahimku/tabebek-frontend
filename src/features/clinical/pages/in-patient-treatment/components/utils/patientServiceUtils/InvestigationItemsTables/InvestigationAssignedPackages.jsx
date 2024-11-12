@@ -8,10 +8,11 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { GetAssignedPackages, GetServicesOfPackage } from 'src/features/clinical/config/ClinicalApi';
 // import { handleBillPackageService, handleConsentApiCall } from '../../../../config/AppointmentSlice';
 import DataTable from 'react-data-table-component';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { GetClassification } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
 import { handleSelectedServicesAndPackages } from 'src/features/clinical/config/ClinicalSlice';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const AssignedPackages = ({ isAdded, setIsDraft }) => {
   const dispatch = useDispatch();
@@ -174,7 +175,7 @@ const AssignedPackages = ({ isAdded, setIsDraft }) => {
       columns={tableColums}
       data={displayData}
       pagination
-      paginationComponent={CustomTablePagination}
+      paginationComponent={DataTablePagination}
       direction="auto"
       responsive
       subHeaderAlign="right"

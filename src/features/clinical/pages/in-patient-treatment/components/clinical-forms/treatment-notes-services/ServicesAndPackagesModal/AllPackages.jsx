@@ -10,7 +10,7 @@ import {
   SingleBillingPackageServices,
 } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import { handleConsentApiCall } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -20,6 +20,7 @@ import {
   handleTreatmentSelectedServicesAndPackages,
 } from 'src/features/clinical/config/ClinicalSlice';
 import DataTable from 'react-data-table-component';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const AllPackages = ({ isAdded }) => {
   const dispatch = useDispatch();
@@ -228,7 +229,7 @@ const AllPackages = ({ isAdded }) => {
         columns={tableColums}
         data={list}
         pagination
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         direction="auto"
         responsive
         subHeaderAlign="right"

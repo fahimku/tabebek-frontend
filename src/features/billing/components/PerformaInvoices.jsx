@@ -10,11 +10,10 @@ import { GetPerformaInvoices, creditCompaniesInPerforma } from '../config/Billin
 import MuiDatePicker from '../../../components/form/MuiDatePicker';
 import { debounceFunc, getDateFormate } from '../../../constants/helper';
 import PerformaTable from '../blocks/performa-invoice/PerformaTable';
-import { invoiceWrapper } from './Invoices';
 import SearchInvoicePatient from '../blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
 import SearchInvoiceDoctor from '../blocks/invoice-blocks/invoice-table/SearchInvoiceDoctor';
 import MuiSelect from 'src/components/form/MuiSelect';
-import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
+import { boxWrapper, HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import AddIcon from '@mui/icons-material/Add';
@@ -299,7 +298,7 @@ const PerformaInvoices = () => {
 
   return (
     <>
-      <Box sx={invoiceWrapper}>
+      <Box sx={boxWrapper}>
         <TitleWrapper>
           <HeadTitle>
             {t('Proforma invoices')}

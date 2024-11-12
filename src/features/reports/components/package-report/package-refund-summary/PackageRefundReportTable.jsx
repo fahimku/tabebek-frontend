@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import moment from 'moment';
 import DataTable from 'react-data-table-component';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
+
 import {
   LinearIndeterminate,
   customStyles,
@@ -127,7 +127,7 @@ const PackageRefundReportTable = ({ tableData, loading, totalRows, handlePerRows
         columns={visibleColumns}
         data={tableData}
         pagination
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressPending={loading}
         progressComponent={<LinearIndeterminate />}
         paginationServer

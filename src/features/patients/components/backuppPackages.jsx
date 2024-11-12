@@ -10,8 +10,8 @@ import NoData from '../../../components/ui/NoData';
 import { getToday } from '../../../constants/helper';
 import { PatientPackagesApi } from '../config/PatientApi';
 import DataTable from 'react-data-table-component';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
+
 import {
   LinearIndeterminate,
   customStyles,
@@ -513,7 +513,7 @@ const PatientPackages = () => {
           // columns={tableColums}
           data={patientPackagesList?.data}
           pagination
-          paginationComponent={CustomTablePagination}
+          paginationComponent={DataTablePagination}
           // progressPending={loading}
           progressComponent={<LinearIndeterminate />}
           paginationServer

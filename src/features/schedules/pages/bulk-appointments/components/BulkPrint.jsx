@@ -1,6 +1,8 @@
 import PropTypes from 'prop-types';
 import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
 import { fNumber } from 'src/utils/formatNumber';
+import { fTimeString } from 'src/utils/formatTime';
+import moment from 'moment';
 // utils
 
 const styles = StyleSheet.create({
@@ -259,11 +261,11 @@ export default function BulkPrint({ bulkData }) {
                   {` ${
                     bulkData?.section === 'Service Order'
                       ? bulkData?.service_order_information?.order_number
-                        ? 'Service Order No-' + bulkData?.service_order_information?.order_number
-                        : 'Service Order No-' + bulkData?.service_order_information?.draft_number
+                        ? `Service Order No - ${bulkData?.service_order_information?.order_number || ''}`
+                        : `Service Order No - ${bulkData?.service_order_information?.draft_number || ''}`
                       : bulkData?.invoice_information && bulkData?.invoice_information?.invoice_number
-                        ? 'Invoice No-' + bulkData?.invoice_information?.invoice_number
-                        : 'Performa No-' + bulkData?.invoice_information?.performa_number || ''
+                        ? `Invoice No - ${bulkData?.invoice_information?.invoice_number || ''}`
+                        : `Performa No - ${bulkData?.invoice_information?.performa_number || ''}`
                   }` || '-'}
                 </Text>
               </Text>
@@ -367,8 +369,8 @@ export default function BulkPrint({ bulkData }) {
           <View style={styles.tableHeader}>
             <View style={styles.tableRow}>
               <View style={[styles.tableCell_1, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Sr#</Text>
-                <Text style={styles.titleArabic1}>الأب رقم</Text>
+                <Text style={styles.subtitle2}>#</Text>
+                <Text style={styles.titleArabic1}> رقم</Text>
               </View>
               <View style={[styles.tableCell_6, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>practitioner</Text>
@@ -403,13 +405,13 @@ export default function BulkPrint({ bulkData }) {
                   <Text>{item?.staff_information?.name || ''}</Text>
                 </View>
                 <View style={[styles.tableCell_4, styles.tableBorder]}>
-                  <Text>{item?.date}</Text>
+                  <Text>{item?.date ? moment(item?.date).format('DD-MM-YYYY') : ''}</Text>
                 </View>
                 <View style={[styles.tableCell_4, styles.tableBorder]}>
-                  <Text>{`${item?.start_time?.slice(0, 5)}`}</Text>
+                  <Text>{`${item?.start_time ? fTimeString(item?.start_time) : ''}`}</Text>
                 </View>
                 <View style={[styles.tableCell_4, styles.tableBorder]}>
-                  <Text>{`${item?.end_time?.slice(0, 5)}`}</Text>
+                  <Text>{`${item?.end_time ? fTimeString(item?.end_time) : ''}`}</Text>
                 </View>
                 <View style={[styles.tableCell_4, styles.tableBorder]}>
                   <Text>{item?.bulk_status_information?.name}</Text>

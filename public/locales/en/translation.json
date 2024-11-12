@@ -120,7 +120,6 @@
   "default_view_calendar": "Default View Calendar",
   "clinic_timings": "Clinic Timings",
   "special_timing": "Special Timing",
-
   "start_time": "Start Time",
   "end_time": "End Time",
   "account_sid": "Account SID",
@@ -307,7 +306,6 @@
   "cancelation_settings": "Cancelation Settings",
   "package_desc": "package desc",
   "general_settings": "General Settings",
-
   "active_Packages": "active Packages",
   "shared_packages": "shared packages",
   "shared_packages_per_page": "shared packages per page",
@@ -330,7 +328,6 @@
   "Branch": "Branch",
   "pending_amount": "Pending Amount",
   "receipt_amount": "Receipt Amount",
-
   "payment_type": "Payment Type",
   "due_amount": "Due Amount",
   "advance_amount": "Advance Amount",
@@ -778,6 +775,7 @@
   "assign_business_units": "Assign Business Units",
   "new_treatment_note": "New Template",
   "update_treatment_note": "Update Template",
+  "show_specialist_profession": "Show specialist profession",
   "present_complaint": "Present Complaint",
   "provisional_diagnosis": "Provisional Diagnosis",
   "diagnosis_code": "Diagnosis Code",
@@ -785,6 +783,7 @@
   "add_creditors": "Add Creditors",
   "add_benefits_of_classes": "Add Benefits Of Classes",
   "update_benefits_of_classes": "Update Benefits Of Classes",
+  "update_package": "Update Package",
   "update_creditors": "Update Creditors",
   "class_name": "Class Name",
   "select_hospital": "Select Hospital",

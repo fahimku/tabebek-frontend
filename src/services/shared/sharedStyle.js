@@ -531,6 +531,12 @@ export const TableInputWrapper = styled(Box)(({ isStyle, theme }) => ({
   '.MuiOutlinedInput-root': {
     paddingRight: '0px',
   },
+  // input: {
+  //   width: '100%',
+  //   height: '100%',
+  //   border: 'none',
+  //   outline: 'none',
+  // },
 
   fieldset: {
     border: 'none',
@@ -599,14 +605,14 @@ export const StyledTimeLine = styled(Timeline)(({ theme }) => ({
     paddingBottom: '0',
     marginTop: '-4px',
     marginBottom: '10px',
-    color: theme?.palette.gray,
+    color: theme?.palette.grey[600],
     // color: '#909090',
   },
   '.MuiTimelineDot-root': {
     marginTop: '0',
     marginBottom: '0',
-    backgroundColor: theme.palette.primary.main,
-    borderRadius: '0',
+    backgroundColor: theme.palette.grey[500],
+    borderColor: theme.palette.grey[300],
     padding: '3px',
   },
 }));

@@ -211,6 +211,50 @@ export const PatientSearchApi = createAsyncThunk('shared/PatientSearchApi', asyn
   return result;
 });
 
+export const ApptHashedInfo = createAsyncThunk('shared/ApptHashedInfo', async (hashArr) => {
+  // var newArr = [];
+  // hashArr?.map((i) => {
+  //   newArr.push({
+  //     hashKey: i,
+  //   });
+  // });
+
+  return await AsyncInstance.post(`share-patient-attendance`, {
+    hash_id: hashArr,
+  })
+    .then((response) => response)
+    .catch((error) => error.response);
+});
+
+export const StoreApptCertificateInfo = createAsyncThunk('shared/StoreApptCertificateInfo', async (body) => {
+  return await apiInstance
+    .post(`submit-patient-attendance`, body)
+    .then((response) => response)
+    .catch((error) => error.response);
+});
+
+export const ConsentHashedInfo = createAsyncThunk('shared/ApptHashedInfo', async (hashArr) => {
+  // var newArr = [];
+  // hashArr?.map((i) => {
+  //   newArr.push({
+  //     hashKey: i,
+  //   });
+  // });
+
+  return await AsyncInstance.post(`share-patient-consent-form`, {
+    hash_id: hashArr,
+  })
+    .then((response) => response)
+    .catch((error) => error.response);
+});
+
+export const StoreConsentInfo = createAsyncThunk('shared/StoreApptCertificateInfo', async (body) => {
+  return await apiInstance
+    .post(`submit-patient-consent-form`, body)
+    .then((response) => response)
+    .catch((error) => error.response);
+});
+
 export const ExportFile = createAsyncThunk('shared/ExportFile', async (type) => {
   fetch(`${baseUrl}export-file/${type}`, {
     method: 'GET',

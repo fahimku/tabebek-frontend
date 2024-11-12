@@ -144,6 +144,8 @@ const AddupdateTreatmentNoteTemp = () => {
   };
 
   const handleSubmitForm = () => {
+    console.log('helo');
+    return;
     let newarr = [];
     let qCount = 0;
     // content?.sections?.forEach((item, sectionIndex) => {

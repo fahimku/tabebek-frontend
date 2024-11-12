@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import InProcessApprovalTableAction from './InProcessApprovalTableAction';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import moment from 'moment';
 import { useDispatch } from 'react-redux';
 import InprocessModal from '../utils/inprocess-modal';
@@ -122,7 +121,7 @@ const InProcessApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCh
         pagination
         paginationServer
         paginationTotalRows={totalRows}
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressPending={loading}
         progressComponent={<LinearIndeterminate />}
         onChangeRowsPerPage={handlePerRowsChange}

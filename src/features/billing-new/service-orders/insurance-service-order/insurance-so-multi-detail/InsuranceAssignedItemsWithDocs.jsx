@@ -22,10 +22,8 @@ const InsStaff = ({ row, index }) => {
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
-  const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
   const { soStaffList } = useSelector((state) => state?.ServiceOrderSlice);
-  const { insDocsWithItems } = useSelector((state) => state?.CashServiceOrderSlice);
-  const { soPatient } = useSelector((state) => state?.ServiceOrderSlice);
+  const { insDocsWithItems } = useSelector((state) => state?.ServiceOrderInsuranceSlice);
 
   const [staffSearch, setStaffSearch] = useState('');
 
@@ -221,7 +219,7 @@ const InsStaffType = ({ row, index }) => {
   );
 };
 
-const InsuranceAssignedItemsWithDocs = ({ handleSOView }) => {
+const InsuranceAssignedItemsWithDocs = ({ handleInsSOView }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { state } = useLocation();
@@ -315,7 +313,7 @@ const InsuranceAssignedItemsWithDocs = ({ handleSOView }) => {
                     <InsSOMultipleTable
                       tableData={row?.srAndPkgList || []}
                       mainIndex={index}
-                      handleSOView={handleSOView}
+                      handleInsSOView={handleInsSOView}
                     />
                   </Grid>
                   {!viewOnly && (

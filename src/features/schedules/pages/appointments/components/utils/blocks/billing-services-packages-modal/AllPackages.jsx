@@ -8,13 +8,13 @@ import MuiTextField from '../../../../../../../../components/form/MuiTextField';
 import { ApptPackages, SingleBillingPackageServices } from '../../../../config/AppointmentApi';
 import { handleBillPackageService, handleConsentApiCall } from '../../../../config/AppointmentSlice';
 import DataTable from 'react-data-table-component';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { BUServiceClassification } from 'src/features/Inventory/pages/services/config/ServicesApi';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { GetClassification } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const AllPackages = ({ isAdded }) => {
   const dispatch = useDispatch();
@@ -220,7 +220,7 @@ const AllPackages = ({ isAdded }) => {
         columns={tableColums}
         data={list}
         pagination
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         direction="auto"
         responsive
         subHeaderAlign="right"

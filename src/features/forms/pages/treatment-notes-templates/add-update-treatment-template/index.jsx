@@ -10,6 +10,7 @@ import AddUpdateTreatmentForm from './AddUpdateTreatmentForm';
 import AssignBusinessUnit from './AssignBusinessUnit';
 import { useParams } from 'react-router-dom';
 import GoBack from 'src/components/ui/GoBack';
+import TemplateSettings from './TemplateSettings';
 
 const AddUpdateTreatmentFormMain = () => {
   const [value, setValue] = useState(0);
@@ -22,12 +23,17 @@ const AddUpdateTreatmentFormMain = () => {
   const tabs = [
     {
       label: t('details'),
-      TabPanel: <AddUpdateTreatmentForm />,
+      TabPanel: <AddUpdateTreatmentForm setValue={setValue} />,
       isDisabled: false,
     },
     {
       label: t('assign_business_units'),
-      TabPanel: <AssignBusinessUnit />,
+      TabPanel: <AssignBusinessUnit setValue={setValue} />,
+      isDisabled: !id,
+    },
+    {
+      label: t('settings'),
+      TabPanel: <TemplateSettings setValue={setValue} />,
       isDisabled: !id,
     },
   ];

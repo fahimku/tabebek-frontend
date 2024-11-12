@@ -16,22 +16,22 @@ const appId = agoraConfig?.appId;
 const token = agoraConfig?.token;
 const channelName = agoraConfig?.channelName;
 
-const Meetings = memo(({open, setOpen, title, duration}) => {
+const Meetings = memo(({title, duration}) => {
   const client = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
   return (
     <AgoraRTCProvider client={client}>
-      <MeetingComponent client={client} open={open} setOpen={setOpen} title={title} duration={duration}/>
+      <MeetingComponent client={client} title={title} duration={duration}/>
     </AgoraRTCProvider>
   );
 });
 
-const MeetingComponent = ({ client, open, setOpen, title, duration }) => {
+const MeetingComponent = ({ client, title, duration }) => {
   const { userData } = useSelector((state) => state.AuthSlice);
   const [start, setStart] = useState(false);
   const [localTracks, setLocalTracks] = useState({ audio: null, video: null });
   const [remoteUsers, setRemoteUsers] = useState([]); 
   const [permissionsGranted, setPermissionsGranted] = useState(false);
-  const [isAudioEnabled, setIsAudioEnabled] = useState(false);
+  const [isAudioEnabled, setIsAudioEnabled] = useState(true);
   const [isVideoEnabled, setIsVideoEnabled] = useState(false);
   const [activeSpeaker, setActiveSpeaker] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -55,7 +55,7 @@ const MeetingComponent = ({ client, open, setOpen, title, duration }) => {
       }, 1000);
     } else if (remainingTime === 0 && hasJoined) {
       if (userData?.role_id === 32) {
-        endMeeting(); // Automatically end meeting for local user when time reaches zero
+        endMeeting();
       }
     }
     return () => clearInterval(timer);
@@ -246,6 +246,7 @@ const MeetingComponent = ({ client, open, setOpen, title, duration }) => {
         setStart(true);
         setLoading(false);
         setHasJoined(true);
+        setIsVideoEnabled(true);
         console.log('Meeting started!');
       } catch (joinError) {
         console.error('Failed to join the channel:', joinError);
@@ -307,7 +308,7 @@ const MeetingComponent = ({ client, open, setOpen, title, duration }) => {
       setLoading(false);
       setStart(false);
       setHasJoined(false);
-      setIsAudioEnabled(false);
+      setIsAudioEnabled(true);
       setIsVideoEnabled(false);
       setRemainingTime(duration * 60);
       setRemoteUsers([]);
@@ -423,11 +424,11 @@ const MeetingComponent = ({ client, open, setOpen, title, duration }) => {
 
       {!start && (
         <Box display="flex" justifyContent="center" alignItems="center" height="100%" 
-        sx={{
-          width: '1000px',
-          margin: '0 auto',
-          gap: '30px',
-        }}
+          sx={{
+            width: '1000px',
+            margin: '0 auto',
+            gap: '30px',
+          }}
         >
           {/* Left side - Camera preview and controls */}
           <Box display="flex" flexDirection="column" alignItems="center" sx={{ width: '55%' }}>
@@ -455,7 +456,7 @@ const MeetingComponent = ({ client, open, setOpen, title, duration }) => {
                 >
                   {isAudioEnabled ? <MicIcon /> : <MicOffIcon />}
                 </IconButton>
-                <IconButton 
+                {title === "Video" && <IconButton 
                   onClick={togglePreCamera} 
                   sx={{
                     color: isVideoEnabled ? '#fff' : '#f00',
@@ -473,6 +474,7 @@ const MeetingComponent = ({ client, open, setOpen, title, duration }) => {
                 >
                   {isVideoEnabled ? <VideocamIcon /> : <VideocamOffIcon />}
                 </IconButton>
+                }
               </Box>
             </Box>
 
@@ -497,7 +499,7 @@ const MeetingComponent = ({ client, open, setOpen, title, duration }) => {
                 ))}
               </Select>
               
-              <Select
+              {title === "Video" && <Select
                 value={selectedCamera}
                 onChange={(e) => setSelectedCamera(e.target.value)}
                 size="small"
@@ -513,6 +515,7 @@ const MeetingComponent = ({ client, open, setOpen, title, duration }) => {
                   </MenuItem>
                 ))}
               </Select>
+                }
             </Box>
 
           </Box>
@@ -571,7 +574,25 @@ const MeetingComponent = ({ client, open, setOpen, title, duration }) => {
                 </>
               )}
               {start && title === "Audio" && (
-                <>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    position: 'relative',
+                    width: '100%',
+                    height: '100%',
+                    backgroundColor: '#000',
+                  }}
+                >
+                  <MicIcon 
+                    style={{
+                      fontSize: '100px',
+                      color: '#fff',
+                    }}
+                  />
+                  
+                  {/* User Label at the bottom left corner */}
                   <div
                     style={{
                       position: 'absolute',
@@ -585,8 +606,9 @@ const MeetingComponent = ({ client, open, setOpen, title, duration }) => {
                   >
                     {userNames[client.uid] || 'Local User'}
                   </div>
-                </>
+                </div>
               )}
+
             </div>
 
             {/* Remote Users */}

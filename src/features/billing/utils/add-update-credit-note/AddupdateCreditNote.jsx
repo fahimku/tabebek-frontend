@@ -11,7 +11,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import GoBack from 'src/components/ui/GoBack';
 import { currentTime, debounceFunc, getDateFormate, getToday } from 'src/constants/helper';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
-import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
+import { boxWrapper, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import PatientViewOnCreditNote from './PatientViewOnCreditNote';
 import PerformaSkeleton from '../../billing-skeletons/PerformaSkeleton';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -27,7 +27,6 @@ import {
   EditCreditNote,
   ApproveCreditNote,
 } from '../../config/BillingApi';
-import { invoiceWrapper } from '../../components/Invoices';
 import CreditNoteActivityLogs from './CreditNoteActivityLogs';
 import CreditNoteServices from './CreditNoteServices';
 import CreditNoteServicesFooter from './CreditNoteServicesFooter';
@@ -351,7 +350,7 @@ const AddupdateCreditNote = () => {
           </HeadTitle>
         </TitleWrapper>
       </Box>
-      <Box sx={invoiceWrapper}>
+      <Box sx={boxWrapper}>
         <Grid
           container
           spacing={2}

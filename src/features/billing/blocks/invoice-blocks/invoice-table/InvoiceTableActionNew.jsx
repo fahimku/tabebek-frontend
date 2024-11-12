@@ -32,7 +32,7 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
     roleHasPermissionList;
   const isEdit = approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit;
 
-  const [printAbleInvoice, setPrintAbleInvoice] = useState({});
+  const [printAbleInvoice, setPrintAbleInvoice] = useState(null);
   const [menu, setMenu] = useState(null);
   const [openPrint, setOpenPrint] = useState(false);
 
@@ -130,18 +130,22 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
 
   const isApprovePrint =
     row?.invoice_status === 'Approved' && (approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit);
+
   const handleDraftPreview = (selectedId) => {
+    setPrintAbleInvoice(null);
     dispatch(DraftPDF(selectedId))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
           setPrintAbleInvoice(data?.data);
           setOpenPrint(true);
+          setMenu(null);
         }
       });
   };
 
   const handleApprovePreview = (id) => {
+    setPrintAbleInvoice(null);
     const body = {
       invoiceid: id,
       apiType: 'print-branch-invoice',
@@ -152,6 +156,7 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
         if (data?.success) {
           setPrintAbleInvoice(data?.data);
           setOpenPrint(true);
+          setMenu(null);
         }
       });
   };
@@ -252,20 +257,22 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
         )}
       </Box>
 
-      {isDraftPrint && (
-        <>
-          {openPrint && (
-            <PrintComponent
-              text={t('visit_summary')}
-              onPrintOpen={() => {
-                setOpenPrint(false);
-              }}
-              child={<CashDraft invoice={printAbleInvoice} />}
-            />
-          )}
-        </>
+      {openPrint && (
+        <PrintComponent
+          text={t('')}
+          onPrintOpen={() => {
+            setOpenPrint(false);
+          }}
+          child={
+            isDraftPrint ? (
+              <CashDraft invoice={printAbleInvoice} printedName={userData?.name || ''} />
+            ) : (
+              <CashPrint invoice={printAbleInvoice} printedName={userData?.name || ''} />
+            )
+          }
+        />
       )}
-      {isApprovePrint && (
+      {/* {isApprovePrint && (
         <>
           {openPrint && (
             <PrintComponent
@@ -277,7 +284,7 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
             />
           )}
         </>
-      )}
+      )} */}
     </>
   );
 };

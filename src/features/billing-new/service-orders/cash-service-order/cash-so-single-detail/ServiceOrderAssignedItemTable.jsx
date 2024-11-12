@@ -110,8 +110,10 @@ const InnerPackageServices = ({ selectedItem }) => {
     // parseFloat(row?.max_discount_amount) || 0;
     // parseFloat(row?.max_discount) || 0 changed 10-09-24
     var totalDiscAmt = getDiscountAmount(userMaxDisc, row?.quantity, row?.price);
+    console.log({ idsfasfd: totalDiscAmt });
 
     if (itemMaxDiscAmt < totalDiscAmt) totalDiscAmt = itemMaxDiscAmt;
+    console.log({ itemMaxDiscAmt, totalDiscAmt });
 
     if (parseFloat(newValue) > totalDiscAmt)
       toast.warn(`Maximum discount Amount limit on this Item is ${totalDiscAmt}.`);
@@ -328,11 +330,16 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
-  const { singleServiceOrderObj } = useSelector((state) => state.CashServiceOrderSlice);
+  const { singleServiceOrderObj, cashPkgDetails } = useSelector((state) => state.CashServiceOrderSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { service_order_qty, service_order_discount, service_order_add_item } = roleHasPermissionList;
   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
+  const logedInBUObj = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0];
+  const isMoveWithInv = logedInBUObj?.setting?.allow_bulk_wihtout_invoice;
+  const isMoveWithPayment = logedInBUObj?.setting?.allow_bulk_without_payment;
+
   // console.log(singleServiceOrderObj);
   const isChecked =
     singleServiceOrderObj?.status === 'To Bill' ||
@@ -449,7 +456,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
     var itemMaxDiscAmt = getDiscountAmount(itemMaxDisc, row?.quantity, row?.price);
     // parseFloat(row?.max_discount_amount) || 0;
     var totalDiscAmt = getDiscountAmount(userMaxDisc, row?.quantity, row?.price);
-    if (itemMaxDiscAmt < userMaxDisc) totalDiscAmt = itemMaxDiscAmt;
+    if (itemMaxDiscAmt < totalDiscAmt) totalDiscAmt = itemMaxDiscAmt;
 
     if (newValue > totalDiscAmt) toast.warn(`Maximum discount Amount limit on this Item is ${totalDiscAmt}.`);
     else {
@@ -795,16 +802,26 @@ const ServiceOrderAssignedItemTable = ({ tableData, handleSOView }) => {
     const handleMoveItemToBulk = () => {
       setToggleClearRows(!toggledClearRows);
       let arr = [];
+      let sArr = [];
       selectedRows.length > 0 &&
         selectedRows.map((v) => {
           if (v.type === 'Package') {
             v.services.map((item) => {
+              if (isMoveWithInv && Number(item?.inv_quantity || 0) === 0) {
+                sArr.push(v);
+              }
               arr.push(item.id);
             });
           } else {
+            if (isMoveWithInv && Number(v?.inv_quantity || 0) === 0) {
+              sArr.push(v);
+            }
             arr.push(v.id);
           }
         });
+      if (sArr?.length > 0) return toast.warn('Without invoice move to bulk restricted.');
+      if (isMoveWithPayment && cashPkgDetails?.recPaid === 0)
+        return toast.warn('Without Payment move to bulk restricted.');
 
       dispatch(
         SoItemMoveBulk({

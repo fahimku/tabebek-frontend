@@ -5,8 +5,8 @@ import { debounceFunc } from 'src/constants/helper';
 
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import EmployeeTableAction from './EmployeeTableAction';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 
 function EmployeeTable({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) {
   // states
@@ -73,7 +73,7 @@ function EmployeeTable({ tableData, loading, totalRows, handlePerRowsChange, han
         pagination
         paginationServer
         paginationTotalRows={totalRows}
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressPending={loading}
         progressComponent={<></>}
         onChangeRowsPerPage={handlePerRowsChange}

@@ -22,7 +22,7 @@ const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, set
       return update(prevCards, { [index]: { $merge: { questionAns: newValue } } });
     });
   };
-
+  const descAndBodyChartArr = ['Radio Button', 'Checkboxes', 'Drop Down'];
   return (
     <>
       <Grid
@@ -61,7 +61,6 @@ const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, set
           control={control}
         />
       )}
-
       {questionCard?.qType === 'Long Text' && (
         <PatientTNoteTextArea
           index={index}
@@ -90,7 +89,7 @@ const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, set
           control={control}
         />
       )}
-      {questionCard?.qType === 'Yes/No (Boolean)' && (
+      {questionCard?.qType === 'Yes/No' && (
         <PatientTNoteBoolean
           index={index}
           questionCard={questionCard}
@@ -98,7 +97,6 @@ const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, set
           control={control}
         />
       )}
-
       {questionCard?.qType === 'Drop Down' && (
         <PatientTNoteDropDown
           index={index}
@@ -131,7 +129,6 @@ const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, set
           control={control}
         />
       )}
-
       {questionCard?.qType === 'Signature' && (
         <PatientTNoteSignature
           index={index}
@@ -140,26 +137,30 @@ const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, set
           control={control}
         />
       )}
-      {questionCard?.isShowDetail && (
-        <Box mt="1rem">
-          <MuiTextField
-            changehandler={(newValue) => {
-              setQuestionCards((prevCards) => {
-                return update(prevCards, { [index]: { $merge: { details: newValue } } });
-              });
-            }}
-            inputValue={questionCard?.details || ''}
-            name=""
-            label={t('details')}
-            multiline
-            rows={2}
-          />
-        </Box>
-      )}
-      {questionCard?.isAttachBodyChart && (
-        <Box mt="1rem">
-          <PatientTNoteBodyChart index={index} questionCard={questionCard} setQuestionCards={setQuestionCards} />
-        </Box>
+      {descAndBodyChartArr.includes(questionCard?.qType) && (
+        <>
+          {questionCard?.isShowDetail && (
+            <Box mt="1rem">
+              <MuiTextField
+                changehandler={(newValue) => {
+                  setQuestionCards((prevCards) => {
+                    return update(prevCards, { [index]: { $merge: { details: newValue } } });
+                  });
+                }}
+                inputValue={questionCard?.details || ''}
+                name=""
+                label={t('details')}
+                multiline
+                rows={2}
+              />
+            </Box>
+          )}
+          {questionCard?.isAttachBodyChart && (
+            <Box mt="1rem">
+              <PatientTNoteBodyChart index={index} questionCard={questionCard} setQuestionCards={setQuestionCards} />
+            </Box>
+          )}
+        </>
       )}
     </>
   );

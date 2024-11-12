@@ -63,17 +63,17 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
       sample_type_id: ''
     },
   });
-  const { 
-    isServiceClone, 
-    servicetypeList, 
-    serviceClassificationList, 
+  const {
+    isServiceClone,
+    servicetypeList,
+    serviceClassificationList,
     businessUnitTaxList,
     labInvestigationServicesList,
     singleServiceInvestigation,
     totalNetAmount
-   } = useSelector(
+  } = useSelector(
     (state) => state.ServiceSlice
-  );  
+  );
 
   const [subClassificationList, setSubClassificationList] = useState([]);
   const [show, setShow] = useState(false);
@@ -135,48 +135,48 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
                 }
               });
 
-              if(dataObj?.service_type === "Laboratory") {
-                setShowInvestigation(true);
-                const transformedData = dataObj?.lab_investigation.flatMap((labTest) =>
-                  labTest.test_investigation.map((investigation) => ({
-                    id: investigation.id,
-                    investigation_id: investigation.investigation_id,
-                    code: investigation.code,
-                    title: investigation.title,
-                    sub_title: investigation.sub_title,
-                    lab_test_id: labTest.lab_test_id,
-                    unit_type_id: investigation.unit_type_id,
-                    price: investigation.price,
-                    unit_type_information: investigation.unit_type_information,
-                    lab_test_information: {
-                      id: labTest.lab_test_id,
-                      code: labTest.code,
-                      title: labTest.title,
-                      sub_title: labTest.sub_title
-                    },
-                    quantity: 1,
-                    discount_type: investigation.discount_type,
-                    discount: investigation.discount,
-                    discount_amount: investigation.discount_amount,
-                    max_discount_amount: investigation?.max_discount_amount,
-                    max_discount: investigation?.max_discount,
-                    net_amount: investigation.net_amount
-                    // net_amount: investigation.discount !== 0 ? investigation.price - (investigation.price * (investigation.discount / 100)) : 0
-                  }))
-                );
-                dispatch(
-                  handleServiceSingleInvestigation({
-                    check: 'update',
-                    item: transformedData,
-                  })
-                );
-                dispatch(
-                  handleServiceSingleInvestigation({
-                    check: 'calc',
-                    discAmt: false,
-                  })
-                );
-              }
+            if (dataObj?.service_type === "Laboratory") {
+              setShowInvestigation(true);
+              const transformedData = dataObj?.lab_investigation.flatMap((labTest) =>
+                labTest.test_investigation.map((investigation) => ({
+                  id: investigation.id,
+                  investigation_id: investigation.investigation_id,
+                  code: investigation.code,
+                  title: investigation.title,
+                  sub_title: investigation.sub_title,
+                  lab_test_id: labTest.lab_test_id,
+                  unit_type_id: investigation.unit_type_id,
+                  price: investigation.price,
+                  unit_type_information: investigation.unit_type_information,
+                  lab_test_information: {
+                    id: labTest.lab_test_id,
+                    code: labTest.code,
+                    title: labTest.title,
+                    sub_title: labTest.sub_title
+                  },
+                  quantity: 1,
+                  discount_type: investigation.discount_type,
+                  discount: investigation.discount,
+                  discount_amount: investigation.discount_amount,
+                  max_discount_amount: investigation?.max_discount_amount,
+                  max_discount: investigation?.max_discount,
+                  net_amount: investigation.net_amount
+                  // net_amount: investigation.discount !== 0 ? investigation.price - (investigation.price * (investigation.discount / 100)) : 0
+                }))
+              );
+              dispatch(
+                handleServiceSingleInvestigation({
+                  check: 'update',
+                  item: transformedData,
+                })
+              );
+              dispatch(
+                handleServiceSingleInvestigation({
+                  check: 'calc',
+                  discAmt: false,
+                })
+              );
+            }
           }
         });
     } else {
@@ -198,10 +198,10 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
           if (data?.success) setValue('service_code', data?.data?.code);
         });
     }
-  }, []);  
+  }, []);
 
   useEffect(() => {
-    if(singleServiceInvestigation.length) {
+    if (singleServiceInvestigation.length) {
       const totalPrice = singleServiceInvestigation?.reduce((sum, item) => sum + Number(item.price), 0);
       const totalDiscount = singleServiceInvestigation?.reduce((sum, item) => sum + Number(item.discount), 0);
       const totalMaxDiscount = singleServiceInvestigation?.reduce((sum, item) => sum + Number(item.discount_amount), 0);
@@ -220,8 +220,8 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
       // setValue('discount', 0);
     }
 
-  }, [singleServiceInvestigation]);  
-  
+  }, [singleServiceInvestigation]);
+
   const fetchInvestigationList = (query = '') => {
     setLoading(true);
     dispatch(
@@ -231,7 +231,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
         limit: rowsPerPage,
         lab_test_id: '',
         unit_type_id: '',
-        service_type_id : watch("sample_type")?.id,
+        service_type_id: watch("sample_type")?.id,
       })
     )
       .unwrap()
@@ -343,24 +343,24 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
         })
       );
     }
-      
+
   };
-  
+
   const transformData = (data) => {
-    const groupedData = data.reduce((acc, currentItem) => {      
+    const groupedData = data.reduce((acc, currentItem) => {
       const { lab_test_id, id, investigation_id, price, discount_type, discount, discount_amount, net_amount } = currentItem;
-      
+
       const existingLabTest = acc.find(item => item.lab_test_id === lab_test_id);
-      
+
       const investigationData = {
-        investigation_id : investigation_id ? investigation_id : id,
+        investigation_id: investigation_id ? investigation_id : id,
         price,
-        discount_type : discount_type || "%",
-        discount : Number(discount) || 0,
-        discount_amount : Number(discount_amount) || 0,
+        discount_type: discount_type || "%",
+        discount: Number(discount) || 0,
+        discount_amount: Number(discount_amount) || 0,
         net_amount: net_amount ? getFixedAmount(net_amount) : 0,
       };
-  
+
       if (existingLabTest) {
         existingLabTest.test_investigation.push(investigationData);
       } else {
@@ -369,10 +369,10 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
           test_investigation: [investigationData]
         });
       }
-  
+
       return acc;
     }, []);
-  
+
     return groupedData;
   };
   const handleAddUpdateService = (data) => {
@@ -484,7 +484,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
 
     // setValue("minmum_price", maxPrice - newAmount);
   };
-  
+
   return (
     <>
       <Box sx={boxWrapper}>
@@ -559,7 +559,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
               list={serviceClassificationList}
               getOptionLabel={(option) => option.name || ''}
               changehandler={(data) => {
-                setValue('sub_classification_id', null);
+                setValue('sub_classification_id', data?.sub_classification[0]);
                 setSubClassificationList(data?.sub_classification);
               }}
               control={control}
@@ -617,32 +617,32 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
             />
           </Grid>
           <Grid item xs={12} md={3}>
-          <InputWithDropDownWrapper isStyle={false}>
-            <MuiTextField
-              name="price"
-              label={t('Price(max)')}
-              isRequired={true}
-              readOnly={showInvestigation ? true : false}
-              // disabled={showInvestigation ? true : false}
-              // inputValue={getFixedAmount(totalNetAmount || 0)}
-              inputValue={getFixedAmount(watch('price') || 0)}
-              type="number"
-              changehandler={(newValue) => {
-                if (Number(newValue) > 0) {
-                  setValue('price', newValue);
-                  handleServiceCal('max_disc_percent');
-                } else {
-                  setValue('price', 0);
-                }
-              }}
-              control={control}
-              rules={{
-                required: true,
-              }}
-            >
-             {showInvestigation && (
+            <InputWithDropDownWrapper isStyle={false}>
+              <MuiTextField
+                name="price"
+                label={t('Price(max)')}
+                isRequired={true}
+                readOnly={showInvestigation ? true : false}
+                // disabled={showInvestigation ? true : false}
+                // inputValue={getFixedAmount(totalNetAmount || 0)}
+                inputValue={getFixedAmount(watch('price') || 0)}
+                type="number"
+                changehandler={(newValue) => {
+                  if (Number(newValue) > 0) {
+                    setValue('price', newValue);
+                    handleServiceCal('max_disc_percent');
+                  } else {
+                    setValue('price', 0);
+                  }
+                }}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              >
+                {showInvestigation && (
                   <ShowInfoIcon title="Add Investigation, it will automatic calculate price." />
-               )}
+                )}
               </MuiTextField>
             </InputWithDropDownWrapper>
           </Grid>
@@ -833,31 +833,31 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
           <Grid item xs={12} md={3}>
             <MuiTextField name="special_code" label={t('Special Code')} control={control} />
           </Grid>
-          {showInvestigation &&<>
+          {showInvestigation && <>
             {/* <Grid item xs={12} md={3}> */}
             <Grid item xs={12}>
-            <MuiSubmitBtn
-              variant="text"
-              type="button"
-              width="9rem"
-              marginLeft="0"
-              text={"Add Investigation"}
-              onClick={() => {
-                if(watch("sample_type")) {
-                  fetchInvestigationList();
-                  setShow(true);
-                }
-                else {
-                  setError('sample_type', true);
-                  toast.warn('Select Sample Type');
-                }
-              }}
-            />
+              <MuiSubmitBtn
+                variant="text"
+                type="button"
+                width="9rem"
+                marginLeft="0"
+                text={"Add Investigation"}
+                onClick={() => {
+                  if (watch("sample_type")) {
+                    fetchInvestigationList();
+                    setShow(true);
+                  }
+                  else {
+                    setError('sample_type', true);
+                    toast.warn('Select Sample Type');
+                  }
+                }}
+              />
             </Grid>
             <Grid item xs={12}>
-            <AssignedInvestigationToServiceTable tableData={singleServiceInvestigation} />
+              <AssignedInvestigationToServiceTable tableData={singleServiceInvestigation} />
             </Grid>
-            </>
+          </>
           }
           <Grid item xs={12} textAlign="right">
             <MuiSubmitBtn type="button" text={t('Cancel')} color="btnColor" onClick={() => handleReset()} />
@@ -866,12 +866,12 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
         </Grid>
       </Box>
       {show && (
-        <InvestigationInServiceSideModal 
-        tableData={labInvestigationServicesList} 
-        open={show} 
-        close={() => setShow(false)} 
-        fetchList={fetchInvestigationList}
-        loading={loading}
+        <InvestigationInServiceSideModal
+          tableData={labInvestigationServicesList}
+          open={show}
+          close={() => setShow(false)}
+          fetchList={fetchInvestigationList}
+          loading={loading}
         />
       )}
     </>

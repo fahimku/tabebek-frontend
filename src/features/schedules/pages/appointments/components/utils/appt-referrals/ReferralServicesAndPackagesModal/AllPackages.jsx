@@ -10,14 +10,14 @@ import {
   SingleBillingPackageServices,
 } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import { handleConsentApiCall } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { GetClassification } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
 import { handleReferralServicesAndPackagesApt } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
 import DataTable from 'react-data-table-component';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import i18n from 'src/i18n/i18n';
 
 const AllPackages = ({ isAdded, watch }) => {
@@ -215,7 +215,7 @@ const AllPackages = ({ isAdded, watch }) => {
         columns={tableColums}
         data={list}
         pagination
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         direction="auto"
         responsive
         subHeaderAlign="right"

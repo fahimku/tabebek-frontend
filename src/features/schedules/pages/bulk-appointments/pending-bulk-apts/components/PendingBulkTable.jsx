@@ -5,14 +5,14 @@ import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import { useMemo } from 'react';
 import MuiIcon from 'src/components/ui/MuiIcon';
 import AddBoxIcon from '@mui/icons-material/AddBox';
 import { getDateFormate } from 'src/constants/helper';
 import { Box, IconButton } from '@mui/material';
 import i18next from 'i18next';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import PendingAccordionDetails from './AccordionDetails';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import SettingsIcon from '@mui/icons-material/Settings';
@@ -223,7 +223,7 @@ const PendingBulkTable = ({
             pagination
             paginationServer
             paginationTotalRows={totalRows}
-            paginationComponent={CustomTablePagination}
+            paginationComponent={DataTablePagination}
             progressPending={loading}
             progressComponent={<LinearIndeterminate />}
             onChangeRowsPerPage={handlePerRowsChange}

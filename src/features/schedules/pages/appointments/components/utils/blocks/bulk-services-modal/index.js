@@ -13,7 +13,7 @@ import {
   handleConsentApiCall,
 } from '../../../../config/AppointmentSlice';
 import DataTable from 'react-data-table-component';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import { toSeconds } from 'src/constants/helper';
@@ -23,7 +23,7 @@ import MuiDialog from 'src/components/form/MuiDialog';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiModal from 'src/components/ui/MuiModal';
 import { toast } from 'react-toastify';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 export const handleMyPkgStatus = (status) => {
   var color = '';
@@ -246,7 +246,7 @@ const BulkServicesModal = ({ open, close }) => {
           columns={tableColums}
           data={list}
           pagination
-          paginationComponent={CustomTablePagination}
+          paginationComponent={DataTablePagination}
           direction="auto"
           responsive
           subHeaderAlign="right"

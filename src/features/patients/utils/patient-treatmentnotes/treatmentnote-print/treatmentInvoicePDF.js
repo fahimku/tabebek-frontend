@@ -1,9 +1,9 @@
 import PropTypes from 'prop-types';
 import React from 'react';
-import { Page, Svg, View, Polygon, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
-import { pdfAbelFont, pdfTajawalFont } from 'src/fonts/fonts';
+import { Page, Svg, Rect, View, Polygon, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
 import { getDateFormate, getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 import { fNumber } from 'src/utils/formatNumber';
+
 import { extractContent, getAlphaLabel, htmlToPdfComponents } from 'src/utils/formatString';
 
 // utils
@@ -209,6 +209,12 @@ const styles = StyleSheet.create({
   checkBoxOption: {
     flexDirection: 'row',
     alignItems: 'center',
+    margin: 10,
+    margin: 10,
+  },
+  starsStyle: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
     margin: 10,
     margin: 10,
   },
@@ -460,11 +466,12 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
     );
   };
 
+  const svgBase64 =
+    'PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDEwMCAxMDAiIHhtbG5zPSJodHRwOi8vd3d3Lnd3Lm9yZy8yMDAwL3N2ZyI+CiAgPHJlY3QgeD0iMTAiIHk9IjEwIiB3aWR0aD0iODAiIGhlaWdodD0iODAiIGZpbGw9IiNmZmZmIiBzdHJva2U9IiMwMDAwIiBzdHJva2Utd2lkdGg9IjUiLz4KCiAgPHBvbHlsaW5lIHBvaW50cz0iMzAsNTAgNDUsNjUgNzAsMzUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAiIHN0cm9rZXdpcmRoPSI1Ii8+Cjwvc3ZnPg==';
+
   const RenderQuestion = ({ length, questItem, qestIndex }) => {
-    const showAns =
-      questItem?.qType === 'Yes/No (Boolean)' ? (questItem?.questionAns ? 'Yes' : 'No') : questItem?.questionAns;
+    const showAns = questItem?.questionAns;
     var checkedArr = questItem?.qType === 'Checkboxes' && questItem?.questionAns?.split(',');
-    console.log(questItem?.qType === 'Long Text' ? questItem : '');
     return (
       <>
         <View style={styles.table}>
@@ -475,20 +482,11 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                   <View
                     style={
                       styles[
-                      // questItem?.details
-                      //   ? {
-                      //       padding: '8px 0',
-                      //       flexDirection: 'row',
-                      //       width: '100%',
-                      //     }
-                      //   : qestIndex === length - 1
-                      //     ? 'tableRow'
-                      //     : 'tableRowDashedBorder'
-                      {
-                        padding: '8px 0',
-                        flexDirection: 'row',
-                        width: '100%',
-                      }
+                        {
+                          padding: '8px 0',
+                          flexDirection: 'row',
+                          width: '100%',
+                        }
                       ]
                     }
                     key={questItem?.id}
@@ -499,7 +497,15 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                         <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
                       )}
                     </View>
-                    <View style={styles.tableCell_2}>
+                    <View
+                      style={[
+                        styles.tableCell_2,
+                        {
+                          display: 'flex',
+                          flexDirection: questItem?.alignmentRdoOrChbx === 'horizontal' ? 'row' : 'column',
+                        },
+                      ]}
+                    >
                       {questItem?.radioBtnContent?.map((radioItem, index) => {
                         var isRadioAns = questItem?.questionAns === radioItem?.value;
                         return (
@@ -533,16 +539,66 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                         )}
                       </View>
 
-                      <View style={styles.tableCell_2}>
+                      <View
+                        style={[
+                          styles.tableCell_2,
+                          {
+                            display: 'flex',
+                            flexDirection: questItem?.alignmentRdoOrChbx === 'horizontal' ? 'row' : 'column',
+                            justifyContent:
+                              questItem?.alignmentRdoOrChbx === 'horizontal' ? 'space-around' : 'flex-end',
+                            flexWrap: 'nowrap',
+                            width: '400px', // Adjust based on your layout width
+                          },
+                        ]}
+                      >
                         {questItem?.checkBoxContent?.map((checkBoxItem, index) => {
-                          var isCheckBoxAns = checkedArr?.find((i) => i === checkBoxItem?.value);
+                          const isCheckBoxAns = checkedArr?.find((i) => i === checkBoxItem?.value);
+
                           return (
                             checkBoxItem?.isAdd && (
-                              <View style={styles.checkBoxOption} key={index}>
-                                <View style={[styles.checkBoxButton, isCheckBoxAns && styles.checkBoxButtonSelected]} />
-                                <Text style={[styles.checkBoxLabel, { fontWeight: !isCheckBoxAns && 500 }]}>
-                                  {checkBoxItem?.value || ''}
-                                </Text>
+                              <View
+                                key={index}
+                                style={{
+                                  display: 'flex',
+                                  flexDirection: 'row',
+                                  alignItems: 'center',
+                                  width: '300px', // Fixed width for each checkbox container
+                                  marginRight: index < 4 ? '10px' : '0', // Space between checkboxes
+                                }}
+                              >
+                                <View
+                                  style={{
+                                    width: '20px',
+                                    height: '20px',
+                                    border: '1px solid blue',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center', // Centers the SVG within the checkbox container
+                                  }}
+                                >
+                                  <Svg width={25} height={25} viewBox="0 0 100 100">
+                                    <Rect
+                                      x="10"
+                                      y="10"
+                                      width={80} // Fixed width for aspect ratio
+                                      height={80} // Fixed height for aspect ratio
+                                      fill={isCheckBoxAns ? '#000' : '#ddd'} // Conditional fill color
+                                      strokeWidth="1"
+                                      stroke="#000"
+                                    />
+                                  </Svg>
+                                </View>
+
+                                <View
+                                  style={{
+                                    marginLeft: '10px', // Adds space between the checkbox and label
+                                    border: '1px solid red',
+                                    padding: '5px',
+                                  }}
+                                >
+                                  <Text>{checkBoxItem?.value ? `✅ ${checkBoxItem.value}` : ''}</Text>
+                                </View>
                               </View>
                             )
                           );
@@ -593,24 +649,32 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                   style={styles[qestIndex === length - 1 ? 'tableRow' : 'tableRowDashedBorder']}
                   key={questItem?.id}
                 >
-                  <View style={styles.tableCell_2}>
-                    <Text style={styles.subtitle2}>{`${qestIndex} ${questItem?.questionTitle || ''}` || ''}</Text>
-                    {questItem?.questionDescription && (
-                      <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
-                    )}
-                  </View>
-                  <View style={styles.checkBoxOption}>
-                    {Array(5)
-                      .fill('')
-                      .map((_, i) => (
-                        <Svg width="25" height="25" viewBox="0 0 100 100">
-                          <Polygon
-                            points="50,10 61,35 88,35 66,50 76,76 50,60 24,76 34,50 12,35 39,35"
-                            fill={questItem?.questionAns >= i + 1 ? '#000' : '#ddd'}
-                            strokeWidth={'1'}
-                          />
-                        </Svg>
-                      ))}
+                  <View style={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
+                    <View style={{ width: '100%' }}>
+                      <Text style={styles.subtitle2}>{`${qestIndex} ${questItem?.questionTitle || ''}` || ''}</Text>
+                      {questItem?.questionDescription && (
+                        <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
+                      )}
+                    </View>
+                    <View
+                      style={{
+                        width: '100%',
+                        padding: '0px 0',
+                        flexDirection: 'row',
+                      }}
+                    >
+                      {Array(5)
+                        .fill('')
+                        .map((_, i) => (
+                          <Svg width="25" height="25" viewBox="0 0 100 100">
+                            <Polygon
+                              points="50,10 61,35 88,35 66,50 76,76 50,60 24,76 34,50 12,35 39,35"
+                              fill={questItem?.questionAns >= i + 1 ? '#000' : '#ddd'}
+                              strokeWidth={'1'}
+                            />
+                          </Svg>
+                        ))}
+                    </View>
                   </View>
                 </View>
               ) : questItem?.qType === 'Select Matrix' ? (
@@ -748,8 +812,9 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                 </Text>
                 <Text
                   style={styles.subTitle}
-                >{`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${invoice?.patient_information?.family_name || ''
-                  } `}</Text>
+                >{`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${
+                  invoice?.patient_information?.family_name || ''
+                } `}</Text>
               </View>
 
               <View style={styles.mtb3}>
@@ -792,8 +857,9 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                   <Text style={styles.titleEng1}>
                     Appointment Date / <Text style={styles.titleArabic1}>تاريخ الموعد</Text>
                   </Text>
-                  <Text style={styles.subTitle}>{`${invoice?.appointment_date ? getDateFormate(new Date(invoice?.appointment_date)) : ''
-                    }`}</Text>
+                  <Text style={styles.subTitle}>{`${
+                    invoice?.appointment_date ? getDateFormate(new Date(invoice?.appointment_date)) : ''
+                  }`}</Text>
                 </View>
 
                 <View style={styles.mtb3}>

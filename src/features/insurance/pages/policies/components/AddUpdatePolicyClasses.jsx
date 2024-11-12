@@ -196,6 +196,7 @@ const AddUpdatePolicyClasses = () => {
     dispatch(HandlePolicyServices({ check: 'empty' }));
     dispatch(HandlePolicyPaclages({ check: 'empty' }));
     setActionId('');
+    setIsShowForm(false);
     reset();
     const body1 = {
       start_point: page1,

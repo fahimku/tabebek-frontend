@@ -236,14 +236,14 @@ export const DateGrid = styled(Grid)(({ theme }) => ({
 
 export const ApptCalendarToolBarView = styled(Box)(({ theme }) => ({
   display: 'flex',
-  justifyContent: 'flex-start',
+  justifyContent: 'center',
   alignItems: 'center',
   [theme.breakpoints.down('md')]: {
     justifyContent: 'space-between',
     margin: '10px 0',
   },
   '& .MuiIconButton-root': {
-    padding: '5px',
+    // padding: '5px',
     '& .MuiSvgIcon-root': {
       fontSize: '1rem',
     },

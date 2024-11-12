@@ -2,8 +2,8 @@ import { IconButton } from '@mui/material';
 import moment from 'moment';
 import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
+
 import {
   LinearIndeterminate,
   customStyles,
@@ -445,7 +445,7 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
         columns={visibleColumns}
         data={tableData}
         pagination
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressPending={loading}
         progressComponent={<LinearIndeterminate />}
         paginationServer
@@ -481,7 +481,7 @@ export default PackageAssignmentTable;
 // import React, { useState } from 'react';
 // import DataTable from 'react-data-table-component';
 // import { CustomTableCell } from 'src/components/ui/DataTablePagination';
-// import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+// 
 // import {
 //   LinearIndeterminate,
 //   customStyles,
@@ -976,7 +976,7 @@ export default PackageAssignmentTable;
 //         columns={visibleColumns}
 //         data={tableData}
 //         pagination
-//         paginationComponent={CustomTablePagination}
+//         paginationComponent={DataTablePagination}
 //         progressPending={loading}
 //         progressComponent={<LinearIndeterminate />}
 //         paginationServer

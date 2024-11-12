@@ -26,8 +26,10 @@ import TermsAndConditions from '../TermsAndConditions';
 import StarRating from '../StarRating';
 import SelectMatrix from '../SelectMatrix';
 import Signature from '../Signature';
+import Grid from 'src/theme/overrides/Grid';
+import YesNoToggle from 'src/components/ui/YesNoToggle';
 
-const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, questionCard }) => {
+const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQuestionCards, questionCard }) => {
   const ref = useRef(null);
 
   const [expand, setExpand] = useState(true);
@@ -133,6 +135,14 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
       return update(prevCards, { [index]: { $merge: { questionDescription: value } } });
     });
   };
+  const handleQstLmt = (value) => {
+    if (Number(value) === 0 || !value) {
+      value = 2;
+    }
+    setQuestionCards((prevCards) => {
+      return update(prevCards, { [index]: { $merge: { inputLimit: value } } });
+    });
+  };
 
   const handleRemoveQuestion = () => {
     setQuestionCards((prevCards) => {
@@ -169,6 +179,9 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
       matrixRowsArr: questionCard?.matrixRowsArr,
       signatureType: questionCard?.signatureType,
       signature: questionCard?.signature,
+      inputLimit: questionCard?.inputLimit,
+      alignmentRdoOrChbx: questionCard?.alignmentRdoOrChbx,
+      alignmentRdoOrChbxClmns: questionCard?.alignmentRdoOrChbxClmns,
     };
 
     setQuestionCards((prevCards) => {
@@ -190,7 +203,19 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
       return update(prevCards, { [index]: { $merge: { isShowQuestionDesc: value } } });
     });
   };
-
+  const typeList = [
+    'Short Text',
+    'Long Text',
+    'Radio Button',
+    'Checkboxes',
+    'Date',
+    'Yes/No',
+    'Drop Down',
+    'Star Rating',
+    'Select Matrix',
+    'Terms and Conditions',
+    !isSubSection && 'Signature',
+  ];
   return (
     <>
       <Accordion key={questionCard?.id} sx={style} expanded={expand}>
@@ -237,11 +262,33 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
             </Box>
           )}
           {questionCard?.qType === 'Short Text' ? (
-            <SingleLineInput type="text" />
+            <Box sx={{ display: 'flex' }}>
+              <SingleLineInput type="text" />
+              <Box ml={1.5}>
+                <MuiTextField
+                  label="Minimum Limit"
+                  placeholder="Minimum Limit"
+                  type={'number'}
+                  changehandler={handleQstLmt}
+                  inputValue={questionCard?.inputLimit}
+                />
+              </Box>
+            </Box>
           ) : questionCard?.qType === 'Date' ? (
             <SingleLineInput type="date" />
           ) : questionCard?.qType === 'Long Text' ? (
-            <SingleLineInput type="textarea" rows="4" multiline={true} />
+            <>
+              <SingleLineInput type="textarea" rows="4" multiline={true} />
+              <Box mt={1.5}>
+                <MuiTextField
+                  label="Minimum Limit"
+                  placeholder="Minimum Limit"
+                  type={'number'}
+                  changehandler={handleQstLmt}
+                  inputValue={questionCard?.inputLimit}
+                />
+              </Box>
+            </>
           ) : questionCard?.qType === 'Radio Button' ? (
             <RadioDragDrop
               index={index}
@@ -256,8 +303,8 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
               setQuestionCards={setQuestionCards}
               questionCard={questionCard}
             />
-          ) : questionCard?.qType === 'Yes/No (Boolean)' ? (
-            <SwitchBtn />
+          ) : questionCard?.qType === 'Yes/No' ? (
+            <YesNoToggle disabled={true} />
           ) : questionCard?.qType === 'Drop Down' ? (
             <DropdownDragDrop
               index={index}
@@ -286,7 +333,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
               setQuestionCards={setQuestionCards}
               questionCard={questionCard}
             />
-          ) : questionCard?.qType === 'Signature' ? (
+          ) : questionCard?.qType === 'Signature' && !isSubSection ? (
             <Signature
               index={index}
               questionCards={questionCards}
@@ -318,7 +365,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
             <MuiSubmitBtn
               type="button"
               text="Duplicate"
-              width="6rem"
+              width="6.75rem"
               startIcon={<ContentCopyIcon />}
               variant="text"
               onClick={() => handleDuplicate()}
@@ -326,11 +373,17 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
             {(questionCard?.qType === 'Short Text' ||
               questionCard?.qType === 'Date' ||
               questionCard?.qType === 'Terms and Conditions' ||
+              questionCard?.qType === 'Yes/No' ||
+              questionCard?.qType === 'Select Matrix' ||
+              questionCard?.qType === 'Checkboxes' ||
+              questionCard?.qType === 'Radio Button' ||
+              questionCard?.qType === 'Drop Down' ||
+              questionCard?.qType === 'Signature' ||
               questionCard?.qType === 'Long Text') && (
               <MuiSubmitBtn
                 type="button"
                 text="Required"
-                width="6rem"
+                width="6.75rem"
                 startIcon={questionCard?.isRequired ? <RadioButtonCheckedIcon /> : <RadioButtonUncheckedIcon />}
                 variant="text"
                 onClick={() => handleRequiredQuestion()}
@@ -340,7 +393,7 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
               <MuiSubmitBtn
                 type="button"
                 text="Delete"
-                width="6rem"
+                width="6.75rem"
                 startIcon={<DeleteIcon />}
                 variant="text"
                 onClick={() => handleRemoveQuestion()}
@@ -353,19 +406,6 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
   );
 };
 export default QuestionAccordion;
-const typeList = [
-  'Short Text',
-  'Long Text',
-  'Radio Button', 
-  'Checkboxes',
-  'Date',
-  'Yes/No (Boolean)',
-  'Drop Down',
-  'Star Rating',
-  'Select Matrix',
-  'Terms and Conditions',
-  'Signature',
-];
 
 const style = {
   border: '1px dashed gray',
@@ -446,7 +486,7 @@ const sectionFooter = {
 //   },
 //   {
 //     id: 5,
-//     value: 'Yes/No (Boolean)',
+//     value: 'Yes/No',
 //   },
 //   // {
 //   //   id: 6,

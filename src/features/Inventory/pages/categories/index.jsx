@@ -29,7 +29,7 @@ import {
   deleteInventoryCategory,
   getInventoryParentCategories,
 } from './configs/ProductCategoryApi';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import DataTable from 'react-data-table-component';
 import DropDown from 'src/components/ui/DropDown';
 import MuiModal from 'src/components/ui/MuiModal';

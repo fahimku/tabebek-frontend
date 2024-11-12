@@ -2,7 +2,7 @@ import { Checkbox, FormControlLabel, Grid } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import update from 'immutability-helper';
 
-const SubPatientTNoteCheckBox = ({ index, questionCards, questionCard, setQuestionCards, control }) => {
+const SubPatientTNoteCheckBox = ({ index, questionCards, questionCard, setQuestionCards }) => {
   const [checkBoxCards, setCheckBoxCards] = useState(questionCard?.checkBoxContent);
 
   const handleCheckBoxChange = (newValue, ansIndex) => {
@@ -12,88 +12,46 @@ const SubPatientTNoteCheckBox = ({ index, questionCards, questionCard, setQuesti
   };
 
   useEffect(() => {
-    var selectedArr = [];
-    checkBoxCards?.map((ansitem) => {
-      if (ansitem?.valueAns) {
-        selectedArr.push(ansitem?.value);
-      }
-    });
-    var newArr = questionCards?.map((item, qstIndex) =>
-      qstIndex === index ? { ...item, checkBoxContent: checkBoxCards, questionAns: selectedArr?.toString() } : item
+    const selectedArr = checkBoxCards?.filter((item) => item.valueAns).map((item) => item.value) || [];
+    const updatedCards = questionCards.map((item, qstIndex) =>
+      qstIndex === index ? { ...item, checkBoxContent: checkBoxCards, questionAns: selectedArr.toString() } : item
     );
-    setQuestionCards(newArr);
+    setQuestionCards(updatedCards);
   }, [checkBoxCards]);
 
+  const alignment = questionCard?.alignmentRdoOrChbx;
+  const columns = questionCard?.alignmentRdoOrChbxClmns || 1;
+
   return (
-    <>
-      <Grid item xs={12} className="checkboxsMain">
-        {checkBoxCards?.map((ansItem, ansIndex) => {
-          return (
-            ansItem?.isAdd && (
+    <Grid container spacing={2} className="checkboxsMain">
+      {checkBoxCards?.map(
+        (ansItem, ansIndex) =>
+          ansItem?.isAdd && (
+            <Grid
+              item
+              xs={
+                alignment === 'columns'
+                  ? 12 / columns // Multi-column layout
+                  : alignment === 'vertical'
+                    ? 12 // Full width for vertical
+                    : 'auto' // Inline for horizontal
+              }
+              key={ansIndex}
+            >
               <FormControlLabel
                 control={
                   <Checkbox
-                    checked={ansItem?.valueAns}
+                    checked={ansItem?.valueAns || false}
                     onChange={(e) => handleCheckBoxChange(e.target.checked, ansIndex)}
                   />
                 }
                 label={ansItem?.value}
               />
-            )
-          );
-        })}
-      </Grid>
-      {/* {watch(`other_checkbox_${sectionIndex}_${qstIndex}`) && (
-        <Grid item xs={12}>
-          <MuiTextField
-            label=""
-          
-          />
-        </Grid>
-      )} */}
-    </>
+            </Grid>
+          )
+      )}
+    </Grid>
   );
 };
 
 export default SubPatientTNoteCheckBox;
-
-// {questionCard?.checkBoxContent?.map((ansItem, ansIndex) => {
-//   return (
-//     <span>
-//       <Checkbox
-//         key={ansItem?.id}
-//         aria-label=""
-//         checked={ansItem?.valueAns}
-//         onChange={e.target.checked}
-//         inputProps={{ 'aria-label': 'controlled' }}
-//       />
-//     </span>
-//   );
-// })}
-
-{
-  /* <Grid item xs={12} className="checkboxsMain">
-<FormControl required error="{error}" component="fieldset" sx={{ m: 3 }} variant="standard">
-  <FormLabel component="legend"></FormLabel>
-  <FormGroup>
-    {checkBoxCards?.map((ansItem, ansIndex) => {
-      return (
-        <FormControlLabel
-          control={
-            <Checkbox
-              checked={ansItem?.valueAns}
-              onChange={(e) => handleCheckBoxChange(e.target.checked, ansIndex)}
-            />
-          }
-          label={ansItem?.value}
-        />
-      );
-    })}
-    <FormControlLabel
-      control={<Checkbox checked={antoine} onChange={handleChange} name="antoine" />}
-      label="Antoine Llorca"
-    />
-  </FormGroup>
-  <FormHelperText>You can display an error</FormHelperText>
-</FormControl> */
-}

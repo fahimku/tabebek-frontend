@@ -1,7 +1,8 @@
-import { Grid } from '@mui/material';
+import { Grid, Typography } from '@mui/material';
 import React from 'react';
 import MuiTextField from 'src/components/form/MuiTextField';
 import update from 'immutability-helper';
+import { toast } from 'react-toastify';
 
 const PatientTNoteInputField = ({ index, questionCard, setQuestionCards, control }) => {
   const handleInputChange = (newValue) => {
@@ -10,21 +11,30 @@ const PatientTNoteInputField = ({ index, questionCard, setQuestionCards, control
     });
   };
   return (
-    <Grid item xs={12}>
-      <MuiTextField
-        name={`inputField_${questionCard?.id}`}
-        label=""
-        inputValue={questionCard?.questionAns || ''}
-        changehandler={(newValue) => handleInputChange(newValue)}
-        // isRequired={questionCard?.isRequired || false}
-        // isRequired={true}
-        control={control}
-        // rules={{
-        //   // required: true,
-        //   // required: questionCard?.isRequired || false,
-        // }}
-      />
-    </Grid>
+    <>
+      <Grid item xs={12}>
+        <MuiTextField
+          name={`inputField_${questionCard?.id}`}
+          label=""
+          inputValue={questionCard?.questionAns || ''}
+          changehandler={(newValue) => handleInputChange(newValue)}
+          control={control}
+        />
+      </Grid>
+      <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'space-between' }}>
+        <Typography color="primary" variant="caption" mt={0.5} align="left">
+          Min: {questionCard?.inputLimit}
+        </Typography>
+        <Typography
+          variant="caption"
+          mt={0.5}
+          align="right"
+          color={(questionCard?.questionAns?.length || 0) > questionCard?.inputLimit ? 'primary' : 'error'}
+        >
+          {(questionCard?.questionAns?.length || 0) + '/' + questionCard?.inputLimit}
+        </Typography>
+      </Grid>
+    </>
   );
 };
 

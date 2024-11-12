@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import DataTable from 'react-data-table-component';
 import { getDateFormate } from 'src/constants/helper';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import {
   LinearIndeterminate,
   customStyles,
@@ -22,7 +22,7 @@ import { useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import PatientMultiApptPrint from './PatientMultiApptPrint';
 import { fTimeString } from 'src/utils/formatTime';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const patientAptClr = (status) => {
   switch (status) {
@@ -274,7 +274,7 @@ const PatientAppointmentTable = ({
         data={tableData}
         pagination
         progressPending={loading}
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressComponent={<LinearIndeterminate />}
         paginationServer
         paginationTotalRows={totalRows}

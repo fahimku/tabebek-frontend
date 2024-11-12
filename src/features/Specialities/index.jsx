@@ -17,7 +17,7 @@ const SpecialityMain = () => {
   const [show, setShow] = useState(false);
   const [mode, setMode] = useState('');
   const [loading, setLoading] = useState(false);
-  const [isShowFilter, setIsShowFilter] = useState(false);
+  const [isShowFilter, setIsShowFilter] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const dispatch = useDispatch();
 
@@ -27,41 +27,41 @@ const SpecialityMain = () => {
 
   return (
     <>
-      <Box sx={boxWrapper}>
-        <TitleWrapper>
-          <GoBack to="/services" />
+      <TitleWrapper>
+        <GoBack to="/services" />
 
-          <HeadTitle>{t('Specialities')}</HeadTitle>
-          <Wrapper>
-            <IconButton
-              sx={{
-                backgroundColor: (t) => (isShowFilter ? t.palette.grey[300] : ''),
-                color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
-              }}
-              onClick={() => setIsShowFilter((o) => !o)}
-            >
-              <FilterAltIcon />
-            </IconButton>
-            <IconButton onClick={() => setSearchTerm('')}>
-              <FilterAltOffIcon />
-            </IconButton>
-            <MuiSubmitBtn
-              text="new"
-              type="button"
-              width="5rem"
-              height="2rem"
-              textSize="16px"
-              startIcon={<AddIcon />}
-              onClick={() => {
-                setShow(true);
-                setMode('Add');
-              }}
-            />
-            <Box ml={0.5}>
-              <OptionsDropdown />
-            </Box>
-          </Wrapper>
-        </TitleWrapper>
+        <HeadTitle>{t('Specialities')}</HeadTitle>
+        <Wrapper>
+          <IconButton
+            sx={{
+              backgroundColor: (t) => (isShowFilter ? t.palette.grey[300] : ''),
+              color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
+            }}
+            onClick={() => setIsShowFilter((o) => !o)}
+          >
+            <FilterAltIcon />
+          </IconButton>
+          <IconButton onClick={() => setSearchTerm('')}>
+            <FilterAltOffIcon />
+          </IconButton>
+          <MuiSubmitBtn
+            text="new"
+            type="button"
+            width="5rem"
+            height="2rem"
+            textSize="16px"
+            startIcon={<AddIcon />}
+            onClick={() => {
+              setShow(true);
+              setMode('Add');
+            }}
+          />
+          <Box ml={0.5}>
+            <OptionsDropdown />
+          </Box>
+        </Wrapper>
+      </TitleWrapper>
+      <Box sx={boxWrapper}>
         <Box sx={{ mt: 2 }}>
           <SpecialityTable
             {...{ show, setShow, mode, setMode, loading, setLoading, isShowFilter, searchTerm, setSearchTerm }}

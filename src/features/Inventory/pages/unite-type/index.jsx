@@ -10,7 +10,7 @@ import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import DataTable from 'react-data-table-component';
 import DropDown from 'src/components/ui/DropDown';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
@@ -23,6 +23,7 @@ import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import i18n from 'src/i18n/i18n';
 import AddIcon from '@mui/icons-material/Add';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 
 const UniteTypeMain = () => {
@@ -199,7 +200,7 @@ const UniteTypeMain = () => {
             data={inventoryUnitTypes}
             pagination
             progressPending={loading}
-            paginationComponent={CustomTablePagination}
+            paginationComponent={DataTablePagination}
             progressComponent={<LinearIndeterminate />}
             paginationServer
             paginationTotalRows={totalRows}

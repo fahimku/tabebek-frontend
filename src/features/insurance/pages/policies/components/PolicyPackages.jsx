@@ -36,7 +36,7 @@ const PolicyPackages = () => {
       omit: false,
       grow: 0,
       maxWidth: '10%',
-      selector: (row) => row?.code,
+      selector: (row) => 'PKG - ' + row?.code,
     },
     {
       name: 'Nphies Code',

@@ -44,14 +44,14 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue, watch }) => {
       coInsPshare = watch('customer_id')?.patient_credit_information?.patient_share;
     }
     if (watch('customer_id')?.bill_type === 'Insurance') {
-      coInsMax = Number(SOInvData?.coinsurance_max || 0) - Number(SOInvData?.visit_payable || 0);
+      coInsMax = Number(SOInvData?.visit_information?.patient_max_payable || 0) - Number(SOInvData?.visit_payable || 0);
       coInsPshare = Number(SOInvData?.coinsurance_patient_share || 0);
     }
     dispatch(
       handleInvPkgServices({
         check: 'calc',
         c_id: SOInvData?.patient_information?.country_id,
-        billType: watch('bill_type'),
+        billType: watch('customer_id')?.bill_type,
         co_ins_max: coInsMax,
         co_ins_patient_share: coInsPshare,
       })
@@ -225,9 +225,9 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue, watch }) => {
       cell: (row, index) =>
         viewOnly || is_so_return ? (
           row?.discount_type === '%' ? (
-            `${row?.discount}(%)`
+            `${row?.discount || 0}(%)`
           ) : (
-            `${row?.discount_amount}(AMT)`
+            `${row?.discount_amount || 0}(AMT)`
           )
         ) : (
           <TableInputWrapper isStyle={row?.type === 'Package'}>
@@ -280,7 +280,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue, watch }) => {
       omit: false,
       selector: (row) => {
         var tax = row?.tax ? row?.tax : row?.tax_information?.precentage || row?.vat;
-        return row?.type === 'Service' ? tax : '-';
+        return row?.type === 'Service' || row?.service_type === 'Service' ? tax : '-';
       },
     },
     {

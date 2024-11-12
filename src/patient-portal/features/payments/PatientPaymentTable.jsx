@@ -7,7 +7,7 @@ import { IconButton, Box, Tooltip } from '@mui/material';
 import { getDateFormate } from 'src/constants/helper';
 import SettingsIcon from '@mui/icons-material/Settings';
 
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import {
   LinearIndeterminate,
   customStyles,
@@ -21,6 +21,7 @@ import { handlePaymentReset } from 'src/features/billing-new/payments/config/Bil
 import PatientPaymentAction from './PatientPaymentAction';
 
 import { useNavigate } from 'react-router-dom';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 
 export const insuranceValue = (row) => {
@@ -274,7 +275,7 @@ const PatientPaymentTable = ({ tableData, filters, loading, totalRows, handlePag
         data={tableData}
         pagination
         progressPending={loading}
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressComponent={<LinearIndeterminate />}
         paginationServer
         paginationTotalRows={totalRows}

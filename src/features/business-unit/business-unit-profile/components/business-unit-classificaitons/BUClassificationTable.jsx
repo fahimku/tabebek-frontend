@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { t } from 'i18next';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import DataTable from 'react-data-table-component';
 import { IconButton, MenuItem, Typography } from '@mui/material';
@@ -10,6 +10,7 @@ import MuiModal from 'src/components/ui/MuiModal';
 import { DeleteClassification } from '../../config/BusinessUnitApi';
 import { useDispatch } from 'react-redux';
 import { handleBUClassification } from '../../config/BusinessUnitSlice';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const TableAction = ({ selectedItem, fetchData }) => {
   const dispatch = useDispatch();
@@ -91,7 +92,7 @@ const BUClassificationTable = ({ tableData, fetchData }) => {
         columns={tableColums}
         data={tableData}
         pagination
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         direction="auto"
         fixedHeaderScrollHeight="75vh"
         responsive

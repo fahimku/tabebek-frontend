@@ -122,13 +122,12 @@ const TreatmentCard = ({ singleNote, handleEdit, disabledStatus, handleRefresh, 
               item?.questionsContent &&
               item?.questionsContent.length &&
               item?.questionsContent.length > 0 &&
-              item?.questionsContent[0]?.qType === 'Yes/No (Boolean)'
-                ? item?.questionsContent &&
-                  item?.questionsContent.length &&
-                  item?.questionsContent.length > 0 &&
-                  item?.questionsContent[0]?.questionAns
-                  ? 'Yes'
-                  : 'No'
+              item?.questionsContent[0]?.qType === 'Yes/No'
+                ? (item?.questionsContent &&
+                    item?.questionsContent.length &&
+                    item?.questionsContent.length > 0 &&
+                    item?.questionsContent[0]?.questionAns) ||
+                  ''
                 : item?.questionsContent[0]?.qType === 'Drop Down'
                   ? item?.questionsContent.length &&
                     item?.questionsContent.length > 0 &&
@@ -223,7 +222,7 @@ export default TreatmentCard;
 {
   /* {item?.questionsContent?.slice(0, 3)?.map((questItem, index) => {
                   const showAns =
-                    item?.questionsContent && item?.questionsContent.length && item?.questionsContent.length > 0 && item?.questionsContent[0]?.qType === 'Yes/No (Boolean)'
+                    item?.questionsContent && item?.questionsContent.length && item?.questionsContent.length > 0 && item?.questionsContent[0]?.qType === 'Yes/No'
                       ? item?.questionsContent && item?.questionsContent.length && item?.questionsContent.length > 0 && item?.questionsContent[0]?.questionAns
                         ? 'Yes'
                         : 'No'
@@ -236,7 +235,7 @@ export default TreatmentCard;
 {
   /* {item?.questionsContent?.slice(0, 3)?.map((questItem, index) => {
                   const showAns =
-                    questItem?.qType === 'Yes/No (Boolean)'
+                    questItem?.qType === 'Yes/No'
                       ? questItem?.questionAns
                         ? 'Yes'
                         : 'No'

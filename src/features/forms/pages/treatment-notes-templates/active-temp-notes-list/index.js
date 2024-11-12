@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import { Box, Grid } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
@@ -6,10 +6,9 @@ import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { debounceFunc } from 'src/constants/helper';
-import { useCallback } from 'react';
-import { invoiceWrapper } from 'src/features/billing/components/Invoices';
 import { GetActiveTemplateNotes } from '../config/TreatmentNotesTemplatesApi';
 import ActiveTempNoteTable from './ActiveTempNoteTable';
+import { boxWrapper } from 'src/services/shared/sharedStyle';
 
 const ActiveTempNoteList = () => {
   const dispatch = useDispatch();
@@ -92,7 +91,7 @@ const ActiveTempNoteList = () => {
 
   return (
     <>
-      <Box sx={invoiceWrapper}>
+      <Box sx={boxWrapper}>
         {filters}
         <ActiveTempNoteTable
           tableData={activeTemplateNotesList?.data}

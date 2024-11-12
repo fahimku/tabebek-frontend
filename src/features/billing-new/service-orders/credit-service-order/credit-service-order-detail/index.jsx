@@ -47,6 +47,7 @@ const CreditServiceOrderMain = () => {
       order_type: '',
       delivery_date: new Date(),
       create_date: new Date(),
+      expiry_date: new Date(),
       create_time: currentTime(),
       warehouses_id: '',
       comment: '',
@@ -66,6 +67,7 @@ const CreditServiceOrderMain = () => {
           var ctime = newObj?.create_date?.split(' ')[1];
           // setValue('delivery_date', new Date(newObj?.delivery_date) || new Date());
           setValue('create_date', new Date(cdate) || new Date());
+          setValue('expiry_date', newObj?.expiry_date || new Date());
           setValue('create_time', ctime || currentTime());
           setValue('customer_id', newObj?.bill_type === 'Cash' ? { name: 'Cash' } : newObj?.credit_information);
           setValue('customer_purchase_order', '');
@@ -390,6 +392,7 @@ const CreditServiceOrderMain = () => {
           var ctime = newObj?.create_date?.split(' ')[1];
           // setValue('delivery_date', new Date(newObj?.delivery_date) || new Date());
           setValue('create_date', new Date(cdate) || new Date());
+          setValue('expiry_date', newObj?.expiry_date || new Date());
           setValue('create_time', ctime || currentTime());
           setValue('customer_purchase_order', '');
           // setValue('order_type', '');

@@ -5,12 +5,13 @@ import MuiTextField from '../../../../../../components/form/MuiTextField';
 import { useDispatch } from 'react-redux';
 import MuiSideModal from '../../../../../../components/ui/MuiSideModal';
 import DataTable from 'react-data-table-component';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import AddBoxIcon from '@mui/icons-material/AddBox';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { handlePackageSingleServices } from '../../config/PackagesSlice';
 import { fNumber } from 'src/utils/formatNumber';
 import { labInvestigationServicesListBranch } from '../../../services/config/ServicesApi';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const ServicesInPackageSideModal = ({ tableData, open, close }) => {
   const dispatch = useDispatch();
@@ -116,7 +117,7 @@ const ServicesInPackageSideModal = ({ tableData, open, close }) => {
         columns={tableColums}
         data={tableData}
         pagination
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         //  defaultSortFieldId={1}
         direction="auto"
         fixedHeaderScrollHeight="75vh"

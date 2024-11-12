@@ -6,14 +6,12 @@ import { useDispatch, useSelector } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { debounceFunc } from 'src/constants/helper';
 import { useCallback } from 'react';
-import { invoiceWrapper } from 'src/features/billing/components/Invoices';
-import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import { GetApprovalDoctors, GetAprlInsurances, GetInprocessApr } from '../config/ApprovalApi';
 import InProcessApprovalTable from './InProcessApprovalTable';
 import moment from 'moment';
 import { handleInProgressFilters } from '../config/ApprovalSlice';
 import { CalendarPatient } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
-import { insuranceStyle } from 'src/services/shared/sharedStyle';
+import { boxWrapper, insuranceStyle } from 'src/services/shared/sharedStyle';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
@@ -286,7 +284,7 @@ const InProcessApproval = () => {
 
   return (
     <>
-      <Box sx={invoiceWrapper}>
+      <Box sx={boxWrapper}>
         <Box mb={2}>{filters}</Box>
         <InProcessApprovalTable
           tableData={inProgressAprList?.data}

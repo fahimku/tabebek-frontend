@@ -179,7 +179,7 @@ const InsuranceProvisionalDiagnosis = () => {
             {/* <IconButton>
                 <EditIcon />
               </IconButton> */}
-            <IconButton disabled={viewOnly} sx={{ marginTop: '-0.3125rem' }}>
+            <IconButton disabled={viewOnly || item?.approval_status} sx={{ marginTop: '-0.3125rem' }}>
               {/*|| aprGLen */}
               <DeleteIcon onClick={() => handleRemove(item)} />
             </IconButton>

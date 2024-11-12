@@ -31,7 +31,6 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import AddUpdateTreatmentServices from './treatment-notes-services/AddUpdateTreatmentServices';
 import { toast } from 'react-toastify';
-import { GetClassSpeciality } from 'src/features/schedules/pages/appointment-classes/config/ApptClassApi';
 import BodyCharts from './body-charts';
 import AddIcon from '@mui/icons-material/Add';
 import i18n from 'src/i18n/i18n';
@@ -77,6 +76,7 @@ const ClinicalTreatmentForm = ({
     clearErrors,
     formState: { errors },
   } = useForm({
+    // handleSubmit,
     defaultValues: {
       speciality_id: '',
       sub_speciality_id: '',
@@ -209,17 +209,19 @@ const ClinicalTreatmentForm = ({
       newArr[indx] = prevNote?.content?.sections[indx];
       setSelectedTemplate(newArr);
     } else {
-      prevNote?.body_chart && prevNote?.body_chart.length > 0 && prevNote?.body_chart.map(({ chart }) => {
-        dispatch(
-          handleBodyCharts({
-            check: 'add',
-            imgObj: {
-              id: '',
-              chart: chart,
-            },
-          })
-        );
-      })
+      prevNote?.body_chart &&
+        prevNote?.body_chart.length > 0 &&
+        prevNote?.body_chart.map(({ chart }) => {
+          dispatch(
+            handleBodyCharts({
+              check: 'add',
+              imgObj: {
+                id: '',
+                chart: chart,
+              },
+            })
+          );
+        });
 
       console.log('prevNote?.content?.sections', prevNote?.content?.sections);
       console.log('prevNote', prevNote);
@@ -255,27 +257,119 @@ const ClinicalTreatmentForm = ({
     [selectedTemplate, prevNote, handleCopyPrevious]
   );
 
-  const saveAptTmpltNote = () => {
-    console.log('selectedTemplate main form api', selectedTemplate, bodyCharts);
-    // return
+  const saveAptTmpltNote = (data) => {
     let err = false;
-
-    const hasEmptyRequiredField = selectedTemplate?.find((value) => {
+    selectedTemplate?.find((value) => {
       if (err) {
         return;
       }
+      const chkArr = [
+        'Short Text',
+        'Date',
+        'Long Text',
+        'Terms and Conditions',
+        'Yes/No',
+        'Checkboxes',
+        'Radio Button',
+        'Star Rating',
+      ];
+
       value?.questionsContent &&
         value?.questionsContent.length > 0 &&
         value?.questionsContent.find((item) => {
-          if (err) {
-            return;
+          if (1) {
+            // if (item?.isRequired) {
+            if (item.qType === 'Short Text' && (item?.questionAns?.length || 0) < Number(item?.inputLimit)) {
+              return toast.warn(`Please Enter at least ${item?.inputLimit} characters`);
+            }
+            if (item.qType === 'Long Text') {
+              const textLength = (item?.questionAns && item?.questionAns.replace(/<[^>]*>/g, '').length) || 0;
+
+              if (textLength && textLength < Number(item?.inputLimit)) {
+                return toast.warn(`Please do not exceed the limit of ${item?.inputLimit} characters`);
+              }
+            }
           }
-          const isRelevantType = ['Single-Line Input', 'Date', 'Long Text', 'Terms and Conditions'].includes(
-            item?.qType
-          );
-          if (isRelevantType && item?.isRequired && !item?.questionAns) {
-            err = true;
-            return;
+          if (item?.isRequired || item?.type === 'section') {
+            if (err) {
+              return;
+            }
+
+            if (item?.qType === 'Drop Down' && item?.isRequired) {
+              if (item?.questionAns?.subDropDownContent.length > 0) {
+                if (!item?.questionAns?.value || !item?.questionAns?.subValue) {
+                  err = true;
+                  return;
+                }
+              } else {
+                if (!item?.questionAns?.value) {
+                  err = true;
+                  return;
+                }
+              }
+            }
+            if (
+              item?.qType === 'Select Matrix' &&
+              item?.isRequired &&
+              item?.matrixRowsArr.some((item) => item.columns.includes(true)) === false
+            ) {
+              err = true;
+              return;
+            }
+
+            if (item?.type === 'section') {
+              item?.questionsContent.find((val) => {
+                // if (item?.isRequired) {
+                if (1) {
+                  if (
+                    val?.qType &&
+                    ['Short Text', 'Long Text'].includes(val.qType) &&
+                    (val?.questionAns?.length || 0) < Number(val?.inputLimit)
+                  ) {
+                    return toast.warn(`Please enter at least ${val?.inputLimit} characters.`);
+                  }
+                }
+                if (val?.isRequired) {
+                  if (val?.qType === 'Drop Down' && val?.isRequired) {
+                    if (val?.questionAns?.subDropDownContent.length > 0) {
+                      if (!val?.questionAns?.value || !val?.questionAns?.subValue) {
+                        err = true;
+                        return;
+                      }
+                    } else {
+                      if (!val?.questionAns?.value) {
+                        err = true;
+                        return;
+                      }
+                    }
+                  }
+                  if (
+                    val?.qType === 'Select Matrix' &&
+                    val?.isRequired &&
+                    val?.matrixRowsArr?.some((item) => item.columns.includes(true)) === false
+                  ) {
+                    err = true;
+                    return;
+                  }
+
+                  if (chkArr.includes(val?.qType) && !val?.questionAns) {
+                    err = true;
+                    return;
+                  } else if (val?.qType === 'Signature' && !val?.signature) {
+                    err = true;
+                    return;
+                  }
+                }
+              });
+            }
+
+            if (chkArr.includes(item?.qType) && !item?.questionAns) {
+              err = true;
+              return;
+            } else if (item?.qType === 'Signature' && !item?.signature) {
+              err = true;
+              return;
+            }
           }
         });
     });
@@ -369,12 +463,10 @@ const ClinicalTreatmentForm = ({
   const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
 
   const handleEdit = (data) => {
-
     setShow(true);
     dispatch(viewAppointmentTemplateNote(data?.id))
       .unwrap()
       .then(({ data }) => {
-
         if (data.success) {
           setSelectedTemplate(null);
           setLoading(true);
@@ -407,7 +499,14 @@ const ClinicalTreatmentForm = ({
       <Grid container spacing={2}>
         {show && !disabledStatus && (
           <Grid item xs={12}>
-            <Grid container sx={treatmentFormStyle} spacing={1}>
+            <Grid
+              container
+              sx={treatmentFormStyle}
+              spacing={1}
+              component={'form'}
+              noValidate
+              onSubmit={handleSubmit((data) => saveAptTmpltNote(data))}
+            >
               <Grid item xs={12}>
                 <TitleWrapper>
                   <HeadTitle>
@@ -458,14 +557,15 @@ const ClinicalTreatmentForm = ({
                   </Grid>
                   {prevNote?.id && (
                     <Grid item xs={12}>
-                      <MuiSubmitBtn
+                      <Button
                         disabled={disabledStatus}
-                        text="Copy Previous Note"
                         width="12rem"
                         marginLeft="0px"
                         startIcon={<ContentCopyIcon />}
                         onClick={() => handleCopyPrevious()}
-                      />
+                      >
+                        Copy Previous Note
+                      </Button>
                     </Grid>
                   )}
                 </>
@@ -500,17 +600,12 @@ const ClinicalTreatmentForm = ({
                   </>
                 ) : null}
                 {loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))}
-                {singleNoteId || tempObj ? <>{mainObject.attach_body_charts && <BodyCharts isMainSection={true} />} </> : null}
-
-
+                {singleNoteId || tempObj ? (
+                  <>{mainObject.attach_body_charts && <BodyCharts isMainSection={true} />} </>
+                ) : null}
               </Grid>
               <Grid xs={12} display={'flex'} justifyContent={'flex-end'}>
-                <Button
-                  disabled={singleNoteId ? false : !Boolean(tempSearch)}
-                  variant="contained"
-                  onClick={saveAptTmpltNote}
-                >
-                  {/* <Button variant="contained" onClick={saveAptTmpltNote}> */}
+                <Button type="submit" disabled={singleNoteId ? false : !Boolean(tempSearch)} variant="contained">
                   Save
                 </Button>
               </Grid>
@@ -563,7 +658,7 @@ const ClinicalTreatmentForm = ({
             })}
           </>
         )}
-      </Grid >
+      </Grid>
     </>
   );
 };

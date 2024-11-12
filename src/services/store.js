@@ -63,6 +63,7 @@ import ClinicalCalendarSlice from 'src/features/clinical/clinical-doctor-calenda
 import ApptSlice from 'src/features/schedules/new-appointments/config/ApptSlice';
 import WaitingAppointmentSlice from 'src/features/schedules/waiting/configs/WaitingAppointmentSlice';
 import AddUpdateApptSlice from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
+import ApptFormsSlice from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsSlice';
 import BreakTimeSlice from 'src/features/break-time-modal/config/BreakTimeSlice';
 import CustomerGroupSlice from 'src/features/sales/pages/customer-groups/config/CustomerGroupSlice';
 import ServiceOrderInsuranceSlice from 'src/features/billing-new/service-orders/insurance-service-order/config/ServiceOrderInsuranceSlice';
@@ -144,6 +145,7 @@ const reducers = combineReducers({
   CustomerGroupSlice,
   WaitingAppointmentSlice,
   AddUpdateApptSlice,
+  ApptFormsSlice,
   ServiceOrderInsuranceSlice,
   CreditServiceOrderSlice,
   LaboratorySettingSliceSlice,

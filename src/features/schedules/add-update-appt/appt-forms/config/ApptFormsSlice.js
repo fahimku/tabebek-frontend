@@ -1,0 +1,69 @@
+import { createSlice, current } from '@reduxjs/toolkit';
+import { toast } from 'react-toastify';
+
+const ApptFormsSlice = createSlice({
+  name: 'apptforms',
+  initialState: {
+    attendanceFormsList: [],
+    selectedAttendanceForm: [],
+    selectedConsentForm: [],
+  },
+  reducers: {
+    handleApptAttendanceForm: (state, { payload }) => {
+      if (payload?.check === 'ADD') {
+        state.selectedAttendanceForm = [...state.selectedAttendanceForm, payload?.newValue];
+      } else if (payload?.check === 'DELETE') {
+        state.selectedAttendanceForm = [];
+      }
+    },
+    handleApptConsentForm: (state, { payload }) => {
+      if (payload?.check === 'ADD') {
+        state.selectedConsentForm = [...state.selectedConsentForm, payload?.newValue];
+      } else if (payload?.check === 'DELETE') {
+        state.selectedConsentForm = [];
+      }
+    },
+  },
+  extraReducers: {
+    ['apptforms/ApptFormsSearch/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.attendanceFormsList = data?.data;
+      }
+    },
+    ['apptforms/AssignAttendanceToAppt/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['apptforms/ViewAssignedAtts/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.selectedAttendanceForm = data?.data;
+      }
+    },
+    ['apptforms/DeleteAttForm/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    // consents
+    ['apptforms/AssignConsentToAppt/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['apptforms/ViewAssignedConsents/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.selectedConsentForm = data?.data;
+      }
+    },
+    ['apptforms/DeleteConsentsForm/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+  },
+});
+
+export const { handleApptAttendanceForm, handleApptConsentForm } = ApptFormsSlice.actions;
+
+export default ApptFormsSlice.reducer;

@@ -18,6 +18,7 @@ import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import ApprovalPkgServices from '../ApprovalPkgServices';
 import { useNavigate } from 'react-router-dom';
+import ApprovalRemarks from '../../components/ApprovalRemarks';
 
 const CompletedAprUpdateModal = ({ open, close, selectedId }) => {
   const dispatch = useDispatch();
@@ -63,9 +64,9 @@ const CompletedAprUpdateModal = ({ open, close, selectedId }) => {
       setApproval_no(singleCompletedApr?.approval_number || '');
       setApproval_date(singleCompletedApr?.approval_date || '');
       setApproval_expiry_date(singleCompletedApr?.approval_expiry_date || '');
-      setRemarks(
-        singleCompletedApr?.remarks?.length > 0 ? singleCompletedApr?.remarks?.map((i) => i?.remarks)?.toString() : ''
-      );
+      // setRemarks(
+      //   singleCompletedApr?.remarks?.length > 0 ? singleCompletedApr?.remarks?.map((i) => i?.remarks)?.toString() : ''
+      // );
     }
   }, [singleCompletedApr]);
 
@@ -269,13 +270,22 @@ const CompletedAprUpdateModal = ({ open, close, selectedId }) => {
                   <Box
                     className="styledLink"
                     onClick={() => {
-                      navigate(`/billing/update-service-order/${singleCompletedApr?.service_order_id}`, {
-                        state: {
-                          isView: singleCompletedApr?.order_number ? true : false,
-                          status: singleCompletedApr?.order_number ? 'Approve' : 'Draft',
-                          billType: 'Insurance',
-                        },
-                      });
+                      if (singleCompletedApr?.order_number) {
+                        navigate(`/billing/view-service-order/${singleCompletedApr?.service_order_id}`, {
+                          state: {
+                            isView: true,
+                            status: 'Approved',
+                          },
+                        });
+                      } else {
+                        navigate(`/billing/update-service-order/${singleCompletedApr?.service_order_id}`, {
+                          state: {
+                            isView: false,
+                            status: 'Draft',
+                            billType: 'Insurance',
+                          },
+                        });
+                      }
                     }}
                   >
                     {singleCompletedApr?.order_number
@@ -482,6 +492,7 @@ const CompletedAprUpdateModal = ({ open, close, selectedId }) => {
           <Grid item xs={12} align="right">
             <MuiSubmitBtn type="button" text="save" onClick={() => handleSubmitPending()} />
           </Grid>
+          <ApprovalRemarks remarks={singleCompletedApr?.remarks} />
         </Grid>
       </MuiSideModal>
     </>

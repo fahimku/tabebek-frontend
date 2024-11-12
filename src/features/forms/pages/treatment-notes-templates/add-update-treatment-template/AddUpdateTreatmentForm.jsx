@@ -20,16 +20,106 @@ import {
 import { useDispatch } from 'react-redux';
 import TreatmentFormPrintSettings from './TreatmentFormPrintSettings';
 import { useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useRef } from 'react';
 import MuiSelect from 'src/components/form/MuiSelect';
+import CfSectionAccordion from './consent-forms/CfSectionAccordion';
 
+export const newConFrmTempQstObj = () => ({
+  id: uuidv4(),
+  questionTitle: '',
+  questionTitleArabic: '',
+  questionDescriptionArabic: '',
+  longText: '',
+  longTextArabic: '',
+  isShowQuestionDesc: false,
+  qType: 'Short Text',
+  isRequired: false,
+  questionAns: '',
+  isShowDetail: false,
+  details: '',
+  detailsArabic: '',
+  termsAndConditions: '',
+  termsAndConditionsArabic: '',
+  alignmentRdoOrChbx: 'horizontal',
+  alignmentRdoOrChbxClmns: 3,
+  radioBtnContent: [
+    {
+      id: uuidv4(),
+      isAdd: true,
+      value: '',
+      valueArabic: '',
+    },
+    {
+      id: uuidv4(),
+      isAdd: true,
+      value: '',
+      valueArabic: '',
+    },
+    {
+      id: uuidv4(),
+      isAdd: false,
+      valueArabic: '',
+      value: '',
+    },
+    {
+      id: uuidv4(),
+      isAdd: false,
+      value: 'None',
+      value: 'None Arabic',
+    },
+    {
+      id: uuidv4(),
+      isAdd: false,
+      value: 'Other',
+      value: 'Other Arabic',
+    },
+  ],
+  checkBoxContent: [
+    {
+      id: uuidv4(),
+      isAdd: true,
+      value: '',
+      valueArabic: '',
+      valueAns: false,
+    },
+    {
+      id: uuidv4(),
+      isAdd: true,
+      value: '',
+      valueArabic: '',
+      valueAns: false,
+    },
+    {
+      id: uuidv4(),
+      isAdd: false,
+      value: '',
+      valueArabic: '',
+      valueAns: false,
+    },
+    {
+      id: uuidv4(),
+      isAdd: false,
+      value: 'None',
+      valueArabic: 'None Arabic',
+      valueAns: false,
+    },
+    {
+      id: uuidv4(),
+      isAdd: false,
+      value: 'Other',
+      valueArabic: 'Other Arabic',
+      valueAns: false,
+    },
+  ],
+});
 export const newTempQstObj = () => ({
   id: uuidv4(),
   questionTitle: '',
   questionDescription: '',
   isShowQuestionDesc: false,
   qType: 'Short Text',
+  inputLimit: 20,
   isRequired: false,
   questionAns: '',
   isShowDetail: false,
@@ -41,7 +131,8 @@ export const newTempQstObj = () => ({
   matrixRowsArr: [{ id: 1, columns: Array(3).fill(false), name: '' }],
   signatureType: 'Type',
   signature: '',
-
+  alignmentRdoOrChbx: 'horizontal',
+  alignmentRdoOrChbxClmns: 3,
   radioBtnContent: [
     {
       id: uuidv4(),
@@ -111,6 +202,9 @@ export const newTempQstObj = () => ({
   ],
 });
 
+export const newConFrmTempObj = () => {
+  return [newConFrmTempQstObj()];
+};
 export const newTempObj = (type) => {
   return {
     id: uuidv4(),
@@ -123,11 +217,11 @@ export const newTempObj = (type) => {
 };
 
 const tempState = [newTempObj()];
+const tempCfState = newConFrmTempObj();
 
-const AddUpdateTreatmentForm = () => {
+const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
-  const navigate = useNavigate();
   const fetchRef = useRef(false);
   const { handleSubmit, control, watch, setValue } = useForm({
     defaultValues: {
@@ -182,7 +276,6 @@ const AddUpdateTreatmentForm = () => {
           //   setSectionContent([]);
           // }
 
-          console.log('typeof data?.content', typeof data?.content);
           if (typeof data?.content === 'object' && typeof data?.content !== 'string') {
             setSectionContent(data?.content);
           } else {
@@ -217,7 +310,9 @@ const AddUpdateTreatmentForm = () => {
 
   const renderCard = useCallback(
     (card, index) => {
-      return (
+      return watch('template_type') === 'For Consent' ? (
+        <></>
+      ) : (
         <SectionAccordion
           key={card.id}
           index={index}
@@ -256,8 +351,6 @@ const AddUpdateTreatmentForm = () => {
       qCount += item?.questionsContent?.length;
     });
 
-    console.log('sectionContent', sectionContent);
-    
     const body = {
       id,
       obj: {
@@ -265,7 +358,7 @@ const AddUpdateTreatmentForm = () => {
         template_type: data?.template_type,
         content: sectionContent,
         section_count: sectionContent?.length || 0,
-        question_count: qCount,
+        question_count: data?.template_type === 'For Consent' ? sectionContent?.length : qCount,
         print_title: 'Treatment note Template 111',
         template_code: data?.template_code,
         version_code: data?.template_ver,
@@ -297,6 +390,7 @@ const AddUpdateTreatmentForm = () => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
+            setNextStep((o) => o + 1);
             // navigate(`/forms/update-treatement-note/${id}`, { replace: true });
           }
         });
@@ -312,6 +406,7 @@ const AddUpdateTreatmentForm = () => {
     'For Policy',
     'For Assessment Form',
     'For Attendance',
+    'For Consent',
   ];
 
   return (
@@ -364,7 +459,10 @@ const AddUpdateTreatmentForm = () => {
                 name="template_type"
                 label={t('Template Type')}
                 isRequired={true}
-                changeHandler={(newValue) => setValue('template_type', newValue)}
+                changeHandler={(newValue) => {
+                  setSectionContent(newValue === 'For Consent' ? tempCfState : tempState);
+                  setValue('template_type', newValue);
+                }}
                 control={control}
                 rules={{
                   required: true,
@@ -382,20 +480,32 @@ const AddUpdateTreatmentForm = () => {
             </Grid>
           </Grid>
         </Grid>
-        {console.log({ sectionContent })}
 
         <Grid item xs={12} md={10}>
-          {sectionContent && sectionContent?.length > 0 && sectionContent?.map((card, i) => renderCard(card, i))}
+          {watch('template_type') === 'For Consent' ? (
+            <CfSectionAccordion
+              // key={card.id}
+              // index={index}
+              // sectionItem={card}
+              sectionContent={sectionContent}
+              setSectionContent={setSectionContent}
+              moveCard={moveCard}
+            />
+          ) : (
+            sectionContent && sectionContent?.length > 0 && sectionContent?.map((card, i) => renderCard(card, i))
+          )}
         </Grid>
-        <Grid item xs={12} md={10}>
-          <MuiSubmitBtn
-            type="button"
-            variant="contained"
-            marginLeft="0"
-            text="Add Section"
-            onClick={() => handleAddTemp()}
-          />
-        </Grid>
+        {watch('template_type') !== 'For Consent' && (
+          <Grid item xs={12} md={10}>
+            <MuiSubmitBtn
+              type="button"
+              variant="contained"
+              marginLeft="0"
+              text="Add Section"
+              onClick={() => handleAddTemp()}
+            />
+          </Grid>
+        )}
         <Grid item xs={12} md={10}>
           <TreatmentFormPrintSettings control={control} />
         </Grid>

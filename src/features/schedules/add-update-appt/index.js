@@ -32,6 +32,7 @@ import ApptLogs from './components/ApptLogs';
 import { t } from 'i18next';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import ApptMyPackages from './appt-my-packages';
+import ApptForms from './appt-forms';
 import VideocamIcon from '@mui/icons-material/Videocam';
 import MicIcon from '@mui/icons-material/Mic';
 
@@ -88,7 +89,7 @@ const AddUpdateAppt = () => {
       name: '',
       phone: '',
       iqama_id_no: '',
-      telehealth_status: 'In Person'
+      telehealth_status: 'In Person',
     },
   });
 
@@ -326,31 +327,30 @@ const AddUpdateAppt = () => {
 
   useEffect(() => {
     const checkTime = () => {
-      if(singleApptData?.start && singleApptData?.start_time) {
-      // Get date from singleApptData.start and time from singleApptData.start_time
-      const appointmentDate = new Date(singleApptData?.start);
-      const [hours, minutes, seconds] = singleApptData?.start_time?.split(':').map(Number);
-  
-      // Set the time part of the appointment date
-      appointmentDate.setHours(hours, minutes, seconds || 0);
-  
-      const currentTime = new Date();
-      const timeDifference = appointmentDate - currentTime;
-  
-      // 5 minutes in milliseconds
-      const fiveMinutes = 5 * 60 * 1000;
-  
-      // If within 5 minutes, enable blinking
-      setIsBlinking(timeDifference <= fiveMinutes && timeDifference > 0);
+      if (singleApptData?.start && singleApptData?.start_time) {
+        // Get date from singleApptData.start and time from singleApptData.start_time
+        const appointmentDate = new Date(singleApptData?.start);
+        const [hours, minutes, seconds] = singleApptData?.start_time?.split(':').map(Number);
+
+        // Set the time part of the appointment date
+        appointmentDate.setHours(hours, minutes, seconds || 0);
+
+        const currentTime = new Date();
+        const timeDifference = appointmentDate - currentTime;
+
+        // 5 minutes in milliseconds
+        const fiveMinutes = 5 * 60 * 1000;
+
+        // If within 5 minutes, enable blinking
+        setIsBlinking(timeDifference <= fiveMinutes && timeDifference > 0);
       }
     };
-  
+
     // Check every second
     const interval = setInterval(checkTime, 1000);
-  
+
     return () => clearInterval(interval);
   }, [singleApptData?.start, singleApptData?.start_time]);
-  
   const handleAptTab = (newValue) => {
     setSelect(newValue);
   };
@@ -471,8 +471,8 @@ const AddUpdateAppt = () => {
     // },
     {
       label: 'Forms',
-      TabPanel: <>Forms</>,
-      isShow: true,
+      TabPanel: <ApptForms />,
+      isShow: singleApptData?.id,
     },
     {
       label: t('activity_logs'),

@@ -1,0 +1,95 @@
+import { createAsyncThunk } from '@reduxjs/toolkit';
+import AsyncInstance from 'src/config/AsyncAxiosInstance';
+import apiInstance from 'src/config/AxiosInstance';
+
+export const ApptFormsSearch = createAsyncThunk('apptforms/ApptFormsSearch', async (body) => {
+  let result = await AsyncInstance.post(`template-note-search-list`, body)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const AssignAttendanceToAppt = createAsyncThunk('apptforms/AssignAttendanceToAppt', async (body) => {
+  let result = await apiInstance
+    .post(`assign-patient-attendance`, body)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ViewAssignedAtts = createAsyncThunk('apptforms/ViewAssignedAtts', async (body) => {
+  let result = await apiInstance
+    .post(`patient-attendances`, body)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const DeleteAttForm = createAsyncThunk('apptforms/DeleteAttForm', async (id) => {
+  let result = await apiInstance
+    .get(`delete-patient-attendance/${id}`)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+// consent forms ....
+
+export const AssignConsentToAppt = createAsyncThunk('apptforms/AssignConsentToAppt', async (body) => {
+  let result = await apiInstance
+    .post(`assign-patient-consent-form`, body)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ViewAssignedConsents = createAsyncThunk('apptforms/ViewAssignedConsents', async (body) => {
+  let result = await apiInstance
+    .post(`patient-consent-forms`, body)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const DeleteConsentsForm = createAsyncThunk('apptforms/DeleteConsentsForm', async (id) => {
+  let result = await apiInstance
+    .get(`delete-patient-consent-form/${id}`)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});

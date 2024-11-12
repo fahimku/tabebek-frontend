@@ -162,11 +162,27 @@ const SearchAppTableAction = ({ selectedItem }) => {
     const arabicPart = `عميلنا العزيز ${pName}\n
   مرحباً بك في مركز الأفق المشرق للخدمات الطبية.\n
   نذكركم بوجود موعد لجلسة في ${apptDate}\n
-  جلسة    ${selectedItem?.service_type || ''} ${selectedItem?.duration}m\n
+  جلسة    ${selectedItem?.service_type_information?.name || ''} ${selectedItem?.duration}m\n
   الساعة ${ApptTime}\n
   مع أطيب التحيات - مركز الأفق المشرق`;
 
     window.open(`https://api.whatsapp.com/send?phone=${pPhone}&text=${encodeURIComponent(arabicPart)}`);
+  };
+
+  const handleSowtWhatsappLink = async () => {
+    const pPhone = selectedItem?.patient_information?.phone || '';
+    const ApptTime = fTimeString(selectedItem?.start_time) || '';
+    const apptDate = moment(selectedItem?.appointment_date).format('DD-MM-YYYY');
+
+    const arabicPart = ` 
+  مرحبا, تم تأكيد موعدكم .
+  تاريخ ${apptDate}
+  الساعة ${ApptTime}
+  *يرجى منكم تأكيد او الغاء الحضور للموعد, نشكر تعاونكم`;
+    var engPart = `Hello, your appointment has been confirmed for ${apptDate}  at ${ApptTime}. *Please confirm or cancel attendance for the appointment. We thank you for your cooperation.`;
+    var totalPart = `${arabicPart} \n ${engPart}`;
+
+    window.open(`https://api.whatsapp.com/send?phone=${pPhone}&text=${encodeURIComponent(totalPart)}`);
   };
 
   const isViewAppt = apptPermissions?.view;
@@ -226,19 +242,23 @@ const SearchAppTableAction = ({ selectedItem }) => {
       <DropDown ddlist={[]} control={menu} setcontrol={setMenu}>
         {isViewAppt && <MenuItem onClick={() => handleViewAppointment()}>{t('view_appt')}</MenuItem>}
         {/* {isViewPrint && ( */}
-          <MenuItem onClick={() => handleSinglePrint()}>
-            {t('print_appt')}
-            {invoiceData && (
-              <PrintComponent
-                text={t('print_appt')}
-                onPrintOpen={() => setInvoiceData(null)}
-                child={<PrintApt invoice={invoiceData} printedName={userData?.name} />}
-              />
-            )}
-          </MenuItem>
+        <MenuItem onClick={() => handleSinglePrint()}>
+          {t('print_appt')}
+          {invoiceData && (
+            <PrintComponent
+              text={t('print_appt')}
+              onPrintOpen={() => setInvoiceData(null)}
+              child={<PrintApt invoice={invoiceData} printedName={userData?.name} />}
+            />
+          )}
+        </MenuItem>
         {/* )} */}
-        {window.location.origin === 'https://bhcfms.tabebek.com' ||
-          (isViewWhtsap && <MenuItem onClick={() => handleWhatsappLink()}>{t('send_whatsapp')}</MenuItem>)}
+        {window.location.origin === 'https://bhcfms.tabebek.com' && isViewWhtsap && (
+          <MenuItem onClick={() => handleWhatsappLink()}>{t('send_whatsapp')}</MenuItem>
+        )}
+      {window.location.origin === 'https://sowt.tabebek.com' && isViewWhtsap && (
+          <MenuItem onClick={() => handleSowtWhatsappLink()}>{t('send_whatsapp')}</MenuItem>
+        )}
         {/* <MenuItem onClick={() => handleWhatsappLink()}>{t('send_whatsapp')}</MenuItem> */}
         {isViewInv && <MenuItem onClick={() => handleInvListing()}>{t('view_invoice')}</MenuItem>}
       </DropDown>

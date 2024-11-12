@@ -12,13 +12,13 @@ import { t } from 'i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import Autocomplete from '@mui/material/Autocomplete';
 import TextField from '@mui/material/TextField';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import MuiDialog from 'src/components/form/MuiDialog';
 import SettingsIcon from '@mui/icons-material/Settings';
 import { DeleteMultipleService, assignMultipleInventoryService } from '../config/ServicesApi';
 import ActiveTableAction from './ActiveTableAction';
 import MuiModal from 'src/components/ui/MuiModal';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { fNumber } from 'src/utils/formatNumber';
 import { handleServicesTable } from '../config/ServiceSlice';
 
@@ -255,7 +255,7 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
           pagination
           paginationServer
           paginationTotalRows={totalRows}
-          paginationComponent={CustomTablePagination}
+          paginationComponent={DataTablePagination}
           progressPending={loading}
           progressComponent={<LinearIndeterminate />}
           onChangeRowsPerPage={handlePerRowsChange}

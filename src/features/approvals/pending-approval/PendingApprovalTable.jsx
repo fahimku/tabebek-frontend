@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import PendingApprovalTableAction from './PendingApprovalTableAction';
 import moment from 'moment';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { ViewPendingApr } from '../config/ApprovalApi';
 import PendingModal from '../utils/PendingModal';
 import { Box } from '@mui/material';
@@ -117,7 +116,7 @@ const PendingApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChan
         pagination
         paginationServer
         paginationTotalRows={totalRows}
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         progressPending={loading}
         progressComponent={<LinearIndeterminate />}
         onChangeRowsPerPage={handlePerRowsChange}

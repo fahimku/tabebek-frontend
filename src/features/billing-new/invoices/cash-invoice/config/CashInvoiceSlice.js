@@ -176,6 +176,19 @@ const CashInvoiceSlice = createSlice({
             totalInsuranceReceivable,
             totalInsuranceReceivableVat,
           } = invoiceInsuranceItemsCalc(arr, c_id, coInsPatientShare, coInsMax);
+          // console.log({arr,
+          //   totalGrossAmount,
+          //   totalDiscountAmount,
+          //   totalBeforeVat,
+          //   totalVatAmount,
+          //   totalVatExmpt,
+          //   totalQty,
+
+          //   totalPatientShare,
+          //   totalPatientVat,
+          //   totalInsuranceReceivable,
+          //   totalInsuranceReceivableVat,
+          // });
 
           coInsWithVat = totalPatientShare + totalPatientVat;
           netAmount = coInsWithVat - totalPatientVat;
@@ -270,6 +283,8 @@ const CashInvoiceSlice = createSlice({
     ['cashInvoice/ViewInvoice/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.SOInvData = data?.data;
+        state.selectedInvServices = data?.data?.services;
+        state.allInvServices = data?.data?.services;
       }
     },
     ['cashInvoice/GetCIAdvancePayments/fulfilled']: (state, { payload: { data, status } }) => {
@@ -279,12 +294,19 @@ const CashInvoiceSlice = createSlice({
     },
     ['cashInvoice/InvDeliveryNotesItems/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
+        // previous one
+        // state.SOInvData = data?.data;
+        // var customerObj = data?.data?.customer_information?.find(
+        //   (i) => i?.bill_type === data?.data?.patient_information?.bill_type
+        // );
+        // state.selectedInvServices = data?.data?.services?.filter((i) => i?.bill_type === customerObj?.bill_type);
+        // state.allInvServices = data?.data?.services;
+
+        // new one
         state.SOInvData = data?.data;
-        var customerObj = data?.data?.customer_information?.find(
+        state.selectedInvServices = data?.data?.services?.filter(
           (i) => i?.bill_type === data?.data?.patient_information?.bill_type
         );
-        // state.selectedInvServices = data?.data?.services;
-        state.selectedInvServices = data?.data?.services?.filter((i) => i?.bill_type === customerObj?.bill_type);
         state.allInvServices = data?.data?.services;
       }
     },

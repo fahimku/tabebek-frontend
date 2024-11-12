@@ -15,8 +15,10 @@ import { useSelector } from 'react-redux';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import { accountTableStyle } from 'src/features/accounts/styles';
 import Action from './Action';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+
 import i18next from 'i18next';
+import { t } from 'i18next';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const SpecialityTable = ({
   show,
@@ -72,7 +74,7 @@ const SpecialityTable = ({
                 <Table stickyHeader aria-label="sticky table">
                   <TableHead>
                     <TableRow>
-                      <TableCell>Sub Classification</TableCell>
+                      <TableCell>{t('sub_speciality')}</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -116,7 +118,7 @@ const SpecialityTable = ({
       </Box>
       <StyledDataTable
         title=""
-        paginationComponent={CustomTablePagination}
+        paginationComponent={DataTablePagination}
         pagination
         columns={tableColumns}
         data={filteredList}

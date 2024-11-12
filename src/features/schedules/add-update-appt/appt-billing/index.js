@@ -221,6 +221,7 @@ const ApptBilling = ({ watch, viewOnly }) => {
       so_section: 'Single',
       cash_customer_id: cashCustomerObj?.id || '', //singleCreditSOObj?.cash_customer_information?.id
       ins_credit_customer_id: selectedPatientCredit?.customer_id || '',
+      expiry_date: '',
       so_information: {
         net_before_vat: apptCalcFooter?.net_before_vat,
         tax: apptCalcFooter?.tax || 0,
