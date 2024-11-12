@@ -377,7 +377,11 @@ import PatientBalanceTwoRpt from 'src/features/reports/components/patient-report
 import CompanyProfileMain from 'src/features/comapny-profile/components';
 import PortalNotificationSettings from 'src/features/tabebek-settings/notification-settings';
 import LandingPage from 'src/pages/LandingPage';
-import { AttendanceCertificateForm, ConsentSignatureForm } from 'src/components/_external-pages';
+import {
+  AttendanceCertificateForm,
+  ConsentSignatureForm,
+  ConsentSignatureFormPrint,
+} from 'src/components/_external-pages';
 import ThankYouPage from 'src/components/_external-pages/ThankYouPage';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';

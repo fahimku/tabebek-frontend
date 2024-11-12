@@ -12,13 +12,18 @@ import ShareIcon from '@mui/icons-material/Share';
 import MuiModal from 'src/components/ui/MuiModal';
 import { DeleteAttForm } from '../config/ApptFormsApi';
 import SendToPApptAttendanceForm from './SendToPApptAttendanceForm';
+import { useNavigate } from 'react-router-dom';
+import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
+import AttendanceCertificateFormPrint from 'src/components/_external-pages/attendance-certificate-print/AttendanceCertificateFormPrint';
 
 const ApptFormAction = ({ row }) => {
   const dispatch = useDispatch();
   const [menu, setMenu] = useState(null);
+  const navigate = useNavigate();
   const [isConfirm, setIsConfirm] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
   const [show, setShow] = useState(false);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     if (isConfirm) {
@@ -48,6 +53,10 @@ const ApptFormAction = ({ row }) => {
     }
   }, [isConfirm]);
 
+  const handlePDF = () => {
+    setOpen(true);
+  };
+
   const handleShareWithPatient = () => {
     setShow(true);
   };
@@ -62,13 +71,25 @@ const ApptFormAction = ({ row }) => {
       </IconButton>
       {menu && (
         <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-          {row?.hash_id && (
-            <MenuItem onClick={() => handleShareWithPatient()}>
-              <ListItemIcon>
-                <ShareIcon />
-              </ListItemIcon>
-              <ListItemText primary={t('Share')} />
-            </MenuItem>
+          {row?.hash_id && row.status === 'Pending' && (
+            <>
+              <MenuItem onClick={() => handleShareWithPatient()}>
+                <ListItemIcon>
+                  <ShareIcon />
+                </ListItemIcon>
+                <ListItemText primary={t('Share')} />
+              </MenuItem>
+            </>
+          )}
+          {row.status !== 'Pending' && (
+            <>
+              <MenuItem onClick={() => handlePDF()}>
+                <ListItemIcon>
+                  <RemoveRedEyeIcon />
+                </ListItemIcon>
+                <ListItemText primary={t('View')} />
+              </MenuItem>
+            </>
           )}
           {row?.status === 'Pending' && (
             <MenuItem onClick={() => handleDelete()}>
@@ -85,6 +106,8 @@ const ApptFormAction = ({ row }) => {
           {t('delete_confirmation_msg')}
         </Typography>
       </MuiModal>
+      {open && <AttendanceCertificateFormPrint attendanceData={row} open={open} setOpen={setOpen} />}
+
       <SendToPApptAttendanceForm open={show} close={() => setShow(false)} row={row} />
     </>
   );

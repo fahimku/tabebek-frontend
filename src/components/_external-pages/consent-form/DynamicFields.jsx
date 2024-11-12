@@ -1,9 +1,8 @@
-import React, { Fragment, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import {
   Box,
   Typography,
-  TextField,
   Checkbox,
   Radio,
   FormControl,
@@ -14,18 +13,17 @@ import {
   Paper,
   Grid,
   IconButton,
+  TextField,
 } from '@mui/material';
-import ClearAllIcon from '@mui/icons-material/ClearAll';
-import SignatureCanvas from 'react-signature-canvas';
-import update from 'immutability-helper';
 import RefreshIcon from '@mui/icons-material/Refresh';
+import update from 'immutability-helper';
 import MuiTextField from 'src/components/form/MuiTextField';
-import MuiDatePicker from 'src/components/form/MuiDatePicker';
-import { StoreApptCertificateInfo } from 'src/services/shared/SharedApi';
+import { SubmitPatientConsentForm } from 'src/services/shared/SharedApi';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
-import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import ReactSignatureCanvas from 'react-signature-canvas';
+import { toast } from 'react-toastify';
 
 function DynamicFields({ attID, content }) {
   const dispatch = useDispatch();
@@ -45,42 +43,62 @@ function DynamicFields({ attID, content }) {
     },
   });
 
-  const formatIntoPng = () => {
+  const formatIntoPng = (i) => {
     if (signatureRef.current) {
       const dataURL = signatureRef.current.toDataURL();
+      handleAnswer(dataURL, i);
       return dataURL;
     }
   };
-  const clearSignature = (name) => {
+  const clearSignature = (i) => {
     signatureRef.current.clear();
-    setValue(name, null);
+    handleAnswer('', i);
   };
 
-  const onSubmit = (data) => {
-    const formArr = [];
+  const onSubmit = () => {
+    let err = false;
 
-    content?.forEach((section, sIndex) => {
-      const newQ = section?.questionsContent?.map((question, qIndex) => {
-        const newAns = data?.content[sIndex]?.questionsContent[qIndex]?.questionAns || '';
-        return {
-          ...question,
-          questionAns: newAns,
-        };
-      });
-      formArr.push({
-        ...section,
-        questionsContent: newQ,
-      });
+    questionCards.some((value) => {
+      if (value.isRequired && value.qType !== 'Long Text') {
+        if (value.qType === 'Checkboxes') {
+          if (!value.checkBoxContent.some(({ valueAns }) => Boolean(valueAns))) {
+            err = true;
+            return true;
+          }
+        } else if (!value.questionAns) {
+          err = true;
+          return true;
+        }
+      }
+      return false;
     });
+
+    if (err) {
+      return toast.warn('Please fill required fields');
+    }
+
+    // content?.forEach((section, sIndex) => {
+    //   const newQ = section?.questionsContent?.map((question, qIndex) => {
+    //     const newAns = data?.content[sIndex]?.questionsContent[qIndex]?.questionAns || '';
+    //     return {
+    //       ...question,
+    //       questionAns: newAns,
+    //     };
+    //   });
+    //   formArr.push({
+    //     ...section,
+    //     questionsContent: newQ,
+    //   });
+    // });
 
     const body = {
       id: attID,
       content: {
-        sections: formArr,
+        sections: questionCards,
       },
     };
 
-    dispatch(StoreApptCertificateInfo(body))
+    dispatch(SubmitPatientConsentForm(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -90,7 +108,6 @@ function DynamicFields({ attID, content }) {
   };
 
   const handleAnswer = (value, index) => {
-    console.log('value', value);
     setQuestionCards((prevCards) => {
       return update(prevCards, { [index]: { $merge: { questionAns: value } } });
     });
@@ -134,12 +151,15 @@ function DynamicFields({ attID, content }) {
                 </Box>
               </Grid>
               <Grid item xs={4}>
-                <MuiTextField
-                  name="sign_name"
+                <TextField
+                  name=""
                   label=""
-                  inputValue={question?.questionAns || ''}
-                  changehandler={(data) => {
-                    handleAnswer(data, index);
+                  error={question?.isRequired && Boolean(question?.questionAns)}
+                  value={question?.questionAns || ''}
+                  size="small"
+                  onChange={(e) => {
+                    console.log('e', e.target.value);
+                    handleAnswer(e.target.value, index);
                   }}
                 />
               </Grid>
@@ -211,16 +231,21 @@ function DynamicFields({ attID, content }) {
             <Grid container my={2} spacing={2}>
               <Grid item xs={6}>
                 <Box sx={{ mb: 0 }}>
-                  <Typography variant="h5" mb={2} sx={{ textAlign: 'left' }}>
+                  <Typography variant="h5" mb={0} sx={{ textAlign: 'left' }}>
                     {question?.questionTitle}
                     {question?.isRequired && (
                       <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
                         *
                       </Typography>
                     )}
+                    {question.signatureType === 'Draw' && (
+                      <IconButton onClick={() => clearSignature(index)}>
+                        <RefreshIcon />
+                      </IconButton>
+                    )}
                   </Typography>
                   {question.isShowQuestionDesc && (
-                    <Typography variant="body1" mb={2} sx={{ textAlign: 'left' }}>
+                    <Typography variant="body1" mb={0} sx={{ textAlign: 'left', fontStyle: 'italic' }}>
                       {question?.questionDescription}
                     </Typography>
                   )}
@@ -228,63 +253,75 @@ function DynamicFields({ attID, content }) {
               </Grid>
               <Grid item xs={6}>
                 <Box sx={{ mb: 0 }}>
-                  <Typography variant="h5" mb={1} sx={{ textAlign: 'right' }}>
-                    {question?.questionTitleArabic}
+                  <Typography variant="h5" mb={0} sx={{ textAlign: 'right' }}>
+                    {question.signatureType === 'Draw' && (
+                      <IconButton onClick={() => clearSignature(index)}>
+                        <RefreshIcon />
+                      </IconButton>
+                    )}
                     {question?.isRequired && (
                       <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
                         *
                       </Typography>
                     )}
+                    {question?.questionTitleArabic}
                   </Typography>
                   {question.isShowQuestionDesc && (
-                    <Typography variant="body1" mb={1} sx={{ textAlign: 'right' }}>
+                    <Typography variant="body1" mb={0} sx={{ textAlign: 'right', fontStyle: 'italic' }}>
                       {question?.questionDescriptionArabic}
                     </Typography>
                   )}
                 </Box>
               </Grid>
-              <Grid
-                item={12}
-                sx={{
-                  width: '100%',
-                  display: 'flex',
-                  justifyContent: 'center',
-                  flexDirection: 'column',
-                  mb: 4,
-                  alignItems: 'center',
-                }}
-              >
-                <Box
-                  sx={{
-                    width: '510px',
-                    justifyContent: 'center',
-                    display: 'flex',
-                    border: '1px solid',
-                    alignItems: 'center',
-                  }}
-                >
-                  <SignatureCanvas
-                    style={{ border: '1px' }}
-                    canvasProps={{
-                      width: 500,
-                      height: 200,
-                      className: 'signature-canvas',
+
+              <Grid item xs={12} display="flex" justifyContent="center">
+                {question.signatureType === 'Type' ? (
+                  <TextField
+                    name=""
+                    label=""
+                    error={question?.isRequired && Boolean(question?.questionAns)}
+                    value={question?.questionAns || ''}
+                    size="small"
+                    onChange={(e) => {
+                      handleAnswer(e.target.value, index);
                     }}
-                    ref={signatureRef}
-                    onEnd={() => formatIntoPng()}
                   />
-                </Box>
-                <Box mt={1}>
-                  <MuiSubmitBtn
-                    variant="contained"
-                    type="button"
-                    width="5rem"
-                    height="2rem"
-                    text="clear"
-                    startIcon={<ClearAllIcon />}
-                    onClick={() => clearSignature()}
-                  />
-                </Box>
+                ) : (
+                  <Paper>
+                    <Controller
+                      name={`content.questionsContent.${0}.questionAns`}
+                      control={control}
+                      required={question?.isRequired}
+                      render={({ field, fieldState }) => {
+                        return (
+                          <FormControl
+                            sx={{
+                              width: '100%',
+                              borderRadius: '5px',
+                              border: (t) =>
+                                // fieldState?.error ? '1px solid red' : `1px solid ${t?.palette?.primary?.main}`,
+                                !question?.questionAns ? '1px solid red' : `1px solid ${t?.palette?.primary?.main}`,
+                            }}
+                          >
+                            <ReactSignatureCanvas
+                              canvasProps={{
+                                width: 250,
+                                height: 200,
+                                className: 'signature-canvas',
+                              }}
+                              ref={signatureRef}
+                              onEnd={() => formatIntoPng(index)}
+                            />
+                          </FormControl>
+                        );
+                      }}
+                      defaultValue=""
+                      rules={{
+                        required: question?.isRequired,
+                      }}
+                    />
+                  </Paper>
+                )}
               </Grid>
             </Grid>
           ) : (
@@ -316,7 +353,18 @@ function DynamicFields({ attID, content }) {
                       <Typography variant="h5" mb={0} sx={{ textAlign: lang === 'ar' ? 'right' : 'left' }}>
                         {lang === 'ar' ? question?.questionTitleArabic : question?.questionTitle}
                         {question?.isRequired && (
-                          <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
+                          <Typography
+                            component={'span'}
+                            color={
+                              question?.qType === 'Checkboxes'
+                                ? question.checkBoxContent.some(({ valueAns }) => Boolean(valueAns))
+                                  ? 'primary'
+                                  : 'error'
+                                : Boolean(question?.questionAns)
+                                  ? 'primary'
+                                  : 'error'
+                            }
+                          >
                             *
                           </Typography>
                         )}
@@ -429,7 +477,7 @@ function DynamicFields({ attID, content }) {
         </React.Fragment>
       ))}
 
-      <Button type="submit" variant="contained" fullWidth color="primary">
+      <Button type="submit" variant="contained" onClick={() => onSubmit()} fullWidth color="primary">
         Submit
       </Button>
     </Box>
