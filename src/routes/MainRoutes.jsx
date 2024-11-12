@@ -383,6 +383,7 @@ import {
   ConsentSignatureFormPrint,
 } from 'src/components/_external-pages';
 import ThankYouPage from 'src/components/_external-pages/ThankYouPage';
+// import AutoLogout from 'src/AutoLogout';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -1131,6 +1132,7 @@ const MainRoutes = () => {
         {/* <Route path="*" element={<PageNotFound />} /> */}
         <Route path="/unauthorized" element={<PageNotFound />} />
       </Routes>
+      {/* <AutoLogout /> */}
       {apptModal && <AddUpdateAppt />}
       {isReschModal && <ReScheduleAppt />}
     </>

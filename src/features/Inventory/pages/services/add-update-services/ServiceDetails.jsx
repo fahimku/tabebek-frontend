@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Grid, MenuItem } from '@mui/material';
+import { AccordionDetails, AccordionSummary, Box, Grid, MenuItem } from '@mui/material';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
@@ -16,20 +16,22 @@ import {
   ViewSingleService,
 } from '../config/ServicesApi';
 import { useNavigate, useParams } from 'react-router-dom';
-import { handleServiceClone, handleServiceSingleInvestigation } from '../config/ServiceSlice';
+import { handleServiceClone, handleServiceSingleInvestigation, handleSingleService } from '../config/ServiceSlice';
 import { RandomGeneratedCode } from '../../../../../services/shared/SharedApi';
 import MuiSelect from '../../../../../components/form/MuiSelect';
 import { toast } from 'react-toastify';
 import { getFixedAmount, toHoursAndMinutes, toSeconds } from 'src/constants/helper';
-import { boxWrapper, InputWithDropDownWrapper } from 'src/services/shared/sharedStyle';
+import { AccordionStyle, boxWrapper, HeadTitle, InputWithDropDownWrapper } from 'src/services/shared/sharedStyle';
 // import { urlPattern } from 'src/utils/urlValidation';
 // import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import ShowInfoIcon from 'src/components/ui/ShowInfoIcon';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import moment from 'moment';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import InvestigationInServiceSideModal from './InvestigationInServiceSideModal';
 import AssignedInvestigationToServiceTable from './AssignedInvestigationToServiceTable';
 import { GetInvestigationSearchList } from 'src/features/laboratory/config/LaboratorySettingApi';
+import ServicesActivityLogs from './ServicesActivityLogs';
 
 const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnableForClService }) => {
   const dispatch = useDispatch();
@@ -60,7 +62,8 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
       end_date: '',
       commission: '',
       special_code: '',
-      sample_type_id: ''
+      sample_type_id: '',
+      comment: '',
     },
   });
   const {
@@ -70,10 +73,9 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
     businessUnitTaxList,
     labInvestigationServicesList,
     singleServiceInvestigation,
-    totalNetAmount
-  } = useSelector(
-    (state) => state.ServiceSlice
-  );
+    totalNetAmount,
+    singleService,
+  } = useSelector((state) => state.ServiceSlice);
 
   const [subClassificationList, setSubClassificationList] = useState([]);
   const [show, setShow] = useState(false);
@@ -82,7 +84,6 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
   const [loading, setLoading] = useState(true);
   const [showInvestigation, setShowInvestigation] = useState(false);
   const [sampleTypeListOptions, setSampleTypeListOptions] = useState([]);
-
 
   useEffect(() => {
     dispatch(BUServiceClassification());
@@ -135,7 +136,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
                 }
               });
 
-            if (dataObj?.service_type === "Laboratory") {
+            if (dataObj?.service_type === 'Laboratory') {
               setShowInvestigation(true);
               const transformedData = dataObj?.lab_investigation.flatMap((labTest) =>
                 labTest.test_investigation.map((investigation) => ({
@@ -152,7 +153,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
                     id: labTest.lab_test_id,
                     code: labTest.code,
                     title: labTest.title,
-                    sub_title: labTest.sub_title
+                    sub_title: labTest.sub_title,
                   },
                   quantity: 1,
                   discount_type: investigation.discount_type,
@@ -160,7 +161,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
                   discount_amount: investigation.discount_amount,
                   max_discount_amount: investigation?.max_discount_amount,
                   max_discount: investigation?.max_discount,
-                  net_amount: investigation.net_amount
+                  net_amount: investigation.net_amount,
                   // net_amount: investigation.discount !== 0 ? investigation.price - (investigation.price * (investigation.discount / 100)) : 0
                 }))
               );
@@ -183,12 +184,13 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
       dispatch(ServiceType());
       dispatch(BusinessUnitTax());
       // fetchInvestigationList();
+      dispatch(handleSingleService(null));
     }
-    dispatch(GetInvestigationSearchList("Sample Type"))
+    dispatch(GetInvestigationSearchList('Sample Type'))
       .unwrap()
       .then(({ data }) => {
         if (data.success) {
-          setSampleTypeListOptions(data)
+          setSampleTypeListOptions(data);
         }
       });
     if (!id) {
@@ -205,33 +207,34 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
       const totalPrice = singleServiceInvestigation?.reduce((sum, item) => sum + Number(item.price), 0);
       const totalDiscount = singleServiceInvestigation?.reduce((sum, item) => sum + Number(item.discount), 0);
       const totalMaxDiscount = singleServiceInvestigation?.reduce((sum, item) => sum + Number(item.discount_amount), 0);
-      const totalMaxDiscountAmount = singleServiceInvestigation?.reduce((sum, item) => sum + Number(item.max_discount_amount), 0);
+      const totalMaxDiscountAmount = singleServiceInvestigation?.reduce(
+        (sum, item) => sum + Number(item.max_discount_amount),
+        0
+      );
       // setValue('price', totalPrice);
       setValue('price', totalPrice);
       setValue('max_discount', totalMaxDiscount);
       setValue('max_discount_amount', totalMaxDiscountAmount);
       setValue('discount', totalDiscount);
       setValue('net_amount', totalNetAmount);
-    }
-    else {
+    } else {
       // setValue('price', undefined);
       // setValue('max_discount', 0);
       // setValue('max_discount_amount', 0);
       // setValue('discount', 0);
     }
-
   }, [singleServiceInvestigation]);
 
   const fetchInvestigationList = (query = '') => {
     setLoading(true);
     dispatch(
       labInvestigationListInServices({
-        search: query || "",
+        search: query || '',
         start_point: page,
         limit: rowsPerPage,
         lab_test_id: '',
         unit_type_id: '',
-        service_type_id: watch("sample_type")?.id,
+        service_type_id: watch('sample_type')?.id,
       })
     )
       .unwrap()
@@ -334,28 +337,28 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
 
   const handleServiceType = (data) => {
     if (data.title === 'Laboratory') {
-      setShowInvestigation(true)
+      setShowInvestigation(true);
     } else {
-      setShowInvestigation(false)
+      setShowInvestigation(false);
       dispatch(
         handleServiceSingleInvestigation({
           check: 'reset',
         })
       );
     }
-
   };
 
   const transformData = (data) => {
     const groupedData = data.reduce((acc, currentItem) => {
-      const { lab_test_id, id, investigation_id, price, discount_type, discount, discount_amount, net_amount } = currentItem;
+      const { lab_test_id, id, investigation_id, price, discount_type, discount, discount_amount, net_amount } =
+        currentItem;
 
-      const existingLabTest = acc.find(item => item.lab_test_id === lab_test_id);
+      const existingLabTest = acc.find((item) => item.lab_test_id === lab_test_id);
 
       const investigationData = {
         investigation_id: investigation_id ? investigation_id : id,
         price,
-        discount_type: discount_type || "%",
+        discount_type: discount_type || '%',
         discount: Number(discount) || 0,
         discount_amount: Number(discount_amount) || 0,
         net_amount: net_amount ? getFixedAmount(net_amount) : 0,
@@ -366,7 +369,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
       } else {
         acc.push({
           lab_test_id,
-          test_investigation: [investigationData]
+          test_investigation: [investigationData],
         });
       }
 
@@ -375,6 +378,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
 
     return groupedData;
   };
+
   const handleAddUpdateService = (data) => {
     const lab_investigation = transformData(singleServiceInvestigation);
     const body = {
@@ -405,7 +409,9 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
         commission: data?.commission || '',
         special_code: data?.special_code || '',
         special_url: data?.special_url || '',
-        lab_investigation: showInvestigation ? lab_investigation || [] : undefined
+        lab_investigation: showInvestigation ? lab_investigation || [] : undefined,
+        comment: data?.comment || '',
+        activity_log: '',
       },
     };
 
@@ -415,7 +421,9 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
         .then(({ data }) => {
           if (data?.success) {
             // handleReset();
+            setValue('comment', '');
             dispatch(handleServiceClone(null));
+            dispatch(ViewSingleService(data?.data?.id));
           }
         });
     } else {
@@ -427,6 +435,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
             setAddedRecord(data?.data);
             navigate(`/services/update/${data?.data?.id}`, { replace: true });
             handleChange('', 1);
+            setValue('comment', '');
             dispatch(ViewSingleService(data?.data?.id));
           }
         });
@@ -435,6 +444,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
 
   const handleReset = () => {
     reset();
+    setValue('comment', '');
     dispatch(handleServiceClone(null));
     navigate('/services/list');
   };
@@ -603,11 +613,11 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
               name="sample_type"
               label={t('Sample Type')}
               control={control}
-              isRequired={watch('service_type')?.title === "Laboratory" ? true : false}
+              isRequired={watch('service_type')?.title === 'Laboratory' ? true : false}
               list={sampleTypeListOptions?.data || []}
               getOptionLabel={(option) => option.title || ''}
               rules={{
-                required: watch('service_type')?.title === "Laboratory" ? true : false,
+                required: watch('service_type')?.title === 'Laboratory' ? true : false,
               }}
               changehandler={(newValue) => {
                 if (newValue) {
@@ -640,9 +650,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
                   required: true,
                 }}
               >
-                {showInvestigation && (
-                  <ShowInfoIcon title="Add Investigation, it will automatic calculate price." />
-                )}
+                {showInvestigation && <ShowInfoIcon title="Add Investigation, it will automatic calculate price." />}
               </MuiTextField>
             </InputWithDropDownWrapper>
           </Grid>
@@ -833,35 +841,55 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
           <Grid item xs={12} md={3}>
             <MuiTextField name="special_code" label={t('Special Code')} control={control} />
           </Grid>
-          {showInvestigation && <>
-            {/* <Grid item xs={12} md={3}> */}
-            <Grid item xs={12}>
-              <MuiSubmitBtn
-                variant="text"
-                type="button"
-                width="9rem"
-                marginLeft="0"
-                text={"Add Investigation"}
-                onClick={() => {
-                  if (watch("sample_type")) {
-                    fetchInvestigationList();
-                    setShow(true);
-                  }
-                  else {
-                    setError('sample_type', true);
-                    toast.warn('Select Sample Type');
-                  }
-                }}
-              />
-            </Grid>
-            <Grid item xs={12}>
-              <AssignedInvestigationToServiceTable tableData={singleServiceInvestigation} />
-            </Grid>
-          </>
-          }
+          {showInvestigation && (
+            <>
+              {/* <Grid item xs={12} md={3}> */}
+              <Grid item xs={12}>
+                <MuiSubmitBtn
+                  variant="text"
+                  type="button"
+                  width="9rem"
+                  marginLeft="0"
+                  text={'Add Investigation'}
+                  onClick={() => {
+                    if (watch('sample_type')) {
+                      fetchInvestigationList();
+                      setShow(true);
+                    } else {
+                      setError('sample_type', true);
+                      toast.warn('Select Sample Type');
+                    }
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <AssignedInvestigationToServiceTable tableData={singleServiceInvestigation} />
+              </Grid>
+            </>
+          )}
           <Grid item xs={12} textAlign="right">
             <MuiSubmitBtn type="button" text={t('Cancel')} color="btnColor" onClick={() => handleReset()} />
             <MuiSubmitBtn variant="contained" text={t('Save')} />
+          </Grid>
+          <Grid item xs={12}>
+            <AccordionStyle>
+              <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+                <HeadTitle>{t('comments_and_logs')}</HeadTitle>
+              </AccordionSummary>
+              <AccordionDetails>
+                <MuiTextField
+                  name="comment"
+                  label={t('comment')}
+                  rows={3}
+                  multiline={true}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+                <ServicesActivityLogs logsData={singleService?.service_log || []} />
+              </AccordionDetails>
+            </AccordionStyle>
           </Grid>
         </Grid>
       </Box>

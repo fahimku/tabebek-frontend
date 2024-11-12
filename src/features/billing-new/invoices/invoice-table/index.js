@@ -120,9 +120,18 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
     dispatch(handleCashInvoiceStatus(false));
     var move = '';
     if (invoices_section?.view && row?.invoice_status !== 'Draft') {
+      var invType = row?.invoice_type;
       navigate(`/billing/invoices/view-invoice/${row?.id}`, {
         state: {
           isView: true,
+          billType:
+            invType === 'Cash'
+              ? 'Cash'
+              : invType === 'Cash Insurance'
+                ? 'Insurance'
+                : invType === 'Cash Credit'
+                  ? 'Credit'
+                  : 'Cash',
         },
       });
     } else if (invoices_section?.edit) {
