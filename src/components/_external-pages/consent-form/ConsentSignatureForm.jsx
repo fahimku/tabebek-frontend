@@ -1,19 +1,11 @@
-import { Box, FormControl, FormControlLabel, Grid, Paper, Radio, Typography } from '@mui/material';
+import { Box, Paper, Typography } from '@mui/material';
 import React, { useState } from 'react';
-import SignatureCanvas from 'react-signature-canvas';
-import { Controller, useForm } from 'react-hook-form';
-import ReactQuill from 'react-quill';
-import ClearAllIcon from '@mui/icons-material/ClearAll';
-import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { useForm } from 'react-hook-form';
 import { useRef } from 'react';
-import MuiTextField from 'src/components/form/MuiTextField';
 import { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 import { useLocation } from 'react-router-dom';
-import MuiRadioBtn from 'src/components/form/MuiRadioBtn';
-import { t } from 'i18next';
-import { logoname } from 'src/constants/images';
-import { ConsentHashedInfo, StoreConsentInfo } from 'src/services/shared/SharedApi';
+import { ConsentHashedInfo } from 'src/services/shared/SharedApi';
 import AttTemplateHeader from '../attendance-certificate/AttTemplateHeader';
 import DynamicFields from './DynamicFields';
 
@@ -82,9 +74,7 @@ const ConsentSignatureForm = () => {
 
   const [consentData, setConsentData] = useState(null);
   const [isSubmitted, setIsSubmitted] = useState('');
-  const signatureRef = useRef();
 
-  const jsonContent = JSON.parse(consentData?.content || null);
   const patientInfo = consentData?.patient_information;
 
   useEffect(() => {
@@ -104,42 +94,7 @@ const ConsentSignatureForm = () => {
     }
   }, []);
 
-  const clearSignature = () => {
-    signatureRef.current.clear();
-    setValue('consentSign', null);
-  };
-
-  const handleSignSubmit = (data) => {
-    const body = {
-      content: null,
-      sign_relation: data?.sign_relation,
-      sign_name: data?.sign_name,
-      sign_mrn: data?.sign_mrn,
-      signature: data?.consentSign,
-      key: hash?.slice(1),
-    };
-    dispatch(StoreConsentInfo(body))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setIsSubmitted('submit');
-          fetchRef.current = false;
-        }
-      });
-  };
-
   const pName = `${patientInfo?.first_name || ''} ${patientInfo?.middle_name || ''} ${patientInfo?.family_name || ''}`;
-  const formatIntoPng = () => {
-    if (signatureRef.current) {
-      const dataURL = signatureRef.current.toDataURL();
-      return dataURL;
-    }
-  };
-
-  const saveSignature = () => {
-    const signatureDataUrl = signatureRef.current.toDataURL();
-    console.log('Signature Data URL:', signatureDataUrl);
-  };
 
   return (
     <>
@@ -248,13 +203,16 @@ const ConsentSignatureForm = () => {
                 {` This notice is proof of a visit to the center only and is not considered a sick leave report`}
               </Typography>
             </Typography> */}
-            <DynamicFields attID={consentData?.id} content={consentData?.template_information?.content || []} />
+            <DynamicFields
+              setIsSubmitted={setIsSubmitted}
+              attID={consentData?.id}
+              content={consentData?.template_information?.content || []}
+            />
           </Box>
         </>
       ) : isSubmitted === 'submited' || isSubmitted === 'submit' ? (
-        <></>
+        <SuccessBox isSubmitted={isSubmitted} />
       ) : (
-        // <SuccessBox isSubmitted={isSubmitted} />
         ''
       )}
     </>
@@ -262,171 +220,3 @@ const ConsentSignatureForm = () => {
 };
 
 export default ConsentSignatureForm;
-
-const consentSignStyle = {
-  background: (t) => t.palette.grey[300],
-  height: '100%',
-  paddingTop: '3rem',
-  paddingBottom: '3rem',
-  '.A4Size': {
-    background: 'white',
-    // width: '21cm',
-    // height: '29.7cm',
-    margin: 'auto',
-    paddingTop: '20px',
-    paddingBottom: '30px',
-    paddingLeft: '25px',
-    paddingRight: '25px',
-  },
-  '.logoHead': {
-    display: 'flex',
-    justifyContent: 'space-between',
-    marginBottom: '1px',
-    '.buName': {
-      width: '50%',
-    },
-    '.buAddress': {
-      fontSize: '14px',
-    },
-  },
-  '.flexBox': {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  '.title': {
-    padding: '10px',
-    backgroundColor: (t) => t.palette.grey[300],
-  },
-  '.leftContent': {
-    textAlign: 'justify',
-    '.engContent': {
-      textAlign: 'justify !important',
-      fontSize: '12px !important',
-      lineHeight: '1.8',
-      paddingLeft: '13px',
-    },
-  },
-  '.rightContent': {
-    textAlign: 'justify !important',
-    direction: 'rtl !important',
-    '.arabicContent': {
-      fontSize: '12px !important',
-      lineHeight: '1.8',
-      paddingRight: '13px',
-    },
-  },
-  '.patientInfo': {
-    backgroundColor: '#f3f3f3',
-    '.pTitle': {
-      paddingLeft: '10px',
-      paddingRight: '10px',
-      paddingTop: '5px',
-      paddingBottom: '5px',
-      backgroundColor: '#dcdcdc',
-      fontSize: '13px',
-    },
-    '.pData': {
-      paddingLeft: '10px',
-      paddingRight: '10px',
-      paddingTop: '5px',
-      paddingBottom: '5px',
-      backgroundColor: '#f3f3f3',
-      fontSize: '13px',
-      '.startText': {
-        width: '30%',
-      },
-      '.centerText': {
-        width: '40%',
-        textAlign: 'center',
-      },
-      '.endText': {
-        width: '30%',
-        direction: 'rtl !important',
-      },
-      '.inputStyle': {
-        backgroundColor: '#fff',
-        borderRadius: '5px',
-        width: '40%',
-        '.MuiOutlinedInput-input': {
-          height: '1rem !important',
-        },
-      },
-    },
-  },
-  '.ql-container.ql-snow': {
-    border: 'none !important',
-    lineHeight: '1.8',
-    '.ql-editor': {
-      textAlign: 'justify !important',
-      padding: '3px !important',
-    },
-  },
-};
-
-{
-  /* <Box
-                  sx={{
-                    paddingRight: '13px',
-                    textAlign: 'right !important',
-                  }}
-                >
-                  <MuiCheckBox
-                    name="patient"
-                    label="المريض؟"
-                    control={control}
-                    rules={{
-                      required: false,
-                    }}
-                  />
-                  <MuiCheckBox
-                    name="legal_guardian"
-                    label="ولي الامر القانوني؟"
-                    control={control}
-                    rules={{
-                      required: false,
-                    }}
-                  />
-                  <MuiCheckBox
-                    name="relative"
-                    label="القريب؟"
-                    control={control}
-                    rules={{
-                      required: false,
-                    }}
-                  />
-                </Box> */
-}
-
-{
-  /* <Box
-                  sx={{
-                    paddingLeft: '13px',
-                  }}
-                >
-                  <MuiCheckBox
-                    name="patient"
-                    label="Patient"
-                    control={control}
-                    rules={{
-                      required: false,
-                    }}
-                  />
-                  <MuiCheckBox
-                    name="legal_guardian"
-                    label="Legal Guardian ?"
-                    control={control}
-                    rules={{
-                      required: false,
-                    }}
-                  />
-                  <MuiCheckBox
-                    name="relative"
-                    label="Relative ?"
-                    control={control}
-                    rules={{
-                      required: false,
-                    }}
-                  />
-                </Box> */
-}

@@ -93,6 +93,10 @@ a {
   left: 1.5em;
 }
 
+img {
+  display: initial !important;
+}
+
 @-webkit-keyframes load1 {
   0%,
   80%,

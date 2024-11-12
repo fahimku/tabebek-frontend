@@ -12,6 +12,9 @@ import ShareIcon from '@mui/icons-material/Share';
 import MuiModal from 'src/components/ui/MuiModal';
 import { DeleteConsentsForm } from '../config/ApptFormsApi';
 import SendToPConsentForm from './SendToPConsentForm';
+import { useNavigate } from 'react-router-dom';
+import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
+import { ConsentSignatureFormPrint } from 'src/components/_external-pages';
 
 const ApptFormAction = ({ row }) => {
   const dispatch = useDispatch();
@@ -19,6 +22,8 @@ const ApptFormAction = ({ row }) => {
   const [isConfirm, setIsConfirm] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
   const [show, setShow] = useState(false);
+  const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (isConfirm) {
@@ -55,6 +60,9 @@ const ApptFormAction = ({ row }) => {
   const handleDelete = () => {
     setOpenDelete(true);
   };
+  const handlePDF = () => {
+    setOpen(true);
+  };
   return (
     <>
       <IconButton onClick={(event) => setMenu(event.currentTarget)}>
@@ -63,12 +71,20 @@ const ApptFormAction = ({ row }) => {
       {menu && (
         <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
           {row?.hash_id && (
-            <MenuItem onClick={() => handleShareWithPatient()}>
-              <ListItemIcon>
-                <ShareIcon />
-              </ListItemIcon>
-              <ListItemText primary={t('Share')} />
-            </MenuItem>
+            <>
+              <MenuItem onClick={() => handleShareWithPatient()}>
+                <ListItemIcon>
+                  <ShareIcon />
+                </ListItemIcon>
+                <ListItemText primary={t('Share')} />
+              </MenuItem>
+              <MenuItem onClick={() => handlePDF()}>
+                <ListItemIcon>
+                  <RemoveRedEyeIcon />
+                </ListItemIcon>
+                <ListItemText primary={t('View')} />
+              </MenuItem>
+            </>
           )}
           {row?.status === 'Pending' && (
             <MenuItem onClick={() => handleDelete()}>
@@ -80,12 +96,12 @@ const ApptFormAction = ({ row }) => {
           )}
         </DropDown>
       )}
+      {open && <ConsentSignatureFormPrint row={row} open={open} setOpen={setOpen} />}
       <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
         <Typography align="center" fontSize={18}>
           {t('delete_confirmation_msg')}
         </Typography>
       </MuiModal>
-
       <SendToPConsentForm open={show} close={() => setShow(false)} row={row} />
     </>
   );

@@ -232,6 +232,12 @@ export const StoreApptCertificateInfo = createAsyncThunk('shared/StoreApptCertif
     .then((response) => response)
     .catch((error) => error.response);
 });
+export const SubmitPatientConsentForm = createAsyncThunk('shared/SubmitPatientConsentForm', async (body) => {
+  return await apiInstance
+    .post(`submit-patient-consent-form`, body)
+    .then((response) => response)
+    .catch((error) => error.response);
+});
 
 export const ConsentHashedInfo = createAsyncThunk('shared/ApptHashedInfo', async (hashArr) => {
   // var newArr = [];

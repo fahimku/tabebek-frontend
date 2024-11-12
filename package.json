@@ -40,6 +40,8 @@
     "framer-motion": "^10.12.16",
     "highlight.js": "^11.8.0",
     "hijri-date": "^0.2.2",
+    "html2canvas": "^1.4.1",
+    "html2pdf.js": "^0.10.2",
     "i18next": "^22.0.2",
     "i18next-browser-languagedetector": "^7.0.0",
     "i18next-http-backend": "^1.4.4",
