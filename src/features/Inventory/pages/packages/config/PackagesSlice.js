@@ -113,6 +113,10 @@ const PackagesSlice = createSlice({
         state.sharedPackageTableList = [];
       }
     },
+    handleSinglePackage: (state, action) => {
+      state.singlePackage = null;
+      state.singlePackageServices = [];
+    },
   },
   extraReducers: {
     ['packages/GetPackages/fulfilled']: (state, { payload: { data, status } }) => {
@@ -280,6 +284,7 @@ const PackagesSlice = createSlice({
   },
 });
 
-export const { handlePackageClone, handleSharedPackageStatus, handlePackageSingleServices } = PackagesSlice.actions;
+export const { handlePackageClone, handleSharedPackageStatus, handlePackageSingleServices, handleSinglePackage } =
+  PackagesSlice.actions;
 
 export default PackagesSlice.reducer;

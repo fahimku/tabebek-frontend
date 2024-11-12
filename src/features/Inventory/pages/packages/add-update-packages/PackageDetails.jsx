@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Box, Grid, MenuItem } from '@mui/material';
+import { AccordionDetails, AccordionSummary, Box, Grid, MenuItem } from '@mui/material';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiAutoComplete from '../../../../../components/form/MuiAutoComplete';
 import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
 import MuiTextField from '../../../../../components/form/MuiTextField';
-import { boxWrapper } from '../../../../../services/shared/sharedStyle';
+import { AccordionStyle, boxWrapper, HeadTitle } from '../../../../../services/shared/sharedStyle';
 import { AddPackages, SubClassificationWiseServices, UpdatePackages, ViewSinglePackage } from '../config/PackagesApi';
 import { useNavigate, useParams } from 'react-router-dom';
-import { handlePackageClone, handlePackageSingleServices } from '../config/PackagesSlice';
+import { handlePackageClone, handlePackageSingleServices, handleSinglePackage } from '../config/PackagesSlice';
 import { toast } from 'react-toastify';
 import MuiSelect from '../../../../../components/form/MuiSelect';
 import { BUServiceClassification } from '../../services/config/ServicesApi';
@@ -19,6 +19,8 @@ import { getDateFormate, getFixedAmount, getToday } from '../../../../../constan
 import ServicesInPackageSideModal from './package-detail/ServicesInPackageSideModal';
 import AssignedServiceToPackageTable from './package-detail/AssignedServiceToPackageTable';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import PackageActivityLogs from './PackageActivityLogs';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
 const PackageDetails = ({ handleChange }) => {
   const dispatch = useDispatch();
@@ -41,13 +43,12 @@ const PackageDetails = ({ handleChange }) => {
       low_price: '',
       note: '',
       commission: '',
-
+      comment: '',
     },
   });
   const { serviceClassificationList } = useSelector((state) => state.ServiceSlice);
-  const { singlePackageServices, isPackageClone, totalNetAmount, SubClasifWiseServicesList } = useSelector(
-    (state) => state.PackagesSlice
-  );
+  const { singlePackage, singlePackageServices, isPackageClone, totalNetAmount, SubClasifWiseServicesList } =
+    useSelector((state) => state.PackagesSlice);
 
   const [show, setShow] = useState(false);
   const [subClassificationList, setSubClassificationList] = useState([]);
@@ -110,13 +111,13 @@ const PackageDetails = ({ handleChange }) => {
             //     item: dataObj.services,
             //   })
             // );
-
           }
         });
     }
 
     if (!id) {
       dispatch(BUServiceClassification());
+      dispatch(handleSinglePackage());
       dispatch(RandomGeneratedCode('cashPackage'))
         .unwrap()
         .then((data) => {
@@ -196,19 +197,28 @@ const PackageDetails = ({ handleChange }) => {
   }
 
   const transformData = (data) => {
-    console.log(data, "currentItem");
+    console.log(data, 'currentItem');
 
     const groupedData = data.reduce((acc, currentItem) => {
+      const {
+        lab_test_id,
+        id,
+        service_investigate_id,
+        investigation_id,
+        price,
+        discount_type,
+        discount,
+        discount_amount,
+        net_amount,
+      } = currentItem;
 
-      const { lab_test_id, id, service_investigate_id, investigation_id, price, discount_type, discount, discount_amount, net_amount } = currentItem;
-
-      const existingLabTest = acc.find(item => item.lab_test_id === lab_test_id);
+      const existingLabTest = acc.find((item) => item.lab_test_id === lab_test_id);
 
       const investigationData = {
         service_investigate_id: id,
         investigation_id: investigation_id,
         price: price,
-        discount_type: discount_type || "%",
+        discount_type: discount_type || '%',
         discount: Number(discount) || 0,
         discount_amount: Number(discount_amount) || 0,
         net_amount: net_amount ? getFixedAmount(net_amount) : 0,
@@ -219,7 +229,7 @@ const PackageDetails = ({ handleChange }) => {
       } else {
         acc.push({
           lab_test_id,
-          test_investigation: [investigationData]
+          test_investigation: [investigationData],
         });
       }
 
@@ -230,7 +240,7 @@ const PackageDetails = ({ handleChange }) => {
   };
 
   const handlePackage = (data) => {
-    console.log('hello ->')
+    console.log('hello ->');
     var newArr = [];
     let lab_investigation;
     singlePackageServices?.map((i) => {
@@ -261,13 +271,16 @@ const PackageDetails = ({ handleChange }) => {
     data.price = getFixedAmount(totalNetAmount || 0) || watch('price');
     data.start_date = getDateFormate(data?.start_date);
     data.end_date = getDateFormate(data?.end_date);
+    data.comment = data?.comment || '';
+    data.activity_log = '';
+
     const body = {
       id,
       type: 'package',
       data,
     };
 
-    console.log(body, "body");
+    console.log(body, 'body');
 
     if (singlePackageServices?.length !== 0) {
       if (id) {
@@ -275,7 +288,9 @@ const PackageDetails = ({ handleChange }) => {
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
+              dispatch(ViewSinglePackage(data?.data?.id));
               // handleReset();
+              setValue('comment', '');
             }
           });
       } else {
@@ -284,6 +299,7 @@ const PackageDetails = ({ handleChange }) => {
           .then(({ data }) => {
             if (data?.success) {
               // handleReset();
+              setValue('comment', '');
               goToNextStep(data?.data?.id);
             }
           });
@@ -300,6 +316,7 @@ const PackageDetails = ({ handleChange }) => {
 
   const handleReset = (id) => {
     reset();
+    setValue('comment', '');
     dispatch(handlePackageClone(null));
     dispatch(
       handlePackageSingleServices({
@@ -312,16 +329,14 @@ const PackageDetails = ({ handleChange }) => {
 
   return (
     <>
-      <Box sx={boxWrapper} component="form"
+      <Box
+        sx={boxWrapper}
+        component="form"
         noValidate
         onSubmit={handleSubmit((data) => handlePackage(data))}
-        onReset={() => handleReset()}>
-        <Grid
-          container
-          spacing={2}
-          marginTop
-
-        >
+        onReset={() => handleReset()}
+      >
+        <Grid container spacing={2} marginTop>
           <Grid item xs={12} md={3}>
             <MuiTextField
               name="package_code"
@@ -544,13 +559,33 @@ const PackageDetails = ({ handleChange }) => {
               }}
             />
           </Grid>
-        </Grid>
-        <Grid item xs={12}>
-          <AssignedServiceToPackageTable tableData={singlePackageServices} />
-        </Grid>
-        <Grid item xs={12} textAlign="right">
-          <MuiSubmitBtn text={t('Cancel')} color="btnColor" type="reset" />
-          <MuiSubmitBtn variant="contained" text={t('save')} type="submit" />
+          <Grid item xs={12}>
+            <AssignedServiceToPackageTable tableData={singlePackageServices} />
+          </Grid>
+          <Grid item xs={12} textAlign="right">
+            <MuiSubmitBtn text={t('Cancel')} color="btnColor" type="reset" />
+            <MuiSubmitBtn variant="contained" text={t('save')} type="submit" />
+          </Grid>
+          <Grid item xs={12}>
+            <AccordionStyle>
+              <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+                <HeadTitle>{t('comments_and_logs')}</HeadTitle>
+              </AccordionSummary>
+              <AccordionDetails>
+                <MuiTextField
+                  name="comment"
+                  label={t('comment')}
+                  rows={3}
+                  multiline={true}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+                <PackageActivityLogs logsData={singlePackage?.package_log || []} />
+              </AccordionDetails>
+            </AccordionStyle>
+          </Grid>
         </Grid>
       </Box>
       {show && (

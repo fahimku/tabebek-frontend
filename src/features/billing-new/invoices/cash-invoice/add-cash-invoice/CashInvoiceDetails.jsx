@@ -610,9 +610,9 @@ const CashInvoiceDetails = () => {
         soArr.push({
           ...i,
           delivery_note_id: i?.delivery_note_id || '',
-          patient_share: i?.patient_share,
-          credit_insurance_share: '',
-          ins_credit_vat_exempt: i?.ins_credit_vat_exempt || '',
+          patient_share: i?.patient_share || 0,
+          credit_insurance_share: 0,
+          ins_credit_vat_exempt: i?.ins_credit_vat_exempt || 0,
         });
       } else {
         if (i?.type === 'Service') {
@@ -620,9 +620,9 @@ const CashInvoiceDetails = () => {
             id: i?.id,
             type: i?.type,
             code: i?.code,
-            invoice_item_id: i?.invoice_item_id,
+            invoice_item_id: i?.invoice_item_id || '',
             approval_id: i?.approval_id || '',
-            nphies_code: i?.nphies_code,
+            nphies_code: i?.nphies_code || '',
             other_code: i?.other_code || '',
             english_description: i?.english_description,
             arabic_description: i?.arabic_description,
@@ -832,6 +832,7 @@ const CashInvoiceDetails = () => {
         staffSpIDs.push(i?.specialty_id);
       });
 
+
       const body = {
         id,
         obj: {
@@ -865,7 +866,7 @@ const CashInvoiceDetails = () => {
             credit_applied: advanceAmt || 0,
             credit_by_id: null,
             paid_status: '',
-            credit_id: SOInvData?.patient_credit_information?.credit_id || '',
+            credit_id: insCreditObj?.patient_credit_information?.credit_id || '',
             insurance_id: SOInvData?.insurance_company_id || '',
             policy_id: SOInvData?.policy_id || '',
             class_id: SOInvData?.class_id || '',
