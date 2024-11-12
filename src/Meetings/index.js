@@ -1,416 +1,87 @@
-import React, { useState, useEffect, useRef, memo  } from 'react';
-import { useSelector } from 'react-redux';
-import AgoraRTC from 'agora-rtc-sdk-ng';
-import { AgoraRTCProvider } from 'agora-rtc-react';
-import MicIcon from '@mui/icons-material/Mic';
-import MicOffIcon from '@mui/icons-material/MicOff';
-import VideocamIcon from '@mui/icons-material/Videocam';
-import VideocamOffIcon from '@mui/icons-material/VideocamOff';
-import CallEndIcon from '@mui/icons-material/CallEnd';
-import FlipCameraIosIcon from '@mui/icons-material/FlipCameraIos';
-import { IconButton, Box, Button } from '@mui/material';
-import { agoraConfig } from './AgoraConfig';
+import React, { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { ViewSingleAppt } from '../features/schedules/add-update-appt/config/AddUpdateApptApi';
+import { useParams } from 'react-router-dom';
+import AudioVideoMeeting from './components/AudioVideoMeeting';
 
-const appId = agoraConfig?.appId;
-const token = agoraConfig?.token;
-const channelName = agoraConfig?.channelName;
+import AppBar from '@mui/material/AppBar';
+import Toolbar from '@mui/material/Toolbar';
+import Box from '@mui/material/Box';
+import IconButton from '@mui/material/IconButton';
+import Avatar from '@mui/material/Avatar';
+import Tooltip from '@mui/material/Tooltip';
+import { orgLogo } from 'src/constants/icons';
 
-const Meetings = memo(({open, setOpen, title}) => {
-  const client = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
-  return (
-    <AgoraRTCProvider client={client}>
-      <MeetingComponent client={client} open={open} setOpen={setOpen} title={title}/>
-    </AgoraRTCProvider>
-  );
-});
+const MainMeeting = () => {
+  const dispatch = useDispatch();
+  const { id } = useParams();
+  const { singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
+  const [error, setError] = useState(false);
+  const [loading, setLoading] = useState(true);
+  
+  useEffect(() => {
+  // Check if id contains only numbers
+  const isNumeric = /^\d+$/.test(id);
 
-const MeetingComponent = ({ client, open, setOpen, title }) => {
-  const { userData } = useSelector((state) => state.AuthSlice);
-  const [start, setStart] = useState(false);
-  const [localTracks, setLocalTracks] = useState({ audio: null, video: null });
-  const [remoteUsers, setRemoteUsers] = useState([]); 
-  const [permissionsGranted, setPermissionsGranted] = useState(false);
-  const [isAudioEnabled, setIsAudioEnabled] = useState(true);
-  const [isVideoEnabled, setIsVideoEnabled] = useState(title !== "Audio"); // Disable video initially if title is "Audio"
-  const [activeSpeaker, setActiveSpeaker] = useState(null); // Tracks the active speaker
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [userNames, setUserNames] = useState({});
-
-  const checkPermissions = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: title !== "Audio" });
-      stream.getTracks().forEach((track) => track.stop());
-      setPermissionsGranted(true);
-    } catch (error) {
-      console.error('Permissions denied:', error);
-      setError(error?.toString());
-      setPermissionsGranted(false);
-    }
-  };
+  if (id && isNumeric) {
+    dispatch(ViewSingleAppt(id))
+      .unwrap()
+      .then(({ data }) => {
+        setLoading(false);
+        if (!data?.success) {
+          setError(true);
+        }
+      });
+  } else {
+    // Handle invalid id here if needed
+    console.log("Invalid ID: Only numbers are allowed");
+    setError(true);
+    setLoading(false);
+  }
+}, [id, dispatch]);
 
   useEffect(() => {
-    checkPermissions();
+    document.body.classList.add('meeting-active');
     return () => {
-      client.leave();
-      if (localTracks.audio) {
-        localTracks.audio.stop();
-        localTracks.audio.close();
-      }
-      if (localTracks.video) {
-        localTracks.video.stop();
-        localTracks.video.close();
-      }
-      console.log('Agora client resources released');
+      document.body.classList.remove('meeting-active');
     };
   }, []);
+  
+  console.log(singleApptData, "singleApptData");
 
-  useEffect(() => {
-        
-    // Handle remote users joining
-    const handleUserPublished = async (user, mediaType) => {
-      await client.subscribe(user, mediaType);
-      console.log(`Remote user published: ${user.uid}`);
+  if (error) {
+    return "Error";
+  }
 
-      if(title === "Audio") {
-        setRemoteUsers((prevUsers) => {
-          // Check if user is already in the list to avoid duplicates
-          const userExists = prevUsers.some((u) => u.uid === user.uid);
-          if (userExists) return prevUsers;
-    
-          // Add user with video or audio-only indication
-          return [...prevUsers, { ...user, isAudioOnly: mediaType === 'audio' }];
-        });
-      }
-      else {
-        if (mediaType === 'video') {
-          setRemoteUsers((prevUsers) => [...prevUsers, user]);
-        }
-      }
-      
-      if (mediaType === 'audio') {
-        user.audioTrack.play();
-      }
-
-      setUserNames((prev) => ({ ...prev, [user.uid]: user.uid }));
-    };
-
-    // Handle remote users leaving
-    const handleUserUnpublished = (user, mediaType) => {
-      console.log(`Remote user unpublished: ${user.uid}`);
-
-      if (mediaType === 'video') {
-        setRemoteUsers((prevUsers) => prevUsers.filter((u) => u.uid !== user.uid));
-        setUserNames((prev) => {
-          const updatedNames = { ...prev };
-          delete updatedNames[user.uid];
-          return updatedNames;
-        });
-      }
-    };
-
-    // Enable volume indicator to track active speakers
-    client.enableAudioVolumeIndicator(); // Enables volume indication
-    client.on('volume-indicator', (volumes) => {
-      if (volumes.length) {
-        const loudestUser = volumes.reduce((prev, curr) => (curr.level > prev.level ? curr : prev));
-        setActiveSpeaker(loudestUser.uid); // Update active speaker based on highest volume
-      }
-    });
-
-    // Register event handlers
-    client.on('user-published', handleUserPublished);
-    client.on('user-unpublished', handleUserUnpublished);
-
-    return () => {
-      // Unregister event handlers on cleanup
-      client.off('user-published', handleUserPublished);
-      client.off('user-unpublished', handleUserUnpublished);
-      client.off('volume-indicator');
-    };
-  }, [client]);
-
-  const startMeeting = async () => {
-    if (!permissionsGranted) {
-      alert('Please allow camera and microphone access to start the meeting.');
-      return;
-    }
-  
-    if (!appId || !channelName) {
-      console.error('Invalid Agora configurations');
-      return;
-    }
-  
-    let microphoneTrack = null;
-    let cameraTrack = null;
-    setLoading(true);
-  
-    try {
-      // Request only audio if the title is "Audio"
-      if (title === "Audio") {
-        const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        audioStream.getTracks().forEach(track => track.stop()); // Stop the stream after permissions
-        microphoneTrack = await AgoraRTC.createMicrophoneAudioTrack();
-        setLocalTracks({ audio: microphoneTrack, video: null });
-      } else {
-        // Request both audio and video streams
-        const mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
-        mediaStream.getTracks().forEach(track => track.stop());
-        [microphoneTrack, cameraTrack] = await AgoraRTC.createMicrophoneAndCameraTracks();
-        setLocalTracks({ audio: microphoneTrack, video: cameraTrack });
-      }
-  
-      // Attempt to join the channel
-      const localUserName = userData?.name || 'Local User';
-      try {
-        await client.join(appId, channelName, token, localUserName);
-        console.log('Joined channel successfully!');
-  
-        // Store the local user name after a successful join
-        setUserNames(prev => ({ ...prev, [client.uid]: localUserName }));
-  
-        // Publish local tracks after successful join
-        if (title !== "Audio" && cameraTrack) {
-          await client.publish([microphoneTrack, cameraTrack]);
-        } else {
-          await client.publish([microphoneTrack]);
-        }
-  
-        setStart(true);
-        setLoading(false);
-        console.log('Meeting started!');
-      } catch (joinError) {
-        console.error('Failed to join the channel:', joinError);
-        setLoading(false);
-        setError("Failed to join the channel. Please check your token or network connection.");
-  
-        // Stop and close Agora tracks if join fails
-        if (microphoneTrack) {
-          microphoneTrack.stop();
-          microphoneTrack.close();
-        }
-        if (cameraTrack) {
-          cameraTrack.stop();
-          cameraTrack.close();
-        }
-  
-        // Force stop any lingering media stream tracks
-        setTimeout(async () => {
-          try {
-            const stopStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-            stopStream.getTracks().forEach(track => track.stop());
-            console.log('Camera and mic fully released after join failure');
-          } catch (err) {
-            console.error('Error during aggressive cleanup after join failure:', err);
-          }
-        }, 500);
-  
-        // Reset local tracks and media stream
-        setLocalTracks({ audio: null, video: null });
-  
-        return; // Exit the function after handling join failure
-      }
-    } catch (error) {
-      console.error('Error starting meeting:', error);
-      setError(error?.toString());
-      setLoading(false);
-    }
-  };
-  
-  const endMeeting = async () => {
-    try {
-      setLoading(true);
-      // Unpublish and stop local tracks
-      if (localTracks.audio) {
-        await client.unpublish(localTracks.audio);
-        localTracks.audio.stop();
-        localTracks.audio.close();
-      }
-      if (localTracks.video) {
-        await client.unpublish(localTracks.video);
-        localTracks.video.stop();
-        localTracks.video.close();
-      }
-
-      // Leave the channel
-      await client.leave();
-      setLoading(false);
-      setStart(false);
-      setIsAudioEnabled(true);
-      setIsVideoEnabled(true);
-      setRemoteUsers([]); // Clear remote users
-      setUserNames({}); // Clear user names
-      console.log('Meeting ended');
-    } catch (error) {
-      console.error('Error ending meeting:', error);
-      setError(error?.toString());
-      setLoading(false);
-    }
-  };
-
-  const toggleMic = async () => {
-    if (localTracks.audio) {
-      const newState = !isAudioEnabled;
-      await localTracks.audio.setEnabled(newState);
-      console.log(`Microphone ${newState ? 'unmuted' : 'muted'}`);
-      setIsAudioEnabled(newState);
-    }
-  };
-
-  const toggleVideo = async () => {
-    if (localTracks.video) {
-      const newState = !isVideoEnabled;
-      await localTracks.video.setEnabled(newState);
-      console.log(`Video ${newState ? 'enabled' : 'disabled'}`);
-      setIsVideoEnabled(newState);
-    }
-  };
-
-  const flipCamera = async () => {
-    try {
-      if (localTracks.video) {
-        const devices = await AgoraRTC.getCameras();        
-        
-        if (devices.length > 1) {
-          // Find the current device index
-          const currentDeviceIndex = devices.findIndex(device => device.deviceId === localTracks.video._deviceId);
-  
-          // Get the next device in the list, or loop back to the first device
-          const nextDevice = devices[(currentDeviceIndex + 1) % devices.length];
-  
-          // Stop the current video track
-          await localTracks.video.stop();
-          await localTracks.video.close();
-  
-          // Create a new video track with the new device
-          const newVideoTrack = await AgoraRTC.createCameraVideoTrack({
-            cameraId: nextDevice.deviceId,
-          });
-  
-          // Update the localTracks state
-          setLocalTracks(prev => ({ ...prev, video: newVideoTrack }));
-  
-          // Publish the new track
-          await client.unpublish(localTracks.video);
-          await client.publish(newVideoTrack);
-  
-          console.log(`Camera flipped to device: ${nextDevice.label}`);
-        } else {
-          console.warn('No other camera devices found.');
-        }
-      }
-    } catch (error) {
-      console.error('Error flipping camera:', error);
-    }
-  };
-
-  const containerStyle = (isActive) => ({
-    position: 'relative',
-    width: '45%',
-    height: '400px',
-    backgroundColor: '#000',
-    border: isActive ? '2px solid #099dfd' : '2px solid transparent',
-    borderRadius: '4px'
-  });
+  if (loading) {
+    return "Loading";
+  }
 
   return (
-    <Box sx={{ backgroundColor: '#000', padding: '20px' }}>
-      {error && <Box color="red" mb={2}>{error}</Box>}
-      
-      <Box display="flex" justifyContent="center" gap="10px" flexWrap="wrap">
-        {/* Local User Video */}
-        <div style={containerStyle(activeSpeaker === client.uid)}>
-          {start && localTracks.video && title !== "Audio" && (<><VideoPlayer track={localTracks.video} />
-          <div style={{ position: 'absolute', bottom: '10px', left: '10px', color: '#fff', backgroundColor: '#222', padding: '0 4px' , borderRadius: '4px' }}>
-            {userNames[client.uid] || 'Local User'}
-          </div>
-          </>
-          )}
-          {start && title === "Audio" && 
-          <div style={{ position: 'absolute', bottom: '10px', left: '10px', color: '#fff', backgroundColor: '#222', padding: '0 4px' , borderRadius: '4px' }}>
-            {userNames[client.uid] || 'Local User'}
-          </div>
-          }
-        </div>
+    <>
+      <AppBar position="sticky" sx={{ backgroundColor: '#fff', color: '#000', boxShadow: 'none', borderBottom: '1px solid #ddd' }}>
+        <Toolbar sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          {/* Left side logo */}
+          <Box component="img" src={orgLogo} alt="Organization Logo" sx={{ height: '3rem', display: 'flex', alignItems: 'center' }} />
+          
+          {/* Right side avatar */}
+          <Box sx={{ display: 'flex', alignItems: 'center' }}>
+            <Tooltip title="Open settings">
+              <IconButton sx={{ p: 0 }}>
+                <Avatar alt="User Avatar" src="/static/images/avatar/2.jpg" />
+              </IconButton>
+            </Tooltip>
+          </Box>
+        </Toolbar>
+      </AppBar>
 
-        {/* Remote Users */}
-        {start && remoteUsers.map((user) => (
-          <div key={user.uid} style={containerStyle(activeSpeaker === user.uid)}>
-            {user.videoTrack ? (
-              <>
-                <VideoPlayer track={user.videoTrack} />
-                <div style={{ position: 'absolute', bottom: '10px', left: '10px', color: '#fff' }}>
-                  {userNames[user.uid] || `User ${user.uid}`}
-                </div>
-              </>
-            ) : (
-              <div style={{ position: 'absolute', bottom: '10px', left: '10px', color: '#fff', backgroundColor: '#222', padding: '0 4px' , borderRadius: '4px' }}>
-                {userNames[user.uid] || `User ${user.uid}`}
-              </div>
-            )}
-          </div>
-        ))}
-      </Box>
-
-      {/* Controls */}
-      <Box display="flex" justifyContent="center" gap="20px" mt={2}>
-        {/* Start Meeting Button */}
-        {!start && (
-          <>
-          <Button
-            variant="contained"
-            onClick={startMeeting}
-            disabled={!permissionsGranted || loading}
-            sx={{ mb: 2 }}
-          >
-            {loading ? 'joining...' : 'join Meeting'}
-          </Button>
-          <Button
-            variant="contained"
-            onClick={() =>setOpen(!open)}
-            sx={{ mb: 2 }}
-          >
-            Close
-          </Button>
-          </>
-        )}
-
-        {start && (
-          <>
-            <IconButton onClick={toggleMic} style={{ color: isAudioEnabled ? '#333' : '#999' }}>
-              {isAudioEnabled ? <MicIcon /> : <MicOffIcon />}
-            </IconButton>
-            {title !== "Audio" && (
-            <>
-            <IconButton onClick={toggleVideo} style={{ color: isVideoEnabled ? '#333' : '#999' }}>
-              {isVideoEnabled ? <VideocamIcon /> : <VideocamOffIcon />}
-            </IconButton>
-            <IconButton onClick={flipCamera} style={{ color: '#333' }}>
-              <FlipCameraIosIcon />
-            </IconButton>
-            </>
-            )}
-            <IconButton onClick={endMeeting} style={{ color: 'red' }}>
-              <CallEndIcon />
-            </IconButton>
-          </>
-        )}
-      </Box>
-    </Box>
+      {/* Content */}
+      <AudioVideoMeeting 
+        title={singleApptData?.telehealth_status}
+        duration={singleApptData?.duration}
+      />
+    </>
   );
 };
 
-const VideoPlayer = ({ track }) => {
-  const ref = useRef();
-  useEffect(() => {
-    if (track && ref.current) {
-      track.play(ref.current);
-    }
-    return () => {
-      if (track) track.stop();
-    };
-  }, [track]);
-  return <div ref={ref} style={{ width: '100%', height: '100%', borderRadius: '4px' }}></div>;
-};
-
-export default Meetings;
+export default MainMeeting;
