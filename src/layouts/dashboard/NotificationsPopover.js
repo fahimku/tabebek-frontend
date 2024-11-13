@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import { noCase } from 'change-case';
 import { useEffect, useRef, useState } from 'react';
-import { Link as RouterLink, useLocation } from 'react-router-dom';
+import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import bellFill from '@iconify/icons-eva/bell-fill';
 import clockFill from '@iconify/icons-eva/clock-fill';
@@ -34,9 +34,10 @@ import { useSelector } from 'react-redux';
 import { sub } from 'date-fns';
 import { handleAptList } from 'src/features/schedules/appt-calendar/config/ApptCalendarSlice';
 import { ViewSingleAppt } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
-import { UserNotificationList } from 'src/features/header/config/HeaderApi';
+import { ReadNotifications, UserNotificationList } from 'src/features/header/config/HeaderApi';
 import NotificationSound from './message-pop-alert.mp3';
 import { handleNotify } from 'src/services/shared/SharedSlice';
+import Loading from 'src/components/Loading';
 
 // ----------------------------------------------------------------------
 
@@ -73,8 +74,12 @@ function NotificationItem({ notification, index }) {
         py: 1.5,
         px: 2.5,
         mt: '1px',
+        bgcolor: (t) => t.palette.common.white,
+        ...(notification?.read_status && {
+          border: (t) => `1px 0 1px 0 solid ${t.palette.grey[300]}`,
+        }),
         ...(!notification?.read_status && {
-          bgcolor: 'action.selected',
+          bgcolor: (t) => t.palette.primary.lighter,
         }),
       }}
     >
@@ -105,6 +110,7 @@ function NotificationItem({ notification, index }) {
 
 export default function NotificationsPopover() {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const anchorRef = useRef(null);
   const location = useLocation();
   const fetchRef = useRef(false);
@@ -162,6 +168,7 @@ export default function NotificationsPopover() {
   };
 
   const handleMarkAllAsRead = () => {
+    dispatch(ReadNotifications(userData?.id));
     dispatch(
       handleNotifications({
         check: 'UNREAD',
@@ -171,6 +178,11 @@ export default function NotificationsPopover() {
         })),
       })
     );
+  };
+
+  const handleViewAll = () => {
+    navigate('/notifications');
+    setOpen(false);
   };
 
   return (
@@ -187,7 +199,10 @@ export default function NotificationsPopover() {
           }),
         }}
       >
-        <Badge badgeContent={notificationCount || userData?.notification_count || 0} color="error">
+        <Badge
+          badgeContent={notificationCount >= 0 ? notificationCount : userData?.notification_count || 0}
+          color="error"
+        >
           <Icon icon={bellFill} width={20} height={20} />
         </Badge>
       </MIconButton>
@@ -197,7 +212,7 @@ export default function NotificationsPopover() {
           <Box sx={{ flexGrow: 1 }}>
             <Typography variant="subtitle1">Notifications</Typography>
             <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-              {loading ? 'loading...' : `You have ${notificationCount} unread messages`}
+              {loading ? <Loading /> : `You have ${notificationCount} unread messages`}
             </Typography>
           </Box>
 
@@ -227,14 +242,14 @@ export default function NotificationsPopover() {
           </List> */}
 
           <List disablePadding subheader="">
-            {notificationList?.map((notification, index) => (
+            {notificationList?.slice(0, 5)?.map((notification, index) => (
               <NotificationItem key={notification?.id} notification={notification} index={index} />
             ))}
           </List>
         </Scrollbar>
         <Divider />
         <Box sx={{ p: 1 }}>
-          <Button fullWidth disableRipple component={RouterLink} to="#">
+          <Button fullWidth disableRipple onClick={() => handleViewAll()}>
             View All
           </Button>
         </Box>
