@@ -523,6 +523,7 @@ const UpdateBulkAppoint = () => {
           practitioner_id: item?.doctor?.id,
           status: item?.status,
           speciality_id: item?.speciality?.id || '',
+          appointment_status: item?.appointment_status?.id || '',
           sub_specialty_id:
             (item?.speciality?.sub_specialities?.length > 0 && item?.speciality?.sub_specialities[0]?.id) || '',
         };
@@ -729,16 +730,7 @@ const UpdateBulkAppoint = () => {
     setValue('end_time', endTimeStr);
   };
 
-  // const handleDuration = (newValue) => {
-  //   var startTime = moment(watch('start_time'), 'h:mm A');
-  //   var endTime = startTime.clone().add(newValue, 'minutes');
-  //   var endTimeStr = endTime.format('hh:mm A');
-  //   setValue('end_time', endTimeStr);
-  // };
-
   const handleEditBulk = () => {
-    // setIsOpen(true);
-
     dispatch(ViewBulkAppointment(updateSelectedItem?.id))
       .unwrap()
       .then(({ data }) => {
@@ -820,7 +812,6 @@ const UpdateBulkAppoint = () => {
                       setValue('session_per_day', singleBulkAptData?.session_per_day);
                       if (data.success) {
                         dispatch(handleTableChange({ check: 'removeAll' }));
-                        console.log('singleBulkAptData', singleBulkAptData);
 
                         singleBulkAptData?.bulkApppoinent?.length > 0 &&
                           singleBulkAptData?.bulkApppoinent.map((item) => {
@@ -838,7 +829,6 @@ const UpdateBulkAppoint = () => {
                                     ...item?.speciality_information,
                                     sub_specialities: [item?.sub_specialty_information],
                                   },
-
                                   specialityList: item?.staff_speciality,
                                   item,
                                   // info: data,
@@ -847,17 +837,6 @@ const UpdateBulkAppoint = () => {
                               })
                             );
                           });
-                        // dispatch(
-                        //   handleTableChange({
-                        //     check: 'addChkSession',
-                        //   })
-                        // );
-
-                        // dispatch(
-                        //   handleTableChange({
-                        //     check: 'addChkSession',
-                        //   })
-                        // );
                       }
                     }
                   });
@@ -972,6 +951,7 @@ const UpdateBulkAppoint = () => {
             name="appointment_status"
             label={t('Appointment Status')}
             isRequired={true}
+            disabled
             disableClearable={true}
             list={apptStatusListBulk || []}
             isOptionEqualToValue={(option, value) => option.name === value.name}
@@ -1193,7 +1173,13 @@ const UpdateBulkAppoint = () => {
           />
         </Grid>
         <Grid item xs={12}>
-          <BulkAvailabilityTable docList={calendarStaffList} data={availabilityList} watch={watch} />
+          <BulkAvailabilityTable
+            isEdit={true}
+            apptStatusListBulk={apptStatusListBulk}
+            docList={calendarStaffList}
+            data={availabilityList}
+            watch={watch}
+          />
         </Grid>
         <Grid item xs={12} align="right">
           <MuiSubmitBtn type="button" variant="contained" text={t('save')} onClick={() => handleSaveBulk()} />
