@@ -457,7 +457,6 @@ const OldUpdateBulkApptModal = ({ selectedItem, fetchList, isOpen, setIsOpen }) 
       });
   };
 
-
   useEffect(() => {
     handleEditBulk();
   }, []);
@@ -765,7 +764,7 @@ const OldUpdateBulkApptModal = ({ selectedItem, fetchList, isOpen, setIsOpen }) 
             />
           </Grid>
           <Grid item xs={12}>
-            <BulkAvailabilityTable data={availabilityList} watch={watch} />
+            <BulkAvailabilityTable isEdit={true} data={availabilityList} watch={watch} />
           </Grid>
           <Grid item xs={12} align="right">
             <MuiSubmitBtn type="button" text={t('cancel')} onClick={() => handleClose()} />

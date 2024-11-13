@@ -843,7 +843,7 @@ const CreateBulkAppointments = () => {
           />
         </Grid>
         <Grid item xs={12}>
-          <BulkAvailabilityTable docList={calendarStaffList} data={availabilityList} watch={watch} />
+          <BulkAvailabilityTable isEdit={false} docList={calendarStaffList} data={availabilityList} watch={watch} />
         </Grid>
         <Grid item xs={12} align="right">
           {/* <MuiSubmitBtn type="button" text={t('cancel')} onClick={() => handleClose()} /> */}

@@ -78,13 +78,15 @@ const ApptFormAction = ({ row }) => {
                 </ListItemIcon>
                 <ListItemText primary={t('Share')} />
               </MenuItem>
-              <MenuItem onClick={() => handlePDF()}>
-                <ListItemIcon>
-                  <RemoveRedEyeIcon />
-                </ListItemIcon>
-                <ListItemText primary={t('View')} />
-              </MenuItem>
             </>
+          )}
+          {row?.status !== 'Pending' && (
+            <MenuItem onClick={() => handlePDF()}>
+              <ListItemIcon>
+                <RemoveRedEyeIcon />
+              </ListItemIcon>
+              <ListItemText primary={t('View')} />
+            </MenuItem>
           )}
           {row?.status === 'Pending' && (
             <MenuItem onClick={() => handleDelete()}>

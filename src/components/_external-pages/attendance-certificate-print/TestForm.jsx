@@ -234,39 +234,6 @@ function DynamicForm({ content }) {
                             />
                           </Box>
                         </Paper>
-                        {/* <Paper>
-                          <Controller
-                            name={`content.${sectionIndex}.questionsContent.${questionIndex}.questionAns`}
-                            control={control}
-                            required={question?.isRequired}
-                            render={({ field, fieldState }) => {
-                              return (
-                                <FormControl
-                                  sx={{
-                                    width: '100%',
-                                    borderRadius: '5px',
-                                    border: (t) =>
-                                      fieldState?.error ? '1px solid red' : `1px solid ${t?.palette?.primary?.main}`,
-                                  }}
-                                >
-                                  <ReactSignatureCanvas
-                                    canvasProps={{
-                                      width: 250,
-                                      height: 200,
-                                      className: 'signature-canvas',
-                                    }}
-                                    ref={signatureRef}
-                                    onEnd={() => field.onChange(formatIntoPng())}
-                                  />
-                                </FormControl>
-                              );
-                            }}
-                            defaultValue=""
-                            rules={{
-                              required: false,
-                            }}
-                          />
-                        </Paper> */}
                       </Grid>
                     </Grid>
                   </>

@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Box, Checkbox, Grid } from '@mui/material';
 import update from 'immutability-helper';
 import { QuillEditor } from 'src/components/form/editor';
@@ -12,6 +12,13 @@ const CfLongText = ({ index, questionCards, setQuestionCards }) => {
       return update(prevCards, { [index]: { $merge: { [key]: value } } });
     });
   };
+  useEffect(() => {
+    // Set initial bold and right alignment for Arabic editor
+    if (reactQuillRefArabic.current && reactQuillRefArabic.current.getEditor) {
+      const quill = reactQuillRefArabic.current.getEditor();
+      quill.format('align', 'right'); // Pre-select right alignment
+    }
+  }, []);
 
   return (
     <Grid container spacing={2}>
@@ -52,10 +59,9 @@ const CfLongText = ({ index, questionCards, setQuestionCards }) => {
           id={`longTextArabic${questionCards[index]?.id}_${index}_`}
           reactQuillRef={reactQuillRefArabic}
           value={questionCards[index]?.longTextArabic || ''}
-          formats={['align']}
           onChange={(val) => changeValue(val, 'longTextArabic')}
           placeholder="أدخل النص بالعربية..."
-          style={{ width: '100%', direction: 'rtl', textAlign: 'right' }}
+          // style={{ width: '100%', direction: 'rtl', textAlign: 'right' }}
         />
       </Grid>
     </Grid>
