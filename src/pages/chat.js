@@ -22,7 +22,7 @@ export default function Chat() {
   }, [dispatch]);
 
   return (
-    <Page title="Chat | Minimal-UI">
+    <Page title="Chat | Tabebek">
       <Container maxWidth={themeStretch ? false : 'xl'}>
         <Card sx={{ height: '72vh', display: 'flex' }}>
           <ChatSidebar />

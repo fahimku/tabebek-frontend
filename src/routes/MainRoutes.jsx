@@ -379,6 +379,8 @@ import PortalNotificationSettings from 'src/features/tabebek-settings/notificati
 import LandingPage from 'src/pages/LandingPage';
 import { AttendanceCertificateForm, ConsentSignatureForm } from 'src/components/_external-pages';
 import ThankYouPage from 'src/components/_external-pages/ThankYouPage';
+import NotificationOutlet from 'src/outlet/NotificationOutlet';
+import Notifications from 'src/pages/Notifications';
 // import AutoLogout from 'src/AutoLogout';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
@@ -1121,6 +1123,11 @@ const MainRoutes = () => {
           {/* <Route path="meeting/:id" element={<Meetings />} /> */}
 
           {/* Audio Video Meeting module routes ends over here */}
+        </Route>
+
+        {/* Notificaitons */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.appointment} />}>
+          <Route path="notifications" element={<Notifications />} />
         </Route>
 
         {/* others */}
