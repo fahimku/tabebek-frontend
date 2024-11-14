@@ -52,6 +52,7 @@ const DoctorChangeList = ({ row, index, watch, docList }) => {
       <Autocomplete
         options={docList || []}
         disableClearable={true}
+        disabled={row.bulk_status_information?.is_reschedule}
         getOptionLabel={(option) => option.name || ''}
         renderOption={(props, option) => (
           <li {...props} key={option.id}>
@@ -97,7 +98,12 @@ const TimeChangeList = ({ row, index, watch }) => {
   return (
     <Box width="100%">
       {/* <CustomTimePicker label={t('')} timeValue={watch('start_time')} getValue={handleTimeChange} /> */}
-      <CustomTimePicker label={t('')} timeValue={row.startTime || ''} getValue={handleTimeChange} />
+      <CustomTimePicker
+        disabled={row.bulk_status_information?.is_reschedule}
+        label={t('')}
+        timeValue={row.startTime || ''}
+        getValue={handleTimeChange}
+      />
     </Box>
   );
 };
@@ -149,6 +155,7 @@ const BulkAvailabilityTable = ({ data, watch, docList, apptStatusListBulk, isEdi
         return (
           <Box width={'200px'}>
             <Autocomplete
+              disabled={row.bulk_status_information?.is_reschedule}
               name="speciality"
               label={t('')}
               value={row?.speciality}
@@ -183,6 +190,7 @@ const BulkAvailabilityTable = ({ data, watch, docList, apptStatusListBulk, isEdi
           {' '}
           <CustomDatePicker
             label={t('')}
+            disabled={row.bulk_status_information?.is_reschedule}
             isClearable={false}
             selected={moment(row?.date).toDate()}
             onChange={(newValue) => {
@@ -271,7 +279,7 @@ const BulkAvailabilityTable = ({ data, watch, docList, apptStatusListBulk, isEdi
               label={t('')}
               value={row?.appointment_status || null}
               disableClearable={true}
-              disabled={row.status === 'UnAvailable'}
+              disabled={row.bulk_status_information?.is_reschedule || row.status === 'UnAvailable'}
               options={apptStatusListBulk || []}
               isOptionEqualToValue={(option, value) => option.name === value.name}
               getOptionLabel={(option) => option.name || ''}
@@ -283,7 +291,7 @@ const BulkAvailabilityTable = ({ data, watch, docList, apptStatusListBulk, isEdi
               renderInput={(params) => <TextField {...params} label="" variant="outlined" focused size="small" />}
               onChange={(_, newValue) => {
                 dispatch(handleTableChange({ check: 'appointment_status', newValue, index }));
-                if (row?.is_reschedule) {
+                if (newValue?.is_reschedule) {
                   if (row?.id) dispatch(ViewApptInReSchdle(row?.id));
                   dispatch(handleIsReschModal(true));
                 }

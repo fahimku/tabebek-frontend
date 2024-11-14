@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Autocomplete, Grid, IconButton, MenuItem, TextField,  } from '@mui/material';
+import { Autocomplete, Box, Grid, IconButton, MenuItem, TextField } from '@mui/material';
 
 import { useRef } from 'react';
 import moment from 'moment';
@@ -9,7 +9,7 @@ import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import PatientServiceOrderTable from './PatientServiceOrderTable';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { ExportServiceOrder, GetServiceOrders } from './config/PatientServiceOrderApi';
-import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
+import { boxWrapper, HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import MuiTextField from 'src/components/form/MuiTextField';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import { handlePatientSoFilter, handlePatientSoResetFilter } from './config/PatientServiceOrderSlice';
@@ -217,7 +217,7 @@ const PatientServiceOrderMain = () => {
         start_date: patientSoFilters?.start_date ? moment(patientSoFilters?.start_date).format('DD-MM-YYYY') : '',
         end_date: patientSoFilters?.end_date ? moment(patientSoFilters?.end_date).format('DD-MM-YYYY') : '',
         patient_id: patientData?.id || '',
-        business_unit_id: patientSoFilters?.business_unit_id?.id || bsUnit?.id || '',
+        business_unit_id: patientSoFilters?.business_unit_id?.id || '',
         receipt_number: patientSoFilters?.receipt_number || '',
         order_number: patientSoFilters?.order_number || '',
         code: patientSoFilters?.code || '',
@@ -231,8 +231,6 @@ const PatientServiceOrderMain = () => {
     )
       .unwrap()
       .then(async ({ data }) => {
-        // Flatten the array
-
         const flattenedArray =
           data?.data &&
           data?.data?.length > 0 &&
@@ -245,7 +243,6 @@ const PatientServiceOrderMain = () => {
               `${row?.practitioners?.map((i) => i?.staff_information?.name)?.toString() || ''} `,
               row?.bill_type,
               row?.so_section ? row?.so_section : 'Single',
-              // cell: (row) => handleStatus(row?.status) || '',
               row?.status,
             ]);
 
@@ -263,7 +260,7 @@ const PatientServiceOrderMain = () => {
   };
 
   return (
-    <>
+    <Box sx={boxWrapper}>
       <TitleWrapper>
         <HeadTitle>{t('service_order')}</HeadTitle>
         <Wrapper>
@@ -297,7 +294,7 @@ const PatientServiceOrderMain = () => {
         handlePageChange={handlePageChange}
         handlePerRowsChange={handlePerRowsChange}
       />
-    </>
+    </Box>
   );
 };
 

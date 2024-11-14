@@ -1,16 +1,17 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 
+const initialState = {
+  patientIsEmail: true,
+  isOtpMatched: false,
+  patientData: null,
+  patientRoleHasPermissionList: [],
+  patientFireBaseData: null,
+  patientHospitalList: [],
+};
 const PatientAuthSlice = createSlice({
   name: 'patientAuth',
-  initialState: {
-    patientIsEmail: true,
-    isOtpMatched: false,
-    patientData: null,
-    patientRoleHasPermissionList: [],
-    patientFireBaseData: null,
-    patientHospitalList: [],
-  },
+  initialState,
   reducers: {
     patientSignOut: (state, action) => {
       state.patientData = null;
@@ -69,9 +70,10 @@ const PatientAuthSlice = createSlice({
         state.patientRoleHasPermissionList = data?.data;
       }
     },
-    ['patientAuth/LogoutUser/fulfilled']: (_, { payload: { data } }) => {
+    ['patientAuth/LogoutPatient/fulfilled']: (_, { payload: { data } }) => {
       if (data.success) {
         toast.success(data?.message);
+        return initialState;
       }
     },
     //  patient api redux start from here
