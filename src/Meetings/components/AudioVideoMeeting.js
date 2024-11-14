@@ -378,10 +378,10 @@ const MeetingComponent = ({ client, title, duration }) => {
     }
   };
 
-  const containerStyle = (isActive) => ({
+  const containerStyle = (isActive, isLocal) => ({
     position: 'relative',
     width: '45%',
-    height: '400px',
+    height: '550px',
     backgroundColor: '#000',
     border: isActive ? '2px solid #099dfd' : '2px solid #222',
     borderRadius: '4px'
@@ -407,17 +407,17 @@ const MeetingComponent = ({ client, title, duration }) => {
 
   return (
     <Box sx={{ 
-      backgroundColor: '#000', 
+      backgroundColor: !start ? '#fff' : "#000", 
       padding: '20px', 
       height: '100vh',
       overflow: 'hidden',
-      marginTop: '-65px', 
-      paddingTop: '70px'
+      marginTop: '-64px', 
+      // paddingTop: '70px'
     }}>
       {error && <Box color="red" mb={2}>{error}</Box>}
       
       {start && userData?.role_id === 32 && (
-        <Typography variant="h6" color="white" align="center" sx={{ mb: 2 }}>
+        <Typography variant="h6" color="white" align="center" sx={{ position: "relative", top: "66px" }}>
           Time Remaining: {formatTime(remainingTime)}
         </Typography>
       )}
@@ -425,24 +425,33 @@ const MeetingComponent = ({ client, title, duration }) => {
       {!start && (
         <Box display="flex" justifyContent="center" alignItems="center" height="100%" 
           sx={{
-            width: '1000px',
+            width: '1200px',
             margin: '0 auto',
             gap: '30px',
           }}
         >
           {/* Left side - Camera preview and controls */}
-          <Box display="flex" flexDirection="column" alignItems="center" sx={{ width: '55%' }}>
+          <Box display="flex" flexDirection="column" alignItems="center" sx={{ width: '65%' }}>
              {/* Video Preview and Controls */}
-            <Box sx={{ position: 'relative', width: '100%', height: '400px', backgroundColor: 'rgb(32,33,36)' }}>
+            <Box sx={{ 
+              position: 'relative', 
+              width: '100%', 
+              height: '400px', 
+              backgroundColor: 'rgb(32,33,36)',
+              borderRadius: '8px',
+              boxShadow: '0 1px 2px 0 rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15)'
+              }}
+              >
               <div ref={previewRef} style={{ width: '100%', height: '100%' }}></div>
               
               {/* Camera and Mic Toggle Icons */}
               <Box sx={{ position: 'absolute', bottom: '10px', left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: '15px' }}>
                 <IconButton 
+                  disabled={!permissionsGranted} 
                   onClick={togglePreMic} 
                   sx={{
-                    color: isAudioEnabled ? '#fff' : '#f00',
-                    backgroundColor: isAudioEnabled ? '#777' : '#333',
+                    color: isAudioEnabled ? '#fff' : '#fff',
+                    backgroundColor: isAudioEnabled ? '#777' : 'rgb(234,67,53)',
                     width: '50px',
                     height: '50px',
                     borderRadius: '50%', // Make it round
@@ -451,16 +460,18 @@ const MeetingComponent = ({ client, title, duration }) => {
                     justifyContent: 'center',
                     '&:hover': {
                       backgroundColor: isAudioEnabled ? '#555' : '#222',
+                      color: isVideoEnabled ? '#fff' : '#fff',
                     },
                   }}
                 >
                   {isAudioEnabled ? <MicIcon /> : <MicOffIcon />}
                 </IconButton>
                 {title === "Video" && <IconButton 
+                  disabled={!permissionsGranted} 
                   onClick={togglePreCamera} 
                   sx={{
-                    color: isVideoEnabled ? '#fff' : '#f00',
-                    backgroundColor: isVideoEnabled ? '#777' : '#333',
+                    color: isVideoEnabled ? '#fff' : '#fff',
+                    backgroundColor: isVideoEnabled ? '#777' : 'rgb(234,67,53)',
                     width: '50px',
                     height: '50px',
                     borderRadius: '50%', // Make it round
@@ -468,7 +479,8 @@ const MeetingComponent = ({ client, title, duration }) => {
                     alignItems: 'center',
                     justifyContent: 'center',
                     '&:hover': {
-                      backgroundColor: isVideoEnabled ? '#555' : '#222',
+                      backgroundColor: isVideoEnabled ? '#555' : 'rgb(234,67,53)',
+                      color: isVideoEnabled ? '#fff' : '#fff',
                     },
                   }}
                 >
@@ -487,10 +499,10 @@ const MeetingComponent = ({ client, title, duration }) => {
                 size="small"
                 sx={{
                   marginRight: 2,
-                  color: '#fff',
                   minWidth: '150px',
                   fontSize: '0.875rem', 
                 }}
+                disabled={!permissionsGranted} 
               >
                 {microphones.map((mic) => (
                   <MenuItem key={mic.deviceId} value={mic.deviceId}>
@@ -504,10 +516,10 @@ const MeetingComponent = ({ client, title, duration }) => {
                 onChange={(e) => setSelectedCamera(e.target.value)}
                 size="small"
                 sx={{
-                  color: '#fff',
                   minWidth: '150px',
                   fontSize: '0.875rem',
                 }}
+                disabled={!permissionsGranted} 
               >
                 {cameras.map((camera) => (
                   <MenuItem key={camera.deviceId} value={camera.deviceId}>
@@ -522,10 +534,10 @@ const MeetingComponent = ({ client, title, duration }) => {
 
           {/* Right side - Join Meeting button */}
           <Box display="flex" flexDirection="column" alignItems="center" sx={{ width: '35%' }}>
-            <Typography variant="h6" color="white" align="center" sx={{ mb: 1 }}>
+            <Typography variant="h6" align="center" sx={{ mb: 1 }}>
               {title === "Video" ? "Video Meeting" : "Audio Meeting"}
             </Typography>
-            <Typography variant="h6" color="white" align="center" sx={{ mb: 2 }}>
+            <Typography variant="h6" align="center" sx={{ mb: 2 }}>
               Ready to Join {userData.name}?
             </Typography>
             <Button 
@@ -552,9 +564,9 @@ const MeetingComponent = ({ client, title, duration }) => {
           height="100vh" // Full height
           sx={{ backgroundColor: '#000' }} // Full-page black background
         >
-          <Box display="flex" justifyContent="center" gap="10px" flexWrap="wrap" sx={{ width: '100%' }}>
+          <Box display="flex" justifyContent="center" alignItems="center" gap="10px" flexWrap="wrap" sx={{ width: '100%' }}>
             {/* Local User Video */}
-            <div style={containerStyle(activeSpeaker === client.uid)}>
+            <div style={containerStyle(activeSpeaker === client.uid, true)}>
               {start && localTracks.video && title !== "Audio" && (
                 <>
                   <VideoPlayer track={localTracks.video} />
@@ -614,7 +626,7 @@ const MeetingComponent = ({ client, title, duration }) => {
             {/* Remote Users */}
             {start &&
               remoteUsers.map((user) => (
-                <div key={user.uid} style={containerStyle(activeSpeaker === user.uid)}>
+                <div key={user.uid} style={containerStyle(activeSpeaker === user.uid, false)}>
                   {user.videoTrack ? (
                     <>
                       <VideoPlayer track={user.videoTrack} />
