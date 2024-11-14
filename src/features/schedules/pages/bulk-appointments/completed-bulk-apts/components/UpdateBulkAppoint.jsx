@@ -395,6 +395,7 @@ const UpdateBulkAppoint = () => {
                 duration: watch('duration'),
                 doctor: watch('staff_id'),
                 speciality: watch('speciality_id'),
+                appointment_status: watch('appointment_status'),
                 data: checkAvlData,
                 specialityList: calendarSpList.filter((v, i) => {
                   return i !== 0;
@@ -1168,7 +1169,7 @@ const UpdateBulkAppoint = () => {
           <MuiSubmitBtn
             type="button"
             text={t('check availability')}
-            width="9rem"
+            width="9.5rem"
             onClick={() => handleCheckAvailability()}
           />
         </Grid>

@@ -56,10 +56,10 @@ const AttendanceCertificateFormPrint = ({ attendanceData, open, setOpen }) => {
               id="pdf-content"
               sx={{
                 backgroundColor: '#fff',
-                padding: 4,
+                paddingX: 4,
+                paddingY: 2,
                 borderRadius: 2,
                 maxWidth: '1000px',
-                margin: '5rem auto',
                 boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
               }}
             >
@@ -72,60 +72,84 @@ const AttendanceCertificateFormPrint = ({ attendanceData, open, setOpen }) => {
                   marginTop: '1rem',
                   backgroundColor: '#f3f3f3',
                   '.pTitle': {
-                    paddingLeft: '10px',
-                    paddingRight: '10px',
-                    paddingTop: '5px',
-                    paddingBottom: '5px',
+                    padding: '5px 10px',
                     backgroundColor: '#dcdcdc',
                     fontSize: '13px',
                   },
                   '.pData': {
                     display: 'flex',
-                    justifyContent: 'start',
+                    justifyContent: 'space-between',
                     alignItems: 'center',
-                    paddingLeft: '10px',
-                    paddingRight: '10px',
-                    paddingTop: '5px',
-                    paddingBottom: '5px',
-                    backgroundColor: '#f3f3f3',
+                    padding: '5px 10px',
                     fontSize: '13px',
-                    '.startText': {
-                      width: '30%',
+                    '.leftText': {
+                      width: { xs: '25%', md: '20%' },
+                      textAlign: 'left',
                     },
                     '.centerText': {
-                      width: '30%',
-                      textAlign: 'center',
+                      width: { xs: '50%', md: '40%' },
+                      textAlign: 'left',
+                    },
+                    '.rightText': {
+                      width: { xs: '25%', md: '20%' },
+                      textAlign: 'right',
+                      direction: 'rtl', // Ensures Arabic text flows correctly
                     },
                   },
                 }}
               >
                 <Box className="pTitle">
-                  <h5>Patient Information</h5>
+                  <Typography variant="h6" fontWeight="bold">
+                    Patient Information
+                  </Typography>
                 </Box>
                 <Box className="pData">
-                  <p className="startText">Patient’s Full Name:</p>
-                  <p className="centerText">{pName}</p>
+                  <Typography className="leftText" component="p">
+                    Patient’s Full Name:
+                  </Typography>
+                  <Typography className="centerText" component="p">
+                    {pName}
+                  </Typography>
+                  {/* <Typography className="rightText" component="p">
+                    اسم المريض الكامل
+                  </Typography> */}
                 </Box>
                 <Box className="pData">
-                  <p className="startText">MRN:</p>
-                  <p className="centerText">{patientInfo?.patient_mrn || ''}</p>
+                  <Typography className="leftText" component="p">
+                    MRN:
+                  </Typography>
+                  <Typography className="centerText" component="p">
+                    {patientInfo?.patient_mrn || ''}
+                  </Typography>
+                  {/* <Typography className="rightText" component="p">
+                    رقم السجل الطبي
+                  </Typography> */}
                 </Box>
                 <Box className="pData">
-                  <p className="startText">ID Number:</p>
-                  <p className="centerText">{patientInfo?.iqama_id_no || ''}</p>
+                  <Typography className="leftText" component="p">
+                    ID Number:
+                  </Typography>
+                  <Typography className="centerText" component="p">
+                    {patientInfo?.iqama_id_no || ''}
+                  </Typography>
+                  {/* <Typography className="rightText" component="p">
+                    رقم الهوية
+                  </Typography> */}
                 </Box>
                 <Box className="pData">
-                  <p className="startText">Nationality:</p>
-                  <p className="centerText">{patientInfo?.country_information?.name || ''}</p>
+                  <Typography className="leftText" component="p">
+                    Nationality:
+                  </Typography>
+                  <Typography className="centerText" component="p">
+                    {patientInfo?.country_information?.name || ''}
+                  </Typography>
+                  {/* <Typography className="rightText" component="p">
+                    الجنسية
+                  </Typography> */}
                 </Box>
               </Box>
+
               <DynamicForm content={attendanceData?.content?.sections || []} />
-              <Typography variant="h6" fontWeight="bold" mt={2}>
-                Note:
-                <Typography variant="span" fontWeight="normal" fontSize={14} color="red">
-                  {` This notice is proof of a visit to the center only and is not considered a sick leave report`}
-                </Typography>
-              </Typography>
             </Box>
           )}
         </Box>

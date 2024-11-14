@@ -7,12 +7,8 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { useDispatch } from 'react-redux';
 import PrintComponent from 'src/components/ui/PrintComponent';
 import PaymentPrint from './payment-prints/PaymentPrint';
-import { containsOnlyNumbers, getFixedAmount } from 'src/constants/helper';
 import { ViewPayReceipt, ViewReceipt, ViewSoReceipt } from './config/PatientPaymentsApi';
-import {
-  handlePaymentReceiveTable,
-  handleViewPaymentArrs,
-} from 'src/features/billing-new/payments/config/BillsPaymentSlice';
+import { handleViewPaymentArrs } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 
 const PatientPaymentAction = ({ row }) => {
   const dispatch = useDispatch();
@@ -43,7 +39,6 @@ const PatientPaymentAction = ({ row }) => {
       });
   };
   const handleViewReceive = () => {
-    // dispatch(handlePaymentReset());
     dispatch(ViewReceipt(row?.id))
       .unwrap()
       .then(({ data }) => {
@@ -184,8 +179,6 @@ const PatientPaymentAction = ({ row }) => {
             diff_amt: Number(rAmt.toFixed(6)) || 0,
           };
 
-          // state.refundPaymentsList = arr;
-
           var idsArr = [];
           dObj?.advance_entry?.map((i) => {
             if (i?.allocated_amount > 0) {
@@ -223,12 +216,8 @@ const PatientPaymentAction = ({ row }) => {
         </IconButton>
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-
             <MenuItem onClick={() => handlePatientApptEdit()}>View</MenuItem>
             <MenuItem onClick={() => handleSinglePrint()}>{t('print')}</MenuItem>
-
-            
-           
           </DropDown>
         )}
       </Box>

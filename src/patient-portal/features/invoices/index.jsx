@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Autocomplete, Grid, IconButton, MenuItem, TextField, Button } from '@mui/material';
+import { Autocomplete, Grid, IconButton, MenuItem, TextField, Button, Box } from '@mui/material';
 
 import { useRef } from 'react';
 import moment from 'moment';
@@ -11,7 +11,7 @@ import { getDateFormate } from 'src/constants/helper';
 import PatientInvoiceTable, { insuranceValue } from './PatientInvoiceTable';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { ExportInvoice, GetInvoices } from './config/PatientInvoiceApi';
-import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
+import { boxWrapper, HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSelect from 'src/components/form/MuiSelect';
@@ -294,7 +294,7 @@ const InvoiceMain = () => {
   };
 
   return (
-    <>
+    <Box sx={boxWrapper}>
       <TitleWrapper>
         <HeadTitle>{t('invoices')}</HeadTitle>
         <Wrapper>
@@ -328,7 +328,7 @@ const InvoiceMain = () => {
         handlePageChange={handlePageChange}
         handlePerRowsChange={handlePerRowsChange}
       />
-    </>
+    </Box>
   );
 };
 

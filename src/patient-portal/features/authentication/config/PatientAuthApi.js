@@ -118,8 +118,8 @@ export const RoleHasPermission = createAsyncThunk('patientAuth/RoleHasPermission
   return result;
 });
 
-export const LogoutUser = createAsyncThunk(
-  'patientAuth/LogoutUser',
+export const LogoutPatient = createAsyncThunk(
+  'patientAuth/LogoutPatient',
   async () => {
     let result = await patientApiInstance
       .get(`logout`)

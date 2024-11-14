@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Autocomplete, Grid, IconButton, MenuItem, TextField, Button } from '@mui/material';
+import { Autocomplete, Grid, IconButton, MenuItem, TextField, Button, Box } from '@mui/material';
 
 import { useRef } from 'react';
 import moment from 'moment';
@@ -8,12 +8,11 @@ import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import { getDateFormate } from 'src/constants/helper';
-import PatientPaymentTable, { insuranceValue } from './PatientPaymentTable';
+import PatientPaymentTable from './PatientPaymentTable';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { ExportReceipt, GetReceipts } from './config/PatientPaymentsApi';
-import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
+import { boxWrapper, HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 
-import MuiSelect from 'src/components/form/MuiSelect';
 import MuiTextField from 'src/components/form/MuiTextField';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import { handlePatientPaymentFilter, handlePatientPaymentResetFilter } from './config/PatientPaymentsSlice';
@@ -23,13 +22,9 @@ import DropDown from 'src/components/ui/DropDown';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import { GetBusinessUnitList } from '../appointments/config/PatientAptApi';
 import { fNumber } from 'src/utils/formatNumber';
-import { checkInvoiceType } from 'src/features/billing-new/invoices/invoice-table';
-import { handlePaymentStatus } from 'src/features/billing-new/payments/service-order-payment/SOPaymentHeader';
 
 const PaymentMain = () => {
   const dispatch = useDispatch();
-  const [aptStatusList, setAptStatusList] = useState([]);
-
   const fetchData = useRef(false);
 
   const { patientPaymentFilters, paymentList } = useSelector((state) => state.PatientPaymentsSlice);
@@ -82,7 +77,6 @@ const PaymentMain = () => {
 
     let bsUnit = businessUnitList?.length > 0 ? businessUnitList[0] : '';
 
-    // Fetch business units if the list is empty
     if (!businessUnitList || businessUnitList.length === 0) {
       dispatch(GetBusinessUnitList())
         .unwrap()
@@ -240,7 +234,7 @@ const PaymentMain = () => {
   };
 
   return (
-    <>
+    <Box sx={boxWrapper}>
       <TitleWrapper>
         <HeadTitle>{t('payments')}</HeadTitle>
         <Wrapper>
@@ -274,7 +268,7 @@ const PaymentMain = () => {
         handlePageChange={handlePageChange}
         handlePerRowsChange={handlePerRowsChange}
       />
-    </>
+    </Box>
   );
 };
 

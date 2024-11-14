@@ -210,7 +210,7 @@ const BulkAppointmentSlice = createSlice({
           ...(classTime && classTime?.length > 0 ? classTime : []),
           ...(customBreak && customBreak?.length > 0 ? customBreak : []),
           ...(tempBreak && tempBreak?.length > 0 ? tempBreak : []),
-          ...(bookTime && bookTime?.length > 0 ? bookTime : []),
+          ...(bookTime && bookTime?.length > 0 ? bookTime.filter(({ id }) => id !== arr[payload.index].id) : []),
           ...(existingTime && existingTime?.length > 0 ? existingTime : []),
         ];
 
@@ -256,28 +256,18 @@ const BulkAppointmentSlice = createSlice({
           ...(classTime && classTime?.length > 0 ? classTime : []),
           ...(customBreak && customBreak?.length > 0 ? customBreak : []),
           ...(tempBreak && tempBreak?.length > 0 ? tempBreak : []),
-          ...(bookTime && bookTime?.length > 0 ? bookTime : []),
+          ...(bookTime && bookTime?.length > 0 ? bookTime.filter(({ id }) => id !== arr[payload.index].id) : []),
         ];
 
         if (roster?.available_status) {
-          console.log('come here 1');
           const isTrue = checkBulkTime(checkMainArr, startTime, endTime);
           if (isTrue) {
-            console.log('come here 2');
             arr[payload.index] = { ...arr[payload.index], status: 'UnAvailable', color_code: 'red' };
           } else {
-            console.log('come here 3');
             const date = moment(payload.newValue).format('DD-MM-YYYY');
             const sTime = arr[payload.index].startTime;
             const eTime = arr[payload.index].endTime;
             const isInvalid = arr.some((item, index) => {
-              // console.log(
-              //   'IG::::',
-              //   date,
-              //   moment(item.date).format('DD-MM-YYYY'),
-              //   sTime === item.startTime,
-              //   eTime === item.endTime
-              // );
               if (
                 payload.index === index ||
                 Number(arr[payload.index].doctor.id) !== Number(item.doctor.id) ||
@@ -357,7 +347,7 @@ const BulkAppointmentSlice = createSlice({
           ...(classTime && classTime?.length > 0 ? classTime : []),
           ...(customBreak && customBreak?.length > 0 ? customBreak : []),
           ...(tempBreak && tempBreak?.length > 0 ? tempBreak : []),
-          ...(bookTime && bookTime?.length > 0 ? bookTime : []),
+          ...(bookTime && bookTime?.length > 0 ? bookTime.filter(({ id }) => id !== arr[payload.index].id) : []),
           ...(existingTime && existingTime?.length > 0 ? existingTime : []),
         ];
 
@@ -728,6 +718,7 @@ const BulkAppointmentSlice = createSlice({
           doctor: payload.newValue.doctor,
           speciality: payload.newValue.speciality,
           specialityList: payload.newValue.specialityList,
+          appointment_status: payload.newValue.appointment_status,
           isAddNew: true,
         });
       } else if (payload?.check === 'updateList') {
@@ -1169,6 +1160,7 @@ const bulkAvailabilityCheck = ({
   speciality,
   duration,
   specialityList,
+  appointment_status,
 }) => {
   let startTime = '';
   let endTime = '';
@@ -1214,7 +1206,7 @@ const bulkAvailabilityCheck = ({
       if (isTrue) {
         newRecurrArr.push({
           ...item,
-          ...{ doctor, duration, specialityList, speciality },
+          ...{ doctor, duration, specialityList, speciality, appointment_status },
           startTime: startTime,
           endTime: endTime,
           status: 'UnAvailable',
@@ -1224,7 +1216,7 @@ const bulkAvailabilityCheck = ({
         if (checkBulkRosterTime(item?.roster_info?.roster, startTime, endTime)) {
           newRecurrArr.push({
             ...item,
-            ...{ doctor, duration, specialityList, speciality },
+            ...{ doctor, duration, specialityList, speciality, appointment_status },
             startTime: startTime,
             endTime: endTime,
             status: 'Available',
@@ -1233,7 +1225,7 @@ const bulkAvailabilityCheck = ({
         } else {
           newRecurrArr.push({
             ...item,
-            ...{ doctor, duration, specialityList, speciality },
+            ...{ doctor, duration, specialityList, speciality, appointment_status },
             startTime: startTime,
             endTime: endTime,
             status: 'UnAvailable',
@@ -1244,7 +1236,7 @@ const bulkAvailabilityCheck = ({
     } else {
       newRecurrArr.push({
         ...item,
-        ...{ doctor, duration, specialityList, speciality },
+        ...{ doctor, duration, specialityList, speciality, appointment_status },
         startTime: startTime,
         endTime: endTime,
         status: 'UnAvailable',
@@ -1262,10 +1254,12 @@ const UpdateBulkAvailabilityCheck = ({ item, startTime, endTime, doctor, special
   var newList = [];
   if (item?.roster_info) {
     newList = [
-      ...item?.roster_info?.temp_break,
-      ...item?.roster_info?.book_time,
-      ...item?.roster_info?.custom_break,
-      ...item?.roster_info?.class_time,
+      ...(item?.roster_info?.temp_break.length > 0 ? item?.roster_info?.temp_break : []),
+      ...(item?.roster_info?.book_time.length > 0
+        ? item?.roster_info?.book_time.filter(({ id }) => id !== item.id)
+        : []),
+      ...(item?.roster_info?.custom_break.length > 0 ? item?.roster_info?.custom_break : []),
+      ...(item?.roster_info?.class_time.length > 0 ? item?.roster_info?.class_time : []),
     ];
   }
 

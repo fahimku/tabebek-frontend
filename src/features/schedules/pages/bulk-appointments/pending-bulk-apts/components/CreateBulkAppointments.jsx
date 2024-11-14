@@ -303,9 +303,9 @@ const CreateBulkAppointments = () => {
   };
 
   const handleSaveBulk = () => {
-    if (!watch('expiry_date')) {
-      return toast.warn('Please set expire date');
-    }
+    // if (!watch('expiry_date')) {
+    //   return toast.warn('Please set expire date');
+    // }
     if (availabilityList.length === 0) {
       return toast.warn('Please check the availability');
     } else if (availabilityList.length > 0 && availabilityList.some((item) => item.status === 'UnAvailable')) {
