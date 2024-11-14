@@ -59,7 +59,7 @@ const MainMeeting = () => {
 
   return (
     <>
-      <AppBar position="sticky" sx={{ backgroundColor: '#fff', color: '#000', boxShadow: 'none', borderBottom: '1px solid #ddd' }}>
+      <AppBar position="sticky" sx={{ backgroundColor: '#fff', color: '#000', boxShadow: 'none'}}>
         <Toolbar sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           {/* Left side logo */}
           <Box component="img" src={orgLogo} alt="Organization Logo" sx={{ height: '3rem', display: 'flex', alignItems: 'center' }} />

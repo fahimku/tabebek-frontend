@@ -1,4 +1,4 @@
-import { Box, Tab, Tabs } from '@mui/material';
+import { Box, Tab, Tabs, Button } from '@mui/material';
 import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { TabPanel } from 'src/components/ui/TabPanel';
@@ -20,6 +20,8 @@ import {
   GetPractitionerList,
   GetPractitionerSpecialty,
 } from '../config/PatientAptApi';
+import VideocamIcon from '@mui/icons-material/Videocam';
+import MicIcon from '@mui/icons-material/Mic';
 
 const AddPatientUpdateApt = ({ fetchList }) => {
   const dispatch = useDispatch();
@@ -63,10 +65,12 @@ const AddPatientUpdateApt = ({ fetchList }) => {
       name: '',
       phone: '',
       iqama_id_no: patientData?.iqama_id_no || '',
+      telehealth_status: 'In Person',
     },
   });
 
   const [select, setSelect] = useState(0);
+  const [isBlinking, setIsBlinking] = useState(false);
 
   const updateApptApi = () => {
     setValue('patient_type', singleAptModelData?.patient_type || '');
@@ -79,6 +83,7 @@ const AddPatientUpdateApt = ({ fetchList }) => {
     setValue('business_unit_id', singleAptModelData?.business_unit_id || '');
     setValue('patient_mrn', singleAptModelData?.patient_mrn || '');
     setValue('visit_type', singleAptModelData?.visit_type || '');
+    setValue('telehealth_status', singleAptModelData?.telehealth_status || '');
   };
 
   const addAppApi = () => {
@@ -174,6 +179,33 @@ const AddPatientUpdateApt = ({ fetchList }) => {
     }
   }, []);
 
+  useEffect(() => {
+    const checkTime = () => {
+      if (singleAptModelData?.start && singleAptModelData?.start_time) {
+        // Get date from singleApptData.start and time from singleApptData.start_time
+        const appointmentDate = new Date(singleAptModelData?.start);
+        const [hours, minutes, seconds] = singleAptModelData?.start_time?.split(':').map(Number);
+
+        // Set the time part of the appointment date
+        appointmentDate.setHours(hours, minutes, seconds || 0);
+
+        const currentTime = new Date();
+        const timeDifference = appointmentDate - currentTime;
+
+        // 5 minutes in milliseconds
+        const fiveMinutes = 5 * 60 * 1000;
+
+        // If within 5 minutes, enable blinking
+        setIsBlinking(timeDifference <= fiveMinutes && timeDifference > 0);
+      }
+    };
+
+    // Check every second
+    const interval = setInterval(checkTime, 1000);
+
+    return () => clearInterval(interval);
+  }, [singleAptModelData?.start, singleAptModelData?.start_time]);
+
   const handleAptTab = (newValue) => {
     setSelect(newValue);
   };
@@ -243,11 +275,53 @@ const AddPatientUpdateApt = ({ fetchList }) => {
     },
   ];
 
+  console.log(singleAptModelData,"singleAptModelData");
+  
+
   return (
     <>
       <MuiSideModal
         width={50}
-        title={t(singleAptModelData ? 'update_appointment' : 'create_appointment')}
+        // title={t(singleAptModelData ? 'update_appointment' : 'create_appointment')}
+        title={
+          <Box>
+        <span>{t(singleAptModelData ? 'update_appointment' : 'create_appointment')}</span>
+        
+        {singleAptModelData?.telehealth_status === "Video" || singleAptModelData?.telehealth_status === "Audio" ?
+          <Button
+            variant="outlined"
+            type="submit"
+            sx={{
+              width: isBlinking ? '10rem' : "9rem",
+              height: '2rem',
+              marginLeft: '15px',
+              position: 'relative',
+              borderColor: isBlinking ? '#4fb6bb' : 'primary.main',
+              animation: isBlinking ? 'blinking-border 1s infinite' : 'none',
+              borderWidth : isBlinking ? "2px !important" : "1px"
+            }}
+            // onClick={()=> setMeetingModal(true)}
+            onClick={() => {
+              const meetingId = singleAptModelData?.id;
+              window.open(`/auth/meeting/${meetingId}`, '_blank');
+            }}
+          >
+          {singleAptModelData.telehealth_status === "Video" && <><VideocamIcon style={{ fontSize: '17px'}} /> Video Meeting</> }
+          {singleAptModelData.telehealth_status === "Audio" && <><MicIcon style={{ fontSize: '17px' }} /> Audio Meeting</> }
+        </Button>
+        : null
+        }
+      {/* CSS keyframes for blinking */}
+      <style>
+      {`
+        @keyframes blinking-border {
+          0%, 100% { border-color: #4fb6bb; }
+          50% { border-color: transparent; }
+        }
+      `}
+      </style>
+      </Box>
+        }
         open={openAptModel}
         close={handleClose}
       >
