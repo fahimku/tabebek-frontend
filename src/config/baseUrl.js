@@ -13,7 +13,7 @@ const earthypanel = 'https://earthypanel.tabebek.com';
 const sowtpanel = 'https://sowtpanel.tabebek.com';
 
 
-const workingdirectory = portal;
+const workingdirectory = localWorking;
 
 
 const getSideImage = () => {

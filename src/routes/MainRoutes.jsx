@@ -385,7 +385,7 @@ import {
 import ThankYouPage from 'src/components/_external-pages/ThankYouPage';
 import NotificationOutlet from 'src/outlet/NotificationOutlet';
 import Notifications from 'src/pages/Notifications';
-// import AutoLogout from 'src/AutoLogout';
+import AutoLogout from 'src/features/authentication/AutoLogout';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -1139,7 +1139,7 @@ const MainRoutes = () => {
         {/* <Route path="*" element={<PageNotFound />} /> */}
         <Route path="/unauthorized" element={<PageNotFound />} />
       </Routes>
-      {/* <AutoLogout /> */}
+      <AutoLogout />
       {apptModal && <AddUpdateAppt />}
       {isReschModal && <ReScheduleAppt />}
     </>

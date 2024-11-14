@@ -20,7 +20,7 @@ export default function TotalPatientsCard() {
             color: (t) => t.palette.primary.light,
           }}
         >
-          {fNumber(45778)}
+          {123}
         </Typography>
       </Box>
 

@@ -20,7 +20,7 @@ export default function CreditPatientsCard() {
             color: (t) => t.palette.primary.light,
           }}
         >
-          {fNumber(667)}
+          {123}
         </Typography>
       </Box>
 
