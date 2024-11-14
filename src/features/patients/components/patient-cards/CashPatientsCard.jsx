@@ -20,7 +20,7 @@ export default function CashPatientsCard() {
             color: (t) => t.palette.primary.light,
           }}
         >
-          {fNumber(4345)}
+          {123}
         </Typography>
       </Box>
 

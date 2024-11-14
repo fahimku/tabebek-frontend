@@ -13,6 +13,7 @@ const ApptRefreshIcon = () => {
   const { apptFilterObj, viewType, selectedDay } = useSelector((state) => state.ApptCalendarSlice);
 
   const handleRefresh = () => {
+    console.log(apptFilterObj)
     var subSpValue = null;
     if (apptFilterObj?.sp_id !== -1) {
       subSpValue =
