@@ -118,45 +118,18 @@ export const RoleHasPermission = createAsyncThunk('patientAuth/RoleHasPermission
   return result;
 });
 
-export const LogoutPatient = createAsyncThunk(
-  'patientAuth/LogoutPatient',
-  async () => {
-    let result = await patientApiInstance
-      .get(`logout`)
-      .then((response) => {
-        return response;
-      })
-      .catch((error) => {
-        return error.response;
-      });
+export const LogoutPatient = createAsyncThunk('patientAuth/LogoutPatient', async (body = {}) => {
+  let result = await patientApiInstance
+    .post(`logout`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
 
-    return result;
-  }
-  // async (params, { dispatch, getState }) => {
-  // try {
-  //     let result = await axios({
-  //         baseURL: baseURL,
-  //         timeout: 10000,
-  //         method: 'post',
-  //         url: '/api/logout',
-  //         headers: {
-  //             'Accept': 'Application/json',
-  //             'Access-Control-Max-Age': 0,
-  //             'Authorization': `Bearer ${getState().userData?.userData?.token}`
-  //         }
-  //     }).then(function (response) {
-  //         return response
-  //     }).catch(function (error) {
-  //         return error.response
-  //     })
-  //     const { data, status } = result
-  //     return { data, status }
-  // } catch (error) {
-  //     console.error("ERROR")
-  //     console.error(error)
-  // }
-  // }
-);
+  return result;
+});
 
 //  patient apis starts here --->
 
