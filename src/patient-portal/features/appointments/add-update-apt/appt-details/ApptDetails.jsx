@@ -182,7 +182,7 @@ const ApptDetails = ({
         patient_type: data?.patient_type || '',
         appointment_id: '', // blank
         appointment_unique_id: 2121,
-        telehealth_status: data?.staff_id?.allow_tele_health_appointment === 1 ? data?.telehealth_status : 'In Person',
+        // telehealth_status: data?.staff_id?.allow_tele_health_appointment === 1 ? data?.telehealth_status : 'In Person',
       };
 
       dispatch(
@@ -248,6 +248,7 @@ const ApptDetails = ({
         }
       });
   }, []);
+  
   const formatTime = (time) => {
     if (/am|pm/i.test(time)) {
       return time;

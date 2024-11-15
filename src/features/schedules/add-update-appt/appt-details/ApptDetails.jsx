@@ -16,6 +16,7 @@ import {
   PatientApptCheck,
   StaffRosterBreaks,
   UpdateAppt,
+  ViewSingleAppt,
 } from '../config/AddUpdateApptApi';
 import moment from 'moment';
 import ApptPatientSearch from './ApptPatientSearch';
@@ -381,6 +382,8 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
+              dispatch(ViewSingleAppt(singleApptData?.id))
+              
               if (watch('staff_id')?.allow_multiple_appointments === 0) {
                 dispatch(handleAptBlockList({ type: 'add', newAptObj: data?.data }));
               }
@@ -391,7 +394,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
                     newAptObj: data?.data,
                   })
                 );
-              } else {
+              } else {   
                 dispatch(
                   handleAptList({
                     type: 'aptDelete',

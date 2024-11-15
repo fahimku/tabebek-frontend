@@ -16,17 +16,16 @@ const appId = agoraConfig?.appId;
 const token = agoraConfig?.token;
 const channelName = agoraConfig?.channelName;
 
-const Meetings = memo(({title, duration}) => {
+const Meetings = memo(({title, duration, username, role}) => {
   const client = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
   return (
     <AgoraRTCProvider client={client}>
-      <MeetingComponent client={client} title={title} duration={duration}/>
+      <MeetingComponent client={client} title={title} duration={duration} username={username} role={role}/>
     </AgoraRTCProvider>
   );
 });
 
-const MeetingComponent = ({ client, title, duration }) => {
-  const { userData } = useSelector((state) => state.AuthSlice);
+const MeetingComponent = ({ client, title, duration, username, role }) => {
   const [start, setStart] = useState(false);
   const [localTracks, setLocalTracks] = useState({ audio: null, video: null });
   const [remoteUsers, setRemoteUsers] = useState([]); 
@@ -54,7 +53,7 @@ const MeetingComponent = ({ client, title, duration }) => {
         setRemainingTime((prevTime) => prevTime - 1);
       }, 1000);
     } else if (remainingTime === 0 && hasJoined) {
-      if (userData?.role_id === 32) {
+      if (role === 32) {
         endMeeting();
       }
     }
@@ -130,7 +129,7 @@ const MeetingComponent = ({ client, title, duration }) => {
     return () => stopPreview();
   }, [selectedCamera]);
 
-  console.log(userData,"userData");
+  console.log(username,"username");
   console.log(client,"client");
 
   useEffect(() => {
@@ -228,7 +227,7 @@ const MeetingComponent = ({ client, title, duration }) => {
       }
   
       // Attempt to join the channel
-      const localUserName = userData?.name || 'Local User';
+      const localUserName = username || 'Local User';
       try {
         await client.join(appId, channelName, token, localUserName);
         console.log('Joined channel successfully!');
@@ -378,7 +377,7 @@ const MeetingComponent = ({ client, title, duration }) => {
     }
   };
 
-  const containerStyle = (isActive, isLocal) => ({
+  const containerStyle = (isActive) => ({
     position: 'relative',
     width: '45%',
     height: '550px',
@@ -416,7 +415,7 @@ const MeetingComponent = ({ client, title, duration }) => {
     }}>
       {error && <Box color="red" mb={2}>{error}</Box>}
       
-      {start && userData?.role_id === 32 && (
+      {start && role === 32 && (
         <Typography variant="h6" color="white" align="center" sx={{ position: "relative", top: "66px" }}>
           Time Remaining: {formatTime(remainingTime)}
         </Typography>
@@ -538,7 +537,7 @@ const MeetingComponent = ({ client, title, duration }) => {
               {title === "Video" ? "Video Meeting" : "Audio Meeting"}
             </Typography>
             <Typography variant="h6" align="center" sx={{ mb: 2 }}>
-              Ready to Join {userData.name}?
+              Ready to Join {username}?
             </Typography>
             <Button 
               variant="contained" 
@@ -566,7 +565,7 @@ const MeetingComponent = ({ client, title, duration }) => {
         >
           <Box display="flex" justifyContent="center" alignItems="center" gap="10px" flexWrap="wrap" sx={{ width: '100%' }}>
             {/* Local User Video */}
-            <div style={containerStyle(activeSpeaker === client.uid, true)}>
+            <div style={containerStyle(activeSpeaker === client.uid)}>
               {start && localTracks.video && title !== "Audio" && (
                 <>
                   <VideoPlayer track={localTracks.video} />
@@ -626,7 +625,7 @@ const MeetingComponent = ({ client, title, duration }) => {
             {/* Remote Users */}
             {start &&
               remoteUsers.map((user) => (
-                <div key={user.uid} style={containerStyle(activeSpeaker === user.uid, false)}>
+                <div key={user.uid} style={containerStyle(activeSpeaker === user.uid)}>
                   {user.videoTrack ? (
                     <>
                       <VideoPlayer track={user.videoTrack} />
