@@ -282,10 +282,11 @@ const AddPatientUpdateApt = ({ fetchList }) => {
     <>
       <MuiSideModal
         width={50}
-        // title={t(singleAptModelData ? 'update_appointment' : 'create_appointment')}
         title={
           <Box>
-        <span>{t(singleAptModelData ? 'update_appointment' : 'create_appointment')}</span>
+        <span>
+          {t(singleAptModelData ? 'update_appointment' : 'create_appointment')} - {singleAptModelData?.appointment_id}
+          </span>
         
         {singleAptModelData?.telehealth_status === "Video" || singleAptModelData?.telehealth_status === "Audio" ?
           <Button
@@ -303,7 +304,7 @@ const AddPatientUpdateApt = ({ fetchList }) => {
             // onClick={()=> setMeetingModal(true)}
             onClick={() => {
               const meetingId = singleAptModelData?.id;
-              window.open(`/auth/meeting/${meetingId}`, '_blank');
+              window.open(`/patient-auth/meeting/${meetingId}`, '_blank');
             }}
           >
           {singleAptModelData.telehealth_status === "Video" && <><VideocamIcon style={{ fontSize: '17px'}} /> Video Meeting</> }

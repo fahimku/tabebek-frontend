@@ -14,7 +14,8 @@ export const AuthProvider = ({ children }) => {
   const { patientData, isOtpMatched } = useSelector((s) => s.PatientAuthSlice);
   const { pathname } = useLocation();
   const [, accessUrlPart] = pathname.split('/');
-
+  const isPatientMeetingPath = pathname.includes("/patient-auth/meeting");
+  
   useEffect(() => {
     setLoading(true); // Show loader while checking
 
@@ -26,7 +27,10 @@ export const AuthProvider = ({ children }) => {
     if (accessUrlPart === 'patient-auth') {
       if (patientData && patientData.accessToken && isOtpMatched) {
         // setAuth(patientData);
-        return navigate('/patient-portal/app');
+        if(!isPatientMeetingPath){
+          return navigate('/patient-portal/app');
+        }
+        
       }
     }
     setLoading(false); // Hide loader after checking

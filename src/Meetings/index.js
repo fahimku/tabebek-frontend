@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { ViewSingleAppt } from '../features/schedules/add-update-appt/config/AddUpdateApptApi';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import AudioVideoMeeting from './components/AudioVideoMeeting';
 
 import AppBar from '@mui/material/AppBar';
@@ -11,34 +11,69 @@ import IconButton from '@mui/material/IconButton';
 import Avatar from '@mui/material/Avatar';
 import Tooltip from '@mui/material/Tooltip';
 import { orgLogo } from 'src/constants/icons';
+import store from 'src/services/store';
+import { ViewAppointment } from 'src/patient-portal/features/appointments/config/PatientAptApi';
+import { toast } from 'react-toastify';
+import { Alert, CircularProgress } from '@mui/material';
 
 const MainMeeting = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { id } = useParams();
   const { singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
+  const { singleAptModelData } = useSelector((state) => state.PatientAptSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
+
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
+  const bearerToken = store?.getState()?.PatientAuthSlice?.patientData?.accessToken;
+  const UserAccess = store?.getState()?.AuthSlice?.userData;  
+  console.log(store?.getState(),"store");
   
   useEffect(() => {
   // Check if id contains only numbers
   const isNumeric = /^\d+$/.test(id);
-
-  if (id && isNumeric) {
-    dispatch(ViewSingleAppt(id))
-      .unwrap()
-      .then(({ data }) => {
-        setLoading(false);
-        if (!data?.success) {
-          setError(true);
-        }
-      });
-  } else {
-    // Handle invalid id here if needed
-    console.log("Invalid ID: Only numbers are allowed");
-    setError(true);
-    setLoading(false);
+  if(bearerToken || UserAccess?.role_id){
+    if (id && isNumeric) {
+      if(UserAccess?.role_id) {
+        dispatch(ViewSingleAppt(id))
+        .unwrap()
+        .then(({ data }) => {
+          setLoading(false);
+          if (!data?.success) {
+            setError(true);
+          }
+        });
+      }
+      else {
+        dispatch(ViewAppointment(id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data.success) {
+            setLoading(false);
+            if (!data?.success) {
+              setError(true);
+            }
+          }
+          else {
+            setLoading(false);
+            setError(true);
+          }
+        });
+      }
+    } else {
+      // Handle invalid id here if needed
+      console.log("Invalid ID: Only numbers are allowed");
+      setError(true);
+      setLoading(false);
+    }
   }
-}, [id, dispatch]);
+  else {
+    console.log("401 logout");
+    // navigate('/');
+  }
+  
+}, [id, dispatch, bearerToken]);
 
   useEffect(() => {
     document.body.classList.add('meeting-active');
@@ -48,13 +83,21 @@ const MainMeeting = () => {
   }, []);
   
   console.log(singleApptData, "singleApptData");
+  console.log(singleAptModelData, "singleAptModelData");
+  console.log(userData,"userData");
+  
+  
 
   if (error) {
-    return "Error";
+    return <><Alert severity="error">Something Went Wrong!!</Alert></>;
   }
 
   if (loading) {
-    return "Loading";
+    return <>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+        <CircularProgress />
+      </Box>
+    </>;
   }
 
   return (
@@ -77,8 +120,10 @@ const MainMeeting = () => {
 
       {/* Content */}
       <AudioVideoMeeting 
-        title={singleApptData?.telehealth_status}
-        duration={singleApptData?.duration}
+        title={UserAccess?.role_id ? singleApptData?.telehealth_status : singleAptModelData?.telehealth_status}
+        duration={UserAccess?.role_id ? singleApptData?.duration : singleAptModelData?.duration}
+        username={UserAccess?.role_id ? singleApptData?.staff_id?.name : singleAptModelData?.patient_information?.patient_name}
+        role={UserAccess?.role_id ? userData?.role_id : ""}
       />
     </>
   );
