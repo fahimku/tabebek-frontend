@@ -427,7 +427,7 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
       height: isMobile && start ? 'auto' : '100vh',
       overflow: 'hidden',
       marginTop: '-64px', 
-      // paddingTop: '70px'
+      // paddingTop: '70px' 
     }}>
       {error && <Box color="red" mb={2}>{error}</Box>}
       
