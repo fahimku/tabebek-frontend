@@ -1,12 +1,10 @@
 import React, { useCallback, useState } from 'react';
-import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
 import DataTable from 'react-data-table-component';
 import { t } from 'i18next';
-import { IconButton, Box, Tooltip } from '@mui/material';
-import { getDateFormate } from 'src/constants/helper';
-import SettingsIcon from '@mui/icons-material/Settings';
+import { IconButton, Box } from '@mui/material';
 
+import SettingsIcon from '@mui/icons-material/Settings';
 
 import {
   LinearIndeterminate,
@@ -14,15 +12,11 @@ import {
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import PrintComponent from 'src/components/ui/PrintComponent';
-import { fNumber } from 'src/utils/formatNumber';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
-import { handlePaymentStatus } from 'src/features/billing-new/payments/service-order-payment/SOPaymentHeader';
-import { handlePaymentReset } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 import PatientServicesOrderAction from './PatientServicesOrderAction';
 import { useNavigate } from 'react-router-dom';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import moment from 'moment';
-import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
 
 export const insuranceValue = (row) => {
@@ -142,17 +136,14 @@ const PatientServiceOrderTable = ({
       sortable: false,
       omit: false,
       selector: (row) => (row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-'),
-      // selector: (row) => Changed by bagicha sir
-      //   row?.appt_class_information?.appointment_date
-      //     ? getDateFormate(new Date(row?.appt_class_information?.appointment_date))
-      //     : '-',
+      cell: (row) => <CustomTableCell value={row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-'} />,
     },
     {
       name: t('appt_id'),
       sortable: false,
       omit: false,
-      cell: (row) => row?.appt_class_information?.appointment_id || '-',
       selector: (row) => row?.appt_class_information?.appointment_id,
+      cell: (row) => <CustomTableCell value={`${row?.appt_class_information?.appointment_id || '-'}`} />,
     },
     {
       name: t('qty'),
@@ -269,10 +260,6 @@ const PatientServiceOrderTable = ({
         highlightOnHover
         pointerOnHover
         customStyles={customStyles}
-        // onSelectedRowsChange={handleRowSelected}
-        // selectableRows
-        // contextActions={contextActions}
-        // clearSelectedRows={toggleCleared}
       />
       {open && (
         <DataTableSettingModal

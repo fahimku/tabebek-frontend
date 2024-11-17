@@ -57,7 +57,7 @@ export default function AccountPopover() {
     dispatch(LogoutPatient())
       .unwrap()
       .then((_) => {
-        navigate('/patient-portal/sign-in');
+        navigate('/patient-auth/sign-in');
       });
   };
 
