@@ -15,12 +15,19 @@ import { useDispatch } from 'react-redux';
 import { getDateFormate } from 'src/constants/helper';
 import { Box, IconButton, Tooltip } from '@mui/material';
 import SettingsIcon from '@mui/icons-material/Settings';
-
 import i18next from 'i18next';
 import ActionComplete from './ActionComplete';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import CompleteAccordionDetails from './AccordionDetails';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import { t } from 'i18next';
+import moment from 'moment';
+
+const isExpiredSO = (row) => {
+  const now = moment();
+  const endOfExpiryDate = moment(row?.so_expiry_date).endOf('day');
+  return endOfExpiryDate.isBefore(now);
+};
 
 const BulkPrintComp = ({ row }) => {
   const dispatch = useDispatch();
@@ -69,6 +76,19 @@ const CompletedBulkTable = ({
       omit: false,
       // selector: (row) => (row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-'),
       selector: (row) => (row?.appointment_date ? getDateFormate(new Date(row?.appointment_date)) : '-'),
+    },
+    {
+      name: t('SO Expiry Date'),
+      sortable: false,
+      cell: (row) => {
+        var dValue = (
+          <Box className={isExpiredSO(row) ? 'blinking styledLink' : 'styledLink'}>
+            {moment(row?.so_expiry_date).format('DD-MM-YYYY')}
+          </Box>
+        );
+        return <CustomTableCell value={dValue} />;
+      },
+      selector: (row) => moment(row?.so_expiry_date).format('DD-MM-YYYY') || '-',
     },
     {
       name: 'Patient',
@@ -167,9 +187,8 @@ const CompletedBulkTable = ({
 
       cell: (row) => (
         <>
-          {' '}
           <BulkPrintComp row={row} />
-          <ActionComplete selectedItem={row} fetchList={fetchList} />
+          <ActionComplete selectedItem={row} fetchList={fetchList} isDisabled={isExpiredSO(row)} />
         </>
       ),
       allowOverflow: true,

@@ -11,11 +11,12 @@ import MuiIcon from 'src/components/ui/MuiIcon';
 import AddBoxIcon from '@mui/icons-material/AddBox';
 import { getDateFormate } from 'src/constants/helper';
 import { Box, IconButton } from '@mui/material';
-import i18next from 'i18next';
+import i18next, { t } from 'i18next';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import PendingAccordionDetails from './AccordionDetails';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import SettingsIcon from '@mui/icons-material/Settings';
+import moment from 'moment';
 
 const disableIcon = (
   <MuiIcon
@@ -42,6 +43,12 @@ const PendingBulkTable = ({
   const [omittedColumns, setOmittedColumns] = useState([]);
   const navigate = useNavigate();
 
+  const isExpiredSO = (row) => {
+    const now = moment();
+    const endOfExpiryDate = moment(row?.so_expiry_date).endOf('day');
+    return endOfExpiryDate.isBefore(now);
+  };
+
   const tableColums = useMemo(
     () => [
       {
@@ -60,6 +67,19 @@ const PendingBulkTable = ({
         sortable: false,
         omit: false,
         selector: (row) => (row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-'),
+      },
+      {
+        name: t('SO Expiry Date'),
+        sortable: false,
+        cell: (row) => {
+          var dValue = (
+            <Box className={isExpiredSO(row) ? 'blinking styledLink' : 'styledLink'}>
+              {moment(row?.so_expiry_date).format('DD-MM-YYYY')}
+            </Box>
+          );
+          return <CustomTableCell value={dValue} />;
+        },
+        selector: (row) => moment(row?.so_expiry_date).format('DD-MM-YYYY') || '-',
       },
       {
         name: 'Patient',
@@ -187,6 +207,7 @@ const PendingBulkTable = ({
         //   ),
         cell: (row) => (
           <IconButton
+            disabled={isExpiredSO(row)}
             onClick={() => {
               // dispatch(handleCreateBulkPendingSelectedItem(row));
               const state = { createSelectedItem: row };

@@ -173,6 +173,13 @@ const PatientDemographicsTable = ({
       selector: (row) => row?.country_information?.name || '-',
     },
     {
+      name: 'Created Date',
+      sortable: false,
+      minWidth: '9rem',
+      omit: false,
+      selector: (row) => (row?.created_at ? moment(row?.created_at).format('DD-MM-YYYY') : '-'),
+    },
+    {
       name: 'Created By',
       sortable: false,
       minWidth: '9rem',

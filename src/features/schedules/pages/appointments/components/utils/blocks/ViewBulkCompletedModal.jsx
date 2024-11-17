@@ -23,8 +23,8 @@ const ViewBulkCompletedModal = ({ selectedItem }) => {
     // .then(({ data }) => {
     //   if (data?.success) {
     //   }
-    // });
-  };
+    // }); 
+  }; 
 
   return (
     <>

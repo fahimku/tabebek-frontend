@@ -215,6 +215,15 @@ export default function BulkPrint({ bulkData }) {
               </Text>
               <Text style={styles.subTitle}>{`${bulkData?.visit_type || '-'}`}</Text>
             </View>
+
+            <View style={styles.mtb3}>
+              <Text style={styles.titleEng1}>
+                SO Expiry Date / <Text style={styles.titleArabic1}>رقم الزيارة</Text>
+              </Text>
+              <Text
+                style={styles.subTitle}
+              >{`${bulkData?.so_expiry_date ? moment(bulkData?.so_expiry_date).format('DD-MM-YYYY') : '-'}`}</Text>
+            </View>
           </View>
           <View style={[styles.col3, { marginTop: 20 }]}>
             <View style={styles.mtb3}>

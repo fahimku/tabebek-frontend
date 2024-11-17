@@ -138,6 +138,7 @@ const PackagesSlice = createSlice({
     ['packages/ViewSinglePackage/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singlePackage = data?.data;
+        state.totalNetAmount = data?.data?.price;
       }
     },
     ['packages/DeletePackage/fulfilled']: (state, { payload: { data, status } }) => {
