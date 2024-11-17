@@ -453,7 +453,7 @@ const UserInfo = ({ newtStep }) => {
             </Grid>
             <Grid item xs={12} md={6}>
               <MuiTextField
-                isRequired={false}
+                isRequired={true}
                 name="password"
                 label="Password"
                 type={showPassword ? 'password' : 'text'}
@@ -470,7 +470,15 @@ const UserInfo = ({ newtStep }) => {
                   );
                 }}
                 rules={{
-                  required: false,
+                  required: 'Password is required',
+                  minLength: {
+                    value: 8,
+                    message: 'Password must be at least 8 characters long',
+                  },
+                  pattern: {
+                    value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
+                    message: 'Password must include uppercase, lowercase, number, and special character',
+                  },
                 }}
               >
                 <IconButton

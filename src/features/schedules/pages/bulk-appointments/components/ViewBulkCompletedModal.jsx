@@ -6,6 +6,8 @@ import MuiDialog from 'src/components/form/MuiDialog';
 import MuiTable from 'src/components/ui/MuiTable';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import { ViewBulkAppointment } from 'src/features/schedules/pages/bulk-appointments/config/BulkAppointmentApi';
+import moment from 'moment';
+import { fTimeString } from 'src/utils/formatTime';
 
 const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
   const dispatch = useDispatch();
@@ -33,9 +35,9 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
               <TableCell>{item?.staff_information?.name || '-'}</TableCell>
               <TableCell>{item?.speciality_information?.speciality_name || '-'}</TableCell>
               <TableCell>{item?.sub_specialty_information?.name || '-'}</TableCell>
-              <TableCell>{item?.date || '-'}</TableCell>
-              <TableCell>{item?.start_time?.slice(0, 5) || '-'}</TableCell>
-              <TableCell>{item?.end_time?.slice(0, 5) || '-'}</TableCell>
+              <TableCell>{item?.date ? moment(item?.date).format('DD-MM-YYYY') : '-'}</TableCell>
+              <TableCell>{fTimeString(item?.start_time) || '-'}</TableCell>
+              <TableCell>{fTimeString(item?.end_time) || '-'}</TableCell>
               <TableCell>{item?.bulk_status_information?.name || '-'}</TableCell>
             </TableRow>
           ))}
@@ -47,7 +49,7 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
 
 export default ViewBulkCompletedModal;
 const titles = [
-  'Sr#',
+  '#',
   'practitioner',
   'Specialty',
   'Sub Specialty',

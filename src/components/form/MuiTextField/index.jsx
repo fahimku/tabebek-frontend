@@ -28,6 +28,7 @@ const MuiTextField = (props) => {
     bgColor,
     handleBlur,
     handleKeyDown,
+    handleOnFocus,
   } = props;
   return control ? (
     <Controller
@@ -143,6 +144,11 @@ const MuiTextField = (props) => {
         onKeyDown={(event) => {
           if (handleKeyDown) {
             handleKeyDown(event);
+          }
+        }}
+        onFocus={(event) => {
+          if (handleOnFocus) {
+            handleOnFocus(event);
           }
         }}
         sx={{

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Grid, IconButton, Typography } from '@mui/material';
+import { Box, Grid, IconButton, Typography } from '@mui/material';
 import AddBoxIcon from '@mui/icons-material/AddBox';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
@@ -132,6 +132,12 @@ const MyApptServices = ({ isAdded }) => {
     return <CustomTableCell value={handleMyPkgStatus(newStatus)} />;
   };
 
+  const isExpiredPkg = (row) => {
+    const now = moment();
+    const endOfExpiryDate = moment(row?.expiry_date).endOf('day');
+    return endOfExpiryDate.isBefore(now);
+  };
+
   const tableColums = [
     {
       name: t('code'),
@@ -175,6 +181,19 @@ const MyApptServices = ({ isAdded }) => {
       selector: (row) => moment(row?.bulk_date).format('DD-MM-YYYY') || '-',
     },
     {
+      name: t('Expiry Date'),
+      sortable: false,
+      cell: (row) => {
+        var dValue = (
+          <Box className={isExpiredPkg(row) ? 'blinking styledLink' : 'styledLink'}>
+            {moment(row?.expiry_date).format('DD-MM-YYYY')}
+          </Box>
+        );
+        return <CustomTableCell value={dValue} />;
+      },
+      selector: (row) => moment(row?.expiry_date).format('DD-MM-YYYY') || '-',
+    },
+    {
       name: t('status'),
       sortable: false,
       grow: '3',
@@ -185,6 +204,7 @@ const MyApptServices = ({ isAdded }) => {
       name: t('action'),
       cell: (row, index) => (
         <IconButton
+          disabled={isExpiredPkg(row)}
           // disabled={
           //   row?.service_information?.quantity <= 0 ||
           //   row?.service_order_information?.specialty_id !== singleApptData?.specialty_id?.id
