@@ -346,40 +346,45 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
   const flipCamera = async () => {
     try {
       if (localTracks.video) {
-        const devices = await AgoraRTC.getCameras();        
+        // Get the list of video input devices (cameras)
+        const devices = await AgoraRTC.getCameras();
+        console.log(devices,"devices");
         
-        if (devices.length > 1) {
-          // Find the current device index
-          const currentDeviceIndex = devices.findIndex(device => device.deviceId === localTracks.video._deviceId);
   
-          // Get the next device in the list, or loop back to the first device
+        if (devices.length > 1) {
+          // Identify the current device in use
+          const currentDeviceIndex = devices.findIndex(
+            (device) => device.deviceId === localTracks.video._deviceId
+          );
+  
+          // Determine the next device to switch to
           const nextDevice = devices[(currentDeviceIndex + 1) % devices.length];
   
           // Stop the current video track
           await localTracks.video.stop();
           await localTracks.video.close();
   
-          // Create a new video track with the new device
+          // Create a new video track using the next device
           const newVideoTrack = await AgoraRTC.createCameraVideoTrack({
             cameraId: nextDevice.deviceId,
           });
   
-          // Update the localTracks state
-          setLocalTracks(prev => ({ ...prev, video: newVideoTrack }));
+          // Update the local tracks state
+          setLocalTracks((prev) => ({ ...prev, video: newVideoTrack }));
   
-          // Publish the new track
+          // Unpublish the current track and publish the new track
           await client.unpublish(localTracks.video);
           await client.publish(newVideoTrack);
   
-          console.log(`Camera flipped to device: ${nextDevice.label}`);
+          console.log(`Camera flipped to: ${nextDevice.label}`);
         } else {
-          console.warn('No other camera devices found.');
+          console.warn("No other camera devices found.");
         }
       }
     } catch (error) {
-      console.error('Error flipping camera:', error);
+      console.error("Error flipping camera:", error);
     }
-  };
+  };  
 
   const containerStyle = (isActive) => ({
     position: 'relative',
@@ -528,7 +533,7 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
               </Box>
 
               {/* Preview Section */}
-              <Box sx={{ display: 'flex', alignItems: 'center', marginTop: 2 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', marginTop: 2, width: '90%' }}>
                 {/* Camera and Microphone Selection */}
                 <Select
                   value={selectedMic}
@@ -536,7 +541,7 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
                   size="small"
                   sx={{
                     marginRight: 2,
-                    minWidth: '150px',
+                    minWidth: '48%',
                     fontSize: '0.875rem',
                     width: { xs: '80px', sm: '120px', md: '150px' },
                     '& .MuiSelect-select': {
@@ -546,13 +551,27 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                     },
+                    '& .MuiSelect-icon': {
+                      backgroundColor: '#fff',
+                      borderRadius: '50%',
+                      padding: '2px',
+                      right: '0px'
+                    },
                   }}
                   MenuProps={{
                     PaperProps: {
                       style: {
-                        maxHeight: 200, // Limit the dropdown height if there are many options
+                        maxHeight: 200,
                         overflow: 'auto',
                       },
+                    },
+                    anchorOrigin: {
+                      vertical: 'bottom',
+                      horizontal: 'left',
+                    },
+                    transformOrigin: {
+                      vertical: 'top',
+                      horizontal: 'left',
                     },
                   }}
                   disabled={!permissionsGranted}
@@ -570,7 +589,7 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
                     onChange={(e) => setSelectedCamera(e.target.value)}
                     size="small"
                     sx={{
-                      minWidth: '150px',
+                      minWidth: '48%',
                       fontSize: '0.875rem',
                       width: { xs: '80px', sm: '120px', md: '150px' },
                       '& .MuiSelect-select': {
@@ -580,6 +599,12 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
                       },
+                      '& .MuiSelect-icon': {
+                      backgroundColor: '#fff',
+                      borderRadius: '50%',
+                      padding: '2px',
+                      right: '0px'
+                    },
                     }}
                     MenuProps={{
                       PaperProps: {
@@ -587,6 +612,14 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
                           maxHeight: 200,
                           overflow: 'auto',
                         },
+                      },
+                      anchorOrigin: {
+                        vertical: 'bottom',
+                        horizontal: 'left',
+                      },
+                      transformOrigin: {
+                        vertical: 'top',
+                        horizontal: 'left',
                       },
                     }}
                     disabled={!permissionsGranted}
@@ -599,6 +632,7 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
                   </Select>
                 )}
               </Box>
+
             </Box>
 
             {/* Right side - Join Meeting button */}
@@ -630,182 +664,6 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
         )}
 
       {start && (
-        // <Box
-        //   display="flex"
-        //   flexDirection="column"
-        //   justifyContent="center"
-        //   alignItems="center"
-        //   height="100vh" // Full height
-        //   sx={{ backgroundColor: '#000' }} // Full-page black background
-        // >
-        //   <Box display="flex" justifyContent="center" alignItems="center" gap="10px" flexWrap="wrap" sx={{ width: '100%' }}>
-        //     {/* Local User Video */}
-        //     <div style={containerStyle(activeSpeaker === client.uid)}>
-        //       {start && localTracks.video && title !== "Audio" && (
-        //         <>
-        //           <VideoPlayer track={localTracks.video} />
-        //           <div
-        //             style={{
-        //               position: 'absolute',
-        //               bottom: '10px',
-        //               left: '10px',
-        //               color: '#fff',
-        //               backgroundColor: '#222',
-        //               padding: '0 4px',
-        //               borderRadius: '4px',
-        //             }}
-        //           >
-        //             {userNames[client.uid] || 'Local User'}
-        //           </div>
-        //         </>
-        //       )}
-        //       {start && title === "Audio" && (
-        //         <div
-        //           style={{
-        //             display: 'flex',
-        //             alignItems: 'center',
-        //             justifyContent: 'center',
-        //             position: 'relative',
-        //             width: '100%',
-        //             height: '100%',
-        //             backgroundColor: '#000',
-        //           }}
-        //         >
-        //           <MicIcon 
-        //             style={{
-        //               fontSize: '100px',
-        //               color: '#fff',
-        //             }}
-        //           />
-                  
-        //           {/* User Label at the bottom left corner */}
-        //           <div
-        //             style={{
-        //               position: 'absolute',
-        //               bottom: '10px',
-        //               left: '10px',
-        //               color: '#fff',
-        //               backgroundColor: '#222',
-        //               padding: '0 4px',
-        //               borderRadius: '4px',
-        //             }}
-        //           >
-        //             {userNames[client.uid] || 'Local User'}
-        //           </div>
-        //         </div>
-        //       )}
-
-        //     </div>
-
-        //     {/* Remote Users */}
-        //     {start &&
-        //       remoteUsers.map((user) => (
-        //         <div key={user.uid} style={containerStyle(activeSpeaker === user.uid)}>
-        //           {user.videoTrack ? (
-        //             <>
-        //               <VideoPlayer track={user.videoTrack} />
-        //               <div
-        //                 style={{
-        //                   position: 'absolute',
-        //                   bottom: '10px',
-        //                   left: '10px',
-        //                   color: '#fff',
-        //                 }}
-        //               >
-        //                 {userNames[user.uid] || `User ${user.uid}`}
-        //               </div>
-        //             </>
-        //           ) : (
-        //             <div
-        //               style={{
-        //                 position: 'absolute',
-        //                 bottom: '10px',
-        //                 left: '10px',
-        //                 color: '#fff',
-        //                 backgroundColor: '#222',
-        //                 padding: '0 4px',
-        //                 borderRadius: '4px',
-        //               }}
-        //             >
-        //               {userNames[user.uid] || `User ${user.uid}`} 
-        //             </div>
-        //           )}
-        //         </div>
-        //       ))}
-        //   </Box>
-
-        //   {/* Controls */}
-        //   <Box display="flex" justifyContent="center" gap="20px" mt={2}>
-        //     {start && (
-        //       <>
-        //         <IconButton
-        //           onClick={toggleMic}
-        //           sx={{
-        //             backgroundColor: '#333',
-        //             color: isAudioEnabled ? '#fff' : '#999',
-        //             borderRadius: '50%',
-        //             width: '50px',
-        //             height: '50px',
-        //             '&:hover': {
-        //               backgroundColor: '#444',
-        //             },
-        //           }}
-        //         >
-        //           {isAudioEnabled ? <MicIcon /> : <MicOffIcon />}
-        //         </IconButton>
-        //         {title !== "Audio" && (
-        //           <>
-        //             <IconButton
-        //               onClick={toggleVideo}
-        //               sx={{
-        //                 backgroundColor: '#333',
-        //                 color: isVideoEnabled ? '#fff' : '#999',
-        //                 borderRadius: '50%',
-        //                 width: '50px',
-        //                 height: '50px',
-        //                 '&:hover': {
-        //                   backgroundColor: '#444',
-        //                 },
-        //               }}
-        //             >
-        //               {isVideoEnabled ? <VideocamIcon /> : <VideocamOffIcon />}
-        //             </IconButton>
-        //             <IconButton
-        //               onClick={flipCamera}
-        //               sx={{
-        //                 backgroundColor: '#333',
-        //                 color: '#fff',
-        //                 borderRadius: '50%',
-        //                 width: '50px',
-        //                 height: '50px',
-        //                 '&:hover': {
-        //                   backgroundColor: '#444',
-        //                 },
-        //               }}
-        //             >
-        //               <FlipCameraIosIcon />
-        //             </IconButton>
-        //           </>
-        //         )}
-        //         <IconButton
-        //           onClick={endMeeting}
-        //           sx={{
-        //             backgroundColor: '#e53935',
-        //             color: '#fff',
-        //             borderRadius: '50%',
-        //             width: '50px',
-        //             height: '50px',
-        //             '&:hover': {
-        //               backgroundColor: '#d32f2f',
-        //             },
-        //           }}
-        //         >
-        //           <CallEndIcon />
-        //         </IconButton>
-        //       </>
-        //     )}
-        //   </Box>
-        // </Box>
         <Box
           display="flex"
           flexDirection="column"
