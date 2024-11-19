@@ -29,6 +29,7 @@ import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import AddPatientUpdateApt from './add-update-apt';
 import DropDown from 'src/components/ui/DropDown';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
+import PatientFileCheckModal from 'src/features/schedules/pages/appointments/components/utils/blocks/PatientFileCheckModal';
 
 const PatientAppointmentList = () => {
   const dispatch = useDispatch();
@@ -172,38 +173,58 @@ const PatientAppointmentList = () => {
       check: 'staff_id',
       value,
     });
-    handleFilter({ check: 'speciality_id', value: '' });
+
     if (!value) {
+      handleFilter({
+        check: 'speciality_id',
+        value: '',
+      });
       return;
     }
     dispatch(
       GetPractitionerSpecialty({
-        business_unit_id: patientAptFilters?.business_unit_id || '',
+        business_unit_id: patientAptFilters?.business_unit_id?.id || '',
         date: moment().format('DD-MM-YYYY') || '',
         practitioner_id: value?.id | '',
       })
-    );
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          handleFilter({ check: 'speciality_id', value: data?.data[0] || '' });
+        }
+      });
   };
 
   const filters = (
     <Grid container spacing={2} marginTop>
       <Grid item xs={12} md={6} lg={3} xl={2}>
-        <MuiAutoComplete
+        <Autocomplete
           name="business_unit_id"
           label={t('Branch')}
+          size="small"
+          id="staff_id"
+          disableClearable
+          options={businessUnitList || ''}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
-          disableClearable={true}
-          list={businessUnitList}
           getOptionLabel={(option) => option?.name || businessUnitList[0]?.name || ''}
-          changehandler={(newValue) => {
-            dispatch(GetPractitionerList(newValue?.id))
-              .unwrap()
-              .then(({ data: { data } }) => {});
+          value={patientAptFilters.business_unit_id || null}
+          onChange={(_, newValue) => {
+            if (!newValue) {
+              return;
+            }
+            handleBuChange(newValue);
           }}
-          control={control}
-          rules={{
-            required: false,
-          }}
+          renderInput={(params) => (
+            <TextField
+              {...params}
+              id="business_unit_id"
+              label={t('Branch')}
+              placeholder={t('choose')}
+              focused
+              variant="outlined"
+            />
+          )}
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -235,6 +256,7 @@ const PatientAppointmentList = () => {
           getOptionLabel={(option) => option?.speciality_name || ''}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
           value={patientAptFilters?.speciality_id || ''}
+          disabled={!patientAptFilters?.staff_id}
           onChange={(_, value) => handleFilter({ check: 'speciality_id', value })}
           renderInput={(params) => (
             <TextField
@@ -274,7 +296,7 @@ const PatientAppointmentList = () => {
         >
           <MenuItem value="">All</MenuItem>
           {aptStatusList.map((item) => (
-            <MenuItem value={item?.id}>{item?.name}</MenuItem>
+            <MenuItem value={item}>{item?.name}</MenuItem>
           ))}
         </MuiSelect>
       </Grid>
@@ -318,7 +340,18 @@ const PatientAppointmentList = () => {
   );
 
   const clearFilters = () => {
-    dispatch(handleResetPatientAptFilters());
+    dispatch(handleResetPatientAptFilters({ business_unit_id: businessUnitList[0] }));
+  };
+  const handleBuChange = (data) => {
+    handleFilter({ check: 'business_unit_id', value: data });
+    dispatch(GetPractitionerList(data?.id))
+      .unwrap()
+      .then(({ data: { data, success } }) => {
+        if (success) {
+          handleFilter({ check: 'speciality_id', value: '' });
+          handleFilter({ check: 'staff_id', value: '' });
+        }
+      });
   };
 
   const downloadExcel = async () => {
