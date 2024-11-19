@@ -386,6 +386,9 @@ import ThankYouPage from 'src/components/_external-pages/ThankYouPage';
 import NotificationOutlet from 'src/outlet/NotificationOutlet';
 import Notifications from 'src/pages/Notifications';
 import AutoLogout from 'src/features/authentication/AutoLogout';
+import OffersOutlet from 'src/outlet/OffersOutlet';
+import OffersMain from 'src/features/Inventory/pages/offers/OffersMain';
+import AddUpdateOffer from 'src/features/Inventory/pages/offers/add-update-offers/offer-detail/AddUpdatePackage';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -580,6 +583,11 @@ const MainRoutes = () => {
               <Route path="list" element={<PackagesMain />} />
               <Route path="list/create" element={<AddUpdatePackage />} />
               <Route path="update/:id" element={<AddUpdatePackage />} />
+            </Route>
+            <Route path="offers" element={<OffersOutlet />}>
+              <Route path="list" element={<OffersMain />} />
+              <Route path="create" element={<AddUpdateOffer />} />
+              <Route path="update/:id" element={<AddUpdateOffer />} />
             </Route>
             <Route path="categories" element={<Categories />} />
             <Route path="warehouse" element={<WarehouseMain />} />

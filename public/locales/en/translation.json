@@ -173,6 +173,8 @@
   "service": "Service",
   "packages": "Packages",
   "offers": "offers",
+  "add_offer": "Add Offer",
+  "update_offer": "Update Offer",
   "new_service": "new service",
   "import": "Import",
   "export": "Export",

@@ -53,7 +53,7 @@ const InventoryDashboard = () => {
             },
             {
               title: 'Offers',
-              redirect: '#',
+              redirect: '/services/offers/list',
               hasPermission: packages?.view,
             },
             {
