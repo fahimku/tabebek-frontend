@@ -1,0 +1,83 @@
+import { Box, Tab, Tabs } from '@mui/material';
+import React from 'react';
+import { useState } from 'react';
+import { useSelector } from 'react-redux';
+import { useParams } from 'react-router-dom';
+import { TabPanel } from 'src/components/ui/TabPanel';
+import { HeadTitle, TitleWrapper, tabBox } from 'src/services/shared/sharedStyle';
+import GoBack from 'src/components/ui/GoBack';
+import { t } from 'i18next';
+import OffersDetails from '../OffersDetails';
+import PackageSettings from '../PackageSettings';
+import PackageAssignedBusinessUnits from '../PackageAssignedBusinessUnits';
+import AssignedPackageConsentForms from '../AssignedPackageConsentForms';
+
+const AddUpdateOffer = () => {
+  const { id } = useParams();
+
+  const { isPackageClone } = useSelector((state) => state.PackagesSlice);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { billing_service_orders, billing_invoices } = roleHasPermissionList;
+
+  const [value, setValue] = useState(0);
+
+  const handleChange = (_, newValue) => {
+    setValue(newValue);
+  };
+
+  const tabs = [
+    {
+      Tab: <Tab label="Details" value={0} />,
+      TabPanel: <OffersDetails {...{ handleChange }} />,
+      isAllow: billing_service_orders?.view,
+    },
+    {
+      Tab: (
+        <Tab
+          disabled={!id && !isPackageClone}
+          sx={{
+            display: 'none',
+          }}
+          label="Settings"
+          value={1}
+        />
+      ),
+      TabPanel: <PackageSettings />,
+      isAllow: billing_invoices?.view,
+    },
+    {
+      Tab: <Tab disabled={!id && !isPackageClone} label="Assign Business Units" value={2} />,
+      TabPanel: <PackageAssignedBusinessUnits />,
+      isAllow: billing_invoices?.view,
+    },
+    // {
+    //   Tab: <Tab disabled={!id && !isPackageClone} label="Assign Consent Forms" value={3} />,
+    //   TabPanel: <AssignedPackageConsentForms />,
+    //   isAllow: billing_invoices?.view,
+    // },
+  ];
+
+  return (
+    <>
+      <TitleWrapper>
+        <HeadTitle>
+          <GoBack to="/services/packages/list" />
+          {id ? t('update_offer') : t('add_offer')}
+        </HeadTitle>
+      </TitleWrapper>
+
+      <Box sx={tabBox}>
+        <Tabs value={value} onChange={handleChange} aria-label="basic tabs example">
+          {tabs?.map((v) => v.Tab)}
+        </Tabs>
+      </Box>
+      {tabs?.map((v, i) => (
+        <TabPanel value={value} index={i}>
+          {v.TabPanel}
+        </TabPanel>
+      ))}
+    </>
+  );
+};
+
+export default AddUpdateOffer;
