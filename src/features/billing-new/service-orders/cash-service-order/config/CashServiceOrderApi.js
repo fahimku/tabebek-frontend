@@ -4,32 +4,9 @@ import apiInstance from 'src/config/AxiosInstance';
 
 // cash service orders Apis
 
-export const serviceOrderExport = createAsyncThunk('cashso/serviceOrderExport', async (body) => {
-  let result = await AsyncInstance.post(`service-order-export`, body)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
 export const SoItemMoveBulk = createAsyncThunk('cashso/SoItemMoveBulk', async (body) => {
   let result = await apiInstance
     .post(`so-item-move-bulk`, body)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
-
-export const GetSearchInvoicePatient = createAsyncThunk('cashso/GetSearchInvoicePatient', async (body) => {
-  let result = await AsyncInstance.post(`search-patient`, body)
     .then((response) => {
       return response;
     })
@@ -76,19 +53,6 @@ export const UpdateCashServiceOrder = createAsyncThunk('cashso/UpdateCashService
   return result;
 });
 
-export const OpeningBalanceApi = createAsyncThunk('cashso/OpeningBalanceApi', async (body) => {
-  let result = await apiInstance
-    .post(`manage-opening-balance`, body)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
-
 export const SOApprovedPrint = createAsyncThunk('cashso/SOApprovedPrint', async (id) => {
   let result = await apiInstance
     .get(`service-orders-print/${id}`)
@@ -102,58 +66,8 @@ export const SOApprovedPrint = createAsyncThunk('cashso/SOApprovedPrint', async 
   return result;
 });
 
-export const ServiceOrderCustomers = createAsyncThunk('cashso/ServiceOrderCustomers', async () => {
-  let result = await AsyncInstance.get(`search-customer`)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
-
-export const ServiceOrderPatients = createAsyncThunk('cashso/ServiceOrderPatients', async (query) => {
-  let result = await AsyncInstance.get(`find-patient?search=${query}`)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
-
 export const CreateCashServiceOrder = createAsyncThunk('cashso/CreateCashServiceOrder', async (body) => {
   let result = await AsyncInstance.post(`create-service-order`, body)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
-
-export const CloseOrHoldServiceOrder = createAsyncThunk('cashso/CloseOrHoldServiceOrder', async (body) => {
-  let result = await apiInstance
-    .post(`close-service-order/${body.id}`, body.obj)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
-
-export const ReOpenResumeServiceOrder = createAsyncThunk('cashso/ReOpenResumeServiceOrder', async (id) => {
-  let result = await apiInstance
-    .get(`reopen-service-order/${id}`)
     .then((response) => {
       return response;
     })

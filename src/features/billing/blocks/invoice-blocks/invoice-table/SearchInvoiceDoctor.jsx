@@ -25,25 +25,6 @@ const SearchInvoiceDoctor = ({ fetchData, isClear }) => {
     fetchData(newValue?.id || '');
   };
 
-  //  call debounce callback for search
-  // const handlePatientSearch = React.useCallback(
-  //   debounceFunc(() => {
-  //     setLoading(true);
-  //     return dispatch(
-  //       GetSearchInvoicePatient({
-  //         search: searchRef.current,
-  //       })
-  //     )
-  //       .unwrap()
-  //       .then(({ data }) => {
-  //         if (data?.success) {
-  //           setLoading(false);
-  //         }
-  //       });
-  //   }, 1000),
-  //   []
-  // );
-
   const handleList = () => {
     if (branchPractitionersList?.length === 0) {
       setLoading(true);

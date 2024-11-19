@@ -2,7 +2,7 @@ import { ListItemButton } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
 export const ListSimpleStyle = styled(ListItemButton)(({ theme, selected }) => ({
-  paddingLeft: '4px',
+  paddingLeft: '20px',
   paddingRight: '4px',
   paddingTop: '8px',
   paddingBottom: '8px',
@@ -17,15 +17,14 @@ export const ListSimpleStyle = styled(ListItemButton)(({ theme, selected }) => (
     backgroundColor: `${theme.palette.primary.lighter} !important`,
   },
   '.MuiListItemIcon-root': {
-    minWidth: '35px',
     svg: {
-      fontSize: '20px',
+      fontSize: '1rem',
     },
   },
 }));
 
 export const ListSideBarStyle = styled(ListItemButton)(({ theme, selected }) => ({
-  paddingLeft: '4px',
+  paddingLeft: '20px',
   paddingRight: '4px',
   paddingTop: '8px',
   paddingBottom: '8px',
@@ -37,9 +36,8 @@ export const ListSideBarStyle = styled(ListItemButton)(({ theme, selected }) => 
     backgroundColor: `${theme.palette.primary.lighter} !important`,
   },
   '.MuiListItemIcon-root': {
-    minWidth: '35px',
     svg: {
-      fontSize: '20px',
+      fontSize: '1rem',
     },
   },
 }));
