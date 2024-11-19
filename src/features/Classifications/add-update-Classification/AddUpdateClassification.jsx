@@ -31,11 +31,11 @@ import { handleEditData } from '../config/ClassificationSlice';
 
 const validationSchema = Yup.object().shape({
   name: Yup.string().required(t('Name is required')),
-  other_name: Yup.string().required(t('Other Name is required')),
+  other_name: Yup.string(),
   sub_classification: Yup.array().of(
     Yup.object().shape({
       name: Yup.string().required(t('Sub Name is required')),
-      other_name: Yup.string().required(t('Sub Other Name is required')),
+      other_name: Yup.string(),
     })
   ),
 });
