@@ -2,19 +2,7 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import AsyncInstance from 'src/config/AsyncAxiosInstance';
 import apiInstance from 'src/config/AxiosInstance';
 
-// service orders Apis
-
-export const GetSingleBillingAppointment = createAsyncThunk('cashso/GetSingleBillingAppointment', async (body) => {
-  let result = await AsyncInstance.post(`appointment-services`, body)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
+// cash service orders Apis
 
 export const serviceOrderExport = createAsyncThunk('cashso/serviceOrderExport', async (body) => {
   let result = await AsyncInstance.post(`service-order-export`, body)

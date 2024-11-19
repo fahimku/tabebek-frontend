@@ -40,14 +40,14 @@ const ApptTempPatientFields = ({ control, setValue, watch }) => {
         <MuiTextField
           name="iqama_id_no"
           label={t('Iqama / ID')}
-          isRequired={true}
+          isRequired={false}
           inputValue={watch('iqama_id_no')}
           // changehandler={(newValue) => {
           //   handleIqamaId(newValue);
           // }}
           control={control}
           rules={{
-            required: true,
+            required: false,
           }}
         />
       </Grid>
@@ -55,7 +55,7 @@ const ApptTempPatientFields = ({ control, setValue, watch }) => {
         <MuiAutoComplete
           name="country_id"
           label={t('country')}
-          isRequired={true}
+          isRequired={false}
           defaultValue={country_list[0]}
           list={country_list}
           isOptionEqualToValue={(option, value) => option?.value === value?.value}
@@ -84,7 +84,7 @@ const ApptTempPatientFields = ({ control, setValue, watch }) => {
           // }}
           control={control}
           rules={{
-            required: true,
+            required: false,
           }}
         />
       </Grid>

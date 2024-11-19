@@ -140,8 +140,8 @@ export const cashItemsCalculation = (mainArr, c_id) => {
     quantity: grandQty,
     gross_amount: grandGross,
     discount_amount: grandDiscAmt,
-    net_before_vat: grandBeforeVat,
-    tax: grandVat,
+    before_vat: grandBeforeVat,
+    vat: grandVat,
     citizen_vat_exemption: grandVatExempt,
     net_amount: grandNetAmt,
   };

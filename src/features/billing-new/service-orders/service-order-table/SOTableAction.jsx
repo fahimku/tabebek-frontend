@@ -21,8 +21,8 @@ import { GetApprovedServiceOrderView, GetSingleServiceOrder, GetSOStaff, SOStaff
 import ServiceOrderApprovedPrint from '../../billing-prints/service-order-prints/ServiceOrderApprovedPrint';
 import { t } from 'i18next';
 import { cashItemsCalculation } from 'src/utils/billingCalculations';
-import { cashSingleFooterCalc } from '../cash-service-order/cash-so-single-detail';
 import DeleteIcon from '@mui/icons-material/Delete';
+import { cashMultipleFooterCalc } from '../cash-service-order/cash-so-multi-detail';
 
 const SOTableAction = ({ row }) => {
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -70,7 +70,7 @@ const SOTableAction = ({ row }) => {
       .then(({ data }) => {
         if (data?.success) {
           const newObj = data?.data;
-          const fCalc = cashSingleFooterCalc(newObj);
+          const fCalc = cashMultipleFooterCalc(newObj);
 
           if (newObj?.so_section === 'Multiple') {
             // const obj = {

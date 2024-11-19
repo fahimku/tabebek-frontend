@@ -86,8 +86,7 @@ const CreditServiceOrderMain = () => {
                     id: newObj?.patient_id,
                     bill_type: newObj?.bill_type,
                   } || '',
-                is_group: newObj?.so_section === 'Group',
-                is_multiple: newObj?.so_section === 'Multiple',
+                so_type: newObj?.so_section,
               },
             })
           );
@@ -409,8 +408,7 @@ const CreditServiceOrderMain = () => {
                     id: newObj?.patient_id,
                     bill_type: newObj?.bill_type,
                   } || '',
-                is_group: newObj?.so_section === 'Group',
-                is_multiple: newObj?.so_section === 'Multiple',
+                so_type: newObj?.so_section,
               },
             })
           );
@@ -465,7 +463,7 @@ const CreditServiceOrderMain = () => {
         <Grid item xs={12} lg={6}>
           <CreditCustomerDetails control={control} viewOnly={viewOnly} watch={watch} setValue={setValue} />
         </Grid>
-        {!soPatient.is_multiple ? (
+        {!soPatient.so_type === 'Multiple' ? (
           <CreditSOSingleDetail
             control={control}
             watch={watch}

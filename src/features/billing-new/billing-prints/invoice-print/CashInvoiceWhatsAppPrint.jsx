@@ -40,8 +40,7 @@ const CashSOSingleDetail = () => {
                     id: newObj?.patient_id,
                     bill_type: newObj?.bill_type,
                   } || '',
-                is_group: newObj?.so_section === 'Group',
-                is_multiple: newObj?.so_section === 'Multiple',
+                so_type: newObj?.so_section,
               },
             })
           );

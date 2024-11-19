@@ -16,10 +16,7 @@ import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/con
 import { handleInsSOItemsWithDocs } from '../insurance-service-order/config/ServiceOrderInsuranceSlice';
 import { handleCreditSOSelectedItems } from '../credit-service-order/config/CreditServiceOrderSlice';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
-import {
-  handleCashMultiStaffServices,
-  handleSOSelectedItems,
-} from '../cash-service-order/config/CashServiceOrderSlice';
+import { handleCashMultiStaffServices } from '../cash-service-order/config/CashServiceOrderSlice';
 import MuiModal from 'src/components/ui/MuiModal';
 import { toast } from 'react-toastify';
 import moment from 'moment';
@@ -32,13 +29,14 @@ const SOPatientDetail = ({ setValue }) => {
   const viewOnly = state?.isView;
   const { soPatient, serviceOrderPatientList } = useSelector((state) => state?.ServiceOrderSlice);
   const { cashMultiStaffList } = useSelector((state) => state.CashServiceOrderSlice);
-  const { insSelectedItems, insSOFooterObj, insSOObj } = useSelector((state) => state.ServiceOrderInsuranceSlice);
+  const { insSelectedItems } = useSelector((state) => state.ServiceOrderInsuranceSlice);
 
   const [loading, setLoading] = useState(false);
   const [show2, setShow2] = useState(false);
   const [emptyPatientId, setEmptyPatientId] = useState('');
   const [pSearch, setPSearch] = useState('');
   const [billTypeSearch, setBillTypeSearch] = useState('');
+  const [soTypeSearch, setSOTypeSearch] = useState('');
   const [actionId, setActionId] = useState(null);
   const [isConfirm, setIsConfirm] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
@@ -46,7 +44,7 @@ const SOPatientDetail = ({ setValue }) => {
   useEffect(() => {
     if (isConfirm) {
       dispatch(handleServiceOrderStatus(true));
-      soMultipleChange(actionId);
+      changeTypeValue(actionId);
       setIsConfirm(false);
       setOpenDelete(false);
       setActionId(null);
@@ -138,11 +136,6 @@ const SOPatientDetail = ({ setValue }) => {
     }
     // cash
     dispatch(
-      handleSOSelectedItems({
-        check: 'empty',
-      })
-    );
-    dispatch(
       handleCashMultiStaffServices({
         check: 'EMPTY',
       })
@@ -185,8 +178,8 @@ const SOPatientDetail = ({ setValue }) => {
       pIns(soPatient?.patient_id?.id, soPatient?.patient_id);
     }
     dispatch(
-      handleSOSelectedItems({
-        check: 'empty',
+      handleCashMultiStaffServices({
+        check: 'EMPTY',
       })
     );
     dispatch(
@@ -201,27 +194,16 @@ const SOPatientDetail = ({ setValue }) => {
     );
   };
 
-  const handleSOGroup = (newValue) => {
+  const changeTypeValue = (newValue) => {
     dispatch(
       handleSOPatient({
         check: 'CHANGE_VALUE',
-        name: 'is_group',
+        name: 'so_type',
         value: newValue,
       })
     );
-    dispatch(
-      handleSOPatient({
-        check: 'CHANGE_VALUE',
-        name: 'is_multiple',
-        value: false,
-      })
-    );
+
     // cash
-    dispatch(
-      handleSOSelectedItems({
-        check: 'empty',
-      })
-    );
     dispatch(
       handleCashMultiStaffServices({
         check: 'EMPTY',
@@ -241,48 +223,7 @@ const SOPatientDetail = ({ setValue }) => {
     // );
   };
 
-  const soMultipleChange = (newValue) => {
-    dispatch(handleServiceOrderStatus(true));
-    dispatch(
-      handleSOPatient({
-        check: 'CHANGE_VALUE',
-        name: 'is_multiple',
-        value: newValue,
-      })
-    );
-    dispatch(
-      handleSOPatient({
-        check: 'CHANGE_VALUE',
-        name: 'is_group',
-        value: false,
-      })
-    );
-    // cash
-    dispatch(
-      handleSOSelectedItems({
-        check: 'empty',
-      })
-    );
-    dispatch(
-      handleCashMultiStaffServices({
-        check: 'EMPTY',
-      })
-    );
-    // insurance
-    dispatch(
-      handleInsSOItemsWithDocs({
-        check: 'EMPTY',
-      })
-    );
-    // credit
-    // dispatch(
-    //   handleCreditSOSelectedItems({
-    //     check: 'empty',
-    //   })
-    // );
-  };
-
-  const handleSOMultiple = (newValue) => {
+  const handleSOType = (newValue) => {
     if (cashMultiStaffList[0]?.staff_id) {
       setOpenDelete(true);
       setActionId(newValue);
@@ -290,7 +231,7 @@ const SOPatientDetail = ({ setValue }) => {
       setOpenDelete(true);
       setActionId(newValue);
     } else {
-      soMultipleChange(newValue);
+      changeTypeValue(newValue);
     }
   };
 
@@ -366,22 +307,22 @@ const SOPatientDetail = ({ setValue }) => {
             inputValue={soPatient?.patient_id?.country_information?.name || soPatient?.patient_id?.name || ''}
           />
         </Grid>
-        <Grid item xs={12} md={3}>
-          <MuiCheckBox
-            name="is_group"
-            label={`${t('is_group')} ?`}
-            disabled={!soPatient?.patient_id?.id || viewOnly || true}
-            value={soPatient?.is_group}
-            changehandler={(newValue) => handleSOGroup(newValue)}
-          />
-        </Grid>
-        <Grid item xs={12} md={3}>
-          <MuiCheckBox
-            name="is_multiple"
-            disabled={!soPatient?.patient_id?.id || viewOnly || soPatient?.patient_id?.bill_type === 'Insurance'}
-            label={`${t('is_multiple')} ?`}
-            value={soPatient?.is_multiple}
-            changehandler={(newValue) => handleSOMultiple(newValue)}
+        <Grid item xs={12} md={6}>
+          <MuiAutoComplete
+            name="so_type"
+            label={t('SO Type')}
+            isRequired={false}
+            list={soTypeList || []}
+            disableClearable={true}
+            disabled={!soPatient?.patient_id?.id || viewOnly}
+            getOptionDisabled={(value) => value === 'Group'}
+            // disabled={!soPatient?.patient_id?.id || viewOnly || soPatient?.so_type === 'Insurance'}
+            isOptionEqualToValue={(option, value) => option === value}
+            getOptionLabel={(option) => option || ''}
+            inputValue={soTypeSearch || ''}
+            onInputChange={(newValue) => setSOTypeSearch(newValue)}
+            value={soPatient?.so_type}
+            changehandler={(newValue) => handleSOType(newValue)}
           />
         </Grid>
       </Grid>
@@ -398,3 +339,4 @@ const SOPatientDetail = ({ setValue }) => {
 export default SOPatientDetail;
 
 const billTypeList = ['Cash', 'Insurance', 'Credit'];
+const soTypeList = ['Single', 'Group', 'Multiple'];

@@ -8,7 +8,7 @@ import { useLocation } from 'react-router-dom';
 import { t } from 'i18next';
 import ShowInfoIcon from 'src/components/ui/ShowInfoIcon';
 
-const ServiceOrderFooter = () => {
+const CashSOFooter = () => {
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { singleServiceOrderObj, footerTotalObj, cashPkgDetails } = useSelector((state) => state.CashServiceOrderSlice);
@@ -126,4 +126,4 @@ const ServiceOrderFooter = () => {
   );
 };
 
-export default ServiceOrderFooter;
+export default CashSOFooter;

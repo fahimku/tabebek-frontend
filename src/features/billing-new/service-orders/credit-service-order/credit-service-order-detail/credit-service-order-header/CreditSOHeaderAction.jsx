@@ -11,10 +11,10 @@ import { handleServiceOrderStatus } from '../../../config/ServiceOrderSlice';
 import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
 import PrintComponent from 'src/components/ui/PrintComponent';
 import { t } from 'i18next';
-import { cashSingleFooterCalc } from '../../../cash-service-order/cash-so-single-detail';
 import CreditSOCancelModal from './CreditSOCancelModal';
 import CreditSOStatus from './CreditSOStatus';
 import CreditSODraftPrint from 'src/features/billing-new/billing-prints/service-order-prints/CreditSODraftPrint';
+import { cashMultipleFooterCalc } from '../../../cash-service-order/cash-so-multi-detail';
 
 const CreditSOHeaderAction = () => {
   const dispatch = useDispatch();
@@ -76,7 +76,7 @@ const CreditSOHeaderAction = () => {
   };
 
   const handleSOPreview = () => {
-    const fCalc = cashSingleFooterCalc(singleCreditSOObj);
+    const fCalc = cashMultipleFooterCalc(singleCreditSOObj);
     if (singleCreditSOObj?.so_section === 'Multiple') {
       const obj = {
         ...singleCreditSOObj,

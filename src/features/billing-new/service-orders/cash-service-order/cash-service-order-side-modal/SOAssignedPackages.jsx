@@ -14,7 +14,7 @@ import {
   SingleBillingPackageServices,
 } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
-import { handleCashMultiStaffServices, handleSOSelectedItems } from '../config/CashServiceOrderSlice';
+import { handleCashMultiStaffServices } from '../config/CashServiceOrderSlice';
 
 const AssignedPackages = ({ doctorList, mainArrIndex = 0 }) => {
   const dispatch = useDispatch();
@@ -46,7 +46,7 @@ const AssignedPackages = ({ doctorList, mainArrIndex = 0 }) => {
       sub_specialty_id: subSpArr,
       practitioner_id: docArr,
       unique_id: '',
-      is_group: soPatient?.is_group,
+      is_group: soPatient?.so_type === 'Group',
     };
     dispatch(ApptAssignedPackages(body))
       .unwrap()
@@ -63,25 +63,6 @@ const AssignedPackages = ({ doctorList, mainArrIndex = 0 }) => {
     fetchRef.current = true;
     fetchList();
   }, []);
-
-  const isSingleSO = (item, packageServices) => {
-    dispatch(
-      handleSOSelectedItems({
-        check: 'addPackage',
-        item,
-        packageServices,
-      })
-    );
-
-    dispatch(
-      handleSOSelectedItems({
-        check: 'calc',
-        c_id: soPatient?.patient_id?.country_id,
-      })
-    );
-  };
-
-  const isGroupSO = () => {};
 
   const isMultipleSO = (newValue, packageServices) => {
     dispatch(
@@ -111,9 +92,7 @@ const AssignedPackages = ({ doctorList, mainArrIndex = 0 }) => {
       .then(({ data }) => {
         if (!data?.success) console.log('something went wrong');
         else {
-          // if (soPatient?.is_group) isGroupSO(item);
-          if (soPatient?.is_multiple) isMultipleSO(item, data?.data);
-          else isSingleSO(item, data?.data);
+          isMultipleSO(item, data?.data);
         }
       });
   };

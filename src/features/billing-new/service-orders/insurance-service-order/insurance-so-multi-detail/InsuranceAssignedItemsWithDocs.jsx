@@ -334,7 +334,7 @@ const InsuranceAssignedItemsWithDocs = ({ handleInsSOView }) => {
               </Box>
             ))}
         </Grid>
-        {soPatient?.is_multiple && !viewOnly && (
+        {soPatient?.so_type === 'Multiple' && !viewOnly && (
           <Grid item xs={12}>
             <MuiSubmitBtn
               text="Add Practitioner"

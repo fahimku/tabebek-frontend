@@ -142,7 +142,7 @@ const CashSpeciality = ({ row, index }) => {
   const handleSpChange = (newValue) => {
     if (!newValue) {
       dispatch(
-        handleCreditMultiPractitioners({
+        handleCashMultiStaff({
           check: 'SPECIALITY_ID',
           sp: null,
           subSp: null,
@@ -152,7 +152,7 @@ const CashSpeciality = ({ row, index }) => {
     } else {
       var subSp = newValue?.sub_specialities?.length > 0 ? newValue?.sub_specialities[0] : null;
       dispatch(
-        handleCreditMultiPractitioners({
+        handleCashMultiStaff({
           check: 'SPECIALITY_ID',
           sp: newValue,
           subSp,
@@ -179,7 +179,7 @@ const CashSpeciality = ({ row, index }) => {
     <Box>
       <MuiAutoComplete
         name="specialty_id"
-        label=""
+        label="Speciality"
         isRequired={true}
         disableClearable={true}
         disabled={viewOnly || !row?.staff_id?.id}
@@ -190,6 +190,41 @@ const CashSpeciality = ({ row, index }) => {
         onInputChange={(newValue) => setSpecialitySearch(newValue)}
         value={row?.specialty_id}
         changehandler={(newValue) => handleSpChange(newValue)}
+      />
+    </Box>
+  );
+};
+
+const CashStaffType = ({ row, index }) => {
+  const dispatch = useDispatch();
+  const { state } = useLocation();
+  const viewOnly = state?.isView;
+  const [staffTypeSearch, setStaffTypeSearch] = useState('');
+
+  const handleStaffTypeChange = (newValue) => {
+    dispatch(
+      handleCashMultiStaff({
+        check: 'STAFF_TYPE',
+        staff_type: newValue,
+        index,
+      })
+    );
+  };
+  return (
+    <Box>
+      <MuiAutoComplete
+        name="staff_type"
+        label="Type"
+        isRequired={true}
+        disableClearable={true}
+        disabled={viewOnly || !row?.staff_id?.id}
+        list={provider_types}
+        isOptionEqualToValue={(option, value) => option?.id === value?.id}
+        getOptionLabel={(option) => option?.title || ''}
+        inputValue={staffTypeSearch || ''}
+        onInputChange={(newValue) => setStaffTypeSearch(newValue)}
+        value={row?.staff_type}
+        changehandler={(newValue) => handleStaffTypeChange(newValue)}
       />
     </Box>
   );
@@ -248,12 +283,9 @@ const CashSOMultiPractitioners = ({ handleSOView }) => {
   };
 
   const handleAddserviceBtn = (row, i) => {
-    if (!row?.staff_id?.id) return toast.warn('Please select practitioner.');
-    else {
-      setShow(true);
-      setMainArrIndex(i);
-      setSelectedStaff(row);
-    }
+    setShow(true);
+    setMainArrIndex(i);
+    setSelectedStaff(row);
   };
 
   const handleDeleteStaff = (index) => {
@@ -274,6 +306,9 @@ const CashSOMultiPractitioners = ({ handleSOView }) => {
                     <CashStaff row={row} index={index} />
                   </Grid>
                   <Grid item md={3} xs={5}>
+                    <CashStaffType row={row} index={index} />
+                  </Grid>
+                  <Grid item md={3} xs={5}>
                     <CashSpeciality row={row} index={index} />
                   </Grid>
                   {!viewOnly && (
@@ -291,6 +326,7 @@ const CashSOMultiPractitioners = ({ handleSOView }) => {
                       <MuiSubmitBtn
                         text="Item"
                         variant="text"
+                        disabled={!row?.staff_id?.id && !row?.specialty_id?.id}
                         type="button"
                         width="7rem"
                         height="2.3rem"
@@ -303,7 +339,7 @@ const CashSOMultiPractitioners = ({ handleSOView }) => {
               </Box>
             ))}
         </Grid>
-        {soPatient?.is_multiple && !viewOnly && (
+        {soPatient?.so_type === 'Multiple' && !viewOnly && (
           <Grid item xs={12}>
             <MuiSubmitBtn
               text="Add Practitioner"
