@@ -11,7 +11,7 @@ import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTabl
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { ApptAssignedServices } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
-import { handleCashMultiStaffServices, handleSOSelectedItems } from '../config/CashServiceOrderSlice';
+import { handleCashMultiStaffServices } from '../config/CashServiceOrderSlice';
 import { BranchSOInvestigation } from '../config/CashServiceOrderApi';
 
 const AssignedServices = ({ doctorList, mainArrIndex = 0 }) => {
@@ -46,7 +46,7 @@ const AssignedServices = ({ doctorList, mainArrIndex = 0 }) => {
       sub_specialty_id: subSpArr,
       practitioner_id: docArr,
       unique_id: '',
-      is_group: soPatient?.is_group,
+      is_group: soPatient?.so_type === 'Group',
     };
     dispatch(ApptAssignedServices(body))
       .unwrap()
@@ -66,24 +66,6 @@ const AssignedServices = ({ doctorList, mainArrIndex = 0 }) => {
     fetchRef.current = true;
     fetchList();
   }, []);
-
-  const isSingleSO = (item, serviceInvest) => {
-    dispatch(
-      handleSOSelectedItems({
-        check: 'addService',
-        item,
-        serviceInvest,
-      })
-    );
-    dispatch(
-      handleSOSelectedItems({
-        check: 'calc',
-        c_id: soPatient?.patient_id?.country_id,
-      })
-    );
-  };
-
-  const isGroupSO = () => {};
 
   const isMultipleSO = (newValue) => {
     dispatch(
@@ -113,9 +95,7 @@ const AssignedServices = ({ doctorList, mainArrIndex = 0 }) => {
       .then(({ data }) => {
         if (!data?.success) console.log('something went wrong');
         else {
-          // if (soPatient?.is_group) isGroupSO(item);
-          if (soPatient?.is_multiple) isMultipleSO(item, data?.data);
-          else isSingleSO(item, data?.data);
+          isMultipleSO(item, data?.data);
         }
       });
   };

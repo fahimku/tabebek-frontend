@@ -8,7 +8,6 @@ import {
   handleCIAdvance,
   handleCashInvoiceStatus,
 } from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceSlice';
-import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import ServiceOrderDraftPrint from 'src/features/billing-new/billing-prints/service-order-prints/ServiceOrderDraftPrint';
 import ServiceOrderApprovedPrint from 'src/features/billing-new/billing-prints/service-order-prints/ServiceOrderApprovedPrint';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
@@ -16,10 +15,10 @@ import CashSOStatus from './CashSOStatus';
 import ServiceOrderCancelModal from './ServiceOrderCancelModal';
 import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
 import PrintComponent from 'src/components/ui/PrintComponent';
-import { cashSingleFooterCalc } from '../cash-so-single-detail';
 import { t } from 'i18next';
 import { GetServiceOrderInvData } from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceApi';
 import { toast } from 'react-toastify';
+import { cashMultipleFooterCalc } from '../cash-so-multi-detail';
 
 const CashSOHeaderAction = ({ setValue }) => {
   const dispatch = useDispatch();
@@ -110,7 +109,7 @@ const CashSOHeaderAction = ({ setValue }) => {
   };
 
   const handleSOPreview = () => {
-    const fCalc = cashSingleFooterCalc(singleServiceOrderObj);
+    const fCalc = cashMultipleFooterCalc(singleServiceOrderObj);
     if (singleServiceOrderObj?.so_section === 'Multiple') {
       const obj = {
         ...singleServiceOrderObj,

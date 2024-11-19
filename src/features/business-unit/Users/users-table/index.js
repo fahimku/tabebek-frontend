@@ -15,6 +15,7 @@ import { UserCloneStatus, handleSingleUser } from '../config/UsersSlice';
 import DropDown from 'src/components/ui/DropDown';
 import ImportFileModel from 'src/components/ui/ImportFileModel';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
+import { UserCards } from '../user-cards';
 
 const Users = () => {
   const navigate = useNavigate();
@@ -106,27 +107,30 @@ const Users = () => {
 
   return (
     <>
-      <TitleWrapper>
-        <HeadTitle>{`${t('users')} (${allusersList?.length})`}</HeadTitle>
-        <Wrapper>
-          {users?.add && (
-            <MuiSubmitBtn
-              text="new"
-              type="button"
-              width="5rem"
-              height="2rem"
-              textSize="16px"
-              startIcon={<AddIcon />}
-              onClick={() => navigate('/users/create')}
-            />
-          )}
-          <IconButton onClick={(event) => setShow(event.currentTarget)}>
-            <MoreVertIcon />
-          </IconButton>
-        </Wrapper>
-      </TitleWrapper>
+      <UserCards />
       <Box sx={boxWrapper}>
-        <Grid container marginTop spacing={2}>
+        <Grid container spacing={2}>
+          <Grid item xs={12}>
+            <TitleWrapper>
+              <HeadTitle>{/* {`${t('users')} (${allusersList?.length})`} */}</HeadTitle>
+              <Wrapper>
+                {users?.add && (
+                  <MuiSubmitBtn
+                    text="new"
+                    type="button"
+                    width="5rem"
+                    height="2rem"
+                    textSize="16px"
+                    startIcon={<AddIcon />}
+                    onClick={() => navigate('/users/create')}
+                  />
+                )}
+                <IconButton onClick={(event) => setShow(event.currentTarget)}>
+                  <MoreVertIcon />
+                </IconButton>
+              </Wrapper>
+            </TitleWrapper>
+          </Grid>
           <Grid item xs={12}>
             {isShow ? filters : ''}
           </Grid>

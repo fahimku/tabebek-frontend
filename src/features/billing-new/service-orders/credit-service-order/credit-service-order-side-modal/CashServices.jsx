@@ -108,8 +108,7 @@ const CashServices = ({ doctorList, mainArrIndex = 0 }) => {
 
   const handleAdd = (item) => {
     dispatch(handleServiceOrderStatus(true));
-    // if (soPatient?.is_group) isGroupSO(item);
-    if (soPatient?.is_multiple) isMultipleSO(item);
+    if (soPatient?.so_type === 'Multiple') isMultipleSO(item);
     else isSingleSO(item);
   };
 

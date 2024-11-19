@@ -243,7 +243,7 @@ const CreditSOPractitioners = () => {
     // },
     {
       name: 'Action',
-      omit: !soPatient?.is_group,
+      omit: !soPatient?.so_type !== 'Group',
       cell: (row, index) =>
         practitionerList?.length > 1 && (
           <IconButton onClick={() => handleDeleteStaff(row, index)}>
@@ -261,7 +261,7 @@ const CreditSOPractitioners = () => {
         <Grid item xs={12}>
           <StyledDataTable columns={tableColums} data={practitionerList} />
         </Grid>
-        {soPatient?.is_group && (
+        {soPatient?.so_type === 'Group' && (
           <Grid item xs={12}>
             <MuiSubmitBtn
               text="Add Practitioner"

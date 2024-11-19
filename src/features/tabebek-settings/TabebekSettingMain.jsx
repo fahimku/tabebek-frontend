@@ -58,7 +58,7 @@ const mainJsonArr = [
     title: 'Notifications',
     menuList: [
       {
-        name: 'Portal Notifications',
+        name: 'Gen. Notifications',
         to: '/tabebek-settings/notifications/portal',
       },
     ],

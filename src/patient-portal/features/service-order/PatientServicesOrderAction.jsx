@@ -8,7 +8,6 @@ import { useDispatch } from 'react-redux';
 import PrintComponent from 'src/components/ui/PrintComponent';
 import { ViewServiceOrder } from './config/PatientServiceOrderApi';
 import PatientServiceOrderPrint from './service-order-prints';
-import { cashSingleFooterCalc } from 'src/features/billing-new/service-orders/cash-service-order/cash-so-single-detail';
 
 const PatientServicesOrderAction = ({ row }) => {
   const dispatch = useDispatch();
@@ -23,7 +22,7 @@ const PatientServicesOrderAction = ({ row }) => {
       .then(({ data }) => {
         if (data?.success) {
           const newObj = data?.data;
-          const fCalc = cashSingleFooterCalc(newObj);
+          const fCalc = null;
 
           if (newObj?.so_section === 'Multiple') {
             // const obj = {
