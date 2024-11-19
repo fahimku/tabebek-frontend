@@ -66,7 +66,7 @@ const PatientCards = () => {
       <Grid container spacing={2}>
         {userCardList?.map((item) => {
           return (
-            <Grid item xs={12} md={4} lg={3} xl={2}>
+            <Grid item xs={12} md={4} lg={2} xl={1.5}>
               <MiniDashboardCard item={item} />
             </Grid>
           );

@@ -36,59 +36,6 @@ const handleRQty = (item) => {
   return remainingSum || 0;
 };
 
-const singleTablePrintCell = (item, i) => {
-  var iCodeColor = '';
-  var iCodeStr = '';
-
-  if (item?.type === 'Service' && (item?.service_type === 'Service' || item?.service_type === 'Consultation')) {
-    iCodeStr = 'SER';
-    iCodeColor = '';
-  } else if (item?.services?.length > 0 && item?.type === 'Package') {
-    iCodeStr = 'PKG';
-    iCodeColor = '#d9d9d9';
-  } else {
-    iCodeStr = 'SER';
-    iCodeColor = '#eaeaea3d';
-  }
-  return (
-    <>
-      <View key={i} style={printstyles.tableRow}>
-        <View style={[printstyles.tableCell_2, printstyles.tableBorder, { backgroundColor: iCodeColor }]}>
-          <Text style={printstyles.titleArabic1}>{`${iCodeStr} - ${item?.code}`}</Text>
-        </View>
-        <View style={[printstyles.tableCell_3, printstyles.tableBorder]}>
-          <Text style={printstyles.titleArabic1}>{item?.english_description || '-'}</Text>
-        </View>
-        <View style={[printstyles.tableCell_6, printstyles.alignCenter, printstyles.tableBorder]}>
-          <Text style={printstyles.titleArabic1}>{item?.quantity}</Text>
-        </View>
-        <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
-          <Text style={printstyles.titleArabic1}>{fNumber(item?.price)}</Text>
-        </View>
-        <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
-          <Text style={printstyles.titleArabic1}>{fNumber(item?.gross_amount)}</Text>
-        </View>
-        <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-          <Text style={printstyles.titleArabic1}>{fNumber(item?.discount_amount)}</Text>
-        </View>
-        <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-          <Text style={printstyles.titleArabic1}>{fNumber(item?.vat_amount)}</Text>
-        </View>
-        <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-          <Text style={printstyles.titleArabic1}>{fNumber(item?.net_amount)}</Text>
-        </View>
-        <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
-          <Text style={printstyles.titleArabic1}>{handleCQty(item)}</Text>
-        </View>
-        <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
-          <Text style={printstyles.titleArabic1}>{handleRQty(item)}</Text>
-        </View>
-      </View>
-      {item?.services?.length > 0 && item?.services?.map((sItem, i) => singleTablePrintCell(sItem, i))}
-    </>
-  );
-};
-
 const multiTablePrintCell = (item, i) => {
   var iCodeColor = '';
   var iCodeStr = '';
@@ -303,7 +250,9 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
           </View>
         </View>
 
-        {printObj?.so_section === 'Multiple' ? (
+        <MultiSODraft printObj={printObj} />
+
+        {/* {printObj?.so_section === 'Multiple' ? (
           <>
             <MultiSODraft printObj={printObj} />
           </>
@@ -389,7 +338,7 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
               </View>
             </View>
           </>
-        )}
+        )} */}
 
         {printObj?.appointments?.length > 0 && (
           <View style={{ marginTop: 10 }}>

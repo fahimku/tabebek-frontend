@@ -1,4 +1,4 @@
-import { List, ListItem, ListItemText } from '@mui/material';
+import { List, ListItem, ListItemIcon, ListItemText } from '@mui/material';
 import React from 'react';
 import { useSelector } from 'react-redux';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
@@ -12,6 +12,8 @@ import InvoiceCCHPI from './invoices/InvoiceCCHPI';
 import VitalSignsPrint from './invoices/InvoiceVitalSigns';
 import InvoiceInvestigation from './invoices/InvoiceInvestigation';
 import InvoiceNotes from './invoices/InvoiceNotes';
+import { Icon } from '@iconify/react';
+import arrowIosForwardFill from '@iconify/icons-eva/arrow-ios-forward-fill';
 
 const InpatientSideList = ({ active, handleClick, isSideBar }) => {
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
@@ -51,6 +53,7 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
     {
       title: 'Bill Items',
       to: 'invest-proced',
+      icon: <Icon icon="qlementine-icons:items-grid-small-16" />,
       role: clinical_investigation_module?.view,
       // print: (
       //   <InvoiceToolbar handleOpen={() => {}}>
@@ -182,7 +185,7 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
   return (
     <>
       <List>
-        {patientTreatmentList?.map(({ title, to, role, print }, index) => (
+        {patientTreatmentList?.map(({ title, to, role, icon, print }, index) => (
           <span key={index + to}>
             <PermissionsGate access={role}>
               <ListItem
@@ -193,12 +196,12 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
               >
                 {isSideBar ? (
                   <ListSideBarStyle selected={to === active} onClick={() => handleClick(to)}>
-                    {/* <ListItemIcon>{item?.icon}</ListItemIcon> */}
+                    <ListItemIcon>{icon}</ListItemIcon>
                     <ListItemText primary={title} />
                   </ListSideBarStyle>
                 ) : (
                   <ListSimpleStyle selected={to === active} onClick={() => handleClick(to)}>
-                    {/* <ListItemIcon>{item?.icon}</ListItemIcon> */}
+                    <ListItemIcon>{icon}</ListItemIcon>
                     <ListItemText primary={title} />
                   </ListSimpleStyle>
                 )}

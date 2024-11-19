@@ -35,7 +35,7 @@ import {
 import { LogoDiv } from '../../styles';
 import UploadLogo from 'src/components/ui/UploadLogo';
 import { IconButton } from '@material-ui/core';
-// import BusinessUnitMap from './business-unit-map';
+import BusinessUnitMap from './business-unit-map';
 import AddIcon from '@mui/icons-material/Add';
 
 const MemoDoc = React.memo(GeneralDocuments);
@@ -615,9 +615,9 @@ const BusinessUnitProfile = ({ setvalue }) => {
               </Grid>
             </Grid>
           </Grid>
-          {/* <Grid item xs={12}>
+          <Grid item xs={12}>
             <BusinessUnitMap />
-          </Grid> */}
+          </Grid>
 
           <Grid item xs={12} textAlign="right">
             <MuiSubmitBtn variant="contained" text={id || singleBusinessUnitData?.id ? t('update') : t('save')} />

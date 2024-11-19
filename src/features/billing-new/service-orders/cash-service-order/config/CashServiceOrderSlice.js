@@ -17,7 +17,6 @@ const CashServiceOrderSlice = createSlice({
   name: 'cashSO',
   initialState: {
     soLoading: false,
-    serviceOrderCustomerList: [],
     serviceOrderPatientList: [],
     singleServiceOrderObj: null,
     printObjectServiceOrderView: null,
@@ -297,16 +296,6 @@ const CashServiceOrderSlice = createSlice({
         toast.success(data.message);
       }
     },
-    ['cashso/OpeningBalanceApi/fulfilled']: (_, { payload: { data, status } }) => {
-      if (status === 200) {
-        toast.success(data.message);
-      }
-    },
-    ['cashso/ServiceOrderCustomers/fulfilled']: (state, { payload: { data, status } }) => {
-      if (status === 200) {
-        state.serviceOrderCustomerList = data?.data;
-      }
-    },
     ['cashso/ServiceOrderPatients/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.serviceOrderPatientList = data?.data;
@@ -318,16 +307,6 @@ const CashServiceOrderSlice = createSlice({
       }
     },
     ['cashso/CreateCashServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {
-      if (status === 200) {
-        toast.success(data.message);
-      }
-    },
-    ['cashso/CloseOrHoldServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {
-      if (status === 200) {
-        toast.success(data.message);
-      }
-    },
-    ['cashso/ReOpenResumeServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
