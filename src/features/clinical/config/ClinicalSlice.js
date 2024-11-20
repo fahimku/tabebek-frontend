@@ -143,8 +143,12 @@ const ClinicalSlice = createSlice({
     bodyCharts: [],
     viewType: 'day',
     clinicalPList: [],
+    isOpenMedicalRecord: false,
   },
   reducers: {
+    handleOpenMedicalRecord: (state, { payload }) => {
+      state.isOpenMedicalRecord = payload;
+    },
     handleCalendarViewType: (state, { payload }) => {
       state.viewType = payload;
     },
@@ -1185,7 +1189,7 @@ const ClinicalSlice = createSlice({
 
 export const {
   handleCalendarViewType,
-
+  handleOpenMedicalRecord,
   handleCalendarEvent,
   handleClinicalPatientConfirmed,
   handleClinicalReset,

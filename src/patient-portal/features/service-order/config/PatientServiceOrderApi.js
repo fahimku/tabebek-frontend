@@ -38,4 +38,4 @@ export const ViewServiceOrder = createAsyncThunk('PatientServiceOrder/ViewServic
     });
 
   return result;
-});
+}); 

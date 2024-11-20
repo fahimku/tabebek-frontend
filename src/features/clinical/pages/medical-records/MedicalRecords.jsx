@@ -90,7 +90,7 @@ const MedicalRecords = () => {
 
   return (
     <>
-      <Box mt={3} sx={boxWrapper}>
+      <Box>
         {loading ? (
           <MedicalRecordSkeleton />
         ) : caseSummaryList?.data?.length !== 0 ? (

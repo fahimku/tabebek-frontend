@@ -352,14 +352,14 @@ export default function PatientMultiApptPrint({ invoice, SingleAptClinicObj }) {
                 <Text style={styles.subtitle2}>Service Type</Text>
                 <Text style={styles.titleArabic1}> نوع الخدمة</Text>
               </View>
-              <View style={[styles.tableCell_2, styles.tableBorder]}>
+              {/* <View s tyle={[styles.tableCell_2, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>Patient </Text>
                 <Text style={styles.titleArabic1}> المريض</Text>
-              </View>
-              <View style={[styles.tableCell_2, styles.tableBorder]}>
+              </View> */}
+              {/* <View style={[styles.tableCell_2, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>Mobile</Text>
                 <Text style={styles.titleArabic1}> رقم الجوال</Text>
-              </View>
+              </View> */}
               <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>Practitioner</Text>
                 <Text style={styles.titleArabic1}> طبيب</Text>
@@ -395,16 +395,16 @@ export default function PatientMultiApptPrint({ invoice, SingleAptClinicObj }) {
                     <Text style={styles.titleArabic1}>{item?.appointment_id}</Text>
                   </View>
                   <View style={[styles.tableCell_2, styles.tableBorder]}>
-                    <Text style={styles.titleArabic1}>{item?.service_type || ''}</Text>
+                    <Text style={styles.titleArabic1}>{item?.service_type_information?.name || ''}</Text>
                   </View>
-                  <View style={[styles.tableCell_2, styles.tableBorder]}>
+                  {/* <View style={[styles.tableCell_2, styles.tableBorder]}>
                     <Text
                       style={styles.titleArabic1}
                     >{`${item?.patient_information.patient_mrn + '-' || '-'} ${item?.patient_information.first_name || '-'} ${item?.patient_information.middle_name || '-'} ${item?.patient_information.family_name || '-'} `}</Text>
-                  </View>
-                  <View style={[styles.tableCell_2, styles.tableBorder]}>
+                  </View> */}
+                  {/* <View style={[styles.tableCell_2, styles.tableBorder]}>
                     <Text style={styles.titleArabic1}>{item?.patient_information.phone || ''}</Text>
-                  </View>
+                  </View> */}
                   <View style={[styles.tableCell_2, styles.tableBorder]}>
                     <Text style={styles.titleArabic1}>{item?.staff_information?.name || ''}</Text>
                   </View>
@@ -419,7 +419,7 @@ export default function PatientMultiApptPrint({ invoice, SingleAptClinicObj }) {
                     </Text>
                   </View>
                   <View style={[styles.tableCell_2, styles.tableBorder]}>
-                    <Text style={styles.titleArabic1}>{item?.appointment_status || ''}</Text>
+                    <Text style={styles.titleArabic1}>{item?.appt_status_information?.name || ''}</Text>
                   </View>
                 </View>
               </View>
@@ -443,4 +443,3 @@ export default function PatientMultiApptPrint({ invoice, SingleAptClinicObj }) {
 PatientMultiApptPrint.propTypes = {
   invoice: PropTypes.object.isRequired,
 };
-
