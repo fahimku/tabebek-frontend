@@ -88,7 +88,7 @@ export default function ClinicalPInfoCard() {
       </List>
 
       {/* Work Experience */}
-      <Divider sx={{ my: 2 }} />
+      {/* <Divider sx={{ my: 2 }} />
       <Typography variant="subtitle2" fontWeight="bold">
         Work Experience
       </Typography>
@@ -99,7 +99,7 @@ export default function ClinicalPInfoCard() {
         <ListItem>
           <ListItemText primary="Resident Doctor" secondary="Al Manar Hospital • Full Time • 2005-2010" />
         </ListItem>
-      </List>
+      </List> */}
     </Box>
   );
 }
