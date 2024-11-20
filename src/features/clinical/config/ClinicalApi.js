@@ -311,7 +311,7 @@ export const TemplateNoteSearch = createAsyncThunk('clinical/TemplateNoteSearch'
 });
 
 export const SinglePatientApt = createAsyncThunk('clinical/SinglePatientApt', async (body) => {
-  let result = await AsyncInstance.get(`patient-template-appointment-search/${body.patient_id}?search=${body.text}`)
+  let result = await AsyncInstance.post(`patient-appt-search`, { patient_id: body.patient_id, search: body.text })
     .then((response) => {
       return response;
     })
