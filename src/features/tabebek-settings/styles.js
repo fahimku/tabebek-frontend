@@ -44,13 +44,13 @@ export const ListSimpleStyle = styled(ListItemButton)(({ theme, selected }) => (
 //   },
 // }));
 
-
-
 export const ListSideBarStyle = styled(ListItemButton)(({ theme, selected }) => ({
   paddingLeft: '20px',
   paddingRight: '4px',
   paddingTop: '8px',
   paddingBottom: '8px',
+  marginBottom: '0.1563rem',
+  marginTop: '0.1563rem',
   backgroundColor: selected ? `${theme.palette.primary.main} !important` : '',
   color: selected ? `${theme.palette.primary.contrastText} !important` : '',
   // borderLeft: selected && `2px solid ${theme.palette.primary.main} !important`,

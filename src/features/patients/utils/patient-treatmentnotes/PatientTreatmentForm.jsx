@@ -37,7 +37,6 @@ const PatientTreatmentForm = ({ watch, control, reset }) => {
   const [aptLoading, setAptLoading] = useState(false);
   const [aptsearch, setAptSearch] = useState('');
   const [aptsearchObj, setAptSearchObj] = useState(null);
-  // console.log(watch('search_template'), watch('select_apt'));
 
   useEffect(() => {
     if (dataFetchRef.current) return;
