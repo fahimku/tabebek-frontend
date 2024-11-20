@@ -17,8 +17,9 @@ export const ListSimpleStyle = styled(ListItemButton)(({ theme, selected }) => (
     backgroundColor: `${theme.palette.primary.lighter} !important`,
   },
   '.MuiListItemIcon-root': {
+    marginRight: '12px',
     svg: {
-      fontSize: '1rem',
+      fontSize: '20px',
     },
   },
 }));
@@ -36,8 +37,9 @@ export const ListSideBarStyle = styled(ListItemButton)(({ theme, selected }) => 
     backgroundColor: `${theme.palette.primary.lighter} !important`,
   },
   '.MuiListItemIcon-root': {
+    marginRight: '12px',
     svg: {
-      fontSize: '1rem',
+      fontSize: '20px',
     },
   },
 }));

@@ -805,7 +805,7 @@ const InPatientTreatment = () => {
         <Grid
           item
           xs={12}
-          md={3}
+          md={2}
           sx={{
             display: { xs: 'none', lg: 'block' },
           }}
@@ -814,7 +814,7 @@ const InPatientTreatment = () => {
             <InpatientSideList active={active} handleClick={handleClick} isSideBar={false} />
           </Box>
         </Grid>
-        <Grid item xs={12} lg={9}>
+        <Grid item xs={12} lg={10}>
           <Box sx={reportTableWrapper}>
             {active === 'invest-proced' && <AddUpdateInventigation setIsDraft={setIsDraft} />}
             {active === 'vital-signs' && clinical_vital_signs_module?.view && <VitalSigns setIsDraft={setIsDraft} />}
