@@ -1,14 +1,15 @@
 import React from 'react';
 import { Box, Typography, Avatar, Chip, Divider, List, ListItem, ListItemIcon, ListItemText } from '@mui/material';
 import PhoneIcon from '@mui/icons-material/Phone';
+import AccountBoxIcon from '@mui/icons-material/AccountBox';
 import EmailIcon from '@mui/icons-material/Email';
-import LocationOnIcon from '@mui/icons-material/LocationOn';
 import { useSelector } from 'react-redux';
 import moment from 'moment';
 
 export default function ClinicalPInfoCard() {
   const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
   const dob = SingleAptClinicObj?.date_of_birth ? moment(SingleAptClinicObj?.date_of_birth).format('DD-MM-YYYY') : '';
+
   return (
     <Box
       sx={{
@@ -36,16 +37,6 @@ export default function ClinicalPInfoCard() {
         {`MRN - ${SingleAptClinicObj?.patient_mrn || '-'}`}
       </Typography>
 
-      {/* Availability */}
-      <Chip
-        label="Available"
-        color="success"
-        sx={{
-          width: 'fit-content',
-          margin: '0 auto',
-        }}
-      />
-
       {/* Specialist and About Section */}
       <Divider sx={{ my: 2 }} />
       <Typography variant="subtitle2" fontWeight="bold">
@@ -70,24 +61,24 @@ export default function ClinicalPInfoCard() {
           <ListItemIcon>
             <PhoneIcon color="primary" />
           </ListItemIcon>
-          <ListItemText primary="(808) 555-0111" />
+          <ListItemText primary={SingleAptClinicObj?.phone || '-'} />
+        </ListItem>
+        <ListItem>
+          <ListItemIcon>
+            <AccountBoxIcon color="primary" />
+          </ListItemIcon>
+          <ListItemText primary={SingleAptClinicObj?.iqama_id_no || '-'} />
         </ListItem>
         <ListItem>
           <ListItemIcon>
             <EmailIcon color="primary" />
           </ListItemIcon>
-          <ListItemText primary="sara.cruz@example.com" />
-        </ListItem>
-        <ListItem>
-          <ListItemIcon>
-            <LocationOnIcon color="primary" />
-          </ListItemIcon>
-          <ListItemText primary="2464 Royal Ln, Mesa, New Jersey 45463" />
+          <ListItemText primary={SingleAptClinicObj?.email || '-'} />
         </ListItem>
       </List>
 
       {/* Work Experience */}
-      <Divider sx={{ my: 2 }} />
+      {/* <Divider sx={{ my: 2 }} />
       <Typography variant="subtitle2" fontWeight="bold">
         Work Experience
       </Typography>
@@ -98,7 +89,7 @@ export default function ClinicalPInfoCard() {
         <ListItem>
           <ListItemText primary="Resident Doctor" secondary="Al Manar Hospital • Full Time • 2005-2010" />
         </ListItem>
-      </List>
+      </List> */}
     </Box>
   );
 }

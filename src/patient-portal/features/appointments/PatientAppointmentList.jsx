@@ -63,7 +63,7 @@ const PatientAppointmentList = () => {
   const [isShow, setIsShow] = useState(true);
   const [menu, setMenu] = useState(null);
 
-  const body = {
+  let body = {
     start_point: 0,
     limit: rowsPerPage,
   };
@@ -255,6 +255,7 @@ const PatientAppointmentList = () => {
           options={practitionerSpList || ''}
           getOptionLabel={(option) => option?.speciality_name || ''}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
+          focused
           value={patientAptFilters?.speciality_id || ''}
           disabled={!patientAptFilters?.staff_id}
           onChange={(_, value) => handleFilter({ check: 'speciality_id', value })}
@@ -262,6 +263,7 @@ const PatientAppointmentList = () => {
             <TextField
               {...params}
               id="staff_id"
+              inputProps={{ shrink: true }}
               label={t('speciality')}
               placeholder={t('choose')}
               focused

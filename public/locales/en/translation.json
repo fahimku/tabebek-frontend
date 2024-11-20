@@ -173,6 +173,7 @@
   "service": "Service",
   "packages": "Packages",
   "offers": "offers",
+  "medical_records": "Medical Records",
   "add_offer": "Add Offer",
   "update_offer": "Update Offer",
   "new_service": "new service",

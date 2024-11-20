@@ -212,10 +212,10 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
                     <ListItemText primary={title} />
                   </ListSideBarStyle>
                 ) : (
-                  <ListSimpleStyle selected={to === active} onClick={() => handleClick(to)}>
+                  <ListSideBarStyle selected={to === active} onClick={() => handleClick(to)}>
                     <ListItemIcon>{icon}</ListItemIcon>
                     <ListItemText primary={title} />
-                  </ListSimpleStyle>
+                  </ListSideBarStyle>
                 )}
               </ListItem>
             </PermissionsGate>

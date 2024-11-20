@@ -52,14 +52,17 @@ const ClinicalDashboard = () => {
               gap: 2,
             }}
           >
-            <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+            {clinical_medical_records_module?.view && <InPatientTreatment />}
+
+            {/* <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
               <Tabs value={value} onChange={handleChange} aria-label="basic tabs example">
                 {clinical_medical_records_module?.view && <Tab label="Clinical Notes" value={1} />}
                 {clinical_medical_history_module?.view && <Tab label="Previous Visits" value={0} />}
-                {/* {clinical_medical_history_module?.view && <Tab label="Current Services" value={2} />} */}
               </Tabs>
-            </Box>
-            {clinical_medical_records_module?.view && (
+            </Box> */}
+            {/* {clinical_medical_history_module?.view && <Tab label="Current Services" value={2} />} */}
+
+            {/* {clinical_medical_records_module?.view && (
               <TabPanel value={value} index={1}>
                 <InPatientTreatment />
               </TabPanel>
@@ -73,7 +76,7 @@ const ClinicalDashboard = () => {
               <TabPanel value={value} index={2}>
                 <ClinicalCurrentItemsTable />
               </TabPanel>
-            )}
+            )} */}
           </Box>
         </Grid>
       </Grid>
