@@ -381,15 +381,15 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
                 console.log(localTracks,"localTracks");
                 
                 // Identify the current camera in use
-                const currentDeviceId = localTracks.video._deviceName;
+                const currentDeviceId = localTracks.video._deviceName ? localTracks.video._deviceName : localTracks.video._deviceId;
 
                 let nextDevice;
 
                 // Check if current device is front or back and toggle
-                if (currentDeviceId === frontCamera.label) {
+                if (currentDeviceId === localTracks.video._deviceName ? frontCamera.label : frontCamera.deviceId) {
                     console.log("Switching to back camera");
                     nextDevice = backCamera;
-                } else if (currentDeviceId === backCamera.label) {
+                } else if (currentDeviceId === localTracks.video._deviceName ? backCamera.label : backCamera.deviceId) {
                     console.log("Switching to front camera");
                     nextDevice = frontCamera;
                 } else {
