@@ -37,16 +37,6 @@ export default function ClinicalPInfoCard() {
         {`MRN - ${SingleAptClinicObj?.patient_mrn || '-'}`}
       </Typography>
 
-      {/* Availability */}
-      <Chip
-        label="Available"
-        color="success"
-        sx={{
-          width: 'fit-content',
-          margin: '0 auto',
-        }}
-      />
-
       {/* Specialist and About Section */}
       <Divider sx={{ my: 2 }} />
       <Typography variant="subtitle2" fontWeight="bold">
