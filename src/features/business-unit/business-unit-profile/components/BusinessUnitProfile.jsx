@@ -407,12 +407,16 @@ const BusinessUnitProfile = ({ setvalue }) => {
                   multiline={true}
                   rows={3}
                   label={t('address')}
+                  placeholder="Click on the map to get the address"
                   control={control}
                   rules={{
                     required: false,
                   }}
                 />
               </Grid>
+            </Grid>
+            <Grid item xs={12}>
+              <BusinessUnitMap setValue={setValue} />
             </Grid>
           </Grid>
           <Grid item xs={12} lg={5}>
@@ -614,9 +618,6 @@ const BusinessUnitProfile = ({ setvalue }) => {
                 />
               </Grid>
             </Grid>
-          </Grid>
-          <Grid item xs={12}>
-            <BusinessUnitMap />
           </Grid>
 
           <Grid item xs={12} textAlign="right">
