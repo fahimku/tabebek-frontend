@@ -12,6 +12,7 @@ import { IconButton, Box, Button, Typography, MenuItem, Select, useMediaQuery  }
 import { agoraConfig } from './AgoraConfig';
 import CircularProgress from '@mui/material/CircularProgress';
 import { useTheme } from '@mui/material/styles';
+import VolumeUpIcon from '@mui/icons-material/VolumeUp';
 
 const appId = agoraConfig?.appId;
 const token = agoraConfig?.token;
@@ -45,6 +46,10 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
   const [selectedCamera, setSelectedCamera] = useState('');
   const [cameras, setCameras] = useState([]);
   const [microphones, setMicrophones] = useState([]);
+  const [speakers, setSpeakers] = useState([]);
+  const [selectedSpeaker, setSelectedSpeaker] = useState('');
+  const [previewTrack, setPreviewTrack] = useState(null);
+
   const previewRef = useRef(null);
 
   const theme = useTheme();
@@ -65,7 +70,6 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
     return () => clearInterval(timer);
   }, [start, remainingTime, hasJoined]);
   
-  // Format remaining time as mm:ss
   const formatTime = (seconds) => {
     const minutes = Math.floor(seconds / 60);
     const secs = seconds % 60;
@@ -106,33 +110,53 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
     const devices = await AgoraRTC.getDevices();
     const cameras = devices.filter((device) => device.kind === 'videoinput');
     const microphones = devices.filter((device) => device.kind === 'audioinput');
+    const audioOutputs = devices.filter((device) => device.kind === 'audiooutput');
+
     setCameras(cameras);
     setMicrophones(microphones);
+    setSpeakers(audioOutputs);
 
     if (cameras.length > 0) setSelectedCamera(cameras[0].deviceId);
     if (microphones.length > 0) setSelectedMic(microphones[0].deviceId);
+    if (audioOutputs.length > 0) setSelectedSpeaker(audioOutputs[0].deviceId);
   };
 
-  const startPreview = async () => {
-    if (selectedCamera) {
-      const previewTrack = await AgoraRTC.createCameraVideoTrack({ cameraId: selectedCamera });
-      setLocalTracks({ ...localTracks, video: previewTrack });
-      previewTrack.play(previewRef.current);
+  const startPreview = async (cameraId) => {
+    try {
+      // Stop existing preview if active
+      if (previewTrack) {
+        previewTrack.stop();
+        previewTrack.close();
+      }
+  
+      // Create a new preview track using the selected camera
+      const track = await AgoraRTC.createCameraVideoTrack({ cameraId });
+      setPreviewTrack(track);
+      track.play(previewRef.current);
+    } catch (error) {
+      console.error("Error starting camera preview:", error);
     }
   };
-
+  
   const stopPreview = () => {
-    if (localTracks.video) {
-      localTracks.video.stop();
-      localTracks.video.close();
-      setLocalTracks({ ...localTracks, video: null });
+    try {
+      if (previewTrack) {
+        previewTrack.stop();
+        previewTrack.close();
+        setPreviewTrack(null);
+      }
+    } catch (error) {
+      console.error("Error stopping camera preview:", error);
     }
   };
 
   useEffect(() => {
-    // if (selectedCamera) startPreview();
-    return () => stopPreview();
-  }, [selectedCamera]);
+    if (isVideoEnabled && selectedCamera) {
+      startPreview(selectedCamera);
+    } else {
+      stopPreview();
+    }
+  }, [isVideoEnabled, selectedCamera]);
 
   console.log(client,"client");
 
@@ -345,46 +369,61 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
 
   const flipCamera = async () => {
     try {
-      if (localTracks.video) {
-        // Get the list of video input devices (cameras)
-        const devices = await AgoraRTC.getCameras();
-        console.log(devices,"devices");
-        
-  
-        if (devices.length > 1) {
-          // Identify the current device in use
-          const currentDeviceIndex = devices.findIndex(
-            (device) => device.deviceId === localTracks.video._deviceId
-          );
-  
-          // Determine the next device to switch to
-          const nextDevice = devices[(currentDeviceIndex + 1) % devices.length];
-  
-          // Stop the current video track
-          await localTracks.video.stop();
-          await localTracks.video.close();
-  
-          // Create a new video track using the next device
-          const newVideoTrack = await AgoraRTC.createCameraVideoTrack({
-            cameraId: nextDevice.deviceId,
-          });
-  
-          // Update the local tracks state
-          setLocalTracks((prev) => ({ ...prev, video: newVideoTrack }));
-  
-          // Unpublish the current track and publish the new track
-          await client.unpublish(localTracks.video);
-          await client.publish(newVideoTrack);
-  
-          console.log(`Camera flipped to: ${nextDevice.label}`);
+        if (localTracks.video) {
+            // Get the list of video input devices (cameras)
+            const devices = await AgoraRTC.getCameras();
+            console.log(devices, "Available devices");
+
+            if (devices.length > 1) {
+                // Assume first index is front and second index is back
+                const frontCamera = devices[0];
+                const backCamera = devices[1];
+                console.log(localTracks,"localTracks");
+                
+                // Identify the current camera in use
+                const currentDeviceId = localTracks.video._deviceName;
+
+                let nextDevice;
+
+                // Check if current device is front or back and toggle
+                if (currentDeviceId === frontCamera.label) {
+                    console.log("Switching to back camera");
+                    nextDevice = backCamera;
+                } else if (currentDeviceId === backCamera.label) {
+                    console.log("Switching to front camera");
+                    nextDevice = frontCamera;
+                } else {
+                    console.warn("Current device not recognized, falling back to first camera");
+                    nextDevice = frontCamera; // Default to the first camera
+                }
+
+                // Stop the current video track
+                await localTracks.video.stop();
+                await localTracks.video.close();
+
+                // Create a new video track with the selected device
+                const newVideoTrack = await AgoraRTC.createCameraVideoTrack({
+                    cameraId: nextDevice.deviceId,
+                });
+
+                // Update the localTracks state with the new track
+                setLocalTracks((prev) => ({ ...prev, video: newVideoTrack }));
+
+                // Unpublish the current video track and publish the new one
+                await client.unpublish(localTracks.video);
+                await client.publish(newVideoTrack);
+
+                console.log(`Switched to camera: ${nextDevice.label}`);
+            } else {
+                console.warn("Not enough devices to switch cameras.");
+            }
         } else {
-          console.warn("No other camera devices found.");
+            console.warn("No video track found to flip.");
         }
-      }
     } catch (error) {
-      console.error("Error flipping camera:", error);
+        console.error("Error flipping camera:", error);
     }
-  };  
+  };
 
   const containerStyle = (isActive) => ({
     position: 'relative',
@@ -398,25 +437,8 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
     justifyContent: 'center',
   });
 
-  // const containerStyle = (isActive) => ({
-  //   position: 'relative',
-  //   width: '45%',
-  //   height: '550px',
-  //   backgroundColor: '#000',
-  //   border: isActive ? '2px solid #099dfd' : '2px solid #222',
-  //   borderRadius: '4px'
-  // });
-
   const togglePreCamera = () => {
-    setIsVideoEnabled((prev) => {
-      const newState = !prev;
-      if (newState) {
-        startPreview();
-      } else {
-        stopPreview();
-      }
-      return newState;
-    });
+    setIsVideoEnabled((prev) => !prev);
     document.title = isVideoEnabled ? "Meeting (Camera Off)" : "Meeting (Camera On)";
   };
 
@@ -533,17 +555,17 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
               </Box>
 
               {/* Preview Section */}
-              <Box sx={{ display: 'flex', alignItems: 'center', marginTop: 2, width: '90%' }}>
-                {/* Camera and Microphone Selection */}
+              <Box sx={{ display: { xs: 'block', sm: 'flex', md: 'flex' }, alignItems: 'center', marginTop: 2, width: '90%' }}>
+                {/* Microphone Selection */}
                 <Select
                   value={selectedMic}
                   onChange={(e) => setSelectedMic(e.target.value)}
                   size="small"
                   sx={{
                     marginRight: 2,
-                    minWidth: '48%',
+                    minWidth: '30%',
                     fontSize: '0.875rem',
-                    width: { xs: '80px', sm: '120px', md: '150px' },
+                    width: { xs: '100%', sm: '120px', md: '150px' },
                     '& .MuiSelect-select': {
                       display: 'flex',
                       alignItems: 'center',
@@ -555,7 +577,7 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
                       backgroundColor: '#fff',
                       borderRadius: '50%',
                       padding: '2px',
-                      right: '0px'
+                      right: '0px',
                     },
                   }}
                   MenuProps={{
@@ -575,6 +597,15 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
                     },
                   }}
                   disabled={!permissionsGranted}
+                  renderValue={(value) => {
+                    const selected = microphones.find((mic) => mic.deviceId === value);
+                    return (
+                      <Box display="flex" alignItems="center">
+                        <MicIcon sx={{ marginRight: "5px", fontSize: "18px" }} />
+                        {selected?.label || 'Microphone'}
+                      </Box>
+                    );
+                  }}
                 >
                   {microphones.map((mic) => (
                     <MenuItem key={mic.deviceId} value={mic.deviceId} sx={{ fontSize: '0.875rem' }}>
@@ -583,15 +614,76 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
                   ))}
                 </Select>
 
+                {/* Speaker Selection */}
+                <Select
+                  value={selectedSpeaker}
+                  onChange={(e) => setSelectedSpeaker(e.target.value)}
+                  size="small"
+                  sx={{
+                    marginRight: 2,
+                    marginTop: { xs: 1 },
+                    marginBottom: { xs: 1 },
+                    minWidth: '30%',
+                    fontSize: '0.875rem',
+                    width: { xs: '100%', sm: '120px', md: '150px' },
+                    '& .MuiSelect-select': {
+                      display: 'flex',
+                      alignItems: 'center',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    },
+                    '& .MuiSelect-icon': {
+                      backgroundColor: '#fff',
+                      borderRadius: '50%',
+                      padding: '2px',
+                      right: '0px',
+                    },
+                  }}
+                  MenuProps={{
+                    PaperProps: {
+                      style: {
+                        maxHeight: 200,
+                        overflow: 'auto',
+                      },
+                    },
+                    anchorOrigin: {
+                      vertical: 'bottom',
+                      horizontal: 'left',
+                    },
+                    transformOrigin: {
+                      vertical: 'top',
+                      horizontal: 'left',
+                    },
+                  }}
+                  disabled={!permissionsGranted}
+                  renderValue={(value) => {
+                    const selected = speakers.find((speaker) => speaker.deviceId === value);
+                    return (
+                      <Box display="flex" alignItems="center">
+                        <VolumeUpIcon sx={{ marginRight: "5px", fontSize: "18px" }} />
+                        {selected?.label || 'Speaker'}
+                      </Box>
+                    );
+                  }}
+                >
+                  {speakers.map((speaker) => (
+                    <MenuItem key={speaker.deviceId} value={speaker.deviceId} sx={{ fontSize: '0.875rem' }}>
+                      {speaker.label || 'Speaker'}
+                    </MenuItem>
+                  ))}
+                </Select>
+
+                {/* Camera Selection (if Video) */}
                 {title === "Video" && (
                   <Select
                     value={selectedCamera}
                     onChange={(e) => setSelectedCamera(e.target.value)}
                     size="small"
                     sx={{
-                      minWidth: '48%',
+                      minWidth: '30%',
                       fontSize: '0.875rem',
-                      width: { xs: '80px', sm: '120px', md: '150px' },
+                      width: { xs: '100%', sm: '120px', md: '150px' },
                       '& .MuiSelect-select': {
                         display: 'flex',
                         alignItems: 'center',
@@ -600,11 +692,11 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
                         textOverflow: 'ellipsis',
                       },
                       '& .MuiSelect-icon': {
-                      backgroundColor: '#fff',
-                      borderRadius: '50%',
-                      padding: '2px',
-                      right: '0px'
-                    },
+                        backgroundColor: '#fff',
+                        borderRadius: '50%',
+                        padding: '2px',
+                        right: '0px',
+                      },
                     }}
                     MenuProps={{
                       PaperProps: {
@@ -623,6 +715,15 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
                       },
                     }}
                     disabled={!permissionsGranted}
+                    renderValue={(value) => {
+                      const selected = cameras.find((camera) => camera.deviceId === value);
+                      return (
+                        <Box display="flex" alignItems="center">
+                          <VideocamIcon sx={{ marginRight: "5px", fontSize: "18px" }} />
+                          {selected?.label || 'Camera'}
+                        </Box>
+                      );
+                    }}
                   >
                     {cameras.map((camera) => (
                       <MenuItem key={camera.deviceId} value={camera.deviceId} sx={{ fontSize: '0.875rem' }}>
