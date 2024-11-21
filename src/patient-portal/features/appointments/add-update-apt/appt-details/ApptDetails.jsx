@@ -182,7 +182,7 @@ const ApptDetails = ({
         patient_type: data?.patient_type || '',
         appointment_id: '', // blank
         appointment_unique_id: 2121,
-        // telehealth_status: data?.staff_id?.allow_tele_health_appointment === 1 ? data?.telehealth_status : 'In Person',
+        telehealth_status: data?.telehealth_status || 'In Person',
       };
 
       dispatch(
@@ -203,6 +203,9 @@ const ApptDetails = ({
         });
     }
   };
+
+  console.log(watch(),"watch");
+  
 
   useEffect(() => {
     dispatch(GetPractitionerList(business_unit_information?.id || ''))
@@ -431,6 +434,22 @@ const ApptDetails = ({
               }}
             />
           </Grid>
+          <Grid item xs={12} md={4}>
+            <MuiAutoComplete
+              name="telehealth_status"
+              label={"Tele-Health"}
+              disabled={viewOnly}
+              disableClearable={true}
+              placeholder="Choose"
+              isOptionEqualToValue={(option, value) => option === value}
+              list={teleHealthList}
+              getOptionLabel={(option) => option}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
           <Grid item xs={12}>
             <MuiTextField
               name="comment"
@@ -530,3 +549,5 @@ const detailStyle = {
     width: '100%',
   },
 };
+
+const teleHealthList = ['In Person', 'Audio', 'Video'];
