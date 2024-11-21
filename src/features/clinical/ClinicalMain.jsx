@@ -439,19 +439,23 @@ const ClinicalMain = () => {
                         >
                           <Box sx={pStrStyle}>
                             <p>
-                              {`${item?.patient_information?.patient_mrn > 0 ? item?.patient_information?.patient_mrn : item?.patient_information?.patient_temp_mrn} - ${item?.patient_information?.first_name || ''} ${item?.patient_information?.middle_name || ''} ${
+                              {`${item?.patient_information?.patient_mrn > 0 ? item?.patient_information?.patient_mrn : item?.patient_information?.patient_temp_mrn || ''} - ${item?.patient_information?.first_name || ''} ${item?.patient_information?.middle_name || ''} ${
                                 item?.patient_information?.family_name || ''
-                              } ` || '-'}
+                              } ` || ''}
                             </p>
                             {item?.class_relation_id && <Groups2Icon sx={genderIconStyle} />}
                           </Box>
                         </TableCell>
-                        <TableCell>{item?.patient_information?.gender}</TableCell>
-                        <TableCell>{ageCalculator(item?.patient_information?.date_of_birth)?.age?.years}</TableCell>
-                        <TableCell>{isInvoiceType(item?.patient_type)}</TableCell>
+                        <TableCell>{item?.patient_information?.gender || ''}</TableCell>
+                        <TableCell>
+                          {item?.patient_information?.date_of_birth
+                            ? ageCalculator(item?.patient_information?.date_of_birth)?.age?.years
+                            : ''}
+                        </TableCell>
+                        <TableCell>{item?.patient_type ? isInvoiceType(item?.patient_type) : ''}</TableCell>
                         <TableCell>{item?.service_type_information?.name || ''}</TableCell>
-                        <TableCell>{fTimeString(item?.appointment_time)}</TableCell>
-                        <TableCell>{item?.duration}</TableCell>
+                        <TableCell>{item?.appointment_time ? fTimeString(item?.appointment_time) : ''}</TableCell>
+                        <TableCell>{item?.duration || ''}</TableCell>
                         <TableCell
                           sx={{
                             display: 'flex',

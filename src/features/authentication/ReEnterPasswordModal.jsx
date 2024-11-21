@@ -7,16 +7,56 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
+import { useSelector } from 'react-redux';
+import { UserSignIn } from './config/AuthApi';
+import { handleOpenPasswordPrompt } from './config/AuthSlice';
+import { useDispatch } from 'react-redux';
 
-export default function ReEnterPasswordModal({ open, onSubmit }) {
+export default function ReEnterPasswordModal({ open, resumeIdleTimer }) {
+  const dispatch = useDispatch();
+  const { userData, deviceKey } = useSelector((state) => state.AuthSlice);
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm();
 
+  React.useEffect(() => {
+    const disableShortcuts = (event) => {
+      if (
+        event.key === 'F12' || // Block F12
+        ((event.ctrlKey || event.metaKey) && event.key === 'u') || // Block Ctrl+U or Cmd+U
+        ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key === 'I') // Block Ctrl+Shift+I or Cmd+Option+I
+      ) {
+        event.preventDefault();
+      }
+    };
+
+    if (open) {
+      document.addEventListener('keydown', disableShortcuts);
+    }
+
+    return () => {
+      document.removeEventListener('keydown', disableShortcuts);
+    };
+  }, [open]);
+
   const handleFormSubmit = (data) => {
-    onSubmit(data?.password); // Pass the entered password to the parent component
+    const body = { email: userData?.email, password: data?.password, login_type: 'web' || '', device_key: deviceKey };
+    dispatch(UserSignIn(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          reset();
+          dispatch(handleOpenPasswordPrompt(false));
+          resumeIdleTimer();
+        }
+      });
+  };
+
+  const disableRightClick = (event) => {
+    event.preventDefault();
   };
 
   return (
@@ -30,6 +70,7 @@ export default function ReEnterPasswordModal({ open, onSubmit }) {
       sx={{
         background: '#dbdbdbcc',
       }}
+      onContextMenu={disableRightClick}
     >
       <DialogTitle>Re-enter Password</DialogTitle>
       <DialogContent>

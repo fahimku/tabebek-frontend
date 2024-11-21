@@ -58,8 +58,9 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch, isapptEdit }
     isPatientavailed(newValue?.id);
 
     if (!newValue) return setValue('patient_id', null);
-    else if (!newValue?.iqama_id_no && !newValue?.country_id && !newValue?.phone) {
+    else if (!newValue?.iqama_id_no || !newValue?.country_id || !newValue?.phone) {
       setEmptyPatientId(newValue?.id);
+      setValue('patient_id', '');
       setShow(true);
     } else {
       if (newValue?.bill_type === 'Insurance') {

@@ -50,6 +50,7 @@ const HeaderSlice = createSlice({
     },
     ['header/GetLogedinBusinessUnits/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
+        localStorage.setItem('bu_settings', JSON.stringify(data?.data));
         state.logedinBusinessunitList = data?.data;
       }
     },
