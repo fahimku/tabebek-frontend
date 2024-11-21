@@ -20,59 +20,99 @@ const MainMeeting = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
-  const { singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
-  const { singleAptModelData } = useSelector((state) => state.PatientAptSlice);
-  const { userData } = useSelector((state) => state.AuthSlice);
+  const { singleApptData } = useSelector((state) => state.AddUpdateApptSlice); // Doctor data
+  const { singleAptModelData } = useSelector((state) => state.PatientAptSlice); // Patient data
+  const { userData } = useSelector((state) => state.AuthSlice); // Authenticated user
 
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
   const bearerToken = store?.getState()?.PatientAuthSlice?.patientData?.accessToken;
   const UserAccess = store?.getState()?.AuthSlice?.userData;  
-  console.log(store?.getState(),"store");
   
-  useEffect(() => {
-  // Check if id contains only numbers
+//   useEffect(() => {
+//   // Check if id contains only numbers
+//   const isNumeric = /^\d+$/.test(id);
+//   if(bearerToken || UserAccess?.role_id){
+//     if (id && isNumeric) {
+//       if(UserAccess?.role_id) {
+//         dispatch(ViewSingleAppt(id))
+//         .unwrap()
+//         .then(({ data }) => {
+//           setLoading(false);
+//           if (!data?.success) {
+//             setError(true);
+//           }
+//         });
+//       }
+//       else {
+//         dispatch(ViewAppointment(id))
+//         .unwrap()
+//         .then(({ data }) => {
+//           if (data.success) {
+//             setLoading(false);
+//             if (!data?.success) {
+//               setError(true);
+//             }
+//           }
+//           else {
+//             setLoading(false);
+//             setError(true);
+//           }
+//         });
+//       }
+//     } else {
+//       // Handle invalid id here if needed
+//       console.log("Invalid ID: Only numbers are allowed");
+//       setError(true);
+//       setLoading(false);
+//     }
+//   }
+//   else {
+//     console.log("401 logout");
+//     // navigate('/');
+//   }
+  
+// }, [id, dispatch, bearerToken]);
+useEffect(() => {
   const isNumeric = /^\d+$/.test(id);
-  if(bearerToken || UserAccess?.role_id){
+
+  if (bearerToken || UserAccess?.role_id) {
     if (id && isNumeric) {
-      if(UserAccess?.role_id) {
+      // Doctor access
+      if (UserAccess?.role_id) {
         dispatch(ViewSingleAppt(id))
-        .unwrap()
-        .then(({ data }) => {
-          setLoading(false);
-          if (!data?.success) {
-            setError(true);
-          }
-        });
-      }
-      else {
-        dispatch(ViewAppointment(id))
-        .unwrap()
-        .then(({ data }) => {
-          if (data.success) {
+          .unwrap()
+          .then(({ data }) => {
             setLoading(false);
-            if (!data?.success) {
+            if (!data?.success || data.data.id !== Number(id)) {
+              // Ensure the ID matches the singleApptData.id
               setError(true);
             }
-          }
-          else {
-            setLoading(false);
-            setError(true);
-          }
-        });
+          })
+          .catch(() => setError(true));
+      }
+      // Patient access
+      else {
+        dispatch(ViewAppointment(id))
+          .unwrap()
+          .then(({ data }) => {
+            if (data.success && data.data.id === Number(id)) {
+              setLoading(false);
+            } else {
+              setError(true);
+            }
+          })
+          .catch(() => setError(true));
       }
     } else {
-      // Handle invalid id here if needed
       console.log("Invalid ID: Only numbers are allowed");
       setError(true);
       setLoading(false);
     }
-  }
-  else {
+  } else {
     console.log("401 logout");
-    // navigate('/');
+    // navigate('/'); // Redirect to login or home page
   }
-  
 }, [id, dispatch, bearerToken]);
 
   useEffect(() => {
@@ -81,16 +121,22 @@ const MainMeeting = () => {
       document.body.classList.remove('meeting-active');
     };
   }, []);
-  
+
   console.log(singleApptData, "singleApptData");
   console.log(singleAptModelData, "singleAptModelData");
   console.log(userData,"userData");
-  
-  
 
-  if (error) {
-    return <><Alert severity="error">Something Went Wrong!!</Alert></>;
-  }
+  const isDoctor = Boolean(UserAccess?.role_id);
+  const isPatient = !isDoctor;
+
+  // Validate access
+  const hasValidAccess =
+    (isDoctor && singleApptData?.id === Number(id)) ||
+    (isPatient && singleAptModelData?.id === Number(id));
+
+  // if (error) {
+  //   return <><Alert severity="error">Something Went Wrong!!</Alert></>;
+  // }
 
   if (loading) {
     return <>
@@ -98,6 +144,10 @@ const MainMeeting = () => {
         <CircularProgress />
       </Box>
     </>;
+  }
+
+  if (error || !hasValidAccess) {
+    return <Alert severity="error">Access Denied: Invalid or Unauthorized Access!</Alert>;
   }
 
   return (
