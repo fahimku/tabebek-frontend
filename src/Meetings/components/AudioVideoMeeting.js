@@ -369,62 +369,83 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
 
   const flipCamera = async () => {
     try {
-        if (localTracks.video) {
-            // Get the list of video input devices (cameras)
-            const devices = await AgoraRTC.getCameras();
-            console.log(devices, "Available devices");
-
-            if (devices.length > 1) {
-                // Assume first index is front and second index is back
-                const frontCamera = devices[0];
-                const backCamera = devices[1];
-                console.log(localTracks,"localTracks");
-                
-                // Identify the current camera in use
-                const currentDeviceId = localTracks.video._deviceName ? localTracks.video._deviceName : localTracks.video._deviceId;
-
-                let nextDevice;
-
-                // Check if current device is front or back and toggle
-                if (currentDeviceId === localTracks.video._deviceName ? frontCamera.label : frontCamera.deviceId) {
-                    console.log("Switching to back camera");
-                    nextDevice = backCamera;
-                } else if (currentDeviceId === localTracks.video._deviceName ? backCamera.label : backCamera.deviceId) {
-                    console.log("Switching to front camera");
-                    nextDevice = frontCamera;
-                } else {
-                    console.warn("Current device not recognized, falling back to first camera");
-                    nextDevice = frontCamera; // Default to the first camera
-                }
-
-                // Stop the current video track
-                await localTracks.video.stop();
-                await localTracks.video.close();
-
-                // Create a new video track with the selected device
-                const newVideoTrack = await AgoraRTC.createCameraVideoTrack({
-                    cameraId: nextDevice.deviceId,
-                });
-
-                // Update the localTracks state with the new track
-                setLocalTracks((prev) => ({ ...prev, video: newVideoTrack }));
-
-                // Unpublish the current video track and publish the new one
-                await client.unpublish(localTracks.video);
-                await client.publish(newVideoTrack);
-
-                console.log(`Switched to camera: ${nextDevice.label}`);
-            } else {
-                console.warn("Not enough devices to switch cameras.");
-            }
+      if (localTracks.video) {
+        // Get the list of video input devices (cameras)
+        const devices = await AgoraRTC.getCameras();
+        console.log(devices, "Available devices");
+  
+        if (devices.length > 1) {
+          // Detect if running on a mobile device
+          const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  
+          let frontCamera, backCamera;
+  
+          if (isMobile) {
+            // Identify front and back cameras using the label
+            frontCamera = devices.find((device) =>
+              device.label.toLowerCase().includes("front")
+            );
+            backCamera = devices.find((device) =>
+              device.label.toLowerCase().includes("back")
+            );
+          } else {
+            // Assume the first device is front and the second is back for web
+            frontCamera = devices[0];
+            backCamera = devices[1];
+          }
+  
+          // Get the current device ID of the video track
+          const currentDeviceId = localTracks.video._deviceName;
+  
+          let nextDevice;
+  
+          if (currentDeviceId === frontCamera?.label) {
+            console.log("Switching to back camera");
+            nextDevice = backCamera || devices[1];
+          } else if (currentDeviceId === backCamera?.label) {
+            console.log("Switching to front camera");
+            nextDevice = frontCamera || devices[0];
+          } else {
+            console.warn("Current device not recognized, cycling to the next device.");
+            const currentIndex = devices.findIndex(
+              (device) => device.label === currentDeviceId
+            );
+            nextDevice = devices[(currentIndex + 1) % devices.length];
+          }
+  
+          if (!nextDevice) {
+            console.error("Could not find the next device to switch to.");
+            return;
+          }
+  
+          // Stop the current video track
+          await localTracks.video.stop();
+          await localTracks.video.close();
+  
+          // Create a new video track with the selected device
+          const newVideoTrack = await AgoraRTC.createCameraVideoTrack({
+            cameraId: nextDevice.deviceId,
+          });
+  
+          // Update the localTracks state with the new track
+          setLocalTracks((prev) => ({ ...prev, video: newVideoTrack }));
+  
+          // Unpublish the current video track and publish the new one
+          await client.unpublish(localTracks.video);
+          await client.publish(newVideoTrack);
+  
+          console.log(`Switched to camera: ${nextDevice.label}`);
         } else {
-            console.warn("No video track found to flip.");
+          console.warn("Not enough devices to switch cameras.");
         }
+      } else {
+        console.warn("No video track found to flip.");
+      }
     } catch (error) {
-        console.error("Error flipping camera:", error);
+      console.error("Error flipping camera:", error);
     }
-  };
-
+  }; 
+  
   const containerStyle = (isActive) => ({
     position: 'relative',
     width: isMobile ? '100%' : '45%',
