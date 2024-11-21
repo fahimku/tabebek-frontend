@@ -16,7 +16,8 @@ import NotificationsPopover from './NotificationsPopover';
 // ----------------------------------------------------------------------
 
 const DRAWER_WIDTH = 280;
-const COLLAPSE_WIDTH = 102;
+// const COLLAPSE_WIDTH = 102; previous
+const COLLAPSE_WIDTH = 78;
 
 const APPBAR_MOBILE = 64;
 const APPBAR_DESKTOP = 92;
@@ -36,7 +37,7 @@ const ToolbarStyle = styled(Toolbar)(({ theme }) => ({
   minHeight: APPBAR_MOBILE,
   [theme.breakpoints.up('lg')]: {
     minHeight: APPBAR_DESKTOP,
-    padding: theme.spacing(0, 5),
+    padding: theme.spacing(0, 2.5),
   },
 }));
 

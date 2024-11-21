@@ -5,40 +5,48 @@ import { NavLink as RouterLink, matchPath, useLocation } from 'react-router-dom'
 import arrowIosForwardFill from '@iconify/icons-eva/arrow-ios-forward-fill';
 import arrowIosDownwardFill from '@iconify/icons-eva/arrow-ios-downward-fill';
 // material
-import {
-  Box,
-  List,
-  Collapse,
-  ListItemText,
-  ListItemIcon,
-  ListSubheader,
-  ListItemButton,
-  alpha,
-  useTheme,
-  styled,
-} from '@mui/material';
+import { Box, List, Collapse, ListItemText, ListItemIcon, ListItemButton, useTheme, styled } from '@mui/material';
+import Label from './Label';
 
 // ----------------------------------------------------------------------
 
 const ListItemStyle = styled((props) => <ListItemButton disableGutters {...props} />)(({ theme }) => ({
   ...theme.typography.body2,
+  width: '90%',
   height: 48,
+  margin: '1px auto',
   position: 'relative',
   textTransform: 'capitalize',
-  paddingLeft: theme.spacing(5),
+  borderRadius: theme.spacing(0.5),
+  paddingLeft: theme.spacing(2.5),
   paddingRight: theme.spacing(2.5),
   color: theme.palette.text.secondary,
-  '&:before': {
-    top: 0,
-    right: 0,
-    width: 3,
-    bottom: 0,
-    content: "''",
-    display: 'none',
-    position: 'absolute',
-    borderTopLeftRadius: 4,
-    borderBottomLeftRadius: 4,
-    backgroundColor: theme.palette.primary.main,
+  // '&:before': {
+  //   top: 0,
+  //   right: 0,
+  //   width: 3,
+  //   bottom: 0,
+  //   content: "''",
+  //   display: 'none',
+  //   position: 'absolute',
+  //   borderTopLeftRadius: 4,
+  //   borderBottomLeftRadius: 4,
+  //   backgroundColor: theme.palette.primary.main,
+  // },
+  '&:hover': {
+    color: theme.palette.common.white,
+    backgroundColor: theme.palette.secondary.main, // alpha(theme.palette.secondary.main, theme.palette.action.selectedOpacity),
+    fontWeight: '600',
+    '.lableStyle': {
+      color: theme.palette.common.white,
+      border: `1px solid ${theme.palette.common.white}`,
+      cursor: 'pointer',
+    },
+  },
+  '.lableStyle': {
+    fontSize: '.55rem',
+    height: '20px',
+    padding: '0px 5px',
   },
 }));
 
@@ -69,9 +77,9 @@ function NavItem({ item, active, isShow }) {
   };
 
   const activeRootStyle = {
-    color: 'primary.main',
+    color: 'common.white',
     fontWeight: 'fontWeightMedium',
-    bgcolor: alpha(theme.palette.primary.main, theme.palette.action.selectedOpacity),
+    bgcolor: theme.palette.primary.main, //alpha(theme.palette.primary.main, theme.palette.action.selectedOpacity),
     '&:before': { display: 'block' },
   };
 
@@ -162,7 +170,11 @@ function NavItem({ item, active, isShow }) {
       {isShow && (
         <>
           <ListItemText disableTypography primary={title} />
-          {info && info}
+          {info && (
+            <Label variant="outlined" color="error" className="lableStyle">
+              {info}
+            </Label>
+          )}
         </>
       )}
     </ListItemStyle>
