@@ -73,33 +73,21 @@ export const getSidebarConfig = (roleHasPermissionList) => {
           path: 'laboratory',
           icon: ICONS.gSetting,
           role: insurance?.view,
-          info: (
-            <Label variant="outlined" color="error" sx={lableStyle}>
-              coming soon
-            </Label>
-          ),
+          info: 'coming soon',
         },
         {
           title: t('accounts'),
           path: 'accounts',
           icon: ICONS.account,
           role: inventory?.view,
-          info: (
-            <Label variant="outlined" color="error" sx={lableStyle}>
-              coming soon
-            </Label>
-          ),
+          info: 'coming soon',
         },
         {
           title: t('Assets'),
           path: 'assets',
           icon: ICONS.customer,
           role: inventory?.view,
-          info: (
-            <Label variant="outlined" color="error" sx={lableStyle}>
-              coming soon
-            </Label>
-          ),
+          info: 'coming soon',
         },
         { title: t('inventory'), path: 'services', icon: ICONS.inventory, role: inventory?.view },
         {
@@ -107,22 +95,14 @@ export const getSidebarConfig = (roleHasPermissionList) => {
           path: 'sales',
           icon: ICONS.sale,
           role: inventory?.view,
-          info: (
-            <Label variant="outlined" color="error" sx={lableStyle}>
-              coming soon
-            </Label>
-          ),
+          info: 'coming soon',
         },
         {
           title: t('Buying'),
           path: 'buying',
           icon: ICONS.customer,
           role: inventory?.view,
-          info: (
-            <Label variant="outlined" color="error" sx={lableStyle}>
-              coming soon
-            </Label>
-          ),
+          info: 'coming soon',
         },
         { title: t('settings'), path: 'settings', icon: ICONS.bUnit, role: organization?.view },
         { title: t('reports'), path: 'reports', icon: ICONS.report, role: reports?.view },
@@ -132,11 +112,7 @@ export const getSidebarConfig = (roleHasPermissionList) => {
           path: 'chat',
           icon: ICONS.chat,
           role: forms_module?.view,
-          info: (
-            <Label variant="outlined" color="error" sx={lableStyle}>
-              coming soon
-            </Label>
-          ),
+          info: 'coming soon',
         },
       ],
     },
