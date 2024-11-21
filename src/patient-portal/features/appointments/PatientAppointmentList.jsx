@@ -43,7 +43,7 @@ const PatientAppointmentList = () => {
       end_date: null,
       business_unit_id: '',
       appointment_status: '',
-      bill_type: '',
+
       appointment_id: '',
       speciality_id: '',
       sub_speciality_id: '',
@@ -74,6 +74,7 @@ const PatientAppointmentList = () => {
 
   const fetchList = (bsUnit, docData, spData) => {
     setLoading(true);
+    console.log('patientAptFilters', patientAptFilters)
 
     const obj = {
       start_date: patientAptFilters?.start_date ? moment(patientAptFilters?.start_date).format('DD-MM-YYYY') : '',
@@ -92,10 +93,9 @@ const PatientAppointmentList = () => {
           ]) ||
         (spData?.sub_specialities[0]?.id && [spData?.sub_specialities[0]?.id]) ||
         '',
-      ...body,
     };
 
-    dispatch(GetAllAppointments(obj))
+    dispatch(GetAllAppointments({ ...obj, ...body }))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -240,6 +240,7 @@ const PatientAppointmentList = () => {
             <TextField
               {...params}
               id="staff_id"
+              size="small"
               label={t('practitioner')}
               placeholder={t('choose')}
               focused
@@ -250,20 +251,20 @@ const PatientAppointmentList = () => {
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <Autocomplete
-          size="small"
           id="speciality_id"
           options={practitionerSpList || ''}
           getOptionLabel={(option) => option?.speciality_name || ''}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
-          focused
           value={patientAptFilters?.speciality_id || ''}
           disabled={!patientAptFilters?.staff_id}
+          size="small"
           onChange={(_, value) => handleFilter({ check: 'speciality_id', value })}
           renderInput={(params) => (
             <TextField
               {...params}
-              id="staff_id"
-              inputProps={{ shrink: true }}
+              id="speciality_id"
+              size="small"
+              // inputProps={{ shrink: true }}
               label={t('speciality')}
               placeholder={t('choose')}
               focused
@@ -302,21 +303,7 @@ const PatientAppointmentList = () => {
           ))}
         </MuiSelect>
       </Grid>
-      <Grid item xs={12} md={6} lg={3} xl={2}>
-        <MuiSelect
-          name="bill_type"
-          label="Bill Type"
-          changeHandler={(value) => handleFilter({ check: 'bill_type', value })}
-          value={patientAptFilters.bill_type || ''}
-        >
-          <MenuItem value="">All</MenuItem>
-          {billTypeList.map((item) => (
-            <MenuItem key={item} value={item}>
-              {item}
-            </MenuItem>
-          ))}
-        </MuiSelect>
-      </Grid>
+
       <Grid item xs={12} md={6} lg={3} xl={2}>
         <CustomDatePicker
           label={t('start_date')}
@@ -458,4 +445,3 @@ const PatientAppointmentList = () => {
 };
 
 export default PatientAppointmentList;
-const billTypeList = ['Cash', 'Insurance', 'Credit'];

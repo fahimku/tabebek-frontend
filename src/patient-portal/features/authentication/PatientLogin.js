@@ -2,7 +2,7 @@ import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import * as Yup from 'yup';
 import { useFormik } from 'formik';
 // material
-import { Box, Card, Link, Container, Typography, styled } from '@mui/material';
+import { Box, Card, Link, Container, Typography, styled, Grid } from '@mui/material';
 // routes
 import { PATIENT_PATH_AUTH } from 'src/routes/paths';
 
@@ -155,62 +155,63 @@ export default function PatientLogin() {
   ];
 
   return (
-    <RootStyle title="Tabebek Patient | Login">
-      <AuthLayout>
-        Don’t have an account? &nbsp;
-        <Link underline="none" variant="subtitle2" component={RouterLink} to={PATIENT_PATH_AUTH.register}>
-          Get started
-        </Link>
-      </AuthLayout>
-
-      <MHidden width="mdDown">
-        <SectionStyle>
-          <Typography variant="h3" sx={{ px: 5, mt: 10, mb: 5 }}>
-            Hi, Welcome Back
-          </Typography>
-          <img src="/assets/illustrations/illustration_login.jpeg" alt="login" />
-        </SectionStyle>
-      </MHidden>
-
-      <Container maxWidth="sm">
-        <ContentStyle>
-          {/* <Stack direction="row" alignItems="center" sx={{ mb: 5 }}>
-            <Box sx={{ flexGrow: 1 }}>
-              <Typography variant="h4" gutterBottom>
-                Sign in to Tabebek
-              </Typography>
-              <Typography sx={{ color: 'text.secondary' }}>Enter your details below.</Typography>
-            </Box>
-          </Stack> */}
-
-          {mainArr.map(({ title, subTitle, component }, index) => {
-            return index === step ? (
-              <>
-                <Box sx={{ mb: 5, display: 'flex', alignItems: 'center' }}>
-                  <Box sx={{ flexGrow: 1 }}>
-                    <Typography variant="h4" gutterBottom>
-                      {title}
-                    </Typography>
-                    <Typography sx={{ color: 'text.secondary' }}>{subTitle}</Typography>
+    // <RootStyle title="Tabebek Patient | Login">
+    <Grid container spacing={0} sx={{ minHeight: '100vh' }}>
+      <Grid item xs={12} md={6}>
+        <Container maxWidth="sm">
+          <ContentStyle>
+            {mainArr.map(({ title, subTitle, component }, index) => {
+              return index === step ? (
+                <>
+                  <Box sx={{ mb: 5, display: 'flex', alignItems: 'center' }}>
+                    <Box sx={{ flexGrow: 1 }}>
+                      <Typography variant="h4" gutterBottom>
+                        {title}
+                      </Typography>
+                      <Typography sx={{ color: 'text.secondary' }}>{subTitle}</Typography>
+                    </Box>
                   </Box>
-                </Box>
-                {component({ setStep, step })}
-              </>
-            ) : (
-              <></>
-            );
-          })}
+                  {component({ setStep, step })}
+                </>
+              ) : (
+                <></>
+              );
+            })}
 
-          <MHidden width="smUp">
             <Typography variant="body2" align="center" sx={{ mt: 3 }}>
               Don’t have an account?&nbsp;
               <Link variant="subtitle2" component={RouterLink} to={PATIENT_PATH_AUTH.register}>
                 Get started
               </Link>
             </Typography>
-          </MHidden>
-        </ContentStyle>
-      </Container>
-    </RootStyle>
+            {/* </MHidden> */}
+          </ContentStyle>
+        </Container>
+      </Grid>
+      <Grid
+        item
+        xs={0}
+        md={6}
+        sx={{
+          position: 'fixed',
+          top: 0,
+          right: 0,
+          width: '50%',
+          height: '100vh',
+          display: { xs: 'none', md: 'block' },
+        }}
+      >
+        <img
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+          }}
+          src="/assets/illustrations/illustration_login.jpeg"
+          alt="login"
+        />
+      </Grid>
+    </Grid>
+    // </RootStyle>
   );
 }

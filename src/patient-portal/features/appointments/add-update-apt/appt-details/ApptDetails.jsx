@@ -27,6 +27,7 @@ import {
 } from '../../config/PatientAptSlice';
 import TimeSlotModel from './TimeSlotModel';
 import CancelApptModal from './CancelApptModal';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const ApptDetails = ({
   handleSubmit,
@@ -146,6 +147,9 @@ const ApptDetails = ({
     if (!data['start_time'] || !data['end_time'] || !isValidTime(data.start_time) || !isValidTime(data.end_time)) {
       return toast.warn('Please select a valid time.');
     }
+    if (!data['date']) {
+      return toast.warn('Please select a valid Date.');
+    }
 
     const isBlock = checkBlockTime();
 
@@ -248,7 +252,7 @@ const ApptDetails = ({
         }
       });
   }, []);
-  
+
   const formatTime = (time) => {
     if (/am|pm/i.test(time)) {
       return time;
@@ -313,16 +317,15 @@ const ApptDetails = ({
             />
           </Grid>
           <Grid item xs={12} md={4}>
-            <MuiDatePicker
-              name="date"
+            <CustomDatePicker
               label={t('date')}
+              name="date"
+              selected={singleAptModelData ? watch('date') : new Date()}
               disabled={viewOnly}
-              inputFormat="dd-MM-yyyy"
-              isRequired={true}
-              handleChange={(newValue) => handleApptDate(newValue)}
-              control={control}
-              rules={{
-                required: true,
+              readonly={viewOnly}
+              onChange={(date) => {
+                setValue('date', date);
+                handleApptDate(date);
               }}
             />
           </Grid>

@@ -20,6 +20,7 @@ import moment from 'moment';
 import { VerifyCodeForm } from './components/verify-code';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
+import { Grid } from '@mui/material';
 
 // ----------------------------------------------------------------------
 
@@ -200,53 +201,64 @@ export default function PatientRegister() {
   ];
   return (
     <RootStyle title="Tabebek Patient | Register">
-      <AuthLayout>
-        Already have an account? &nbsp;
-        <Link underline="none" variant="subtitle2" component={RouterLink} to={PATIENT_PATH_AUTH.login}>
-          Login
-        </Link>
-      </AuthLayout>
+      <Grid container spacing={0}>
+        {/* Left Section */}
+        <Grid item xs={12} md={6} sx={{ overflowY: 'auto', maxHeight: '100vh' }}>
+          <Container>
+            <ContentStyle>
+              {mainArr.map(({ title, subTitle, component }, index) => {
+                return index === step ? (
+                  <>
+                    <Box sx={{ mb: 5, display: 'flex', alignItems: 'center' }}>
+                      <Box sx={{ flexGrow: 1 }}>
+                        <Typography variant="h4" gutterBottom>
+                          {title}
+                        </Typography>
+                        <Typography sx={{ color: 'text.secondary' }}>{subTitle}</Typography>
+                      </Box>
+                    </Box>
+                    {component({ setStep, step })}
+                  </>
+                ) : (
+                  <></>
+                );
+              })}
 
-      <MHidden width="mdDown">
-        <SectionStyle>
-          <Typography variant="h5" sx={{ px: 5, mt: 10, mb: 5 }}>
-            Welcome to our secure Patient Portal, easily manage your health information anytime, anywhere.
-          </Typography>
+              <Typography variant="subtitle2" sx={{ mt: 3, textAlign: 'center' }}>
+                Already have an account?&nbsp;
+                <Link to={PATIENT_PATH_AUTH.login} component={RouterLink}>
+                  Login
+                </Link>
+              </Typography>
+            </ContentStyle>
+          </Container>
+        </Grid>
 
-          <img src="/assets/illustrations/illustration_login.jpeg" alt="login" />
-        </SectionStyle>
-      </MHidden>
-
-      <Container>
-        <ContentStyle>
-          {mainArr.map(({ title, subTitle, component }, index) => {
-            return index === step ? (
-              <>
-                <Box sx={{ mb: 5, display: 'flex', alignItems: 'center' }}>
-                  <Box sx={{ flexGrow: 1 }}>
-                    <Typography variant="h4" gutterBottom>
-                      {title}
-                    </Typography>
-                    <Typography sx={{ color: 'text.secondary' }}>{subTitle}</Typography>
-                  </Box>
-                </Box>
-                {component({ setStep, step })}
-              </>
-            ) : (
-              <></>
-            );
-          })}
-
-          <MHidden width="smUp">
-            <Typography variant="subtitle2" sx={{ mt: 3, textAlign: 'center' }}>
-              Already have an account?&nbsp;
-              <Link to={PATIENT_PATH_AUTH.login} component={RouterLink}>
-                Login
-              </Link>
-            </Typography>
-          </MHidden>
-        </ContentStyle>
-      </Container>
+        {/* Right Section */}
+        <Grid
+          item
+          xs={0}
+          md={6}
+          sx={{
+            position: 'fixed',
+            top: 0,
+            right: 0,
+            width: '50%',
+            height: '100vh',
+            display: { xs: 'none', md: 'block' },
+          }}
+        >
+          <img
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+            }}
+            src="/assets/illustrations/illustration_login.jpeg"
+            alt="login"
+          />
+        </Grid>
+      </Grid>
     </RootStyle>
   );
 }
