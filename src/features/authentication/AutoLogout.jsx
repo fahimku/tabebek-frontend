@@ -9,7 +9,10 @@ const AutoLogout = () => {
   const { isPasswordPromptOpen } = useSelector((state) => state.AuthSlice);
   const buList = JSON.parse(localStorage.getItem('bu_settings'));
   const logedInBU = buList?.length > 0 ? buList[0] : null;
-  const timeInSec = Number(logedInBU?.setting?.auto_logout_time?.split(' ')[0] || 0) * 60;
+  var timeInSec = 0;
+  if (logedInBU?.setting?.auto_logout_time !== 'Never' && typeof logedInBU?.setting?.auto_logout_time === 'string') {
+    timeInSec = Number(logedInBU?.setting?.auto_logout_time?.split(' ')[0] || 0) * 60;
+  }
   const buSeconds = timeInSec > 0 ? timeInSec : null;
 
   const handleIdleTimeout = () => {

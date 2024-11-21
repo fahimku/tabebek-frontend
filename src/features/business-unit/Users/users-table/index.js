@@ -24,7 +24,6 @@ const Users = () => {
   const { allusersList } = useSelector((state) => state.UsersSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { users } = roleHasPermissionList;
-  // console.log(roleHasPermissionList);
 
   const [isShow, setIsShow] = useState(true);
   const [show, setShow] = useState(false);
@@ -61,7 +60,7 @@ const Users = () => {
     />
   );
 
-  const filteredArr = allusersList?.filter((user) => {
+  const filteredArr = allusersList?.data?.filter((user) => {
     if (search === '') {
       return user;
     } else if (user.name?.toLowerCase().includes(search?.toLowerCase())) {
@@ -78,9 +77,9 @@ const Users = () => {
   const handleExportData = async () => {
     // Flatten the array
     const flattenedArray =
-      allusersList &&
-      allusersList?.length > 0 &&
-      allusersList?.reduce((result, item) => {
+      allusersList?.data &&
+      allusersList?.data?.length > 0 &&
+      allusersList?.data?.reduce((result, item) => {
         // Add speciality to the result array
         result.push([
           item.name,
@@ -112,7 +111,7 @@ const Users = () => {
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <TitleWrapper>
-              <HeadTitle>{/* {`${t('users')} (${allusersList?.length})`} */}</HeadTitle>
+              <HeadTitle>{/* {`${t('users')} (${allusersList?.data?.length})`} */}</HeadTitle>
               <Wrapper>
                 {users?.add && (
                   <MuiSubmitBtn
