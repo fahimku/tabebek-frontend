@@ -1,8 +1,9 @@
-import { Collapse, Grid, MenuItem, Skeleton, TableCell, TableRow } from '@mui/material';
+import { Collapse, Grid, IconButton, MenuItem, Skeleton, TableCell, TableRow } from '@mui/material';
 import React, { useEffect, useRef, useState } from 'react';
 import MuiSelect from '../../../../../../components/form/MuiSelect';
 import { useForm } from 'react-hook-form';
 import { t } from 'i18next';
+import SettingsIcon from '@mui/icons-material/Settings';
 import MuiSubmitBtn from '../../../../../../components/form/MuiSubmitBtn';
 import MuiTable from '../../../../../../components/ui/MuiTable';
 import NoData from '../../../../../../components/ui/NoData';
@@ -10,6 +11,10 @@ import { useDispatch, useSelector } from 'react-redux';
 import { handleAllergies, handleClinicalReset } from 'src/features/clinical/config/ClinicalSlice';
 import { GetClinicalAllergies } from 'src/features/clinical/config/ClinicalApi';
 import { useLocation } from 'react-router-dom';
+import DataTable from 'react-data-table-component';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 
 const AddUpdateAllergies = ({ open, loading, setLoading, setIsDraft }) => {
   const dispatch = useDispatch();
@@ -17,6 +22,8 @@ const AddUpdateAllergies = ({ open, loading, setLoading, setIsDraft }) => {
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
   const { allergies, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+  const [mOpen, setMOpen] = useState(false);
+  const [omittedColumns, setOmittedColumns] = useState([]);
   const { control, handleSubmit } = useForm({
     defaultValues: {
       allergy_type: '',
@@ -55,6 +62,58 @@ const AddUpdateAllergies = ({ open, loading, setLoading, setIsDraft }) => {
 
   const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
 
+  const tableColumns = [
+    {
+      name: 'SN',
+      sortable: false,
+      selector: (_, index) => index + 1 || '-',
+
+      cell: (_, index) => <CustomTableCell value={index + 1 || '-'} />,
+    },
+
+    {
+      name: 'Allergen',
+      sortable: false,
+      selector: (row) => row?.allergy_type || '-',
+
+      cell: (row) => <CustomTableCell value={row?.allergy_type || '-'} />,
+    },
+    {
+      name: 'Reaction',
+      sortable: false,
+      selector: (row) => row?.allergen || '-',
+
+      cell: (row) => <CustomTableCell value={row?.allergen || '-'} />,
+    },
+    {
+      name: 'Allergy Type',
+      sortable: false,
+      selector: (row) => row?.reaction || '-',
+
+      cell: (row) => <CustomTableCell value={row?.reaction || '-'} />,
+    },
+
+    {
+      name: (
+        <>
+          <IconButton
+            onClick={() => {
+              setMOpen(true);
+            }}
+          >
+            <SettingsIcon />
+          </IconButton>
+        </>
+      ),
+    },
+  ];
+  const visibleColumns = tableColumns.filter((column) => !omittedColumns?.includes(column?.name));
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
   return (
     <>
       <Collapse in={open} timeout="auto" unmountOnExit>
@@ -118,24 +177,34 @@ const AddUpdateAllergies = ({ open, loading, setLoading, setIsDraft }) => {
           <Grid item xs={6} sm={4} md={3} xl={2}>
             <MuiSubmitBtn text="Add" disabled={disabledStatus} />
           </Grid>
+
           <Grid item xs={12}>
-            {allergies?.length !== 0 ? (
-              <MuiTable headlist={tableHead}>
-                {allergies?.map((item, index) => (
-                  <TableRow key={index + 1}>
-                    <TableCell>{index + 1}</TableCell>
-                    <TableCell>{item?.allergy_type}</TableCell>
-                    <TableCell>{item?.allergen}</TableCell>
-                    <TableCell>{item?.reaction}</TableCell>
-                  </TableRow>
-                ))}
-              </MuiTable>
-            ) : (
-              <NoData value={t('allergies')} />
-            )}
+            <DataTable
+              title={''}
+              columns={visibleColumns}
+              data={allergies || []}
+              pagination
+              paginationComponent={DataTablePagination}
+              direction="auto"
+              responsive
+              subHeaderAlign="right"
+              fixedHeader
+              highlightOnHover
+              pointerOnHover
+              customStyles={customStyles}
+            />
           </Grid>
         </Grid>
       </Collapse>
+
+      <DataTableSettingModal
+        open={mOpen}
+        close={() => setMOpen(false)}
+        tableColums={tableColumns}
+        omittedColumns={omittedColumns}
+        preDisabled={['Name']}
+        handleCheckboxChange={handleCheckboxChange}
+      />
     </>
   );
 };

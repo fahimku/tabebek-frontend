@@ -49,7 +49,7 @@ export default function VerifyCodeForm({ open, setOpen, formik, type, stepOneFor
         .unwrap()
         .then(({ data }) => {
           setIsResending(false);
-          console.log('data-->', data); // Stop loading state once OTP is resent
+
           if (data.success && type === 'Forgot') {
             stepOneFormik.setFieldValue('key', data?.data?.userId);
           }
@@ -84,11 +84,19 @@ export default function VerifyCodeForm({ open, setOpen, formik, type, stepOneFor
     }
   };
 
+  // Handle form submission on Enter key press
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault(); // Prevent form submission from regular Enter behavior
+      handleSubmit(); // Trigger form submission
+    }
+  };
+
   return (
     <>
       <FormikProvider value={formik}>
-        <Form autoComplete="off" noValidate onSubmit={handleSubmit}>
-          <Stack direction="row" spacing={2} justifyContent="flex-start">
+        <Form autoComplete="off" noValidate onSubmit={handleSubmit} onKeyDown={handleKeyDown}>
+          <Stack direction="row" spacing={2.75} justifyContent="flex-start">
             {Object.keys(values).map((item, index) => (
               <OutlinedInput
                 key={item}
@@ -104,7 +112,7 @@ export default function VerifyCodeForm({ open, setOpen, formik, type, stepOneFor
                   sx: {
                     p: 0,
                     textAlign: 'center',
-                    width: { xs: 36, sm: 45 },
+                    width: { xs: 36, sm: 100 },
                     height: { xs: 36, sm: 45 },
                   },
                 }}

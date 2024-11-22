@@ -16,6 +16,21 @@ export const AddTemplateNotes = createAsyncThunk('treatmentNotesTemplates/AddTem
 
   return result;
 });
+export const TemplateNoteSettingUpdate = createAsyncThunk(
+  'treatmentNotesTemplates/TemplateNoteSettingUpdate',
+  async ({ id, ...body }) => {
+    let result = await apiInstance
+      .post(`template-note-setting-update/${id}`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+);
 
 export const UpdateTemplateNotes = createAsyncThunk('treatmentNotesTemplates/UpdateTemplateNotes', async (body) => {
   let result = await apiInstance

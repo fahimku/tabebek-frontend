@@ -178,6 +178,9 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
       if (Number(values.totalCredit) !== Number(values.totalDebit)) {
         return toast.warning("Credit and Debit aren't equal!");
       }
+
+      console.log('helo', formikMain.isValid, formikMain);
+
       if (formikMain.isValid) {
         const obj = {
           ...(!isAdd && { id }),
@@ -438,7 +441,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
   const accountCategoriesToCheck = ['Accounts Receivable', 'Accounts Payable', 'Employees Advances'];
 
   // console.log('formik', formik.errors, formikMain.errors, formik.values);
-  console.log('formik formik.valuesformik.values', formik.values);
+  console.log('formik formik.valuesformik.values', formik.values.rows);
 
   return (
     <>
@@ -490,7 +493,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                         {formik.values &&
                           formik.values.rows &&
                           formik.values.rows.length > 0 &&
-                          ((row, index) => (
+                          formik.values.rows.map((row, index) => (
                             <Draggable key={index} draggableId={index.toString()} index={index}>
                               {(provided) => (
                                 <TableRow

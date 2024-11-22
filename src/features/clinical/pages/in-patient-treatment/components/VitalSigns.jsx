@@ -1,16 +1,22 @@
-import { Grid, MenuItem, TableCell, TableRow } from '@mui/material';
+import { Grid, IconButton, MenuItem, TableCell, TableRow } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { handleClinicalReset, handleVitalSigns } from '../../../../clinical/config/ClinicalSlice';
+import { handleVitalSigns } from '../../../../clinical/config/ClinicalSlice';
 import { HeadTitle } from '../../../../../services/shared/sharedStyle';
 import MuiTextField from '../../../../../components/form/MuiTextField';
+import SettingsIcon from '@mui/icons-material/Settings';
 import MuiSelect from '../../../../../components/form/MuiSelect';
 import MuiTable from '../../../../../components/ui/MuiTable';
 import NoData from '../../../../../components/ui/NoData';
 import { useLocation } from 'react-router-dom';
 import { SingleAptClinicVitalSigns } from 'src/features/clinical/config/ClinicalApi';
 import VitalSkeleton from '../skeletons/VitalSkeleton';
+import DataTable from 'react-data-table-component';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import moment from 'moment';
 
 const VitalSign = ({ setIsDraft }) => {
   const dispatch = useDispatch();
@@ -20,6 +26,8 @@ const VitalSign = ({ setIsDraft }) => {
   const { vital_sign, vitalSignsList, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
 
   const [loading, setLoading] = useState(false);
+  const [omittedColumns, setOmittedColumns] = useState([]);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     if (vitalSignsList?.length === 0) {
@@ -76,6 +84,145 @@ const VitalSign = ({ setIsDraft }) => {
 
   const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
 
+  const tableColumns = [
+    {
+      name: 'AVPU',
+      sortable: false,
+      selector: (row) => row?.avpu || '-',
+      width: '150px',
+      cell: (row) => <CustomTableCell value={row?.avpu || '-'} />,
+    },
+    {
+      name: 'Date & Time',
+      sortable: false,
+      selector: (row) => row?.created_at || '-',
+      width: '150px',
+      cell: (row) => (
+        <CustomTableCell value={row?.created_at ? moment(row?.created_at).format('DD-MM-YYYY hh:mm A') : '-'} />
+      ),
+    },
+    {
+      name: 'blood group',
+      sortable: false,
+      selector: (row) => row?.blood_group || '-',
+      width: '150px',
+      cell: (row) => <CustomTableCell value={row?.blood_group || '-'} />,
+    },
+    {
+      name: 'blood sugar',
+      sortable: false,
+      selector: (row) => row?.blood_sugar || '-',
+      width: '150px',
+      cell: (row) => <CustomTableCell value={row?.blood_sugar || '-'} />,
+    },
+    {
+      name: 'BMI',
+      sortable: false,
+      selector: (row) => row?.bmi || '-',
+      width: '150px',
+      cell: (row) => <CustomTableCell value={row?.bmi || '-'} />,
+    },
+    {
+      name: 'BMI(status)',
+      sortable: false,
+      selector: (row) => row?.bmi_status || '-',
+      width: '150px',
+      cell: (row) => <CustomTableCell value={row?.bmi_status || '-'} />,
+    },
+    {
+      name: 'BP diastolic',
+      sortable: false,
+      selector: (row) => row?.bp_diastolic || '-',
+      width: '150px',
+      cell: (row) => <CustomTableCell value={row?.bp_diastolic || '-'} />,
+    },
+    {
+      name: 'BP systolic',
+      sortable: false,
+      selector: (row) => row?.bp_systollc || '-',
+      width: '150px',
+      cell: (row) => <CustomTableCell value={row?.bp_systollc || '-'} />,
+    },
+    {
+      name: 'EMI status',
+      sortable: false,
+      selector: (row) => row?.emi_status || '-',
+      width: '150px',
+      cell: (row) => <CustomTableCell value={row?.emi_status || '-'} />,
+    },
+    {
+      name: 'head circumf.',
+      sortable: false,
+      selector: (row) => row?.head_circumference || '-',
+      width: '150px',
+      cell: (row) => <CustomTableCell value={row?.head_circumference || '-'} />,
+    },
+    {
+      name: 'heart rate',
+      sortable: false,
+      selector: (row) => row?.heart_rate || '-',
+      width: '150px',
+      cell: (row) => <CustomTableCell value={row?.heart_rate || '-'} />,
+    },
+    {
+      name: 'height',
+      sortable: false,
+      selector: (row) => row?.height || '-',
+      width: '150px',
+      cell: (row) => <CustomTableCell value={row?.height || '-'} />,
+    },
+    {
+      name: 'mobility',
+      sortable: false,
+      selector: (row) => row?.mobility || '-',
+      width: '150px',
+      cell: (row) => <CustomTableCell value={row?.mobility || '-'} />,
+    },
+    {
+      name: 'o 2 saturation',
+      sortable: false,
+      selector: (row) => row?.o_two_saturation || '-',
+      width: '150px',
+      cell: (row) => <CustomTableCell value={row?.o_two_saturation || '-'} />,
+    },
+    {
+      name: 'O supple.',
+      sortable: false,
+      selector: (row) => row?.oxygen_supplementation || '-',
+      width: '150px',
+      cell: (row) => <CustomTableCell value={row?.oxygen_supplementation || '-'} />,
+    },
+    {
+      name: 'pluse',
+      sortable: false,
+      selector: (row) => row?.pulse || '-',
+      width: '150px',
+      cell: (row) => <CustomTableCell value={row?.pulse || '-'} />,
+    },
+
+    {
+      name: (
+        <>
+          <IconButton
+            onClick={() => {
+              setOpen(!open);
+            }}
+          >
+            <SettingsIcon />
+          </IconButton>
+        </>
+      ),
+    },
+  ];
+
+  const visibleColumns = tableColumns.filter((column) => !omittedColumns?.includes(column?.name));
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
+
   return (
     <>
       {loading ? (
@@ -87,6 +234,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="bp_systollc"
               label={t('Systolic B.P.')}
+              placeholder={t('Systolic B.P.')}
               inputValue={vital_sign?.bp_systollc}
               changehandler={(newValue) => handleChange(newValue, 'bp_systollc')}
             >
@@ -98,6 +246,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="bp_diastolic"
               label={t('Diastolic B.P')}
+              placeholder={t('Diastolic B.P')}
               inputValue={vital_sign?.bp_diastolic}
               changehandler={(newValue) => handleChange(newValue, 'bp_diastolic')}
             >
@@ -109,6 +258,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="temperature"
               label={t('Temperature')}
+              placeholder={t('Temperature')}
               type="number"
               inputValue={vital_sign?.temperature}
               changehandler={(newValue) => handleChange(newValue, 'temperature')}
@@ -131,6 +281,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="height"
               label={t('Height')}
+              placeholder={t('Height')}
               type="number"
               inputValue={vital_sign?.height}
               changehandler={(newValue) => {
@@ -146,6 +297,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="weight"
               label={t('Weight')}
+              placeholder={t('Weight')}
               type="number"
               inputValue={vital_sign?.weight}
               changehandler={(newValue) => {
@@ -161,6 +313,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="bmi"
               label={t('BMI')}
+              placeholder={t('BMI')}
               readOnly={true}
               inputValue={vital_sign?.bmi}
             />
@@ -170,6 +323,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="bmi_status"
               label={t('BMI(status)')}
+              placeholder={t('BMI(status)')}
               readOnly={true}
               inputValue={vital_sign?.bmi_status}
             />
@@ -179,6 +333,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="respiratory_rate"
               label={t('Respiratory Rate')}
+              placeholder={t('Respiratory Rate')}
               type="number"
               inputValue={vital_sign?.respiratory_rate}
               changehandler={(newValue) => handleChange(newValue, 'respiratory_rate')}
@@ -189,6 +344,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="heart_rate"
               label={t('Heart Rate(BPM)')}
+              placeholder={t('Heart Rate(BPM)')}
               type="number"
               inputValue={vital_sign?.heart_rate}
               changehandler={(newValue) => handleChange(newValue, 'heart_rate')}
@@ -198,7 +354,9 @@ const VitalSign = ({ setIsDraft }) => {
             <MuiTextField
               name="urine_output"
               label={t('Urine Output')}
+              placeholder={t('Urine Output')}
               disabled={disabledStatus}
+              inputValue={vital_sign?.urine_output}
               changehandler={(newValue) => handleChange(newValue, 'urine_output')}
             />
           </Grid>
@@ -207,6 +365,8 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="blood_sugar"
               label={t('Blood Sugar(R)')}
+              placeholder={t('Blood Sugar(R)')}
+              inputValue={vital_sign?.blood_sugar}
               changehandler={(newValue) => handleChange(newValue, 'blood_sugar')}
             />
           </Grid>
@@ -214,7 +374,9 @@ const VitalSign = ({ setIsDraft }) => {
             <MuiTextField
               name="spo_two"
               label={t('SPO2')}
+              placeholder={t('SPO2')}
               disabled={disabledStatus}
+              inputValue={vital_sign?.spo_two}
               changehandler={(newValue) => handleChange(newValue, 'spo_two')}
             />
           </Grid>
@@ -225,7 +387,11 @@ const VitalSign = ({ setIsDraft }) => {
               label={t('AVPU')}
               inputValue={vital_sign?.avpu}
               changeHandler={(newValue) => handleChange(newValue, 'avpu')}
+              displayEmpty
             >
+              <MenuItem value={''} disabled>
+                {'Choose'}
+              </MenuItem>
               {avpuList?.map((item) => (
                 <MenuItem value={item}>{item}</MenuItem>
               ))}
@@ -236,6 +402,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="trauma"
               label={t('Trauma')}
+              placeholder={t('Trauma')}
               inputValue={vital_sign?.trauma}
               changeHandler={(newValue) => handleChange(newValue, 'trauma')}
             >
@@ -249,6 +416,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="mobility"
               label={t('Mobility')}
+              placeholder={t('Mobility')}
               inputValue={vital_sign?.mobility}
               changeHandler={(newValue) => handleChange(newValue, 'mobility')}
             >
@@ -262,6 +430,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="oxygen_supplementation"
               label={t('Oxygen Supplementation')}
+              placeholder={t('Oxygen Supplementation')}
               inputValue={vital_sign?.oxygen_supplementation}
               changeHandler={(newValue) => handleChange(newValue, 'oxygen_supplementation')}
             >
@@ -275,6 +444,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="vital_taken"
               label={t('Vital Taken')}
+              placeholder={t('Vital Taken')}
               inputValue={vital_sign?.vital_taken}
               changeHandler={(newValue) => handleChange(newValue, 'vital_taken')}
             >
@@ -288,6 +458,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="waist"
               label={t('Waist(cm)')}
+              placeholder={t('Waist(cm)')}
               type="number"
               inputValue={vital_sign?.waist}
               changehandler={(newValue) => handleChange(newValue, 'waist')}
@@ -298,6 +469,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="pulse"
               label={t('Pulse')}
+              placeholder={t('Pulse')}
               type="number"
               inputValue={vital_sign?.pulse}
               changehandler={(newValue) => handleChange(newValue, 'pulse')}
@@ -311,6 +483,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="sugar_level"
               label={t('Sugar Level')}
+              placeholder={t('Sugar Level')}
               type="number"
               inputValue={vital_sign?.sugar_level}
               changehandler={(newValue) => handleChange(newValue, 'sugar_level')}
@@ -323,6 +496,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="head_circumference"
               label={t('Head Circumference')}
+              placeholder={t('Head Circumference')}
               type="number"
               inputValue={vital_sign?.head_circumference}
               changehandler={(newValue) => handleChange(newValue, 'head_circumference')}
@@ -335,6 +509,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="o_two_saturation"
               label={t('O2 Saturation')}
+              placeholder={t('O2 Saturation')}
               type="number"
               inputValue={vital_sign?.o_two_saturation}
               changehandler={(newValue) => handleChange(newValue, 'o_two_saturation')}
@@ -347,6 +522,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="respiration"
               label={t('Respiration')}
+              placeholder={t('Respiration')}
               type="number"
               inputValue={vital_sign?.respiration}
               changehandler={(newValue) => handleChange(newValue, 'respiration')}
@@ -359,6 +535,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="waist_size"
               label={t('Waist Size')}
+              placeholder={t('Waist Size')}
               type="number"
               inputValue={vital_sign?.waist_size}
               changehandler={(newValue) => handleChange(newValue, 'waist_size')}
@@ -371,6 +548,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="blood_group"
               label={t('Blood Group')}
+              placeholder={t('Blood Group')}
               inputValue={vital_sign?.blood_group}
               changeHandler={(newValue) => handleChange(newValue, 'blood_group')}
             >
@@ -384,6 +562,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="emi_status"
               label={t('Emi Status')}
+              placeholder={t('Emi Status')}
               type="number"
               inputValue={vital_sign?.emi_status}
               changehandler={(newValue) => handleChange(newValue, 'emi_status')}
@@ -398,6 +577,7 @@ const VitalSign = ({ setIsDraft }) => {
               multiline={true}
               name="comment"
               label={t('Comments')}
+              placeholder={t('Comments')}
               inputValue={vital_sign?.comment}
               changehandler={(newValue) => handleChange(newValue, 'comment')}
             />
@@ -405,70 +585,40 @@ const VitalSign = ({ setIsDraft }) => {
           <Grid item xs={12}>
             <HeadTitle>{t('Current vitals')}</HeadTitle>
           </Grid>
+
           <Grid item xs={12}>
-            {vitalSignsList?.length !== 0 ? (
-              <MuiTable headlist={tableHead}>
-                {vitalSignsList?.map((item) => (
-                  <TableRow key={item?.id}>
-                    <TableCell>{item?.avpu}</TableCell>
-                    <TableCell>{item?.created_at}</TableCell>
-                    <TableCell>{item?.blood_group}</TableCell>
-                    <TableCell>{item?.blood_sugar}</TableCell>
-                    <TableCell>{item?.bmi}</TableCell>
-                    <TableCell>{item?.bmi_status}</TableCell>
-                    <TableCell>{item?.bp_diastolic}</TableCell>
-                    <TableCell>{item?.bp_systollc}</TableCell>
-                    <TableCell>{item?.emi_status}</TableCell>
-                    <TableCell>{item?.head_circumference}</TableCell>
-                    <TableCell>{item?.heart_rate}</TableCell>
-                    <TableCell>{item?.height}</TableCell>
-                    <TableCell>{item?.mobility}</TableCell>
-                    <TableCell>{item?.o_two_saturation}</TableCell>
-                    <TableCell>{item?.oxygen_supplementation}</TableCell>
-                    <TableCell>{item?.pulse}</TableCell>
-                    {/* <TableCell>{item?.respiration}</TableCell>
-                  <TableCell>{item?.respiratory_rate}</TableCell>
-                  <TableCell>{item?.spo_two}</TableCell>
-                  <TableCell>{item?.sugar_level}</TableCell>
-                  <TableCell>{item?.temperature}</TableCell>
-                  <TableCell>{item?.trauma}</TableCell>
-                  <TableCell>{item?.urine_output}</TableCell>
-                  <TableCell>{item?.vital_taken}</TableCell>
-                  <TableCell>{item?.waist}</TableCell>
-                  <TableCell>{item?.weight}</TableCell> */}
-                  </TableRow>
-                ))}
-              </MuiTable>
-            ) : (
-              <NoData value={t('vital signs')} />
-            )}
+            <DataTable
+              title={''}
+              columns={visibleColumns}
+              data={vitalSignsList}
+              pagination
+              paginationComponent={DataTablePagination}
+              direction="auto"
+              responsive
+              subHeaderAlign="right"
+              fixedHeader
+              highlightOnHover
+              pointerOnHover
+              customStyles={customStyles}
+            />
           </Grid>
         </Grid>
+      )}
+      {open && (
+        <DataTableSettingModal
+          open={open}
+          close={() => setOpen(false)}
+          tableColums={tableColumns}
+          omittedColumns={omittedColumns}
+          preDisabled={['Name']}
+          handleCheckboxChange={handleCheckboxChange}
+        />
       )}
     </>
   );
 };
 
 export default VitalSign;
-
-const tableHead = [
-  'AVPU',
-  'Date & Time',
-  'blood group',
-  'blood sugar',
-  'BMI',
-  'BMI(status)',
-  'BP diastolic',
-  'BP systolic',
-  'EMI status',
-  'head circumf.',
-  'heart rate',
-  'height',
-  'mobility',
-  'o 2 saturation',
-  'O supple.',
-  'pluse',
-];
 
 const bloodGroupList = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
 const avpuList = ['Reacts to voice', 'Reacts to pain', 'unresponsive', 'confused', 'Alert', 'New Agitation'];
