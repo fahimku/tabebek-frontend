@@ -51,6 +51,7 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
   const [previewTrack, setPreviewTrack] = useState(null);
 
   const previewRef = useRef(null);
+  const detectOrientation = () => window.innerHeight > window.innerWidth;
 
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -150,6 +151,25 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
     }
   };
 
+   // Dynamically change resolution during the meeting
+  const updateResolution = async () => {
+    if (localTracks.video) {
+      const isPortrait = detectOrientation();
+
+      try {
+        await localTracks.video.setEncoderConfiguration({
+          width: isPortrait ? 720 : 1280,
+          height: isPortrait ? 1280 : 720,
+          frameRate: 30,
+          orientationMode: isPortrait ? 'fixedPortrait' : 'fixedLandscape',
+        });
+        console.log('Resolution dynamically updated:', isPortrait ? 'Portrait' : 'Landscape');
+      } catch (error) {
+        console.error('Error updating resolution:', error);
+      }
+    }
+  };
+
   useEffect(() => {
     if (isVideoEnabled && selectedCamera) {
       startPreview(selectedCamera);
@@ -157,8 +177,6 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
       stopPreview();
     }
   }, [isVideoEnabled, selectedCamera]);
-
-  console.log(client,"client");
 
   useEffect(() => {
     // Handle remote users joining
@@ -224,6 +242,24 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
     };
   }, [client]);
 
+  useEffect(() => {
+    const handleResize = () => {
+      if (start) {
+        updateResolution();
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [start, localTracks]);
+
+  console.log(client,"client");
+
+  console.log(detectOrientation(),"detectOrientation()");
+  
+
   const startMeeting = async () => {
     if (!permissionsGranted) {
       alert('Please allow camera and microphone access to start the meeting.');
@@ -238,6 +274,7 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
     let microphoneTrack = null;
     let cameraTrack = null;
     setLoading(true);
+    const isPortrait = detectOrientation();
   
     try {
       // Request only audio if the title is "Audio"
@@ -250,7 +287,17 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
         // Request both audio and video streams
         const mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
         mediaStream.getTracks().forEach(track => track.stop());
-        [microphoneTrack, cameraTrack] = await AgoraRTC.createMicrophoneAndCameraTracks();
+        [microphoneTrack, cameraTrack] = await AgoraRTC.createMicrophoneAndCameraTracks(
+          {}, // Audio options
+          {
+            encoderConfig: {
+              width: isPortrait ? 720 : 1280,
+              height: isPortrait ? 1280 : 720,
+              frameRate: 30,
+              orientationMode: isPortrait ? 'fixedPortrait' : 'fixedLandscape',
+            },
+          }
+        );
         setLocalTracks({ audio: microphoneTrack, video: cameraTrack });
       }
   
@@ -274,7 +321,7 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
         setLoading(false);
         setHasJoined(true);
         setIsVideoEnabled(true);
-        console.log('Meeting started!');
+        console.log('Meeting started with resolution:', isPortrait ? 'Portrait' : 'Landscape');
       } catch (joinError) {
         console.error('Failed to join the channel:', joinError);
         setLoading(false);
@@ -316,22 +363,30 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
   const endMeeting = async () => {
     try {
       setLoading(true);
-      // Only try to unpublish and leave if the user has joined
       if (hasJoined) {
+        // Stop and unpublish audio track
         if (localTracks.audio) {
           await client.unpublish(localTracks.audio);
           localTracks.audio.stop();
           localTracks.audio.close();
         }
+  
+        // Stop and unpublish video track
         if (localTracks.video) {
+          // Stop the mediaStreamTrack if it exists
+          if (localTracks.video.mediaStreamTrack) {
+            localTracks.video.mediaStreamTrack.stop();
+          }
           await client.unpublish(localTracks.video);
           localTracks.video.stop();
           localTracks.video.close();
         }
-
+  
+        // Leave the Agora channel
         await client.leave();
       }
-
+  
+      // Reset state
       setLoading(false);
       setStart(false);
       setHasJoined(false);
@@ -341,14 +396,15 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
       setRemoteUsers([]);
       setUserNames({});
       stopPreview();
-      console.log('Meeting ended');
+  
+      console.log('Meeting ended and camera released');
     } catch (error) {
       console.error('Error ending meeting:', error);
       setError(error?.toString());
       setLoading(false);
     }
   };
-  
+ 
   const toggleMic = async () => {
     if (localTracks.audio) {
       const newState = !isAudioEnabled;
@@ -365,86 +421,57 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
       console.log(`Video ${newState ? 'enabled' : 'disabled'}`);
       setIsVideoEnabled(newState);
     }
-  };
+  };  
 
   const flipCamera = async () => {
     try {
       if (localTracks.video) {
-        // Get the list of video input devices (cameras)
         const devices = await AgoraRTC.getCameras();
-        console.log(devices, "Available devices");
+        console.log('Available devices:', devices);
   
         if (devices.length > 1) {
-          // Detect if running on a mobile device
-          const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+          const currentDeviceId = localTracks.video.mediaStreamTrack.getSettings().deviceId;
+          console.log('Current Camera Device ID:', currentDeviceId);
   
-          let frontCamera, backCamera;
+          const currentIndex = devices.findIndex((device) => device.deviceId === currentDeviceId);
+          const nextDevice = devices[(currentIndex + 1) % devices.length];
   
-          if (isMobile) {
-            // Identify front and back cameras using the label
-            frontCamera = devices.find((device) =>
-              device.label.toLowerCase().includes("front")
-            );
-            backCamera = devices.find((device) =>
-              device.label.toLowerCase().includes("back")
-            );
-          } else {
-            // Assume the first device is front and the second is back for web
-            frontCamera = devices[0];
-            backCamera = devices[1];
-          }
-  
-          // Get the current device ID of the video track
-          const currentDeviceId = localTracks.video._deviceName;
-  
-          let nextDevice;
-  
-          if (currentDeviceId === frontCamera?.label) {
-            console.log("Switching to back camera");
-            nextDevice = backCamera || devices[1];
-          } else if (currentDeviceId === backCamera?.label) {
-            console.log("Switching to front camera");
-            nextDevice = frontCamera || devices[0];
-          } else {
-            console.warn("Current device not recognized, cycling to the next device.");
-            const currentIndex = devices.findIndex(
-              (device) => device.label === currentDeviceId
-            );
-            nextDevice = devices[(currentIndex + 1) % devices.length];
-          }
-  
-          if (!nextDevice) {
-            console.error("Could not find the next device to switch to.");
+          if (!nextDevice || nextDevice.deviceId === currentDeviceId) {
+            console.warn('No alternative camera found or already using the selected camera.');
             return;
           }
   
-          // Stop the current video track
-          await localTracks.video.stop();
-          await localTracks.video.close();
+          console.log(`Switching to camera: ${nextDevice.label}`);
   
-          // Create a new video track with the selected device
+          // Stop and unpublish the current video track
+          if (localTracks.video.mediaStreamTrack) {
+            localTracks.video.mediaStreamTrack.stop();
+          }
+          await localTracks.video.stop();
+          await client.unpublish(localTracks.video);
+  
+          // Create a new video track with the next camera
           const newVideoTrack = await AgoraRTC.createCameraVideoTrack({
             cameraId: nextDevice.deviceId,
           });
   
-          // Update the localTracks state with the new track
+          // Update the localTracks state with the new video track
           setLocalTracks((prev) => ({ ...prev, video: newVideoTrack }));
   
-          // Unpublish the current video track and publish the new one
-          await client.unpublish(localTracks.video);
+          // Publish the new video track
           await client.publish(newVideoTrack);
   
-          console.log(`Switched to camera: ${nextDevice.label}`);
+          console.log(`Successfully switched to camera: ${nextDevice.label}`);
         } else {
-          console.warn("Not enough devices to switch cameras.");
+          console.warn('No additional cameras available to switch.');
         }
       } else {
-        console.warn("No video track found to flip.");
+        console.warn('No active video track to switch cameras.');
       }
     } catch (error) {
-      console.error("Error flipping camera:", error);
+      console.error('Error switching cameras:', error);
     }
-  }; 
+  };
   
   const containerStyle = (isActive) => ({
     position: 'relative',
