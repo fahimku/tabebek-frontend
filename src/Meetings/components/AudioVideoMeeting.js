@@ -930,6 +930,7 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
                       {isVideoEnabled ? <VideocamIcon /> : <VideocamOffIcon />}
                     </IconButton>
                     <IconButton
+                      disabled={!isVideoEnabled}
                       onClick={flipCamera}
                       sx={{
                         backgroundColor: '#333',
