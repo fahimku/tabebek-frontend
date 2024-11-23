@@ -151,7 +151,7 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
     }
   };
 
-   // Dynamically change resolution during the meeting
+  // Dynamically change resolution during the meeting
   const updateResolution = async () => {
     if (localTracks.video) {
       const isPortrait = detectOrientation();
@@ -255,10 +255,7 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
     };
   }, [start, localTracks]);
 
-  console.log(client,"client");
-
-  console.log(detectOrientation(),"detectOrientation()");
-  
+  console.log(client,"client");  
 
   const startMeeting = async () => {
     if (!permissionsGranted) {
