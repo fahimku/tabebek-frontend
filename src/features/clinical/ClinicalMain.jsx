@@ -1,4 +1,5 @@
 import {
+  Autocomplete,
   Avatar,
   Box,
   Button,
@@ -8,6 +9,7 @@ import {
   MenuItem,
   TableCell,
   TableRow,
+  TextField,
   Typography,
 } from '@mui/material';
 import { t } from 'i18next';
@@ -44,6 +46,7 @@ import PushPinIcon from '@mui/icons-material/PushPin';
 import { ViewApptInReSchdle } from '../schedules/re-schedule-appt/config/RescheduleApptApi';
 import { handleIsReschModal } from '../schedules/re-schedule-appt/config/RescheduleApptSlice';
 import { handleNotify } from 'src/services/shared/SharedSlice';
+import { CalendarStaff } from '../schedules/appt-calendar/config/ApptCalendarApi';
 
 export const checkAptColor = (status) => {
   switch (status) {
@@ -111,7 +114,7 @@ const ClinicalMain = () => {
   const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
   const { control, watch, setValue, reset } = useForm({
     defaultValues: {
-      staff_id: userData?.id,
+      staff_id: filterObj.staff_id?.id || '',
       start_date: filterObj.start_date || '',
       end_date: filterObj.end_date || '',
       patient_id: filterObj.search || '',
@@ -119,17 +122,19 @@ const ClinicalMain = () => {
       limit: 20,
     },
   });
+  const { calendarStaffList } = useSelector((state) => state.ApptCalendarSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { clinical_section_module } = roleHasPermissionList;
 
   const [page1, setPage1] = useState(0);
+  const [staff, setStaff] = useState('');
   const [rowsPerPage1, setRowsPerPage1] = useState(25);
   const [show1, setShow1] = useState(null);
   const [open, setOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
 
   const body = {
-    staff_id: userData?.id || '',
+    staff_id: filterObj.staff_id?.id || '',
     start_date: getDateFormate(filterObj.start_date) || '',
     end_date: getDateFormate(filterObj.end_date) || '',
     patient_id: filterObj.search?.id || '',
@@ -147,7 +152,22 @@ const ClinicalMain = () => {
     if (dataFetchedRef.current) return;
     dataFetchedRef.current = true;
     dispatch(GetApptStatus('Clinical'));
-    dispatch(GetAptClinic(body));
+    if (!filterObj.staff_id?.id) {
+      dispatch(CalendarStaff())
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            body.staff_id = data?.data[0]?.id || null;
+            handleFilter({
+              value: data?.data[0],
+              check: 'staff_id',
+            });
+            dispatch(GetAptClinic(body));
+          }
+        });
+    } else {
+      dispatch(GetAptClinic(body));
+    }
   }, [isNotify]);
 
   const handleFilter = (args) => {
@@ -263,11 +283,15 @@ const ClinicalMain = () => {
       value: 'Total Patients',
       check: 'appointment_status',
     });
+    handleFilter({
+      value: calendarStaffList?.length > 0 ? calendarStaffList[0]?.id : '',
+      check: 'staff_id',
+    });
     reset();
     setPage1(0);
     setRowsPerPage1(20);
     const body1 = {
-      staff_id: userData?.id || '',
+      staff_id: calendarStaffList?.length > 0 ? calendarStaffList[0]?.id : '',
       start_date: getDateFormate(getToday()) || '',
       end_date: getDateFormate(getToday()) || '',
       patient_id: '',
@@ -276,6 +300,15 @@ const ClinicalMain = () => {
       limit: 20,
     };
     dispatch(GetAptClinic(body1));
+  };
+
+  const handleDoctorChange = (newValue) => {
+    body.staff_id = newValue?.id || null;
+    handleFilter({
+      value: newValue,
+      check: 'staff_id',
+    });
+    dispatch(GetAptClinic(body));
   };
 
   const handlePatientConfirm = (newValue, item, index) => {
@@ -352,17 +385,44 @@ const ClinicalMain = () => {
         </Grid>
 
         <Grid container spacing={2} marginTop>
-          <Grid item xs={6} md={3}>
+          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+            <Autocomplete
+              size="small"
+              id="staff_id"
+              disableClearable
+              options={calendarStaffList}
+              getOptionLabel={(option) => option?.name || ''}
+              isOptionEqualToValue={(option, value) => option?.id === value?.id}
+              value={filterObj?.staff_id || ''}
+              onChange={(_, data) => handleDoctorChange(data)}
+              inputValue={staff}
+              onInputChange={(_, value) => setStaff(value)}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  id="staff_id"
+                  label={t('practitioner')}
+                  placeholder={t('choose')}
+                  focused
+                  variant="outlined"
+                />
+              )}
+            />
+          </Grid>
+          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+            <ClinicalPatientSearch control={control} setValue={setValue} watch={watch} />
+          </Grid>
+          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
             <CustomDatePicker
               label={t('Start Date')}
-              selected={filterObj.start_date}
+              selected={filterObj?.start_date}
               onChange={(date) => {
                 handleStartDate(date);
               }}
             />
           </Grid>
 
-          <Grid item xs={6} md={3}>
+          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
             <CustomDatePicker
               label={t('End Date')}
               selected={filterObj?.end_date}
@@ -371,9 +431,6 @@ const ClinicalMain = () => {
                 handleEndDate(date);
               }}
             />
-          </Grid>
-          <Grid item xs={6} md={3}>
-            <ClinicalPatientSearch control={control} setValue={setValue} watch={watch} />
           </Grid>
           <Grid
             item
@@ -439,19 +496,23 @@ const ClinicalMain = () => {
                         >
                           <Box sx={pStrStyle}>
                             <p>
-                              {`${item?.patient_information?.patient_mrn > 0 ? item?.patient_information?.patient_mrn : item?.patient_information?.patient_temp_mrn} - ${item?.patient_information?.first_name || ''} ${item?.patient_information?.middle_name || ''} ${
+                              {`${item?.patient_information?.patient_mrn > 0 ? item?.patient_information?.patient_mrn : item?.patient_information?.patient_temp_mrn || ''} - ${item?.patient_information?.first_name || ''} ${item?.patient_information?.middle_name || ''} ${
                                 item?.patient_information?.family_name || ''
-                              } ` || '-'}
+                              } ` || ''}
                             </p>
                             {item?.class_relation_id && <Groups2Icon sx={genderIconStyle} />}
                           </Box>
                         </TableCell>
-                        <TableCell>{item?.patient_information?.gender}</TableCell>
-                        <TableCell>{ageCalculator(item?.patient_information?.date_of_birth)?.age?.years}</TableCell>
-                        <TableCell>{isInvoiceType(item?.patient_type)}</TableCell>
+                        <TableCell>{item?.patient_information?.gender || ''}</TableCell>
+                        <TableCell>
+                          {item?.patient_information?.date_of_birth
+                            ? ageCalculator(item?.patient_information?.date_of_birth)?.age?.years
+                            : ''}
+                        </TableCell>
+                        <TableCell>{item?.patient_type ? isInvoiceType(item?.patient_type) : ''}</TableCell>
                         <TableCell>{item?.service_type_information?.name || ''}</TableCell>
-                        <TableCell>{fTimeString(item?.appointment_time)}</TableCell>
-                        <TableCell>{item?.duration}</TableCell>
+                        <TableCell>{item?.appointment_time ? fTimeString(item?.appointment_time) : ''}</TableCell>
+                        <TableCell>{item?.duration || ''}</TableCell>
                         <TableCell
                           sx={{
                             display: 'flex',

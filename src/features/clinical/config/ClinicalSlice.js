@@ -16,6 +16,7 @@ const ClinicalSlice = createSlice({
       start_date: getToday(),
       end_date: getToday(),
       search: '',
+      staff_id: null,
       appointment_status: 'Total Patients',
     },
     vital_sign: {

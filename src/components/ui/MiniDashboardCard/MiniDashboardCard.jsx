@@ -9,6 +9,8 @@ const CardStyle = styled(Card)(({ theme, bgColor }) => ({
   display: 'flex',
   alignItems: 'center',
   padding: '24px',
+  height: 110,
+  overflow: 'hidden',
   color: theme?.palette.common.white,
   backgroundColor: bgColor || '',
   '.MuiSvgIcon-root': {

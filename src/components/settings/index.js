@@ -46,7 +46,7 @@ export default function Settings() {
           bottom: 12,
           right: 0,
           position: 'fixed',
-          zIndex: 2001,
+          zIndex: 1300,
           ...(open && { right: 12 }),
         }}
       >

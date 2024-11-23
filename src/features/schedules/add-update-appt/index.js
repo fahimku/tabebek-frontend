@@ -46,7 +46,6 @@ const AddUpdateAppt = () => {
   const { apptFilterObj, calendarStaffList, SpListForPopUp, viewType, apptBlockTimeList, staffRosterObj } = useSelector(
     (state) => state.ApptCalendarSlice
   );
-  const viewOnly = singleApptData?.appointment_status === 'Cancelled';
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const {
     appointment,
@@ -131,19 +130,19 @@ const AddUpdateAppt = () => {
           dispatch(GetApptType())
             ?.unwrap()
             .then(({ data }) => {
-              var selected = data?.data?.find((i) => i?.id === newObj?.appointment_type);
+              var selected = data?.data?.find((i) => i?.id == newObj?.appointment_type);
               setValue('appointment_type', selected || null);
             });
           dispatch(GetApptStatus('Update Appointment'))
             ?.unwrap()
             .then(({ data }) => {
-              var selected = data?.data?.find((i) => i?.id === newObj?.appointment_status);
+              var selected = data?.data?.find((i) => i?.id == newObj?.appointment_status);
               setValue('appointment_status', selected || null);
             });
           dispatch(GetApptServiceType())
             ?.unwrap()
             .then(({ data }) => {
-              var selected = data?.data?.find((i) => i?.id === newObj?.service_type);
+              var selected = data?.data?.find((i) => i?.id == newObj?.service_type);
               setValue('service_type', selected || null);
             });
 
@@ -190,12 +189,12 @@ const AddUpdateAppt = () => {
           //   });
 
           // console.log(apptFilterObj?.staff_id?.id, newObj?.staff_id?.id);
-          if (apptFilterObj?.staff_id?.id === newObj?.staff_id?.id) {
+          if (apptFilterObj?.staff_id?.id == newObj?.staff_id?.id) {
             dispatch(handleAptBlockList({ type: 'delete', event: newObj }));
             dispatch(handleStaffRosterBreak({ type: 'delete', event: newObj }));
           }
           if (aptViewFrom === 'apptList') {
-            if (newObj?.staff_id?.allow_multiple_appointments === 0) {
+            if (newObj?.staff_id?.allow_multiple_appointments == 0) {
               dispatch(handleStaffRosterBreak({ type: 'delete', event: newObj }));
             }
             dispatch(GetApptStaff())
@@ -351,7 +350,7 @@ const AddUpdateAppt = () => {
 
     return () => clearInterval(interval);
   }, [singleApptData?.start, singleApptData?.start_time]);
-  
+
   const handleAptTab = (newValue) => {
     setSelect(newValue);
   };
@@ -367,7 +366,7 @@ const AddUpdateAppt = () => {
   };
 
   const handleClose = () => {
-    if (apptFilterObj?.staff_id?.allow_multiple_appointments === 0 && singleApptData?.id) {
+    if (apptFilterObj?.staff_id?.allow_multiple_appointments == 0 && singleApptData?.id) {
       dispatch(handleAptBlockList({ type: 'add', newAptObj: singleApptData }));
       dispatch(handleStaffRosterBreak({ type: 'add', newAptObj: singleApptData }));
     }
@@ -416,7 +415,7 @@ const AddUpdateAppt = () => {
     }
   };
 
-  const statusObj = apptStatusList?.find((i) => i?.id === singleApptData?.appointment_status);
+  const statusObj = apptStatusList?.find((i) => i?.id == singleApptData?.appointment_status);
   let isapptEdit = !appointment_information?.edit || statusObj?.no_edit;
   let isInsPatient = singleApptData?.id && watch('patient_type') === 'Insurance' && patient_insurance_information?.view;
   let isCreditPatient = singleApptData?.id && watch('patient_type') === 'Credit' && patient_creditor_information?.view;
@@ -482,60 +481,63 @@ const AddUpdateAppt = () => {
     },
   ];
 
-  const apptTitle = viewOnly
-    ? `${t('appointment')} - ${singleApptData?.appointment_id ? singleApptData?.appointment_id : ''}`
-    : singleApptData?.id
-      ? `${t('update_appointment')} - ${singleApptData?.appointment_id ? singleApptData?.appointment_id : ''}`
-      : `${t('add_appointment')}`;
+  const apptTitle = singleApptData?.id
+    ? `${t('update_appointment')} - ${singleApptData?.appointment_id ? singleApptData?.appointment_id : ''}`
+    : `${t('add_appointment')}`;
 
-      console.log(singleApptData,"singleApptData");
-      
 
   return (
     <>
-      <MuiSideModal 
+      <MuiSideModal
         title={
-        <Box>
-          <span>{apptTitle}</span>
-          
-          {singleApptData?.telehealth_status === "Video" || singleApptData?.telehealth_status === "Audio" ?
-            <Button
-              variant="outlined"
-              type="submit"
-              sx={{
-                width: isBlinking ? '10rem' : "9rem",
-                height: '2rem',
-                marginLeft: '15px',
-                position: 'relative',
-                borderColor: isBlinking ? '#4fb6bb' : 'primary.main',
-                animation: isBlinking ? 'blinking-border 1s infinite' : 'none',
-                borderWidth : isBlinking ? "2px !important" : "1px"
-              }}
-              // onClick={()=> setMeetingModal(true)}
-              onClick={() => {
-                const meetingId = singleApptData?.id;
-                window.open(`/auth/meeting/${meetingId}`, '_blank');
-              }}
-            >
-            {singleApptData.telehealth_status === "Video" && <><VideocamIcon style={{ fontSize: '17px'}} /> Video Meeting</> }
-            {singleApptData.telehealth_status === "Audio" && <><MicIcon style={{ fontSize: '17px' }} /> Audio Meeting</> }
-          </Button>
-          : null
-          }
-        {/* CSS keyframes for blinking */}
-        <style>
-        {`
+          <Box>
+            <span>{apptTitle}</span>
+
+            {singleApptData?.telehealth_status === 'Video' || singleApptData?.telehealth_status === 'Audio' ? (
+              <Button
+                variant="outlined"
+                type="submit"
+                sx={{
+                  width: isBlinking ? '10rem' : '9rem',
+                  height: '2rem',
+                  marginLeft: '15px',
+                  position: 'relative',
+                  borderColor: isBlinking ? '#4fb6bb' : 'primary.main',
+                  animation: isBlinking ? 'blinking-border 1s infinite' : 'none',
+                  borderWidth: isBlinking ? '2px !important' : '1px',
+                }}
+                // onClick={()=> setMeetingModal(true)}
+                onClick={() => {
+                  const meetingId = singleApptData?.id;
+                  window.open(`/auth/meeting/${meetingId}`, '_blank');
+                }}
+              >
+                {singleApptData.telehealth_status === 'Video' && (
+                  <>
+                    <VideocamIcon style={{ fontSize: '17px' }} /> Video Meeting
+                  </>
+                )}
+                {singleApptData.telehealth_status === 'Audio' && (
+                  <>
+                    <MicIcon style={{ fontSize: '17px' }} /> Audio Meeting
+                  </>
+                )}
+              </Button>
+            ) : null}
+            {/* CSS keyframes for blinking */}
+            <style>
+              {`
           @keyframes blinking-border {
             0%, 100% { border-color: #4fb6bb; }
             50% { border-color: transparent; }
           }
         `}
-        </style>
-        </Box>
-        } 
-        open={apptModal} 
+            </style>
+          </Box>
+        }
+        open={apptModal}
         close={handleClose}
-      > 
+      >
         <Box sx={tabBox}>
           <Tabs value={select} onChange={handleChange} aria-label="simple appt">
             {tabs

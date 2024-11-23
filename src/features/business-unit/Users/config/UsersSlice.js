@@ -121,7 +121,7 @@ const UsersSlice = createSlice({
       }
     },
     handleAllusersList: (state, { payload }) => {
-      state.allusersList = payload;
+      state.allusersList.data = payload;
     },
     handleRosterList: (state, { payload }) => {
       state.singleClinicRoster = payload;
@@ -563,7 +563,7 @@ const UsersSlice = createSlice({
   extraReducers: {
     ['users/GetAllUsers/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.allusersList = data?.data;
+        state.allusersList = data;
       }
     },
     ['users/GetUserRoles/fulfilled']: (state, { payload: { data, status } }) => {
