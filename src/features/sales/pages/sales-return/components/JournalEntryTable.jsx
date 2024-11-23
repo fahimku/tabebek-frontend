@@ -171,10 +171,10 @@ const JournalEntryTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData
               val?.dimension_type && val?.dimension_type === 'Department'
                 ? val?.department_information
                 : val?.dimension_type === 'Project'
-                ? val?.project_information
-                : val?.dimension_type === 'Location'
-                ? val.location_information
-                : val.employee_information || '';
+                  ? val?.project_information
+                  : val?.dimension_type === 'Location'
+                    ? val.location_information
+                    : val.employee_information || '';
 
             const row = {
               account: val.account_information,
@@ -278,7 +278,6 @@ const JournalEntryTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData
 
   const accountCategoriesToCheck = ['Accounts Receivable', 'Accounts Payable', 'Employees Advances'];
 
-  console.log('formik', formik);
 
   return (
     <>
@@ -327,14 +326,11 @@ const JournalEntryTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData
                   <Droppable droppableId="rows">
                     {(provided) => (
                       <TableBody ref={provided.innerRef} {...provided.droppableProps}>
-                        {formik.values &&
-                          formik.values.rows &&
+                        {formik.values.rows &&
                           formik.values.rows.length > 0 &&
-                          formik.values.rows.map(
-                            (
-                              row,
-                              index // Use map instead of ((row, index) =>
-                            ) => (
+                          formik.values.rows.map((row, index) => {
+                            console.log('hleo');
+                            return (
                               <Draggable key={index} draggableId={index.toString()} index={index}>
                                 {(provided) => (
                                   <TableRow
@@ -418,9 +414,9 @@ const JournalEntryTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData
                                                   'Accounts Receivable'
                                                   ? 'Customer'
                                                   : newValue?.account_category_information?.account_category ===
-                                                    'Accounts Payable'
-                                                  ? 'Vendors'
-                                                  : 'Employee'
+                                                      'Accounts Payable'
+                                                    ? 'Vendors'
+                                                    : 'Employee'
                                               );
                                             }
                                           }}
@@ -825,8 +821,8 @@ const JournalEntryTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData
                                   </TableRow>
                                 )}
                               </Draggable>
-                            )
-                          )}
+                            );
+                          })}
                         {provided.placeholder}
                       </TableBody>
                     )}

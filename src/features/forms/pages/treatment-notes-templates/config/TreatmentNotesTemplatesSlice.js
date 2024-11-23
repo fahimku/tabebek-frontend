@@ -342,6 +342,11 @@ const TreatmentNotesTemplatesSlice = createSlice({
         toast.success(data?.message);
       }
     },
+    ['treatmentNotesTemplates/TemplateNoteSettingUpdate/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
     ['treatmentNotesTemplates/UpdateTemplateNotes/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);

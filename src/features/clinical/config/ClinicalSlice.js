@@ -20,7 +20,7 @@ const ClinicalSlice = createSlice({
       appointment_status: 'Total Patients',
     },
     vital_sign: {
-      temperature: null,
+      temperature: '',
       height: '',
       weight: '',
       bmi: '',
@@ -28,7 +28,7 @@ const ClinicalSlice = createSlice({
       bp_systollc: '',
       bp_diastolic: '',
       pulse: '',
-      sugar_level: null,
+      sugar_level: '',
       head_circumference: '',
       o_two_saturation: '',
       respiration: '',
@@ -164,7 +164,7 @@ const ClinicalSlice = createSlice({
     handleClinicalReset: (state, { payload }) => {
       state.appointmentID = '';
       state.vital_sign = {
-        temperature: null,
+        temperature: '',
         height: '',
         weight: '',
         bmi: '',
@@ -172,7 +172,7 @@ const ClinicalSlice = createSlice({
         bp_systollc: '',
         bp_diastolic: '',
         pulse: '',
-        sugar_level: null,
+        sugar_level: '',
         head_circumference: '',
         o_two_saturation: '',
         respiration: '',
@@ -321,6 +321,36 @@ const ClinicalSlice = createSlice({
       const { name, newValue, type } = payload;
       if (type === 'single') {
         state.vital_sign = { ...state.vital_sign, [name]: newValue };
+      } else if (type === 'reset') {
+        state.vital_sign = {
+          temperature: '',
+          height: '',
+          weight: '',
+          bmi: '',
+          bmi_status: '',
+          bp_systollc: '',
+          bp_diastolic: '',
+          pulse: '',
+          sugar_level: '',
+          head_circumference: '',
+          o_two_saturation: '',
+          respiration: '',
+          waist_size: '',
+          blood_group: '',
+          emi_status: '',
+          respiratory_rate: '',
+          heart_rate: '',
+          urine_output: '',
+          blood_sugar: '',
+          spo_two: '',
+          avpu: '',
+          trauma: '',
+          mobility: '',
+          oxygen_supplementation: '',
+          vital_taken: '',
+          waist: '',
+          comment: '',
+        };
       } else if (type === 'list') {
         const isEmpty = Object.values(state.vital_sign).some((x) => x !== null && x !== '');
         if (isEmpty) {

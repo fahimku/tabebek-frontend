@@ -136,7 +136,7 @@ export const CustomDPWrapper = styled(Box)(({ theme, color }) => ({
     fill: theme.palette.primary.main || '#4fb6bb !important',
     color: theme.palette.primary.main || '#4fb6bb !important',
   },
-  '.react-datepicker-popper': { zIndex: '999 !important' },
+  '.react-datepicker-popper': { zIndex: '9999 !important' },
   '.react-datepicker-popper .react-datepicker__triangle': {
     stroke: '#aeaeae !important',
   },

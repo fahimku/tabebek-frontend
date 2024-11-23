@@ -36,7 +36,7 @@ const AddPatientUpdateApt = ({ fetchList }) => {
   const { handleSubmit, control, reset, setValue, watch, getValues, formState, setError, clearErrors } = useForm({
     defaultValues: {
       appointment_id: '',
-      date: moment(new Date()),
+      date: new Date(),
       till_date: moment(new Date()),
       speciality_id: '',
       sub_speciality_id: '',
@@ -275,53 +275,58 @@ const AddPatientUpdateApt = ({ fetchList }) => {
     },
   ];
 
-  console.log(singleAptModelData,"singleAptModelData");
-  
-
   return (
     <>
       <MuiSideModal
         width={50}
         title={
           <Box>
-        <span>
-          {t(singleAptModelData ? 'update_appointment' : 'create_appointment')} - {singleAptModelData?.appointment_id}
-          </span>
-        
-        {singleAptModelData?.telehealth_status === "Video" || singleAptModelData?.telehealth_status === "Audio" ?
-          <Button
-            variant="outlined"
-            type="submit"
-            sx={{
-              width: isBlinking ? '10rem' : "9rem",
-              height: '2rem',
-              marginLeft: '15px',
-              position: 'relative',
-              borderColor: isBlinking ? '#4fb6bb' : 'primary.main',
-              animation: isBlinking ? 'blinking-border 1s infinite' : 'none',
-              borderWidth : isBlinking ? "2px !important" : "1px"
-            }}
-            // onClick={()=> setMeetingModal(true)}
-            onClick={() => {
-              const meetingId = singleAptModelData?.id;
-              window.open(`/patient-auth/meeting/${meetingId}`, '_blank');
-            }}
-          >
-          {singleAptModelData.telehealth_status === "Video" && <><VideocamIcon style={{ fontSize: '17px'}} /> Video Meeting</> }
-          {singleAptModelData.telehealth_status === "Audio" && <><MicIcon style={{ fontSize: '17px' }} /> Audio Meeting</> }
-        </Button>
-        : null
-        }
-      {/* CSS keyframes for blinking */}
-      <style>
-      {`
+            <span>
+              {t(singleAptModelData ? 'update_appointment' : 'create_appointment')} {singleAptModelData && ' - '}
+              {singleAptModelData?.appointment_id}
+            </span>
+
+            {singleAptModelData?.telehealth_status === 'Video' || singleAptModelData?.telehealth_status === 'Audio' ? (
+              <Button
+                variant="outlined"
+                type="submit"
+                sx={{
+                  width: isBlinking ? '10rem' : '9rem',
+                  height: '2rem',
+                  marginLeft: '15px',
+                  position: 'relative',
+                  borderColor: isBlinking ? '#4fb6bb' : 'primary.main',
+                  animation: isBlinking ? 'blinking-border 1s infinite' : 'none',
+                  borderWidth: isBlinking ? '2px !important' : '1px',
+                }}
+                // onClick={()=> setMeetingModal(true)}
+                onClick={() => {
+                  const meetingId = singleAptModelData?.id;
+                  window.open(`/patient-auth/meeting/${meetingId}`, '_blank');
+                }}
+              >
+                {singleAptModelData.telehealth_status === 'Video' && (
+                  <>
+                    <VideocamIcon style={{ fontSize: '17px' }} /> Video Meeting
+                  </>
+                )}
+                {singleAptModelData.telehealth_status === 'Audio' && (
+                  <>
+                    <MicIcon style={{ fontSize: '17px' }} /> Audio Meeting
+                  </>
+                )}
+              </Button>
+            ) : null}
+            {/* CSS keyframes for blinking */}
+            <style>
+              {`
         @keyframes blinking-border {
           0%, 100% { border-color: #4fb6bb; }
           50% { border-color: transparent; }
         }
       `}
-      </style>
-      </Box>
+            </style>
+          </Box>
         }
         open={openAptModel}
         close={handleClose}

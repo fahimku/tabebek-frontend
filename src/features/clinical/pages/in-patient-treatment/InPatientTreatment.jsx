@@ -513,6 +513,7 @@ const InPatientTreatment = () => {
       reset();
       if (active === 'vital-signs') {
         dispatch(SingleAptClinicVitalSigns(aptId));
+        dispatch(handleVitalSigns({type:'reset'}));
       }
       setOpen(false);
     });

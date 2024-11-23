@@ -258,6 +258,12 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
     });
   };
 
+  const scrollToBottom = () => {
+    window.scrollTo({
+      top: document.documentElement.scrollHeight,
+      behavior: 'smooth',
+    });
+  };
   useEffect(() => {
     window.addEventListener('scroll', toggleVisibility);
     return () => window.removeEventListener('scroll', toggleVisibility);
@@ -506,9 +512,9 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
             />
           </Grid>
         )}
-        <Grid item xs={12} md={10}>
+        {/* <Grid item xs={12} md={10}>
           <TreatmentFormPrintSettings control={control} />
-        </Grid>
+        </Grid> */}
         <Grid item xs={12} md={10} textAlign="right">
           <MuiSubmitBtn type="submit" variant="contained" marginLeft="0" text="Save Form" />
         </Grid>
@@ -527,6 +533,21 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
           }}
         >
           <KeyboardArrowUpIcon sx={{ fontSize: '2rem' }} />
+        </Fab>
+      </Zoom>
+      <Zoom in={true}>
+        <Fab
+          color="primary"
+          size="medium"
+          onClick={scrollToBottom}
+          sx={{
+            position: 'fixed',
+            top: 97.5,
+            right: 20,
+            zIndex: 1000,
+          }}
+        >
+          <KeyboardArrowUpIcon sx={{ fontSize: '2rem', transform: 'rotate(180deg)' }} />
         </Fab>
       </Zoom>
     </>
