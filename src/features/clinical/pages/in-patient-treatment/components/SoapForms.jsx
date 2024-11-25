@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Grid } from '@mui/material';
+import { Button, Grid } from '@mui/material';
 import { t } from 'i18next';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useDispatch, useSelector } from 'react-redux';
@@ -72,6 +72,11 @@ const SoapForms = ({ setIsDraft }) => {
     <Grid container spacing={2} marginTop={0}>
       <Grid item xs={12} textAlign="right">
         <SpeechToText callBackValue={handleText} sectionType={sectionType} />
+        {!1 && (
+          <Button size="small" variant="outlined">
+            {t('copy_previous')}
+          </Button>
+        )}
       </Grid>
       <Grid item xs={12} md={6}>
         <MuiTextField
