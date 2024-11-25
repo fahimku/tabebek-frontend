@@ -785,29 +785,25 @@ const PatientProfile = () => {
                 />
               </Grid>
               <Grid item xs={12} md={3}>
-                <MuiPhoneNumberField value={watch('phone')} onChange={(newValue) => setValue('phone', newValue)} />
-                {/* <MuiTextField
-                  label={t('Phone No.')}
+                <MuiPhoneNumberField
                   name="phone"
-                  isRequired={true}
-                  type="number"
-                  changehandler={(newValue) => {
-                    setValue('phone', newValue);
+                  defaultValue={watch('phone')}
+                  label="Phone Number"
+                  required={true}
+                  onChangeCallback={(phone, data) => {
+                    setValue('phone', data?.inputValue);
                     dispatch(
                       handlePatientActivityLogs({
                         check: 'addUpdate',
-                        id: `Phone No.`,
-                        newLog: newValue,
+                        id: `Phone`,
+                        newLog: data?.inputValue,
                         updatedBy: userData?.name,
-                        prevValue: singlePatientView?.phone,
+                        prevValue: singlePatientView?.age,
                       })
                     );
                   }}
                   control={control}
-                  rules={{
-                    required: true,
-                  }}
-                /> */}
+                />
               </Grid>
               <Grid item xs={12} md={3}>
                 <MuiSelect

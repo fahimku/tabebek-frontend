@@ -37,11 +37,12 @@ const QuickSettings = () => {
       allow_all_speciality_packages: false,
       allow_same_speciality_packages: false,
       allow_edit_assesment_forms: false,
+      allow_stamp_signs: false,
     },
   });
   const { singleUserData, quickSettingOld, quick_setting_activity_log } = useSelector((state) => state.UsersSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);  
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
 
   const updateQuickSett = (data) => {
     setValue('see_income', data?.see_income || false);
@@ -54,6 +55,7 @@ const QuickSettings = () => {
     setValue('is_medical_director', data?.is_medical_director || false);
     setValue('schedule_on_app', data?.schedule_on_app || false);
     setValue('schedule_on_web', data?.schedule_on_web || false);
+    setValue('allow_stamp_signs', data?.allow_stamp_signs || false);
     setValue('is_department_director', data?.is_department_director || false);
     setValue('allow_referral', data?.allow_referral || false);
     setValue('across_specialty_referral', data?.across_specialty_referral || false);
@@ -64,7 +66,7 @@ const QuickSettings = () => {
     setValue('allow_same_speciality_packages', data?.allow_same_speciality_packages || false);
     setValue('allow_tele_health_appointment', data?.allow_tele_health_appointment || false);
   };
-  
+
   useEffect(() => {
     if (singleUserData?.id || id) {
       dispatch(GetQuickSettings(singleUserData?.id || id))
@@ -92,6 +94,7 @@ const QuickSettings = () => {
       is_medical_director: data?.is_medical_director,
       schedule_on_app: data?.schedule_on_app,
       schedule_on_web: data?.schedule_on_web,
+      allow_stamp_signs: data?.allow_stamp_signs,
       is_department_director: data?.is_department_director,
       allow_referral: data?.allow_referral,
       across_specialty_referral: data?.across_specialty_referral,
@@ -101,7 +104,7 @@ const QuickSettings = () => {
       allow_same_speciality_packages: data?.allow_same_speciality_packages,
       comment: '',
       activity_log: quick_setting_activity_log,
-      allow_tele_health_appointment : data?.allow_tele_health_appointment
+      allow_tele_health_appointment: data?.allow_tele_health_appointment,
     };
     dispatch(AddUpdateQuickSettings(body))
       .unwrap()
@@ -293,7 +296,7 @@ const QuickSettings = () => {
             />
             <MuiCheckBox
               label={t('Print Stamp and Signs?')}
-              name="print_stamp_signs"
+              name="allow_stamp_signs"
               control={control}
               rules={{
                 required: false,

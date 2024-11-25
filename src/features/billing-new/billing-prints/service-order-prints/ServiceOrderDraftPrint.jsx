@@ -60,7 +60,7 @@ const singleTablePrintCell = (item) => {
   );
 };
 
-const MultiSODraft = ({ printObj, footerTotalObj }) => {
+const SODraftTablePrint = ({ printObj, footerTotalObj }) => {
   return (
     <>
       {printObj?.bill_services?.map((multiItems) => {
@@ -295,7 +295,7 @@ export default function ServiceOrderDraftPrint({ printObj, footerTotalObj, print
           </View>
         </View>
 
-        <MultiSODraft printObj={printObj} footerTotalObj={footerTotalObj} />
+        <SODraftTablePrint printObj={printObj} footerTotalObj={footerTotalObj} />
 
         {/* page numbering */}
         <Text style={printstyles.createdBy} fixed>

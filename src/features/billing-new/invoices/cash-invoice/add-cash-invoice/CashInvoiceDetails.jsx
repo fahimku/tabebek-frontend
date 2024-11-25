@@ -832,7 +832,6 @@ const CashInvoiceDetails = () => {
         staffSpIDs.push(i?.specialty_id);
       });
 
-
       const body = {
         id,
         obj: {
@@ -870,8 +869,8 @@ const CashInvoiceDetails = () => {
             insurance_id: SOInvData?.insurance_company_id || '',
             policy_id: SOInvData?.policy_id || '',
             class_id: SOInvData?.class_id || '',
-            co_insurance: pType === 'Cash' ? invFooterObj?.net_before_vat : invFooterObj?.co_insurance || '',
-            vat_on_co_insurance: pType === 'Cash' ? invFooterObj?.tax : invFooterObj?.vat_on_co_insurance || '',
+            co_insurance: pType === 'Cash' ? invFooterObj?.net_before_vat || 0 : invFooterObj?.co_insurance || 0,
+            vat_on_co_insurance: pType === 'Cash' ? invFooterObj?.tax || 0 : invFooterObj?.vat_on_co_insurance || 0,
             coInsurance: pShare || 0, //patient share (%) applicable
             coInsuranceMax: pMaxAmt || 0, //patient share (amount) applicable
             insurance_credit_receivable: invFooterObj?.insurance_credit_receivable || 0,

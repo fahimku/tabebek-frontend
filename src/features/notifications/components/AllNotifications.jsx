@@ -26,7 +26,7 @@ const AllNotifications = () => {
   return (
     <>
       {loading ? (
-        <Loading />
+        <Loading text="Loading" />
       ) : (
         notificationList?.length > 0 &&
         notificationList?.map((item) => {

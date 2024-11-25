@@ -24,7 +24,7 @@ const CashSOHeaderAction = ({ setValue }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { state } = useLocation();
-  const { singleServiceOrderObj, footerTotalObj, cashMultiStaffList, cashPkgDetails } = useSelector(
+  const { singleServiceOrderObj, footerTotalObj, cashMultiStaffList, cashPkgDetails, soLoading } = useSelector(
     (state) => state.CashServiceOrderSlice
   );
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
@@ -166,6 +166,7 @@ const CashSOHeaderAction = ({ setValue }) => {
           <Stack direction="row" justifyContent="center" spacing={1.5}>
             <IconButton
               onClick={() => handleSOPreview()}
+              disabled={soLoading}
               sx={{
                 ':hover': {
                   color: (t) => t.palette.primary.main,
@@ -198,6 +199,7 @@ const CashSOHeaderAction = ({ setValue }) => {
           <Stack direction="row" justifyContent="center" spacing={1.5}>
             <IconButton
               onClick={() => handleSOPreview()}
+              disabled={soLoading}
               sx={{
                 ':hover': {
                   color: (t) => t.palette.primary.main,
@@ -209,7 +211,7 @@ const CashSOHeaderAction = ({ setValue }) => {
           </Stack>
           {printableObj && openPrint && (
             <PrintComponent
-              text={'Visit summary'}
+              text={'Approve Print'}
               onPrintOpen={() => {
                 setOpenPrint(false);
                 setPrintableObj(null);
