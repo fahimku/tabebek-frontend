@@ -8,6 +8,7 @@ import { handleClinicalReset, handleMedicalHistory } from 'src/features/clinical
 import { GetClinicalMedicalhistory } from 'src/features/clinical/config/ClinicalApi';
 import MedicalHistorySkeleton from '../skeletons/MedicalHistorySkeleton';
 import { object } from 'yup';
+import { Button } from '@mui/material';
 
 const HistoryAndExamination = ({ setIsDraft }) => {
   const dispatch = useDispatch();
@@ -55,6 +56,13 @@ const HistoryAndExamination = ({ setIsDraft }) => {
   const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
   const mainContent = (
     <Grid container spacing={2} marginTop={2}>
+      <Grid item xs={12} display={'flex'}>
+        {!1 && (
+          <Button sx={{ ml: 'auto' }} size="small" variant="outlined">
+            {t('copy_previous')}
+          </Button>
+        )}
+      </Grid>
       <Grid item xs={12} md={6}>
         <MuiTextField
           disabled={disabledStatus}

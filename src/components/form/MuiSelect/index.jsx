@@ -12,6 +12,7 @@ const MuiSelect = (props) => {
     name,
     control,
     rules,
+    placeholder,
     margin,
     isRequired,
     defaultValue,
@@ -54,13 +55,12 @@ const MuiSelect = (props) => {
                   displayEmpty
                   value={field.value}
                   label={label}
-                  // renderValue={(selected) => {
-                  //   console.log(field?.value)
-                  //   if (selected === '' || selected === undefined) {
-                  //     return 'Select';
-                  //   }
-                  //   return selected;
-                  // }}
+                  renderValue={(selected) => {
+                    if (selected === '' || selected === undefined) {
+                      return placeholder || '';
+                    }
+                    return selected;
+                  }}
                   onChange={(e) => {
                     field.onChange(e.target.value);
                     if (changeHandler) {
@@ -103,12 +103,12 @@ const MuiSelect = (props) => {
               displayEmpty
               value={value}
               label={label}
-              // renderValue={(selected) => {
-              //   if (selected === '') {
-              //     return 'Select';
-              //   }
-              //   return selected;
-              // }}
+              renderValue={(selected) => {
+                if (selected === '') {
+                  return placeholder || '';
+                }
+                return selected;
+              }}
               onChange={(e) => changeHandler(e.target.value)}
               onOpen={(e) => {
                 if (onOpen) {

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useState } from 'react';
-import { Box, Button, Grid, IconButton, MenuItem, Typography } from '@mui/material';
+import { Box, Button, Grid, IconButton, MenuItem, Typography, Drawer } from '@mui/material';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
 import VitalSigns from './components/VitalSigns';
@@ -10,7 +10,7 @@ import HistoryAndExamination from './components/HistoryAndExamination';
 import AddUpdateInventigation from './components/AddUpdateInventigation';
 import PrescriptionMedicine from './components/PrescriptionMedicine';
 import FinalDiagnosis from './components/FinalDiagnosis';
-import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
+import { boxWrapper, HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
@@ -18,8 +18,8 @@ import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import DropDown from 'src/components/ui/DropDown';
 import { useForm } from 'react-hook-form';
+
 import {
-  handleClinicalReset,
   handleOpenMedicalRecord,
   handleTreatmentNote,
   handleVitalSigns,
@@ -39,7 +39,7 @@ import SoapForms from './components/SoapForms';
 import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import VitalSignsPrint from './invoices/InvoiceVitalSigns';
-import InvoiceAlergies from './invoices/InvoiceAllergies';
+
 import InvoiceAllergies from './invoices/InvoiceAllergies';
 import InvoiceDiagnosis from './invoices/InvoiceDiagnosis';
 import InvoiceMedicalHistory from './invoices/InvoiceMedicalHistory';
@@ -52,8 +52,11 @@ import DocumentForm from './components/DocumentForm';
 import Referral from './components/Referral';
 import MuiDialog from 'src/components/form/MuiDialog';
 import InvoiceNotes from './invoices/InvoiceNotes';
+
+import MenuIcon from '@mui/icons-material/Menu';
+import CloseIcon from '@mui/icons-material/Close';
 import PrintComponent from 'src/components/ui/PrintComponent';
-import PrintData from './invoices/InvoiceVisitSummary';
+
 import Comments from './components/comments';
 import InvoiceComments from './invoices/InvoiceComments';
 import { reportTableWrapper } from 'src/features/reports/components/insuranceCompanyReports/alrajhi-report/AlrajhiReport';
@@ -91,7 +94,6 @@ const InPatientTreatment = () => {
     isOpenMedicalRecord,
   } = useSelector((state) => state.ClinicalSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
-  // console.log('userData', userData);
 
   const {
     clinical_vital_signs_module,
@@ -103,7 +105,6 @@ const InPatientTreatment = () => {
     clinical_final_diagnosis_module,
     clinical_treatment_forms_module,
   } = roleHasPermissionList;
-  // console.log(roleHasPermissionList)
 
   const { watch, setValue, control, reset } = useForm({
     defaultValues: {
@@ -120,11 +121,7 @@ const InPatientTreatment = () => {
   const [isDraft, setIsDraft] = useState(false);
   const [printData, setPrintData] = useState(null);
   const [servicesData, setServicesData] = useState(null);
-  // console.log({ singleTreatmentNoteObj, selectedTemplate });
-
-  // useEffect(() => {
-  //   dispatch(handleClinicalReset());
-  // }, []);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   useEffect(() => {
     setActive(hash?.split('#')[1] || 'invest-proced');
@@ -461,10 +458,6 @@ const InPatientTreatment = () => {
           }
         : null;
 
-    // services and packages code start here
-
-    // services and packages code end here
-
     const body = {
       appointment_id: aptId,
       patient_id: patientId,
@@ -513,7 +506,7 @@ const InPatientTreatment = () => {
       reset();
       if (active === 'vital-signs') {
         dispatch(SingleAptClinicVitalSigns(aptId));
-        dispatch(handleVitalSigns({type:'reset'}));
+        dispatch(handleVitalSigns({ type: 'reset' }));
       }
       setOpen(false);
     });
@@ -657,6 +650,24 @@ const InPatientTreatment = () => {
     },
   ];
 
+  const toggleSidebar = () => {
+    setIsSidebarOpen(!isSidebarOpen);
+  };
+
+  const sidebarStyle = {
+    position: 'relative',
+    height: '100%',
+    width: { xs: isSidebarOpen ? '100%' : '0', xs: isSidebarOpen ? '60%' : '0', md: isSidebarOpen ? '25%' : '0' },
+    overflow: 'hidden',
+    transition: 'width 0.3s ease-in-out',
+    borderLeft: isSidebarOpen ? '2px 0 5px rgba(0,0,0,0.3)' : 'none',
+  };
+
+  const contentStyle = {
+    width: { xs: isSidebarOpen ? '0%' : '100%', sm: isSidebarOpen ? '75%' : '100%' },
+    transition: 'margin-left 0.3s ease-in-out, width 0.3s ease-in-out',
+  };
+
   return (
     <>
       <Grid container spacing={1} marginTop={0}>
@@ -665,15 +676,15 @@ const InPatientTreatment = () => {
             <HeadTitle>
               <GoBack to="/clinical" />
               {t('Treatment details')}
-              <Box
+              <IconButton
+                onClick={toggleSidebar}
                 sx={{
-                  display: { xs: 'block', lg: 'none' },
+                  ml: 2,
+                  boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)',
                 }}
               >
-                <InPatientDrawer patientTreatmentList={patientTreatmentList}>
-                  <InpatientSideList active={active} handleClick={handleClick} isSideBar={true} />
-                </InPatientDrawer>
-              </Box>
+                {isSidebarOpen ? <CloseIcon /> : <MenuIcon />}
+              </IconButton>
             </HeadTitle>
             <Wrapper>
               <MuiSubmitBtn
@@ -707,44 +718,6 @@ const InPatientTreatment = () => {
                 }
               })}
 
-              {/* <InvoiceToolbar
-                handleOpen={() => {
-                  dispatch(getPrintClinicalNote(aptId))
-                    .unwrap()
-                    .then(({ data }) => {
-                      if (data.success) {
-                        setPrintData(data?.data);
-                        dispatch(
-                          GetRecordSingleServiceOrderAppointment({
-                            appointment_id: aptId,
-                            business_unit_id: userData?.default_login_business_unit_id,
-                            bill_type: SingleAptClinicObj?.patient_type,
-                            practitioner_id: SingleAptClinicObj?.staff_id,
-                            patient_id: SingleAptClinicObj?.id,
-                            gender: SingleAptClinicObj?.gender,
-                            type: SingleAptClinicObj?.class_relation_id ? 'Service Order' : 'Appointment',
-                          })
-                        )
-                          .unwrap()
-                          .then(({ data }) => {
-                            if (data.success) {
-                              setServicesData(data?.data);
-                            }
-                          });
-                      }
-                    });
-                }}
-              >
-                {printData && (
-                  <InvoiceVisitSummary
-                    roleHasPermissionList={roleHasPermissionList}
-                    invoice={SingleAptClinicObj}
-                    printData={printData}
-                    servicesData={servicesData}
-                  />
-                )}
-              </InvoiceToolbar> */}
-              {/* <InvoiceToolbar handleOpen={() => {}}></InvoiceToolbar> */}
               <IconButton onClick={(event) => setShow(event.currentTarget)}>
                 <MoreVertIcon />
               </IconButton>
@@ -814,47 +787,43 @@ const InPatientTreatment = () => {
             </Wrapper>
           </TitleWrapper>
         </Grid>
-        <Grid
-          item
-          xs={12}
-          md={2}
-          sx={{
-            display: { xs: 'none', lg: 'block' },
-          }}
-        >
-          <Box sx={reportTableWrapper}>
-            <InpatientSideList active={active} handleClick={handleClick} isSideBar={false} />
+
+        <Grid item xs={12} sx={{ display: 'flex', overflow: 'hidden' }}>
+          <Box sx={{ ...sidebarStyle }}>
+            <Box sx={{ padding: '1rem' }}>
+              <InpatientSideList active={active} handleClick={handleClick} isSideBar={false} />
+            </Box>
           </Box>
-        </Grid>
-        <Grid item xs={12} lg={10}>
-          <Box sx={reportTableWrapper}>
-            {active === 'invest-proced' && <AddUpdateInventigation setIsDraft={setIsDraft} />}
-            {active === 'vital-signs' && clinical_vital_signs_module?.view && <VitalSigns setIsDraft={setIsDraft} />}
-            {active === 'allergies' && <AllergiesAndImmunization setIsDraft={setIsDraft} />}
-            {active === 'history-and-examination' && <HistoryAndExamination setIsDraft={setIsDraft} />}
-            {active === 'complaint' && <PresentingComplaint setIsDraft={setIsDraft} />}
-            {active === 'presc-medic' && <PrescriptionMedicine setIsDraft={setIsDraft} />}
-            {active === 'diagnosis' && <FinalDiagnosis setIsDraft={setIsDraft} />}
-            {active === 'treatment-forms' && (
-              <ClinicalTreatmentForm
-                watch={watch}
-                control={control}
-                reset={reset}
-                selectedTemplate={selectedTemplate}
-                setSelectedTemplate={setSelectedTemplate}
-                prevNote={prevNote}
-                setPrevNote={setPrevNote}
-                tempObj={tempObj}
-                setTempObj={setTempObj}
-                setIsDraft={setIsDraft}
-              />
-            )}
-            {active === 'soap-notes' && <SoapForms setIsDraft={setIsDraft} />}
-            {active === 'notes' && <NoteForms setIsDraft={setIsDraft} />}
-            {active === 'medicines' && <>Medicines</>}
-            {active === 'documents' && <DocumentForm setIsDraft={setIsDraft} />}
-            {active === 'referral' && <Referral setIsDraft={setIsDraft} />}
-            {active === 'comments' && <Comments setIsDraft={setIsDraft} />}
+          <Box sx={{ ...contentStyle, ...boxWrapper, display: { sm: 'block', xs: isSidebarOpen ? 'none' : 'block' } }}>
+            <Box sx={{ padding: '1rem' }}>
+              {active === 'invest-proced' && <AddUpdateInventigation setIsDraft={setIsDraft} />}
+              {active === 'vital-signs' && clinical_vital_signs_module?.view && <VitalSigns setIsDraft={setIsDraft} />}
+              {active === 'allergies' && <AllergiesAndImmunization setIsDraft={setIsDraft} />}
+              {active === 'history-and-examination' && <HistoryAndExamination setIsDraft={setIsDraft} />}
+              {active === 'complaint' && <PresentingComplaint setIsDraft={setIsDraft} />}
+              {active === 'presc-medic' && <PrescriptionMedicine setIsDraft={setIsDraft} />}
+              {active === 'diagnosis' && <FinalDiagnosis setIsDraft={setIsDraft} />}
+              {active === 'treatment-forms' && (
+                <ClinicalTreatmentForm
+                  watch={watch}
+                  control={control}
+                  reset={reset}
+                  selectedTemplate={selectedTemplate}
+                  setSelectedTemplate={setSelectedTemplate}
+                  prevNote={prevNote}
+                  setPrevNote={setPrevNote}
+                  tempObj={tempObj}
+                  setTempObj={setTempObj}
+                  setIsDraft={setIsDraft}
+                />
+              )}
+              {active === 'soap-notes' && <SoapForms setIsDraft={setIsDraft} />}
+              {active === 'notes' && <NoteForms setIsDraft={setIsDraft} />}
+              {active === 'medicines' && <>Medicines</>}
+              {active === 'documents' && <DocumentForm setIsDraft={setIsDraft} />}
+              {active === 'referral' && <Referral setIsDraft={setIsDraft} />}
+              {active === 'comments' && <Comments setIsDraft={setIsDraft} />}
+            </Box>
           </Box>
         </Grid>
       </Grid>
@@ -899,122 +868,3 @@ const InPatientTreatment = () => {
 };
 
 export default InPatientTreatment;
-
-const list = [
-  {
-    id: 1,
-    title: 'visit summary',
-    to: '#',
-  },
-  {
-    id: 2,
-    title: 'view appointment',
-    to: '#',
-  },
-  {
-    id: 2,
-    title: 'add image',
-    to: '#',
-  },
-];
-
-{
-  /* {active === 'history' && <History />} */
-}
-{
-  /* {active === 'medication' && <CurrentMedication />} */
-}
-{
-  /* {active === 'exam-form' && <ExaminationForm />} */
-}
-{
-  /* {active === 'nurse-activity-report' && <NurseActivityReport />} */
-}
-{
-  /* {active === 'treatment-plan' && <TreatmentPlan />} */
-}
-{
-  /* {active === 'drug-administ' && <DrugAdministration />} */
-}
-{
-  /* {active === 'htc-hiv' && <HtcAndHiv />} */
-}
-{
-  /* {active === 'doctor-notes' && <DoctorNotes />} */
-}
-{
-  /* {active === 'discharge-summary' && <DisChargeSummary />} */
-}
-{
-  /* {active === 'nurse-note' && <NursingNote />} */
-}
-
-// {
-//   title: "Current Medication",
-//   to: "medication",
-// },
-
-// {
-//   title: "History",
-//   to: "history",
-// },
-// {
-//   title: "Examination Form",
-//   to: "exam-form",
-// },
-// {
-//   title: "Nurse Activity Report",
-//   to: "nurse-activity-report",
-// },
-// {
-//   title: "Treatment Plan",
-//   to: "treatment-plan",
-// },
-// {
-//   title: "Drug Administration",
-//   to: "drug-administ",
-// },
-// {
-//   title: "HTC and HIV",
-//   to: "htc-hiv",
-// },
-// {
-//   title: "Doctor Notes",
-//   to: "doctor-notes",
-// },
-// {
-//   title: "Discharge Summary",
-//   to: "discharge-summary",
-// },
-// {
-//   title: "Nurse Note",
-//   to: "nurse-note",
-// },
-// {
-//   title: "Shift History",
-//   to: "shift-history",
-// },
-// {
-//   title: "Nurse Assessment",
-//   to: "nurse-asst",
-// },
-// {
-//   title: "Refer to Outside Hostipal",
-//   to: "refer-outside-hsptl",
-// },
-// {
-//   title: "Medical Certificate",
-//   to: "med-cerfic",
-// },
-// {
-//   title: "Death Details",
-//   to: "death-details",
-// },
-// {
-//   title: "Refer to in network Hospital",
-//   to: "refer-network-hsptl",
-// },
-// {
-//   title: "Referel FeedBack",
-//   to: "referal-feedback",
-// },
