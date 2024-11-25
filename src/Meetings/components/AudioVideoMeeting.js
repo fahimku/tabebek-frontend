@@ -64,7 +64,7 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
         setRemainingTime((prevTime) => prevTime - 1);
       }, 1000);
     } else if (remainingTime === 0 && hasJoined) {
-      if (role === 32) {
+      if (role === 61) {
         endMeeting();
       }
     }
@@ -130,10 +130,22 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
         previewTrack.close();
       }
   
+      // Ensure the ref is set before proceeding
+      if (!previewRef.current) {
+        console.error("Preview container is not ready yet.");
+        return;
+      }
+  
       // Create a new preview track using the selected camera
       const track = await AgoraRTC.createCameraVideoTrack({ cameraId });
       setPreviewTrack(track);
-      track.play(previewRef.current);
+  
+      // Safeguard against null ref
+      if (previewRef.current) {
+        track.play(previewRef.current);
+      } else {
+        console.warn("Preview ref is null, skipping playback.");
+      }
     } catch (error) {
       console.error("Error starting camera preview:", error);
     }
@@ -151,7 +163,6 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
     }
   };
 
-  // Dynamically change resolution during the meeting
   const updateResolution = async () => {
     if (localTracks.video) {
       const isPortrait = detectOrientation();
@@ -172,7 +183,11 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
 
   useEffect(() => {
     if (isVideoEnabled && selectedCamera) {
-      startPreview(selectedCamera);
+      if (previewRef.current) {
+        startPreview(selectedCamera);
+      } else {
+        console.warn("Preview container is not ready. Skipping preview start.");
+      }
     } else {
       stopPreview();
     }
@@ -268,95 +283,91 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
       return;
     }
   
+    if (client.connectionState === "CONNECTING" || client.connectionState === "CONNECTED") {
+      console.warn("Client is already in connecting/connected state. Join operation skipped.");
+      return; // Prevent duplicate join attempts
+    }
+  
     let microphoneTrack = null;
     let cameraTrack = null;
     setLoading(true);
     const isPortrait = detectOrientation();
   
     try {
-      // Request only audio if the title is "Audio"
-      if (title === "Audio") {
-        const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        audioStream.getTracks().forEach(track => track.stop()); // Stop the stream after permissions
+      // Create microphone track
+      if (isAudioEnabled) {
         microphoneTrack = await AgoraRTC.createMicrophoneAudioTrack();
-        setLocalTracks({ audio: microphoneTrack, video: null });
+        microphoneTrack.setEnabled(true);
       } else {
-        // Request both audio and video streams
-        const mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
-        mediaStream.getTracks().forEach(track => track.stop());
-        [microphoneTrack, cameraTrack] = await AgoraRTC.createMicrophoneAndCameraTracks(
-          {}, // Audio options
-          {
-            encoderConfig: {
-              width: isPortrait ? 720 : 1280,
-              height: isPortrait ? 1280 : 720,
-              frameRate: 30,
-              orientationMode: isPortrait ? 'fixedPortrait' : 'fixedLandscape',
-            },
-          }
-        );
-        setLocalTracks({ audio: microphoneTrack, video: cameraTrack });
+        microphoneTrack = await AgoraRTC.createMicrophoneAudioTrack();
+        microphoneTrack.setEnabled(false);
       }
   
-      // Attempt to join the channel
+      // Create camera track with the selected camera ID
+      if (title !== "Audio") {
+        cameraTrack = await AgoraRTC.createCameraVideoTrack({
+          cameraId: selectedCamera,
+          encoderConfig: {
+            width: isPortrait ? 720 : 1280,
+            height: isPortrait ? 1280 : 720,
+            frameRate: 30,
+            orientationMode: isPortrait ? 'fixedPortrait' : 'fixedLandscape',
+          },
+        });
+  
+        cameraTrack.setEnabled(isVideoEnabled);
+      }
+  
+      setLocalTracks({ audio: microphoneTrack, video: cameraTrack });
+  
       const localUserName = username || 'Local User';
-      try {
-        await client.join(appId, channelName, token, localUserName);
-        console.log('Joined channel successfully!');
+      await client.join(appId, channelName, token, localUserName);
+      console.log('Joined channel successfully!');
   
-        // Store the local user name after a successful join
-        setUserNames(prev => ({ ...prev, [client.uid]: localUserName }));
+      // Store the local user name after a successful join
+      setUserNames((prev) => ({ ...prev, [client.uid]: localUserName }));
   
-        // Publish local tracks after successful join
-        if (title !== "Audio" && cameraTrack) {
-          await client.publish([microphoneTrack, cameraTrack]);
-        } else {
-          await client.publish([microphoneTrack]);
-        }
-  
-        setStart(true);
-        setLoading(false);
-        setHasJoined(true);
-        setIsVideoEnabled(true);
-        console.log('Meeting started with resolution:', isPortrait ? 'Portrait' : 'Landscape');
-      } catch (joinError) {
-        console.error('Failed to join the channel:', joinError);
-        setLoading(false);
-        setError("Failed to join the channel. Please check your token or network connection.");
-  
-        // Stop and close Agora tracks if join fails
-        if (microphoneTrack) {
-          microphoneTrack.stop();
-          microphoneTrack.close();
-        }
-        if (cameraTrack) {
-          cameraTrack.stop();
-          cameraTrack.close();
-        }
-  
-        // Force stop any lingering media stream tracks
-        setTimeout(async () => {
-          try {
-            const stopStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-            stopStream.getTracks().forEach(track => track.stop());
-            console.log('Camera and mic fully released after join failure');
-          } catch (err) {
-            console.error('Error during aggressive cleanup after join failure:', err);
-          }
-        }, 500);
-  
-        // Reset local tracks and media stream
-        setLocalTracks({ audio: null, video: null });
-  
-        return; // Exit the function after handling join failure
+      // Publish only enabled tracks
+      if (microphoneTrack && microphoneTrack.enabled) {
+        await client.publish([microphoneTrack]);
       }
+      if (cameraTrack && cameraTrack.enabled) {
+        await client.publish([cameraTrack]);
+      }
+  
+      setStart(true);
+      setLoading(false);
+      setHasJoined(true);
+      console.log('Meeting started with resolution:', isPortrait ? 'Portrait' : 'Landscape');
     } catch (error) {
       console.error('Error starting meeting:', error);
       setError(error?.toString());
       setLoading(false);
+  
+      // Stop and close Agora tracks if join fails
+      if (microphoneTrack) {
+        microphoneTrack.stop();
+        microphoneTrack.close();
+      }
+      if (cameraTrack) {
+        cameraTrack.stop();
+        cameraTrack.close();
+      }
+
+      // Explicitly release any lingering media streams
+      try {
+        const mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        mediaStream.getTracks().forEach((track) => track.stop());
+        console.log('Camera and microphone fully released after join failure.');
+      } catch (cleanupError) {
+        console.error('Error releasing camera and microphone after join failure:', cleanupError);
+      }
+
+      // Reset local tracks and media state
+      setLocalTracks({ audio: null, video: null });
     }
   };
-
+  
   const endMeeting = async () => {
     try {
       setLoading(true);
@@ -401,25 +412,76 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
       setLoading(false);
     }
   };
- 
+
   const toggleMic = async () => {
-    if (localTracks.audio) {
-      const newState = !isAudioEnabled;
-      await localTracks.audio.setEnabled(newState);
-      console.log(`Microphone ${newState ? 'unmuted' : 'muted'}`);
-      setIsAudioEnabled(newState);
+    try {
+      if (!localTracks.audio) {
+        // If no audio track exists, create one and publish it
+        const newMicTrack = await AgoraRTC.createMicrophoneAudioTrack();
+        setLocalTracks((prev) => ({ ...prev, audio: newMicTrack }));
+        await client.publish(newMicTrack);
+        console.log("Microphone track published.");
+        setIsAudioEnabled(true);
+      } else {
+        // Toggle the current audio track
+        const newState = !isAudioEnabled;
+        await localTracks.audio.setEnabled(newState);
+  
+        if (newState) {
+          await client.publish(localTracks.audio); // Ensure the track is published
+          console.log("Audio track enabled and published.");
+        } else {
+          await client.unpublish(localTracks.audio); // Unpublish if disabled
+          console.log("Audio track disabled and unpublished.");
+        }
+  
+        setIsAudioEnabled(newState);
+      }
+    } catch (error) {
+      console.error("Error toggling microphone:", error);
+      setError("Failed to toggle microphone. Please try again.");
     }
   };
-
+  
   const toggleVideo = async () => {
-    if (localTracks.video) {
-      const newState = !isVideoEnabled;
-      await localTracks.video.setEnabled(newState);
-      console.log(`Video ${newState ? 'enabled' : 'disabled'}`);
-      setIsVideoEnabled(newState);
+    try {
+      if (!localTracks.video) {
+        // If no video track exists, create one and publish it
+        const newCameraTrack = await AgoraRTC.createCameraVideoTrack({
+          cameraId: selectedCamera,
+          encoderConfig: {
+            width: isPortrait ? 720 : 1280,
+            height: isPortrait ? 1280 : 720,
+            frameRate: 30,
+            orientationMode: isPortrait ? 'fixedPortrait' : 'fixedLandscape',
+          },
+        });
+  
+        setLocalTracks((prev) => ({ ...prev, video: newCameraTrack }));
+        await client.publish(newCameraTrack);
+        console.log("Camera track published.");
+        setIsVideoEnabled(true);
+      } else {
+        // Toggle the current video track
+        const newState = !isVideoEnabled;
+        await localTracks.video.setEnabled(newState);
+  
+        if (newState) {
+          await client.publish(localTracks.video); // Ensure the track is published
+          console.log("Video track enabled and published.");
+        } else {
+          await client.unpublish(localTracks.video); // Unpublish if disabled
+          console.log("Video track disabled and unpublished.");
+        }
+  
+        setIsVideoEnabled(newState);
+      }
+    } catch (error) {
+      console.error("Error toggling video:", error);
+      setError("Failed to toggle camera. Please try again.");
     }
-  };  
-
+  };
+  
   const flipCamera = async () => {
     try {
       if (localTracks.video) {
@@ -503,7 +565,7 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
     }}>
       {error && <Box color="red" mb={2}>{error}</Box>}
       
-      {start && role === 32 && (
+      {start && role === 61 && (
         <Typography variant="h6" color="white" align="center" sx={{ position: "relative", top: "66px" }}>
           Time Remaining: {formatTime(remainingTime)}
         </Typography>
