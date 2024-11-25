@@ -7,7 +7,7 @@ import { useLocation } from 'react-router-dom';
 import { handleClinicalReset, handleSoapNote } from 'src/features/clinical/config/ClinicalSlice';
 import { GetClinicalSoapNoteHistory } from 'src/features/clinical/config/ClinicalApi';
 import MedicalHistorySkeleton from '../skeletons/MedicalHistorySkeleton';
-import { SpeechToText } from 'src/components/speech-to-text';
+// import { SpeechToText } from 'src/components/speech-to-text';
 
 const SoapForms = ({ setIsDraft }) => {
   const dispatch = useDispatch();
@@ -70,9 +70,9 @@ const SoapForms = ({ setIsDraft }) => {
   const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
   const mainContent = (
     <Grid container spacing={2} marginTop={0}>
-      <Grid item xs={12} textAlign="right">
+      {/* <Grid item xs={12} textAlign="right">
         <SpeechToText callBackValue={handleText} sectionType={sectionType} />
-      </Grid>
+      </Grid> */}
       <Grid item xs={12} md={6}>
         <MuiTextField
           disabled={disabledStatus}
