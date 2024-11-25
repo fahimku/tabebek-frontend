@@ -6,8 +6,6 @@ import { fTimeString } from 'src/utils/formatTime';
 import { printstyles } from 'src/assets/printStyles';
 import { Fragment } from 'react';
 
-// ----------------------------------------------------------------------
-
 const handleCQty = (item) => {
   var consumeSum = 0;
   if (item?.type === 'Service') {

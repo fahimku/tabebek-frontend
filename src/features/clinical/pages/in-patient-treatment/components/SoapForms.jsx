@@ -7,6 +7,7 @@ import { useLocation } from 'react-router-dom';
 import { handleClinicalReset, handleSoapNote } from 'src/features/clinical/config/ClinicalSlice';
 import { GetClinicalSoapNoteHistory } from 'src/features/clinical/config/ClinicalApi';
 import MedicalHistorySkeleton from '../skeletons/MedicalHistorySkeleton';
+import { SpeechToText } from 'src/components/speech-to-text';
 
 const SoapForms = ({ setIsDraft }) => {
   const dispatch = useDispatch();
@@ -15,7 +16,8 @@ const SoapForms = ({ setIsDraft }) => {
   const aptId = pathname?.split('/')[3];
   const { soapNoteObj, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
 
-  const [loading, setLoading] = useState(false);  
+  const [loading, setLoading] = useState(false);
+  const [sectionType, setSectionType] = useState('');
 
   useEffect(() => {
     if (dataFetchRef.current) return;
@@ -51,9 +53,26 @@ const SoapForms = ({ setIsDraft }) => {
       })
     );
   };
+
+  const handleText = (text) => {
+    handleChange(`${text}`, sectionType);
+    // if (sectionType === 'subjective_soap') {
+    //   handleChange(`${soapNoteObj?.subjective_soap} ${text}`, sectionType);
+    // } else if (sectionType === 'objective_soap') {
+    //   handleChange(`${soapNoteObj?.objective_soap} ${text}`, sectionType);
+    // } else if (sectionType === 'assessment_soap') {
+    //   handleChange(`${soapNoteObj?.assessment_soap} ${text}`, sectionType);
+    // } else if (sectionType === 'plan_soap') {
+    //   handleChange(`${soapNoteObj?.plan_soap} ${text}`, sectionType);
+    // }
+  };
+
   const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
   const mainContent = (
-    <Grid container spacing={2} marginTop={2}>
+    <Grid container spacing={2} marginTop={0}>
+      <Grid item xs={12} textAlign="right">
+        <SpeechToText callBackValue={handleText} sectionType={sectionType} />
+      </Grid>
       <Grid item xs={12} md={6}>
         <MuiTextField
           disabled={disabledStatus}
@@ -65,6 +84,7 @@ const SoapForms = ({ setIsDraft }) => {
           changehandler={(newValue) => {
             handleChange(newValue, 'subjective_soap');
           }}
+          handleOnFocus={(e) => setSectionType('subjective_soap')}
         />
       </Grid>
       <Grid item xs={12} md={6}>
@@ -78,6 +98,7 @@ const SoapForms = ({ setIsDraft }) => {
           changehandler={(newValue) => {
             handleChange(newValue, 'objective_soap');
           }}
+          handleOnFocus={(e) => setSectionType('objective_soap')}
         />
       </Grid>
       <Grid item xs={12} md={6}>
@@ -91,6 +112,7 @@ const SoapForms = ({ setIsDraft }) => {
           changehandler={(newValue) => {
             handleChange(newValue, 'assessment_soap');
           }}
+          handleOnFocus={(e) => setSectionType('assessment_soap')}
         />
       </Grid>
       <Grid item xs={12} md={6}>
@@ -104,6 +126,7 @@ const SoapForms = ({ setIsDraft }) => {
           changehandler={(newValue) => {
             handleChange(newValue, 'plan_soap');
           }}
+          handleOnFocus={(e) => setSectionType('plan_soap')}
         />
       </Grid>
     </Grid>

@@ -178,8 +178,7 @@ const InsuranceSODetails = () => {
                     id: newObj?.patient_id,
                     bill_type: newObj?.bill_type,
                   } || '',
-                is_group: newObj?.so_section === 'Group',
-                is_multiple: newObj?.so_section === 'Multiple',
+                so_type: newObj?.so_section,
               },
             })
           );
@@ -224,8 +223,7 @@ const InsuranceSODetails = () => {
                     id: newObj?.patient_id,
                     bill_type: newObj?.bill_type,
                   } || '',
-                is_group: newObj?.so_section === 'Group',
-                is_multiple: newObj?.so_section === 'Multiple',
+                so_type: newObj?.so_section,
               },
             })
           );
@@ -323,14 +321,14 @@ const InsuranceSODetails = () => {
         <Grid item xs={12} lg={6}>
           <InsuranceSOCheifComplaint control={control} />
         </Grid>
-        {soPatient?.is_multiple ? (
+        {soPatient?.so_type === 'Multiple' ? (
           <InsuranceSOMultiDetail
             control={control}
             watch={watch}
             handleInsSODraft={handleInsSODraft}
             handleInsSOView={handleInsSOView}
           />
-        ) : soPatient?.is_group ? (
+        ) : soPatient?.so_type === 'Group' ? (
           <InsuranceSOSingleDetail
             watch={watch}
             handleInsSODraft={handleInsSODraft}

@@ -39,8 +39,7 @@ const ServiceOrderSlice = createSlice({
     },
     soPatient: {
       patient_id: null,
-      is_group: false,
-      is_multiple: false,
+      so_type: 'Single',
     },
     printObjectServiceOrderView: null,
     unallocatedPaymentList: [],
@@ -91,8 +90,7 @@ const ServiceOrderSlice = createSlice({
       state.footerTotalObj = null;
       state.soPatient = {
         patient_id: null,
-        is_group: false,
-        is_multiple: false,
+        so_type: 'Single',
       };
     },
     handleUnallocateAmount: (state, { payload }) => {

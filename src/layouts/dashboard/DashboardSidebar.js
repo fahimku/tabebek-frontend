@@ -22,7 +22,8 @@ import { getSidebarConfig } from './SidebarConfig';
 // ----------------------------------------------------------------------
 
 const DRAWER_WIDTH = 280;
-const COLLAPSE_WIDTH = 102;
+// const COLLAPSE_WIDTH = 102; previous
+const COLLAPSE_WIDTH = 78;
 
 const RootStyle = styled('div')(({ theme }) => ({
   [theme.breakpoints.up('lg')]: {
@@ -121,7 +122,7 @@ export default function DashboardSidebar({ isOpenSidebar, onCloseSidebar }) {
       <Stack
         spacing={3}
         sx={{
-          pl: 5,
+          pl: 2.5,
           pr: 2.5,
           pt: 3,
           pb: 2,

@@ -41,6 +41,7 @@ const sidebarConfig = [
       { title: 'Appointments', path: PATH_DASHBOARD.appointments, icon: ICONS.booking, role: true },
       { title: 'Invoices', path: PATH_DASHBOARD.invoices, icon: ICONS.booking, role: true },
       { title: 'Payments', path: PATH_DASHBOARD.payments, icon: ICONS.booking, role: true },
+      { title: 'Service Order', path: PATH_DASHBOARD.serviceOrder, icon: ICONS.ecommerce, role: true },
       {
         title: 'Packages',
         path: '#',
@@ -52,8 +53,6 @@ const sidebarConfig = [
         ),
         role: true,
       },
-
-      { title: 'Service Order', path: PATH_DASHBOARD.serviceOrder, icon: ICONS.ecommerce },
 
       {
         title: 'Approvals',

@@ -9,10 +9,11 @@ const AuthSlice = createSlice({
     roleHasPermissionList: [],
     fireBaseData: null,
     deviceKey: null,
+    isPasswordPromptOpen: false,
   },
   reducers: {
     SignOut: (state, action) => {
-      state.userData = [];
+      state.userData = null;
       state.roleHasPermissionList = [];
       // sessionStorage.setItem("bearerToken", "");
       // action.payload.navigate("/auth/sign-in");
@@ -25,6 +26,9 @@ const AuthSlice = createSlice({
     },
     handleFireBaseDeviceKey: (state, { payload }) => {
       state.deviceKey = payload;
+    },
+    handleOpenPasswordPrompt: (state, { payload }) => {
+      state.isPasswordPromptOpen = payload;
     },
   },
   extraReducers: {
@@ -77,6 +81,6 @@ const AuthSlice = createSlice({
   },
 });
 
-export const { SignOut, handleFireBaseData, handleFireBaseDeviceKey } = AuthSlice.actions;
+export const { SignOut, handleFireBaseData, handleFireBaseDeviceKey, handleOpenPasswordPrompt } = AuthSlice.actions;
 
 export default AuthSlice.reducer;

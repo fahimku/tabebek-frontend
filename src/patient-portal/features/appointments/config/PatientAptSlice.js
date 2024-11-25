@@ -133,14 +133,14 @@ const PatientAptSlice = createSlice({
     handlePatientAptFilters: (state, { payload }) => {
       state.patientAptFilters[payload.check] = payload.value;
     },
-    handleResetPatientAptFilters: (state) => {
+    handleResetPatientAptFilters: (state, { payload }) => {
       state.patientAptFilters = {
         start_date: '',
         end_date: '',
         appointment_status: '',
         patient_id: '',
         staff_id: '',
-        business_unit_id: '',
+        business_unit_id: payload?.business_unit_id || '',
       };
     },
     handleOpenAptModel: (state, { payload }) => {

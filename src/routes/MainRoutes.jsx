@@ -1,5 +1,5 @@
 import React from 'react';
-import { Routes, Route, useLocation, Navigate, useNavigate } from 'react-router-dom';
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 
 // others
 import PageNotFound from '../components/ui/PageNotFound';
@@ -383,7 +383,12 @@ import {
   ConsentSignatureFormPrint,
 } from 'src/components/_external-pages';
 import ThankYouPage from 'src/components/_external-pages/ThankYouPage';
-// import AutoLogout from 'src/AutoLogout';
+import NotificationOutlet from 'src/outlet/NotificationOutlet';
+import Notifications from 'src/pages/Notifications';
+import AutoLogout from 'src/features/authentication/AutoLogout';
+import OffersOutlet from 'src/outlet/OffersOutlet';
+import OffersMain from 'src/features/Inventory/pages/offers/OffersMain';
+import AddUpdateOffer from 'src/features/Inventory/pages/offers/add-update-offers/offer-detail/AddUpdatePackage';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -578,6 +583,11 @@ const MainRoutes = () => {
               <Route path="list" element={<PackagesMain />} />
               <Route path="list/create" element={<AddUpdatePackage />} />
               <Route path="update/:id" element={<AddUpdatePackage />} />
+            </Route>
+            <Route path="offers" element={<OffersOutlet />}>
+              <Route path="list" element={<OffersMain />} />
+              <Route path="create" element={<AddUpdateOffer />} />
+              <Route path="update/:id" element={<AddUpdateOffer />} />
             </Route>
             <Route path="categories" element={<Categories />} />
             <Route path="warehouse" element={<WarehouseMain />} />
@@ -1128,12 +1138,17 @@ const MainRoutes = () => {
           {/* Audio Video Meeting module routes ends over here */}
         </Route>
 
+        {/* Notificaitons */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.appointment} />}>
+          <Route path="notifications" element={<Notifications />} />
+        </Route>
+
         {/* others */}
         {/* <Route path="*" element={<Navigate to="/dashboard" />} /> */}
         {/* <Route path="*" element={<PageNotFound />} /> */}
         <Route path="/unauthorized" element={<PageNotFound />} />
       </Routes>
-      {/* <AutoLogout /> */}
+      <AutoLogout />
       {apptModal && <AddUpdateAppt />}
       {isReschModal && <ReScheduleAppt />}
     </>

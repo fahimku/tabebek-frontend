@@ -152,11 +152,6 @@ const CreditSpeciality = ({ row, index }) => {
         })
       );
     }
-    // dispatch(
-    //   handleSOSelectedItems({
-    //     check: 'empty',
-    //   })
-    // );
   };
 
   return (
@@ -285,7 +280,7 @@ const CreditSOMultiPractitioners = () => {
     // },
     {
       name: 'Action',
-      omit: !soPatient?.is_group,
+      omit: soPatient?.so_type !== 'Group',
       cell: (row, index) =>
         multiPractitionerList?.length > 1 && (
           <IconButton onClick={() => handleDeleteStaff(row, index)}>
@@ -375,7 +370,7 @@ const CreditSOMultiPractitioners = () => {
             ))}
           {/* <StyledDataTable columns={tableColums} data={multiPractitionerList} /> */}
         </Grid>
-        {soPatient?.is_multiple && (
+        {soPatient?.so_type === 'Multiple' && (
           <Grid item xs={12}>
             <MuiSubmitBtn
               text="Add Practitioner"

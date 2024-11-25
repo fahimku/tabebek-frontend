@@ -27,7 +27,6 @@ import {
   handleEmptyBulkModal,
   handleSpSubspDocList,
   handleTableChange,
-  handleTableDoc,
   handleWeekDays,
 } from '../../config/BulkAppointmentSlice';
 import { toast } from 'react-toastify';
@@ -120,104 +119,6 @@ const UpdateBulkAppoint = () => {
     }
     setDurationList(arr);
   };
-
-  // const handleBulkBU = (newValue) => {
-  //   dispatch(CalendarStaff())
-  //     .unwrap()
-  //     .then(({ data }) => {
-  //       if (data.success) {
-  //         const index = data?.data?.findIndex((i) => i?.id === singleCompletedBulk?.staff_information?.id);
-  //         setValue('staff_id', data?.data[index]);
-  //         setStartTimeReset(true);
-  //         dispatch(
-  //           CalendarSpStaff({
-  //             date: watch('date') ? moment(watch('date')).format('DD-MM-YYYY') : moment().format('DD-MM-YYYY'),
-  //             practitioner_id: data?.data[index]?.id,
-  //             allow_multiple_appointments: data?.data[index]?.allow_multiple_appointments,
-  //           })
-  //         )
-  //           .unwrap()
-  //           .then(({ data }) => {
-  //             if (data?.success) {
-  //               dispatch(handleMainDoctorRoster(data?.data));
-  //               dispatch(
-  //                 handleSpSubspDocList({
-  //                   spId: singleCompletedBulk?.speciality_information?.id,
-  //                   subSpId: singleCompletedBulk?.sub_speciality_information?.id,
-  //                 })
-  //               );
-  //               setValue('speciality_id', data?.data[0] || '');
-  //               setValue('date', getToday());
-
-  //               setValue(
-  //                 'name',
-  //                 `${singleCompletedBulk?.patient_information?.first_name || ''} ${singleCompletedBulk?.patient_information?.middle_name || ''} ${
-  //                   singleCompletedBulk?.patient_information?.family_name || ''
-  //                 }`
-  //               );
-
-  //               setValue(
-  //                 'duration',
-  //                 moment.duration(singleCompletedBulk?.service_information?.service_duration).asMinutes().toString()
-  //               );
-
-  //               setValue('patient_mrn', singleCompletedBulk?.patient_information?.patient_mrn);
-  //               setValue('patient_type', isInvoiceType(singleCompletedBulk?.bill_type));
-
-  //               setValue('visit_type', 'Standard'); // static
-  //               setValue('session_per_day', singleCompletedBulk?.no_of_session);
-  //               setStartTimeReset(false);
-  //               setValue('end_time', '');
-  //               setValue('start_time', '');
-  //             }
-  //           });
-  //       }
-  //     });
-
-  //   dispatch(
-  //     handleAvailability({
-  //       check: 'empty',
-  //     })
-  //   );
-  //   // setValue('duration', '');
-  //   // setValue('start_time', '');
-  //   // dispatch(GetBulkSpecialitySubSp(newValue?.id))
-  //   //   .unwrap()
-  //   //   .then(({ data }) => {
-  //   //     if (data?.success) {
-  //   //       var spData = data?.data[0];
-  //   //       dispatch(
-  //   //         handleSpSubspDocList({
-  //   //           check: 'add',
-  //   //         })
-  //   //       );
-  //   //       setValue('speciality_id', spData?.speciality_id);
-  //   //       setValue('sub_specialty_id', spData?.sub_specialities[0]);
-  //   //       dispatch(handleTableDoc(spData?.sub_specialities[0]?.doctorInfo[0]));
-
-  //   //       dispatch(
-  //   //         GetBulkDoctors({
-  //   //           business_unit_id: watch('business_unit')?.id || bulkBUList[0]?.id,
-  //   //           sub_speciality_id: spData?.sub_specialities[0]?.id,
-  //   //           appointment_date: getDateFormate(watch('date')) || getDateFormate(getToday()),
-  //   //         })
-  //   //       )
-  //   //         .unwrap()
-  //   //         .then(({ data }) => {
-  //   //           if (data?.success) {
-  //   //             // console.log('data?.data[0]', data?.data[0]);
-  //   //             setValue('staff_id', data?.data[0]);
-  //   //             dispatch(
-  //   //               handleBulkTimeList({
-  //   //                 doctor: data?.data[0],
-  //   //                 duration: watch('duration'),
-  //   //               })
-  //   //             );
-  //   //           }
-  //   //         });
-  //   //     }
-  //   //   });
-  // };
 
   const handleBulkSp = (newValue) => {
     dispatch(
@@ -366,7 +267,6 @@ const UpdateBulkAppoint = () => {
       quantity: singleCompletedBulk?.quantity,
       no_of_session: singleCompletedBulk?.no_of_session,
       duration: watch('duration'),
-      // start_time: watch('start_time')?.start_time,
       start_time: watch('start_time'),
       staff_id: watch('staff_id')?.id ? watch('staff_id')?.id : bulkDoctorList[0]?.id,
       sub_specialty_id: watch('sub_specialty_id')?.id || bulkSubSpecialityList[0]?.id,
@@ -395,6 +295,7 @@ const UpdateBulkAppoint = () => {
                 duration: watch('duration'),
                 doctor: watch('staff_id'),
                 speciality: watch('speciality_id'),
+                appointment_status: watch('appointment_status'),
                 data: checkAvlData,
                 specialityList: calendarSpList.filter((v, i) => {
                   return i !== 0;
@@ -407,94 +308,6 @@ const UpdateBulkAppoint = () => {
       toast.warning('please select all fields...!');
     }
   };
-
-  // const handleCheckAvailability = () => {
-  //   dispatch(
-  //     handleTableChange({
-  //       check: 'removeAll',
-  //     })
-  //   );
-  //   var arr = [];
-  //   weekDaysList?.forEach((item) => {
-  //     if (item?.status === true) arr.push(item?.day);
-  //   });
-  //   let newDuration = parseInt(singleCompletedBulk?.service_duration) / parseInt(watch('duration'));
-  //   // let newQty = (Number(singleCompletedBulk?.quantity) - Number(singleCompletedBulk?.credit_note_qty)) * newDuration;
-
-  //   const body = {
-  //     business_unit_id: watch('business_unit')?.id || bulkBUList[0]?.id,
-  //     session_per_day: watch('session_per_day') || 1,
-  //     session_interval: watch('session_interval'),
-  //     daysValues: arr,
-  //     start_date: getDateFormate(new Date(watch('date'))) || getDateFormate(getToday()),
-  //     end_date: '',
-  //     // quantity: newQty,
-  //     quantity: singleCompletedBulk?.quantity,
-  //     no_of_session: singleCompletedBulk?.no_of_session,
-  //     duration: watch('duration'),
-  //     // start_time: watch('start_time')?.start_time,
-  //     start_time: watch('start_time'),
-  //     staff_id: watch('staff_id')?.id ? watch('staff_id')?.id : bulkDoctorList[0]?.id,
-  //     sub_specialty_id: watch('sub_specialty_id')?.id || bulkSubSpecialityList[0]?.id,
-  //   };
-  //   // if (watch('start_time')?.start_time && watch('session_per_day') && watch('session_interval')) {
-
-  //   if (
-  //     watch('date') &&
-  //     watch('start_time') &&
-  //     watch('session_interval') &&
-  //     watch('duration') &&
-  //     watch('service_type') &&
-  //     watch('expiry_date')
-  //   ) {
-  //     dispatch(CheckAvailability(body))
-  //       .unwrap()
-  //       .then(({ data: { data: checkAvlData, success } }) => {
-  //         if (!success) {
-  //           return false;
-  //         }
-
-  //         dispatch(
-  //           CalendarSpStaff({
-  //             date: watch('date') ? moment(watch('date')).format('DD-MM-YYYY') : moment().format('DD-MM-YYYY'),
-  //             practitioner_id: watch('staff_id').id,
-  //             allow_multiple_appointments: watch('staff_id')?.allow_multiple_appointments,
-  //           })
-  //         )
-  //           .unwrap()
-  //           .then(({ data }) => {
-  //             if (data.success) {
-  //               checkAvlData.length > 0 &&
-  //                 checkAvlData.map((item) => {
-  //                   return dispatch(
-  //                     handleTableChange({
-  //                       check: 'newList',
-  //                       newValue: {
-  //                         startTime: watch('start_time'),
-  //                         endTime: watch('end_time'),
-  //                         duration: watch('duration'),
-  //                         doctor: watch('staff_id'),
-  //                         speciality: watch('speciality_id'),
-  //                         date: item?.date,
-  //                         info: data,
-  //                         checkAvlData: item,
-  //                       },
-  //                     })
-  //                   );
-  //                 });
-
-  //               // dispatch(
-  //               //   handleTableChange({
-  //               //     check: 'addChkSession',
-  //               //   })
-  //               // );
-  //             }
-  //           });
-  //       });
-  //   } else {
-  //     toast.warning('please select all fields...!');
-  //   }
-  // };
 
   const handleSaveBulk = () => {
     if (availabilityList.length === 0) {
@@ -523,6 +336,7 @@ const UpdateBulkAppoint = () => {
           practitioner_id: item?.doctor?.id,
           status: item?.status,
           speciality_id: item?.speciality?.id || '',
+          appointment_status: item?.appointment_status?.id || '',
           sub_specialty_id:
             (item?.speciality?.sub_specialities?.length > 0 && item?.speciality?.sub_specialities[0]?.id) || '',
         };
@@ -553,27 +367,20 @@ const UpdateBulkAppoint = () => {
         duration: watch('duration') || '0', // taking from input
         end_time: watch('end_time') ? moment(watch('end_time'), ['hh:mm A']).format('HH:mm') : '', // taking from input
 
-        // visit_type: singleCompletedBulk?.appointment_information?.visit_type,
         visit_type: 'Standard',
-        // appointment_type: singleCompletedBulk?.appointment_information?.appointment_type || '', // need to check
+
         appointment_type: 'New Appt' || '', // need to check
         consent_form: '',
         service_type: watch('service_type')?.id || '',
 
-        // sub_specialty_id: watch('sub_specialty_id')?.id || bulkSubSpecialityList[0]?.id,
-        // patient_type: isInvoiceType(singleCompletedBulk?.invoice_type),
-        // start_time: watch('start_time')?.start_time,
         reminder_profile: watch('reminder_profile'),
-        // invoice_id: singleCompletedBulk?.appointment_information?.id,
+
         quantity: singleCompletedBulk?.quantity,
-        // no_of_session: singleCompletedBulk?.no_of_session,
+
         service_id: singleCompletedBulk?.id,
         bulkApppoinent: bulkArr,
         primary_staff_id: updateSelectedItem?.staff_id,
         expiry_date: watch('expiry_date') ? moment(watch('expiry_date')).format('DD MM YYYY') : '',
-        // bulk_service_id: singleCompletedBulk?.id,
-        // reference_id: singleCompletedBulk?.reference_id,
-        // reference_section: singleCompletedBulk?.reference_section,
       };
 
       // 'UnAvailable' y phaly tha abi 'Unavailable' wala a raha.
@@ -729,16 +536,7 @@ const UpdateBulkAppoint = () => {
     setValue('end_time', endTimeStr);
   };
 
-  // const handleDuration = (newValue) => {
-  //   var startTime = moment(watch('start_time'), 'h:mm A');
-  //   var endTime = startTime.clone().add(newValue, 'minutes');
-  //   var endTimeStr = endTime.format('hh:mm A');
-  //   setValue('end_time', endTimeStr);
-  // };
-
   const handleEditBulk = () => {
-    // setIsOpen(true);
-
     dispatch(ViewBulkAppointment(updateSelectedItem?.id))
       .unwrap()
       .then(({ data }) => {
@@ -820,7 +618,6 @@ const UpdateBulkAppoint = () => {
                       setValue('session_per_day', singleBulkAptData?.session_per_day);
                       if (data.success) {
                         dispatch(handleTableChange({ check: 'removeAll' }));
-                        console.log('singleBulkAptData', singleBulkAptData);
 
                         singleBulkAptData?.bulkApppoinent?.length > 0 &&
                           singleBulkAptData?.bulkApppoinent.map((item) => {
@@ -838,7 +635,6 @@ const UpdateBulkAppoint = () => {
                                     ...item?.speciality_information,
                                     sub_specialities: [item?.sub_specialty_information],
                                   },
-
                                   specialityList: item?.staff_speciality,
                                   item,
                                   // info: data,
@@ -847,17 +643,6 @@ const UpdateBulkAppoint = () => {
                               })
                             );
                           });
-                        // dispatch(
-                        //   handleTableChange({
-                        //     check: 'addChkSession',
-                        //   })
-                        // );
-
-                        // dispatch(
-                        //   handleTableChange({
-                        //     check: 'addChkSession',
-                        //   })
-                        // );
                       }
                     }
                   });
@@ -972,6 +757,7 @@ const UpdateBulkAppoint = () => {
             name="appointment_status"
             label={t('Appointment Status')}
             isRequired={true}
+            disabled
             disableClearable={true}
             list={apptStatusListBulk || []}
             isOptionEqualToValue={(option, value) => option.name === value.name}
@@ -1188,12 +974,18 @@ const UpdateBulkAppoint = () => {
           <MuiSubmitBtn
             type="button"
             text={t('check availability')}
-            width="9rem"
+            width="9.5rem"
             onClick={() => handleCheckAvailability()}
           />
         </Grid>
         <Grid item xs={12}>
-          <BulkAvailabilityTable docList={calendarStaffList} data={availabilityList} watch={watch} />
+          <BulkAvailabilityTable
+            isEdit={true}
+            apptStatusListBulk={apptStatusListBulk}
+            docList={calendarStaffList}
+            data={availabilityList}
+            watch={watch}
+          />
         </Grid>
         <Grid item xs={12} align="right">
           <MuiSubmitBtn type="button" variant="contained" text={t('save')} onClick={() => handleSaveBulk()} />

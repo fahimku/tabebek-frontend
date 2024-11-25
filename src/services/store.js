@@ -12,6 +12,7 @@ import RolesSlice from '../features/business-unit/Roles/config/RolesSlice';
 import UsersSlice from '../features/business-unit/Users/config/UsersSlice';
 import ServiceSlice from '../features/Inventory/pages/services/config/ServiceSlice';
 import PackagesSlice from '../features/Inventory/pages/packages/config/PackagesSlice';
+import OffersSlice from '../features/Inventory/pages/offers/config/OffersSlice';
 import CustomerSlice from '../features/sales/pages/customers/config/CustomerSlice';
 import InsuranceSlice from 'src/features/insurance/pages/insurance/config/InsuranceSlice';
 import CreditSlice from 'src/features/insurance/pages/credits/config/CreditSlice';
@@ -92,6 +93,7 @@ const reducers = combineReducers({
   UsersSlice,
   ServiceSlice,
   PackagesSlice,
+  OffersSlice,
   CustomerSlice,
   InsuranceSlice,
   CreditSlice,

@@ -12,7 +12,7 @@ import { ViewBulkAppointment } from '../../config/BulkAppointmentApi';
 import ViewBulkCompletedModal from '../../components/ViewBulkCompletedModal';
 // import UpdateBulkApptModal from './UpdateBulkApptModal';
 
-const ActionComplete = ({ index, selectedItem, fetchList }) => {
+const ActionComplete = ({ index, selectedItem, fetchList, isDisabled }) => {
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -59,6 +59,7 @@ const ActionComplete = ({ index, selectedItem, fetchList }) => {
               View
             </MenuItem>
             <MenuItem
+              disabled={isDisabled}
               onClick={() => {
                 setMenu(null);
                 setIsOpen(true);

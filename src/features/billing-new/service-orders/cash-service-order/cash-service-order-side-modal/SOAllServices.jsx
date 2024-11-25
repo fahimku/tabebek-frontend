@@ -14,7 +14,7 @@ import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTabl
 import MuiTextField from 'src/components/form/MuiTextField';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import { ApptServices } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
-import { handleCashMultiStaffServices, handleSOSelectedItems } from '../config/CashServiceOrderSlice';
+import { handleCashMultiStaffServices } from '../config/CashServiceOrderSlice';
 import { BranchSOInvestigation } from '../config/CashServiceOrderApi';
 
 const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
@@ -70,24 +70,6 @@ const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
       });
   }, []);
 
-  const isSingleSO = (item, serviceInvest) => {
-    dispatch(
-      handleSOSelectedItems({
-        check: 'addService',
-        item,
-        serviceInvest,
-      })
-    );
-    dispatch(
-      handleSOSelectedItems({
-        check: 'calc',
-        c_id: soPatient?.patient_id?.country_id,
-      })
-    );
-  };
-
-  const isGroupSO = () => {};
-
   const isMultipleSO = (newValue) => {
     dispatch(
       handleCashMultiStaffServices({
@@ -116,9 +98,7 @@ const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
       .then(({ data }) => {
         if (!data?.success) console.log('something went wrong');
         else {
-          // if (soPatient?.is_group) isGroupSO(item);
-          if (soPatient?.is_multiple) isMultipleSO(item, data?.data);
-          else isSingleSO(item, data?.data);
+          isMultipleSO(item, data?.data);
         }
       });
   };

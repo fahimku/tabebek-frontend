@@ -8,7 +8,6 @@ import {
   handleCIAdvance,
   handleCashInvoiceStatus,
 } from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceSlice';
-import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import ServiceOrderDraftPrint from 'src/features/billing-new/billing-prints/service-order-prints/ServiceOrderDraftPrint';
 import ServiceOrderApprovedPrint from 'src/features/billing-new/billing-prints/service-order-prints/ServiceOrderApprovedPrint';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
@@ -16,16 +15,16 @@ import CashSOStatus from './CashSOStatus';
 import ServiceOrderCancelModal from './ServiceOrderCancelModal';
 import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
 import PrintComponent from 'src/components/ui/PrintComponent';
-import { cashSingleFooterCalc } from '../cash-so-single-detail';
 import { t } from 'i18next';
 import { GetServiceOrderInvData } from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceApi';
 import { toast } from 'react-toastify';
+import { cashMultipleFooterCalc } from '../cash-so-multi-detail';
 
 const CashSOHeaderAction = ({ setValue }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { state } = useLocation();
-  const { singleServiceOrderObj, footerTotalObj, selectedItemsList, cashMultiStaffList, cashPkgDetails } = useSelector(
+  const { singleServiceOrderObj, footerTotalObj, cashMultiStaffList, cashPkgDetails } = useSelector(
     (state) => state.CashServiceOrderSlice
   );
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
@@ -39,9 +38,8 @@ const CashSOHeaderAction = ({ setValue }) => {
   const amendTo = singleServiceOrderObj?.ahmed_to_information;
   // const amendFrom = singleServiceOrderObj?.ahmed_from_information;
   var paidTotal = singleServiceOrderObj?.service_order_receipt || 0;
-  // console.log({ singleServiceOrderObj });
-
   const isStatus = singleServiceOrderObj?.status;
+  // console.log({ singleServiceOrderObj });
 
   const [anchorEl, setAnchorEl] = React.useState(null);
   const [printableObj, setPrintableObj] = React.useState(null);
@@ -110,31 +108,18 @@ const CashSOHeaderAction = ({ setValue }) => {
   };
 
   const handleSOPreview = () => {
-    const fCalc = cashSingleFooterCalc(singleServiceOrderObj);
-    if (singleServiceOrderObj?.so_section === 'Multiple') {
-      const obj = {
-        ...singleServiceOrderObj,
-        bill_services: cashMultiStaffList,
-        fCalc,
-      };
-      setPrintableObj(obj);
-      setTimeout(() => {
-        setOpenPrint(true);
-      }, 1000); // 1 second delay
-    } else {
-      const obj = {
-        ...singleServiceOrderObj,
-        bill_services: selectedItemsList,
-        fCalc,
-      };
-      setPrintableObj(obj);
-      setTimeout(() => {
-        setOpenPrint(true);
-      }, 1000); // 1 second delay
-    }
+    const fCalc = cashMultipleFooterCalc(singleServiceOrderObj);
+    const obj = {
+      ...singleServiceOrderObj,
+      bill_services: cashMultiStaffList,
+      fCalc,
+    };
+    setPrintableObj(obj);
+    setTimeout(() => {
+      setOpenPrint(true);
+    }, 1000); // 1 second delay
   };
 
-  //  state?.status ||
   const isPaymentCreate =
     service_order_payment?.add &&
     isStatus === 'To Deliver and Bill' &&
@@ -147,15 +132,16 @@ const CashSOHeaderAction = ({ setValue }) => {
     service_order_invoice?.add;
 
   const isDraftPrint = isStatus === 'Draft' && draft_service_order_print?.view && !state?.isAmendSO;
+
   const isApprovePrint =
     isStatus !== 'Amend' && approve_service_order_print?.view && isStatus !== 'Draft' && !state?.isAmendSO;
+
   const isHoldClose =
     isStatus !== 'Returned' &&
     isStatus !== 'Cancelled' &&
     isStatus !== 'Draft' &&
     isStatus !== 'Amend' &&
     !state?.isAmendSO;
-  // isStatus !== 'Completed' &&
 
   const isCancelSO =
     (isStatus === 'To Bill' ||
@@ -163,18 +149,15 @@ const CashSOHeaderAction = ({ setValue }) => {
       isStatus === 'To Deliver and Bill' ||
       isStatus === 'Completed') &&
     billing_service_order?.delete;
+
   const isAmendSO = isStatus === 'Cancelled' && !amendTo?.id && !state?.isAmendSO;
+
   const isReturnSO =
     isStatus !== 'Returned' &&
     isStatus !== 'Draft' &&
     isStatus !== 'Completed' &&
     cashPkgDetails?.isDiscInv &&
     paidTotal > 0;
-  // console.log({
-  //   isStatus,
-  //   sdf: cashPkgDetails?.isDiscInv,
-  //   paidTotal,
-  // });
 
   return (
     <Box display="flex" alignItems="center">
@@ -194,7 +177,7 @@ const CashSOHeaderAction = ({ setValue }) => {
           </Stack>
           {printableObj && openPrint && (
             <PrintComponent
-              text={'Visit summary'}
+              text={'Draft Print'}
               onPrintOpen={() => {
                 setOpenPrint(false);
                 setPrintableObj(null);
@@ -208,14 +191,6 @@ const CashSOHeaderAction = ({ setValue }) => {
               }
             />
           )}
-
-          {/* <InvoiceToolbar handleOpen={() => handleSOPreview()}>
-            <ServiceOrderDraftPrint
-              printObj={printableObj}
-              footerTotalObj={footerTotalObj}
-              printedName={userData?.name}
-            />
-          </InvoiceToolbar> */}
         </>
       )}
       {isApprovePrint && (
@@ -242,14 +217,6 @@ const CashSOHeaderAction = ({ setValue }) => {
               child={<ServiceOrderApprovedPrint printObj={printableObj} printedName={userData?.name} />}
             />
           )}
-
-          {/*  <InvoiceToolbar handleOpen={() => handleSOPreview()}>
-          <ServiceOrderApprovedPrint
-            printObj={printableObj}
-            footerTotalObj={footerTotalObj}
-            printedName={userData?.name}
-          />
-        </InvoiceToolbar> */}
         </>
       )}
 

@@ -303,9 +303,9 @@ const CreateBulkAppointments = () => {
   };
 
   const handleSaveBulk = () => {
-    if (!watch('expiry_date')) {
-      return toast.warn('Please set expire date');
-    }
+    // if (!watch('expiry_date')) {
+    //   return toast.warn('Please set expire date');
+    // }
     if (availabilityList.length === 0) {
       return toast.warn('Please check the availability');
     } else if (availabilityList.length > 0 && availabilityList.some((item) => item.status === 'UnAvailable')) {
@@ -843,7 +843,7 @@ const CreateBulkAppointments = () => {
           />
         </Grid>
         <Grid item xs={12}>
-          <BulkAvailabilityTable docList={calendarStaffList} data={availabilityList} watch={watch} />
+          <BulkAvailabilityTable isEdit={false} docList={calendarStaffList} data={availabilityList} watch={watch} />
         </Grid>
         <Grid item xs={12} align="right">
           {/* <MuiSubmitBtn type="button" text={t('cancel')} onClick={() => handleClose()} /> */}

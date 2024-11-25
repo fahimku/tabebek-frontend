@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Box, Checkbox, Grid } from '@mui/material';
 import update from 'immutability-helper';
 import { QuillEditor } from 'src/components/form/editor';
@@ -12,7 +12,13 @@ const CfTermsAndConditions = ({ index, questionCards, setQuestionCards }) => {
       return update(prevCards, { [index]: { $merge: { [key]: value } } });
     });
   };
-
+  useEffect(() => {
+    // Set initial bold and right alignment for Arabic editor
+    if (reactQuillRefArabic.current && reactQuillRefArabic.current.getEditor) {
+      const quill = reactQuillRefArabic.current.getEditor();
+      quill.format('align', 'right'); // Pre-select right alignment
+    }
+  }, []);
   return (
     <Box sx={{ width: '100%', display: 'flex' }}>
       <Box mr={2}>
@@ -36,7 +42,7 @@ const CfTermsAndConditions = ({ index, questionCards, setQuestionCards }) => {
             style={{ width: '100%' }}
             id={`terms_and_conditions_${questionCards[index]?.id}_${index}_`}
             reactQuillRef={reactQuillRef}
-            placeholder="Enter English terms and conditions"
+            placeholder="Terms and Conditions"
             value={questionCards[index]?.termsAndConditions || ''}
             onChange={(val) => changeValue(val, 'termsAndConditions')}
           />
@@ -59,7 +65,7 @@ const CfTermsAndConditions = ({ index, questionCards, setQuestionCards }) => {
             value={questionCards[index]?.termsAndConditionsArabic || ''}
             formats={['align']}
             onChange={(val) => changeValue(val, 'termsAndConditionsArabic')}
-            placeholder="Enter Arabic terms and conditions"
+            placeholder="الشروط والأحكام"
             style={{ width: '100%', direction: 'rtl', textAlign: 'right' }}
           />
         </Grid>

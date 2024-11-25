@@ -18,14 +18,7 @@ import PatientDeletionFiles from './utils/patients-list-components/patient-Delet
 import moment from 'moment';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import PatientFileRequests from './utils/patients-list-components/patient-files-requests';
-import {
-  CashPatientsCard,
-  CreditPatientsCard,
-  InsurancePatientsCard,
-  TotalPatientsCard,
-  TotalSaudiPatientsCard,
-  TotalNonSaudiPatientsCard,
-} from './components/patient-cards';
+import { PatientCards } from './components/patient-cards';
 
 const PatientMain = () => {
   const dispatch = useDispatch();
@@ -160,26 +153,7 @@ const PatientMain = () => {
 
   return (
     <>
-      <Grid container spacing={2}>
-        <Grid item xs={12} md={4} lg={3} xl={2}>
-          <TotalPatientsCard />
-        </Grid>
-        <Grid item xs={12} md={4} lg={3} xl={2}>
-          <CashPatientsCard />
-        </Grid>
-        <Grid item xs={12} md={4} lg={3} xl={2}>
-          <CreditPatientsCard />
-        </Grid>
-        <Grid item xs={12} md={4} lg={3} xl={2}>
-          <InsurancePatientsCard />
-        </Grid>
-        <Grid item xs={12} md={4} lg={3} xl={2}>
-          <TotalSaudiPatientsCard />
-        </Grid>
-        <Grid item xs={12} md={4} lg={3} xl={2}>
-          <TotalNonSaudiPatientsCard />
-        </Grid>
-      </Grid>
+      <PatientCards />
       <Box sx={boxWrapper}>
         <TitleWrapper>
           <HeadTitle>{t('Patients')}</HeadTitle>

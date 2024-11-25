@@ -14,6 +14,12 @@ import { handleApptBulkServices } from '../../config/AddUpdateApptSlice';
 import MuiModal from 'src/components/ui/MuiModal';
 import { handleMyPkgStatus } from './MyApptServices';
 
+const isExpiredPkg = (row) => {
+  const now = moment();
+  const endOfExpiryDate = moment(row?.expiry_date).endOf('day');
+  return endOfExpiryDate.isBefore(now);
+};
+
 const InnerPackageServices = ({ selectedItem }) => {
   const dispatch = useDispatch();
   const { singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
@@ -99,7 +105,21 @@ const InnerPackageServices = ({ selectedItem }) => {
     {
       name: t('date'),
       sortable: false,
-      selector: (row) => moment(row?.bulk_date).format('DD-MM-YYYY') || '-',
+      cell: (row) => <CustomTableCell value={moment(row?.create_date).format('DD-MM-YYYY')} />,
+      selector: (row) => moment(row?.create_date).format('DD-MM-YYYY') || '-',
+    },
+    {
+      name: t('Expiry Date'),
+      sortable: false,
+      cell: (row) => {
+        var dValue = (
+          <Box className={isExpiredPkg(row) ? 'blinking styledLink' : 'styledLink'}>
+            {moment(row?.expiry_date).format('DD-MM-YYYY')}
+          </Box>
+        );
+        return <CustomTableCell value={dValue} />;
+      },
+      selector: (row) => moment(row?.expiry_date).format('DD-MM-YYYY') || '-',
     },
     {
       name: t('status'),
@@ -112,6 +132,7 @@ const InnerPackageServices = ({ selectedItem }) => {
       name: t('action'),
       cell: (row, index) => (
         <IconButton
+          disabled={isExpiredPkg(row)}
           // disabled={
           //   row?.service_information?.quantity <= 0 ||
           //   row?.service_order_information?.specialty_id !== singleApptData?.specialty_id?.id
@@ -236,8 +257,21 @@ const MyApptPackages = () => {
     {
       name: t('date'),
       sortable: false,
-      cell: (row) => <CustomTableCell value={moment(row?.bulk_date).format('DD-MM-YYYY')} />,
-      selector: (row) => moment(row?.bulk_date).format('DD-MM-YYYY') || '-',
+      cell: (row) => <CustomTableCell value={moment(row?.create_date).format('DD-MM-YYYY')} />,
+      selector: (row) => moment(row?.create_date).format('DD-MM-YYYY') || '-',
+    },
+    {
+      name: t('Expiry Date'),
+      sortable: false,
+      cell: (row) => {
+        var dValue = (
+          <Box className={isExpiredPkg(row) ? 'blinking styledLink' : 'styledLink'}>
+            {moment(row?.expiry_date).format('DD-MM-YYYY')}
+          </Box>
+        );
+        return <CustomTableCell value={dValue} />;
+      },
+      selector: (row) => moment(row?.expiry_date).format('DD-MM-YYYY') || '-',
     },
     // {
     //   name: t('status'),

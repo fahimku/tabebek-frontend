@@ -124,8 +124,7 @@ const CashPackages = ({ doctorList, mainArrIndex = 0 }) => {
       .then(({ data }) => {
         if (!data?.success) console.log('something went wrong');
         else {
-          // if (soPatient?.is_group) isGroupSO(item);
-          if (soPatient?.is_multiple) isMultipleSO(item, data?.data);
+          if (soPatient?.so_type === 'Multiple') isMultipleSO(item, data?.data);
           else isSingleSO(item, data?.data);
         }
       });

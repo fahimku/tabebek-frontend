@@ -21,6 +21,8 @@ import {
   VerifyForgotPasswordOtp,
 } from './config/PatientAuthApi';
 
+import { Grid } from '@mui/material';
+
 const RootStyle = styled(Page)(({ theme }) => ({
   display: 'flex',
   minHeight: '100%',
@@ -161,11 +163,20 @@ export default function PatientResetPassword() {
   ];
 
   return (
-    <RootStyle title="Tabebek Patient | Reset Password">
-      <AuthLayout />
-
-      <Container>
-        <Box sx={{ maxWidth: 480, mx: 'auto' }}>
+    <Grid container spacing={2}>
+      {/* Left Side */}
+      <Grid
+        item
+        xs={12}
+        md={6}
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          height: '100vh',
+        }}
+      >
+        <Box sx={{ maxWidth: 480, width: '100%', p: 2 }}>
           {mainArr.map(({ component, subTitle, title }, index) => {
             return index === step ? (
               <>
@@ -175,16 +186,40 @@ export default function PatientResetPassword() {
                 <Typography sx={{ color: 'text.secondary', mb: 5 }}>{subTitle || ''}</Typography>
                 {component()}
               </>
-            ) : (
-              <></>
-            );
+            ) : null;
           })}
 
           <Button fullWidth size="large" component={RouterLink} to={PATIENT_PATH_AUTH.login} sx={{ mt: 1 }}>
             Back
           </Button>
         </Box>
-      </Container>
-    </RootStyle>
+      </Grid>
+
+      {/* Right Side */}
+      <Grid
+        item
+        xs={0}
+        md={6}
+        sx={{
+          position: 'fixed',
+          top: 0,
+          right: 0,
+          width: '50%',
+          pt: '0 !important',
+          height: '100vh',
+          display: { xs: 'none', md: 'block' },
+        }}
+      >
+        <img
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+          }}
+          src="/assets/illustrations/illustration_login.jpeg"
+          alt="login"
+        />
+      </Grid>
+    </Grid>
   );
 }

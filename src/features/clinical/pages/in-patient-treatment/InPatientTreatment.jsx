@@ -20,6 +20,7 @@ import DropDown from 'src/components/ui/DropDown';
 import { useForm } from 'react-hook-form';
 import {
   handleClinicalReset,
+  handleOpenMedicalRecord,
   handleTreatmentNote,
   handleVitalSigns,
   storeAppointmentID,
@@ -56,6 +57,8 @@ import PrintData from './invoices/InvoiceVisitSummary';
 import Comments from './components/comments';
 import InvoiceComments from './invoices/InvoiceComments';
 import { reportTableWrapper } from 'src/features/reports/components/insuranceCompanyReports/alrajhi-report/AlrajhiReport';
+import MuiSideModal from 'src/components/ui/MuiSideModal';
+import MedicalRecords from '../medical-records/MedicalRecords';
 
 const InPatientTreatment = () => {
   const dispatch = useDispatch();
@@ -85,6 +88,7 @@ const InPatientTreatment = () => {
     singleNoteId,
     selectedServicesAndPackages,
     treatmentSelectedServicesAndPackages,
+    isOpenMedicalRecord,
   } = useSelector((state) => state.ClinicalSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   // console.log('userData', userData);
@@ -509,6 +513,7 @@ const InPatientTreatment = () => {
       reset();
       if (active === 'vital-signs') {
         dispatch(SingleAptClinicVitalSigns(aptId));
+        dispatch(handleVitalSigns({type:'reset'}));
       }
       setOpen(false);
     });
@@ -672,6 +677,13 @@ const InPatientTreatment = () => {
             </HeadTitle>
             <Wrapper>
               <MuiSubmitBtn
+                text={t('medical_records')}
+                // disabled={disabledStatus}
+                width="9rem"
+                height="2rem"
+                onClick={() => dispatch(handleOpenMedicalRecord(true))}
+              />
+              <MuiSubmitBtn
                 text="Save as draft"
                 // disabled={!isDraft}
                 disabled={disabledStatus}
@@ -805,7 +817,7 @@ const InPatientTreatment = () => {
         <Grid
           item
           xs={12}
-          md={3}
+          md={2}
           sx={{
             display: { xs: 'none', lg: 'block' },
           }}
@@ -814,7 +826,7 @@ const InPatientTreatment = () => {
             <InpatientSideList active={active} handleClick={handleClick} isSideBar={false} />
           </Box>
         </Grid>
-        <Grid item xs={12} lg={9}>
+        <Grid item xs={12} lg={10}>
           <Box sx={reportTableWrapper}>
             {active === 'invest-proced' && <AddUpdateInventigation setIsDraft={setIsDraft} />}
             {active === 'vital-signs' && clinical_vital_signs_module?.view && <VitalSigns setIsDraft={setIsDraft} />}
@@ -870,6 +882,18 @@ const InPatientTreatment = () => {
           </Grid>
         </Grid>
       </MuiDialog>
+      {isOpenMedicalRecord && (
+        <MuiSideModal
+          width={50}
+          title="Previous Visits"
+          open={isOpenMedicalRecord}
+          close={() => {
+            dispatch(handleOpenMedicalRecord(false));
+          }}
+        >
+          <MedicalRecords />
+        </MuiSideModal>
+      )}
     </>
   );
 };

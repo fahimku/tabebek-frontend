@@ -2,11 +2,16 @@ import { Grid } from '@mui/material';
 import { t } from 'i18next';
 import React from 'react';
 import { useForm } from 'react-hook-form';
+import { useDispatch } from 'react-redux';
+import { useParams } from 'react-router-dom';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { HeadTitle } from 'src/services/shared/sharedStyle';
+import { TemplateNoteSettingUpdate } from '../config/TreatmentNotesTemplatesApi';
 
-const TemplateSettings = () => {
+const TemplateSettings = ({ data }) => {
+  const dispatch = useDispatch();
+  const { id } = useParams();
   const { handleSubmit, control, watch, setValue } = useForm({
     defaultValues: {
       include_patient_address: false,
@@ -21,7 +26,9 @@ const TemplateSettings = () => {
     },
   });
   const handleSaveData = (data) => {
-    console.log('data', data);
+    dispatch(TemplateNoteSettingUpdate({ id, ...data }))
+      .unwrap()
+      .then(({ data }) => {});
   };
 
   return (

@@ -1,28 +1,16 @@
-import { Grid } from '@mui/material';
-import React, { useEffect, useRef, useState } from 'react';
-
-import { useSelector, useDispatch } from 'react-redux';
+import React, { useEffect, useState } from 'react';
+import { useDispatch } from 'react-redux';
 import { useParams } from 'react-router-dom';
-import PrintComponent from 'src/components/ui/PrintComponent';
 import ServiceOrderApprovedPrint from './ServiceOrderApprovedPrint';
-import {
-  GetApprovedServiceOrderView,
-  GetApprovedServiceOrderWhatsappViewPrint,
-} from '../../service-orders/config/ServiceOrderApi';
+import { GetApprovedServiceOrderWhatsappViewPrint } from '../../service-orders/config/ServiceOrderApi';
 import { handlePrintObjectServiceOrderView, handleSOPatient } from '../../service-orders/config/ServiceOrderSlice';
 import WhatsAppPrint from 'src/components/ui/PrintComponent/WhatsAppPrint';
-import { cashSingleFooterCalc } from '../../service-orders/cash-service-order/cash-so-single-detail';
+import { cashMultipleFooterCalc } from '../../service-orders/cash-service-order/cash-so-multi-detail';
 
 const ServiceOrderWhatsAppApprovePrint = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
-
-  const { practitionerList, singleServiceOrderObj, selectedItemsList, footerTotalObj, soLoading, cashSOLogsArr } =
-    useSelector((state) => state.CashServiceOrderSlice);
-  const { serviceOrderStatus, soPatient } = useSelector((state) => state.ServiceOrderSlice);
-  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const [printableObj, setPrintableObj] = useState(null);
-  const [openPrint, setOpenPrint] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleSOView = () => {
@@ -45,8 +33,7 @@ const ServiceOrderWhatsAppApprovePrint = () => {
                     id: newObj?.patient_id,
                     bill_type: newObj?.bill_type,
                   } || '',
-                is_group: newObj?.so_section === 'Group',
-                is_multiple: newObj?.so_section === 'Multiple',
+                so_type: newObj?.so_section,
               },
             })
           );
@@ -84,7 +71,7 @@ const ServiceOrderWhatsAppApprovePrint = () => {
         child={
           <ServiceOrderApprovedPrint
             printObj={printableObj}
-            footerTotalObj={cashSingleFooterCalc(printableObj)}
+            footerTotalObj={cashMultipleFooterCalc(printableObj)}
             printedName={'israil'}
           />
         }

@@ -152,7 +152,7 @@ const GeneralSettings = () => {
             >
               <MenuItem value="">Choose</MenuItem>
               {autoLogout?.map((item) => (
-                <MenuItem value={item?.id}>{item.title}</MenuItem>
+                <MenuItem value={item?.title}>{item.title}</MenuItem>
               ))}
             </MuiSelect>
           </Grid>

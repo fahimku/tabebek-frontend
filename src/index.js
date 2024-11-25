@@ -6,6 +6,9 @@ import App from './App';
 
 // moment.tz.setDefault('Asia/Riyadh');
 
+// react leflet
+import 'leaflet/dist/leaflet.css';
+
 // i18n
 import './i18n/i18n';
 
@@ -75,7 +78,7 @@ root.render(
               <BrowserRouter>
                 <AuthProvider>
                   {/* <StrictMode> */}
-                    <App />
+                  <App />
                   {/* </StrictMode> */}
                 </AuthProvider>
               </BrowserRouter>

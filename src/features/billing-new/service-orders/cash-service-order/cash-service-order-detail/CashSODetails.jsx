@@ -16,19 +16,12 @@ import {
   handleSOPatient,
   handleServiceOrderStatus,
 } from '../../config/ServiceOrderSlice';
-import CustomerDetails from './CustomerDetails';
 import SOPatientDetail from '../../components/SOPatientDetail';
-import {
-  EmptyLogs,
-  handleCashMultiStaffServices,
-  handlePractitioners,
-  handleSOSelectedItems,
-  setSOLoading,
-} from '../config/CashServiceOrderSlice';
+import { EmptyLogs, handleCashMultiStaffServices, setSOLoading } from '../config/CashServiceOrderSlice';
 import { GetApprovedServiceOrderView, GetSingleServiceOrder } from '../config/CashServiceOrderApi';
-import CashSOSingleDetail from '../cash-so-single-detail';
 import CashSOMultiDetails from '../cash-so-multi-detail';
 import { toast } from 'react-toastify';
+import { provider_types } from 'src/services/shared/SharedObjects';
 
 const CashSODetails = () => {
   const dispatch = useDispatch();
@@ -86,74 +79,33 @@ const CashSODetails = () => {
                     id: newObj?.patient_id,
                     bill_type: newObj?.bill_type,
                   } || '',
-                is_group: newObj?.so_section === 'Group',
-                is_multiple: newObj?.so_section === 'Multiple',
+                so_type: newObj?.so_section,
               },
             })
           );
-
-          if (newObj?.so_section === 'Multiple') {
-            var finalList = [];
-            newObj?.practitioners?.map((docItem) => {
-              const findSp = {
-                ...docItem?.speciality_information,
-                speciality_name: docItem?.speciality_information?.name,
-              };
-              const billArr = [];
-              newObj?.bill_services?.forEach((i) => {
-                if (i?.staff_id == docItem?.staff_id) {
-                  billArr.push(i);
-                }
-              });
-              var obj = {
-                staff_id: docItem?.staff_information || '',
-                staff_type: null,
-                specialty_id: findSp,
-                sub_specialty_id: docItem?.sub_speciality_information,
-                spList: [],
-                srAndPkgList: billArr,
-              };
-
-              finalList = [...finalList, obj];
-              var fValue = {
-                quantity: newObj?.quantity,
-                gross_amount: newObj?.gross_amt,
-                discount_amount: newObj?.discount_amt,
-                before_vat: newObj?.before_vat_amt,
-                vat: newObj?.vat_amt,
-                citizen_vat_exemption: newObj?.vat_exempt_amt,
-                net_amount: newObj?.cash_so_information?.net_amount,
-              };
-              dispatch(
-                handleCashMultiStaffServices({
-                  check: 'REPLACE_ARR',
-                  value: finalList,
-                  fValue,
-                })
-              );
+          var finalList = [];
+          newObj?.practitioners?.map((docItem) => {
+            const dType = provider_types?.find((i) => i?.value === docItem?.type);
+            const findSp = {
+              ...docItem?.speciality_information,
+              speciality_name: docItem?.speciality_information?.name,
+            };
+            const billArr = [];
+            newObj?.bill_services?.forEach((i) => {
+              if (i?.staff_id == docItem?.staff_id) {
+                billArr.push(i);
+              }
             });
-          } else {
-            var doctorList = [];
-            newObj?.practitioners?.map((docItem) => {
-              var obj = {
-                staff_id: docItem?.staff_information || '',
-                staff_type: docItem?.type || '',
-                specialty_id: {
-                  ...docItem?.speciality_information,
-                  speciality_name: docItem?.speciality_information?.name,
-                },
-                sub_specialty_id: docItem?.sub_speciality_information,
-                spList: [],
-              };
-              doctorList.push(obj);
-            });
-            dispatch(
-              handlePractitioners({
-                check: 'REPLACE_ARR',
-                value: doctorList,
-              })
-            );
+            var obj = {
+              staff_id: docItem?.staff_information || '',
+              staff_type: dType,
+              specialty_id: findSp,
+              sub_specialty_id: docItem?.sub_speciality_information,
+              spList: [],
+              srAndPkgList: billArr,
+            };
 
+            finalList = [...finalList, obj];
             var fValue = {
               quantity: newObj?.quantity,
               gross_amount: newObj?.gross_amt,
@@ -163,112 +115,16 @@ const CashSODetails = () => {
               citizen_vat_exemption: newObj?.vat_exempt_amt,
               net_amount: newObj?.cash_so_information?.net_amount,
             };
-            console.log({ fValue });
-
             dispatch(
-              handleSOSelectedItems({
-                check: 'list',
-                newList: newObj?.bill_services,
+              handleCashMultiStaffServices({
+                check: 'REPLACE_ARR',
+                value: finalList,
                 fValue,
               })
             );
-          }
+          });
         }
         dispatch(setSOLoading(false));
-      });
-  };
-
-  const handleIsSingleData = (newObj) => {
-    dispatch(GetSOStaff())
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          var doctorList = [];
-
-          newObj?.practitioners?.map((docItem) => {
-            const findDoc = data?.data?.find((i) => i?.id === docItem?.staff_id);
-            dispatch(
-              SOStaffSp({
-                date: '',
-                practitioner_id: findDoc?.id,
-                allow_multiple_appointments: findDoc?.allow_multiple_appointments || '',
-              })
-            )
-              .unwrap()
-              .then(({ data }) => {
-                if (data?.success && data?.data?.length > 0) {
-                  const findSp = data?.data?.find((i) => i?.id === docItem?.specialty_id);
-                  const findSubSp = findSp?.sub_specialities?.find((i) => i?.id === docItem?.sub_specialty_id);
-                  var obj = {
-                    staff_id: findDoc || '',
-                    staff_type: null,
-                    specialty_id: findSp,
-                    sub_specialty_id: findSubSp,
-                    spList: data?.data,
-                  };
-                  doctorList = [...doctorList, obj];
-                  dispatch(
-                    handlePractitioners({
-                      check: 'REPLACE_ARR',
-                      value: doctorList,
-                    })
-                  );
-
-                  var billArr = [];
-                  newObj?.bill_services?.forEach((i) => {
-                    if (i?.type === 'Service') {
-                      billArr.push({
-                        ...i,
-                        discount: i?.implement_discount,
-                        discount_amount: i?.implement_discount_amount,
-                      });
-                    } else {
-                      var pArr = [];
-                      i?.services?.map((pItem) => {
-                        pArr.push({
-                          ...pItem,
-                          max_discount: pItem?.discount,
-                          max_discount_amount: pItem?.discount_amount,
-                          discount: pItem?.implement_discount,
-                          discount_amount: pItem?.implement_discount_amount,
-                        });
-                      });
-                      billArr.push({
-                        ...i,
-                        services: pArr,
-                      });
-                    }
-                  });
-
-                  dispatch(
-                    handleSOSelectedItems({
-                      check: 'list',
-                      newList: billArr,
-                      fValue: null,
-                    })
-                  );
-                  dispatch(
-                    handleSOSelectedItems({
-                      check: 'calc',
-                      c_id: newObj?.patient_information?.country_id,
-                    })
-                  );
-                  dispatch(setSOLoading(false));
-                  if (approve_service_order?.add && !state?.isAmendSO) {
-                    dispatch(handleServiceOrderStatus(false));
-                  } else {
-                    dispatch(handleServiceOrderStatus(true));
-                  }
-                } else {
-                  dispatch(setSOLoading(false));
-                  toast.error('Something went wrong.');
-                }
-              });
-          });
-        } else {
-          dispatch(setSOLoading(false));
-          toast.error('Something went wrong.');
-        }
       });
   };
 
@@ -281,6 +137,7 @@ const CashSODetails = () => {
 
           newObj?.practitioners?.map((docItem) => {
             const findDoc = data?.data?.find((i) => i?.id === docItem?.staff_id);
+            const dType = provider_types?.find((i) => i?.value === docItem?.type);
             dispatch(
               SOStaffSp({
                 date: '',
@@ -326,7 +183,7 @@ const CashSODetails = () => {
 
                   var obj = {
                     staff_id: findDoc || '',
-                    staff_type: null,
+                    staff_type: dType,
                     specialty_id: findSp,
                     sub_specialty_id: findSubSp,
                     spList: data?.data,
@@ -401,17 +258,12 @@ const CashSODetails = () => {
                     id: newObj?.patient_id,
                     bill_type: newObj?.bill_type,
                   } || '',
-                is_group: newObj?.so_section === 'Group',
-                is_multiple: newObj?.so_section === 'Multiple',
+                so_type: newObj?.so_section,
               },
             })
           );
 
-          if (newObj?.so_section === 'Multiple') {
-            handleIsMultipleData(newObj);
-          } else {
-            handleIsSingleData(newObj);
-          }
+          handleIsMultipleData(newObj);
         } else {
           dispatch(setSOLoading(false));
           toast.error('Something went wrong.');
@@ -430,13 +282,13 @@ const CashSODetails = () => {
     if (fetchRef.current) return;
     fetchRef.current = true;
     if (viewOnly && id) {
-      // console.log(state?.status);
+      console.log(state?.status);
       handleSOView(id);
     } else if ((id || singleServiceOrderObj?.id) && state?.status === 'Draft') {
-      // console.log(2);
+      console.log(2);
       handleSODraft(id || singleServiceOrderObj?.id);
     } else if (id && !state?.status) {
-      // console.log(1);
+      console.log(1);
       handleSODraft(id || singleServiceOrderObj?.id);
     } else {
       dispatch(GetCashCustomers())
@@ -452,10 +304,6 @@ const CashSODetails = () => {
     //   handleRefrralApi(state?.refrral_so_id);
     // }
     setValue('order_type', 'Sales');
-    // setValue('customer_id', {
-    //   id: 106,
-    //   name: 'Cash',
-    // });
   }, [state, id, singleServiceOrderObj?.id]);
 
   return (
@@ -464,30 +312,13 @@ const CashSODetails = () => {
         <Grid item xs={12} lg={6}>
           <SOPatientDetail setValue={setValue} />
         </Grid>
-        {soPatient?.is_multiple ? (
-          <CashSOMultiDetails
-            control={control}
-            watch={watch}
-            handleSODraft={handleSODraft}
-            handleSOView={handleSOView}
-          />
-        ) : soPatient?.is_group ? (
-          <CashSOSingleDetail
-            control={control}
-            watch={watch}
-            setValue={setValue}
-            handleSODraft={handleSODraft}
-            handleSOView={handleSOView}
-          />
-        ) : (
-          <CashSOSingleDetail
-            control={control}
-            watch={watch}
-            setValue={setValue}
-            handleSODraft={handleSODraft}
-            handleSOView={handleSOView}
-          />
-        )}
+        <CashSOMultiDetails
+          control={control}
+          watch={watch}
+          setValue={setValue}
+          handleSODraft={handleSODraft}
+          handleSOView={handleSOView}
+        />
         <Grid item xs={12}>
           <AccordionStyle>
             <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
@@ -511,9 +342,7 @@ const CashSODetails = () => {
                   rows={3}
                   disabled={viewOnly}
                   multiline={true}
-                  changehandler={() => {
-                    dispatch(handleServiceOrderStatus(true));
-                  }}
+                  changehandler={() => dispatch(handleServiceOrderStatus(true))}
                   control={control}
                   rules={{
                     required: false,
@@ -538,7 +367,6 @@ export default CashSODetails;
 //         var docId = newObj?.to_staff_information?.id;
 //         const mergedArr = [...newObj?.services, ...newObj?.packages];
 //         dispatch(
-//           handleSOSelectedItems({
 //             check: 'list',
 //             newList: mergedArr,
 //           })
@@ -563,8 +391,6 @@ export default CashSODetails;
 //                   id: newObj?.patient_id,
 //                   bill_type: newObj?.bill_type,
 //                 } || '',
-//               is_group: false,
-//               is_multiple: false,
 //             },
 //           })
 //         );
@@ -598,7 +424,6 @@ export default CashSODetails;
 //                       };
 //                       doctorList = [...doctorList, obj];
 //                       dispatch(
-//                         handlePractitioners({
 //                           check: 'REPLACE_ARR',
 //                           value: doctorList,
 //                         })

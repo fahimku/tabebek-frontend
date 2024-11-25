@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import moment from 'moment';
 import { useDispatch } from 'react-redux';
 import DataTable from 'react-data-table-component';
-import { Tooltip, IconButton   } from '@mui/material';
+import { Tooltip, IconButton, Box } from '@mui/material';
 import { getDateFormate } from 'src/constants/helper';
 
 import {
@@ -18,10 +18,11 @@ import PrintComponent from 'src/components/ui/PrintComponent';
 import SettingsIcon from '@mui/icons-material/Settings';
 
 import PatientMultiApptPrint from './print-apt/PatientMultiApptPrint';
-import { PrintMultiAppointment } from './config/PatientAptApi';
+import { PrintMultiAppointment, ViewAppointment } from './config/PatientAptApi';
 import { t } from 'i18next';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
-import DataTablePagination from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { handleOpenAptModel } from './config/PatientAptSlice';
 
 const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handlePageChange, handlePerRowsChange }) => {
   const dispatch = useDispatch();
@@ -65,12 +66,31 @@ const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handl
       sortable: false,
       omit: false,
       selector: (row) => (row?.appointment_date ? getDateFormate(new Date(row?.appointment_date)) : '-'),
+      cell: (row) => (
+        <CustomTableCell
+          value={
+            <Box
+              className="styledLink"
+              onClick={() => {
+                dispatch(ViewAppointment(row.id))
+                  .unwrap()
+                  .then(({ data }) => {
+                    if (data.success) dispatch(handleOpenAptModel(true));
+                  });
+              }}
+            >
+              {row?.appointment_date ? getDateFormate(new Date(row?.appointment_date)) : '-'}
+            </Box>
+          }
+        />
+      ),
     },
     {
       name: 'Appt. Id',
       sortable: false,
       omit: false,
       selector: (row) => row?.appointment_id,
+      cell: (row) => <CustomTableCell value={row?.appointment_id || '-'} />,
     },
     {
       name: 'Practitioner',
@@ -81,6 +101,7 @@ const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handl
           <span>{row?.staff_information?.name || ''}</span>
         </Tooltip>
       ),
+      cell: (row) => <CustomTableCell value={row?.staff_information?.name || '-'} />,
     },
     {
       name: 'speciality',
@@ -91,12 +112,14 @@ const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handl
           <span>{row?.speciality_information?.speciality || ''}</span>
         </Tooltip>
       ),
+      cell: (row) => <CustomTableCell value={row?.speciality_information?.speciality || ''} />,
     },
     {
       name: 'Time',
       sortable: false,
       omit: false,
       selector: (row) => `${row?.start_time} - ${row?.end_time}`,
+      cell: (row) => <CustomTableCell value={`${row?.start_time} - ${row?.end_time}`} />,
     },
     {
       name: 'Appt. Status',

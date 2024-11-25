@@ -22,6 +22,7 @@ const PatientServicesOrderAction = ({ row }) => {
       .then(({ data }) => {
         if (data?.success) {
           const newObj = data?.data;
+          const fCalc = null;
 
           if (newObj?.so_section === 'Multiple') {
             // const obj = {
@@ -38,7 +39,7 @@ const PatientServicesOrderAction = ({ row }) => {
                 fCalc,
               });
               setOpenPrint(true);
-            }, 500); // 1 second delay
+            }, 500); // 0.5 second delay
           }
         }
       });

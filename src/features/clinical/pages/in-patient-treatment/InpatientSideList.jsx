@@ -1,4 +1,4 @@
-import { List, ListItem, ListItemText } from '@mui/material';
+import { List, ListItem, ListItemIcon, ListItemText } from '@mui/material';
 import React from 'react';
 import { useSelector } from 'react-redux';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
@@ -12,6 +12,8 @@ import InvoiceCCHPI from './invoices/InvoiceCCHPI';
 import VitalSignsPrint from './invoices/InvoiceVitalSigns';
 import InvoiceInvestigation from './invoices/InvoiceInvestigation';
 import InvoiceNotes from './invoices/InvoiceNotes';
+import { Icon } from '@iconify/react';
+import arrowIosForwardFill from '@iconify/icons-eva/arrow-ios-forward-fill';
 
 const InpatientSideList = ({ active, handleClick, isSideBar }) => {
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
@@ -51,6 +53,7 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
     {
       title: 'Bill Items',
       to: 'invest-proced',
+      icon: <Icon icon="carbon:cloud-services" />,
       role: clinical_investigation_module?.view,
       // print: (
       //   <InvoiceToolbar handleOpen={() => {}}>
@@ -65,6 +68,7 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
     {
       title: 'Vital Signs',
       to: 'vital-signs',
+      icon: <Icon icon="material-symbols-light:vital-signs-sharp" />,
       role: clinical_vital_signs_module?.view,
       // print: (
       //   <InvoiceToolbar handleOpen={() => {}}>
@@ -76,6 +80,7 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       title: 'Allergies',
       to: 'allergies',
       role: clinical_allergies_module?.view,
+      icon: <Icon icon="healthicons:allergies-outline" />,
       // print: (
       //   <InvoiceToolbar handleOpen={() => {}}>
       //     <InvoiceAllergies invoice={SingleAptClinicObj} tableData={allergies} />
@@ -86,6 +91,7 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       title: 'Medical History',
       to: 'history-and-examination',
       role: clinical_medical_history_module?.view,
+      icon: <Icon icon="streamline:medical-files-report-history" />,
       // print: (
       //   <InvoiceToolbar handleOpen={() => {}}>
       //     <InvoiceMedicalHistory invoice={SingleAptClinicObj} data={medicalHistory} />
@@ -96,6 +102,7 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       title: 'CCHPI',
       to: 'complaint',
       role: clinical_cchpi_module?.view,
+      icon: <Icon icon="hugeicons:complaint" />,
       // print: (
       //   <InvoiceToolbar handleOpen={() => {}}>
       //     <InvoiceCCHPI
@@ -120,6 +127,7 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       title: 'Final Diagnosis',
       to: 'diagnosis',
       role: clinical_final_diagnosis_module?.view,
+      icon: <Icon icon="material-symbols-light:diagnosis-outline" />,
       // print: (
       //   <InvoiceToolbar handleOpen={() => {}}>
       //     <InvoiceDiagnosis invoice={SingleAptClinicObj} tableData={final_diagnosis} />
@@ -130,12 +138,14 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       title: 'Assessment Forms',
       to: 'treatment-forms',
       role: clinical_treatment_forms_module?.view,
+      icon: <Icon icon="fa6-brands:wpforms" />,
       // print: <></>,
     },
     {
       title: 'SOAP Notes',
       to: 'soap-notes',
       role: clinical_treatment_forms_module?.view,
+      icon: <Icon icon="material-symbols-light:add-notes-outline" />,
       // print: (
       //   <InvoiceToolbar handleOpen={() => {}}>
       //     <InvoiceSoapNotes invoice={SingleAptClinicObj} data={soapNoteObj} />
@@ -146,6 +156,7 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       title: 'Notes',
       to: 'notes',
       role: clinical_treatment_forms_module?.view, // change the permission
+      icon: <Icon icon="uil:notes" />,
       // print: (
       //   <InvoiceToolbar handleOpen={() => {}}>
       //     <InvoiceNotes invoice={SingleAptClinicObj} data={clinic_comment} />
@@ -156,24 +167,28 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
     {
       title: 'Referral',
       to: 'referral',
+      icon: <Icon icon="healthicons:referral-outline" />,
       role: userData.user_settings.allow_referral ? true : false, // change the permission
       // print: <></>,
     },
     {
       title: 'Medicines',
       to: 'medicines',
+      icon: <Icon icon="healthicons:medicines" />,
       role: clinical_treatment_forms_module?.view, // change the permission
       // print: <></>,
     },
     {
       title: 'Documents',
       to: 'documents',
+      icon: <Icon icon="mdi:file-document-edit-outline" />,
       role: clinical_treatment_forms_module?.view, // change the permission
       // print: <></>,
     },
     {
       title: 'Comments',
       to: 'comments',
+      icon: <Icon icon="mdi:comment-outline" />,
       role: clinical_treatment_forms_module?.view, // change the permission
       // print:  ,
     },
@@ -182,7 +197,7 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
   return (
     <>
       <List>
-        {patientTreatmentList?.map(({ title, to, role, print }, index) => (
+        {patientTreatmentList?.map(({ title, to, role, icon, print }, index) => (
           <span key={index + to}>
             <PermissionsGate access={role}>
               <ListItem
@@ -193,14 +208,14 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
               >
                 {isSideBar ? (
                   <ListSideBarStyle selected={to === active} onClick={() => handleClick(to)}>
-                    {/* <ListItemIcon>{item?.icon}</ListItemIcon> */}
+                    <ListItemIcon>{icon}</ListItemIcon>
                     <ListItemText primary={title} />
                   </ListSideBarStyle>
                 ) : (
-                  <ListSimpleStyle selected={to === active} onClick={() => handleClick(to)}>
-                    {/* <ListItemIcon>{item?.icon}</ListItemIcon> */}
+                  <ListSideBarStyle selected={to === active} onClick={() => handleClick(to)}>
+                    <ListItemIcon>{icon}</ListItemIcon>
                     <ListItemText primary={title} />
-                  </ListSimpleStyle>
+                  </ListSideBarStyle>
                 )}
               </ListItem>
             </PermissionsGate>

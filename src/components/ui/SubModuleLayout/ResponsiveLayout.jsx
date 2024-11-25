@@ -15,44 +15,36 @@ const ResponsiveLayout = ({ tabs, tabIndex, setTabIndex, isHideLeftBar }) => {
           <Grid item xs={12} md={3} display={{ xs: 'block', lg: 'block' }}>
             <Box sx={reportTableWrapper}>
               <Tabs
-
                 orientation="vertical"
                 value={tabIndex}
-                // onChange={(e) => tabs.handleTabChange(e)}
                 aria-label="Vertical tabs example"
                 sx={{
                   '& .MuiTabs-indicator': {
-                    display: 'none',
+                    display: 'none', // Hide the default indicator
                   },
                   '& .MuiTab-root': {
                     textAlign: 'left',
                     alignItems: 'flex-start',
                     minHeight: '2.5rem',
-
-                    paddingLeft: '4px',
-                    paddingRight: '4px',
-                    paddingTop: '8px',
-                    paddingBottom: '8px',
-                    backgroundColor: '#fff',
-                    backgroundColor: (t) => `${t.palette.common.white} !important`,
-
-                    // borderLeft: '5px solid transparent', // Default state: transparent left border
+                    padding: '8px 4px 8px 20px', // Match the padding in ListSideBarStyle
+                    backgroundColor: (theme) => `${theme.palette.common.white} !important`,
+                    borderRadius: '0.3125rem', // Consistent with ListSideBarStyle
+                    transition: 'all 0.2s ease-in-out', 
                     '&:hover': {
-                      borderLeft: (t) => `2px solid ${t.palette.primary.main} !important`,
-                      minHeight: '2.5rem',
-                      minWidth: '100%',
-                      backgroundColor: (t) => `${t.palette.primary.lighter} !important`,
-                      borderRadius: '5px',
+                      backgroundColor: (theme) => `${theme.palette.secondary.main} !important`,
+                      color: (theme) => `${theme.palette.secondary.contrastText} !important`,
+                    },
+                    '& .MuiListItemIcon-root': {
+                      // marginRight: '12px', // Align with icon styling
+                      svg: {
+                        fontSize: '20px',
+                      },
                     },
                   },
                   '& .Mui-selected': {
-                    borderLeft: (t) => `2px solid ${t.palette.primary.main} !important`,
-                    minHeight: '2.5rem !important',
-                    minWidth: '100% !important',
-                    color: (t) => `${t.palette.primary.main} !important`,
-                    backgroundColor: (t) => `${t.palette.primary.lighter} !important`,
-                    // backgroundColor: `#0e90a90a !important`,
-                    borderRadius: '5px',
+                    backgroundColor: (theme) => `${theme.palette.primary.main} !important`,
+                    color: (theme) => `${theme.palette.primary.contrastText} !important`,
+                    borderRadius: '0.3125rem',
                   },
                 }}
               >
@@ -62,7 +54,12 @@ const ResponsiveLayout = ({ tabs, tabIndex, setTabIndex, isHideLeftBar }) => {
                     onClick={(e) => {
                       tab.handleTabChange(e, index);
                     }}
-                    sx={{ fontSize: '1rem', textTransform: 'capitalize !important' }}
+                    sx={{
+                      fontSize: '1rem',
+                      textTransform: 'capitalize !important',
+                      width: '100%',
+                      my: 0.25,
+                    }}
                     key={index}
                     label={tab?.label}
                   />

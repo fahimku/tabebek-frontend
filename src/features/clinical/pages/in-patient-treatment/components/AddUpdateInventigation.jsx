@@ -284,6 +284,7 @@ const AddUpdateInventigation = ({ setIsDraft }) => {
           <Button
             variant="outlined"
             type="button"
+            disabled={selectedServicesAndPackages.length === 0}
             sx={{
               width: '6rem',
               height: '2.2rem',

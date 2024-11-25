@@ -37,6 +37,7 @@ import MuiModal from 'src/components/ui/MuiModal';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import DatePicker from 'react-datepicker';
 import moment from 'moment';
+import { MuiPhoneNumberField } from 'src/components/form/MuiPhoneNumberField';
 
 const UserInfo = ({ newtStep }) => {
   const dataFetchedRef = useRef();
@@ -74,10 +75,6 @@ const UserInfo = ({ newtStep }) => {
     allusersList,
   } = useSelector((state) => state.UsersSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
-  // const lineManageList = allusersList?.filter((i) => i?.id !== id);
-
-  // console.log(userDocs);
-  // console.log(consultationChargeList);
 
   const [showPassword, setShowPassword] = useState(true);
 
@@ -131,7 +128,7 @@ const UserInfo = ({ newtStep }) => {
           setValue('dob', data?.dob || '');
           setValue('contract_end_date', data?.contract_end_date || '');
           setValue('personal_email', data?.personal_email || '');
-          var filterOne = allusersList?.find((i) => i?.id === Number(data?.line_manager));
+          var filterOne = allusersList?.data?.find((i) => i?.id === Number(data?.line_manager));
           setValue('line_manager', filterOne || '');
         });
     }
@@ -151,7 +148,7 @@ const UserInfo = ({ newtStep }) => {
   }, []);
 
   const handleOpenLineM = () => {
-    if (allusersList?.length === 0) {
+    if (allusersList?.data?.length === 0) {
       dispatch(
         GetAllUsers({
           start_point: 0,
@@ -362,7 +359,7 @@ const UserInfo = ({ newtStep }) => {
               <MuiTextField
                 isRequired={true}
                 name="name"
-                label={t('name')}
+                label={t('Full Name')}
                 changehandler={(v) => {
                   dispatch(
                     handleUserInfoActivityLogs({
@@ -402,28 +399,34 @@ const UserInfo = ({ newtStep }) => {
               />
             </Grid>
             <Grid item xs={12} md={6}>
-              <MuiTextField
+              <MuiPhoneNumberField
                 name="phone"
-                label={t('Mobile Number')}
-                type="number"
-                isRequired={true}
-                control={control}
-                changehandler={(v) => {
-                  setValue('phone', v);
+                label="Phone Number"
+                required
+                onChangeCallback={(phone, data) => {
+                  setValue('phone', phone);
                   dispatch(
                     handleUserInfoActivityLogs({
                       check: 'addUpdate',
                       id: `Phone`,
-                      newLog: v,
+                      newLog: phone,
                       updatedBy: userData?.name,
                       prevValue: userInfoOld?.phone || '',
                     })
                   );
                 }}
+                control={control}
+              />
+              {/* <MuiTextField
+                name="phone"
+                label={t('Mobile Number')}
+                type="number"
+                isRequired={true}
+                control={control}
                 rules={{
                   required: true,
                 }}
-              />
+              /> */}
             </Grid>
             <Grid item xs={12} md={6}>
               <MuiTextField
@@ -453,7 +456,7 @@ const UserInfo = ({ newtStep }) => {
             </Grid>
             <Grid item xs={12} md={6}>
               <MuiTextField
-                isRequired={false}
+                isRequired={true}
                 name="password"
                 label="Password"
                 type={showPassword ? 'password' : 'text'}
@@ -470,7 +473,15 @@ const UserInfo = ({ newtStep }) => {
                   );
                 }}
                 rules={{
-                  required: false,
+                  required: !id ? 'Password is required' : false,
+                  minLength: {
+                    value: 8,
+                    message: 'Password must be at least 8 characters long',
+                  },
+                  pattern: {
+                    value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
+                    message: 'Password must include uppercase, lowercase, number, and special character',
+                  },
                 }}
               >
                 <IconButton
@@ -763,7 +774,7 @@ const UserInfo = ({ newtStep }) => {
                 isRequired={false}
                 label="Line Manager"
                 name="line_manager"
-                list={allusersList}
+                list={allusersList?.data}
                 getOptionLabel={(option) => option?.name || ''}
                 isOptionEqualToValue={(option, value) => option?.id == value?.id}
                 onOpen={() => handleOpenLineM()}

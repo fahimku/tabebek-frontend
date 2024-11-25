@@ -70,7 +70,7 @@ const ApptFormAction = ({ row }) => {
       </IconButton>
       {menu && (
         <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-          {row?.hash_id && (
+          {row?.hash_id && row?.status !== 'Pending' && (
             <>
               <MenuItem onClick={() => handleShareWithPatient()}>
                 <ListItemIcon>
@@ -78,13 +78,15 @@ const ApptFormAction = ({ row }) => {
                 </ListItemIcon>
                 <ListItemText primary={t('Share')} />
               </MenuItem>
-              <MenuItem onClick={() => handlePDF()}>
-                <ListItemIcon>
-                  <RemoveRedEyeIcon />
-                </ListItemIcon>
-                <ListItemText primary={t('View')} />
-              </MenuItem>
             </>
+          )}
+          {row?.status !== 'Pending' && (
+            <MenuItem onClick={() => handlePDF()}>
+              <ListItemIcon>
+                <RemoveRedEyeIcon />
+              </ListItemIcon>
+              <ListItemText primary={t('View')} />
+            </MenuItem>
           )}
           {row?.status === 'Pending' && (
             <MenuItem onClick={() => handleDelete()}>
@@ -118,16 +120,16 @@ const ApptConsentFormsTable = () => {
       cell: (row) => <CustomTableCell value={row?.name || row?.template_information?.name || ''} />,
       selector: (row) => row?.name || row?.template_information?.name || '',
     },
-    {
-      name: t('Version Code'),
-      sortable: false,
-      selector: (row) => row?.version_code || row?.template_information?.version_code || '',
-    },
-    {
-      name: t('Template Code'),
-      sortable: false,
-      selector: (row) => row?.template_code || row?.template_information?.template_code || '',
-    },
+    // {
+    //   name: t('Version Code'),
+    //   sortable: false,
+    //   selector: (row) => row?.version_code || row?.template_information?.version_code || '',
+    // },
+    // {
+    //   name: t('Template Code'),
+    //   sortable: false,
+    //   selector: (row) => row?.template_code || row?.template_information?.template_code || '',
+    // },
     {
       name: t('Template Type'),
       sortable: false,

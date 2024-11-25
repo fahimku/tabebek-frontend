@@ -7,16 +7,14 @@ import settings2Fill from '@iconify/icons-eva/settings-2-fill';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 // material
 import { Button, Box, Divider, MenuItem, Typography, alpha } from '@mui/material';
-// routes
-import { PATH_DASHBOARD } from '../../routes/paths';
-// hooks
-import useAuth from 'src/hooks/useAuth';
-import useIsMountedRef from 'src/hooks/useIsMountedRef';
 // components
 import { MIconButton } from 'src/components/@material-extend';
 import MyAvatar from 'src/components/MyAvatar';
 import MenuPopover from 'src/components/MenuPopover';
+import { LogoutPatient } from '../features/authentication/config/PatientAuthApi';
 
+import useAuth from 'src/hooks/useAuth';
+import { useDispatch } from 'react-redux';
 // ----------------------------------------------------------------------
 
 const MENU_OPTIONS = [
@@ -44,9 +42,8 @@ const MENU_OPTIONS = [
 export default function AccountPopover() {
   const anchorRef = useRef(null);
   const navigate = useNavigate();
-  const { enqueueSnackbar } = useSnackbar();
-  const isMountedRef = useIsMountedRef();
   const { user, logout } = useAuth();
+  const dispatch = useDispatch();
   const [open, setOpen] = useState(false);
 
   const handleOpen = () => {
@@ -57,16 +54,11 @@ export default function AccountPopover() {
   };
 
   const handleLogout = async () => {
-    try {
-      await logout();
-      navigate('/');
-      if (isMountedRef.current) {
-        handleClose();
-      }
-    } catch (error) {
-      console.error(error);
-      enqueueSnackbar('Unable to logout', { variant: 'error' });
-    }
+    dispatch(LogoutPatient())
+      .unwrap()
+      .then((_) => {
+        navigate('/patient-auth/sign-in');
+      });
   };
 
   return (

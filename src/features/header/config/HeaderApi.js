@@ -72,3 +72,15 @@ export const UserNotificationList = createAsyncThunk('header/UserNotificationLis
 
   return result;
 });
+
+export const ReadNotifications = createAsyncThunk('header/ReadNotifications', async (id) => {
+  let result = await AsyncInstance.get(`read-user-notification/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

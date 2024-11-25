@@ -11,6 +11,11 @@ import { useSelector } from 'react-redux';
 import { CalendarSpStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 import moment from 'moment';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import {
+  handleIsReschModal,
+  handleReschdlApptData,
+} from 'src/features/schedules/re-schedule-appt/config/RescheduleApptSlice';
+import { ViewApptInReSchdle } from 'src/features/schedules/re-schedule-appt/config/RescheduleApptApi';
 
 const DoctorChangeList = ({ row, index, watch, docList }) => {
   const dispatch = useDispatch();
@@ -47,6 +52,7 @@ const DoctorChangeList = ({ row, index, watch, docList }) => {
       <Autocomplete
         options={docList || []}
         disableClearable={true}
+        disabled={row.bulk_status_information?.is_reschedule}
         getOptionLabel={(option) => option.name || ''}
         renderOption={(props, option) => (
           <li {...props} key={option.id}>
@@ -92,13 +98,19 @@ const TimeChangeList = ({ row, index, watch }) => {
   return (
     <Box width="100%">
       {/* <CustomTimePicker label={t('')} timeValue={watch('start_time')} getValue={handleTimeChange} /> */}
-      <CustomTimePicker label={t('')} timeValue={row.startTime || ''} getValue={handleTimeChange} />
+      <CustomTimePicker
+        disabled={row.bulk_status_information?.is_reschedule}
+        label={t('')}
+        timeValue={row.startTime || ''}
+        getValue={handleTimeChange}
+      />
     </Box>
   );
 };
 
-const BulkAvailabilityTable = ({ data, watch, docList }) => {
+const BulkAvailabilityTable = ({ data, watch, docList, apptStatusListBulk, isEdit }) => {
   const dispatch = useDispatch();
+  const { singleCompletedBulk } = useSelector((state) => state.BulkAppointmentSlice);
 
   const handleTableDate = (newValue, index, row) => {
     dispatch(
@@ -143,6 +155,7 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
         return (
           <Box width={'200px'}>
             <Autocomplete
+              disabled={row.bulk_status_information?.is_reschedule}
               name="speciality"
               label={t('')}
               value={row?.speciality}
@@ -177,6 +190,7 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
           {' '}
           <CustomDatePicker
             label={t('')}
+            disabled={row.bulk_status_information?.is_reschedule}
             isClearable={false}
             selected={moment(row?.date).toDate()}
             onChange={(newValue) => {
@@ -253,6 +267,41 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
       selector: (row) => row?.endTime,
     },
     {
+      name: 'Appt. Status',
+      omit: apptStatusListBulk && apptStatusListBulk?.length ? false : true,
+
+      selector: (row) => row?.speciality || '',
+      cell: (row, index) => {
+        return (
+          <Box width={'200px'}>
+            <Autocomplete
+              name="appointment_status"
+              label={t('')}
+              value={row?.appointment_status || null}
+              disableClearable={true}
+              disabled={row.bulk_status_information?.is_reschedule || row.status === 'UnAvailable'}
+              options={apptStatusListBulk || []}
+              isOptionEqualToValue={(option, value) => option.name === value.name}
+              getOptionLabel={(option) => option.name || ''}
+              renderOption={(props, option) => (
+                <li {...props} key={option.name}>
+                  {option?.name}
+                </li>
+              )}
+              renderInput={(params) => <TextField {...params} label="" variant="outlined" focused size="small" />}
+              onChange={(_, newValue) => {
+                dispatch(handleTableChange({ check: 'appointment_status', newValue, index }));
+                if (newValue?.is_reschedule) {
+                  if (row?.id) dispatch(ViewApptInReSchdle(row?.id));
+                  dispatch(handleIsReschModal(true));
+                }
+              }}
+            />
+          </Box>
+        );
+      },
+    },
+    {
       name: 'Status',
       cell: (row) => (
         <Box sx={{ width: '120px' }}>
@@ -293,14 +342,29 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
     },
   ];
 
-  return (
-    <Box sx={{
-      'div.sc-eUlrpB.dZYcTC': {
-        overflow: 'visible',
-      },
-    }}>
-      <DataTable
+  useEffect(() => {
+    if (isEdit && watch('appointment_status')) {
+      singleCompletedBulk?.bulkApppoinent.map((val, index) => {
+        dispatch(
+          handleTableChange({
+            check: 'appointment_status',
+            newValue: val?.bulk_status_information || watch('appointment_status'),
+            index,
+          })
+        );
+      });
+    }
+  }, [isEdit, watch('appointment_status')]);
 
+  return (
+    <Box
+    // sx={{
+    //   'div.sc-eUlrpB.dZYcTC': {
+    //     overflow: 'visible',
+    //   },
+    // }}
+    >
+      <DataTable
         columns={tableColums}
         data={data || []}
         direction="auto"
@@ -317,58 +381,3 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
 };
 
 export default BulkAvailabilityTable;
-
-//   show !== index ? (
-//     <TableTextField
-//       value={row?.start_time}
-//       size="small"
-//       onClick={(e) => {
-//         setShow(index);
-//         handleTableTimeclick(row, index);
-//       }}
-//     />
-//   ) : (
-//     <MuiSelect
-//       label=""
-//       value={row?.start_time}
-//       changeHandler={(newValue) => {
-//         dispatch(
-//           handleAvailability({
-//             check: 'singleTableTime',
-//             newValue,
-//             index,
-//           })
-//         );
-//       }}
-//       onOpen={() => handleTableTimeclick(row, index)}
-//     >
-//       {row?.timeList?.map((item) => (
-//         <MenuItem value={item?.start_time}>{item?.start_time}</MenuItem>
-//       ))}
-//     </MuiSelect>
-//   )
-
-{
-  /* <MuiSelect
-              label=""
-              value={row?.start_time?.start_time}
-              changeHandler={(newValue) => {
-                dispatch(
-                  handleAvailability({
-                    check: 'singleTableTime',
-                    newValue,
-                    index,
-                  })
-                );
-              }}
-              onOpen={() => handleTableTimeclick(row, index)}
-            >
-              {row?.timeList?.map((item) => (
-                <MenuItem disabled={item?.status} 
-                // value={item?.start_time}
-                >
-                  {item?.start_time}
-                </MenuItem>
-              ))}
-            </MuiSelect> */
-}
