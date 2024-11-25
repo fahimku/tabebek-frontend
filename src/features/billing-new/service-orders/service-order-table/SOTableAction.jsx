@@ -2,11 +2,7 @@ import React, { useState } from 'react';
 import { IconButton, ListItemIcon, ListItemText, MenuItem } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import {
-  handlePrintObjectServiceOrderView,
-  handleServiceOrderStatus,
-  handleSOPatient,
-} from '../config/ServiceOrderSlice';
+import { handleServiceOrderStatus } from '../config/ServiceOrderSlice';
 import { useDispatch } from 'react-redux';
 import ServiceOrderDeleteReasonModal from './ServiceOrderDeleteReasonModal';
 import DropDown from 'src/components/ui/DropDown';
@@ -15,14 +11,15 @@ import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import PrintIcon from '@mui/icons-material/Print';
 import SendIcon from '@mui/icons-material/Send';
 import PrintComponent from 'src/components/ui/PrintComponent';
-import { handleCashMultiStaffServices, setSOLoading } from '../cash-service-order/config/CashServiceOrderSlice';
 import ServiceOrderDraftPrint from '../../billing-prints/service-order-prints/ServiceOrderDraftPrint';
-import { GetApprovedServiceOrderView, GetSingleServiceOrder, GetSOStaff, SOStaffSp } from '../config/ServiceOrderApi';
+import { GetApprovedServiceOrderView, GetSingleServiceOrder } from '../config/ServiceOrderApi';
 import ServiceOrderApprovedPrint from '../../billing-prints/service-order-prints/ServiceOrderApprovedPrint';
 import { t } from 'i18next';
 import { cashItemsCalculation } from 'src/utils/billingCalculations';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { cashMultipleFooterCalc } from '../cash-service-order/cash-so-multi-detail';
+import { provider_types } from 'src/services/shared/SharedObjects';
+import Loading from 'src/components/Loading';
 
 const SOTableAction = ({ row }) => {
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -36,6 +33,7 @@ const SOTableAction = ({ row }) => {
   const [openPrint, setOpenPrint] = React.useState(false);
   const [fObj, setFObj] = React.useState(null);
   const [show, setShow] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const isDelete = row?.status === 'Draft' && roleHasPermissionList?.billing_service_order?.delete;
 
@@ -65,73 +63,78 @@ const SOTableAction = ({ row }) => {
   };
 
   const handleSOView = (stId) => {
+    setLoading(true);
     dispatch(GetApprovedServiceOrderView(stId))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
           const newObj = data?.data;
-          const fCalc = cashMultipleFooterCalc(newObj);
 
-          if (newObj?.so_section === 'Multiple') {
-            // const obj = {
-            //   ...newObj,
-            //   bill_services: cashMultiStaffList,
-            //   fCalc,
+          var finalList = [];
+          newObj?.practitioners?.map((docItem) => {
+            const dType = provider_types?.find((i) => i?.value === docItem?.type);
+            const findSp = {
+              ...docItem?.speciality_information,
+              speciality_name: docItem?.speciality_information?.name,
+            };
+            const billArr = [];
+            newObj?.bill_services?.forEach((i) => {
+              if (i?.staff_id == docItem?.staff_id) {
+                billArr.push(i);
+              }
+            });
+            var obj = {
+              staff_id: docItem?.staff_information || '',
+              staff_type: dType,
+              specialty_id: findSp,
+              sub_specialty_id: docItem?.sub_speciality_information,
+              spList: [],
+              srAndPkgList: billArr,
+            };
+
+            finalList = [...finalList, obj];
+            const fCalc = cashMultipleFooterCalc(newObj);
+            // var fValue = {
+            //   quantity: newObj?.quantity,
+            //   gross_amount: newObj?.gross_amt,
+            //   discount_amount: newObj?.discount_amt,
+            //   before_vat: newObj?.before_vat_amt,
+            //   vat: newObj?.vat_amt,
+            //   citizen_vat_exemption: newObj?.vat_exempt_amt,
+            //   net_amount: newObj?.cash_so_information?.net_amount,
             // };
-            // setPrintableObj(obj);
-            // setOpenPrint(true);
-          } else {
             setTimeout(() => {
               const obj = {
                 ...newObj,
+                bill_services: finalList,
                 fCalc,
               };
               setPrintableObj(obj);
               setOpenPrint(true);
+              setLoading(false);
             }, 1000); // 1 second delay
-          }
+          });
+        } else {
+          setLoading(false);
         }
       });
   };
 
   const handleSODraft = (dId) => {
+    setLoading(true);
     dispatch(GetSingleServiceOrder(dId))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
           const newObj = data?.data;
-          if (newObj?.so_section === 'Multiple') {
-            handleIsMultipleData(newObj);
-          } else {
-            handleIsSingleData(newObj);
-          }
+          handleCashSOPrintData(newObj);
+        } else {
+          setLoading(false);
         }
       });
   };
 
-  const handleIsSingleData = (newObj) => {
-    var billArr = [];
-    newObj?.bill_services?.forEach((i) => {
-      billArr.push({
-        ...i,
-        discount: i?.implement_discount,
-        discount_amount: i?.implement_discount_amount,
-      });
-    });
-    const { newArr, footerObj } = cashItemsCalculation(billArr, newObj?.patient_information?.country_id);
-
-    setTimeout(() => {
-      const obj = {
-        ...newObj,
-        bill_services: newArr,
-      };
-      setFObj(footerObj);
-      setPrintableObj(obj);
-      setOpenPrint(true);
-    }, 1000); // 1 second delay
-  };
-
-  const handleIsMultipleData = (newObj) => {
+  const handleCashSOPrintData = (newObj) => {
     var finalList = [];
     var combinObj = {
       quantity: 0,
@@ -144,27 +147,47 @@ const SOTableAction = ({ row }) => {
     };
     newObj?.practitioners?.map((docItem) => {
       const billArr = [];
+      const dType = provider_types?.find((i) => i?.value === docItem?.type);
       newObj?.bill_services?.forEach((i) => {
         if (
           i?.staff_id == docItem?.staff_id ||
           (i?.services?.length > 0 && i?.services[0]?.staff_id == docItem?.staff_id)
         ) {
-          billArr.push({
-            ...i,
-            discount: i?.implement_discount,
-            discount_amount: i?.implement_discount_amount,
-          });
+          if (i?.type === 'Service') {
+            billArr.push({
+              ...i,
+              discount: i?.implement_discount,
+              discount_amount: i?.implement_discount_amount,
+            });
+          } else {
+            var pArr = [];
+            i?.services?.map((pItem) => {
+              pArr.push({
+                ...pItem,
+                max_discount: pItem?.discount,
+                max_discount_amount: pItem?.discount_amount,
+                discount: pItem?.implement_discount,
+                discount_amount: pItem?.implement_discount_amount,
+              });
+            });
+            billArr.push({
+              ...i,
+              services: pArr,
+            });
+          }
         }
       });
+
       const { newArr, footerObj } = cashItemsCalculation(billArr, newObj?.patient_information?.country_id);
       var obj = {
         staff_id: docItem?.staff_information || '',
-        staff_type: null,
+        staff_type: dType,
         specialty_id: docItem?.speciality_information,
         sub_specialty_id: docItem?.sub_speciality_information,
         spList: [],
         srAndPkgList: newArr,
       };
+      finalList = [...finalList, obj];
       combinObj = {
         quantity: combinObj?.quantity + footerObj?.quantity,
         gross_amount: combinObj?.gross_amount + footerObj?.gross_amount,
@@ -174,15 +197,18 @@ const SOTableAction = ({ row }) => {
         citizen_vat_exemption: combinObj?.citizen_vat_exemption + footerObj?.citizen_vat_exemption,
         net_amount: combinObj?.net_amount + footerObj?.net_amount,
       };
-      finalList = [...finalList, obj];
     });
     const pObj = {
       ...newObj,
       bill_services: finalList,
     };
-    setFObj(combinObj);
-    setPrintableObj(pObj);
-    setOpenPrint(true);
+
+    setTimeout(() => {
+      setFObj(combinObj);
+      setPrintableObj(pObj);
+      setOpenPrint(true);
+      setLoading(false);
+    }, 1000); // 1 second delay
   };
 
   const handleWhatsappLink = () => {
@@ -234,7 +260,7 @@ const SOTableAction = ({ row }) => {
             <ListItemIcon>
               <PrintIcon fontSize="small" sx={{ fontSize: '1.1rem' }} />
             </ListItemIcon>
-            <ListItemText>{t('print')}</ListItemText>
+            <ListItemText>{loading ? <Loading text="Printing" /> : t('print')}</ListItemText>
           </MenuItem>
           {row?.status !== 'Draft' && (
             <MenuItem onClick={() => handleWhatsappLink()}>

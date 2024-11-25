@@ -170,9 +170,17 @@ const SocialMedia = () => {
       </Grid>
       <Grid item xs={12} md={6}>
         <MuiPhoneNumberField
+          name="whatsaap"
+          defaultValue={watch('whatsaap')}
           label={t('whatsapp')}
-          value={watch('whatsaap')}
-          onChange={(newValue) => setValue('whatsaap', newValue)}
+          required={false}
+          onChangeCallback={(phone, data) => {
+            setValue('whatsaap', data?.inputValue);
+          }}
+          control={control}
+          rules={{
+            required: false,
+          }}
         />
       </Grid>
       <Grid item xs={12} md={6}>

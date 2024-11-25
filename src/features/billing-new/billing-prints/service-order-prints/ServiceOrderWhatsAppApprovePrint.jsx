@@ -3,59 +3,60 @@ import { useDispatch } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import ServiceOrderApprovedPrint from './ServiceOrderApprovedPrint';
 import { GetApprovedServiceOrderWhatsappViewPrint } from '../../service-orders/config/ServiceOrderApi';
-import { handlePrintObjectServiceOrderView, handleSOPatient } from '../../service-orders/config/ServiceOrderSlice';
 import WhatsAppPrint from 'src/components/ui/PrintComponent/WhatsAppPrint';
 import { cashMultipleFooterCalc } from '../../service-orders/cash-service-order/cash-so-multi-detail';
+import { provider_types } from 'src/services/shared/SharedObjects';
 
 const ServiceOrderWhatsAppApprovePrint = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const [printableObj, setPrintableObj] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [openPrint, setOpenPrint] = useState(false);
 
   const handleSOView = () => {
     setLoading(true);
     dispatch(GetApprovedServiceOrderWhatsappViewPrint(id))
-      // dispatch(GetApprovedServiceOrderView(id))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
           const newObj = data?.data;
-          dispatch(handlePrintObjectServiceOrderView(newObj));
 
-          dispatch(
-            handleSOPatient({
-              check: 'REPLACE_OBJ',
-              value: {
-                patient_id:
-                  {
-                    ...newObj?.patient_information,
-                    id: newObj?.patient_id,
-                    bill_type: newObj?.bill_type,
-                  } || '',
-                so_type: newObj?.so_section,
-              },
-            })
-          );
+          var finalList = [];
+          newObj?.practitioners?.map((docItem) => {
+            const dType = provider_types?.find((i) => i?.value === docItem?.type);
+            const findSp = {
+              ...docItem?.speciality_information,
+              speciality_name: docItem?.speciality_information?.name,
+            };
+            const billArr = [];
+            newObj?.bill_services?.forEach((i) => {
+              if (i?.staff_id == docItem?.staff_id) {
+                billArr.push(i);
+              }
+            });
+            var obj = {
+              staff_id: docItem?.staff_information || '',
+              staff_type: dType,
+              specialty_id: findSp,
+              sub_specialty_id: docItem?.sub_speciality_information,
+              spList: [],
+              srAndPkgList: billArr,
+            };
 
-          if (newObj?.so_section === 'Multiple') {
+            finalList = [...finalList, obj];
+            const fCalc = cashMultipleFooterCalc(newObj);
             setTimeout(() => {
               const obj = {
                 ...newObj,
-                bill_services: newObj?.bill_services,
+                bill_services: finalList,
+                fCalc,
               };
               setPrintableObj(obj);
+              setOpenPrint(true);
+              setLoading(false);
             }, 1000); // 1 second delay
-          } else {
-            setTimeout(() => {
-              const obj = {
-                ...newObj,
-                bill_services: newObj?.bill_services,
-              };
-              setPrintableObj(obj);
-            }, 1000); // 1 second delay
-          }
-          setLoading(false);
+          });
         }
         setLoading(false);
       });
@@ -67,16 +68,12 @@ const ServiceOrderWhatsAppApprovePrint = () => {
 
   return (
     <>
-      <WhatsAppPrint
-        child={
-          <ServiceOrderApprovedPrint
-            printObj={printableObj}
-            footerTotalObj={cashMultipleFooterCalc(printableObj)}
-            printedName={'israil'}
-          />
-        }
-        loading={loading}
-      />
+      {openPrint && (
+        <WhatsAppPrint
+          child={<ServiceOrderApprovedPrint printObj={printableObj} printedName={''} />}
+          loading={loading}
+        />
+      )}
     </>
   );
 };

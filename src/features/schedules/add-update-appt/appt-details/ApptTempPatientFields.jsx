@@ -89,7 +89,19 @@ const ApptTempPatientFields = ({ control, setValue, watch }) => {
         />
       </Grid>
       <Grid item xs={12} md={4}>
-        <MuiPhoneNumberField value={watch('phone')} onChange={(newValue) => setValue('phone', newValue)} />
+        <MuiPhoneNumberField
+          name="phone"
+          defaultValue={watch('phone')}
+          label="Phone Number"
+          required={false}
+          onChangeCallback={(phone, data) => {
+            setValue('phone', data?.inputValue);
+          }}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
       </Grid>
     </>
   );

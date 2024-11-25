@@ -29,7 +29,6 @@ export default function InsuranceInvDraft({ invoice, printedName }) {
         </View>
         <View style={[printstyles.gridContainer, { marginTop: -30 }]}>
           <View style={printstyles.col3}>
-            <Text style={[printstyles.titleEng, { marginTop: -5 }]}>Patient Details:</Text>
             <View style={printstyles.mtb3}>
               <Text style={printstyles.titleEng1}>
                 Name / <Text style={printstyles.titleArabic1}>اسم </Text>
@@ -94,12 +93,12 @@ export default function InsuranceInvDraft({ invoice, printedName }) {
             </View>
           </View>
 
-          <View style={[{ marginTop: 20 }]}>
-            <Text style={printstyles.titleEng}>{buInfo?.name}</Text>
-            <Text style={printstyles.titleArabic1}>{`${buInfo?.address}` || '-'}</Text>
+          <View style={printstyles.col3}>
+            <Text style={printstyles.titleEng}>{buInfo?.name || ''}</Text>
+            <Text style={printstyles.titleArabic1}>{`${buInfo?.address || '-'}`}</Text>
             <Text style={printstyles.titleEng1}>Vat Registration No.</Text>
             <Text style={printstyles.titleArabic1}>رقم تسجيل ضريبة القيمة المضافة</Text>
-            <Text style={printstyles.titleArabic1}>{`${buInfo?.tax_number}` || '-'}</Text>
+            <Text style={printstyles.titleArabic1}>{`${buInfo?.tax_number || '-'}`}</Text>
             {/* <View style={[{ marginTop: 20 }]}>
               <Text style={printstyles.titleEng}>
                 Total due. / <Text style={printstyles.titleArabic1}>رقم اﻻﺟﻤﺎﻟﻲ اﻟﻤﺴﺘﺤﻖ </Text>
@@ -200,10 +199,10 @@ export default function InsuranceInvDraft({ invoice, printedName }) {
             {invoice?.services?.map((item) => (
               <View style={printstyles.tableRow} key={item.id}>
                 <View style={[printstyles.tableCell_3, printstyles.tableBorder]}>
-                  <Text style={printstyles.titleArabic1}>{item?.code}</Text>
+                  <Text style={printstyles.titleArabic1}>{`SER - ${item?.code}` || ''}</Text>
                 </View>
                 <View style={[printstyles.tableCell_5, printstyles.tableBorder]}>
-                  <Text style={printstyles.titleArabic1}>{item?.english_description}</Text>
+                  <Text style={printstyles.titleArabic1}>{item?.english_description || ''}</Text>
                 </View>
                 <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
                   <Text style={printstyles.titleArabic1}>{item?.quantity}</Text>
@@ -366,9 +365,11 @@ export default function InsuranceInvDraft({ invoice, printedName }) {
         </View>
 
         {/* page numbering */}
-        <Text style={printstyles.createdBy} fixed>
-          {`Printed by: | ${printedName || ''} ${moment().format('lll')}`}
-        </Text>
+        {printedName && (
+          <Text style={printstyles.createdBy} fixed>
+            {`Printed by: | ${printedName || ''} ${moment().format('lll')}`}
+          </Text>
+        )}
         <Text
           style={printstyles.pageNumber}
           render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`}

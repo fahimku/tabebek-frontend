@@ -25,9 +25,6 @@ export default function CashPrint({ invoice, printedName }) {
         <View style={[printstyles.gridContainer, { marginTop: -30 }]}>
           <View style={printstyles.col3}>
             <View style={printstyles.mtb3}>
-              <Text style={printstyles.titleEng1}>
-                Patient Name / <Text style={printstyles.titleArabic1}>اسم المريض </Text>
-              </Text>
               <Text
                 style={printstyles.titleArabic1}
               >{`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${
@@ -89,11 +86,11 @@ export default function CashPrint({ invoice, printedName }) {
             </View>
           </View>
           <View style={printstyles.col3}>
-            <Text style={printstyles.titleEng}>{buInfo?.name}</Text>
-            <Text style={printstyles.titleArabic1}>{`${buInfo?.address}` || '-'}</Text>
+            <Text style={printstyles.titleEng}>{buInfo?.name || ''}</Text>
+            <Text style={printstyles.titleArabic1}>{`${buInfo?.address || '-'}`}</Text>
             <Text style={printstyles.titleEng1}>Vat Registration No.</Text>
             <Text style={printstyles.titleArabic1}>رقم تسجيل ضريبة القيمة المضافة</Text>
-            <Text style={printstyles.titleArabic1}>{`${buInfo?.tax_number}` || '-'}</Text>
+            <Text style={printstyles.titleArabic1}>{`${buInfo?.tax_number || '-'}`}</Text>
             <View style={[{ marginTop: 5 }]}>
               <Text style={printstyles.titleEng}>
                 Total due. / <Text style={printstyles.titleArabic1}>المبلغ اﻟﻤﺴﺘﺤﻖ </Text>
@@ -102,29 +99,40 @@ export default function CashPrint({ invoice, printedName }) {
             </View>
           </View>
         </View>
-        {invoice?.practitioners?.map((docItem) => {
-          return (
-            <View style={[printstyles.gridContainer, { marginTop: 5, marginBottom: 5 }]}>
-              <View style={printstyles.col3}>
-                <View style={printstyles.mtb3}>
-                  <Text style={printstyles.titleEng1}>
-                    Practitioner / <Text style={printstyles.titleArabic1}>اسم الأخصائي / الدكتور </Text>
-                  </Text>
-                  <Text style={printstyles.titleArabic1}>{docItem?.staff_information?.name || ''}</Text>
-                </View>
-              </View>
-              <View style={printstyles.col3}>
-                <View style={printstyles.mtb3}>
-                  <Text style={printstyles.titleEng1}>
-                    Speciality / <Text style={printstyles.titleArabic1}>التخصص </Text>
-                  </Text>
-                  <Text style={printstyles.titleArabic1}>{docItem?.speciality_information?.name || ''}</Text>
-                </View>
-              </View>
-              <View style={printstyles.col3} />
-            </View>
-          );
-        })}
+
+        <View style={[printstyles.gridContainer, { marginTop: 10 }]}>
+          {invoice?.practitioners?.length > 0 &&
+            invoice?.practitioners?.map((i) => {
+              return (
+                <>
+                  <View style={printstyles.col3}>
+                    <View style={printstyles.mtb3}>
+                      <Text style={printstyles.titleEng1}>
+                        Practitioner / <Text style={printstyles.titleArabic1}>اسم الأخصائي / الدكتور </Text>
+                      </Text>
+                      <Text style={printstyles.titleArabic1}>{i?.staff_information?.name || ''}</Text>
+                    </View>
+                  </View>
+                  <View style={printstyles.col3}>
+                    <View style={printstyles.mtb3}>
+                      <Text style={printstyles.titleEng1}>
+                        Speciality / <Text style={printstyles.titleArabic1}>التخصص </Text>
+                      </Text>
+                      <Text style={printstyles.titleArabic1}>{i?.speciality_information?.name || ''}</Text>
+                    </View>
+                  </View>
+                  <View style={printstyles.col3}>
+                    <View style={printstyles.mtb3}>
+                      <Text style={printstyles.titleEng1}>
+                        Practitioner Type / <Text style={printstyles.titleArabic1}> </Text>
+                      </Text>
+                      <Text style={printstyles.titleArabic1}>{i?.type || ''}</Text>
+                    </View>
+                  </View>
+                </>
+              );
+            })}
+        </View>
 
         <View style={{ marginTop: 2 }}>
           <Text style={printstyles.titleEng}>
@@ -464,9 +472,11 @@ export default function CashPrint({ invoice, printedName }) {
         </View>
 
         {/* page numbering */}
-        <Text style={printstyles.createdBy} fixed>
-          {`Printed by: | ${printedName || ''} ${moment().format('lll')}`}
-        </Text>
+        {printedName && (
+          <Text style={printstyles.createdBy} fixed>
+            {`Printed by: | ${printedName || ''} ${moment().format('lll')}`}
+          </Text>
+        )}
         <Text
           style={printstyles.pageNumber}
           render={({ pageNumber, totalPages }) => `Page ${pageNumber || ''} of ${totalPages || ''}`}
