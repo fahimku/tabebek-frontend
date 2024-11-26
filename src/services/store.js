@@ -74,6 +74,7 @@ import LaboratorySettingSliceSlice from 'src/features/laboratory/config/Laborato
 // import PatientSettingSlice from 'src/features/tabebek-settings/patient-settings/config/PatitentSettingSlice';
 import RescheduleApptSlice from 'src/features/schedules/re-schedule-appt/config/RescheduleApptSlice';
 import NotificationSettingsSlice from 'src/features/tabebek-settings/notification-settings/config/NotificationSettingsSlice';
+import ChatSlice from 'src/features/chat/config/chatSlice';
 
 // patient portal slices are goes here
 import PatientAuthSlice from 'src/patient-portal/features/authentication/config/PatientAuthSlice';
@@ -151,6 +152,7 @@ const reducers = combineReducers({
   ServiceOrderInsuranceSlice,
   CreditServiceOrderSlice,
   LaboratorySettingSliceSlice,
+  ChatSlice,
   // PatientSettingSlice,
   RescheduleApptSlice,
   NotificationSettingsSlice,
