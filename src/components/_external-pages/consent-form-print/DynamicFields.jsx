@@ -61,7 +61,7 @@ function DynamicFields({ content }) {
             <Grid container my={2} spacing={2}>
               <Grid item xs={4}>
                 <Box sx={{ mb: 0 }}>
-                  <Typography variant="h5" mb={0} sx={{ textAlign: 'left' }}>
+                  <Typography variant="h6" mb={0} sx={{ textAlign: 'left' }}>
                     {question?.questionTitle}
                   </Typography>
                   {question.isShowQuestionDesc && (
@@ -76,7 +76,7 @@ function DynamicFields({ content }) {
               </Grid>
               <Grid item xs={4}>
                 <Box sx={{ mb: 0 }}>
-                  <Typography variant="h5" mb={0} sx={{ textAlign: 'right' }}>
+                  <Typography variant="h6" mb={0} sx={{ textAlign: 'right' }}>
                     {question?.questionTitleArabic}
                   </Typography>
                   {question.isShowQuestionDesc && (
@@ -91,7 +91,7 @@ function DynamicFields({ content }) {
             <Grid container my={2} spacing={2}>
               <Grid item xs={4}>
                 <Box sx={{ mb: 0 }}>
-                  <Typography variant="h5" mb={0} sx={{ textAlign: 'left' }}>
+                  <Typography variant="h6" mb={0} sx={{ textAlign: 'left' }}>
                     {question?.questionTitle}
                   </Typography>
                   {question.isShowQuestionDesc && (
@@ -112,7 +112,7 @@ function DynamicFields({ content }) {
               </Grid>
               <Grid item xs={4}>
                 <Box sx={{ mb: 0 }}>
-                  <Typography variant="h5" mb={0} sx={{ textAlign: 'right' }}>
+                  <Typography variant="h6" mb={0} sx={{ textAlign: 'right' }}>
                     {question?.questionTitleArabic}
                   </Typography>
                   {question.isShowQuestionDesc && (
@@ -127,7 +127,7 @@ function DynamicFields({ content }) {
             <Grid container my={2} spacing={2}>
               <Grid item xs={6}>
                 <Box sx={{ mb: 0 }}>
-                  <Typography variant="h5" mb={0} sx={{ textAlign: 'left' }}>
+                  <Typography variant="h6" mb={0} sx={{ textAlign: 'left' }}>
                     {question?.questionTitle}
                   </Typography>
                   {question.isShowQuestionDesc && (
@@ -139,7 +139,7 @@ function DynamicFields({ content }) {
               </Grid>
               <Grid item xs={6}>
                 <Box sx={{ mb: 0 }}>
-                  <Typography variant="h5" mb={0} sx={{ textAlign: 'right' }}>
+                  <Typography variant="h6" mb={0} sx={{ textAlign: 'right' }}>
                     {question?.questionTitleArabic}
                   </Typography>
                   {question.isShowQuestionDesc && (
@@ -205,7 +205,7 @@ function DynamicFields({ content }) {
                         }
                       />
                     ) : (
-                      <Typography variant="h5" mb={0} sx={{ textAlign: lang === 'ar' ? 'right' : 'left' }}>
+                      <Typography variant="h6" mb={0} sx={{ textAlign: lang === 'ar' ? 'right' : 'left' }}>
                         {lang === 'ar' ? question?.questionTitleArabic : question?.questionTitle}
                       </Typography>
                     )}
@@ -257,18 +257,7 @@ function DynamicFields({ content }) {
                                   control={control}
                                   render={({ field }) => (
                                     <FormControlLabel
-                                      control={
-                                        <Checkbox
-                                          {...field}
-                                          disabled
-                                          checked={field.value || false} // Ensure checkbox reflects the value from state
-                                          onChange={(e) => {
-                                            const newValue = e.target.checked;
-                                            field.onChange(newValue); // Update form state
-                                            handleCheckboxAnswer(newValue, index, checkboxIndex); // Update internal state
-                                          }}
-                                        />
-                                      }
+                                      control={<Checkbox {...field} disabled checked={checkbox.valueAns} />}
                                       label={lang === 'ar' ? checkbox?.valueArabic : checkbox?.value}
                                       sx={{
                                         textAlign: lang === 'ar' ? 'right' : 'left',

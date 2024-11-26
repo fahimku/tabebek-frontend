@@ -241,6 +241,19 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
   const [sectionContent, setSectionContent] = useState([]);
 
   const [isVisible, setIsVisible] = useState(false);
+  const [isBottomVisible, setIsBottomVisible] = useState(true); // State to control Scroll to Bottom button visibility
+
+  // Extended toggleVisibility function
+  const toggleVisibilityTop = () => {
+    const scrolled = window.pageYOffset; // Current scroll position
+    const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+
+    // Show/hide "Scroll to Top" button
+    setIsVisible(scrolled > 300);
+
+    // Show/hide "Scroll to Bottom" button
+    setIsBottomVisible(scrolled < scrollableHeight - 300); // Hide if close to bottom
+  };
 
   // Handle scrolling
   const toggleVisibility = () => {
@@ -267,6 +280,12 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
   useEffect(() => {
     window.addEventListener('scroll', toggleVisibility);
     return () => window.removeEventListener('scroll', toggleVisibility);
+  }, []);
+
+  // Attach the scroll listener
+  useEffect(() => {
+    window.addEventListener('scroll', toggleVisibilityTop);
+    return () => window.removeEventListener('scroll', toggleVisibilityTop);
   }, []);
 
   useEffect(() => {
@@ -535,7 +554,7 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
           <KeyboardArrowUpIcon sx={{ fontSize: '2rem' }} />
         </Fab>
       </Zoom>
-      <Zoom in={true}>
+      <Zoom in={isBottomVisible}>
         <Fab
           color="primary"
           size="medium"
