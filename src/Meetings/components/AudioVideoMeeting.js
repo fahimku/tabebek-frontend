@@ -50,6 +50,9 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
   const [selectedSpeaker, setSelectedSpeaker] = useState('');
   const [previewTrack, setPreviewTrack] = useState(null);
 
+  const [connectionState, setConnectionState] = useState("CONNECTED");
+  const [reconnectMessage, setReconnectMessage] = useState("");
+
   const previewRef = useRef(null);
   const detectOrientation = () => window.innerHeight > window.innerWidth;
 
@@ -236,6 +239,17 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
       }
     };
 
+    const handleConnectionStateChange = (curState, prevState) => {
+      console.warn(`Connection state changed from ${prevState} to ${curState}`);
+      setConnectionState(curState);
+  
+      if (curState === "DISCONNECTED" || curState === "RECONNECTING") {
+        setReconnectMessage("You lost your network connection. Trying to reconnect.");
+      } else if (curState === "CONNECTED") {
+        setReconnectMessage("");
+      }
+    };
+
     // Enable volume indicator to track active speakers
     client.enableAudioVolumeIndicator(); // Enables volume indication
     client.on('volume-indicator', (volumes) => {
@@ -248,11 +262,13 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
     // Register event handlers
     client.on('user-published', handleUserPublished);
     client.on('user-unpublished', handleUserUnpublished);
+    client.on("connection-state-change", handleConnectionStateChange);
 
     return () => {
       // Unregister event handlers on cleanup
       client.off('user-published', handleUserPublished);
       client.off('user-unpublished', handleUserUnpublished);
+      client.off("connection-state-change", handleConnectionStateChange);
       client.off('volume-indicator');
     };
   }, [client]);
@@ -880,7 +896,18 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
           height="100vh"
           sx={{ backgroundColor: '#000', padding: isMobile ? '10px' : '20px' }}
         >
-          <Box
+
+          {reconnectMessage && (
+                <Box sx={{ textAlign: "center" }}>
+                  <CircularProgress color="inherit" />
+                  <Typography variant="h6" mt={2} sx={{ color: '#fff' }}>
+                    {reconnectMessage}
+                  </Typography>
+                </Box>
+          )}
+          {!reconnectMessage && (
+            <>
+            <Box
             display="flex"
             justifyContent="center"
             alignItems="center"
@@ -951,81 +978,83 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
                   )}
                 </div>
               ))}
-          </Box>
-
-          {/* Controls */}
-          <Box
-            display="flex"
-            justifyContent="center"
-            gap={isMobile ? '10px' : '20px'}
-            mt={2}
-            sx={{ width: isMobile ? '100%' : 'auto' }}
-          >
-            {start && (
-              <>
-                <IconButton
-                  onClick={toggleMic}
-                  sx={{
-                    backgroundColor: '#333',
-                    color: isAudioEnabled ? '#fff' : '#999',
-                    borderRadius: '50%',
-                    width: isMobile ? '40px' : '50px',
-                    height: isMobile ? '40px' : '50px',
-                    '&:hover': { backgroundColor: '#444' },
-                  }}
-                >
-                  {isAudioEnabled ? <MicIcon /> : <MicOffIcon />}
-                </IconButton>
-                {title !== 'Audio' && (
-                  <>
-                    <IconButton
-                      onClick={toggleVideo}
-                      sx={{
-                        backgroundColor: '#333',
-                        color: isVideoEnabled ? '#fff' : '#999',
-                        borderRadius: '50%',
-                        width: isMobile ? '40px' : '50px',
-                        height: isMobile ? '40px' : '50px',
-                        '&:hover': { backgroundColor: '#444' },
-                      }}
-                    >
-                      {isVideoEnabled ? <VideocamIcon /> : <VideocamOffIcon />}
-                    </IconButton>
-                    <IconButton
-                      disabled={!isVideoEnabled}
-                      onClick={flipCamera}
-                      sx={{
-                        backgroundColor: '#333',
-                        color: '#fff',
-                        borderRadius: '50%',
-                        width: isMobile ? '40px' : '50px',
-                        height: isMobile ? '40px' : '50px',
-                        '&:hover': { backgroundColor: '#444' },
-                      }}
-                    >
-                      <FlipCameraIosIcon />
-                    </IconButton>
-                  </>
-                )}
-                <IconButton
-                  onClick={endMeeting}
-                  sx={{
-                    backgroundColor: '#e53935',
-                    color: '#fff',
-                    borderRadius: '50%',
-                    width: isMobile ? '40px' : '50px',
-                    height: isMobile ? '40px' : '50px',
-                    '&:hover': { backgroundColor: '#d32f2f' },
-                  }}
-                >
-                  <CallEndIcon />
-                </IconButton>
-              </>
-            )}
-          </Box>
+            </Box>
+  
+            {/* Controls */}
+            <Box
+              display="flex"
+              justifyContent="center"
+              gap={isMobile ? '10px' : '20px'}
+              mt={2}
+              sx={{ width: isMobile ? '100%' : 'auto' }}
+            >
+              {start && (
+                <>
+                  <IconButton
+                    onClick={toggleMic}
+                    sx={{
+                      backgroundColor: '#333',
+                      color: isAudioEnabled ? '#fff' : '#999',
+                      borderRadius: '50%',
+                      width: isMobile ? '40px' : '50px',
+                      height: isMobile ? '40px' : '50px',
+                      '&:hover': { backgroundColor: '#444' },
+                    }}
+                  >
+                    {isAudioEnabled ? <MicIcon /> : <MicOffIcon />}
+                  </IconButton>
+                  {title !== 'Audio' && (
+                    <>
+                      <IconButton
+                        onClick={toggleVideo}
+                        sx={{
+                          backgroundColor: '#333',
+                          color: isVideoEnabled ? '#fff' : '#999',
+                          borderRadius: '50%',
+                          width: isMobile ? '40px' : '50px',
+                          height: isMobile ? '40px' : '50px',
+                          '&:hover': { backgroundColor: '#444' },
+                        }}
+                      >
+                        {isVideoEnabled ? <VideocamIcon /> : <VideocamOffIcon />}
+                      </IconButton>
+                      <IconButton
+                        disabled={!isVideoEnabled}
+                        onClick={flipCamera}
+                        sx={{
+                          backgroundColor: '#333',
+                          color: '#fff',
+                          borderRadius: '50%',
+                          width: isMobile ? '40px' : '50px',
+                          height: isMobile ? '40px' : '50px',
+                          '&:hover': { backgroundColor: '#444' },
+                        }}
+                      >
+                        <FlipCameraIosIcon />
+                      </IconButton>
+                    </>
+                  )}
+                  <IconButton
+                    onClick={endMeeting}
+                    sx={{
+                      backgroundColor: '#e53935',
+                      color: '#fff',
+                      borderRadius: '50%',
+                      width: isMobile ? '40px' : '50px',
+                      height: isMobile ? '40px' : '50px',
+                      '&:hover': { backgroundColor: '#d32f2f' },
+                    }}
+                  >
+                    <CallEndIcon />
+                  </IconButton>
+                </>
+              )}
+            </Box>
+            </>
+          )}
+          
         </Box>
       )}
-
     </Box>
   );
 };
