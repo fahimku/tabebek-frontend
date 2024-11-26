@@ -65,6 +65,7 @@ const NoteForms = ({ setIsDraft }) => {
 
       </Grid> */}
 
+      <Grid item xs={12}>
         {!1 && (
           <Button size="small" variant="outlined">
             {t('copy_previous')}
