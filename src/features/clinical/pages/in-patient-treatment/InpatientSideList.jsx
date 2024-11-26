@@ -168,7 +168,7 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       title: 'Referral',
       to: 'referral',
       icon: <Icon icon="healthicons:referral-outline" />,
-      role: userData.user_settings.allow_referral ? true : false, // change the permission
+      role: userData?.user_settings?.allow_referral ? true : false, // change the permission
       // print: <></>,
     },
     {
