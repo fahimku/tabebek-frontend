@@ -13,7 +13,7 @@ const ChatSlice = createSlice({
       if (status === 200) {
         state.chatList = data?.data;
       }
-    },
+    },    
   },
 });
 
