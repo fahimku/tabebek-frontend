@@ -71,7 +71,7 @@ const NoteForms = ({ setIsDraft }) => {
             {t('copy_previous')}
           </Button>
         )}
-      
+      </Grid>
 
       <Grid item xs={12}>
         <MuiTextField
