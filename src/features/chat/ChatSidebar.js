@@ -105,7 +105,7 @@ export default function ChatSidebar() {
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
           {openSidebar && (
             <>
-              <ChatAccount />
+              <ChatAccount /> 
               <Box sx={{ flexGrow: 1 }} />
             </>
           )}

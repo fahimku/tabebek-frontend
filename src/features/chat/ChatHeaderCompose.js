@@ -65,6 +65,7 @@ export default function ChatHeaderCompose({ contacts, recipients, onAddRecipient
       <Typography variant="subtitle2" sx={{ color: 'text.secondary' }}>
         To:
       </Typography>
+      
 
       <AutocompleteStyle>
         <Autocomplete
@@ -76,8 +77,8 @@ export default function ChatHeaderCompose({ contacts, recipients, onAddRecipient
           // noOptionsText={<SearchNotFound searchQuery={query} />}
           onChange={handleAddRecipient}
           onInputChange={handleChangeQuery}
-          options={contacts}
-          getOptionLabel={(recipient) => recipient.name}
+          options={contacts || []}
+          getOptionLabel={(recipient) => recipient?.name}
           renderOption={(props, recipient, { inputValue, selected }) => {
             const { name, avatar } = recipient;
             const matches = match(name, inputValue);
