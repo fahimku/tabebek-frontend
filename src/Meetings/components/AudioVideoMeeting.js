@@ -52,7 +52,8 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
 
   const [connectionState, setConnectionState] = useState("CONNECTED");
   const [reconnectMessage, setReconnectMessage] = useState("");
-
+  const [remoteErrors, setRemoteErrors] = useState({});
+  
   const previewRef = useRef(null);
   const detectOrientation = () => window.innerHeight > window.innerWidth;
 
@@ -67,7 +68,7 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
         setRemainingTime((prevTime) => prevTime - 1);
       }, 1000);
     } else if (remainingTime === 0 && hasJoined) {
-      if (role === 61) {
+      if (role === "User") {
         endMeeting();
       }
     }
@@ -239,18 +240,54 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
       }
     };
 
+    // const handleConnectionStateChange = (curState, prevState) => {
+    //   console.warn(`Connection state changed from ${prevState} to ${curState}`);
+    //   setConnectionState(curState);
+  
+    //   if (curState === "DISCONNECTED" || curState === "RECONNECTING") {
+    //     setReconnectMessage("You lost your network connection. Trying to reconnect.");
+    //   } else if (curState === "CONNECTED") {
+    //     setReconnectMessage("");
+    //   }
+    // };
+
+    // Enable volume indicator to track active speakers
+    
     const handleConnectionStateChange = (curState, prevState) => {
       console.warn(`Connection state changed from ${prevState} to ${curState}`);
       setConnectionState(curState);
-  
+    
       if (curState === "DISCONNECTED" || curState === "RECONNECTING") {
-        setReconnectMessage("You lost your network connection. Trying to reconnect.");
+        setReconnectMessage("You lost your network connection. Trying to reconnect...");
+        // Stop tracks only if they exist
+        if (localTracks.audio) localTracks.audio.setEnabled(false).catch(console.error);
+        if (localTracks.video) localTracks.video.setEnabled(false).catch(console.error);
       } else if (curState === "CONNECTED") {
         setReconnectMessage("");
+        // Re-enable tracks only if they exist
+        if (localTracks.audio) localTracks.audio.setEnabled(isAudioEnabled).catch(console.error);
+        if (localTracks.video) localTracks.video.setEnabled(isVideoEnabled).catch(console.error);
       }
     };
 
-    // Enable volume indicator to track active speakers
+    const handleRemoteUserConnectionStateChange = (state, user) => {
+      console.warn(user,"useruser");
+      
+      console.warn(`Remote user ${user.uid} connection state: ${state}`);
+      if (state === "DISCONNECTED") {
+        setRemoteErrors((prevErrors) => ({
+          ...prevErrors,
+          [user.uid]: "Network issue detected.",
+        }));
+      } else if (state === "CONNECTED") {
+        setRemoteErrors((prevErrors) => {
+          const updatedErrors = { ...prevErrors };
+          delete updatedErrors[user.uid];
+          return updatedErrors;
+        });
+      }
+    };
+
     client.enableAudioVolumeIndicator(); // Enables volume indication
     client.on('volume-indicator', (volumes) => {
       if (volumes.length) {
@@ -263,15 +300,17 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
     client.on('user-published', handleUserPublished);
     client.on('user-unpublished', handleUserUnpublished);
     client.on("connection-state-change", handleConnectionStateChange);
+    client.on("user-info-updated", handleRemoteUserConnectionStateChange);
 
     return () => {
       // Unregister event handlers on cleanup
       client.off('user-published', handleUserPublished);
       client.off('user-unpublished', handleUserUnpublished);
       client.off("connection-state-change", handleConnectionStateChange);
+      client.off("user-info-updated", handleRemoteUserConnectionStateChange);
       client.off('volume-indicator');
     };
-  }, [client]);
+  }, [client, localTracks, isAudioEnabled, isVideoEnabled]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -287,6 +326,8 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
   }, [start, localTracks]);
 
   console.log(client,"client");  
+  console.log(remoteErrors,"remoteErrors");
+  
 
   const startMeeting = async () => {
     if (!permissionsGranted) {
@@ -383,27 +424,29 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
       setLocalTracks({ audio: null, video: null });
     }
   };
-  
+
   const endMeeting = async () => {
     try {
       setLoading(true);
+  
       if (hasJoined) {
-        // Stop and unpublish audio track
+        // Stop and unpublish the audio track
         if (localTracks.audio) {
           await client.unpublish(localTracks.audio);
           localTracks.audio.stop();
           localTracks.audio.close();
+          localTracks.audio = null; // Ensure the reference is cleared
         }
   
-        // Stop and unpublish video track
+        // Stop and unpublish the video track
         if (localTracks.video) {
-          // Stop the mediaStreamTrack if it exists
           if (localTracks.video.mediaStreamTrack) {
-            localTracks.video.mediaStreamTrack.stop();
+            localTracks.video.mediaStreamTrack.stop(); // Stop the underlying media track
           }
           await client.unpublish(localTracks.video);
           localTracks.video.stop();
           localTracks.video.close();
+          localTracks.video = null; // Ensure the reference is cleared
         }
   
         // Leave the Agora channel
@@ -419,15 +462,16 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
       setRemainingTime(duration * 60);
       setRemoteUsers([]);
       setUserNames({});
+      setLocalTracks({ audio: null, video: null });
       stopPreview();
   
-      console.log('Meeting ended and camera released');
+      console.log("Meeting ended and resources released.");
     } catch (error) {
-      console.error('Error ending meeting:', error);
+      console.error("Error ending meeting:", error);
       setError(error?.toString());
       setLoading(false);
     }
-  };
+  };  
 
   const toggleMic = async () => {
     try {
@@ -581,7 +625,7 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
     }}>
       {error && <Box color="red" mb={2}>{error}</Box>}
       
-      {start && role === 61 && (
+      {start && role === "User" && (
         <Typography variant="h6" color="white" align="center" sx={{ position: "relative", top: "66px" }}>
           Time Remaining: {formatTime(remainingTime)}
         </Typography>

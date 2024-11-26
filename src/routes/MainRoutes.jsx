@@ -369,7 +369,7 @@ import ReScheduleAppt from 'src/features/schedules/re-schedule-appt';
 import GeneralSettingsMain from 'src/features/tabebek-settings/gernal-settings';
 import EmailSettingsMain from 'src/features/tabebek-settings/communications/emails';
 import SMSSettingsMain from 'src/features/tabebek-settings/communications/sms';
-import Meetings from 'src/Meetings';
+// import Meetings from 'src/Meetings';
 
 import PatientBalanceRpt from 'src/features/reports/components/patient-reports/patient-balance/PatientBalanceRpt';
 import PatientBalanceTwoRpt from 'src/features/reports/components/patient-reports/patient-balance-2/PatientBalanceTwoRpt';
@@ -390,6 +390,9 @@ import OffersOutlet from 'src/outlet/OffersOutlet';
 import OffersMain from 'src/features/Inventory/pages/offers/OffersMain';
 import AddUpdateOffer from 'src/features/Inventory/pages/offers/add-update-offers/offer-detail/AddUpdatePackage';
 
+const Meetings = React.lazy(() =>
+  import('src/Meetings')
+);
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
 const MainRoutes = () => {

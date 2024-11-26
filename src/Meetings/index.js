@@ -173,7 +173,7 @@ useEffect(() => {
         title={UserAccess?.role_id ? singleApptData?.telehealth_status : singleAptModelData?.telehealth_status}
         duration={UserAccess?.role_id ? singleApptData?.duration : singleAptModelData?.duration}
         username={UserAccess?.role_id ? singleApptData?.staff_id?.name : singleAptModelData?.patient_information?.patient_name}
-        role={UserAccess?.role_id ? userData?.role_id : ""}
+        role={UserAccess?.role_id ? userData?.user_type : ""}
       />
     </>
   );
