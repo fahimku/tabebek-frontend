@@ -11,7 +11,7 @@ const contacts = [...Array(20)].map((_, index) => ({
   email: mockData.email(index),
   lastActivity: mockData.time(index),
   status: sample(['online', 'offline', 'away', 'busy']) || 'online',
-  position: mockData.role(index)
+  position: mockData.role(index),
 }));
 const chatSlice = createSlice({
   name: 'chat',
@@ -24,10 +24,10 @@ const chatSlice = createSlice({
       if (status === 200) {
         state.chatList = data?.data;
       }
-    },    
+    },
   },
 });
 
-export const {} = chatSlice.actions;
+export const {} = ChatSlice.actions;
 
-export default chatSlice.reducer;
+export default ChatSlice.reducer;
