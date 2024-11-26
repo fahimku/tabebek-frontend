@@ -69,8 +69,7 @@ const SoapForms = ({ setIsDraft }) => {
 
   const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
   const mainContent = (
-    
-      <Grid container spacing={2} marginTop={0}>
+    <Grid container spacing={2} marginTop={0}>
       {/* <Grid item xs={12} textAlign="right">
         <SpeechToText callBackValue={handleText} sectionType={sectionType} />
 
@@ -81,7 +80,7 @@ const SoapForms = ({ setIsDraft }) => {
             {t('copy_previous')}
           </Button>
         )}
-      
+      </Grid>
 
       <Grid item xs={12} md={6}>
         <MuiTextField
@@ -139,7 +138,6 @@ const SoapForms = ({ setIsDraft }) => {
           handleOnFocus={(e) => setSectionType('plan_soap')}
         />
       </Grid>
-    
     </Grid>
   );
 
