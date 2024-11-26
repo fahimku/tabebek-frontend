@@ -5,13 +5,13 @@ const mockData = [];
 const ChatSlice = createSlice({
   name: 'classification',
   initialState: {
-    classificationsList: [],
+    chatList: [],
   },
   reducers: {},
   extraReducers: {
     ['classification/GetClassifications/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.classificationsList = data?.data;
+        state.chatList = data?.data;
       }
     },
   },
