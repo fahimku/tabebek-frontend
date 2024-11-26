@@ -49,10 +49,7 @@ const UserInfo = ({ newtStep }) => {
       password: '',
       contractual_hour: '',
       country_id: { code: 'SA', label: 'Saudi Arabia', phone: '966', value: 191 },
-      role_id: {
-        id: '',
-        role: '',
-      },
+      role_id: null,
       joining_date: '',
       employment_type: '',
       contract_type: '',
@@ -119,7 +116,7 @@ const UserInfo = ({ newtStep }) => {
           // setValue('inactive_user', data?.inactive_user === 'Active' ? false : true);
           setValue('address', data?.address);
           setValue('country_id', isCode);
-          setValue('role_id', data?.role_id);
+          setValue('role_id', data?.role_id?.id ? data?.role_id : null);
           setValue('consultation_charge', data?.consultation_charge);
           setValue('allowed_payable_accounts', data?.allowed_payable_accounts);
           setValue('joining_date', data?.joining_date || '');
@@ -583,8 +580,8 @@ const UserInfo = ({ newtStep }) => {
                 label="Role"
                 name="role_id"
                 list={userRolesList}
-                getOptionLabel={(option) => option.role || ''}
-                isOptionEqualToValue={(option, value) => option.role == value.role}
+                getOptionLabel={(option) => option?.role || ''}
+                isOptionEqualToValue={(option, value) => option?.role == value?.role}
                 changehandler={(v) => {
                   dispatch(
                     handleUserInfoActivityLogs({
