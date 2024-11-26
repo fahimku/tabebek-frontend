@@ -102,7 +102,7 @@ const UserInfo = ({ newtStep }) => {
           const isCode = country_list?.find((i) => i?.value == data?.country_id?.value);
           setValue('name', data?.name);
           setValue('other_name', data?.other_name);
-          setValue('phone', data?.phone);
+          setValue('phone', data?.phone || '');
           setValue('email', data?.email);
           setValue('contractual_hour', data?.contractual_hour);
           setValue('gender', data?.gender);
@@ -401,15 +401,16 @@ const UserInfo = ({ newtStep }) => {
             <Grid item xs={12} md={6}>
               <MuiPhoneNumberField
                 name="phone"
+                defaultValue={watch('phone')}
                 label="Phone Number"
-                required
+                required={true}
                 onChangeCallback={(phone, data) => {
-                  setValue('phone', phone);
+                  setValue('phone', data?.inputValue);
                   dispatch(
                     handleUserInfoActivityLogs({
                       check: 'addUpdate',
                       id: `Phone`,
-                      newLog: phone,
+                      newLog: data?.inputValue,
                       updatedBy: userData?.name,
                       prevValue: userInfoOld?.phone || '',
                     })

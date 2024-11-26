@@ -36,7 +36,7 @@ const handleRQty = (item) => {
   return remainingSum || 0;
 };
 
-const multiTablePrintCell = (item, i) => {
+const SOTablePrintCell = (item, i) => {
   var iCodeColor = '';
   var iCodeStr = '';
 
@@ -86,12 +86,12 @@ const multiTablePrintCell = (item, i) => {
           <Text style={printstyles.titleArabic1}>{handleRQty(item)}</Text>
         </View>
       </View>
-      {item?.services?.length > 0 && item?.services?.map((sItem, i) => multiTablePrintCell(sItem, i))}
+      {item?.services?.length > 0 && item?.services?.map((sItem, i) => SOTablePrintCell(sItem, i))}
     </>
   );
 };
 
-const MultiSODraft = ({ printObj }) => {
+const SOApproveTablePrint = ({ printObj }) => {
   return printObj?.bill_services?.map((multiItems, i) => (
     <Fragment key={i}>
       <View style={[printstyles.gridContainer, { marginTop: 20 }]}>
@@ -169,7 +169,7 @@ const MultiSODraft = ({ printObj }) => {
           </View>
         </View>
         <View style={printstyles.tableBody}>
-          {multiItems?.srAndPkgList?.map((item, i) => multiTablePrintCell(item, i))}
+          {multiItems?.srAndPkgList?.map((item, i) => SOTablePrintCell(item, i))}
         </View>
       </View>
     </Fragment>
@@ -178,7 +178,7 @@ const MultiSODraft = ({ printObj }) => {
 
 export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
   var fSODate = printObj?.create_date ? moment(printObj?.create_date).format('DD-MM-YYYY') : '-';
-  // console.log({ printObj });
+  console.log({ printObj });
   return (
     <Document>
       <Page style={printstyles.page}>
@@ -250,174 +250,85 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
           </View>
         </View>
 
-        <MultiSODraft printObj={printObj} />
-
-        {/* {printObj?.so_section === 'Multiple' ? (
-          <>
-            <MultiSODraft printObj={printObj} />
-          </>
-        ) : (
-          <>
-            {printObj?.practitioners?.map((docItem, i) => {
-              return (
-                <View key={i} style={[printstyles.gridContainer, { marginTop: 20 }]}>
-                  <View style={printstyles.col3}>
-                    <View style={printstyles.mtb3}>
-                      <Text style={printstyles.titleEng1}>
-                        Practitioner / <Text style={printstyles.titleArabic1}>اسم الأخصائي / الدكتور </Text>
-                      </Text>
-                      <Text style={printstyles.titleArabic1}>{docItem?.staff_information?.name || ''}</Text>
-                    </View>
-                  </View>
-                  <View style={printstyles.col3}>
-                    <View style={printstyles.mtb3}>
-                      <Text style={printstyles.titleEng1}>
-                        Speciality / <Text style={printstyles.titleArabic1}>التخصص </Text>
-                      </Text>
-                      <Text style={printstyles.titleArabic1}>{docItem?.speciality_information?.name || ''}</Text>
-                    </View>
-                  </View>
-                  <View style={printstyles.col3} />
-                </View>
-              );
-            })}
-            <View style={{ marginTop: 10 }}>
-              <Text style={printstyles.titleEng}>
-                Services And Packages / <Text style={printstyles.titleArabic1}>الخدمات والباقات </Text>
-              </Text>
-            </View>
-            <View style={printstyles.table}>
-              <View style={printstyles.tableHeader}>
-                <View style={printstyles.tableRow}>
-                  <View style={[printstyles.tableCell_2, printstyles.tableBorder]}>
-                    <Text style={printstyles.subtitle2}>Code</Text>
-                    <Text style={printstyles.titleArabic1}>الرمز</Text>
-                  </View>
-                  <View style={[printstyles.tableCell_3, printstyles.tableBorder]}>
-                    <Text style={printstyles.subtitle2}>Desc.</Text>
-                    <Text style={printstyles.titleArabic1}> وصف الخدمات</Text>
-                  </View>
-                  <View style={[printstyles.tableCell_6, printstyles.alignCenter, printstyles.tableBorder]}>
-                    <Text style={printstyles.subtitle2}>Qty</Text>
-                    <Text style={printstyles.titleArabic1}> العدد</Text>
-                  </View>
-                  <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
-                    <Text style={printstyles.subtitle2}>price</Text>
-                    <Text style={printstyles.titleArabic1}> سعر الجلسة</Text>
-                  </View>
-                  <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
-                    <Text style={printstyles.subtitle2}>Gross</Text>
-                    <Text style={printstyles.titleArabic1}> اجمالي القيمة</Text>
-                  </View>
-
-                  <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                    <Text style={printstyles.subtitle2}>Dis.(Amt)</Text>
-                    <Text style={printstyles.titleArabic1}> الخصم</Text>
-                  </View>
-                  <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                    <Text style={printstyles.subtitle2}>VAT(Amt)</Text>
-                    <Text style={printstyles.titleArabic1}> ض ق م</Text>
-                  </View>
-                  <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                    <Text style={printstyles.subtitle2}>Net(Amt)</Text>
-                    <Text style={printstyles.titleArabic1}> الصافي المبلغ</Text>
-                  </View>
-
-                  <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
-                    <Text style={printstyles.subtitle2}>Consumed (sess.)</Text>
-                    <Text style={printstyles.titleArabic1}>الجلسات المنفذة</Text>
-                  </View>
-                  <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
-                    <Text style={printstyles.subtitle2}>Remaining (sess.)</Text>
-                    <Text style={printstyles.titleArabic1}> الجلسات المتبقية</Text>
-                  </View>
-                </View>
-              </View>
-              <View style={printstyles.tableBody}>
-                {printObj?.bill_services?.map((item, i) => singleTablePrintCell(item, i))}
-              </View>
-            </View>
-          </>
-        )} */}
-
-        {printObj?.appointments?.length > 0 && (
-          <View style={{ marginTop: 10 }}>
-            <Text style={printstyles.titleEng}>Appointments /</Text>
-          </View>
-        )}
+        <SOApproveTablePrint printObj={printObj} />
 
         {/* appointments */}
         {printObj?.appointments?.length > 0 && (
-          <View style={printstyles.table}>
-            <Text style={[printstyles.titleEng, { marginBottom: 5, marginTop: 5 }]}>Appointments:</Text>
-            <View style={printstyles.tableHeader}>
-              <View style={printstyles.tableRow}>
-                <View style={[printstyles.tableCell_2, printstyles.tableBorder]}>
-                  <Text style={printstyles.subtitle2}>Appt. Id</Text>
-                  <Text style={printstyles.titleArabic1}>رقم الموعد</Text>
-                </View>
-                <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
-                  <Text style={printstyles.subtitle2}>Dr. Name</Text>
-                  <Text style={printstyles.titleArabic1}> التاريخ</Text>
-                </View>
-                <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                  <Text style={printstyles.subtitle2}>Appt. Date</Text>
-                  <Text style={printstyles.titleArabic1}> الوقت</Text>
-                </View>
-                <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                  <Text style={printstyles.subtitle2}>Delivery Date</Text>
-                  <Text style={printstyles.titleArabic1}>الوقت</Text>
-                </View>
-                <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                  <Text style={printstyles.subtitle2}>Time</Text>
-                  <Text style={printstyles.titleArabic1}> الوقت</Text>
-                </View>
-                <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                  <Text style={printstyles.subtitle2}>Service</Text>
-                  <Text style={printstyles.titleArabic1}>الحالة</Text>
-                </View>
-                <View style={[printstyles.tableCell_2, printstyles.tableBorder]}>
-                  <Text style={printstyles.subtitle2}>Status</Text>
-                  <Text style={printstyles.titleArabic1}> وصف الخدمات</Text>
-                </View>
-              </View>
+          <>
+            <View style={{ marginTop: 10 }}>
+              <Text style={printstyles.titleEng}>Appointments /</Text>
             </View>
-            {printObj?.appointments?.map((item, i) => {
-              var dnDate = item?.dn_information?.create_date;
-              var fDnDate = dnDate ? moment(dnDate).format('DD-MM-YYYY') : '-';
-              return (
-                <View style={printstyles.tableBody} key={i}>
-                  <View style={[printstyles.tableRow]}>
-                    <View style={[printstyles.tableCell_2, printstyles.tableBorder]}>
-                      <Text style={printstyles.titleArabic1}>{item?.appointment_id}</Text>
-                    </View>
-                    <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
-                      <Text style={printstyles.titleArabic1}>{item?.staff_information?.name || '-'}</Text>
-                    </View>
-                    <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                      <Text style={printstyles.titleArabic1}>
-                        {moment(item?.appointment_date).format('DD-MM-YYYY')}
-                      </Text>
-                    </View>
-                    <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                      <Text style={printstyles.titleArabic1}>{fDnDate}</Text>
-                    </View>
-                    <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                      <Text style={printstyles.titleArabic1}>{fTimeString(item?.start_time)}</Text>
-                    </View>
-                    <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
-                      <Text style={printstyles.titleArabic1}>
-                        {item?.service_type} - {item?.duration}{' '}
-                      </Text>
-                    </View>
-                    <View style={[printstyles.tableCell_2, printstyles.tableBorder]}>
-                      <Text style={printstyles.titleArabic1}>{item?.appointment_status || '-'}</Text>
-                    </View>
+            <View style={printstyles.table}>
+              <Text style={[printstyles.titleEng, { marginBottom: 5, marginTop: 5 }]}>Appointments:</Text>
+              <View style={printstyles.tableHeader}>
+                <View style={printstyles.tableRow}>
+                  <View style={[printstyles.tableCell_2, printstyles.tableBorder]}>
+                    <Text style={printstyles.subtitle2}>Appt. Id</Text>
+                    <Text style={printstyles.titleArabic1}>رقم الموعد</Text>
+                  </View>
+                  <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
+                    <Text style={printstyles.subtitle2}>Dr. Name</Text>
+                    <Text style={printstyles.titleArabic1}> التاريخ</Text>
+                  </View>
+                  <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
+                    <Text style={printstyles.subtitle2}>Appt. Date</Text>
+                    <Text style={printstyles.titleArabic1}> الوقت</Text>
+                  </View>
+                  <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
+                    <Text style={printstyles.subtitle2}>Delivery Date</Text>
+                    <Text style={printstyles.titleArabic1}>الوقت</Text>
+                  </View>
+                  <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
+                    <Text style={printstyles.subtitle2}>Time</Text>
+                    <Text style={printstyles.titleArabic1}> الوقت</Text>
+                  </View>
+                  <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
+                    <Text style={printstyles.subtitle2}>Service</Text>
+                    <Text style={printstyles.titleArabic1}>الحالة</Text>
+                  </View>
+                  <View style={[printstyles.tableCell_2, printstyles.tableBorder]}>
+                    <Text style={printstyles.subtitle2}>Status</Text>
+                    <Text style={printstyles.titleArabic1}> وصف الخدمات</Text>
                   </View>
                 </View>
-              );
-            })}
-          </View>
+              </View>
+              {printObj?.appointments?.map((item, i) => {
+                var dnDate = item?.dn_information?.create_date;
+                var fDnDate = dnDate ? moment(dnDate).format('DD-MM-YYYY') : '-';
+                return (
+                  <View style={printstyles.tableBody} key={i}>
+                    <View style={[printstyles.tableRow]}>
+                      <View style={[printstyles.tableCell_2, printstyles.tableBorder]}>
+                        <Text style={printstyles.titleArabic1}>{item?.appointment_id}</Text>
+                      </View>
+                      <View style={[printstyles.tableCell_3, printstyles.alignCenter, printstyles.tableBorder]}>
+                        <Text style={printstyles.titleArabic1}>{item?.staff_information?.name || '-'}</Text>
+                      </View>
+                      <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
+                        <Text style={printstyles.titleArabic1}>
+                          {moment(item?.appointment_date).format('DD-MM-YYYY')}
+                        </Text>
+                      </View>
+                      <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
+                        <Text style={printstyles.titleArabic1}>{fDnDate}</Text>
+                      </View>
+                      <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
+                        <Text style={printstyles.titleArabic1}>{fTimeString(item?.start_time)}</Text>
+                      </View>
+                      <View style={[printstyles.tableCell_2, printstyles.alignCenter, printstyles.tableBorder]}>
+                        <Text style={printstyles.titleArabic1}>
+                          {item?.service_type} - {item?.duration}{' '}
+                        </Text>
+                      </View>
+                      <View style={[printstyles.tableCell_2, printstyles.tableBorder]}>
+                        <Text style={printstyles.titleArabic1}>{item?.appointment_status || '-'}</Text>
+                      </View>
+                    </View>
+                  </View>
+                );
+              })}
+            </View>
+          </>
         )}
 
         {/* calc */}
@@ -471,9 +382,11 @@ export default function ServiceOrderApprovedPrint({ printObj, printedName }) {
         </View>
 
         {/* page numbering */}
-        <Text style={printstyles.createdBy} fixed>
-          {`Printed by: | ${printedName || ''} ${moment().format('lll')}`}
-        </Text>
+        {printedName && (
+          <Text style={printstyles.createdBy} fixed>
+            {`Printed by: | ${printedName || ''} ${moment().format('lll')}`}
+          </Text>
+        )}
         <Text
           style={printstyles.pageNumber}
           render={({ pageNumber, totalPages }) => `Page ${pageNumber || ''} of ${totalPages || ''}`}

@@ -1,14 +1,12 @@
-import { Collapse, Grid, IconButton, MenuItem, Skeleton, TableCell, TableRow } from '@mui/material';
+import { Grid, IconButton, MenuItem } from '@mui/material';
 import React, { useEffect, useRef, useState } from 'react';
 import MuiSelect from '../../../../../../components/form/MuiSelect';
 import { useForm } from 'react-hook-form';
 import { t } from 'i18next';
 import SettingsIcon from '@mui/icons-material/Settings';
 import MuiSubmitBtn from '../../../../../../components/form/MuiSubmitBtn';
-import MuiTable from '../../../../../../components/ui/MuiTable';
-import NoData from '../../../../../../components/ui/NoData';
 import { useDispatch, useSelector } from 'react-redux';
-import { handleAllergies, handleClinicalReset } from 'src/features/clinical/config/ClinicalSlice';
+import { handleAllergies } from 'src/features/clinical/config/ClinicalSlice';
 import { GetClinicalAllergies } from 'src/features/clinical/config/ClinicalApi';
 import { useLocation } from 'react-router-dom';
 import DataTable from 'react-data-table-component';
@@ -16,7 +14,7 @@ import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTabl
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 
-const AddUpdateAllergies = ({ open, loading, setLoading, setIsDraft }) => {
+const AddUpdateAllergies = ({ setLoading, setIsDraft }) => {
   const dispatch = useDispatch();
   const dataFetchRef = useRef();
   const { pathname } = useLocation();
@@ -31,7 +29,6 @@ const AddUpdateAllergies = ({ open, loading, setLoading, setIsDraft }) => {
       reaction: '',
     },
   });
-  // console.log(allergies)
 
   useEffect(() => {
     if (allergies.length > 0) {
@@ -39,7 +36,7 @@ const AddUpdateAllergies = ({ open, loading, setLoading, setIsDraft }) => {
     }
     if (dataFetchRef.current) return;
     dataFetchRef.current = true;
-    // dispatch(handleClinicalReset());
+
     setLoading(true);
     dispatch(GetClinicalAllergies(aptId))
       .unwrap()
@@ -116,86 +113,79 @@ const AddUpdateAllergies = ({ open, loading, setLoading, setIsDraft }) => {
   };
   return (
     <>
-      <Collapse in={open} timeout="auto" unmountOnExit>
-        <Grid
-          container
-          spacing={2}
-          marginTop
-          marginBottom
-          component="form"
-          noValidate
-          onSubmit={handleSubmit(handleAdd)}
-        >
-          <Grid item xs={12} md={3} xl={2}>
-            <MuiSelect
-              disabled={disabledStatus}
-              name="allergy_type"
-              label={t('Allergy Type')}
-              required={true}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            >
-              {allergytypeList?.map((item) => (
-                <MenuItem value={item}>{item}</MenuItem>
-              ))}
-            </MuiSelect>
-          </Grid>
-          <Grid item xs={12} md={3} xl={2}>
-            <MuiSelect
-              name="allergen"
-              label={t('Allergen')}
-              disabled={disabledStatus}
-              required={true}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            >
-              {allergenList?.map((item) => (
-                <MenuItem value={item}>{item}</MenuItem>
-              ))}
-            </MuiSelect>
-          </Grid>
-          <Grid item xs={6} sm={4} md={3} xl={2}>
-            <MuiSelect
-              disabled={disabledStatus}
-              name="reaction"
-              label={t('Reaction')}
-              required={true}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            >
-              {reactList?.map((item) => (
-                <MenuItem value={item}>{item}</MenuItem>
-              ))}
-            </MuiSelect>
-          </Grid>
-          <Grid item xs={6} sm={4} md={3} xl={2}>
-            <MuiSubmitBtn text="Add" disabled={disabledStatus} />
-          </Grid>
-
-          <Grid item xs={12}>
-            <DataTable
-              title={''}
-              columns={visibleColumns}
-              data={allergies || []}
-              pagination
-              paginationComponent={DataTablePagination}
-              direction="auto"
-              responsive
-              subHeaderAlign="right"
-              fixedHeader
-              highlightOnHover
-              pointerOnHover
-              customStyles={customStyles}
-            />
-          </Grid>
+      <Grid container spacing={2} marginTop marginBottom component="form" noValidate onSubmit={handleSubmit(handleAdd)}>
+        <Grid item xs={12} md={3} xl={2}>
+          <MuiSelect
+            disabled={disabledStatus}
+            name="allergy_type"
+            label={t('Allergy Type')}
+            placeholder="Choose..."
+            required={true}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          >
+            {allergytypeList?.map((item) => (
+              <MenuItem value={item}>{item}</MenuItem>
+            ))}
+          </MuiSelect>
         </Grid>
-      </Collapse>
+        <Grid item xs={12} md={3} xl={2}>
+          <MuiSelect
+            name="allergen"
+            label={t('Allergen')}
+            disabled={disabledStatus}
+            required={true}
+            placeholder="Choose..."
+            control={control}
+            rules={{
+              required: false,
+            }}
+          >
+            {allergenList?.map((item) => (
+              <MenuItem value={item}>{item}</MenuItem>
+            ))}
+          </MuiSelect>
+        </Grid>
+        <Grid item xs={6} sm={4} md={3} xl={2}>
+          <MuiSelect
+            disabled={disabledStatus}
+            name="reaction"
+            label={t('Reaction')}
+            required={true}
+            placeholder="Choose..."
+            control={control}
+            rules={{
+              required: false,
+            }}
+          >
+            {reactList?.map((item) => (
+              <MenuItem value={item}>{item}</MenuItem>
+            ))}
+          </MuiSelect>
+        </Grid>
+        <Grid item xs={6} sm={4} md={3} xl={2}>
+          <MuiSubmitBtn text="Add" disabled={disabledStatus} />
+        </Grid>
+
+        <Grid item xs={12}>
+          <DataTable
+            title={''}
+            columns={visibleColumns}
+            data={allergies || []}
+            pagination
+            paginationComponent={DataTablePagination}
+            direction="auto"
+            responsive
+            subHeaderAlign="right"
+            fixedHeader
+            highlightOnHover
+            pointerOnHover
+            customStyles={customStyles}
+          />
+        </Grid>
+      </Grid>
 
       <DataTableSettingModal
         open={mOpen}
@@ -210,8 +200,6 @@ const AddUpdateAllergies = ({ open, loading, setLoading, setIsDraft }) => {
 };
 
 export default AddUpdateAllergies;
-
-const tableHead = ['SN', 'Allergy Type', 'Allergen', 'reaction'];
 
 const allergytypeList = ['drug Allergy', 'dust Allergy', 'food Allergy', 'skin Allergy'];
 

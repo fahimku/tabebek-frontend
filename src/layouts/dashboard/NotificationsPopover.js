@@ -212,7 +212,7 @@ export default function NotificationsPopover() {
           <Box sx={{ flexGrow: 1 }}>
             <Typography variant="subtitle1">Notifications</Typography>
             <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-              {loading ? <Loading /> : `You have ${notificationCount} unread messages`}
+              {loading ? <Loading text="Loading" /> : `You have ${notificationCount} unread messages`}
             </Typography>
           </Box>
 

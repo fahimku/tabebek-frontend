@@ -9,7 +9,7 @@ import moment from 'moment';
 // ----------------------------------------------------------------------
 
 export default function InsuranceInvApproved({ invoice, printedName }) {
-  // console.log(invoice);
+  console.log({ invoice });
   const buInfo = invoice?.business_unit_information || null;
   const patientInfo = invoice?.patient_information;
   const cashInvInfo = invoice?.cash_invoice_information || null;
@@ -25,11 +25,12 @@ export default function InsuranceInvApproved({ invoice, printedName }) {
             </Text>
             <Text style={printstyles.headArabic}>فاتورة مسودة</Text>
           </View>
-          <Image source={buInfo?.image} style={{ height: 60 }} alt="business unit image" />
+          {invoice?.business_unit_image && (
+            <Image source={invoice?.business_unit_image} style={{ height: 60 }} alt="business unit image" />
+          )}
         </View>
         <View style={[printstyles.gridContainer, { marginTop: -30 }]}>
           <View style={printstyles.col3}>
-            <Text style={[printstyles.titleEng, { marginTop: -5 }]}>Patient Details:</Text>
             <View style={printstyles.mtb3}>
               <Text style={printstyles.titleEng1}>
                 Name / <Text style={printstyles.titleArabic1}>اسم </Text>
@@ -94,20 +95,12 @@ export default function InsuranceInvApproved({ invoice, printedName }) {
             </View>
           </View>
 
-          <View style={[{ marginTop: 20 }]}>
-            <Text style={printstyles.titleEng}>{buInfo?.name}</Text>
-            <Text style={printstyles.titleArabic1}>{`${buInfo?.address}` || '-'}</Text>
+          <View style={printstyles.col3}>
+            <Text style={printstyles.titleEng}>{buInfo?.name || ''}</Text>
+            <Text style={printstyles.titleArabic1}>{`${buInfo?.address || '-'}`}</Text>
             <Text style={printstyles.titleEng1}>Vat Registration No.</Text>
             <Text style={printstyles.titleArabic1}>رقم تسجيل ضريبة القيمة المضافة</Text>
-            <Text style={printstyles.titleArabic1}>{`${buInfo?.tax_number}` || '-'}</Text>
-            {/* <View style={[{ marginTop: 20 }]}>
-              <Text style={printstyles.titleEng}>
-                Total due. / <Text style={printstyles.titleArabic1}>رقم اﻻﺟﻤﺎﻟﻲ اﻟﻤﺴﺘﺤﻖ </Text>
-              </Text>
-              <Text style={[printstyles.headEng, { marginTop: 2 }]}>
-                SAR. {invoice?.cash_invoice_information?.pending_amount || 0}
-              </Text>
-            </View> */}
+            <Text style={printstyles.titleArabic1}>{`${buInfo?.tax_number || '-'}`}</Text>
           </View>
         </View>
         <View style={[printstyles.gridContainer, { marginTop: 10 }]}>
@@ -366,9 +359,11 @@ export default function InsuranceInvApproved({ invoice, printedName }) {
         </View>
 
         {/* page numbering */}
-        <Text style={printstyles.createdBy} fixed>
-          {`Printed by: | ${printedName || ''} ${moment().format('lll')}`}
-        </Text>
+        {printedName && (
+          <Text style={printstyles.createdBy} fixed>
+            {`Printed by: | ${printedName || ''} ${moment().format('lll')}`}
+          </Text>
+        )}
         <Text
           style={printstyles.pageNumber}
           render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`}

@@ -9,7 +9,7 @@ import { country_list } from 'src/services/shared/SharedObjects';
 import { useDispatch, useSelector } from 'react-redux';
 import { GetHospitalList } from '../../config/PatientAuthApi';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
-import { MuiPhoneNumberField } from 'src/components/form/MuiPhoneNumberField';
+import { MuiPhoneNoFieldPP } from 'src/components/form/MuiPhoneNoFieldForPP';
 
 export default function RegisterForm({ formik }) {
   const dispatch = useDispatch();
@@ -92,7 +92,7 @@ export default function RegisterForm({ formik }) {
             />
           </Grid>
           <Grid item xs={12} sm={6}>
-            <MuiPhoneNumberField
+            <MuiPhoneNoFieldPP
               value={formik.values.phone_number}
               onChange={(_, { inputValue }) => setFieldValue('phone_number', inputValue)}
               error={Boolean(touched.phone_number && errors.phone_number)}

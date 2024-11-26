@@ -17,7 +17,12 @@ import {
   handleServiceOrderStatus,
 } from '../../config/ServiceOrderSlice';
 import SOPatientDetail from '../../components/SOPatientDetail';
-import { EmptyLogs, handleCashMultiStaffServices, setSOLoading } from '../config/CashServiceOrderSlice';
+import {
+  EmptyLogs,
+  handleCashMultiStaffServices,
+  handleCashSOReset,
+  setSOLoading,
+} from '../config/CashServiceOrderSlice';
 import { GetApprovedServiceOrderView, GetSingleServiceOrder } from '../config/CashServiceOrderApi';
 import CashSOMultiDetails from '../cash-so-multi-detail';
 import { toast } from 'react-toastify';
@@ -204,6 +209,9 @@ const CashSODetails = () => {
                       c_id: newObj?.patient_information?.country_id,
                     })
                   );
+                  dispatch(setSOLoading(false));
+                } else {
+                  dispatch(setSOLoading(false));
                 }
               });
           });
@@ -217,7 +225,6 @@ const CashSODetails = () => {
               dispatch(handleServiceOrderStatus(true));
             }
           }
-          dispatch(setSOLoading(false));
         } else {
           dispatch(setSOLoading(false));
           if (approve_service_order?.add) {
@@ -274,21 +281,26 @@ const CashSODetails = () => {
   useEffect(() => {
     reset();
     if (state?.fromStatus) {
+      dispatch(handleCashSOReset());
       handleSOView(id);
     }
     if (state?.isAmendSO && (id || singleServiceOrderObj?.id)) {
+      dispatch(handleCashSOReset());
       handleSODraft(id || singleServiceOrderObj?.id);
     }
     if (fetchRef.current) return;
     fetchRef.current = true;
     if (viewOnly && id) {
       console.log(state?.status);
+      dispatch(handleCashSOReset());
       handleSOView(id);
     } else if ((id || singleServiceOrderObj?.id) && state?.status === 'Draft') {
       console.log(2);
+      dispatch(handleCashSOReset());
       handleSODraft(id || singleServiceOrderObj?.id);
     } else if (id && !state?.status) {
       console.log(1);
+      dispatch(handleCashSOReset());
       handleSODraft(id || singleServiceOrderObj?.id);
     } else {
       dispatch(GetCashCustomers())

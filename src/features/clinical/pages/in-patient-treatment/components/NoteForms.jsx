@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Grid } from '@mui/material';
+import { Button, Grid } from '@mui/material';
 import { t } from 'i18next';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useDispatch, useSelector } from 'react-redux';
@@ -7,7 +7,7 @@ import { useLocation } from 'react-router-dom';
 import { handleChangeNote, handleClinicalReset, handleSoapNote } from 'src/features/clinical/config/ClinicalSlice';
 import { GetClinicalAppointmentNotes, GetClinicalSoapNoteHistory } from 'src/features/clinical/config/ClinicalApi';
 import MedicalHistorySkeleton from '../skeletons/MedicalHistorySkeleton';
-import { SpeechToText } from 'src/components/speech-to-text';
+// import { SpeechToText } from 'src/components/speech-to-text';
 
 const NoteForms = ({ setIsDraft }) => {
   const dispatch = useDispatch();
@@ -60,9 +60,19 @@ const NoteForms = ({ setIsDraft }) => {
   const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
   const mainContent = (
     <Grid container spacing={2} marginTop={0}>
-      <Grid item xs={12} textAlign="right">
+      {/* <Grid item xs={12} textAlign="right">
         <SpeechToText callBackValue={handleText} sectionType={sectionType} />
+
+      </Grid> */}
+
+      <Grid item xs={12}>
+        {!1 && (
+          <Button size="small" variant="outlined">
+            {t('copy_previous')}
+          </Button>
+        )}
       </Grid>
+
       <Grid item xs={12}>
         <MuiTextField
           disabled={disabledStatus}

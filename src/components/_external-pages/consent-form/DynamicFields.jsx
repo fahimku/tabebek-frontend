@@ -135,7 +135,7 @@ function DynamicFields({ attID, content }) {
             <Grid container my={2} spacing={2}>
               <Grid item xs={4}>
                 <Box sx={{ mb: 0 }}>
-                  <Typography variant="h5" mb={0} sx={{ textAlign: 'left' }}>
+                  <Typography variant="h6" mb={0} sx={{ textAlign: 'left' }}>
                     {question?.questionTitle}
                     {question?.isRequired && (
                       <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
@@ -165,7 +165,7 @@ function DynamicFields({ attID, content }) {
               </Grid>
               <Grid item xs={4}>
                 <Box sx={{ mb: 0 }}>
-                  <Typography variant="h5" mb={0} sx={{ textAlign: 'right' }}>
+                  <Typography variant="h6" mb={0} sx={{ textAlign: 'right' }}>
                     {question?.isRequired && (
                       <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
                         *
@@ -185,7 +185,7 @@ function DynamicFields({ attID, content }) {
             <Grid container my={2} spacing={2}>
               <Grid item xs={4}>
                 <Box sx={{ mb: 0 }}>
-                  <Typography variant="h5" mb={0} sx={{ textAlign: 'left' }}>
+                  <Typography variant="h6" mb={0} sx={{ textAlign: 'left' }}>
                     {question?.questionTitle}
                     {question?.isRequired && (
                       <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
@@ -211,7 +211,7 @@ function DynamicFields({ attID, content }) {
               </Grid>
               <Grid item xs={4}>
                 <Box sx={{ mb: 0 }}>
-                  <Typography variant="h5" mb={0} sx={{ textAlign: 'right' }}>
+                  <Typography variant="h6" mb={0} sx={{ textAlign: 'right' }}>
                     {question?.isRequired && (
                       <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
                         *
@@ -231,7 +231,7 @@ function DynamicFields({ attID, content }) {
             <Grid container my={2} spacing={2}>
               <Grid item xs={6}>
                 <Box sx={{ mb: 0 }}>
-                  <Typography variant="h5" mb={0} sx={{ textAlign: 'left' }}>
+                  <Typography variant="h6" mb={0} sx={{ textAlign: 'left' }}>
                     {question?.questionTitle}
                     {question?.isRequired && (
                       <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
@@ -253,7 +253,7 @@ function DynamicFields({ attID, content }) {
               </Grid>
               <Grid item xs={6}>
                 <Box sx={{ mb: 0 }}>
-                  <Typography variant="h5" mb={0} sx={{ textAlign: 'right' }}>
+                  <Typography variant="h6" mb={0} sx={{ textAlign: 'right' }}>
                     {question.signatureType === 'Draw' && (
                       <IconButton onClick={() => clearSignature(index)}>
                         <RefreshIcon />
@@ -350,7 +350,7 @@ function DynamicFields({ attID, content }) {
                         }
                       />
                     ) : (
-                      <Typography variant="h5" mb={0} sx={{ textAlign: lang === 'ar' ? 'right' : 'left' }}>
+                      <Typography variant="h6" mb={0} sx={{ textAlign: lang === 'ar' ? 'right' : 'left' }}>
                         {lang === 'ar' ? question?.questionTitleArabic : question?.questionTitle}
                         {question?.isRequired && (
                           <Typography

@@ -1,61 +1,25 @@
-import { Box, IconButton, MenuItem, Stack } from '@mui/material';
+import { Box, IconButton, MenuItem } from '@mui/material';
 import React, { useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { DraftPDF, GenerateInvoicePdf } from 'src/features/billing/config/BillingApi';
-import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
-import DraftPrint from 'src/features/billing/blocks/invoicesPrintFormates/DraftPrint';
 import DropDown from 'src/components/ui/DropDown';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import CashPrint from 'src/features/billing/blocks/invoicesPrintFormates/CashPrint';
-import CashDraft from 'src/features/billing-new/billing-prints/invoice-print/CashDraft';
-import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
-import PrintComponent from 'src/components/ui/PrintComponent';
 import CashInvoiceCancelModal from './CashInvoiceCancelModal';
-import InsuranceInvDraft from 'src/features/billing-new/billing-prints/invoice-print/InsuranceInvDraft';
-import InsuranceInvApproved from 'src/features/billing-new/billing-prints/invoice-print/InsuranceInvApproved';
+import CashInvPrintIcon from '../../invoice-print-actions/CashInvPrintIcon';
+import InsuranceInvPrintIcon from '../../invoice-print-actions/InsuranceInvPrintIcon';
+import CreditInvPrintIcon from '../../invoice-print-actions/CreditInvPrintIcon';
 
 const CashInvoiceActions = ({ setValue }) => {
-  const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
   const { state } = useLocation();
   const { SOInvData } = useSelector((state) => state.CashInvoiceSlice);
-  const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
-  const { approve_invoice, draft_invoice, invoice_print, billing_draft_payment, invoice_credit_note } =
-    roleHasPermissionList;
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { approve_invoice, draft_invoice, billing_draft_payment, invoice_credit_note } = roleHasPermissionList;
   // const isEdit = approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit;
   const amendTo = SOInvData?.ahmed_to_information;
 
-  const [printAbleInvoice, setPrintAbleInvoice] = useState({});
-  const [openPrint, setOpenPrint] = useState(false);
   const [menu, setMenu] = useState(null);
-
-  const handleDraftPreview = (selectedId) => {
-    dispatch(DraftPDF(selectedId))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setPrintAbleInvoice(data?.data);
-          setOpenPrint(true);
-        }
-      });
-  };
-
-  const handleApprovePreview = () => {
-    const body = {
-      invoiceid: id,
-      apiType: 'print-branch-invoice',
-    };
-    dispatch(GenerateInvoicePdf(body))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setPrintAbleInvoice(data?.data);
-          setOpenPrint(true);
-        }
-      });
-  };
 
   const handleMoveToPayment = () => {
     if (SOInvData?.id) {
@@ -91,6 +55,7 @@ const CashInvoiceActions = ({ setValue }) => {
   };
 
   const isDraftPrint = SOInvData?.invoice_status === 'Draft';
+  const invType = SOInvData?.invoice_type;
 
   const isApprovePrint =
     SOInvData?.invoice_status === 'Approved' && (approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit);
@@ -117,108 +82,30 @@ const CashInvoiceActions = ({ setValue }) => {
           alignItems: 'center',
         }}
       >
-        {isDraftPrint && (
-          <>
-            <Stack direction="row" justifyContent="center" spacing={1.5}>
-              <IconButton
-                onClick={() => handleDraftPreview(SOInvData?.id)}
-                sx={{
-                  ':hover': {
-                    color: (t) => t.palette.primary.main,
-                  },
-                }}
-              >
-                <LocalPrintshopTwoToneIcon />
-              </IconButton>
-            </Stack>
-            {openPrint && (
-              <PrintComponent
-                text={'ins Inv'}
-                onPrintOpen={() => {
-                  // setOpenPrint(false);
-                }}
-                child={<InsuranceInvDraft invoice={printAbleInvoice} printedName={userData?.name} />}
-              />
-            )}
-          </>
+        {invType === 'Cash' && (
+          <CashInvPrintIcon
+            isDraftPrint={isDraftPrint}
+            isApprovePrint={isApprovePrint}
+            id={SOInvData?.id}
+            from="inside"
+          />
         )}
-
-        {isApprovePrint && (
-          <>
-            <Stack direction="row" justifyContent="center" spacing={1.5}>
-              <IconButton
-                onClick={() => handleApprovePreview(SOInvData?.id)}
-                sx={{
-                  ':hover': {
-                    color: (t) => t.palette.primary.main,
-                  },
-                }}
-              >
-                <LocalPrintshopTwoToneIcon />
-              </IconButton>
-            </Stack>
-            {openPrint && (
-              <PrintComponent
-                text={'ins Inv'}
-                onPrintOpen={() => {
-                  // setOpenPrint(false);
-                }}
-                child={<InsuranceInvApproved invoice={printAbleInvoice} printedName={userData?.name} />}
-              />
-            )}
-          </>
+        {invType === 'Cash Insurance' && (
+          <InsuranceInvPrintIcon
+            isDraftPrint={isDraftPrint}
+            isApprovePrint={isApprovePrint}
+            id={SOInvData?.id}
+            from="inside"
+          />
         )}
-        {/* {isDraftPrint && (
-          <>
-            <Stack direction="row" justifyContent="center" spacing={1.5}>
-              <IconButton
-                onClick={() => handleDraftPreview(SOInvData?.id)}
-                sx={{
-                  ':hover': {
-                    color: (t) => t.palette.primary.main,
-                  },
-                }}
-              >
-                <LocalPrintshopTwoToneIcon />
-              </IconButton>
-            </Stack>
-            {openPrint && (
-              <PrintComponent
-                text={'Visit summary'}
-                onPrintOpen={() => {
-                  // setOpenPrint(false);
-                }}
-                child={<CashDraft invoice={printAbleInvoice} />}
-              />
-            )}
-          </>
-        )} */}
-        {/* {isApprovePrint && (
-          <>
-            {' '}
-            <Stack direction="row" justifyContent="center" spacing={1.5}>
-              <IconButton
-                onClick={() => handleApprovePreview(SOInvData?.id)}
-                sx={{
-                  ':hover': {
-                    color: (t) => t.palette.primary.main,
-                  },
-                }}
-              >
-                <LocalPrintshopTwoToneIcon />
-              </IconButton>
-            </Stack>
-            {openPrint && (
-              <PrintComponent
-                text={'Visit summary'}
-                onPrintOpen={() => {
-                  setOpenPrint(false);
-                }}
-                child={<CashPrint invoice={printAbleInvoice} printedName={userData?.name} />}
-              />
-            )}
-          </>
-        )} */}
+        {invType === 'Cash Credit' && (
+          <CreditInvPrintIcon
+            isDraftPrint={isDraftPrint}
+            isApprovePrint={isApprovePrint}
+            id={SOInvData?.id}
+            from="inside"
+          />
+        )}
 
         {(isPayment || isCreditNote || isCancelInv) && (
           <IconButton onClick={(event) => setMenu(event.currentTarget)}>
@@ -245,6 +132,3 @@ const CashInvoiceActions = ({ setValue }) => {
   );
 };
 export default CashInvoiceActions;
-
-// if (SOInvData?.invoice_status !== 'Approved' || invoice_print?.view || draft_invoice?.delete) {
-// }

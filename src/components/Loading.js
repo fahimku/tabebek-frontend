@@ -15,8 +15,8 @@ const LoadingText = styled('div')({
   },
 });
 
-const Loading = () => {
-  return <LoadingText>Loading...</LoadingText>;
+const Loading = ({ text }) => {
+  return <LoadingText>{`${text}...`}</LoadingText>;
 };
 
 export default Loading;

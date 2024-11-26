@@ -9,7 +9,7 @@ import moment from 'moment';
 // ----------------------------------------------------------------------
 
 export default function CashDraft({ invoice, printedName }) {
-  // console.log(invoice);
+  // console.log({ invoice });
   const buInfo = invoice?.business_unit_information || null;
   const patientInfo = invoice?.patient_information || null;
 
@@ -23,9 +23,8 @@ export default function CashDraft({ invoice, printedName }) {
           </View>
           <Image source={buInfo?.image} style={{ height: 70 }} alt="sdfsdg" />
         </View>
-        <View style={[printstyles.gridContainer, { marginTop: -40 }]}>
+        <View style={[printstyles.gridContainer, { marginTop: -30 }]}>
           <View style={printstyles.col3}>
-            <Text style={[printstyles.titleEng, { marginTop: -5 }]}>Patient Details:</Text>
             <View style={printstyles.mtb3}>
               <Text style={printstyles.titleEng1}>
                 Name / <Text style={printstyles.titleArabic1}>اسم </Text>
@@ -73,16 +72,6 @@ export default function CashDraft({ invoice, printedName }) {
                 {invoice?.create_date ? moment(invoice?.create_date).format('DD-MM-YYYY') : ''}
               </Text>
             </View>
-            <View style={printstyles.mtb3}>
-              <Text style={printstyles.titleEng1}>
-                Specialist / Doctor Name / <Text style={printstyles.titleArabic1}>اسم الأخصائي / الدكتور</Text>
-              </Text>
-              <Text style={printstyles.titleArabic1}>
-                {(invoice?.practitioners?.length > 0 &&
-                  invoice?.practitioners?.map((val) => val?.staff_information?.name).toString()) ||
-                  '-'}
-              </Text>
-            </View>
           </View>
 
           <View style={printstyles.col3}>
@@ -94,9 +83,9 @@ export default function CashDraft({ invoice, printedName }) {
             </View>
           </View>
 
-          <View style={[{ marginTop: 20 }]}>
+          <View style={printstyles.col3}>
             <Text style={printstyles.titleEng}>{buInfo?.name || ''}</Text>
-            <Text style={printstyles.titleArabic1}>{`${buInfo?.address || ''}`}</Text>
+            <Text style={printstyles.titleArabic1}>{`${buInfo?.address || '-'}`}</Text>
             <Text style={printstyles.titleEng1}>Vat Registration No.</Text>
             <Text style={printstyles.titleArabic1}>رقم تسجيل ضريبة القيمة المضافة</Text>
             <Text style={printstyles.titleArabic1}>{`${buInfo?.tax_number || ''}`}</Text>
@@ -110,35 +99,47 @@ export default function CashDraft({ invoice, printedName }) {
             </View>
           </View>
         </View>
-        {invoice?.practitioners?.map((docItem) => {
-          return (
-            <View style={[printstyles.gridContainer, { marginTop: 5, marginBottom: 5 }]}>
-              <View style={printstyles.col3}>
-                <View style={printstyles.mtb3}>
-                  <Text style={printstyles.titleEng1}>
-                    Practitioner / <Text style={printstyles.titleArabic1}>اسم الأخصائي / الدكتور </Text>
-                  </Text>
-                  <Text style={printstyles.titleArabic1}>{docItem?.staff_information?.name || ''}</Text>
-                </View>
-              </View>
-              <View style={printstyles.col3}>
-                <View style={printstyles.mtb3}>
-                  <Text style={printstyles.titleEng1}>
-                    Speciality / <Text style={printstyles.titleArabic1}>التخصص </Text>
-                  </Text>
-                  <Text style={printstyles.titleArabic1}>{docItem?.speciality_information?.name || ''}</Text>
-                </View>
-              </View>
-              <View style={printstyles.col3} />
-            </View>
-          );
-        })}
+
+        <View style={[printstyles.gridContainer, { marginTop: 10 }]}>
+          {invoice?.practitioners?.length > 0 &&
+            invoice?.practitioners?.map((i) => {
+              return (
+                <>
+                  <View style={printstyles.col3}>
+                    <View style={printstyles.mtb3}>
+                      <Text style={printstyles.titleEng1}>
+                        Practitioner / <Text style={printstyles.titleArabic1}>اسم الأخصائي / الدكتور </Text>
+                      </Text>
+                      <Text style={printstyles.titleArabic1}>{i?.staff_information?.name || ''}</Text>
+                    </View>
+                  </View>
+                  <View style={printstyles.col3}>
+                    <View style={printstyles.mtb3}>
+                      <Text style={printstyles.titleEng1}>
+                        Speciality / <Text style={printstyles.titleArabic1}>التخصص </Text>
+                      </Text>
+                      <Text style={printstyles.titleArabic1}>{i?.speciality_information?.name || ''}</Text>
+                    </View>
+                  </View>
+                  <View style={printstyles.col3}>
+                    <View style={printstyles.mtb3}>
+                      <Text style={printstyles.titleEng1}>
+                        Practitioner Type / <Text style={printstyles.titleArabic1}> </Text>
+                      </Text>
+                      <Text style={printstyles.titleArabic1}>{i?.type || ''}</Text>
+                    </View>
+                  </View>
+                </>
+              );
+            })}
+        </View>
 
         <View style={{ marginTop: 2 }}>
           <Text style={printstyles.titleEng}>
             Services And Packages / <Text style={printstyles.titleArabic1}>الخدمات والباقات </Text>
           </Text>
         </View>
+
         <View style={printstyles.table}>
           <View style={printstyles.tableHeader}>
             <View style={printstyles.tableRow}>
@@ -191,10 +192,10 @@ export default function CashDraft({ invoice, printedName }) {
               invoice?.services?.map((item, index) => (
                 <View style={printstyles.tableRow} key={item?.id || index + 1}>
                   <View style={[printstyles.tableCell_3, printstyles.tableBorder]}>
-                    <Text style={printstyles.titleArabic1}>{item?.code}</Text>
+                    <Text style={printstyles.titleArabic1}>{`SER - ${item?.code}`}</Text>
                   </View>
                   <View style={[printstyles.tableCell_5, printstyles.tableBorder]}>
-                    <Text style={printstyles.titleArabic1}>{item?.english_description}</Text>
+                    <Text style={printstyles.titleArabic1}>{item?.english_description || ''}</Text>
                   </View>
                   <View style={[printstyles.tableCell_1, printstyles.alignCenter, printstyles.tableBorder]}>
                     <Text style={printstyles.titleArabic1}>{item?.quantity}</Text>
@@ -239,7 +240,7 @@ export default function CashDraft({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.gross_amount) || 0}</Text>
+                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.fObj?.gross_amount) || 0}</Text>
               </View>
             </View>
 
@@ -251,7 +252,7 @@ export default function CashDraft({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.discount_amount || 0)}</Text>
+                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.fObj?.discount_amount || 0)}</Text>
               </View>
             </View>
 
@@ -263,7 +264,7 @@ export default function CashDraft({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.net_before_vat || 0)}</Text>
+                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.fObj?.before_vat || 0)}</Text>
               </View>
             </View>
 
@@ -275,7 +276,7 @@ export default function CashDraft({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.tax || 0)}</Text>
+                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.fObj?.vat || 0)}</Text>
               </View>
             </View>
 
@@ -287,7 +288,7 @@ export default function CashDraft({ invoice, printedName }) {
                 </Text>
               </View>
               <View style={[printstyles.tableCell_4, printstyles.alignRight, printstyles.lowerTitle]}>
-                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.net_amount || 0)}</Text>
+                <Text style={printstyles.titleArabic1}>{currencyFormate(invoice?.fObj?.net_amount || 0)}</Text>
               </View>
             </View>
             {invoice?.payment_method?.length > 0 &&
@@ -334,9 +335,11 @@ export default function CashDraft({ invoice, printedName }) {
         </View>
 
         {/* page numbering */}
-        <Text style={printstyles.createdBy} fixed>
-          {`Printed by: | ${printedName || ''} ${moment().format('lll')}`}
-        </Text>
+        {printedName && (
+          <Text style={printstyles.createdBy} fixed>
+            {`Printed by: | ${printedName || ''} ${moment().format('lll')}`}
+          </Text>
+        )}
         <Text
           style={printstyles.pageNumber}
           render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`}
