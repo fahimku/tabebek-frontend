@@ -1,5 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { toast } from 'react-toastify';
+import { sample, } from 'lodash';import mockData from 'src/utils/mock-data';
 
 const contacts = [...Array(20)].map((_, index) => ({
   id: mockData.id(index),
@@ -14,13 +14,13 @@ const contacts = [...Array(20)].map((_, index) => ({
   position: mockData.role(index)
 }));
 const chatSlice = createSlice({
-  name: 'classification',
+  name: 'chat',
   initialState: {
-    chatList: [],
+    contactsList:contacts,
   },
   reducers: {},
   extraReducers: {
-    ['classification/GetClassifications/fulfilled']: (state, { payload: { data, status } }) => {
+    ['chat/GetContacts/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.chatList = data?.data;
       }

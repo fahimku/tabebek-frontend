@@ -3,7 +3,7 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import apiInstance from 'src/config/AxiosInstance';
 import AsyncInstance from 'src/config/AsyncAxiosInstance';
 
-export const GetClassifications = createAsyncThunk('chat/GetClassifications', async () => {
+export const GetContacts = createAsyncThunk('chat/GetClassifications', async () => {
   let result = await apiInstance
     .get(`inventory-classification`)
     .then((response) => {
