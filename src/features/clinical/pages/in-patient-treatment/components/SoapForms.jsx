@@ -74,7 +74,7 @@ const SoapForms = ({ setIsDraft }) => {
         <SpeechToText callBackValue={handleText} sectionType={sectionType} />
 
       </Grid> */}
-
+      <Grid item xs={12}>
         {!1 && (
           <Button size="small" variant="outlined">
             {t('copy_previous')}
