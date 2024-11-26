@@ -121,7 +121,7 @@ const InPatientTreatment = () => {
   const [isDraft, setIsDraft] = useState(false);
   const [printData, setPrintData] = useState(null);
   const [servicesData, setServicesData] = useState(null);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   useEffect(() => {
     setActive(hash?.split('#')[1] || 'invest-proced');
@@ -680,7 +680,8 @@ const InPatientTreatment = () => {
                 onClick={toggleSidebar}
                 sx={{
                   ml: 2,
-                  boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)',
+                  border: '1px solid #e1e1e1',
+                  borderRadius: '0.3125rem !important',
                 }}
               >
                 {isSidebarOpen ? <CloseIcon /> : <MenuIcon />}
