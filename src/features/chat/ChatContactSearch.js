@@ -20,7 +20,7 @@ const SearchStyle = styled(OutlinedInput)(({ theme }) => ({
   '& fieldset': {
     borderWidth: `1px !important`,
     borderColor: `${theme.palette.grey[500_32]} !important`
-  }
+  }  
 }));
 
 // ----------------------------------------------------------------------
