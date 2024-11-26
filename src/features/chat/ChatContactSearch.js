@@ -12,7 +12,7 @@ const RootStyle = styled('div')(({ theme }) => ({
 }));
 
 const SearchStyle = styled(OutlinedInput)(({ theme }) => ({
-  transition: theme.transitions.create('box-shadow', {
+  transition: theme.transitions.create('box-shadow', {   
     easing: theme.transitions.easing.easeInOut,
     duration: theme.transitions.duration.shorter
   }),
@@ -29,7 +29,7 @@ ChatContactSearch.propTypes = {
   query: PropTypes.string,
   onChange: PropTypes.func,
   onFocus: PropTypes.func,
-  onClickAway: PropTypes.func
+  onClickAway: PropTypes.func  
 };
 
 export default function ChatContactSearch({ query, onChange, onFocus, onClickAway, ...other }) {
