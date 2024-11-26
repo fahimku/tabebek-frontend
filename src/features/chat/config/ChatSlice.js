@@ -2,7 +2,7 @@ import { createSlice } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 
 const mockData = [];
-const ChatSlice = createSlice({
+const chatSlice = createSlice({
   name: 'classification',
   initialState: {
     classificationsList: [],
@@ -17,6 +17,6 @@ const ChatSlice = createSlice({
   },
 });
 
-export const {} = ChatSlice.actions;
+export const {} = chatSlice.actions;
 
-export default ChatSlice.reducer;
+export default chatSlice.reducer;
