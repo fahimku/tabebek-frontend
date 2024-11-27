@@ -563,23 +563,20 @@ const conversations = [
   },
 ];
 
-export const initializeChat = createAsyncThunk(
-  'chat/initialize',
-  async () => {
-    // In a real app, this would be an API call
-    return {
-      contacts,
-      conversations
-    };
-  }
-);
+export const initializeChat = createAsyncThunk('chat/initialize', async () => {
+  // In a real app, this would be an API call
+  return {
+    contacts,
+    conversations,
+  };
+});
 
 const initialState = {
   contactsList: [],
   contacts: [],
   activeConversationId: '',
   loading: false,
-  error: null
+  error: null,
 };
 
 const chatSlice = createSlice({
@@ -596,13 +593,13 @@ const chatSlice = createSlice({
             id: '8864c717-587d-472a-929a-8e5f298024da-0',
             name: 'Jaydon Frankie',
             avatar: '/static/mock-images/avatars/avatar_default.jpg',
-            status: 'online'
+            status: 'online',
           },
-          { ...contact, status: 'online' }
+          { ...contact, status: 'online' },
         ],
-        unreadCount: 0,  // Start as read
-        isReadPermanently: false,  // Not marked as permanently read yet
-        type: 'ONE_TO_ONE'
+        unreadCount: 0, // Start as read
+        isReadPermanently: false, // Not marked as permanently read yet
+        type: 'ONE_TO_ONE',
       };
       state.contactsList.unshift(newConversation);
       state.activeConversationId = newConversation.id;
@@ -612,15 +609,15 @@ const chatSlice = createSlice({
     },
     markConversationAsRead: (state, action) => {
       const conversationId = action.payload;
-      const conversation = state.contactsList.find(conv => conv.id === conversationId);
+      const conversation = state.contactsList.find((conv) => conv.id === conversationId);
       if (conversation && conversation.unreadCount > 0) {
         conversation.unreadCount = 0;
-        conversation.isReadPermanently = true;  
+        conversation.isReadPermanently = true;
       }
     },
     addMessage: (state, action) => {
       const { conversationId, message } = action.payload;
-      const conversation = state.contactsList.find(conv => conv.id === conversationId);
+      const conversation = state.contactsList.find((conv) => conv.id === conversationId);
       if (conversation) {
         if (!conversation.messages) {
           conversation.messages = [];
@@ -644,9 +641,22 @@ const chatSlice = createSlice({
         state.loading = false;
         state.error = action.error.message;
       });
-  }
+  },
 });
 
-export const { addContactToConversations, setActiveConversation, markConversationAsRead, addMessage } = chatSlice.actions;
+// const contacts = [...Array(20)].map((_, index) => ({
+//   id: mockData.id(index),
+//   name: mockData.name.fullName(index),
+//   username: mockData.name.fullName(index) && dotCase(mockData.name.fullName(index)),
+//   avatar: mockData.image.avatar(index),
+//   address: mockData.address.fullAddress(index),
+//   phone: mockData.phoneNumber(index),
+//   email: mockData.email(index),
+//   lastActivity: mockData.time(index),
+//   status: sample(['online', 'offline', 'away', 'busy']) || 'online',
+//   position: mockData.role(index),
+// }));
+export const { addContactToConversations, setActiveConversation, markConversationAsRead, addMessage } =
+  chatSlice.actions;
 
 export default chatSlice.reducer;
