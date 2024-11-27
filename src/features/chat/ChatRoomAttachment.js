@@ -83,7 +83,7 @@ ChatRoomAttachment.propTypes = {
 };
 
 export default function ChatRoomAttachment({ conversation, isCollapse, onCollapse, ...other }) {
-  const totalAttachment = uniq(flatten(conversation.messages.map((item) => item.attachments))).length;
+  const totalAttachment = uniq(flatten(conversation.messages?.map((item) => item.attachments)))?.length;
 
   return (
     <RootStyle {...other}>
@@ -99,10 +99,10 @@ export default function ChatRoomAttachment({ conversation, isCollapse, onCollaps
       {!isCollapse && <Divider />}
 
       <Scrollbar>
-        <Collapse in={isCollapse}>
-          {conversation.messages.map((file) => (
+        <Collapse in={isCollapse} sx={{ overflowY: 'scroll' }}>
+          {conversation?.messages?.map((file) => (
             <div key={file.id}>
-              {file.attachments.map((fileUrl) => (
+              {file?.attachments?.map((fileUrl) => (
                 <AttachmentItem key={fileUrl} file={file} fileUrl={fileUrl} />
               ))}
             </div>

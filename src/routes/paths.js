@@ -83,12 +83,17 @@ export const PATH_DASHBOARD = {
     editById: path(ROOTS_DASHBOARD, `/user/reece-chung/edit`),
     account: path(ROOTS_DASHBOARD, '/user/account'),
   },
+  chat: {
+    root: path(ROOTS_DASHBOARD, '/chat'),
+    conversation: path(ROOTS_DASHBOARD, '/chat/:conversationKey'),
+  },
   appointment: path(ROOTS_DASHBOARD, '/appointment'),
   billing: path(ROOTS_DASHBOARD, '/billings'),
   approval: path(ROOTS_DASHBOARD, '/approvals'),
   patients: path(ROOTS_DASHBOARD, '/patients'),
   clinical: path(ROOTS_DASHBOARD, '/clinical'),
   insurance: path(ROOTS_DASHBOARD, '/insurance'),
+
   //    <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.services} />}>
   //    <Route path="services" element={<InventoryDashboard />} />
   //    <Route path="services" element={<ServicesOutlet />}>

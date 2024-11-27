@@ -8,7 +8,7 @@ import { Avatar, Box, Typography } from '@mui/material';
 
 const RootStyle = styled('div')(({ theme }) => ({
   display: 'flex',
-  marginBottom: theme.spacing(3)
+  marginBottom: theme.spacing(3),
 }));
 
 const ContentStyle = styled('div')(({ theme }) => ({
@@ -16,13 +16,13 @@ const ContentStyle = styled('div')(({ theme }) => ({
   padding: theme.spacing(1.5),
   marginTop: theme.spacing(0.5),
   borderRadius: theme.shape.borderRadius,
-  backgroundColor: theme.palette.background.neutral
+  backgroundColor: theme.palette.background.neutral,
 }));
 
 const InfoStyle = styled(Typography)(({ theme }) => ({
   display: 'flex',
   marginBottom: theme.spacing(0.75),
-  color: theme.palette.text.secondary
+  color: theme.palette.text.secondary,
 }));
 
 const MessageImgStyle = styled('img')(({ theme }) => ({
@@ -31,7 +31,7 @@ const MessageImgStyle = styled('img')(({ theme }) => ({
   width: '100%',
   cursor: 'pointer',
   objectFit: 'cover',
-  borderRadius: theme.shape.borderRadius
+  borderRadius: theme.shape.borderRadius,
 }));
 
 // ----------------------------------------------------------------------
@@ -39,7 +39,7 @@ const MessageImgStyle = styled('img')(({ theme }) => ({
 ChatMessageItem.propTypes = {
   message: PropTypes.object.isRequired,
   conversation: PropTypes.object.isRequired,
-  onOpenLightbox: PropTypes.func
+  onOpenLightbox: PropTypes.func,
 };
 
 export default function ChatMessageItem({ message, conversation, onOpenLightbox, ...other }) {
@@ -59,19 +59,19 @@ export default function ChatMessageItem({ message, conversation, onOpenLightbox,
         sx={{
           display: 'flex',
           ...(isMe && {
-            ml: 'auto'
-          })
+            ml: 'auto',
+          }),
         }}
       >
-        {senderDetails.type !== 'me' && (
-          <Avatar alt={senderDetails.name} src={senderDetails.avatar} sx={{ width: 32, height: 32 }} />
+        {senderDetails?.type !== 'me' && (
+          <Avatar alt={senderDetails?.name} src={senderDetails.avatar} sx={{ width: 32, height: 32 }} />
         )}
 
         <Box sx={{ ml: 2 }}>
           <InfoStyle noWrap variant="caption" sx={{ ...(isMe && { justifyContent: 'flex-end' }) }}>
             {!isMe && `${firstName},`}&nbsp;
-            {formatDistanceToNowStrict(new Date(message.createdAt), {
-              addSuffix: true
+            {formatDistanceToNowStrict(new Date(message?.createdAt), {
+              addSuffix: true,
             })}
           </InfoStyle>
 
@@ -79,8 +79,8 @@ export default function ChatMessageItem({ message, conversation, onOpenLightbox,
             sx={{
               ...(isMe && {
                 color: 'grey.800',
-                bgcolor: 'primary.lighter'
-              })
+                bgcolor: 'primary.light',
+              }),
             }}
           >
             {isImage ? (
