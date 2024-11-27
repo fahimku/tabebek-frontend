@@ -45,7 +45,7 @@ const PatientAptSlice = createSlice({
     patientAptFilters: {
       start_date: '',
       end_date: '',
-      appointment_status: '', // for the time empty
+      appointment_status: { id: -1, name: 'All' },
       patient_id: '',
       staff_id: '',
       business_unit_id: '',
@@ -56,7 +56,6 @@ const PatientAptSlice = createSlice({
     aptStatusList: [],
     aptServiceTypeList: [],
     practitionerRosterInfo: null,
-    // end here
   },
   reducers: {
     handlePatientActivityLogs: (state, { payload }) => {

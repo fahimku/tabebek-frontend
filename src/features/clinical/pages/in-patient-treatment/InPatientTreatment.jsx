@@ -62,8 +62,9 @@ import InvoiceComments from './invoices/InvoiceComments';
 import { reportTableWrapper } from 'src/features/reports/components/insuranceCompanyReports/alrajhi-report/AlrajhiReport';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import MedicalRecords from '../medical-records/MedicalRecords';
+import SlideshowIcon from '@mui/icons-material/Slideshow';
 
-const InPatientTreatment = () => {
+const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { hash, pathname } = useLocation();
@@ -721,6 +722,9 @@ const InPatientTreatment = () => {
 
               <IconButton onClick={(event) => setShow(event.currentTarget)}>
                 <MoreVertIcon />
+              </IconButton>
+              <IconButton onClick={() => setShowPtDetails((o) => !o)}>
+                <SlideshowIcon sx={{ transform: `rotate(${showPtDetails ? '0' : '180deg'})` }} />
               </IconButton>
               <DropDown ddlist={[]} control={show} setcontrol={setShow}>
                 <MenuItem
