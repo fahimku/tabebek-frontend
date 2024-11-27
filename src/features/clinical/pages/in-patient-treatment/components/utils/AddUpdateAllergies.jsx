@@ -114,7 +114,7 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft }) => {
   return (
     <>
       <Grid container spacing={2} marginTop marginBottom component="form" noValidate onSubmit={handleSubmit(handleAdd)}>
-        <Grid item xs={12} md={3} xl={2}>
+        <Grid item xs={12} md={3}>
           <MuiSelect
             disabled={disabledStatus}
             name="allergy_type"
@@ -131,7 +131,7 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft }) => {
             ))}
           </MuiSelect>
         </Grid>
-        <Grid item xs={12} md={3} xl={2}>
+        <Grid item xs={12} md={3}>
           <MuiSelect
             name="allergen"
             label={t('Allergen')}
@@ -148,7 +148,7 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft }) => {
             ))}
           </MuiSelect>
         </Grid>
-        <Grid item xs={6} sm={4} md={3} xl={2}>
+        <Grid item xs={6} sm={4} md={3}>
           <MuiSelect
             disabled={disabledStatus}
             name="reaction"
@@ -165,7 +165,7 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft }) => {
             ))}
           </MuiSelect>
         </Grid>
-        <Grid item xs={6} sm={4} md={3} xl={2}>
+        <Grid item xs={6} sm={4} md={3}>
           <MuiSubmitBtn text="Add" disabled={disabledStatus} />
         </Grid>
 

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Outlet } from 'react-router-dom';
 // material
 import { styled, useTheme } from '@mui/material';
 // hooks
@@ -7,6 +6,8 @@ import useCollapseDrawer from '../../hooks/useCollapseDrawer';
 //
 import DashboardNavbar from './DashboardNavbar';
 import DashboardSidebar from './DashboardSidebar';
+import useSettings from 'src/hooks/useSettings';
+import { Container } from '@mui/material';
 
 // ----------------------------------------------------------------------
 
@@ -37,6 +38,8 @@ const MainStyle = styled('div')(({ theme }) => ({
 export default function DashboardLayout({ child }) {
   const theme = useTheme();
   const { collapseClick } = useCollapseDrawer();
+  const { themeStretch } = useSettings();
+
   const [open, setOpen] = useState(false);
 
   return (
@@ -53,7 +56,7 @@ export default function DashboardLayout({ child }) {
           }),
         }}
       >
-        {child}
+        <Container maxWidth={themeStretch ? false : 'xl'}>{child}</Container>
         {/* <Outlet /> */}
       </MainStyle>
     </RootStyle>

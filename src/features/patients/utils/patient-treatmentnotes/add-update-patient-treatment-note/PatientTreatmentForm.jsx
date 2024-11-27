@@ -224,7 +224,11 @@ const PatientTreatmentForm = ({ setIsCreate }) => {
           {singleNoteId ? (
             <MuiTextField
               label=""
-              inputValue={`Apt No.${patientSingleTreatmentNote?.appointment_id}, ${patientSingleTreatmentNote?.appointment_date}, ${patientSingleTreatmentNote?.start_time}, (${patientSingleTreatmentNote?.speciality_information?.speciality_name})`}
+              inputValue={
+                patientSingleTreatmentNote?.appointment_id
+                  ? `Apt No.${patientSingleTreatmentNote?.appointment_id}, ${patientSingleTreatmentNote?.appointment_date}, ${patientSingleTreatmentNote?.start_time}, (${patientSingleTreatmentNote?.speciality_information?.speciality_name})`
+                  : ''
+              }
               disabled={true}
             />
           ) : (
@@ -238,8 +242,9 @@ const PatientTreatmentForm = ({ setIsCreate }) => {
                 list={singlePatientAptList}
                 isOptionEqualToValue={(option, value) => option.id === value.id}
                 getOptionLabel={(option) =>
-                  `Apt No.${option?.appointment_id}, ${option?.appointment_date}, ${option?.start_time}, (${option?.speciality})` ||
-                  ''
+                  option?.appointment_id
+                    ? `Apt No.${option?.appointment_id}, ${option?.appointment_date}, ${option?.start_time}, (${option?.speciality})`
+                    : ''
                 }
                 inputValue={aptsearch}
                 onInputChange={(newValue) => {

@@ -43,7 +43,6 @@ const PatientAppointmentList = () => {
       end_date: null,
       business_unit_id: '',
       appointment_status: '',
-
       appointment_id: '',
       speciality_id: '',
       sub_speciality_id: '',
@@ -74,7 +73,7 @@ const PatientAppointmentList = () => {
 
   const fetchList = (bsUnit, docData, spData) => {
     setLoading(true);
-    console.log('patientAptFilters', patientAptFilters)
+    console.log('patientAptFilters', patientAptFilters);
 
     const obj = {
       start_date: patientAptFilters?.start_date ? moment(patientAptFilters?.start_date).format('DD-MM-YYYY') : '',
@@ -293,9 +292,9 @@ const PatientAppointmentList = () => {
         <MuiSelect
           name="appointment_status"
           label={t('Appointment Status')}
+          placeholder={'Choose...'}
           value={patientAptFilters?.appointment_status || ''}
           changeHandler={(value) => handleFilter({ check: 'appointment_status', value })}
-          displayEmpty
         >
           <MenuItem value="">All</MenuItem>
           {aptStatusList.map((item) => (

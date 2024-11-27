@@ -21,14 +21,8 @@ import { useSelector } from 'react-redux';
 
 // ----------------------------------------------------------------------
 
-const RootStyle = styled(Page)(({ theme }) => ({
-  [theme.breakpoints.up('md')]: {
-    display: 'flex',
-  },
-}));
-
 const ContentStyle = styled('div')(({ theme }) => ({
-  maxWidth: 480,
+  maxWidth: 400,
   margin: 'auto',
   display: 'flex',
   minHeight: '100vh',
@@ -40,7 +34,7 @@ const ContentStyle = styled('div')(({ theme }) => ({
 // ----------------------------------------------------------------------
 
 export default function PatientLogin() {
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(1);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { deviceKey } = useSelector((state) => state.AuthSlice);

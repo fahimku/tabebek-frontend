@@ -26,10 +26,11 @@ const ClinicalDashboard = () => {
   return (
     <>
       <Grid container spacing={2}>
-        <Grid item xs={12} xl={3}>
+        {/* <Grid item xs={12} xl={3}>
           <ClinicalPInfoCard />
-        </Grid>
-        <Grid item xs={12} xl={9}>
+        </Grid> */}
+        {/* <Grid item xs={12} xl={9}> */}
+        <Grid item xs={12}>
           <Box
             sx={{
               borderRadius: 2,
