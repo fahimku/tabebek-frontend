@@ -9,10 +9,10 @@ import { Box, Card, Link, Container, Typography } from '@material-ui/core';
 // routes
 import { PATIENT_PATH_AUTH } from 'src/routes/paths';
 // layouts
-import AuthLayout from 'src/layouts/AuthLayout';
+import PatientAuthLayout from './PatientAuthLayout';
 // components
 import Page from 'src/components/Page';
-import { MHidden } from 'src/components/@material-extend';
+
 import { RegisterForm } from './components/register';
 
 import { PatientNewFileRequest, VerifyFileRequest } from './config/PatientAuthApi';
@@ -40,10 +40,10 @@ const SectionStyle = styled(Card)(({ theme }) => ({
 }));
 
 const ContentStyle = styled('div')(({ theme }) => ({
-  maxWidth: 480,
+  maxWidth: 400,
   margin: 'auto',
   display: 'flex',
-  minHeight: '100vh',
+  // minHeight: '100vh',
   flexDirection: 'column',
   justifyContent: 'center',
   padding: theme.spacing(12, 0),
@@ -201,9 +201,11 @@ export default function PatientRegister() {
   ];
   return (
     <RootStyle title="Tabebek Patient | Register">
+      <PatientAuthLayout />
+
       <Grid container spacing={0}>
         {/* Left Section */}
-        <Grid item xs={12} md={6} sx={{ overflowY: 'auto', maxHeight: '100vh' }}>
+        <Grid item xs={12} md={6} sx={{ overflowY: 'auto' }}>
           <Container>
             <ContentStyle>
               {mainArr.map(({ title, subTitle, component }, index) => {

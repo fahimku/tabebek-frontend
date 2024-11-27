@@ -1127,6 +1127,7 @@ const MainRoutes = () => {
           <Route path="chat" element={<ChatOutlet />}>
             <Route path="/chat" element={<Chat />} />
           </Route>
+          <Route path="/chat/:id" element={<Chat />} />
 
           {/* laboratory module routes ends over here */}
         </Route>

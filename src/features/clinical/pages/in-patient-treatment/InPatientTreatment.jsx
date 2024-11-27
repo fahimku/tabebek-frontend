@@ -62,8 +62,9 @@ import InvoiceComments from './invoices/InvoiceComments';
 import { reportTableWrapper } from 'src/features/reports/components/insuranceCompanyReports/alrajhi-report/AlrajhiReport';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import MedicalRecords from '../medical-records/MedicalRecords';
+import SlideshowIcon from '@mui/icons-material/Slideshow';
 
-const InPatientTreatment = () => {
+const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { hash, pathname } = useLocation();
@@ -121,7 +122,7 @@ const InPatientTreatment = () => {
   const [isDraft, setIsDraft] = useState(false);
   const [printData, setPrintData] = useState(null);
   const [servicesData, setServicesData] = useState(null);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   useEffect(() => {
     setActive(hash?.split('#')[1] || 'invest-proced');
@@ -680,7 +681,8 @@ const InPatientTreatment = () => {
                 onClick={toggleSidebar}
                 sx={{
                   ml: 2,
-                  boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)',
+                  border: '1px solid #e1e1e1',
+                  borderRadius: '0.3125rem !important',
                 }}
               >
                 {isSidebarOpen ? <CloseIcon /> : <MenuIcon />}
@@ -720,6 +722,9 @@ const InPatientTreatment = () => {
 
               <IconButton onClick={(event) => setShow(event.currentTarget)}>
                 <MoreVertIcon />
+              </IconButton>
+              <IconButton onClick={() => setShowPtDetails((o) => !o)}>
+                <SlideshowIcon sx={{ transform: `rotate(${showPtDetails ? '0' : '180deg'})` }} />
               </IconButton>
               <DropDown ddlist={[]} control={show} setcontrol={setShow}>
                 <MenuItem

@@ -43,7 +43,6 @@ const PatientAppointmentList = () => {
       end_date: null,
       business_unit_id: '',
       appointment_status: '',
-
       appointment_id: '',
       speciality_id: '',
       sub_speciality_id: '',
@@ -74,12 +73,14 @@ const PatientAppointmentList = () => {
 
   const fetchList = (bsUnit, docData, spData) => {
     setLoading(true);
-    console.log('patientAptFilters', patientAptFilters)
 
     const obj = {
       start_date: patientAptFilters?.start_date ? moment(patientAptFilters?.start_date).format('DD-MM-YYYY') : '',
       end_date: patientAptFilters?.end_date ? moment(patientAptFilters?.end_date).format('DD-MM-YYYY') : '',
-      appointment_status: patientAptFilters?.appointment_status?.id || '',
+      appointment_status:
+        patientAptFilters?.appointment_status?.id && patientAptFilters?.appointment_status?.id !== -1
+          ? patientAptFilters?.appointment_status?.id
+          : '',
       patient_id: patientData?.id || '',
       staff_id: patientAptFilters?.staff_id?.id || docData?.id || '',
       business_unit_id: patientAptFilters?.business_unit_id?.id || bsUnit?.id || '',
@@ -293,13 +294,13 @@ const PatientAppointmentList = () => {
         <MuiSelect
           name="appointment_status"
           label={t('Appointment Status')}
-          value={patientAptFilters?.appointment_status || ''}
+          value={patientAptFilters?.appointment_status?.name || ''}
           changeHandler={(value) => handleFilter({ check: 'appointment_status', value })}
-          displayEmpty
         >
-          <MenuItem value="">All</MenuItem>
-          {aptStatusList.map((item) => (
-            <MenuItem value={item}>{item?.name}</MenuItem>
+          {[{ name: 'All', id: -1 }, ...aptStatusList].map((item) => (
+            <MenuItem key={item.id} value={item}>
+              {item?.name}
+            </MenuItem>
           ))}
         </MuiSelect>
       </Grid>

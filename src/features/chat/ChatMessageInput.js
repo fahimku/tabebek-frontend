@@ -9,6 +9,7 @@ import roundAddPhotoAlternate from '@iconify/icons-ic/round-add-photo-alternate'
 // material
 import { styled } from '@mui/material';
 import { Input, Divider, IconButton, InputAdornment, Stack } from '@mui/material';
+import { useSearchParams } from 'react-router-dom';
 //
 // import EmojiPicker from '../../EmojiPicker';
 
@@ -19,7 +20,7 @@ const RootStyle = styled('div')(({ theme }) => ({
   display: 'flex',
   position: 'relative',
   alignItems: 'center',
-  paddingLeft: theme.spacing(2)
+  paddingLeft: theme.spacing(2),
 }));
 
 // ----------------------------------------------------------------------
@@ -27,19 +28,26 @@ const RootStyle = styled('div')(({ theme }) => ({
 ChatMessageInput.propTypes = {
   disabled: PropTypes.bool,
   conversationId: PropTypes.string,
-  onSend: PropTypes.func
+  onSend: PropTypes.func,
 };
 
 export default function ChatMessageInput({ disabled, conversationId, onSend, ...other }) {
   const fileInputRef = useRef(null);
   const [message, setMessage] = useState('');
+  const [searchParams] = useSearchParams();
+  const id = searchParams.get('id');
+  const [isRTL, setIsRTL] = useState(false);
 
   const handleAttach = () => {
     fileInputRef.current.click();
   };
 
   const handleChangeMessage = (event) => {
-    setMessage(event.target.value);
+    const text = event.target.value;
+    setMessage(text);
+    // Check if the text contains Arabic characters
+    const hasArabic = /[\u0600-\u06FF]/.test(text);
+    setIsRTL(hasArabic);
   };
 
   const handleKeyUp = (event) => {
@@ -52,15 +60,14 @@ export default function ChatMessageInput({ disabled, conversationId, onSend, ...
     if (!message) {
       return '';
     }
-    if (onSend) {
+    if (onSend && message.trim() !=="") {
       onSend({
-        conversationId,
         messageId: uuidv4(),
-        message,
+        body: message,
         contentType: 'text',
         attachments: [],
         createdAt: new Date(),
-        senderId: '8864c717-587d-472a-929a-8e5f298024da-0'
+        senderId: '8864c717-587d-472a-929a-8e5f298024da-0',
       });
     }
     return setMessage('');
@@ -76,30 +83,25 @@ export default function ChatMessageInput({ disabled, conversationId, onSend, ...
         onKeyUp={handleKeyUp}
         onChange={handleChangeMessage}
         placeholder="Type a message"
-        // startAdornment={
-        //   <InputAdornment position="start">
-        //     <EmojiPicker disabled={disabled} value={message} setValue={setMessage} />
-        //   </InputAdornment>
-        // }
-        endAdornment={
-          <Stack direction="row" spacing={0.5} mr={1.5}>
-            <IconButton disabled={disabled} size="small" onClick={handleAttach}>
-              <Icon icon={roundAddPhotoAlternate} width={24} height={24} />
-            </IconButton>
-            <IconButton disabled={disabled} size="small" onClick={handleAttach}>
-              <Icon icon={attach2Fill} width={24} height={24} />
-            </IconButton>
-            <IconButton disabled={disabled} size="small">
-              <Icon icon={micFill} width={24} height={24} />
-            </IconButton>
-          </Stack>
-        }
-        sx={{ height: '100%' }}
+        inputProps={{
+          dir: isRTL ? 'rtl' : 'ltr',
+          style: { 
+            textAlign: isRTL ? 'right' : 'left',
+            direction: isRTL ? 'rtl' : 'ltr'
+          }
+        }}
+        sx={{ 
+          height: '100%',
+          '& .MuiInputBase-input': {
+            direction: isRTL ? 'rtl' : 'ltr',
+            paddingRight:isRTL ? 2 : 0
+          }
+        }}
       />
 
       <Divider orientation="vertical" flexItem />
 
-      <IconButton color="primary" disabled={!message} onClick={handleSend} sx={{ mx: 1 }}>
+      <IconButton color="primary" disabled={disabled} onClick={handleSend} sx={{ mx: 1 }}>
         <Icon icon={roundSend} width={24} height={24} />
       </IconButton>
 

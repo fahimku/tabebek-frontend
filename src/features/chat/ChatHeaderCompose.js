@@ -65,7 +65,6 @@ export default function ChatHeaderCompose({ contacts, recipients, onAddRecipient
       <Typography variant="subtitle2" sx={{ color: 'text.secondary' }}>
         To:
       </Typography>
-      
 
       <AutocompleteStyle>
         <Autocomplete
@@ -74,6 +73,7 @@ export default function ChatHeaderCompose({ contacts, recipients, onAddRecipient
           disablePortal
           popupIcon={null}
           clearText={null}
+          placeholder="+ Recipients"
           // noOptionsText={<SearchNotFound searchQuery={query} />}
           onChange={handleAddRecipient}
           onInputChange={handleChangeQuery}

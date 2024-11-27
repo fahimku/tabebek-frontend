@@ -96,13 +96,23 @@ export default function VerifyCodeForm({ open, setOpen, formik, type, stepOneFor
     <>
       <FormikProvider value={formik}>
         <Form autoComplete="off" noValidate onSubmit={handleSubmit} onKeyDown={handleKeyDown}>
-          <Stack direction="row" spacing={2.75} justifyContent="flex-start">
+          <Stack direction="row" spacing={4} justifyContent="flex-start">
             {Object.keys(values).map((item, index) => (
               <OutlinedInput
                 key={item}
                 size="small"
                 {...getFieldProps(item)}
                 type="text"
+                sx={{
+                  fieldset: {
+                    background: 'rgba(219, 219, 219, 0.4)',
+                    color: 'red !important',
+                    borderColor: inputRefs.current[index]?.value ? 'green !important' : '#DFE3E8 !important',
+                  },
+                  input: {
+                    color: '#000 !important',
+                  },
+                }}
                 placeholder="-"
                 inputRef={(el) => (inputRefs.current[index] = el)}
                 onKeyDown={(e) => handleInputChange(e, index)}
@@ -112,8 +122,9 @@ export default function VerifyCodeForm({ open, setOpen, formik, type, stepOneFor
                   sx: {
                     p: 0,
                     textAlign: 'center',
-                    width: { xs: 36, sm: 100 },
-                    height: { xs: 36, sm: 45 },
+                    width: { xs: 36, sm: 75 },
+                    height: { xs: 36, sm: 70 },
+                    fontSize: '1.5rem',
                   },
                 }}
               />
