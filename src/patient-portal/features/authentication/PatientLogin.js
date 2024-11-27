@@ -7,10 +7,11 @@ import { Box, Card, Link, Container, Typography, styled, Grid } from '@mui/mater
 import { PATIENT_PATH_AUTH } from 'src/routes/paths';
 
 // layouts
-import AuthLayout from 'src/layouts/AuthLayout';
+import PatientAuthLayout from './PatientAuthLayout';
+
 // components
 import Page from 'src/components/Page';
-import { MHidden } from 'src/components/@material-extend';
+
 import { LoginForm } from './components/login';
 import { VerifyCodeForm } from './components/verify-code';
 import { useState } from 'react';
@@ -33,8 +34,13 @@ const ContentStyle = styled('div')(({ theme }) => ({
 
 // ----------------------------------------------------------------------
 
+const RootStyle = styled(Page)(({ theme }) => ({
+  [theme.breakpoints.up('md')]: {
+    display: 'flex',
+  },
+}));
 export default function PatientLogin() {
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(0);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { deviceKey } = useSelector((state) => state.AuthSlice);
@@ -140,63 +146,64 @@ export default function PatientLogin() {
   ];
 
   return (
-    // <RootStyle title="Tabebek Patient | Login">
-    <Grid container spacing={0} sx={{ minHeight: '100vh' }}>
-      <Grid item xs={12} md={6}>
-        <Container maxWidth="sm">
-          <ContentStyle>
-            {mainArr.map(({ title, subTitle, component }, index) => {
-              return index === step ? (
-                <>
-                  <Box sx={{ mb: 5, display: 'flex', alignItems: 'center' }}>
-                    <Box sx={{ flexGrow: 1 }}>
-                      <Typography variant="h4" gutterBottom>
-                        {title}
-                      </Typography>
-                      <Typography sx={{ color: 'text.secondary' }}>{subTitle}</Typography>
+    <RootStyle title="Tabebek Patient | Login">
+      <PatientAuthLayout />
+      <Grid container spacing={0} sx={{ minHeight: '100vh' }}>
+        <Grid item xs={12} md={6}>
+          <Container maxWidth="sm">
+            <ContentStyle>
+              {mainArr.map(({ title, subTitle, component }, index) => {
+                return index === step ? (
+                  <>
+                    <Box sx={{ mb: 5, display: 'flex', alignItems: 'center' }}>
+                      <Box sx={{ flexGrow: 1 }}>
+                        <Typography variant="h4" gutterBottom>
+                          {title}
+                        </Typography>
+                        <Typography sx={{ color: 'text.secondary' }}>{subTitle}</Typography>
+                      </Box>
                     </Box>
-                  </Box>
-                  {component({ setStep, step })}
-                </>
-              ) : (
-                <></>
-              );
-            })}
+                    {component({ setStep, step })}
+                  </>
+                ) : (
+                  <></>
+                );
+              })}
 
-            <Typography variant="body2" align="center" sx={{ mt: 3 }}>
-              Don’t have an account?&nbsp;
-              <Link variant="subtitle2" component={RouterLink} to={PATIENT_PATH_AUTH.register}>
-                Get started
-              </Link>
-            </Typography>
-            {/* </MHidden> */}
-          </ContentStyle>
-        </Container>
-      </Grid>
-      <Grid
-        item
-        xs={0}
-        md={6}
-        sx={{
-          position: 'fixed',
-          top: 0,
-          right: 0,
-          width: '50%',
-          height: '100vh',
-          display: { xs: 'none', md: 'block' },
-        }}
-      >
-        <img
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
+              <Typography variant="body2" align="center" sx={{ mt: 3 }}>
+                Don’t have an account?&nbsp;
+                <Link variant="subtitle2" component={RouterLink} to={PATIENT_PATH_AUTH.register}>
+                  Get started
+                </Link>
+              </Typography>
+              {/* </MHidden> */}
+            </ContentStyle>
+          </Container>
+        </Grid>
+        <Grid
+          item
+          xs={0}
+          md={6}
+          sx={{
+            position: 'fixed',
+            top: 0,
+            right: 0,
+            width: '50%',
+            height: '100vh',
+            display: { xs: 'none', md: 'block' },
           }}
-          src="/assets/illustrations/illustration_login.jpeg"
-          alt="login"
-        />
+        >
+          <img
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+            }}
+            src="/assets/illustrations/illustration_login.jpeg"
+            alt="login"
+          />
+        </Grid>
       </Grid>
-    </Grid>
-    // </RootStyle>
+    </RootStyle>
   );
 }

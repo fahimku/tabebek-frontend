@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import InPatientTreatment from './pages/in-patient-treatment/InPatientTreatment';
 import { Box, Grid } from '@mui/material';
 import { useLocation } from 'react-router-dom';
@@ -16,6 +16,7 @@ const ClinicalDashboard = () => {
 
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { clinical_medical_records_module } = roleHasPermissionList;
+  const [showPtDetails, setShowPtDetails] = useState(true);
 
   useEffect(() => {
     if (fetchRef.current) return;
@@ -26,11 +27,8 @@ const ClinicalDashboard = () => {
   return (
     <>
       <Grid container spacing={2}>
-        {/* <Grid item xs={12} xl={3}>
-          <ClinicalPInfoCard />
-        </Grid> */}
-        {/* <Grid item xs={12} xl={9}> */}
-        <Grid item xs={12}>
+        <Grid order={{ xs: 2, xl: 1 }} item xs={showPtDetails ? 12 : 0} xl={showPtDetails ? 9.5 : 0}>
+          {/* <Grid item xs={12}> */}
           <Box
             sx={{
               borderRadius: 2,
@@ -40,9 +38,16 @@ const ClinicalDashboard = () => {
               gap: 2,
             }}
           >
-            {clinical_medical_records_module?.view && <InPatientTreatment />}
+            {clinical_medical_records_module?.view && (
+              <InPatientTreatment showPtDetails={showPtDetails} setShowPtDetails={setShowPtDetails} />
+            )}
           </Box>
         </Grid>
+        {showPtDetails && (
+          <Grid item xs={showPtDetails ? 12 : 0} xl={showPtDetails ? 2.5 : 0} order={{ xs: 1, xl: 2 }}>
+            <ClinicalPInfoCard />
+          </Grid>
+        )}
       </Grid>
     </>
   );
