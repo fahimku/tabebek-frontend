@@ -20,7 +20,7 @@ const CollapseButtonStyle = styled(Button)(({ theme }) => ({
   borderRadius: 0,
   padding: theme.spacing(1, 2),
   justifyContent: 'space-between',
-  color: theme.palette.text.disabled
+  color: theme.palette.text.disabled,
 }));
 
 // ----------------------------------------------------------------------
@@ -29,7 +29,7 @@ Participant.propTypes = {
   participant: PropTypes.object.isRequired,
   isOpen: PropTypes.bool,
   onClosePopup: PropTypes.func,
-  onShowPopup: PropTypes.func
+  onShowPopup: PropTypes.func,
 };
 
 function Participant({ participant, isOpen, onClosePopup, onShowPopup }) {
@@ -61,7 +61,7 @@ ChatRoomGroupParticipant.propTypes = {
   selectUserId: PropTypes.string,
   onShowPopupUserInfo: PropTypes.func,
   isCollapse: PropTypes.bool,
-  onCollapse: PropTypes.func
+  onCollapse: PropTypes.func,
 };
 
 export default function ChatRoomGroupParticipant({
@@ -81,14 +81,14 @@ export default function ChatRoomGroupParticipant({
         onClick={onCollapse}
         endIcon={<Icon icon={isCollapse ? arrowIosDownwardFill : arrowIosForwardFill} width={16} height={16} />}
       >
-        In room ({participants.length})
+        In room ({participants?.length})
       </CollapseButtonStyle>
 
-      <Box sx={{ height: isCollapse ? HEIGHT * 4 : 0 }}>
+      <Box sx={{ maxHeight: isCollapse ? HEIGHT * 4 : 0, height: '100%', overflowY: 'scroll' }}>
         <Scrollbar>
           <Collapse in={isCollapse}>
-            <List disablePadding>
-              {participants.map((participant) => (
+            <List disablePadding sx={{ overflowY: 'scroll' }}>
+              {participants?.map((participant) => (
                 <Participant
                   key={participant.id}
                   participant={participant}
