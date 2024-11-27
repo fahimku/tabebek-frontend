@@ -15,9 +15,13 @@ import MuiModal from 'src/components/ui/MuiModal';
 import { handleMyPkgStatus } from './MyApptServices';
 
 const isExpiredPkg = (row) => {
-  const now = moment();
-  const endOfExpiryDate = moment(row?.expiry_date).endOf('day');
-  return endOfExpiryDate.isBefore(now);
+  if (row?.expiry_date) {
+    const now = moment();
+    const endOfExpiryDate = moment(row?.expiry_date).endOf('day');
+    return endOfExpiryDate.isBefore(now);
+  } else {
+    return 'N/A';
+  }
 };
 
 const InnerPackageServices = ({ selectedItem }) => {
