@@ -577,7 +577,7 @@ const VitalSign = ({ setIsDraft }) => {
               multiline={true}
               name="comment"
               label={t('Comments')}
-              placeholder="Enter value..."
+              placeholder="Enter Comment..."
               inputValue={vital_sign?.comment}
               changehandler={(newValue) => handleChange(newValue, 'comment')}
             />
