@@ -579,7 +579,7 @@ const initialState = {
   error: null,
 };
 
-const chatSlice = createSlice({
+const ChatSlice = createSlice({
   name: 'chat',
   initialState,
   reducers: {
@@ -657,6 +657,6 @@ const chatSlice = createSlice({
 //   position: mockData.role(index),
 // }));
 export const { addContactToConversations, setActiveConversation, markConversationAsRead, addMessage } =
-  chatSlice.actions;
+  ChatSlice.actions;
 
-export default chatSlice.reducer;
+export default ChatSlice.reducer;

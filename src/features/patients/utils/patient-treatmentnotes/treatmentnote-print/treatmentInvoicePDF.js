@@ -992,8 +992,12 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
           )}
         </View>
         <View style={[styles.stampImgBox, styles.mb40]}>
-          <Image source={invoice?.staff_basic_information?.signature} style={{ height: 50, marginRight: 2 }} />
-          <Image source={invoice?.staff_basic_information?.stamp} style={{ height: 50, marginLeft: 2 }} />
+          {invoice?.staff_basic_information?.signature && (
+            <Image source={invoice?.staff_basic_information?.signature} style={{ height: 50, marginRight: 2 }} />
+          )}
+          {invoice?.staff_basic_information?.stamp && (
+            <Image source={invoice?.staff_basic_information?.stamp} style={{ height: 50, marginLeft: 2 }} />
+          )}
         </View>
         {/* page numbering */}
         <Text style={styles.createdBy} fixed>

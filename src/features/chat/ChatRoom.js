@@ -12,8 +12,8 @@ import ChatRoomOneParticipant from './ChatRoomOneParticipant';
 import ChatRoomGroupParticipant from './ChatRoomGroupParticipant';
 import { useDispatch, useSelector } from 'react-redux';
 import { useSearchParams } from 'react-router-dom';
-import { addMessage } from './config/chatSlice';
 import { initializeSocket, joinRoom, sendMessage, subscribeToMessages, disconnectSocket } from './config/socketService';
+import { addMessage } from './config/ChatSlice';
 
 // ----------------------------------------------------------------------
 

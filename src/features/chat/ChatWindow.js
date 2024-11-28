@@ -23,7 +23,7 @@ import ChatHeaderCompose from './ChatHeaderCompose';
 import { useSelector, useDispatch } from 'react-redux';
 import { sub } from 'date-fns';
 import { sendMessage } from './config/socketService';
-import { addMessage } from './config/chatSlice';
+import { addMessage } from './config/ChatSlice';
 import EmptyConversation from './components/EmptyConversation';
 
 // ----------------------------------------------------------------------
