@@ -18,7 +18,12 @@ import ChatSearchResults from './ChatSearchResults';
 import ChatContactSearch from './ChatContactSearch';
 import ChatConversationList from './ChatConversationList';
 import Scrollbar from 'src/components/Scrollbar';
-import { initializeChat, addContactToConversations, setActiveConversation, markConversationAsRead } from './config/chatSlice';
+import {
+  initializeChat,
+  addContactToConversations,
+  setActiveConversation,
+  markConversationAsRead,
+} from './config/ChatSlice';
 
 // ----------------------------------------------------------------------
 
@@ -28,7 +33,7 @@ const RootStyle = styled('div')(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
   transition: theme.transitions.create('width'),
-  borderRight: `1px solid ${theme.palette.divider}`
+  borderRight: `1px solid ${theme.palette.divider}`,
 }));
 
 // ----------------------------------------------------------------------
@@ -48,21 +53,19 @@ export default function ChatSidebar() {
   const { contactsList, activeConversationId, contacts, loading } = useSelector((state) => state.ChatSlice);
 
   // Filter to show only one-to-one conversations
-  const filteredContactsList = contactsList.filter(conversation => conversation.type === 'ONE_TO_ONE');
+  const filteredContactsList = contactsList.filter((conversation) => conversation.type === 'ONE_TO_ONE');
 
-
-  // Filter to show if id is exist in clontact list  or not 
-  const existConversation = contactsList?.filter(conversation => conversation.id === id);
+  // Filter to show if id is exist in clontact list  or not
+  const existConversation = contactsList?.filter((conversation) => conversation.id === id);
   useEffect(() => {
     dispatch(initializeChat());
-    
-  }, [dispatch ]);
+  }, [dispatch]);
 
   useEffect(() => {
-    if (id && existConversation && existConversation.length > 0 ) {
+    if (id && existConversation && existConversation.length > 0) {
       dispatch(setActiveConversation(id));
-    }else{
-      navigate("/chat")
+    } else {
+      navigate('/chat');
     }
   }, [id, dispatch, existConversation]);
 
@@ -80,7 +83,7 @@ export default function ChatSidebar() {
     try {
       const { value } = event.target;
       setSearchQuery(value);
-      
+
       if (value && value.trim()) {
         const cleanQuery = value.trim().toLowerCase();
         const filtered = contacts?.filter((contact) => {
@@ -109,9 +112,7 @@ export default function ChatSidebar() {
 
   const handleSelectContact = (contact) => {
     // Check if contact already exists in conversations
-    const existingConversation = contactsList.find(conv => 
-      conv.participants.some(p => p.id === contact.id)
-    );
+    const existingConversation = contactsList.find((conv) => conv.participants.some((p) => p.id === contact.id));
 
     if (!existingConversation) {
       dispatch(addContactToConversations({ contact }));
@@ -139,18 +140,11 @@ export default function ChatSidebar() {
           )}
 
           <MIconButton onClick={handleToggleSidebar}>
-            <Icon
-              width={20}
-              height={20}
-              icon={openSidebar ? arrowIosBackFill : arrowIosForwardFill}
-            />
+            <Icon width={20} height={20} icon={openSidebar ? arrowIosBackFill : arrowIosForwardFill} />
           </MIconButton>
 
           {openSidebar && (
-            <MIconButton
-              component={RouterLink}
-              to={PATH_DASHBOARD.chat.new}
-            >
+            <MIconButton component={RouterLink} to={PATH_DASHBOARD.chat.new}>
               <Icon icon={editFill} width={20} height={20} />
             </MIconButton>
           )}
@@ -171,22 +165,16 @@ export default function ChatSidebar() {
           <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
             <CircularProgress />
           </Box>
+        ) : !displayResults ? (
+          <ChatConversationList
+            conversations={filteredContactsList}
+            isOpenSidebar={openSidebar}
+            activeConversationId={activeConversationId}
+            onSelectConversation={handleSelectConversation}
+            sx={{ ...(isSearchFocused && { display: 'none' }) }}
+          />
         ) : (
-          !displayResults ? (
-            <ChatConversationList
-              conversations={filteredContactsList}
-              isOpenSidebar={openSidebar}
-              activeConversationId={activeConversationId}
-              onSelectConversation={handleSelectConversation}
-              sx={{ ...(isSearchFocused && { display: 'none' }) }}
-            />
-          ) : (
-            <ChatSearchResults
-              query={searchQuery}
-              results={searchResults}
-              onSelectContact={handleSelectContact}
-            />
-          )
+          <ChatSearchResults query={searchQuery} results={searchResults} onSelectContact={handleSelectContact} />
         )}
       </Scrollbar>
     </RootStyle>

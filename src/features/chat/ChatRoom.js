@@ -12,7 +12,7 @@ import ChatRoomOneParticipant from './ChatRoomOneParticipant';
 import ChatRoomGroupParticipant from './ChatRoomGroupParticipant';
 import { useDispatch, useSelector } from 'react-redux';
 import { useSearchParams } from 'react-router-dom';
-import { addMessage } from './config/chatSlice';
+import { addMessage } from './config/ChatSlice';
 import { initializeSocket, joinRoom, sendMessage, subscribeToMessages, disconnectSocket } from './config/socketService';
 
 // ----------------------------------------------------------------------
@@ -97,13 +97,13 @@ export default function ChatRoom() {
         contentType: 'text',
         attachments: [],
         createdAt: new Date(),
-        senderId: '8864c717-587d-472a-929a-8e5f298024da-0'
+        senderId: '8864c717-587d-472a-929a-8e5f298024da-0',
       };
 
       // Send message through socket
       sendMessage({
         conversationId: id,
-        message: newMessage
+        message: newMessage,
       });
 
       // Add message to local state

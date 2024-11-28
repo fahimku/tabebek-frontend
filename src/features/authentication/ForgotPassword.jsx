@@ -14,6 +14,27 @@ import { useDispatch } from 'react-redux';
 import { ForgotPasswordApi } from './config/AuthApi';
 import { useNavigate } from 'react-router-dom';
 import SideImage from '../../assets/images/tabebek-logo.png';
+import { Button, Container, styled } from '@mui/material';
+import Page from 'src/components/Page';
+import AdminAuthLayout from './AdminAuthLayout';
+import { RouterLink } from 'src/routes/components';
+
+const RootStyle = styled(Page)(({ theme }) => ({
+  [theme.breakpoints.up('md')]: {
+    display: 'flex',
+  },
+}));
+
+const ContentStyle = styled('div')(({ theme }) => ({
+  maxWidth: 375,
+  width: "100%",
+  margin: 'auto',
+  display: 'flex',
+  minHeight: '100vh',
+  flexDirection: 'column',
+  justifyContent: 'center',
+  padding: theme.spacing(12, 0),
+}));
 
 const ForgotPassword = () => {
   const dispatch = useDispatch();
@@ -33,49 +54,63 @@ const ForgotPassword = () => {
   };
 
   return (
-    <Grid container component="main" sx={{ height: '100vh' }}>
-      <Grid item xs={12} sm={8} md={5} component={Paper} elevation={6} square>
-        <FormWrapper>
-          <MainLogo src={orgLogo} />
-          {/* <Avatar src={orgLogo} sx={{ m: 1 }}></Avatar> */}
-          <Typography variant="h4">Forgot Password</Typography>
-          <Box
-            component="form"
-            noValidate
-            onSubmit={handleSubmit((data) => handleSendCode(data))}sx={{ mt: 1 }}
-            // sx={{
-            //   marginTop: '1rem',
-            //   marginBottom: '1rem',
-            //   width: '50%',
-            // }}
-          >
-            <MuiTextField
-              margin="normal"
-              name="email"
-              label="Email"
-              control={control}
-              rules={{
-                required: 'email required',
-                pattern: {
-                  value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                  message: 'Invalid email',
-                },
-              }}
-            />
-            <MuiSubmitBtn text="Send Code" width="100%" marginLeft="0" />
-            <CopyRight />
-          </Box>
-        </FormWrapper>
-      </Grid>
-      <FormRightImage
-        item
-        xs={false}
-        sm={4}
-        md={7}
-        bgimg={SideImage}
+    <RootStyle title="Tabebek | Forgot Password">
+      <AdminAuthLayout />
+      <Grid container component="main" sx={{ height: '100vh' }}>
+        <Grid item xs={12} md={6} >
+          <Container maxWidth="sm">
+            <ContentStyle>
+              {/* <Avatar src={orgLogo} sx={{ m: 1 }}></Avatar> */}
+              <Typography variant="h3" paragraph>
+                Forgot Password?
+              </Typography>
+              <Typography sx={{ color: 'text.secondary', mb: 4 }}>
+                Please enter your email or government ID to receive a an OTP for reset you password.
+              </Typography>
+              <Box
+                component="form"
+                noValidate
+                onSubmit={handleSubmit((data) => handleSendCode(data))}
+              // sx={{
+              //   marginTop: '1rem',
+              //   marginBottom: '1rem',
+              //   width: '50%',
+              // }}
+              >
+                <Box sx={{ mb: 2 }}>
+                  <MuiTextField
+                    margin="normal"
+                    name="email"
+                    label="Email"
+                    control={control}
+                    rules={{
+                      required: 'email required',
+                      pattern: {
+                        value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                        message: 'Invalid email',
+                      },
+                    }}
+                  />
+                </Box>
+                <MuiSubmitBtn text="Reset Password" variant='contained' width="100%" marginLeft="0" />
+                <Button fullWidth size="large" component={RouterLink} to={"/"} sx={{ mt: 1 }}>
+                  Back
+                </Button>
+                {/* <CopyRight /> */}
+              </Box>
+            </ContentStyle>
+          </Container>
+        </Grid>
+        <FormRightImage
+          item
+          xs={false}
+          sm={false}
+          md={6}
+          bgimg={SideImage}
         //  bgimg="url(https://source.unsplash.com/random)"
-      />
-    </Grid>
+        />
+      </Grid>
+    </RootStyle>
   );
 };
 

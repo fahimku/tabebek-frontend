@@ -6,7 +6,7 @@ import { List } from '@mui/material';
 //
 import ChatConversationItem from './ChatConversationItem';
 import { useDispatch } from 'react-redux';
-import { markConversationAsRead } from './config/chatSlice';
+import { markConversationAsRead } from './config/ChatSlice';
 // ----------------------------------------------------------------------
 
 ChatConversationList.propTypes = {
@@ -31,7 +31,7 @@ export default function ChatConversationList({ conversations, isOpenSidebar, act
       );
       conversationKey = otherParticipant?.id;
     }
-    
+
     dispatch(markConversationAsRead(conversationKey));
     navigate(`/chat/?id=${conversationKey}`);
     // console.log(`${PATH_DASHBOARD.chat?.root}/${conversationKey}`);
