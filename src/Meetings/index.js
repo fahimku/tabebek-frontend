@@ -28,6 +28,8 @@ const MainMeeting = () => {
   const [loading, setLoading] = useState(true);
   const bearerToken = store?.getState()?.PatientAuthSlice?.patientData?.accessToken;
   const UserAccess = store?.getState()?.AuthSlice?.userData;  
+  const { patientData, isOtpMatched } = useSelector((s) => s.PatientAuthSlice);
+
   
 //   useEffect(() => {
 //   // Check if id contains only numbers
@@ -125,18 +127,27 @@ useEffect(() => {
   console.log(singleApptData, "singleApptData");
   console.log(singleAptModelData, "singleAptModelData");
   console.log(userData,"userData");
+  console.log(patientData,"patientData");
+  
 
-  const isDoctor = Boolean(UserAccess?.role_id);
+  const isDoctor = UserAccess?.user_type === "User";
   const isPatient = !isDoctor;
 
-  // Validate access
+  //Validate access
   const hasValidAccess =
     (isDoctor && singleApptData?.id === Number(id)) ||
     (isPatient && singleAptModelData?.id === Number(id));
 
-  // if (error) {
-  //   return <><Alert severity="error">Something Went Wrong!!</Alert></>;
-  // }
+
+  // Validate access based on appointment data and user role
+  const hasValidUserAccess =
+    (isDoctor &&
+      singleApptData &&
+      singleApptData.staff_id.id === UserAccess.id) ||
+    (isPatient &&
+      singleAptModelData &&
+      singleAptModelData.patient_id === patientData.id)
+
 
   if (loading) {
     return <>
@@ -148,6 +159,10 @@ useEffect(() => {
 
   if (error || !hasValidAccess) {
     return <Alert severity="error">Access Denied: Invalid or Unauthorized Access!</Alert>;
+  }
+
+  if (!hasValidUserAccess) {
+    return <Alert severity="error"><b>User Not Allowed:</b> User Not Allowed In This Meeting</Alert>;
   }
 
   return (

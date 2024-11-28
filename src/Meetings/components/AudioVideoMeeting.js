@@ -201,7 +201,7 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
     // Handle remote users joining
     const handleUserPublished = async (user, mediaType) => {
       await client.subscribe(user, mediaType);
-      console.log(`Remote user published: ${user.uid}`);
+      console.warn(`Remote user published: ${user.uid}`);
 
       if(title === "Audio") {
         setRemoteUsers((prevUsers) => {
@@ -228,7 +228,7 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
 
     // Handle remote users leaving
     const handleUserUnpublished = (user, mediaType) => {
-      console.log(`Remote user unpublished: ${user.uid}`);
+      console.warn(`Remote user unpublished: ${user.uid}`);
 
       if (mediaType === 'video') {
         setRemoteUsers((prevUsers) => prevUsers.filter((u) => u.uid !== user.uid));
@@ -240,19 +240,6 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
       }
     };
 
-    // const handleConnectionStateChange = (curState, prevState) => {
-    //   console.warn(`Connection state changed from ${prevState} to ${curState}`);
-    //   setConnectionState(curState);
-  
-    //   if (curState === "DISCONNECTED" || curState === "RECONNECTING") {
-    //     setReconnectMessage("You lost your network connection. Trying to reconnect.");
-    //   } else if (curState === "CONNECTED") {
-    //     setReconnectMessage("");
-    //   }
-    // };
-
-    // Enable volume indicator to track active speakers
-    
     const handleConnectionStateChange = (curState, prevState) => {
       console.warn(`Connection state changed from ${prevState} to ${curState}`);
       setConnectionState(curState);
@@ -271,22 +258,39 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
     };
 
     const handleRemoteUserConnectionStateChange = (state, user) => {
-      console.warn(user,"useruser");
-      
-      console.warn(`Remote user ${user.uid} connection state: ${state}`);
+      const userId = user?.uid || user?.name || username || "User";
+
+      console.warn(`Remote user ${userId} connection state: ${state}`);
       if (state === "DISCONNECTED") {
         setRemoteErrors((prevErrors) => ({
           ...prevErrors,
-          [user.uid]: "Network issue detected.",
+          [userId]: "Network issue detected.",
         }));
       } else if (state === "CONNECTED") {
         setRemoteErrors((prevErrors) => {
           const updatedErrors = { ...prevErrors };
-          delete updatedErrors[user.uid];
+          delete updatedErrors[userId];
           return updatedErrors;
         });
       }
     };
+    // const handleRemoteUserConnectionStateChange = (state, user) => {
+    //   console.warn(user,"useruser");
+      
+    //   console.warn(`Remote user ${user.uid} connection state: ${state}`);
+    //   if (state === "DISCONNECTED") {
+    //     setRemoteErrors((prevErrors) => ({
+    //       ...prevErrors,
+    //       [user.uid]: "Network issue detected.",
+    //     }));
+    //   } else if (state === "CONNECTED") {
+    //     setRemoteErrors((prevErrors) => {
+    //       const updatedErrors = { ...prevErrors };
+    //       delete updatedErrors[user.uid];
+    //       return updatedErrors;
+    //     });
+    //   }
+    // };
 
     client.enableAudioVolumeIndicator(); // Enables volume indication
     client.on('volume-indicator', (volumes) => {
@@ -300,7 +304,21 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
     client.on('user-published', handleUserPublished);
     client.on('user-unpublished', handleUserUnpublished);
     client.on("connection-state-change", handleConnectionStateChange);
-    client.on("user-info-updated", handleRemoteUserConnectionStateChange);
+    // client.on("user-info-updated", handleRemoteUserConnectionStateChange);
+
+    client.on("user-info-updated", (state, user) => {
+      console.warn("user-info-updated triggered:", { state, user });
+    
+      if (user && user.uid) {
+        // Ensure valid mapping
+        setUserNames((prev) => ({
+          ...prev,
+          [user.uid]: user.name || `User ${user.uid}`,
+        }));
+      }
+    
+      handleRemoteUserConnectionStateChange(state, user);
+    });
 
     return () => {
       // Unregister event handlers on cleanup
