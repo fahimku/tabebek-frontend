@@ -586,6 +586,8 @@
   "country_name": "Country Name",
   "full_name": "Full Name",
   "email_gov_id": "Email / Government ID",
+  "enter_full_name": "Enter full name...",
+  "enter_email_address": "Enter email address...",
   "reset_password": "Reset Password",
   "phone_number": "Phone number",
   "please_complete_patient_file_first": "Please Complete Patient File first..!",

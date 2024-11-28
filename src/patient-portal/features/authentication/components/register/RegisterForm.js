@@ -60,6 +60,7 @@ export default function RegisterForm({ formik }) {
               size="small"
               focused
               label={t('full_name')}
+              placeholder={t('enter_full_name')}
               {...getFieldProps('full_name')}
               error={Boolean(touched.full_name && errors.full_name)}
               helperText={touched.full_name && errors.full_name}
@@ -73,6 +74,7 @@ export default function RegisterForm({ formik }) {
               size="small"
               focused
               label={t('email_address')}
+              placeholder={t('enter_email_address')}
               type="email"
               {...getFieldProps('email')}
               error={Boolean(touched.email && errors.email)}
@@ -86,6 +88,7 @@ export default function RegisterForm({ formik }) {
               size="small"
               focused
               label={t('government_id')}
+              placeholder={'123456'}
               {...getFieldProps('governmentId')}
               error={Boolean(touched.governmentId && errors.governmentId)}
               helperText={touched.governmentId && errors.governmentId}
@@ -164,6 +167,7 @@ export default function RegisterForm({ formik }) {
                   {...getFieldProps('maritalStatus')}
                   error={Boolean(touched.maritalStatus && errors.maritalStatus)}
                   helperText={touched.maritalStatus && errors.maritalStatus}
+                  placeholder={t('choose')}
                   fullWidth
                   size="small"
                   focused
@@ -182,6 +186,7 @@ export default function RegisterForm({ formik }) {
                   {...params}
                   label={t('religion')}
                   {...getFieldProps('religion')}
+                  placeholder={t('choose')}
                   error={Boolean(touched.religion && errors.religion)}
                   helperText={touched.religion && errors.religion}
                   fullWidth
