@@ -6,7 +6,7 @@ import { List } from '@mui/material';
 //
 import ChatConversationItem from './ChatConversationItem';
 import { useDispatch } from 'react-redux';
-import { markConversationAsRead } from './config/chatSlice';
+import { markConversationAsRead } from './config/ChatSlice';
 // ----------------------------------------------------------------------
 
 ChatConversationList.propTypes = {
