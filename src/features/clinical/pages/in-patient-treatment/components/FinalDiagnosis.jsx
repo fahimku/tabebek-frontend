@@ -119,10 +119,16 @@ const FinalDiagnosis = ({ setIsDraft }) => {
                 disabled={disabledStatus}
                 open={open}
                 onOpen={() => {
+                  console.log('open -->');
                   setOpen(true);
                 }}
                 onClose={() => {
+                  console.log('helo');
                   setOpen(false);
+                }}
+                isRequired={true}
+                rules={{
+                  required: true,
                 }}
                 loading={loading}
                 list={searchedICDCodeList}
@@ -132,6 +138,7 @@ const FinalDiagnosis = ({ setIsDraft }) => {
                 value={codeObj}
                 changehandler={(newValue) => setCodeObj(newValue)}
                 endIcon={loading && <CircularProgress color="inherit" size={20} />}
+                control={control}
               />
             )}
           </Grid>

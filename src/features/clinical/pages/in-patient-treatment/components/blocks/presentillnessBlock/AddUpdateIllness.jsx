@@ -15,7 +15,7 @@ const AddUpdateIllness = ({ setIsDraft }) => {
   const dispatch = useDispatch();
   const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
 
-  const { control, handleSubmit, watch } = useForm({
+  const { control, handleSubmit, watch, reset } = useForm({
     defaultValues: {
       location: '',
       duration: '',
@@ -31,6 +31,7 @@ const AddUpdateIllness = ({ setIsDraft }) => {
   });
 
   const handlePresentIllness = (data) => {
+    reset();
     setIsDraft(true);
     dispatch(
       handlePresentIllnessList({
@@ -46,10 +47,11 @@ const AddUpdateIllness = ({ setIsDraft }) => {
       <Box className="head">{t('Present illness')}</Box>
       <Box className="body">
         <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit(handlePresentIllness)}>
-          <Grid item xs={12} md={3} xl={2}>
+          <Grid item xs={12} md={4}>
             <MuiTextField
               disabled={disabledStatus}
               name="location"
+              placeholder={'Enter Value...'}
               label={t('location')}
               required={true}
               control={control}
@@ -58,21 +60,23 @@ const AddUpdateIllness = ({ setIsDraft }) => {
               }}
             />
           </Grid>
-          <Grid item xs={12} md={3} xl={2}>
+          <Grid item xs={12} md={4}>
             <MuiTextField
               disabled={disabledStatus}
               name="duration"
               label={t('duration')}
               required={true}
+              placeholder={'Enter Value...'}
               control={control}
               rules={{
                 required: true,
               }}
             />
           </Grid>
-          <Grid item xs={12} md={3} xl={2}>
+          <Grid item xs={12} md={4}>
             <MuiSelect
               name="duration_type"
+              placeholder={'Choose'}
               label={t('duration type')}
               required={true}
               disabled={disabledStatus}
@@ -88,9 +92,10 @@ const AddUpdateIllness = ({ setIsDraft }) => {
               ))}
             </MuiSelect>
           </Grid>
-          <Grid item xs={12} md={3} xl={2}>
+          <Grid item xs={12} md={4}>
             <MuiTextField
               name="quality"
+              placeholder={'Enter Value...'}
               label={t('quality')}
               required={true}
               control={control}
@@ -100,10 +105,11 @@ const AddUpdateIllness = ({ setIsDraft }) => {
               }}
             />
           </Grid>
-          <Grid item xs={12} md={3} xl={2}>
+          <Grid item xs={12} md={4}>
             <MuiDatePicker
               disabled={disabledStatus}
               name="date_of_onset"
+              placeholder={'Enter Value...'}
               label={t('date of onset')}
               inputFormat="dd-MM-yyyy"
               control={control}
@@ -112,10 +118,11 @@ const AddUpdateIllness = ({ setIsDraft }) => {
               }}
             />
           </Grid>
-          <Grid item xs={12} md={3} xl={2}>
+          <Grid item xs={12} md={4}>
             <MuiTextField
               name="context"
               label={t('context')}
+              placeholder={'Enter Value...'}
               required={true}
               disabled={disabledStatus}
               control={control}
@@ -124,9 +131,10 @@ const AddUpdateIllness = ({ setIsDraft }) => {
               }}
             />
           </Grid>
-          <Grid item xs={12} md={3} xl={2}>
+          <Grid item xs={12} md={4}>
             <MuiTextField
               name="sign"
+              placeholder={'Enter Value...'}
               label={t('sign / symptoms')}
               required={true}
               disabled={disabledStatus}
@@ -136,9 +144,10 @@ const AddUpdateIllness = ({ setIsDraft }) => {
               }}
             />
           </Grid>
-          <Grid item xs={12} md={3} xl={2}>
+          <Grid item xs={12} md={4}>
             <MuiTextField
               name="severity"
+              placeholder={'Enter Value...'}
               label={t('severity')}
               required={true}
               control={control}
@@ -148,9 +157,10 @@ const AddUpdateIllness = ({ setIsDraft }) => {
               }}
             />
           </Grid>
-          <Grid item xs={12} md={3} xl={2}>
+          <Grid item xs={12} md={4}>
             <MuiTextField
               name="modifying_factors"
+              placeholder={'Enter Value...'}
               label={t('modifying factors')}
               required={true}
               disabled={disabledStatus}
@@ -164,6 +174,7 @@ const AddUpdateIllness = ({ setIsDraft }) => {
             <MuiTextField
               name="notes"
               disabled={disabledStatus}
+              placeholder={'Enter Value...'}
               label={t('notes')}
               required={true}
               control={control}

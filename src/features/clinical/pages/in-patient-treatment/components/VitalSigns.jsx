@@ -385,11 +385,11 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="avpu"
               label={t('AVPU')}
-              inputValue={vital_sign?.avpu}
+              inputValue={vital_sign?.avpu || ''}
               changeHandler={(newValue) => handleChange(newValue, 'avpu')}
               displayEmpty
             >
-              <MenuItem value={''} disabled>
+              <MenuItem value={''}>
                 {'Choose'}
               </MenuItem>
               {avpuList?.map((item) => (

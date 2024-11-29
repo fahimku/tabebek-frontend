@@ -69,6 +69,7 @@ const MuiAutoComplete = ({
             }}
             open={open}
             onOpen={(e) => onOpen(e.target.value)}
+            onClose={(e) => onClose(e.target.value)}
             renderInput={(params) => {
               params.inputProps.onKeyDown = handleKeyDown || null;
               params.InputProps.endAdornment = (
