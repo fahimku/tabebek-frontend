@@ -31,7 +31,7 @@ export default function ChatConversationList({ conversations, isOpenSidebar, act
       );
       conversationKey = otherParticipant?.id;
     }
-    
+
     dispatch(markConversationAsRead(conversationKey));
     navigate(`/chat/?id=${conversationKey}`);
     // console.log(`${PATH_DASHBOARD.chat?.root}/${conversationKey}`);

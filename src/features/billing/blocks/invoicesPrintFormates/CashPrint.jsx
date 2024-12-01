@@ -20,16 +20,15 @@ export default function CashPrint({ invoice, printedName }) {
             <Text style={[printstyles.headEng, { lineHeight: 1.2 }]}>Simplified Tax Invoice</Text>
             <Text style={printstyles.headArabic}>فاتورة ضريبية مبسطة</Text>
           </View>
-          <Image source={invoice?.business_unit_image} style={{ height: 70 }} alt="sdfsdg" />
+          <Image source={invoice?.business_unit_image} style={{ height: 70, width: 100 }} alt="sdfsdg" />
         </View>
         <View style={[printstyles.gridContainer, { marginTop: -30 }]}>
           <View style={printstyles.col3}>
             <View style={printstyles.mtb3}>
               <Text
                 style={printstyles.titleArabic1}
-              >{`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${
-                invoice?.patient_information?.family_name || ''
-              }`}</Text>
+              >{`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${invoice?.patient_information?.family_name || ''
+                }`}</Text>
             </View>
 
             <View style={printstyles.mtb3}>
@@ -263,7 +262,17 @@ export default function CashPrint({ invoice, printedName }) {
 
         <View style={[printstyles.tableRow1, printstyles.noBorder]}>
           <View style={printstyles.tableCell_4}>
-            <Image source={invoice?.cash_barcode} style={{ marginBottom: 10 }} />
+            {invoice?.cash_barcode ? (
+              <Image
+                source={{ uri: invoice.cash_barcode }}
+                style={{ marginBottom: 10, width: 50, height: 50 }}
+              />
+            ) : (
+              <Image
+                source={`${window.location.origin}/assets/barcode.gif`}
+                style={{ marginBottom: 10, width: 50, height: 50 }}
+              />
+            )}
           </View>
           {/* inv Calc */}
           <View style={printstyles.tableCell_5}>

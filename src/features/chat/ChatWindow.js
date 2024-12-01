@@ -82,8 +82,8 @@ export default function ChatWindow() {
   }, [dispatch, activeConversationId]);
 
   useEffect(() => {
-    navigate("/chat")
-  }, [])
+    navigate('/chat');
+  }, []);
 
   const handleAddRecipient = (recipient) => {
     // dispatch(addRecipients(recipient));
@@ -94,26 +94,29 @@ export default function ChatWindow() {
       // Send message through socket
       sendMessage({
         conversationId: id,
-        message: value
+        message: value,
       });
 
       // Add message to local state
       dispatch(addMessage({ conversationId: id, message: value }));
-      console.log(conversation?.messages)
+      console.log(conversation?.messages);
     }
   };
 
   // Handle ESC key
-  const handleEscKey = useCallback((event) => {
-    if (event.key === 'Escape' && mode === 'DETAIL') {
-      navigate('/chat');
-    }
-  }, [mode, navigate]);
+  const handleEscKey = useCallback(
+    (event) => {
+      if (event.key === 'Escape' && mode === 'DETAIL') {
+        navigate('/chat');
+      }
+    },
+    [mode, navigate]
+  );
 
   useEffect(() => {
     // Add event listener for ESC key
     window.addEventListener('keydown', handleEscKey);
-    
+
     // Cleanup
     return () => {
       window.removeEventListener('keydown', handleEscKey);
@@ -136,9 +139,13 @@ export default function ChatWindow() {
 
       <Box sx={{ flexGrow: 1, display: 'flex', overflow: 'hidden' }}>
         <Box sx={{ display: 'flex', flexGrow: 1, flexDirection: 'column' }}>
-          {mode === 'DETAIL' ? <Box sx={{ flex: 1, overflowY: 'scroll', p: 3 }}>
-            <ChatMessageList conversation={conversation} />
-          </Box> :<EmptyConversation />}
+          {mode === 'DETAIL' ? (
+            <Box sx={{ flex: 1, overflowY: 'scroll', p: 3 }}>
+              <ChatMessageList conversation={conversation} />
+            </Box>
+          ) : (
+            <EmptyConversation />
+          )}
 
           <Divider />
 
