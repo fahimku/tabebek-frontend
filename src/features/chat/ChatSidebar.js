@@ -18,12 +18,7 @@ import ChatSearchResults from './ChatSearchResults';
 import ChatContactSearch from './ChatContactSearch';
 import ChatConversationList from './ChatConversationList';
 import Scrollbar from 'src/components/Scrollbar';
-import {
-  initializeChat,
-  addContactToConversations,
-  setActiveConversation,
-  markConversationAsRead,
-} from './config/ChatSlice';
+import { initializeChat, addContactToConversations, setActiveConversation, markConversationAsRead } from './config/ChatSlice';
 
 // ----------------------------------------------------------------------
 

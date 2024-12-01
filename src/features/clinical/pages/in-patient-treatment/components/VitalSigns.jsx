@@ -234,7 +234,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="bp_systollc"
               label={t('Systolic B.P.')}
-              placeholder={t('Systolic B.P.')}
+              placeholder="Enter value..."
               inputValue={vital_sign?.bp_systollc}
               changehandler={(newValue) => handleChange(newValue, 'bp_systollc')}
             >
@@ -246,7 +246,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="bp_diastolic"
               label={t('Diastolic B.P')}
-              placeholder={t('Diastolic B.P')}
+              placeholder="Enter value..."
               inputValue={vital_sign?.bp_diastolic}
               changehandler={(newValue) => handleChange(newValue, 'bp_diastolic')}
             >
@@ -258,7 +258,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="temperature"
               label={t('Temperature')}
-              placeholder={t('Temperature')}
+              placeholder="Enter value..."
               type="number"
               inputValue={vital_sign?.temperature}
               changehandler={(newValue) => handleChange(newValue, 'temperature')}
@@ -281,7 +281,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="height"
               label={t('Height')}
-              placeholder={t('Height')}
+              placeholder="Enter value..."
               type="number"
               inputValue={vital_sign?.height}
               changehandler={(newValue) => {
@@ -297,7 +297,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="weight"
               label={t('Weight')}
-              placeholder={t('Weight')}
+              placeholder="Enter value..."
               type="number"
               inputValue={vital_sign?.weight}
               changehandler={(newValue) => {
@@ -313,7 +313,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="bmi"
               label={t('BMI')}
-              placeholder={t('BMI')}
+              placeholder="Enter value..."
               readOnly={true}
               inputValue={vital_sign?.bmi}
             />
@@ -323,7 +323,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="bmi_status"
               label={t('BMI(status)')}
-              placeholder={t('BMI(status)')}
+              placeholder="Enter value..."
               readOnly={true}
               inputValue={vital_sign?.bmi_status}
             />
@@ -333,7 +333,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="respiratory_rate"
               label={t('Respiratory Rate')}
-              placeholder={t('Respiratory Rate')}
+              placeholder="Enter value..."
               type="number"
               inputValue={vital_sign?.respiratory_rate}
               changehandler={(newValue) => handleChange(newValue, 'respiratory_rate')}
@@ -344,7 +344,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="heart_rate"
               label={t('Heart Rate(BPM)')}
-              placeholder={t('Heart Rate(BPM)')}
+              placeholder="Enter value..."
               type="number"
               inputValue={vital_sign?.heart_rate}
               changehandler={(newValue) => handleChange(newValue, 'heart_rate')}
@@ -354,7 +354,7 @@ const VitalSign = ({ setIsDraft }) => {
             <MuiTextField
               name="urine_output"
               label={t('Urine Output')}
-              placeholder={t('Urine Output')}
+              placeholder="Enter value..."
               disabled={disabledStatus}
               inputValue={vital_sign?.urine_output}
               changehandler={(newValue) => handleChange(newValue, 'urine_output')}
@@ -365,7 +365,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="blood_sugar"
               label={t('Blood Sugar(R)')}
-              placeholder={t('Blood Sugar(R)')}
+              placeholder="Enter value..."
               inputValue={vital_sign?.blood_sugar}
               changehandler={(newValue) => handleChange(newValue, 'blood_sugar')}
             />
@@ -374,7 +374,7 @@ const VitalSign = ({ setIsDraft }) => {
             <MuiTextField
               name="spo_two"
               label={t('SPO2')}
-              placeholder={t('SPO2')}
+              placeholder="Enter value..."
               disabled={disabledStatus}
               inputValue={vital_sign?.spo_two}
               changehandler={(newValue) => handleChange(newValue, 'spo_two')}
@@ -402,7 +402,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="trauma"
               label={t('Trauma')}
-              placeholder={t('Trauma')}
+              placeholder="Enter value..."
               inputValue={vital_sign?.trauma}
               changeHandler={(newValue) => handleChange(newValue, 'trauma')}
             >
@@ -416,7 +416,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="mobility"
               label={t('Mobility')}
-              placeholder={t('Mobility')}
+              placeholder="Enter value..."
               inputValue={vital_sign?.mobility}
               changeHandler={(newValue) => handleChange(newValue, 'mobility')}
             >
@@ -430,7 +430,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="oxygen_supplementation"
               label={t('Oxygen Supplementation')}
-              placeholder={t('Oxygen Supplementation')}
+              placeholder="Enter value..."
               inputValue={vital_sign?.oxygen_supplementation}
               changeHandler={(newValue) => handleChange(newValue, 'oxygen_supplementation')}
             >
@@ -444,7 +444,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="vital_taken"
               label={t('Vital Taken')}
-              placeholder={t('Vital Taken')}
+              placeholder="Enter value..."
               inputValue={vital_sign?.vital_taken}
               changeHandler={(newValue) => handleChange(newValue, 'vital_taken')}
             >
@@ -458,7 +458,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="waist"
               label={t('Waist(cm)')}
-              placeholder={t('Waist(cm)')}
+              placeholder="Enter value..."
               type="number"
               inputValue={vital_sign?.waist}
               changehandler={(newValue) => handleChange(newValue, 'waist')}
@@ -469,7 +469,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="pulse"
               label={t('Pulse')}
-              placeholder={t('Pulse')}
+              placeholder="Enter value..."
               type="number"
               inputValue={vital_sign?.pulse}
               changehandler={(newValue) => handleChange(newValue, 'pulse')}
@@ -483,7 +483,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="sugar_level"
               label={t('Sugar Level')}
-              placeholder={t('Sugar Level')}
+              placeholder="Enter value..."
               type="number"
               inputValue={vital_sign?.sugar_level}
               changehandler={(newValue) => handleChange(newValue, 'sugar_level')}
@@ -496,7 +496,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="head_circumference"
               label={t('Head Circumference')}
-              placeholder={t('Head Circumference')}
+              placeholder="Enter value..."
               type="number"
               inputValue={vital_sign?.head_circumference}
               changehandler={(newValue) => handleChange(newValue, 'head_circumference')}
@@ -509,7 +509,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="o_two_saturation"
               label={t('O2 Saturation')}
-              placeholder={t('O2 Saturation')}
+              placeholder="Enter value..."
               type="number"
               inputValue={vital_sign?.o_two_saturation}
               changehandler={(newValue) => handleChange(newValue, 'o_two_saturation')}
@@ -522,7 +522,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="respiration"
               label={t('Respiration')}
-              placeholder={t('Respiration')}
+              placeholder="Enter value..."
               type="number"
               inputValue={vital_sign?.respiration}
               changehandler={(newValue) => handleChange(newValue, 'respiration')}
@@ -535,7 +535,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="waist_size"
               label={t('Waist Size')}
-              placeholder={t('Waist Size')}
+              placeholder="Enter value..."
               type="number"
               inputValue={vital_sign?.waist_size}
               changehandler={(newValue) => handleChange(newValue, 'waist_size')}
@@ -548,7 +548,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="blood_group"
               label={t('Blood Group')}
-              placeholder={t('Blood Group')}
+              placeholder="Enter value..."
               inputValue={vital_sign?.blood_group}
               changeHandler={(newValue) => handleChange(newValue, 'blood_group')}
             >
@@ -562,7 +562,7 @@ const VitalSign = ({ setIsDraft }) => {
               disabled={disabledStatus}
               name="emi_status"
               label={t('Emi Status')}
-              placeholder={t('Emi Status')}
+              placeholder="Enter value..."
               type="number"
               inputValue={vital_sign?.emi_status}
               changehandler={(newValue) => handleChange(newValue, 'emi_status')}
@@ -577,7 +577,7 @@ const VitalSign = ({ setIsDraft }) => {
               multiline={true}
               name="comment"
               label={t('Comments')}
-              placeholder={t('Comments')}
+              placeholder="Enter Comment..."
               inputValue={vital_sign?.comment}
               changehandler={(newValue) => handleChange(newValue, 'comment')}
             />

@@ -22,7 +22,6 @@ const MuiSelect = (props) => {
     disabled,
     handleKeyDown,
   } = props;
-
   return (
     <>
       {control ? (
@@ -104,6 +103,7 @@ const MuiSelect = (props) => {
               value={value}
               label={label}
               renderValue={(selected) => {
+                console.log('placeholder', placeholder);
                 if (selected === '') {
                   return placeholder || '';
                 }

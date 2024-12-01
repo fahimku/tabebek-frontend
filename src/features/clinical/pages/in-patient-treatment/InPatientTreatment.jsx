@@ -825,6 +825,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     width: { xs: isSidebarOpen ? '100%' : '0', xs: isSidebarOpen ? '60%' : '0', md: isSidebarOpen ? '25%' : '0' },
     overflow: 'hidden',
     transition: 'width 0.3s ease-in-out',
+
     borderLeft: isSidebarOpen ? '2px 0 5px rgba(0,0,0,0.3)' : 'none',
   };
 
@@ -842,12 +843,14 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
               <GoBack to="/clinical" />
               {t('Treatment details')}
               <IconButton
-                onClick={toggleSidebar}
                 sx={{
-                  ml: 2,
-                  border: '1px solid #e1e1e1',
-                  borderRadius: '0.3125rem !important',
+                  borderRadius: '0.3125rem',
+                  width: '2.0625rem',
+                  height: '2.0625rem',
+                  border: '1px solid #dfdfdf',
+                  ml: 1.5,
                 }}
+                onClick={toggleSidebar}
               >
                 {isSidebarOpen ? <CloseIcon /> : <MenuIcon />}
               </IconButton>
@@ -959,12 +962,12 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
 
         <Grid item xs={12} sx={{ display: 'flex', overflow: 'hidden' }}>
           <Box sx={{ ...sidebarStyle }}>
-            <Box sx={{ padding: '1rem' }}>
+            <Box sx={boxWrapper} height={'99%'} mx={1}>
               <InpatientSideList active={active} handleClick={handleClick} isSideBar={false} />
             </Box>
           </Box>
-          <Box sx={{ ...contentStyle, ...boxWrapper, display: { sm: 'block', xs: isSidebarOpen ? 'none' : 'block' } }}>
-            <Box sx={{ padding: '1rem' }}>
+          <Box sx={{ ...contentStyle, display: { sm: 'block', xs: isSidebarOpen ? 'none' : 'block' } }}>
+            <Box mx={1} sx={boxWrapper}>
               {active === 'invest-proced' && <AddUpdateInventigation setIsDraft={setIsDraft} />}
               {active === 'vital-signs' && clinical_vital_signs_module?.view && <VitalSigns setIsDraft={setIsDraft} />}
               {active === 'allergies' && <AllergiesAndImmunization setIsDraft={setIsDraft} />}

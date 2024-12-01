@@ -165,7 +165,7 @@ const InvoiceNotificationMain = () => {
       name: t('Linked Doctor'),
       sortable: false,
       omit: false,
-      selector: (row) => (row?.linked_patient ? 'Yes' : 'No'),
+      selector: (row) => (row?.linked_doctor ? 'Yes' : 'No'),
     },
 
     {
