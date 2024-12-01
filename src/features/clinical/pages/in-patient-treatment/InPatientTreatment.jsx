@@ -116,6 +116,28 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     },
   });
 
+  console.log({
+    vital_sign,
+    vitalSignsList,
+    allergies,
+    medicalHistory,
+    soapNoteObj,
+    doctor_clinic_comments,
+    chief_complaints,
+    body_sites,
+    hpi_remarks,
+    present_illness,
+    provisional_diagnosis,
+    final_diagnosis,
+    selectedServicesPackages,
+    SingleAptClinicObj,
+    singleTreatmentNoteObj,
+    treatmentNotesList,
+    clinic_comment,
+    singleNoteId,
+    selectedServicesAndPackages
+  });
+
   const [active, setActive] = useState('vital-signs');
   const [show, setShow] = useState(false);
   const [open, setOpen] = useState(false);
@@ -134,44 +156,72 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
 
   // Add loading state to handle initialization
   const [isLoading, setIsLoading] = useState(true);
-  const initialSoapNoteRef = useRef(null);
+  const initialSoapNoteRef = useRef(null); // Ref for initial soapNoteObj
+  const initialClinicalCommentRef = useRef(null); // Ref for initial clinic_comment 
+  const initialMedicalHistoryRef = useRef(null);
+
+
 
   // Initialize when data is first loaded
   useEffect(() => {
-    if (soapNoteObj && isLoading) {
-      console.log('Initial data loaded:', soapNoteObj);
-      // Store a deep copy of the initial state
+    if (soapNoteObj && medicalHistory && clinic_comment && isLoading) {
+      console.log('Initial data loaded:', { soapNoteObj, clinic_comment, medicalHistory });
+
+      // Store deep copies of the initial states
       initialSoapNoteRef.current = JSON.parse(JSON.stringify(soapNoteObj));
+      initialClinicalCommentRef.current = JSON.parse(JSON.stringify(clinic_comment));
+      initialMedicalHistoryRef.current = JSON.parse(JSON.stringify(medicalHistory))
+
       setIsLoading(false);
     }
-  }, [soapNoteObj]);
+  }, [soapNoteObj, clinic_comment, medicalHistory]);
 
   // Reset when navigating
   useEffect(() => {
     if (pathname.includes('patient-view')) {
       setIsLoading(true);
       initialSoapNoteRef.current = null;
+      initialClinicalCommentRef.current = null;
+      initialMedicalHistoryRef.current = null;
     }
   }, [pathname]);
-  const initial = initialSoapNoteRef.current;
-  const current = soapNoteObj;
+
+  const initialSoapNote = initialSoapNoteRef.current;
+  const initialClinicalComment = initialClinicalCommentRef.current;
+  const initialMedicalHistory = initialMedicalHistoryRef.current;
+  const currentSoapNote = soapNoteObj;
+  const currentClinicalComment = clinic_comment;
+  const currentMedicalHistort = medicalHistory;
 
   // Simple change detection
   const hasChanges = useCallback(() => {
     // Don't check for changes while loading or if data is missing
-    if (isLoading || !initial || !current) {
+    if (
+      isLoading ||
+      !initialSoapNote ||
+      !initialClinicalComment ||
+      !initialMedicalHistory ||
+      !currentSoapNote ||
+      !currentClinicalComment ||
+      !currentMedicalHistort
+    ) {
       return false;
     }
 
-    const initialJson = JSON.stringify(initial);
-    const currentJson = JSON.stringify(current);
+    const initialJson = JSON.stringify({
+      soapNote: initialSoapNote,
+      clinicalComment: initialClinicalComment,
+      medicalHistory: initialMedicalHistory
+    });
 
-    if (initialJson !== currentJson) {
-      return true;
-    }
+    const currentJson = JSON.stringify({
+      soapNote: currentSoapNote,
+      clinicalComment: currentClinicalComment,
+      medicalHistory: currentMedicalHistort
+    });
 
-    return false;
-  }, [isLoading, initial, current]);
+    return initialJson !== currentJson;
+  }, [isLoading, initialSoapNote, initialClinicalComment, initialMedicalHistory, currentMedicalHistort, currentSoapNote, currentClinicalComment]);
 
   // Navigation prevention
   useEffect(() => {
@@ -443,7 +493,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
         clearHistoryAndNavigate(nextPath);
         console.log(pathname);
       }
-    }, 1700)
+    }, 1750)
     // Reset states
     onClose();
   };
@@ -451,6 +501,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   const handleClose = () => {
     if (nextPath) {
       clearHistoryAndNavigate(nextPath);
+      window.history.replaceState(null, '', nextPath);
     }
 
     // Reset states
@@ -825,7 +876,6 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     width: { xs: isSidebarOpen ? '100%' : '0', xs: isSidebarOpen ? '60%' : '0', md: isSidebarOpen ? '25%' : '0' },
     overflow: 'hidden',
     transition: 'width 0.3s ease-in-out',
-
     borderLeft: isSidebarOpen ? '2px 0 5px rgba(0,0,0,0.3)' : 'none',
   };
 
@@ -843,14 +893,12 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
               <GoBack to="/clinical" />
               {t('Treatment details')}
               <IconButton
-                sx={{
-                  borderRadius: '0.3125rem',
-                  width: '2.0625rem',
-                  height: '2.0625rem',
-                  border: '1px solid #dfdfdf',
-                  ml: 1.5,
-                }}
                 onClick={toggleSidebar}
+                sx={{
+                  ml: 2,
+                  border: '1px solid #e1e1e1',
+                  borderRadius: '0.3125rem !important',
+                }}
               >
                 {isSidebarOpen ? <CloseIcon /> : <MenuIcon />}
               </IconButton>
@@ -962,17 +1010,12 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
 
         <Grid item xs={12} sx={{ display: 'flex', overflow: 'hidden' }}>
           <Box sx={{ ...sidebarStyle }}>
-            <Box sx={boxWrapper} height={'99%'} mx={1}>
+            <Box sx={{ padding: '1rem' }}>
               <InpatientSideList active={active} handleClick={handleClick} isSideBar={false} />
             </Box>
           </Box>
-          <Box
-            sx={{
-              ...contentStyle,
-              display: { sm: 'block', xs: isSidebarOpen ? 'none' : 'block' },
-            }}
-          >
-            <Box mx={1} sx={{ ...boxWrapper, width: '100%' }}>
+          <Box sx={{ ...contentStyle, ...boxWrapper, display: { sm: 'block', xs: isSidebarOpen ? 'none' : 'block' } }}>
+            <Box sx={{ padding: '1rem' }}>
               {active === 'invest-proced' && <AddUpdateInventigation setIsDraft={setIsDraft} />}
               {active === 'vital-signs' && clinical_vital_signs_module?.view && <VitalSigns setIsDraft={setIsDraft} />}
               {active === 'allergies' && <AllergiesAndImmunization setIsDraft={setIsDraft} />}
