@@ -87,7 +87,7 @@ const Diagonisiscode = ({ skeletonLoading, setIsDraft }) => {
       <Box className="head">{t('Provisional Diagonisis')}</Box>
       <Box className="body">
         <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit(handleCode)}>
-          <Grid item xs={12} md={4} xl={3}>
+          <Grid item xs={12} md={4}>
             {skeletonLoading ? (
               <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
             ) : (
@@ -113,7 +113,7 @@ const Diagonisiscode = ({ skeletonLoading, setIsDraft }) => {
               />
             )}
           </Grid>
-          <Grid item xs={12} md={4} xl={3}>
+          <Grid item xs={12} md={4}>
             {skeletonLoading ? (
               <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
             ) : (

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Grid } from '@mui/material';
+import { Box, Grid } from '@mui/material';
 import { t } from 'i18next';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useDispatch, useSelector } from 'react-redux';
@@ -131,7 +131,7 @@ const HistoryAndExamination = ({ setIsDraft }) => {
     </Grid>
   );
 
-  return loading ? <MedicalHistorySkeleton /> : mainContent;
+  return mainContent;
 };
 
 export default HistoryAndExamination;

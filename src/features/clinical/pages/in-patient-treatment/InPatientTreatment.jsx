@@ -802,8 +802,13 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
               <InpatientSideList active={active} handleClick={handleClick} isSideBar={false} />
             </Box>
           </Box>
-          <Box sx={{ ...contentStyle, display: { sm: 'block', xs: isSidebarOpen ? 'none' : 'block' } }}>
-            <Box mx={1} sx={boxWrapper}>
+          <Box
+            sx={{
+              ...contentStyle,
+              display: { sm: 'block', xs: isSidebarOpen ? 'none' : 'block' },
+            }}
+          >
+            <Box mx={1} sx={{ ...boxWrapper, width: '100%' }}>
               {active === 'invest-proced' && <AddUpdateInventigation setIsDraft={setIsDraft} />}
               {active === 'vital-signs' && clinical_vital_signs_module?.view && <VitalSigns setIsDraft={setIsDraft} />}
               {active === 'allergies' && <AllergiesAndImmunization setIsDraft={setIsDraft} />}
