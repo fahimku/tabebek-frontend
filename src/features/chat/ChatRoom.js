@@ -14,6 +14,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useSearchParams } from 'react-router-dom';
 import { addMessage } from './config/ChatSlice';
 import { initializeSocket, joinRoom, sendMessage, subscribeToMessages, disconnectSocket } from './config/socketService';
+import { addMessage } from './config/ChatSlice';
 
 // ----------------------------------------------------------------------
 
