@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import MuiAutoComplete from '../../../../../components/form/MuiAutoComplete';
 import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
 import MuiTextField from '../../../../../components/form/MuiTextField';
-import { AccordionStyle, boxWrapper, HeadTitle, InputWithDropDownWrapper } from '../../../../../services/shared/sharedStyle';
+import { AccordionStyle, boxWrapper, HeadTitle } from '../../../../../services/shared/sharedStyle';
 import { AddPackages, SubClassificationWiseServices, UpdatePackages, ViewSinglePackage } from '../config/PackagesApi';
 import { useNavigate, useParams } from 'react-router-dom';
 import { handlePackageClone, handlePackageSingleServices, handleSinglePackage } from '../config/PackagesSlice';
@@ -21,14 +21,12 @@ import AssignedServiceToPackageTable from './package-detail/AssignedServiceToPac
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import PackageActivityLogs from './PackageActivityLogs';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import ShowInfoIcon from 'src/components/ui/ShowInfoIcon';
 
 const PackageDetails = ({ handleChange }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const fetchRef = useRef();
   const { id } = useParams();
-  const [showInvestigation, setShowInvestigation] = useState(false);
   const { handleSubmit, control, reset, setValue, watch, setError, clearErrors } = useForm({
     defaultValues: {
       package_code: '',
@@ -45,9 +43,6 @@ const PackageDetails = ({ handleChange }) => {
       low_price: '',
       note: '',
       commission: '',
-      discount_type: '%',
-      discount: '',
-      discount_amount: '',
       comment: '',
     },
   });
@@ -74,15 +69,13 @@ const PackageDetails = ({ handleChange }) => {
             setValue('arabic_description', dataObj?.arabic_description);
             setValue('status', dataObj?.status ? 'Enabled' : 'Disabled');
             setValue('price', dataObj?.price);
+            setValue('discount', dataObj?.discount);
             setValue('low_price', dataObj?.low_price);
             setValue('consent_form', dataObj?.consent_form);
             setValue('note', dataObj?.note);
             setValue('note', dataObj?.note);
             setValue('gender', dataObj?.gender);
             setValue('commission', dataObj?.commission || '');
-            setValue('discount_type', dataObj?.discount_type || '%');
-            setValue('discount', dataObj?.discount);
-            setValue('discount_amount', dataObj?.discount_amount);
             setValue('start_date', new Date(dataObj?.start_date));
             setValue('end_date', new Date(dataObj?.end_date));
 
@@ -333,94 +326,6 @@ const PackageDetails = ({ handleChange }) => {
     // navigate(`/services/packages/update/${id}`, { replace: true });
     // handleChange('', 2);
   };
-  const handleDiscType = (type) => {
-    if (type === '%') {
-      handleServiceCal('disc_percent');
-    } else if (type === 'AMT') {
-      handleServiceCal('disc_amt');
-    } else {
-      console.log('Something went wrong.');
-    }
-  };
-  const handleServiceCal = (type) => {
-    var maxPrice = Number(watch('price'));
-    if (maxPrice > 0) {
-      var maxDisc = watch('max_discount');
-      var maxDicAmt = watch('max_discount_amount');
-      var discInPercent = watch('discount');
-      var discAmt = watch('discount_amount');
-
-      setValue('net_amount', maxPrice);
-      switch (type) {
-        case 'max_disc_percent':
-          var newDiscAmt = (maxDisc / 100) * maxPrice;
-          var minValue = maxPrice - parseFloat(newDiscAmt);
-          setValue('minmum_price', minValue?.toFixed(2));
-          setValue('max_discount_amount', newDiscAmt?.toFixed(2));
-          setValue('discount', 0);
-          setValue('discount_amount', 0);
-          break;
-        case 'max_disc_amt':
-          var newMaxDisc = (maxDicAmt / maxPrice) * 100;
-          var minValue = maxPrice - maxDicAmt;
-          setValue('minmum_price', minValue?.toFixed(2));
-          setValue('max_discount', newMaxDisc?.toFixed(2));
-          setValue('discount', 0);
-          setValue('discount_amount', 0);
-          break;
-        case 'disc_percent':
-          var newDiscAmt = (maxPrice * discInPercent) / 100;
-          var netValue = maxPrice - parseFloat(newDiscAmt);
-          setValue('discount_amount', newDiscAmt?.toFixed(2));
-          setValue('net_amount', netValue?.toFixed(2));
-          break;
-        case 'disc_amt':
-          var newDiscount = (discAmt / maxPrice) * 100;
-          var netValue = maxPrice - discAmt;
-          setValue('discount', newDiscount?.toFixed(2));
-          setValue('net_amount', netValue?.toFixed(2));
-          break;
-      }
-    } else {
-      toast.warn('price should not be 0');
-    }
-
-    // setValue("minmum_price", maxPrice - newAmount);
-  };
-  const handleDiscValue = (newValue) => {
-    if (watch('discount_type') === '%') {
-      handleDiscount(newValue);
-    } else if (watch('discount_type') === 'AMT') {
-      handleDiscAmount(newValue);
-    } else {
-      console.log('Something went wrong .');
-    }
-  };
-
-  const handleDiscount = (newValue) => {
-    let val = parseInt(newValue);
-    let maxDisc = parseInt(watch('max_discount'));
-    //&& newValue.charAt(0) !== '-'
-    if (val > 0 && val <= maxDisc) {
-      setValue('discount', newValue);
-      handleServiceCal('disc_percent');
-    } else {
-      setValue('discount', 0);
-      handleServiceCal('disc_percent');
-    }
-  };
-  const handleDiscAmount = (newValue) => {
-    var val = parseInt(newValue);
-    var maxDiscAmt = parseInt(watch('max_discount_amount'));
-    if (val <= maxDiscAmt) {
-      setValue('discount_amount', newValue);
-      handleServiceCal('disc_amt');
-    } else {
-      setValue('discount_amount', 0);
-      handleServiceCal('disc_amt');
-    }
-  };
-
 
   return (
     <>
@@ -435,7 +340,7 @@ const PackageDetails = ({ handleChange }) => {
           <Grid item xs={12} md={3}>
             <MuiTextField
               name="package_code"
-              label={t('Offer Code')}
+              label={t('Package Code')}
               isRequired={true}
               disabled={true}
               control={control}
@@ -444,7 +349,7 @@ const PackageDetails = ({ handleChange }) => {
               }}
             />
           </Grid>
-          {/* <Grid item xs={12} md={3}>
+          <Grid item xs={12} md={3}>
             <MuiTextField
               name="nphies_code"
               isRequired={false}
@@ -454,7 +359,7 @@ const PackageDetails = ({ handleChange }) => {
                 required: false,
               }}
             />
-          </Grid> */}
+          </Grid>
           <Grid item xs={12} md={3}>
             <MuiTextField
               name="english_description"
@@ -528,7 +433,7 @@ const PackageDetails = ({ handleChange }) => {
               }}
             />
           </Grid>
-          {/* <Grid item xs={12} md={3}>
+          <Grid item xs={12} md={3}>
             <MuiSelect
               name="status"
               label={t('Status')}
@@ -543,7 +448,7 @@ const PackageDetails = ({ handleChange }) => {
                 <MenuItem value={item}>{item}</MenuItem>
               ))}
             </MuiSelect>
-          </Grid> */}
+          </Grid>
           <Grid item xs={12} md={3}>
             <MuiSelect
               name="gender"
@@ -560,7 +465,7 @@ const PackageDetails = ({ handleChange }) => {
               ))}
             </MuiSelect>
           </Grid>
-          {/* <Grid item xs={12} md={3}>
+          <Grid item xs={12} md={3}>
             <MuiTextField
               name="price"
               label={t('Price')}
@@ -572,8 +477,8 @@ const PackageDetails = ({ handleChange }) => {
                 required: false,
               }}
             />
-          </Grid> */}
-          {/* <Grid item xs={12} md={3}>
+          </Grid>
+          <Grid item xs={12} md={3}>
             <MuiTextField
               name="low_price"
               label={t('Low Price')}
@@ -586,7 +491,7 @@ const PackageDetails = ({ handleChange }) => {
                 },
               }}
             />
-          </Grid> */}
+          </Grid>
           <Grid item xs={12} md={3}>
             <CustomDatePicker
               label="Start Date"
@@ -622,10 +527,10 @@ const PackageDetails = ({ handleChange }) => {
               }}
             /> */}
           </Grid>
-          {/* <Grid item xs={12} md={3}>
+          <Grid item xs={12} md={3}>
             <MuiTextField name="commission" label={t('Commission')} control={control} />
-          </Grid> */}
-          {/* <Grid item xs={12}>
+          </Grid>
+          <Grid item xs={12}>
             <MuiTextField
               name="note"
               label={t('Note')}
@@ -636,48 +541,7 @@ const PackageDetails = ({ handleChange }) => {
                 required: false,
               }}
             />
-          </Grid> */}
-          <Grid item xs={12} md={3}>
-            <InputWithDropDownWrapper isStyle={false}>
-              <MuiTextField
-                name="discount"
-                label={`${t('discount')}(${watch('discount_type')})`}
-                inputValue={Number(
-                  getFixedAmount(watch('discount_type') === '%' ? watch('discount') : watch('discount_amount'))
-                ).toString()}
-                type="number"
-                readOnly={showInvestigation ? true : false}
-                changehandler={(newValue) => handleDiscValue(newValue)}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              >
-                {watch('discount_type') === '%' && (
-                  <ShowInfoIcon title="This discount is a default discount If you add this service to the bill, by default, this discount will be applied." />
-                )}
-              </MuiTextField>
-              <Box className="discDropDown">
-                <MuiSelect
-                  label=""
-                  name="discount_type"
-                  disabled={showInvestigation ? true : false}
-                  changeHandler={(newValue) => handleDiscType(newValue)}
-                  control={control}
-                  rules={{
-                    required: false,
-                  }}
-                >
-                  {['%', 'AMT'].map((option) => (
-                    <MenuItem key={option} value={option}>
-                      {option}
-                    </MenuItem>
-                  ))}
-                </MuiSelect>
-              </Box>
-            </InputWithDropDownWrapper>
           </Grid>
-          <Grid item xs={0} md={9} />
           <Grid item xs={12} md={3}>
             <MuiSubmitBtn
               variant="text"

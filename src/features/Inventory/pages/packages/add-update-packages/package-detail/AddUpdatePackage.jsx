@@ -63,7 +63,7 @@ const AddUpdatePackage = () => {
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/services/packages/list" />
-          {id ? t('update_package') : t('add_offer')}
+          {id ? t('update_package') : t('add_package')}
         </HeadTitle>
       </TitleWrapper>
 
