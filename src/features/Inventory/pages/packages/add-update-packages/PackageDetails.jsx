@@ -393,7 +393,7 @@ const PackageDetails = ({ handleChange }) => {
     } else if (watch('discount_type') === 'AMT') {
       handleDiscAmount(newValue);
     } else {
-      console.log('Something went wrong.');
+      console.log('Something went wrong .');
     }
   };
 
