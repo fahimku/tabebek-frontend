@@ -114,17 +114,23 @@ const AppointmentNotificationMain = () => {
 
   const tableColums = [
     {
-      name: t('no'),
+      name: t('type'),
       sortable: false,
       omit: false,
-      width: '70px',
+      selector: (row) => row?.type || '',
       cell: (row, i) => {
         return (
           <Box className="styledLink" onClick={() => handleEdit(row)}>
-            {i + 1}
+            {row?.type}
           </Box>
         );
       },
+    },
+    {
+      name: t('section'),
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.section || '',
     },
     {
       name: t('users'),
@@ -144,18 +150,6 @@ const AppointmentNotificationMain = () => {
         }
         return <CustomTableCell value={userNames.join(', ') || ''} />;
       },
-    },
-    {
-      name: t('type'),
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.type || '',
-    },
-    {
-      name: t('section'),
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.section || '',
     },
     {
       name: t('Linked Patient'),
