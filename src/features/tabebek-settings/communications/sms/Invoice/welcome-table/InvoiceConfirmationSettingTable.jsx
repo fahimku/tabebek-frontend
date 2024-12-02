@@ -23,7 +23,7 @@ const InvoiceConfirmationSettingTable = ({
   const dispatch = useDispatch();
   const handleEdit = (row) => {
     console.log('row', row)
-    dispatch(handleApptFormType('Welcome'));
+    dispatch(handleApptFormType('Invoice'));
     dispatch(handleWelcomeFormEdit(row));
   };
   const tableColums = [

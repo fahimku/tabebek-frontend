@@ -24,7 +24,7 @@ const ServiceOrderEmailSettingsMain = () => {
         defaultValues: {
             search: '',
             type: 'Email',
-            template_type: 'Welcome',
+            template_type: 'ServiceOrder',
         },
     });
     const { ApptConfirmationTemplatesList, isConfirmType } = useSelector(
@@ -41,7 +41,7 @@ const ServiceOrderEmailSettingsMain = () => {
         limit: 10,
         search: watch('search'),
         type: 'Email',
-        template_type: 'Welcome',
+        template_type: 'ServiceOrder',
     };
 
     const fetchList = () => {
@@ -116,7 +116,7 @@ const ServiceOrderEmailSettingsMain = () => {
 
     return (
         <>
-            {isConfirmType === 'Welcome' ? (
+            {isConfirmType === 'ServiceOrder' ? (
                 <AddUpdateServiceOrderConfirmationSettings fetchList={fetchList} />
             ) : (
                 <>
@@ -125,7 +125,7 @@ const ServiceOrderEmailSettingsMain = () => {
                         <Wrapper>
                             <Button
                                 onClick={() => {
-                                    dispatch(handleApptFormType('Welcome'));
+                                    dispatch(handleApptFormType('ServiceOrder'));
                                 }}
                                 size="small"
                                 variant="outlined"

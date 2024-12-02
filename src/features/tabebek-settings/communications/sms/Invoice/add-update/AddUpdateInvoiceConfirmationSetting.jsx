@@ -132,7 +132,7 @@ const AddUpdateInvoiceConfirmationSetting = ({ fetchList }) => {
         subject: '',
         message: quillEmailContent,
         type: 'SMS',
-        template_type: 'Welcome',
+        template_type: 'Invoice',
         business_unit_id: arr2?.toString(),
       },
     };

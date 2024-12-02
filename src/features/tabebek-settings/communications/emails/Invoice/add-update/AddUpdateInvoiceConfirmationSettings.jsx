@@ -16,11 +16,11 @@ import {
 } from '../../config/CommunicationsEmailSettingApi';
 import i18n from 'src/i18n/i18n';
 import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
-import { handleApptFormType, handleWhatsAppFormEdit } from '../../config/CommunicationsEmailSettingSlice';
+import { handleApptFormType, handleWelcomeFormEdit } from '../../config/CommunicationsEmailSettingSlice';
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
 import { toast } from 'react-toastify';
 
-const AddUpdateInvoiceConfirmationSettings = ({ fetchList }) => {
+const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
     const dispatch = useDispatch();
     const dataFetchRef = useRef(false);
     const { control, watch, setValue, handleSubmit } = useForm({
@@ -39,10 +39,11 @@ const AddUpdateInvoiceConfirmationSettings = ({ fetchList }) => {
             practitioner_content: '',
             business_content: '',
             patient_form: '',
+            InvoiceForm: ''
         },
     });
     const { userData } = useSelector((state) => state.AuthSlice);
-    const { singleWhatsAppFormData } = useSelector((state) => state.CommunicationsEmailSettingSlice);
+    const { singleWelcomeFormData } = useSelector((state) => state.CommunicationsEmailSettingSlice);
 
     const [branchList, setBranchList] = useState([]);
     const [selectedBranches, setSelectedBranches] = useState([]);
@@ -50,17 +51,13 @@ const AddUpdateInvoiceConfirmationSettings = ({ fetchList }) => {
     const [quillEmailContent, setQuillEmailContent] = useState('');
     const [subjectString, setSubjectString] = useState('');
     const [contentString, setContentString] = useState('');
-    const [selectedPatient, setSelectedPatient] = useState('');
-    const [selectedUser, setSelectedUser] = useState('');
-    const [selectedInvoice, setSelectedInvoice] = useState('');
-    const [selectedBusiness, setSelectedBusiness] = useState('');
 
     useEffect(() => {
-        if (singleWhatsAppFormData?.id) {
-            setValue('temp_name', singleWhatsAppFormData?.name);
-            setValue('appointment_status', singleWhatsAppFormData?.status);
-            setQuillEmailSubject(singleWhatsAppFormData?.subject);
-            setQuillEmailContent(singleWhatsAppFormData?.message);
+        if (singleWelcomeFormData?.id) {
+            setValue('temp_name', singleWelcomeFormData?.name);
+            setValue('appointment_status', singleWelcomeFormData?.status);
+            setQuillEmailSubject(singleWelcomeFormData?.subject);
+            setQuillEmailContent(singleWelcomeFormData?.message);
         }
     }, []);
 
@@ -74,10 +71,10 @@ const AddUpdateInvoiceConfirmationSettings = ({ fetchList }) => {
                     if (data?.success) {
                         setBranchList(data?.data);
 
-                        if (singleWhatsAppFormData?.id) {
+                        if (singleWelcomeFormData?.id) {
                             let branchArr = [];
-                            if (singleWhatsAppFormData.business_unit_id.includes(',')) {
-                                const ids = singleWhatsAppFormData.business_unit_id.split(',');
+                            if (singleWelcomeFormData.business_unit_id.includes(',')) {
+                                const ids = singleWelcomeFormData.business_unit_id.split(',');
                                 branchArr = ids.map((id, i) => {
                                     return data?.data?.find((value) => {
                                         return Number(id) === Number(value?.id);
@@ -86,7 +83,7 @@ const AddUpdateInvoiceConfirmationSettings = ({ fetchList }) => {
                             } else {
                                 branchArr = [
                                     data?.data?.find((value) => {
-                                        return Number(singleWhatsAppFormData.business_unit_id) === Number(value?.id);
+                                        return Number(singleWelcomeFormData.business_unit_id) === Number(value?.id);
                                     }),
                                 ];
                             }
@@ -99,7 +96,6 @@ const AddUpdateInvoiceConfirmationSettings = ({ fetchList }) => {
 
     const handleContentChange = (newValue, type) => {
         setContentString(` <span>{{ $${newValue} }}</span> `);
-        // console.log(newValue)
     };
 
     const handleEmailSubject = (html) => {
@@ -126,18 +122,18 @@ const AddUpdateInvoiceConfirmationSettings = ({ fetchList }) => {
             arr2.push(item?.id);
         });
         const body = {
-            id: singleWhatsAppFormData?.id,
+            id: singleWelcomeFormData?.id,
             obj: {
                 name: watch('temp_name'),
                 status: watch('appointment_status'),
                 subject: quillEmailSubject,
                 message: quillEmailContent,
                 type: 'Email',
-                template_type: 'WhatsApp',
+                template_type: 'Invoice',
                 business_unit_id: arr2?.toString(),
             },
         };
-        if (singleWhatsAppFormData?.id) {
+        if (singleWelcomeFormData?.id) {
             dispatch(UpdateApptConfirmationTemplate(body))
                 .unwrap()
                 .then(({ data }) => {
@@ -164,7 +160,7 @@ const AddUpdateInvoiceConfirmationSettings = ({ fetchList }) => {
         setQuillEmailContent('');
         setSelectedBranches([]);
         setValue('appointment_status', '');
-        dispatch(handleWhatsAppFormEdit(null));
+        dispatch(handleWelcomeFormEdit(null));
     };
 
     return (
@@ -184,7 +180,7 @@ const AddUpdateInvoiceConfirmationSettings = ({ fetchList }) => {
                                     <Typography component="span" sx={backIconStyle} onClick={() => handleReset()}>
                                         {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
                                     </Typography>
-                                    {singleWhatsAppFormData?.id ? 'Update Invoice Template' : 'New Invoice Template'}
+                                    {singleWelcomeFormData?.id ? 'Update Welcome Template' : 'New Welcome Template'}
                                 </HeadTitle>
                             </TitleWrapper>
                         </Grid>
@@ -275,15 +271,8 @@ const AddUpdateInvoiceConfirmationSettings = ({ fetchList }) => {
                         </Grid>
                         {watch('appointment_status') === 'Patient' && (
                             <Grid item xs={12} md={3}>
-                                <MuiSelect
-                                    label=""
-                                    value={selectedPatient}
-                                    placeholder="Patient"
-                                    changeHandler={(newValue) => {
-                                        setSelectedPatient(newValue);
-                                        handleContentChange(newValue, 'Patient');
-                                    }}
-                                >
+                                <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'Patient')}>
+                                    <MenuItem value="">Patient</MenuItem>
                                     {patientContentList.map((item) => (
                                         <MenuItem key={item} value={item}>
                                             {item}
@@ -296,13 +285,10 @@ const AddUpdateInvoiceConfirmationSettings = ({ fetchList }) => {
                             <Grid item xs={12} md={3}>
                                 <MuiSelect
                                     label=""
-                                    value={selectedUser}
-                                    placeholder="Patient"
-                                    changeHandler={(newValue) => {
-                                        setSelectedUser(newValue);
-                                        handleContentChange(newValue, 'Practitioner');
-                                    }}
+                                    value=""
+                                    changeHandler={(newValue) => handleContentChange(newValue, 'Practitioner')}
                                 >
+                                    <MenuItem value="">User</MenuItem>
                                     {userContentList.map((item) => (
                                         <MenuItem key={item} value={item}>
                                             {item}
@@ -312,15 +298,8 @@ const AddUpdateInvoiceConfirmationSettings = ({ fetchList }) => {
                             </Grid>
                         )}
                         <Grid item xs={12} md={3}>
-                            <MuiSelect
-                                label=""
-                                value={selectedInvoice}
-                                placeholder="Invoice"
-                                changeHandler={(newValue) => {
-                                    setSelectedInvoice(newValue);
-                                    handleContentChange(newValue, 'PatientForm');
-                                }}
-                            >
+                            <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'InvoiceForm')}>
+                                <MenuItem value="">Invoice</MenuItem>
                                 {invoiceList.map((item) => (
                                     <MenuItem key={item} value={item}>
                                         {item}
@@ -330,15 +309,8 @@ const AddUpdateInvoiceConfirmationSettings = ({ fetchList }) => {
                         </Grid>
 
                         <Grid item xs={12} md={3}>
-                            <MuiSelect
-                                label=""
-                                value={selectedBusiness}
-                                placeholder="Business"
-                                changeHandler={(newValue) => {
-                                    setSelectedBusiness(newValue);
-                                    handleContentChange(newValue, 'Business');
-                                }}
-                            >
+                            <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'Business')}>
+                                <MenuItem value="">Business</MenuItem>
                                 {businessContentList.map((item) => (
                                     <MenuItem key={item} value={item}>
                                         {item}
@@ -362,11 +334,10 @@ const AddUpdateInvoiceConfirmationSettings = ({ fetchList }) => {
                 </Grid>
             </Grid>
         </>
-
     );
 };
 
-export default AddUpdateInvoiceConfirmationSettings;
+export default AddUpdateWelcomeConfirmationSetting;
 export const appointmentStatusList = [
     'Scheduled',
     'Confirmed',
@@ -377,7 +348,13 @@ export const appointmentStatusList = [
     'Walk In',
 ];
 
-const patientContentList = ['First Name', 'Middle Name', 'Last Name', 'Email', 'Password']
+
+
+const patientContentList = ['FullName',
+    'Title',
+    'FirstName',
+    'MiddleName',
+    'FamilyName',]
 
 const invoiceList = ['ReferenceNumber', 'Status', "InvoiceTo", "Notes", "IssueDate", "SubTotal", "Total", "TaxAmount", "OutStandingBalance"]
 

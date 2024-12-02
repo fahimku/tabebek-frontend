@@ -26,7 +26,7 @@ const PaymentsSmsSettingsMain = () => {
     defaultValues: {
       search: '',
       type: 'SMS',
-      template_type: 'Welcome',
+      template_type: 'Payments',
     },
   });
   const { ApptConfirmationTemplatesList, isConfirmType } = useSelector((state) => state.CommunicationsSmsSettingSlice);
@@ -41,7 +41,7 @@ const PaymentsSmsSettingsMain = () => {
     limit: 10,
     search: watch('search'),
     type: 'SMS',
-    template_type: 'Welcome',
+    template_type: 'Payments',
   };
 
   const fetchList = () => {
@@ -105,7 +105,7 @@ const PaymentsSmsSettingsMain = () => {
 
   return (
     <>
-      {isConfirmType === 'Welcome' ? (
+      {isConfirmType === 'Payments' ? (
         <AddUpdatePaymentsConfirmationSetting
           fetchList={fetchList} />
       ) : (
@@ -115,7 +115,7 @@ const PaymentsSmsSettingsMain = () => {
             <Wrapper>
               <Button
                 onClick={() => {
-                  dispatch(handleApptFormType('Welcome'));
+                  dispatch(handleApptFormType('Payments'));
                 }}
                 size="small"
                 variant="outlined"

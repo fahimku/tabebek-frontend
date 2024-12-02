@@ -24,7 +24,7 @@ const ServiceOrderSmsSettingsMain = () => {
     defaultValues: {
       search: '',
       type: 'SMS',
-      template_type: 'Welcome',
+      template_type: 'ServiceOrder',
     },
   });
   const { ApptConfirmationTemplatesList, isConfirmType } = useSelector((state) => state.CommunicationsSmsSettingSlice);
@@ -39,7 +39,7 @@ const ServiceOrderSmsSettingsMain = () => {
     limit: 10,
     search: watch('search'),
     type: 'SMS',
-    template_type: 'Welcome',
+    template_type: 'ServiceOrder',
   };
 
   const fetchList = () => {
@@ -103,7 +103,7 @@ const ServiceOrderSmsSettingsMain = () => {
 
   return (
     <>
-      {isConfirmType === 'Welcome' ? (
+      {isConfirmType === 'ServiceOrder' ? (
         <AddUpdateServiceorderConfirmationSetting
           fetchList={fetchList} />
       ) : (
@@ -113,7 +113,7 @@ const ServiceOrderSmsSettingsMain = () => {
             <Wrapper>
               <Button
                 onClick={() => {
-                  dispatch(handleApptFormType('Welcome'));
+                  dispatch(handleApptFormType('ServiceOrder'));
                 }}
                 size="small"
                 variant="outlined"

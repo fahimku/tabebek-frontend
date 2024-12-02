@@ -132,7 +132,7 @@ const AddUpdatePaymentsConfirmationSetting = ({ fetchList }) => {
         subject: '',
         message: quillEmailContent,
         type: 'SMS',
-        template_type: 'Welcome',
+        template_type: 'Payments',
         business_unit_id: arr2?.toString(),
       },
     };
