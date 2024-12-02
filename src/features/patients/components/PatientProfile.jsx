@@ -806,6 +806,32 @@ const PatientProfile = () => {
                 />
               </Grid>
               <Grid item xs={12} md={3}>
+                <MuiTextField
+                  label={t('email')}
+                  name="email"
+                  isRequired={true}
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Email`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.email,
+                      })
+                    );
+                  }}
+                  control={control}
+                  rules={{
+                    required: t('email_required'),
+                    pattern: {
+                      value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                      message: t('invalid_email'),
+                    },
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
                 <MuiSelect
                   label={t('bill_type')}
                   name="bill_type"
@@ -1189,28 +1215,6 @@ const PatientProfile = () => {
                         newLog: newValue,
                         updatedBy: userData?.name,
                         prevValue: singlePatientView?.language,
-                      })
-                    );
-                  }}
-                  control={control}
-                  rules={{
-                    required: false,
-                  }}
-                />
-              </Grid>
-              <Grid item xs={12} md={3}>
-                <MuiTextField
-                  label={t('email')}
-                  name="email"
-                  isRequired={false}
-                  changehandler={(newValue) => {
-                    dispatch(
-                      handlePatientActivityLogs({
-                        check: 'addUpdate',
-                        id: `Email`,
-                        newLog: newValue,
-                        updatedBy: userData?.name,
-                        prevValue: singlePatientView?.email,
                       })
                     );
                   }}
