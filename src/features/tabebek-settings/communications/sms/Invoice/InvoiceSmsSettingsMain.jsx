@@ -15,6 +15,8 @@ import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { debounceFunc } from 'src/constants/helper';
 import { handleApptFormType } from '../config/CommunicationsSmsSettingSlice';
+import InvoiceConfirmationSettingTable from './welcome-table/InvoiceConfirmationSettingTable';
+import AddUpdateInvoiceConfirmationSetting from './add-update/AddUpdateInvoiceConfirmationSetting';
 
 const InvoiceSmsSettingsMain = () => {
   const dispatch = useDispatch();
@@ -24,7 +26,7 @@ const InvoiceSmsSettingsMain = () => {
     defaultValues: {
       search: '',
       type: 'SMS',
-      template_type: 'Welcome',
+      template_type: 'Invoice',
     },
   });
   const { ApptConfirmationTemplatesList, isConfirmType } = useSelector((state) => state.CommunicationsSmsSettingSlice);
@@ -39,7 +41,7 @@ const InvoiceSmsSettingsMain = () => {
     limit: 10,
     search: watch('search'),
     type: 'SMS',
-    template_type: 'Welcome',
+    template_type: 'Invoice',
   };
 
   const fetchList = () => {
@@ -103,8 +105,8 @@ const InvoiceSmsSettingsMain = () => {
 
   return (
     <>
-      {isConfirmType === 'Welcome' ? (
-        <AddUpdateWelcomeConfirmationSetting
+      {isConfirmType === 'Invoice' ? (
+        <AddUpdateInvoiceConfirmationSetting
           fetchList={fetchList} />
       ) : (
         <>
@@ -113,7 +115,7 @@ const InvoiceSmsSettingsMain = () => {
             <Wrapper>
               <Button
                 onClick={() => {
-                  dispatch(handleApptFormType('Welcome'));
+                  dispatch(handleApptFormType('Invoice'));
                 }}
                 size="small"
                 variant="outlined"
@@ -124,7 +126,7 @@ const InvoiceSmsSettingsMain = () => {
               </Button>
             </Wrapper>
           </TitleWrapper>
-          <WelcomeConfirmationSettingTable
+          <InvoiceConfirmationSettingTable
             tableData={ApptConfirmationTemplatesList || []}
             filters={isShow ? filters : ''}
             loading={loading}

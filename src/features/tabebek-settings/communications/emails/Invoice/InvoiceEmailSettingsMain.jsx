@@ -15,7 +15,7 @@ import { handleApptFormType } from '../config/CommunicationsEmailSettingSlice';
 import InvoiceConfirmationSettingTable from './welcome-table/InvoiceConfirmationSettingTable';
 import AddUpdateInvoiceConfirmationSettings from './add-update/AddUpdateInvoiceConfirmationSettings';
 
-const WelcomeEmailSettingsMain = () => {
+const InvoiceEmailSettingsMain = () => {
     const dispatch = useDispatch();
     const searchRef = useRef();
     const fetchRef = useRef(false);
@@ -23,7 +23,7 @@ const WelcomeEmailSettingsMain = () => {
         defaultValues: {
             search: '',
             type: 'Email',
-            template_type: 'Welcome',
+            template_type: 'Invoice',
         },
     });
     const { ApptConfirmationTemplatesList, isConfirmType } = useSelector(
@@ -40,7 +40,7 @@ const WelcomeEmailSettingsMain = () => {
         limit: 10,
         search: watch('search'),
         type: 'Email',
-        template_type: 'Welcome',
+        template_type: 'Invoice',
     };
 
     const fetchList = () => {
@@ -115,7 +115,7 @@ const WelcomeEmailSettingsMain = () => {
 
     return (
         <>
-            {isConfirmType === 'Welcome' ? (
+            {isConfirmType === 'Invoice' ? (
                 <AddUpdateInvoiceConfirmationSettings fetchList={fetchList} />
             ) : (
                 <>
@@ -124,7 +124,7 @@ const WelcomeEmailSettingsMain = () => {
                         <Wrapper>
                             <Button
                                 onClick={() => {
-                                    dispatch(handleApptFormType('Welcome'));
+                                    dispatch(handleApptFormType('Invoice'));
                                 }}
                                 size="small"
                                 variant="outlined"
@@ -150,4 +150,4 @@ const WelcomeEmailSettingsMain = () => {
     );
 };
 
-export default WelcomeEmailSettingsMain;
+export default InvoiceEmailSettingsMain;

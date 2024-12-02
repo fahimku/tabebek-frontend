@@ -25,7 +25,7 @@ const PaymentsEmailSettingsMain = () => {
         defaultValues: {
             search: '',
             type: 'Email',
-            template_type: 'Welcome',
+            template_type: 'Payments',
         },
     });
     const { ApptConfirmationTemplatesList, isConfirmType } = useSelector(
@@ -42,7 +42,7 @@ const PaymentsEmailSettingsMain = () => {
         limit: 10,
         search: watch('search'),
         type: 'Email',
-        template_type: 'Welcome',
+        template_type: 'Payments',
     };
 
     const fetchList = () => {
@@ -117,7 +117,7 @@ const PaymentsEmailSettingsMain = () => {
 
     return (
         <>
-            {isConfirmType === 'Welcome' ? (
+            {isConfirmType === 'Payments' ? (
                 <AddUpdatePaymentsConfirmationSettings fetchList={fetchList} />
             ) : (
                 <>
@@ -126,7 +126,7 @@ const PaymentsEmailSettingsMain = () => {
                         <Wrapper>
                             <Button
                                 onClick={() => {
-                                    dispatch(handleApptFormType('Welcome'));
+                                    dispatch(handleApptFormType('Payments'));
                                 }}
                                 size="small"
                                 variant="outlined"

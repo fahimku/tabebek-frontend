@@ -132,7 +132,7 @@ const AddUpdateServiceorderConfirmationSetting = ({ fetchList }) => {
         subject: '',
         message: quillEmailContent,
         type: 'SMS',
-        template_type: 'Welcome',
+        template_type: 'ServiceOrder',
         business_unit_id: arr2?.toString(),
       },
     };

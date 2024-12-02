@@ -24,7 +24,7 @@ const PaymentsConfirmationSettingTable = ({
   const dispatch = useDispatch();
   const handleEdit = (row) => {
     console.log('row', row)
-    dispatch(handleApptFormType('Welcome'));
+    dispatch(handleApptFormType('Payments'));
     dispatch(handleWelcomeFormEdit(row));
   };
   const tableColums = [
