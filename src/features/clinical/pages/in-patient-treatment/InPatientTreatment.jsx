@@ -280,6 +280,9 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       }
     };
 
+
+
+
     // Set up event listeners
     window.addEventListener('beforeunload', preventReload);
     window.addEventListener('popstate', preventNavigation);
@@ -491,7 +494,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
         setPreventNavigation(false)
         // history.pushState(null, '', nextPath); 
         clearHistoryAndNavigate(nextPath);
-        console.log(pathname);
+        setNextPath(null);
       }
     }, 1750)
     // Reset states
@@ -502,6 +505,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     if (nextPath) {
       clearHistoryAndNavigate(nextPath);
       window.history.replaceState(null, '', nextPath);
+      navigate(nextPath, { replace: true })
     }
 
     // Reset states

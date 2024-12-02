@@ -25,14 +25,14 @@ export default function UnSavedChangedDialog({ openDialog, handleClose, handleSa
     return (
 
         <BootstrapDialog
-            onClose={handleClose}
+            // onClose={handleClose}
             aria-labelledby="customized-dialog-title"
             open={openDialog}
         >
             <DialogTitle sx={{ m: 0, p: 2 }} id="customized-dialog-title">
                 Do you want to leave this page ?
             </DialogTitle>
-            <IconButton
+            {/* <IconButton
                 aria-label="close"
                 onClick={handleClose}
                 sx={(theme) => ({
@@ -43,7 +43,7 @@ export default function UnSavedChangedDialog({ openDialog, handleClose, handleSa
                 })}
             >
                 <CloseIcon />
-            </IconButton>
+            </IconButton> */}
             <Divider />
             <DialogContent>
                 <Typography sx={{ fontSize: 18, fontWeight: 'bold' }}>

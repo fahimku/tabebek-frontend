@@ -390,6 +390,7 @@ import OffersOutlet from 'src/outlet/OffersOutlet';
 import OffersMain from 'src/features/Inventory/pages/offers/OffersMain';
 import AddUpdateOffer from 'src/features/Inventory/pages/offers/add-update-offers/offer-detail/AddUpdatePackage';
 import PatientPassword from 'src/patient-portal/features/authentication/PatientPassword';
+import AdminPassword from 'src/features/authentication/AdminPassword';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -434,6 +435,7 @@ const MainRoutes = () => {
         </Route> */}
 
         <Route path="/" element={<Authentication />} />
+        <Route path="/password" element={<AdminPassword />} />
 
         <Route path="patient-auth" element={<PatientAuthOutlet />}>
           <Route path="sign-in" element={<PatientAuthentication />} />

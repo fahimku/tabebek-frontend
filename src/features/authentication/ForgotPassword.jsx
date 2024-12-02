@@ -13,7 +13,7 @@ import MuiSubmitBtn from '../../components/form/MuiSubmitBtn';
 import { useDispatch } from 'react-redux';
 import { ForgotPasswordApi } from './config/AuthApi';
 import { useNavigate } from 'react-router-dom';
-import SideImage from '../../assets/images/tabebek-logo.png';
+import SideImage from '../../assets/images/reset_password.svg';
 import { Button, Container, styled } from '@mui/material';
 import Page from 'src/components/Page';
 import AdminAuthLayout from './AdminAuthLayout';

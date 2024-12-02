@@ -12,6 +12,9 @@ import { t } from 'i18next';
 import AppointmentSMSlSettingsMain from './appointment/AppointmentSMSlSettingsMain';
 import WelcomeSmsSettingsMain from './welcome/WelcomeSmsSettingsMain';
 import WhatsappSmsSettingsMain from './whatsapp/WhatsappSmsSettingsMain';
+import InvoiceSmsSettingsMain from './Invoice/InvoiceSmsSettingsMain';
+import ServiceOrderSmsSettingsMain from './Service Order/ServiceOrderSmsSettingsMain';
+import PaymentsSmsSettingsMain from './Payments/PaymentsSmsSettingsMain';
 
 const SMSSettingsMain = () => {
   const MQ900 = useMediaQuery('(max-width:900px)');
@@ -48,6 +51,30 @@ const SMSSettingsMain = () => {
       isDisabled: false,
       label: 'WhatsApp',
       content: <WhatsappSmsSettingsMain />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+    {
+      isDisabled: false,
+      label: 'Invoice',
+      content: <InvoiceSmsSettingsMain />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+    {
+      isDisabled: false,
+      label: 'Service Order',
+      content: <ServiceOrderSmsSettingsMain />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+    {
+      isDisabled: false,
+      label: 'Payments',
+      content: <PaymentsSmsSettingsMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
