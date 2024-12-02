@@ -228,7 +228,8 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
         return [...prevUsers, { ...user, [mediaType + 'Track']: user[mediaType + 'Track'] }];
       });
   
-      if (mediaType === 'audio') {
+     // Play the audio if it's available
+      if (mediaType === 'audio' && user.audioTrack) {
         user.audioTrack.play();
       }
     };
@@ -291,13 +292,65 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
         });
       }
     };
-  
+
+    const handleVolumeIndicator = (volumes) => {
+      console.warn(volumes, "volumes"); // Log volumes for debugging
+      console.warn(remoteUsers, "remoteUsers"); // Log remoteUsers for debugging
+    
+      if (volumes.length > 0) {
+        // Filter volumes to include both local and remote users with an active audio track
+        const filteredVolumes = volumes.filter((user) => {
+          const isLocalUser = user.uid === client.uid; // Check if it's the local user
+          const remoteUser = remoteUsers.find((u) => u.uid === user.uid);
+    
+          // For local user, check if their audioTrack exists and is enabled
+          if (isLocalUser) {
+            return localTracks.audio && localTracks.audio.enabled;
+          }
+    
+          // For remote users, check if their audioTrack exists and if it's playing
+          if (remoteUser && remoteUser.audioTrack) {
+            return true;
+          }
+    
+          return false; // Return false if no valid audioTrack
+        });
+    
+        console.warn(filteredVolumes, "filteredVolumes");
+    
+        if (filteredVolumes.length > 0) {
+          // Find the user with the loudest volume
+          const loudestUser = filteredVolumes.reduce((prev, curr) =>
+            curr.level > prev.level ? curr : prev
+          );
+          console.warn(`Active speaker: ${loudestUser.uid}, Volume level: ${loudestUser.level}`);
+          setActiveSpeaker(loudestUser.uid); // Update active speaker
+        } else {
+          console.warn("No active speaker, all mics are off.");
+          setActiveSpeaker(null); // Clear active speaker if all mics are off
+        }
+      } else {
+        console.warn("No volumes reported.");
+        setActiveSpeaker(null); // Clear active speaker if no volumes are reported
+      }
+    };
+    
+    
+    
     client.on('user-joined', handleUserJoined);
     client.on('user-published', handleUserPublished);
     client.on('user-unpublished', handleUserUnpublished);
     client.on('user-left', handleUserLeft);
     client.on('connection-state-change', handleConnectionStateChange);
     client.on('user-info-updated', handleRemoteUserConnectionStateChange);
+    client.enableAudioVolumeIndicator();
+    client.on('volume-indicator', handleVolumeIndicator);
+    // client.on('volume-indicator', (volumes) => {
+    //   if (volumes.length) {
+    //     const loudestUser = volumes.reduce((prev, curr) => (curr.level > prev.level ? curr : prev));
+    //     setActiveSpeaker(loudestUser.uid);
+    //   }
+    // });
   
     return () => {
       client.off('user-joined', handleUserJoined);
@@ -306,8 +359,9 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
       client.off('user-left', handleUserLeft);
       client.off('connection-state-change', handleConnectionStateChange);
       client.off('user-info-updated', handleRemoteUserConnectionStateChange);
+      client.off('volume-indicator');
     };
-  }, [client, localTracks, isAudioEnabled, isVideoEnabled]);
+  }, [client, localTracks, isAudioEnabled, isVideoEnabled, remoteUsers]);
   
   useEffect(() => {
     const handleResize = () => {
@@ -323,9 +377,8 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
   }, [start, localTracks]);
 
   // console.log(client,"client");  
-  console.log(remoteUsers,"remoteUsers");
-  console.log(userNames,"userNames");
-  
+  console.log(remoteUsers,"remoteUsers");  
+  console.warn('Active Speaker:', activeSpeaker);
 
   const startMeeting = async () => {
     if (!permissionsGranted) {
