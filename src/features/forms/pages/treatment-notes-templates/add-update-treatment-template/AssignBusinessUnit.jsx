@@ -67,7 +67,6 @@ const BranchSelect = ({ row, index, branchList, data }) => {
         onInputChange={(newValue) => setSearch(newValue)}
         value={row?.business_unit_information}
         changehandler={(value) => {
-          console.log('newList -->', newList, value);
           dispatch(handleBsPermissions({ index, check: 'business_unit_information', value }));
         }}
         onOpen={() => handleOpen()}
@@ -137,15 +136,60 @@ const AssignBusinessUnit = ({ setValue }) => {
   }, [isConfirmSub]);
 
   useEffect(() => {
-    dispatch(TemplateNotePermisson(id));
+    // const processTemplatePermissions = async () => {
+    //   try {
+    //     const templateResponse = await dispatch(TemplateNotePermisson(id)).unwrap();
+    //     const templateData = templateResponse?.data;
 
-    dispatch(GetTreatmentNoteBUApi(userData?.id))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setBranchList(data?.data);
+    //     if (templateData?.data) {
+    //       for (let i = 0; i < templateData.data.length; i++) {
+    //         const bUnit = templateData.data[i];
+    //         for (let j = 0; j < bUnit?.speciality?.length; j++) {
+    //           const sp = bUnit.speciality[j];
+
+    //           const body = {
+    //             speciality_id: sp?.id || '',
+    //             business_unit_id: bUnit?.id || '',
+    //           };
+
+    //           try {
+    //             const apiResponse = await dispatch(BranchSpecialityUser(body)).unwrap();
+    //             if (apiResponse?.data?.success) {
+    //               dispatch(handleBsPermissionsSubTbl({ check: 'doctor_id', mainItem: selectedItem, index, value }));
+    //               dispatch(
+    //                 handleBsPermissionsSubTbl({
+    //                   check: 'docList',
+    //                   mainItem: i,
+    //                   index: j,
+    //                   value: apiResponse?.data?.data,
+    //                 })
+    //               );
+    //             }
+    //           } catch (error) {
+    //             console.error(`Error processing speciality at indices ${i}, ${j}:`, error);
+    //           }
+    //         }
+    //       }
+    //     }
+    //   } catch (error) {
+    //     console.error('Error fetching template permissions:', error);
+    //   }
+    // };
+
+    const fetchBranchList = async () => {
+      try {
+        const treatmentResponse = await dispatch(GetTreatmentNoteBUApi(userData?.id)).unwrap();
+        if (treatmentResponse?.data?.success) {
+          setBranchList(treatmentResponse?.data?.data);
         }
-      });
+      } catch (error) {
+        console.error('Error fetching branch list:', error);
+      }
+    };
+
+    // Call both functions
+    processTemplatePermissions();
+    fetchBranchList();
   }, []);
 
   const handleDeleteRow = (row, index) => {
