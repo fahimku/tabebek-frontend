@@ -155,13 +155,11 @@ const ClinicalTreatmentForm = ({
       dispatch(GetSingleTreatmentNote(newValue?.id))
         .unwrap()
         .then(({ data: { data } }) => {
-          console.log('typeof data?.content', typeof data?.content);
           if (typeof data?.content === 'object' && typeof data?.content !== 'string') {
             setSelectedTemplate(data?.content);
           } else {
             setSelectedTemplate(JSON.parse(data?.content));
           }
-          console.log('data?.template_note_id', data?.template_note_id, patientId);
           // setSelectedTemplate(data?.content);
           setMainObject(data);
 
@@ -493,10 +491,6 @@ const ClinicalTreatmentForm = ({
     setShow(true);
     handleRefresh();
   };
-  console.log(
-    singleTreatmentNoteObj?.template_informaion?.attach_body_charts,
-    singleTreatmentNoteObj.attach_body_charts
-  );
   return (
     <>
       <Grid container spacing={2}>

@@ -380,6 +380,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
         },
       };
       if (singleApptData?.id) {
+        console.log({ body });
         dispatch(UpdateAppt(body))
           .unwrap()
           .then(({ data }) => {

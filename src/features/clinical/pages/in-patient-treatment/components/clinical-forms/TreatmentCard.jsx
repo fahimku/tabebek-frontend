@@ -25,6 +25,8 @@ const TreatmentCard = ({ singleNote, handleEdit, disabledStatus, handleRefresh, 
   const dispatch = useDispatch();
 
   const { userData } = useSelector((state) => state.AuthSlice);
+  const isEditAssetForm =
+    singleNote?.clinic_note_status === 'Finalize' && userData?.user_settings?.allow_edit_assesment_forms === 1;
 
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
@@ -66,7 +68,7 @@ const TreatmentCard = ({ singleNote, handleEdit, disabledStatus, handleRefresh, 
       <InvoiceToolbar handleOpen={handleOpen}>
         <TreatmentNoteInvoicePDF invoice={invoiceData} printedName={userData?.name} />
       </InvoiceToolbar>
-      {singleNote?.clinic_note_status !== 'Finalize' && (
+      {(isEditAssetForm || singleNote?.clinic_note_status !== 'Finalize') && (
         <IconButton onClick={() => handleEdit(singleNote)} mb={0}>
           <BorderColorIcon />
         </IconButton>

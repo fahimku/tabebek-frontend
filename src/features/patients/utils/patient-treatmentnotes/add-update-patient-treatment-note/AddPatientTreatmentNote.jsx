@@ -36,6 +36,7 @@ const AddPatientTreatmentNote = ({
 
   const [questionCards, setQuestionCards] = useState(sectionCard?.questionsContent);
   const [isExpand, setIsExpand] = useState(false);
+  // console.log({ sectionContent });
 
   useEffect(() => {
     var newArr = sectionContent?.map((item, secIndex) => {
