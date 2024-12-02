@@ -553,6 +553,7 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
           when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly,
           style: {
             padding: '0',
+            minWidth: '12rem',
           },
         },
       ],

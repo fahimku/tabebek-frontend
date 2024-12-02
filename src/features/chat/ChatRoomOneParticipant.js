@@ -8,6 +8,8 @@ import arrowIosDownwardFill from '@iconify/icons-eva/arrow-ios-downward-fill';
 // material
 import { styled } from '@mui/material';
 import { Box, Avatar, Button, Divider, Collapse, Typography, Stack } from '@mui/material';
+import { useSelector } from 'react-redux';
+import { useSearchParams } from 'react-router-dom';
 
 // ----------------------------------------------------------------------
 
@@ -17,21 +19,21 @@ const CollapseButtonStyle = styled(Button)(({ theme }) => ({
   borderRadius: 0,
   padding: theme.spacing(1, 2),
   justifyContent: 'space-between',
-  color: theme.palette.text.disabled
+  color: theme.palette.text.disabled,
 }));
 
 const RowIconStyle = styled(Icon)(({ theme }) => ({
   width: 16,
   height: 16,
   marginTop: 4,
-  color: theme.palette.text.secondary
+  color: theme.palette.text.secondary,
 }));
 
 const RowTextStyle = styled(Typography)(({ theme }) => ({
   flexGrow: 1,
   maxWidth: 160,
   wordWrap: 'break-word',
-  ...theme.typography.body2
+  ...theme.typography.body2,
 }));
 
 // ----------------------------------------------------------------------
@@ -39,13 +41,37 @@ const RowTextStyle = styled(Typography)(({ theme }) => ({
 ChatRoomOneParticipant.propTypes = {
   participants: PropTypes.array.isRequired,
   isCollapse: PropTypes.bool,
-  onCollapse: PropTypes.func
+  onCollapse: PropTypes.func,
 };
 
 export default function ChatRoomOneParticipant({ participants, isCollapse, onCollapse, ...other }) {
-  const participant = [...participants][0];
+  const [searchParams] = useSearchParams();
+  const id = searchParams.get('id');
+  const { contactsList, activeConversationId, contacts } = useSelector((state) => state.ChatSlice);
 
-  if (participant === undefined) {
+  let participant = null;
+
+  // Try to find participant from active conversation first
+  const activeConversation = contactsList?.find(conv => conv?.id === activeConversationId);
+  if (activeConversation) {
+    participant = activeConversation?.participants?.find(p => p.id !== '8864c717-587d-472a-929a-8e5f298024da-0');
+  } 
+  // If not found, try to find from URL id
+  else if (id) {
+    // Check in existing conversations
+    const conversationByParticipant = contactsList?.find(conv => 
+      conv?.participants?.some(p => p.id === id)
+    );
+    
+    if (conversationByParticipant) {
+      participant = conversationByParticipant?.participants?.find(p => p.id === id);
+    } else {
+      // Check in contacts for new conversations
+      participant = contacts.find(c => c.id === id);
+    }
+  }
+
+  if (!participant) {
     return null;
   }
 
@@ -57,14 +83,14 @@ export default function ChatRoomOneParticipant({ participants, isCollapse, onCol
           pb: 3,
           display: 'flex',
           alignItems: 'center',
-          flexDirection: 'column'
+          flexDirection: 'column',
         }}
       >
-        <Avatar alt={participant.name} src={participant.avatar} sx={{ width: 96, height: 96 }} />
+        <Avatar alt={participant?.name} src={participant?.avatar} sx={{ width: 96, height: 96 }} />
         <Box sx={{ mt: 2, textAlign: 'center' }}>
-          <Typography variant="subtitle1">{participant.name}</Typography>
+          <Typography variant="subtitle1">{participant?.name}</Typography>
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-            {participant.position}
+            {participant?.position}
           </Typography>
         </Box>
       </Box>

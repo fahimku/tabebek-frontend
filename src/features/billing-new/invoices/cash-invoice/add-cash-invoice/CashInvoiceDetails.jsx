@@ -515,39 +515,6 @@ const CashInvoiceDetails = () => {
           setValue('advance_amount', newObj?.cash_invoice_information?.credit_applied || 0);
           setValue('staff_id', newObj?.practitioners?.map((i) => i?.staff_information?.name)?.toString());
           setValue('business_unit_id', buInfo || '');
-          var coInsMax = 0;
-          var coInsPshare = 0;
-
-          var customerNewArr = newObj?.cusotmers?.map((i) => ({
-            ...i,
-            bill_type: i?.actual_type,
-          }));
-
-          if (pType === 'Cash') {
-            setValue('customer_id', customerNewArr[0]);
-            coInsMax = 0;
-            coInsPshare = 0;
-          } else if (pType === 'Credit') {
-            var customerObj = customerNewArr?.find((i) => i?.bill_type === 'Credit');
-            setValue('customer_id', customerObj);
-            coInsMax = customerObj?.patient_credit_information?.maximum_payable;
-            coInsPshare = customerObj?.patient_credit_information?.patient_share;
-          } else if (pType === 'Insurance') {
-            var customerObj = customerNewArr?.find((i) => i?.bill_type === 'Insurance');
-            setValue('customer_id', customerObj);
-            coInsMax = Number(newObj?.visit_information?.patient_max_payable || 0) - Number(newObj?.visit_payable || 0);
-            coInsPshare = Number(newObj?.coinsurance_patient_share || 0);
-          }
-
-          dispatch(
-            handleInvPkgServices({
-              check: 'calc',
-              c_id: pInfo?.country_id,
-              billType: pType,
-              co_ins_max: coInsMax,
-              co_ins_patient_share: coInsPshare,
-            })
-          );
 
           var pArr = [];
           newObj?.payment_method?.map((i) => {
@@ -562,6 +529,70 @@ const CashInvoiceDetails = () => {
             handleSplitPaymentMode({
               check: 'list',
               newArr: pArr,
+            })
+          );
+
+          var customerNewArr = newObj?.cusotmers?.map((i) => ({
+            ...i,
+            bill_type: i?.actual_type,
+          }));
+          var fObj = {
+            gross_amount: newObj?.gross_amount,
+            discount_amount: newObj?.discount_amount,
+            net_before_vat: newObj?.net_before_vat,
+            tax: newObj?.tax,
+            // cash_invoice_information
+            citizen_vat_exemption: newObj?.cash_invoice_information?.citizen_vat_exemption,
+            net_amount: newObj?.cash_invoice_information?.net_amount,
+            co_insurance_with_vat: newObj?.co_insurance_with_vat,
+            co_insurance: newObj?.co_insurance,
+            vat_on_co_insurance: newObj?.vat_on_co_insurance,
+            // credit invoice info
+            insurance_credit_receivable: 0,
+            vat_on_insurance_credit_receivable: 0,
+            citizen_vat_exemption_insurance_credit_receivable: 0,
+            net_insurance_credit_receivable: 0,
+          };
+
+          if (pType === 'Cash') {
+            setValue('customer_id', customerNewArr[0]);
+          } else if (pType === 'Credit') {
+            var customerObj = customerNewArr?.find((i) => i?.bill_type === 'Credit');
+            setValue('customer_id', customerObj);
+            fObj = {
+              ...fObj,
+              insurance_credit_receivable: newObj?.credit_invoice_information?.credit_receivable || 0,
+              vat_on_insurance_credit_receivable: newObj?.credit_invoice_information?.vat_on_credit_receivable || 0,
+              citizen_vat_exemption_insurance_credit_receivable:
+                newObj?.credit_invoice_information?.vat_exemption_credit_receivable,
+              net_insurance_credit_receivable: newObj?.credit_invoice_information?.net_credit_receivable || 0,
+            };
+          } else if (pType === 'Insurance') {
+            var customerObj = customerNewArr?.find((i) => i?.bill_type === 'Insurance');
+            setValue('customer_id', customerObj);
+            fObj = {
+              ...fObj,
+              insurance_credit_receivable: newObj?.performa_invoice_information?.insurance_receivable || 0,
+              vat_on_insurance_credit_receivable:
+                newObj?.performa_invoice_information?.vat_on_insurance_receivable || 0,
+              net_insurance_credit_receivable: newObj?.performa_invoice_information?.net_insurance_receivable || 0,
+            };
+          }
+
+          var newArr = [];
+          newObj?.services?.map((item) => {
+            newArr.push({
+              ...item,
+              tax: item?.vat,
+              vat: item?.vat_amount,
+            });
+          });
+
+          dispatch(
+            handleInvPkgServices({
+              check: 'list',
+              newList: newArr,
+              newObj: fObj,
             })
           );
         }

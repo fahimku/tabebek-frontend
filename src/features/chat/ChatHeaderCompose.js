@@ -73,11 +73,12 @@ export default function ChatHeaderCompose({ contacts, recipients, onAddRecipient
           disablePortal
           popupIcon={null}
           clearText={null}
+          placeholder="+ Recipients"
           // noOptionsText={<SearchNotFound searchQuery={query} />}
           onChange={handleAddRecipient}
           onInputChange={handleChangeQuery}
-          options={contacts}
-          getOptionLabel={(recipient) => recipient.name}
+          options={contacts || []}
+          getOptionLabel={(recipient) => recipient?.name}
           renderOption={(props, recipient, { inputValue, selected }) => {
             const { name, avatar } = recipient;
             const matches = match(name, inputValue);

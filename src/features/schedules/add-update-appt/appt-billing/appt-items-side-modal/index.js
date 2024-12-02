@@ -63,14 +63,14 @@ const BillingServicesPackagesModal = ({ open, close, pType, c_id, isAdded, p_gen
     {
       label: t('services'),
       TabPanel: <AllServices isAdded={isAdded} c_id={c_id} />,
-      isShow: true,
-      // isShow: billAssignServicesList?.allow_service,
+      // isShow: true,
+      isShow: billAssignServicesList?.allow_service,
     },
     {
       label: t('Packages'),
       TabPanel: <AllPackages isAdded={isAdded} c_id={c_id} />,
-      isShow: true,
-      // isShow: billAssignServicesList?.allow_service,
+      // isShow: true,
+      isShow: billAssignServicesList?.allow_service,
     },
   ];
 

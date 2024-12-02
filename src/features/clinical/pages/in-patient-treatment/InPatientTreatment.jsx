@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useRef } from 'react';
 import { useState } from 'react';
 import { Box, Button, Grid, IconButton, MenuItem, Typography, Drawer } from '@mui/material';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -21,6 +21,7 @@ import { useForm } from 'react-hook-form';
 
 import {
   handleOpenMedicalRecord,
+  handleSoapNote,
   handleTreatmentNote,
   handleVitalSigns,
   storeAppointmentID,
@@ -62,8 +63,11 @@ import InvoiceComments from './invoices/InvoiceComments';
 import { reportTableWrapper } from 'src/features/reports/components/insuranceCompanyReports/alrajhi-report/AlrajhiReport';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import MedicalRecords from '../medical-records/MedicalRecords';
+import SlideshowIcon from '@mui/icons-material/Slideshow';
+import ConfirmDialog from 'src/features/schedules/pages/appointment-classes/add-update-appt-class/assigned-patients/assigned-services-model/ConfirmDialog';
+import UnSavedChangedDialog from './components/UnSavedChangedDialog';
 
-const InPatientTreatment = () => {
+const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { hash, pathname } = useLocation();
@@ -112,6 +116,28 @@ const InPatientTreatment = () => {
     },
   });
 
+  console.log({
+    vital_sign,
+    vitalSignsList,
+    allergies,
+    medicalHistory,
+    soapNoteObj,
+    doctor_clinic_comments,
+    chief_complaints,
+    body_sites,
+    hpi_remarks,
+    present_illness,
+    provisional_diagnosis,
+    final_diagnosis,
+    selectedServicesPackages,
+    SingleAptClinicObj,
+    singleTreatmentNoteObj,
+    treatmentNotesList,
+    clinic_comment,
+    singleNoteId,
+    selectedServicesAndPackages
+  });
+
   const [active, setActive] = useState('vital-signs');
   const [show, setShow] = useState(false);
   const [open, setOpen] = useState(false);
@@ -121,7 +147,377 @@ const InPatientTreatment = () => {
   const [isDraft, setIsDraft] = useState(false);
   const [printData, setPrintData] = useState(null);
   const [servicesData, setServicesData] = useState(null);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+
+  const [openDialog, setOpenDialog] = useState(false);
+  const [nextPath, setNextPath] = useState(null);
+  const [isBlocking, setIsBlocking] = useState(false);
+  const [preventNavigation, setPreventNavigation] = useState(false);
+
+  // Add loading state to handle initialization
+  const [isLoading, setIsLoading] = useState(true);
+  const initialSoapNoteRef = useRef(null); // Ref for initial soapNoteObj
+  const initialClinicalCommentRef = useRef(null); // Ref for initial clinic_comment 
+  const initialMedicalHistoryRef = useRef(null);
+
+
+
+  // Initialize when data is first loaded
+  useEffect(() => {
+    if (soapNoteObj && medicalHistory && clinic_comment && isLoading) {
+      console.log('Initial data loaded:', { soapNoteObj, clinic_comment, medicalHistory });
+
+      // Store deep copies of the initial states
+      initialSoapNoteRef.current = JSON.parse(JSON.stringify(soapNoteObj));
+      initialClinicalCommentRef.current = JSON.parse(JSON.stringify(clinic_comment));
+      initialMedicalHistoryRef.current = JSON.parse(JSON.stringify(medicalHistory))
+
+      setIsLoading(false);
+    }
+  }, [soapNoteObj, clinic_comment, medicalHistory]);
+
+  // Reset when navigating
+  useEffect(() => {
+    if (pathname.includes('patient-view')) {
+      setIsLoading(true);
+      initialSoapNoteRef.current = null;
+      initialClinicalCommentRef.current = null;
+      initialMedicalHistoryRef.current = null;
+    }
+  }, [pathname]);
+
+  const initialSoapNote = initialSoapNoteRef.current;
+  const initialClinicalComment = initialClinicalCommentRef.current;
+  const initialMedicalHistory = initialMedicalHistoryRef.current;
+  const currentSoapNote = soapNoteObj;
+  const currentClinicalComment = clinic_comment;
+  const currentMedicalHistort = medicalHistory;
+
+  // Simple change detection
+  const hasChanges = useCallback(() => {
+    // Don't check for changes while loading or if data is missing
+    if (
+      isLoading ||
+      !initialSoapNote ||
+      !initialClinicalComment ||
+      !initialMedicalHistory ||
+      !currentSoapNote ||
+      !currentClinicalComment ||
+      !currentMedicalHistort
+    ) {
+      return false;
+    }
+
+    const initialJson = JSON.stringify({
+      soapNote: initialSoapNote,
+      clinicalComment: initialClinicalComment,
+      medicalHistory: initialMedicalHistory
+    });
+
+    const currentJson = JSON.stringify({
+      soapNote: currentSoapNote,
+      clinicalComment: currentClinicalComment,
+      medicalHistory: currentMedicalHistort
+    });
+
+    return initialJson !== currentJson;
+  }, [isLoading, initialSoapNote, initialClinicalComment, initialMedicalHistory, currentMedicalHistort, currentSoapNote, currentClinicalComment]);
+
+  // Navigation prevention
+  useEffect(() => {
+    const shouldPrevent = !isLoading && hasChanges() && !pathname.includes('patient-view');
+    console.log('Navigation state:', {
+      shouldPrevent,
+      isLoading,
+      hasChanges: hasChanges(),
+      pathname,
+      initial: initialSoapNoteRef.current,
+      current: soapNoteObj
+    });
+    setPreventNavigation(shouldPrevent);
+  }, [hasChanges, pathname, isLoading]);
+  // Handle all navigation events
+  useEffect(() => {
+    let isHandlingNavigation = false;
+
+    const preventReload = (e) => {
+      const shouldPrevent = preventNavigation && hasChanges();
+      if (shouldPrevent) {
+        e.preventDefault();
+        e.returnValue = '';
+        setOpenDialog(true);
+        return e.returnValue;
+      }
+    };
+
+    const preventNavigation = (e) => {
+      const shouldPrevent = preventNavigation && hasChanges() && !isHandlingNavigation;
+      if (shouldPrevent) {
+        e.preventDefault();
+        e.stopPropagation();
+        setOpenDialog(true);
+        return false;
+      }
+    };
+
+    // Intercept all clicks
+    const handleClick = (e) => {
+      const shouldPrevent = preventNavigation && hasChanges() && !isHandlingNavigation;
+      if (shouldPrevent) {
+        const target = e.target.closest('a');
+        if (target) {
+          e.preventDefault();
+          e.stopPropagation();
+
+          // Extract the correct path from the href
+          const fullUrl = new URL(target.href);
+          const path = fullUrl.pathname;
+
+          setNextPath(path);
+          isHandlingNavigation = true;
+          setOpenDialog(true);
+        }
+      }
+    };
+
+
+
+
+    // Set up event listeners
+    window.addEventListener('beforeunload', preventReload);
+    window.addEventListener('popstate', preventNavigation);
+    document.addEventListener('click', handleClick, true);
+
+    return () => {
+      window.removeEventListener('beforeunload', preventReload);
+      window.removeEventListener('popstate', preventNavigation);
+      document.removeEventListener('click', handleClick, true);
+      isHandlingNavigation = false;
+    };
+  }, [preventNavigation, pathname, hasChanges]);
+
+  const onClose = () => {
+    setOpenDialog(false);
+  };
+
+
+
+  const handleSave = (status) => {
+    var vitalArr = [];
+    var newArr = [];
+    selectedServicesPackages?.map((item) => {
+      newArr.push({
+        ...item,
+        service_type: item?.service_type_information?.title || item?.type,
+        classification: item?.classification_information?.name || item?.classification,
+      });
+    });
+
+    const isEmpty = Object.values(vital_sign).some((x) => x !== null && x !== '');
+    if (isEmpty) {
+      vitalArr = [...vitalSignsList, vital_sign];
+    } else {
+      vitalArr = vitalSignsList;
+    }
+
+    const index = treatmentNotesList?.findIndex((item) => item?.id === singleTreatmentNoteObj?.id);
+    // let tempArr = [...treatmentNotesList];
+    // let tempArr = [];
+    // if (selectedTemplate) {
+    //   // if (index !== -1) {
+    //   //   tempArr[index] = {
+    //   //     id: singleTreatmentNoteObj?.id,
+    //   //     appointment_id: singleTreatmentNoteObj?.appointment_id || '',
+    //   //     version_code: singleTreatmentNoteObj?.version_code || '',
+    //   //     version_date: singleTreatmentNoteObj?.updated_at || '',
+    //   //     patient_id: patientId || '',
+    //   //     template_id: singleTreatmentNoteObj?.template_note_id || '',
+    //   //     content: {
+    //   //       sections: selectedTemplate || [],
+    //   //     },
+    //   //   };
+    //   // } else {
+    //   //   if (status !== 'Finalize') {
+    //   //     tempArr.push({
+    //   //       id: '',
+    //   //       appointment_id: singleTreatmentNoteObj?.appointment_id || '',
+    //   //       version_code: singleTreatmentNoteObj?.version_code || '',
+    //   //       version_date: singleTreatmentNoteObj?.updated_at || '',
+    //   //       patient_id: patientId || '',
+    //   //       template_id: singleTreatmentNoteObj?.template_note_id || '',
+    //   //       content: {
+    //   //         sections: selectedTemplate || [],
+    //   //       },
+    //   //     });
+    //   //   }
+    //   // }
+
+    //   tempArr.push({
+    //     id: index !== -1 ? singleTreatmentNoteObj?.id : '',
+    //     appointment_id: singleTreatmentNoteObj?.appointment_id || '',
+    //     version_code: singleTreatmentNoteObj?.version_code || '',
+    //     version_date: singleTreatmentNoteObj?.updated_at || '',
+    //     patient_id: patientId || '',
+    //     template_id: singleTreatmentNoteObj?.template_note_id || '',
+    //     content: {
+    //       sections: selectedTemplate || [],
+    //     },
+    //   });
+    // }
+
+    // console.log({ tempArr, singleTreatmentNoteObj, treatmentNotesList, selectedTemplate });
+
+    const past_medical_history =
+      medicalHistory?.past_medical_history !== null
+        ? {
+          title: medicalHistory?.past_medical_history,
+        }
+        : null;
+    const past_surgical_history =
+      medicalHistory?.past_surgical_history !== null
+        ? {
+          title: medicalHistory?.past_surgical_history,
+        }
+        : null;
+    const birth_history =
+      medicalHistory?.birth_history !== null
+        ? {
+          title: medicalHistory?.birth_history,
+        }
+        : null;
+    const vaccination_history =
+      medicalHistory?.vaccination_history !== null
+        ? {
+          title: medicalHistory?.vaccination_history,
+        }
+        : null;
+    const past_dental_history =
+      medicalHistory?.past_dental_history !== null
+        ? {
+          title: medicalHistory?.past_dental_history,
+        }
+        : null;
+
+    const subjective_soap =
+      soapNoteObj?.subjective_soap !== null
+        ? {
+          title: soapNoteObj?.subjective_soap,
+        }
+        : null;
+    const objective_soap =
+      soapNoteObj?.objective_soap !== null
+        ? {
+          title: soapNoteObj?.objective_soap,
+        }
+        : null;
+    const assessment_soap =
+      soapNoteObj?.assessment_soap !== null
+        ? {
+          title: soapNoteObj?.assessment_soap,
+        }
+        : null;
+    const plan_soap =
+      soapNoteObj?.plan_soap !== null
+        ? {
+          title: soapNoteObj?.plan_soap,
+        }
+        : null;
+
+    const body = {
+      appointment_id: aptId,
+      patient_id: patientId,
+      patient_type: SingleAptClinicObj?.patient_type,
+      staff_id: SingleAptClinicObj?.staff_id,
+      sub_specialty_id: SingleAptClinicObj?.sub_specialty_id,
+      patient_mrn: SingleAptClinicObj?.patient_mrn,
+      status: status,
+      vital_sign: vitalArr,
+      allergies,
+      past_medical_history,
+      past_surgical_history,
+      birth_history,
+      vaccination_history,
+      past_dental_history,
+      subjective_soap,
+      objective_soap,
+      assessment_soap,
+      plan_soap,
+      presenting_complaint: chief_complaints,
+      body_sites,
+      hpi_remarks: hpi_remarks?.title !== '' ? hpi_remarks : null,
+      present_illness,
+      provisional_diagnosis,
+      final_diagnosis,
+      cash_billing: newArr,
+      // template_note: tempArr || [],
+      billing: makeBillingObject(),
+      speciality_id: SingleAptClinicObj?.speciality_id,
+      clinic_comment,
+    };
+
+    dispatch(CreateAptNotes(body)).then(() => {
+      dispatch(
+        handleVitalSigns({
+          type: '',
+        })
+      );
+      setValue('search_template', null);
+      dispatch(GetTreatmentNotes(aptId));
+      dispatch(handleTreatmentNote({ type: 'empty', singleObj: {} }));
+      setSelectedTemplate(null);
+      setTempObj(null);
+      console.log('com3e here :::');
+      setPrevNote(null);
+      reset();
+      if (active === 'vital-signs') {
+        dispatch(SingleAptClinicVitalSigns(aptId));
+        dispatch(handleVitalSigns({ type: 'reset' }));
+      }
+      setOpen(false);
+    });
+  };
+
+
+  const clearHistoryAndNavigate = (path) => {
+    // Ensure we're using just the pathname
+    const cleanPath = new URL(path, window.location.origin).pathname;
+
+    // Update URL and navigate without reload
+    window.history.replaceState(null, '', cleanPath);
+    navigate(cleanPath, { replace: true });
+  };
+
+  const handleSavedAsDraft = () => {
+    handleSave("Save");
+    setTimeout(() => {
+      if (nextPath) {
+        setPreventNavigation(false)
+        // history.pushState(null, '', nextPath); 
+        clearHistoryAndNavigate(nextPath);
+        setNextPath(null);
+      }
+    }, 1750)
+    // Reset states
+    onClose();
+  };
+
+  const handleClose = () => {
+    if (nextPath) {
+      clearHistoryAndNavigate(nextPath);
+      window.history.replaceState(null, '', nextPath);
+      navigate(nextPath, { replace: true })
+    }
+
+    // Reset states
+    setPreventNavigation(false);
+    setIsBlocking(false);
+    onClose();
+  };
+  // Modify your click handler
+  const handleClick = (to) => {
+    navigate(`/clinical/patient-view/${aptId}/${patientId}#${to}`);
+    setActive(to);
+  };
 
   useEffect(() => {
     setActive(hash?.split('#')[1] || 'invest-proced');
@@ -132,10 +528,7 @@ const InPatientTreatment = () => {
     }
   }, [singleNoteId]);
 
-  const handleClick = (to) => {
-    navigate(`/clinical/patient-view/${aptId}/${patientId}#${to}`);
-    setActive(to);
-  };
+
 
   const makeBillingObject = () => {
     var sArr = [];
@@ -337,180 +730,7 @@ const InPatientTreatment = () => {
     };
   };
 
-  const handleSave = (status) => {
-    var vitalArr = [];
-    var newArr = [];
-    selectedServicesPackages?.map((item) => {
-      newArr.push({
-        ...item,
-        service_type: item?.service_type_information?.title || item?.type,
-        classification: item?.classification_information?.name || item?.classification,
-      });
-    });
 
-    const isEmpty = Object.values(vital_sign).some((x) => x !== null && x !== '');
-    if (isEmpty) {
-      vitalArr = [...vitalSignsList, vital_sign];
-    } else {
-      vitalArr = vitalSignsList;
-    }
-
-    const index = treatmentNotesList?.findIndex((item) => item?.id === singleTreatmentNoteObj?.id);
-    // let tempArr = [...treatmentNotesList];
-    // let tempArr = [];
-    // if (selectedTemplate) {
-    //   // if (index !== -1) {
-    //   //   tempArr[index] = {
-    //   //     id: singleTreatmentNoteObj?.id,
-    //   //     appointment_id: singleTreatmentNoteObj?.appointment_id || '',
-    //   //     version_code: singleTreatmentNoteObj?.version_code || '',
-    //   //     version_date: singleTreatmentNoteObj?.updated_at || '',
-    //   //     patient_id: patientId || '',
-    //   //     template_id: singleTreatmentNoteObj?.template_note_id || '',
-    //   //     content: {
-    //   //       sections: selectedTemplate || [],
-    //   //     },
-    //   //   };
-    //   // } else {
-    //   //   if (status !== 'Finalize') {
-    //   //     tempArr.push({
-    //   //       id: '',
-    //   //       appointment_id: singleTreatmentNoteObj?.appointment_id || '',
-    //   //       version_code: singleTreatmentNoteObj?.version_code || '',
-    //   //       version_date: singleTreatmentNoteObj?.updated_at || '',
-    //   //       patient_id: patientId || '',
-    //   //       template_id: singleTreatmentNoteObj?.template_note_id || '',
-    //   //       content: {
-    //   //         sections: selectedTemplate || [],
-    //   //       },
-    //   //     });
-    //   //   }
-    //   // }
-
-    //   tempArr.push({
-    //     id: index !== -1 ? singleTreatmentNoteObj?.id : '',
-    //     appointment_id: singleTreatmentNoteObj?.appointment_id || '',
-    //     version_code: singleTreatmentNoteObj?.version_code || '',
-    //     version_date: singleTreatmentNoteObj?.updated_at || '',
-    //     patient_id: patientId || '',
-    //     template_id: singleTreatmentNoteObj?.template_note_id || '',
-    //     content: {
-    //       sections: selectedTemplate || [],
-    //     },
-    //   });
-    // }
-
-    // console.log({ tempArr, singleTreatmentNoteObj, treatmentNotesList, selectedTemplate });
-
-    const past_medical_history =
-      medicalHistory?.past_medical_history !== null
-        ? {
-            title: medicalHistory?.past_medical_history,
-          }
-        : null;
-    const past_surgical_history =
-      medicalHistory?.past_surgical_history !== null
-        ? {
-            title: medicalHistory?.past_surgical_history,
-          }
-        : null;
-    const birth_history =
-      medicalHistory?.birth_history !== null
-        ? {
-            title: medicalHistory?.birth_history,
-          }
-        : null;
-    const vaccination_history =
-      medicalHistory?.vaccination_history !== null
-        ? {
-            title: medicalHistory?.vaccination_history,
-          }
-        : null;
-    const past_dental_history =
-      medicalHistory?.past_dental_history !== null
-        ? {
-            title: medicalHistory?.past_dental_history,
-          }
-        : null;
-
-    const subjective_soap =
-      soapNoteObj?.subjective_soap !== null
-        ? {
-            title: soapNoteObj?.subjective_soap,
-          }
-        : null;
-    const objective_soap =
-      soapNoteObj?.objective_soap !== null
-        ? {
-            title: soapNoteObj?.objective_soap,
-          }
-        : null;
-    const assessment_soap =
-      soapNoteObj?.assessment_soap !== null
-        ? {
-            title: soapNoteObj?.assessment_soap,
-          }
-        : null;
-    const plan_soap =
-      soapNoteObj?.plan_soap !== null
-        ? {
-            title: soapNoteObj?.plan_soap,
-          }
-        : null;
-
-    const body = {
-      appointment_id: aptId,
-      patient_id: patientId,
-      patient_type: SingleAptClinicObj?.patient_type,
-      staff_id: SingleAptClinicObj?.staff_id,
-      sub_specialty_id: SingleAptClinicObj?.sub_specialty_id,
-      patient_mrn: SingleAptClinicObj?.patient_mrn,
-      status: status,
-      vital_sign: vitalArr,
-      allergies,
-      past_medical_history,
-      past_surgical_history,
-      birth_history,
-      vaccination_history,
-      past_dental_history,
-      subjective_soap,
-      objective_soap,
-      assessment_soap,
-      plan_soap,
-      presenting_complaint: chief_complaints,
-      body_sites,
-      hpi_remarks: hpi_remarks?.title !== '' ? hpi_remarks : null,
-      present_illness,
-      provisional_diagnosis,
-      final_diagnosis,
-      cash_billing: newArr,
-      // template_note: tempArr || [],
-      billing: makeBillingObject(),
-      speciality_id: SingleAptClinicObj?.speciality_id,
-      clinic_comment,
-    };
-
-    dispatch(CreateAptNotes(body)).then(() => {
-      dispatch(
-        handleVitalSigns({
-          type: '',
-        })
-      );
-      setValue('search_template', null);
-      dispatch(GetTreatmentNotes(aptId));
-      dispatch(handleTreatmentNote({ type: 'empty', singleObj: {} }));
-      setSelectedTemplate(null);
-      setTempObj(null);
-      console.log('com3e here :::');
-      setPrevNote(null);
-      reset();
-      if (active === 'vital-signs') {
-        dispatch(SingleAptClinicVitalSigns(aptId));
-        dispatch(handleVitalSigns({ type: 'reset' }));
-      }
-      setOpen(false);
-    });
-  };
 
   const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
   useEffect(() => {
@@ -523,7 +743,7 @@ const InPatientTreatment = () => {
       to: 'vital-signs',
       role: clinical_vital_signs_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => {}}>
+        <InvoiceToolbar handleOpen={() => { }}>
           <VitalSignsPrint invoice={SingleAptClinicObj} tableData={vitalSignsList} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
@@ -533,7 +753,7 @@ const InPatientTreatment = () => {
       to: 'allergies',
       role: clinical_allergies_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => {}}>
+        <InvoiceToolbar handleOpen={() => { }}>
           <InvoiceAllergies invoice={SingleAptClinicObj} tableData={allergies} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
@@ -543,7 +763,7 @@ const InPatientTreatment = () => {
       to: 'history-and-examination',
       role: clinical_medical_history_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => {}}>
+        <InvoiceToolbar handleOpen={() => { }}>
           <InvoiceMedicalHistory invoice={SingleAptClinicObj} data={medicalHistory} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
@@ -553,7 +773,7 @@ const InPatientTreatment = () => {
       to: 'complaint',
       role: clinical_cchpi_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => {}}>
+        <InvoiceToolbar handleOpen={() => { }}>
           <InvoiceCCHPI
             invoice={SingleAptClinicObj}
             {...{
@@ -573,7 +793,7 @@ const InPatientTreatment = () => {
       to: 'invest-proced',
       role: clinical_investigation_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => {}}>
+        <InvoiceToolbar handleOpen={() => { }}>
           <InvoiceInvestigation
             invoice={SingleAptClinicObj}
             tableData={selectedServicesAndPackages}
@@ -593,7 +813,7 @@ const InPatientTreatment = () => {
       to: 'diagnosis',
       role: clinical_final_diagnosis_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => {}}>
+        <InvoiceToolbar handleOpen={() => { }}>
           <InvoiceDiagnosis invoice={SingleAptClinicObj} tableData={final_diagnosis} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
@@ -609,7 +829,7 @@ const InPatientTreatment = () => {
       to: 'soap-notes',
       role: clinical_treatment_forms_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => {}}>
+        <InvoiceToolbar handleOpen={() => { }}>
           <InvoiceSoapNotes invoice={SingleAptClinicObj} data={soapNoteObj} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
@@ -619,7 +839,7 @@ const InPatientTreatment = () => {
       to: 'notes',
       role: clinical_treatment_forms_module?.view, // change the permission
       print: (
-        <InvoiceToolbar handleOpen={() => {}}>
+        <InvoiceToolbar handleOpen={() => { }}>
           <InvoiceNotes invoice={SingleAptClinicObj} data={clinic_comment} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
@@ -643,7 +863,7 @@ const InPatientTreatment = () => {
       to: 'comments',
       role: clinical_treatment_forms_module?.view, // change the permission
       print: (
-        <InvoiceToolbar handleOpen={() => {}}>
+        <InvoiceToolbar handleOpen={() => { }}>
           <InvoiceComments invoice={SingleAptClinicObj} data={doctor_clinic_comments} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
@@ -680,7 +900,8 @@ const InPatientTreatment = () => {
                 onClick={toggleSidebar}
                 sx={{
                   ml: 2,
-                  boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)',
+                  border: '1px solid #e1e1e1',
+                  borderRadius: '0.3125rem !important',
                 }}
               >
                 {isSidebarOpen ? <CloseIcon /> : <MenuIcon />}
@@ -720,6 +941,9 @@ const InPatientTreatment = () => {
 
               <IconButton onClick={(event) => setShow(event.currentTarget)}>
                 <MoreVertIcon />
+              </IconButton>
+              <IconButton onClick={() => setShowPtDetails((o) => !o)}>
+                <SlideshowIcon sx={{ transform: `rotate(${showPtDetails ? '0' : '180deg'})` }} />
               </IconButton>
               <DropDown ddlist={[]} control={show} setcontrol={setShow}>
                 <MenuItem
@@ -863,6 +1087,11 @@ const InPatientTreatment = () => {
           <MedicalRecords />
         </MuiSideModal>
       )}
+      <UnSavedChangedDialog
+        openDialog={openDialog}
+        handleSaveAsDraft={handleSavedAsDraft}
+        handleClose={handleClose}
+      />
     </>
   );
 };

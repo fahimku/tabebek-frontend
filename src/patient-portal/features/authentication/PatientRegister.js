@@ -9,10 +9,10 @@ import { Box, Card, Link, Container, Typography } from '@material-ui/core';
 // routes
 import { PATIENT_PATH_AUTH } from 'src/routes/paths';
 // layouts
-import AuthLayout from 'src/layouts/AuthLayout';
+import PatientAuthLayout from './PatientAuthLayout';
 // components
 import Page from 'src/components/Page';
-import { MHidden } from 'src/components/@material-extend';
+
 import { RegisterForm } from './components/register';
 
 import { PatientNewFileRequest, VerifyFileRequest } from './config/PatientAuthApi';
@@ -40,10 +40,10 @@ const SectionStyle = styled(Card)(({ theme }) => ({
 }));
 
 const ContentStyle = styled('div')(({ theme }) => ({
-  maxWidth: 480,
+  maxWidth: 400,
   margin: 'auto',
   display: 'flex',
-  minHeight: '100vh',
+  // minHeight: '100vh',
   flexDirection: 'column',
   justifyContent: 'center',
   padding: theme.spacing(12, 0),
@@ -60,14 +60,29 @@ export default function PatientRegister() {
 
   const RegisterSchema = Yup.object().shape({
     full_name: Yup.string().required('Full Name is required'),
-    governmentId: Yup.string().required('Government ID is required'),
+    id_type: Yup.string()
+      .required('ID type is required')
+      .oneOf(['Iqama', 'PassPort', 'Other Id', 'ID'], 'Invalid ID type'), // Ensure valid ID type values
+    governmentId: Yup.string()
+      .required('Government ID is required')
+      .test(
+        'government-id-validation',
+        'Government ID must start with 2 for iqama, 1 for ID, or be free for other types',
+        function (value) {
+          const { id_type } = this.parent; // Access the `id_type` field from the parent object
+          if (id_type === 'Iqama') {
+            return /^2/.test(value); // Must start with 2 for iqama
+          } else if (id_type === 'ID') {
+            return /^1/.test(value); // Must start with 1 for ID
+          }
+          return true; // No restriction for other types
+        }
+      ),
+
     email: Yup.string().email('Email must be a valid email address').required('Email is required'),
     hospital: Yup.object().required('Hospital selection is required'),
     nationality: Yup.object().required('Country is required'),
-    maritalStatus: Yup.string()
-      .required('Marital status is required')
-      .oneOf(['Married', 'Unmarried'], 'Marital status is required'),
-    religion: Yup.string().required('Religion is required').oneOf(['Muslim', 'Non-Muslim'], 'Religion is required'),
+
     dob: Yup.date().max(moment(), 'Date of birth cannot be in the future').required('Date of birth is required'),
     phone_number: Yup.string()
       .required('Phone number is required')
@@ -94,6 +109,7 @@ export default function PatientRegister() {
       maritalStatus: '',
       religion: '',
       dob: '',
+      id_type: '',
     },
 
     validationSchema: RegisterSchema,
@@ -143,8 +159,10 @@ export default function PatientRegister() {
         hospital: hospital_id,
         governmentId: government_id,
         email,
+        full_name,
         nationality,
         maritalStatus: marital_status,
+        id_type,
         religion,
         dob,
       } = stepOneFormik.values;
@@ -152,6 +170,8 @@ export default function PatientRegister() {
       const obj = {
         government_id,
         email,
+        id_type,
+        name: full_name,
         phone_number,
         nationality: nationality.value === '191' ? 'Saudi' : 'Non Saudi',
         type: 'New File',
@@ -177,14 +197,13 @@ export default function PatientRegister() {
 
   const mainArr = [
     {
-      title: 'Get started absolutely free.',
-      subTitle: 'Free forever. No credit card needed',
+      title: 'Sign up for Tabebek.',
+      subTitle: 'Let’s get you signed up!',
       component: (props) => <RegisterForm {...props} formik={stepOneFormik} />,
     },
     {
       title: 'Please check your email!',
-      subTitle:
-        'We have emailed a 6-digit confirmation code to acb@domain, please enter the code in below box to verify your email.',
+      subTitle: `We have emailed a 4-digit confirmation code to ${stepOneFormik.values.email || 'acb@domain'} , please enter the code in below box to verify your email.`,
 
       component: (props) => (
         <VerifyCodeForm
@@ -201,9 +220,11 @@ export default function PatientRegister() {
   ];
   return (
     <RootStyle title="Tabebek Patient | Register">
+      <PatientAuthLayout />
+
       <Grid container spacing={0}>
         {/* Left Section */}
-        <Grid item xs={12} md={6} sx={{ overflowY: 'auto', maxHeight: '100vh' }}>
+        <Grid item xs={12} md={6} sx={{ overflowY: 'auto' }}>
           <Container>
             <ContentStyle>
               {mainArr.map(({ title, subTitle, component }, index) => {

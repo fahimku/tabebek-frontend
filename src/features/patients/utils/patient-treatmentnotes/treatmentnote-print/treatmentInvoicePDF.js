@@ -553,8 +553,6 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                         ]}
                       >
                         {questItem?.checkBoxContent?.map((checkBoxItem, index) => {
-                          const isCheckBoxAns = checkedArr?.find((i) => i === checkBoxItem?.value);
-
                           return (
                             checkBoxItem?.isAdd && (
                               <View
@@ -571,7 +569,7 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                                   style={{
                                     width: '20px',
                                     height: '20px',
-                                    border: '1px solid blue',
+
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'center', // Centers the SVG within the checkbox container
@@ -583,7 +581,7 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                                       y="10"
                                       width={80} // Fixed width for aspect ratio
                                       height={80} // Fixed height for aspect ratio
-                                      fill={isCheckBoxAns ? '#000' : '#ddd'} // Conditional fill color
+                                      fill={checkBoxItem?.valueAns ? '#000' : '#ddd'} // Conditional fill color
                                       strokeWidth="1"
                                       stroke="#000"
                                     />
@@ -593,7 +591,6 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                                 <View
                                   style={{
                                     marginLeft: '10px', // Adds space between the checkbox and label
-                                    border: '1px solid red',
                                     padding: '5px',
                                   }}
                                 >
@@ -995,8 +992,12 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
           )}
         </View>
         <View style={[styles.stampImgBox, styles.mb40]}>
-          <Image source={invoice?.staff_basic_information?.signature} style={{ height: 50, marginRight: 2 }} />
-          <Image source={invoice?.staff_basic_information?.stamp} style={{ height: 50, marginLeft: 2 }} />
+          {invoice?.staff_basic_information?.signature && (
+            <Image source={invoice?.staff_basic_information?.signature} style={{ height: 50, marginRight: 2 }} />
+          )}
+          {invoice?.staff_basic_information?.stamp && (
+            <Image source={invoice?.staff_basic_information?.stamp} style={{ height: 50, marginLeft: 2 }} />
+          )}
         </View>
         {/* page numbering */}
         <Text style={styles.createdBy} fixed>

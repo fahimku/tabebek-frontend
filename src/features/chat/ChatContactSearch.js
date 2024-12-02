@@ -8,19 +8,19 @@ import { Box, FormControl, OutlinedInput, InputAdornment, ClickAwayListener } fr
 // ----------------------------------------------------------------------
 
 const RootStyle = styled('div')(({ theme }) => ({
-  marginTop: theme.spacing(2)
+  marginTop: theme.spacing(2),
 }));
 
 const SearchStyle = styled(OutlinedInput)(({ theme }) => ({
   transition: theme.transitions.create('box-shadow', {
     easing: theme.transitions.easing.easeInOut,
-    duration: theme.transitions.duration.shorter
+    duration: theme.transitions.duration.shorter,
   }),
   '&.Mui-focused': { boxShadow: theme.customShadows.z8 },
   '& fieldset': {
     borderWidth: `1px !important`,
-    borderColor: `${theme.palette.grey[500_32]} !important`
-  }
+    borderColor: `${theme.palette.grey[500_32]} !important`,
+  },
 }));
 
 // ----------------------------------------------------------------------
@@ -29,7 +29,7 @@ ChatContactSearch.propTypes = {
   query: PropTypes.string,
   onChange: PropTypes.func,
   onFocus: PropTypes.func,
-  onClickAway: PropTypes.func
+  onClickAway: PropTypes.func,
 };
 
 export default function ChatContactSearch({ query, onChange, onFocus, onClickAway, ...other }) {

@@ -1,9 +1,10 @@
 import PropTypes from 'prop-types';
 import { findIndex } from 'lodash';
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useLayoutEffect } from 'react';
 //
 import Scrollbar from 'src/components/Scrollbar';
 import ChatMessageItem from './ChatMessageItem';
+import { Box } from '@mui/material';
 
 // ----------------------------------------------------------------------
 
@@ -16,18 +17,33 @@ export default function ChatMessageList({ conversation }) {
   const [openLightbox, setOpenLightbox] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
 
-  useEffect(() => {
-    const scrollMessagesToBottom = () => {
-      if (scrollRef.current) {
-        scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-      }
-    };
-    scrollMessagesToBottom();
-  }, [conversation.messages]);
+  const scrollMessagesToBottom = (smooth = true) => {
+    if (scrollRef.current) {
+      const scrollElement = scrollRef.current;
+      scrollElement.scrollTo({
+        top: scrollElement.scrollHeight,
+        behavior: smooth ? 'smooth' : 'auto'
+      });
+    }
+  };
 
-  const images = conversation.messages
-    .filter((messages) => messages.contentType === 'image')
-    .map((messages) => messages.body);
+  // First render scroll - instant
+  useEffect(() => {
+    scrollMessagesToBottom(false);
+  }, []); 
+
+  // Scroll on new messages - smooth
+  useLayoutEffect(() => {
+    if (conversation?.messages?.length) {
+      // Small delay to ensure DOM update
+      requestAnimationFrame(() => {
+        scrollMessagesToBottom(true);
+      });
+    }
+  }, [conversation?.messages?.length]);
+
+  const images =
+    conversation?.messages?.filter((messages) => messages.contentType === 'image')?.map((messages) => messages?.body);
 
   const handleOpenLightbox = (url) => {
     const selectedImage = findIndex(images, (index) => index === url);
@@ -36,23 +52,27 @@ export default function ChatMessageList({ conversation }) {
   };
 
   return (
-    <Scrollbar scrollableNodeProps={{ ref: scrollRef }} sx={{ p: 3, flexGrow: 1 }}>
-      {conversation.messages.map((message) => (
-        <ChatMessageItem
-          key={message.id}
-          message={message}
-          conversation={conversation}
-          onOpenLightbox={handleOpenLightbox}
-        />
-      ))}
-
-      {/* <LightboxModal
-        images={images}
-        photoIndex={selectedImage}
-        setPhotoIndex={setSelectedImage}
-        isOpen={openLightbox}
-        onClose={() => setOpenLightbox(false)}
-      /> */}
+    <Scrollbar>
+      <Box 
+        ref={scrollRef}
+        sx={{ 
+          p: 3, 
+          height: '100%',
+          overflow: 'auto',
+          display: 'flex',
+          flexDirection: 'column',
+          scrollBehavior: 'smooth'
+        }}
+      >
+        {conversation?.messages?.filter(item => item.contentType !== 'image')?.map((message) => (
+          <ChatMessageItem
+            key={message.id}
+            message={message}
+            conversation={conversation}
+            onOpenLightbox={handleOpenLightbox}
+          />
+        ))}
+      </Box>
     </Scrollbar>
   );
 }
