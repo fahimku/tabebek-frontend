@@ -702,6 +702,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
             {t('cancel')}
           </MuiSubmitBtn> */}
           {/* <MuiSubmitBtn type="button" text="Whatsapp" variant="outlined" onClick={() => handleWhatsappLink()} /> */}
+          {console.log(window.location.origin)}
           {window.location.origin === 'https://bhcfms.tabebek.com' && apptSendWhatsapp?.view && (
             <MuiSubmitBtn type="button" text="Whatsapp" variant="outlined" onClick={() => handleWhatsappLink()} />
           )}
