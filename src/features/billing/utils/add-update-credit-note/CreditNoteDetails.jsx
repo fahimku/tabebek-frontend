@@ -371,7 +371,7 @@ const CreditNoteDetails = () => {
     dispatch(ApproveCreditNote(body))
       .unwrap()
       .then(({ data }) => {
-        if (data?.success) navigate('/billing');
+        if (data?.success) navigate('/billing/credit-notes');
       });
   };
 
