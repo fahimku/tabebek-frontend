@@ -9,10 +9,11 @@ import styled from '@emotion/styled';
 
 const CustomDatePicker = (props) => {
   const { label, formik, id, ...other } = props;
+  const isClr = formik?.touched?.[id] && formik?.errors?.[id];
 
   return (
     <>
-      <CustomDPWrapper color={formik?.touched?.[id] && formik?.errors?.[id] ? '#FF4842' : ''}>
+      <CustomDPWrapper color={isClr ? '#FF4842' : ''}>
         <label className="custom-date-picker-label focused">{label}</label>
         <DatePicker
           {...props}
