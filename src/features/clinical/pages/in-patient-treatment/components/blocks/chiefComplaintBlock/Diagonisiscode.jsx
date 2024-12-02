@@ -7,7 +7,6 @@ import { PatientHistoryBox } from 'src/features/clinical/styles';
 import { handleDiagonisisCode } from 'src/features/clinical/config/ClinicalSlice';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { SearchICDCode } from 'src/services/shared/SharedApi';
-import MuiSelect from 'src/components/form/MuiSelect';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { useForm } from 'react-hook-form';
 import { debounceFunc } from 'src/constants/helper';
@@ -24,7 +23,7 @@ const Diagonisiscode = ({ skeletonLoading, setIsDraft }) => {
   const { provisional_diagnosis, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
   const { diagnosisTypeList, nphiesRelatedLists } = useSelector((state) => state.PatientSlice);
 
-  const { control, handleSubmit, setValue } = useForm({
+  const { control, handleSubmit, setValue, reset } = useForm({
     defaultValues: {
       search: '',
       status: '',
@@ -74,6 +73,7 @@ const Diagonisiscode = ({ skeletonLoading, setIsDraft }) => {
   }, [open]);
 
   const handleCode = (data) => {
+    reset();
     setIsDraft(true);
     const newValue = {
       icd_code: codeObj?.icd_code,
@@ -128,31 +128,35 @@ const Diagonisiscode = ({ skeletonLoading, setIsDraft }) => {
       <Box className="body">
         <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit(handleCode)}>
           <Grid item xs={12} md={5}>
-            <MuiAutoComplete
-              innerRef={searchRef}
-              label={t('diagnosis_code')}
-              disabled={disabledStatus}
-              name="search"
-              loading={inputLoading}
-              list={searchedICDCodeList}
-              getOptionDisabled={(option) => checkIsEnableDT(option)}
-              isOptionEqualToValue={(option, value) => option?.id === value?.id}
-              getOptionLabel={(option) => option?.code_description || ''}
-              inputValue={search}
-              isRequired={true}
-              rules={{
-                required: true,
-              }}
-              control={control}
-              onInputChange={(newValue) => {
-                searchRef.current = newValue;
-                setSearch(newValue);
-              }}
-              handleKeyDown={(e) => handleCodeSearch(e)}
-              value={codeObj}
-              changehandler={(newValue) => handleDCode(newValue)}
-              endIcon={loading && <CircularProgress color="inherit" size={20} />}
-            />
+            {loading ? (
+              <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
+            ) : (
+              <MuiAutoComplete
+                innerRef={searchRef}
+                label={t('diagnosis_code')}
+                disabled={disabledStatus}
+                name="search"
+                loading={inputLoading}
+                list={searchedICDCodeList}
+                getOptionDisabled={(option) => checkIsEnableDT(option)}
+                isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                getOptionLabel={(option) => option?.code_description || ''}
+                inputValue={search}
+                isRequired={true}
+                rules={{
+                  required: true,
+                }}
+                control={control}
+                onInputChange={(newValue) => {
+                  searchRef.current = newValue;
+                  setSearch(newValue);
+                }}
+                handleKeyDown={(e) => handleCodeSearch(e)}
+                value={codeObj}
+                changehandler={(newValue) => handleDCode(newValue)}
+                endIcon={loading && <CircularProgress color="inherit" size={20} />}
+              />
+            )}
           </Grid>
           <Grid
             item

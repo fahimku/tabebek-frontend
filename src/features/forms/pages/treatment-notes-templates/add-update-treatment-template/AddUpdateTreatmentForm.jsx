@@ -249,10 +249,10 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
     const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
 
     // Show/hide "Scroll to Top" button
-    setIsVisible(scrolled > 300);
+    setIsVisible(scrolled > 400);
 
     // Show/hide "Scroll to Bottom" button
-    setIsBottomVisible(scrolled < scrollableHeight - 300); // Hide if close to bottom
+    setIsBottomVisible(scrolled < scrollableHeight - 400); // Hide if close to bottom
   };
 
   // Handle scrolling

@@ -122,8 +122,8 @@ export default function VerifyCodeForm({ open, setOpen, formik, type, stepOneFor
                   sx: {
                     p: 0,
                     textAlign: 'center',
-                    width: { xs: 36, sm: 75 },
-                    height: { xs: 36, sm: 70 },
+                    width: { xs: 60, sm: 75 },
+                    height: { xs: 60, sm: 70 },
                     fontSize: '1.5rem',
                   },
                 }}

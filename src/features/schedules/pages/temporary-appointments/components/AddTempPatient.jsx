@@ -609,7 +609,7 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
 
 export default AddTempPatient;
 
-const idTypeList = ['ID', 'Iqama', 'PassPort', 'Other Id'];
+export const idTypeList = ['ID', 'Iqama', 'PassPort', 'Other Id'];
 const genderList = ['Male', 'Female'];
 const serviceTypeList = ['Consultation', 'Treatment', 'Functional', 'Home care ', 'Yoga', 'Pilates'];
 

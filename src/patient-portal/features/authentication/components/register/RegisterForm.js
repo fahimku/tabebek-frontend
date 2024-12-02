@@ -10,6 +10,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { GetHospitalList } from '../../config/PatientAuthApi';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { MuiPhoneNoFieldPP } from 'src/components/form/MuiPhoneNoFieldForPP';
+import { idTypeList } from 'src/features/schedules/pages/temporary-appointments/components/AddTempPatient';
 
 export default function RegisterForm({ formik }) {
   const dispatch = useDispatch();
@@ -44,6 +45,7 @@ export default function RegisterForm({ formik }) {
               renderInput={(params) => (
                 <TextField
                   {...params}
+                  required
                   focused
                   placeholder={t('select_hospital')}
                   label="Select Hospital"
@@ -59,6 +61,7 @@ export default function RegisterForm({ formik }) {
               fullWidth
               size="small"
               focused
+              required
               label={t('full_name')}
               placeholder={t('enter_full_name')}
               {...getFieldProps('full_name')}
@@ -73,28 +76,17 @@ export default function RegisterForm({ formik }) {
               fullWidth
               size="small"
               focused
-              label={t('email_address')}
+              label={t('email')}
               placeholder={t('enter_email_address')}
               type="email"
+              required
               {...getFieldProps('email')}
               error={Boolean(touched.email && errors.email)}
               helperText={touched.email && errors.email}
             />
           </Grid>
-          {/* Government ID */}
-          <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              size="small"
-              focused
-              label={t('government_id')}
-              placeholder={'123456'}
-              {...getFieldProps('governmentId')}
-              error={Boolean(touched.governmentId && errors.governmentId)}
-              helperText={touched.governmentId && errors.governmentId}
-            />
-          </Grid>
-          <Grid item xs={12} sm={6}>
+
+          <Grid item xs={12}>
             <MuiPhoneNoFieldPP
               value={formik.values.phone_number}
               onChange={(_, { inputValue }) => setFieldValue('phone_number', inputValue)}
@@ -102,12 +94,52 @@ export default function RegisterForm({ formik }) {
               helperText={touched.phone_number && errors.phone_number}
             />
           </Grid>
+          {/* Government ID */}
+          <Grid item xs={12} sm={6}>
+            <Autocomplete
+              size="small"
+              fullWidth
+              options={idTypeList}
+              isOptionEqualToValue={(option, value) => option === value}
+              getOptionLabel={(option) => option || ''}
+              value={formik.values.id_type || null}
+              onChange={(_, newValue) => {
+                setFieldValue('id_type', newValue);
+              }}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  required
+                  label={t('id_type')}
+                  placeholder="Choose..."
+                  error={Boolean(touched.id_type && errors.id_type)}
+                  helperText={touched.id_type && errors.id_type}
+                  size="small"
+                  focused
+                />
+              )}
+            />
+          </Grid>
+          {/* ID Type */}
+          <Grid item xs={12} sm={6}>
+            <TextField
+              fullWidth
+              size="small"
+              required
+              focused
+              label={formik.values.id_type || ''}
+              placeholder={'123456'}
+              {...getFieldProps('governmentId')}
+              error={Boolean(touched.governmentId && errors.governmentId)}
+              helperText={touched.governmentId && errors.governmentId}
+            />
+          </Grid>
 
           <Grid item xs={12} sm={6}>
             <CustomDatePicker
               formik={formik}
               id={'dob'}
-              label={t('dob')}
+              label={t('dob') + '*'}
               selected={formik.values.dob}
               maxDate={moment().format('MM-DD-YYYY')}
               onChange={(date) => {
@@ -143,6 +175,8 @@ export default function RegisterForm({ formik }) {
                   error={Boolean(touched.nationality && errors.nationality)}
                   helperText={touched.nationality && errors.nationality}
                   size="small"
+                  placeholder="Choose..."
+                  required
                   focused
                   InputProps={{
                     ...params.InputProps,

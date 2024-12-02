@@ -131,7 +131,7 @@ export default function PatientLogin() {
     {
       title: 'Please check your email!',
       subTitle:
-        'We have emailed a 6-digit confirmation code to acb@domain, please enter the code in below box to verify your email.',
+        'We have emailed a 4-digit confirmation code to your registered email, please enter the code in below box to verify your email.',
 
       component: (props) => (
         <VerifyCodeForm
