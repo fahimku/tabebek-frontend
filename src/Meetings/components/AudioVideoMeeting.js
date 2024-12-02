@@ -13,6 +13,7 @@ import { agoraConfig } from './AgoraConfig';
 import CircularProgress from '@mui/material/CircularProgress';
 import { useTheme } from '@mui/material/styles';
 import VolumeUpIcon from '@mui/icons-material/VolumeUp';
+import { toast } from 'react-toastify';
 
 const appId = agoraConfig?.appId;
 const token = agoraConfig?.token;
@@ -198,75 +199,91 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
   }, [isVideoEnabled, selectedCamera]);
 
   useEffect(() => {
-    // Handle remote users joining
+    const handleUserJoined = (user) => {
+      console.warn(`Remote user joined: ${user.uid}`);
+      const userName = userNames[user.uid] || `User ${user.uid}`;
+      toast.success(`${userName} has joined the meeting.`, {
+        position: toast.POSITION.TOP_RIGHT,
+        autoClose: 4000,
+      });
+      setRemoteUsers((prevUsers) => {
+        const userExists = prevUsers.some((u) => u.uid === user.uid);
+        if (userExists) return prevUsers;
+        return [...prevUsers, { ...user, isAudioOnly: true }];
+      });
+      setUserNames((prev) => ({ ...prev, [user.uid]: user.uid }));
+    };
+  
     const handleUserPublished = async (user, mediaType) => {
       await client.subscribe(user, mediaType);
       console.warn(`Remote user published: ${user.uid}`);
-
-      if(title === "Audio") {
-        setRemoteUsers((prevUsers) => {
-          // Check if user is already in the list to avoid duplicates
-          const userExists = prevUsers.some((u) => u.uid === user.uid);
-          if (userExists) return prevUsers;
-    
-          // Add user with video or audio-only indication
-          return [...prevUsers, { ...user, isAudioOnly: mediaType === 'audio' }];
-        });
-      }
-      else {
-        if (mediaType === 'video') {
-          setRemoteUsers((prevUsers) => [...prevUsers, user]);
+  
+      setRemoteUsers((prevUsers) => {
+        const existingUser = prevUsers.find((u) => u.uid === user.uid);
+        if (existingUser) {
+          return prevUsers.map((u) =>
+            u.uid === user.uid ? { ...u, [mediaType + 'Track']: user[mediaType + 'Track'] } : u
+          );
         }
-      }
-      
+        return [...prevUsers, { ...user, [mediaType + 'Track']: user[mediaType + 'Track'] }];
+      });
+  
       if (mediaType === 'audio') {
         user.audioTrack.play();
       }
-
-      setUserNames((prev) => ({ ...prev, [user.uid]: user.uid }));
     };
-
-    // Handle remote users leaving
+  
     const handleUserUnpublished = (user, mediaType) => {
       console.warn(`Remote user unpublished: ${user.uid}`);
-
-      if (mediaType === 'video') {
-        setRemoteUsers((prevUsers) => prevUsers.filter((u) => u.uid !== user.uid));
-        setUserNames((prev) => {
-          const updatedNames = { ...prev };
-          delete updatedNames[user.uid];
-          return updatedNames;
-        });
-      }
+      setRemoteUsers((prevUsers) =>
+        prevUsers.map((u) =>
+          u.uid === user.uid ? { ...u, [mediaType + 'Track']: null } : u
+        )
+      );
     };
-
+  
+    const handleUserLeft = (user) => {
+      console.warn(`Remote user left: ${user.uid}`);
+      const userName = userNames[user.uid] || `User ${user.uid}`;
+      toast.info(`${userName} has left the meeting.`, {
+        position: toast.POSITION.TOP_RIGHT,
+        autoClose: 4000,
+      });
+      setRemoteUsers((prevUsers) => prevUsers.filter((u) => u.uid !== user.uid));
+      setUserNames((prev) => {
+        const updatedNames = { ...prev };
+        delete updatedNames[user.uid];
+        return updatedNames;
+      });
+    };
+  
     const handleConnectionStateChange = (curState, prevState) => {
       console.warn(`Connection state changed from ${prevState} to ${curState}`);
       setConnectionState(curState);
-    
-      if (curState === "DISCONNECTED" || curState === "RECONNECTING") {
-        setReconnectMessage("You lost your network connection. Trying to reconnect...");
+  
+      if (curState === 'DISCONNECTED' || curState === 'RECONNECTING') {
+        setReconnectMessage('You lost your network connection. Trying to reconnect...');
         // Stop tracks only if they exist
         if (localTracks.audio) localTracks.audio.setEnabled(false).catch(console.error);
         if (localTracks.video) localTracks.video.setEnabled(false).catch(console.error);
-      } else if (curState === "CONNECTED") {
-        setReconnectMessage("");
+      } else if (curState === 'CONNECTED') {
+        setReconnectMessage('');
         // Re-enable tracks only if they exist
         if (localTracks.audio) localTracks.audio.setEnabled(isAudioEnabled).catch(console.error);
         if (localTracks.video) localTracks.video.setEnabled(isVideoEnabled).catch(console.error);
       }
     };
-
+  
     const handleRemoteUserConnectionStateChange = (state, user) => {
-      const userId = user?.uid || user?.name || username || "User";
-
+      const userId = user?.uid || user?.name || 'User';
       console.warn(`Remote user ${userId} connection state: ${state}`);
-      if (state === "DISCONNECTED") {
+  
+      if (state === 'DISCONNECTED') {
         setRemoteErrors((prevErrors) => ({
           ...prevErrors,
-          [userId]: "Network issue detected.",
+          [userId]: 'Network issue detected.',
         }));
-      } else if (state === "CONNECTED") {
+      } else if (state === 'CONNECTED') {
         setRemoteErrors((prevErrors) => {
           const updatedErrors = { ...prevErrors };
           delete updatedErrors[userId];
@@ -274,62 +291,24 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
         });
       }
     };
-    // const handleRemoteUserConnectionStateChange = (state, user) => {
-    //   console.warn(user,"useruser");
-      
-    //   console.warn(`Remote user ${user.uid} connection state: ${state}`);
-    //   if (state === "DISCONNECTED") {
-    //     setRemoteErrors((prevErrors) => ({
-    //       ...prevErrors,
-    //       [user.uid]: "Network issue detected.",
-    //     }));
-    //   } else if (state === "CONNECTED") {
-    //     setRemoteErrors((prevErrors) => {
-    //       const updatedErrors = { ...prevErrors };
-    //       delete updatedErrors[user.uid];
-    //       return updatedErrors;
-    //     });
-    //   }
-    // };
-
-    client.enableAudioVolumeIndicator(); // Enables volume indication
-    client.on('volume-indicator', (volumes) => {
-      if (volumes.length) {
-        const loudestUser = volumes.reduce((prev, curr) => (curr.level > prev.level ? curr : prev));
-        setActiveSpeaker(loudestUser.uid); // Update active speaker based on highest volume
-      }
-    });
-
-    // Register event handlers
+  
+    client.on('user-joined', handleUserJoined);
     client.on('user-published', handleUserPublished);
     client.on('user-unpublished', handleUserUnpublished);
-    client.on("connection-state-change", handleConnectionStateChange);
-    // client.on("user-info-updated", handleRemoteUserConnectionStateChange);
-
-    client.on("user-info-updated", (state, user) => {
-      console.warn("user-info-updated triggered:", { state, user });
-    
-      if (user && user.uid) {
-        // Ensure valid mapping
-        setUserNames((prev) => ({
-          ...prev,
-          [user.uid]: user.name || `User ${user.uid}`,
-        }));
-      }
-    
-      handleRemoteUserConnectionStateChange(state, user);
-    });
-
+    client.on('user-left', handleUserLeft);
+    client.on('connection-state-change', handleConnectionStateChange);
+    client.on('user-info-updated', handleRemoteUserConnectionStateChange);
+  
     return () => {
-      // Unregister event handlers on cleanup
+      client.off('user-joined', handleUserJoined);
       client.off('user-published', handleUserPublished);
       client.off('user-unpublished', handleUserUnpublished);
-      client.off("connection-state-change", handleConnectionStateChange);
-      client.off("user-info-updated", handleRemoteUserConnectionStateChange);
-      client.off('volume-indicator');
+      client.off('user-left', handleUserLeft);
+      client.off('connection-state-change', handleConnectionStateChange);
+      client.off('user-info-updated', handleRemoteUserConnectionStateChange);
     };
   }, [client, localTracks, isAudioEnabled, isVideoEnabled]);
-
+  
   useEffect(() => {
     const handleResize = () => {
       if (start) {
@@ -343,8 +322,9 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
     };
   }, [start, localTracks]);
 
-  console.log(client,"client");  
-  console.log(remoteErrors,"remoteErrors");
+  // console.log(client,"client");  
+  console.log(remoteUsers,"remoteUsers");
+  console.log(userNames,"userNames");
   
 
   const startMeeting = async () => {
@@ -947,7 +927,7 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
               </Button>
             </Box>
           </Box>
-        )}
+      )}
 
       {start && (
         <Box
@@ -983,7 +963,9 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
           >
             {/* Local User Video */}
             <div style={containerStyle(activeSpeaker === client.uid)}>
-              {start && localTracks.video && title !== 'Audio' ? (
+              {start && title !== 'Audio' ? (
+
+                isVideoEnabled ?
                 <>
                   <VideoPlayer track={localTracks.video} />
                   <div
@@ -1000,6 +982,28 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
                     {userNames[client.uid] || 'Local User'}
                   </div>
                 </>
+                : 
+                <div
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    backgroundColor: '#000',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#fff',
+                  }}
+                >
+                  {title === 'Audio' ? (
+                    <MicIcon style={{ fontSize: '50px', marginBottom: '10px', color: '#666' }} />
+                  ) : (
+                    <VideocamOffIcon style={{ fontSize: '50px', marginBottom: '10px', color: '#666' }} />
+                  )}
+                  <Typography variant="h6" style={{ color: '#666', textAlign: 'center' }}>
+                    {userNames[client.uid] || 'Local User'}
+                  </Typography>
+                </div>
               ) : (
                 <MicIcon style={{ fontSize: '100px', color: '#fff' }} />
               )}
@@ -1018,28 +1022,40 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
                           bottom: '10px',
                           left: '10px',
                           color: '#fff',
+                          backgroundColor: '#222',
+                          padding: '0 4px',
+                          borderRadius: '4px',
                         }}
                       >
                         {userNames[user.uid] || `User ${user.uid}`}
                       </div>
                     </>
                   ) : (
-                    <div
+                    <>
+                      <div
                       style={{
-                        position: 'absolute',
-                        bottom: '10px',
-                        left: '10px',
+                        width: '100%',
+                        height: '100%',
+                        backgroundColor: '#000',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
                         color: '#fff',
-                        backgroundColor: '#222',
-                        padding: '0 4px',
-                        borderRadius: '4px',
                       }}
-                    >
-                      {userNames[user.uid] || `User ${user.uid}`}
-                    </div>
+                      >
+                      {title === 'Audio' ? 
+                      <MicIcon style={{ fontSize: '50px', marginBottom: '10px', color : "#666" }} />
+                      :
+                      <VideocamOffIcon style={{ fontSize: '50px', marginBottom: '10px', color : "#666" }} />
+                      }
+                      <Typography variant="h6" style={{ color : "#666" }}>{userNames[user.uid] || `User ${user.uid}`}</Typography>
+                      </div>
+                    </>
                   )}
                 </div>
-              ))}
+              ))
+            }
             </Box>
   
             {/* Controls */}
@@ -1113,7 +1129,7 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
               )}
             </Box>
             </>
-          )}
+          )} 
           
         </Box>
       )}

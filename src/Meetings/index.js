@@ -139,7 +139,7 @@ useEffect(() => {
     (isPatient && singleAptModelData?.id === Number(id));
 
 
-  // Validate access based on appointment data and user role
+  // Validate access based on appointment data and user id
   const hasValidUserAccess =
     (isDoctor &&
       singleApptData &&
