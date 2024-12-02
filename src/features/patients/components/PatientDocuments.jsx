@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Box, Grid, List, ListItem, ListItemIcon, ListItemText } from '@mui/material';
+import { Box, Grid, List, ListItem, ListItemIcon, ListItemText, useMediaQuery } from '@mui/material';
 import { t } from 'i18next';
 import { ListSideBarStyle, ListSimpleStyle } from 'src/features/tabebek-settings/styles';
 import TabebekSettingSideDrawer from 'src/features/tabebek-settings/tabebek-setting-drawer/TabebekSettingSideDrawer';
@@ -14,81 +14,101 @@ import ClinicalNotes from '../utils/patient-documents/ClinicalNotes';
 import RadiologyFiles from '../utils/patient-documents/RadiologyFiles';
 import PatientConsents from '../utils/patient-documents/PatientConsents';
 import PatientTreatmentNotes from './PatientTreatmentNotes';
+import ResponsiveLayout from 'src/components/ui/SubModuleLayout/ResponsiveLayout';
+import SubModuleResMenu from 'src/components/ui/SubModuleLayout/SubModuleResMenu';
+import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 
-const MenuList = [
-  {
-    id: '#genDoc',
-    name: t('Gen. Docs.'),
-    icon: <FilePresentIcon />,
-    menuComponent: <GeneralDocuments type="patient_document" name={true} compType="Patient" />,
-  },
-  {
-    id: '#consent',
-    name: t('Consents'),
-    icon: <HandshakeIcon />,
-    menuComponent: <PatientConsents />,
-  },
-  {
-    id: '#clinicalNotes',
-    name: t('Treatment Notes'),
-    icon: <NotesIcon />,
-    menuComponent: <PatientTreatmentNotes />,
-  },
-  {
-    id: '#radiologyFiles',
-    name: t('Radiology Files'),
-    icon: <DescriptionIcon />,
-    menuComponent: <RadiologyFiles />,
-  },
-];
 
-const ApptMenu = ({ active, handleClick, isSideBar }) => {
-  return (
-    <List
-      sx={
-        {
-          // minHeight: '50vh !important',
-        }
-      }
-    >
-      {MenuList?.map((item) => (
-        <ListItem
-          disablePadding
-          key={item?.id}
-          sx={{
-            paddingBottom: '1px !important',
-          }}
-        >
-          {isSideBar ? (
-            <ListSideBarStyle selected={item?.id === active} onClick={() => handleClick(item?.id)}>
-              <ListItemIcon>{item?.icon}</ListItemIcon>
-              <ListItemText primary={item?.name} />
-            </ListSideBarStyle>
-          ) : (
-            <ListSimpleStyle selected={item?.id === active} onClick={() => handleClick(item?.id)}>
-              <ListItemIcon>{item?.icon}</ListItemIcon>
-              <ListItemText primary={item?.name} />
-            </ListSimpleStyle>
-          )}
-        </ListItem>
-      ))}
-    </List>
-  );
-};
+
+// const MQ900 = useMediaQuery('(max-width:900px)');
+
+
+// return (
+//   // <List
+//   //   sx={
+//   //     {
+//   //       // minHeight: '50vh !important',
+//   //     }
+//   //   }
+//   // >
+//   //   {MenuList?.map((item) => (
+//   //     <ListItem
+//   //       disablePadding
+//   //       key={item?.id}
+//   //       sx={{
+//   //         paddingBottom: '1px !important',
+//   //       }}
+//   //     >
+//   //       {isSideBar ? (
+//   //         <ListSideBarStyle selected={item?.id === active} onClick={() => handleClick(item?.id)}>
+//   //           <ListItemIcon>{item?.icon}</ListItemIcon>
+//   //           <ListItemText primary={item?.name} />
+//   //         </ListSideBarStyle>
+//   //       ) : (
+//   //         <ListSimpleStyle selected={item?.id === active} onClick={() => handleClick(item?.id)}>
+//   //           <ListItemIcon>{item?.icon}</ListItemIcon>
+//   //           <ListItemText primary={item?.name} />
+//   //         </ListSimpleStyle>
+//   //       )}
+//   //     </ListItem>
+//   //   ))}
+//   // </List>
+// );
+
 
 const PatientDocuments = () => {
-  const dispatch = useDispatch();
+  // const dispatch = useDispatch();
 
-  const [active, setActive] = useState('#genDoc');
+  // const [active, setActive] = useState('#genDoc');
 
-  const handleClick = (newValue) => {
-    setActive(newValue);
-    // dispatch(handleApptFormType(''));
-  };
+  // const handleClick = (newValue) => {
+  //   setActive(newValue);
+  //   // dispatch(handleApptFormType(''));
+  // };
+  const [tabIndex, setTabIndex] = useState(0);
+  const MQ900 = useMediaQuery('(max-width:900px)');
+  const tabs = [
+    {
+      isDisabled: false,
+      label: t('Gen. Docs.'),
+      // icon: <FilePresentIcon />,
+      content: <GeneralDocuments type="patient_document" name={true} compType="Patient" />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+    {
+      isDisabled: false,
+      label: t('Consents'),
+      // icon: <HandshakeIcon />,
+      content: <PatientConsents />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+    {
+      isDisabled: false,
+      label: t('Treatment Notes'),
+      // icon: <NotesIcon />,
+      content: <PatientTreatmentNotes />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+    {
+      isDisabled: false,
+      label: t('Radiology Files'),
+      // icon: <DescriptionIcon />,
+      content: <RadiologyFiles />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+  ];
 
   return (
     <>
-      <Grid container spacing={2} marginTop={0}>
+      {/* <Grid container spacing={2} marginTop={0}>
         <Grid item xs={12} display={{ xs: 'block', lg: 'none' }}>
           <TabebekSettingSideDrawer>
             <ApptMenu active={active} handleClick={handleClick} isSideBar={true} />
@@ -108,7 +128,15 @@ const PatientDocuments = () => {
             })}
           </Box>
         </Grid>
-      </Grid>
+      </Grid> */}
+      <>
+        <TitleWrapper>
+          <HeadTitle>
+            <Box ml={'auto'}>{MQ900 && <SubModuleResMenu {...{ tabs, tabIndex, setTabIndex }} />}</Box>
+          </HeadTitle>
+        </TitleWrapper>
+        <ResponsiveLayout {...{ tabs, tabIndex, setTabIndex, isHideLeftBar: MQ900 }} />
+      </>
     </>
   );
 };

@@ -15,7 +15,7 @@ import MuiButton from '../../components/form/MuiButton';
 import { useTranslation } from 'react-i18next';
 import { RoleHasPermission, UserSignIn } from './config/AuthApi';
 import { useDispatch } from 'react-redux';
-import SideImage from '../../assets/images/tabebek-logo.png';
+import SideImage from '../../assets/images/sign_in.svg';
 import BhcfmsImage from '../../assets/images/bhcfms-logo.png';
 import BellaImage from '../../assets/images/bella-logo.png';
 import MoveImage from '../../assets/images/move-logo.png';

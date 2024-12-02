@@ -9,6 +9,9 @@ import { t } from 'i18next';
 import AppointmentEmailSettingsMain from './appointment/AppointmentEmailSettingsMain';
 import WelcomeEmailSettingsMain from './welcome/WelcomeEmailSettingsMain';
 import WhatsAppEmailSettingsMain from './whatsapp/WhatsAppEmailSettingsMain';
+import InvoiceEmailSettingsMain from './Invoice/InvoiceEmailSettingsMain';
+import ServiceOrderEmailSettingsMain from './Service Order/ServiceOrderEmailSettingsMain';
+import PaymentsEmailSettingsMain from './Payments/PaymentsEmailSettingsMain';
 
 const EmailSettingsMain = () => {
   const MQ900 = useMediaQuery('(max-width:900px)');
@@ -48,6 +51,30 @@ const EmailSettingsMain = () => {
         setTabIndex(index);
       },
     },
+    {
+      label: 'Invoice',
+      isDisabled: false,
+      content: <InvoiceEmailSettingsMain />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+    {
+      label: 'Service Order',
+      isDisabled: false,
+      content: <ServiceOrderEmailSettingsMain />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+    {
+      label: 'Payments',
+      isDisabled: false,
+      content: <PaymentsEmailSettingsMain />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    }
   ];
 
   return (

@@ -42,7 +42,7 @@ const MuiSelect = (props) => {
               >
                 <InputLabel
                   id={`select-${name}`}
-                  //  htmlFor={`select-${name}`}
+                //  htmlFor={`select-${name}`}
                 >
                   {label}
                 </InputLabel>
@@ -54,12 +54,12 @@ const MuiSelect = (props) => {
                   displayEmpty
                   value={field.value}
                   label={label}
-                  renderValue={(selected) => {
-                    if (selected === '' || selected === undefined) {
-                      return placeholder || '';
-                    }
-                    return selected;
-                  }}
+                  // renderValue={(selected) => {
+                  //   if (selected === '' || selected === undefined) {
+                  //     return placeholder || '';
+                  //   }
+                  //   return selected;
+                  // }}
                   onChange={(e) => {
                     field.onChange(e.target.value);
                     if (changeHandler) {

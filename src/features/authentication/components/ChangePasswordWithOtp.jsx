@@ -13,7 +13,7 @@ import CopyRight from "./CopyRight";
 import { ResetPasswordApi } from "../config/AuthApi";
 import { useNavigate, useParams } from "react-router-dom";
 import Page from "src/components/Page";
-import SideImage from '../../../assets/images/tabebek-logo.png';
+import SideImage from '../../../assets/images/reset_password.svg';
 import BhcfmsImage from '../../../assets/images/bhcfms-logo.png';
 import BellaImage from '../../../assets/images/bella-logo.png';
 import MoveImage from '../../../assets/images/move-logo.png';
