@@ -129,9 +129,9 @@ const TreatmentNotesTemplatesSlice = createSlice({
         state.businessUnitPermissions[mainIdx].speciality = state.businessUnitPermissions[mainIdx].speciality.filter(
           (_, i) => i !== index
         );
-        } else if (payload.check === 'setDocList') {
-          state.businessUnitPermissions[mainIdx].speciality[payload.index].docList = payload.value;
-        } else {
+      } else if (payload.check === 'setDocList') {
+        state.businessUnitPermissions[mainIdx].speciality[payload.index].docList = payload.value;
+      } else {
         state.businessUnitPermissions[mainIdx].speciality[payload.index][payload.check] = payload.value;
       }
     },
