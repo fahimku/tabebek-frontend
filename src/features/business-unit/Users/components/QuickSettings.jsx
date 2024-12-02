@@ -36,7 +36,6 @@ const QuickSettings = () => {
       allow_edit_assesment_forms: false,
       allow_all_speciality_packages: false,
       allow_same_speciality_packages: false,
-      allow_edit_assesment_forms: false,
       allow_stamp_signs: false,
     },
   });
@@ -65,6 +64,7 @@ const QuickSettings = () => {
     setValue('allow_all_speciality_packages', data?.allow_all_speciality_packages || false);
     setValue('allow_same_speciality_packages', data?.allow_same_speciality_packages || false);
     setValue('allow_tele_health_appointment', data?.allow_tele_health_appointment || false);
+    setValue('allow_edit_assesment_forms', data?.allow_edit_assesment_forms || false);
   };
 
   useEffect(() => {
@@ -105,6 +105,7 @@ const QuickSettings = () => {
       comment: '',
       activity_log: quick_setting_activity_log,
       allow_tele_health_appointment: data?.allow_tele_health_appointment,
+      allow_edit_assesment_forms: data?.allow_edit_assesment_forms,
     };
     dispatch(AddUpdateQuickSettings(body))
       .unwrap()
