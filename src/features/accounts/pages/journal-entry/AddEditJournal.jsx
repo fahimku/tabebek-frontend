@@ -4,20 +4,8 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { useSelector, useDispatch } from 'react-redux';
 import { useParams } from 'react-router-dom';
-import {
-  Grid,
-  TextField,
-  Box,
-  Button,
-  Accordion,
-  Typography,
-  Autocomplete,
-  FormControlLabel,
-  Checkbox,
-} from '@mui/material';
-import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { DesktopDatePicker } from '@mui/x-date-pickers/DesktopDatePicker';
+import { Grid, TextField, Box, Autocomplete, FormControlLabel, Checkbox } from '@mui/material';
+
 import CircularProgress from '@mui/material/CircularProgress';
 import EntryTable from './pages/EntryTable';
 
@@ -25,7 +13,7 @@ import EntryTable from './pages/EntryTable';
 import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import { codeGenerate, getSingleJournal } from './config/JournalApi';
 import GoBack from 'src/components/ui/GoBack';
-import CustomSwitch from 'src/components/form/CustomSwitch';
+
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 export default function AddEditJournal({ isAdd }) {
