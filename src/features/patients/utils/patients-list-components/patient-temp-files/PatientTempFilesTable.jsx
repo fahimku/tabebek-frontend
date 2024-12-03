@@ -89,7 +89,7 @@ const PatientTempFilesTable = ({
       name: 'Date Of Birth',
       sortable: false,
       omit: false,
-      selector: (row) => moment(row?.date_of_birth).format('DD-MM-YYYY'),
+      selector: (row) => (row?.date_of_birth ? moment(row?.date_of_birth).format('DD-MM-YYYY') : ''),
     },
     // {
     //   name: 'Action',

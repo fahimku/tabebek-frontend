@@ -89,7 +89,13 @@ const PatientFileRequestsTable = ({
       name: 'Date Of Birth',
       sortable: false,
       omit: false,
-      selector: (row) => moment(row?.date_of_birth).format('DD-MM-YYYY'),
+      selector: (row) => moment(row?.dob).format('DD-MM-YYYY'),
+    },
+    {
+      name: 'Branch',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.business_unit_information?.name || '',
     },
     {
       name: 'Status',

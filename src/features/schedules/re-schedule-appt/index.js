@@ -155,7 +155,6 @@ const ReScheduleAppt = () => {
               disableClearable={true}
               isRequired={true}
               // disabled={viewOnly}
-              //aptViewFrom !== 'apptList' ||
               list={reschdlApptStaffList}
               getOptionLabel={(option) => option?.name || ''}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}

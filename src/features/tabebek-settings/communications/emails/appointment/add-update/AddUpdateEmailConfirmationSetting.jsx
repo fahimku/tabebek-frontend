@@ -361,12 +361,13 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
                 ))} */}
               </MuiSelect>
             </Grid>
-            <Grid item xs={12}>
+            <Grid item xs={12} aria-multiline >
               <TextSelectionQuillEditor
                 value={quillEmailContent}
                 onChange={handleEmailContent}
                 customString={contentString}
               />
+
             </Grid>
 
             <Grid item xs={12} textAlign="right">

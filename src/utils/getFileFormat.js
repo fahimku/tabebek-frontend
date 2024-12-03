@@ -63,7 +63,7 @@ export function getFileFormat(fileUrl) {
 }
 
 const getIcon = (name) => (
-  <Box component="img" src={`/static/icons/file/${name}.svg`} alt={name} sx={{ width: 28, height: 28 }} />
+  <Box component="img" src={`/statics/icons/file/${name}.svg`} alt={name} sx={{ width: 28, height: 28 }} />
 );
 
 export function getFileThumb(fileUrl) {

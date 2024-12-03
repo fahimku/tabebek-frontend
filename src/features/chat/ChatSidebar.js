@@ -1,17 +1,14 @@
-import { Icon } from '@iconify/react';
 import { useState, useEffect } from 'react';
+import { Icon } from '@iconify/react';
 import editFill from '@iconify/icons-eva/edit-fill';
-
-import { useNavigate, Link as RouterLink } from 'react-router-dom';
+import { useNavigate, Link as RouterLink, useSearchParams } from 'react-router-dom';
 import arrowIosBackFill from '@iconify/icons-eva/arrow-ios-back-fill';
 import arrowIosForwardFill from '@iconify/icons-eva/arrow-ios-forward-fill';
 // material
-import { useTheme, styled } from '@mui/material';
-import { Box, useMediaQuery } from '@mui/material';
+import { Box, useMediaQuery, CircularProgress, styled, useTheme } from '@mui/material';
 // redux
-import { useSelector } from 'react-redux';
-// utils
-import axios from 'axios';
+import { useSelector, useDispatch } from 'react-redux';
+
 // routes
 import { PATH_DASHBOARD } from 'src/routes/paths';
 //
@@ -21,6 +18,12 @@ import ChatSearchResults from './ChatSearchResults';
 import ChatContactSearch from './ChatContactSearch';
 import ChatConversationList from './ChatConversationList';
 import Scrollbar from 'src/components/Scrollbar';
+import {
+  initializeChat,
+  addContactToConversations,
+  setActiveConversation,
+  markConversationAsRead,
+} from './config/ChatSlice';
 
 // ----------------------------------------------------------------------
 
@@ -38,65 +41,91 @@ const RootStyle = styled('div')(({ theme }) => ({
 export default function ChatSidebar() {
   const theme = useTheme();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [openSidebar, setOpenSidebar] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchParams] = useSearchParams();
+  const id = searchParams.get('id');
   const [searchResults, setSearchResults] = useState([]);
   const [isSearchFocused, setSearchFocused] = useState(false);
   const displayResults = searchQuery && isSearchFocused;
-  // const { conversations, activeConversationId } = useSelector((state) => state.chat);
-  const conversations = [];
-  const activeConversationId = 1;
-  useEffect(() => {
-    if (isMobile) {
-      return setOpenSidebar(false);
-    }
-    return setOpenSidebar(true);
-  }, [isMobile]);
+  const { contactsList, activeConversationId, contacts, loading } = useSelector((state) => state.ChatSlice);
 
-  // eslint-disable-next-line consistent-return
-  useEffect(() => {
-    if (!openSidebar) {
-      return setSearchFocused(false);
-    }
-  }, [openSidebar]);
+  // Filter to show only one-to-one conversations
+  const filteredContactsList = contactsList.filter((conversation) => conversation.type === 'ONE_TO_ONE');
 
-  const handleClickAwaySearch = () => {
+  // Filter to show if id is exist in clontact list  or not
+  const existConversation = contactsList?.filter((conversation) => conversation.id === id);
+  useEffect(() => {
+    dispatch(initializeChat());
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (id && existConversation && existConversation.length > 0) {
+      dispatch(setActiveConversation(id));
+    } else {
+      navigate('/chat');
+    }
+  }, [id, dispatch, existConversation]);
+
+  const handleToggleSidebar = () => {
+    setOpenSidebar((prev) => !prev);
+  };
+
+  const handleAddContact = (contact) => {
+    dispatch(addContactToConversations({ contact }));
     setSearchFocused(false);
     setSearchQuery('');
   };
 
-  const handleChangeSearch = async (event) => {
+  const handleChangeSearch = (event) => {
     try {
       const { value } = event.target;
       setSearchQuery(value);
-      if (value) {
-        const response = await axios.get('/api/chat/search', {
-          params: { query: value },
+
+      if (value && value.trim()) {
+        const cleanQuery = value.trim().toLowerCase();
+        const filtered = contacts?.filter((contact) => {
+          if (!contact?.name) return false;
+          return contact.name.toLowerCase().includes(cleanQuery);
         });
-        setSearchResults(response.data.results);
+        setSearchResults(filtered || []);
       } else {
         setSearchResults([]);
       }
     } catch (error) {
-      console.error(error);
+      console.error('Search error:', error);
+      setSearchResults([]);
     }
   };
 
-  const handleSearchFocus = () => {
+  const handleSearchFocus = (event) => {
     setSearchFocused(true);
   };
 
-  const handleSearchSelect = (username) => {
+  const handleSearchSelect = (id) => {
     setSearchFocused(false);
     setSearchQuery('');
-    navigate(`${PATH_DASHBOARD?.chat?.root}/${username}`);
+    navigate(`/chat/?id=${id}`);
   };
 
-  const handleSelectContact = (result) => {
-    if (handleSearchSelect) {
-      handleSearchSelect(result.username);
+  const handleSelectContact = (contact) => {
+    // Check if contact already exists in conversations
+    const existingConversation = contactsList.find((conv) => conv.participants.some((p) => p.id === contact.id));
+
+    if (!existingConversation) {
+      dispatch(addContactToConversations({ contact }));
     }
+    handleSearchSelect(contact.id);
+  };
+
+  const handleSelectConversation = (conversationId, shouldMarkRead = false) => {
+    dispatch(setActiveConversation(conversationId));
+    if (shouldMarkRead) {
+      dispatch(markConversationAsRead(conversationId));
+    }
+    navigate(`/chat/?id=${conversationId}`);
   };
 
   return (
@@ -110,12 +139,12 @@ export default function ChatSidebar() {
             </>
           )}
 
-          <MIconButton onClick={() => setOpenSidebar(!openSidebar)}>
+          <MIconButton onClick={handleToggleSidebar}>
             <Icon width={20} height={20} icon={openSidebar ? arrowIosBackFill : arrowIosForwardFill} />
           </MIconButton>
 
           {openSidebar && (
-            <MIconButton to={PATH_DASHBOARD?.chat?.new} component={RouterLink}>
+            <MIconButton component={RouterLink} to={PATH_DASHBOARD.chat.new}>
               <Icon icon={editFill} width={20} height={20} />
             </MIconButton>
           )}
@@ -126,17 +155,22 @@ export default function ChatSidebar() {
             query={searchQuery}
             onFocus={handleSearchFocus}
             onChange={handleChangeSearch}
-            onClickAway={handleClickAwaySearch}
+            onClickAway={() => setSearchFocused(false)}
           />
         )}
       </Box>
 
       <Scrollbar>
-        {!displayResults ? (
+        {loading ? (
+          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
+            <CircularProgress />
+          </Box>
+        ) : !displayResults ? (
           <ChatConversationList
-            conversations={conversations}
+            conversations={filteredContactsList}
             isOpenSidebar={openSidebar}
             activeConversationId={activeConversationId}
+            onSelectConversation={handleSelectConversation}
             sx={{ ...(isSearchFocused && { display: 'none' }) }}
           />
         ) : (

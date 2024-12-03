@@ -336,7 +336,7 @@ const AddupdateCreditNote = () => {
     dispatch(ApproveCreditNote(body))
       .unwrap()
       .then(({ data }) => {
-        if (data?.success) navigate('/billing');
+        if (data?.success) navigate('/billing/credit-notes');
       });
   };
 
@@ -345,10 +345,10 @@ const AddupdateCreditNote = () => {
       <Box marginBottom={4}>
         <TitleWrapper>
           <HeadTitle>
-            <GoBack to="/billing//credit-notes" />
+            <GoBack to="/billing/credit-notes" />
             {id ? (viewOnly ? t('View Credit Note') : t('Update Credit Note')) : t('New Credit Note')}
           </HeadTitle>
-        </TitleWrapper>
+        </TitleWrapper> 
       </Box>
       <Box sx={boxWrapper}>
         <Grid

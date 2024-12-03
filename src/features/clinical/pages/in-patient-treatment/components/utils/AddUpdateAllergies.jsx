@@ -22,7 +22,7 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft }) => {
   const { allergies, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
   const [mOpen, setMOpen] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
-  const { control, handleSubmit } = useForm({
+  const { control, handleSubmit, reset } = useForm({
     defaultValues: {
       allergy_type: '',
       allergen: '',
@@ -55,6 +55,7 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft }) => {
         type: 'add',
       })
     );
+    reset();
   };
 
   const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
@@ -114,7 +115,7 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft }) => {
   return (
     <>
       <Grid container spacing={2} marginTop marginBottom component="form" noValidate onSubmit={handleSubmit(handleAdd)}>
-        <Grid item xs={12} md={3} xl={2}>
+        <Grid item xs={12} md={3}>
           <MuiSelect
             disabled={disabledStatus}
             name="allergy_type"
@@ -123,7 +124,7 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft }) => {
             required={true}
             control={control}
             rules={{
-              required: false,
+              required: true,
             }}
           >
             {allergytypeList?.map((item) => (
@@ -131,7 +132,7 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft }) => {
             ))}
           </MuiSelect>
         </Grid>
-        <Grid item xs={12} md={3} xl={2}>
+        <Grid item xs={12} md={3}>
           <MuiSelect
             name="allergen"
             label={t('Allergen')}
@@ -148,7 +149,7 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft }) => {
             ))}
           </MuiSelect>
         </Grid>
-        <Grid item xs={6} sm={4} md={3} xl={2}>
+        <Grid item xs={6} sm={4} md={3}>
           <MuiSelect
             disabled={disabledStatus}
             name="reaction"
@@ -157,7 +158,7 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft }) => {
             placeholder="Choose..."
             control={control}
             rules={{
-              required: false,
+              required: true,
             }}
           >
             {reactList?.map((item) => (
@@ -165,7 +166,7 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft }) => {
             ))}
           </MuiSelect>
         </Grid>
-        <Grid item xs={6} sm={4} md={3} xl={2}>
+        <Grid item xs={6} sm={4} md={3}>
           <MuiSubmitBtn text="Add" disabled={disabledStatus} />
         </Grid>
 

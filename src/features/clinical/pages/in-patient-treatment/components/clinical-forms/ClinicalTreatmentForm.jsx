@@ -155,13 +155,11 @@ const ClinicalTreatmentForm = ({
       dispatch(GetSingleTreatmentNote(newValue?.id))
         .unwrap()
         .then(({ data: { data } }) => {
-          console.log('typeof data?.content', typeof data?.content);
           if (typeof data?.content === 'object' && typeof data?.content !== 'string') {
             setSelectedTemplate(data?.content);
           } else {
             setSelectedTemplate(JSON.parse(data?.content));
           }
-          console.log('data?.template_note_id', data?.template_note_id, patientId);
           // setSelectedTemplate(data?.content);
           setMainObject(data);
 
@@ -493,7 +491,6 @@ const ClinicalTreatmentForm = ({
     setShow(true);
     handleRefresh();
   };
-
   return (
     <>
       <Grid container spacing={2}>
@@ -583,25 +580,29 @@ const ClinicalTreatmentForm = ({
 
                 {singleNoteId || tempObj ? (
                   <>
-                    {mainObject.attach_service && (
-                      <AddUpdateTreatmentServices
-                        control={formControl}
-                        reset={formReset}
-                        {...{
-                          handleSubmit,
-                          setValue,
-                          watch,
-                          setError,
-                          clearErrors,
-                          formState: { errors },
-                        }}
-                      />
-                    )}
+                    {singleTreatmentNoteObj.attach_service ||
+                      (singleTreatmentNoteObj?.template_informaion?.attach_service && (
+                        <AddUpdateTreatmentServices
+                          control={formControl}
+                          reset={formReset}
+                          {...{
+                            handleSubmit,
+                            setValue,
+                            watch,
+                            setError,
+                            clearErrors,
+                            formState: { errors },
+                          }}
+                        />
+                      ))}
                   </>
                 ) : null}
                 {loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))}
                 {singleNoteId || tempObj ? (
-                  <>{mainObject.attach_body_charts && <BodyCharts isMainSection={true} />} </>
+                  <>
+                    {singleTreatmentNoteObj?.template_informaion?.attach_body_charts ||
+                      (singleTreatmentNoteObj.attach_body_charts && <BodyCharts isMainSection={true} />)}{' '}
+                  </>
                 ) : null}
               </Grid>
               <Grid xs={12} display={'flex'} justifyContent={'flex-end'}>
@@ -642,7 +643,7 @@ const ClinicalTreatmentForm = ({
             )}
             {treatmentNotesList?.map((item, index) => {
               return (
-                <Grid item xs={12} md={6} lg={4} xl={3}>
+                <Grid item xs={12} md={6} lg={4}>
                   <TreatmentCard
                     singleNote={item}
                     key={`${item?.id}_${index}`}

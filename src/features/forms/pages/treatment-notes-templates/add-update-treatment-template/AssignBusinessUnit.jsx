@@ -67,7 +67,6 @@ const BranchSelect = ({ row, index, branchList, data }) => {
         onInputChange={(newValue) => setSearch(newValue)}
         value={row?.business_unit_information}
         changehandler={(value) => {
-          console.log('newList -->', newList, value);
           dispatch(handleBsPermissions({ index, check: 'business_unit_information', value }));
         }}
         onOpen={() => handleOpen()}
@@ -85,6 +84,7 @@ const AssignBusinessUnit = ({ setValue }) => {
 
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
+  const [spApi, setSpApi] = useState(false);
   const [deleteRow, setDeleteRow] = useState('');
 
   const [openDeleteSub, setOpenDeleteSub] = useState(false);
@@ -137,7 +137,11 @@ const AssignBusinessUnit = ({ setValue }) => {
   }, [isConfirmSub]);
 
   useEffect(() => {
-    dispatch(TemplateNotePermisson(id));
+    dispatch(TemplateNotePermisson(id))
+      .unwrap()
+      .then(({ data }) => {
+        data.data.length > 0 && setSpApi(true);
+      });
 
     dispatch(GetTreatmentNoteBUApi(userData?.id))
       .unwrap()
@@ -147,6 +151,37 @@ const AssignBusinessUnit = ({ setValue }) => {
         }
       });
   }, []);
+  // useEffect(() => {
+  //   setTimeout(() => {
+  //     if (spApi) {
+  //       let mainIndex = 0;
+  //       let index = 0;
+  //       for (const bUnit of data) {
+  //         for (const sp of bUnit?.speciality) {
+  //           dispatch(
+  //             BranchSpecialityUser({
+  //               speciality_id: sp?.speciality_id || '',
+  //               business_unit_id: bUnit.business_unit_id || '',
+  //             })
+  //           )
+  //             .unwrap()
+  //             .then(({ data }) => {
+  //               if (data?.success) {
+  //                 dispatch(
+  //                   handleBsPermissionsSubTbl({ check: 'setDocList', mainItem: bUnit, index, value: data?.data })
+  //                 );
+  //               }
+  //             });
+
+  //           index++;
+  //         }
+  //         mainIndex++;
+  //       }
+  //     }
+  //   }, 3000);
+
+  //   setSpApi(false);
+  // }, [spApi]);
 
   const handleDeleteRow = (row, index) => {
     if (row.id) {

@@ -3,9 +3,8 @@ import PropTypes from 'prop-types';
 import { formatDistanceToNowStrict } from 'date-fns';
 // material
 import { styled } from '@mui/material';
-import { Box, Avatar, ListItemText, ListItemAvatar, ListItemButton } from '@mui/material';
+import { Box, Avatar, ListItemText, ListItemAvatar, ListItemButton, Badge } from '@mui/material';
 import BadgeStatus from 'src/components/BadgeStatus';
-//
 
 // ----------------------------------------------------------------------
 
@@ -14,7 +13,7 @@ const AVATAR_SIZE_GROUP = 32;
 
 const RootStyle = styled(ListItemButton)(({ theme }) => ({
   padding: theme.spacing(1.5, 3),
-  transition: theme.transitions.create('all')
+  transition: theme.transitions.create('all'),
 }));
 
 const AvatarWrapperStyle = styled('div')({
@@ -22,51 +21,65 @@ const AvatarWrapperStyle = styled('div')({
   width: AVATAR_SIZE,
   height: AVATAR_SIZE,
   '& .MuiAvatar-img': { borderRadius: '50%' },
-  '& .MuiAvatar-root': { width: '100%', height: '100%' }
+  '& .MuiAvatar-root': { width: '100%', height: '100%' },
 });
 
 // ----------------------------------------------------------------------
 
 const getDetails = (conversation, currentUserId) => {
-  const otherParticipants = conversation.participants.filter((participant) => participant.id !== currentUserId);
-  const displayNames = otherParticipants.reduce((names, participant) => [...names, participant.name], []).join(', ');
-  let displayText = '';
-  const lastMessage = conversation.messages[conversation.messages.length - 1];
-  if (lastMessage) {
-    const sender = lastMessage.senderId === currentUserId ? 'You: ' : '';
-    const message = lastMessage.contentType === 'image' ? 'Sent a photo' : lastMessage.body;
-    displayText = `${sender}${message}`;
-  }
-  return { otherParticipants, displayNames, displayText };
+  const otherParticipants = conversation.participants.filter(
+    (participant) => participant.id !== currentUserId
+  );
+  const displayNames = otherParticipants.reduce(
+    (names, participant) => [...names, participant.name],
+    []
+  );
+  return {
+    otherParticipants,
+    displayNames,
+  };
 };
 
 ChatConversationItem.propTypes = {
   isSelected: PropTypes.bool,
   conversation: PropTypes.object.isRequired,
   isOpenSidebar: PropTypes.bool,
-  onSelectConversation: PropTypes.func
+  onSelectConversation: PropTypes.func,
+  sx: PropTypes.object
 };
 
 export default function ChatConversationItem({
   isSelected,
   conversation,
-  onSelectConversation,
   isOpenSidebar,
+  onSelectConversation,
   ...other
 }) {
   const details = getDetails(conversation, '8864c717-587d-472a-929a-8e5f298024da-0');
+  
+  console.log(conversation);
+  // Add null check and default value for messages array
+  const lastMessage = conversation?.messages?.length > 0 ? last(conversation.messages) : null;
+  const displayLastActivity = lastMessage?.createdAt ? formatDistanceToNowStrict(new Date(lastMessage.createdAt)) + ' ago' : '';
+  
+  const isGroup = details?.otherParticipants?.length > 1;
+  const isUnread = conversation?.unreadCount > 0 && !conversation?.isReadPermanently;
+  const isOnlineGroup = isGroup && details?.otherParticipants?.map((item) => item?.status).includes('online');
 
-  const displayLastActivity = last(conversation.messages).createdAt;
-  const isGroup = details.otherParticipants.length > 1;
-  const isUnread = conversation.unreadCount > 0;
-  const isOnlineGroup = isGroup && details.otherParticipants.map((item) => item.status).includes('online');
+  const handleClick = () => {
+    if (onSelectConversation) {
+      // Only mark as read if there are unread messages (unreadCount > 0)
+      onSelectConversation(conversation.id, conversation.unreadCount > 0);
+    }
+  };
 
   return (
     <RootStyle
       disableGutters
-      onClick={onSelectConversation}
+      onClick={handleClick}
       sx={{
-        ...(isSelected && { bgcolor: 'action.selected' })
+        ...(isSelected && { bgcolor: 'action.selected' }),
+        ...other.sx
       }}
       {...other}
     >
@@ -94,9 +107,9 @@ export default function ChatConversationItem({
             })
           }}
         >
-          {details.otherParticipants.slice(0, 2).map((participant) => (
-            <AvatarWrapperStyle className="avatarWrapper" key={participant.id}>
-              <Avatar alt={participant.name} src={participant.avatar} />
+          {details?.otherParticipants?.slice(0, 2).map((participant) => (
+            <AvatarWrapperStyle className="avatarWrapper" key={participant?.id}>
+              <Avatar alt={participant?.name} src={participant?.avatar} />
               {!isGroup && (
                 <BadgeStatus status={participant.status} sx={{ right: 2, bottom: 2, position: 'absolute' }} />
               )}
@@ -109,16 +122,16 @@ export default function ChatConversationItem({
       {isOpenSidebar && (
         <>
           <ListItemText
-            primary={details.displayNames}
+            primary={details?.displayNames?.join(', ')}
             primaryTypographyProps={{
               noWrap: true,
               variant: 'subtitle2'
             }}
-            secondary={details.displayText}
+            secondary={lastMessage?.body || ''}
             secondaryTypographyProps={{
               noWrap: true,
-              variant: isUnread ? 'subtitle2' : 'body2',
-              color: isUnread ? 'textPrimary' : 'textSecondary'
+              variant: isUnread  ? 'subtitle2' : 'body2',
+              color: isUnread  ? 'textPrimary' : 'textSecondary'
             }}
           />
 
@@ -140,11 +153,9 @@ export default function ChatConversationItem({
                 color: 'text.disabled'
               }}
             >
-              {formatDistanceToNowStrict(new Date(displayLastActivity), {
-                addSuffix: false
-              })}
+              {displayLastActivity}
             </Box>
-            {isUnread && <BadgeStatus status="unread" size="small" />}
+            {isUnread  && <BadgeStatus status="unread" size="small" />}
           </Box>
         </>
       )}

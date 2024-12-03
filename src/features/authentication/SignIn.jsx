@@ -8,14 +8,14 @@ import { orgLogo } from '../../constants/icons';
 import { FormRightImage, FormWrapper, MainLogo, RememberWrapper } from './styles';
 import MuiTextField from '../../components/form/MuiTextField';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
-import { IconButton } from '@mui/material';
+import { Container, IconButton, styled } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import MuiButton from '../../components/form/MuiButton';
 import { useTranslation } from 'react-i18next';
 import { RoleHasPermission, UserSignIn } from './config/AuthApi';
 import { useDispatch } from 'react-redux';
-import SideImage from '../../assets/images/tabebek-logo.png';
+import SideImage from '../../assets/images/sign_in.svg';
 import BhcfmsImage from '../../assets/images/bhcfms-logo.png';
 import BellaImage from '../../assets/images/bella-logo.png';
 import MoveImage from '../../assets/images/move-logo.png';
@@ -27,6 +27,25 @@ import { GetLogedinBusinessUnits } from '../header/config/HeaderApi';
 import { toast } from 'react-toastify';
 import { useSelector } from 'react-redux';
 import { handleNotifications } from '../header/config/HeaderSlice';
+import Page from 'src/components/Page';
+import AdminAuthLayout from './AdminAuthLayout';
+
+const RootStyle = styled(Page)(({ theme }) => ({
+  [theme.breakpoints.up('md')]: {
+    display: 'flex',
+  },
+}));
+
+const ContentStyle = styled('div')(({ theme }) => ({
+  maxWidth: 375,
+  width: "100%",
+  margin: 'auto',
+  display: 'flex',
+  minHeight: '100vh',
+  flexDirection: 'column',
+  justifyContent: 'center',
+  padding: theme.spacing(12, 0),
+}));
 
 const getSideImage = () => {
   const location = window.location.origin;
@@ -99,51 +118,65 @@ const SignIn = () => {
   };
 
   return (
-    <Grid container component="main" sx={{ height: '100vh' }}>
-      <Grid item xs={12} sm={12} md={5} component={Paper} elevation={6} square>
-        <FormWrapper>
-          <MainLogo src={orgLogo} />
-          {/* <img
+    <>
+      <RootStyle title="Tabebek | Login">
+        <AdminAuthLayout />
+        <Grid container spacing={0} sx={{ minHeight: '100vh' }}>
+          <Grid item xs={12} md={6} >
+            <Container>
+              <ContentStyle>
+                {/* <FormWrapper> */}
+                {/* <MainLogo src={orgLogo} /> */}
+                {/* <img
             src={orgLogo}
             style={{
               // width: '14px',
               height: '6rem',
             }}
           /> */}
-          <Typography variant="h4">{t('login')}</Typography>
-          <Box component="form" noValidate onSubmit={handleSubmit((data) => handleLogin(data))} sx={{ mt: 1 }}>
-            <MuiTextField
-              margin="normal"
-              name="email"
-              label={t('email')}
-              control={control}
-              rules={{
-                required: t('email_required'),
-                pattern: {
-                  value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                  message: t('invalid_email'),
-                },
-              }}
-            />
-            <MuiTextField
-              margin="normal"
-              name="password"
-              label={t('password')}
-              type={showPassword ? 'password' : 'text'}
-              control={control}
-              rules={{ required: t('password_required') }}
-            >
-              <IconButton
-                aria-label="toggle password visibility"
-                onClick={() => setShowPassword(!showPassword)}
-                edge="end"
-              >
-                {showPassword ? <VisibilityOff /> : <Visibility />}
-              </IconButton>
-            </MuiTextField>
-            <RememberWrapper>
-              <Box></Box>
-              {/* <MuiCheckBox
+                <Box sx={{ mb: 5, display: 'flex', alignItems: 'center' }}>
+                  <Box sx={{ flexGrow: 1 }}>
+                    <Typography variant="h4" gutterBottom>
+                      Sign in to Tabebek
+                    </Typography>
+                    <Typography sx={{ color: 'text.secondary' }}>
+                      Enter your details below.
+                    </Typography>
+                  </Box>
+                </Box>
+                <Box component="form" noValidate onSubmit={handleSubmit((data) => handleLogin(data))}>
+                  <MuiTextField
+                    margin="normal"
+                    name="email"
+                    label={t('email')}
+                    control={control}
+                    rules={{
+                      required: t('email_required'),
+                      pattern: {
+                        value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                        message: t('invalid_email'),
+                      },
+                    }}
+                  />
+                  <MuiTextField
+                    margin="normal"
+                    name="password"
+                    label={t('password')}
+                    type={showPassword ? 'password' : 'text'}
+                    control={control}
+                    rules={{ required: t('password_required') }}
+                  >
+                    <IconButton
+                      aria-label="toggle password visibility"
+                      onClick={() => setShowPassword(!showPassword)}
+                      edge="end"
+                    >
+                      {showPassword ? <VisibilityOff /> : <Visibility />}
+                    </IconButton>
+                  </MuiTextField>
+                  <RememberWrapper>
+                    <Box></Box>
+                    {/* <MuiCheckBox
                 name="remember_me"
                 label={t("remember_me")}
                 control={control}
@@ -152,22 +185,22 @@ const SignIn = () => {
                 }}
               /> */}
 
-              <Box
-                sx={{
-                  fontSize: '12px',
-                  a: {
-                    textDecoration: 'underline',
-                    color: (t) => t.palette.primary.dark,
-                  },
-                }}
-              >
-                <Link to="/auth/forgot-password">{t('forgot_password')}</Link>
-              </Box>
-            </RememberWrapper>
-            <MuiButton type="submit" text={t('login')} width="100%" />
-            {/* <Divider>{t("or")}</Divider>
+                    <Box
+                      sx={{
+                        fontSize: '12px',
+                        a: {
+                          textDecoration: 'underline',
+                          color: (t) => t.palette.primary.dark,
+                        },
+                      }}
+                    >
+                      <Link to="/auth/forgot-password">{t('forgot_password')}</Link>
+                    </Box>
+                  </RememberWrapper>
+                  <MuiButton type="submit" text={t('login')} width="100%" />
+                  {/* <Divider>{t("or")}</Divider>
             <MuiButton text={t("continue_with_google")} width="100%" /> */}
-            {/* <MuiButton
+                  {/* <MuiButton
               type="type"
               text="Update"
               width="100%"
@@ -176,29 +209,33 @@ const SignIn = () => {
                 setValue("password", "123");
               }}
             /> */}
-            {/* <LinkWrapper>
+                  {/* <LinkWrapper>
               {t("already_account")}
               <Link to="/auth/register">{t("register")}</Link>
             </LinkWrapper> */}
-            <CopyRight />
-          </Box>
-        </FormWrapper>
-      </Grid>
-      {/* <Grid item xs={12} sm={8} md={7}>
+                  <CopyRight />
+                </Box>
+                {/* </FormWrapper> */}
+              </ContentStyle>
+            </Container>
+          </Grid>
+          {/* <Grid item xs={12} sm={8} md={7}>
         <video autoPlay muted loop style={videostyle}>
           <source src={slideVideo} type="video/mp4" />
           Your device does not support playing 'video/mp4' videos
         </video>
       </Grid> */}
-      <FormRightImage
-        item
-        xs={false}
-        sm={false}
-        md={7}
-        bgimg={getSideImage()?.imgSource}
-        // bgimg="https://source.unsplash.com/random"
-      />
-    </Grid>
+          <FormRightImage
+            item
+            xs={false}
+            sm={false}
+            md={6}
+            bgimg={getSideImage()?.imgSource}
+          // bgimg="https://source.unsplash.com/random"
+          />
+        </Grid>
+      </RootStyle>
+    </>
   );
 };
 

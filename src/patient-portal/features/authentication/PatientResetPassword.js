@@ -22,15 +22,13 @@ import {
 } from './config/PatientAuthApi';
 
 import { Grid } from '@mui/material';
+import PatientAuthLayout from './PatientAuthLayout';
 
 const RootStyle = styled(Page)(({ theme }) => ({
-  display: 'flex',
-  minHeight: '100%',
-  alignItems: 'center',
-  justifyContent: 'center',
-  padding: theme.spacing(12, 0),
+  [theme.breakpoints.up('md')]: {
+    display: 'flex',
+  },
 }));
-
 // ----------------------------------------------------------------------
 
 export default function PatientResetPassword() {
@@ -148,8 +146,7 @@ export default function PatientResetPassword() {
     },
     {
       title: 'Please check your email!',
-      subTitle:
-        'We have emailed a 6-digit confirmation code to acb@domain, please enter the code in below box to verify your email.',
+      subTitle: `We have emailed a 4-digit confirmation code to your registered email , please enter the code in below box to verify your email.`,
 
       component: (props) => (
         <VerifyCodeForm {...props} type={'Forgot'} stepOneFormik={stepOneFormik} formik={stepTwoFormik} />
@@ -163,63 +160,67 @@ export default function PatientResetPassword() {
   ];
 
   return (
-    <Grid container spacing={2}>
-      {/* Left Side */}
-      <Grid
-        item
-        xs={12}
-        md={6}
-        sx={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          height: '100vh',
-        }}
-      >
-        <Box sx={{ maxWidth: 480, width: '100%', p: 2 }}>
-          {mainArr.map(({ component, subTitle, title }, index) => {
-            return index === step ? (
-              <>
-                <Typography variant="h3" paragraph>
-                  {title || ''}
-                </Typography>
-                <Typography sx={{ color: 'text.secondary', mb: 5 }}>{subTitle || ''}</Typography>
-                {component()}
-              </>
-            ) : null;
-          })}
+    <RootStyle title="Tabebek Patient | Forgo Password">
+      <PatientAuthLayout />
 
-          <Button fullWidth size="large" component={RouterLink} to={PATIENT_PATH_AUTH.login} sx={{ mt: 1 }}>
-            Back
-          </Button>
-        </Box>
-      </Grid>
-
-      {/* Right Side */}
-      <Grid
-        item
-        xs={0}
-        md={6}
-        sx={{
-          position: 'fixed',
-          top: 0,
-          right: 0,
-          width: '50%',
-          pt: '0 !important',
-          height: '100vh',
-          display: { xs: 'none', md: 'block' },
-        }}
-      >
-        <img
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
+      <Grid container spacing={2}>
+        {/* Left Side */}
+        <Grid
+          item
+          xs={12}
+          md={6}
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            height: '100vh',
           }}
-          src="/assets/illustrations/illustration_login.jpeg"
-          alt="login"
-        />
+        >
+          <Box sx={{ maxWidth: 400, width: '100%', p: 2 }}>
+            {mainArr.map(({ component, subTitle, title }, index) => {
+              return index === step ? (
+                <>
+                  <Typography variant="h3" paragraph>
+                    {title || ''}
+                  </Typography>
+                  <Typography sx={{ color: 'text.secondary', mb: 5 }}>{subTitle || ''}</Typography>
+                  {component()}
+                </>
+              ) : null;
+            })}
+
+            <Button fullWidth size="large" component={RouterLink} to={PATIENT_PATH_AUTH.login} sx={{ mt: 1 }}>
+              Back
+            </Button>
+          </Box>
+        </Grid>
+
+        {/* Right Side */}
+        <Grid
+          item
+          xs={0}
+          md={6}
+          sx={{
+            position: 'fixed',
+            top: 0,
+            right: 0,
+            width: '50%',
+            pt: '0 !important',
+            height: '100vh',
+            display: { xs: 'none', md: 'block' },
+          }}
+        >
+          <img
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+            }}
+            src="/assets/illustrations/illustration_login.jpeg"
+            alt="login"
+          />
+        </Grid>
       </Grid>
-    </Grid>
+    </RootStyle>
   );
 }
