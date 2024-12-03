@@ -4,17 +4,13 @@ import { useState } from 'react';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
 import { useDispatch } from 'react-redux';
-import { ApptConfirmationTemplatesDelete } from '../../config/CommunicationsEmailSettingApi';
+import { ApptConfirmationTemplatesDelete } from '../../config/CommunicationsSmsSettingApi';
 import MuiModal from 'src/components/ui/MuiModal';
 import { useEffect } from 'react';
 import { t } from 'i18next';
-import {
-  handleApptConfirmFormEdit,
-  handleApptConfirmationSettingList,
-  handleApptFormType,
-} from '../../config/CommunicationsEmailSettingSlice';
+import { handleApptConfirmationSettingList } from '../../config/CommunicationsSmsSettingSlice';
 
-const ApptConfirmationTableAction = ({ row, fetchList }) => {
+const PatientsConfirmationTableAction = ({ row, handleEdit, fetchList }) => {
   const dispatch = useDispatch();
 
   const [menu, setMenu] = useState(null);
@@ -34,11 +30,6 @@ const ApptConfirmationTableAction = ({ row, fetchList }) => {
 
   const handleMenu = (event) => {
     setMenu(event.currentTarget);
-  };
-
-  const handleEdit = () => {
-    dispatch(handleApptFormType(row?.type));
-    dispatch(handleApptConfirmFormEdit(row));
   };
 
   const handleDelete = () => {
@@ -61,7 +52,7 @@ const ApptConfirmationTableAction = ({ row, fetchList }) => {
 
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-            <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>
+            <MenuItem onClick={() => handleEdit(row)}>Edit</MenuItem>
             <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>
           </DropDown>
         )}
@@ -74,4 +65,4 @@ const ApptConfirmationTableAction = ({ row, fetchList }) => {
   );
 };
 
-export default ApptConfirmationTableAction;
+export default PatientsConfirmationTableAction;

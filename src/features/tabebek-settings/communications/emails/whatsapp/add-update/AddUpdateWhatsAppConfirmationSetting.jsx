@@ -19,6 +19,8 @@ import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
 import { handleApptFormType, handleWhatsAppFormEdit } from '../../config/CommunicationsEmailSettingSlice';
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
 import { toast } from 'react-toastify';
+import PreviewCommunicationsDetails from '../../../components/PreviewCommunicationsDetails';
+import AddUpdateHeaderTitle from '../../../components/AddUpdateHeaderTitle';
 
 const AddUpdateWhatsAppConfirmationSetting = ({ fetchList }) => {
   const dispatch = useDispatch();
@@ -50,7 +52,11 @@ const AddUpdateWhatsAppConfirmationSetting = ({ fetchList }) => {
   const [quillEmailContent, setQuillEmailContent] = useState('');
   const [subjectString, setSubjectString] = useState('');
   const [contentString, setContentString] = useState('');
+  const [showPreview, setShowPreview] = useState(false);
 
+  const toggleShowPreviewHandler = () => {
+    setShowPreview(!showPreview)
+  }
   useEffect(() => {
     if (singleWhatsAppFormData?.id) {
       setValue('temp_name', singleWhatsAppFormData?.name);
@@ -173,16 +179,7 @@ const AddUpdateWhatsAppConfirmationSetting = ({ fetchList }) => {
             noValidate
             onSubmit={handleSubmit((data) => handleConfirmationTemplate(data))}
           >
-            <Grid item xs={12}>
-              <TitleWrapper>
-                <HeadTitle>
-                  <Typography component="span" sx={backIconStyle} onClick={() => handleReset()}>
-                    {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
-                  </Typography>
-                  {singleWhatsAppFormData?.id ? 'Update WhatsApp Template' : 'New WhatsApp Template'}
-                </HeadTitle>
-              </TitleWrapper>
-            </Grid>
+            <AddUpdateHeaderTitle title="Whatsapp" handleReset={handleReset} toggleShowPreviewHandler={toggleShowPreviewHandler} singleWelcomeFormData={singleWhatsAppFormData} />
             <Grid item xs={12}>
               <MuiTextField
                 name="temp_name"
@@ -330,6 +327,7 @@ const AddUpdateWhatsAppConfirmationSetting = ({ fetchList }) => {
             </Grid>
           </Grid>
         </Grid>
+        <PreviewCommunicationsDetails quillEmailContent={quillEmailContent} quillEmailSubject={quillEmailSubject} isEmail setShowPreview={setShowPreview} showPreview={showPreview} />
       </Grid>
     </>
   );

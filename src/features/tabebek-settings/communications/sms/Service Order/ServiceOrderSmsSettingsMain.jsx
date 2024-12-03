@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import { useState } from 'react';
-import WelcomeConfirmationSettingTable from './welcome-table/ServiceOrderConfirmationSettingTable';
+import WelcomeConfirmationSettingTable from './service-table/ServiceOrderConfirmationSettingTable';
 import { useDispatch, useSelector } from 'react-redux';
 import { GetApptConfirmationTemplates } from '../config/CommunicationsSmsSettingApi';
 import { useEffect } from 'react';

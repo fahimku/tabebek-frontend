@@ -21,6 +21,8 @@ import { handleWelcomeFormEdit, handleApptFormType } from '../../config/Communic
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
 import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 import { toast } from 'react-toastify';
+import AddUpdateHeaderTitle from '../../../components/AddUpdateHeaderTitle';
+import PreviewCommunicationsDetails from '../../../components/PreviewCommunicationsDetails';
 
 const AddUpdatePaymentsConfirmationSetting = ({ fetchList }) => {
   const dispatch = useDispatch();
@@ -41,6 +43,7 @@ const AddUpdatePaymentsConfirmationSetting = ({ fetchList }) => {
       practitioner_content: '',
       business_content: '',
       patient_form: '',
+      payments: '',
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -52,6 +55,12 @@ const AddUpdatePaymentsConfirmationSetting = ({ fetchList }) => {
   const [quillEmailContent, setQuillEmailContent] = useState('');
   const [contentString, setContentString] = useState('');
   //   console.log(list);
+
+  const [showPreview, setShowPreview] = useState(false);
+
+  const toggleShowPreviewHandler = () => {
+    setShowPreview(!showPreview)
+  }
 
   useEffect(() => {
     dispatch(GetApptStatus('Appointment Listing in Patient'));
@@ -176,16 +185,7 @@ const AddUpdatePaymentsConfirmationSetting = ({ fetchList }) => {
             noValidate
             onSubmit={handleSubmit((data) => handleConfirmationTemplate(data))}
           >
-            <Grid item xs={12}>
-              <TitleWrapper>
-                <HeadTitle>
-                  <Typography component="span" sx={backIconStyle} onClick={() => handleReset()}>
-                    {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
-                  </Typography>
-                  {singleWelcomeFormData?.id ? 'Update Payments SMS Template' : 'New Payments SMS Template'}
-                </HeadTitle>
-              </TitleWrapper>
-            </Grid>
+            <AddUpdateHeaderTitle isSMS title="Payments" handleReset={handleReset} toggleShowPreviewHandler={toggleShowPreviewHandler} singleWelcomeFormData={singleWelcomeFormData} />
             <Grid item xs={12}>
               <MuiTextField
                 name="temp_name"
@@ -249,9 +249,9 @@ const AddUpdatePaymentsConfirmationSetting = ({ fetchList }) => {
               </Typography>
             </Grid>
             <Grid item xs={12} md={3}>
-              <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'Appointment')}>
-                <MenuItem value="">Appointment</MenuItem>
-                {apptContentList.map((item) => (
+              <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'patient')}>
+                <MenuItem value="">User</MenuItem>
+                {userContentList.map((item) => (
                   <MenuItem key={item} value={item}>
                     {item}
                   </MenuItem>
@@ -259,16 +259,16 @@ const AddUpdatePaymentsConfirmationSetting = ({ fetchList }) => {
               </MuiSelect>
             </Grid>
             <Grid item xs={12} md={3}>
-              <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'Patient')}>
-                <MenuItem value="">Patient</MenuItem>
-                {patientContentList.map((item) => (
+              <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'payments')}>
+                <MenuItem value="">Payments</MenuItem>
+                {paymentsList.map((item) => (
                   <MenuItem key={item} value={item}>
                     {item}
                   </MenuItem>
                 ))}
               </MuiSelect>
             </Grid>
-            <Grid item xs={12} md={3}>
+            {/* <Grid item xs={12} md={3}>
               <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'Practitioner')}>
                 <MenuItem value="">Practitioner</MenuItem>
                 {practitionerContentList.map((item) => (
@@ -277,7 +277,7 @@ const AddUpdatePaymentsConfirmationSetting = ({ fetchList }) => {
                   </MenuItem>
                 ))}
               </MuiSelect>
-            </Grid>
+            </Grid> */}
             <Grid item xs={12} md={3}>
               <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'Business')}>
                 <MenuItem value="">Business</MenuItem>
@@ -288,16 +288,16 @@ const AddUpdatePaymentsConfirmationSetting = ({ fetchList }) => {
                 ))}
               </MuiSelect>
             </Grid>
-            <Grid item xs={12} md={3}>
+            {/* <Grid item xs={12} md={3}>
               <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'PatientForm')}>
                 <MenuItem value="">Patient Form</MenuItem>
-                {/* {[1, 2, 3, 4, 5].map((item) => (
+                 {[1, 2, 3, 4, 5].map((item) => (
                   <MenuItem key={item} value={item}>
                     {item}
                   </MenuItem>
-                ))} */}
+                ))} 
               </MuiSelect>
-            </Grid>
+            </Grid>*/}
             <Grid item xs={12}>
               <TextSelectionQuillEditor
                 value={quillEmailContent}
@@ -311,6 +311,8 @@ const AddUpdatePaymentsConfirmationSetting = ({ fetchList }) => {
             </Grid>
           </Grid>
         </Grid>
+        <PreviewCommunicationsDetails quillEmailContent={quillEmailContent} isEmail={false} setShowPreview={setShowPreview} showPreview={showPreview} />
+
       </Grid>
     </>
   );
@@ -482,21 +484,21 @@ const practitionerContentList = ['FullName', 'Title', 'FirstName', 'LastName', '
 //   'FaxNumber',
 //   'OtherNumber',
 // ];
-const businessContentList = [
-  'Name',
-  'FullAddress',
-  'Address1',
-  'Address2',
-  'City',
-  'State',
-  'PostCode',
-  'Country',
-  'RegistrationName',
-  'RegistrationValue',
-  'WebsiteAddress',
-  'ContactInformation',
-  'AdditionalInformation',
-];
+// const businessContentList = [
+//   'Name',
+//   'FullAddress',
+//   'Address1',
+//   'Address2',
+//   'City',
+//   'State',
+//   'PostCode',
+//   'Country',
+//   'RegistrationName',
+//   'RegistrationValue',
+//   'WebsiteAddress',
+//   'ContactInformation',
+//   'AdditionalInformation',
+// ];
 
 // const businessContentList = [
 //   'Name',
@@ -513,3 +515,13 @@ const businessContentList = [
 //   'ContactInformation',
 //   'AdditionalInformation',
 // ];
+
+const paymentsList = ['ReferenceNumber', 'Status', "InvoiceTo", "Notes", "IssueDate", "SubTotal", "Total", "TaxAmount", "OutStandingBalance"]
+
+const userContentList = ['FullName',
+  'Title',
+  'FirstName',
+  'MiddleName',
+  'FamilyName',];
+
+const businessContentList = ['Name', 'Full Address'];

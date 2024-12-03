@@ -21,6 +21,8 @@ import { handleWhatsAppFormEdit, handleApptFormType } from '../../config/Communi
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
 import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 import { toast } from 'react-toastify';
+import AddUpdateHeaderTitle from '../../../components/AddUpdateHeaderTitle';
+import PreviewCommunicationsDetails from '../../../components/PreviewCommunicationsDetails';
 
 const AddUpdateWhatsAppConfirmationSetting = ({ fetchList }) => {
   const dispatch = useDispatch();
@@ -52,6 +54,12 @@ const AddUpdateWhatsAppConfirmationSetting = ({ fetchList }) => {
   const [quillEmailContent, setQuillEmailContent] = useState('');
   const [contentString, setContentString] = useState('');
   //   console.log(list);
+
+  const [showPreview, setShowPreview] = useState(false);
+
+  const toggleShowPreviewHandler = () => {
+    setShowPreview(!showPreview)
+  }
 
   useEffect(() => {
     dispatch(GetApptStatus('Appointment Listing in Patient'));
@@ -176,16 +184,7 @@ const AddUpdateWhatsAppConfirmationSetting = ({ fetchList }) => {
             noValidate
             onSubmit={handleSubmit((data) => handleConfirmationTemplate(data))}
           >
-            <Grid item xs={12}>
-              <TitleWrapper>
-                <HeadTitle>
-                  <Typography component="span" sx={backIconStyle} onClick={() => handleReset()}>
-                    {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
-                  </Typography>
-                  {singleWhatsAppFormData?.id ? 'Update SMS Template' : 'New SMS Template'}
-                </HeadTitle>
-              </TitleWrapper>
-            </Grid>
+            <AddUpdateHeaderTitle isSMS title="Whatsapp" handleReset={handleReset} toggleShowPreviewHandler={toggleShowPreviewHandler} singleWelcomeFormData={singleWhatsAppFormData} />
             <Grid item xs={12}>
               <MuiTextField
                 name="temp_name"
@@ -311,6 +310,8 @@ const AddUpdateWhatsAppConfirmationSetting = ({ fetchList }) => {
             </Grid>
           </Grid>
         </Grid>
+        <PreviewCommunicationsDetails quillEmailContent={quillEmailContent} isEmail={false} setShowPreview={setShowPreview} showPreview={showPreview} />
+
       </Grid>
     </>
   );

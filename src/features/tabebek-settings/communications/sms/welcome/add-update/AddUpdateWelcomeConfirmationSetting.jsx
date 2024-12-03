@@ -21,6 +21,8 @@ import { handleWelcomeFormEdit, handleApptFormType } from '../../config/Communic
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
 import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 import { toast } from 'react-toastify';
+import PreviewCommunicationsDetails from '../../../components/PreviewCommunicationsDetails';
+import AddUpdateHeaderTitle from '../../../components/AddUpdateHeaderTitle';
 
 const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
   const dispatch = useDispatch();
@@ -52,6 +54,12 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
   const [quillEmailContent, setQuillEmailContent] = useState('');
   const [contentString, setContentString] = useState('');
   //   console.log(list);
+
+  const [showPreview, setShowPreview] = useState(false);
+
+  const toggleShowPreviewHandler = () => {
+    setShowPreview(!showPreview)
+  }
 
   useEffect(() => {
     dispatch(GetApptStatus('Appointment Listing in Patient'));
@@ -176,16 +184,7 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
             noValidate
             onSubmit={handleSubmit((data) => handleConfirmationTemplate(data))}
           >
-            <Grid item xs={12}>
-              <TitleWrapper>
-                <HeadTitle>
-                  <Typography component="span" sx={backIconStyle} onClick={() => handleReset()}>
-                    {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
-                  </Typography>
-                  {singleWelcomeFormData?.id ? 'Update Welcome SMS Template' : 'New Welcome SMS Template'}
-                </HeadTitle>
-              </TitleWrapper>
-            </Grid>
+            <AddUpdateHeaderTitle isSMS title="Welcome" handleReset={handleReset} toggleShowPreviewHandler={toggleShowPreviewHandler} singleWelcomeFormData={singleWelcomeFormData} />
             <Grid item xs={12}>
               <MuiTextField
                 name="temp_name"
@@ -311,6 +310,8 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
             </Grid>
           </Grid>
         </Grid>
+        <PreviewCommunicationsDetails quillEmailContent={quillEmailContent} isEmail={false} setShowPreview={setShowPreview} showPreview={showPreview} />
+
       </Grid>
     </>
   );

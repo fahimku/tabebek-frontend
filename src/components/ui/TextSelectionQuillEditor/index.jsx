@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import Quill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 
-const TextSelectionQuillEditor = ({ value, onChange, customString }) => {
+const TextSelectionQuillEditor = ({ value, onChange, customString, height }) => {
   const quillRef = useRef(null);
 
   useEffect(() => {
@@ -44,22 +44,11 @@ const TextSelectionQuillEditor = ({ value, onChange, customString }) => {
 
   return (
     <div>
-      <Quill style={{
-
-
-        '.ql-container.ql-snow': {
-          border: 'none !important',
-          lineHeight: '1.8',
-          '.ql-editor': {
-            textAlign: 'justify !important',
-            padding: '3px !important',
-            height: 200,
-          },
-        },
-      }} ref={quillRef} value={value} onChange={onChange} />
+      <Quill ref={quillRef} value={value} onChange={onChange} />
       {/* <button onClick={handleAddCustomSpan}>Add Custom Span</button> */}
     </div>
   );
 };
+
 
 export default TextSelectionQuillEditor;
