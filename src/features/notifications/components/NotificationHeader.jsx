@@ -9,11 +9,12 @@ import { useSelector } from 'react-redux';
 import { handleNotifications } from 'src/features/header/config/HeaderSlice';
 import { ReadNotifications } from 'src/features/header/config/HeaderApi';
 
-const NotificationHeader = ({ isShow, setIsShow, handleRefresh }) => {
+const NotificationHeader = ({ isShow, setIsShow, handleRefresh, tabActive }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { userData } = useSelector((state) => state.AuthSlice);
   const { notificationList, notificationCount } = useSelector((state) => state.HeaderSlice);
+  const { notifications, notificationsCount } = useSelector(state => state.NotificationSlice);
 
   const handleMarkAsRead = () => {
     dispatch(ReadNotifications(userData?.id));
@@ -34,7 +35,10 @@ const NotificationHeader = ({ isShow, setIsShow, handleRefresh }) => {
         <Box>
           <HeadTitle>{t('Notifications')}</HeadTitle>
           <Typography component="p" fontSize={14}>
-            You've {notificationCount} unread notifications
+            {notificationsCount > 0
+              ? `You have ${notificationsCount} ${tabActive === 0 ? "" : tabActive === 1 ? "New" : tabActive === 2 && 'Unread'} notification${notificationsCount > 1 ? 's' : ''}`
+              : 'No  notifications'
+            }
           </Typography>
         </Box>
         <Wrapper>
@@ -42,7 +46,7 @@ const NotificationHeader = ({ isShow, setIsShow, handleRefresh }) => {
             text={t('Mark all as read')}
             variant="text"
             type="button"
-            disabled={notificationCount === 0}
+            disabled={notificationsCount === 0}
             width="9rem"
             height="2.3rem"
             onClick={() => handleMarkAsRead()}
