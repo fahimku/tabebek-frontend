@@ -1,4 +1,4 @@
-import { Link as RouterLink, useNavigate } from 'react-router-dom';
+import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom';
 import * as Yup from 'yup';
 import { useFormik } from 'formik';
 // material
@@ -12,8 +12,8 @@ import PatientAuthLayout from './PatientAuthLayout';
 // components
 import Page from 'src/components/Page';
 
-import { useState } from 'react';
-import { PatientLoginApi } from './config/PatientAuthApi';
+import { useEffect, useState } from 'react';
+import { GetNewPasswordEmail, PatientPasswordApi } from './config/PatientAuthApi';
 import { useDispatch } from 'react-redux';
 
 import { useSelector } from 'react-redux';
@@ -41,12 +41,13 @@ const RootStyle = styled(Page)(({ theme }) => ({
 export default function PatientPassword() {
   const [step, setStep] = useState(0);
   const dispatch = useDispatch();
-
-  const { deviceKey } = useSelector((state) => state.AuthSlice);
+  const { id } = useParams();
+  const navigate = useNavigate();
 
   const stepOneFormik = useFormik({
     initialValues: {
       password: '',
+      email: '',
       confirmPassword: '',
     },
     validationSchema: Yup.object().shape({
@@ -63,16 +64,16 @@ export default function PatientPassword() {
     }),
     onSubmit: async (values) => {
       dispatch(
-        PatientLoginApi({
+        PatientPasswordApi({
           password: values.password || '',
-          login_type: 'Web',
-          device_key: deviceKey,
+          email: values.email || '',
         })
       )
         .unwrap()
         .then(({ data }) => {
           if (data.success) {
-            setStep((o) => o + 1);
+            formik.reset();
+            navigate('/patient-auth/sign-in');
           }
         });
     },
@@ -81,11 +82,21 @@ export default function PatientPassword() {
   const mainArr = [
     {
       title: 'Password for your Account',
-      subTitle: 'Enter your details below.',
+      subTitle: 'Enter your password below.',
       component: (props) => <PasswordForm {...props} formik={stepOneFormik} />,
     },
   ];
-
+  useEffect(() => {
+    console.log('cime hrerer')
+    dispatch(GetNewPasswordEmail(id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+            // formik.setFieldValue('email');
+            // navigate('/patient-auth/sign-in');
+        }
+      });
+  }, []);
   return (
     <RootStyle title="Tabebek Patient | Login">
       <PatientAuthLayout />

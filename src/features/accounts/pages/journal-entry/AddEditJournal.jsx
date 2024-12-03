@@ -3,7 +3,7 @@ import { t } from 'i18next';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { useSelector, useDispatch } from 'react-redux';
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import { Grid, TextField, Box, Autocomplete, FormControlLabel, Checkbox } from '@mui/material';
 
 import CircularProgress from '@mui/material/CircularProgress';
@@ -19,9 +19,12 @@ import CustomDatePicker from 'src/components/form/ReactDatePicker';
 export default function AddEditJournal({ isAdd }) {
   const dispatch = useDispatch();
   const { id } = useParams();
+  const location = useLocation();
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const [isDraft, setIsDraft] = useState(false);
   const [editJournalData, setEditJournalData] = useState(null);
+
+  const { isClone, row } = location.state || {}; // Destructure the state
 
   const validationSchema = Yup.object({
     create_date: Yup.date(),
@@ -52,20 +55,27 @@ export default function AddEditJournal({ isAdd }) {
   });
 
   useEffect(() => {
-    if (!isAdd) {
-      dispatch(getSingleJournal({ id: id }))
+    if (!isAdd || isClone) {
+      dispatch(getSingleJournal({ id: id || row.id }))
         .unwrap()
         .then(({ data: { data, success } }) => {
           if (success) {
             formik.setFieldValue('create_date', data.posting_date || new Date());
             formik.setFieldValue('create_time', data.posting_time || '');
-            formik.setFieldValue('business_unit_id', data.business_unit_information || null);
             formik.setFieldValue('reference_number', data.reference_number || '');
             formik.setFieldValue('journal_number', data.draft_number || ''), //data.journal_number || '');
               formik.setFieldValue('receiptComment', data.receiptComment || '');
             formik.setFieldValue('remark', data.remark || '');
             formik.setFieldValue('hasDateAccess', data.hasDateAccess || false);
             setEditJournalData(data);
+            formik.setFieldValue('business_unit_id', data.business_unit_information || null);
+            if (isClone) {
+              dispatch(codeGenerate()).then((data) => {
+                if (data.payload.data.success) {
+                  formik.setFieldValue('journal_number', data.payload.data.data.code);
+                }
+              });
+            }
           }
         });
     } else {
@@ -76,6 +86,16 @@ export default function AddEditJournal({ isAdd }) {
       });
     }
   }, []);
+
+  const chkTableReady = () => {
+    if (isClone && editJournalData) {
+      return true;
+    } else if (formik.values.business_unit_id) {
+      return true;
+    } else {
+      return false;
+    }
+  };
 
   useEffect(() => {
     if (isAdd)
@@ -106,7 +126,7 @@ export default function AddEditJournal({ isAdd }) {
               <FormControlLabel
                 name="isAdmin"
                 label="Edit date and time?"
-                disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
+                disabled={!isClone && editJournalData && editJournalData?.entry_status === 'Approved'}
                 control={<Checkbox size="sm" checked={formik.values.hasDateAccess} />}
                 onChange={() => {
                   formik.setFieldValue('hasDateAccess', !formik.values.hasDateAccess);
@@ -119,7 +139,8 @@ export default function AddEditJournal({ isAdd }) {
                 label={t('date')}
                 isClearable={false}
                 disabled={
-                  !formik.values.hasDateAccess || (editJournalData && editJournalData?.entry_status === 'Approved')
+                  !formik.values.hasDateAccess ||
+                  (!isClone && editJournalData && editJournalData?.entry_status === 'Approved')
                 }
                 name="create_date"
                 selected={formik.values.create_date}
@@ -131,10 +152,12 @@ export default function AddEditJournal({ isAdd }) {
             </Grid>
             <Grid item xs={12} md={6} lg={3}>
               <TextField
+                focused
                 label="Time"
                 type="time"
                 disabled={
-                  !formik.values.hasDateAccess || (editJournalData && editJournalData?.entry_status === 'Approved')
+                  !formik.values.hasDateAccess ||
+                  (!isClone && editJournalData && editJournalData?.entry_status === 'Approved')
                 }
                 variant="outlined"
                 fullWidth
@@ -148,6 +171,7 @@ export default function AddEditJournal({ isAdd }) {
             </Grid>
             <Grid item xs={12} md={6} lg={3}>
               <TextField
+                focused
                 label={t('Journal Number')}
                 variant="outlined"
                 value={formik.values.journal_number}
@@ -168,6 +192,7 @@ export default function AddEditJournal({ isAdd }) {
             </Grid>
             <Grid item xs={12} md={6} lg={3}>
               <TextField
+                focused
                 label="Reference Number"
                 variant="outlined"
                 required
@@ -175,7 +200,7 @@ export default function AddEditJournal({ isAdd }) {
                   shrink: true,
                 }}
                 size={'small'}
-                disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
+                disabled={!isClone && editJournalData && editJournalData?.entry_status === 'Approved'}
                 fullWidth
                 value={formik.values.reference_number}
                 id="reference_number"
@@ -190,7 +215,7 @@ export default function AddEditJournal({ isAdd }) {
 
             <Grid item xs={12} md={6} lg={3}>
               <Autocomplete
-                disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
+                disabled={!isClone && editJournalData && editJournalData?.entry_status === 'Approved'}
                 id="business_unit_id"
                 name="business_unit_id"
                 size={'small'}
@@ -204,8 +229,9 @@ export default function AddEditJournal({ isAdd }) {
                 }}
                 renderInput={(params) => (
                   <TextField
+                    focused
                     {...params}
-                    disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
+                    disabled={!isClone && editJournalData && editJournalData?.entry_status === 'Approved'}
                     label="Business Unit"
                     variant="outlined"
                     InputLabelProps={{
@@ -217,13 +243,14 @@ export default function AddEditJournal({ isAdd }) {
             </Grid>
             <Grid item xs={12}>
               <TextField
+                focused
                 label={'Remark'}
                 variant="outlined"
                 multiline
                 rows={3}
                 type="textarea"
                 value={formik.values.remark}
-                disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
+                disabled={!isClone && editJournalData && editJournalData?.entry_status === 'Approved'}
                 InputLabelProps={{
                   shrink: true,
                 }}
@@ -239,8 +266,22 @@ export default function AddEditJournal({ isAdd }) {
             </Grid>
           </Grid>
         </form>
-
-        {formik.values.business_unit_id ? (
+        {isClone ? (
+          editJournalData ? (
+            <EntryTable
+              isAdd={isAdd}
+              formikMain={formik}
+              isDraft={isDraft}
+              codeGenerate={codeGenerate}
+              setIsDraft={setIsDraft}
+              editJournalData={editJournalData}
+            />
+          ) : (
+            <Box sx={{ display: 'flex', height: '200px' }}>
+              <CircularProgress sx={{ m: 'auto' }} />
+            </Box>
+          )
+        ) : formik.values.business_unit_id ? (
           <EntryTable
             isAdd={isAdd}
             formikMain={formik}

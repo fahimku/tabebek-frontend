@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import * as Yup from 'yup';
 import { useFormik } from 'formik';
@@ -52,10 +52,13 @@ import {
 import MuiDialog from 'src/components/form/MuiDialog';
 import LogsComponent from './LogsComponent';
 import MuiModal from 'src/components/ui/MuiModal';
+import { AccordionStyle, HeadTitle } from 'src/services/shared/sharedStyle';
 
 const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, codeGenerate }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
+  const { isClone, row } = location.state || {}; // Destructure the state
   const { id } = useParams();
   const { accountsList, costCenterList, parties, dimensions } = useSelector((state) => state.JournalSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
@@ -360,9 +363,6 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
         const getParties = new Set(partyTypes);
         const getDimensions = new Set(dimensionTypes);
 
-        console.log('getParties::::', getParties);
-        console.log('getDimensions::::', getDimensions);
-
         for (const itm of getParties) {
           if (itm !== null) {
             if (itm || itm !== 'none') {
@@ -441,7 +441,6 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
   const accountCategoriesToCheck = ['Accounts Receivable', 'Accounts Payable', 'Employees Advances'];
 
   // console.log('formik', formik.errors, formikMain.errors, formik.values);
-  console.log('formik formik.valuesformik.values', formik.values.rows);
 
   return (
     <>
@@ -550,7 +549,9 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                     >
                                       <Autocomplete
                                         options={accountsList}
-                                        disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
+                                        disabled={
+                                          !isClone && editJournalData && editJournalData?.entry_status === 'Approved'
+                                        }
                                         sx={{
                                           fieldset: {
                                             border: 'none',
@@ -586,7 +587,12 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                             {...params}
                                             variant="outlined"
                                             size="small"
-                                            disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
+                                            focused
+                                            disabled={
+                                              !isClone &&
+                                              editJournalData &&
+                                              editJournalData?.entry_status === 'Approved'
+                                            }
                                             error={
                                               formik.touched.rows?.[index]?.account &&
                                               Boolean(formik.errors.rows?.[index]?.account)
@@ -610,7 +616,10 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                     >
                                       <TextField
                                         name={`rows[${index}].debit`}
-                                        disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
+                                        disabled={
+                                          !isClone && editJournalData && editJournalData?.entry_status === 'Approved'
+                                        }
+                                        focused
                                         sx={{
                                           direction: 'rtl',
                                           fieldset: {
@@ -652,7 +661,9 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                     >
                                       <TextField
                                         name={`rows[${index}].credit`}
-                                        disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
+                                        disabled={
+                                          !isClone && editJournalData && editJournalData?.entry_status === 'Approved'
+                                        }
                                         variant="outlined"
                                         fullWidth
                                         size="small"
@@ -666,6 +677,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                         InputLabelProps={{
                                           shrink: true,
                                         }}
+                                        focused
                                         value={row.credit.replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',')}
                                         onChange={(e) => {
                                           e.target.value = e.target.value.replace(/[^0-9.]/g, '');
@@ -695,7 +707,10 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                         name={`rows[${index}].description`}
                                         variant="outlined"
                                         fullWidth
-                                        disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
+                                        disabled={
+                                          !isClone && editJournalData && editJournalData?.entry_status === 'Approved'
+                                        }
+                                        focused
                                         size="small"
                                         sx={{
                                           fieldset: {
@@ -737,7 +752,9 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                               formik.values.rows?.[index]?.account?.account_category_information
                                                 ?.account_category
                                             ) ||
-                                            (editJournalData && editJournalData?.entry_status === 'Approved')
+                                            (!isClone &&
+                                              editJournalData &&
+                                              editJournalData?.entry_status === 'Approved')
                                           }
                                           error={
                                             formik.touched.rows?.[index]?.partyType &&
@@ -787,6 +804,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                               border: 'none',
                                             },
                                           }}
+                                          focused
                                           options={
                                             (formik?.values?.rows[index]?.partyType &&
                                               parties[formik?.values?.rows[index]?.partyType.toLowerCase()]) ||
@@ -794,7 +812,9 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                           }
                                           getOptionLabel={(option) => option.customer_code + ' - ' + option.name}
                                           disabled={
-                                            (editJournalData && editJournalData?.entry_status === 'Approved') ||
+                                            (!isClone &&
+                                              editJournalData &&
+                                              editJournalData?.entry_status === 'Approved') ||
                                             formik.values.rows[index].partyType === 'none'
                                           }
                                           value={row.party}
@@ -804,7 +824,11 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                           }}
                                           renderInput={(params) => (
                                             <TextField
-                                              disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
+                                              disabled={
+                                                !isClone &&
+                                                editJournalData &&
+                                                editJournalData?.entry_status === 'Approved'
+                                              }
                                               {...params}
                                               variant="outlined"
                                               size="small"
@@ -827,7 +851,9 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                       }}
                                     >
                                       <Autocomplete
-                                        disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
+                                        disabled={
+                                          !isClone && editJournalData && editJournalData?.entry_status === 'Approved'
+                                        }
                                         sx={{
                                           fieldset: {
                                             border: 'none',
@@ -842,7 +868,11 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                         }}
                                         renderInput={(params) => (
                                           <TextField
-                                            disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
+                                            disabled={
+                                              !isClone &&
+                                              editJournalData &&
+                                              editJournalData?.entry_status === 'Approved'
+                                            }
                                             {...params}
                                             variant="outlined"
                                             size="small"
@@ -870,7 +900,9 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                               border: 'none',
                                             },
                                           }}
-                                          disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
+                                          disabled={
+                                            !isClone && editJournalData && editJournalData?.entry_status === 'Approved'
+                                          }
                                           error={
                                             formik.touched.rows?.[index]?.dimensionType &&
                                             Boolean(formik.errors.rows?.[index]?.dimensionType)
@@ -935,7 +967,9 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                           getOptionLabel={(option) => `${option.code || ''} - ${option.name || ''}`}
                                           value={row.dimensions}
                                           disabled={
-                                            (editJournalData && editJournalData?.entry_status === 'Approved') ||
+                                            (!isClone &&
+                                              editJournalData &&
+                                              editJournalData?.entry_status === 'Approved') ||
                                             formik.values.rows[index].dimensionType === 'none'
                                           }
                                           onChange={(_, newValue) => {
@@ -944,7 +978,11 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                           }}
                                           renderInput={(params) => (
                                             <TextField
-                                              disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
+                                              disabled={
+                                                !isClone &&
+                                                editJournalData &&
+                                                editJournalData?.entry_status === 'Approved'
+                                              }
                                               {...params}
                                               variant="outlined"
                                               size="small"
@@ -966,7 +1004,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                     <IconButton
                                       disabled={
                                         (formik.values.rows && formik.values.rows?.length === 2) ||
-                                        (editJournalData && editJournalData?.entry_status === 'Approved')
+                                        (!isClone && editJournalData && editJournalData?.entry_status === 'Approved')
                                       }
                                       onClick={() => handleRemoveRow(index)}
                                     >
@@ -990,7 +1028,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
         </Paper>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Button
-            disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
+            disabled={!isClone && editJournalData && editJournalData?.entry_status === 'Approved'}
             type="button"
             variant="outlined"
             color="primary"
@@ -1046,16 +1084,17 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
             marginTop: '1rem',
           }}
         >
-          <Accordion>
+          <AccordionStyle>
             <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-              <Typography component="p">Comments & Logs</Typography>
+              <HeadTitle>{t('Comments & Logs')}</HeadTitle>
             </AccordionSummary>
             <AccordionDetails>
               {isAdd || editJournalData?.entry_status !== 'Approved' ? (
                 <Box>
                   <TextField
                     name={'comment'}
-                    label="Add Comment"
+                    focused
+                    label={t('comment')}
                     variant="outlined"
                     fullWidth
                     size="small"
@@ -1079,7 +1118,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                 </Box>
               )}
             </AccordionDetails>
-          </Accordion>
+          </AccordionStyle>
         </Box>
         {isShowButtonBar() && (
           <Box width="100%" display="flex">

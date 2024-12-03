@@ -5,6 +5,7 @@ import eyeOffFill from '@iconify/icons-eva/eye-off-fill';
 // material
 import { Grid, TextField, IconButton, InputAdornment, Typography, Box, Popper } from '@mui/material';
 import LoadingButton from '@mui/lab/LoadingButton';
+import { t } from 'i18next';
 
 // ----------------------------------------------------------------------
 
@@ -58,6 +59,10 @@ export default function PasswordForm({ formik }) {
   return (
     <form autoComplete="off" noValidate onSubmit={handleSubmit}>
       <Grid container spacing={3}>
+        <Grid item xs={12}>
+          {/* Confirm Password Field */}
+          <TextField fullWidth label={t('email')} focused disabled size="small" {...getFieldProps('email')} />
+        </Grid>
         <Grid item xs={12}>
           {/* Password Field */}
           <TextField

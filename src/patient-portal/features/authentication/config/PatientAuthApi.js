@@ -36,6 +36,36 @@ export const VerifyEmail = createAsyncThunk('patientAuth/VerifyEmail', async (pa
   return result;
 });
 
+export const PatientPasswordApi = createAsyncThunk('patientAuth/PatientPasswordApi', async (body) => {
+  // const formData = new FormData();
+  // formData.append('email', params.email);
+  // formData.append('password', params.password);
+
+  let result = await patientApiInstance
+    .post(`new-password`, body)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetNewPasswordEmail = createAsyncThunk('patientAuth/GetNewPasswordEmail', async (encId) => {
+  let result = await patientAsyncInstance
+    .get(`new-password/${encId}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const UserRegister = createAsyncThunk('patientAuth/UserRegister', async (params, { dispatch }) => {
   const { name, company_name, country_id, phone, email, password } = params;
   const formData = new FormData();
