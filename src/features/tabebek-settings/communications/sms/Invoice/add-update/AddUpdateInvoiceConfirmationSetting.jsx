@@ -174,6 +174,7 @@ const AddUpdateInvoiceConfirmationSetting = ({ fetchList }) => {
 
   };
 
+
   return (
     <>
       <Grid container spacing={2} marginTop={0}>

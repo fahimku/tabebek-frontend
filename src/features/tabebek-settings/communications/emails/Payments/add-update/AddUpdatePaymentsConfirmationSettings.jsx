@@ -169,6 +169,7 @@ const AddUpdatePaymentsConfirmationSettings = ({ fetchList }) => {
 
     return (
         <>
+
             <Grid container spacing={2} marginTop={0}>
                 <Grid item xs={12} xl={8}>
                     <Grid
