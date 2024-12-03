@@ -21,6 +21,8 @@ import { handleWelcomeFormEdit, handleApptFormType } from '../../config/Communic
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
 import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 import { toast } from 'react-toastify';
+import PreviewCommunicationsDetails from '../../../components/PreviewCommunicationsDetails';
+import AddUpdateHeaderTitle from '../../../components/AddUpdateHeaderTitle';
 
 const AddUpdateServiceorderConfirmationSetting = ({ fetchList }) => {
   const dispatch = useDispatch();
@@ -52,6 +54,12 @@ const AddUpdateServiceorderConfirmationSetting = ({ fetchList }) => {
   const [quillEmailContent, setQuillEmailContent] = useState('');
   const [contentString, setContentString] = useState('');
   //   console.log(list);
+
+  const [showPreview, setShowPreview] = useState(false);
+
+  const toggleShowPreviewHandler = () => {
+    setShowPreview(!showPreview)
+  }
 
   useEffect(() => {
     dispatch(GetApptStatus('Appointment Listing in Patient'));
@@ -176,16 +184,8 @@ const AddUpdateServiceorderConfirmationSetting = ({ fetchList }) => {
             noValidate
             onSubmit={handleSubmit((data) => handleConfirmationTemplate(data))}
           >
-            <Grid item xs={12}>
-              <TitleWrapper>
-                <HeadTitle>
-                  <Typography component="span" sx={backIconStyle} onClick={() => handleReset()}>
-                    {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
-                  </Typography>
-                  {singleWelcomeFormData?.id ? 'Update Service Order SMS Template' : 'New Service Order SMS Template'}
-                </HeadTitle>
-              </TitleWrapper>
-            </Grid>
+            <AddUpdateHeaderTitle isSMS title="Service Order" handleReset={handleReset} toggleShowPreviewHandler={toggleShowPreviewHandler} singleWelcomeFormData={singleWelcomeFormData} />
+
             <Grid item xs={12}>
               <MuiTextField
                 name="temp_name"
@@ -250,15 +250,15 @@ const AddUpdateServiceorderConfirmationSetting = ({ fetchList }) => {
             </Grid>
             <Grid item xs={12} md={3}>
               <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'Appointment')}>
-                <MenuItem value="">Appointment</MenuItem>
-                {apptContentList.map((item) => (
+                <MenuItem value="">User</MenuItem>
+                {userContentList.map((item) => (
                   <MenuItem key={item} value={item}>
                     {item}
                   </MenuItem>
                 ))}
               </MuiSelect>
             </Grid>
-            <Grid item xs={12} md={3}>
+            {/* <Grid item xs={12} md={3}>
               <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'Patient')}>
                 <MenuItem value="">Patient</MenuItem>
                 {patientContentList.map((item) => (
@@ -267,11 +267,11 @@ const AddUpdateServiceorderConfirmationSetting = ({ fetchList }) => {
                   </MenuItem>
                 ))}
               </MuiSelect>
-            </Grid>
+            </Grid> */}
             <Grid item xs={12} md={3}>
               <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'Practitioner')}>
-                <MenuItem value="">Practitioner</MenuItem>
-                {practitionerContentList.map((item) => (
+                <MenuItem value="">Servive Order</MenuItem>
+                {orderList.map((item) => (
                   <MenuItem key={item} value={item}>
                     {item}
                   </MenuItem>
@@ -288,16 +288,17 @@ const AddUpdateServiceorderConfirmationSetting = ({ fetchList }) => {
                 ))}
               </MuiSelect>
             </Grid>
-            <Grid item xs={12} md={3}>
+            {/*  <Grid item xs={12} md={3}>
               <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'PatientForm')}>
                 <MenuItem value="">Patient Form</MenuItem>
-                {/* {[1, 2, 3, 4, 5].map((item) => (
+                {[1, 2, 3, 4, 5].map((item) => (
                   <MenuItem key={item} value={item}>
                     {item}
                   </MenuItem>
-                ))} */}
+                ))} 
               </MuiSelect>
             </Grid>
+            */}
             <Grid item xs={12}>
               <TextSelectionQuillEditor
                 value={quillEmailContent}
@@ -311,6 +312,8 @@ const AddUpdateServiceorderConfirmationSetting = ({ fetchList }) => {
             </Grid>
           </Grid>
         </Grid>
+        <PreviewCommunicationsDetails quillEmailContent={quillEmailContent} isEmail={false} setShowPreview={setShowPreview} showPreview={showPreview} />
+
       </Grid>
     </>
   );
@@ -482,21 +485,21 @@ const practitionerContentList = ['FullName', 'Title', 'FirstName', 'LastName', '
 //   'FaxNumber',
 //   'OtherNumber',
 // ];
-const businessContentList = [
-  'Name',
-  'FullAddress',
-  'Address1',
-  'Address2',
-  'City',
-  'State',
-  'PostCode',
-  'Country',
-  'RegistrationName',
-  'RegistrationValue',
-  'WebsiteAddress',
-  'ContactInformation',
-  'AdditionalInformation',
-];
+// const businessContentList = [
+//   'Name',
+//   'FullAddress',
+//   'Address1',
+//   'Address2',
+//   'City',
+//   'State',
+//   'PostCode',
+//   'Country',
+//   'RegistrationName',
+//   'RegistrationValue',
+//   'WebsiteAddress',
+//   'ContactInformation',
+//   'AdditionalInformation',
+// ];
 
 // const businessContentList = [
 //   'Name',
@@ -513,3 +516,12 @@ const businessContentList = [
 //   'ContactInformation',
 //   'AdditionalInformation',
 // ];
+const orderList = ['ReferenceNumber', 'Status', "InvoiceTo", "Notes", "IssueDate", "SubTotal", "Total", "TaxAmount", "OutStandingBalance"]
+
+const userContentList = ['FullName',
+  'Title',
+  'FirstName',
+  'MiddleName',
+  'FamilyName',];
+
+const businessContentList = ['Name', 'Full Address'];

@@ -1,4 +1,4 @@
-import { Autocomplete, Checkbox, Chip, FormControlLabel, Grid, MenuItem, TextField, Typography } from '@mui/material';
+import { Autocomplete, Button, Checkbox, Chip, FormControlLabel, Grid, MenuItem, TextField, Typography } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useRef } from 'react';
 import { useState } from 'react';
@@ -7,20 +7,21 @@ import { useDispatch, useSelector } from 'react-redux';
 import MuiSelect from 'src/components/form/MuiSelect';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiTextField from 'src/components/form/MuiTextField';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { HeadTitle, TitleWrapper, backIconStyle, insuranceStyle } from 'src/services/shared/sharedStyle';
 import {
     CreateApptConfirmationTemplate,
     UpdateApptConfirmationTemplate,
 } from '../../config/CommunicationsEmailSettingApi';
-import i18n from 'src/i18n/i18n';
+
 import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
 import { handleApptFormType, handleWelcomeFormEdit } from '../../config/CommunicationsEmailSettingSlice';
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
 import { toast } from 'react-toastify';
+import PreviewCommunicationsDetails from '../../../components/PreviewCommunicationsDetails';
+import AddUpdateHeaderTitle from '../../../components/AddUpdateHeaderTitle';
 
 const AddUpdatePaymentsConfirmationSettings = ({ fetchList }) => {
+    const [showPreview, setShowPreview] = useState(false);
     const dispatch = useDispatch();
     const dataFetchRef = useRef(false);
     const { control, watch, setValue, handleSubmit } = useForm({
@@ -43,6 +44,10 @@ const AddUpdatePaymentsConfirmationSettings = ({ fetchList }) => {
     });
     const { userData } = useSelector((state) => state.AuthSlice);
     const { singleWelcomeFormData } = useSelector((state) => state.CommunicationsEmailSettingSlice);
+
+    const toggleShowPreviewHandler = () => {
+        setShowPreview(!showPreview);
+    }
 
     const [branchList, setBranchList] = useState([]);
     const [selectedBranches, setSelectedBranches] = useState([]);
@@ -164,6 +169,7 @@ const AddUpdatePaymentsConfirmationSettings = ({ fetchList }) => {
 
     return (
         <>
+
             <Grid container spacing={2} marginTop={0}>
                 <Grid item xs={12} xl={8}>
                     <Grid
@@ -173,16 +179,7 @@ const AddUpdatePaymentsConfirmationSettings = ({ fetchList }) => {
                         noValidate
                         onSubmit={handleSubmit((data) => handleConfirmationTemplate(data))}
                     >
-                        <Grid item xs={12}>
-                            <TitleWrapper>
-                                <HeadTitle>
-                                    <Typography component="span" sx={backIconStyle} onClick={() => handleReset()}>
-                                        {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
-                                    </Typography>
-                                    {singleWelcomeFormData?.id ? 'Update payments Template' : 'New payments Template'}
-                                </HeadTitle>
-                            </TitleWrapper>
-                        </Grid>
+                        <AddUpdateHeaderTitle title="Payments" handleReset={handleReset} singleWelcomeFormData={singleWelcomeFormData} toggleShowPreviewHandler={toggleShowPreviewHandler} />
                         <Grid item xs={12}>
                             <MuiTextField
                                 name="temp_name"
@@ -298,6 +295,17 @@ const AddUpdatePaymentsConfirmationSettings = ({ fetchList }) => {
                         )}
 
                         <Grid item xs={12} md={3}>
+                            <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'PatientForm')}>
+                                <MenuItem value="">Payments</MenuItem>
+                                {paymentsList.map((item) => (
+                                    <MenuItem key={item} value={item}>
+                                        {item}
+                                    </MenuItem>
+                                ))}
+                            </MuiSelect>
+                        </Grid>
+
+                        <Grid item xs={12} md={3}>
                             <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'Business')}>
                                 <MenuItem value="">Business</MenuItem>
                                 {businessContentList.map((item) => (
@@ -307,16 +315,7 @@ const AddUpdatePaymentsConfirmationSettings = ({ fetchList }) => {
                                 ))}
                             </MuiSelect>
                         </Grid>
-                        <Grid item xs={12} md={3}>
-                            <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'PatientForm')}>
-                                <MenuItem value="">Patient Form</MenuItem>
-                                {/* {[1, 2, 3, 4, 5].map((item) => (
-                  <MenuItem key={item} value={item}>
-                    {item}
-                  </MenuItem>
-                ))} */}
-                            </MuiSelect>
-                        </Grid>
+
                         <Grid item xs={12}>
                             <TextSelectionQuillEditor
                                 value={quillEmailContent}
@@ -330,6 +329,7 @@ const AddUpdatePaymentsConfirmationSettings = ({ fetchList }) => {
                         </Grid>
                     </Grid>
                 </Grid>
+                <PreviewCommunicationsDetails showPreview={showPreview} setShowPreview={setShowPreview} isEmail quillEmailContent={quillEmailContent} quillEmailSubject={quillEmailSubject} />
             </Grid>
         </>
     );
@@ -348,6 +348,12 @@ export const appointmentStatusList = [
 
 const patientContentList = ['First Name', 'Middle Name', 'Last Name', 'Email', 'Password'];
 
-const userContentList = ['FullName Email', 'Password'];
+const paymentsList = ['ReferenceNumber', 'Status', "InvoiceTo", "Notes", "IssueDate", "SubTotal", "Total", "TaxAmount", "OutStandingBalance"]
+
+const userContentList = ['FullName',
+    'Title',
+    'FirstName',
+    'MiddleName',
+    'FamilyName',];
 
 const businessContentList = ['Name', 'Full Address'];

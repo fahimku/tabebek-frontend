@@ -19,6 +19,8 @@ import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
 import { handleApptFormType, handleWelcomeFormEdit } from '../../config/CommunicationsEmailSettingSlice';
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
 import { toast } from 'react-toastify';
+import PreviewCommunicationsDetails from '../../../components/PreviewCommunicationsDetails';
+import AddUpdateHeaderTitle from '../../../components/AddUpdateHeaderTitle';
 
 const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
   const dispatch = useDispatch();
@@ -50,6 +52,12 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
   const [quillEmailContent, setQuillEmailContent] = useState('');
   const [subjectString, setSubjectString] = useState('');
   const [contentString, setContentString] = useState('');
+  const [showPreview, setShowPreview] = useState(false);
+
+
+  const toggleShowPreviewHandler = () => {
+    setShowPreview(!showPreview)
+  }
 
   useEffect(() => {
     if (singleWelcomeFormData?.id) {
@@ -173,16 +181,7 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
             noValidate
             onSubmit={handleSubmit((data) => handleConfirmationTemplate(data))}
           >
-            <Grid item xs={12}>
-              <TitleWrapper>
-                <HeadTitle>
-                  <Typography component="span" sx={backIconStyle} onClick={() => handleReset()}>
-                    {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
-                  </Typography>
-                  {singleWelcomeFormData?.id ? 'Update Welcome Template' : 'New Welcome Template'}
-                </HeadTitle>
-              </TitleWrapper>
-            </Grid>
+            <AddUpdateHeaderTitle title="Welcome" handleReset={handleReset} toggleShowPreviewHandler={toggleShowPreviewHandler} singleWelcomeFormData={singleWelcomeFormData} />
             <Grid item xs={12}>
               <MuiTextField
                 name="temp_name"
@@ -330,6 +329,7 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
             </Grid>
           </Grid>
         </Grid>
+        <PreviewCommunicationsDetails quillEmailContent={quillEmailContent} quillEmailSubject={quillEmailSubject} isEmail setShowPreview={setShowPreview} showPreview={showPreview} />
       </Grid>
     </>
   );

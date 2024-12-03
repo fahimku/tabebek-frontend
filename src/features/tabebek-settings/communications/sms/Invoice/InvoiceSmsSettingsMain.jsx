@@ -2,7 +2,7 @@ import React, { useCallback } from 'react';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import { useState } from 'react';
 import AddUpdateWelcomeConfirmationSetting from './add-update/AddUpdateInvoiceConfirmationSetting';
-import WelcomeConfirmationSettingTable from './welcome-table/InvoiceConfirmationSettingTable';
+import WelcomeConfirmationSettingTable from './Invoice-table/InvoiceConfirmationSettingTable';
 import { useDispatch, useSelector } from 'react-redux';
 import { GetApptConfirmationTemplates } from '../config/CommunicationsSmsSettingApi';
 import { useEffect } from 'react';
@@ -15,7 +15,7 @@ import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { debounceFunc } from 'src/constants/helper';
 import { handleApptFormType } from '../config/CommunicationsSmsSettingSlice';
-import InvoiceConfirmationSettingTable from './welcome-table/InvoiceConfirmationSettingTable';
+import InvoiceConfirmationSettingTable from './Invoice-table/InvoiceConfirmationSettingTable';
 import AddUpdateInvoiceConfirmationSetting from './add-update/AddUpdateInvoiceConfirmationSetting';
 
 const InvoiceSmsSettingsMain = () => {

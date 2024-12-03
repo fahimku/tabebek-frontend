@@ -1,31 +1,35 @@
 import React, { useCallback } from 'react';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import { useState } from 'react';
-import AddUpdateEmailConfirmationSetting from './add-update/AddUpdateEmailConfirmationSetting';
-import ApptConfirmationSettingTable from './appt-table/ApptConfirmationSettingTable';
+import AddUpdateWelcomeConfirmationSetting from './add-update/AddUpdatePatientsConfirmationSetting';
+import WelcomeConfirmationSettingTable from './patients-table/PatientsConfirmationSettingTable';
 import { useDispatch, useSelector } from 'react-redux';
 import { GetApptConfirmationTemplates } from '../config/CommunicationsSmsSettingApi';
 import { useEffect } from 'react';
 import AddIcon from '@mui/icons-material/Add';
-import { Grid, MenuItem, Button } from '@mui/material';
+import { Grid, Button } from '@mui/material';
 import MuiTextField from 'src/components/form/MuiTextField';
-import MuiSelect from 'src/components/form/MuiSelect';
+
 import { useRef } from 'react';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { debounceFunc } from 'src/constants/helper';
 import { handleApptFormType } from '../config/CommunicationsSmsSettingSlice';
-import AddUpdateSmsConfirmationSetting from './add-update/AddUpdateSmsConfirmationSetting';
+import InvoiceConfirmationSettingTable from './patients-table/PatientsConfirmationSettingTable';
+import AddUpdateInvoiceConfirmationSetting from './add-update/AddUpdatePatientsConfirmationSetting';
+import PatientsConfirmationSettingTable from './patients-table/PatientsConfirmationSettingTable';
+import AddUpdatePatientsConfirmationSettings from '../../emails/patients/add-update/AddUpdatePatientsConfirmationSettings';
+import AddUpdatePatientsConfirmationSetting from './add-update/AddUpdatePatientsConfirmationSetting';
 
-const AppointmentEmailSettingsMain = () => {
+const PatientsSmsSettingsMain = () => {
   const dispatch = useDispatch();
   const searchRef = useRef();
   const fetchRef = useRef(false);
-  const { control, watch, setValue } = useForm({
+  const { control, watch } = useForm({
     defaultValues: {
       search: '',
       type: 'SMS',
-      template_type: '',
+      template_type: 'Patients',
     },
   });
   const { ApptConfirmationTemplatesList, isConfirmType } = useSelector((state) => state.CommunicationsSmsSettingSlice);
@@ -39,13 +43,13 @@ const AppointmentEmailSettingsMain = () => {
     start_point: 0,
     limit: 10,
     search: watch('search'),
-    template_type: watch('template_type'),
+    type: 'SMS',
+    template_type: 'Patients',
   };
 
   const fetchList = () => {
     setLoading(true);
     body.search = watch('search');
-    body.template_type = watch('template_type');
 
     dispatch(GetApptConfirmationTemplates(body))
       .unwrap()
@@ -71,11 +75,6 @@ const AppointmentEmailSettingsMain = () => {
     }, 1000),
     []
   );
-
-  const handleTempType = (newValue) => {
-    body.temp_type = newValue;
-    fetchList();
-  };
 
   const handlePageChange = useCallback((page) => {
     body.start_point = page - 1;
@@ -104,49 +103,14 @@ const AppointmentEmailSettingsMain = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} sx={6} md={6} lg={4}>
-        <MuiSelect
-          name="type"
-          label="Type"
-          changeHandler={(newValue) => handleType(newValue)}
-          control={control}
-          rules={{
-            required: false,
-          }}
-        >
-          <MenuItem value="">All</MenuItem>
-          {['Email', 'SMS'].map((item) => (
-            <MenuItem key={item} value={item}>
-              {item}
-            </MenuItem>
-          ))}
-        </MuiSelect>
-      </Grid>
-      <Grid item xs={12} sx={6} md={6} lg={4}>
-        <MuiSelect
-          name="temp_type"
-          label="Template Type"
-          changeHandler={(newValue) => handleTempType(newValue)}
-          control={control}
-          rules={{
-            required: false,
-          }}
-        >
-          <MenuItem value="">All</MenuItem>
-          {[1, 2, 3].map((item) => (
-            <MenuItem key={item} value={item}>
-              {item}
-            </MenuItem>
-          ))}
-        </MuiSelect>
-      </Grid>
     </Grid>
   );
 
   return (
     <>
-      {isConfirmType === 'SMS' ? (
-        <AddUpdateSmsConfirmationSetting fetchList={fetchList} />
+      {isConfirmType === 'Patients' ? (
+        <AddUpdatePatientsConfirmationSetting
+          fetchList={fetchList} />
       ) : (
         <>
           <TitleWrapper>
@@ -154,7 +118,7 @@ const AppointmentEmailSettingsMain = () => {
             <Wrapper>
               <Button
                 onClick={() => {
-                  dispatch(handleApptFormType('Email'));
+                  dispatch(handleApptFormType('Patients'));
                 }}
                 size="small"
                 variant="outlined"
@@ -165,7 +129,7 @@ const AppointmentEmailSettingsMain = () => {
               </Button>
             </Wrapper>
           </TitleWrapper>
-          <ApptConfirmationSettingTable
+          <PatientsConfirmationSettingTable
             tableData={ApptConfirmationTemplatesList || []}
             filters={isShow ? filters : ''}
             loading={loading}
@@ -180,4 +144,4 @@ const AppointmentEmailSettingsMain = () => {
   );
 };
 
-export default AppointmentEmailSettingsMain;
+export default PatientsSmsSettingsMain;

@@ -2,7 +2,7 @@ import React, { useCallback } from 'react';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import { useState } from 'react';
 import AddUpdateWelcomeConfirmationSetting from './add-update/AddUpdateWelcomeConfirmationSetting';
-import WelcomeConfirmationSettingTable from './welcome-table/PaymentsConfirmationSettingTable';
+import WelcomeConfirmationSettingTable from './payments-table/PaymentsConfirmationSettingTable';
 import { useDispatch, useSelector } from 'react-redux';
 import { GetApptConfirmationTemplates } from '../config/CommunicationsSmsSettingApi';
 import { useEffect } from 'react';
@@ -16,7 +16,7 @@ import { useForm } from 'react-hook-form';
 import { debounceFunc } from 'src/constants/helper';
 import { handleApptFormType } from '../config/CommunicationsSmsSettingSlice';
 import AddUpdatePaymentsConfirmationSetting from './add-update/AddUpdateWelcomeConfirmationSetting';
-import PaymentsConfirmationSettingTable from './welcome-table/PaymentsConfirmationSettingTable';
+import PaymentsConfirmationSettingTable from './payments-table/PaymentsConfirmationSettingTable';
 
 const PaymentsSmsSettingsMain = () => {
   const dispatch = useDispatch();

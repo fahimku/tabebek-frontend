@@ -1,4 +1,4 @@
-import { Autocomplete, Checkbox, Chip, FormControlLabel, Grid, MenuItem, TextField, Typography } from '@mui/material';
+import { Autocomplete, Box, Button, Checkbox, Chip, Divider, FormControlLabel, Grid, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useRef } from 'react';
 import { useState } from 'react';
@@ -20,10 +20,16 @@ import { handleApptConfirmFormEdit, handleApptFormType } from '../../config/Comm
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
 import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 import { toast } from 'react-toastify';
+import PreviewCommunicationsDetails from '../../../components/PreviewCommunicationsDetails';
+import AddUpdateHeaderTitle from '../../../components/AddUpdateHeaderTitle';
 
 const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
   const dispatch = useDispatch();
   const dataFetchRef = useRef(false);
+  const [showPreview, setShowPreview] = useState(false);
+  const toggleShowPreviewHandler = () => {
+    setShowPreview(!showPreview);
+  }
   const { control, watch, setValue, handleSubmit } = useForm({
     defaultValues: {
       temp_name: '',
@@ -63,6 +69,10 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
       setQuillEmailContent(singleFormData?.message);
     }
   }, []);
+
+  console.log(quillEmailSubject)
+  console.log(quillEmailContent);
+
 
   useEffect(() => {
     if (dataFetchRef.current) return;
@@ -170,7 +180,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
 
   return (
     <>
-      <Grid container spacing={2} marginTop={0}>
+      <Grid container spacing={2} marginTop={0} columnSpacing={{ xl: 3, lg: 2, md: 1, xs: 0 }}>
         <Grid item xs={12} xl={8}>
           <Grid
             container
@@ -179,16 +189,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
             noValidate
             onSubmit={handleSubmit((data) => handleConfirmationTemplate())}
           >
-            <Grid item xs={12}>
-              <TitleWrapper>
-                <HeadTitle>
-                  <Typography component="span" sx={backIconStyle} onClick={() => handleReset()}>
-                    {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
-                  </Typography>
-                  {singleFormData?.id ? 'Update Email Template' : 'New Email Template'}
-                </HeadTitle>
-              </TitleWrapper>
-            </Grid>
+            <AddUpdateHeaderTitle title="Appointment" handleReset={handleReset} singleWelcomeFormData={singleFormData} toggleShowPreviewHandler={toggleShowPreviewHandler} />
             <Grid item xs={12}>
               <MuiTextField
                 name="temp_name"
@@ -375,7 +376,8 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
             </Grid>
           </Grid>
         </Grid>
-      </Grid>
+        <PreviewCommunicationsDetails isEmail showPreview={showPreview} setShowPreview={setShowPreview} quillEmailSubject={quillEmailSubject} quillEmailContent={quillEmailContent} />
+      </Grid >
     </>
   );
 };

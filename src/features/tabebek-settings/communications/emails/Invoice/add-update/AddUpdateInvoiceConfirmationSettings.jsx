@@ -1,4 +1,4 @@
-import { Autocomplete, Checkbox, Chip, FormControlLabel, Grid, MenuItem, TextField, Typography } from '@mui/material';
+import { Autocomplete, Button, Checkbox, Chip, FormControlLabel, Grid, MenuItem, TextField, Typography } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useRef } from 'react';
 import { useState } from 'react';
@@ -19,8 +19,11 @@ import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
 import { handleApptFormType, handleWelcomeFormEdit } from '../../config/CommunicationsEmailSettingSlice';
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
 import { toast } from 'react-toastify';
+import PreviewCommunicationsDetails from '../../../components/PreviewCommunicationsDetails';
+import AddUpdateHeaderTitle from '../../../components/AddUpdateHeaderTitle';
 
 const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
+    const [showPreview, setShowPreview] = useState(false);
     const dispatch = useDispatch();
     const dataFetchRef = useRef(false);
     const { control, watch, setValue, handleSubmit } = useForm({
@@ -52,6 +55,9 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
     const [subjectString, setSubjectString] = useState('');
     const [contentString, setContentString] = useState('');
 
+    const toggleShowPreviewHandler = () => {
+        setShowPreview(!showPreview);
+    }
     useEffect(() => {
         if (singleWelcomeFormData?.id) {
             setValue('temp_name', singleWelcomeFormData?.name);
@@ -174,16 +180,7 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
                         noValidate
                         onSubmit={handleSubmit((data) => handleConfirmationTemplate(data))}
                     >
-                        <Grid item xs={12}>
-                            <TitleWrapper>
-                                <HeadTitle>
-                                    <Typography component="span" sx={backIconStyle} onClick={() => handleReset()}>
-                                        {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
-                                    </Typography>
-                                    {singleWelcomeFormData?.id ? 'Update Welcome Template' : 'New Welcome Template'}
-                                </HeadTitle>
-                            </TitleWrapper>
-                        </Grid>
+                        <AddUpdateHeaderTitle title="Invoice" handleReset={handleReset} singleWelcomeFormData={singleWelcomeFormData} toggleShowPreviewHandler={toggleShowPreviewHandler} />
                         <Grid item xs={12}>
                             <MuiTextField
                                 name="temp_name"
@@ -332,6 +329,7 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
                         </Grid>
                     </Grid>
                 </Grid>
+                <PreviewCommunicationsDetails isEmail showPreview={showPreview} setShowPreview={setShowPreview} quillEmailContent={quillEmailContent} quillEmailSubject={quillEmailSubject} />
             </Grid>
         </>
     );

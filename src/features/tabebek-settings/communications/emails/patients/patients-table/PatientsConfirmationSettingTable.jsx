@@ -5,10 +5,13 @@ import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import ApptConfirmationTableAction from './ApptConfirmationTableAction';
-import DataTablePagination from 'src/components/ui/DataTablePagination';
+import { useDispatch } from 'react-redux';
+import { handleApptFormType, handleWelcomeFormEdit } from '../../config/CommunicationsEmailSettingSlice';
+import { Box } from '@mui/material';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import InvoiceConfirmationTableAction from './PatientsConfirmationTableAction';
 
-const ApptConfirmationSettingTable = ({
+const PatientsConfirmationSettingTable = ({
   tableData,
   filters,
   loading,
@@ -17,28 +20,42 @@ const ApptConfirmationSettingTable = ({
   handlePageChange,
   fetchList,
 }) => {
+  const dispatch = useDispatch();
+  const handleEdit = (row) => {
+    dispatch(handleApptFormType('Patients'));
+    dispatch(handleWelcomeFormEdit(row));
+  };
   const tableColums = [
     {
       name: 'Name',
       sortable: false,
       omit: false,
       selector: (row) => row?.name || '-',
+      cell: (row) => (
+        <Box className="styledLink" onClick={() => handleEdit(row)}>
+          {row?.name || '-'}
+        </Box>
+      ),
     },
     {
-      name: 'Type',
+      name: 'Business Unit',
       sortable: false,
       omit: false,
-      selector: (row) => row?.type || '-',
+      selector: (row) => row?.businessUnit || '-',
+      cell: (row) => <CustomTableCell value={row?.businessUnit || ''} />,
     },
-    // {
-    //   name: 'Associated Appointment Types',
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => '-',
-    // },
+    {
+      name: 'Status',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.status || '-',
+    },
+
     {
       name: 'Action',
-      cell: (row) => <ApptConfirmationTableAction size="small" row={row} fetchList={fetchList} />,
+      cell: (row) => (
+        <InvoiceConfirmationTableAction size="small" handleEdit={handleEdit} row={row} fetchList={fetchList} />
+      ),
       allowOverflow: true,
       button: true,
     },
@@ -72,4 +89,4 @@ const ApptConfirmationSettingTable = ({
   );
 };
 
-export default ApptConfirmationSettingTable;
+export default PatientsConfirmationSettingTable;

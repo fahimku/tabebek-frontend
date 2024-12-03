@@ -19,6 +19,8 @@ import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
 import { handleApptFormType, handleWelcomeFormEdit } from '../../config/CommunicationsEmailSettingSlice';
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
 import { toast } from 'react-toastify';
+import AddUpdateHeaderTitle from '../../../components/AddUpdateHeaderTitle';
+import PreviewCommunicationsDetails from '../../../components/PreviewCommunicationsDetails';
 
 const AddUpdateServiceOrderConfirmationSettings = ({ fetchList }) => {
     const dispatch = useDispatch();
@@ -50,7 +52,11 @@ const AddUpdateServiceOrderConfirmationSettings = ({ fetchList }) => {
     const [quillEmailContent, setQuillEmailContent] = useState('');
     const [subjectString, setSubjectString] = useState('');
     const [contentString, setContentString] = useState('');
+    const [showPreview, setShowPreview] = useState(false)
 
+    const toggleShowPreviewHandler = () => {
+        setShowPreview(!showPreview);
+    }
     useEffect(() => {
         if (singleWelcomeFormData?.id) {
             setValue('temp_name', singleWelcomeFormData?.name);
@@ -173,16 +179,7 @@ const AddUpdateServiceOrderConfirmationSettings = ({ fetchList }) => {
                         noValidate
                         onSubmit={handleSubmit((data) => handleConfirmationTemplate(data))}
                     >
-                        <Grid item xs={12}>
-                            <TitleWrapper>
-                                <HeadTitle>
-                                    <Typography component="span" sx={backIconStyle} onClick={() => handleReset()}>
-                                        {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
-                                    </Typography>
-                                    {singleWelcomeFormData?.id ? 'Update Service Order Template' : 'New Service Order Template'}
-                                </HeadTitle>
-                            </TitleWrapper>
-                        </Grid>
+                        <AddUpdateHeaderTitle title="Service Order" handleReset={handleReset} toggleShowPreviewHandler={toggleShowPreviewHandler} singleWelcomeFormData={singleWelcomeFormData} />
                         <Grid item xs={12}>
                             <MuiTextField
                                 name="temp_name"
@@ -296,6 +293,16 @@ const AddUpdateServiceOrderConfirmationSettings = ({ fetchList }) => {
                                 </MuiSelect>
                             </Grid>
                         )}
+                        <Grid item xs={12} md={3}>
+                            <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'PatientForm')}>
+                                <MenuItem value="">Service Order</MenuItem>
+                                {orderList.map((item) => (
+                                    <MenuItem key={item} value={item}>
+                                        {item}
+                                    </MenuItem>
+                                ))}
+                            </MuiSelect>
+                        </Grid>
 
                         <Grid item xs={12} md={3}>
                             <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'Business')}>
@@ -307,16 +314,7 @@ const AddUpdateServiceOrderConfirmationSettings = ({ fetchList }) => {
                                 ))}
                             </MuiSelect>
                         </Grid>
-                        <Grid item xs={12} md={3}>
-                            <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'PatientForm')}>
-                                <MenuItem value="">Patient Form</MenuItem>
-                                {/* {[1, 2, 3, 4, 5].map((item) => (
-                  <MenuItem key={item} value={item}>
-                    {item}
-                  </MenuItem>
-                ))} */}
-                            </MuiSelect>
-                        </Grid>
+
                         <Grid item xs={12}>
                             <TextSelectionQuillEditor
                                 value={quillEmailContent}
@@ -330,6 +328,7 @@ const AddUpdateServiceOrderConfirmationSettings = ({ fetchList }) => {
                         </Grid>
                     </Grid>
                 </Grid>
+                <PreviewCommunicationsDetails quillEmailContent={quillEmailContent} quillEmailSubject={quillEmailSubject} isEmail setShowPreview={setShowPreview} showPreview={showPreview} />
             </Grid>
         </>
     );
@@ -348,6 +347,12 @@ export const appointmentStatusList = [
 
 const patientContentList = ['First Name', 'Middle Name', 'Last Name', 'Email', 'Password'];
 
-const userContentList = ['FullName Email', 'Password'];
+const orderList = ['ReferenceNumber', 'Status', "InvoiceTo", "Notes", "IssueDate", "SubTotal", "Total", "TaxAmount", "OutStandingBalance"]
+
+const userContentList = ['FullName',
+    'Title',
+    'FirstName',
+    'MiddleName',
+    'FamilyName',];
 
 const businessContentList = ['Name', 'Full Address'];

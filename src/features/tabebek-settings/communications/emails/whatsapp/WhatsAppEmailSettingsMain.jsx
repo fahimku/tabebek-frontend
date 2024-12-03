@@ -2,7 +2,7 @@ import React, { useCallback } from 'react';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import { useState } from 'react';
 import AddUpdateWhatsAppConfirmationSetting from './add-update/AddUpdateWhatsAppConfirmationSetting';
-import WhatsAppConfirmationSettingTable from './welcome-table/WhatsAppConfirmationSettingTable';
+import WhatsAppConfirmationSettingTable from './Whatsapp-table/WhatsAppConfirmationSettingTable';
 import { useDispatch, useSelector } from 'react-redux';
 import { GetApptConfirmationTemplates } from '../config/CommunicationsEmailSettingApi';
 import { useEffect } from 'react';

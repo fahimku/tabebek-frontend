@@ -12,10 +12,10 @@ import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { debounceFunc } from 'src/constants/helper';
 import { handleApptFormType } from '../config/CommunicationsEmailSettingSlice';
-import InvoiceConfirmationSettingTable from './welcome-table/PaymentsConfirmationSettingTable';
+import InvoiceConfirmationSettingTable from './payments-table/PaymentsConfirmationSettingTable';
 import AddUpdateInvoiceConfirmationSettings from './add-update/AddUpdatePaymentsConfirmationSettings';
 import AddUpdatePaymentsConfirmationSettings from './add-update/AddUpdatePaymentsConfirmationSettings';
-import PaymentsConfirmationSettingTable from './welcome-table/PaymentsConfirmationSettingTable';
+import PaymentsConfirmationSettingTable from './payments-table/PaymentsConfirmationSettingTable';
 
 const PaymentsEmailSettingsMain = () => {
     const dispatch = useDispatch();
