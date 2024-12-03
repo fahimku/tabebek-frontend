@@ -294,8 +294,8 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
     };
 
     const handleVolumeIndicator = (volumes) => {
-      console.warn(volumes, "volumes"); // Log volumes for debugging
-      console.warn(remoteUsers, "remoteUsers"); // Log remoteUsers for debugging
+      // console.warn(volumes, "volumes"); 
+      // console.warn(remoteUsers, "remoteUsers");
     
       if (volumes.length > 0) {
         // Filter volumes to include both local and remote users with an active audio track
@@ -316,7 +316,6 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
           return false; // Return false if no valid audioTrack
         });
     
-        console.warn(filteredVolumes, "filteredVolumes");
     
         if (filteredVolumes.length > 0) {
           // Find the user with the loudest volume
@@ -324,7 +323,12 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
             curr.level > prev.level ? curr : prev
           );
           console.warn(`Active speaker: ${loudestUser.uid}, Volume level: ${loudestUser.level}`);
-          setActiveSpeaker(loudestUser.uid); // Update active speaker
+          if (loudestUser.level > 40) {
+            setActiveSpeaker(loudestUser.uid);
+          } else {
+            console.warn("No active speaker, volume is too low.");
+            setActiveSpeaker(null); // Clear active speaker if volume is too low
+          }
         } else {
           console.warn("No active speaker, all mics are off.");
           setActiveSpeaker(null); // Clear active speaker if all mics are off
@@ -334,9 +338,7 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
         setActiveSpeaker(null); // Clear active speaker if no volumes are reported
       }
     };
-    
-    
-    
+      
     client.on('user-joined', handleUserJoined);
     client.on('user-published', handleUserPublished);
     client.on('user-unpublished', handleUserUnpublished);
@@ -377,8 +379,6 @@ const MeetingComponent = ({ client, title, duration, username, role }) => {
   }, [start, localTracks]);
 
   // console.log(client,"client");  
-  console.log(remoteUsers,"remoteUsers");  
-  console.warn('Active Speaker:', activeSpeaker);
 
   const startMeeting = async () => {
     if (!permissionsGranted) {
