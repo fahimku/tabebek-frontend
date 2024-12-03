@@ -72,7 +72,6 @@ export default function PatientPassword() {
         .unwrap()
         .then(({ data }) => {
           if (data.success) {
-            formik.reset();
             navigate('/patient-auth/sign-in');
           }
         });
@@ -87,13 +86,11 @@ export default function PatientPassword() {
     },
   ];
   useEffect(() => {
-    console.log('cime hrerer')
     dispatch(GetNewPasswordEmail(id))
       .unwrap()
       .then(({ data }) => {
         if (data.success) {
-            // formik.setFieldValue('email');
-            // navigate('/patient-auth/sign-in');
+          stepOneFormik.setFieldValue('email', data?.data?.email || '');
         }
       });
   }, []);
