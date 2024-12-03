@@ -437,7 +437,7 @@ const MainRoutes = () => {
 
         <Route path="patient-auth" element={<PatientAuthOutlet />}>
           <Route path="sign-in" element={<PatientAuthentication />} />
-          <Route path="password" element={<PatientPassword />} />
+          <Route path="password/:id" element={<PatientPassword />} />
           <Route path="register" element={<PatientRegister />} />
           <Route path="reset-password" element={<PatientResetPassword />} />
           <Route path="meeting/:id" element={<Meetings />} />

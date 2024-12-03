@@ -127,6 +127,13 @@ const PatientAuthSlice = createSlice({
         toast.error(data?.message);
       }
     },
+    ['patientAuth/PatientPasswordApi/fulfilled']: (_, { payload: { data } }) => {
+      if (data.success) {
+        toast.success(data?.message);
+      } else {
+        toast.error(data?.message);
+      }
+    },
     ['patientAuth/VerifyForgotPasswordOtp/fulfilled']: (_, { payload: { data } }) => {
       if (data.success) {
         toast.success(data?.message);

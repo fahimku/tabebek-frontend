@@ -1,5 +1,6 @@
 import { Form, FormikProvider } from 'formik';
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 // material
 import { OutlinedInput, FormHelperText, Stack, Box } from '@mui/material';
 import { LoadingButton } from '@mui/lab';
@@ -13,6 +14,7 @@ export default function VerifyCodeForm({ open, setOpen, formik, type, stepOneFor
   const [timer, setTimer] = useState(30);
   const [canResend, setCanResend] = useState(false);
   const [isResending, setIsResending] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (timer > 0) {
@@ -155,6 +157,7 @@ export default function VerifyCodeForm({ open, setOpen, formik, type, stepOneFor
           open={open}
           close={() => {
             setOpen(false);
+            navigate('/patient-auth/sign-in');
           }}
           title={'Submission Successful'}
           subTitle={'Your application has been successfully submitted. We will reach out to you shortly.'}
