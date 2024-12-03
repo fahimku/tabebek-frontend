@@ -698,7 +698,7 @@ export const clinicChartDelete = createAsyncThunk('clinical/clinicChartDelete', 
 });
 
 export const BranchSpeciality = createAsyncThunk('clinical/BranchSpeciality', async (id) => {
-  let result = await apiInstance
+  let result = await AsyncInstance
     .get(`branch-speciality/${id}`)
     .then((response) => {
       return response;
@@ -711,7 +711,7 @@ export const BranchSpeciality = createAsyncThunk('clinical/BranchSpeciality', as
 });
 
 export const BranchSpecialityUser = createAsyncThunk('clinical/BranchSpecialityUser', async (body) => {
-  let result = await apiInstance
+  let result = await AsyncInstance
     .post(`branch-speciality-user`, body)
     .then((response) => {
       return response;

@@ -51,7 +51,6 @@ const JournalEntryMain = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const ref = useRef();
-
   const [totalRows, setTotalRows] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [loading, setLoading] = useState(false);
@@ -174,6 +173,7 @@ const JournalEntryMain = () => {
                     <TextField
                       {...params}
                       fullWidth
+                      focused
                       placeholder="choose"
                       InputLabelProps={{ shrink: true }}
                       label={t('Business Unit')}
@@ -185,10 +185,12 @@ const JournalEntryMain = () => {
                 <TextField
                   name="entry_number"
                   label={t('Entry No.')}
+                  placeholder="Please enter Entry No"
                   size="small"
                   value={formik.values.entry_number}
                   InputLabelProps={{ shrink: true }}
                   fullWidth
+                  focused
                   onChange={formik.handleChange}
                 />
               </Grid>
@@ -196,8 +198,10 @@ const JournalEntryMain = () => {
                 <TextField
                   innerRef={ref}
                   name="draft_number"
+                  focused
                   label={t('Draft No.')}
                   size="small"
+                  placeholder="Please enter Draft No"
                   value={formik.values.draft_number}
                   InputLabelProps={{ shrink: true }}
                   onChange={formik.handleChange}
@@ -215,6 +219,7 @@ const JournalEntryMain = () => {
                     onChange={(e) => {
                       formik.setFieldValue('entry_status', e.target.value);
                     }}
+                    focused
                     fullWidth
                     onBlur={formik.handleBlur}
                     size="small"
@@ -249,60 +254,6 @@ const JournalEntryMain = () => {
                   }}
                 />
               </Grid>
-              {/* <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-                <LocalizationProvider dateAdapter={AdapterDateFns}>
-                  <DesktopDatePicker
-                    label={t('Start Date')}
-                    name="start_date"
-                    inputFormat="dd-MM-yyyy"
-                    views={['year', 'month', 'day']}
-                    maxDate={formik.values.end_date}
-                    value={formik.values.start_date}
-                    onChange={(newValue) => formik.setFieldValue('start_date', newValue)}
-                    sx={{
-                      '& .css-7w1q46-MuiSvgIcon-root': {
-                        transform: 'scaleX(-1) !important',
-                      },
-                    }}
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        variant="outlined"
-                        fullWidth
-                        size="small"
-                        InputLabelProps={{ shrink: true }}
-                      />
-                    )}
-                  />
-                </LocalizationProvider>
-              </Grid>
-              <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-                <LocalizationProvider dateAdapter={AdapterDateFns}>
-                  <DesktopDatePicker
-                    label={t('End Date')}
-                    name="end_date"
-                    inputFormat="dd-MM-yyyy"
-                    views={['year', 'month', 'day']}
-                    minDate={formik.values.start_date}
-                    value={formik.values.end_date}
-                    onChange={(newValue) => formik.setFieldValue('end_date', newValue)}
-                    sx={{
-                      '& .css-7w1q46-MuiSvgIcon-root': {
-                        transform: 'scaleX(-1) !important',
-                      },
-                    }}
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        variant="outlined"
-                        fullWidth
-                        size="small"
-                        InputLabelProps={{ shrink: true }}
-                      />
-                    )}
-                  />
-                </LocalizationProvider>
-              </Grid> */}
             </Grid>
           )}
 
