@@ -46,7 +46,7 @@ const InsuranceSODetails = () => {
       customer_id: '',
       create_date: new Date(),
       delivery_date: new Date(),
-      expiry_date: new Date(),
+      expiry_date: null,
       create_time: currentTime(),
       warehouses_id: '',
       comment: '',
@@ -160,8 +160,8 @@ const InsuranceSODetails = () => {
 
           var cdate = newObj?.create_date?.split(' ')[0];
           var ctime = newObj?.create_date?.split(' ')[1];
-          setValue('create_date', new Date(cdate) || new Date());
-          setValue('expiry_date', newObj?.expiry_date || new Date());
+          setValue('create_date', new Date(cdate) || null);
+          setValue('expiry_date', newObj?.expiry_date || null);
           setValue('create_time', ctime || currentTime());
           setValue('customer_purchase_order', '');
           setValue('order_type', '');
@@ -204,8 +204,8 @@ const InsuranceSODetails = () => {
           // dispatch(handlePrintObjectServiceOrderView(newObj));
           var cdate = newObj?.create_date?.split(' ')[0];
           var ctime = newObj?.create_date?.split(' ')[1];
-          setValue('create_date', new Date(cdate) || new Date());
-          setValue('expiry_date', newObj?.expiry_date || new Date());
+          setValue('create_date', new Date(cdate) || null);
+          setValue('expiry_date', newObj?.expiry_date || null);
           setValue('create_time', ctime || currentTime());
           setValue('customer_purchase_order', '');
           setValue('order_type', '');

@@ -147,6 +147,18 @@ const AppointmenDailyReportTable = ({
       selector: (row) => row?.speciality_information?.speciality_name || '-',
     },
     {
+      name: 'Type',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.appt_type_information?.name || '-',
+    },
+    {
+      name: 'Service Type',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.service_type_information?.name || '-',
+    },
+    {
       name: 'Date',
       sortable: false,
       omit: false,

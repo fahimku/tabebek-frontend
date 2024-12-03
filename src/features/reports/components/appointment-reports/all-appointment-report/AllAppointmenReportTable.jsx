@@ -113,6 +113,12 @@ const AllAppointmenReportTable = ({
       selector: (row) => row?.appt_type_information?.name || '-',
     },
     {
+      name: 'Service Type',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.service_type_information?.name || '-',
+    },
+    {
       name: 'Pkg Assignment Name',
       sortable: false,
       omit: false,
