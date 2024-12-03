@@ -393,6 +393,7 @@ export const cashMultipleFooterCalc = (singleObj) => {
   var recPaid = pTotal + soRecipt;
   var value1 = netTotal - recPaid;
   var pendingTotal = recPaid >= netTotal ? 0 : value1;
+  console.log(singleObj);
 
   singleObj?.bill_services?.map((item) => {
     if (item?.type === 'Service') {
