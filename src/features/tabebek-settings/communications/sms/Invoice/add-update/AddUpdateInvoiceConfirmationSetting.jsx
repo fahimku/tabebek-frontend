@@ -171,6 +171,7 @@ const AddUpdateInvoiceConfirmationSetting = ({ fetchList }) => {
     setSelectedBranches([]);
     setValue('appointment_status', '');
     dispatch(handleWelcomeFormEdit(null));
+
   };
 
   return (
