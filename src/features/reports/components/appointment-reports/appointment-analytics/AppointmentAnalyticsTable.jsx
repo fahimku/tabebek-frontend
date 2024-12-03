@@ -13,14 +13,17 @@ const AppointmentAnalyticsTable = ({ tableData, loading }) => {
   useEffect(() => {
     if (tableData && tableData.length > 0) {
       let total = [];
-      const columnArr = tableData[0]?.analytics_report.map(({ title }, index) => {
+      const columnArr = tableData[0]?.analytics_report?.map(({ title }, index) => {
         return {
           // name: title + ' ' + (index + 1),
           name: title,
           sortable: false,
           selector: (row) => {
-            const report = (row?.analytics_report[index] && row?.analytics_report[index]?.count) || 0;
-            total.push(Number(report));
+            var report = 0;
+            if (row?.analytics_report?.length > 0) {
+              report = (row?.analytics_report[index] && row?.analytics_report[index]?.count) || 0;
+              total.push(Number(report));
+            }
             return report;
           },
         };
@@ -41,7 +44,7 @@ const AppointmentAnalyticsTable = ({ tableData, loading }) => {
         // },
       ];
 
-      console.log('copyArr', copyArr);
+      // console.log('copyArr', copyArr);
       setTableColumns(copyArr);
     }
   }, [tableData]);

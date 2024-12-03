@@ -4,7 +4,7 @@ import { useSelector } from 'react-redux';
 import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
 import DataTable from 'react-data-table-component';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
-import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
+import { getDiscountAmount, getFixedAmount, getGrossAmount } from 'src/constants/helper';
 import { t } from 'i18next';
 import DeleteIcon from '@mui/icons-material/Delete';
 import MuiModal from 'src/components/ui/MuiModal';
@@ -23,7 +23,7 @@ const handleNetAmt = (row) => {
   var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
   // console.log(sNetAmt, sVatExmpt, sNetBeforeVat, row?.vat_exemption, sVatAmt);
 
-  return sNetAmt;
+  return getFixedAmount(sNetAmt || 0);
 };
 
 const InnerPackageServices = ({ selectedItem }) => {

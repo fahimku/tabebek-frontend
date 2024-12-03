@@ -277,9 +277,12 @@ const AppointmentAnalytics = () => {
           }, []);
 
         const header = ['Practitioner'];
-        data?.data[0].analytics_report.map((v, i) => {
-          header.push(v.title + ' ' + (i + 1));
-        });
+
+        data?.data &&
+          data?.data?.length > 0 &&
+          data?.data[0].analytics_report?.map((v, i) => {
+            header.push(v.title + ' ' + (i + 1));
+          });
 
         await handleDownloadXLSX([header, ...(flattenedArray || [])], 'AppointmentSummaryList');
       });

@@ -34,7 +34,7 @@ import SearchInvoicePatient from 'src/features/billing-new/components/SearchInvo
 import moment from 'moment';
 import { fTimeString } from 'src/utils/formatTime';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
-import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
+import { GetApptServiceType, GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 
 const AllAppointmenReport = () => {
   const dispatch = useDispatch();
@@ -50,12 +50,13 @@ const AllAppointmenReport = () => {
       start_point: 0,
       limit: 10,
       appointment_status: '',
+      service_type: '',
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
   const { reportBUList, reportSpecialityList, reportSubSpecialityList, reportDoctorList, filtersAllAppointmentReport } =
     useSelector((state) => state.ReportsSlice);
-  const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
+  const { apptStatusList, apptServiceTypeList } = useSelector((state) => state.AddUpdateApptSlice);
 
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -74,6 +75,7 @@ const AllAppointmenReport = () => {
     appointment_status: filtersAllAppointmentReport.appointment_status || '',
     start_point: 0,
     limit: rowsPerPage,
+    service_type: filtersAllAppointmentReport?.service_type,
     start_date: getDateFormate(filtersAllAppointmentReport.start_date) || null,
     end_date: getDateFormate(filtersAllAppointmentReport.end_date) || null,
   };
@@ -96,6 +98,7 @@ const AllAppointmenReport = () => {
     body.staff_ids = filtersAllAppointmentReport.staff_ids?.map((item) => item?.id);
     body.patient_ids = filtersAllAppointmentReport.patient_ids ? [filtersAllAppointmentReport.patient_ids] : [];
     body.appointment_status = filtersAllAppointmentReport.appointment_status;
+    body.service_type = filtersAllAppointmentReport.service_type || '';
     body.start_date = sdate;
     body.end_date = edate;
     body.created_by_id = filtersAllAppointmentReport?.created_by_id?.id || '';
@@ -110,6 +113,7 @@ const AllAppointmenReport = () => {
   };
 
   useEffect(() => {
+    dispatch(GetApptServiceType());
     dispatch(GetApptStatus('All Appointments Report'));
     dispatch(getCreatedApprovedList({ type: '', module: 'appointment' }))
       .unwrap()
@@ -154,6 +158,7 @@ const AllAppointmenReport = () => {
                     created_by_id: filtersAllAppointmentReport?.created_by_id?.id || '',
                     start_point: filtersAllAppointmentReport.start_point,
                     limit: filtersAllAppointmentReport.limit,
+                    service_type: filtersAllAppointmentReport.service_type || '',
                     start_date: sdate,
                     end_date: edate,
                   };
@@ -215,6 +220,7 @@ const AllAppointmenReport = () => {
       patient_ids: filtersAllAppointmentReport.patient_ids ? [filtersAllAppointmentReport.patient_ids] : [],
       appointment_status: filtersAllAppointmentReport.appointment_status || '',
       created_by_id: filtersAllAppointmentReport?.created_by_id?.id || '',
+      service_type: filtersAllAppointmentReport.service_type || '',
       start_point: 0,
       limit: 100000,
       start_date: sdate,
@@ -238,6 +244,7 @@ const AllAppointmenReport = () => {
               row?.doctor_name,
               row?.speciality_information?.speciality_name || '-',
               row?.appt_type_information?.name || '-',
+              row?.service_type_information?.name || '-',
               handlePkgArr(row)?.name?.toString() || '-',
               handlePkgArr(row)?.codeArr?.toString() || '-',
               moment(row?.appointment_date).format('DD-MM-YYYY') || '-',
@@ -259,6 +266,7 @@ const AllAppointmenReport = () => {
               'Practitioner',
               'Department',
               'Type',
+              'Service Type',
               'Pkg Assignment Name',
               'Pkg Assignment Code',
               'Date',
@@ -466,6 +474,21 @@ const AllAppointmenReport = () => {
         >
           <MenuItem value="">All</MenuItem>
           {apptStatusList.map((item) => (
+            <MenuItem value={item?.id}>{item?.name}</MenuItem>
+          ))}
+        </MuiSelect>
+      </Grid>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <MuiSelect
+          label={t('Service Type')}
+          name="service_type"
+          value={filtersAllAppointmentReport?.service_type}
+          changeHandler={(newValue) => {
+            handleFilter({ check: 'service_type', value: newValue });
+          }}
+        >
+          <MenuItem value="">Choose</MenuItem>
+          {apptServiceTypeList.map((item) => (
             <MenuItem value={item?.id}>{item?.name}</MenuItem>
           ))}
         </MuiSelect>

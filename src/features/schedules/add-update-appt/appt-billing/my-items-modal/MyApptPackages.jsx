@@ -20,7 +20,7 @@ const isExpiredPkg = (row) => {
     const endOfExpiryDate = moment(row?.expiry_date).endOf('day');
     return endOfExpiryDate.isBefore(now);
   } else {
-    return 'N/A';
+    return false;
   }
 };
 
@@ -116,10 +116,12 @@ const InnerPackageServices = ({ selectedItem }) => {
       name: t('Expiry Date'),
       sortable: false,
       cell: (row) => {
-        var dValue = (
+        var dValue = row?.expiry_date ? (
           <Box className={isExpiredPkg(row) ? 'blinking styledLink' : 'styledLink'}>
             {moment(row?.expiry_date).format('DD-MM-YYYY')}
           </Box>
+        ) : (
+          'N/A'
         );
         return <CustomTableCell value={dValue} />;
       },
@@ -268,10 +270,12 @@ const MyApptPackages = () => {
       name: t('Expiry Date'),
       sortable: false,
       cell: (row) => {
-        var dValue = (
+        var dValue = row?.expiry_date ? (
           <Box className={isExpiredPkg(row) ? 'blinking styledLink' : 'styledLink'}>
             {moment(row?.expiry_date).format('DD-MM-YYYY')}
           </Box>
+        ) : (
+          'N/A'
         );
         return <CustomTableCell value={dValue} />;
       },
