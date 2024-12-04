@@ -35,6 +35,7 @@ const ApptFormAction = ({ row }) => {
               dispatch(
                 handleApptConsentForm({
                   check: 'DELETE',
+                  id: row?.id,
                 })
               );
             }
@@ -45,6 +46,7 @@ const ApptFormAction = ({ row }) => {
         dispatch(
           handleApptConsentForm({
             check: 'DELETE',
+            id: row?.id,
           })
         );
         setIsConfirm(false);
@@ -109,9 +111,8 @@ const ApptFormAction = ({ row }) => {
   );
 };
 
-const ApptConsentFormsTable = () => {
+const ApptConsentFormsTable = ({ listDate }) => {
   const dispatch = useDispatch();
-  const { selectedConsentForm, singleApptData } = useSelector((state) => state.ApptFormsSlice);
 
   const tableColums = [
     {
@@ -154,7 +155,7 @@ const ApptConsentFormsTable = () => {
         <StyledDataTable
           title=""
           columns={tableColums}
-          data={selectedConsentForm || []}
+          data={listDate || []}
           direction="auto"
           responsive
           subHeaderAlign="right"
