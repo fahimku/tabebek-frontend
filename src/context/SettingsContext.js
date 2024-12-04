@@ -104,7 +104,7 @@ const initialState = {
   themeMode: 'light',
   themeDirection: 'ltr',
   themeColor: 'default',
-  themeStretch: false,
+  themeStretch: true,
   onChangeMode: () => {},
   onChangeDirection: () => {},
   onChangeColor: () => {},

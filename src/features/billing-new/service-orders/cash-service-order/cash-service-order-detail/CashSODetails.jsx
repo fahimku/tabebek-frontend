@@ -172,8 +172,8 @@ const CashSODetails = () => {
                         i?.services?.map((pItem) => {
                           pArr.push({
                             ...pItem,
-                            max_discount: pItem?.discount,
-                            max_discount_amount: pItem?.discount_amount,
+                            // max_discount: pItem?.discount,
+                            // max_discount_amount: pItem?.discount_amount,
                             discount: pItem?.implement_discount,
                             discount_amount: pItem?.implement_discount_amount,
                           });

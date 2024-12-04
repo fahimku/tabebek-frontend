@@ -33,6 +33,7 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
 
   const handleInnerDiscount = (newValue, row, index) => {
     if (newValue < 0) return;
+    console.log({ row });
     var itemMaxDisc = parseFloat(row?.max_discount) || 0;
     var totalDisc = userMaxDisc;
     if (itemMaxDisc < userMaxDisc) totalDisc = itemMaxDisc;
@@ -192,6 +193,7 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
           when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly,
           style: {
             padding: '0',
+            minWidth: '12rem',
           },
         },
       ],
