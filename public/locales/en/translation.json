@@ -19,6 +19,7 @@
   "company_name": "Company Name",
   "select_country": "Select Country",
   "code": "Code",
+  "sales_order": "Sales Order",
   "verify": "Verify",
   "confirm_password": "Confirm Password",
   "send_code": "Send Code",
