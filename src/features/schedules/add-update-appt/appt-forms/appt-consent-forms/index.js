@@ -56,20 +56,22 @@ const ApptConsentForms = () => {
     <>
       <Grid container spacing={2} marginBottom={2} marginTop={0}>
         <Grid item xs={12}>
-          <ApptConsentFormsTable />
+          <ApptConsentFormsTable listDate={selectedConsentForm} />
         </Grid>
         <Grid item xs={12} textAlign="right">
-          <Button
-            variant="outlined"
-            type="button"
-            sx={{
-              width: '6rem',
-              height: '2.2rem',
-            }}
-            onClick={() => handleAttSave()}
-          >
-            {t('save')}
-          </Button>
+          {selectedConsentForm?.length > 0 && (
+            <Button
+              variant="outlined"
+              type="button"
+              sx={{
+                width: '6rem',
+                height: '2.2rem',
+              }}
+              onClick={() => handleAttSave()}
+            >
+              {t('save')}
+            </Button>
+          )}
         </Grid>
       </Grid>
     </>

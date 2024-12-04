@@ -115,9 +115,10 @@ const ApptFormAction = ({ row }) => {
   );
 };
 
-const ApptAttFormsTable = () => {
+const ApptAttFormsTable = ({ listDate }) => {
   const dispatch = useDispatch();
-  const { selectedAttendanceForm, singleApptData } = useSelector((state) => state.ApptFormsSlice);
+  const { singleApptData } = useSelector((state) => state.ApptFormsSlice);
+  console.log({ listDate });
 
   const tableColums = [
     {
@@ -126,16 +127,16 @@ const ApptAttFormsTable = () => {
       cell: (row) => <CustomTableCell value={row?.name || row?.template_information?.name || ''} />,
       selector: (row) => row?.name || row?.template_information?.name || '',
     },
-    {
-      name: t('Version Code'),
-      sortable: false,
-      selector: (row) => row?.version_code || row?.template_information?.version_code || '',
-    },
-    {
-      name: t('Template Code'),
-      sortable: false,
-      selector: (row) => row?.template_code || row?.template_information?.template_code || '',
-    },
+    // {
+    //   name: t('Version Code'),
+    //   sortable: false,
+    //   selector: (row) => row?.version_code || row?.template_information?.version_code || '',
+    // },
+    // {
+    //   name: t('Template Code'),
+    //   sortable: false,
+    //   selector: (row) => row?.template_code || row?.template_information?.template_code || '',
+    // },
     {
       name: t('Template Type'),
       sortable: false,
@@ -160,7 +161,7 @@ const ApptAttFormsTable = () => {
         <StyledDataTable
           title=""
           columns={tableColums}
-          data={selectedAttendanceForm || []}
+          data={listDate || []}
           direction="auto"
           responsive
           subHeaderAlign="right"

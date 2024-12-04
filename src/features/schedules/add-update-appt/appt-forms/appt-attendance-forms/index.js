@@ -56,21 +56,23 @@ const ApptAttendanceForms = () => {
     <>
       <Grid container spacing={2} marginBottom={2} marginTop={0}>
         <Grid item xs={12}>
-          <ApptAttFormsTable />
+          <ApptAttFormsTable listDate={selectedAttendanceForm} />
         </Grid>
-        <Grid item xs={12} textAlign="right">
-          <Button
-            variant="outlined"
-            type="button"
-            sx={{
-              width: '6rem',
-              height: '2.2rem',
-            }}
-            onClick={() => handleAttSave()}
-          >
-            {t('save')}
-          </Button>
-        </Grid>
+        {selectedAttendanceForm?.length > 0 && (
+          <Grid item xs={12} textAlign="right">
+            <Button
+              variant="outlined"
+              type="button"
+              sx={{
+                width: '6rem',
+                height: '2.2rem',
+              }}
+              onClick={() => handleAttSave()}
+            >
+              {t('save')}
+            </Button>
+          </Grid>
+        )}
       </Grid>
     </>
   );
