@@ -47,10 +47,22 @@ const PaymentsConfirmationSettingTable = ({
       cell: (row) => <CustomTableCell value={row?.businessUnit || ''} />,
     },
     {
+      name: 'Type',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.type || '-',
+    },
+    {
+      name: 'Section',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.user_type || '-',
+    },
+    {
       name: 'Status',
       sortable: false,
       omit: false,
-      selector: (row) => row?.appt_status_information?.name || '-',
+      selector: (row) => row?.status || '-',
     },
 
     {

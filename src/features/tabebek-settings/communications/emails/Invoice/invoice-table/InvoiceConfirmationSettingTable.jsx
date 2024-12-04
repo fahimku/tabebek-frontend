@@ -51,6 +51,12 @@ const InvoiceConfirmationSettingTable = ({
       selector: (row) => row?.type || '-',
     },
     {
+      name: 'Section',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.user_type || '-',
+    },
+    {
       name: 'Status',
       sortable: false,
       omit: false,

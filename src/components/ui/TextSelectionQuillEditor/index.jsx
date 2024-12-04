@@ -44,7 +44,7 @@ const TextSelectionQuillEditor = ({ value, onChange, customString, height }) => 
 
   return (
     <div>
-      <Quill ref={quillRef} value={value} onChange={onChange} />
+      <Quill style={{ height: "100%" }} ref={quillRef} value={value} onChange={onChange} />
       {/* <button onClick={handleAddCustomSpan}>Add Custom Span</button> */}
     </div>
   );

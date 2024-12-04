@@ -25,6 +25,8 @@ const PatientSettings = () => {
       allow_webapp_appt: false,
       allow_mobapp_appt: false,
       black_list: false,
+      sent_email_billing: false,
+      sent_sms_billing: false,
     },
   });
 
@@ -44,6 +46,8 @@ const PatientSettings = () => {
           setValue('allow_webapp_appt', newObj?.allow_webapp_appt);
           setValue('allow_mobapp_appt', newObj?.allow_mobapp_appt);
           setValue('black_list', newObj?.black_list);
+          setValue('sent_email_billing', newObj?.sent_email_billing);
+          setValue('sent_sms_billing', newObj?.sent_sms_billing);
         }
       });
   }, []);
@@ -60,6 +64,8 @@ const PatientSettings = () => {
         allow_webapp_appt: data?.allow_webapp_appt || false,
         allow_mobapp_appt: data?.allow_mobapp_appt || false,
         black_list: data?.black_list || false,
+        sent_email_billing: data?.sent_email_billing || false,
+        sent_sms_billing: data?.sent_sms_billing || false,
       },
     };
     dispatch(UpdatePatientSettings(body));
@@ -297,6 +303,26 @@ const PatientSettings = () => {
                 <MuiCheckBox
                   name="allow_payments1"
                   label={t('Allow Payments')}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <MuiCheckBox
+                  name="sent_sms_billing"
+                  label="Allow Send SMS billing"
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <MuiCheckBox
+                  name="sent_email_billing"
+                  label="Allow Send Email billing"
                   control={control}
                   rules={{
                     required: false,

@@ -29,7 +29,7 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
     const { control, watch, setValue, handleSubmit } = useForm({
         defaultValues: {
             temp_name: '',
-            type_invoice: 'Customer',
+            section: 'Customer',
             invoice_status: "Paid",
             reminder_time: '',
             skip_weekends: false,
@@ -62,7 +62,7 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
     useEffect(() => {
         if (singleWelcomeFormData?.id) {
             setValue('temp_name', singleWelcomeFormData?.name);
-            setValue('type_invoice', singleWelcomeFormData?.type);
+            setValue('section', singleWelcomeFormData?.user_type);
             setValue("invoice_status", singleWelcomeFormData?.status);
             setQuillEmailSubject(singleWelcomeFormData?.subject);
             setQuillEmailContent(singleWelcomeFormData?.message);
@@ -133,7 +133,8 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
             id: singleWelcomeFormData?.id,
             obj: {
                 name: watch('temp_name'),
-                status: watch('type_invoice'),
+                status: watch('invoice_status'),
+                user_type: watch("section"),
                 subject: quillEmailSubject,
                 message: quillEmailContent,
                 type: 'Email',
@@ -167,7 +168,7 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
         setQuillEmailSubject('');
         setQuillEmailContent('');
         setSelectedBranches([]);
-        setValue('type_invoice', '');
+        setValue('section', '');
         setValue("invoice_status", "");
         dispatch(handleWelcomeFormEdit(null));
     };
@@ -221,12 +222,10 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
                         </Grid>
                         <Grid item xs={12} md={4}>
                             <MuiSelect
-                                name="type_invoice"
-                                label={t('type')}
+                                name="section"
+                                label={t('Section')}
                                 control={control}
-                                changeHandler={() => {
-                                    handleEmailContent('');
-                                }}
+
                                 rules={{
                                     required: false,
                                 }}
@@ -239,12 +238,9 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
                         </Grid>
                         <Grid item xs={12} md={4}>
                             <MuiSelect
-                                name="status_invoice"
+                                name="invoice_status"
                                 label={t('Status')}
                                 control={control}
-                                changeHandler={() => {
-                                    handleEmailContent('');
-                                }}
                                 rules={{
                                     required: false,
                                 }}
@@ -285,7 +281,7 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
                                 Email Content
                             </Typography>
                         </Grid>
-                        {watch('type_invoice') === 'Patient' && (
+                        {watch('section') === 'Patient' && (
                             <Grid item xs={12} md={3}>
                                 <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'Patient')}>
                                     <MenuItem value="">Patient</MenuItem>
@@ -297,12 +293,12 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
                                 </MuiSelect>
                             </Grid>
                         )}
-                        {watch('type_invoice') === 'Customer' && (
+                        {watch('section') === 'Customer' && (
                             <Grid item xs={12} md={3}>
                                 <MuiSelect
                                     label=""
                                     value=""
-                                    changeHandler={(newValue) => handleContentChange(newValue, 'Practitioner')}
+                                    changeHandler={(newValue) => handleContentChange(newValue, 'Customer')}
                                 >
                                     <MenuItem value="">Customer</MenuItem>
                                     {userContentList.map((item) => (
@@ -371,6 +367,7 @@ const invoiceStatus = [
     "Unpaid",
     "Partially Paid",
     "Cancelled",
+    "Approved",
     "Deleted"
 ]
 
