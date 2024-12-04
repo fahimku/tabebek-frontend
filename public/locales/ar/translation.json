@@ -133,6 +133,7 @@
   "template_type": "نوع القالب",
   "template_name": "اسم القالب",
   "subject": "الموضوع",
+  "sales_order": "طلب البيع",
   "reminder_before_minutes": "تذكير قبل دقائق",
   "message": "رسالة",
   "reminders_per_page": "تذكيرات لكل صفحة",

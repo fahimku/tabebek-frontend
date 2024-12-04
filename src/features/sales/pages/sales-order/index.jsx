@@ -25,11 +25,18 @@ import TableAction from './components/TableAction';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import GoBack from 'src/components/ui/GoBack';
+import { handleSSOFilters } from './config/SalesOrderSlice';
+import { GetSalesOrders } from './config/SalesOrderApi';
+import SalesOrderHeader from './components/SalesOrderHeader';
 // import QuickAddCustomerModel from './components/QuickAddCustomerModel';
 
 const SalesOrderMain = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const [isShow, setIsShow] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [totalRows, setTotalRows] = useState(0);
+  const [isClear, setIsClear] = useState(false);
   const { handleSubmit, control, reset, setValue, watch } = useForm();
   const { customersList } = useSelector((state) => state.CustomerSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -46,7 +53,6 @@ const SalesOrderMain = () => {
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
   const [isShowFilter, setIsShowFilter] = useState(true);
-  const [loading, setLoading] = useState(true);
   const [omittedColumns, setOmittedColumns] = useState([]);
 
   const body = {
@@ -147,9 +153,50 @@ const SalesOrderMain = () => {
     );
   };
 
+  const handleRefresh = () => {
+    setIsShow(true);
+    setIsClear(true);
+    setLoading(true);
+    const body = {
+      start_point: 0,
+      limit: 10,
+      search: '',
+      bill_type: '',
+      patient_id: '',
+      start_date: null,
+      end_date: null,
+      created_by_id: '',
+      staff_id: '',
+      code: '',
+      approved_by_id: '',
+      draft_number: '',
+      order_number: '',
+      status: '',
+      appointment_number: '',
+      business_unit_id: '',
+      customer_id: '',
+    };
+    dispatch(
+      handleSSOFilters({
+        check: 'replaceObj',
+        value: body,
+      })
+    );
+    dispatch(GetSalesOrders(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setTotalRows(data?.total_rows);
+        }
+        setLoading(false);
+      });
+  };
+
+
   return (
     <>
-      <TitleWrapper>
+      <SalesOrderHeader isShow={isShow} setIsShow={setIsShow} handleRefresh={handleRefresh} />
+      {/* <TitleWrapper>
         <GoBack to={'/sales'} />
         <HeadTitle>{t('Sales Order')}</HeadTitle>
         <Wrapper>
@@ -167,16 +214,16 @@ const SalesOrderMain = () => {
           <IconButton sx={{ ml: 0.5 }}>
             <MoreIcon onClick={(e) => setMenu1(e.currentTarget)} />
           </IconButton>
-          {/* <MuiIcon color="primary" statusImage={} /> */}
+          {/* <MuiIcon color="primary" statusImage={} /> 
           <DropDown ddlist={[]} control={menu1} setcontrol={setMenu1}>
             <MenuItem onClick={() => setShow1(true)}>import</MenuItem>
             <MenuItem onClick={() => dispatch(ExportFile('customer'))}>export</MenuItem>
           </DropDown>
         </Wrapper>
-      </TitleWrapper>
+      </TitleWrapper> */}
 
       {/* <PermissionsGate access={customers?.view}> */}
-      <Box sx={boxWrapper}>
+      {/* <Box sx={boxWrapper}>
         <Box sx={{ display: 'flex', justifyContent: 'end', mb: '.8rem' }}>
           <HtmlTooltip
             title={
@@ -258,8 +305,8 @@ const SalesOrderMain = () => {
           pointerOnHover
           customStyles={customStyles}
         />
-      </Box>
-      {/* </PermissionsGate> */}
+      </Box> */}
+      {/* </PermissionsGate>
 
       <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
         <Typography align="center">{t('delete_confirmation_msg')}</Typography>
@@ -273,7 +320,7 @@ const SalesOrderMain = () => {
         omittedColumns={omittedColumns}
         preDisabled={['Name']}
         handleCheckboxChange={handleCheckboxChange}
-      />
+      />*/}
     </>
   );
 };
