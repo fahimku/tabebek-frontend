@@ -6,7 +6,7 @@ import CashDraft from '../../billing-prints/invoice-print/CashDraft';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
 import CashPrint from 'src/features/billing/blocks/invoicesPrintFormates/CashPrint';
-import { AppearDraftInv, ViewInvoice } from '../cash-invoice/config/CashInvoiceApi';
+import { AppearDraftInv, ApproveInvPdf } from '../cash-invoice/config/CashInvoiceApi';
 import { cashItemsCalculation } from 'src/utils/billingCalculations';
 import { t } from 'i18next';
 
@@ -39,7 +39,7 @@ const CashInvPrintIcon = ({ isDraftPrint, isApprovePrint, id, from }) => {
   };
 
   const handleApprovePreview = () => {
-    dispatch(ViewInvoice(id))
+    dispatch(ApproveInvPdf(id))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {

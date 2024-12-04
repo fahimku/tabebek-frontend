@@ -182,13 +182,16 @@ const PatientProfile = () => {
             setValue('patient_mrn', data?.code);
           });
       }
-      console.log({ fRequestObj });
+      // console.log({ fRequestObj });
       if (fRequestObj?.id) {
         setValue('email', fRequestObj?.email);
         setValue('phone', fRequestObj?.phone_number);
         setValue('date_of_birth', fRequestObj?.dob);
         setValue('marital_status', fRequestObj?.marital_status);
         setValue('religion', fRequestObj?.religion);
+        setValue('id_type', fRequestObj?.id_type);
+        setValue('iqama_id_no', fRequestObj?.government_id || '');
+        setValue('country_id', fRequestObj?.nationality || '');
       }
     }
   }, []);
@@ -304,6 +307,8 @@ const PatientProfile = () => {
     );
   };
 
+  console.log(`${window.location.origin}/patient-auth/password/`);
+
   const handleAddUpdateProfile = (data) => {
     data.language = watch('language') || '';
     data.patient_categorie = watch('patient_categorie') || '';
@@ -417,7 +422,12 @@ const PatientProfile = () => {
           });
       }
     } else {
-      dispatch(AddPatient(data))
+      dispatch(
+        AddPatient({
+          ...data,
+          patient_portal_url: `${window.location.origin}/patient-auth/password/`,
+        })
+      )
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {

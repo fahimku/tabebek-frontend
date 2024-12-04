@@ -262,6 +262,7 @@ const ReportsSlice = createSlice({
       limit: 10,
       appointment_status: '',
       invoice_status: '',
+      service_type: '',
     },
     filtersAppointmentDailyReport: {
       patient_ids: '',
@@ -275,6 +276,7 @@ const ReportsSlice = createSlice({
       limit: 10,
       appointment_status: '',
       invoice_status: '',
+      service_type: '',
     },
     filtersPatientDemographics: {
       patient_id: '',
@@ -310,6 +312,7 @@ const ReportsSlice = createSlice({
       start_point: 0,
       limit: 10,
       appointment_status: '',
+      service_type: '',
     },
     filtersAppointmentAnalytics: {
       appointment_status: '',

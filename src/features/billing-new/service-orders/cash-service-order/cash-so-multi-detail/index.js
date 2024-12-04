@@ -190,7 +190,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
       comment: watch('comment') || '',
       delivery_date: moment(watch('delivery_date')).format('DD-MM-YYYY'),
       create_date: moment(watch('create_date')).format('DD-MM-YYYY'),
-      expiry_date: moment(watch('expiry_date')).format('DD-MM-YYYY'),
+      expiry_date: watch('expiry_date') ? moment(watch('expiry_date')).format('DD-MM-YYYY') : '',
       create_time: watch('create_time'),
       allow_bulk: logedInBUObj?.setting?.allow_bulk,
       gross_amt: footerTotalObj?.gross_amount,
@@ -380,8 +380,11 @@ export default CashSOMultiDetails;
 
 export const cashMultipleFooterCalc = (singleObj) => {
   var availed_amt = 0;
+  var balance_sess = 0;
   var balance_amt = 0;
   var availed_sess = 0;
+  var creditNoteQty = 0;
+  var discInvArr = [];
   var amtnew = '';
   var inv_availed_amt = 0;
   var pTotal = parseFloat(singleObj?.invoice_receipt || 0);
@@ -396,29 +399,38 @@ export const cashMultipleFooterCalc = (singleObj) => {
 
   singleObj?.bill_services?.map((item) => {
     if (item?.type === 'Service') {
+      creditNoteQty += Number(item?.credit_note_qty || 0);
       var singlePrice = parseFloat(item?.net_amount) / parseFloat(item?.quantity);
       // availed amount=> based on appointment invoice qty
-      const singleAvailAmt = Number(item?.consume_quantity || 0) - Number(item?.credit_note_qty || 0);
+      // const singleAvailAmt = Number(item?.consume_quantity || 0) - Number(item?.credit_note_qty || 0); changed when issue came in bela -12 availed qty
+      const singleAvailAmt = Number(item?.consume_quantity || 0);
       availed_sess += singleAvailAmt;
       availed_amt += singleAvailAmt * singlePrice;
       // for patient balance => based on invoice (no link with appointment koi laan dan ni)
       var inv_availed_sess = Number(item?.inv_quantity || 0) - Number(item?.credit_note_qty || 0);
       inv_availed_amt += inv_availed_sess * singlePrice;
+
+      if (Number(item?.inv_quantity || 0) > 0 && item?.discount > 0) discInvArr.push(1);
     } else {
       item?.services?.length > 0 &&
         item?.services?.map((innerItem) => {
+          creditNoteQty += Number(innerItem?.credit_note_qty || 0);
           var singlePrice = parseFloat(innerItem?.net_amount) / parseFloat(innerItem?.quantity);
           // availed amount=> based on appointment invoice qty
-          const singleAvailAmt = Number(innerItem?.consume_quantity || 0) - Number(innerItem?.credit_note_qty || 0);
+          // const singleAvailAmt = Number(innerItem?.consume_quantity || 0) - Number(innerItem?.credit_note_qty || 0);changed when issue came in bela -12 availed qty
+          const singleAvailAmt = Number(innerItem?.consume_quantity || 0);
           availed_sess += singleAvailAmt;
           availed_amt += singleAvailAmt * singlePrice || 0;
           // for patient balance => based on invoice (no link with appointment koi laan dan ni)
           var inv_availed_sess = Number(innerItem?.inv_quantity || 0) - Number(innerItem?.credit_note_qty || 0);
           inv_availed_amt += inv_availed_sess * singlePrice || 0;
+          if (Number(innerItem?.inv_quantity || 0) > 0 && innerItem?.discount > 0) discInvArr.push(1);
         });
     }
   });
   balance_amt = parseFloat(singleObj?.grand_total) - availed_amt;
+  var isDiscInv = discInvArr?.length > 0;
+  var bValue = singleObj?.quantity - parseFloat(availed_sess) || 0;
   // console.log({
   //   balance_amt,
   //   availed_amt,
@@ -434,5 +446,18 @@ export const cashMultipleFooterCalc = (singleObj) => {
     var pAmt = parseFloat(inv_availed_amt) - recPaid;
     amtnew = pAmt > 0 ? `${pAmt}` : '-';
   }
-  return { availed_sess, availed_amt, balance_amt, amtnew, pendingTotal, recPaid };
+
+  if (bValue > creditNoteQty) balance_sess = bValue - creditNoteQty;
+  else balance_sess = creditNoteQty - bValue;
+  return {
+    availed_sess,
+    availed_amt,
+    balance_amt,
+    amtnew,
+    pendingTotal,
+    recPaid,
+    isDiscInv,
+    balance_sess,
+    creditNoteQty,
+  };
 };

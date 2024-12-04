@@ -15,6 +15,7 @@ import WhatsappSmsSettingsMain from './whatsapp/WhatsappSmsSettingsMain';
 import InvoiceSmsSettingsMain from './Invoice/InvoiceSmsSettingsMain';
 import ServiceOrderSmsSettingsMain from './Service Order/ServiceOrderSmsSettingsMain';
 import PaymentsSmsSettingsMain from './Payments/PaymentsSmsSettingsMain';
+import PatientsSmsSettingsMain from './patients/PatientsSmsSettingsMain';
 
 const SMSSettingsMain = () => {
   const MQ900 = useMediaQuery('(max-width:900px)');
@@ -32,8 +33,8 @@ const SMSSettingsMain = () => {
     },
     {
       label: 'Patients',
-      isDisabled: true,
-      content: <AppointmentSMSlSettingsMain />,
+      isDisabled: false,
+      content: <PatientsSmsSettingsMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },

@@ -34,7 +34,7 @@ import moment from 'moment';
 import { fTimeString } from 'src/utils/formatTime';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import SearchPatientForFilter from 'src/components/ui/SearchPatientForFilter';
-import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
+import { GetApptServiceType, GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 
 const AppointmenDailyReport = () => {
   const dispatch = useDispatch();
@@ -50,6 +50,7 @@ const AppointmenDailyReport = () => {
       start_point: 0,
       limit: 10,
       appointment_status: '',
+      service_type: '',
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -60,7 +61,7 @@ const AppointmenDailyReport = () => {
     reportDoctorList,
     filtersAppointmentDailyReport,
   } = useSelector((state) => state.ReportsSlice);
-  const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
+  const { apptStatusList, apptServiceTypeList } = useSelector((state) => state.AddUpdateApptSlice);
 
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -77,6 +78,7 @@ const AppointmenDailyReport = () => {
     staff_ids: filtersAppointmentDailyReport.staff_ids || [],
     patient_ids: [filtersAppointmentDailyReport.patient_ids?.id] || [],
     appointment_status: filtersAppointmentDailyReport.appointment_status || '',
+    service_type: filtersAppointmentDailyReport.service_type || '',
     invoice_status: filtersAppointmentDailyReport.invoice_status || 'All',
     start_point: 0,
     limit: rowsPerPage,
@@ -109,6 +111,7 @@ const AppointmenDailyReport = () => {
     body.staff_ids = filtersAppointmentDailyReport.staff_ids?.map((item) => item?.id);
     body.patient_ids = filtersAppointmentDailyReport.patient_ids ? [filtersAppointmentDailyReport.patient_ids?.id] : [];
     body.appointment_status = filtersAppointmentDailyReport.appointment_status;
+    body.service_type = filtersAppointmentDailyReport.service_type;
     body.invoice_status = filtersAppointmentDailyReport.invoice_status || 'All';
     body.start_date = sdate;
     body.end_date = edate;
@@ -124,6 +127,7 @@ const AppointmenDailyReport = () => {
   };
 
   useEffect(() => {
+    dispatch(GetApptServiceType());
     dispatch(GetApptStatus('Appointment Daily Report'));
     dispatch(getCreatedApprovedList({ type: '', module: 'appointment' }))
       .unwrap()
@@ -167,6 +171,7 @@ const AppointmenDailyReport = () => {
                       ? [filtersAppointmentDailyReport.patient_ids?.id]
                       : [],
                     appointment_status: filtersAppointmentDailyReport.appointment_status || '',
+                    service_type: filtersAppointmentDailyReport.service_type || '',
                     invoice_status: filtersAppointmentDailyReport.invoice_status || 'All',
                     start_point: filtersAppointmentDailyReport.start_point,
                     limit: filtersAppointmentDailyReport.limit,
@@ -219,6 +224,7 @@ const AppointmenDailyReport = () => {
       branch_id: filtersAppointmentDailyReport?.branch_id.id || '',
       patient_ids: filtersAppointmentDailyReport.patient_ids ? [filtersAppointmentDailyReport.patient_ids?.id] : [],
       appointment_status: filtersAppointmentDailyReport.appointment_status || '',
+      service_type: filtersAppointmentDailyReport.service_type || '',
       invoice_status: filtersAppointmentDailyReport.invoice_status || 'All',
       start_point: 0,
       limit: 100000,
@@ -242,6 +248,8 @@ const AppointmenDailyReport = () => {
               `${row?.patient_mrn || ''} - ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''} `,
               row?.doctor_name,
               row?.speciality_information?.speciality_name,
+              row?.appt_type_information?.name || '-',
+              row?.service_type_information?.name || '-',
               moment(row?.appointment_date).format('DD-MM-YYYY') || '-',
               fTimeString(row?.start_time),
               row?.services?.map((i) => i?.english_description).toString() || '-',
@@ -274,6 +282,8 @@ const AppointmenDailyReport = () => {
               'Patient Name',
               'Practitioner',
               'Department',
+              'Type',
+              'Service Type',
               'Date',
               'Time',
               'Services',
@@ -492,6 +502,21 @@ const AppointmenDailyReport = () => {
         >
           <MenuItem value="">All</MenuItem>
           {apptStatusList.map((item) => (
+            <MenuItem value={item?.id}>{item?.name}</MenuItem>
+          ))}
+        </MuiSelect>
+      </Grid>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <MuiSelect
+          label={t('Service Type')}
+          name="service_type"
+          value={filtersAppointmentDailyReport?.service_type}
+          changeHandler={(newValue) => {
+            handleFilter({ check: 'service_type', value: newValue });
+          }}
+        >
+          <MenuItem value="">Choose</MenuItem>
+          {apptServiceTypeList.map((item) => (
             <MenuItem value={item?.id}>{item?.name}</MenuItem>
           ))}
         </MuiSelect>

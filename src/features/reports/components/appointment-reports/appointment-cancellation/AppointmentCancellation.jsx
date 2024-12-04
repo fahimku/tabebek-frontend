@@ -33,7 +33,8 @@ import SearchInvoicePatient from 'src/features/billing-new/components/SearchInvo
 import moment from 'moment';
 import { fTimeString } from 'src/utils/formatTime';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
-import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
+import { GetApptServiceType, GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
+import MuiSelect from 'src/components/form/MuiSelect';
 
 const AppointmentCancellation = () => {
   const dispatch = useDispatch();
@@ -49,11 +50,12 @@ const AppointmentCancellation = () => {
       start_point: 0,
       limit: 10,
       appointment_status: null,
+      service_type: '',
       invoice_status: 'All',
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
+  const { apptStatusList, apptServiceTypeList } = useSelector((state) => state.AddUpdateApptSlice);
   const {
     reportBUList,
     reportSpecialityList,
@@ -78,6 +80,7 @@ const AppointmentCancellation = () => {
     staff_ids: filtersAppointmentCancelationReport.staff_ids || [],
     patient_ids: [filtersAppointmentCancelationReport.patient_ids] || [],
     appointment_status: null,
+    service_type: '',
     start_point: 0,
     limit: rowsPerPage,
     start_date: getDateFormate(filtersAppointmentCancelationReport.start_date) || null,
@@ -116,6 +119,7 @@ const AppointmentCancellation = () => {
       ? [filtersAppointmentCancelationReport.patient_ids]
       : [];
     body.appointment_status = appStatusId?.id || null;
+    body.service_type = filtersAppointmentCancelationReport?.service_type || '';
     body.start_date = sdate;
     body.end_date = edate;
     body.created_by_id = filtersAppointmentCancelationReport?.created_by_id?.id || '';
@@ -131,6 +135,7 @@ const AppointmentCancellation = () => {
   };
 
   useEffect(() => {
+    dispatch(GetApptServiceType());
     dispatch(GetApptStatus('Appointment Daily Report'));
     dispatch(getCreatedApprovedList({ type: '', module: 'appointment' }))
       .unwrap()
@@ -176,6 +181,7 @@ const AppointmentCancellation = () => {
                       ? [filtersAppointmentCancelationReport.patient]
                       : [],
                     appointment_status: appStatusId?.id || null,
+                    service_type: filtersAppointmentCancelationReport?.service_type || '',
                     start_point: filtersAppointmentCancelationReport.start_point,
                     limit: filtersAppointmentCancelationReport.limit,
                     start_date: sdate,
@@ -396,6 +402,21 @@ const AppointmentCancellation = () => {
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
+        <MuiSelect
+          label={t('Service Type')}
+          name="service_type"
+          value={filtersAppointmentCancelationReport?.service_type}
+          changeHandler={(newValue) => {
+            handleFilter({ check: 'service_type', value: newValue });
+          }}
+        >
+          <MenuItem value="">Choose</MenuItem>
+          {apptServiceTypeList.map((item) => (
+            <MenuItem value={item?.id}>{item?.name}</MenuItem>
+          ))}
+        </MuiSelect>
+      </Grid>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
           label={t('Start Date')}
           selected={filtersAppointmentCancelationReport.start_date}
@@ -438,6 +459,7 @@ const AppointmentCancellation = () => {
         ? [filtersAppointmentCancelationReport.patient_ids]
         : [],
       appointment_status: appStatusId?.id || null,
+      service_type: filtersAppointmentCancelationReport?.service_type || '',
       start_point: 0,
       limit: 100000,
       start_date: sdate,
@@ -459,13 +481,13 @@ const AppointmentCancellation = () => {
             result.push([
               `APPT - ${row?.appointment_id}` || '-',
               `${row?.patient_mrn || ''} - ${row?.first_name || ''} ${row?.family_name || ''}`,
-              row?.appt_type_information?.name || '-',
               row?.doctor_name,
               row?.speciality_information?.speciality_name,
               row?.speciality_information?.sub_speciality,
               moment(row?.appointment_date).format('DD-MM-YYYY') || '-',
               fTimeString(row?.start_time) || '-',
               row?.duration || '-',
+              row?.appt_type_information?.name || '-',
               row?.service_type_information?.name || '-',
               row?.cancellation_information?.cancelled_by,
               row?.cancellation_information?.cancel_date.split(' ')[0],
@@ -483,13 +505,13 @@ const AppointmentCancellation = () => {
             [
               'ID',
               'Patient Name',
-              'Appointment Type',
               'Doctor',
               'Speciality',
               'Sub Speciality',
               'Appointment Date',
               'Appointment Time',
               'Duration',
+              'Appointment Type',
               'Service Type',
               'Cancelled By',
               'Cancelled Date',

@@ -65,12 +65,6 @@ const AppointmentCancellationTable = ({
       ),
     },
     {
-      name: 'Appt. Type',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.appt_type_information?.name || '-',
-    },
-    {
       name: 'Doctor',
       sortable: false,
       omit: false,
@@ -117,6 +111,12 @@ const AppointmentCancellationTable = ({
       sortable: false,
       omit: false,
       selector: (row) => row?.duration || '-',
+    },
+    {
+      name: 'Appt. Type',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.appt_type_information?.name || '-',
     },
     {
       name: 'Service Type',

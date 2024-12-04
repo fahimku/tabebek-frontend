@@ -2,6 +2,7 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 
 import patientApiInstance from 'src/config/PatientAxiosInstance';
 import patientAsyncInstance from 'src/config/PatientAsyncAxiosInstance';
+import AsyncInstance from 'src/config/AsyncAxiosInstance';
 
 export const SendEmailCode = createAsyncThunk('patientAuth/SendEmailCode', async (params) => {
   const formData = new FormData();
@@ -30,6 +31,36 @@ export const VerifyEmail = createAsyncThunk('patientAuth/VerifyEmail', async (pa
       return response;
     })
     .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const PatientPasswordApi = createAsyncThunk('patientAuth/PatientPasswordApi', async (body) => {
+  // const formData = new FormData();
+  // formData.append('email', params.email);
+  // formData.append('password', params.password);
+
+  let result = await AsyncInstance
+    .post(`new-password`, body)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetNewPasswordEmail = createAsyncThunk('patientAuth/GetNewPasswordEmail', async (encId) => {
+  let result = await AsyncInstance
+    .get(`new-password/${encId}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
       return error.response;
     });
 

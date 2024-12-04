@@ -12,9 +12,9 @@ import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { debounceFunc } from 'src/constants/helper';
 import { handleApptFormType } from '../config/CommunicationsEmailSettingSlice';
-import InvoiceConfirmationSettingTable from './welcome-table/ServiceOrderConfirmationSettingTable';
+import InvoiceConfirmationSettingTable from './service-table/ServiceOrderConfirmationSettingTable';
 import AddUpdateServiceOrderConfirmationSettings from './add-update/AddUpdateServiceOrderConfirmationSettings';
-import ServiceOrderConfirmationSettingTable from './welcome-table/ServiceOrderConfirmationSettingTable';
+import ServiceOrderConfirmationSettingTable from './service-table/ServiceOrderConfirmationSettingTable';
 
 const ServiceOrderEmailSettingsMain = () => {
     const dispatch = useDispatch();

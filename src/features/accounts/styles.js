@@ -5,9 +5,14 @@ export const accountTableStyle = {
   },
   '.MuiTableHead-root': {
     backgroundColor: 'rgb(244, 246, 248)',
+    border: '1px solid rgb(244, 246, 248)',
+    borderRadius: '0.625rem',
     height: '52px',
     '& .MuiTableCell-head': {
-      backgroundColor: 'rgb(244, 246, 248)',
+      boxShadow: 'none',
+      borderBottomLeftRadius: '0',
+      borderBottomRightRadius: '0',
+      backgroundColor: 'rgba(244, 246, 248, 0)',
       color: (t) => t.palette.common.black,
       fontWeight: 'bold',
       padding: '5px 16px !important',

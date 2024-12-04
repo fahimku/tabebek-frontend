@@ -47,6 +47,20 @@ const EntryListActions = ({ row, setItem, fetchList }) => {
             {row && row.entry_status === 'Draft' ? 'Edit' : 'view'}
           </MenuItem>
 
+          <MenuItem
+            onClick={() => {
+              navigate(`/accounts/journal-entry/add`, {
+                state: {
+                  isClone: true,
+                  row,
+                },
+              });
+              setMenu(null);
+            }}
+          >
+            clone
+          </MenuItem>
+
           {row && row.entry_status === 'Draft' ? (
             <MenuItem
               onClick={() => {
@@ -214,7 +228,7 @@ const EntryListTable = ({
   };
 
   const ExpandedCmpnt = ({ data }) => <ExpandedComponent selectedItem={data} />;
-  
+
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
   const handleCheckboxChange = (columnName) => {
     // Toggle the visibility of the column

@@ -203,6 +203,6 @@ scrollbar-width: thin; */
     color: #fff;
   }
 }
-.meeting-active {
-  
+.ql-container {
+  min-height: 150px !important;
 }

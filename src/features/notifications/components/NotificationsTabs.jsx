@@ -6,10 +6,12 @@ import AllNotifications from './AllNotifications';
 import NewNotifications from './NewNotifications';
 import UnreadNotifications from './UnreadNotifications';
 
-const NotificationsTabs = () => {
+const NotificationsTabs = ({ setTabActive }) => {
   const [value, setValue] = useState(0);
   const handleChange = (_, newValue) => {
     setValue(newValue);
+    setTabActive(newValue)
+    console.log(newValue)
   };
   const tabs = [
     {

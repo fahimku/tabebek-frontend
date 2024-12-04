@@ -4,7 +4,7 @@ import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone
 import PrintComponent from 'src/components/ui/PrintComponent';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
-import { AppearDraftInv, ViewInvoice } from '../cash-invoice/config/CashInvoiceApi';
+import { AppearDraftInv, ApproveInvPdf } from '../cash-invoice/config/CashInvoiceApi';
 import { invoiceInsuranceItemsCalc } from 'src/utils/billingCalculations';
 import InsuranceInvDraft from '../../billing-prints/invoice-print/InsuranceInvDraft';
 import InsuranceInvApproved from '../../billing-prints/invoice-print/InsuranceInvApproved';
@@ -81,7 +81,7 @@ const InsuranceInvPrintIcon = ({ isDraftPrint, isApprovePrint, id, from }) => {
   };
 
   const handleApprovePreview = () => {
-    dispatch(ViewInvoice(id))
+    dispatch(ApproveInvPdf(id))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {

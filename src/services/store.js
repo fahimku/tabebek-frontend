@@ -75,7 +75,7 @@ import LaboratorySettingSliceSlice from 'src/features/laboratory/config/Laborato
 import RescheduleApptSlice from 'src/features/schedules/re-schedule-appt/config/RescheduleApptSlice';
 import NotificationSettingsSlice from 'src/features/tabebek-settings/notification-settings/config/NotificationSettingsSlice';
 import ChatSlice from 'src/features/chat/config/ChatSlice';
-
+import NotificationSlice from 'src/features/notifications/config/NotificationsSlice';
 // patient portal slices are goes here
 import PatientAuthSlice from 'src/patient-portal/features/authentication/config/PatientAuthSlice';
 import PatientAptSlice from 'src/patient-portal/features/appointments/config/PatientAptSlice';
@@ -118,6 +118,7 @@ const reducers = combineReducers({
   DashboardSlice,
   TemporaryAptSlice,
   ConsentFormsSlice,
+  NotificationSlice,
   // CreateInvoiceSlice,
   CashInvoiceSlice,
   InvoiceSlice,

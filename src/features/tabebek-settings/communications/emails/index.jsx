@@ -12,6 +12,7 @@ import WhatsAppEmailSettingsMain from './whatsapp/WhatsAppEmailSettingsMain';
 import InvoiceEmailSettingsMain from './Invoice/InvoiceEmailSettingsMain';
 import ServiceOrderEmailSettingsMain from './Service Order/ServiceOrderEmailSettingsMain';
 import PaymentsEmailSettingsMain from './Payments/PaymentsEmailSettingsMain';
+import PatientsEmailSettingsMain from './patients/PatientsEmailSettingsMain';
 
 const EmailSettingsMain = () => {
   const MQ900 = useMediaQuery('(max-width:900px)');
@@ -29,8 +30,8 @@ const EmailSettingsMain = () => {
     },
     {
       label: 'Patients',
-      content: <AppointmentEmailSettingsMain />,
-      isDisabled: true,
+      content: <PatientsEmailSettingsMain />,
+      isDisabled: false,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },

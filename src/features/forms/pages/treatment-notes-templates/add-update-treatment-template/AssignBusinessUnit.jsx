@@ -1,4 +1,4 @@
-import { Autocomplete, Box, Grid, IconButton, MenuItem, TextField, Typography } from '@mui/material';
+import { Autocomplete, Box, Grid, IconButton, MenuItem, TextField, Button, Typography } from '@mui/material';
 import React, { useCallback, useEffect, useState } from 'react';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -151,37 +151,47 @@ const AssignBusinessUnit = ({ setValue }) => {
         }
       });
   }, []);
-  // useEffect(() => {
-  //   setTimeout(() => {
-  //     if (spApi) {
-  //       let mainIndex = 0;
-  //       let index = 0;
-  //       for (const bUnit of data) {
-  //         for (const sp of bUnit?.speciality) {
-  //           dispatch(
-  //             BranchSpecialityUser({
-  //               speciality_id: sp?.speciality_id || '',
-  //               business_unit_id: bUnit.business_unit_id || '',
-  //             })
-  //           )
-  //             .unwrap()
-  //             .then(({ data }) => {
-  //               if (data?.success) {
-  //                 dispatch(
-  //                   handleBsPermissionsSubTbl({ check: 'setDocList', mainItem: bUnit, index, value: data?.data })
-  //                 );
-  //               }
-  //             });
+  useEffect(() => {
+    getTempSpDocs();
+    setSpApi(false);
+  }, [spApi]);
 
-  //           index++;
-  //         }
-  //         mainIndex++;
-  //       }
-  //     }
-  //   }, 3000);
+  const getTempSpDocs = () => {
+    if (spApi) {
+      let mainIndex = 0;
 
-  //   setSpApi(false);
-  // }, [spApi]);
+      for (const bUnit of data) {
+        if (!bUnit?.speciality || bUnit.speciality.length === 0) continue; // Skip if no specialities
+
+        bUnit.speciality.forEach((sp, index) => {
+          const specialityId = sp?.speciality_id?.id || '';
+          const businessUnitId = bUnit.business_unit_information?.id || '';
+
+          if (!specialityId || !businessUnitId) return; // Skip if IDs are missing
+
+          dispatch(BranchSpecialityUser({ speciality_id: specialityId, business_unit_id: businessUnitId }))
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                dispatch(
+                  handleBsPermissionsSubTbl({
+                    check: 'setDocList',
+                    mainItem: bUnit,
+                    index,
+                    value: data?.data,
+                  })
+                );
+              }
+            })
+            .catch((error) => {
+              console.error(`Error handling BranchSpecialityUser for index ${index}:`, error);
+            });
+        });
+
+        mainIndex++;
+      }
+    }
+  };
 
   const handleDeleteRow = (row, index) => {
     if (row.id) {
@@ -467,8 +477,10 @@ const AssignBusinessUnit = ({ setValue }) => {
   };
 
   const ExpandedComponent = useCallback(
-    ({ data }) => <InnerTable selectedItem={data} {...{ setIsConfirmSub, setDeleteRowSub, setOpenDeleteSub }} />,
-    [data]
+    ({ data }) => {
+      return <InnerTable selectedItem={data} {...{ setIsConfirmSub, setDeleteRowSub, setOpenDeleteSub }} />;
+    },
+    [data, spApi]
   );
 
   return (

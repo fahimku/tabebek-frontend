@@ -78,6 +78,18 @@ export const ViewInvoice = createAsyncThunk('cashInvoice/ViewInvoice', async (id
   return result;
 });
 
+export const ApproveInvPdf = createAsyncThunk('billing/ApproveInvPdf', async (id) => {
+  let result = await AsyncInstance.get(`print-branch-invoice/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const GetCIAdvancePayments = createAsyncThunk('cashInvoice/GetCIAdvancePayments', async (body) => {
   let result = await AsyncInstance.post(`unallocate-receipt`, body)
     .then((response) => {
