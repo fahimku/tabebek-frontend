@@ -91,7 +91,7 @@ function SwipeableEdgeDrawer(props) {
                                 right: 0,
                                 zIndex: 1301,
                                 background: 'white',
-                                height: '80vh',
+                                height: '65vh',
                                 borderTopLeftRadius: '16px',
                                 borderTopRightRadius: '16px',
                                 boxShadow: '0px -4px 20px rgba(0, 0, 0, 0.1)',

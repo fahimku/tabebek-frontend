@@ -45,6 +45,12 @@ const InvoiceConfirmationSettingTable = ({
       cell: (row) => <CustomTableCell value={row?.businessUnit || ''} />,
     },
     {
+      name: 'Type',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.type || '-',
+    },
+    {
       name: 'Status',
       sortable: false,
       omit: false,
