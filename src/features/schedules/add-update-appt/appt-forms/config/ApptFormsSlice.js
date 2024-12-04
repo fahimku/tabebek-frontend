@@ -13,14 +13,14 @@ const ApptFormsSlice = createSlice({
       if (payload?.check === 'ADD') {
         state.selectedAttendanceForm = [...state.selectedAttendanceForm, payload?.newValue];
       } else if (payload?.check === 'DELETE') {
-        state.selectedAttendanceForm = [];
+        state.selectedAttendanceForm = state.selectedAttendanceForm?.filter((i) => i?.id === payload?.id);
       }
     },
     handleApptConsentForm: (state, { payload }) => {
       if (payload?.check === 'ADD') {
         state.selectedConsentForm = [...state.selectedConsentForm, payload?.newValue];
       } else if (payload?.check === 'DELETE') {
-        state.selectedConsentForm = [];
+        state.selectedConsentForm = state.selectedConsentForm?.filter((i) => i?.id === payload?.id);
       }
     },
   },

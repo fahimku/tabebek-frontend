@@ -34,10 +34,16 @@ const ApptConsentForms = () => {
   }, []);
 
   const handleAttSave = () => {
+    var tempIds = [];
+    selectedConsentForm?.map((i) => {
+      if (!i?.hash_id) {
+        tempIds.push(i?.id);
+      }
+    });
     const saveObj = {
       patient_id: singleApptData?.patient_id || '',
       appointment_id: singleApptData?.id || '',
-      template_id: selectedConsentForm[0]?.id || '',
+      template_id: tempIds || [],
       staff_id: singleApptData?.staff_id?.id || '',
       specialty_id: singleApptData?.speciality_information?.id || '',
       business_unit_id: singleApptData?.business_unit_id || '',
@@ -53,19 +59,17 @@ const ApptConsentForms = () => {
           <ApptConsentFormsTable />
         </Grid>
         <Grid item xs={12} textAlign="right">
-          {!selectedConsentForm[0]?.hash_id && (
-            <Button
-              variant="outlined"
-              type="button"
-              sx={{
-                width: '6rem',
-                height: '2.2rem',
-              }}
-              onClick={() => handleAttSave()}
-            >
-              {t('save')}
-            </Button>
-          )}
+          <Button
+            variant="outlined"
+            type="button"
+            sx={{
+              width: '6rem',
+              height: '2.2rem',
+            }}
+            onClick={() => handleAttSave()}
+          >
+            {t('save')}
+          </Button>
         </Grid>
       </Grid>
     </>

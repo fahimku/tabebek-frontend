@@ -30,7 +30,9 @@ const InvoiceSlice = createSlice({
       created_by_id: '',
       approved_by_id: '',
       invoice_status: '',
-      appointment_number:''
+      appointment_number: '',
+      business_unit_id: '',
+      customer_id: '',
     },
     singlebillAppointmentList: [],
     singlePkgServiceList: [],

@@ -35,6 +35,7 @@ const ApptFormAction = ({ row }) => {
               dispatch(
                 handleApptAttendanceForm({
                   check: 'DELETE',
+                  id: row?.id,
                 })
               );
             }
@@ -45,6 +46,7 @@ const ApptFormAction = ({ row }) => {
         dispatch(
           handleApptAttendanceForm({
             check: 'DELETE',
+            id: row?.id,
           })
         );
         setIsConfirm(false);

@@ -56,7 +56,6 @@ const ApptFormsModalTable = ({ tempType, close }) => {
         })
       );
     }
-    close();
   };
 
   const tableColums = [

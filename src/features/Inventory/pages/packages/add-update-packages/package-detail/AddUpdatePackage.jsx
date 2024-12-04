@@ -23,7 +23,7 @@ const AddUpdatePackage = () => {
   const [value, setValue] = useState(0);
 
   const handleChange = (_, newValue) => {
-    setValue(newValue);
+    setValue(newValue); 
   };
 
   const tabs = [

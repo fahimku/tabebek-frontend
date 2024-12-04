@@ -34,10 +34,16 @@ const ApptAttendanceForms = () => {
   }, []);
 
   const handleAttSave = () => {
+    var tempIds = [];
+    selectedAttendanceForm?.map((i) => {
+      if (!i?.hash_id) {
+        tempIds.push(i?.id);
+      }
+    });
     const saveObj = {
       patient_id: singleApptData?.patient_id || '',
       appointment_id: singleApptData?.id || '',
-      template_id: selectedAttendanceForm[0]?.id || '',
+      template_id: tempIds || [],
       staff_id: singleApptData?.staff_id?.id || '',
       specialty_id: singleApptData?.speciality_information?.id || '',
       business_unit_id: singleApptData?.business_unit_id || '',
@@ -52,21 +58,19 @@ const ApptAttendanceForms = () => {
         <Grid item xs={12}>
           <ApptAttFormsTable />
         </Grid>
-        {!selectedAttendanceForm[0]?.hash_id && (
-          <Grid item xs={12} textAlign="right">
-            <Button
-              variant="outlined"
-              type="button"
-              sx={{
-                width: '6rem',
-                height: '2.2rem',
-              }}
-              onClick={() => handleAttSave()}
-            >
-              {t('save')}
-            </Button>
-          </Grid>
-        )}
+        <Grid item xs={12} textAlign="right">
+          <Button
+            variant="outlined"
+            type="button"
+            sx={{
+              width: '6rem',
+              height: '2.2rem',
+            }}
+            onClick={() => handleAttSave()}
+          >
+            {t('save')}
+          </Button>
+        </Grid>
       </Grid>
     </>
   );
