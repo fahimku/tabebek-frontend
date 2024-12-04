@@ -103,7 +103,7 @@ const AllNotifications = () => {
   }, [hasMore, notifications.length]);
 
   if (!notifications.length && loading) {
-    return <Loading text="Loading notifications..." />;
+    return <Loading text="Loading Notifications..." />;
   }
 
   return (

@@ -206,3 +206,13 @@ scrollbar-width: thin; */
 .ql-container {
   min-height: 150px !important;
 }
+
+@media (max-width: 450px) {
+  .css-jpln7h-MuiTabs-scroller {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .css-jpln7h-MuiTabs-scroller::-webkit-scrollbar {
+    display: none;
+  }
+}

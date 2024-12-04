@@ -5,19 +5,23 @@ import { useDispatch } from 'react-redux';
 import { GetAllNotification } from '../config/NotificationsApi';
 import { useSelector } from 'react-redux';
 import { Typography } from '@mui/material';
-import { getToday } from 'src/constants/helper';
+import { fDate } from 'src/utils/formatTime';
 
 const NewNotifications = () => {
   const [loading, setLoading] = useState(false);
   const dispatch = useDispatch()
   const { notifications } = useSelector(state => state.NotificationSlice);
+  const today = new Date();
   const newNotificationSettings = {
     'read_status': "",
     'start_point': 0,
     'limit': 20,
-    'start_date': getToday(),
-    'end_date': getToday()
+    'start_date': fDate(today),
+    'end_date': fDate(today)
   }
+
+
+
   useEffect(() => {
     setLoading(true);
     dispatch(GetAllNotification(newNotificationSettings)).then(() => {
