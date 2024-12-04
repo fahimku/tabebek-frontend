@@ -35,8 +35,8 @@ const ApptForms = () => {
     setShow(true);
   };
 
-  var isAtt = value === 0 && selectedAttendanceForm?.length > 0;
-  var isConsent = value === 1 && selectedConsentForm?.length > 0;
+  // var isAtt = value === 0 && selectedAttendanceForm?.length > 0;
+  // var isConsent = value === 1 && selectedConsentForm?.length > 0;
 
   return (
     <>
@@ -53,7 +53,7 @@ const ApptForms = () => {
           <MuiSubmitBtn
             text={t('add_item')}
             variant="contained"
-            disabled={isAtt || isConsent}
+            // disabled={isAtt || isConsent}
             type="button"
             height="2.3rem"
             startIcon={<AddIcon />}

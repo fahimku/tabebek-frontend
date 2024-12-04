@@ -36,7 +36,7 @@ const AddUpdateOffer = () => {
         <Tab
           disabled={!id && !isPackageClone}
           sx={{
-            display: 'none',
+            display: 'none', 
           }}
           label="Settings"
           value={1}

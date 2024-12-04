@@ -63,8 +63,8 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
 
   const handleInnerDiscountAmt = (newValue, row, index) => {
     if (newValue < 0) return;
-    var itemMaxDiscAmt = parseFloat(row?.max_discount_amount) || 0;
-    // var itemMaxDiscAmt = getDiscountAmount(itemMaxDisc, row?.quantity, row?.price);
+    // var itemMaxDiscAmt = parseFloat(row?.max_discount_amount) || 0;
+    var itemMaxDiscAmt = getDiscountAmount(row?.max_discount, row?.quantity, row?.price);
     // parseFloat(row?.max_discount_amount) || 0;
     var totalDiscAmt = getDiscountAmount(userMaxDisc, row?.quantity, row?.price);
 

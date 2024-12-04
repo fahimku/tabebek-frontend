@@ -99,8 +99,8 @@ const CashServiceOrderSlice = createSlice({
               actual_quantity: si?.quantity,
               appt_qty: 0,
               discount_type: si?.discount_type || '%',
-              max_discount: si?.discount,
-              max_discount_amount: si?.discount_amount,
+              // max_discount: si?.discount,
+              // max_discount_amount: si?.discount_amount,
             });
           });
           arr.push({

@@ -1,5 +1,17 @@
-import { Box, Grid, IconButton, MenuItem,Table, TableBody, TableCell, TableContainer, TableRow,TableHead, Paper } from '@mui/material';
-import React,{useState} from 'react';
+import {
+  Box,
+  Grid,
+  IconButton,
+  MenuItem,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableRow,
+  TableHead,
+  Paper,
+} from '@mui/material';
+import React, { useState } from 'react';
 import { StyledDataTable, tableInputStyle, TableInputWrapper } from 'src/services/shared/sharedStyle';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useDispatch } from 'react-redux';
@@ -11,7 +23,7 @@ import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import MuiSelect from 'src/components/form/MuiSelect';
 import { t } from 'i18next';
 import { getDiscountAmount, getFixedAmount } from 'src/constants/helper';
-import { KeyboardArrowUp,KeyboardArrowDown } from '@mui/icons-material';
+import { KeyboardArrowUp, KeyboardArrowDown } from '@mui/icons-material';
 
 const AssignedServiceToPackageTable = ({ tableData }) => {
   const dispatch = useDispatch();
@@ -47,7 +59,7 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
   };
 
   const handleServiceDiscountAmount = (item, index, newValue) => {
-    if (newValue < 0 || newValue > item?.price) return;
+    if (newValue < 0 || newValue > item?.price * Number(item?.quantity || 1)) return;
     var itemMaxDiscAmt = getDiscountAmount(item?.max_discount, item?.quantity || 1, item?.price);
     if (parseFloat(newValue) <= (itemMaxDiscAmt || 0)) {
       dispatch(
@@ -276,20 +288,20 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
   // const GroupedTable = ({ data, columns, parentIndex }) => {
   //   let lastLabTestTitle = null;
   //   const isEmpty = data?.length === 0;
-  
+
   //   if (isEmpty) {
   //     return null;
   //   }
-  
+
   //   return (
   //     <TableContainer component={Paper} sx={inputStyle}>
   //       <Table stickyHeader>
-            
+
   //         <TableBody>
   //           {data?.map((row, labInvestigationIndex) => {
   //             const isNewSection = row.lab_test_title !== lastLabTestTitle;
   //             lastLabTestTitle = row.lab_test_title;
-  
+
   //             return (
   //               <React.Fragment key={row?.id}>
   //                 {isNewSection && (
@@ -323,7 +335,7 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
   //     </TableContainer>
   //   );
   // };
-  
+
   // const investigationTableColums = [
   //   {
   //     name: 'Code',
@@ -409,9 +421,9 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
   //   //   allowOverflow: true,
   //   //   button: true,
   //   // },
-  // ];  
-  
-  // const ExpandedComponent = ({ data, parentIndex }) => {  
+  // ];
+
+  // const ExpandedComponent = ({ data, parentIndex }) => {
   //   return (
   //     <div style={{ padding: '10px' }}>
   //       <Grid item xs={12}>
@@ -425,12 +437,11 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
     return lab_investigations?.reduce((total, investigation) => total + investigation.price, 0) || 0;
   };
 
-
   // const handleInvestigationPriceChange = (labInvestigationIndex, parentIndex, newValue, newDiscount, newDiscountType) => {
   //   console.log({ labInvestigationIndex, parentIndex, newValue, newDiscount, newDiscountType }, "change");
-  
+
   //   if (newValue < 1) return;
-  
+
   //   const updatedTableData = [...tableData].map((item, index) => {
   //     if (index === parentIndex) {
   //       return {
@@ -441,7 +452,7 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
   //             const price = Number(newValue);
   //             const discount = newDiscount !== undefined ? Number(newDiscount) : investigation.discount || 0;
   //             const discountType = newDiscountType || investigation.discount_type || '%';
-  
+
   //             // Calculate discount amount based on the type (Percentage or Amount)
   //             let discountAmount = 0;
   //             if (discountType === '%') {
@@ -449,9 +460,9 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
   //             } else {
   //               discountAmount = discount;
   //             }
-  
+
   //             const netAmount = price - discountAmount;
-  
+
   //             return {
   //               ...investigation,
   //               price: price, // Update the price here
@@ -467,29 +478,29 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
   //     }
   //     return item;
   //   });
-  
+
   //   // Calculate the new total price for all lab investigations
   //   const totalInvestigationPrice = updatedTableData[parentIndex].lab_investigation
   //     .reduce((total, item) => total + parseFloat(item.price || 0), 0);
-  
-  //   // Calculate the new total discount for all lab investigations 
+
+  //   // Calculate the new total discount for all lab investigations
   //   const totalInvestigationDiscount = updatedTableData[parentIndex].lab_investigation
   //     .reduce((total, item) => total + parseFloat(item.discount || 0), 0);
 
-  //   // Calculate the new total discount Amount for all lab investigations 
+  //   // Calculate the new total discount Amount for all lab investigations
   //   const totalInvestigationDiscountAmount = updatedTableData[parentIndex].lab_investigation
   //     .reduce((total, item) => total + parseFloat(item.discount_amount || 0), 0);
-  
+
   //   updatedTableData[parentIndex].price = totalInvestigationPrice;
   //   updatedTableData[parentIndex].discount = totalInvestigationDiscount.toFixed(2);
   //   updatedTableData[parentIndex].discount_amount = totalInvestigationDiscountAmount.toFixed(2);
-  
+
   //   // Calculate the new net_amount for the parent row
   //   const parentNetAmount = totalInvestigationPrice - totalInvestigationDiscount;
   //   updatedTableData[parentIndex].net_amount = parentNetAmount.toFixed(2);
-  
+
   //   console.log(updatedTableData, "updatedTableData");
-  
+
   //   // Dispatch the updated data
   //   dispatch(
   //     handlePackageSingleServices({
@@ -506,15 +517,15 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
   // };
 
   const handleInvestigationChange = (row, investigation, field, value) => {
-    const updatedData = tableData?.map(item => {
+    const updatedData = tableData?.map((item) => {
       if (item === row) {
         // Update the individual lab investigation
-        const updatedInvestigations = item.lab_investigation.map(inv => {
+        const updatedInvestigations = item.lab_investigation.map((inv) => {
           if (inv === investigation) {
             const newPrice = field === 'price' ? value : inv.price;
             const newDiscount = field === 'discount' ? value : inv.discount;
             const newDiscountType = field === 'discType' ? value : inv.discount_type;
-            
+
             // Calculate discount_amount based on discount type
             let newDiscountAmount;
             if (newDiscountType === '%') {
@@ -522,9 +533,9 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
             } else if (newDiscountType === 'AMT') {
               newDiscountAmount = newDiscount;
             }
-  
+
             const newNetAmount = newPrice - newDiscountAmount;
-  
+
             return {
               ...inv,
               [field]: value,
@@ -535,13 +546,13 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
           }
           return inv;
         });
-  
+
         // Calculate new totals for the row
         const totalPrice = updatedInvestigations.reduce((sum, inv) => sum + Number(inv.price), 0);
         const totalDiscount = updatedInvestigations.reduce((sum, inv) => sum + Number(inv.discount), 0);
         const totalDiscountAmount = updatedInvestigations.reduce((sum, inv) => sum + inv.discount_amount, 0);
         const totalNetAmount = updatedInvestigations.reduce((sum, inv) => sum + inv.net_amount, 0);
-  
+
         // Return updated row with new totals
         return {
           ...item,
@@ -554,7 +565,7 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
       }
       return item;
     });
-  
+
     // Dispatch the updated data
     dispatch(
       handlePackageSingleServices({
@@ -569,11 +580,11 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
       })
     );
   };
-  
+
   return (
     <>
-    <Box sx={tableInputStyle}>
-      {/* <StyledDataTable
+      <Box sx={tableInputStyle}>
+        {/* <StyledDataTable
         title=""
         columns={tableColums}
         data={tableData}
@@ -585,162 +596,172 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
         highlightOnHover
         pointerOnHover
       /> */}
-      {tableData && tableData.length > 0 ? (
-      <Table>
-        <TableHead>
-          <TableRow>
-            <TableCell></TableCell>
-            <TableCell>Code</TableCell>
-            <TableCell>Description</TableCell>
-            <TableCell>Price</TableCell>
-            <TableCell>Quantity</TableCell>
-            <TableCell>Discount</TableCell>
-            <TableCell>Net Amt.</TableCell>
-            <TableCell>Action</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {tableData?.map((row, index) => (
-            <React.Fragment key={index}>
-              {/* Main row */}
+        {tableData && tableData.length > 0 ? (
+          <Table>
+            <TableHead>
               <TableRow>
-                <TableCell>
-                  {row?.service_type !== "Laboratory" ? null :
-                  <IconButton onClick={() => handleRowExpand(index)}>
-                    {expandedRow === index ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
-                  </IconButton>
-                  }
-                </TableCell>
-                <TableCell style={{ width: '7rem' }}>{`SER - ${row?.code || ''}` || '-'}</TableCell>
-                <TableCell style={{ width: '12rem' }}>{<CustomTableCell value={row?.english_description || ''} />}</TableCell>
-                <TableCell>
-                  <MuiTextField
-                    label=""
-                    type="number"
-                    disabled={row.service_type === "Laboratory"}
-                    // inputValue={row.service_type === "Laboratory" ? totalPrice : row?.price}
-                    inputValue={row?.price}
-                    changehandler={(newValue) => handlePrice(row, index, newValue)}
-                  />
-                </TableCell>
-                <TableCell>
-                  <MuiTextField
-                    label=""
-                    type="number"
-                    inputValue={row?.quantity}
-                    changehandler={(newValue) => handleQty(row, index, newValue)}
-                  />
-                </TableCell>
-                <TableCell>
-                <TableInputWrapper isStyle={false}>
-                  <MuiTextField
-                    inputValue={Number(
-                      getFixedAmount(row?.discount_type === '%' ? row?.discount : row?.discount_amount)
-                    ).toString()}
-                    type="number"
-                    disabled={row.service_type === "Laboratory" ? true : false}
-                    changehandler={(newValue) => handleDiscountWithType(newValue, row, index)}
-                  />
-                  {row?.type !== 'Package' && (
-                    <Box className="discDropDown">
-                      <MuiSelect
-                        label=""
-                        name="discountType"
-                        value={row?.discount_type || '%'}
-                        disabled={row.service_type === "Laboratory" ? true : false}
-                        changeHandler={(newValue) => handleDiscType(newValue, index)}
-                      >
-                        {['%', 'AMT'].map((option) => (
-                          <MenuItem key={option} value={option}>
-                            {option}
-                          </MenuItem>
-                        ))}
-                      </MuiSelect>
-                    </Box>
-                  )}
-                </TableInputWrapper>
-                </TableCell>
-                <TableCell style={{ width: '8rem' }}>{getFixedAmount(row?.net_amount || 0) || 0}</TableCell>
-                <TableCell>
-                <IconButton onClick={() => handleDeleteRow(row)}>
-                  <DeleteIcon />
-                </IconButton>
-                </TableCell>
+                <TableCell></TableCell>
+                <TableCell>Code</TableCell>
+                <TableCell>Description</TableCell>
+                <TableCell>Price</TableCell>
+                <TableCell>Quantity</TableCell>
+                <TableCell>Discount</TableCell>
+                <TableCell>Net Amt.</TableCell>
+                <TableCell>Action</TableCell>
               </TableRow>
+            </TableHead>
+            <TableBody>
+              {tableData?.map((row, index) => (
+                <React.Fragment key={index}>
+                  {/* Main row */}
+                  <TableRow>
+                    <TableCell>
+                      {row?.service_type !== 'Laboratory' ? null : (
+                        <IconButton onClick={() => handleRowExpand(index)}>
+                          {expandedRow === index ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
+                        </IconButton>
+                      )}
+                    </TableCell>
+                    <TableCell style={{ width: '7rem' }}>{`SER - ${row?.code || ''}` || '-'}</TableCell>
+                    <TableCell style={{ width: '12rem' }}>
+                      {<CustomTableCell value={row?.english_description || ''} />}
+                    </TableCell>
+                    <TableCell>
+                      <MuiTextField
+                        label=""
+                        type="number"
+                        disabled={row.service_type === 'Laboratory'}
+                        // inputValue={row.service_type === "Laboratory" ? totalPrice : row?.price}
+                        inputValue={row?.price}
+                        changehandler={(newValue) => handlePrice(row, index, newValue)}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <MuiTextField
+                        label=""
+                        type="number"
+                        inputValue={row?.quantity}
+                        changehandler={(newValue) => handleQty(row, index, newValue)}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <TableInputWrapper isStyle={false}>
+                        <MuiTextField
+                          inputValue={Number(
+                            getFixedAmount(row?.discount_type === '%' ? row?.discount : row?.discount_amount)
+                          ).toString()}
+                          type="number"
+                          disabled={row.service_type === 'Laboratory' ? true : false}
+                          changehandler={(newValue) => handleDiscountWithType(newValue, row, index)}
+                        />
+                        {row?.type !== 'Package' && (
+                          <Box className="discDropDown">
+                            <MuiSelect
+                              label=""
+                              name="discountType"
+                              value={row?.discount_type || '%'}
+                              disabled={row.service_type === 'Laboratory' ? true : false}
+                              changeHandler={(newValue) => handleDiscType(newValue, index)}
+                            >
+                              {['%', 'AMT'].map((option) => (
+                                <MenuItem key={option} value={option}>
+                                  {option}
+                                </MenuItem>
+                              ))}
+                            </MuiSelect>
+                          </Box>
+                        )}
+                      </TableInputWrapper>
+                    </TableCell>
+                    <TableCell style={{ width: '8rem' }}>{getFixedAmount(row?.net_amount || 0) || 0}</TableCell>
+                    <TableCell>
+                      <IconButton onClick={() => handleDeleteRow(row)}>
+                        <DeleteIcon />
+                      </IconButton>
+                    </TableCell>
+                  </TableRow>
 
-              {/* Expanded row */}
-              {expandedRow === index && (
-                <TableRow >
-                  <TableCell colSpan={7} style={{ padding: '0px' }}>
-                    <div style={{ padding: '0px' }}>
-                      <Table>
-                        <TableHead>
-                          <TableRow>
-                            <TableCell>Code</TableCell>
-                            <TableCell>Title</TableCell>
-                            <TableCell>Price</TableCell>
-                            <TableCell>Discount</TableCell>
-                            <TableCell>Net Amt.</TableCell>
-                          </TableRow>
-                        </TableHead>
-                        <TableBody>
-                          {row?.lab_investigation.map((investigation) => (
-                            <TableRow key={investigation.id}>
-                              <TableCell style={{ width: '10rem' }}>{`INVG-${investigation.code}`}</TableCell>
-                              <TableCell style={{ width: '15rem' }}>{investigation.title}</TableCell>
-                              <TableCell style={{ width: '15rem' }}>
-                                <MuiTextField
-                                  label="Price"
-                                  type="number"
-                                  inputValue={investigation.price}
-                                  changehandler={(newValue) =>
-                                    handleInvestigationChange(row, investigation, "price", newValue)
-                                  }
-                                />
-                              </TableCell>
-                              <TableCell style={{ width: '15rem' }}>
-                                <TableInputWrapper isStyle={false}>
-                                  <MuiTextField
-                                    inputValue={Number(
-                                      getFixedAmount(investigation?.discount_type === '%' ? investigation?.discount : investigation?.discount_amount)
-                                    ).toString()}
-                                    type="number"
-                                    disabled={false}
-                                    changehandler={(newValue) => handleInvestigationChange(row, investigation, "discount", newValue)}
-                                  />
-                                  <Box className="discDropDown">
-                                    <MuiSelect
-                                      label=""
-                                      name="discountType"
-                                      value={investigation?.discount_type || '%'}
-                                      changeHandler={(newValue) => handleInvestigationChange(row, investigation, 'discType', newValue)}
-                                    >
-                                      {['%', 'AMT'].map((option) => (
-                                        <MenuItem key={option} value={option}>
-                                          {option}
-                                        </MenuItem>
-                                      ))}
-                                    </MuiSelect>
-                                  </Box>
-                                </TableInputWrapper>
-                              </TableCell>
-                              <TableCell style={{ width: '12rem' }}>{getFixedAmount(investigation?.net_amount || 0) || 0}</TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              )}
-            </React.Fragment>
-          ))}
-        </TableBody>
-      </Table>
-        ) : (
-        null
-      )}
-    </Box>
+                  {/* Expanded row */}
+                  {expandedRow === index && (
+                    <TableRow>
+                      <TableCell colSpan={7} style={{ padding: '0px' }}>
+                        <div style={{ padding: '0px' }}>
+                          <Table>
+                            <TableHead>
+                              <TableRow>
+                                <TableCell>Code</TableCell>
+                                <TableCell>Title</TableCell>
+                                <TableCell>Price</TableCell>
+                                <TableCell>Discount</TableCell>
+                                <TableCell>Net Amt.</TableCell>
+                              </TableRow>
+                            </TableHead>
+                            <TableBody>
+                              {row?.lab_investigation.map((investigation) => (
+                                <TableRow key={investigation.id}>
+                                  <TableCell style={{ width: '10rem' }}>{`INVG-${investigation.code}`}</TableCell>
+                                  <TableCell style={{ width: '15rem' }}>{investigation.title}</TableCell>
+                                  <TableCell style={{ width: '15rem' }}>
+                                    <MuiTextField
+                                      label="Price"
+                                      type="number"
+                                      inputValue={investigation.price}
+                                      changehandler={(newValue) =>
+                                        handleInvestigationChange(row, investigation, 'price', newValue)
+                                      }
+                                    />
+                                  </TableCell>
+                                  <TableCell style={{ width: '15rem' }}>
+                                    <TableInputWrapper isStyle={false}>
+                                      <MuiTextField
+                                        inputValue={Number(
+                                          getFixedAmount(
+                                            investigation?.discount_type === '%'
+                                              ? investigation?.discount
+                                              : investigation?.discount_amount
+                                          )
+                                        ).toString()}
+                                        type="number"
+                                        disabled={false}
+                                        changehandler={(newValue) =>
+                                          handleInvestigationChange(row, investigation, 'discount', newValue)
+                                        }
+                                      />
+                                      <Box className="discDropDown">
+                                        <MuiSelect
+                                          label=""
+                                          name="discountType"
+                                          value={investigation?.discount_type || '%'}
+                                          changeHandler={(newValue) =>
+                                            handleInvestigationChange(row, investigation, 'discType', newValue)
+                                          }
+                                        >
+                                          {['%', 'AMT'].map((option) => (
+                                            <MenuItem key={option} value={option}>
+                                              {option}
+                                            </MenuItem>
+                                          ))}
+                                        </MuiSelect>
+                                      </Box>
+                                    </TableInputWrapper>
+                                  </TableCell>
+                                  <TableCell style={{ width: '12rem' }}>
+                                    {getFixedAmount(investigation?.net_amount || 0) || 0}
+                                  </TableCell>
+                                </TableRow>
+                              ))}
+                            </TableBody>
+                          </Table>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </React.Fragment>
+              ))}
+            </TableBody>
+          </Table>
+        ) : null}
+      </Box>
     </>
   );
 };

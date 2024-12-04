@@ -44,6 +44,8 @@ const Receipts = () => {
       status: '',
       created_by_id: '',
       approved_by_id: '',
+      business_unit_id: '',
+      customer_id: '',
     },
   });
   const { receiptsList, receiptCustomersList } = useSelector((state) => state.BillingSlice);
@@ -68,6 +70,8 @@ const Receipts = () => {
     status: '',
     created_by_id: watch('created_by_id'),
     approved_by_id: watch('approved_by_id'),
+    business_unit_id: '',
+    customer_id: '',
   };
 
   const fetchData = () => {
@@ -82,6 +86,9 @@ const Receipts = () => {
     body.status = watch('status');
     body.created_by_id = watch('created_by_id') || '';
     body.approved_by_id = watch('approved_by_id') || '';
+    body.business_unit_id = watch('business_unit_id') || '';
+    body.customer_id = watch('customer_id') || '';
+
     dispatch(GetReceipts(body))
       .unwrap()
       .then(({ data }) => {
