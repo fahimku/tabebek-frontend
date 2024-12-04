@@ -30,7 +30,8 @@ const AddUpdateInvoiceConfirmationSetting = ({ fetchList }) => {
   const { control, watch, setValue, handleSubmit } = useForm({
     defaultValues: {
       temp_name: '',
-      appointment_status: '',
+      section: 'Customer',
+      invoice_status: "Paid",
       reminder_time: '',
       skip_weekends: false,
       apt_subject: '',
@@ -66,7 +67,8 @@ const AddUpdateInvoiceConfirmationSetting = ({ fetchList }) => {
 
     if (singleWelcomeFormData?.id) {
       setValue('temp_name', singleWelcomeFormData?.name);
-      setValue('appointment_status', singleWelcomeFormData?.status);
+      setValue('section', singleWelcomeFormData?.user_type);
+      setValue("invoice_status", singleWelcomeFormData?.status);
       setQuillEmailContent(singleWelcomeFormData?.message);
     }
   }, []);
@@ -118,7 +120,7 @@ const AddUpdateInvoiceConfirmationSetting = ({ fetchList }) => {
   };
 
   const handleConfirmationTemplate = (data) => {
-    if (!watch('appointment_status')) {
+    if (!watch('section')) {
       return toast.warn('status is required');
     }
     if (!selectedBranches || selectedBranches.length === 0) {
@@ -136,7 +138,8 @@ const AddUpdateInvoiceConfirmationSetting = ({ fetchList }) => {
       id: singleWelcomeFormData?.id,
       obj: {
         name: watch('temp_name'),
-        status: watch('appointment_status'),
+        user_type: watch("section"),
+        status: watch('invoice_status'),
         subject: '',
         message: quillEmailContent,
         type: 'SMS',
@@ -169,7 +172,7 @@ const AddUpdateInvoiceConfirmationSetting = ({ fetchList }) => {
     dispatch(handleApptFormType(''));
     setQuillEmailContent('');
     setSelectedBranches([]);
-    setValue('appointment_status', '');
+    setValue('section', '');
     dispatch(handleWelcomeFormEdit(null));
 
   };
@@ -199,7 +202,7 @@ const AddUpdateInvoiceConfirmationSetting = ({ fetchList }) => {
                 }}
               />
             </Grid>
-            <Grid item xs={12} md={6}>
+            <Grid item xs={12} md={4}>
               <Autocomplete
                 multiple
                 sx={insuranceStyle}
@@ -223,18 +226,31 @@ const AddUpdateInvoiceConfirmationSetting = ({ fetchList }) => {
                 renderInput={(params) => <TextField focused {...params} label={t('Branch')} placeholder="Choose.." />}
               />
             </Grid>
-            <Grid item xs={12} md={6}>
+            <Grid item xs={12} md={4}>
               <MuiSelect
-                name="appointment_status"
-                label={t('Appointment Status')}
+                name="section"
+                label={t('Section')}
                 control={control}
                 rules={{
                   required: false,
                 }}
               >
-                <MenuItem value="">All</MenuItem>
-                {apptStatusList.map((item) => (
-                  <MenuItem value={item?.id}>{item?.name}</MenuItem>
+                {["Customer", "Patient"].map((item) => (
+                  <MenuItem value={item}>{item}</MenuItem>
+                ))}
+              </MuiSelect>
+            </Grid>
+            <Grid item xs={12} md={4}>
+              <MuiSelect
+                name="invoice_status"
+                label={t('Status')}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              >
+                {invoiceStatus.map((item) => (
+                  <MenuItem value={item}>{item}</MenuItem>
                 ))}
               </MuiSelect>
             </Grid>
@@ -250,16 +266,30 @@ const AddUpdateInvoiceConfirmationSetting = ({ fetchList }) => {
                 SMS Content
               </Typography>
             </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'Appointment')}>
-                <MenuItem value="">User</MenuItem>
-                {userContentList.map((item) => (
-                  <MenuItem key={item} value={item}>
-                    {item}
-                  </MenuItem>
-                ))}
-              </MuiSelect>
-            </Grid>
+            {watch("section") === "Customer" && (
+              <Grid item xs={12} md={3}>
+                <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'Appointment')}>
+                  <MenuItem value="">Customer</MenuItem>
+                  {userContentList.map((item) => (
+                    <MenuItem key={item} value={item}>
+                      {item}
+                    </MenuItem>
+                  ))}
+                </MuiSelect>
+              </Grid>
+            )}
+            {watch("section") === "Patient" && (
+              <Grid item xs={12} md={3}>
+                <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'Appointment')}>
+                  <MenuItem value="">Patient</MenuItem>
+                  {patientSbjList.map((item) => (
+                    <MenuItem key={item} value={item}>
+                      {item}
+                    </MenuItem>
+                  ))}
+                </MuiSelect>
+              </Grid>
+            )}
             {/* <Grid item xs={12} md={3}>
               <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'Patient')}>
                 <MenuItem value="">Patient</MenuItem>
@@ -355,6 +385,16 @@ const apptSbjList = [
   // 'EndTimeWithZone',
   // 'EndTime24hWithZone',
 ];
+
+const invoiceStatus = [
+  "Paid",
+  "Unpaid",
+  "Partially Paid",
+  "Cancelled",
+  "Approved",
+  "Deleted"
+]
+
 const patientSbjList = [
   'FullName',
   'Title',

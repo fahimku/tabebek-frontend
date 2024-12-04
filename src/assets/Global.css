@@ -203,7 +203,9 @@ scrollbar-width: thin; */
     color: #fff;
   }
 }
-.ql-container {
+.ql-container,
+.ql-editor,
+.ql-editor p {
   min-height: 150px !important;
 }
 

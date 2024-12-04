@@ -28,7 +28,8 @@ const AddUpdateServiceOrderConfirmationSettings = ({ fetchList }) => {
     const { control, watch, setValue, handleSubmit } = useForm({
         defaultValues: {
             temp_name: '',
-            appointment_status: 'User',
+            section: 'Customer',
+            order_status: "Paid",
             reminder_time: '',
             skip_weekends: false,
             apt_subject: '',
@@ -60,7 +61,8 @@ const AddUpdateServiceOrderConfirmationSettings = ({ fetchList }) => {
     useEffect(() => {
         if (singleWelcomeFormData?.id) {
             setValue('temp_name', singleWelcomeFormData?.name);
-            setValue('appointment_status', singleWelcomeFormData?.status);
+            setValue('section', singleWelcomeFormData?.user_type);
+            setValue("order_status", singleWelcomeFormData?.status);
             setQuillEmailSubject(singleWelcomeFormData?.subject);
             setQuillEmailContent(singleWelcomeFormData?.message);
         }
@@ -130,7 +132,8 @@ const AddUpdateServiceOrderConfirmationSettings = ({ fetchList }) => {
             id: singleWelcomeFormData?.id,
             obj: {
                 name: watch('temp_name'),
-                status: watch('appointment_status'),
+                user_type: watch("section"),
+                status: watch('order_status'),
                 subject: quillEmailSubject,
                 message: quillEmailContent,
                 type: 'Email',
@@ -164,7 +167,8 @@ const AddUpdateServiceOrderConfirmationSettings = ({ fetchList }) => {
         setQuillEmailSubject('');
         setQuillEmailContent('');
         setSelectedBranches([]);
-        setValue('appointment_status', '');
+        setValue('section', '');
+        setValue("order_status", "");
         dispatch(handleWelcomeFormEdit(null));
     };
 
@@ -191,7 +195,7 @@ const AddUpdateServiceOrderConfirmationSettings = ({ fetchList }) => {
                                 }}
                             />
                         </Grid>
-                        <Grid item xs={12} md={6}>
+                        <Grid item xs={12} md={4}>
                             <Autocomplete
                                 multiple
                                 sx={insuranceStyle}
@@ -215,20 +219,32 @@ const AddUpdateServiceOrderConfirmationSettings = ({ fetchList }) => {
                                 renderInput={(params) => <TextField focused {...params} label={t('Branch')} placeholder="Choose.." />}
                             />
                         </Grid>
-                        <Grid item xs={12} md={6}>
+                        <Grid item xs={12} md={4}>
                             <MuiSelect
-                                name="appointment_status"
-                                label={t('type')}
+                                name="section"
+                                label={t('Section')}
                                 control={control}
-                                changeHandler={() => {
-                                    handleEmailContent('');
-                                }}
+
                                 rules={{
                                     required: false,
                                 }}
                             >
                                 {/* <MenuItem value="">All</MenuItem> */}
-                                {['User', 'Patient'].map((item) => (
+                                {['Customer', 'Patient'].map((item) => (
+                                    <MenuItem value={item}>{item}</MenuItem>
+                                ))}
+                            </MuiSelect>
+                        </Grid>
+                        <Grid item xs={12} md={4}>
+                            <MuiSelect
+                                name="order_status"
+                                label={t('Status')}
+                                control={control}
+                                rules={{
+                                    required: false,
+                                }}
+                            >
+                                {orderStatus.map((item) => (
                                     <MenuItem value={item}>{item}</MenuItem>
                                 ))}
                             </MuiSelect>
@@ -265,7 +281,7 @@ const AddUpdateServiceOrderConfirmationSettings = ({ fetchList }) => {
                                 Email Content
                             </Typography>
                         </Grid>
-                        {watch('appointment_status') === 'Patient' && (
+                        {watch('section') === 'Patient' && (
                             <Grid item xs={12} md={3}>
                                 <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'Patient')}>
                                     <MenuItem value="">Patient</MenuItem>
@@ -277,14 +293,14 @@ const AddUpdateServiceOrderConfirmationSettings = ({ fetchList }) => {
                                 </MuiSelect>
                             </Grid>
                         )}
-                        {watch('appointment_status') === 'User' && (
+                        {watch('section') === 'Customer' && (
                             <Grid item xs={12} md={3}>
                                 <MuiSelect
                                     label=""
                                     value=""
                                     changeHandler={(newValue) => handleContentChange(newValue, 'Practitioner')}
                                 >
-                                    <MenuItem value="">User</MenuItem>
+                                    <MenuItem value="">Customer</MenuItem>
                                     {userContentList.map((item) => (
                                         <MenuItem key={item} value={item}>
                                             {item}
@@ -344,6 +360,15 @@ export const appointmentStatusList = [
     'No Show',
     'Walk In',
 ];
+const orderStatus = [
+    "Paid",
+    "Unpaid",
+    "Partially Paid",
+    "Cancelled",
+    "Approved",
+    "Deleted"
+]
+
 
 const patientContentList = ['First Name', 'Middle Name', 'Last Name', 'Email', 'Password'];
 
