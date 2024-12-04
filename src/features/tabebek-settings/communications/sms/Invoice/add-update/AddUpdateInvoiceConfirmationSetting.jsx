@@ -567,7 +567,7 @@ const practitionerContentList = ['FullName', 'Title', 'FirstName', 'LastName', '
 //   'ContactInformation',
 //   'AdditionalInformation',
 // ];
-const invoiceList = ['ReferenceNumber', 'Status', "InvoiceTo", "Notes", "IssueDate", "SubTotal", "Total", "TaxAmount", "OutStandingBalance"]
+const invoiceList = ['ReferenceNumber', 'Status', "IssueDate", "SubTotal", "Total", "TaxAmount", "OutStandingBalance"]
 
 const userContentList = ['FullName',
   'Title',

@@ -204,8 +204,7 @@ scrollbar-width: thin; */
   }
 }
 .ql-container,
-.ql-editor,
-.ql-editor p {
+.ql-editor {
   min-height: 150px !important;
 }
 

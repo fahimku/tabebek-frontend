@@ -17,7 +17,13 @@ export default function SetNewPassword({ formik }) {
       <Stack spacing={3}>
         <TextField
           fullWidth
-          sx={{ m: 0 }}
+          sx={{ 
+            m: 0,
+            '& .MuiInputBase-input': {
+              fontWeight: 400,
+              fontSize: '16px'
+            }
+          }}
           autoComplete="current-password"
           type={showPassword ? 'text' : 'password'}
           label="Password"
@@ -41,7 +47,14 @@ export default function SetNewPassword({ formik }) {
           fullWidth
           size="small"
           focused
-          sx={{ mt: 2, mb: 4 }}
+          sx={{ 
+            mt: 2, 
+            mb: 4,
+            '& .MuiInputBase-input': {
+              fontWeight: 400,
+              fontSize: '16px'
+            }
+          }}
           label="Confirm Password"
           type={'password'}
           {...formik.getFieldProps('confirmPassword')}
