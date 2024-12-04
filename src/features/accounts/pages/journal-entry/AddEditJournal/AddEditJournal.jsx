@@ -17,7 +17,7 @@ import { codeGenerate, getSingleJournal } from '../config/JournalApi';
 import GoBack from 'src/components/ui/GoBack';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
-export default function AddEditJournal({ isAdd }) {
+export default function AddEditJournalddsdsdsd({ isAdd }) {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);

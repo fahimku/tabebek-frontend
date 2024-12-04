@@ -4,7 +4,9 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { useSelector, useDispatch } from 'react-redux';
 import { useLocation, useParams } from 'react-router-dom';
-import { Grid, TextField, Box, Autocomplete, FormControlLabel, Checkbox } from '@mui/material';
+import { Grid, TextField, Box, Autocomplete, FormControlLabel, Checkbox, Stack, IconButton } from '@mui/material';
+import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
+
 
 import CircularProgress from '@mui/material/CircularProgress';
 import EntryTable from './pages/EntryTable';
@@ -15,16 +17,20 @@ import { codeGenerate, getSingleJournal } from './config/JournalApi';
 import GoBack from 'src/components/ui/GoBack';
 
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import PrintComponent from 'src/components/ui/PrintComponent';
+import ApprovedPrint from './pages/ApprovedPrint';
 
 export default function AddEditJournal({ isAdd }) {
   const dispatch = useDispatch();
   const { id } = useParams();
   const location = useLocation();
-  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const [isDraft, setIsDraft] = useState(false);
+  const [openPrint, setOpenPrint] = useState(false);
   const [editJournalData, setEditJournalData] = useState(null);
 
   const { isClone, row } = location.state || {}; // Destructure the state
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
 
   const validationSchema = Yup.object({
     create_date: Yup.date(),
@@ -109,7 +115,30 @@ export default function AddEditJournal({ isAdd }) {
       <Box marginBottom={4}>
         <TitleWrapper>
           <GoBack to="/accounts/journal-entry" />
-          <HeadTitle>{t('Journal Entry')}</HeadTitle>
+          <HeadTitle>{t(id ? 'update_journal_entry' : 'add_journal_entry')}</HeadTitle>
+
+          <Stack direction="row" justifyContent="center" spacing={1.5}>
+            <IconButton
+              onClick={() => setOpenPrint(true)}
+              disabled={!editJournalData}
+              sx={{
+                ':hover': {
+                  color: (t) => t.palette.primary.main,
+                },
+              }}
+            >
+              <LocalPrintshopTwoToneIcon />
+            </IconButton>
+          </Stack>
+          {editJournalData && openPrint && (
+            <PrintComponent
+              text={'Journal Entry Print'}
+              onPrintOpen={() => {
+                setOpenPrint(false);
+              }}
+              child={<ApprovedPrint invoice={editJournalData} userName={userData?.name} />}
+            />
+          )}
         </TitleWrapper>
       </Box>
 

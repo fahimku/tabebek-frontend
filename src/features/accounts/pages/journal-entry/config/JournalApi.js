@@ -125,17 +125,6 @@ export const journalDelete = createAsyncThunk(
         return error.response;
       })
 );
-// export const codeGenerate = createAsyncThunk(async () => {
-//   return await apiInstance
-//     .get('code-generate/journal_entry')
-//     .then((response) => {
-//       return response;
-//     })
-//     .catch((error) => {
-//       console.log('error ===', error)
-//       return error.response;
-//     });
-// });
 
 export const codeGenerate = createAsyncThunk('codGenerate/journalEntry', async () => {
   let result = await apiInstance

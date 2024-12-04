@@ -26,19 +26,21 @@ const SubPatientTNoteTextArea = ({ index, questionCard, setQuestionCards, contro
           }}
         />
       </Grid>
-      <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'space-between' }}>
-        <Typography color="primary" variant="caption" mt={0.5} align="left">
-          Min: {questionCard?.inputLimit}
-        </Typography>
-        <Typography
-          variant="caption"
-          mt={0.5}
-          align="right"
-          color={(questionCard?.questionAns?.length || 0) > questionCard?.inputLimit ? 'primary' : 'error'}
-        >
-          {(questionCard?.questionAns?.length || 0) + '/' + questionCard?.inputLimit}
-        </Typography>
-      </Grid>
+      {questionCard?.inputLimit > 0 && (
+        <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'space-between' }}>
+          <Typography color="primary" variant="caption" mt={0.5} align="left">
+            Min: {questionCard?.inputLimit || 0}
+          </Typography>
+          <Typography
+            variant="caption"
+            mt={0.5}
+            align="right"
+            color={(questionCard?.questionAns?.length || 0) > questionCard?.inputLimit ? 'primary' : 'error'}
+          >
+            {(questionCard?.questionAns?.length || 0) + '/' + (questionCard?.inputLimit || 0)}
+          </Typography>
+        </Grid>
+      )}
     </>
   );
 };

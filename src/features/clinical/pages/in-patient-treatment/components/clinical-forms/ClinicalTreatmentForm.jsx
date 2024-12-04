@@ -278,12 +278,14 @@ const ClinicalTreatmentForm = ({
           if (1) {
             // if (item?.isRequired) {
             if (item.qType === 'Short Text' && (item?.questionAns?.length || 0) < Number(item?.inputLimit)) {
+              err = true;
               return toast.warn(`Please Enter at least ${item?.inputLimit} characters`);
             }
             if (item.qType === 'Long Text') {
               const textLength = (item?.questionAns && item?.questionAns.replace(/<[^>]*>/g, '').length) || 0;
 
               if (textLength && textLength < Number(item?.inputLimit)) {
+                err = true;
                 return toast.warn(`Please do not exceed the limit of ${item?.inputLimit} characters`);
               }
             }
@@ -324,6 +326,7 @@ const ClinicalTreatmentForm = ({
                     ['Short Text', 'Long Text'].includes(val.qType) &&
                     (val?.questionAns?.length || 0) < Number(val?.inputLimit)
                   ) {
+                    err = true;
                     return toast.warn(`Please enter at least ${val?.inputLimit} characters.`);
                   }
                 }

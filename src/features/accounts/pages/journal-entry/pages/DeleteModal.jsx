@@ -10,7 +10,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { journalDelete } from '../config/JournalApi';
 
-const DeleteModal = ({ show, row, setShow, setOpenDelete, openDelete, setItem, fetchList }) => {
+const DeleteModal = ({ show, row, setShow, fetchList }) => {
   const { handleSubmit, control, setValue } = useForm();
 
   const [isComment, setIsComment] = useState(false);

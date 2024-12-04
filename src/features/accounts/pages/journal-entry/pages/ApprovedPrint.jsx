@@ -1,8 +1,5 @@
-import PropTypes from 'prop-types';
 import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
 import { currencyFormate, getDateFormate, getToday } from 'src/constants/helper';
-import { isInvoiceType } from 'src/features/billing/utils/UpdateCashInvoice';
-import { logoname } from 'src/constants/images';
 import { fNumber } from 'src/utils/formatNumber';
 // utils
 
@@ -335,7 +332,6 @@ export default function ApprovedPrint({ invoice, userName }) {
 
         <Text style={styles.createdBy} fixed>
           {`Printed by: ${userName || '-'} ${new Date().toLocaleString()} `}
-          {/* {`Printed by: ${invoice?.created_information?.name || '-'} ${invoice?.create_date} `} */}
         </Text>
         <Text
           style={styles.pageNumber}
@@ -346,7 +342,3 @@ export default function ApprovedPrint({ invoice, userName }) {
     </Document>
   );
 }
-
-// ApprovedPrint.propTypes = {
-//   invoice: PropTypes.object.isRequired,
-// };
