@@ -119,7 +119,7 @@ export const newTempQstObj = () => ({
   questionDescription: '',
   isShowQuestionDesc: false,
   qType: 'Short Text',
-  inputLimit: 20,
+  inputLimit: 0,
   isRequired: false,
   questionAns: '',
   isShowDetail: false,

@@ -136,9 +136,9 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
     });
   };
   const handleQstLmt = (value) => {
-    if (Number(value) === 0 || !value) {
-      value = 2;
-    }
+    // if (Number(value) === 0 || !value) {
+    //   value = 2;
+    // }
     setQuestionCards((prevCards) => {
       return update(prevCards, { [index]: { $merge: { inputLimit: value } } });
     });

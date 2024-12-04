@@ -1,279 +1,308 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { Grid, MenuItem, Typography, Button, IconButton } from '@mui/material';
+import { useRef, useEffect } from 'react';
+import { Box, Grid, MenuItem } from '@mui/material';
 import { t } from 'i18next';
+import React, { useCallback, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiTextField from 'src/components/form/MuiTextField';
-import { useForm } from 'react-hook-form';
-import MuiModal from 'src/components/ui/MuiModal';
-import { HeadTitle, HtmlTooltip, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from 'src/services/shared/sharedStyle';
-import { DeleteCustomer, GetCustomers } from 'src/features/sales/pages/customers/config/CustomerApi';
-import { ExportFile } from 'src/services/shared/SharedApi';
-import DropDown from 'src/components/ui/DropDown';
-import ImportModal from 'src/components/ui/ImportModal';
-import PermissionsGate from 'src/routes/permissions/PermissionsGate';
-import AddIcon from '@mui/icons-material/Add';
-import { Box } from '@mui/system';
-import FilterAltIcon from '@mui/icons-material/FilterAlt';
-import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
-import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
-import DataTable from 'react-data-table-component';
-import CustomTablePagination from 'src/features/billing-new/invoices/invoice-table/CustomTablePagination';
-import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
-import TableAction from './components/TableAction';
-import SettingsIcon from '@mui/icons-material/Settings';
-import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import { getDateFormate } from 'src/constants/helper';
+import { boxWrapper, HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
+import { SalesReturnsCustomers, GetSalesReturns } from './config/SalesReturnsApi';
+
+import SearchInvoicePatient from 'src/features/billing-new/components/SearchInvoicePatient';
+import SalesReturnTable from './SalesReturnTable';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import MuiSelect from 'src/components/form/MuiSelect';
+
+import SearchCreatedBy from 'src/features/billing/blocks/SearchCreatedBy';
+import SearchApprovedBy from 'src/features/billing/blocks/SearchApprovedBy';
+import { handlePaymentReset } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 import GoBack from 'src/components/ui/GoBack';
-// import QuickAddCustomerModel from './components/QuickAddCustomerModel';
+import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const SalesReturnMain = () => {
   const dispatch = useDispatch();
+  const fetchRef = useRef(false);
   const navigate = useNavigate();
-  const { handleSubmit, control, reset, setValue, watch } = useForm();
-  const { customersList } = useSelector((state) => state.CustomerSlice);
+  const receiptRef = useRef();
+  const draftRef = useRef();
+  const { control, watch, setValue, reset } = useForm({
+    defaultValues: {
+      start_date: null,
+      end_date: null,
+      patient_id: '',
+      draft_number: '',
+      receipt_number: '',
+      insurance_credit_id: '',
+      status: '',
+      created_by_id: '',
+      approved_by_id: '',
+      business_unit_id: '',
+      customer_id: '',
+    },
+  });
+  const { salesReturnsList, salesReturnCustomersList } = useSelector((state) => state.SalesReturnsSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  const { customers } = roleHasPermissionList;
-  // console.log(customersList);
+  const { billing_draft_payment } = roleHasPermissionList;
 
-  const [open, setOpen] = useState(false);
-  const [page1, setPage1] = useState(0);
-  const [openDlg, setOpenDlg] = useState(false);
-  const [rowsPerPage1, setRowsPerPage1] = useState(10);
-  const [show1, setShow1] = useState(false);
-  const [menu1, setMenu1] = useState(null);
-  const [actionId, setActionId] = useState('');
-  const [openDelete, setOpenDelete] = useState(false);
-  const [isConfirm, setIsConfirm] = useState(false);
-  const [isShowFilter, setIsShowFilter] = useState(true);
-  const [loading, setLoading] = useState(true);
-  const [omittedColumns, setOmittedColumns] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [totalRows, setTotalRows] = useState(0);
+  const [isShow, setIsShow] = useState(true);
+  const [isClear, setIsClear] = useState(false);
 
   const body = {
-    start_point: page1,
-    limit: rowsPerPage1,
-    search: '',
+    start_point: 0,
+    limit: rowsPerPage,
+    start_date: null,
+    end_date: null,
+    patient_id: watch('patient_id'),
+    draft_number: '',
+    receipt_number: watch('receipt_number'),
+    insurance_credit_id: '',
+    status: '',
+    created_by_id: watch('created_by_id'),
+    approved_by_id: watch('approved_by_id'),
+    business_unit_id: '',
+    customer_id: '',
   };
 
-  const fetchList = () => {
-    dispatch(GetCustomers(body))
+  const fetchData = () => {
+    setLoading(true);
+    body.receipt_number = watch('receipt_number') || '';
+    body.patient_id = watch('patient_id') || '';
+    body.draft_number = watch('draft_number') || '';
+    body.receipt_number = watch('receipt_number') || '';
+    body.insurance_credit_id = watch('insurance_credit_id')?.id || '';
+    body.start_date = watch('start_date') ? getDateFormate(watch('start_date')) : null;
+    body.end_date = watch('end_date') ? getDateFormate(watch('end_date')) : null;
+    body.status = watch('status');
+    body.created_by_id = watch('created_by_id') || '';
+    body.approved_by_id = watch('approved_by_id') || '';
+    body.business_unit_id = watch('business_unit_id') || '';
+    body.customer_id = watch('customer_id') || '';
+
+    dispatch(GetSalesReturns(body))
       .unwrap()
       .then(({ data }) => {
-        if (data.success) {
+        if (data?.success) {
+          setTotalRows(data?.total_rows);
           setLoading(false);
         }
       });
   };
 
   useEffect(() => {
-    setLoading(true);
-    fetchList();
-  }, [page1, rowsPerPage1]);
+    // dispatch(handleReceiptStatus(false));
+    if (fetchRef.current) return;
+    fetchRef.current = true;
+    fetchData();
+  }, []);
 
-  useEffect(() => {
-    if (isConfirm) {
-      dispatch(DeleteCustomer(actionId)).then(() => {
-        fetchList();
-        setIsConfirm(false);
-        setOpenDelete(false);
-      });
-    }
-  }, [isConfirm]);
-
-  const handleFilter = (data) => {
-    body.search = data.search || '';
-    fetchList();
+  const handlePatientName = (newValue) => {
+    setIsClear(false);
+    setValue('patient_id', newValue || '');
+    body.patient_id = newValue || '';
   };
 
-  const tableColums = [
-    {
-      name: 'Title',
-      sortable: false,
-      selector: (row) => row?.name || '-',
-    },
-    {
-      name: 'Status',
-      sortable: false,
-      selector: (row) => row?.organization_name || '-',
-    },
+  const handleRcptStatus = (newValue) => {
+    body.status = newValue;
+  };
 
-    {
-      name: 'Grand Total',
-      sortable: false,
-      selector: (row) => row?.customer_code || '-',
-    },
-    {
-      name: 'ID',
-      sortable: false,
-      selector: (row) => row?.customer_code || '-',
-    },
+  const handleDraftNo = (newValue) => {
+    draftRef.current = newValue;
+    body.draft_number = newValue;
+  };
 
-    // {
-    //   name: (
-    //     <>
-    //       <IconButton
-    //         onClick={() => {
-    //           setOpen(!open);
-    //         }}
-    //       >
-    //         <SettingsIcon />
-    //       </IconButton>
-    //     </>
-    //   ),
-    //   cell: (row, index) => <TableAction fetchList={fetchList} index={index} selectedItem={row} />,
-    //   allowOverflow: true,
-    //   button: true,
-    // },
-  ];
+  const handleReceiptNo = (newValue) => {
+    receiptRef.current = newValue;
+    body.receipt_number = newValue;
+  };
+
+  const handleCustomer = (newValue) => {
+    body.insurance_credit_id = newValue?.id || '';
+  };
+
+  const handleCreatedByName = (newValue) => {
+    setIsClear(false);
+    setValue('created_by_id', newValue || '');
+    body.created_by_id = newValue || '';
+  };
+
+  const handleApprovedByName = (newValue) => {
+    setIsClear(false);
+    setValue('approved_by_id', newValue || '');
+    body.approved_by_id = newValue || '';
+  };
+
+  const handleStartDate = (newValue) => {
+    setValue('start_date', newValue);
+    body.start_date = getDateFormate(newValue);
+  };
+
+  const handleEndDate = (newValue) => {
+    setValue('end_date', newValue);
+    body.end_date = getDateFormate(newValue);
+  };
 
   const handlePageChange = useCallback((page) => {
     body.start_point = page - 1;
-    fetchList();
+    fetchData();
   }, []);
 
   const handlePerRowsChange = useCallback((newPerPage, page) => {
-    page = 0;
     body.start_point = 0;
     body.limit = newPerPage;
-    setRowsPerPage1(newPerPage);
-    fetchList();
+    fetchData();
+    setRowsPerPage(newPerPage);
   }, []);
 
-  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
-  const handleCheckboxChange = (columnName) => {
-    // Toggle the visibility of the column
-    setOmittedColumns((prevColumns) =>
-      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
-    );
+  const handlePaymentFilter = () => {
+    fetchData();
+  };
+
+  const filters = (
+    <Grid container spacing={2} marginTop={0}>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <SearchInvoicePatient fetchData={handlePatientName} isClear={isClear} />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiAutoComplete
+          name="insurance_credit_id"
+          label={t('Customer')}
+          placeholder="Choose"
+          list={salesReturnCustomersList}
+          getOptionLabel={(option) => option?.name || ''}
+          changehandler={(newValue) => handleCustomer(newValue)}
+          onOpen={() => {
+            if (salesReturnCustomersList?.length === 0) {
+              dispatch(SalesReturnsCustomers());
+            }
+          }}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiTextField
+          name="receipt_number"
+          label={t('Receipt No.')}
+          placeholder="123456"
+          changehandler={(newValue) => handleReceiptNo(newValue)}
+          required={false}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiTextField
+          name="draft_number"
+          label={t('Draft No.')}
+          placeholder="123456"
+          changehandler={(newValue) => handleDraftNo(newValue)}
+          required={false}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiSelect
+          name="status"
+          label="Status"
+          changeHandler={(newValue) => handleRcptStatus(newValue)}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        >
+          <MenuItem value="">All</MenuItem>
+          {['Draft', 'Approved'].map((item) => (
+            <MenuItem key={item} value={item}>
+              {item}
+            </MenuItem>
+          ))}
+        </MuiSelect>
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <SearchCreatedBy fetchData={handleCreatedByName} modName="receipt" isClear={isClear} />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <SearchApprovedBy fetchData={handleApprovedByName} modName="receipt" isClear={isClear} />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <CustomDatePicker
+          label={t('Start Date')}
+          selected={watch('start_date')}
+          onChange={(newValue) => handleStartDate(newValue)}
+        />
+      </Grid>
+
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <CustomDatePicker
+          label={t('End Date')}
+          selected={watch('end_date')}
+          onChange={(newValue) => handleEndDate(newValue)}
+        />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiSubmitBtn
+          marginLeft="0"
+          type="button"
+          variant="outlined"
+          text="Filter"
+          onClick={() => handlePaymentFilter()}
+        />
+      </Grid>
+    </Grid>
+  );
+
+  const handlePayment = () => {
+    dispatch(handlePaymentReset());
+    navigate('/billing/receipts/simple-payment');
+  };
+
+  const clearFilters = () => {
+    reset();
+    setIsShow(true);
+    setIsClear(true);
+    fetchData();
+  };
+
+  const handleFilter = () => {
+    setIsShow(!isShow);
   };
 
   return (
     <>
       <TitleWrapper>
-        <GoBack to={'/sales'} />
-        <HeadTitle>{t('Sales Return')}</HeadTitle>
+        <HeadTitle>
+          <GoBack to="/sales" />
+          {t('sales_returns')}
+        </HeadTitle>
         <Wrapper>
-          {customers?.add && (
-            <Button
-              sx={{ textTransform: 'capitalize' }}
-              variant="outlined"
-              size="small"
-              startIcon={<AddIcon />}
-              onClick={() => navigate('add')}
-            >
-              {t('New')}
-            </Button>
-          )}
-          <IconButton sx={{ ml: 0.5 }}>
-            <MoreIcon onClick={(e) => setMenu1(e.currentTarget)} />
-          </IconButton>
-          {/* <MuiIcon color="primary" statusImage={} /> */}
-          <DropDown ddlist={[]} control={menu1} setcontrol={setMenu1}>
-            <MenuItem onClick={() => setShow1(true)}>import</MenuItem>
-            <MenuItem onClick={() => dispatch(ExportFile('customer'))}>export</MenuItem>
-          </DropDown>
+          <FilterGroupIcons isShow={isShow} handleFilter={handleFilter} handleRefresh={clearFilters} />
         </Wrapper>
       </TitleWrapper>
-
-      {/* <PermissionsGate access={customers?.view}> */}
       <Box sx={boxWrapper}>
-        <Box sx={{ display: 'flex', justifyContent: 'end', mb: '.8rem' }}>
-          <HtmlTooltip
-            title={
-              <Typography variant="caption" color="inherit">
-                {' '}
-                Filter{' '}
-              </Typography>
-            }
-          >
-            <IconButton
-              sx={{
-                backgroundColor: (t) => (isShowFilter ? t.palette.grey[300] : ''),
-                color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
-              }}
-              onClick={() => setIsShowFilter((o) => !o)}
-            >
-              <FilterAltIcon />
-            </IconButton>
-          </HtmlTooltip>
-          <HtmlTooltip
-            title={
-              <Typography color="inherit" variant="caption">
-                {' '}
-                Clear Filter{' '}
-              </Typography>
-            }
-          >
-            <IconButton
-              onClick={() => {
-                if (watch('search') === '') {
-                  return;
-                }
-                setValue('search', '');
-                fetchList();
-              }}
-            >
-              <FilterAltOffIcon />
-            </IconButton>
-          </HtmlTooltip>
-        </Box>
-        {isShowFilter && (
-          <Grid container spacing={2} marginBottom component="form" noValidate onSubmit={handleSubmit(handleFilter)}>
-            <Grid item xs={6}>
-              <MuiTextField
-                name="search"
-                label={t('Search')}
-                placeholder=""
-                required={false}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={2}>
-              <MuiSubmitBtn text={t('filter')} />
-            </Grid>
-          </Grid>
-        )}
-
-        <DataTable
-          // title={' '}
-          columns={visibleColumns}
-          data={customersList?.data}
-          pagination
-          paginationServer
-          paginationTotalRows={customersList?.total_rows}
-          paginationComponent={CustomTablePagination}
-          progressPending={loading}
-          progressComponent={<LinearIndeterminate />}
-          onChangeRowsPerPage={handlePerRowsChange}
-          onChangePage={handlePageChange}
-          direction="auto"
-          responsive
-          subHeaderAlign="right"
-          subHeaderWrap
-          fixedHeader
-          highlightOnHover
-          pointerOnHover
-          customStyles={customStyles}
+        <Box mb={2}>{isShow ? filters : ''}</Box>
+        <SalesReturnTable
+          tableData={salesReturnsList?.data}
+          loading={loading}
+          totalRows={totalRows}
+          fetchList={fetchData}
+          handlePerRowsChange={handlePerRowsChange}
+          handlePageChange={handlePageChange}
         />
       </Box>
-      {/* </PermissionsGate> */}
-
-      <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
-        <Typography align="center">{t('delete_confirmation_msg')}</Typography>
-      </MuiModal>
-      <ImportModal open={show1} close={() => setShow1(false)} name="customers" type="customer" />
-
-      <DataTableSettingModal
-        open={open}
-        close={() => setOpen(false)}
-        tableColums={tableColums}
-        omittedColumns={omittedColumns}
-        preDisabled={['Name']}
-        handleCheckboxChange={handleCheckboxChange}
-      />
     </>
   );
 };

@@ -1,0 +1,60 @@
+import React, { useState, useRef } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { CircularProgress } from '@mui/material';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import { GetBranchPractitioners } from 'src/features/billing/config/BillingApi';
+
+const SearchInvoiceDoctor = ({ fetchData }) => {
+  const dispatch = useDispatch();
+  const searchRef = useRef();
+  const { branchPractitionersList } = useSelector((state) => state.BillingSlice);
+  const [search, setSearch] = useState();
+  const [searchObj, setSearchObj] = useState();
+  const [loading, setLoading] = useState(false);
+
+  const handlePatient = (newValue) => {
+    setLoading(false);
+    setSearchObj(newValue);
+    fetchData(newValue?.id || '');
+  };
+
+  const handleList = () => {
+    if (branchPractitionersList?.length === 0) {
+      setLoading(true);
+      dispatch(GetBranchPractitioners())
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setLoading(false);
+          }
+        });
+    }
+  };
+
+  return (
+    <>
+      <MuiAutoComplete
+        innerRef={searchRef}
+        name="staff_id"
+        label="Practitioner"
+        placeholder="select practitioner..."
+        loading={loading}
+        list={branchPractitionersList || []}
+        isOptionEqualToValue={(option, value) => option?.id === value?.id}
+        getOptionLabel={(option) => option?.name || ''}
+        inputValue={search}
+        onInputChange={(newValue) => {
+          searchRef.current = newValue;
+          setSearch(newValue);
+        }}
+        // handleKeyDown={(e) => handlePatientSearch(e)}
+        value={searchObj}
+        changehandler={(newValue) => handlePatient(newValue)}
+        onOpen={() => handleList()}
+        endIcon={loading && <CircularProgress color="inherit" size={20} />}
+      />
+    </>
+  );
+};
+
+export default SearchInvoiceDoctor;

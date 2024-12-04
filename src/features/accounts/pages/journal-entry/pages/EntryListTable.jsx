@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import DataTable from 'react-data-table-component';
-import { Box, Button, IconButton, MenuItem, Typography } from '@mui/material';
+import { Box, Button, IconButton, ListItemIcon, ListItemText, MenuItem, Typography } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
@@ -19,6 +19,11 @@ import MuiDialog from 'src/components/form/MuiDialog';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
+import DeleteIcon from '@mui/icons-material/Delete';
+import EditIcon from '@mui/icons-material/Edit';
+import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
+import FileCopyIcon from '@mui/icons-material/FileCopy';
+import { t } from 'i18next';
 
 const EntryListActions = ({ row, setItem, fetchList }) => {
   const navigate = useNavigate();
@@ -44,7 +49,15 @@ const EntryListActions = ({ row, setItem, fetchList }) => {
               setMenu(null);
             }}
           >
-            {row && row.entry_status === 'Draft' ? 'Edit' : 'view'}
+            EditIcon
+            <ListItemIcon>
+              {row && row.entry_status === 'Draft' ? (
+                <EditIcon fontSize="small" />
+              ) : (
+                <RemoveRedEyeIcon fontSize="small" />
+              )}
+            </ListItemIcon>
+            <ListItemText>{row && row.entry_status === 'Draft' ? 'Edit' : 'View'}</ListItemText>
           </MenuItem>
 
           <MenuItem
@@ -58,7 +71,10 @@ const EntryListActions = ({ row, setItem, fetchList }) => {
               setMenu(null);
             }}
           >
-            clone
+            <ListItemIcon>
+              <FileCopyIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>{t('clone')}</ListItemText>
           </MenuItem>
 
           {row && row.entry_status === 'Draft' ? (
@@ -68,7 +84,10 @@ const EntryListActions = ({ row, setItem, fetchList }) => {
                 setMenu(null);
               }}
             >
-              Delete
+              <ListItemIcon>
+                <DeleteIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText>{t('delete')}</ListItemText>
             </MenuItem>
           ) : null}
         </DropDown>

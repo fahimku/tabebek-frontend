@@ -23,6 +23,9 @@ import ApptCalendarSlice from 'src/features/schedules/appt-calendar/config/ApptC
 import BillingSlice from '../features/billing/config/BillingSlice';
 import ServiceOrderSlice from 'src/features/billing-new/service-orders/config/ServiceOrderSlice';
 import InvoiceSlice from 'src/features/billing-new/invoices/config/InvoiceSlice';
+import SalesInvoiceSlice from 'src/features/sales/pages/sales-invoice/config/SalesInvoiceSlice';
+import SalesReturnsSlice from 'src/features/sales/pages/sales-return/config/SalesReturnsSlice';
+
 // import CreateInvoiceSlice from 'src/features/billing-new/invoices/create-invoice/config/CreateInvoiceSlice';
 import CashInvoiceSlice from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceSlice';
 import DirectInvoiceSlice from 'src/features/billing/utils/add-update-direct-invoice/config/DirectInvoiceSlice';
@@ -156,6 +159,8 @@ const reducers = combineReducers({
   LaboratorySettingSliceSlice,
   ChatSlice,
   SalesOrderSlice,
+  SalesInvoiceSlice,
+  SalesReturnsSlice,
   // PatientSettingSlice,
   RescheduleApptSlice,
   NotificationSettingsSlice,

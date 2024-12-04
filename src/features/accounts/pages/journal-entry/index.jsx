@@ -34,19 +34,6 @@ const validationSchema = Yup.object({
   sort_order: Yup.object(),
 });
 
-// const initialValues = {
-//   start_date: null,
-//   end_date: null,
-//   entry_number: '',
-//   draft_number: '',
-//   business_unit_id: null,
-//   entry_status: 'All',
-//   sort_order: {
-//     order_by: 'posting_date',
-//     order_by_type: 'desc',
-//   },
-// };
-
 const JournalEntryMain = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -69,7 +56,7 @@ const JournalEntryMain = () => {
   const fetchList = (page = 0, newPerPage = 10) => {
     setLoading(true);
     const { entry_status, sort_order, end_date, start_date, business_unit_id, ...rest } = formik.values;
-    // console.log('rest', rest);
+
     dispatch(
       getAllJournals({
         ...rest,
@@ -224,7 +211,6 @@ const JournalEntryMain = () => {
                     onBlur={formik.handleBlur}
                     size="small"
                     placeholder={'Entry Status'}
-                    // error={formik.touched.entry_status && Boolean(formik.errors.entry_status)}
                   >
                     {StatusList.map((item) => (
                       <MenuItem key={item} value={item}>

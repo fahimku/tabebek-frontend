@@ -22,7 +22,6 @@ const PatientTNoteTextArea = ({ index, questionCard, setQuestionCards, control }
         xs={12}
         sx={{
           '& > div > div:nth-child(2)': {
-            // bgcolor: '#efefef',
             borderTop: '1px solid #cfcfcf',
           },
         }}
@@ -34,19 +33,21 @@ const PatientTNoteTextArea = ({ index, questionCard, setQuestionCards, control }
           onChange={(val) => handleInputAreaChange(val)}
         />
       </Grid>
-      <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'space-between' }}>
-        <Typography variant="caption" mt={0.5} align="left">
-          Min: {questionCard?.inputLimit}
-        </Typography>
-        <Typography
-          variant="caption"
-          mt={0.5}
-          align="right"
-          color={currentLength > Number(questionCard?.inputLimit) ? 'primary' : 'error'}
-        >
-          {currentLength}/{questionCard?.inputLimit}
-        </Typography>
-      </Grid>
+      {questionCard?.inputLimit > 0 && (
+        <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'space-between' }}>
+          <Typography variant="caption" color={'primary'} mt={0.5} align="left">
+            Min: {questionCard?.inputLimit}
+          </Typography>
+          <Typography
+            variant="caption"
+            mt={0.5}
+            align="right"
+            color={currentLength > Number(questionCard?.inputLimit || 0) ? 'primary' : 'error'}
+          >
+            {currentLength}/{questionCard?.inputLimit || 0}
+          </Typography>
+        </Grid>
+      )}
     </>
   );
 };
