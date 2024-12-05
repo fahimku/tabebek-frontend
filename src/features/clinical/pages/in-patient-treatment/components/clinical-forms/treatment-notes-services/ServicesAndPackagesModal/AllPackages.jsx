@@ -229,13 +229,13 @@ const AllPackages = ({ isAdded }) => {
         columns={tableColums}
         data={list}
         pagination
-        paginationComponent={DataTablePagination}
         direction="auto"
         responsive
         subHeaderAlign="right"
         fixedHeader
         highlightOnHover
         pointerOnHover
+        paginationComponent={DataTablePagination}
         customStyles={customStyles}
       />
     </>

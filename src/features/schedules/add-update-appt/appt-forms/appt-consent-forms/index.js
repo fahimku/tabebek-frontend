@@ -6,12 +6,14 @@ import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
 import { AssignConsentToAppt, ViewAssignedConsents } from '../config/ApptFormsApi';
 
-const ApptConsentForms = () => {
+const ApptConsentForms = ({ aptData }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const { singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
+  const { singleApptData: singleAptData } = useSelector((state) => state.AddUpdateApptSlice);
   const { selectedConsentForm } = useSelector((state) => state.ApptFormsSlice);
+
+  const singleApptData = aptData || singleAptData;
   const buID = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0]?.id : '';
   const body = {
     business_unit_id: buID,

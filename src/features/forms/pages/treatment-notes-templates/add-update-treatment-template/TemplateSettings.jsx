@@ -23,6 +23,7 @@ const TemplateSettings = ({ data }) => {
       attach_service: false,
       attach_diagnosis: false,
       attach_body_charts: false,
+      print_added_notes: false,
     },
   });
   const handleSaveData = (data) => {
@@ -62,6 +63,16 @@ const TemplateSettings = ({ data }) => {
         <MuiCheckBox
           name="show_specialist_profession"
           label={t('show_specialist_profession')}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12}>
+        <MuiCheckBox
+          name="print_added_notes"
+          label={t('print_added_notes')}
           control={control}
           rules={{
             required: false,

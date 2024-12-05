@@ -10,6 +10,14 @@ export const CreateAptClinicNote = createAsyncThunk(
       .then((response) => response)
       .catch((error) => error.response)
 );
+export const PreviousSoapHistory = createAsyncThunk(
+  'clinical/PreviousSoapHistory',
+  async (body) =>
+    await apiInstance
+      .post(`previous-soap-history`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
 
 export const GetCaseSummary = createAsyncThunk(
   'clinical/GetCaseSummary',

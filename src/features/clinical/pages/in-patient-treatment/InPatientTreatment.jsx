@@ -66,6 +66,7 @@ import MedicalRecords from '../medical-records/MedicalRecords';
 import SlideshowIcon from '@mui/icons-material/Slideshow';
 import ConfirmDialog from 'src/features/schedules/pages/appointment-classes/add-update-appt-class/assigned-patients/assigned-services-model/ConfirmDialog';
 import UnSavedChangedDialog from './components/UnSavedChangedDialog';
+import TreatmentConsentForms from './components/consent-forms';
 
 const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   const dispatch = useDispatch();
@@ -116,28 +117,6 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     },
   });
 
-  console.log({
-    vital_sign,
-    vitalSignsList,
-    allergies,
-    medicalHistory,
-    soapNoteObj,
-    doctor_clinic_comments,
-    chief_complaints,
-    body_sites,
-    hpi_remarks,
-    present_illness,
-    provisional_diagnosis,
-    final_diagnosis,
-    selectedServicesPackages,
-    SingleAptClinicObj,
-    singleTreatmentNoteObj,
-    treatmentNotesList,
-    clinic_comment,
-    singleNoteId,
-    selectedServicesAndPackages
-  });
-
   const [active, setActive] = useState('vital-signs');
   const [show, setShow] = useState(false);
   const [open, setOpen] = useState(false);
@@ -157,10 +136,8 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   // Add loading state to handle initialization
   const [isLoading, setIsLoading] = useState(true);
   const initialSoapNoteRef = useRef(null); // Ref for initial soapNoteObj
-  const initialClinicalCommentRef = useRef(null); // Ref for initial clinic_comment 
+  const initialClinicalCommentRef = useRef(null); // Ref for initial clinic_comment
   const initialMedicalHistoryRef = useRef(null);
-
-
 
   // Initialize when data is first loaded
   useEffect(() => {
@@ -170,7 +147,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       // Store deep copies of the initial states
       initialSoapNoteRef.current = JSON.parse(JSON.stringify(soapNoteObj));
       initialClinicalCommentRef.current = JSON.parse(JSON.stringify(clinic_comment));
-      initialMedicalHistoryRef.current = JSON.parse(JSON.stringify(medicalHistory))
+      initialMedicalHistoryRef.current = JSON.parse(JSON.stringify(medicalHistory));
 
       setIsLoading(false);
     }
@@ -211,17 +188,25 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     const initialJson = JSON.stringify({
       soapNote: initialSoapNote,
       clinicalComment: initialClinicalComment,
-      medicalHistory: initialMedicalHistory
+      medicalHistory: initialMedicalHistory,
     });
 
     const currentJson = JSON.stringify({
       soapNote: currentSoapNote,
       clinicalComment: currentClinicalComment,
-      medicalHistory: currentMedicalHistort
+      medicalHistory: currentMedicalHistort,
     });
 
     return initialJson !== currentJson;
-  }, [isLoading, initialSoapNote, initialClinicalComment, initialMedicalHistory, currentMedicalHistort, currentSoapNote, currentClinicalComment]);
+  }, [
+    isLoading,
+    initialSoapNote,
+    initialClinicalComment,
+    initialMedicalHistory,
+    currentMedicalHistort,
+    currentSoapNote,
+    currentClinicalComment,
+  ]);
 
   // Navigation prevention
   useEffect(() => {
@@ -232,7 +217,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       hasChanges: hasChanges(),
       pathname,
       initial: initialSoapNoteRef.current,
-      current: soapNoteObj
+      current: soapNoteObj,
     });
     setPreventNavigation(shouldPrevent);
   }, [hasChanges, pathname, isLoading]);
@@ -280,9 +265,6 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       }
     };
 
-
-
-
     // Set up event listeners
     window.addEventListener('beforeunload', preventReload);
     window.addEventListener('popstate', preventNavigation);
@@ -299,8 +281,6 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   const onClose = () => {
     setOpenDialog(false);
   };
-
-
 
   const handleSave = (status) => {
     var vitalArr = [];
@@ -370,57 +350,57 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     const past_medical_history =
       medicalHistory?.past_medical_history !== null
         ? {
-          title: medicalHistory?.past_medical_history,
-        }
+            title: medicalHistory?.past_medical_history,
+          }
         : null;
     const past_surgical_history =
       medicalHistory?.past_surgical_history !== null
         ? {
-          title: medicalHistory?.past_surgical_history,
-        }
+            title: medicalHistory?.past_surgical_history,
+          }
         : null;
     const birth_history =
       medicalHistory?.birth_history !== null
         ? {
-          title: medicalHistory?.birth_history,
-        }
+            title: medicalHistory?.birth_history,
+          }
         : null;
     const vaccination_history =
       medicalHistory?.vaccination_history !== null
         ? {
-          title: medicalHistory?.vaccination_history,
-        }
+            title: medicalHistory?.vaccination_history,
+          }
         : null;
     const past_dental_history =
       medicalHistory?.past_dental_history !== null
         ? {
-          title: medicalHistory?.past_dental_history,
-        }
+            title: medicalHistory?.past_dental_history,
+          }
         : null;
 
     const subjective_soap =
       soapNoteObj?.subjective_soap !== null
         ? {
-          title: soapNoteObj?.subjective_soap,
-        }
+            title: soapNoteObj?.subjective_soap,
+          }
         : null;
     const objective_soap =
       soapNoteObj?.objective_soap !== null
         ? {
-          title: soapNoteObj?.objective_soap,
-        }
+            title: soapNoteObj?.objective_soap,
+          }
         : null;
     const assessment_soap =
       soapNoteObj?.assessment_soap !== null
         ? {
-          title: soapNoteObj?.assessment_soap,
-        }
+            title: soapNoteObj?.assessment_soap,
+          }
         : null;
     const plan_soap =
       soapNoteObj?.plan_soap !== null
         ? {
-          title: soapNoteObj?.plan_soap,
-        }
+            title: soapNoteObj?.plan_soap,
+          }
         : null;
 
     const body = {
@@ -477,7 +457,6 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     });
   };
 
-
   const clearHistoryAndNavigate = (path) => {
     // Ensure we're using just the pathname
     const cleanPath = new URL(path, window.location.origin).pathname;
@@ -488,15 +467,15 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   };
 
   const handleSavedAsDraft = () => {
-    handleSave("Save");
+    handleSave('Save');
     setTimeout(() => {
       if (nextPath) {
-        setPreventNavigation(false)
-        // history.pushState(null, '', nextPath); 
+        setPreventNavigation(false);
+        // history.pushState(null, '', nextPath);
         clearHistoryAndNavigate(nextPath);
         setNextPath(null);
       }
-    }, 1750)
+    }, 1750);
     // Reset states
     onClose();
   };
@@ -505,7 +484,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     if (nextPath) {
       clearHistoryAndNavigate(nextPath);
       window.history.replaceState(null, '', nextPath);
-      navigate(nextPath, { replace: true })
+      navigate(nextPath, { replace: true });
     }
 
     // Reset states
@@ -527,8 +506,6 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       setSelectedTemplate(singleTreatmentNoteObj?.content?.sections);
     }
   }, [singleNoteId]);
-
-
 
   const makeBillingObject = () => {
     var sArr = [];
@@ -730,8 +707,6 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     };
   };
 
-
-
   const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
   useEffect(() => {
     dispatch(storeAppointmentID(aptId));
@@ -743,7 +718,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       to: 'vital-signs',
       role: clinical_vital_signs_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => { }}>
+        <InvoiceToolbar handleOpen={() => {}}>
           <VitalSignsPrint invoice={SingleAptClinicObj} tableData={vitalSignsList} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
@@ -753,7 +728,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       to: 'allergies',
       role: clinical_allergies_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => { }}>
+        <InvoiceToolbar handleOpen={() => {}}>
           <InvoiceAllergies invoice={SingleAptClinicObj} tableData={allergies} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
@@ -763,7 +738,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       to: 'history-and-examination',
       role: clinical_medical_history_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => { }}>
+        <InvoiceToolbar handleOpen={() => {}}>
           <InvoiceMedicalHistory invoice={SingleAptClinicObj} data={medicalHistory} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
@@ -773,7 +748,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       to: 'complaint',
       role: clinical_cchpi_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => { }}>
+        <InvoiceToolbar handleOpen={() => {}}>
           <InvoiceCCHPI
             invoice={SingleAptClinicObj}
             {...{
@@ -793,7 +768,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       to: 'invest-proced',
       role: clinical_investigation_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => { }}>
+        <InvoiceToolbar handleOpen={() => {}}>
           <InvoiceInvestigation
             invoice={SingleAptClinicObj}
             tableData={selectedServicesAndPackages}
@@ -813,7 +788,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       to: 'diagnosis',
       role: clinical_final_diagnosis_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => { }}>
+        <InvoiceToolbar handleOpen={() => {}}>
           <InvoiceDiagnosis invoice={SingleAptClinicObj} tableData={final_diagnosis} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
@@ -829,7 +804,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       to: 'soap-notes',
       role: clinical_treatment_forms_module?.view,
       print: (
-        <InvoiceToolbar handleOpen={() => { }}>
+        <InvoiceToolbar handleOpen={() => {}}>
           <InvoiceSoapNotes invoice={SingleAptClinicObj} data={soapNoteObj} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
@@ -839,7 +814,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       to: 'notes',
       role: clinical_treatment_forms_module?.view, // change the permission
       print: (
-        <InvoiceToolbar handleOpen={() => { }}>
+        <InvoiceToolbar handleOpen={() => {}}>
           <InvoiceNotes invoice={SingleAptClinicObj} data={clinic_comment} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
@@ -863,10 +838,17 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       to: 'comments',
       role: clinical_treatment_forms_module?.view, // change the permission
       print: (
-        <InvoiceToolbar handleOpen={() => { }}>
+        <InvoiceToolbar handleOpen={() => {}}>
           <InvoiceComments invoice={SingleAptClinicObj} data={doctor_clinic_comments} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
+    },
+    
+    {
+      title: 'Consent Forms',
+      to: 'consent-forms',
+      role: clinical_treatment_forms_module?.view, // change the permission
+      print: <></>,
     },
   ];
 
@@ -1021,6 +1003,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
           <Box sx={{ ...contentStyle, ...boxWrapper, display: { sm: 'block', xs: isSidebarOpen ? 'none' : 'block' } }}>
             <Box sx={{ padding: '1rem' }}>
               {active === 'invest-proced' && <AddUpdateInventigation setIsDraft={setIsDraft} />}
+              {active === 'consent-forms' && <TreatmentConsentForms setIsDraft={setIsDraft} />}
               {active === 'vital-signs' && clinical_vital_signs_module?.view && <VitalSigns setIsDraft={setIsDraft} />}
               {active === 'allergies' && <AllergiesAndImmunization setIsDraft={setIsDraft} />}
               {active === 'history-and-examination' && <HistoryAndExamination setIsDraft={setIsDraft} />}
@@ -1077,7 +1060,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       </MuiDialog>
       {isOpenMedicalRecord && (
         <MuiSideModal
-          width={50}
+          width={75}
           title="Previous Visits"
           open={isOpenMedicalRecord}
           close={() => {
@@ -1087,11 +1070,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
           <MedicalRecords />
         </MuiSideModal>
       )}
-      <UnSavedChangedDialog
-        openDialog={openDialog}
-        handleSaveAsDraft={handleSavedAsDraft}
-        handleClose={handleClose}
-      />
+      <UnSavedChangedDialog openDialog={openDialog} handleSaveAsDraft={handleSavedAsDraft} handleClose={handleClose} />
     </>
   );
 };

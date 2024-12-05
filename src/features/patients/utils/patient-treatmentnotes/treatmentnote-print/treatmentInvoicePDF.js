@@ -894,9 +894,11 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
 
         <View style={[styles.boxingView, { paddingBottom: 20 }]}>
           {invoice?.content?.sections?.map((secItem, sIndex) => {
-            const isFound = secItem?.questionsContent?.some(
-              (element) => element?.questionAns || element.qType === 'Select Matrix' || element.qType === 'Signature'
-            );
+            const isFound = true;
+            // invoice?.template_informaion?.print_added_notes ||
+            // secItem?.questionsContent?.some(
+            //   (element) => element?.questionAns || element.qType === 'Select Matrix' || element.qType === 'Signature'
+            // );
 
             return (
               <View key={secItem?.id}>
@@ -991,6 +993,7 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
             </>
           )}
         </View>
+
         <View style={[styles.stampImgBox, styles.mb40]}>
           {invoice?.staff_basic_information?.signature && (
             <Image source={invoice?.staff_basic_information?.signature} style={{ height: 50, marginRight: 2 }} />

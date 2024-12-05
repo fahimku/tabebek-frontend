@@ -31,6 +31,7 @@ const SalesInvoiceSlice = createSlice({
       approved_by_id: '',
       invoice_status: '',
       appointment_number: '',
+      business_unit_id: '',
     },
     singlebillAppointmentList: [],
     singlePkgServiceList: [],
@@ -99,6 +100,7 @@ const SalesInvoiceSlice = createSlice({
     ],
     logPurposeObj: {},
     invoicePatientObj: {},
+    businessUnitList: [],
   },
   reducers: {
     handleInvFilters: (state, { payload }) => {
@@ -756,6 +758,11 @@ const SalesInvoiceSlice = createSlice({
       if (status === 200) {
         state.printInvoiceObj = data?.data;
         state.invoiceViewObj = data?.data;
+      }
+    },
+    ['salesInvoice/GetSalesBusinessUnit/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.businessUnitList = data?.data;
       }
     },
     ['salesInvoice/PendingInvoiceBills/fulfilled']: (state, { payload: { data, status } }) => {
