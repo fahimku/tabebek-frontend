@@ -74,6 +74,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   const { hash, pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
   const patientId = pathname?.split('/')[4];
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
 
   const {
     vital_sign,
@@ -719,7 +720,12 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       role: clinical_vital_signs_module?.view,
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
-          <VitalSignsPrint invoice={SingleAptClinicObj} tableData={vitalSignsList} printedName={userData?.name} />
+          <VitalSignsPrint
+            show_only_added_clinical_notes={logedinBusinessunitList[0]?.show_only_added_clinical_notes}
+            invoice={SingleAptClinicObj}
+            tableData={vitalSignsList}
+            printedName={userData?.name}
+          />
         </InvoiceToolbar>
       ),
     },
@@ -729,7 +735,12 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       role: clinical_allergies_module?.view,
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceAllergies invoice={SingleAptClinicObj} tableData={allergies} printedName={userData?.name} />
+          <InvoiceAllergies
+            show_only_added_clinical_notes={logedinBusinessunitList[0]?.show_only_added_clinical_notes}
+            invoice={SingleAptClinicObj}
+            tableData={allergies}
+            printedName={userData?.name}
+          />
         </InvoiceToolbar>
       ),
     },
@@ -739,7 +750,12 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       role: clinical_medical_history_module?.view,
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceMedicalHistory invoice={SingleAptClinicObj} data={medicalHistory} printedName={userData?.name} />
+          <InvoiceMedicalHistory
+            show_only_added_clinical_notes={logedinBusinessunitList[0]?.show_only_added_clinical_notes}
+            invoice={SingleAptClinicObj}
+            data={medicalHistory}
+            printedName={userData?.name}
+          />
         </InvoiceToolbar>
       ),
     },
@@ -750,6 +766,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
           <InvoiceCCHPI
+            show_only_added_clinical_notes={logedinBusinessunitList[0]?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
             {...{
               body_sites,
@@ -774,6 +791,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
             tableData={selectedServicesAndPackages}
             SingleAptClinicObj={SingleAptClinicObj}
             printedName={userData?.name}
+            show_only_added_clinical_notes={logedinBusinessunitList[0]?.show_only_added_clinical_notes}
           />
         </InvoiceToolbar>
       ),
@@ -789,7 +807,12 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       role: clinical_final_diagnosis_module?.view,
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceDiagnosis invoice={SingleAptClinicObj} tableData={final_diagnosis} printedName={userData?.name} />
+          <InvoiceDiagnosis
+            show_only_added_clinical_notes={logedinBusinessunitList[0]?.show_only_added_clinical_notes}
+            invoice={SingleAptClinicObj}
+            tableData={final_diagnosis}
+            printedName={userData?.name}
+          />
         </InvoiceToolbar>
       ),
     },
@@ -805,7 +828,12 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       role: clinical_treatment_forms_module?.view,
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceSoapNotes invoice={SingleAptClinicObj} data={soapNoteObj} printedName={userData?.name} />
+          <InvoiceSoapNotes
+            show_only_added_clinical_notes={logedinBusinessunitList[0]?.show_only_added_clinical_notes}
+            invoice={SingleAptClinicObj}
+            data={soapNoteObj}
+            printedName={userData?.name}
+          />
         </InvoiceToolbar>
       ),
     },
@@ -815,7 +843,12 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       role: clinical_treatment_forms_module?.view, // change the permission
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceNotes invoice={SingleAptClinicObj} data={clinic_comment} printedName={userData?.name} />
+          <InvoiceNotes
+            show_only_added_clinical_notes={logedinBusinessunitList[0]?.show_only_added_clinical_notes}
+            invoice={SingleAptClinicObj}
+            data={clinic_comment}
+            printedName={userData?.name}
+          />
         </InvoiceToolbar>
       ),
     },
@@ -839,11 +872,16 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       role: clinical_treatment_forms_module?.view, // change the permission
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceComments invoice={SingleAptClinicObj} data={doctor_clinic_comments} printedName={userData?.name} />
+          <InvoiceComments
+            show_only_added_clinical_notes={logedinBusinessunitList[0]?.show_only_added_clinical_notes}
+            invoice={SingleAptClinicObj}
+            data={doctor_clinic_comments}
+            printedName={userData?.name}
+          />
         </InvoiceToolbar>
       ),
     },
-    
+
     {
       title: 'Consent Forms',
       to: 'consent-forms',
