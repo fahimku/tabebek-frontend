@@ -28,6 +28,8 @@ const MainMeeting = () => {
   const [loading, setLoading] = useState(true);
   const bearerToken = store?.getState()?.PatientAuthSlice?.patientData?.accessToken;
   const UserAccess = store?.getState()?.AuthSlice?.userData;  
+  const { patientData, isOtpMatched } = useSelector((s) => s.PatientAuthSlice);
+
   
 //   useEffect(() => {
 //   // Check if id contains only numbers
@@ -125,18 +127,27 @@ useEffect(() => {
   console.log(singleApptData, "singleApptData");
   console.log(singleAptModelData, "singleAptModelData");
   console.log(userData,"userData");
+  console.log(patientData,"patientData");
+  
 
-  const isDoctor = Boolean(UserAccess?.role_id);
+  const isDoctor = UserAccess?.user_type === "User";
   const isPatient = !isDoctor;
 
-  // Validate access
+  //Validate access
   const hasValidAccess =
     (isDoctor && singleApptData?.id === Number(id)) ||
     (isPatient && singleAptModelData?.id === Number(id));
 
-  // if (error) {
-  //   return <><Alert severity="error">Something Went Wrong!!</Alert></>;
-  // }
+
+  // Validate access based on appointment data and user id
+  const hasValidUserAccess =
+    (isDoctor &&
+      singleApptData &&
+      singleApptData.staff_id.id === UserAccess.id) ||
+    (isPatient &&
+      singleAptModelData &&
+      singleAptModelData.patient_id === patientData.id)
+
 
   if (loading) {
     return <>
@@ -148,6 +159,10 @@ useEffect(() => {
 
   if (error || !hasValidAccess) {
     return <Alert severity="error">Access Denied: Invalid or Unauthorized Access!</Alert>;
+  }
+
+  if (!hasValidUserAccess) {
+    return <Alert severity="error"><b>User Not Allowed:</b> User Not Allowed In This Meeting</Alert>;
   }
 
   return (
@@ -173,7 +188,7 @@ useEffect(() => {
         title={UserAccess?.role_id ? singleApptData?.telehealth_status : singleAptModelData?.telehealth_status}
         duration={UserAccess?.role_id ? singleApptData?.duration : singleAptModelData?.duration}
         username={UserAccess?.role_id ? singleApptData?.staff_id?.name : singleAptModelData?.patient_information?.patient_name}
-        role={UserAccess?.role_id ? userData?.role_id : ""}
+        role={UserAccess?.role_id ? userData?.user_type : ""}
       />
     </>
   );
