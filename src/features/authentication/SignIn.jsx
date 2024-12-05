@@ -123,6 +123,7 @@ const SignIn = () => {
 
   const handlePasswordFocus = (event) => {
     setAnchorEl(event.currentTarget);
+    console.log(event.currentTarget);
   };
 
   const handlePasswordBlur = () => {
@@ -157,7 +158,7 @@ const SignIn = () => {
                 .unwrap()
                 .then(({ data: { data } }) => {
                   permissions = data;
-                  // setAuth({ permissions, accessToken });
+                  // setAuth({permissions, accessToken});
                   reset();
                 });
             });
@@ -256,6 +257,7 @@ const SignIn = () => {
                   anchorEl={anchorEl}
                   placement="bottom-start"
                   disablePortal
+                  style={{ width: "100% !important" }}
                 >
                   <Paper sx={{
                     background: '#f9f9f9',

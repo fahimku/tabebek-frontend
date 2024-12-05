@@ -6,6 +6,7 @@ import { GetAllNotification } from '../config/NotificationsApi';
 import { useSelector } from 'react-redux';
 import { Typography } from '@mui/material';
 import { fDate } from 'src/utils/formatTime';
+import NoNotification from './NoNotification';
 
 const NewNotifications = () => {
   const [loading, setLoading] = useState(false);
@@ -36,9 +37,7 @@ const NewNotifications = () => {
         notifications?.length > 0 ?
           notifications?.map((item) => {
             return <NotifyCard item={item} />;
-          }) : <Typography variant='h4' color={"primary"} >
-            No New Notifications
-          </Typography>
+          }) : <NoNotification />
       )}
     </>
   )

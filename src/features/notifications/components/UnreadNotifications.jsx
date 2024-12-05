@@ -5,6 +5,7 @@ import { useDispatch } from 'react-redux';
 import { GetAllNotification } from '../config/NotificationsApi';
 import { useSelector } from 'react-redux';
 import { Typography } from '@mui/material';
+import NoNotification from './NoNotification';
 
 const UnreadNotifications = () => {
   const [loading, setLoading] = useState(false);
@@ -31,9 +32,7 @@ const UnreadNotifications = () => {
         notifications?.length > 0 ?
           notifications?.map((item) => {
             return <NotifyCard item={item} />;
-          }) : <Typography variant='h4' color={"primary"} >
-            All Notifications are read
-          </Typography>
+          }) : <NoNotification />
       )}
     </>
   )

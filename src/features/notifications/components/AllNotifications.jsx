@@ -5,89 +5,74 @@ import Loading from 'src/components/Loading';
 import { GetAllNotification } from '../config/NotificationsApi';
 import { Box, CircularProgress, Typography } from '@mui/material';
 import { clearNotifications } from '../config/NotificationsSlice';
+import NoNotification from './NoNotification';
 
 const AllNotifications = () => {
   const dispatch = useDispatch();
   const { notifications, notificationsCount } = useSelector((state) => state.NotificationSlice);
   const [loading, setLoading] = useState(false);
-  const loadingRef = useRef(false);
+  const [startPoint, setStartPoint] = useState(0);
   const [hasMore, setHasMore] = useState(true);
   const observerRef = useRef(null);
-  const [notificationSettings, setNotificationSettings] = useState({
-    read_status: '',
-    start_point: 0,
-    limit: 56,
-    start_date: null,
-    end_date: null,
-  });
+  const isInitialLoad = useRef(true);
+  const LIMIT = 20;
 
   const loadNotifications = async () => {
-    if (loadingRef.current || !hasMore) return;
+    if (loading || !hasMore) return;
 
-    loadingRef.current = true;
     setLoading(true);
-
     try {
-      const result = await dispatch(GetAllNotification(notificationSettings)).unwrap();
-      const currentDataLength = result?.data?.data?.length || 0;
+      console.log('Loading notifications with start point:', startPoint);
+      const params = {
+        read_status: '',
+        start_point: startPoint,
+        limit: LIMIT,
+        start_date: null,
+        end_date: null,
+      };
 
-      // Check if we have more data to load
-      if (result?.data?.total_rows) {
-        const totalRows = result.data.total_rows;
-        const currentTotal = notificationSettings.start_point + currentDataLength;
+      const result = await dispatch(GetAllNotification(params)).unwrap();
+      const newData = result?.data?.data || [];
 
-        if (currentTotal >= totalRows) {
-          setHasMore(false);
-        }
-      } else if (!currentDataLength) {
+      if (newData.length === 0 || newData.length < LIMIT) {
         setHasMore(false);
       }
 
-      // Update startPoint for next batch
-      if (currentDataLength > 0) {
-        setNotificationSettings(prevSettings => ({
-          ...prevSettings,
-          start_point: prevSettings.start_point + currentDataLength
-        }));
+      if (newData.length > 0) {
+        setStartPoint(prev => prev + LIMIT);
       }
-
     } catch (error) {
       console.error('Error loading notifications:', error);
       setHasMore(false);
     } finally {
       setLoading(false);
-      loadingRef.current = false;
+      if (isInitialLoad.current) {
+        isInitialLoad.current = false;
+      }
     }
   };
 
-  // Initial load
   useEffect(() => {
     dispatch(clearNotifications());
-    setNotificationSettings(prevSettings => ({
-      ...prevSettings,
-      start_point: 0
-    }));
-    setHasMore(true);
     loadNotifications();
-
     return () => {
       dispatch(clearNotifications());
     };
   }, []);
 
-  // Infinite scroll observer
   useEffect(() => {
+    if (isInitialLoad.current) return;
+
     const observer = new IntersectionObserver(
       (entries) => {
-        const firstEntry = entries[0];
-        if (firstEntry.isIntersecting && hasMore && !loadingRef.current) {
+        if (entries[0].isIntersecting && hasMore && !loading) {
           loadNotifications();
         }
       },
       {
         root: null,
         rootMargin: '50px',
-        threshold: 0.1,
+        threshold: 0.1
       }
     );
 
@@ -100,37 +85,43 @@ const AllNotifications = () => {
         observer.unobserve(observerRef.current);
       }
     };
-  }, [hasMore, notifications.length]);
+  }, [hasMore, loading]);
 
-  if (!notifications.length && loading) {
+  if (!notifications?.length && loading) {
     return <Loading text="Loading Notifications..." />;
+  }
+
+  if (!hasMore && !notifications?.length) {
+    return (
+      <NoNotification />
+    );
   }
 
   return (
     <Box sx={{ minHeight: '200px', pb: 4 }}>
-      {notifications?.length > 0 ? (
-        <>
-          {notifications.map((item, index) => (
-            <NotifyCard key={item.id || `notification-${index}`} item={item} />
-          ))}
+      {notifications?.map((item, index) => (
+        <NotifyCard key={item.id || index} item={item} />
+      ))}
 
-          <Box
-            ref={observerRef}
-            sx={{
-              display: 'flex',
-              justifyContent: 'center',
-              py: 2,
-              width: '100%',
-              minHeight: '50px',
-              visibility: hasMore ? 'visible' : 'hidden'
-            }}
-          >
-            {loading && <CircularProgress size={24} />}
-          </Box>
-        </>
-      ) : (
-        <Typography variant="h4" color="primary">
-          No notifications yet.
+      {(hasMore || loading) && (
+        <Box
+          ref={observerRef}
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            py: 2,
+            minHeight: '50px',
+            mt: 2
+          }}
+        >
+          {loading && <CircularProgress size={24} />}
+        </Box>
+      )}
+
+      {!hasMore && notifications?.length > 0 && (
+        <Typography variant="body2" color="text.secondary" textAlign="center" sx={{ mt: 2 }}>
+          No more notifications
         </Typography>
       )}
     </Box>
