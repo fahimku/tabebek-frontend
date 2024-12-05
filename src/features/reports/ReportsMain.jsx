@@ -5,6 +5,7 @@ import { handleSpSubSpStaff } from './config/ReportsSlice';
 import { useDispatch, useSelector } from 'react-redux';
 import ReportListingCard from './components/ReportListingCard';
 import { Grid } from '@mui/material';
+import { t } from 'i18next';
 
 const ReportsMain = () => {
   const dispatch = useDispatch();
@@ -48,7 +49,7 @@ const ReportsMain = () => {
   const reportsData = [
     {
       id: 1,
-      name: 'Billing',
+      name: t('billing'),
       isShow:
         cash_collection_summary_report?.view ||
         cash_sales_summary_report?.view ||
@@ -62,7 +63,7 @@ const ReportsMain = () => {
       reports: [
         {
           id: 1,
-          name: 'Cash Collection Summary',
+          name: t('cash_collection_summary'),
           to: 'daily-cash-collection-summary',
           isShow: cash_collection_summary_report?.view,
         },
@@ -86,37 +87,37 @@ const ReportsMain = () => {
         // },
         {
           id: 5,
-          name: 'Aging Summary',
+          name: t('aging_summary'),
           to: 'aging-summary',
           isShow: aging_report?.view,
         },
         {
           id: 6,
-          name: 'Invoice Service Sale Summary',
+          name: t('invoice_service_sale_summary'),
           to: 'invoice-service-sale-summary',
           isShow: invoice_service_sale_report?.view,
         },
         {
           id: 7,
-          name: 'Invoice Sale Summary',
+          name: t('invoice_sale_summary'),
           to: 'invoice-sale-summary',
           isShow: invoice_sale_report?.view,
         },
         {
           id: 8,
-          name: 'Discount Summary',
+          name: t('discount_summary'),
           to: 'discount-summary',
           isShow: discount_report?.view,
         },
         {
           id: 9,
-          name: 'Sale Summary',
+          name: t('sale_summary'),
           to: 'sale-summary',
           isShow: discount_report?.view,
         },
         {
           id: 9,
-          name: 'Monthly Sales Summary',
+          name: t('monthly_sales_summary'),
           to: 'monthly-sales-summary',
           isShow: discount_report?.view,
         },

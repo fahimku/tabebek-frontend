@@ -798,5 +798,17 @@
   "class_name": "Class Name",
   "select_hospital": "Select Hospital",
   "government_id": "Government ID",
-  "email_address": "Email Address"
+  "email_address": "Email Address",
+  "forms_templates": "Forms Templates",
+  "templates_library": "Templates Library",
+  "templates": "Templates",
+  "active_templates": "Active Templates",
+  "archived_templates": "Archived Templates",
+  "cash_collection_summary": "Cash Collection Summary",
+  "aging_summary": "Aging Summary",
+  "invoice_service_sale_summary": "Invoice Service Sale Summary",
+  "invoice_sale_summary": "Invoice Sale Summary",
+  "discount_summary": "Discount Summary",
+  "sale_summary": "Sale Summary",
+  "monthly_sales_summary": "Monthly Sales Summary"
 }

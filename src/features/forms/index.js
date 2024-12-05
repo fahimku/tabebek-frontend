@@ -17,6 +17,7 @@ import { HeadTitle, TitleWrapper, boxWrapper } from '../../services/shared/share
 // import { handleSpSubSpStaff } from "./config/ReportsSlice";
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 // import { useDispatch } from 'react-redux';
+import { t } from 'i18next';
 
 const FormsMain = () => {
   // const dispatch = useDispatch();
@@ -33,7 +34,7 @@ const FormsMain = () => {
   return (
     <>
       <TitleWrapper>
-        <HeadTitle>Forms Templates</HeadTitle>
+        <HeadTitle>{t('forms_templates')}</HeadTitle>
       </TitleWrapper>
       <Box sx={boxWrapper}>
         <nav aria-label="main mailbox folders">
@@ -61,7 +62,7 @@ export default FormsMain;
 const noteList = [
   {
     id: 1,
-    name: 'Templates Library',
+    name: t('templates_library'),
     icon: <FormatListBulletedIcon />,
     to: 'treatment-note-templates',
   },
