@@ -1,4 +1,4 @@
-import { Avatar, Box, Container, Grid, Paper, styled, Typography, OutlinedInput, FormHelperText, Stack, TextField, InputAdornment, IconButton, Popper } from "@mui/material";
+import { Avatar, Box, Container, Grid, Paper, styled, Typography, OutlinedInput, FormHelperText, Stack, TextField, InputAdornment, IconButton, Popper, Button } from "@mui/material";
 import { t } from "i18next";
 import React, { useState, useRef, useEffect } from "react";
 import { useForm, FormProvider as FormikProvider, Form } from "react-hook-form";
@@ -22,6 +22,7 @@ import SowtImage from '../../../assets/images/sowt-logo.png';
 import EarthyImage from '../../../assets/images/earthy-logo.png';
 import AdminAuthLayout from "../AdminAuthLayout";
 import { toast } from "react-toastify";
+import { RouterLink } from "src/routes/components";
 
 const getSideImage = () => {
   const location = window.location.origin;
@@ -235,11 +236,11 @@ const ChangePasswordWithOtp = () => {
               <ContentStyle>
                 {!isOtpVerified ? (
                   <Box component="form" onSubmit={handleVerifyOtp}>
-                    <Typography variant="h4" gutterBottom>
-                      {t("Forgot Password?")}
+                    <Typography variant="h3" gutterBottom>
+                      {t("Please check your email!")}
                     </Typography>
                     <Typography sx={{ color: 'text.secondary', mb: 4 }}>
-                      {t("Please enter your email or government ID to receive an OTP for reset your password.")}
+                      {t("We have emailed a 4-digit confirmation code to your registered email , please enter the code in below box to verify your email.")}
                     </Typography>
 
                     <Stack direction="row" spacing={3} justifyContent="flex-start" sx={{ mb: 3, mt: 3 }}>
@@ -262,6 +263,10 @@ const ChangePasswordWithOtp = () => {
                               fontWeight: 700,
                               fontSize: '2rem !important',
                             },
+                            placeContent: {
+                              fontWeight: 500,
+                              fonySize: 20
+                            }
                           }}
                           placeholder="-"
                           inputProps={{
@@ -279,7 +284,7 @@ const ChangePasswordWithOtp = () => {
                       ))}
                     </Stack>
 
-                    <Stack spacing={4} direction="row" justifyContent="flex-start" sx={{ mb: 3 }}>
+                    <Stack spacing={4} direction="row" justifyContent="flex-start" sx={{ mb: 2 }}>
                       <LoadingButton
                         type="submit"
                         variant="contained"
@@ -293,7 +298,7 @@ const ChangePasswordWithOtp = () => {
                       </LoadingButton>
                     </Stack>
 
-                    <Box display="flex" justifyContent="center">
+                    <Stack spacing={4} direction="row" justifyContent="flex-start" sx={{ mb: 2 }}>
                       <LoadingButton
                         variant="outlined"
                         onClick={handleResendOtp}
@@ -309,7 +314,10 @@ const ChangePasswordWithOtp = () => {
                           : t("Resend Code in") + ` ${formatTime(timer)}`
                         }
                       </LoadingButton>
-                    </Box>
+                    </Stack>
+                    <Button fullWidth size="large" component={RouterLink} to={"/"}>
+                      Back
+                    </Button>
                   </Box>
                 ) : (
                   <Box component="form" onSubmit={handleSubmit(handleChangePassword)}>
@@ -430,7 +438,7 @@ const ChangePasswordWithOtp = () => {
                     </Stack>
                   </Paper>
                 </Popper>
-                <CopyRight sx={{ mt: 5 }} />
+                {/* <CopyRight sx={{ mt: 5 }} /> */}
               </ContentStyle>
             </Container>
           </Grid>
