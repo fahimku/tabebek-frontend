@@ -179,9 +179,6 @@ export default function InvoiceComments({
   printedName,
   show_only_added_clinical_notes,
 }) {
-  // const invoice = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
-  // const aptInfo = JSON.parse(invoice?.invoice_information?.appointment_info || null);
-  // console.log('data ----', data);
   const PrintView = (
     <>
       {data.length === 0 && !show_only_added_clinical_notes ? (
