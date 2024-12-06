@@ -827,6 +827,22 @@
   "email_settings": "Email Settings",
   "sms_settings": "SMS Settings",
   "notifications": "Notifications",
-  "gen_notifications": "Gen. Notifications"
-
+  "gen_notifications": "Gen. Notifications",
+  "vendors": "Vendors",
+  "purchase_orders": "Purchase Orders",
+  "vendor_quotation": "Vendor Quotation",
+  "purchase_order_analysis": "Purchase Order Analysis",
+  "reports_masters": "Reports & Masters",
+  "buying": "Buying",
+  "material_request": "Material Request",
+  "request_for_quotation": "Request For Quotation",
+  "purchase_order": "Purchase Order",
+  "purchase_return": "Purchase Return",
+  "purchase_invoice": "Purchase Invoice",
+  "items_pricing": "Items & Pricing",
+  "warehouse": "Warehouse",
+  "buying_settings": "Buying Settings",
+  "purchase_taxes_and_charges_template": "Purchase Taxes And Charges Template",
+  "key_reports": "Key Reports",
+  "vendors_groups": "Vendors Groups"
 }
