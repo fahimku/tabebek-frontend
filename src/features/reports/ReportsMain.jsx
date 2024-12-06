@@ -125,25 +125,25 @@ const ReportsMain = () => {
     },
     {
       id: 2,
-      name: 'Packages',
+      name: t('packages'),
       isShow: package_summary_report?.view,
       reportImg: <AssessmentIcon />,
       reports: [
         {
           id: 1,
-          name: 'Package Summary',
+          name: t('package_summary'),
           to: 'package-summary',
           isShow: package_summary_report?.view,
         },
         {
           id: 2,
-          name: 'Package Assignment',
+          name: t('package_assignment'),
           to: 'package-assignment',
           isShow: package_summary_report?.view,
         },
         {
           id: 5,
-          name: 'Package Refund Summary',
+          name: t('package_refund_summary'),
           to: 'package-refund-summary',
           isShow: true,
         },
@@ -151,7 +151,7 @@ const ReportsMain = () => {
     },
     {
       id: 3,
-      name: 'Patients',
+      name: t('patients'),
       isShow: patient_analysis_summary_report?.view || patient_clinic_note_summary_report?.view,
       reportImg: <AssessmentIcon />,
       reports: [
@@ -164,13 +164,13 @@ const ReportsMain = () => {
         // },
         {
           id: 2,
-          name: 'Patient Clinic Note Summary',
+          name: t('patient_clinic_note_summary'),
           to: 'patient-clinic-summary',
           isShow: patient_clinic_note_summary_report?.view,
         },
         {
           id: 3,
-          name: 'Patient By Users',
+          name: t('patient_by_users'),
           to: 'patient-demographics',
           isShow: patient_clinic_note_summary_report?.view,
         },
@@ -182,19 +182,19 @@ const ReportsMain = () => {
         // },
         {
           id: 4,
-          name: 'Patient Status Report',
+          name: t('patient_status_report'),
           to: 'patient-status-report',
           isShow: true,
         },
         {
           id: 5,
-          name: 'Patient Debit Balances',
+          name: t('patient_debit_balances'),
           to: 'patient-balance',
           isShow: patient_clinic_note_summary_report?.view,
         },
         {
           id: 6,
-          name: 'Patient Balances',
+          name: t('patient_balances'),
           to: 'patient-balance-2',
           isShow: patient_clinic_note_summary_report?.view,
         },
@@ -236,7 +236,7 @@ const ReportsMain = () => {
     // },
     {
       id: 6,
-      name: 'Appointments',
+      name: t('appointments'),
       isShow: appointment_summary_report?.view,
       reportImg: <AssessmentIcon />,
       reports: [
@@ -248,25 +248,25 @@ const ReportsMain = () => {
         // },
         {
           id: 9,
-          name: 'All Appointments Summary',
+          name: t('all_appointments_summary'),
           to: 'all-appointment-summary',
           isShow: appointment_summary_report?.view,
         },
         {
           id: 8,
-          name: 'Appointment Daily Summary',
+          name: t('appointment_daily_summary'),
           to: 'appointment-daily-summary',
           isShow: appointment_summary_report?.view,
         },
         {
           id: 7,
-          name: 'Appointment Cancellation Summary',
+          name: t('appointment_cancellation_summary'),
           to: 'appointment-cancellation',
           isShow: appointment_summary_report?.view,
         },
         {
           id: 10,
-          name: 'Appointments Analytics Summary',
+          name: t('appointments_analytics_summary'),
           to: 'appointments-analytics',
           isShow: appointment_summary_report?.view,
         },

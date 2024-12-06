@@ -810,5 +810,18 @@
   "invoice_sale_summary": "Invoice Sale Summary",
   "discount_summary": "Discount Summary",
   "sale_summary": "Sale Summary",
-  "monthly_sales_summary": "Monthly Sales Summary"
+  "monthly_sales_summary": "Monthly Sales Summary",
+  "package_summary": "Package Summary",
+  "package_assignment": "Package Assignment",
+  "package_refund_summary": "Package Refund Summary",
+  "patient_clinic_note_summary": "Patient Clinic Note Summary",
+  "patient_by_users": "Patient By Users",
+  "patient_status_report": "Patient Status Report",
+  "patient_debit_balances": "Patient Debit Balances",
+  "patient_balances": "Patient Balances",
+  "all_appointments_summary": "All Appointments Summary",
+  "appointment_daily_summary": "Appointment Daily Summary",
+  "appointment_cancellation_summary": "Appointment Cancellation Summary",
+  "appointments_analytics_summary": "Appointments Analytics Summary"
+
 }
