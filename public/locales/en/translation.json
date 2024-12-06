@@ -25,7 +25,7 @@
   "send_code": "Send Code",
   "settings": "Settings",
   "org": "Organization",
-  "business_unit": "Business unit",
+  "business_unit": "Business Unit",
   "users": "Users",
   "taxes": "Taxes",
   "payment_terms": "Payment Terms",
@@ -822,6 +822,11 @@
   "all_appointments_summary": "All Appointments Summary",
   "appointment_daily_summary": "Appointment Daily Summary",
   "appointment_cancellation_summary": "Appointment Cancellation Summary",
-  "appointments_analytics_summary": "Appointments Analytics Summary"
+  "appointments_analytics_summary": "Appointments Analytics Summary",
+  "communications": "Communications",
+  "email_settings": "Email Settings",
+  "sms_settings": "SMS Settings",
+  "notifications": "Notifications",
+  "gen_notifications": "Gen. Notifications"
 
 }
