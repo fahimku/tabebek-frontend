@@ -234,6 +234,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
       },
       advance_use: 0,
       bill_services: finalItemsArr,
+      customer_id: '',
     };
 
     console.log({ footerTotalObj, body });
