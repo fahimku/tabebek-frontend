@@ -173,32 +173,45 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function InvoiceNotes({ invoice, data, isPrintAll, index, printedName }) {
+export default function InvoiceNotes({
+  invoice,
+  data,
+  isPrintAll,
+  index,
+  printedName,
+  show_only_added_clinical_notes,
+}) {
   // const invoice = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
   // const aptInfo = JSON.parse(invoice?.invoice_information?.appointment_info || null);
   const PrintView = (
     <>
-      <View style={{ marginTop: 10, marginBottom: 10 }}>
-        <Text style={[styles.titleEng, styles.bgTitle]}>
-          {isPrintAll && `${index}-`} NOTE / <Text style={styles.titleArabic1}>مذكرة </Text>
-        </Text>
-      </View>
-
-      {data?.title ? (
-        <View
-          style={{
-            border: '1px dashed #cccccc !important',
-            padding: 10,
-            marginBottom: 10,
-            minHeight: '20rem',
-          }}
-        >
-          <Text style={[styles.titleArabic1]}>{data?.title}</Text>
-        </View>
+      {!data?.title && !show_only_added_clinical_notes ? (
+        <></>
       ) : (
-        <View style={{ marginLeft: 10 }}>
-          <Text style={[styles.titleNA]}>N/A</Text>
-        </View>
+        <>
+          <View style={{ marginTop: 10, marginBottom: 10 }}>
+            <Text style={[styles.titleEng, styles.bgTitle]}>
+              {isPrintAll && `${index}-`} NOTE / <Text style={styles.titleArabic1}>مذكرة </Text>
+            </Text>
+          </View>
+
+          {data?.title ? (
+            <View
+              style={{
+                border: '1px dashed #cccccc !important',
+                padding: 10,
+                marginBottom: 10,
+                minHeight: '20rem',
+              }}
+            >
+              <Text style={[styles.titleArabic1]}>{data?.title}</Text>
+            </View>
+          ) : (
+            <View style={{ marginLeft: 10 }}>
+              <Text style={[styles.titleNA]}>N/A</Text>
+            </View>
+          )}
+        </>
       )}
     </>
   );

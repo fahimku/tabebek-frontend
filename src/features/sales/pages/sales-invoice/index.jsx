@@ -2,8 +2,6 @@ import { useRef } from 'react';
 import { Box, Grid } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useCallback } from 'react';
-import { useLocation } from 'react-router-dom';
 import { GetNewInvoices } from './config/SalesInvoiceApi';
 import { handleInvFilters, handleInvoiceStatus } from './config/SalesInvoiceSlice';
 import SalesInvoiceTable from './sales-invoice-table';
@@ -14,11 +12,8 @@ import moment from 'moment';
 const SalesInvoiceMain = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
-  const { state } = useLocation();
+
   const { invoiceList, invFilterObj } = useSelector((state) => state.SalesInvoiceSlice);
-  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  const { billing_performa_invoice } = roleHasPermissionList;
-  // console.log(invoiceList);
 
   const [loading, setLoading] = useState(false);
   const [totalRows, setTotalRows] = useState(0);
@@ -45,7 +40,7 @@ const SalesInvoiceMain = () => {
       created_by_id: invFilterObj?.created_by_id?.id || '',
       approved_by_id: invFilterObj?.approved_by_id?.id || '',
       invoice_status: invFilterObj?.invoice_status || '',
-      business_unit_id: '',
+      business_unit_id: invFilterObj?.business_unit_id?.id || '',
       customer_id: '',
     };
 

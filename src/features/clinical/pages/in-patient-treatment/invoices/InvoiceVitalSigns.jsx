@@ -170,96 +170,109 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function VitalSignsPrint({ invoice, tableData, isPrintAll, index, printedName }) {
+export default function VitalSignsPrint({
+  invoice,
+  tableData,
+  isPrintAll,
+  index,
+  printedName,
+  show_only_added_clinical_notes,
+}) {
   const PrintView = (
     <>
-      <View style={{ marginTop: 10 }}>
-        <Text style={[styles.titleEng, styles.bgTitle]}>
-          {isPrintAll && `${index}-`} Vital Signs/ <Text style={styles.titleArabic1}>العلامات الحيوية </Text>
-        </Text>
-      </View>
-
-      {tableData && tableData.length === 0 ? (
-        <View style={{ marginLeft: 10, marginTop: 10 }}>
-          <Text style={[styles.titleNA]}>N/A</Text>
-        </View>
+      {tableData && tableData.length === 0 && !show_only_added_clinical_notes ? (
+        <></>
       ) : (
-        <View style={styles.table}>
-          <View style={styles.tableHeader}>
-            <View style={styles.tableRow}>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>AVPU</Text>
-                <Text style={styles.titleArabic1}>الرمز</Text>
-              </View>
-              <View style={[styles.tableCell_3, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Blo. Group</Text>
-                <Text style={styles.titleArabic1}> وصف الخدمات</Text>
-              </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Blo. Sugar</Text>
-                <Text style={styles.titleArabic1}> وصف الخدمات</Text>
-              </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>BMI</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>BP Diastolic</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>BP Systolic</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>EMI Status</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Heart Rate</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Pluse</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
-            </View>
+        <>
+          <View style={{ marginTop: 10 }}>
+            <Text style={[styles.titleEng, styles.bgTitle]}>
+              {isPrintAll && `${index}-`} Vital Signs/ <Text style={styles.titleArabic1}>العلامات الحيوية </Text>
+            </Text>
           </View>
-          <View style={styles.tableBody}>
-            {tableData.length > 0 &&
-              tableData?.map((item) => (
+
+          {tableData && tableData.length === 0 ? (
+            <View style={{ marginLeft: 10, marginTop: 10 }}>
+              <Text style={[styles.titleNA]}>N/A</Text>
+            </View>
+          ) : (
+            <View style={styles.table}>
+              <View style={styles.tableHeader}>
                 <View style={styles.tableRow}>
                   <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>{item?.avpu}</Text>
+                    <Text style={styles.subtitle2}>AVPU</Text>
+                    <Text style={styles.titleArabic1}>الرمز</Text>
                   </View>
                   <View style={[styles.tableCell_3, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>{item?.blood_group}</Text>
+                    <Text style={styles.subtitle2}>Blo. Group</Text>
+                    <Text style={styles.titleArabic1}> وصف الخدمات</Text>
                   </View>
                   <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>{item?.blood_sugar}</Text>
+                    <Text style={styles.subtitle2}>Blo. Sugar</Text>
+                    <Text style={styles.titleArabic1}> وصف الخدمات</Text>
                   </View>
                   <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>{item?.bmi}</Text>
+                    <Text style={styles.subtitle2}>BMI</Text>
+                    <Text style={styles.titleArabic1}> وصف </Text>
                   </View>
                   <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>{item?.bp_diastolic}</Text>
+                    <Text style={styles.subtitle2}>BP Diastolic</Text>
+                    <Text style={styles.titleArabic1}> وصف </Text>
                   </View>
                   <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>{item?.bp_systollc}</Text>
+                    <Text style={styles.subtitle2}>BP Systolic</Text>
+                    <Text style={styles.titleArabic1}> وصف </Text>
                   </View>
                   <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>{item?.emi_status}</Text>
+                    <Text style={styles.subtitle2}>EMI Status</Text>
+                    <Text style={styles.titleArabic1}> وصف </Text>
                   </View>
                   <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>{item?.heart_rate}</Text>
+                    <Text style={styles.subtitle2}>Heart Rate</Text>
+                    <Text style={styles.titleArabic1}> وصف </Text>
                   </View>
                   <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>{item?.pulse}</Text>
+                    <Text style={styles.subtitle2}>Pluse</Text>
+                    <Text style={styles.titleArabic1}> وصف </Text>
                   </View>
                 </View>
-              ))}
-          </View>
-        </View>
+              </View>
+              <View style={styles.tableBody}>
+                {tableData.length > 0 &&
+                  tableData?.map((item) => (
+                    <View style={styles.tableRow}>
+                      <View style={[styles.tableCell_5, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>{item?.avpu}</Text>
+                      </View>
+                      <View style={[styles.tableCell_3, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>{item?.blood_group}</Text>
+                      </View>
+                      <View style={[styles.tableCell_5, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>{item?.blood_sugar}</Text>
+                      </View>
+                      <View style={[styles.tableCell_5, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>{item?.bmi}</Text>
+                      </View>
+                      <View style={[styles.tableCell_5, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>{item?.bp_diastolic}</Text>
+                      </View>
+                      <View style={[styles.tableCell_5, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>{item?.bp_systollc}</Text>
+                      </View>
+                      <View style={[styles.tableCell_5, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>{item?.emi_status}</Text>
+                      </View>
+                      <View style={[styles.tableCell_5, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>{item?.heart_rate}</Text>
+                      </View>
+                      <View style={[styles.tableCell_5, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>{item?.pulse}</Text>
+                      </View>
+                    </View>
+                  ))}
+              </View>
+            </View>
+          )}
+        </>
       )}
     </>
   );

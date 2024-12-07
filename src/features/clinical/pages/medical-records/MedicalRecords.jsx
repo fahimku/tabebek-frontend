@@ -1,6 +1,6 @@
 import { Box, Collapse, IconButton, TableCell, TableRow, Typography } from '@mui/material';
 import { t } from 'i18next';
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useRef } from 'react';
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -19,18 +19,22 @@ import InvoiceVisitSummary from '../in-patient-treatment/invoices/InvoiceVisitSu
 import DescriptionIcon from '@mui/icons-material/Description';
 import { HtmlTooltip, boxWrapper } from 'src/services/shared/sharedStyle';
 import moment from 'moment';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import DataTable from 'react-data-table-component';
+import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
+import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
+import SettingsIcon from '@mui/icons-material/Settings';
+import CustomTablePagination from 'src/features/billing-new/invoices/invoice-table/CustomTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const MedicalRecords = () => {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
   const { pathname } = useLocation();
-  const aptId = pathname?.split('/')[3];
+  // const aptId = pathname?.split('/')[3];
   const patientId = pathname?.split('/')[4];
   const dataFetchedRef = useRef();
   const { caseSummaryList } = useSelector((state) => state.ClinicalSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
-
-  // console.log(caseSummaryList);
 
   const [page1, setPage1] = useState(0);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
@@ -40,22 +44,30 @@ const MedicalRecords = () => {
   const [loading, setLoading] = useState(false);
   const [printData, setPrintData] = useState(null);
   const [servicesData, setServicesData] = useState(null);
+  const [totalRows, setTotalRows] = useState(0);
 
-  useEffect(() => {
-    if (dataFetchedRef.current) return;
-    dataFetchedRef.current = true;
-    const body = {
-      appointment_id: '',
-      // bagicha sir removed
-      // appointment_id: aptId,
-      patient_id: patientId,
-      start_point: 0,
-      limit: 10,
-    };
+  const [omittedColumns, setOmittedColumns] = useState([]);
+  const [openM, setOpenM] = useState(false);
+
+  let body = {
+    appointment_id: '',
+    // bagicha sir removed
+    // appointment_id: aptId,
+    patient_id: patientId,
+    start_point: 0,
+    // limit: rowsPerPage1,
+    limit: 500000,
+  };
+  const fetchList = () => {
     setLoading(true);
     dispatch(GetCaseSummary(body)).then(() => {
       setLoading(false);
     });
+  };
+  useEffect(() => {
+    if (dataFetchedRef.current) return;
+    dataFetchedRef.current = true;
+    fetchList();
   }, []);
 
   const handlePreviousVisitPrint = (item) => {
@@ -88,89 +100,209 @@ const MedicalRecords = () => {
       });
   };
 
+  const tableColums = [
+    {
+      name: 'Date',
+      sortable: false,
+      omit: false,
+      cell: (row) => <CustomTableCell value={row?.appointment_date || '-'} />,
+      selector: (row) => <CustomTableCell value={row?.appointment_date || '-'} />,
+    },
+    {
+      name: 'Specialist / Doctor Name',
+      sortable: false,
+      omit: false,
+      cell: (row) => (
+        <Box sx={docStrStyle}>
+          <p>{row?.doctor_name}</p>
+          {row?.clincal_icon && (
+            <HtmlTooltip
+              title={
+                <Typography variant="caption" color="inherit">
+                  There are clinical notes on this visit.
+                </Typography>
+              }
+            >
+              <DescriptionIcon />
+            </HtmlTooltip>
+          )}
+        </Box>
+      ),
+      selector: (row) => (
+        <CustomTableCell
+          value={row?.speciality_information?.speciality_name || '-' + ' / ' + row?.staff_information?.name || '-'}
+        />
+      ),
+    },
+    {
+      name: 'Chief Complaint',
+      sortable: false,
+      omit: false,
+      selector: (row) => <CustomTableCell value={row?.chief_complaint || '-'} />,
+      cell: (row) => <CustomTableCell value={row?.chief_complaint || '-'} />,
+    },
+    {
+      name: 'Temperature',
+      sortable: false,
+      omit: false,
+      cell: (row) => <CustomTableCell value={row?.temperature || '-'} />,
+      selector: (row) => <CustomTableCell value={row?.temperature || '-'} />,
+    },
+    {
+      name: 'BP sys/Dia',
+      sortable: false,
+      omit: false,
+      cell: (row) => <CustomTableCell value={row?.bp_sys_dia || '-'} />,
+      selector: (row) => <CustomTableCell value={row?.bp_sys_dia || '-'} />,
+    },
+    {
+      name: 'Diagnosis',
+      sortable: false,
+      omit: false,
+      cell: (row) => <CustomTableCell value={row?.diagnosis || '-'} />,
+      selector: (row) => <CustomTableCell value={row?.diagnosis || '-'} />,
+    },
+    {
+      name: 'Medicine',
+      sortable: false,
+      omit: false,
+      cell: (row) => <CustomTableCell value={row?.medicine || '-'} />,
+      selector: (row) => <CustomTableCell value={row?.medicine || '-'} />,
+    },
+    {
+      name: (
+        <>
+          <IconButton
+            onClick={() => {
+              setOpenM(!openM);
+            }}
+          >
+            <SettingsIcon />
+          </IconButton>
+        </>
+      ),
+      sortable: false,
+      omit: false,
+      selector: (row) => <CustomTableCell value={'Print'} />,
+      cell: (row) => (
+        <>
+          <IconButton onClick={() => handlePreviousVisitPrint(row)}>
+            <LocalPrintshopTwoToneIcon />
+          </IconButton>
+          {printData && open === row?.id && (
+            <PrintComponent
+              text={'Visit summary'}
+              onPrintOpen={() => setPrintData(null)}
+              child={
+                <InvoiceVisitSummary
+                  roleHasPermissionList={roleHasPermissionList}
+                  invoice={row}
+                  printData={printData}
+                  servicesData={servicesData}
+                  printedName={userData?.name}
+                />
+              }
+            />
+          )}
+        </>
+      ),
+    },
+  ];
+
+  const ExpandedComponent = useCallback(({ data }) => <SummaryView apptId={data?.id || ''} />, []);
+
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
+
+  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
   return (
     <>
-      <Box>
-        {loading ? (
-          <MedicalRecordSkeleton />
-        ) : caseSummaryList?.data?.length !== 0 ? (
-          <>
-            <MuiTable headlist={tableHead}>
-              {caseSummaryList?.data?.map((item) => (
-                <>
-                  <TableRow
-                    key={item?.id}
-                    sx={{
-                      cursor: 'pointer',
-                      ':hover': {
-                        background: '#EBFFEB',
-                      },
-                    }}
-                    // onClick={() => {
-                    //   setOpen(item?.id);
-                    //   setToggle(!toggle);
-                    // }}
-                  >
-                    <TableCell
+      {!1 && (
+        <Box>
+          {loading ? (
+            <MedicalRecordSkeleton />
+          ) : caseSummaryList?.data?.length !== 0 ? (
+            <>
+              <MuiTable headlist={tableHead}>
+                {caseSummaryList?.data?.map((item) => (
+                  <>
+                    <TableRow
+                      key={item?.id}
                       sx={{
-                        display: 'flex',
-                        justifyContent: 'left',
-                        alignItems: 'center',
-                        height: '3rem',
+                        cursor: 'pointer',
+                        ':hover': {
+                          background: '#EBFFEB',
+                        },
                       }}
+                      // onClick={() => {
+                      //   setOpen(item?.id);
+                      //   setToggle(!toggle);
+                      // }}
                     >
-                      <IconButton
-                        onClick={() => {
-                          setOpen(item?.id);
-                          setToggle(!toggle);
+                      <TableCell
+                        sx={{
+                          display: 'flex',
+                          justifyContent: 'left',
+                          alignItems: 'center',
+                          height: '3rem',
                         }}
                       >
-                        {open === item?.id && toggle ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
-                      </IconButton>
-                      {item?.appointment_date ? moment(item?.appointment_date).format('DD-MM-YYYY') : '-'}
-                    </TableCell>
-                    <TableCell>
-                      <Box sx={docStrStyle}>
-                        <p>{item?.doctor_name}</p>
-                        {item?.clincal_icon && (
-                          <HtmlTooltip
-                            title={
-                              <Typography variant="caption" color="inherit">
-                                There are clinical notes on this visit.
-                              </Typography>
+                        <IconButton
+                          onClick={() => {
+                            setOpen(item?.id);
+                            setToggle(!toggle);
+                          }}
+                        >
+                          {open === item?.id && toggle ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
+                        </IconButton>
+                        {item?.appointment_date ? moment(item?.appointment_date).format('DD-MM-YYYY') : '-'}
+                      </TableCell>
+                      <TableCell>
+                        <Box sx={docStrStyle}>
+                          <p>{item?.doctor_name}</p>
+                          {item?.clincal_icon && (
+                            <HtmlTooltip
+                              title={
+                                <Typography variant="caption" color="inherit">
+                                  There are clinical notes on this visit.
+                                </Typography>
+                              }
+                            >
+                              <DescriptionIcon />
+                            </HtmlTooltip>
+                          )}
+                        </Box>
+                      </TableCell>
+                      <TableCell>{item?.chief_complaint || '-'}</TableCell>
+                      <TableCell>{item?.temperature || '-'}</TableCell>
+                      <TableCell>{item?.bp_sys_dia || '-'}</TableCell>
+                      <TableCell>{item?.diagnosis || '-'}</TableCell>
+                      <TableCell>{item?.medicine || '-'}</TableCell>
+                      <TableCell>
+                        <IconButton onClick={() => handlePreviousVisitPrint(item)}>
+                          <LocalPrintshopTwoToneIcon />
+                        </IconButton>
+                        {printData && open === item?.id && (
+                          <PrintComponent
+                            text={'Visit summary'}
+                            onPrintOpen={() => setPrintData(null)}
+                            child={
+                              <InvoiceVisitSummary
+                                roleHasPermissionList={roleHasPermissionList}
+                                invoice={item}
+                                printData={printData}
+                                servicesData={servicesData}
+                                printedName={userData?.name}
+                              />
                             }
-                          >
-                            <DescriptionIcon />
-                          </HtmlTooltip>
+                          />
                         )}
-                      </Box>
-                    </TableCell>
-                    <TableCell>{item?.chief_complaint || '-'}</TableCell>
-                    <TableCell>{item?.temperature || '-'}</TableCell>
-                    <TableCell>{item?.bp_sys_dia || '-'}</TableCell>
-                    <TableCell>{item?.diagnosis || '-'}</TableCell>
-                    <TableCell>{item?.medicine || '-'}</TableCell>
-                    <TableCell>
-                      <IconButton onClick={() => handlePreviousVisitPrint(item)}>
-                        <LocalPrintshopTwoToneIcon />
-                      </IconButton>
-                      {printData && open === item?.id && (
-                        <PrintComponent
-                          text={'Visit summary'}
-                          onPrintOpen={() => setPrintData(null)}
-                          child={
-                            <InvoiceVisitSummary
-                              roleHasPermissionList={roleHasPermissionList}
-                              invoice={item}
-                              printData={printData}
-                              servicesData={servicesData}
-                              printedName={userData?.name}
-                            />
-                          }
-                        />
-                      )}
-                    </TableCell>
-                    {/* <TableCell
+                      </TableCell>
+                      {/* <TableCell
                       align="center"
                       sx={{
                         cursor: 'pointer',
@@ -181,36 +313,69 @@ const MedicalRecords = () => {
                     >
                       view
                     </TableCell> */}
-                  </TableRow>
-                  {open === item?.id && toggle && (
-                    <TableRow sx={{ backgroundColor: '#fff !important' }}>
-                      <TableCell
-                        colSpan={8}
-                        sx={{
-                          padding: '0 !important',
-                        }}
-                      >
-                        <Collapse in={open} timeout="auto" unmountOnExit sx={{ padding: '0' }}>
-                          <SummaryView apptId={item?.id} />
-                        </Collapse>
-                      </TableCell>
                     </TableRow>
-                  )}
-                </>
-              ))}
-            </MuiTable>
-            <MuiPagination
-              page={page1}
-              rowsPerPage={rowsPerPage1}
-              setPage={setPage1}
-              setRowsPerPage={setRowsPerPage1}
-              label={t('Medical Records Per Page')}
-              count={caseSummaryList?.data?.length}
-            />
-          </>
-        ) : (
-          <NoData value={t('case summary')} />
-        )}
+                    {open === item?.id && toggle && (
+                      <TableRow sx={{ backgroundColor: '#fff !important' }}>
+                        <TableCell
+                          colSpan={8}
+                          sx={{
+                            padding: '0 !important',
+                          }}
+                        >
+                          <Collapse in={open} timeout="auto" unmountOnExit sx={{ padding: '0' }}>
+                            <SummaryView apptId={item?.id} />
+                          </Collapse>
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </>
+                ))}
+              </MuiTable>
+              <MuiPagination
+                page={page1}
+                rowsPerPage={rowsPerPage1}
+                setPage={setPage1}
+                setRowsPerPage1={setRowsPerPage1}
+                label={t('Medical Records Per Page')}
+                count={caseSummaryList?.data?.length}
+              />
+            </>
+          ) : (
+            <NoData value={t('case summary')} />
+          )}
+        </Box>
+      )}
+      <Box>
+        <DataTable
+          title={''}
+          columns={visibleColumns}
+          data={caseSummaryList?.data || []}
+          pagination
+          paginationTotalRows={totalRows}
+          progressPending={loading}
+          progressComponent={<LinearIndeterminate />}
+          direction="auto"
+          fixedHeaderScrollHeight="75vh"
+          responsive
+          subHeaderAlign="right"
+          subHeaderWrap
+          fixedHeader
+          highlightOnHover
+          pointerOnHover
+          expandableRows
+          expandableRowsComponent={ExpandedComponent}
+          paginationComponent={DataTablePagination}
+          customStyles={customStyles}
+        />
+
+        <DataTableSettingModal
+          open={openM}
+          close={() => setOpenM(false)}
+          tableColums={tableColums}
+          omittedColumns={omittedColumns}
+          preDisabled={[t('date')]}
+          handleCheckboxChange={handleCheckboxChange}
+        />
       </Box>
     </>
   );

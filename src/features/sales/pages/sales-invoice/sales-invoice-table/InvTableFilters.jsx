@@ -11,10 +11,11 @@ import { GetDoctorsBUApi } from 'src/features/reports/config/ReportsApi';
 import SearchCreatedByForFilter from 'src/components/ui/SearchCreatedByForFilter';
 import SearchApprovedByForFilter from 'src/components/ui/SearchApprovedByForFilter';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 
 const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
   const dispatch = useDispatch();
-  const { invFilterObj } = useSelector((state) => state.SalesInvoiceSlice);
+  const { invFilterObj, businessUnitList } = useSelector((state) => state.SalesInvoiceSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const buID = logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]?.id;
 
@@ -86,6 +87,15 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
       handleInvFilters({
         check: 'CHANGE_VALUE',
         name: 'invoice_status',
+        value: newValue,
+      })
+    );
+  };
+  const handleInvBusinessUnitChange = (newValue) => {
+    dispatch(
+      handleInvFilters({
+        check: 'CHANGE_VALUE',
+        name: 'business_unit_id',
         value: newValue,
       })
     );
@@ -163,6 +173,18 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
   return (
     <>
       <Grid container spacing={2} marginTop marginBottom noValidate>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <MuiAutoComplete
+            name="business_unit_id"
+            label={t('business_unit')}
+            disableClearable={true}
+            list={logedinBusinessunitList || []}
+            value={invFilterObj?.business_unit_id || ''}
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            getOptionLabel={(option) => option?.name || ''}
+            changehandler={(newValue) => handleInvBusinessUnitChange(newValue)}
+          />
+        </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <SearchPatientForFilter
             pObj={invFilterObj?.patient_id}

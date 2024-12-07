@@ -2,8 +2,8 @@ import React, { useCallback, useState } from 'react';
 import DataTable from 'react-data-table-component';
 import { getDateFormate } from 'src/constants/helper';
 import StatusChip from './StatusChip';
-import CustomTablePagination from './CustomTablePagination';
-import { Box, IconButton, LinearProgress, Tooltip } from '@mui/material';
+import CustomTablePagination from 'src/features/billing-new/invoices/invoice-table/CustomTablePagination';
+import { Box, IconButton } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
@@ -27,6 +27,7 @@ import {
   handleCIAdvance,
   handleCashInvoiceStatus,
 } from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceSlice';
+import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 
 export const checkInvoiceType = (row) => {
   const type = row?.invoice_type;
@@ -415,34 +416,3 @@ const SalesInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange,
 };
 
 export default SalesInvoiceTable;
-
-export const customStyles = {
-  header: {
-    style: {
-      display: 'block',
-      overflow: 'scroll',
-      paddingLeft: '0 !important',
-      paddingRight: '0 !important',
-      paddingBottom: '10px !important',
-    },
-  },
-  headRow: {
-    style: {
-      borderTopStyle: 'solid',
-      borderTopWidth: '0px',
-      borderColor: '#fff',
-      backgroundColor: '#F4F6F8',
-      color: '#000',
-      minHeight: '52px',
-      borderRadius: '10px 10px 0 0',
-      fontWeight: '600',
-      fontSize: '14px',
-    },
-    denseStyle: {
-      minHeight: '32px',
-    },
-  },
-  ctbQuB: {
-    borderRadius: '5px',
-  },
-};

@@ -179,6 +179,7 @@ export default function InvoiceInvestigation({
   index,
   isPrintAll,
   printedName,
+  show_only_added_clinical_notes,
 }) {
   const [displayData, setDisplayData] = useState([]);
 
@@ -240,93 +241,99 @@ export default function InvoiceInvestigation({
 
   const PrintView = (
     <>
-      <View style={{ marginTop: 10 }}>
-        <Text style={[styles.titleEng, styles.bgTitle]}>
-          {isPrintAll && `${index}-`} Investigations / <Text style={styles.titleArabic1}>تاريخ </Text>
-        </Text>
-      </View>
-
-      {displayData && displayData.length === 0 ? (
-        <View style={{ marginLeft: 10, marginTop: 10 }}>
-          <Text style={[styles.titleNA]}>N/A</Text>
-        </View>
+      {displayData && displayData.length === 0 && !show_only_added_clinical_notes ? (
+        <></>
       ) : (
-        <View style={{ paddingTop: 10 }}>
-          <View style={styles.table}>
-            <View style={styles.tableHeader}>
-              <View style={styles.tableRow}>
-                <View style={[styles.tableCell_5, styles.tableBorder]}>
-                  <Text style={styles.subtitle2}>Code</Text>
-                  <Text style={styles.titleArabic1}> وصف </Text>
-                </View>
-                <View style={[styles.tableCell_5, styles.tableBorder]}>
-                  <Text style={styles.subtitle2}>Description</Text>
-                  <Text style={styles.titleArabic1}> وصف </Text>
-                </View>
-                <View style={[styles.tableCell_5, styles.tableBorder]}>
-                  <Text style={styles.subtitle2}>Order Qty</Text>
-                  <Text style={styles.titleArabic1}> وصف </Text>
-                </View>
-                <View style={[styles.tableCell_5, styles.tableBorder]}>
-                  <Text style={styles.subtitle2}>Consumed Qty</Text>
-                  <Text style={styles.titleArabic1}> وصف </Text>
-                </View>
-                <View style={[styles.tableCell_5, styles.tableBorder]}>
-                  <Text style={styles.subtitle2}>Delivery Qty</Text>
-                  <Text style={styles.titleArabic1}> وصف </Text>
-                </View>
-                <View style={[styles.tableCell_5, styles.tableBorder]}>
-                  <Text style={styles.subtitle2}>Net Amount</Text>
-                  <Text style={styles.titleArabic1}> وصف </Text>
-                </View>
-                <View style={[styles.tableCell_5, styles.tableBorder]}>
-                  <Text style={styles.subtitle2}>Status</Text>
-                  <Text style={styles.titleArabic1}> وصف </Text>
+        <>
+          <View style={{ marginTop: 10 }}>
+            <Text style={[styles.titleEng, styles.bgTitle]}>
+              {isPrintAll && `${index}-`} Investigations / <Text style={styles.titleArabic1}>تاريخ </Text>
+            </Text>
+          </View>
+
+          {displayData && displayData.length === 0 ? (
+            <View style={{ marginLeft: 10, marginTop: 10 }}>
+              <Text style={[styles.titleNA]}>N/A</Text>
+            </View>
+          ) : (
+            <View style={{ paddingTop: 10 }}>
+              <View style={styles.table}>
+                <View style={styles.tableHeader}>
+                  <View style={styles.tableRow}>
+                    <View style={[styles.tableCell_5, styles.tableBorder]}>
+                      <Text style={styles.subtitle2}>Code</Text>
+                      <Text style={styles.titleArabic1}> وصف </Text>
+                    </View>
+                    <View style={[styles.tableCell_5, styles.tableBorder]}>
+                      <Text style={styles.subtitle2}>Description</Text>
+                      <Text style={styles.titleArabic1}> وصف </Text>
+                    </View>
+                    <View style={[styles.tableCell_5, styles.tableBorder]}>
+                      <Text style={styles.subtitle2}>Order Qty</Text>
+                      <Text style={styles.titleArabic1}> وصف </Text>
+                    </View>
+                    <View style={[styles.tableCell_5, styles.tableBorder]}>
+                      <Text style={styles.subtitle2}>Consumed Qty</Text>
+                      <Text style={styles.titleArabic1}> وصف </Text>
+                    </View>
+                    <View style={[styles.tableCell_5, styles.tableBorder]}>
+                      <Text style={styles.subtitle2}>Delivery Qty</Text>
+                      <Text style={styles.titleArabic1}> وصف </Text>
+                    </View>
+                    <View style={[styles.tableCell_5, styles.tableBorder]}>
+                      <Text style={styles.subtitle2}>Net Amount</Text>
+                      <Text style={styles.titleArabic1}> وصف </Text>
+                    </View>
+                    <View style={[styles.tableCell_5, styles.tableBorder]}>
+                      <Text style={styles.subtitle2}>Status</Text>
+                      <Text style={styles.titleArabic1}> وصف </Text>
+                    </View>
+                  </View>
                 </View>
               </View>
+              <View style={styles.tableBody}>
+                {displayData.length > 0 &&
+                  displayData?.map((item) => (
+                    <View style={styles.tableRow}>
+                      <View style={[styles.tableCell_5, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>{item?.code || '-'}</Text>
+                      </View>
+                      <View style={[styles.tableCell_5, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>{item?.english_description || '-'}</Text>
+                      </View>
+                      <View style={[styles.tableCell_5, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>{Math.round(item?.quantity) || '-'}</Text>
+                      </View>
+                      <View style={[styles.tableCell_5, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}> {item?.delivery_note_quantity || '-'}</Text>
+                      </View>
+                      <View style={[styles.tableCell_5, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>
+                          {item?.status !== 'Approved' ? '-' : item?.deliverd_quantities}
+                        </Text>
+                      </View>
+                      <View style={[styles.tableCell_5, styles.tableBorder]}>
+                        {/* <Text style={styles.subtitle2}>{item?.isService ? handleNetAmount(item) : item?.net_amount}</Text> */}
+                        <Text style={styles.subtitle2}>{item?.net_amount}</Text>
+                      </View>
+                      <View style={[styles.tableCell_5, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>
+                          {' '}
+                          {item?.status !== 'Approved'
+                            ? 'Draft'
+                            : item?.deliverd_quantities > 0
+                              ? 'Completed'
+                              : Number(item?.quantity) === Number(item?.delivery_note_quantity)
+                                ? 'Completed'
+                                : 'Pending'}
+                        </Text>
+                      </View>
+                    </View>
+                  ))}
+              </View>
             </View>
-          </View>
-          <View style={styles.tableBody}>
-            {displayData.length > 0 &&
-              displayData?.map((item) => (
-                <View style={styles.tableRow}>
-                  <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>{item?.code || '-'}</Text>
-                  </View>
-                  <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>{item?.english_description || '-'}</Text>
-                  </View>
-                  <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>{Math.round(item?.quantity) || '-'}</Text>
-                  </View>
-                  <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}> {item?.delivery_note_quantity || '-'}</Text>
-                  </View>
-                  <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>
-                      {item?.status !== 'Approved' ? '-' : item?.deliverd_quantities}
-                    </Text>
-                  </View>
-                  <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    {/* <Text style={styles.subtitle2}>{item?.isService ? handleNetAmount(item) : item?.net_amount}</Text> */}
-                    <Text style={styles.subtitle2}>{item?.net_amount}</Text>
-                  </View>
-                  <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>
-                      {' '}
-                      {item?.status !== 'Approved'
-                        ? 'Draft'
-                        : item?.deliverd_quantities > 0
-                          ? 'Completed'
-                          : Number(item?.quantity) === Number(item?.delivery_note_quantity)
-                            ? 'Completed'
-                            : 'Pending'}
-                    </Text>
-                  </View>
-                </View>
-              ))}
-          </View>
-        </View>
+          )}
+        </>
       )}
     </>
   );

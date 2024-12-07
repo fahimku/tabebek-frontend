@@ -466,12 +466,12 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
     );
   };
 
-  const svgBase64 =
-    'PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDEwMCAxMDAiIHhtbG5zPSJodHRwOi8vd3d3Lnd3Lm9yZy8yMDAwL3N2ZyI+CiAgPHJlY3QgeD0iMTAiIHk9IjEwIiB3aWR0aD0iODAiIGhlaWdodD0iODAiIGZpbGw9IiNmZmZmIiBzdHJva2U9IiMwMDAwIiBzdHJva2Utd2lkdGg9IjUiLz4KCiAgPHBvbHlsaW5lIHBvaW50cz0iMzAsNTAgNDUsNjUgNzAsMzUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAiIHN0cm9rZXdpcmRoPSI1Ii8+Cjwvc3ZnPg==';
-
   const RenderQuestion = ({ length, questItem, qestIndex }) => {
-    const showAns = questItem?.questionAns;
-    var checkedArr = questItem?.qType === 'Checkboxes' && questItem?.questionAns?.split(',');
+    const getAnswer = (answer) => (answer ? answer : 'N/A');
+
+    const showAns = getAnswer(questItem?.questionAns);
+    const checkedArr = questItem?.qType === 'Checkboxes' && getAnswer(questItem?.questionAns)?.split(',');
+
     return (
       <>
         <View style={styles.table}>
@@ -480,19 +480,15 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
               (questItem?.qType === 'Radio Button' ? (
                 <>
                   <View
-                    style={
-                      styles[
-                        {
-                          padding: '8px 0',
-                          flexDirection: 'row',
-                          width: '100%',
-                        }
-                      ]
-                    }
+                    style={{
+                      padding: '8px 0',
+                      flexDirection: 'row',
+                      width: '100%',
+                    }}
                     key={questItem?.id}
                   >
                     <View style={styles.tableCell_2}>
-                      <Text style={styles.subtitle2}>{`${qestIndex} ${questItem?.questionTitle || ''}` || ''}</Text>
+                      <Text style={styles.subtitle2}>{`${qestIndex} ${questItem?.questionTitle || ''}`}</Text>
                       {questItem?.questionDescription && (
                         <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
                       )}
@@ -507,14 +503,14 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                       ]}
                     >
                       {questItem?.radioBtnContent?.map((radioItem, index) => {
-                        var isRadioAns = questItem?.questionAns === radioItem?.value;
+                        const isRadioAns = questItem?.questionAns === radioItem?.value;
                         return (
                           radioItem?.value &&
                           radioItem?.isAdd && (
                             <View style={styles.radioOption} key={index}>
                               <View style={[styles.radioButton, isRadioAns && styles.radioButtonSelected]} />
                               <Text style={(styles.radioLabel, [{ fontWeight: !isRadioAns && 500 }])}>
-                                {radioItem?.value || ''}
+                                {getAnswer(radioItem?.value)}
                               </Text>
                             </View>
                           )
@@ -532,13 +528,11 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                   >
                     <View style={styles[{ padding: '0px 0', flexDirection: 'row', width: '100%' }]} key={questItem?.id}>
                       <View style={styles.tableCell_2}>
-                        <Text style={styles.subtitle2}>{`${qestIndex} ${questItem?.questionTitle || ''}` || ''}</Text>
-
+                        <Text style={styles.subtitle2}>{`${qestIndex} ${questItem?.questionTitle || ''}`}</Text>
                         {questItem?.questionDescription && (
                           <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
                         )}
                       </View>
-
                       <View
                         style={[
                           styles.tableCell_2,
@@ -552,8 +546,8 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                           },
                         ]}
                       >
-                        {questItem?.checkBoxContent?.map((checkBoxItem, index) => {
-                          return (
+                        {questItem?.checkBoxContent?.map(
+                          (checkBoxItem, index) =>
                             checkBoxItem?.isAdd && (
                               <View
                                 key={index}
@@ -561,45 +555,42 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                                   display: 'flex',
                                   flexDirection: 'row',
                                   alignItems: 'center',
-                                  width: '300px', // Fixed width for each checkbox container
-                                  marginRight: index < 4 ? '10px' : '0', // Space between checkboxes
+                                  width: '300px',
+                                  marginRight: index < 4 ? '10px' : '0',
                                 }}
                               >
                                 <View
                                   style={{
                                     width: '20px',
                                     height: '20px',
-
                                     display: 'flex',
                                     alignItems: 'center',
-                                    justifyContent: 'center', // Centers the SVG within the checkbox container
+                                    justifyContent: 'center',
                                   }}
                                 >
                                   <Svg width={25} height={25} viewBox="0 0 100 100">
                                     <Rect
                                       x="10"
                                       y="10"
-                                      width={80} // Fixed width for aspect ratio
-                                      height={80} // Fixed height for aspect ratio
-                                      fill={checkBoxItem?.valueAns ? '#000' : '#ddd'} // Conditional fill color
+                                      width={80}
+                                      height={80}
+                                      fill={checkBoxItem?.valueAns ? '#000' : '#ddd'}
                                       strokeWidth="1"
                                       stroke="#000"
                                     />
                                   </Svg>
                                 </View>
-
                                 <View
                                   style={{
-                                    marginLeft: '10px', // Adds space between the checkbox and label
+                                    marginLeft: '10px',
                                     padding: '5px',
                                   }}
                                 >
-                                  <Text>{checkBoxItem?.value ? `✅ ${checkBoxItem.value}` : ''}</Text>
+                                  <Text>{checkBoxItem?.value ? `✅ ${getAnswer(checkBoxItem?.value)}` : 'N/A'}</Text>
                                 </View>
                               </View>
                             )
-                          );
-                        })}
+                        )}
                       </View>
                     </View>
                     {questItem?.details && <ShowDetail detailTxt={questItem?.details} />}
@@ -621,10 +612,9 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                         Boolean(questItem?.questionAns) && styles.checkBoxButtonSelected,
                       ]}
                     />
-                    <Text style={styles.subtitle2}>{`${questItem?.questionTitle || ''}` || ''}</Text>
-
+                    <Text style={styles.subtitle2}>{`${getAnswer(questItem?.questionTitle)}`}</Text>
                     {questItem?.questionDescription && (
-                      <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
+                      <Text style={styles.descStyle}>{getAnswer(questItem?.questionDescription)}</Text>
                     )}
                   </View>
                   <View
@@ -636,69 +626,11 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                   >
                     <View style={styles['tableRow']}>
                       <Text style={[styles.checkBoxLabel, { fontWeight: !Boolean(questItem?.questionAns) && 500 }]}>
-                        {extractContent(questItem?.termsAndConditions) || ''}
+                        {extractContent(questItem?.termsAndConditions) || 'N/A'}
                       </Text>
                     </View>
                   </View>
                 </>
-              ) : questItem?.qType === 'Star Rating' ? (
-                <View
-                  style={styles[qestIndex === length - 1 ? 'tableRow' : 'tableRowDashedBorder']}
-                  key={questItem?.id}
-                >
-                  <View style={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
-                    <View style={{ width: '100%' }}>
-                      <Text style={styles.subtitle2}>{`${qestIndex} ${questItem?.questionTitle || ''}` || ''}</Text>
-                      {questItem?.questionDescription && (
-                        <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
-                      )}
-                    </View>
-                    <View
-                      style={{
-                        width: '100%',
-                        padding: '0px 0',
-                        flexDirection: 'row',
-                      }}
-                    >
-                      {Array(5)
-                        .fill('')
-                        .map((_, i) => (
-                          <Svg width="25" height="25" viewBox="0 0 100 100">
-                            <Polygon
-                              points="50,10 61,35 88,35 66,50 76,76 50,60 24,76 34,50 12,35 39,35"
-                              fill={questItem?.questionAns >= i + 1 ? '#000' : '#ddd'}
-                              strokeWidth={'1'}
-                            />
-                          </Svg>
-                        ))}
-                    </View>
-                  </View>
-                </View>
-              ) : questItem?.qType === 'Select Matrix' ? (
-                <MatrixTableCols questItem={questItem} qestIndex={qestIndex} />
-              ) : questItem?.qType === 'Signature' ? (
-                <View
-                  style={styles[qestIndex === length - 1 ? 'tableRow' : 'tableRowDashedBorder']}
-                  key={questItem?.id}
-                >
-                  <View style={styles.tableCell_2}>
-                    <Text style={styles.subtitle2}>{`${qestIndex} ${questItem?.questionTitle || ''}` || ''}</Text>
-                    {questItem?.questionDescription && (
-                      <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
-                    )}
-                  </View>
-                  <View style={styles.tableCell_3}>
-                    {questItem?.signatureType === 'Draw' ? (
-                      <Image
-                        style={[styles.image, { width: '75px !important', height: '75px !important' }]}
-                        source={questItem?.signature}
-                        alt={questItem?.signature}
-                      />
-                    ) : (
-                      <Text style={{ paddingLeft: 10 }}>{questItem?.signature}</Text>
-                    )}
-                  </View>
-                </View>
               ) : (
                 <View
                   style={styles[qestIndex === length - 1 ? 'tableRowAns' : 'tableRowDashedBorderAns']}
@@ -710,9 +642,9 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                       flexDirection: 'row',
                     }}
                   >
-                    <Text style={styles.subtitle2}>{`${qestIndex} ${questItem?.questionTitle || ''}` || ''}</Text>
+                    <Text style={styles.subtitle2}>{`${qestIndex} ${getAnswer(questItem?.questionTitle)}`}</Text>
                     {questItem?.questionDescription && (
-                      <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
+                      <Text style={styles.descStyle}>{getAnswer(questItem?.questionDescription)}</Text>
                     )}
                   </View>
                   {questItem?.qType === 'Long Text' ? (
@@ -724,30 +656,12 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                         flexDirection: 'row',
                       }}
                     >
-                      <Text style={{ paddingLeft: 10, fontWeight: 'medium' }}>
-                        {questItem?.qType === 'Drop Down'
-                          ? `${showAns.value || ''} ${showAns.subValue ? ' - ' + showAns.subValue : ''}`
-                          : showAns || ''}
-                      </Text>
+                      <Text style={{ paddingLeft: 10, fontWeight: 'medium' }}>{getAnswer(showAns)}</Text>
                     </View>
                   )}
                   {questItem?.details && <ShowDetail detailTxt={questItem?.details} />}
                 </View>
               ))}
-            {questItem?.bodyCharts && questItem?.bodyCharts?.length > 0 && (
-              <>
-                <Text style={[styles.subtitle2, styles.mtb3]}>Body Charts</Text>
-                <View style={[styles.tableRow, styles.noBorder, styles.mtb3]}>
-                  <View style={{ flexDirection: 'row', justifyContent: 'flex-start', width: '100%' }}>
-                    {questItem?.bodyCharts?.map((bItem) => (
-                      <View style={{ margin: 1 }}>
-                        <Image source={bItem} style={{ height: 150, width: 200 }} alt="chart" />
-                      </View>
-                    ))}
-                  </View>
-                </View>
-              </>
-            )}
           </>
         </View>
       </>
@@ -894,9 +808,11 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
 
         <View style={[styles.boxingView, { paddingBottom: 20 }]}>
           {invoice?.content?.sections?.map((secItem, sIndex) => {
-            const isFound = secItem?.questionsContent?.some(
-              (element) => element?.questionAns || element.qType === 'Select Matrix' || element.qType === 'Signature'
-            );
+            const isFound =
+              invoice?.template_informaion?.print_added_notes ||
+              secItem?.questionsContent?.some(
+                (element) => element?.questionAns || element.qType === 'Select Matrix' || element.qType === 'Signature'
+              );
 
             return (
               <View key={secItem?.id}>
@@ -991,6 +907,7 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
             </>
           )}
         </View>
+
         <View style={[styles.stampImgBox, styles.mb40]}>
           {invoice?.staff_basic_information?.signature && (
             <Image source={invoice?.staff_basic_information?.signature} style={{ height: 50, marginRight: 2 }} />

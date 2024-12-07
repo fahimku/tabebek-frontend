@@ -169,60 +169,73 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function InvoiceAllergies({ invoice, tableData, isPrintAll, index, printedName }) {
+export default function InvoiceAllergies({
+  invoice,
+  tableData,
+  isPrintAll,
+  index,
+  printedName,
+  show_only_added_clinical_notes,
+}) {
   const PrintView = (
     <>
-      <View style={{ marginTop: 10 }}>
-        <Text style={[styles.titleEng, { backgroundColor: '#d9d9d9', paddingTop: 10, paddingLeft: 5 }]}>
-          {isPrintAll && `${index}-`} Allergies/ <Text style={styles.titleArabic1}>تاريخ </Text>
-        </Text>
-      </View>
-      {tableData && tableData?.length === 0 ? (
-        <View style={{ marginLeft: 10, marginTop: 10 }}>
-          <Text style={[styles.titleNA]}>N/A</Text>
-        </View>
+      {tableData && tableData?.length === 0 && !show_only_added_clinical_notes ? (
+        <></>
       ) : (
-        <View style={styles.table}>
-          <View style={styles.tableHeader}>
-            <View style={styles.tableRow}>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>SN</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Allergy Type</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Allergy</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Reaction</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
-            </View>
+        <>
+          <View style={{ marginTop: 10 }}>
+            <Text style={[styles.titleEng, { backgroundColor: '#d9d9d9', paddingTop: 10, paddingLeft: 5 }]}>
+              {isPrintAll && `${index}-`} Allergies/ <Text style={styles.titleArabic1}>تاريخ </Text>
+            </Text>
           </View>
-          <View style={styles.tableBody}>
-            {tableData.length > 0 &&
-              tableData?.map((item, i) => (
+          {tableData && tableData?.length === 0 ? (
+            <View style={{ marginLeft: 10, marginTop: 10 }}>
+              <Text style={[styles.titleNA]}>N/A</Text>
+            </View>
+          ) : (
+            <View style={styles.table}>
+              <View style={styles.tableHeader}>
                 <View style={styles.tableRow}>
                   <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>{i + 1}</Text>
+                    <Text style={styles.subtitle2}>SN</Text>
+                    <Text style={styles.titleArabic1}> وصف </Text>
                   </View>
                   <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>{item?.allergy_type || '-'}</Text>
+                    <Text style={styles.subtitle2}>Allergy Type</Text>
+                    <Text style={styles.titleArabic1}> وصف </Text>
                   </View>
                   <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>{item?.allergen || '-'}</Text>
+                    <Text style={styles.subtitle2}>Allergy</Text>
+                    <Text style={styles.titleArabic1}> وصف </Text>
                   </View>
                   <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>{item?.reaction || '-'}</Text>
+                    <Text style={styles.subtitle2}>Reaction</Text>
+                    <Text style={styles.titleArabic1}> وصف </Text>
                   </View>
                 </View>
-              ))}
-          </View>
-        </View>
+              </View>
+              <View style={styles.tableBody}>
+                {tableData.length > 0 &&
+                  tableData?.map((item, i) => (
+                    <View style={styles.tableRow}>
+                      <View style={[styles.tableCell_5, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>{i + 1}</Text>
+                      </View>
+                      <View style={[styles.tableCell_5, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>{item?.allergy_type || '-'}</Text>
+                      </View>
+                      <View style={[styles.tableCell_5, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>{item?.allergen || '-'}</Text>
+                      </View>
+                      <View style={[styles.tableCell_5, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>{item?.reaction || '-'}</Text>
+                      </View>
+                    </View>
+                  ))}
+              </View>
+            </View>
+          )}
+        </>
       )}
     </>
   );

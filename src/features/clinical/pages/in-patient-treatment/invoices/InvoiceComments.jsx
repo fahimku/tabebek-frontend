@@ -171,58 +171,66 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function InvoiceComments({ invoice, data, isPrintAll, index, printedName }) {
-  // const invoice = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
-  // const aptInfo = JSON.parse(invoice?.invoice_information?.appointment_info || null);
-  // console.log('data ----', data);
+export default function InvoiceComments({
+  invoice,
+  data,
+  isPrintAll,
+  index,
+  printedName,
+  show_only_added_clinical_notes,
+}) {
   const PrintView = (
     <>
-      <View style={{ marginTop: 10 }}>
-        <Text style={[styles.titleEng, styles.bgTitle]}>{isPrintAll && `${index}-`} Comments</Text>
-      </View>
-      {data.length > 0 ? (
+      {data.length === 0 && !show_only_added_clinical_notes ? (
+        <></>
+      ) : (
         <>
-          <View style={styles.tableHeader}>
-            <View style={styles.tableRow}>
-              <View style={[styles.tableCell_3, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>comment </Text>
-                <Text style={styles.titleArabic1}> التاريخ</Text>
-              </View>
-              <View style={[styles.tableCell_1, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Created at</Text>
-                <Text style={styles.titleArabic1}>معرف الموعد</Text>
-              </View>
-              <View style={[styles.tableCell_2, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Created by</Text>
-                <Text style={styles.titleArabic1}> نوع الخدمة</Text>
-              </View>
-            </View>
+          <View style={{ marginTop: 10 }}>
+            <Text style={[styles.titleEng, styles.bgTitle]}>{isPrintAll && `${index}-`} Comments</Text>
           </View>
-          <View style={styles.tableBody}>
-            {data.map(({ comment, create_date, created_information }) => {
-              return (
-                <View style={[styles.tableRow]}>
+          {data.length > 0 ? (
+            <>
+              <View style={styles.tableHeader}>
+                <View style={styles.tableRow}>
                   <View style={[styles.tableCell_3, styles.tableBorder]}>
-                    <Text style={styles.titleArabic1}>{comment}</Text>
+                    <Text style={styles.subtitle2}>comment </Text>
+                    <Text style={styles.titleArabic1}> التاريخ</Text>
                   </View>
                   <View style={[styles.tableCell_1, styles.tableBorder]}>
-                    <Text style={styles.titleArabic1}>{moment(create_date).format('DD-MM-YYYY')}</Text>
+                    <Text style={styles.subtitle2}>Created at</Text>
+                    <Text style={styles.titleArabic1}>معرف الموعد</Text>
                   </View>
                   <View style={[styles.tableCell_2, styles.tableBorder]}>
-                    <Text style={styles.titleArabic1}>{created_information?.name}</Text>
+                    <Text style={styles.subtitle2}>Created by</Text>
+                    <Text style={styles.titleArabic1}> نوع الخدمة</Text>
                   </View>
                 </View>
-              );
-            })}
-          </View>
-        </>
-      ) : (
-        <View style={{ marginLeft: 10 }}>
-          <Text style={[styles.titleNA]}>N/A</Text>
-        </View>
-      )}
+              </View>
+              <View style={styles.tableBody}>
+                {data.map(({ comment, create_date, created_information }) => {
+                  return (
+                    <View style={[styles.tableRow]}>
+                      <View style={[styles.tableCell_3, styles.tableBorder]}>
+                        <Text style={styles.titleArabic1}>{comment}</Text>
+                      </View>
+                      <View style={[styles.tableCell_1, styles.tableBorder]}>
+                        <Text style={styles.titleArabic1}>{moment(create_date).format('DD-MM-YYYY')}</Text>
+                      </View>
+                      <View style={[styles.tableCell_2, styles.tableBorder]}>
+                        <Text style={styles.titleArabic1}>{created_information?.name}</Text>
+                      </View>
+                    </View>
+                  );
+                })}
+              </View>
+            </>
+          ) : (
+            <View style={{ marginLeft: 10 }}>
+              <Text style={[styles.titleNA]}>N/A</Text>
+            </View>
+          )}
 
-      {/* <View style={[styles.mtb3]}>
+          {/* <View style={[styles.mtb3]}>
         <Text style={styles.titleEng1}>
           Subjective / <Text style={styles.titleArabic1}>ملاحظة ذاتية</Text>
         </Text>
@@ -236,6 +244,8 @@ export default function InvoiceComments({ invoice, data, isPrintAll, index, prin
           </View>
         )}
       </View> */}
+        </>
+      )}
     </>
   );
   return isPrintAll ? (
