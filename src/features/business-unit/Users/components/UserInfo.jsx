@@ -621,7 +621,7 @@ const UserInfo = ({ newtStep }) => {
                 }}
               />
             </Grid>
-            <Grid item xs={12} md={6}>
+            {/* <Grid item xs={12} md={6}>
               <MuiTextField
                 name="maximum_discount_percentage"
                 label={t('Allowed Discount(%)')}
@@ -648,7 +648,7 @@ const UserInfo = ({ newtStep }) => {
                   required: false,
                 }}
               />
-            </Grid>
+            </Grid> */}
             <Grid item xs={12} md={6}>
               <MuiAutoComplete
                 label={t('Default Consultation')}
