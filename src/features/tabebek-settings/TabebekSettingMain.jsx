@@ -9,122 +9,125 @@ import { stathoscop } from 'src/constants/images';
 import { useNavigate } from 'react-router-dom';
 import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord';
 
-const mainJsonArr = [
-  {
-    id: 1,
-    image: '/assets/images/covers/cover_25.jpg',
-    title: 'Business Unit',
-    menuList: [
-      {
-        name: 'Organization',
-        to: '/company',
-      },
-      {
-        name: 'Business Unit',
-        to: '/business-unit',
-      },
-      {
-        name: 'Users',
-        to: '/users',
-      },
-      {
-        name: 'Payment Terms',
-        to: '/payment-terms',
-      },
-      {
-        name: 'Reminder Profile',
-        to: '/reminder-profile',
-      },
-    ],
-  },
-  {
-    id: 1,
-    image: '/assets/images/covers/cover_26.jpg',
-    title: 'Communications',
-    menuList: [
-      {
-        name: 'Email Settings',
-        to: '/tabebek-settings/email-settings',
-      },
-      {
-        name: 'SMS Settings',
-        to: '/tabebek-settings/sms-settings',
-      },
-    ],
-  },
-  {
-    id: 2,
-    image: '/assets/images/covers/cover_26.jpg',
-    title: 'Notifications',
-    menuList: [
-      {
-        name: 'Gen. Notifications',
-        to: '/tabebek-settings/notifications/portal',
-      },
-    ],
-  },
-  {
-    id: 3,
-    image: '/assets/images/covers/cover_27.jpg',
-    title: 'Appointments',
-    menuList: [
-      {
-        name: 'Gen. Settings',
-        to: '/tabebek-settings/appointments-settings',
-      },
-    ],
-  },
-  {
-    id: 5,
-    image: '/assets/images/covers/cover_28.jpg',
-    title: t('Tabebek Application'),
-    menuList: [
-      {
-        name: 'Gen. Settings',
-        to: '/tabebek-settings/tabebek-application-settings',
-      },
-    ],
-  },
-  {
-    id: 6,
-    image: '/assets/images/covers/cover_28.jpg',
-    title: t('Gen. Setting'),
-    menuList: [
-      {
-        name: 'Cancelation Settings',
-        to: '/tabebek-settings/general-settings',
-      },
-    ],
-  },
-  {
-    id: 6,
-    image: '/assets/images/covers/cover_28.jpg',
-    title: t('Billing'),
-    menuList: [
-      {
-        name: 'Gen. Setting',
-        to: '#',
-      },
-    ],
-  },
-  {
-    id: 6,
-    image: '/assets/images/covers/cover_28.jpg',
-    title: t('Patients'),
-    menuList: [
-      {
-        name: 'Gen. Setting',
-        to: '#',
-      },
-    ],
-  },
-];
+
 
 const TabebekSettingMain = () => {
   const navigate = useNavigate();
   const handleClick = (selectedItem) => {
     navigate(selectedItem?.to);
   };
+
+  const mainJsonArr = [
+    {
+      id: 1,
+      image: '/assets/images/covers/cover_25.jpg',
+      title: t('business_unit'),
+      menuList: [
+        {
+          name: t('org'),
+          to: '/company',
+        },
+        {
+          name: t('business_unit'),
+          to: '/business-unit',
+        },
+        {
+          name: t('users'),
+          to: '/users',
+        },
+        {
+          name: t('payment_terms'),
+          to: '/payment-terms',
+        },
+        {
+          name: t('reminder_profile'),
+          to: '/reminder-profile',
+        },
+      ],
+    },
+    {
+      id: 1,
+      image: '/assets/images/covers/cover_26.jpg',
+      title: t('communications'),
+      menuList: [
+        {
+          name: t('email_settings'),
+          to: '/tabebek-settings/email-settings',
+        },
+        {
+          name: t('sms_settings'),
+          to: '/tabebek-settings/sms-settings',
+        },
+      ],
+    },
+    {
+      id: 2,
+      image: '/assets/images/covers/cover_26.jpg',
+      title: t('notifications'),
+      menuList: [
+        {
+          name: t('gen_notifications'),
+          to: '/tabebek-settings/notifications/portal',
+        },
+      ],
+    },
+    {
+      id: 3,
+      image: '/assets/images/covers/cover_27.jpg',
+      title: t('appointments'),
+      menuList: [
+        {
+          name: t('gen_settings'),
+          to: '/tabebek-settings/appointments-settings',
+        },
+      ],
+    },
+    {
+      id: 5,
+      image: '/assets/images/covers/cover_28.jpg',
+      title: t('Tabebek Application'),
+      menuList: [
+        {
+          name: t('gen_settings'),
+          to: '/tabebek-settings/tabebek-application-settings',
+        },
+      ],
+    },
+    {
+      id: 6,
+      image: '/assets/images/covers/cover_28.jpg',
+      title: t('Gen. Setting'),
+      menuList: [
+        {
+          name: t('cancelation_settings'),
+          to: '/tabebek-settings/general-settings',
+        },
+      ],
+    },
+    {
+      id: 6,
+      image: '/assets/images/covers/cover_28.jpg',
+      title: t('Billing'),
+      menuList: [
+        {
+          name: t('Gen. Setting'),
+          to: '#',
+        },
+      ],
+    },
+    {
+      id: 6,
+      image: '/assets/images/covers/cover_28.jpg',
+      title: t('Patients'),
+      menuList: [
+        {
+          name: t('Gen. Setting'),
+          to: '#',
+        },
+      ],
+    },
+  ];
+
   return (
     <>
       <TitleWrapper>

@@ -7,6 +7,7 @@ import StarBorderIcon from '@mui/icons-material/StarBorder';
 import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import { useSelector } from 'react-redux';
+import { t } from 'i18next';
 
 const BuyingDashboard = () => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -14,15 +15,15 @@ const BuyingDashboard = () => {
 
   const data = {
     shortCuts: {
-      title: 'Quick Access',
+      title: t('quick_access'),
       data: [
         {
-          label: 'Vendors',
+          label: t('vendors'),
           redirect: '/vendors',
           hasPermission: services?.view,
         },
         {
-          label: 'Purchase Orders',
+          label: t('purchase_orders'),
           redirect: '/buying/purchase-orders',
           hasPermission: services?.view,
         },
@@ -32,22 +33,22 @@ const BuyingDashboard = () => {
         //   hasPermission: services?.view,
         // },
         {
-          label: 'Vendor Quotation',
+          label: t('vendor_quotation'),
           redirect: '/buying/vendor-quotations',
           hasPermission: services?.view,
         },
         {
-          label: 'Purchase Order Analysis',
+          label: t('purchase_order_analysis'),
           redirect: '/buying/purchase-order-analysis',
           hasPermission: services?.view,
         },
       ],
     },
     reportsAndMasters: {
-      title: 'Reports & Masters',
+      title: t('reports_masters'),
       data: [
         {
-          label: 'Buying',
+          label: t('buying'),
           hasPermission: services?.view,
           child: [
             // {
@@ -63,126 +64,126 @@ const BuyingDashboard = () => {
             // },
 
             {
-              title: 'Material Request',
+              title: t('material_request'),
               redirect: '/buying/material-request',
               hasPermission: services?.view,
             },
             {
-              title: 'Request For Quotation',
+              title: t('request_for_quotation'),
               redirect: '/buying/request-for-quotation',
               hasPermission: services?.view,
             },
             {
-              title: 'Vendor Quotation',
+              title: t('vendor_quotation'),
               redirect: '/buying/vendor-quotations',
               hasPermission: services?.view,
             },
             {
-              title: 'Purchase Order',
+              title: t('purchase_order'),
               redirect: '/buying/purchase-orders',
               hasPermission: services?.view,
             },
             {
-              title: 'Purchase Return',
+              title: t('purchase_return'),
               redirect: '/buying/purchase-return',
               hasPermission: services?.view,
             },
             {
-              title: 'Purchase Invoice',
+              title: t('purchase_invoice'),
               redirect: '/buying/purchase-invoices',
               hasPermission: services?.view,
             },
           ],
         },
         {
-          label: 'Items & Pricing',
+          label: t('items_pricing'),
           hasPermission: services?.view,
           child: [
             {
-              title: 'Services',
+              title: t('services'),
               redirect: '/services/list',
               hasPermission: services?.view,
             },
             {
-              title: 'Packages',
+              title: t('packages'),
               redirect: '/services/packages/list',
               hasPermission: packages?.view,
             },
             {
-              title: 'Products',
+              title: t('products'),
               redirect: '/services/products',
               hasPermission: services?.view,
             },
             {
-              title: 'Warehouse',
+              title: t('warehouse'),
               redirect: '/services/warehouse',
               hasPermission: services?.view,
             },
           ],
         },
         {
-          label: 'Settings',
+          label: t('settings'),
           hasPermission: services?.view,
           child: [
             {
-              title: 'Buying Settings',
+              title: t('buying_settings'),
               redirect: '/buying/settings',
               hasPermission: services?.view,
             },
             {
-              title: 'Purchase Taxes And Charges Template',
+              title: t('purchase_taxes_and_charges_template'),
               redirect: '/buying/purchase-taxes-and-charges-template',
               hasPermission: services?.view,
             },
             {
-              title: 'Terms and Conditions',
+              title: t('terms_and_conditions'),
               redirect: '/buying/terms-and-conditions',
               hasPermission: services?.view,
             },
           ],
         },
         {
-          label: 'Key Reports',
+          label: t('key_reports'),
           hasPermission: services?.view,
           child: [
             {
-              title: 'Package Summary',
+              title: t('package_summary'),
               redirect: '/reports/package-summary',
               hasPermission: services?.view,
             },
             {
-              title: 'Package Assignment',
+              title: t('package_assignment'),
               redirect: '/reports/package-assignment',
               hasPermission: services?.view,
             },
             {
-              title: 'Invoice Service Sale Summary',
+              title: t('invoice_service_sale_summary'),
               redirect: '/reports/invoice-service-sale-summary',
               hasPermission: services?.view,
             },
           ],
         },
         {
-          label: 'Vendors',
+          label: t('vendors'),
           hasPermission: services?.view,
           child: [
             {
-              title: 'Vendors',
+              title: t('vendors'),
               redirect: '/vendors',
               hasPermission: services?.view,
             },
             {
-              title: 'Vendors Groups',
+              title: t('vendors_groups'),
               redirect: '/vendors-groups',
               hasPermission: services?.view,
             },
             {
-              title: 'Contact',
+              title: t('contact'),
               redirect: '/contacts',
               hasPermission: services?.view,
             },
             {
-              title: 'Address',
+              title: t('address'),
               redirect: '/address',
               hasPermission: services?.view,
             },

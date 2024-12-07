@@ -7,6 +7,7 @@ import StarBorderIcon from '@mui/icons-material/StarBorder';
 import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import { useSelector } from 'react-redux';
+import { t } from 'i18next';
 
 const SalesDashboard = () => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -14,182 +15,182 @@ const SalesDashboard = () => {
 
   const data = {
     shortCuts: {
-      title: 'Quick Access',
+      title: t('quick_access'),
       data: [
         {
-          label: 'Customers',
+          label: t('customers'),
           redirect: '/customers',
           hasPermission: services?.view,
         },
       ],
     },
     reportsAndMasters: {
-      title: 'Reports & Masters',
+      title: t('reports_masters'),
       data: [
         {
-          label: 'Sales',
+          label: t('sales'),
           hasPermission: services?.view,
           child: [
             {
-              title: 'Customers Groups',
+              title: t('customers_groups'),
               redirect: '/customer-groups',
               hasPermission: services?.view,
             },
             {
-              title: 'Customers',
+              title: t('customers'),
               redirect: '/customers',
               hasPermission: services?.view,
             },
             {
-              title: 'Quotation',
+              title: t('quotations'),
               redirect: '/sales/quotations',
               hasPermission: services?.view,
             },
             {
-              title: 'Sales Order',
+              title: t('sales_order'),
               redirect: '/sales/sales-order',
               hasPermission: services?.view,
             },
             {
-              title: 'Sales Invoice',
+              title: t('sales_invoice'),
               redirect: '/sales/sales-invoices',
               hasPermission: services?.view,
             },
             {
-              title: 'Sales Return',
+              title: t('sales_return'),
               redirect: '/sales/sales-return',
               hasPermission: services?.view,
             },
             {
-              title: 'Blanket order',
+              title: t('blanket_order'),
               redirect: '/sales/blanket-order',
               hasPermission: services?.view,
             },
             {
-              title: 'Sales Partner',
+              title: t('sales_partner'),
               redirect: '/sales/sales-partner',
               hasPermission: services?.view,
             },
             {
-              title: 'Sales Person',
+              title: t('sales_person'),
               redirect: '/sales/sales-person',
               hasPermission: services?.view,
             },
           ],
         },
         {
-          label: 'Settings',
+          label: t('settings'),
           hasPermission: services?.view,
           child: [
             {
-              title: 'Selling Setting',
+              title: t('selling_setting'),
               redirect: '/sales/selling-settings',
               hasPermission: services?.view,
             },
             {
-              title: 'Terms and Conditions',
+              title: t('terms_and_conditions'),
               redirect: '/buying/terms-and-conditions',
               hasPermission: services?.view,
             },
             {
-              title: 'Sales Taxes and Charges Template',
+              title: t('sales_taxes_and_charges_template'),
               redirect: '/sales/sales-taxes-and-charges-template',
               hasPermission: services?.view,
             },
             {
-              title: 'Lead Source',
+              title: t('lead_source'),
               redirect: '/sales/lead-source',
               hasPermission: services?.view,
             },
             {
-              title: 'Customer Group',
+              title: t('customer_group'),
               redirect: '/sales/selling-settings',
               hasPermission: services?.view,
             },
             {
-              title: 'Contact',
+              title: t('contact'),
               redirect: '/contacts',
               hasPermission: services?.view,
             },
             {
-              title: 'Address',
+              title: t('address'),
               redirect: '/address',
               hasPermission: services?.view,
             },
             {
-              title: 'Territory',
+              title: t('territory'),
               redirect: '/sales/territory',
               hasPermission: services?.view,
             },
             {
-              title: 'Campaign',
+              title: t('campaign'),
               redirect: '/sales/campaign',
               hasPermission: services?.view,
             },
           ],
         },
         {
-          label: 'Items & Pricing',
+          label: t('items_pricing'),
           hasPermission: services?.view,
           child: [
             {
-              title: 'Services',
+              title: t('services'),
               redirect: '/services/list',
               hasPermission: services?.view,
             },
             {
-              title: 'Packages',
+              title: t('packages'),
               redirect: '/services/packages/list',
               hasPermission: packages?.view,
             },
             {
-              title: 'Products',
+              title: t('products'),
               redirect: '/services/products',
               hasPermission: services?.view,
             },
             {
-              title: 'Warehouse',
+              title: t('warehouse'),
               redirect: '/services/warehouse',
               hasPermission: services?.view,
             },
           ],
         },
         {
-          label: 'Key Reports',
+          label: t('key_reports'),
           hasPermission: services?.view,
           child: [
             {
-              title: 'Sales Analytics',
+              title: t('sales_analytics'),
               redirect: '/sales/sales-analytics',
               hasPermission: services?.view,
             },
             {
-              title: 'Sales Order Analytics',
+              title: t('sales_order_analytics'),
               redirect: '/sales/sales-order-analytics',
               hasPermission: services?.view,
             },
             {
-              title: 'Sales Order Trends',
+              title: t('sales_order_trends'),
               redirect: '/sales/sales-order-trends',
               hasPermission: services?.view,
             },
             {
-              title: 'Quotation Trends',
+              title: t('quotation_trends'),
               redirect: '/sales/quotation-trends',
               hasPermission: services?.view,
             },
             {
-              title: 'Inactive Customers',
+              title: t('inactive_customers'),
               redirect: '/sales/inactive-customers',
               hasPermission: services?.view,
             },
             {
-              title: 'Sales Person-wise Transaction Summary',
+              title: t('sales_person_wise_transaction_summary'),
               redirect: '/sales/sales-person-wise-transaction-summary',
               hasPermission: services?.view,
             },
             {
-              title: 'Item-wise Sales History',
+              title: t('item_wise_sales_history'),
               redirect: '/sales/item-wise-sales-history',
               hasPermission: services?.view,
             },

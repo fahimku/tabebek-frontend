@@ -8,6 +8,7 @@ import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedS
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import { useSelector } from 'react-redux';
 import Page from 'src/components/Page';
+import { t } from 'i18next';
 
 const InventoryDashboard = () => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -15,80 +16,80 @@ const InventoryDashboard = () => {
 
   const data = {
     shortCuts: {
-      title: 'Quick Access',
+      title: t('quick_access'),
       data: [
         {
-          label: 'Services',
+          label: t('services'),
           redirect: '/services/list',
           hasPermission: services?.view,
         },
         {
-          label: 'Packages',
+          label: t('packages'),
           redirect: '/services/packages/list',
           hasPermission: packages?.view,
         },
         {
-          label: 'Products',
+          label: t('products'),
           redirect: '/services/products',
           hasPermission: services?.view,
         },
       ],
     },
     reportsAndMasters: {
-      title: 'Reports & Masters',
+      title: t('reports_masters'),
       data: [
         {
-          label: 'Sellings',
+          label: t('sellings'),
           hasPermission: services?.view,
           child: [
             {
-              title: 'Services',
+              title: t('services'),
               redirect: '/services/list',
               hasPermission: services?.view,
             },
             {
-              title: 'Packages',
+              title: t('packages'),
               redirect: '/services/packages/list',
               hasPermission: packages?.view,
             },
             {
-              title: 'Offers',
+              title: t('Offers'),
               redirect: '/services/offers/list',
               hasPermission: packages?.view,
             },
             {
-              title: 'Products',
+              title: t('products'),
               redirect: '/services/products',
               hasPermission: services?.view,
             },
             {
-              title: 'Warehouse',
+              title: t('warehouse'),
               redirect: '/services/warehouse',
               hasPermission: services?.view,
             },
           ],
         },
         {
-          label: 'Settings',
+          label: t('settings'),
           hasPermission: services?.view,
           child: [
             {
-              title: 'Categories',
+              title: t('categories'),
               redirect: '/services/categories',
               hasPermission: services?.view,
             },
             {
-              title: 'Unit Types',
+              title: t('unit_types'),
               redirect: '/services/unite-types',
               hasPermission: services?.view,
             },
             {
-              title: 'Classifications',
+              title: t('classifications'),
               redirect: '/classifications/list',
               hasPermission: services?.view,
             },
             {
-              title: 'Specialities',
+              title: t('specialities'),
               redirect: '/speciality/list',
               hasPermission: services?.view,
             },
