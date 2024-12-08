@@ -99,23 +99,7 @@ const SignIn = () => {
 
   const { deviceKey } = useSelector((state) => state.AuthSlice);
 
-  const validatePassword = (value) => {
-    const validations = {
-      required: !value,
-      minLength: value?.length < 8,
-      letter: !/[a-zA-Z]/.test(value),
-      number: !/[0-9]/.test(value),
-      specialChar: !/[@$!%*?&]/.test(value)
-    };
 
-    if (validations.required) return "Password is required";
-    if (validations.minLength) return "Password must be at least 8 characters";
-    if (validations.letter) return "Password must contain at least one letter";
-    if (validations.number) return "Password must contain at least one number";
-    if (validations.specialChar) return "Password must contain at least one special character (@$!%*?&)";
-
-    return true;
-  };
 
   const handlePasswordVisibility = () => {
     setShowPassword(!showPassword);
@@ -210,9 +194,7 @@ const SignIn = () => {
                     focused
                     type={showPassword ? 'text' : 'password'}
                     label={t("Password")}
-                    {...register('password', {
-                      validate: validatePassword
-                    })}
+                    {...register('password')}
                     sx={{
                       input: {
                         fontWeight: 400,
@@ -251,54 +233,7 @@ const SignIn = () => {
                   {t("Login")}
                 </LoadingButton>
 
-                <Popper
-                  sx={{ zIndex: 999999 }}
-                  open={Boolean(anchorEl)}
-                  anchorEl={anchorEl}
-                  placement="bottom-start"
-                  disablePortal
-                  style={{ width: "100% !important" }}
-                >
-                  <Paper sx={{
-                    background: '#f9f9f9',
-                    padding: '10px',
-                    borderRadius: '4px',
-                    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-                  }}>
-                    <Stack spacing={1} sx={{ pl: 1 }}>
-                      <Typography
-                        variant="caption"
-                        color={/[A-Z]/.test(watch('password')) ? 'success.main' : 'text.secondary'}
-                      >
-                        • {t("One uppercase letter")}
-                      </Typography>
-                      <Typography
-                        variant="caption"
-                        color={/[a-z]/.test(watch('password')) ? 'success.main' : 'text.secondary'}
-                      >
-                        • {t("One lowercase letter")}
-                      </Typography>
-                      <Typography
-                        variant="caption"
-                        color={/\d/.test(watch('password')) ? 'success.main' : 'text.secondary'}
-                      >
-                        • {t("One number")}
-                      </Typography>
-                      <Typography
-                        variant="caption"
-                        color={/[@$!%*?&]/.test(watch('password')) ? 'success.main' : 'text.secondary'}
-                      >
-                        • {t("One special character")}
-                      </Typography>
-                      <Typography
-                        variant="caption"
-                        color={watch('password').length >= 8 ? 'success.main' : 'text.secondary'}
-                      >
-                        • {t("At least 8 characters")}
-                      </Typography>
-                    </Stack>
-                  </Paper>
-                </Popper>
+
               </Box>
               <CopyRight />
             </ContentStyle>
