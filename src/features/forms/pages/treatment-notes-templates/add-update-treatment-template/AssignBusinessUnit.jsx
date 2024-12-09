@@ -204,7 +204,7 @@ const AssignBusinessUnit = ({ setValue }) => {
 
   const tableColums = [
     {
-      name: 'Branch',
+      name: t('Branch'),
       sortable: false,
       minWidth: '30%',
       cell: (row, index) => <BranchSelect row={row} index={index} branchList={branchList} data={data} />,
@@ -212,7 +212,7 @@ const AssignBusinessUnit = ({ setValue }) => {
     },
 
     {
-      name: 'Status',
+      name: t('status'),
       sortable: false,
       minWidth: '30%',
       cell: (row, index) => (
@@ -233,7 +233,7 @@ const AssignBusinessUnit = ({ setValue }) => {
     },
 
     {
-      name: 'Action',
+      name: t('action'),
       cell: (row, index) => (
         <IconButton disabled={data.length === 1} onClick={() => handleDeleteRow(row, index)}>
           <DeleteIcon />

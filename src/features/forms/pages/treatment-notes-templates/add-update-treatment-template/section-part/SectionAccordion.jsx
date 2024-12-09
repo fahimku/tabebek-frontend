@@ -15,7 +15,6 @@ import update from 'immutability-helper';
 import { useEffect } from 'react';
 import { newTempObj, newTempQstObj } from '../AddUpdateTreatmentForm';
 import MuiTextField from 'src/components/form/MuiTextField';
-
 import { t } from 'i18next';
 
 export default function SectionAccordion({ index, sectionItem, sectionContent, setSectionContent, moveCard }) {
@@ -156,7 +155,7 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
             </IconButton>
             <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
               <input
-                placeholder="What is your Section Title?"
+                placeholder={t('what_is_your_section_title')}
                 className="secTitleStyle"
                 value={sectionItem?.sectionTitle}
                 onChange={(e) => handleSecTitle(e)}
@@ -167,7 +166,7 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
                 color={'#757575'}
               >
                 <span onClick={() => toggleSectionDescription(!sectionItem.isShowSectionDesc)}>
-                  {!sectionItem.isShowSectionDesc ? 'Show' : 'Hide'} Description
+                  {!sectionItem.isShowSectionDesc ? t('show') : t('hide')} {t('discription')}
                 </span>
               </Typography>
             </Box>
@@ -187,7 +186,7 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
           {sectionItem.isShowSectionDesc && (
             <MuiTextField
               sx={{ fontStyle: 'italic' }}
-              placeholder="What is your Section Description ?"
+              placeholder={t('what_is_your_section_description')}
               className="secTitleStyle"
               inputValue={sectionItem?.sectionDescription}
               changehandler={(e) => handleSecDesc(e)}

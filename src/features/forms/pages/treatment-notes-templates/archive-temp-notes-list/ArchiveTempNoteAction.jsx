@@ -6,6 +6,7 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { RestoreTreatmentNote } from '../config/TreatmentNotesTemplatesApi';
 import { handleArchivedList } from '../config/TreatmentNotesTemplatesSlice';
 import { useDispatch } from 'react-redux';
+import { t } from 'i18next';
 
 const ArchiveTempNoteAction = ({ selectedId }) => {
   const dispatch = useDispatch();
@@ -35,7 +36,7 @@ const ArchiveTempNoteAction = ({ selectedId }) => {
 
       {menu && (
         <DropDown ddlist={[]} control={menu} setcontrol={setMenu}>
-          <MenuItem onClick={() => handelRestore()}>Restore</MenuItem>
+          <MenuItem onClick={() => handelRestore()}>{t('restore')}</MenuItem>
           {/* <MenuItem
             onClick={() => {
               setActionId(selectedItem?.id);

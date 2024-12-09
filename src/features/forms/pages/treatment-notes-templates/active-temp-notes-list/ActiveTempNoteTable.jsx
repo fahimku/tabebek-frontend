@@ -9,13 +9,14 @@ import ActiveTempNoteAction from './ActiveTempNoteAction';
 import { useNavigate } from 'react-router-dom';
 import { Box } from '@mui/material';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { t } from 'i18next';
 
 const ActiveTempNoteTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange, fetchList }) => {
   const navigate = useNavigate();
 
   const tableColums = [
     {
-      name: 'Name',
+      name: t('name'),
       sortable: false,
       omit: false,
 
@@ -35,25 +36,25 @@ const ActiveTempNoteTable = ({ tableData, loading, totalRows, handlePerRowsChang
       ),
     },
     {
-      name: 'Template Type',
+      name: t('template_type'),
       sortable: false,
       omit: false,
       selector: (row) => row?.template_type || '-',
     },
     {
-      name: 'No. of sections',
+      name: t('no_of_sections'),
       sortable: false,
       omit: false,
       selector: (row) => row?.section_count || '',
     },
     {
-      name: 'No. of questions',
+      name: t('template_type'),
       sortable: false,
       omit: false,
       selector: (row) => row?.question_count || '',
     },
     {
-      name: 'Action',
+      name: t('action'),
       cell: (row) => <ActiveTempNoteAction selectedId={row?.id} fetchList={fetchList} />,
       allowOverflow: true,
       button: true,

@@ -99,6 +99,7 @@ const SignIn = () => {
 
   const { deviceKey } = useSelector((state) => state.AuthSlice);
 
+
   // const validatePassword = (value) => {
   //   const validations = {
   //     required: !value,
@@ -116,6 +117,7 @@ const SignIn = () => {
 
   //   return true;
   // };
+
 
   const handlePasswordVisibility = () => {
     setShowPassword(!showPassword);
@@ -245,6 +247,7 @@ const SignIn = () => {
                     </Link>
                   </Stack>
 
+
                   <LoadingButton fullWidth size="large" type="submit" variant="contained" loading={isSubmitting}>
                     {t('Login')}
                   </LoadingButton>
@@ -254,6 +257,13 @@ const SignIn = () => {
             </Container>
           </Grid>
           <FormRightImage item xs={false} sm={false} md={6} bgimg={getSideImage()?.imgSource} />
+
+
+              </Box>
+              <CopyRight />
+            </ContentStyle>
+          </Container>
+
         </Grid>
       </RootStyle>
       <SessionOutModal open={isOtherSession} close={() => setOtherSession(false)} loginObj={loginObj} reset={reset} />

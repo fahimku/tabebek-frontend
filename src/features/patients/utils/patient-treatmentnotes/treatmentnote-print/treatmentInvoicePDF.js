@@ -6,8 +6,6 @@ import { fNumber } from 'src/utils/formatNumber';
 
 import { extractContent, getAlphaLabel, htmlToPdfComponents } from 'src/utils/formatString';
 
-// utils
-
 const styles = StyleSheet.create({
   paragraph: {
     marginBottom: 10,
@@ -288,8 +286,6 @@ const styles = StyleSheet.create({
   },
 });
 
-// ----------------------------------------------------------------------
-
 TreatmentNoteInvoicePDF.propTypes = {
   invoice: PropTypes.object.isRequired,
 };
@@ -329,6 +325,8 @@ const ShowDetail = ({ detailTxt }) => {
 };
 
 export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
+  const isShowNotes = invoice?.template_informaion?.print_added_notes;
+
   const newServices = invoice?.referral_appointment?.services.map((value) => {
     return { flag: 'SER', ...value };
   });
@@ -467,66 +465,48 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
   };
 
   const RenderQuestion = ({ length, questItem, qestIndex }) => {
-    const getAnswer = (answer) => (answer ? answer : 'N/A');
+    const getAnswer = (que) => {
+      const answer = questItem.qType === 'Signature' ? que?.signature : que?.questionAns;
+      if (questItem.qType === 'Drop Down') {
+        if (answer?.subDropDownContent && answer?.subDropDownContent.length > 0) {
+          return `${answer?.value ? answer?.value : 'N/A'} - ${answer?.subValue ? answer?.subValue : 'N/A'}`;
+        } else {
+          return answer?.value || 'N/A';
+        }
+      } else if (questItem.qType === 'signature') {
+        if (answer) {
+          return `${answer?.value ? answer?.value : 'N/A'} - ${answer?.subValue ? answer?.subValue : 'N/A'}`;
+        } else {
+          return answer?.value || 'N/A';
+        }
+      } else {
+        return answer ? answer : 'N/A';
+      }
+    };
 
-    const showAns = getAnswer(questItem?.questionAns);
+    const showAns = getAnswer(questItem);
+    const isSkipSection = getAnswer(questItem) === 'N/A' && !isShowNotes;
+
     const checkedArr = questItem?.qType === 'Checkboxes' && getAnswer(questItem?.questionAns)?.split(',');
 
     return (
       <>
-        <View style={styles.table}>
-          <>
-            {(questItem?.questionAns || questItem.qType === 'Select Matrix' || questItem.qType === 'Signature') &&
-              (questItem?.qType === 'Radio Button' ? (
-                <>
-                  <View
-                    style={{
-                      padding: '8px 0',
-                      flexDirection: 'row',
-                      width: '100%',
-                    }}
-                    key={questItem?.id}
-                  >
-                    <View style={styles.tableCell_2}>
-                      <Text style={styles.subtitle2}>{`${qestIndex} ${questItem?.questionTitle || ''}`}</Text>
-                      {questItem?.questionDescription && (
-                        <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
-                      )}
-                    </View>
+        {isSkipSection ? (
+          <></>
+        ) : (
+          <View style={styles.table}>
+            <>
+              {(showAns || questItem.qType === 'Select Matrix' || questItem.qType === 'Signature') &&
+                (questItem?.qType === 'Radio Button' ? (
+                  <>
                     <View
-                      style={[
-                        styles.tableCell_2,
-                        {
-                          display: 'flex',
-                          flexDirection: questItem?.alignmentRdoOrChbx === 'horizontal' ? 'row' : 'column',
-                        },
-                      ]}
+                      style={{
+                        padding: '8px 0',
+                        flexDirection: 'row',
+                        width: '100%',
+                      }}
+                      key={questItem?.id}
                     >
-                      {questItem?.radioBtnContent?.map((radioItem, index) => {
-                        const isRadioAns = questItem?.questionAns === radioItem?.value;
-                        return (
-                          radioItem?.value &&
-                          radioItem?.isAdd && (
-                            <View style={styles.radioOption} key={index}>
-                              <View style={[styles.radioButton, isRadioAns && styles.radioButtonSelected]} />
-                              <Text style={(styles.radioLabel, [{ fontWeight: !isRadioAns && 500 }])}>
-                                {getAnswer(radioItem?.value)}
-                              </Text>
-                            </View>
-                          )
-                        );
-                      })}
-                    </View>
-                  </View>
-                  {questItem?.details && <ShowDetail detailTxt={questItem?.details} />}
-                </>
-              ) : questItem?.qType === 'Checkboxes' ? (
-                <>
-                  <View
-                    style={styles[qestIndex === length - 1 ? 'tableRowAns' : 'tableRowDashedBorderAns']}
-                    key={questItem?.id}
-                  >
-                    <View style={styles[{ padding: '0px 0', flexDirection: 'row', width: '100%' }]} key={questItem?.id}>
                       <View style={styles.tableCell_2}>
                         <Text style={styles.subtitle2}>{`${qestIndex} ${questItem?.questionTitle || ''}`}</Text>
                         {questItem?.questionDescription && (
@@ -539,166 +519,309 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                           {
                             display: 'flex',
                             flexDirection: questItem?.alignmentRdoOrChbx === 'horizontal' ? 'row' : 'column',
-                            justifyContent:
-                              questItem?.alignmentRdoOrChbx === 'horizontal' ? 'space-around' : 'flex-end',
-                            flexWrap: 'nowrap',
-                            width: '400px', // Adjust based on your layout width
                           },
                         ]}
                       >
-                        {questItem?.checkBoxContent?.map(
-                          (checkBoxItem, index) =>
-                            checkBoxItem?.isAdd && (
-                              <View
-                                key={index}
-                                style={{
-                                  display: 'flex',
-                                  flexDirection: 'row',
-                                  alignItems: 'center',
-                                  width: '300px',
-                                  marginRight: index < 4 ? '10px' : '0',
-                                }}
-                              >
-                                <View
-                                  style={{
-                                    width: '20px',
-                                    height: '20px',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                  }}
-                                >
-                                  <Svg width={25} height={25} viewBox="0 0 100 100">
-                                    <Rect
-                                      x="10"
-                                      y="10"
-                                      width={80}
-                                      height={80}
-                                      fill={checkBoxItem?.valueAns ? '#000' : '#ddd'}
-                                      strokeWidth="1"
-                                      stroke="#000"
-                                    />
-                                  </Svg>
-                                </View>
-                                <View
-                                  style={{
-                                    marginLeft: '10px',
-                                    padding: '5px',
-                                  }}
-                                >
-                                  <Text>{checkBoxItem?.value ? `✅ ${getAnswer(checkBoxItem?.value)}` : 'N/A'}</Text>
-                                </View>
+                        {questItem?.radioBtnContent?.map((radioItem, index) => {
+                          const isRadioAns = questItem?.questionAns === radioItem?.value;
+                          return (
+                            radioItem?.value &&
+                            radioItem?.isAdd && (
+                              <View style={styles.radioOption} key={index}>
+                                <View style={[styles.radioButton, isRadioAns && styles.radioButtonSelected]} />
+                                <Text style={(styles.radioLabel, [{ fontWeight: !isRadioAns && 500 }])}>
+                                  {radioItem?.value}
+                                </Text>
                               </View>
                             )
-                        )}
+                          );
+                        })}
                       </View>
                     </View>
                     {questItem?.details && <ShowDetail detailTxt={questItem?.details} />}
-                  </View>
-                </>
-              ) : questItem?.qType === 'Terms and Conditions' ? (
-                <>
-                  <View
-                    style={{
-                      padding: '0px 0',
-                      flexDirection: 'row',
-                    }}
-                  >
-                    <Text style={styles.subtitle2}>{`${qestIndex} `}</Text>
+                  </>
+                ) : questItem?.qType === 'Checkboxes' ? (
+                  <>
                     <View
-                      style={[
-                        styles.checkBoxButton,
-                        { margin: '0 5px 5px 0 !important' },
-                        Boolean(questItem?.questionAns) && styles.checkBoxButtonSelected,
-                      ]}
-                    />
-                    <Text style={styles.subtitle2}>{`${getAnswer(questItem?.questionTitle)}`}</Text>
-                    {questItem?.questionDescription && (
-                      <Text style={styles.descStyle}>{getAnswer(questItem?.questionDescription)}</Text>
-                    )}
-                  </View>
-                  <View
-                    style={{
-                      padding: '0px 0',
-                      flexDirection: 'row',
-                    }}
-                    key={questItem?.id}
-                  >
-                    <View style={styles['tableRow']}>
-                      <Text style={[styles.checkBoxLabel, { fontWeight: !Boolean(questItem?.questionAns) && 500 }]}>
-                        {extractContent(questItem?.termsAndConditions) || 'N/A'}
-                      </Text>
+                      style={styles[qestIndex === length - 1 ? 'tableRowAns' : 'tableRowDashedBorderAns']}
+                      key={questItem?.id}
+                    >
+                      <View
+                        style={styles[{ padding: '0px 0', flexDirection: 'row', width: '100%' }]}
+                        key={questItem?.id}
+                      >
+                        <View style={styles.tableCell_2}>
+                          <Text style={styles.subtitle2}>{`${qestIndex} ${questItem?.questionTitle || ''}`}</Text>
+                          {questItem?.questionDescription && (
+                            <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
+                          )}
+                        </View>
+                        <View
+                          style={[
+                            styles.tableCell_2,
+                            {
+                              display: 'flex',
+                              flexDirection: questItem?.alignmentRdoOrChbx === 'horizontal' ? 'row' : 'column',
+                              justifyContent:
+                                questItem?.alignmentRdoOrChbx === 'horizontal' ? 'space-around' : 'flex-end',
+                              flexWrap: 'nowrap',
+                              width: '400px', // Adjust based on your layout width
+                            },
+                          ]}
+                        >
+                          {questItem?.checkBoxContent?.map(
+                            (checkBoxItem, index) =>
+                              checkBoxItem?.isAdd && (
+                                <View
+                                  key={index}
+                                  style={{
+                                    display: 'flex',
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    width: '300px',
+                                    marginRight: index < 4 ? '10px' : '0',
+                                  }}
+                                >
+                                  <View
+                                    style={{
+                                      width: '20px',
+                                      height: '20px',
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                    }}
+                                  >
+                                    <Svg width={25} height={25} viewBox="0 0 100 100">
+                                      <Rect
+                                        x="10"
+                                        y="10"
+                                        width={80}
+                                        height={80}
+                                        fill={checkBoxItem?.valueAns ? '#000' : '#ddd'}
+                                        strokeWidth="1"
+                                        stroke="#000"
+                                      />
+                                    </Svg>
+                                  </View>
+                                  <View
+                                    style={{
+                                      marginLeft: '10px',
+                                      padding: '5px',
+                                    }}
+                                  >
+                                    <Text>{checkBoxItem?.value ? `✅ ${checkBoxItem?.value}` : 'N/A'}</Text>
+                                  </View>
+                                </View>
+                              )
+                          )}
+                        </View>
+                      </View>
+                      {questItem?.details && <ShowDetail detailTxt={questItem?.details} />}
                     </View>
-                  </View>
-                </>
-              ) : (
-                <View
-                  style={styles[qestIndex === length - 1 ? 'tableRowAns' : 'tableRowDashedBorderAns']}
-                  key={questItem?.id}
-                >
-                  <View
-                    style={{
-                      padding: '0px 0',
-                      flexDirection: 'row',
-                    }}
-                  >
-                    <Text style={styles.subtitle2}>{`${qestIndex} ${getAnswer(questItem?.questionTitle)}`}</Text>
-                    {questItem?.questionDescription && (
-                      <Text style={styles.descStyle}>{getAnswer(questItem?.questionDescription)}</Text>
-                    )}
-                  </View>
-                  {questItem?.qType === 'Long Text' ? (
-                    htmlToPdfComponents(showAns)
-                  ) : (
+                  </>
+                ) : questItem?.qType === 'Terms and Conditions' ? (
+                  <>
                     <View
                       style={{
                         padding: '0px 0',
                         flexDirection: 'row',
                       }}
                     >
-                      <Text style={{ paddingLeft: 10, fontWeight: 'medium' }}>{getAnswer(showAns)}</Text>
+                      <Text style={styles.subtitle2}>{`${qestIndex} `}</Text>
+                      <View
+                        style={[
+                          styles.checkBoxButton,
+                          { margin: '0 5px 5px 0 !important' },
+                          Boolean(questItem?.questionAns) && styles.checkBoxButtonSelected,
+                        ]}
+                      />
+                      <Text style={styles.subtitle2}>{`${questItem?.questionTitle}`}</Text>
+                      {questItem?.questionDescription && (
+                        <Text style={styles.descStyle}>{questItem?.questionDescription}</Text>
+                      )}
                     </View>
-                  )}
-                  {questItem?.details && <ShowDetail detailTxt={questItem?.details} />}
-                </View>
-              ))}
-          </>
-        </View>
+                    <View
+                      style={{
+                        padding: '0px 0',
+                        flexDirection: 'row',
+                      }}
+                      key={questItem?.id}
+                    >
+                      <View style={styles['tableRow']}>
+                        <Text style={[styles.checkBoxLabel, { fontWeight: !Boolean(questItem?.questionAns) && 500 }]}>
+                          {extractContent(questItem?.termsAndConditions) || 'N/A'}
+                        </Text>
+                      </View>
+                    </View>
+                  </>
+                ) : questItem?.qType === 'Select Matrix' ? (
+                  <MatrixTableCols qestIndex={qestIndex} questItem={questItem} />
+                ) : questItem?.qType === 'Signature' && questItem.signatureType === 'Draw' ? (
+                  <View
+                    style={styles[qestIndex === length - 1 ? 'tableRowAns' : 'tableRowDashedBorderAns']}
+                    key={questItem?.id}
+                  >
+                    {' '}
+                    <View
+                      style={{
+                        padding: '0px 0',
+                        flexDirection: 'row',
+                      }}
+                    >
+                      <Text style={styles.subtitle2}>{`${qestIndex} ${questItem?.questionTitle}`}</Text>
+                      {questItem?.questionDescription && (
+                        <Text style={styles.descStyle}>{questItem?.questionDescription}</Text>
+                      )}
+                    </View>
+                    <View>
+                      {questItem?.signature && (
+                        <Image source={questItem.signature} style={{ height: 100, width: 150 }} />
+                      )}
+                    </View>
+                  </View>
+                ) : (
+                  <View
+                    style={styles[qestIndex === length - 1 ? 'tableRowAns' : 'tableRowDashedBorderAns']}
+                    key={questItem?.id}
+                  >
+                    <View
+                      style={{
+                        padding: '0px 0',
+                        flexDirection: 'row',
+                      }}
+                    >
+                      <Text style={styles.subtitle2}>{`${qestIndex} ${questItem?.questionTitle}`}</Text>
+                      {questItem?.questionDescription && (
+                        <Text style={styles.descStyle}>{questItem?.questionDescription}</Text>
+                      )}
+                    </View>
+                    {questItem?.qType === 'Long Text' ? (
+                      <View
+                        style={{
+                          padding: '0px 0',
+                          flexDirection: 'row',
+                        }}
+                      >
+                        <Text style={{ paddingLeft: 10, fontWeight: 'medium' }}>{htmlToPdfComponents(showAns)}</Text>
+                      </View>
+                    ) : (
+                      <View
+                        style={{
+                          padding: '0px 0',
+                          flexDirection: 'row',
+                        }}
+                      >
+                        <Text style={{ paddingLeft: 10, fontWeight: 'medium' }}>{showAns}</Text>
+                      </View>
+                    )}
+                    {questItem?.details && <ShowDetail detailTxt={questItem?.details} />}
+                  </View>
+                ))}
+            </>
+          </View>
+        )}
       </>
     );
   };
 
   const RenderSection = ({ questItem, qestIndex }) => {
-    const isFound = questItem?.questionsContent?.some((element) => element?.questionAns);
-    // console.log({ questItem, questItemType: questItem?.type });
-    console.log({ isFound, questItem });
+    function isAnswerValid(questionsContent) {
+      return questionsContent.map((question) => {
+        const { qType, questionAns, matrixRowsArr, radioBtnContent, checkBoxContent, dropDownContent, signature } =
+          question;
+
+        switch (qType) {
+          case 'Short Text':
+          case 'Long Text':
+            return !!questionAns; // Check if the answer exists
+
+          case 'Signature':
+            return !!signature; // Check if the answer exists
+
+          case 'Drop Down':
+            return dropDownContent.some(
+              (item) =>
+                item?.value && (!item.subDropDownContent?.length || item.subDropDownContent.every((sub) => sub.value))
+            );
+
+          case 'Select Matrix':
+            return matrixRowsArr.some((row) => row.columns.includes(true)); // Check if any row has a true column
+
+          case 'Checkboxes':
+            return checkBoxContent.some((item) => item.valueAns); // Check if any checkbox is selected
+
+          case 'Radio Button':
+            return radioBtnContent.some((item) => item.value); // Check if any radio button has a value
+
+          default:
+            return false; // Default to false if qType is unknown
+        }
+      });
+    }
+
+    // Example usage with both JSON structures
+    const isSectionValid = (section) => {
+      const { questionsContent } = section;
+      if (section.type === 'section') {
+        return isAnswerValid(questionsContent);
+      } else {
+        return isAnswerValid([section]);
+      }
+    };
+
+    const isFound = questItem?.questionsContent?.some((element) => {
+      return isSectionValid(element).includes(true);
+    });
+
+    console.log('isFound:::', isFound);
+
+    const isAnswerValidForSkipping = () => {
+      const answer = questItem.qType === 'Signature' ? que?.signature : que?.questionAns;
+
+      if (questItem.qType === 'Drop Down') {
+        if (answer?.subDropDownContent && answer.subDropDownContent.length > 0) {
+          return !!(answer?.value && answer?.subValue);
+        } else {
+          return !!answer?.value;
+        }
+      } else if (questItem.qType === 'Signature') {
+        return !!answer;
+      } else {
+        return !!answer;
+      }
+    };
+    const isSkipSection = !isAnswerValidForSkipping && !isShowNotes;
 
     return (
       <>
-        <View key={questItem?.id}>
-          {isFound && (
-            <>
-              <Text style={[styles.secTitle, styles.mb2]}>
-                {`${qestIndex + 1}. ${questItem?.sectionTitle}` || '-----'}
-              </Text>
-              {questItem?.sectionDescription && (
-                <Text style={styles.descStyle}>{questItem?.sectionDescription || ''}</Text>
-              )}
-            </>
-          )}
-          {questItem?.questionsContent?.map((questItem, qstIndex) => {
-            const innerNo = getAlphaLabel(qstIndex);
-            return (
-              questItem?.questionAns && (
+        {isSkipSection ? (
+          <></>
+        ) : (
+          <View key={questItem?.id}>
+            {isFound ||
+              (isShowNotes && (
+                <>
+                  <Text style={[styles.secTitle, styles.mb2]}>
+                    {`${qestIndex + 1}. ${questItem?.sectionTitle}` || '-----'}
+                  </Text>
+                  {questItem?.sectionDescription && (
+                    <Text style={styles.descStyle}>{questItem?.sectionDescription || ''}</Text>
+                  )}
+                </>
+              ))}
+
+            {questItem?.questionsContent?.map((questItem, qstIndex) => {
+              const innerNo = getAlphaLabel(qstIndex);
+              return (
                 <RenderQuestion
                   length={questItem?.questionsContent && questItem?.questionsContent?.length}
                   questItem={questItem}
                   qestIndex={`${innerNo})`}
                 />
-              )
-            );
-          })}
-        </View>
+              );
+            })}
+          </View>
+        )}
       </>
     );
   };
@@ -808,37 +931,88 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
 
         <View style={[styles.boxingView, { paddingBottom: 20 }]}>
           {invoice?.content?.sections?.map((secItem, sIndex) => {
-            const isFound =
-              invoice?.template_informaion?.print_added_notes ||
-              secItem?.questionsContent?.some(
-                (element) => element?.questionAns || element.qType === 'Select Matrix' || element.qType === 'Signature'
-              );
+            function isAnswerValid(questionsContent) {
+              return questionsContent.map((question) => {
+                const {
+                  qType,
+                  questionAns,
+                  matrixRowsArr,
+                  radioBtnContent,
+                  checkBoxContent,
+                  dropDownContent,
+                  signature,
+                } = question;
+
+                switch (qType) {
+                  case 'Short Text':
+                  case 'Long Text':
+                    return !!questionAns; // Check if the answer exists
+
+                  case 'Signature':
+                    return !!signature; // Check if the answer exists
+
+                  case 'Drop Down':
+                    return dropDownContent.some(
+                      (item) =>
+                        item?.value &&
+                        (!item.subDropDownContent?.length || item.subDropDownContent.every((sub) => sub.value))
+                    );
+
+                  case 'Select Matrix':
+                    return matrixRowsArr.some((row) => row.columns.includes(true)); // Check if any row has a true column
+
+                  case 'Checkboxes':
+                    return checkBoxContent.some((item) => item.valueAns); // Check if any checkbox is selected
+
+                  case 'Radio Button':
+                    return radioBtnContent.some((item) => item.value); // Check if any radio button has a value
+
+                  default:
+                    return false; // Default to false if qType is unknown
+                }
+              });
+            }
+
+            // Example usage with both JSON structures
+            const isSectionValid = (section) => {
+              const { questionsContent } = section;
+              if (section.type === 'section') {
+                return isAnswerValid(questionsContent);
+              } else {
+                return isAnswerValid([section]);
+              }
+            };
+
+            const isFound = secItem?.questionsContent?.some((element) => {
+              return isSectionValid(element).includes(true) && isShowNotes;
+            });
 
             return (
               <View key={secItem?.id}>
-                {isFound && (
-                  <>
-                    <Text style={[styles.secTitle, styles.mb8]}>{`${secItem?.sectionTitle || ''}` || '-----'}</Text>
-                    {secItem?.sectionDescription && (
-                      <Text style={styles.descStyle}>{secItem?.sectionDescription || ''}</Text>
-                    )}
+                <>
+                  {isFound && (
+                    <>
+                      <Text style={[styles.secTitle, styles.mb8]}>{`${secItem?.sectionTitle || ''}` || '-----'}</Text>
+                      {secItem?.sectionDescription && (
+                        <Text style={styles.descStyle}>{secItem?.sectionDescription || ''}</Text>
+                      )}
+                    </>
+                  )}
 
-                    {secItem?.questionsContent?.map((questItem, qestIndex) => {
-                      // console.log({ questItem: questItem?.type });
-                      return questItem?.type === 'section' ? (
-                        <>
-                          <RenderSection questItem={questItem} qestIndex={qestIndex} />
-                        </>
-                      ) : (
-                        <RenderQuestion
-                          length={secItem?.questionsContent && secItem?.questionsContent?.length}
-                          questItem={questItem}
-                          qestIndex={`${qestIndex + 1}.`}
-                        />
-                      );
-                    })}
-                  </>
-                )}
+                  {secItem?.questionsContent?.map((questItem, qestIndex) => {
+                    return questItem?.type === 'section' ? (
+                      <>
+                        <RenderSection isFound={isFound} questItem={questItem} qestIndex={qestIndex} />
+                      </>
+                    ) : (
+                      <RenderQuestion
+                        length={secItem?.questionsContent && secItem?.questionsContent?.length}
+                        questItem={questItem}
+                        qestIndex={`${qestIndex + 1}.`}
+                      />
+                    );
+                  })}
+                </>
               </View>
             );
           })}
