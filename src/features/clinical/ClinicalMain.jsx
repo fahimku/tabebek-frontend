@@ -7,6 +7,7 @@ import {
   Grid,
   IconButton,
   MenuItem,
+  Stack,
   TableCell,
   TableRow,
   TextField,
@@ -47,6 +48,10 @@ import { ViewApptInReSchdle } from '../schedules/re-schedule-appt/config/Resched
 import { handleIsReschModal } from '../schedules/re-schedule-appt/config/RescheduleApptSlice';
 import { handleNotify } from 'src/services/shared/SharedSlice';
 import { CalendarStaff } from '../schedules/appt-calendar/config/ApptCalendarApi';
+import MainClinicalTable from './clinical-table/MainClinicalTable';
+import { FilterAlt, FilterAltOff } from '@mui/icons-material';
+import { handleSaleFilters } from '../sales/pages/sales-order/config/SalesOrderSlice';
+import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
 
 export const checkAptColor = (status) => {
   switch (status) {
@@ -112,7 +117,7 @@ const ClinicalMain = () => {
   const { isNotify } = useSelector((state) => state.SharedSlice);
   const { aptClinicList, filterObj } = useSelector((state) => state.ClinicalSlice);
   const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
-  const { control, watch, setValue, reset } = useForm({
+  const { handleSubmit, control, watch, setValue, reset } = useForm({
     defaultValues: {
       staff_id: filterObj.staff_id?.id || '',
       start_date: filterObj.start_date || '',
@@ -127,12 +132,13 @@ const ClinicalMain = () => {
   const { clinical_section_module } = roleHasPermissionList;
 
   const [page1, setPage1] = useState(0);
-  const [staff, setStaff] = useState('');
   const [rowsPerPage1, setRowsPerPage1] = useState(25);
-  const [show1, setShow1] = useState(null);
   const [open, setOpen] = useState(false);
+  const [show1, setShow1] = useState(null);
   const [selectedItem, setSelectedItem] = useState(null);
-
+  const [isShowFilter, setIsShowFilter] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [staff, setStaff] = useState('');
   const body = {
     staff_id: filterObj.staff_id?.id || '',
     start_date: getDateFormate(filterObj.start_date) || '',
@@ -142,6 +148,9 @@ const ClinicalMain = () => {
     start_point: 0,
     limit: rowsPerPage1,
   };
+
+
+
 
   useEffect(() => {
     if (isNotify) {
@@ -195,18 +204,7 @@ const ClinicalMain = () => {
     dispatch(GetAptClinic(body));
   };
 
-  const handlePage1 = (newValue) => {
-    setPage1(newValue);
-    body.start_point = newValue;
-    dispatch(GetAptClinic(body));
-  };
 
-  const handlerowsPerPage1 = (newValue) => {
-    setRowsPerPage1(newValue);
-    body.start_point = 0;
-    body.limit = newValue;
-    dispatch(GetAptClinic(body));
-  };
 
   const dashboardList = [
     {
@@ -311,6 +309,7 @@ const ClinicalMain = () => {
     dispatch(GetAptClinic(body));
   };
 
+
   const handlePatientConfirm = (newValue, item, index) => {
     dispatch(
       ClassPatientConfirmed({
@@ -335,25 +334,86 @@ const ClinicalMain = () => {
     dispatch(GetAptClinic(body));
   };
 
-  const handlePinedRow = (item, index) => {
-    dispatch(
-      handlePinAppr({
-        appointment_id: item?.id,
-        pin_status: !item?.pin_status,
-      })
-    )
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          dispatch(GetAptClinic(body));
-        }
-      });
-  };
+
+
+
 
   const handleClinicalStatus = (event, item) => {
     setSelectedItem(item);
     setShow1(event?.currentTarget);
   };
+
+  const filters = (
+    <Grid container spacing={2}  >
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <Autocomplete
+          size="small"
+          id="staff_id"
+          disableClearable
+          options={calendarStaffList}
+          getOptionLabel={(option) => option?.name || ''}
+          isOptionEqualToValue={(option, value) => option?.id === value?.id}
+          value={filterObj?.staff_id || ''}
+          onChange={(_, data) => handleDoctorChange(data)}
+          inputValue={staff}
+          onInputChange={(_, value) => setStaff(value)}
+
+          renderInput={(params) => (
+            <TextField
+              {...params}
+              id="staff_id"
+              label={t('practitioner')}
+              placeholder={t('choose')}
+              focused
+              variant="outlined"
+            />
+          )}
+        />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <ClinicalPatientSearch control={control} setValue={setValue} watch={watch} />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <CustomDatePicker
+
+          label={t('Start Date')}
+          selected={filterObj?.start_date}
+          onChange={(date) => {
+            handleStartDate(date);
+          }}
+        />
+      </Grid>
+
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <CustomDatePicker
+          label={t('End Date')}
+          selected={filterObj?.end_date}
+          // minDate={filterObj?.start_date}
+          onChange={(date) => {
+            handleEndDate(date);
+          }}
+        />
+      </Grid>
+      <Grid
+        item
+        xs={12}
+        md={4}
+        lg={3}
+        xl={2}
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+        }}
+      >
+        {/* <Button variant='outlined' type="submit" >Filter</Button> */}
+      </Grid>
+    </Grid>
+  )
+
+
+  const handleShowFilter = () => {
+    setIsShowFilter(!isShowFilter);
+  }
 
   return (
     <>
@@ -385,70 +445,16 @@ const ClinicalMain = () => {
         </Grid>
 
         <Grid container spacing={2} marginTop>
-          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-            <Autocomplete
-              size="small"
-              id="staff_id"
-              disableClearable
-              options={calendarStaffList}
-              getOptionLabel={(option) => option?.name || ''}
-              isOptionEqualToValue={(option, value) => option?.id === value?.id}
-              value={filterObj?.staff_id || ''}
-              onChange={(_, data) => handleDoctorChange(data)}
-              inputValue={staff}
-              onInputChange={(_, value) => setStaff(value)}
-              renderInput={(params) => (
-                <TextField
-                  {...params}
-                  id="staff_id"
-                  label={t('practitioner')}
-                  placeholder={t('choose')}
-                  focused
-                  variant="outlined"
-                />
-              )}
-            />
-          </Grid>
-          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-            <ClinicalPatientSearch control={control} setValue={setValue} watch={watch} />
-          </Grid>
-          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-            <CustomDatePicker
-              label={t('Start Date')}
-              selected={filterObj?.start_date}
-              onChange={(date) => {
-                handleStartDate(date);
-              }}
-            />
-          </Grid>
+          <Box sx={{ display: 'flex', p: 2, justifyContent: 'space-between', alignItems: "center", width: "100%", mb: '0.25rem' }}>
+            <Typography variant="h6" color="primary" >Clinical</Typography>
+            <Stack direction={"row"} spacing={1} >
+              <FilterGroupIcons isShow={isShowFilter} handleFilter={handleShowFilter} handleRefresh={handleReferesh} />
+            </Stack>
+          </Box>
 
-          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-            <CustomDatePicker
-              label={t('End Date')}
-              selected={filterObj?.end_date}
-              // minDate={filterObj?.start_date}
-              onChange={(date) => {
-                handleEndDate(date);
-              }}
-            />
-          </Grid>
-          <Grid
-            item
-            xs={12}
-            md={4}
-            lg={3}
-            xl={2}
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-            }}
-          >
-            <IconButton onClick={() => handleReferesh()}>
-              <RefreshIcon />
-            </IconButton>
-          </Grid>
+
           <Grid item xs={12} md={12}>
-            {aptClinicList?.total_rows !== 0 ? (
+            {/* {aptClinicList?.total_rows !== 0 ? (
               <>
                 <MuiTable headlist={tableHead}>
                   {aptClinicList?.data?.map((item, index) => {
@@ -496,9 +502,8 @@ const ClinicalMain = () => {
                         >
                           <Box sx={pStrStyle}>
                             <p>
-                              {`${item?.patient_information?.patient_mrn > 0 ? item?.patient_information?.patient_mrn : item?.patient_information?.patient_temp_mrn || ''} - ${item?.patient_information?.first_name || ''} ${item?.patient_information?.middle_name || ''} ${
-                                item?.patient_information?.family_name || ''
-                              } ` || ''}
+                              {`${item?.patient_information?.patient_mrn > 0 ? item?.patient_information?.patient_mrn : item?.patient_information?.patient_temp_mrn || ''} - ${item?.patient_information?.first_name || ''} ${item?.patient_information?.middle_name || ''} ${item?.patient_information?.family_name || ''
+                                } ` || ''}
                             </p>
                             {item?.class_relation_id && <Groups2Icon sx={genderIconStyle} />}
                           </Box>
@@ -577,12 +582,19 @@ const ClinicalMain = () => {
               </>
             ) : (
               <NoData value={t('Appointments')} />
-            )}
+            )} */}
+            <MainClinicalTable
+              tableData={aptClinicList?.data}
+              totalRows={aptClinicList?.total_rows}
+              setShow1={setShow1}
+              filters={isShowFilter ? filters : <></>}
+            />
+
           </Grid>
         </Grid>
       </Box>
 
-      <DropDown control={show1} setcontrol={setShow1} ddWidth="8rem" mtop="1.7rem">
+      <DropDown control={show1} setcontrol={setShow1} ddWidth="8rem">
         {apptStatusList?.map((item) => (
           <MenuItem
             sx={{
