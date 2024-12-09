@@ -49,15 +49,18 @@ const SearchAppTableAction = ({ selectedItem }) => {
     selectedItem?.inv_receipt_information?.receipt_amount ||
     0 + selectedItem?.inv_receipt_information?.credit_applied ||
     0;
+
   var paidStatus = isShowCreateInv
     ? ''
-    : sumTotal === 0
-      ? 'Unpaid'
-      : sumTotal < grandAmt
-        ? 'Partially Paid'
-        : sumTotal >= grandAmt
-          ? 'Paid'
-          : '';
+    : grandAmt === 0
+      ? 'Paid'
+      : sumTotal === 0
+        ? 'Unpaid'
+        : sumTotal < grandAmt
+          ? 'Partially Paid'
+          : sumTotal >= grandAmt
+            ? 'Paid'
+            : '';
 
   const paidStatusColor =
     paidStatus === 'Paid'
@@ -256,7 +259,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
         {window.location.origin === 'https://bhcfms.tabebek.com' && isViewWhtsap && (
           <MenuItem onClick={() => handleWhatsappLink()}>{t('send_whatsapp')}</MenuItem>
         )}
-      {window.location.origin === 'https://sowt.tabebek.com' && isViewWhtsap && (
+        {window.location.origin === 'https://sowt.tabebek.com' && isViewWhtsap && (
           <MenuItem onClick={() => handleSowtWhatsappLink()}>{t('send_whatsapp')}</MenuItem>
         )}
         {/* <MenuItem onClick={() => handleWhatsappLink()}>{t('send_whatsapp')}</MenuItem> */}

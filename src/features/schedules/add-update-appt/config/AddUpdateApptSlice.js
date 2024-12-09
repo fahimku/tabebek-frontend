@@ -254,7 +254,6 @@ const AddUpdateApptSlice = createSlice({
         var c_id = payload?.c_id || '';
         var coInsMax = parseFloat(payload?.coInsMax) || 0;
         var coInsPatientShare = payload?.coInsPatientShare || 0;
-        console.log(state.singleApptData?.patient_type);
 
         if (state.singleApptData?.patient_type === 'Insurance') {
           const {
@@ -507,7 +506,6 @@ const AddUpdateApptSlice = createSlice({
         ];
       } else if (payload.type === 'delete') {
         var arr = state.recentStaffBreak?.filter((i) => i?.id !== payload.event?.id);
-        // console.log({ arr });
         state.recentStaffBreak = arr;
       } else if (payload.type === 'update') {
         const apptBreakArr = [...state.recentStaffBreak];
@@ -518,7 +516,6 @@ const AddUpdateApptSlice = createSlice({
             start_time: payload?.newObj?.start_time,
             end_time: payload?.newObj?.end_time,
           };
-          // console.log({ newBreakObj });
           apptBreakArr[fIndex] = newBreakObj;
           state.recentStaffBreak = apptBreakArr;
         }

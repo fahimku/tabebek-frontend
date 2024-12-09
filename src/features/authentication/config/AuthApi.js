@@ -78,6 +78,26 @@ export const UserSignIn = createAsyncThunk('auth/UserSignIn', async (params) => 
   return result;
 });
 
+export const UserSessionSign = createAsyncThunk('auth/UserSessionSign', async (params) => {
+  const { email, password, login_type, device_key } = params;
+  const formData = new FormData();
+  formData.append('email', email);
+  formData.append('password', password);
+  formData.append('login_type', login_type);
+  formData.append('device_key', device_key);
+
+  let result = await apiInstance
+    .post(`login-ok`, formData)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const ForgotPasswordApi = createAsyncThunk('auth/ForgotPasswordApi', async (params) => {
   let result = await apiInstance
     .post(`forgot-password`, params)

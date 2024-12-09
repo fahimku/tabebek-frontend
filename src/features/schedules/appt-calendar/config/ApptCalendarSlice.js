@@ -1,5 +1,6 @@
 import { createSlice, current } from '@reduxjs/toolkit';
 import moment from 'moment';
+import { removeDuplicates } from 'src/utils/removeDuplicateValue';
 
 const spAllObj = {
   id: -1,
@@ -13,12 +14,12 @@ const subSpAllObj = {
 };
 
 const fObj = {
-  staff_id: null,
-  sp_id: null,
-  sub_sp_id: null,
+  staff_id: [],
+  sp_id: spAllObj,
+  sub_sp_id: subSpAllObj,
   appt_date: new Date(),
   patient_id: null,
-  appt_status: '',
+  appt_status: { id: 999, name: 'All' },
 };
 
 const ApptCalendarSlice = createSlice({
@@ -26,7 +27,7 @@ const ApptCalendarSlice = createSlice({
   initialState: {
     aptLoading: false,
     calendarStaffList: [],
-    calendarSpList: [],
+    calendarSpList: [spAllObj],
     SpListForPopUp: [],
     calendarSubSpList: [],
     calendarPatientList: [],
@@ -42,7 +43,9 @@ const ApptCalendarSlice = createSlice({
     apptFilterObj: fObj,
     isShowApptFilter: true,
     calSlotObj: null,
-    staffRosterObj: null,
+    staffRosterObj: {
+      practitioner: [], // Initialize as an empty array
+    },
     apptCount: 0,
     isFilterChanged: false,
     apptBlockTimeList: [],
@@ -60,6 +63,8 @@ const ApptCalendarSlice = createSlice({
       if (payload.check === 'staff') {
         if (payload?.newValue) {
           state.apptFilterObj.staff_id = payload?.newValue;
+          state.apptFilterObj.sp_id = spAllObj;
+          state.apptFilterObj.sub_sp_id = subSpAllObj;
           state.isFilterChanged = true;
         } else {
           state.apptFilterObj.staff_id = payload?.newValue;
@@ -182,13 +187,24 @@ const ApptCalendarSlice = createSlice({
     },
     ['apptCalendar/CalendarSpStaff/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.calendarSpList = [spAllObj, ...data?.data];
+        var newSpList = [...state.calendarSpList, ...data?.data];
+        state.calendarSpList = removeDuplicates(newSpList);
         state.SpListForPopUp = data?.data;
         state.calSlotObj = data?.slot_info;
-        state.apptFilterObj.sp_id = spAllObj?.id;
-        state.apptFilterObj.sub_sp_id = subSpAllObj?.id;
-        state.staffRosterObj = data?.roster_info;
         state.waitingApptCount = data?.waiting_appt || 0;
+        var lastDoc = state.apptFilterObj?.staff_id[state.apptFilterObj?.staff_id?.length - 1];
+        var newDocArr = [
+          ...state.staffRosterObj.practitioner,
+          {
+            id: lastDoc?.id,
+            name: lastDoc?.name,
+            resourceId: lastDoc?.id,
+            roster_info: data?.roster_info,
+          },
+        ];
+        state.staffRosterObj = {
+          practitioner: newDocArr,
+        };
       }
     },
     ['apptCalendar/CalendarPatient/fulfilled']: (state, { payload: { data, status } }) => {
@@ -198,22 +214,14 @@ const ApptCalendarSlice = createSlice({
     },
     ['apptCalendar/CalendarApptsListView/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        const { arr1, arr3, arr4 } = handleBreakSlots(
-          state.staffRosterObj,
-          state.apptFilterObj?.staff_id?.id,
-          state.selectedDay
-        );
+        const { arr1, arr3, arr4 } = handleBreakSlots(state.staffRosterObj, state.selectedDay);
         state.CalendarApptListView = [...data?.data, ...arr1, ...arr3];
         state.apptBlockTimeList = arr4;
       }
     },
     ['apptCalendar/CalendarApptsDayView/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        const { arr1, arr3, arr4 } = handleBreakSlots(
-          state.staffRosterObj,
-          state.apptFilterObj?.staff_id?.id,
-          state.selectedDay
-        );
+        const { arr1, arr3, arr4 } = handleBreakSlots(state.staffRosterObj, state.selectedDay);
         state.CalendarApptList = [...data?.data, ...data?.class_appointment, ...arr1, ...arr3];
         state.apptCount = data?.data?.length;
         state.apptBlockTimeList = arr4;
@@ -228,7 +236,7 @@ const ApptCalendarSlice = createSlice({
             book_time: i?.book_time,
             custom_break: i?.custom_break,
           };
-          const { arr1, arr3, arr4 } = handleBreakSlots(staffObj, state.apptFilterObj?.staff_id?.id, i?.roster_date);
+          const { arr1, arr3, arr4 } = handleBreakSlots(staffObj, i?.roster_date);
           loopApptList.push(...arr1, ...arr3);
         });
         // console.log(loopApptList, 'loopApptList');
@@ -240,7 +248,7 @@ const ApptCalendarSlice = createSlice({
     },
     ['apptCalendar/GetStaffRoster/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.staffRosterObj = data?.roster_info;
+        state.staffRosterObj = data;
       }
     },
     ['apptCalendar/ApptDragDrop/fulfilled']: (state, { payload: { data, status } }) => {
@@ -262,76 +270,78 @@ export const {
 
 export default ApptCalendarSlice.reducer;
 
-const handleBreakSlots = (rosterObj, resourceId, calDate) => {
+const handleBreakSlots = (rosterObj, calDate) => {
   var date = new Date(calDate);
   var arr1 = [];
   var arr2 = [];
   var arr3 = [];
   var arr4 = [];
-  rosterObj?.temp_break?.map((i) => {
-    const s = i?.start_time?.split(':');
-    const e = i?.end_time?.split(':');
-    const slotStart = new Date(date.getFullYear(), date.getMonth(), date.getDate(), s[0], s[1], s[2]);
-    const slotEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate(), e[0], e[1], e[2]);
-    arr1.push({
-      ...i,
-      start: slotStart,
-      end: slotEnd,
-      title: i?.reason,
-      resourceId,
+  rosterObj?.practitioner?.map((dItem) => {
+    dItem?.roster_info?.temp_break?.map((i) => {
+      const s = i?.start_time?.split(':');
+      const e = i?.end_time?.split(':');
+      const slotStart = new Date(date.getFullYear(), date.getMonth(), date.getDate(), s[0], s[1], s[2]);
+      const slotEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate(), e[0], e[1], e[2]);
+      arr1.push({
+        ...i,
+        start: slotStart,
+        end: slotEnd,
+        title: i?.reason,
+        resourceId: dItem?.id,
+      });
+      arr4.push({
+        ...i,
+        reason: i?.reason,
+      });
     });
-    arr4.push({
-      ...i,
-      reason: i?.reason,
+    dItem?.roster_info?.book_time?.map((i) => {
+      const s = i?.start_time?.split(':');
+      const e = i?.end_time?.split(':');
+      const slotStart = new Date(date.getFullYear(), date.getMonth(), date.getDate(), s[0], s[1], s[2]);
+      const slotEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate(), e[0], e[1], e[2]);
+      arr2.push({
+        start: slotStart,
+        end: slotEnd,
+        title: 'There is already an appointment here.',
+        resourceId: dItem?.id,
+      });
+      arr4.push({
+        ...i,
+        reason: 'There is already an appointment here.',
+      });
     });
-  });
-  rosterObj?.book_time?.map((i) => {
-    const s = i?.start_time?.split(':');
-    const e = i?.end_time?.split(':');
-    const slotStart = new Date(date.getFullYear(), date.getMonth(), date.getDate(), s[0], s[1], s[2]);
-    const slotEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate(), e[0], e[1], e[2]);
-    arr2.push({
-      start: slotStart,
-      end: slotEnd,
-      title: 'There is already an appointment here.',
-      resourceId,
+    dItem?.roster_info?.class_time?.map((i) => {
+      const s = i?.start_time?.split(':');
+      const e = i?.end_time?.split(':');
+      const slotStart = new Date(date.getFullYear(), date.getMonth(), date.getDate(), s[0], s[1], s[2]);
+      const slotEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate(), e[0], e[1], e[2]);
+      arr2.push({
+        start: slotStart,
+        end: slotEnd,
+        title: 'There is already a class here.',
+        resourceId: dItem?.id,
+      });
+      arr4.push({
+        ...i,
+        reason: 'There is already a class here.',
+      });
     });
-    arr4.push({
-      ...i,
-      reason: 'There is already an appointment here.',
-    });
-  });
-  rosterObj?.class_time?.map((i) => {
-    const s = i?.start_time?.split(':');
-    const e = i?.end_time?.split(':');
-    const slotStart = new Date(date.getFullYear(), date.getMonth(), date.getDate(), s[0], s[1], s[2]);
-    const slotEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate(), e[0], e[1], e[2]);
-    arr2.push({
-      start: slotStart,
-      end: slotEnd,
-      title: 'There is already a class here.',
-      resourceId,
-    });
-    arr4.push({
-      ...i,
-      reason: 'There is already a class here.',
-    });
-  });
-  rosterObj?.custom_break?.map((i) => {
-    const s = i?.start_time?.split(':');
-    const e = i?.end_time?.split(':');
-    const slotStart = new Date(date.getFullYear(), date.getMonth(), date.getDate(), s[0], s[1], s[2]);
-    const slotEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate(), e[0], e[1], e[2]);
-    arr3.push({
-      ...i,
-      start: slotStart,
-      end: slotEnd,
-      title: 'The Practitioner is on break.',
-      resourceId,
-    });
-    arr4.push({
-      ...i,
-      reason: 'The Practitioner is on break.',
+    dItem?.roster_info?.custom_break?.map((i) => {
+      const s = i?.start_time?.split(':');
+      const e = i?.end_time?.split(':');
+      const slotStart = new Date(date.getFullYear(), date.getMonth(), date.getDate(), s[0], s[1], s[2]);
+      const slotEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate(), e[0], e[1], e[2]);
+      arr3.push({
+        ...i,
+        start: slotStart,
+        end: slotEnd,
+        title: 'The Practitioner is on break.',
+        resourceId: dItem?.id,
+      });
+      arr4.push({
+        ...i,
+        reason: 'The Practitioner is on break.',
+      });
     });
   });
   // console.log(arr1, arr2, arr3);

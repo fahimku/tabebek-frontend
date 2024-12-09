@@ -57,6 +57,7 @@ const UserInfo = ({ newtStep }) => {
       contract_end_date: '',
       line_manager: '',
       personal_email: '',
+      maximum_discount_percentage: '',
     },
   });
   const { id } = useParams();
@@ -236,6 +237,7 @@ const UserInfo = ({ newtStep }) => {
     data.line_manager = data?.line_manager?.id || '';
     data.inactive_user = 'Active';
     data.consultation_charge_id = watch('consultation_charge')?.id || '';
+    data.maximum_discount_percentage = '';
 
     const body = {
       id: id || singleUserData?.id,

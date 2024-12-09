@@ -9,9 +9,8 @@ import ClinicalPInfoCard from './components/ClinicalPInfoCard';
 
 const ClinicalDashboard = () => {
   const dispatch = useDispatch();
-
   const fetchRef = useRef(false);
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
   const aptId = pathname?.split('/')[3];
 
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -19,10 +18,13 @@ const ClinicalDashboard = () => {
   const [showPtDetails, setShowPtDetails] = useState(true);
 
   useEffect(() => {
+    if (state?.fromPrevRecords) {
+      dispatch(SingleAptClinicView(aptId));
+    }
     if (fetchRef.current) return;
     fetchRef.current = true;
     dispatch(SingleAptClinicView(aptId));
-  }, []);
+  }, [state]);
 
   return (
     <>

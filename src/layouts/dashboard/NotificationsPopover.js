@@ -38,6 +38,8 @@ import { ReadNotifications, UserNotificationList } from 'src/features/header/con
 import NotificationSound from './message-pop-alert.mp3';
 import { handleNotify } from 'src/services/shared/SharedSlice';
 import Loading from 'src/components/Loading';
+import { GetQuickSettings } from 'src/features/business-unit/Users/config/UsersApi';
+import { handleProfileData } from 'src/features/authentication/config/AuthSlice';
 
 // ----------------------------------------------------------------------
 
@@ -143,6 +145,20 @@ export default function NotificationsPopover() {
             });
           dispatch(handleNotify(true));
         } else if (payload?.data?.type === 'Appointment' && location?.pathname === '/clinical') {
+          dispatch(handleNotify(true));
+        } else if (payload?.data?.type === 'User Quick Settings') {
+          dispatch(GetQuickSettings(userData?.id))
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success && data?.data) {
+                dispatch(
+                  handleProfileData({
+                    ...userData,
+                    user_settings: data?.data,
+                  })
+                );
+              }
+            });
           dispatch(handleNotify(true));
         }
       }

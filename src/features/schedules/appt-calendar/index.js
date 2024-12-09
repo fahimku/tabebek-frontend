@@ -14,7 +14,7 @@ const ApptCalendarLayout = () => {
     <>
       <Box sx={apptWrapper}>
         {isShowApptFilter && <ApptCalendarFilters />}
-        {apptFilterObj?.staff_id?.id ? (
+        {apptFilterObj?.staff_id?.length > 0 ? (
           <ApptDndCalendar />
         ) : (
           <>

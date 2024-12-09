@@ -307,7 +307,6 @@ const PatientProfile = () => {
     );
   };
 
-  console.log(`${window.location.origin}/patient-auth/password/`);
 
   const handleAddUpdateProfile = (data) => {
     data.language = watch('language') || '';
@@ -819,7 +818,7 @@ const PatientProfile = () => {
                 <MuiTextField
                   label={t('email')}
                   name="email"
-                  isRequired={true}
+                  isRequired={false}
                   changehandler={(newValue) => {
                     dispatch(
                       handlePatientActivityLogs({
@@ -833,7 +832,7 @@ const PatientProfile = () => {
                   }}
                   control={control}
                   rules={{
-                    required: t('email_required'),
+                    required: false,
                     pattern: {
                       value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
                       message: t('invalid_email'),
