@@ -6,7 +6,7 @@ import { t } from 'i18next';
 import MuiTextField from '../../../../components/form/MuiTextField';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { DeleteSingleVendor, GetVendors } from './config/VendorApi';
+import { DeleteSingleVendor, GetVendors } from './config/VendorsGroupsApi';
 import AddIcon from '@mui/icons-material/Add';
 import GoBack from 'src/components/ui/GoBack';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
@@ -18,9 +18,11 @@ import DataTable from 'react-data-table-component';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import MuiModal from 'src/components/ui/MuiModal';
 import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const Menu1 = () => {
   const [menu1, setMenu1] = useState(null);
+
   return (
     <>
       <IconButton onClick={(e) => setMenu1(e.currentTarget)}>
@@ -60,12 +62,7 @@ const VendorsGroupMain = () => {
   const [openDelete, setOpenDelete] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [deleteID, setDeleteID] = useState('');
-
-  const body = {
-    start_point: page,
-    limit: rowsPerPage,
-    search: search,
-  };
+  const [displayData, setDisplayData] = useState([]);
 
   useEffect(() => {
     if (isConfirm) {
@@ -83,7 +80,7 @@ const VendorsGroupMain = () => {
 
   const fetchList = () => {
     setLoading(true);
-    dispatch(GetVendors(body))
+    dispatch(GetVendors())
       .unwrap()
       .then(({ data }) => {
         if (data.success) {
@@ -200,7 +197,7 @@ const VendorsGroupMain = () => {
         </Wrapper>
       </TitleWrapper>
       <Box sx={boxWrapper}>
-        <Grid container spacing={2} marginBottom>
+        <Grid marginTop container spacing={2}>
           {isShowFilter && (
             <Grid item xs={12} md={6}>
               <MuiTextField
@@ -212,29 +209,23 @@ const VendorsGroupMain = () => {
               />
             </Grid>
           )}
+          <Grid item xs={12}>
+            <DataTable
+              title={''}
+              columns={tableColumns}
+              data={displayData || []}
+              pagination
+              direction="auto"
+              responsive
+              subHeaderAlign="right"
+              fixedHeader
+              highlightOnHover
+              pointerOnHover
+              paginationComponent={DataTablePagination}
+              customStyles={customStyles}
+            />
+          </Grid>
         </Grid>
-
-        <DataTable
-          // title={' '}
-          columns={visibleColumns}
-          data={vendorsList?.data}
-          pagination
-          paginationServer
-          paginationTotalRows={vendorsList?.total_rows || 0}
-          paginationComponent={CustomTablePagination}
-          progressPending={loading}
-          progressComponent={<LinearIndeterminate />}
-          onChangeRowsPerPage={handlePerRowsChange}
-          onChangePage={handlePageChange}
-          direction="auto"
-          responsive
-          subHeaderAlign="right"
-          subHeaderWrap
-          fixedHeader
-          highlightOnHover
-          pointerOnHover
-          customStyles={customStyles}
-        />
 
         <DataTableSettingModal
           open={open}

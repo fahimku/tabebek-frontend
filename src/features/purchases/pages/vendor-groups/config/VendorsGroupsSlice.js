@@ -1,8 +1,8 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 
-const VendorSlice = createSlice({
-  name: 'vendors',
+const VendorsGroupsSlice = createSlice({
+  name: 'vendorsGroups',
   initialState: {
     vendorsList: [],
     singleVendor: {},
@@ -14,27 +14,27 @@ const VendorSlice = createSlice({
     },
   },
   extraReducers: {
-    ['vendors/GetVendors/fulfilled']: (state, { payload: { data, status } }) => {
+    ['vendorsGroups/GetVendors/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.vendorsList = data;
       }
     },
-    ['vendors/AddVendors/fulfilled']: (state, { payload: { data, status } }) => {
+    ['vendorsGroups/AddVendors/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ['vendors/UpdateVendors/fulfilled']: (state, { payload: { data, status } }) => {
+    ['vendorsGroups/UpdateVendors/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ['vendors/GetSingleVendor/fulfilled']: (state, { payload: { data, status } }) => {
+    ['vendorsGroups/GetSingleVendor/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singleVendor = data?.data;
       }
     },
-    ['vendors/DeleteSingleVendor/fulfilled']: (state, { payload: { data, status } }) => {
+    ['vendorsGroups/DeleteSingleVendor/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
@@ -42,6 +42,6 @@ const VendorSlice = createSlice({
   },
 });
 
-export const { handleVendorList } = VendorSlice.actions;
+export const { handleVendorList } = VendorsGroupsSlice.actions;
 
-export default VendorSlice.reducer;
+export default VendorsGroupsSlice.reducer;

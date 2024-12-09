@@ -35,6 +35,7 @@ import ReportsSlice from '../features/reports/config/ReportsSlice';
 import ClinicalSlice from '../features/clinical/config/ClinicalSlice';
 import TreatmentNotesTemplatesSlice from '../features/forms/pages/treatment-notes-templates/config/TreatmentNotesTemplatesSlice';
 import VendorSlice from '../features/purchases/pages/vendors/config/VendorSlice';
+import VendorsGroupsSlice from '../features/purchases/pages/vendor-groups/config/VendorsGroupsSlice';
 import ProductsSlice from 'src/features/Inventory/pages/products/config/ProductsSlice';
 import PurchasesSlice from 'src/features/purchases/pages/purchase-orders/config/PurchasesSlice';
 import ProductCategorySlice from 'src/features/Inventory/pages/product-categories/config/ProductCategorySlice';
@@ -115,6 +116,7 @@ const reducers = combineReducers({
   ClinicalSlice,
   TreatmentNotesTemplatesSlice,
   VendorSlice,
+  VendorsGroupsSlice,
   ProductsSlice,
   PurchasesSlice,
   ProductCategorySlice,

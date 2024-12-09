@@ -619,6 +619,10 @@
   "activity_logs": "Activity Logs",
   "update_appointment": "Update Appointment",
   "vendors_groups": "Vendors Groups",
+  "add_vendor_group": "Add Vendor Group",
+  "update_vendor_group": "Update Vendor Group",
+  "parent_group_name": "Parent Group Name",
+
   "add_appointment": "Add Appointment",
   "net_price": "Net Price",
   "cheif_complaints": "Cheif Complaints",
