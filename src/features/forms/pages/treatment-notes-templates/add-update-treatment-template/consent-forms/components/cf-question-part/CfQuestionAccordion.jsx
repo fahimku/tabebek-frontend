@@ -26,6 +26,7 @@ import CfSignature from '../cf-choosetype-components/CfSignature';
 
 import CfSingleLineInput from '../cf-choosetype-components/CfSingleLineInput';
 import CfLongText from '../cf-choosetype-components/CfLongText';
+import { t } from 'i18next';
 
 const CfQuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQuestionCards, questionCard }) => {
   const ref = useRef(null);
@@ -202,7 +203,7 @@ const CfQuestionAccordion = ({ isSubSection, index, moveCard, questionCards, set
             <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
               <Box sx={{ width: '100%', display: 'flex' }}>
                 <input
-                  placeholder="Enter your question here"
+                  placeholder={t('enter_your_question_here')}
                   className="secTitleStyle"
                   value={questionCard?.questionTitle}
                   onChange={(e) => handleQstTitle(e, 'questionTitle')}
@@ -236,7 +237,7 @@ const CfQuestionAccordion = ({ isSubSection, index, moveCard, questionCards, set
                 size="small"
                 fullWidth
                 sx={{ mr: 1 }}
-                placeholder="What is question description ?"
+                placeholder={t('what_is_question_description')}
                 value={questionCard?.questionDescription}
                 onChange={(e) => handleQstDes(e, 'questionDescription')}
               />
@@ -316,7 +317,7 @@ const CfQuestionAccordion = ({ isSubSection, index, moveCard, questionCards, set
           <Box>
             <MuiSubmitBtn
               type="button"
-              text="Duplicate"
+              text={t('duplicate')}
               width="6.75rem"
               startIcon={<ContentCopyIcon />}
               variant="text"
@@ -330,7 +331,7 @@ const CfQuestionAccordion = ({ isSubSection, index, moveCard, questionCards, set
               questionCard?.qType === 'Signature') && (
               <MuiSubmitBtn
                 type="button"
-                text="Required"
+                text={t('required')}
                 width="6.75rem"
                 startIcon={questionCard?.isRequired ? <RadioButtonCheckedIcon /> : <RadioButtonUncheckedIcon />}
                 variant="text"
@@ -340,7 +341,7 @@ const CfQuestionAccordion = ({ isSubSection, index, moveCard, questionCards, set
             {index !== 0 && (
               <MuiSubmitBtn
                 type="button"
-                text="Delete"
+                text={t('delete')}
                 width="6.75rem"
                 startIcon={<DeleteIcon />}
                 variant="text"

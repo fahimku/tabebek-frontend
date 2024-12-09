@@ -494,7 +494,7 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
                 }}
               >
                 <MenuItem disabled value="">
-                  Choose
+                  {t('choose')}
                 </MenuItem>
                 {templateTypeArr?.map((item) => (
                   <MenuItem key={item} value={item}>
@@ -526,7 +526,7 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
               type="button"
               variant="contained"
               marginLeft="0"
-              text="Add Section"
+              text={t('add_section')}
               onClick={() => handleAddTemp()}
             />
           </Grid>
@@ -535,7 +535,7 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
           <TreatmentFormPrintSettings control={control} />
         </Grid> */}
         <Grid item xs={12} md={10} textAlign="right">
-          <MuiSubmitBtn type="submit" variant="contained" marginLeft="0" text="Save Form" />
+          <MuiSubmitBtn type="submit" variant="contained" marginLeft="0" text={t('save_form')} />
         </Grid>
       </Grid>
       {/* Scroll to Top Button */}

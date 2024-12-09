@@ -28,6 +28,7 @@ import SelectMatrix from '../SelectMatrix';
 import Signature from '../Signature';
 import Grid from 'src/theme/overrides/Grid';
 import YesNoToggle from 'src/components/ui/YesNoToggle';
+import { t } from 'i18next';
 
 const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQuestionCards, questionCard }) => {
   const ref = useRef(null);
@@ -234,7 +235,7 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
 
             <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
               <input
-                placeholder="Enter your question here"
+                placeholder={t('enter_your_question_here')}
                 className="secTitleStyle"
                 value={questionCard?.questionTitle}
                 onChange={(e) => handleQstTitle(e)}
@@ -245,7 +246,7 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
                 color={'#757575'}
               >
                 <span onClick={() => toggleQueDescription(!questionCard.isShowQuestionDesc)}>
-                  {!questionCard.isShowQuestionDesc ? 'Show' : 'Hide'} Description
+                  {!questionCard.isShowQuestionDesc ? t('show') : t('hide')} {t('discription')}
                 </span>
               </Typography>
             </Box>
@@ -257,7 +258,7 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
               <MuiTextField
                 inputValue={questionCard?.questionDescription}
                 changehandler={handleQstDes}
-                placeholder="What is question description ?"
+                placeholder={t('what_is_question_description')}
               />
             </Box>
           )}
@@ -266,7 +267,7 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
               <SingleLineInput type="text" />
               <Box ml={1.5}>
                 <MuiTextField
-                  label="Minimum Limit"
+                  label={t('minimum_limit')}
                   placeholder="Minimum Limit"
                   type={'number'}
                   changehandler={handleQstLmt}
@@ -281,7 +282,7 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
               <SingleLineInput type="textarea" rows="4" multiline={true} />
               <Box mt={1.5}>
                 <MuiTextField
-                  label="Minimum Limit"
+                  label={t('minimum_limit')}
                   placeholder="Minimum Limit"
                   type={'number'}
                   changehandler={handleQstLmt}
@@ -364,7 +365,7 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
           <Box>
             <MuiSubmitBtn
               type="button"
-              text="Duplicate"
+              text={t('duplicate')}
               width="6.75rem"
               startIcon={<ContentCopyIcon />}
               variant="text"
@@ -382,7 +383,7 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
               questionCard?.qType === 'Long Text') && (
               <MuiSubmitBtn
                 type="button"
-                text="Required"
+                text={t('required')}
                 width="6.75rem"
                 startIcon={questionCard?.isRequired ? <RadioButtonCheckedIcon /> : <RadioButtonUncheckedIcon />}
                 variant="text"
@@ -392,7 +393,7 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
             {index !== 0 && (
               <MuiSubmitBtn
                 type="button"
-                text="Delete"
+                text={t('delete')}
                 width="6.75rem"
                 startIcon={<DeleteIcon />}
                 variant="text"
