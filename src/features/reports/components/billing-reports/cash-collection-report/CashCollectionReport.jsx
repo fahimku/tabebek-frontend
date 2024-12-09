@@ -402,7 +402,7 @@ const CashCollectionReport = () => {
         <TitleWrapper>
           <HeadTitle>
             <GoBack to="/reports" />
-            Cash Collection Summary
+            {t('cash_collection_summary')}
           </HeadTitle>
           <Wrapper>
             <IconButton onClick={(event) => setShow(event.currentTarget)}>
