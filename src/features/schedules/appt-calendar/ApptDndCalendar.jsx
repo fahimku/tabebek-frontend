@@ -66,17 +66,16 @@ const ApptDndCalendar = () => {
   const rowLength =
     logedinBusinessunitList?.length > 0 ? Number(logedinBusinessunitList[0]?.slot_info?.minutes_per_row || 0) : 15;
 
-  const docTitle = (
-    <Box sx={staffTitleStyle}>
-      {`${apptFilterObj?.staff_id?.name} `} <span>{apptCount}</span>
-    </Box>
-  );
-  const doctorList = [
-    {
-      resourceId: apptFilterObj?.staff_id?.id || '',
-      title: docTitle || '',
-    },
-  ];
+  const doctorList = apptFilterObj?.staff_id?.map((item) => {
+    return {
+      resourceId: item?.id || '',
+      title: (
+        <Box sx={staffTitleStyle}>
+          {`${item?.name} `} <span>{apptCount}</span>
+        </Box>
+      ),
+    };
+  });
 
   const [isTempPatient, setIsTempPatient] = useState(false);
   const [tempAptData, setTempAptData] = useState(null);
@@ -96,7 +95,8 @@ const ApptDndCalendar = () => {
   const handleSelectSlot = useCallback(
     (selected) => {
       if (viewType === 'day' || viewType === 'agenda' || viewType === 'week') {
-        if (isDisabledSlot(selected?.start, staffRosterObj)) toast.warn('This time is out of schedule.');
+        if (isDisabledSlot(selected?.start, staffRosterObj, selected?.resourceId))
+          toast.warn('This time is out of schedule.');
         else {
           dispatch(setApptModal(true));
           dispatch(
@@ -128,9 +128,10 @@ const ApptDndCalendar = () => {
               sObj: event,
             })
           );
-          // console.log(apptFilterObj?.staff_id?.id, event?.resourceId);
-          if (apptFilterObj?.staff_id?.allow_multiple_appointments === 0) {
-            if (apptFilterObj?.staff_id?.id === event?.resourceId) {
+          // console.log(apptFilterObj?.staff_id, event);
+          var selectedDocObj = apptFilterObj?.staff_id?.find((i) => i?.id === event?.resourceId);
+          if (selectedDocObj?.allow_multiple_appointments === 0) {
+            if (selectedDocObj?.id) {
               dispatch(handleAptBlockList({ type: 'delete', event }));
             }
             dispatch(handleStaffRosterBreak({ type: 'delete', event }));
@@ -185,14 +186,14 @@ const ApptDndCalendar = () => {
     [CalendarApptList]
   );
 
-  const slotPropGetter = (date) => {
-    // console.log({ date, staffRosterObj });
-    if (isDisabledSlot(date, staffRosterObj)) {
+  const slotPropGetter = (date, resourceId) => {
+    if (isDisabledSlot(date, staffRosterObj, resourceId)) {
       return {
-        // className: 'disabled-slot', // Add custom CSS class for disabled slots
         style: {
           background: 'rgb(216 216 216 / 39%)',
           borderTop: 'none',
+          pointerEvents: 'none', // Prevent interactions with disabled slots
+          cursor: 'not-allowed',
         },
       };
     }
@@ -343,7 +344,7 @@ const staffTitleStyle = {
 //         const body = {
 //           date: moment(selectedDay).format('DD-MM-YYYY'),
 //           patient_id: apptFilterObj?.patient_id,
-//           appointment_status: apptFilterObj?.appt_status === 'All' ? '' : apptFilterObj?.appt_status,
+//           appointment_status: apptFilterObj?.appt_status?.id === 'All' ? '' : apptFilterObj?.appt_status?.id,
 //           practitioner_id: apptFilterObj?.staff_id?.id,
 //           sub_speciality_id: apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id,
 //         };

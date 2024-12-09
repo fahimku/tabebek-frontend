@@ -920,6 +920,7 @@ const CashInvoiceDetails = () => {
           practitioners: docArr,
           section: state?.inv_section || SOInvData?.section || '',
           invoice_type: invType || '',
+          origin_url: `${window.location.origin}/invoice/`,
         },
       };
 

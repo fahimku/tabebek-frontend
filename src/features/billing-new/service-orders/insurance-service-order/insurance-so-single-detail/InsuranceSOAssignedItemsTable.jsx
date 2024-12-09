@@ -29,7 +29,7 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
   const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
   const { userData, roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { service_order_discount } = roleHasPermissionList;
-  const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
+  const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
   const IsDisableDisc = !service_order_discount?.add;
   const IsDisableDiscAmt = !service_order_discount?.add;
 
@@ -302,7 +302,7 @@ const InsuranceSOAssignedItemsTable = ({ tableData }) => {
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
   const { service_order_qty, service_order_discount, service_order_add_item } = roleHasPermissionList;
-  const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
+  const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
 
   const [actionId, setActionId] = useState(null);
   const [isConfirm, setIsConfirm] = useState(false);

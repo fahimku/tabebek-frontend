@@ -15,7 +15,7 @@ const ApptRefreshIcon = () => {
   const handleRefresh = () => {
     console.log(apptFilterObj)
     var subSpValue = null;
-    if (apptFilterObj?.sp_id !== -1) {
+    if (apptFilterObj?.sp_id?.id !== -1) {
       subSpValue =
         apptFilterObj?.sp_id?.sub_specialities?.length > 0 ? apptFilterObj?.sp_id?.sub_specialities[0]?.id : '';
     } else {
@@ -24,7 +24,7 @@ const ApptRefreshIcon = () => {
     const body = {
       date: moment(selectedDay || new Date()).format('DD-MM-YYYY'),
       patient_id: apptFilterObj?.patient_id,
-      appointment_status: apptFilterObj?.appt_status === 'All' ? '' : apptFilterObj?.appt_status,
+      appointment_status: apptFilterObj?.appt_status?.id === 'All' ? '' : apptFilterObj?.appt_status?.id,
       practitioner_id: apptFilterObj?.staff_id?.id || '',
       sub_speciality_id: subSpValue,
     };

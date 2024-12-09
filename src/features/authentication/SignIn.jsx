@@ -7,17 +7,7 @@ import { orgLogo } from '../../constants/icons';
 import { FormRightImage, FormWrapper, MainLogo, RememberWrapper } from './styles';
 import { useForm } from 'react-hook-form';
 // import { Link as RouterLink } from 'react-router-dom';
-import {
-  Stack,
-  IconButton,
-  InputAdornment,
-  TextField,
-  Popper,
-  Paper,
-  styled,
-  Container,
-  Link
-} from '@mui/material';
+import { Stack, IconButton, InputAdornment, TextField, Popper, Paper, styled, Container, Link } from '@mui/material';
 import { LoadingButton } from '@mui/lab';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
 import { t } from 'i18next';
@@ -40,6 +30,7 @@ import { handleNotifications } from '../header/config/HeaderSlice';
 import Page from 'src/components/Page';
 import AdminAuthLayout from './AdminAuthLayout';
 import { RouterLink } from 'src/routes/components';
+import SessionOutModal from './sign-in/SessionOutModal';
 
 const RootStyle = styled(Page)(({ theme }) => ({
   [theme.breakpoints.up('md')]: {
@@ -49,7 +40,7 @@ const RootStyle = styled(Page)(({ theme }) => ({
 
 const ContentStyle = styled('div')(({ theme }) => ({
   maxWidth: 375,
-  width: "100%",
+  width: '100%',
   margin: 'auto',
   display: 'flex',
   minHeight: '100vh',
@@ -80,13 +71,22 @@ const getSideImage = () => {
 };
 
 const SignIn = () => {
-  const [showPassword, setShowPassword] = useState(false);
-  const [anchorEl, setAnchorEl] = useState(null);
-
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { register, handleSubmit, reset, watch, formState: { errors, isSubmitting } } = useForm({
+
+  const [showPassword, setShowPassword] = useState(false);
+  const [anchorEl, setAnchorEl] = useState(null);
+  const [isOtherSession, setOtherSession] = useState(false);
+  const [loginObj, setLoginObj] = useState(null);
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    watch,
+    formState: { errors, isSubmitting },
+  } = useForm({
     defaultValues: {
       email: '',
       password: '',
@@ -99,6 +99,24 @@ const SignIn = () => {
 
   const { deviceKey } = useSelector((state) => state.AuthSlice);
 
+
+  // const validatePassword = (value) => {
+  //   const validations = {
+  //     required: !value,
+  //     minLength: value?.length < 8,
+  //     letter: !/[a-zA-Z]/.test(value),
+  //     number: !/[0-9]/.test(value),
+  //     specialChar: !/[@$!%*?&]/.test(value),
+  //   };
+
+  //   if (validations.required) return 'Password is required';
+  //   if (validations.minLength) return 'Password must be at least 8 characters';
+  //   if (validations.letter) return 'Password must contain at least one letter';
+  //   if (validations.number) return 'Password must contain at least one number';
+  //   if (validations.specialChar) return 'Password must contain at least one special character (@$!%*?&)';
+
+  //   return true;
+  // };
 
 
   const handlePasswordVisibility = () => {
@@ -117,137 +135,139 @@ const SignIn = () => {
   const handleLogin = (data) => {
     data.login_type = 'web' || '';
     data.device_key = deviceKey || '';
+    setLoginObj(data);
     dispatch(UserSignIn(data))
       .unwrap()
       .then(({ data }) => {
         accessToken = data?.data?.accessToken;
         if (data?.success) {
-          navigate('/dashboard');
-          dispatch(
-            handleNotifications({
-              check: 'N_COUNT',
-              count: data?.data?.notification_count || 0,
-            })
-          );
-          dispatch(GetLogedinBusinessUnits(data?.data?.id))
-            .unwrap()
-            .then(({ data: { data } }) => {
-              dispatch(
-                handleSelectedBU({
-                  check: 'search',
-                  value: data[0]?.name,
-                })
-              );
-              dispatch(RoleHasPermission())
-                .unwrap()
-                .then(({ data: { data } }) => {
-                  permissions = data;
-                  // setAuth({permissions, accessToken});
-                  reset();
-                });
-            });
+          if (data?.data?.flag) {
+            setOtherSession(true);
+          } else {
+            navigate('/dashboard');
+            dispatch(
+              handleNotifications({
+                check: 'N_COUNT',
+                count: data?.data?.notification_count || 0,
+              })
+            );
+            dispatch(GetLogedinBusinessUnits(data?.data?.id))
+              .unwrap()
+              .then(({ data: { data } }) => {
+                dispatch(
+                  handleSelectedBU({
+                    check: 'search',
+                    value: data[0]?.name,
+                  })
+                );
+                dispatch(RoleHasPermission())
+                  .unwrap()
+                  .then(({ data: { data } }) => {
+                    permissions = data;
+                    // setAuth({permissions, accessToken});
+                    reset();
+                  });
+              });
+          }
         }
       });
   };
 
   return (
-    <RootStyle title="Tabebek | Login">
-      <AdminAuthLayout />
-      <Grid container spacing={0} sx={{ minHeight: '100vh' }}>
-        <Grid item xs={12} md={6}>
-          <Container>
-            <ContentStyle>
-              <Box component="form" noValidate onSubmit={handleSubmit((data) => handleLogin(data))}>
-                <Typography variant="h4" gutterBottom>
-                  {t("Sign in to Tabebek")}
-                </Typography>
-                <Typography sx={{ color: 'text.secondary', mb: 4 }}>
-                  {t("Enter your details below.")}
-                </Typography>
+    <>
+      <RootStyle title="Tabebek | Login">
+        <AdminAuthLayout />
+        <Grid container spacing={0} sx={{ minHeight: '100vh' }}>
+          <Grid item xs={12} md={6}>
+            <Container>
+              <ContentStyle>
+                <Box component="form" noValidate onSubmit={handleSubmit((data) => handleLogin(data))}>
+                  <Typography variant="h4" gutterBottom>
+                    {t('Sign in to Tabebek')}
+                  </Typography>
+                  <Typography sx={{ color: 'text.secondary', mb: 4 }}>{t('Enter your details below.')}</Typography>
 
-                <Stack spacing={3}>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    focused
-                    label={t("Email")}
-                    {...register('email', {
-                      required: 'Email is required',
-                      pattern: {
-                        value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                        message: 'Invalid email address',
-                      },
-                    })}
-                    error={Boolean(errors.email)}
-                    helperText={errors?.email?.message}
-                    sx={{
-                      input: {
-                        fontWeight: 400,
-                        fontSize: 16
-                      }
-                    }}
-                  />
+                  <Stack spacing={3}>
+                    <TextField
+                      fullWidth
+                      size="small"
+                      focused
+                      label={t('Email')}
+                      {...register('email', {
+                        required: 'Email is required',
+                        pattern: {
+                          value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                          message: 'Invalid email address',
+                        },
+                      })}
+                      error={Boolean(errors.email)}
+                      helperText={errors?.email?.message}
+                      sx={{
+                        input: {
+                          fontWeight: 400,
+                          fontSize: 16,
+                        },
+                      }}
+                    />
 
-                  <TextField
-                    fullWidth
-                    size="small"
-                    focused
-                    type={showPassword ? 'text' : 'password'}
-                    label={t("Password")}
-                    {...register('password')}
-                    sx={{
-                      input: {
-                        fontWeight: 400,
-                        fontSize: 16
-                      }
-                    }}
-                    onFocus={handlePasswordFocus}
-                    onBlur={handlePasswordBlur}
-                    error={Boolean(errors?.password)}
-                    helperText={errors?.password?.message}
-                    InputProps={{
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          <IconButton onClick={handlePasswordVisibility} edge="end">
-                            {showPassword ? <VisibilityOff /> : <Visibility />}
-                          </IconButton>
-                        </InputAdornment>
-                      ),
-                    }}
-                  />
-                </Stack>
+                    <TextField
+                      fullWidth
+                      size="small"
+                      focused
+                      type={showPassword ? 'text' : 'password'}
+                      label={t('Password')}
+                      {...register('password', {
+                        // validate: validatePassword,
+                      })}
+                      sx={{
+                        input: {
+                          fontWeight: 400,
+                          fontSize: 16,
+                        },
+                      }}
+                      onFocus={handlePasswordFocus}
+                      onBlur={handlePasswordBlur}
+                      error={Boolean(errors?.password)}
+                      helperText={errors?.password?.message}
+                      InputProps={{
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton onClick={handlePasswordVisibility} edge="end">
+                              {showPassword ? <VisibilityOff /> : <Visibility />}
+                            </IconButton>
+                          </InputAdornment>
+                        ),
+                      }}
+                    />
+                  </Stack>
 
-                <Stack direction="row" alignItems="center" justifyContent="flex-end" sx={{ my: 2 }}>
-                  <Link component={RouterLink} variant="subtitle2" to="/auth/forgot-password">
-                    {t("Forgot password?")}
-                  </Link>
-                </Stack>
+                  <Stack direction="row" alignItems="center" justifyContent="flex-end" sx={{ my: 2 }}>
+                    <Link component={RouterLink} variant="subtitle2" to="/auth/forgot-password">
+                      {t('Forgot password?')}
+                    </Link>
+                  </Stack>
 
-                <LoadingButton
-                  fullWidth
-                  size="large"
-                  type="submit"
-                  variant="contained"
-                  loading={isSubmitting}
-                >
-                  {t("Login")}
-                </LoadingButton>
+
+                  <LoadingButton fullWidth size="large" type="submit" variant="contained" loading={isSubmitting}>
+                    {t('Login')}
+                  </LoadingButton>
+                </Box>
+                <CopyRight />
+              </ContentStyle>
+            </Container>
+          </Grid>
+          <FormRightImage item xs={false} sm={false} md={6} bgimg={getSideImage()?.imgSource} />
 
 
               </Box>
               <CopyRight />
             </ContentStyle>
           </Container>
+
         </Grid>
-        <FormRightImage
-          item
-          xs={false}
-          sm={false}
-          md={6}
-          bgimg={getSideImage()?.imgSource}
-        />
-      </Grid>
-    </RootStyle>
+      </RootStyle>
+      <SessionOutModal open={isOtherSession} close={() => setOtherSession(false)} loginObj={loginObj} reset={reset} />
+    </>
   );
 };
 

@@ -13,3 +13,13 @@ export const removeDuplicates = (array) => {
 };
 
 export const addOrReplace = (arr, newObj) => [...arr.filter((o) => o?.id !== newObj?.id), { ...newObj }];
+// const uniqueById = (array) => {
+//   const seen = new Set();
+//   return array.filter((item) => {
+//     if (seen.has(item.id)) {
+//       return false;
+//     }
+//     seen.add(item.id);
+//     return true;
+//   });
+// };

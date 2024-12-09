@@ -377,6 +377,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           telehealth_status:
             data?.staff_id?.allow_tele_health_appointment === 1 ? data?.telehealth_status : 'In Person',
           business_unit_id: buID,
+          send_email: data?.send_email || false,
         },
       };
       if (singleApptData?.id) {

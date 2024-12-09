@@ -26,7 +26,7 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
   const viewOnly = state?.isView;
   const { cashMultiStaffList, soPatient } = useSelector((state) => state.CashServiceOrderSlice);
   const { userData, roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
+  const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
   const { service_order_discount } = roleHasPermissionList;
   const IsDisableDisc = !service_order_discount?.add;
   const IsDisableDiscAmt = !service_order_discount?.add;
@@ -256,7 +256,7 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { singleServiceOrderObj } = useSelector((state) => state.CashServiceOrderSlice);
   const { service_order_qty, service_order_discount, service_order_add_item } = roleHasPermissionList;
-  const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
+  const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
 
   const IsDisableQty = (row) => row?.service_type === 'Consultation' || !service_order_qty?.add;
   const IsDisableDisc = !service_order_discount?.add;

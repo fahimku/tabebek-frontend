@@ -30,6 +30,9 @@ const AuthSlice = createSlice({
     handleOpenPasswordPrompt: (state, { payload }) => {
       state.isPasswordPromptOpen = payload;
     },
+    handleProfileData: (state, { payload }) => {
+      state.userData = payload;
+    },
   },
   extraReducers: {
     ['auth/SendEmailCode/fulfilled']: (_, { payload: { data, status } }) => {
@@ -50,6 +53,15 @@ const AuthSlice = createSlice({
       }
     },
     ['auth/UserSignIn/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.isEmail = false;
+        state.userData = data?.data;
+        // sessionStorage.setItem('bearerToken', data?.data?.accessToken);
+        localStorage.setItem('bearerToken', data?.data?.accessToken);
+        data?.message && toast.success(data?.message);
+      }
+    },
+    ['auth/UserSessionSign/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.isEmail = false;
         state.userData = data?.data;
@@ -81,6 +93,7 @@ const AuthSlice = createSlice({
   },
 });
 
-export const { SignOut, handleFireBaseData, handleFireBaseDeviceKey, handleOpenPasswordPrompt } = AuthSlice.actions;
+export const { SignOut, handleFireBaseData, handleFireBaseDeviceKey, handleOpenPasswordPrompt, handleProfileData } =
+  AuthSlice.actions;
 
 export default AuthSlice.reducer;

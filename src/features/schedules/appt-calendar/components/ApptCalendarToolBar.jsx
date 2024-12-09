@@ -30,6 +30,8 @@ const ApptCalendarToolBar = (props) => {
   const { apptFilterObj, selectedDay, viewType, CalendarApptListView, isFilterChanged, calDateRange } = useSelector(
     (state) => state.ApptCalendarSlice
   );
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const buID = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0]?.id : '';
   //&& CalendarApptListView?.length === 0
   const [calView, setCalView] = useState(false);
 
@@ -50,7 +52,7 @@ const ApptCalendarToolBar = (props) => {
         appointment_status: dObj?.appointment_status,
         practitioner_id: dObj?.practitioner_id,
         sub_speciality_id: dObj?.sub_speciality_id,
-        allow_multiple_appointments: apptFilterObj?.staff_id?.allow_multiple_appointments,
+        allow_multiple_appointments: apptFilterObj?.staff_id?.map((i) => i?.allow_multiple_appointments).toString(),
       };
       dispatch(CalendarApptsWeekMonthView(body));
     }
@@ -63,8 +65,8 @@ const ApptCalendarToolBar = (props) => {
     const body = {
       date: selectedDay,
       patient_id: apptFilterObj?.patient_id,
-      appointment_status: apptFilterObj?.appt_status === 999 ? '' : apptFilterObj?.appt_status,
-      practitioner_id: apptFilterObj?.staff_id?.id || '',
+      appointment_status: apptFilterObj?.appt_status?.id === 999 ? '' : apptFilterObj?.appt_status?.id,
+      practitioner_id: apptFilterObj?.staff_id?.map((i) => i?.id) || [],
       sub_speciality_id: apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id,
     };
     handleApptCalList(body, i);
@@ -80,12 +82,19 @@ const ApptCalendarToolBar = (props) => {
 
   const handleDateApi = (date) => {
     dispatch(handleApptCalDate(moment(date).format('YYYY-MM-DD')));
+    var dArr = apptFilterObj?.staff_id?.map((i) => {
+      return {
+        practitioner_id: i?.id,
+        allow_multiple_appointments: i?.allow_multiple_appointments,
+      };
+    });
 
     dispatch(
       GetStaffRoster({
-        practitioner_id: apptFilterObj?.staff_id?.id,
         date: date ? moment(date).format('DD-MM-YYYY') : '',
-        allow_multiple_appointments: apptFilterObj?.staff_id?.allow_multiple_appointments,
+        business_unit_id: buID,
+        practitioner: dArr,
+        practitioner_id: dArr || [],
       })
     )
       .unwrap()
@@ -95,8 +104,8 @@ const ApptCalendarToolBar = (props) => {
             date: date,
             // date: date ? moment(date).format('DD-MM-YYYY') : '',
             patient_id: apptFilterObj?.patient_id,
-            appointment_status: apptFilterObj?.appt_status === 999 ? '' : apptFilterObj?.appt_status,
-            practitioner_id: apptFilterObj?.staff_id?.id || '',
+            appointment_status: apptFilterObj?.appt_status?.id === 999 ? '' : apptFilterObj?.appt_status?.id,
+            practitioner_id: apptFilterObj?.staff_id?.map((i) => i?.id) || [],
             sub_speciality_id: apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id,
           };
           handleApptCalList(body, viewType);

@@ -1,4 +1,17 @@
-import { Autocomplete, Box, Button, Checkbox, Chip, Divider, FormControlLabel, Grid, MenuItem, Stack, TextField, Typography } from '@mui/material';
+import {
+  Autocomplete,
+  Box,
+  Button,
+  Checkbox,
+  Chip,
+  Divider,
+  FormControlLabel,
+  Grid,
+  MenuItem,
+  Stack,
+  TextField,
+  Typography,
+} from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useRef } from 'react';
 import { useState } from 'react';
@@ -29,7 +42,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
   const [showPreview, setShowPreview] = useState(false);
   const toggleShowPreviewHandler = () => {
     setShowPreview(!showPreview);
-  }
+  };
   const { control, watch, setValue, handleSubmit } = useForm({
     defaultValues: {
       temp_name: '',
@@ -70,9 +83,8 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
     }
   }, []);
 
-  console.log(quillEmailSubject)
+  console.log(quillEmailSubject);
   console.log(quillEmailContent);
-
 
   useEffect(() => {
     if (dataFetchRef.current) return;
@@ -146,6 +158,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
         type: 'Email',
         template_type: 'Appointment',
         business_unit_id: arr2?.toString(),
+        user_type: 'Patient',
       },
     };
     if (singleFormData?.id) {
@@ -189,7 +202,12 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
             noValidate
             onSubmit={handleSubmit((data) => handleConfirmationTemplate())}
           >
-            <AddUpdateHeaderTitle title="Appointment" handleReset={handleReset} singleWelcomeFormData={singleFormData} toggleShowPreviewHandler={toggleShowPreviewHandler} />
+            <AddUpdateHeaderTitle
+              title="Appointment"
+              handleReset={handleReset}
+              singleWelcomeFormData={singleFormData}
+              toggleShowPreviewHandler={toggleShowPreviewHandler}
+            />
             <Grid item xs={12}>
               <MuiTextField
                 name="temp_name"
@@ -252,7 +270,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
                 Email Subject
               </Typography>
             </Grid>
-            <Grid item xs={12} md={3}>
+            {/* <Grid item xs={12} md={3}>
               <MuiSelect label="" value="" changeHandler={(newValue) => handleSubChange(newValue, 'Appointment')}>
                 <MenuItem value="">Appointment</MenuItem>
                 {apptSbjList?.map((item) => (
@@ -261,8 +279,8 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
                   </MenuItem>
                 ))}
               </MuiSelect>
-            </Grid>
-            <Grid item xs={12} md={3}>
+            </Grid> */}
+            {/* <Grid item xs={12} md={3}>
               <MuiSelect label="" value="" changeHandler={(newValue) => handleSubChange(newValue, 'Patient')}>
                 <MenuItem value="">Patient</MenuItem>
                 {patientSbjList?.map((item) => (
@@ -291,7 +309,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
                   </MenuItem>
                 ))}
               </MuiSelect>
-            </Grid>
+            </Grid> */}
 
             <Grid item xs={12}>
               <TextSelectionQuillEditor
@@ -352,23 +370,22 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
                 ))}
               </MuiSelect>
             </Grid>
-            <Grid item xs={12} md={3}>
+            {/* <Grid item xs={12} md={3}>
               <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'PatientForm')}>
                 <MenuItem value="">Patient Form</MenuItem>
-                {/* {[1, 2, 3, 4, 5].map((item) => (
+                {[1, 2, 3, 4, 5].map((item) => (
                   <MenuItem key={item} value={item}>
                     {item}
                   </MenuItem>
-                ))} */}
+                ))}
               </MuiSelect>
-            </Grid>
-            <Grid item xs={12} aria-multiline >
+            </Grid> */}
+            <Grid item xs={12} aria-multiline>
               <TextSelectionQuillEditor
                 value={quillEmailContent}
                 onChange={handleEmailContent}
                 customString={contentString}
               />
-
             </Grid>
 
             <Grid item xs={12} textAlign="right">
@@ -376,8 +393,14 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
             </Grid>
           </Grid>
         </Grid>
-        <PreviewCommunicationsDetails isEmail showPreview={showPreview} setShowPreview={setShowPreview} quillEmailSubject={quillEmailSubject} quillEmailContent={quillEmailContent} />
-      </Grid >
+        <PreviewCommunicationsDetails
+          isEmail
+          showPreview={showPreview}
+          setShowPreview={setShowPreview}
+          quillEmailSubject={quillEmailSubject}
+          quillEmailContent={quillEmailContent}
+        />
+      </Grid>
     </>
   );
 };

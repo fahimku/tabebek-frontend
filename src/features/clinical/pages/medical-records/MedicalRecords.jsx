@@ -1,4 +1,14 @@
-import { Box, Collapse, IconButton, TableCell, TableRow, Typography } from '@mui/material';
+import {
+  Box,
+  Collapse,
+  IconButton,
+  ListItemIcon,
+  ListItemText,
+  MenuItem,
+  TableCell,
+  TableRow,
+  Typography,
+} from '@mui/material';
 import { t } from 'i18next';
 import React, { useCallback, useState } from 'react';
 import { useRef } from 'react';
@@ -26,10 +36,15 @@ import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import SettingsIcon from '@mui/icons-material/Settings';
 import CustomTablePagination from 'src/features/billing-new/invoices/invoice-table/CustomTablePagination';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { handleClinicalReset } from '../../config/ClinicalSlice';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import DropDown from 'src/components/ui/DropDown';
+import EditIcon from '@mui/icons-material/Edit';
 
-const MedicalRecords = () => {
+const MedicalRecords = ({ close }) => {
   const dispatch = useDispatch();
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   // const aptId = pathname?.split('/')[3];
   const patientId = pathname?.split('/')[4];
   const dataFetchedRef = useRef();
@@ -45,6 +60,7 @@ const MedicalRecords = () => {
   const [printData, setPrintData] = useState(null);
   const [servicesData, setServicesData] = useState(null);
   const [totalRows, setTotalRows] = useState(0);
+  const [anchorEl, setAnchorEl] = useState(null);
 
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [openM, setOpenM] = useState(false);
@@ -98,6 +114,21 @@ const MedicalRecords = () => {
             });
         }
       });
+  };
+
+  const handleOpenMedicalRecord = (row) => {
+    dispatch(handleClinicalReset());
+    navigate(`/clinical/patient-view/${row?.id}/${row?.patient_id}#invest-proced`, {
+      state: {
+        fromPrevRecords: true,
+      },
+    });
+    close();
+  };
+
+  const handleOpen = (event, row) => {
+    setOpen(row?.id);
+    setAnchorEl(event.currentTarget);
   };
 
   const tableColums = [
@@ -181,31 +212,45 @@ const MedicalRecords = () => {
           </IconButton>
         </>
       ),
-      sortable: false,
-      omit: false,
-      selector: (row) => <CustomTableCell value={'Print'} />,
-      cell: (row) => (
-        <>
-          <IconButton onClick={() => handlePreviousVisitPrint(row)}>
-            <LocalPrintshopTwoToneIcon />
-          </IconButton>
-          {printData && open === row?.id && (
-            <PrintComponent
-              text={'Visit summary'}
-              onPrintOpen={() => setPrintData(null)}
-              child={
-                <InvoiceVisitSummary
-                  roleHasPermissionList={roleHasPermissionList}
-                  invoice={row}
-                  printData={printData}
-                  servicesData={servicesData}
-                  printedName={userData?.name}
-                />
-              }
-            />
-          )}
-        </>
-      ),
+      cell: (row) => {
+        return (
+          <>
+            <IconButton onClick={() => handlePreviousVisitPrint(row)}>
+              <LocalPrintshopTwoToneIcon />
+            </IconButton>
+            <IconButton onClick={(event) => handleOpen(event, row)}>
+              <MoreVertIcon />
+            </IconButton>
+            {printData && open === row?.id && (
+              <PrintComponent
+                text={'Visit summary'}
+                onPrintOpen={() => setPrintData(null)}
+                child={
+                  <InvoiceVisitSummary
+                    roleHasPermissionList={roleHasPermissionList}
+                    invoice={row}
+                    printData={printData}
+                    servicesData={servicesData}
+                    printedName={userData?.name}
+                  />
+                }
+              />
+            )}
+            {anchorEl && open === row?.id && (
+              <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
+                <MenuItem onClick={() => handleOpenMedicalRecord(row)}>
+                  <ListItemIcon>
+                    <EditIcon fontSize="small" />
+                  </ListItemIcon>
+                  <ListItemText>{t('Edit')}</ListItemText>
+                </MenuItem>
+              </DropDown>
+            )}
+          </>
+        );
+      },
+      allowOverflow: true,
+      button: true,
     },
   ];
 

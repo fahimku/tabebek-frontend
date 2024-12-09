@@ -26,7 +26,7 @@ const InnerPackageServices = ({ selectedItem, isEdit, docId }) => {
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { multiPractitionerList } = useSelector((state) => state.CreditServiceOrderSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
-  const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
+  const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
 
   const handleInnerDiscount = (newValue, row, index) => {
     console.log('newValue, row, index', newValue, row, index);
@@ -251,7 +251,7 @@ const CreditSOMultipleTable = ({ viewOnly, docId }) => {
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { service_order_qty, service_order_discount, service_order_add_item } = roleHasPermissionList;
-  const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
+  const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
   const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
   const { multiPractitionerSrAndPkgList } = useSelector((state) => state.CreditServiceOrderSlice);
 

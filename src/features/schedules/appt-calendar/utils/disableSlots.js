@@ -1,19 +1,30 @@
 import moment from 'moment';
 
-export const isDisabledSlot = (date, staffRosterObj) => {
-  if (staffRosterObj) {
-    if (staffRosterObj?.roster?.available_status) {
-      const s = staffRosterObj?.roster?.start_time?.split(':');
-      const e = staffRosterObj?.roster?.end_time?.split(':');
-      const disabledSTime = new Date(date.getFullYear(), date.getMonth(), date.getDate(), s[0], s[1], s[2]);
-      const disabledETime = new Date(date.getFullYear(), date.getMonth(), date.getDate(), e[0], e[1], e[2]);
-      return date < disabledSTime || date >= disabledETime;
-    } else {
-      return true;
-    }
-  } else {
-    return true;
+export const isDisabledSlot = (date, staffRosterObj, resourceId) => {
+  const practitioner = staffRosterObj?.practitioner?.find((i) => i.id === resourceId);
+
+  if (practitioner?.roster_info?.roster?.available_status) {
+    const roster = practitioner.roster_info.roster;
+
+    const [startHour, startMinute, startSecond] = roster.start_time.split(':').map(Number);
+    const [endHour, endMinute, endSecond] = roster.end_time.split(':').map(Number);
+
+    const startTime = new Date(
+      date.getFullYear(),
+      date.getMonth(),
+      date.getDate(),
+      startHour,
+      startMinute,
+      startSecond || 0
+    );
+    const endTime = new Date(date.getFullYear(), date.getMonth(), date.getDate(), endHour, endMinute, endSecond || 0);
+
+    // Disable if outside practitioner's available time
+    return date < startTime || date >= endTime;
   }
+
+  // If available_status is false or data is missing, disable slot
+  return true;
 };
 
 export const checkDragblockTime = (start, end, arr) => {

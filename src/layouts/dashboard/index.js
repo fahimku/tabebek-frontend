@@ -12,7 +12,7 @@ import useSettings from 'src/hooks/useSettings';
 // ----------------------------------------------------------------------
 
 const APP_BAR_MOBILE = 64;
-const APP_BAR_DESKTOP = 92;
+const APP_BAR_DESKTOP = 62;
 
 const RootStyle = styled('div')({
   display: 'flex',
@@ -24,12 +24,12 @@ const MainStyle = styled('div')(({ theme }) => ({
   flexGrow: 1,
   overflow: 'auto',
   minHeight: '100%',
-  paddingTop: APP_BAR_MOBILE + 24,
-  paddingBottom: theme.spacing(10),
+  paddingTop: APP_BAR_MOBILE + 6,
+  paddingBottom: theme.spacing(1),
   [theme.breakpoints.up('lg')]: {
-    paddingTop: APP_BAR_DESKTOP + 24,
-    paddingLeft: theme.spacing(2),
-    paddingRight: theme.spacing(2),
+    paddingTop: APP_BAR_DESKTOP + 8,
+    // paddingLeft: theme.spacing(2),
+    // paddingRight: theme.spacing(2),
   },
 }));
 
@@ -51,7 +51,7 @@ export default function DashboardLayout() {
             duration: theme.transitions.duration.complex,
           }),
           ...(collapseClick && {
-            ml: '102px',
+            ml: '70px',
           }),
         }}
       >

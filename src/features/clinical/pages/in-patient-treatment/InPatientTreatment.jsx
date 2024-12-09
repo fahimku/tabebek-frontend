@@ -1115,7 +1115,11 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
             dispatch(handleOpenMedicalRecord(false));
           }}
         >
-          <MedicalRecords />
+          <MedicalRecords
+            close={() => {
+              dispatch(handleOpenMedicalRecord(false));
+            }}
+          />
         </MuiSideModal>
       )}
       <UnSavedChangedDialog openDialog={openDialog} handleSaveAsDraft={handleSavedAsDraft} handleClose={handleClose} />
