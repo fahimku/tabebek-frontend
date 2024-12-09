@@ -3,41 +3,49 @@ import apiInstance from 'src/config/AxiosInstance';
 
 // approval summary
 export const GetVendors = createAsyncThunk(
-  'vendors/GetVendors',
-  async (body) =>
+  'vendorsGroups/GetVendors',
+  async () =>
     await apiInstance
-      .post(`purchase-vendor-list`, body)
+      .get(`purchase-vendor-group`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+export const GetParentVendorGroups = createAsyncThunk(
+  'vendorsGroups/GetParentVendorGroups',
+  async () =>
+    await apiInstance
+      .get(`parent-purchase-vendor-group`)
       .then((response) => response)
       .catch((error) => error.response)
 );
 
-export const AddVendors = createAsyncThunk(
-  'vendors/AddVendors',
+export const AddVendorGroup = createAsyncThunk(
+  'vendorsGroups/AddVendorGroup',
   async (body) =>
     await apiInstance
-      .post(`purchase-vendor-add`, body)
+      .post(`add-purchase-vendor-group`, body)
       .then((response) => response)
       .catch((error) => error.response)
 );
 
-export const UpdateVendors = createAsyncThunk('vendors/UpdateVendors', async (obj) => {
+export const UpdateVendorGroup = createAsyncThunk('vendorsGroups/UpdateVendorGroup', async (obj) => {
   return await apiInstance
-    .post(`purchase-vendor-update/${obj?.id}`, obj?.body)
+    .post(`update-purchase-vendor-group/${obj?.id}`, obj?.body)
     .then((response) => response)
     .catch((error) => error.response);
 });
 
-export const GetSingleVendor = createAsyncThunk(
-  'vendors/GetSingleVendor',
+export const GetSingleVendorGroup = createAsyncThunk(
+  'vendorsGroups/GetSingleVendorGroup',
   async (id) =>
     await apiInstance
-      .get(`purchase-vendor-view/${id}`)
+      .get(`show-purchase-vendor-group/${id}`)
       .then((response) => response)
       .catch((error) => error.response)
 );
 
 export const DeleteSingleVendor = createAsyncThunk(
-  'vendors/DeleteSingleVendor',
+  'vendorsGroups/DeleteSingleVendor',
   async (id) =>
     await apiInstance
       .get(`purchase-vendor-delete/${id}`)

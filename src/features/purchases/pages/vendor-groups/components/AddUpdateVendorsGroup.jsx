@@ -9,20 +9,16 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { RandomGeneratedCode } from 'src/services/shared/SharedApi';
-import { AddVendors, GetSingleVendor, UpdateVendors } from '../config/VendorApi';
+import { AddVendorGroup, GetParentVendorGroups, GetSingleVendorGroup, UpdateVendorGroup } from '../config/VendorsGroupsApi';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import GoBack from 'src/components/ui/GoBack';
-import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import LogsComponent from './LogsComponent';
 import AccountsTable from './AccountsTable';
-import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
 
 const AddUpdateVendorsGroup = () => {
-  const [isDraft, setIsDraft] = useState(false);
-  const [quillEmailContent, setQuillEmailContent] = useState('');
-  const [contentString, setContentString] = useState('');
+  const [parentGroups, setParentGroups] = useState([]);
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -30,10 +26,11 @@ const AddUpdateVendorsGroup = () => {
   const { id } = useParams();
   const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
-      vendor_group_name: '',
-      parent_group_name: '',
-      default_payment_terms_template: '',
+      name: '',
+      other_name: '',
       is_group: true,
+      parent_id: '',
+      comment: '',
     },
   });
 
@@ -58,81 +55,44 @@ const AddUpdateVendorsGroup = () => {
   });
 
   useEffect(() => {
+    dispatch(GetParentVendorGroups())
+      .unwrap()
+      .then(({ data: { data, success } }) => {
+        success && setParentGroups(data);
+      });
     if (id) {
-      dispatch(GetSingleVendor(id))
+      dispatch(GetSingleVendorGroup(id))
         .unwrap()
         .then(({ data: { data } }) => {
-          setValue('vendor_code', data?.vendor_code);
-          setValue('vendor_name', data?.vendor_name);
-          setValue('primary_contact_number', data?.primary_contact_number);
-          setValue('secondary_contact_number', data?.secondary_contact_number);
-          setValue('primary_email_id', data?.primary_email_id);
-          setValue('secondary_email_id', data?.secondary_email_id);
-          setValue('organization_name', data?.organization_name);
-          setValue('website', data?.website);
-          setValue('tax_number', data?.tax_number);
-          setValue('status', data?.status);
-          setValue('account_title', data?.account_title);
-          setValue('account_number', data?.account_number);
-          setValue('account_iban', data?.account_iban);
-          setValue('account_swift_code', data?.account_swift_code);
-          setValue('account_format', data?.account_format);
+          setValue('name', data?.name || '');
+          setValue('other_name', data?.other_name || '');
+          setValue('parent_id', data?.parent_id || '');
+          formik.setFieldValue('rows', branchs || []);
         });
-    } else {
-      if (cleanUp.current) {
-        cleanUp.current = false;
-        dispatch(RandomGeneratedCode('purchase_vendor'))
-          .unwrap()
-          .then(({ data: { data } }) => {
-            setValue('vendor_code', data?.code);
-          });
-      }
     }
   }, []);
 
-  const handleAddUpdate = () => {
+  const handleAddUpdate = (data) => {
     const obj = {
       id,
       body: {
-        vendor_code: watch('vendor_code'),
-        vendor_name: watch('vendor_name'),
-        primary_contact_number: watch('primary_contact_number'),
-        secondary_contact_number: watch('secondary_contact_number'),
-        primary_email_id: watch('primary_email_id'),
-        secondary_email_id: watch('secondary_email_id'),
-        organization_name: watch('organization_name'),
-        website: watch('website'),
-        tax_number: watch('tax_number'),
-        status: watch('status'),
-        account_title: watch('account_title'),
-        account_number: watch('account_number'),
-        account_iban: watch('account_iban'),
-        account_swift_code: watch('account_swift_code'),
-        account_format: watch('account_format'),
+        name: data.name || '',
+        other_name: data.other_name || '',
+        parent_id: data.parent_id?.id || '',
+        is_group: data.is_group || '',
+        status: 'Approved',
+        comment: data.comment || '',
+        branchs: formik.values.rows || [],
       },
     };
-    if (id) {
-      dispatch(UpdateVendors(obj))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            navigate('/vendors');
-          }
-        });
-    } else {
-      dispatch(AddVendors(obj?.body))
-        .unwrap()
-        .then(({ data }) => {
-          console.log(data);
-          if (data?.success) {
-            navigate('/vendors');
-          }
-        });
-    }
-  };
 
-  const handleEmailContent = (html) => {
-    setQuillEmailContent(html);
+    dispatch(id ? UpdateVendorGroup(obj) : AddVendorGroup(obj?.body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          navigate('/vendors-groups');
+        }
+      });
   };
 
   return (
@@ -140,10 +100,7 @@ const AddUpdateVendorsGroup = () => {
       <Box>
         <TitleWrapper>
           <GoBack to={'/vendors-groups'} />
-          <HeadTitle>
-            {id ? t('Update Vendor Group') : t('Add Vendor Group')}
-            <Box sx={{ ml: 1 }}>{handleStatus('New')}</Box>
-          </HeadTitle>
+          <HeadTitle>{id ? t('Update Vendor Group') : t('Add Vendor Group')}</HeadTitle>
         </TitleWrapper>
       </Box>
       <Box sx={boxWrapper}>
@@ -153,27 +110,36 @@ const AddUpdateVendorsGroup = () => {
           marginBottom
           component={'form'}
           noValidate
-          onSubmit={handleSubmit((data) => handleAddUpdate())}
+          onSubmit={handleSubmit((data) => handleAddUpdate(data))}
           p={1}
         >
-          <Grid item xs={12} md={6}>
+          <Grid item xs={12} md={4}>
             <MuiTextField
-              name="vendor_group_name"
-              label={t('Vendor Group Name')}
+              name="name"
+              label={t('name')}
               isRequired={true}
               control={control}
-              changehandler={() => setIsDraft(true)}
               rules={{
                 required: true,
               }}
             />
           </Grid>
-          <Grid item xs={12} md={6}>
+          <Grid item xs={12} md={4}>
+            <MuiTextField
+              name="other_name"
+              label={t('other_name')}
+              isRequired={true}
+              control={control}
+              rules={{
+                required: true,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={4}>
             <MuiAutoComplete
-              name="parent_group_name"
-              label={t('Parent Group Name')}
-              list={[]}
-              changehandler={() => setIsDraft(true)}
+              name="parent_id"
+              label={t('parent_group_name')}
+              list={parentGroups || []}
               getOptionLabel={(option) => option.label || ''}
               control={control}
               rules={{
@@ -204,7 +170,6 @@ const AddUpdateVendorsGroup = () => {
                       name="default_payment_terms_template"
                       label={t('Default Payment Terms Template')}
                       list={[]}
-                      changehandler={() => setIsDraft(true)}
                       getOptionLabel={(option) => option.label || ''}
                       control={control}
                       rules={{
@@ -226,7 +191,7 @@ const AddUpdateVendorsGroup = () => {
             <HeadTitle sx={{ fontSize: '.9rem' }}>
               {t('Mention if non-standard receivable account applicable')}
             </HeadTitle>
-            <AccountsTable formik={formik} setIsDraft={setIsDraft} />
+            <AccountsTable formik={formik} />
           </Grid>
 
           <Grid item xs={12} textAlign="right">
@@ -236,7 +201,7 @@ const AddUpdateVendorsGroup = () => {
               sx={{ textTransform: 'capitalize' }}
               variant="contained"
             >
-              {id && !isDraft ? 'Save as Approved' : 'Save as Draft'}
+              {t(id ? 'update' : 'save')}
             </Button>
           </Grid>
           <Grid item xs={12}>
