@@ -885,5 +885,16 @@
   "patients_date_of_birth": "show the patient's date of birth",
   "patients_medicare_number": "show the patient's medicare number",
   "archive": "Archive",
-  "restore": "Restore"
+  "restore": "Restore",
+  "export_as_pdf": "Export as pdf",
+  "export_as_excel": "Export as excel",
+  "patient_id": "Patient ID",
+  "section": "Section",
+  "receipt_no": "Receipt No.",
+  "before_vat_amt": "Before Vat Amt.",
+  "payment_method": "Payment Method",
+  "payment_ref_no": "Payment Ref. No.",
+  "create_by": "Create By"
+
+  
 }

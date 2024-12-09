@@ -10,6 +10,7 @@ import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
+import { t } from 'i18next';
 
 const formatInvoiceOrServiceOrder = (items, prefix) => {
   return items
@@ -25,7 +26,7 @@ const CashCollectionRptTable = ({ tableData, loading, totalRows, handlePerRowsCh
 
   const tableColumns = [
     {
-      name: 'Patient',
+      name: t('patient'),
       sortable: false,
       omit: false,
       cell: (row) => {
@@ -49,26 +50,26 @@ const CashCollectionRptTable = ({ tableData, loading, totalRows, handlePerRowsCh
         `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''} `,
     },
     {
-      name: 'Patient ID',
+      name: t('patient_id'),
       sortable: false,
       omit: false,
       selector: (row) => row?.patient_information?.iqama_id_no || '-',
     },
     {
-      name: 'Date',
+      name: t('date'),
       sortable: false,
       omit: false,
       selector: (row) => (row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-'),
     },
     {
-      name: 'Nationality',
+      name: t('nationality'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.patient_information?.country_information?.name} /> || '',
       selector: (row) => row?.patient_information?.country_information?.name || '',
     },
     {
-      name: 'Section',
+      name: t('section'),
       sortable: false,
       omit: false,
       selector: (row) => {
@@ -80,20 +81,20 @@ const CashCollectionRptTable = ({ tableData, loading, totalRows, handlePerRowsCh
       },
     },
     {
-      name: 'Receipt No.',
+      name: t('receipt_no'),
       sortable: false,
       omit: false,
       selector: (row) => row?.receipt_number || '-',
     },
     {
-      name: 'Branch',
+      name: t('Branch'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.business_unit_name} />,
       selector: (row) => row?.business_unit_name || '-',
     },
     {
-      name: 'Practitioner',
+      name: t('practitioner'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.practitioners?.map((i) => i?.staff_information?.name)?.toString()} />,
@@ -106,7 +107,7 @@ const CashCollectionRptTable = ({ tableData, loading, totalRows, handlePerRowsCh
     //   selector: (row) => row?.receipt_type || '-',
     // },
     {
-      name: 'Before Vat Amt.',
+      name: t('before_vat_amt'),
       sortable: false,
       omit: false,
       selector: (row) => {
@@ -118,7 +119,7 @@ const CashCollectionRptTable = ({ tableData, loading, totalRows, handlePerRowsCh
       },
     },
     {
-      name: 'Vat Amt.',
+      name: t('vat_amt'),
       sortable: false,
       omit: false,
       selector: (row) => {
@@ -126,13 +127,13 @@ const CashCollectionRptTable = ({ tableData, loading, totalRows, handlePerRowsCh
       },
     },
     {
-      name: 'Receipt Amount',
+      name: t('receipt_amount'),
       sortable: false,
       omit: false,
       selector: (row) => row?.amount,
     },
     {
-      name: 'Payment Method',
+      name: t('payment_method'),
       sortable: false,
       omit: false,
       cell: (row) => (row?.mode ? row?.mode : row?.payment_method || ''),
@@ -146,21 +147,21 @@ const CashCollectionRptTable = ({ tableData, loading, totalRows, handlePerRowsCh
     //   selector: (row) => row?.amount || '-',
     // },
     {
-      name: 'Payment Ref. No.',
+      name: t('payment_ref_no'),
       sortable: false,
       omit: false,
       cell: (row) => row?.payment_transaction_id || '',
       selector: (row) => row?.payment_transaction_id || '-',
     },
     {
-      name: 'Status',
+      name: t('status'),
       sortable: false,
       omit: false,
       cell: (row) => handlePaymentStatus(row?.receipt_status) || '',
       selector: (row) => row?.receipt_status || '-',
     },
     {
-      name: 'Create By',
+      name: t('create_by'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.created_by} />,

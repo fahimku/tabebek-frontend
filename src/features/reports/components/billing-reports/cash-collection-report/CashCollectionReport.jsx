@@ -410,8 +410,8 @@ const CashCollectionReport = () => {
             </IconButton>
             {/* menu */}
             <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-              <MenuItem disabled>Export as pdf</MenuItem>
-              <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
+              <MenuItem disabled>{t('export_as_pdf')}</MenuItem>
+              <MenuItem onClick={() => downloadExcel()}>{t('export_as_excel')}</MenuItem>
             </DropDown>
           </Wrapper>
         </TitleWrapper>
