@@ -46,14 +46,16 @@ const ActiveTempNoteAction = ({ selectedId }) => {
       </IconButton>
       {menu && (
         <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-          <MenuItem onClick={() => navigate(`/forms/update-treatement-note/${selectedId}`)}>Edit</MenuItem>
+          <MenuItem onClick={() => navigate(`/forms/update-treatement-note/${selectedId}`)}>
+          {t('edit')}
+          </MenuItem>
           <MenuItem
             onClick={() => {
               setOpenDelete(true);
               setMenu(null);
             }}
           >
-            Archive
+            {t('archive')}
           </MenuItem>
           {/* <MenuItem
             onClick={() => {
@@ -70,7 +72,7 @@ const ActiveTempNoteAction = ({ selectedId }) => {
               setMenu(null);
             }}
           >
-            Delete
+            {t('delete')}
           </MenuItem>
         </DropDown>
       )}

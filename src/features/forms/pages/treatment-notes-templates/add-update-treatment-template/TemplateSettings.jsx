@@ -40,7 +40,7 @@ const TemplateSettings = ({ data }) => {
       <Grid item xs={12}>
         <MuiCheckBox
           name="include_patient_dob"
-          label="show the patient's date of birth"
+          label={t('patients_date_of_birth')}
           control={control}
           rules={{
             required: false,
@@ -50,7 +50,7 @@ const TemplateSettings = ({ data }) => {
       <Grid item xs={12}>
         <MuiCheckBox
           name="include_patient_medicare"
-          label="show the patient's medicare number"
+          label={t('patients_medicare_number')}
           control={control}
           rules={{
             required: false,
@@ -102,7 +102,7 @@ const TemplateSettings = ({ data }) => {
         />
       </Grid>
       <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-        <MuiSubmitBtn variant="contained" text="Save" />
+        <MuiSubmitBtn variant="contained" text={t('save')} />
       </Grid>
     </Grid>
   );

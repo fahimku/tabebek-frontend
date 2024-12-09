@@ -7,6 +7,7 @@ import StarBorderIcon from '@mui/icons-material/StarBorder';
 import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import { useSelector } from 'react-redux';
+import { t } from 'i18next';
 
 const AssetsDashboard = () => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -14,7 +15,7 @@ const AssetsDashboard = () => {
 
   const data = {
     shortCuts: {
-      title: 'Quick Access',
+      title: t('quick_access'),
       data: [
         {
           label: 'Assets',

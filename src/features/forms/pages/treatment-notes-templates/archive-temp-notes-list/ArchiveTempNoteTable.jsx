@@ -7,11 +7,12 @@ import {
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import ArchiveTempNoteAction from './ArchiveTempNoteAction';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { t } from 'i18next';
 
 const ArchiveTempNoteTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange, fetchList }) => {
   const tableColums = [
     {
-      name: 'Name',
+      name: t('name'),
       sortable: false,
       omit: false,
 
@@ -19,26 +20,26 @@ const ArchiveTempNoteTable = ({ tableData, loading, totalRows, handlePerRowsChan
       cell: (row) => <CustomTableCell value={row?.name} />,
     },
     {
-      name: 'Template Type',
+      name: t('template_type'),
       sortable: false,
       omit: false,
       selector: (row) => row?.template_type || '-',
     },
 
     {
-      name: 'No. of sections',
+      name: t('no_of_sections'),
       sortable: false,
       omit: false,
       selector: (row) => row?.section_count || '',
     },
     {
-      name: 'No. of questions',
+      name: t('template_type'),
       sortable: false,
       omit: false,
       selector: (row) => row?.question_count || '',
     },
     {
-      name: 'Action',
+      name: t('action'),
       cell: (row) => <ArchiveTempNoteAction selectedId={row?.id} fetchList={fetchList} />,
       allowOverflow: true,
       button: true,
