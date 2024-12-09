@@ -17,6 +17,7 @@ import CustomTablePagination from 'src/features/billing-new/invoices/invoice-tab
 import DataTable from 'react-data-table-component';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import MuiModal from 'src/components/ui/MuiModal';
+import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
 
 const Menu1 = () => {
   const [menu1, setMenu1] = useState(null);
@@ -176,8 +177,16 @@ const VendorsGroupMain = () => {
     <>
       <TitleWrapper>
         <GoBack to="/buying" />
-        <HeadTitle>{t('Vendors Groups')}</HeadTitle>
+        <HeadTitle>{t('vendors_groups')}</HeadTitle>
         <Wrapper>
+          <FilterGroupIcons
+            isShow={isShowFilter}
+            handleFilter={() => setIsShowFilter((o) => !o)}
+            handleRefresh={() => {
+              handleSearch(' ');
+            }}
+          />
+
           <Button
             onClick={() => handleNewVendor()}
             size="small"
@@ -192,26 +201,6 @@ const VendorsGroupMain = () => {
       </TitleWrapper>
       <Box sx={boxWrapper}>
         <Grid container spacing={2} marginBottom>
-          <Grid item xs={12}>
-            <Box sx={{ display: 'flex', justifyContent: 'end', mb: '.8rem' }}>
-              <IconButton
-                sx={{
-                  backgroundColor: (t) => (isShowFilter ? t.palette.grey[300] : ''),
-                  color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
-                }}
-                onClick={() => setIsShowFilter((o) => !o)}
-              >
-                <FilterAltIcon />
-              </IconButton>
-              <IconButton
-                onClick={() => {
-                  handleSearch(' ');
-                }}
-              >
-                <FilterAltOffIcon />
-              </IconButton>
-            </Box>
-          </Grid>
           {isShowFilter && (
             <Grid item xs={12} md={6}>
               <MuiTextField
