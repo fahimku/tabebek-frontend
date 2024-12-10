@@ -8,16 +8,14 @@ import ApptCalendarAgenda from './components/ApptCalendarAgenda';
 import ApptCalendarToolBar from './components/ApptCalendarToolBar';
 import 'src/assets/ReactBigCalendar.css';
 import { dayPropGetter } from './utils/dayPropGetter';
-import { handleAptBlockList } from './config/ApptCalendarSlice';
+import { handleAptBlockList, isRangeBlocked, removeBlockedSlot } from './config/ApptCalendarSlice';
 import { handleCalSlot, handleStaffRosterBreak, setApptModal } from '../add-update-appt/config/AddUpdateApptSlice';
 import { toast } from 'react-toastify';
-import { apptColor } from 'src/utils/apptColor';
 import { Box } from '@mui/material';
 import { handleCleanData } from '../pages/appointment-classes/config/ApptClassSlice';
 import { handleClsObj } from '../class-appointments/config/ClassApptSlice';
 import AddUpdateClassAppointment from '../class-appointments/add-update-class-appointment';
 import ApptDragDropModal from './components/ApptDragDropModal';
-import { checkDragblockTime, isDisabledSlot } from './utils/disableSlots';
 import styled from '@emotion/styled';
 
 const localizer = momentLocalizer(moment);
@@ -55,8 +53,9 @@ const ApptDndCalendar = () => {
   const dispatch = useDispatch();
   const calendarRef = useRef(null);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const { apptFilterObj, CalendarApptList, selectedDay, viewType, staffRosterObj, apptCount, apptBlockTimeList } =
-    useSelector((state) => state.ApptCalendarSlice);
+  const { apptFilterObj, CalendarApptList, selectedDay, viewType, blockList, apptCount, staffRosterObj } = useSelector(
+    (state) => state.ApptCalendarSlice
+  );
 
   // const ptAppt =
   //   logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.setting?.past_time_appointments?.split(' ');
@@ -67,18 +66,17 @@ const ApptDndCalendar = () => {
     logedinBusinessunitList?.length > 0 ? Number(logedinBusinessunitList[0]?.slot_info?.minutes_per_row || 0) : 15;
 
   const doctorList = apptFilterObj?.staff_id?.map((item) => {
+    const singleCount = apptCount[item?.id] || 0;
     return {
       resourceId: item?.id || '',
       title: (
         <Box sx={staffTitleStyle}>
-          {`${item?.name} `} <span>{apptCount}</span>
+          {`${item?.name} `} <span>{singleCount}</span>
         </Box>
       ),
     };
   });
 
-  const [isTempPatient, setIsTempPatient] = useState(false);
-  const [tempAptData, setTempAptData] = useState(null);
   const [openClassAppt, setOpenClassAppt] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [movedEvent, setMovedEvent] = useState(null);
@@ -95,46 +93,68 @@ const ApptDndCalendar = () => {
   const handleSelectSlot = useCallback(
     (selected) => {
       if (viewType === 'day' || viewType === 'agenda' || viewType === 'week') {
-        if (isDisabledSlot(selected?.start, staffRosterObj, selected?.resourceId))
-          toast.warn('This time is out of schedule.');
-        else {
-          dispatch(setApptModal(true));
-          dispatch(
-            handleCalSlot({
-              check: 'time',
-              sObj: selected,
-            })
-          );
-          dispatch(
-            handleCalSlot({
-              check: 'event',
-              sObj: null,
-            })
-          );
+        const isBlocked = isRangeBlocked(selected?.start, selected?.end, selected?.resourceId, blockList);
+        if (isBlocked?.status) {
+          toast.warn(`This slot is not available. Reason: ${isBlocked?.reason}`);
+          return;
         }
+        const selectedDocObj = apptFilterObj?.staff_id?.find((i) => i?.id === selected?.resourceId);
+        const selectedRoster = staffRosterObj?.practitioner?.find((i) => i?.id === selected?.resourceId);
+
+        var newBlockArr = filterBlockedSlotsByResourceId(blockList, selected?.resourceId);
+
+        dispatch(setApptModal(true));
+        dispatch(
+          handleStaffRosterBreak({
+            type: 'list',
+            blockSlots: newBlockArr,
+            obj: selectedRoster?.roster_info,
+          })
+        );
+        dispatch(
+          handleCalSlot({
+            check: 'time',
+            sObj: { ...selected, selectedDocObj },
+          })
+        );
+        dispatch(
+          handleCalSlot({
+            check: 'event',
+            sObj: null,
+          })
+        );
       }
     },
-    [staffRosterObj, viewType]
+    [blockList, viewType]
   );
 
   const handleSelectEvent = useCallback(
     (event) => {
       if (viewType === 'day' || viewType === 'agenda' || viewType === 'week') {
         if (event?.appointment_id) {
-          dispatch(setApptModal(true));
+          // console.log(apptFilterObj?.staff_id, event);
+          var selectedDocObj = apptFilterObj?.staff_id?.find((i) => i?.id === event?.resourceId);
+          const selectedRoster = staffRosterObj?.practitioner?.find((i) => i?.id === event?.resourceId);
+          const newBlockArr = removeBlockedSlot(blockList, event?.resourceId, event?.start, event?.end);
           dispatch(
             handleCalSlot({
               check: 'event',
               sObj: event,
             })
           );
-          // console.log(apptFilterObj?.staff_id, event);
-          var selectedDocObj = apptFilterObj?.staff_id?.find((i) => i?.id === event?.resourceId);
+
+          dispatch(setApptModal(true));
           if (selectedDocObj?.allow_multiple_appointments === 0) {
-            if (selectedDocObj?.id) {
-              dispatch(handleAptBlockList({ type: 'delete', event }));
-            }
-            dispatch(handleStaffRosterBreak({ type: 'delete', event }));
+            dispatch(
+              handleStaffRosterBreak({
+                type: 'list',
+                blockSlots: newBlockArr,
+                obj: selectedRoster?.roster_info,
+              })
+            );
+            // if (selectedDocObj?.id) {
+            //   dispatch(handleAptBlockList({ type: 'delete', event }));
+            // }
           }
         } else if (event?.class_id) {
           dispatch(handleCleanData());
@@ -142,33 +162,39 @@ const ApptDndCalendar = () => {
           setSelectedEvent(event);
           setOpenClassAppt(true);
         } else {
-          toast.warn(event?.title);
+          toast.warn(`This slot is not available. Reason: ${event?.title}`);
         }
       }
     },
-    [viewType]
+    [viewType, blockList]
   );
 
   const moveEvent = useCallback(
     ({ event, start, end, isAllDay: droppedOnAllDaySlot = false }) => {
       const isMove = event?.appointment_id && (viewType === 'day' || viewType === 'week');
       // || event?.class_id || viewType === 'agenda'
-      // console.log({ apptBlockTimeList });
       if (isMove) {
         const { allDay } = event;
         if (!allDay && droppedOnAllDaySlot) {
           event.allDay = true;
         }
-        const isBlock = checkDragblockTime(start, end, apptBlockTimeList);
-        if (isDisabledSlot(start, staffRosterObj)) toast.warn('This time is out of schedule.');
-        else if (isBlock?.reason) toast.warn(isBlock?.reason);
-        else {
-          setMovedEvent({ event, start, end, allDay });
-          setDragShow(true);
+        const isBlocked = isRangeBlocked(start, end, event?.resourceId, blockList);
+        if (isBlocked?.status) {
+          toast.warn(`This slot is not available. Reason: ${isBlocked?.reason}`);
+          return;
         }
+        const conflictEvent = CalendarApptList?.find(
+          (e) => (start >= e?.start && start < e?.end) || (end > e?.start && end <= e?.end)
+        );
+        if (conflictEvent) {
+          toast.warn(conflictEvent?.reason);
+          return;
+        }
+        setMovedEvent({ event, start, end, allDay });
+        setDragShow(true);
       }
     },
-    [viewType, CalendarApptList, apptBlockTimeList]
+    [viewType, blockList, CalendarApptList]
   );
 
   const resizeEvent = useCallback(({ event, start, end }) => {}, []);
@@ -187,7 +213,8 @@ const ApptDndCalendar = () => {
   );
 
   const slotPropGetter = (date, resourceId) => {
-    if (isDisabledSlot(date, staffRosterObj, resourceId)) {
+    const slotKey = `${date?.toISOString()}_${resourceId}`;
+    if (blockList?.has(slotKey)) {
       return {
         style: {
           background: 'rgb(216 216 216 / 39%)',
@@ -306,6 +333,22 @@ const ApptDndCalendar = () => {
 };
 
 export default ApptDndCalendar;
+
+const filterBlockedSlotsByResourceId = (blockedSlots, resourceId) => {
+  const slotsArr = new Map();
+
+  // Iterate over each entry in the blockedSlots map
+  blockedSlots.forEach((reason, key) => {
+    const [slotTime, practitionerId] = key.split('_'); // Extract the practitionerId from the key
+
+    // If the practitionerId matches the resourceId, add it to the filtered map
+    if (parseInt(practitionerId, 10) === resourceId) {
+      slotsArr.set(key, reason);
+    }
+  });
+
+  return slotsArr;
+};
 
 const staffTitleStyle = {
   display: 'flex',

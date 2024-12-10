@@ -175,7 +175,6 @@ const AddUpdateApptSlice = createSlice({
         state.calSlotObj = null;
         state.recentStaffBreak = [];
         state.apptStaffRoster = null;
-        state.apptBlockTimeList = [];
         state.recurringList = [];
         state.aptRecurringweek = recurWeek;
         state.recurringList = [];
