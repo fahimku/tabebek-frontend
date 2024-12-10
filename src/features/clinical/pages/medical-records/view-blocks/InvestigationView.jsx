@@ -6,6 +6,7 @@ import { useLocation } from 'react-router-dom';
 import MuiTable from 'src/components/ui/MuiTable';
 import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 import { GetRecordSingleServiceOrderAppointment } from 'src/features/clinical/config/ClinicalApi';
+import { t } from 'i18next';
 
 const InvestigationView = ({ apptId }) => {
   const dispatch = useDispatch();
@@ -99,7 +100,7 @@ const InvestigationView = ({ apptId }) => {
         </MuiTable>
       ) : (
         <Box sx={{ width: '100%', mt: 2 }}>
-          <Typography align="center">There are no records to display</Typography>
+          <Typography align="center">{t('no_record_display')}</Typography>
         </Box>
       )}
     </>

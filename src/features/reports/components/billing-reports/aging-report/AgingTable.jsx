@@ -7,6 +7,7 @@ import DataTable from 'react-data-table-component';
 import { useNavigate } from 'react-router-dom';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { getFixedAmount } from 'src/constants/helper';
+import { t } from 'i18next';
 
 import {
   LinearIndeterminate,
@@ -20,7 +21,7 @@ const AgingTable = ({ tableData, titles, loading }) => {
   useEffect(() => {
     var newArr = [];
     newArr.push({
-      name: 'Patient Name',
+      name: t('patient_name'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={`${row?.patient_mrn || ''} - ${row?.patient_name || ''}` || '-'} />,
@@ -49,13 +50,13 @@ const AgingTable = ({ tableData, titles, loading }) => {
       ),
     });
     newArr.push({
-      name: 'Patient ID',
+      name: t('patient_id'),
       sortable: false,
       omit: false,
       selector: (row) => row?.patient_id || '-',
     });
     newArr.push({
-      name: 'Nationality',
+      name: t('nationality'),
       sortable: false,
       omit: false,
       selector: (row) => row?.country || '-',
