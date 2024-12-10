@@ -69,7 +69,7 @@ const HistoryAndExamination = ({ setIsDraft }) => {
           name="past_medical_history"
           label={t('Past Medical History')}
           multiline={true}
-          rows={3}
+          rows={5}
           inputValue={medicalHistory?.past_medical_history}
           changehandler={(newValue) => {
             handleChange(newValue, 'past_medical_history');
@@ -82,7 +82,7 @@ const HistoryAndExamination = ({ setIsDraft }) => {
           name="past_surgical_history"
           label={t('Past Surgical History')}
           multiline={true}
-          rows={3}
+          rows={5}
           inputValue={medicalHistory?.past_surgical_history}
           changehandler={(newValue) => {
             handleChange(newValue, 'past_surgical_history');
@@ -95,7 +95,7 @@ const HistoryAndExamination = ({ setIsDraft }) => {
           name="birth_history"
           label={t('Past Birth History')}
           multiline={true}
-          rows={3}
+          rows={5}
           inputValue={medicalHistory?.birth_history}
           changehandler={(newValue) => {
             handleChange(newValue, 'birth_history');
@@ -108,7 +108,7 @@ const HistoryAndExamination = ({ setIsDraft }) => {
           label={t('Past Vaccination History')}
           multiline={true}
           disabled={disabledStatus}
-          rows={3}
+          rows={5}
           inputValue={medicalHistory?.vaccination_history}
           changehandler={(newValue) => {
             handleChange(newValue, 'vaccination_history');
@@ -121,7 +121,7 @@ const HistoryAndExamination = ({ setIsDraft }) => {
           label={t('Past Dental History')}
           multiline={true}
           disabled={disabledStatus}
-          rows={3}
+          rows={5}
           inputValue={medicalHistory?.past_dental_history}
           changehandler={(newValue) => {
             handleChange(newValue, 'past_dental_history');

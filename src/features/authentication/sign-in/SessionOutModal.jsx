@@ -1,8 +1,14 @@
-import { Grid, Typography } from '@mui/material';
-import { t } from 'i18next';
+import {
+  Dialog,
+  DialogTitle,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  Button,
+  Divider,
+  Typography,
+} from '@mui/material';
 import React from 'react';
-import MuiDialog from 'src/components/form/MuiDialog';
-import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { RoleHasPermission, UserSessionSign } from '../config/AuthApi';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -57,7 +63,28 @@ const SessionOutModal = ({ children, open, close, loginObj, reset }) => {
   };
   return (
     <>
-      <MuiDialog open={open} title="" size="xs">
+      <Dialog open={open}>
+        <DialogTitle sx={{ m: 0, p: 2 }} id="customized-dialog-title">
+          Session Out
+        </DialogTitle>
+        <Divider />
+        <DialogContent>
+          <DialogContentText>
+            <Typography sx={{ fontSize: 18, color: 'red', fontWeight: '500', marginBottom: '2rem' }}>
+              You are already Logged-in to another device , Do you want to continue here?
+            </Typography>
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button type="button" variant="contained" color="primary" onClick={() => close()}>
+            No
+          </Button>
+          <Button type="button" variant="contained" color="primary" onClick={() => handleSessionLogin()}>
+            Yes
+          </Button>
+        </DialogActions>
+      </Dialog>
+      {/* <MuiDialog open={open} title="" size="xs">
         <Grid container>
           {children}
           <Grid item xs={12}>
@@ -69,7 +96,7 @@ const SessionOutModal = ({ children, open, close, loginObj, reset }) => {
                 marginBottom: '3rem',
               }}
             >
-              You Already Logged-in another system, Do you want to continue here?
+              You are already Logged-in to another device , Do you want to continue here?
             </Typography>
           </Grid>
           <Grid
@@ -84,7 +111,7 @@ const SessionOutModal = ({ children, open, close, loginObj, reset }) => {
             <MuiSubmitBtn text="Yes" height="30px" width="" onClick={() => handleSessionLogin()} />
           </Grid>
         </Grid>
-      </MuiDialog>
+      </MuiDialog> */}
     </>
   );
 };
