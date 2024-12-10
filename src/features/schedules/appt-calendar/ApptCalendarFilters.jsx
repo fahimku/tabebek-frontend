@@ -220,7 +220,7 @@ const ApptCalendarFilters = () => {
     const body = {
       date: apptFilterObj?.appt_date,
       patient_id: apptFilterObj?.patient_id,
-      appointment_status: newValue === 999 ? '' : newValue,
+      appointment_status: newValue?.id === 999 ? '' : newValue?.id,
       practitioner_id: apptFilterObj?.staff_id || '',
       sub_speciality_id: apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id,
     };
@@ -296,7 +296,6 @@ const ApptCalendarFilters = () => {
         } - ${option?.phone || ''} `
       : '';
 
-  console.log({ apptFilterObj });
   const filters = (
     <>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>

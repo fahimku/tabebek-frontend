@@ -1,7 +1,7 @@
 import moment from 'moment';
 
-export const isDisabledSlot = (date, staffRosterObj, resourceId) => {
-  const practitioner = staffRosterObj?.practitioner?.find((i) => i.id === resourceId);
+export const isDisabledSlot = (date, rstrObj, resourceId) => {
+  const practitioner = rstrObj?.practitioner?.find((i) => i.id === resourceId);
 
   if (practitioner?.roster_info?.roster?.available_status) {
     const roster = practitioner.roster_info.roster;
