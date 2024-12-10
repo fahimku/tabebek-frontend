@@ -40,12 +40,13 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
       patient_content: '',
       practitioner_content: '',
       business_content: '',
+      subject: '',
       patient_form: '',
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
   const { singleWelcomeFormData } = useSelector((state) => state.CommunicationsEmailSettingSlice);
-
+  const subject = watch("subject");
   const [branchList, setBranchList] = useState([]);
   const [selectedBranches, setSelectedBranches] = useState([]);
   const [quillEmailSubject, setQuillEmailSubject] = useState('');
@@ -63,7 +64,7 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
     if (singleWelcomeFormData?.id) {
       setValue('temp_name', singleWelcomeFormData?.name);
       setValue('appointment_status', singleWelcomeFormData?.status);
-      setQuillEmailSubject(singleWelcomeFormData?.subject);
+      setValue("subject", singleWelcomeFormData?.subject);
       setQuillEmailContent(singleWelcomeFormData?.message);
     }
   }, []);
@@ -121,7 +122,7 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
     if (!quillEmailContent.replace(/<[^>]*>/g, '').trim()) {
       return toast.warn('Please fill email subject');
     }
-    if (!quillEmailSubject.replace(/<[^>]*>/g, '').trim()) {
+    if (!subject.trim()) {
       return toast.warn('Please fill email content');
     }
     var arr2 = [];
@@ -132,8 +133,9 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
       id: singleWelcomeFormData?.id,
       obj: {
         name: watch('temp_name'),
-        status: watch('appointment_status'),
-        subject: quillEmailSubject,
+        status: "",
+        user_type: watch('appointment_status'),
+        subject,
         message: quillEmailContent,
         type: 'Email',
         template_type: 'Welcome',
@@ -163,7 +165,7 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
 
   const handleReset = () => {
     dispatch(handleApptFormType(''));
-    setQuillEmailSubject('');
+    setValue('subject', '');
     setQuillEmailContent('');
     setSelectedBranches([]);
     setValue('appointment_status', '');
@@ -237,22 +239,15 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
             </Grid>
 
             <Grid item xs={12}>
-              <Typography
-                variant="h6"
-                component="div"
-                sx={{
-                  color: (t) => t.palette.primary.main,
+              <MuiTextField
+                label="Email Subject"
+                type='text'
+                name="subject"
+                isRequired={true}
+                control={control}
+                rules={{
+                  required: true,
                 }}
-              >
-                Email Subject
-              </Typography>
-            </Grid>
-
-            <Grid item xs={12}>
-              <TextSelectionQuillEditor
-                value={quillEmailSubject}
-                onChange={handleEmailSubject}
-                customString={subjectString}
               />
             </Grid>
 
@@ -329,7 +324,7 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
             </Grid>
           </Grid>
         </Grid>
-        <PreviewCommunicationsDetails quillEmailContent={quillEmailContent} quillEmailSubject={quillEmailSubject} isEmail setShowPreview={setShowPreview} showPreview={showPreview} />
+        <PreviewCommunicationsDetails quillEmailContent={quillEmailContent} quillEmailSubject={subject} isEmail setShowPreview={setShowPreview} showPreview={showPreview} />
       </Grid>
     </>
   );

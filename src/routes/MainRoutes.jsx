@@ -391,6 +391,9 @@ import OffersMain from 'src/features/Inventory/pages/offers/OffersMain';
 import AddUpdateOffer from 'src/features/Inventory/pages/offers/add-update-offers/offer-detail/AddUpdatePackage';
 import PatientPassword from 'src/patient-portal/features/authentication/PatientPassword';
 import AdminPassword from 'src/features/authentication/AdminPassword';
+import PaymentTermsNew from 'src/features/comapny-profile/components/payment-terms-new/PaymentTermsNew';
+import ReminderProfileNew from 'src/features/comapny-profile/components/reminder-profile-new/ReminderProfileNew';
+import AddTaxNew from 'src/features/comapny-profile/components/add-tax-new/AddTaxNew';
 
 const Meetings = React.lazy(() =>
   import('src/Meetings')
@@ -546,17 +549,20 @@ const MainRoutes = () => {
 
         {/* @Tax */}
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.taxes} />}>
-          <Route path="tax" element={<AddTax />} />
+          {/* <Route path="tax" element={<AddTax />} /> */}
+          <Route path="tax" element={<AddTaxNew />} />
         </Route>
 
         {/* @Payment terms */}
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.payment_terms} />}>
-          <Route path="payment-terms" element={<PaymentTerms />} />
+          {/* <Route path="payment-terms" element={<PaymentTerms />} /> */}
+          <Route path="payment-terms" element={<PaymentTermsNew />} />
         </Route>
 
         {/* @Reminder profileF */}
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.reminder_profile} />}>
-          <Route path="reminder-profile" element={<ReminderProfile />} />
+          {/* <Route path="reminder-profile" element={<ReminderProfile />} /> */}
+          <Route path="reminder-profile" element={<ReminderProfileNew />} />
         </Route>
 
         {/* @services classifications */}

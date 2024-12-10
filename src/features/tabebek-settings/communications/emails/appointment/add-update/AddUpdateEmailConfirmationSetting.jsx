@@ -50,6 +50,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
       reminder_time: '',
       skip_weekends: false,
       apt_subject: '',
+      subject: '',
       patient_subject: '',
       practitioner_subject: '',
       business_subject: '',
@@ -64,6 +65,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
   const { userData } = useSelector((state) => state.AuthSlice);
   const { singleFormData } = useSelector((state) => state.CommunicationsEmailSettingSlice);
   const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
+  console.log(singleFormData)
 
   const [branchList, setBranchList] = useState([]);
   const [selectedBranches, setSelectedBranches] = useState([]);
@@ -71,20 +73,16 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
   const [quillEmailContent, setQuillEmailContent] = useState('');
   const [subjectString, setSubjectString] = useState('');
   const [contentString, setContentString] = useState('');
-
+  const subject = watch("subject");
   useEffect(() => {
     dispatch(GetApptStatus('Appointment Listing in Patient'));
     if (singleFormData?.id) {
       setValue('temp_name', singleFormData?.name);
-
       setValue('appointment_status', singleFormData?.status);
-      setQuillEmailSubject(singleFormData?.subject);
+      setValue('subject', singleFormData?.subject);
       setQuillEmailContent(singleFormData?.message);
     }
   }, []);
-
-  console.log(quillEmailSubject);
-  console.log(quillEmailContent);
 
   useEffect(() => {
     if (dataFetchRef.current) return;
@@ -126,9 +124,11 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
     setContentString(` <span>{{ $${newValue} }}</span> `);
   };
 
-  const handleEmailSubject = (html) => {
-    setQuillEmailSubject(html);
-  };
+
+
+  // const handleEmailSubject = (html) => {
+  //   setQuillEmailSubject(html);
+  // };
 
   const handleEmailContent = (html) => {
     setQuillEmailContent(html);
@@ -138,7 +138,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
     if (!selectedBranches || selectedBranches.length === 0) {
       return toast.warn('Please select branch');
     }
-    if (!quillEmailSubject.replace(/<[^>]*>/g, '').trim()) {
+    if (!subject.trim()) {
       return toast.warn('Please fill email subject');
     }
     if (!quillEmailContent.replace(/<[^>]*>/g, '').trim()) {
@@ -153,7 +153,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
       obj: {
         name: watch('temp_name'),
         status: watch('appointment_status'),
-        subject: quillEmailSubject,
+        subject,
         message: quillEmailContent,
         type: 'Email',
         template_type: 'Appointment',
@@ -184,7 +184,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
 
   const handleReset = () => {
     dispatch(handleApptFormType(''));
-    setQuillEmailSubject('');
+    setValue('subject', '');
     setQuillEmailContent('');
     setSelectedBranches([]);
     setValue('appointment_status', '');
@@ -259,17 +259,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
               </MuiSelect>
             </Grid>
 
-            <Grid item xs={12}>
-              <Typography
-                variant="h6"
-                component="div"
-                sx={{
-                  color: (t) => t.palette.primary.main,
-                }}
-              >
-                Email Subject
-              </Typography>
-            </Grid>
+
             {/* <Grid item xs={12} md={3}>
               <MuiSelect label="" value="" changeHandler={(newValue) => handleSubChange(newValue, 'Appointment')}>
                 <MenuItem value="">Appointment</MenuItem>
@@ -311,11 +301,22 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
               </MuiSelect>
             </Grid> */}
 
-            <Grid item xs={12}>
+            {/* <Grid item xs={12}>
               <TextSelectionQuillEditor
                 value={quillEmailSubject}
                 onChange={handleEmailSubject}
                 customString={subjectString}
+              /> */}
+            <Grid item xs={12}>
+              <MuiTextField
+                label="Email Subject"
+                type='text'
+                name="subject"
+                isRequired={true}
+                control={control}
+                rules={{
+                  required: true,
+                }}
               />
             </Grid>
 
@@ -397,10 +398,10 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
           isEmail
           showPreview={showPreview}
           setShowPreview={setShowPreview}
-          quillEmailSubject={quillEmailSubject}
+          quillEmailSubject={subject}
           quillEmailContent={quillEmailContent}
         />
-      </Grid>
+      </Grid >
     </>
   );
 };

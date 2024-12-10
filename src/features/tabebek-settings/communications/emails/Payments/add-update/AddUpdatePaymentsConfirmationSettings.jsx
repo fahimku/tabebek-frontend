@@ -33,6 +33,7 @@ const AddUpdatePaymentsConfirmationSettings = ({ fetchList }) => {
             skip_weekends: false,
             apt_subject: '',
             patient_subject: '',
+            subject: "",
             practitioner_subject: '',
             business_subject: '',
             apt_reminder: 'Appointment Reminder',
@@ -45,7 +46,7 @@ const AddUpdatePaymentsConfirmationSettings = ({ fetchList }) => {
     });
     const { userData } = useSelector((state) => state.AuthSlice);
     const { singleWelcomeFormData } = useSelector((state) => state.CommunicationsEmailSettingSlice);
-
+    const subject = watch("subject")
     const toggleShowPreviewHandler = () => {
         setShowPreview(!showPreview);
     }
@@ -62,7 +63,7 @@ const AddUpdatePaymentsConfirmationSettings = ({ fetchList }) => {
             setValue('temp_name', singleWelcomeFormData?.name);
             setValue('section', singleWelcomeFormData?.user_type);
             setValue("payment_status", singleWelcomeFormData?.status);
-            setQuillEmailSubject(singleWelcomeFormData?.subject);
+            setValue('subject', singleWelcomeFormData?.subject);
             setQuillEmailContent(singleWelcomeFormData?.message);
         }
     }, []);
@@ -120,7 +121,7 @@ const AddUpdatePaymentsConfirmationSettings = ({ fetchList }) => {
         if (!quillEmailContent.replace(/<[^>]*>/g, '').trim()) {
             return toast.warn('Please fill email subject');
         }
-        if (!quillEmailSubject.replace(/<[^>]*>/g, '').trim()) {
+        if (!subject.trim()) {
             return toast.warn('Please fill email content');
         }
         var arr2 = [];
@@ -133,7 +134,7 @@ const AddUpdatePaymentsConfirmationSettings = ({ fetchList }) => {
                 name: watch('temp_name'),
                 user_type: watch("section"),
                 status: watch('payment_status'),
-                subject: quillEmailSubject,
+                subject,
                 message: quillEmailContent,
                 type: 'Email',
                 template_type: 'Payments',
@@ -163,7 +164,7 @@ const AddUpdatePaymentsConfirmationSettings = ({ fetchList }) => {
 
     const handleReset = () => {
         dispatch(handleApptFormType(''));
-        setQuillEmailSubject('');
+        setValue('subject', '');
         setQuillEmailContent('');
         setSelectedBranches([]);
         setValue('section', '');
@@ -250,22 +251,15 @@ const AddUpdatePaymentsConfirmationSettings = ({ fetchList }) => {
                         </Grid>
 
                         <Grid item xs={12}>
-                            <Typography
-                                variant="h6"
-                                component="div"
-                                sx={{
-                                    color: (t) => t.palette.primary.main,
+                            <MuiTextField
+                                label="Email Subject"
+                                type='text'
+                                name="subject"
+                                isRequired={true}
+                                control={control}
+                                rules={{
+                                    required: true,
                                 }}
-                            >
-                                Email Subject
-                            </Typography>
-                        </Grid>
-
-                        <Grid item xs={12}>
-                            <TextSelectionQuillEditor
-                                value={quillEmailSubject}
-                                onChange={handleEmailSubject}
-                                customString={subjectString}
                             />
                         </Grid>
 
@@ -344,7 +338,7 @@ const AddUpdatePaymentsConfirmationSettings = ({ fetchList }) => {
                         </Grid>
                     </Grid>
                 </Grid>
-                <PreviewCommunicationsDetails showPreview={showPreview} setShowPreview={setShowPreview} isEmail quillEmailContent={quillEmailContent} quillEmailSubject={quillEmailSubject} />
+                <PreviewCommunicationsDetails showPreview={showPreview} setShowPreview={setShowPreview} isEmail quillEmailContent={quillEmailContent} quillEmailSubject={subject} />
             </Grid>
         </>
     );
