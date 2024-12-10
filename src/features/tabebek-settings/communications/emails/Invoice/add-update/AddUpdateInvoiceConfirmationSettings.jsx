@@ -378,7 +378,7 @@ const patientContentList = ['FullName',
     'MiddleName',
     'FamilyName',]
 
-const invoiceList = ['ReferenceNumber', 'Status', "IssueDate", "SubTotal", "Total", "TaxAmount", "OutStandingBalance"]
+const invoiceList = ['ReferenceNumber', 'Status', "IssueDate", "SubTotal", "Total", "TaxAmount", "OutStandingBalance", "link"]
 
 const userContentList = ['FullName',
     'Title',

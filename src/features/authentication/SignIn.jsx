@@ -259,10 +259,9 @@ const SignIn = () => {
           <FormRightImage item xs={false} sm={false} md={6} bgimg={getSideImage()?.imgSource} />
 
 
-              </Box>
-              <CopyRight />
-            </ContentStyle>
-          </Container>
+
+          <CopyRight />
+
 
         </Grid>
       </RootStyle>
