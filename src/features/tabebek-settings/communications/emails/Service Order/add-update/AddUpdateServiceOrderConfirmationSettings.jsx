@@ -33,6 +33,7 @@ const AddUpdateServiceOrderConfirmationSettings = ({ fetchList }) => {
             reminder_time: '',
             skip_weekends: false,
             apt_subject: '',
+            subject: "",
             patient_subject: '',
             practitioner_subject: '',
             business_subject: '',
@@ -46,7 +47,7 @@ const AddUpdateServiceOrderConfirmationSettings = ({ fetchList }) => {
     });
     const { userData } = useSelector((state) => state.AuthSlice);
     const { singleWelcomeFormData } = useSelector((state) => state.CommunicationsEmailSettingSlice);
-
+    const subject = watch("subject");
     const [branchList, setBranchList] = useState([]);
     const [selectedBranches, setSelectedBranches] = useState([]);
     const [quillEmailSubject, setQuillEmailSubject] = useState('');
@@ -63,7 +64,7 @@ const AddUpdateServiceOrderConfirmationSettings = ({ fetchList }) => {
             setValue('temp_name', singleWelcomeFormData?.name);
             setValue('section', singleWelcomeFormData?.user_type);
             setValue("order_status", singleWelcomeFormData?.status);
-            setQuillEmailSubject(singleWelcomeFormData?.subject);
+            setValue('subject', singleWelcomeFormData?.subject);
             setQuillEmailContent(singleWelcomeFormData?.message);
         }
     }, []);
@@ -121,7 +122,7 @@ const AddUpdateServiceOrderConfirmationSettings = ({ fetchList }) => {
         if (!quillEmailContent.replace(/<[^>]*>/g, '').trim()) {
             return toast.warn('Please fill email subject');
         }
-        if (!quillEmailSubject.replace(/<[^>]*>/g, '').trim()) {
+        if (!subject.trim()) {
             return toast.warn('Please fill email content');
         }
         var arr2 = [];
@@ -134,7 +135,7 @@ const AddUpdateServiceOrderConfirmationSettings = ({ fetchList }) => {
                 name: watch('temp_name'),
                 user_type: watch("section"),
                 status: watch('order_status'),
-                subject: quillEmailSubject,
+                subject,
                 message: quillEmailContent,
                 type: 'Email',
                 template_type: 'ServiceOrder',
@@ -251,22 +252,15 @@ const AddUpdateServiceOrderConfirmationSettings = ({ fetchList }) => {
                         </Grid>
 
                         <Grid item xs={12}>
-                            <Typography
-                                variant="h6"
-                                component="div"
-                                sx={{
-                                    color: (t) => t.palette.primary.main,
+                            <MuiTextField
+                                label="Email Subject"
+                                type='text'
+                                name="subject"
+                                isRequired={true}
+                                control={control}
+                                rules={{
+                                    required: true,
                                 }}
-                            >
-                                Email Subject
-                            </Typography>
-                        </Grid>
-
-                        <Grid item xs={12}>
-                            <TextSelectionQuillEditor
-                                value={quillEmailSubject}
-                                onChange={handleEmailSubject}
-                                customString={subjectString}
                             />
                         </Grid>
 
@@ -344,7 +338,7 @@ const AddUpdateServiceOrderConfirmationSettings = ({ fetchList }) => {
                         </Grid>
                     </Grid>
                 </Grid>
-                <PreviewCommunicationsDetails quillEmailContent={quillEmailContent} quillEmailSubject={quillEmailSubject} isEmail setShowPreview={setShowPreview} showPreview={showPreview} />
+                <PreviewCommunicationsDetails quillEmailContent={quillEmailContent} quillEmailSubject={subject} isEmail setShowPreview={setShowPreview} showPreview={showPreview} />
             </Grid>
         </>
     );

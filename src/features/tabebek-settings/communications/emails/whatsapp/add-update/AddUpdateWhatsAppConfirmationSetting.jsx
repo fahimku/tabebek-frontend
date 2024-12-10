@@ -33,6 +33,7 @@ const AddUpdateWhatsAppConfirmationSetting = ({ fetchList }) => {
       skip_weekends: false,
       apt_subject: '',
       patient_subject: '',
+      subject: "",
       practitioner_subject: '',
       business_subject: '',
       apt_reminder: 'Appointment Reminder',
@@ -45,7 +46,7 @@ const AddUpdateWhatsAppConfirmationSetting = ({ fetchList }) => {
   });
   const { userData } = useSelector((state) => state.AuthSlice);
   const { singleWhatsAppFormData } = useSelector((state) => state.CommunicationsEmailSettingSlice);
-
+  const subject = watch("subject");
   const [branchList, setBranchList] = useState([]);
   const [selectedBranches, setSelectedBranches] = useState([]);
   const [quillEmailSubject, setQuillEmailSubject] = useState('');
@@ -61,7 +62,7 @@ const AddUpdateWhatsAppConfirmationSetting = ({ fetchList }) => {
     if (singleWhatsAppFormData?.id) {
       setValue('temp_name', singleWhatsAppFormData?.name);
       setValue('appointment_status', singleWhatsAppFormData?.status);
-      setQuillEmailSubject(singleWhatsAppFormData?.subject);
+      setValue("subject", singleWhatsAppFormData?.subject);
       setQuillEmailContent(singleWhatsAppFormData?.message);
     }
   }, []);
@@ -119,7 +120,7 @@ const AddUpdateWhatsAppConfirmationSetting = ({ fetchList }) => {
     if (!quillEmailContent.replace(/<[^>]*>/g, '').trim()) {
       return toast.warn('Please fill email subject');
     }
-    if (!quillEmailSubject.replace(/<[^>]*>/g, '').trim()) {
+    if (!subject.trim()) {
       return toast.warn('Please fill email content');
     }
     var arr2 = [];
@@ -130,8 +131,9 @@ const AddUpdateWhatsAppConfirmationSetting = ({ fetchList }) => {
       id: singleWhatsAppFormData?.id,
       obj: {
         name: watch('temp_name'),
-        status: watch('appointment_status'),
-        subject: quillEmailSubject,
+        status: "",
+        user_type: watch('appointment_status'),
+        subject,
         message: quillEmailContent,
         type: 'Email',
         template_type: 'WhatsApp',
@@ -161,7 +163,7 @@ const AddUpdateWhatsAppConfirmationSetting = ({ fetchList }) => {
 
   const handleReset = () => {
     dispatch(handleApptFormType(''));
-    setQuillEmailSubject('');
+    setValue('subject', '');
     setQuillEmailContent('');
     setSelectedBranches([]);
     setValue('appointment_status', '');
@@ -235,22 +237,15 @@ const AddUpdateWhatsAppConfirmationSetting = ({ fetchList }) => {
             </Grid>
 
             <Grid item xs={12}>
-              <Typography
-                variant="h6"
-                component="div"
-                sx={{
-                  color: (t) => t.palette.primary.main,
+              <MuiTextField
+                label="Email Subject"
+                type='text'
+                name="subject"
+                isRequired={true}
+                control={control}
+                rules={{
+                  required: true,
                 }}
-              >
-                Email Subject
-              </Typography>
-            </Grid>
-
-            <Grid item xs={12}>
-              <TextSelectionQuillEditor
-                value={quillEmailSubject}
-                onChange={handleEmailSubject}
-                customString={subjectString}
               />
             </Grid>
 
@@ -327,7 +322,7 @@ const AddUpdateWhatsAppConfirmationSetting = ({ fetchList }) => {
             </Grid>
           </Grid>
         </Grid>
-        <PreviewCommunicationsDetails quillEmailContent={quillEmailContent} quillEmailSubject={quillEmailSubject} isEmail setShowPreview={setShowPreview} showPreview={showPreview} />
+        <PreviewCommunicationsDetails quillEmailContent={quillEmailContent} quillEmailSubject={subject} isEmail setShowPreview={setShowPreview} showPreview={showPreview} />
       </Grid>
     </>
   );

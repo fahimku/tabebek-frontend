@@ -45,10 +45,10 @@ const WhatsAppConfirmationSettingTable = ({
       cell: (row) => <CustomTableCell value={row?.businessUnit || ''} />,
     },
     {
-      name: 'Status',
+      name: 'Type',
       sortable: false,
       omit: false,
-      selector: (row) => row?.status || '-',
+      selector: (row) => row?.user_type || '-',
     },
 
     {
