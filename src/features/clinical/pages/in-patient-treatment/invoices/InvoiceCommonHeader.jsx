@@ -130,12 +130,8 @@ const styles = StyleSheet.create({
   tableCell_5: { width: '90%' },
   tableCell_6: { width: '25%' },
   tableBorder: {
-    borderTopWidth: '.3px',
-    borderBottomWidth: '1px',
-    borderLeftWidth: '.3px',
-    borderRightWidth: '.3px',
     padding: '5px',
-    borderColor: '#DFE3E8',
+    backgroundColor: '#f7f7f7',
   },
   padding_r: {
     paddingRight: 10,

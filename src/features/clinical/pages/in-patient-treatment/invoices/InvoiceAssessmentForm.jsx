@@ -2,6 +2,7 @@ import PropTypes from 'prop-types';
 import { View, Text, Font, Image, StyleSheet } from '@react-pdf/renderer';
 import { pdfAbelFont, pdfTajawalFont } from 'src/fonts/fonts';
 import InvoiceCommonHeader from 'src/features/clinical/pages/in-patient-treatment/invoices/InvoiceCommonHeader';
+import { htmlToPdfComponents } from 'src/utils/formatString';
 // utils
 
 const styles = StyleSheet.create({
@@ -179,8 +180,7 @@ export default function InvoiceAssessmentForm({ invoice, data, isPrintAll, index
   // console.log('data', data);
 
   const RenderQuestion = ({ questItem, qestIndex }) => {
-    const showAns =
-      questItem?.qType === 'Yes/No' ? (questItem?.questionAns ? 'Yes' : 'No') : questItem?.questionAns;
+    const showAns = questItem?.qType === 'Yes/No' ? (questItem?.questionAns ? 'Yes' : 'No') : questItem?.questionAns;
     return (
       <>
         <View style={styles.table}>
@@ -193,8 +193,9 @@ export default function InvoiceAssessmentForm({ invoice, data, isPrintAll, index
                     <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
                   )}
                 </View>
+
                 <View style={styles.tableCell_3}>
-                  <Text>{showAns || ''}</Text>
+                  <Text>{questItem?.qType === 'Long Text' ? htmlToPdfComponents(showAns) : showAns || ''}</Text>
                 </View>
               </View>
             )}
