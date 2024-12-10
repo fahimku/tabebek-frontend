@@ -102,7 +102,7 @@ const SoapForms = ({ setIsDraft }) => {
           name="subjective_soap"
           label={t('Subjective')}
           multiline={true}
-          rows={3}
+          rows={5}
           inputValue={soapNoteObj?.subjective_soap}
           changehandler={(newValue) => {
             handleChange(newValue, 'subjective_soap');
@@ -116,7 +116,7 @@ const SoapForms = ({ setIsDraft }) => {
           name="objective_soap"
           label={t('Objective')}
           multiline={true}
-          rows={3}
+          rows={5}
           inputValue={soapNoteObj?.objective_soap}
           changehandler={(newValue) => {
             handleChange(newValue, 'objective_soap');
@@ -130,7 +130,7 @@ const SoapForms = ({ setIsDraft }) => {
           label={t('Assessment')}
           multiline={true}
           disabled={disabledStatus}
-          rows={3}
+          rows={5}
           inputValue={soapNoteObj?.assessment_soap}
           changehandler={(newValue) => {
             handleChange(newValue, 'assessment_soap');
@@ -143,7 +143,7 @@ const SoapForms = ({ setIsDraft }) => {
           name="plan_soap"
           label={t('Plan')}
           multiline={true}
-          rows={3}
+          rows={5}
           disabled={disabledStatus}
           inputValue={soapNoteObj?.plan_soap}
           changehandler={(newValue) => {
