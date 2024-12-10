@@ -75,6 +75,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   const aptId = pathname?.split('/')[3];
   const patientId = pathname?.split('/')[4];
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  
 
   const {
     vital_sign,
@@ -1018,6 +1019,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
                           printData={printData}
                           servicesData={servicesData}
                           printedName={userData?.name}
+                          show_only_added_clinical_notes={logedinBusinessunitList[0]?.show_only_added_clinical_notes}
                         />
                       }
                     />

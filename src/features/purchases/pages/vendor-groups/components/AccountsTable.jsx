@@ -34,15 +34,32 @@ import { accountTableStyle } from 'src/features/accounts/styles';
 import i18n from 'src/i18n/i18n';
 import MuiModal from 'src/components/ui/MuiModal';
 import MuiDialog from 'src/components/form/MuiDialog';
+import { getChartAccountsDropdown } from 'src/features/accounts/config/AccountsApi';
+import { handleCustomerGroupsActivityLogs } from '../config/VendorsGroupsSlice';
 
-const AccountsTable = ({ formik }) => {
+const AccountsTable = ({ formik, updateData }) => {
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const dispatch = useDispatch();
 
   const [actionIndex, setActionIndex] = useState(null);
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
   const [openClmn, setOpenClmn] = useState(false);
   const [clmn, setClmn] = useState(0);
+  const [accounts, setAccounts] = useState([]);
+  const { userData } = useSelector((state) => state.AuthSlice);
+
+  const handleLogs = (type) => {
+    dispatch(
+      handleCustomerGroupsActivityLogs({
+        check: 'addUpdate',
+        id: `Accounts Table`,
+        newLog: type === 'Add' ? 'Add Row' : 'Remove Row',
+        prevValue: '',
+        updatedBy: userData?.name,
+      })
+    );
+  };
 
   useEffect(() => {
     if (isConfirm) {
@@ -50,9 +67,11 @@ const AccountsTable = ({ formik }) => {
 
       if (updatedRows.length === 1) {
         formik.setFieldValue('rows', []);
+        handleLogs();
       } else {
         updatedRows.splice(actionIndex, 1);
         formik.setFieldValue('rows', updatedRows);
+        handleLogs();
       }
 
       // Reset state variables
@@ -85,22 +104,27 @@ const AccountsTable = ({ formik }) => {
           account: null,
         },
       ]);
+      handleLogs('Add');
     }
   };
 
   const handleRemoveRow = (index) => {
     const { branch, account } = formik.values.rows[index];
+    const updatedRows = [...formik.values.rows];
 
-    if (!account && !branch) {
-      const updatedRows = [...formik.values.rows];
-
+    if (!branch && !account) {
+      // If there is only one row, clear the rows array
       if (updatedRows.length === 1) {
         formik.setFieldValue('rows', []);
+        handleLogs();
       } else {
-        updatedRows.splice(actionIndex, 1);
+        // Remove the row at the specified index
+        updatedRows.splice(index, 1);
         formik.setFieldValue('rows', updatedRows);
+        handleLogs();
       }
     } else {
+      // If the row has data, open the delete confirmation modal
       setActionIndex(index);
       setOpenDelete(true);
     }
@@ -115,6 +139,13 @@ const AccountsTable = ({ formik }) => {
     const [movedRow] = rows.splice(result.source.index, 1);
     rows.splice(result.destination.index, 0, movedRow);
     formik.setFieldValue('rows', rows);
+    handleCustomerGroupsActivityLogs({
+      check: 'addUpdate',
+      id: `Accounts Table`,
+      newLog: 'row position changed',
+      prevValue: '',
+      updatedBy: userData?.name,
+    });
   };
 
   const isShowColumn = (val) => {
@@ -138,6 +169,16 @@ const AccountsTable = ({ formik }) => {
       })
     );
   }
+
+  useEffect(() => {
+    dispatch(getChartAccountsDropdown(''))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          setAccounts(data?.data);
+        }
+      });
+  }, []);
 
   return (
     <>
@@ -222,8 +263,8 @@ const AccountsTable = ({ formik }) => {
                                         outline:
                                           formik.touched.rows?.[index]?.branch &&
                                           Boolean(formik.errors.rows?.[index]?.branch)
-                                            ? `0.0625rem solid #d32f2f`
-                                            : `0.0625rem solid rgb(231, 231, 231)`,
+                                            ? '0.0625rem solid #d32f2f'
+                                            : '0.0625rem solid rgb(231, 231, 231)',
                                       }}
                                     >
                                       <Autocomplete
@@ -237,7 +278,11 @@ const AccountsTable = ({ formik }) => {
                                           `${i18n.dir() === 'ltr' ? option.name : option.name}`
                                         }
                                         value={formik.values.rows?.[index]?.branch}
-                                        // getOptionDisabled={(option) => option.id === unitType.id}
+                                        getOptionDisabled={(option) =>
+                                          formik.values.rows.some(
+                                            (itm, idx) => idx !== index && Number(option.id) === Number(itm?.branch?.id)
+                                          )
+                                        }
                                         onChange={(event, newValue) => {
                                           formik.setFieldValue(`rows[${index}].branch`, newValue);
                                         }}
@@ -269,17 +314,22 @@ const AccountsTable = ({ formik }) => {
                                       }}
                                     >
                                       <Autocomplete
-                                        options={[]}
+                                        options={accounts || []}
                                         sx={{
                                           fieldset: {
                                             border: 'none',
                                           },
                                         }}
                                         getOptionLabel={(option) =>
-                                          `${i18n.dir() === 'ltr' ? option.unit_type : option.unit_type_arabic}`
+                                          `${i18n.dir() === 'ltr' ? option.english_name : option.arabic_name}`
                                         }
                                         value={formik.values.rows?.[index]?.account}
-                                        // getOptionDisabled={(option) => option.id === unitType.id}
+                                        getOptionDisabled={(option) =>
+                                          formik.values.rows.some(
+                                            (itm, idx) =>
+                                              idx !== index && Number(option.id) === Number(itm?.account?.id)
+                                          )
+                                        }
                                         onChange={(event, newValue) => {
                                           formik.setFieldValue(`rows[${index}].account`, newValue);
                                         }}
@@ -303,7 +353,10 @@ const AccountsTable = ({ formik }) => {
                                     style={{ border: '0.0625rem solid rgb(231, 231, 231)' }}
                                     width={20}
                                   >
-                                    <IconButton onClick={() => handleRemoveRow(index)}>
+                                    <IconButton
+                                      disabled={formik.values.rows.length < 2}
+                                      onClick={() => handleRemoveRow(index)}
+                                    >
                                       <DeleteIcon fontSize="small" />
                                     </IconButton>
                                   </TableCell>

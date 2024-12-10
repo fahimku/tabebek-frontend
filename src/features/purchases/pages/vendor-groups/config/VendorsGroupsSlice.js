@@ -4,13 +4,21 @@ import { toast } from 'react-toastify';
 const VendorsGroupsSlice = createSlice({
   name: 'vendorsGroups',
   initialState: {
-    vendorsList: [],
-    singleVendor: {},
+    activityLogs: [],
   },
   reducers: {
     handleVendorList: (state, { payload }) => {
       var arr = state.vendorsList?.data?.filter((item) => item?.id !== payload.id);
       state.vendorsList = arr === undefined ? [] : arr;
+    },
+    handleCustomerGroupsActivityLogs: (state, { payload }) => {
+      const arr = [...state.activityLogs];
+      if (payload?.check === 'addUpdate') {
+        const addOrReplace = (arr, newObj) => [...arr.filter((o) => o.id !== newObj.id), { ...newObj }];
+        state.activityLogs = addOrReplace(arr, payload);
+      } else {
+        state.activityLogs = [];
+      }
     },
   },
   extraReducers: {
@@ -42,6 +50,6 @@ const VendorsGroupsSlice = createSlice({
   },
 });
 
-export const { handleVendorList } = VendorsGroupsSlice.actions;
+export const { handleVendorList, handleCustomerGroupsActivityLogs } = VendorsGroupsSlice.actions;
 
 export default VendorsGroupsSlice.reducer;
