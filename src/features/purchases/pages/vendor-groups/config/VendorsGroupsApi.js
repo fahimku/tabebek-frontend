@@ -44,11 +44,11 @@ export const GetSingleVendorGroup = createAsyncThunk(
       .catch((error) => error.response)
 );
 
-export const DeleteSingleVendor = createAsyncThunk(
-  'vendorsGroups/DeleteSingleVendor',
+export const DeleteSingleVendorGroup = createAsyncThunk(
+  'vendorsGroups/DeleteSingleVendorGroup',
   async (id) =>
     await apiInstance
-      .get(`purchase-vendor-delete/${id}`)
+      .get(`delete-purchase-vendor-group/${id}`)
       .then((response) => response)
       .catch((error) => error.response)
 );

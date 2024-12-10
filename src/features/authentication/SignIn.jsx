@@ -254,6 +254,10 @@ const SignIn = () => {
             </Container>
           </Grid>
           <FormRightImage item xs={false} sm={false} md={6} bgimg={getSideImage()?.imgSource} />
+
+          <CopyRight />
+
+
         </Grid>
       </RootStyle>
       <SessionOutModal open={isOtherSession} close={() => setOtherSession(false)} loginObj={loginObj} reset={reset} />

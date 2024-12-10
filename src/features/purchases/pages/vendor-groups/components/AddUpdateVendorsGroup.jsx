@@ -9,21 +9,32 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { RandomGeneratedCode } from 'src/services/shared/SharedApi';
-import { AddVendorGroup, GetParentVendorGroups, GetSingleVendorGroup, UpdateVendorGroup } from '../config/VendorsGroupsApi';
+import {
+  AddVendorGroup,
+  GetParentVendorGroups,
+  GetSingleVendorGroup,
+  UpdateVendorGroup,
+} from '../config/VendorsGroupsApi';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import GoBack from 'src/components/ui/GoBack';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import LogsComponent from './LogsComponent';
 import AccountsTable from './AccountsTable';
+import i18n from 'src/i18n/i18n';
+import { handleCustomerGroupsActivityLogs } from '../config/VendorsGroupsSlice';
+import { useSelector } from 'react-redux';
 
 const AddUpdateVendorsGroup = () => {
   const [parentGroups, setParentGroups] = useState([]);
+  const [updateData, setUpdateData] = useState(null);
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const cleanUp = useRef(true);
   const { id } = useParams();
+  const { userData } = useSelector((state) => state.AuthSlice);
+  const { activityLogs } = useSelector((state) => state.VendorsGroupsSlice);
   const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
       name: '',
@@ -64,25 +75,48 @@ const AddUpdateVendorsGroup = () => {
       dispatch(GetSingleVendorGroup(id))
         .unwrap()
         .then(({ data: { data } }) => {
+          setUpdateData(data);
           setValue('name', data?.name || '');
           setValue('other_name', data?.other_name || '');
-          setValue('parent_id', data?.parent_id || '');
-          formik.setFieldValue('rows', branchs || []);
+          setValue('is_group', data?.is_group || '');
+          setValue('parent_id', data?.parent_group_information || '');
+
+          formik.setFieldValue(
+            'rows',
+            data?.branchs.map((v, i) => {
+              return {
+                branch: v?.business_unit_information || null,
+                account: v?.account_information || null,
+                position: i + 1,
+              };
+            }) || []
+          );
         });
     }
   }, []);
 
   const handleAddUpdate = (data) => {
+    if (!formik.isValid) {
+      return;
+    }
     const obj = {
       id,
       body: {
         name: data.name || '',
         other_name: data.other_name || '',
         parent_id: data.parent_id?.id || '',
-        is_group: data.is_group || '',
+        is_group: data.is_group,
         status: 'Approved',
         comment: data.comment || '',
-        branchs: formik.values.rows || [],
+        ...(id && { activity_log: activityLogs || [] }),
+        branchs:
+          formik.values.rows.map(({ branch, account }, index) => {
+            return {
+              business_unit_id: branch?.id,
+              account_id: account?.id,
+              positions: index + 1,
+            };
+          }) || [],
       },
     };
 
@@ -91,10 +125,11 @@ const AddUpdateVendorsGroup = () => {
       .then(({ data }) => {
         if (data?.success) {
           navigate('/vendors-groups');
+          dispatch(handleCustomerGroupsActivityLogs());
         }
       });
   };
-
+  console.log('updateData', updateData);
   return (
     <>
       <Box>
@@ -119,6 +154,17 @@ const AddUpdateVendorsGroup = () => {
               label={t('name')}
               isRequired={true}
               control={control}
+              changehandler={(newValue) => {
+                dispatch(
+                  handleCustomerGroupsActivityLogs({
+                    check: 'addUpdate',
+                    id: `Name`,
+                    newLog: newValue,
+                    updatedBy: userData?.name,
+                    prevValue: updateData?.name,
+                  })
+                );
+              }}
               rules={{
                 required: true,
               }}
@@ -126,13 +172,20 @@ const AddUpdateVendorsGroup = () => {
           </Grid>
           <Grid item xs={12} md={4}>
             <MuiTextField
+              changehandler={(newValue) => {
+                dispatch(
+                  handleCustomerGroupsActivityLogs({
+                    check: 'addUpdate',
+                    id: `Other Name`,
+                    newLog: newValue,
+                    updatedBy: userData?.name,
+                    prevValue: updateData?.other_name,
+                  })
+                );
+              }}
               name="other_name"
               label={t('other_name')}
-              isRequired={true}
               control={control}
-              rules={{
-                required: true,
-              }}
             />
           </Grid>
           <Grid item xs={12} md={4}>
@@ -140,8 +193,21 @@ const AddUpdateVendorsGroup = () => {
               name="parent_id"
               label={t('parent_group_name')}
               list={parentGroups || []}
-              getOptionLabel={(option) => option.label || ''}
+              getOptionLabel={(option) => option[i18n.dir() === 'ltr' ? 'name' : 'other_name'] || ''}
               control={control}
+              changehandler={(newValue) => {
+                dispatch(
+                  handleCustomerGroupsActivityLogs({
+                    check: 'addUpdate',
+                    id: `Parent Group`,
+                    newLog: newValue ? newValue[i18n.dir() === 'ltr' ? 'name' : 'other_name'] : 'N/A',
+                    updatedBy: userData?.name,
+                    prevValue: updateData?.parent_group_information
+                      ? updateData?.parent_group_information[i18n.dir() === 'ltr' ? 'name' : 'other_name']
+                      : 'N/A',
+                  })
+                );
+              }}
               rules={{
                 required: false,
               }}
@@ -152,6 +218,17 @@ const AddUpdateVendorsGroup = () => {
               name="is_group"
               label={t('Is Group')}
               control={control}
+              changehandler={(e) => {
+                dispatch(
+                  handleCustomerGroupsActivityLogs({
+                    check: 'addUpdate',
+                    id: `Is Group ?`,
+                    newLog: e.target.checked ? 'Yes' : 'No',
+                    prevValue: updateData?.is_group ? 'Yes' : 'No',
+                    updatedBy: userData?.name,
+                  })
+                );
+              }}
               rules={{
                 required: false,
               }}
@@ -191,7 +268,7 @@ const AddUpdateVendorsGroup = () => {
             <HeadTitle sx={{ fontSize: '.9rem' }}>
               {t('Mention if non-standard receivable account applicable')}
             </HeadTitle>
-            <AccountsTable formik={formik} />
+            <AccountsTable formik={formik} updateData={updateData} />
           </Grid>
 
           <Grid item xs={12} textAlign="right">
@@ -214,6 +291,17 @@ const AddUpdateVendorsGroup = () => {
                   name="comment"
                   label={t('Comment')}
                   rows={3}
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handleCustomerGroupsActivityLogs({
+                        check: 'addUpdate',
+                        id: `Comment`,
+                        newLog: newValue,
+                        prevValue: '',
+                        updatedBy: userData?.name,
+                      })
+                    );
+                  }}
                   multiline={true}
                   control={control}
                   rules={{
