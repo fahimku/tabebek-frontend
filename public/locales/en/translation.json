@@ -915,7 +915,25 @@
   "discount_amount_total": "Discount Amount Total",
   "vat_amount_total": "Vat Amount Total",
   "vat_exemption_total": "Vat Exemption Total",
-  "net_amount_total": "Net Amount Total"
-
+  "net_amount_total": "Net Amount Total",
+  "sales_summary": "Sales Summary",
+  "invoice_type": "Invoice Type",
+  "cash_insurance_creditor": "Cash/Insurance/Creditor",
+  "net_before_vat": "Net Before VAT",
+  "credit_note_amt": "Credit Note Amt.",
+  "payment_reference_number": "Payment Reference Number",
+  "vat_amount": "Vat Amount",
+  "vat_exemption_amount": "Vat Exemption Amount",
+  "cancelled_amount": "Cancelled Amount",
+  "credit_net_amount": "Credit Net Amount",
+  "taxable_sales": "Taxable Sales",
+  "exempt_sales": "Exempt Sales",
+  "total_sales": "Total Sales",
+  "credit_note_on_taxable_sales": "Credit Note on Taxable Sales",
+  "credit_note_on_exempt_sales": "Credit Note on Exempt Sales",
+  "total_credit_notes": "Total Credit Notes",
+  "vat_on_taxable_sales": "Vat on Taxable Sales",
+  "vat_on_exempt_sales": "Vat on Exempt Sales",
+  "vat_payable_on_sales": "VAT Payable on Sales"
 
 }

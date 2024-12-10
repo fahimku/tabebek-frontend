@@ -6,71 +6,72 @@ import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
+import { t } from 'i18next';
 
 const MonthlySalesRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const tableColums = [
     {
-      name: 'Month',
+      name: t('month'),
       sortable: false,
       omit: false,
       selector: (row) => row?.month || '-',
     },
     {
-      name: 'Taxable Sales',
+      name: t('taxable_sales'),
       sortable: false,
       omit: false,
       selector: (row) => row?.taxable_sales || 0,
     },
     {
-      name: 'Exempt Sales',
+      name: t('exempt_sales'),
       sortable: false,
       omit: false,
       selector: (row) => row?.exempt_sales || 0,
     },
     {
-      name: 'Total Sales',
+      name: t('total_sales'),
       sortable: false,
       omit: false,
       selector: (row) => row?.total_sales || 0,
     },
     {
-      name: 'Credit Note on Taxable Sales',
+      name: t('credit_note_on_taxable_sales'),
       sortable: false,
       omit: false,
       selector: (row) => row?.credit_taxable_sale || 0,
     },
     {
-      name: 'Credit Note on Exempt Sales',
+      name: t('credit_note_on_exempt_sales'),
       sortable: false,
       omit: false,
       selector: (row) => row?.credit_exempt_sale || 0,
     },
     {
-      name: 'Total Credit Notes',
+      name: t('total_credit_notes'),
       sortable: false,
       omit: false,
       selector: (row) => row?.total_credit_sales || 0,
     },
     {
-      name: 'Vat on Taxable Sales',
+      name: t('vat_on_taxable_sales'),
       sortable: false,
       omit: false,
       selector: (row) => row?.vat_on_taxable_sale || 0,
     },
     {
-      name: 'Vat on Exempt Sales',
+      name: t('vat_on_exempt_sales'),
       sortable: false,
       omit: false,
       selector: (row) => row?.vat_on_exempt_sale || 0,
     },
     {
-      name: 'Total VAT',
+      name: t('tota_vat'),
       sortable: false,
       omit: false,
       selector: (row) => row?.total_vat_sale || 0,
     },
     {
-      name: 'VAT Payable on Sales',
+      name: t('vat_payable_on_sales'),
       sortable: false,
       omit: false,
       selector: (row) => row?.vat_payable || 0,
