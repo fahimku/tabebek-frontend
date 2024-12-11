@@ -991,7 +991,7 @@ const ClinicalSlice = createSlice({
     },
     ['clinical/PreviousSoapHistory/fulfilled']: (_, { payload: { status, data } }) => {
       if (status === 200) {
-        toast.success(data?.message);
+        // toast.success(data?.message);
       }
     },
     ['clinical/getDoctorClinicCommentPrint/fulfilled']: (state, { payload: { status, data } }) => {

@@ -17,6 +17,7 @@ const SoapForms = ({ setIsDraft }) => {
   const patientId = pathname?.split('/')[4];
 
   const { soapNoteObj, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+  console.log({ SingleAptClinicObj });
 
   const [loading, setLoading] = useState(false);
   const [sectionType, setSectionType] = useState('');
@@ -70,7 +71,13 @@ const SoapForms = ({ setIsDraft }) => {
   };
   const copyPrevious = () => {
     setLoading(true);
-    dispatch(PreviousSoapHistory({ patient_id: patientId }))
+    dispatch(
+      PreviousSoapHistory({
+        patient_id: patientId,
+        staff_id: SingleAptClinicObj?.staff_id,
+        sub_specialty_id: SingleAptClinicObj?.sub_specialty_id,
+      })
+    )
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
