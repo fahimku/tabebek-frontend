@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
-import { AccordionDetails, AccordionSummary, Box, Button, Grid } from '@mui/material';
+import { AccordionDetails, AccordionSummary, Box, Button, Grid, Typography } from '@mui/material';
 import { AccordionStyle, HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
 import MuiTextField from 'src/components/form/MuiTextField';
@@ -259,15 +259,11 @@ const AddUpdateVendorsGroup = () => {
             </AccordionStyle>
           </Grid>
           <Grid item xs={12}>
-            <TitleWrapper>
-              <HeadTitle>{t('Default Payable Account')}</HeadTitle>
-            </TitleWrapper>
+            {t('default_payable_account')}
           </Grid>
           <Grid item xs={12}>
-            <HeadTitle sx={{ fontSize: '.9rem' }}>{t('Accounts')}</HeadTitle>
-            <HeadTitle sx={{ fontSize: '.9rem' }}>
-              {t('Mention if non-standard receivable account applicable')}
-            </HeadTitle>
+            <Typography>{t('accounts')}</Typography>
+            <Typography>{t('mention_if_non_standard_receivable_account_aapplicable')}</Typography>
             <AccountsTable formik={formik} updateData={updateData} />
           </Grid>
 
@@ -309,7 +305,9 @@ const AddUpdateVendorsGroup = () => {
                     required: false,
                   }}
                 />
-                <LogsComponent logsData={updateData?.log} />
+                <Box mt={1.5}>
+                  <LogsComponent logsData={updateData?.log} />
+                </Box>
               </AccordionDetails>
             </AccordionStyle>
           </Grid>

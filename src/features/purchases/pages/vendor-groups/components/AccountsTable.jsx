@@ -277,7 +277,12 @@ const AccountsTable = ({ formik, updateData }) => {
                                         getOptionLabel={(option) =>
                                           `${i18n.dir() === 'ltr' ? option.name : option.name}`
                                         }
-                                        value={formik.values.rows?.[index]?.branch}
+                                        // value={formik.values.rows?.[index]?.branch}
+                                        value={
+                                          logedinBusinessunitList.find(
+                                            (option) => option.id === formik.values.rows?.[index]?.branch?.id
+                                          ) || null
+                                        }
                                         getOptionDisabled={(option) =>
                                           formik.values.rows.some(
                                             (itm, idx) => idx !== index && Number(option.id) === Number(itm?.branch?.id)
@@ -323,13 +328,18 @@ const AccountsTable = ({ formik, updateData }) => {
                                         getOptionLabel={(option) =>
                                           `${i18n.dir() === 'ltr' ? option.english_name : option.arabic_name}`
                                         }
-                                        value={formik.values.rows?.[index]?.account}
-                                        getOptionDisabled={(option) =>
-                                          formik.values.rows.some(
-                                            (itm, idx) =>
-                                              idx !== index && Number(option.id) === Number(itm?.account?.id)
-                                          )
+                                        // value={formik.values.rows?.[index]?.account || ''}
+                                        value={
+                                          accounts.find(
+                                            (option) => option.id === formik.values.rows?.[index]?.account?.id
+                                          ) || null
                                         }
+                                        // getOptionDisabled={(option) =>
+                                        //   formik.values.rows.some(
+                                        //     (itm, idx) =>
+                                        //       idx !== index && Number(option.id) === Number(itm?.account?.id)
+                                        //   )
+                                        // }
                                         onChange={(event, newValue) => {
                                           formik.setFieldValue(`rows[${index}].account`, newValue);
                                         }}
