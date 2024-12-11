@@ -245,7 +245,7 @@ const PackageRpt = () => {
         <TitleWrapper>
           <HeadTitle>
             <GoBack to="/reports" />
-            Package Summary
+            {t('package_summary')}
           </HeadTitle>
           <Wrapper>
             <IconButton onClick={(event) => setShow(event.currentTarget)}>
@@ -266,8 +266,8 @@ const PackageRpt = () => {
       {/* menu */}
       {show && (
         <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-          <MenuItem disabled>Export as pdf</MenuItem>
-          <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
+          <MenuItem disabled>{t('export_as_pdf')}</MenuItem>
+          <MenuItem onClick={() => downloadExcel()}>{t('export_as_excel')}</MenuItem>
         </DropDown>
       )}
     </>

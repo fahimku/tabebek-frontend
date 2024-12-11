@@ -277,7 +277,7 @@ const PackageRefundReport = () => {
         <TitleWrapper>
           <HeadTitle>
             <GoBack to="/reports" />
-            Package Refund Summary
+            {t('package_refund_summary')}
           </HeadTitle>
           <Wrapper>
             <IconButton onClick={(event) => setShow(event.currentTarget)}>
@@ -297,8 +297,8 @@ const PackageRefundReport = () => {
       {/* menu */}
       {show && (
         <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-          <MenuItem disabled>Export as pdf</MenuItem>
-          <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
+          <MenuItem disabled>{t('export_as_pdf')}</MenuItem>
+          <MenuItem onClick={() => downloadExcel()}>{t('export_as_excel')}</MenuItem>
         </DropDown>
       )}
     </>
