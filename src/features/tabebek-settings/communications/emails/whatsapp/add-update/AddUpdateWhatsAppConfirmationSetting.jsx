@@ -16,7 +16,7 @@ import {
 } from '../../config/CommunicationsEmailSettingApi';
 import i18n from 'src/i18n/i18n';
 import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
-import { handleApptFormType, handleWhatsAppFormEdit } from '../../config/CommunicationsEmailSettingSlice';
+import { CleanApptStatus, handleApptFormType, handleWhatsAppFormEdit } from '../../config/CommunicationsEmailSettingSlice';
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
 import { toast } from 'react-toastify';
 import PreviewCommunicationsDetails from '../../../components/PreviewCommunicationsDetails';
@@ -45,7 +45,7 @@ const AddUpdateWhatsAppConfirmationSetting = ({ fetchList }) => {
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { singleWhatsAppFormData } = useSelector((state) => state.CommunicationsEmailSettingSlice);
+  const { singleWhatsAppFormData, isClone } = useSelector((state) => state.CommunicationsEmailSettingSlice);
   const subject = watch("subject");
   const [branchList, setBranchList] = useState([]);
   const [selectedBranches, setSelectedBranches] = useState([]);
@@ -59,11 +59,11 @@ const AddUpdateWhatsAppConfirmationSetting = ({ fetchList }) => {
     setShowPreview(!showPreview)
   }
   useEffect(() => {
-    if (singleWhatsAppFormData?.id) {
-      setValue('temp_name', singleWhatsAppFormData?.name);
-      setValue('appointment_status', singleWhatsAppFormData?.status);
-      setValue("subject", singleWhatsAppFormData?.subject);
-      setQuillEmailContent(singleWhatsAppFormData?.message);
+    if (singleWhatsAppFormData?.id || isClone?.id) {
+      setValue('temp_name', singleWhatsAppFormData?.name || isClone?.name);
+      setValue('appointment_status', singleWhatsAppFormData?.user_type || isClone?.user_type);
+      setValue("subject", singleWhatsAppFormData?.subject || isClone?.subject);
+      setQuillEmailContent(singleWhatsAppFormData?.message || isClone?.message);
     }
   }, []);
 
@@ -77,10 +77,10 @@ const AddUpdateWhatsAppConfirmationSetting = ({ fetchList }) => {
           if (data?.success) {
             setBranchList(data?.data);
 
-            if (singleWhatsAppFormData?.id) {
+            if (singleWhatsAppFormData?.id || isClone?.id) {
               let branchArr = [];
-              if (singleWhatsAppFormData.business_unit_id.includes(',')) {
-                const ids = singleWhatsAppFormData.business_unit_id.split(',');
+              if (singleWhatsAppFormData?.business_unit_id.includes(',') || isClone?.business_unit_id.includes(",")) {
+                const ids = singleWhatsAppFormData?.business_unit_id.split(',') || isClone?.business_unit_id.split(",");
                 branchArr = ids.map((id, i) => {
                   return data?.data?.find((value) => {
                     return Number(id) === Number(value?.id);
@@ -89,7 +89,7 @@ const AddUpdateWhatsAppConfirmationSetting = ({ fetchList }) => {
               } else {
                 branchArr = [
                   data?.data?.find((value) => {
-                    return Number(singleWhatsAppFormData.business_unit_id) === Number(value?.id);
+                    return Number(singleWhatsAppFormData?.business_unit_id || isClone?.business_unit_id) === Number(value?.id);
                   }),
                 ];
               }
@@ -168,6 +168,7 @@ const AddUpdateWhatsAppConfirmationSetting = ({ fetchList }) => {
     setSelectedBranches([]);
     setValue('appointment_status', '');
     dispatch(handleWhatsAppFormEdit(null));
+    dispatch(CleanApptStatus())
   };
 
   return (
@@ -181,7 +182,7 @@ const AddUpdateWhatsAppConfirmationSetting = ({ fetchList }) => {
             noValidate
             onSubmit={handleSubmit((data) => handleConfirmationTemplate(data))}
           >
-            <AddUpdateHeaderTitle title="Whatsapp" handleReset={handleReset} toggleShowPreviewHandler={toggleShowPreviewHandler} singleWelcomeFormData={singleWhatsAppFormData} />
+            <AddUpdateHeaderTitle title="Whatsapp" handleReset={handleReset} toggleShowPreviewHandler={toggleShowPreviewHandler} singleWhatsAppFormData={singleWhatsAppFormData} />
             <Grid item xs={12}>
               <MuiTextField
                 name="temp_name"

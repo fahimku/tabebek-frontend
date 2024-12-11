@@ -17,7 +17,7 @@ import {
 } from '../../config/CommunicationsSmsSettingApi';
 import i18n from 'src/i18n/i18n';
 import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
-import { handleWelcomeFormEdit, handleApptFormType } from '../../config/CommunicationsSmsSettingSlice';
+import { handleWelcomeFormEdit, handleApptFormType, CleanSmsStatusClone } from '../../config/CommunicationsSmsSettingSlice';
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
 import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 import { toast } from 'react-toastify';
@@ -48,7 +48,7 @@ const AddUpdateServiceorderConfirmationSetting = ({ fetchList }) => {
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { singleWelcomeFormData } = useSelector((state) => state.CommunicationsSmsSettingSlice);
+  const { singleWelcomeFormData, smsClone } = useSelector((state) => state.CommunicationsSmsSettingSlice);
   const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
 
   const [branchList, setBranchList] = useState([]);
@@ -66,11 +66,11 @@ const AddUpdateServiceorderConfirmationSetting = ({ fetchList }) => {
   useEffect(() => {
     dispatch(GetApptStatus('Appointment Listing in Patient'));
 
-    if (singleWelcomeFormData?.id) {
-      setValue('temp_name', singleWelcomeFormData?.name);
-      setValue('section', singleWelcomeFormData?.user_type);
-      setValue("order_status", singleWelcomeFormData?.status);
-      setQuillEmailContent(singleWelcomeFormData?.message);
+    if (singleWelcomeFormData?.id || smsClone?.id) {
+      setValue('temp_name', singleWelcomeFormData?.name || smsClone?.name);
+      setValue("section", singleWelcomeFormData?.user_type || smsClone?.user_type)
+      setValue('order_status', singleWelcomeFormData?.status || smsClone?.status);
+      setQuillEmailContent(singleWelcomeFormData?.message || smsClone?.message);
     }
   }, []);
 
@@ -83,10 +83,10 @@ const AddUpdateServiceorderConfirmationSetting = ({ fetchList }) => {
         .then(({ data }) => {
           if (data?.success) {
             setBranchList(data?.data);
-            if (singleWelcomeFormData?.id) {
+            if (singleWelcomeFormData?.id || smsClone?.id) {
               let branchArr = [];
-              if (singleWelcomeFormData.business_unit_id.includes(',')) {
-                const ids = singleWelcomeFormData.business_unit_id.split(',');
+              if (singleWelcomeFormData?.business_unit_id.includes(',') || smsClone?.business_unit_id.includes(',')) {
+                const ids = singleWelcomeFormData?.business_unit_id.split(',') || smsClone?.business_unit_id.split(',');
                 branchArr = ids.map((id, i) => {
                   return data?.data?.find((value) => {
                     return Number(id) === Number(value?.id);
@@ -95,7 +95,7 @@ const AddUpdateServiceorderConfirmationSetting = ({ fetchList }) => {
               } else {
                 branchArr = [
                   data?.data?.find((value) => {
-                    return Number(singleWelcomeFormData.business_unit_id) === Number(value?.id);
+                    return Number(singleWelcomeFormData?.business_unit_id || smsClone?.business_unit_id) === Number(value?.id);
                   }),
                 ];
               }
@@ -175,6 +175,7 @@ const AddUpdateServiceorderConfirmationSetting = ({ fetchList }) => {
     setSelectedBranches([]);
     setValue('appointment_status', '');
     dispatch(handleWelcomeFormEdit(null));
+    dispatch(CleanSmsStatusClone())
   };
 
   return (

@@ -6,7 +6,7 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 
-import { handleApptFormType, handleWhatsAppFormEdit } from '../../config/CommunicationsSmsSettingSlice';
+import { ApptSmsStatusClone, handleApptFormType, handleWhatsAppFormEdit } from '../../config/CommunicationsSmsSettingSlice';
 import { Box } from '@mui/material';
 import { useDispatch } from 'react-redux';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
@@ -23,9 +23,12 @@ const WhatsAppConfirmationSettingTable = ({
 }) => {
   const dispatch = useDispatch();
   const handleEdit = (row) => {
-    console.log('row', row)
     dispatch(handleApptFormType('WhatsApp'));
     dispatch(handleWhatsAppFormEdit(row));
+  };
+  const handleClone = (row) => {
+    dispatch(handleApptFormType('WhatsApp'));
+    dispatch(ApptSmsStatusClone(row));
   };
   const tableColums = [
     {
@@ -56,7 +59,7 @@ const WhatsAppConfirmationSettingTable = ({
     {
       name: 'Action',
       cell: (row) => (
-        <WhatsAppConfirmationTableAction size="small" handleEdit={handleEdit} row={row} fetchList={fetchList} />
+        <WhatsAppConfirmationTableAction handleClone={handleClone} size="small" handleEdit={handleEdit} row={row} fetchList={fetchList} />
       ),
       allowOverflow: true,
       button: true,

@@ -14,7 +14,7 @@ import {
 } from '../../config/CommunicationsEmailSettingApi';
 
 import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
-import { handleApptFormType, handleWelcomeFormEdit } from '../../config/CommunicationsEmailSettingSlice';
+import { CleanApptStatus, handleApptFormType, handleWelcomeFormEdit } from '../../config/CommunicationsEmailSettingSlice';
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
 import { toast } from 'react-toastify';
 import PreviewCommunicationsDetails from '../../../components/PreviewCommunicationsDetails';
@@ -45,7 +45,7 @@ const AddUpdatePaymentsConfirmationSettings = ({ fetchList }) => {
         },
     });
     const { userData } = useSelector((state) => state.AuthSlice);
-    const { singleWelcomeFormData } = useSelector((state) => state.CommunicationsEmailSettingSlice);
+    const { singleWelcomeFormData, isClone } = useSelector((state) => state.CommunicationsEmailSettingSlice);
     const subject = watch("subject")
     const toggleShowPreviewHandler = () => {
         setShowPreview(!showPreview);
@@ -59,12 +59,12 @@ const AddUpdatePaymentsConfirmationSettings = ({ fetchList }) => {
     const [contentString, setContentString] = useState('');
 
     useEffect(() => {
-        if (singleWelcomeFormData?.id) {
-            setValue('temp_name', singleWelcomeFormData?.name);
-            setValue('section', singleWelcomeFormData?.user_type);
-            setValue("payment_status", singleWelcomeFormData?.status);
-            setValue('subject', singleWelcomeFormData?.subject);
-            setQuillEmailContent(singleWelcomeFormData?.message);
+        if (singleWelcomeFormData?.id || isClone?.id) {
+            setValue('temp_name', singleWelcomeFormData?.name || isClone?.name);
+            setValue('section', singleWelcomeFormData?.user_type || isClone?.user_type);
+            setValue("payment_status", singleWelcomeFormData?.status || isClone?.status);
+            setValue("subject", singleWelcomeFormData?.subject || isClone?.subject);
+            setQuillEmailContent(singleWelcomeFormData?.message || isClone?.message);
         }
     }, []);
 
@@ -78,10 +78,10 @@ const AddUpdatePaymentsConfirmationSettings = ({ fetchList }) => {
                     if (data?.success) {
                         setBranchList(data?.data);
 
-                        if (singleWelcomeFormData?.id) {
+                        if (singleWelcomeFormData?.id || isClone?.id) {
                             let branchArr = [];
-                            if (singleWelcomeFormData.business_unit_id.includes(',')) {
-                                const ids = singleWelcomeFormData.business_unit_id.split(',');
+                            if (singleWelcomeFormData?.business_unit_id.includes(',') || isClone?.business_unit_id.includes(",")) {
+                                const ids = singleWelcomeFormData?.business_unit_id.split(',') || isClone?.business_unit_id.split(",");
                                 branchArr = ids.map((id, i) => {
                                     return data?.data?.find((value) => {
                                         return Number(id) === Number(value?.id);
@@ -90,7 +90,7 @@ const AddUpdatePaymentsConfirmationSettings = ({ fetchList }) => {
                             } else {
                                 branchArr = [
                                     data?.data?.find((value) => {
-                                        return Number(singleWelcomeFormData.business_unit_id) === Number(value?.id);
+                                        return Number(singleWelcomeFormData?.business_unit_id || isClone?.business_unit_id) === Number(value?.id);
                                     }),
                                 ];
                             }
@@ -170,6 +170,7 @@ const AddUpdatePaymentsConfirmationSettings = ({ fetchList }) => {
         setValue('section', '');
         setValue("payment_status", "");
         dispatch(handleWelcomeFormEdit(null));
+        dispatch(CleanApptStatus())
     };
 
     return (

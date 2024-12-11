@@ -17,7 +17,7 @@ import {
 } from '../../config/CommunicationsSmsSettingApi';
 import i18n from 'src/i18n/i18n';
 import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
-import { handleWhatsAppFormEdit, handleApptFormType } from '../../config/CommunicationsSmsSettingSlice';
+import { handleWhatsAppFormEdit, handleApptFormType, CleanSmsStatusClone } from '../../config/CommunicationsSmsSettingSlice';
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
 import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 import { toast } from 'react-toastify';
@@ -46,7 +46,7 @@ const AddUpdateWhatsAppConfirmationSetting = ({ fetchList }) => {
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { singleWhatsAppFormData } = useSelector((state) => state.CommunicationsSmsSettingSlice);
+  const { singleWhatsAppFormData, smsClone } = useSelector((state) => state.CommunicationsSmsSettingSlice);
   const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
 
   const [branchList, setBranchList] = useState([]);
@@ -64,10 +64,10 @@ const AddUpdateWhatsAppConfirmationSetting = ({ fetchList }) => {
   useEffect(() => {
     dispatch(GetApptStatus('Appointment Listing in Patient'));
 
-    if (singleWhatsAppFormData?.id) {
-      setValue('temp_name', singleWhatsAppFormData?.name);
-      setValue('appointment_status', singleWhatsAppFormData?.status);
-      setQuillEmailContent(singleWhatsAppFormData?.message);
+    if (singleWhatsAppFormData?.id || smsClone?.id) {
+      setValue('temp_name', singleWhatsAppFormData?.name || smsClone?.name);
+      setValue('appointment_status', singleWhatsAppFormData?.status || smsClone?.status);
+      setQuillEmailContent(singleWhatsAppFormData?.message || smsClone?.message);
     }
   }, []);
 
@@ -80,10 +80,10 @@ const AddUpdateWhatsAppConfirmationSetting = ({ fetchList }) => {
         .then(({ data }) => {
           if (data?.success) {
             setBranchList(data?.data);
-            if (singleWhatsAppFormData?.id) {
+            if (singleWhatsAppFormData?.id || smsClone?.id) {
               let branchArr = [];
-              if (singleWhatsAppFormData.business_unit_id.includes(',')) {
-                const ids = singleWhatsAppFormData.business_unit_id.split(',');
+              if (singleWhatsAppFormData?.business_unit_id.includes(',') || smsClone?.business_unit_id.includes(',')) {
+                const ids = singleWhatsAppFormData?.business_unit_id.split(',') || smsClone?.business_unit_id.split(',');
                 branchArr = ids.map((id, i) => {
                   return data?.data?.find((value) => {
                     return Number(id) === Number(value?.id);
@@ -92,7 +92,7 @@ const AddUpdateWhatsAppConfirmationSetting = ({ fetchList }) => {
               } else {
                 branchArr = [
                   data?.data?.find((value) => {
-                    return Number(singleWhatsAppFormData.business_unit_id) === Number(value?.id);
+                    return Number(singleWhatsAppFormData?.business_unit_id || smsClone?.business_unit_id) === Number(value?.id);
                   }),
                 ];
               }
@@ -138,6 +138,7 @@ const AddUpdateWhatsAppConfirmationSetting = ({ fetchList }) => {
         name: watch('temp_name'),
         status: watch('appointment_status'),
         subject: '',
+        user_type: '',
         message: quillEmailContent,
         type: 'SMS',
         template_type: 'WhatsApp',
@@ -171,6 +172,7 @@ const AddUpdateWhatsAppConfirmationSetting = ({ fetchList }) => {
     setSelectedBranches([]);
     setValue('appointment_status', '');
     dispatch(handleWhatsAppFormEdit(null));
+    dispatch(CleanSmsStatusClone())
   };
 
   return (

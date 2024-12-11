@@ -8,7 +8,7 @@ import {
 import ApptConfirmationTableAction from './ApptConfirmationTableAction';
 import { Box } from '@mui/material';
 import { useDispatch } from 'react-redux';
-import { handleApptConfirmFormEdit, handleApptFormType } from '../../config/CommunicationsSmsSettingSlice';
+import { ApptSmsStatusClone, handleApptConfirmFormEdit, handleApptFormType } from '../../config/CommunicationsSmsSettingSlice';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const ApptConfirmationSettingTable = ({
@@ -25,6 +25,10 @@ const ApptConfirmationSettingTable = ({
   const handleEdit = (row) => {
     dispatch(handleApptFormType(row?.type));
     dispatch(handleApptConfirmFormEdit(row));
+  };
+  const handleClone = (row) => {
+    dispatch(handleApptFormType(row?.type));
+    dispatch(ApptSmsStatusClone(row));
   };
   const tableColums = [
     {
@@ -54,7 +58,7 @@ const ApptConfirmationSettingTable = ({
     {
       name: 'Action',
       cell: (row) => (
-        <ApptConfirmationTableAction handleEdit={handleEdit} size="small" row={row} fetchList={fetchList} />
+        <ApptConfirmationTableAction handleClone={handleClone} handleEdit={handleEdit} size="small" row={row} fetchList={fetchList} />
       ),
       allowOverflow: true,
       button: true,

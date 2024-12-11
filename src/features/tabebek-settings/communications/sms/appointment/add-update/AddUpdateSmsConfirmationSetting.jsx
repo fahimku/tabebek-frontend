@@ -16,12 +16,13 @@ import {
 } from '../../config/CommunicationsSmsSettingApi';
 import i18n from 'src/i18n/i18n';
 import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
-import { handleApptConfirmFormEdit, handleApptFormType } from '../../config/CommunicationsSmsSettingSlice';
+import { CleanSmsStatusClone, handleApptConfirmFormEdit, handleApptFormType } from '../../config/CommunicationsSmsSettingSlice';
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
 import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 import { toast } from 'react-toastify';
 import AddUpdateHeaderTitle from '../../../components/AddUpdateHeaderTitle';
 import PreviewCommunicationsDetails from '../../../components/PreviewCommunicationsDetails';
+import { CleanApptStatus } from '../../../emails/config/CommunicationsEmailSettingSlice';
 
 const AddUpdateSmsConfirmationSetting = ({ fetchList }) => {
   const dispatch = useDispatch();
@@ -29,7 +30,7 @@ const AddUpdateSmsConfirmationSetting = ({ fetchList }) => {
   const { control, watch, setValue, handleSubmit } = useForm({
     defaultValues: {
       temp_name: '',
-      appointment_status: '',
+      appointment_status: 'All',
       reminder_time: '',
       skip_weekends: false,
       apt_subject: '',
@@ -45,7 +46,7 @@ const AddUpdateSmsConfirmationSetting = ({ fetchList }) => {
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { singleFormData } = useSelector((state) => state.CommunicationsSmsSettingSlice);
+  const { singleFormData, smsClone } = useSelector((state) => state.CommunicationsSmsSettingSlice);
   const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
 
   const [branchList, setBranchList] = useState([]);
@@ -60,13 +61,15 @@ const AddUpdateSmsConfirmationSetting = ({ fetchList }) => {
     setShowPreview(!showPreview)
   }
 
+  console.log(smsClone)
+
   useEffect(() => {
     dispatch(GetApptStatus('Appointment Listing in Patient'));
 
-    if (singleFormData?.id) {
-      setValue('temp_name', singleFormData?.name);
-      setValue('appointment_status', singleFormData?.status);
-      setQuillEmailContent(singleFormData?.message);
+    if (singleFormData?.id || smsClone?.id) {
+      setValue('temp_name', singleFormData?.name || smsClone?.name);
+      setValue('appointment_status', singleFormData?.status || smsClone?.status);
+      setQuillEmailContent(singleFormData?.message || smsClone?.message);
     }
   }, []);
 
@@ -79,10 +82,10 @@ const AddUpdateSmsConfirmationSetting = ({ fetchList }) => {
         .then(({ data }) => {
           if (data?.success) {
             setBranchList(data?.data);
-            if (singleFormData?.id) {
+            if (singleFormData?.id || smsClone?.id) {
               let branchArr = [];
-              if (singleFormData.business_unit_id.includes(',')) {
-                const ids = singleFormData.business_unit_id.split(',');
+              if (singleFormData?.business_unit_id.includes(',') || smsClone?.business_unit_id.includes(',')) {
+                const ids = singleFormData?.business_unit_id.split(',') || smsClone?.business_unit_id.split(',');
                 branchArr = ids.map((id, i) => {
                   return data?.data?.find((value) => {
                     return Number(id) === Number(value?.id);
@@ -91,7 +94,7 @@ const AddUpdateSmsConfirmationSetting = ({ fetchList }) => {
               } else {
                 branchArr = [
                   data?.data?.find((value) => {
-                    return Number(singleFormData.business_unit_id) === Number(value?.id);
+                    return Number(singleFormData?.business_unit_id || smsClone?.business_unit_id) === Number(value?.id);
                   }),
                 ];
               }
@@ -137,6 +140,7 @@ const AddUpdateSmsConfirmationSetting = ({ fetchList }) => {
         name: watch('temp_name'),
         status: watch('appointment_status'),
         subject: '',
+        user_type: '',
         message: quillEmailContent,
         type: 'SMS',
         template_type: 'Appointment',
@@ -170,6 +174,7 @@ const AddUpdateSmsConfirmationSetting = ({ fetchList }) => {
     setSelectedBranches([]);
     setValue('appointment_status', '');
     dispatch(handleApptConfirmFormEdit(null));
+    dispatch(CleanSmsStatusClone())
   };
 
   return (

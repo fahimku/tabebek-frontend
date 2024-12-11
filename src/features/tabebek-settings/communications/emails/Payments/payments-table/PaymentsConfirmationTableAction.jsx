@@ -14,7 +14,7 @@ import {
   handleWelcomeFormEdit,
 } from '../../config/CommunicationsEmailSettingSlice';
 
-const PaymentsConfirmationTableAction = ({ row, handleEdit, fetchList }) => {
+const PaymentsConfirmationTableAction = ({ row, handleEdit, handleClone, fetchList }) => {
   const dispatch = useDispatch();
 
   const [menu, setMenu] = useState(null);
@@ -56,7 +56,7 @@ const PaymentsConfirmationTableAction = ({ row, handleEdit, fetchList }) => {
 
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-            <MenuItem onClick={() => { }}>Clone</MenuItem>
+            <MenuItem onClick={() => handleClone(row)}>Clone</MenuItem>
             <MenuItem onClick={() => handleEdit(row)}>Edit</MenuItem>
             <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>
           </DropDown>

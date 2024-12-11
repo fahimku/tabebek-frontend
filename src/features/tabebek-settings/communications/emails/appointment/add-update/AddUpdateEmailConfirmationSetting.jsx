@@ -29,7 +29,7 @@ import {
 } from '../../config/CommunicationsEmailSettingApi';
 import i18n from 'src/i18n/i18n';
 import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
-import { handleApptConfirmFormEdit, handleApptFormType } from '../../config/CommunicationsEmailSettingSlice';
+import { CleanApptStatus, handleApptConfirmFormEdit, handleApptFormType } from '../../config/CommunicationsEmailSettingSlice';
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
 import { GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 import { toast } from 'react-toastify';
@@ -63,7 +63,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { singleFormData } = useSelector((state) => state.CommunicationsEmailSettingSlice);
+  const { singleFormData, isClone } = useSelector((state) => state.CommunicationsEmailSettingSlice);
   const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
   console.log(singleFormData)
 
@@ -79,7 +79,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
     if (singleFormData?.id || isClone?.id) {
       setValue('temp_name', singleFormData?.name || isClone?.name);
       setValue('section', singleFormData?.user_type || isClone?.user_type);
-      setValue("invoice_status", singleFormData?.status || isClone?.status);
+      setValue("appointment_status", singleFormData?.status || isClone?.status);
       setValue("subject", singleFormData?.subject || isClone?.subject);
       setQuillEmailContent(singleFormData?.message || isClone?.message);
     }
@@ -191,6 +191,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
     setSelectedBranches([]);
     setValue('appointment_status', '');
     dispatch(handleApptConfirmFormEdit(null));
+    dispatch(CleanApptStatus())
   };
 
   return (

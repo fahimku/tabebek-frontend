@@ -27,7 +27,7 @@ const ApptConfirmationSettingTable = ({
   };
   const handleClone = row => {
     dispatch(ApptCloneStatus(row));
-    dispatch(handleApptFormType('Appointment'));
+    dispatch(handleApptFormType(row?.type));
   }
   const tableColums = [
     {
