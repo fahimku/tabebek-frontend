@@ -2,6 +2,8 @@ import PropTypes from 'prop-types';
 import { View, Text, Font, Image, StyleSheet } from '@react-pdf/renderer';
 import { pdfAbelFont, pdfTajawalFont } from 'src/fonts/fonts';
 import InvoiceCommonHeader from 'src/features/clinical/pages/in-patient-treatment/invoices/InvoiceCommonHeader';
+import { htmlToPdfComponents } from 'src/utils/formatString';
+import TreatmentNoteInvoicePDF from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print/treatmentInvoicePDF';
 // utils
 
 const styles = StyleSheet.create({
@@ -175,12 +177,22 @@ InvoiceAssessmentForm.propTypes = {
   invoice: PropTypes.object.isRequired,
 };
 
-export default function InvoiceAssessmentForm({ invoice, data, isPrintAll, index, printedName }) {
-  // console.log('data', data);
+export default function InvoiceAssessmentForm({
+  invoice,
+  data,
+  isPrintAll,
+  index,
+  printedName,
+  show_only_added_clinical_notes,
+}) {
+  const updatedData = data.map((item) => {
+    const obj = { ...item };
+    obj.content = JSON.parse(item.content);
+    return obj;
+  });
 
   const RenderQuestion = ({ questItem, qestIndex }) => {
-    const showAns =
-      questItem?.qType === 'Yes/No' ? (questItem?.questionAns ? 'Yes' : 'No') : questItem?.questionAns;
+    const showAns = questItem?.qType === 'Yes/No' ? (questItem?.questionAns ? 'Yes' : 'No') : questItem?.questionAns;
     return (
       <>
         <View style={styles.table}>
@@ -193,8 +205,9 @@ export default function InvoiceAssessmentForm({ invoice, data, isPrintAll, index
                     <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
                   )}
                 </View>
+
                 <View style={styles.tableCell_3}>
-                  <Text>{showAns || ''}</Text>
+                  <Text>{questItem?.qType === 'Long Text' ? htmlToPdfComponents(showAns) : showAns || ''}</Text>
                 </View>
               </View>
             )}
@@ -239,96 +252,121 @@ export default function InvoiceAssessmentForm({ invoice, data, isPrintAll, index
     );
   };
 
-  const PrintView = (
+  // const PrintView = (
+  //   <>
+  //     <View style={{ marginTop: 10 }}>
+  //       <Text style={[styles.titleEng, styles.bgTitle]}>{isPrintAll && `${index}-`} Assessment Forms</Text>
+  //     </View>
+
+  //     {data?.length > 0 ? (
+  //       data?.map((item, mIndex) => {
+  //         const notesSections = JSON.parse(item?.content || null);
+  //         // console.log(notesSections, 'notesSections');
+  //         return (
+  //           <>
+  //             <View style={[styles.mtb3]}>
+  //               <Text style={styles.titleArabic1}>{`${item?.template_informaion?.name}`}</Text>
+  //             </View>
+
+  //             {notesSections?.sections?.map((secItem, sIndex) => {
+  //               const isFound = secItem?.questionsContent?.some((element) => element?.questionAns);
+  //               return (
+  //                 <View key={secItem?.id}>
+  //                   {isFound && (
+  //                     <>
+  //                       <Text style={[styles.titleEng1, styles.mb8]}>
+  //                         {`${sIndex + 1}. ${secItem?.sectionTitle}` || '-----'}
+  //                       </Text>
+  //                       {secItem?.sectionDescription && (
+  //                         <Text style={styles.descStyle}>{secItem?.sectionDescription || ''}</Text>
+  //                       )}
+  //                       {secItem?.questionsContent?.map((questItem, qestIndex) =>
+  //                         questItem?.type === 'section' ? (
+  //                           <RenderSection secItem={secItem} sIndex={sIndex} />
+  //                         ) : (
+  //                           <RenderQuestion questItem={questItem} qestIndex={qestIndex} />
+  //                         )
+  //                       )}
+  //                     </>
+  //                   )}
+  //                 </View>
+  //               );
+  //             })}
+
+  //             <View style={[styles.mtb3]}>
+  //               <Text style={styles.titleEng1}>Body Charts</Text>
+  //             </View>
+  //             {item?.body_chart && item?.body_chart?.length > 0 ? (
+  //               <>
+  //                 <View style={[styles.tableRow, styles.noBorder, styles.mtb3]}>
+  //                   <View style={{ flexDirection: 'row', justifyContent: 'flex-start', width: '100%' }}>
+  //                     {item?.body_chart?.map((bItem) => (
+  //                       <View style={{ margin: 1 }}>
+  //                         <Image source={bItem?.chart} style={{ height: 150, width: 200 }} alt="chart" />
+  //                       </View>
+  //                     ))}
+  //                   </View>
+  //                 </View>
+  //               </>
+  //             ) : (
+  //               <View style={{ marginLeft: 10 }}>
+  //                 <Text style={[styles.titleNA]}>N/A</Text>
+  //               </View>
+  //             )}
+  //           </>
+  //         );
+  //       })
+  //     ) : (
+  //       <View style={{ marginLeft: 10 }}>
+  //         <Text style={[styles.titleNA]}>N/A</Text>
+  //       </View>
+  //     )}
+
+  //     {/* page numbering */}
+  //     <Text style={styles.createdBy} fixed>
+  //       {`Printed By: ${printedName || ''}`}
+  //     </Text>
+  //     <Text
+  //       style={styles.pageNumber}
+  //       render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`}
+  //       fixed
+  //     />
+  //   </>
+  // );
+
+  const P1rintView = <TreatmentNoteInvoicePDF invoice={invoice} printedName={printedName} isVisitSummary={true} />;
+
+  return isPrintAll ? (
     <>
       <View style={{ marginTop: 10 }}>
         <Text style={[styles.titleEng, styles.bgTitle]}>{isPrintAll && `${index}-`} Assessment Forms</Text>
       </View>
-
-      {data?.length > 0 ? (
-        data?.map((item, mIndex) => {
-          const notesSections = JSON.parse(item?.content || null);
-          // console.log(notesSections, 'notesSections');
-          return (
-            <>
-              <View style={[styles.mtb3]}>
-                <Text style={styles.titleArabic1}>{`${item?.template_informaion?.name}`}</Text>
-              </View>
-
-              {notesSections?.sections?.map((secItem, sIndex) => {
-                const isFound = secItem?.questionsContent?.some((element) => element?.questionAns);
-                return (
-                  <View key={secItem?.id}>
-                    {isFound && (
-                      <>
-                        <Text style={[styles.titleEng1, styles.mb8]}>
-                          {`${sIndex + 1}. ${secItem?.sectionTitle}` || '-----'}
-                        </Text>
-                        {secItem?.sectionDescription && (
-                          <Text style={styles.descStyle}>{secItem?.sectionDescription || ''}</Text>
-                        )}
-                        {secItem?.questionsContent?.map((questItem, qestIndex) =>
-                          questItem?.type === 'section' ? (
-                            <RenderSection secItem={secItem} sIndex={sIndex} />
-                          ) : (
-                            <RenderQuestion questItem={questItem} qestIndex={qestIndex} />
-                          )
-                        )}
-                      </>
-                    )}
-                  </View>
-                );
-              })}
-
-              <View style={[styles.mtb3]}>
-                <Text style={styles.titleEng1}>Body Charts</Text>
-              </View>
-              {item?.body_chart && item?.body_chart?.length > 0 ? (
-                <>
-                  <View style={[styles.tableRow, styles.noBorder, styles.mtb3]}>
-                    <View style={{ flexDirection: 'row', justifyContent: 'flex-start', width: '100%' }}>
-                      {item?.body_chart?.map((bItem) => (
-                        <View style={{ margin: 1 }}>
-                          <Image source={bItem?.chart} style={{ height: 150, width: 200 }} alt="chart" />
-                        </View>
-                      ))}
-                    </View>
-                  </View>
-                </>
-              ) : (
-                <View style={{ marginLeft: 10 }}>
-                  <Text style={[styles.titleNA]}>N/A</Text>
-                </View>
-              )}
-            </>
-          );
-        })
-      ) : (
-        <View style={{ marginLeft: 10 }}>
-          <Text style={[styles.titleNA]}>N/A</Text>
-        </View>
-      )}
-
-      {/* page numbering */}
-      <Text style={styles.createdBy} fixed>
-        {`Printed By: ${printedName || ''}`}
-      </Text>
-      <Text
-        style={styles.pageNumber}
-        render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`}
-        fixed
-      />
+      {updatedData.map((v) => {
+        return (
+          <TreatmentNoteInvoicePDF
+            show_only_added_clinical_notes={show_only_added_clinical_notes}
+            key={v.id}
+            invoice={v}
+            printedName={printedName}
+            isVisitSummary={true}
+          />
+        );
+      })}
     </>
-  );
-
-  return isPrintAll ? (
-    PrintView
   ) : (
     <InvoiceCommonHeader
       invoice={invoice}
       titleArab={'مذكرة ذاتية وموضوعية وتقييم وخطة'}
       titleEng={'Assessment Forms'}
-      child={PrintView}
+      child={updatedData.map((v) => (
+        <TreatmentNoteInvoicePDF
+          show_only_added_clinical_notes={show_only_added_clinical_notes}
+          key={v.id}
+          invoice={v}
+          printedName={printedName}
+          isVisitSummary={true}
+        />
+      ))}
       printedName={printedName}
     />
   );

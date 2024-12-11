@@ -177,7 +177,15 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function InvoiceVisitSummary({ invoice, printData, servicesData, roleHasPermissionList, printedName }) {
+export default function InvoiceVisitSummary({
+  show_only_added_clinical_notes,
+  invoice,
+  printData,
+  servicesData,
+  roleHasPermissionList,
+  printedName,
+}) {
+  
   const {
     clinical_vital_signs_module,
     clinical_allergies_module,
@@ -196,6 +204,7 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData, 
       component: (
         <VitalSignsPrint
           invoice={invoice}
+          show_only_added_clinical_notes={show_only_added_clinical_notes}
           tableData={printData?.vital_sign}
           isPrintAll={true}
           printedName={printedName}
@@ -208,6 +217,7 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData, 
         <InvoiceAllergies
           numTitl={'2'}
           invoice={invoice}
+          show_only_added_clinical_notes={show_only_added_clinical_notes}
           tableData={printData?.allergies}
           isPrintAll={true}
           printedName={printedName}
@@ -219,6 +229,7 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData, 
       component: (
         <InvoiceMedicalHistory
           invoice={invoice}
+          show_only_added_clinical_notes={show_only_added_clinical_notes}
           data={{
             past_medical_history: printData?.medical_history?.past_medical_history?.title,
             past_surgical_history: printData?.medical_history?.past_surgical_history?.title,
@@ -236,6 +247,7 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData, 
       component: (
         <InvoiceCCHPI
           invoice={invoice}
+          show_only_added_clinical_notes={show_only_added_clinical_notes}
           isPrintAll={true}
           {...{
             hpi_remarks: printData?.hpi_remarks,
@@ -254,6 +266,7 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData, 
       component: (
         <InvoiceInvestigation
           invoice={invoice}
+          show_only_added_clinical_notes={show_only_added_clinical_notes}
           SingleAptClinicObj={invoice}
           isPrintAll={true}
           tableData={[...(servicesData?.approved_services || []), ...(servicesData?.draft_services || [])]}
@@ -266,6 +279,7 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData, 
       component: (
         <InvoiceDiagnosis
           invoice={invoice}
+          show_only_added_clinical_notes={show_only_added_clinical_notes}
           tableData={printData?.final_diagnosis}
           isPrintAll={true}
           printedName={printedName}
@@ -277,6 +291,7 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData, 
       component: (
         <InvoiceAssessmentForm
           invoice={invoice}
+          show_only_added_clinical_notes={show_only_added_clinical_notes}
           data={printData?.template_form || []}
           isPrintAll={true}
           printedName={printedName}
@@ -288,6 +303,7 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData, 
       component: (
         <InvoiceSoapNotes
           invoice={invoice}
+          show_only_added_clinical_notes={show_only_added_clinical_notes}
           data={{
             assessment_soap: printData?.soap_note?.assessment_soap?.title,
             objective_soap: printData?.soap_note?.objective_soap?.title,
@@ -304,6 +320,7 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData, 
       component: (
         <InvoiceNotes
           invoice={invoice}
+          show_only_added_clinical_notes={show_only_added_clinical_notes}
           data={printData?.clinic_comment && printData?.clinic_comment.length > 0 && printData?.clinic_comment[0]}
           isPrintAll={true}
           printedName={printedName}
@@ -315,6 +332,7 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData, 
       component: (
         <InvoiceComments
           invoice={invoice}
+          show_only_added_clinical_notes={show_only_added_clinical_notes}
           data={printData?.comments && printData?.comments.length > 0 && printData?.comments}
           isPrintAll={true}
           printedName={printedName}
@@ -327,6 +345,7 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData, 
   return (
     <InvoiceCommonHeader
       invoice={invoice}
+      show_only_added_clinical_notes={show_only_added_clinical_notes}
       titleArab={''}
       titleEng={'Clinical Notes'}
       child={

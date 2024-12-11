@@ -1,55 +1,28 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Box, Button, Grid, IconButton, MenuItem, TableCell, TableRow, Typography } from '@mui/material';
-import DropDown from '../../../../components/ui/DropDown';
-import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from '../../../../services/shared/sharedStyle';
+import { Box, Button, Grid, IconButton, Typography } from '@mui/material';
+import { HeadTitle, TitleWrapper, Wrapper, boxWrapper } from '../../../../services/shared/sharedStyle';
 import { t } from 'i18next';
 import MuiTextField from '../../../../components/form/MuiTextField';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { DeleteSingleVendor, GetVendors } from './config/VendorsGroupsApi';
+import { DeleteSingleVendorGroup, GetVendors } from './config/VendorsGroupsApi';
 import AddIcon from '@mui/icons-material/Add';
 import GoBack from 'src/components/ui/GoBack';
-import FilterAltIcon from '@mui/icons-material/FilterAlt';
-import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
-import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
-import CustomTablePagination from 'src/features/billing-new/invoices/invoice-table/CustomTablePagination';
 import DataTable from 'react-data-table-component';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import MuiModal from 'src/components/ui/MuiModal';
 import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
-
-const Menu1 = () => {
-  const [menu1, setMenu1] = useState(null);
-
-  return (
-    <>
-      <IconButton onClick={(e) => setMenu1(e.currentTarget)}>
-        <MoreIcon />
-      </IconButton>
-      {menu1 && (
-        <DropDown ddlist={[]} control={menu1} setcontrol={setMenu1}>
-          <MenuItem
-          // onClick={() => setShow1(true)}
-          >
-            import
-          </MenuItem>
-          <MenuItem
-          // onClick={() => dispatch(ExportFile("customer"))}
-          >
-            export
-          </MenuItem>
-        </DropDown>
-      )}
-    </>
-  );
-};
+import i18n from 'src/i18n/i18n';
+import SettingsIcon from '@mui/icons-material/Settings';
+import TableAction from './components/TableAction';
 
 const VendorsGroupMain = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const cleanUp = useRef(true);
+
   const { vendorsList } = useSelector((state) => state.VendorSlice);
 
   const [search, setSearch] = useState('');
@@ -58,26 +31,12 @@ const VendorsGroupMain = () => {
   const [isShowFilter, setIsShowFilter] = useState(true);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [isConfirm, setIsConfirm] = useState(false);
-  const [openDelete, setOpenDelete] = useState(false);
+
   const [omittedColumns, setOmittedColumns] = useState([]);
-  const [deleteID, setDeleteID] = useState('');
-  const [displayData, setDisplayData] = useState([]);
+  const [originalData, setOriginalData] = useState([]); // State for original data
+  const [displayData, setDisplayData] = useState([]); // State for filtered/displayed data
 
-  useEffect(() => {
-    if (isConfirm) {
-      dispatch(DeleteSingleVendor(deleteID))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            setIsConfirm(false);
-            setOpenDelete(false);
-            fetchList();
-          }
-        });
-    }
-  }, [isConfirm]);
-
+  // Fetch data from backend
   const fetchList = () => {
     setLoading(true);
     dispatch(GetVendors())
@@ -85,9 +44,13 @@ const VendorsGroupMain = () => {
       .then(({ data }) => {
         if (data.success) {
           setLoading(false);
+          setOriginalData(data.data); // Store fetched data in originalData
+          setDisplayData(data.data); // Initialize displayData with fetched data
         }
       });
   };
+
+  // Initial fetch on component mount
   useEffect(() => {
     if (cleanUp.current) {
       cleanUp.current = false;
@@ -95,80 +58,67 @@ const VendorsGroupMain = () => {
     }
   }, []);
 
+  // Handle search input and filter data locally
+  const handleSearch = (newValue) => {
+    setSearch(newValue);
+
+    if (newValue.trim() === '') {
+      // If search is cleared, reset to original data
+      setDisplayData(originalData);
+    } else {
+      // Filter originalData based on search value
+      const filteredData = originalData.filter(
+        (item) =>
+          (item[i18n.dir() === 'ltr' ? 'name' : 'other_name'] || '').toLowerCase().includes(newValue.toLowerCase())
+        // (item?.other_name || '').toLowerCase().includes(newValue.toLowerCase()) ||
+        // (item?.parent_group_information?.name || '').toLowerCase().includes(newValue.toLowerCase())
+      );
+      setDisplayData(filteredData);
+    }
+  };
+
   const handleNewVendor = () => {
     navigate('/vendors-groups/add');
   };
 
-  const handleSearch = (newValue) => {
-    setSearch(newValue);
-    body.search = newValue;
-    fetchList();
-  };
-
   const tableColumns = [
     {
-      name: 'ID',
+      name: 'Name',
       sortable: false,
-      selector: (row) => row?.name || '-',
+      selector: (row) => (i18n.dir() === 'ltr' ? row?.name || '-' : row?.other_name || '-'),
     },
     {
-      name: 'Parent Supplier Group',
+      name: 'Parent Group',
       sortable: false,
-      selector: (row) => row?.vendor_name || '-',
+      selector: (row) => row?.parent_group_information?.name || '-',
     },
     {
       name: 'Is Group',
       sortable: false,
-      selector: (row) => row?.vendor_code || '-',
+      selector: (row) => (row?.is_group ? 'Yes' : ' No'),
     },
-
-    // {
-    //   name: (
-    //     <>
-    //       <IconButton
-    //         onClick={() => {
-    //           setOpen(!open);
-    //         }}
-    //       >
-    //         <SettingsIcon />
-    //       </IconButton>
-    //     </>
-    //   ),
-
-    //   cell: (row, index) => (
-    //     <Menu2
-    //       navigate={navigate}
-    //       id={row?.id}
-    //       setDeleteID={setDeleteID}
-    //       setOpenDelete={setOpenDelete}
-    //       fetchList={fetchList}
-    //     />
-    //   ),
-    //   allowOverflow: true,
-    //   button: true,
-    // },
+    {
+      name: (
+        <IconButton
+          onClick={() => {
+            setOpen(!open);
+          }}
+        >
+          <SettingsIcon />
+        </IconButton>
+      ),
+      cell: (row) => <TableAction fetchList={fetchList} row={row} />,
+      allowOverflow: true,
+      button: true,
+    },
   ];
 
   const visibleColumns = tableColumns.filter((column) => !omittedColumns?.includes(column?.name));
   const handleCheckboxChange = (columnName) => {
-    // Toggle the visibility of the column
     setOmittedColumns((prevColumns) =>
       prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
     );
   };
-
-  const handlePageChange = useCallback((page) => {
-    body.start_point = page - 1;
-    fetchList();
-  }, []);
-
-  const handlePerRowsChange = useCallback((newPerPage, page) => {
-    page = 0;
-    body.start_point = 0;
-    body.limit = newPerPage;
-    setRowsPerPage(newPerPage);
-    fetchList();
-  }, []);
 
   return (
     <>
@@ -180,12 +130,12 @@ const VendorsGroupMain = () => {
             isShow={isShowFilter}
             handleFilter={() => setIsShowFilter((o) => !o)}
             handleRefresh={() => {
-              handleSearch(' ');
+              setSearch('');
+              setDisplayData(originalData); // Reset display data on refresh
             }}
           />
-
           <Button
-            onClick={() => handleNewVendor()}
+            onClick={handleNewVendor}
             size="small"
             variant="outlined"
             sx={{ textTransform: 'capitalize' }}
@@ -193,7 +143,6 @@ const VendorsGroupMain = () => {
           >
             {t('New')}
           </Button>
-          <Menu1 />
         </Wrapper>
       </TitleWrapper>
       <Box sx={boxWrapper}>
@@ -211,9 +160,9 @@ const VendorsGroupMain = () => {
           )}
           <Grid item xs={12}>
             <DataTable
-              title={''}
-              columns={tableColumns}
-              data={displayData || []}
+              title=""
+              columns={visibleColumns}
+              data={displayData || []} // Use displayData for the table
               pagination
               direction="auto"
               responsive
@@ -236,11 +185,6 @@ const VendorsGroupMain = () => {
           handleCheckboxChange={handleCheckboxChange}
         />
       </Box>
-      {openDelete && (
-        <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
-          <Typography align="center">{t('delete_confirmation_msg')}</Typography>
-        </MuiModal>
-      )}
     </>
   );
 };
