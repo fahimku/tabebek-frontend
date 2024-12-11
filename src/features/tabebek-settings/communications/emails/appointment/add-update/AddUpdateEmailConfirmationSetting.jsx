@@ -76,11 +76,12 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
   const subject = watch("subject");
   useEffect(() => {
     dispatch(GetApptStatus('Appointment Listing in Patient'));
-    if (singleFormData?.id) {
-      setValue('temp_name', singleFormData?.name);
-      setValue('appointment_status', singleFormData?.status);
-      setValue('subject', singleFormData?.subject);
-      setQuillEmailContent(singleFormData?.message);
+    if (singleFormData?.id || isClone?.id) {
+      setValue('temp_name', singleFormData?.name || isClone?.name);
+      setValue('section', singleFormData?.user_type || isClone?.user_type);
+      setValue("invoice_status", singleFormData?.status || isClone?.status);
+      setValue("subject", singleFormData?.subject || isClone?.subject);
+      setQuillEmailContent(singleFormData?.message || isClone?.message);
     }
   }, []);
 
@@ -93,10 +94,11 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
         .then(({ data }) => {
           if (data?.success) {
             setBranchList(data?.data);
-            if (singleFormData?.id) {
+
+            if (singleFormData?.id || isClone?.id) {
               let branchArr = [];
-              if (singleFormData.business_unit_id.includes(',')) {
-                const ids = singleFormData.business_unit_id.split(',');
+              if (singleFormData?.business_unit_id.includes(',') || isClone?.business_unit_id.includes(",")) {
+                const ids = singleFormData?.business_unit_id.split(',') || isClone?.business_unit_id.split(",");
                 branchArr = ids.map((id, i) => {
                   return data?.data?.find((value) => {
                     return Number(id) === Number(value?.id);
@@ -105,7 +107,7 @@ const AddUpdateEmailConfirmationSetting = ({ fetchList }) => {
               } else {
                 branchArr = [
                   data?.data?.find((value) => {
-                    return Number(singleFormData.business_unit_id) === Number(value?.id);
+                    return Number(singleFormData?.business_unit_id || isClone?.business_unit_id) === Number(value?.id);
                   }),
                 ];
               }

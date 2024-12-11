@@ -14,7 +14,7 @@ import {
   handleApptFormType,
 } from '../../config/CommunicationsEmailSettingSlice';
 
-const ApptConfirmationTableAction = ({ row, handleEdit, fetchList }) => {
+const ApptConfirmationTableAction = ({ row, handleEdit, handleClone, fetchList }) => {
   const dispatch = useDispatch();
 
   const [menu, setMenu] = useState(null);
@@ -56,6 +56,7 @@ const ApptConfirmationTableAction = ({ row, handleEdit, fetchList }) => {
 
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
+            <MenuItem onClick={() => handleClone(row)}>Clone</MenuItem>
             <MenuItem onClick={() => handleEdit(row)}>Edit</MenuItem>
             <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>
           </DropDown>

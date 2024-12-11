@@ -56,6 +56,7 @@ const InvoiceConfirmationTableAction = ({ row, handleEdit, fetchList }) => {
 
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
+            <MenuItem onClick={() => { }}>Clone</MenuItem>
             <MenuItem onClick={() => handleEdit(row)}>Edit</MenuItem>
             <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>
           </DropDown>
