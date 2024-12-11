@@ -26,6 +26,7 @@ import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import MuiModal from 'src/components/ui/MuiModal';
 import QuickAddVendorModel from './components/QuickAddVendorModel';
+import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
 
 const Menu1 = () => {
   const [menu1, setMenu1] = useState(null);
@@ -233,40 +234,28 @@ const VendorsMain = () => {
         <GoBack to="/buying" />
         <HeadTitle>{t('vendors')}</HeadTitle>
         <Wrapper>
+          <FilterGroupIcons
+            isShow={isShowFilter}
+            handleFilter={() => setIsShowFilter((o) => !o)}
+            handleRefresh={() => {
+              setSearch('');
+              setDisplayData(originalData); // Reset display data on refresh
+            }}
+          />
           <Button
-            onClick={() => handleNewVendor()}
+            onClick={handleNewVendor}
             size="small"
             variant="outlined"
-            sx={{ textTransform: 'capitalize' }}  
+            sx={{ textTransform: 'capitalize' }}
             startIcon={<AddIcon />}
           >
             {t('New')}
           </Button>
-          <Menu1 />
         </Wrapper>
       </TitleWrapper>
+
       <Box sx={boxWrapper}>
         <Grid container spacing={2} marginBottom>
-          <Grid item xs={12}>
-            <Box sx={{ display: 'flex', justifyContent: 'end', mb: '.8rem' }}>
-              <IconButton
-                sx={{
-                  backgroundColor: (t) => (isShowFilter ? t.palette.grey[300] : ''),
-                  color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
-                }}
-                onClick={() => setIsShowFilter((o) => !o)}
-              >
-                <FilterAltIcon />
-              </IconButton>
-              <IconButton
-                onClick={() => {
-                  handleSearch(' ');
-                }}
-              >
-                <FilterAltOffIcon />
-              </IconButton>
-            </Box>
-          </Grid>
           {isShowFilter && (
             <Grid item xs={12} md={6}>
               <MuiTextField
@@ -278,29 +267,30 @@ const VendorsMain = () => {
               />
             </Grid>
           )}
+          <Grid item xs={12}>
+            <DataTable
+              // title={' '}
+              columns={visibleColumns}
+              data={vendorsList?.data}
+              pagination
+              paginationServer
+              paginationTotalRows={vendorsList?.total_rows || 0}
+              paginationComponent={CustomTablePagination}
+              progressPending={loading}
+              progressComponent={<LinearIndeterminate />}
+              onChangeRowsPerPage={handlePerRowsChange}
+              onChangePage={handlePageChange}
+              direction="auto"
+              responsive
+              subHeaderAlign="right"
+              subHeaderWrap
+              fixedHeader
+              highlightOnHover
+              pointerOnHover
+              customStyles={customStyles}
+            />
+          </Grid>
         </Grid>
-
-        <DataTable
-          // title={' '}
-          columns={visibleColumns}
-          data={vendorsList?.data}
-          pagination
-          paginationServer
-          paginationTotalRows={vendorsList?.total_rows || 0}
-          paginationComponent={CustomTablePagination}
-          progressPending={loading}
-          progressComponent={<LinearIndeterminate />}
-          onChangeRowsPerPage={handlePerRowsChange}
-          onChangePage={handlePageChange}
-          direction="auto"
-          responsive
-          subHeaderAlign="right"
-          subHeaderWrap
-          fixedHeader
-          highlightOnHover
-          pointerOnHover
-          customStyles={customStyles}
-        />
 
         <DataTableSettingModal
           open={open}

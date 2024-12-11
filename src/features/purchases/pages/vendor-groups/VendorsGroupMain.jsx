@@ -1,17 +1,16 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Box, Button, Grid, IconButton, Typography } from '@mui/material';
-import { HeadTitle, TitleWrapper, Wrapper, boxWrapper } from '../../../../services/shared/sharedStyle';
+import { HeadTitle, HtmlTooltip, TitleWrapper, Wrapper, boxWrapper } from '../../../../services/shared/sharedStyle';
 import { t } from 'i18next';
 import MuiTextField from '../../../../components/form/MuiTextField';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { DeleteSingleVendorGroup, GetVendors } from './config/VendorsGroupsApi';
+import { GetVendors } from './config/VendorsGroupsApi';
 import AddIcon from '@mui/icons-material/Add';
 import GoBack from 'src/components/ui/GoBack';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import DataTable from 'react-data-table-component';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
-import MuiModal from 'src/components/ui/MuiModal';
 import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
 import i18n from 'src/i18n/i18n';
@@ -23,14 +22,10 @@ const VendorsGroupMain = () => {
   const navigate = useNavigate();
   const cleanUp = useRef(true);
 
-  const { vendorsList } = useSelector((state) => state.VendorSlice);
-
   const [search, setSearch] = useState('');
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+
   const [isShowFilter, setIsShowFilter] = useState(true);
   const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
 
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [originalData, setOriginalData] = useState([]); // State for original data
@@ -38,12 +33,10 @@ const VendorsGroupMain = () => {
 
   // Fetch data from backend
   const fetchList = () => {
-    setLoading(true);
     dispatch(GetVendors())
       .unwrap()
       .then(({ data }) => {
         if (data.success) {
-          setLoading(false);
           setOriginalData(data.data); // Store fetched data in originalData
           setDisplayData(data.data); // Initialize displayData with fetched data
         }
@@ -67,17 +60,14 @@ const VendorsGroupMain = () => {
       setDisplayData(originalData);
     } else {
       // Filter originalData based on search value
-      const filteredData = originalData.filter(
-        (item) =>
-          (item[i18n.dir() === 'ltr' ? 'name' : 'other_name'] || '').toLowerCase().includes(newValue.toLowerCase())
-        // (item?.other_name || '').toLowerCase().includes(newValue.toLowerCase()) ||
-        // (item?.parent_group_information?.name || '').toLowerCase().includes(newValue.toLowerCase())
+      const filteredData = originalData.filter((item) =>
+        (item[i18n.dir() === 'ltr' ? 'name' : 'other_name'] || '').toLowerCase().includes(newValue.toLowerCase())
       );
       setDisplayData(filteredData);
     }
   };
 
-  const handleNewVendor = () => {
+  const handleNewVendorGroup = () => {
     navigate('/vendors-groups/add');
   };
 
@@ -86,6 +76,24 @@ const VendorsGroupMain = () => {
       name: 'Name',
       sortable: false,
       selector: (row) => (i18n.dir() === 'ltr' ? row?.name || '-' : row?.other_name || '-'),
+      cell: (row) => (
+        <HtmlTooltip
+          title={
+            <Typography variant="caption" color="inherit">
+              {row?.name}
+            </Typography>
+          }
+        >
+          <Box
+            className="styledLink"
+            onClick={() => {
+              navigate(`/vendors-groups/${row?.id}`);
+            }}
+          >
+            {row?.name}
+          </Box>
+        </HtmlTooltip>
+      ),
     },
     {
       name: 'Parent Group',
@@ -135,7 +143,7 @@ const VendorsGroupMain = () => {
             }}
           />
           <Button
-            onClick={handleNewVendor}
+            onClick={handleNewVendorGroup}
             size="small"
             variant="outlined"
             sx={{ textTransform: 'capitalize' }}

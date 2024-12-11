@@ -281,10 +281,11 @@ const AddUpdateVendorsGroup = () => {
               {t(id ? 'update' : 'save')}
             </Button>
           </Grid>
+
           <Grid item xs={12}>
             <AccordionStyle>
               <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-                <HeadTitle>Comments & Logs</HeadTitle>
+                <HeadTitle>{t('comments_and_logs')}</HeadTitle>
               </AccordionSummary>
               <AccordionDetails>
                 <MuiTextField
@@ -308,7 +309,7 @@ const AddUpdateVendorsGroup = () => {
                     required: false,
                   }}
                 />
-                <LogsComponent />
+                <LogsComponent logsData={updateData?.log} />
               </AccordionDetails>
             </AccordionStyle>
           </Grid>
