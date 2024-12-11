@@ -21,6 +21,7 @@ import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor
 import { toast } from 'react-toastify';
 import PreviewCommunicationsDetails from '../../../components/PreviewCommunicationsDetails';
 import AddUpdateHeaderTitle from '../../../components/AddUpdateHeaderTitle';
+import { ClearCloneStatus } from 'src/features/business-unit/Users/config/UsersSlice';
 
 const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
     const [showPreview, setShowPreview] = useState(false);
@@ -30,7 +31,7 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
         defaultValues: {
             temp_name: '',
             section: 'Customer',
-            invoice_status: "Paid",
+            invoice_status: "Approved",
             reminder_time: '',
             skip_weekends: false,
             apt_subject: '',
@@ -49,8 +50,7 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
     });
     const subject = watch("subject")
     const { userData } = useSelector((state) => state.AuthSlice);
-    const { singleWelcomeFormData } = useSelector((state) => state.CommunicationsEmailSettingSlice);
-
+    const { singleWelcomeFormData, isClone } = useSelector((state) => state.CommunicationsEmailSettingSlice);
     const [branchList, setBranchList] = useState([]);
     const [selectedBranches, setSelectedBranches] = useState([]);
     const [quillEmailSubject, setQuillEmailSubject] = useState('');
@@ -62,14 +62,15 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
         setShowPreview(!showPreview);
     }
     useEffect(() => {
-        if (singleWelcomeFormData?.id) {
-            setValue('temp_name', singleWelcomeFormData?.name);
-            setValue('section', singleWelcomeFormData?.user_type);
-            setValue("invoice_status", singleWelcomeFormData?.status);
-            setValue("subject", singleWelcomeFormData?.subject);
-            setQuillEmailContent(singleWelcomeFormData?.message);
+        if (singleWelcomeFormData?.id || isClone?.id) {
+            setValue('temp_name', singleWelcomeFormData?.name || isClone?.name);
+            setValue('section', singleWelcomeFormData?.user_type || isClone?.user_type);
+            setValue("invoice_status", singleWelcomeFormData?.status || isClone?.status);
+            setValue("subject", singleWelcomeFormData?.subject || isClone?.subject);
+            setQuillEmailContent(singleWelcomeFormData?.message || isClone?.message);
         }
     }, []);
+    console.log(isClone);
 
     useEffect(() => {
         if (dataFetchRef.current) return;
@@ -81,10 +82,10 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
                     if (data?.success) {
                         setBranchList(data?.data);
 
-                        if (singleWelcomeFormData?.id) {
+                        if (singleWelcomeFormData?.id || isClone?.id) {
                             let branchArr = [];
-                            if (singleWelcomeFormData.business_unit_id.includes(',')) {
-                                const ids = singleWelcomeFormData.business_unit_id.split(',');
+                            if (singleWelcomeFormData?.business_unit_id.includes(',') || isClone?.business_unit_id.includes(",")) {
+                                const ids = singleWelcomeFormData?.business_unit_id.split(',') || isClone?.business_unit_id.split(",");
                                 branchArr = ids.map((id, i) => {
                                     return data?.data?.find((value) => {
                                         return Number(id) === Number(value?.id);
@@ -93,7 +94,7 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
                             } else {
                                 branchArr = [
                                     data?.data?.find((value) => {
-                                        return Number(singleWelcomeFormData.business_unit_id) === Number(value?.id);
+                                        return Number(singleWelcomeFormData?.business_unit_id || isClone?.business_unit_id) === Number(value?.id);
                                     }),
                                 ];
                             }
@@ -358,12 +359,8 @@ export const appointmentStatusList = [
 
 
 const invoiceStatus = [
-    "Paid",
-    "Unpaid",
-    "Partially Paid",
-    "Cancelled",
     "Approved",
-    "Deleted"
+    "Cancelled",
 ]
 
 
@@ -375,10 +372,8 @@ const patientContentList = ['FullName',
 
 const invoiceList = ['ReferenceNumber', 'Status', "IssueDate", "SubTotal", "Total", "TaxAmount", "OutStandingBalance", "link"]
 
-const userContentList = ['FullName',
+const userContentList = [
     'Title',
-    'FirstName',
-    'MiddleName',
-    'FamilyName',];
+    'FullName',];
 
 const businessContentList = ['Name', 'Full Address'];

@@ -32,7 +32,7 @@ import DropDown from 'src/components/ui/DropDown';
 import { AppointmentStatus } from '../schedules/pages/appointments/config/AppointmentApi';
 import { isInvoiceType } from '../billing/utils/UpdateCashInvoice';
 import MuiPagination from 'src/components/form/MuiPagination';
-import { HtmlTooltip, boxWrapper } from 'src/services/shared/sharedStyle';
+import { HeadTitle, HtmlTooltip, TitleWrapper, Wrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import BodyChart from '../body-chart';
 import { handleClinicalPatientConfirmed, handleClinicalReset, handleFilterObj } from './config/ClinicalSlice';
 import RefreshIcon from '@mui/icons-material/Refresh';
@@ -131,13 +131,14 @@ const ClinicalMain = () => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { clinical_section_module } = roleHasPermissionList;
 
-  const [page1, setPage1] = useState(0);
-  const [rowsPerPage1, setRowsPerPage1] = useState(25);
+  const [page1, setPage1] = useState(10);
+  const [rowsPerPage1, setRowsPerPage1] = useState(10);
   const [open, setOpen] = useState(false);
   const [show1, setShow1] = useState(null);
   const [selectedItem, setSelectedItem] = useState(null);
   const [isShowFilter, setIsShowFilter] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [totalRows, setTotalRows] = useState(0);
   const [staff, setStaff] = useState('');
   const body = {
     staff_id: filterObj.staff_id?.id || '',
@@ -192,7 +193,11 @@ const ClinicalMain = () => {
     });
     // body.start_date = getDateFormate(newValue);
     // body.end_date = getDateFormate(watch('end_date'));
-    dispatch(GetAptClinic(body));
+    dispatch(GetAptClinic(body)).then(({ data }) => {
+      if (data) {
+        setTotalRows(data?.total_rows)
+      }
+    })
   };
 
   const handleEndDate = (newValue) => {
@@ -201,7 +206,11 @@ const ClinicalMain = () => {
       value: newValue,
       check: 'end_date',
     });
-    dispatch(GetAptClinic(body));
+    dispatch(GetAptClinic(body)).then(({ data }) => {
+      if (data) {
+        setTotalRows(data?.total_rows)
+      }
+    })
   };
 
 
@@ -258,7 +267,11 @@ const ClinicalMain = () => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            dispatch(GetAptClinic(body));
+            dispatch(GetAptClinic(body)).then(({ data }) => {
+              if (data) {
+                setTotalRows(data?.total_rows)
+              }
+            })
           }
         });
     }
@@ -295,7 +308,7 @@ const ClinicalMain = () => {
       patient_id: '',
       appointment_status: '',
       start_point: 0,
-      limit: 20,
+      limit: 10,
     };
     dispatch(GetAptClinic(body1));
   };
@@ -306,7 +319,11 @@ const ClinicalMain = () => {
       value: newValue,
       check: 'staff_id',
     });
-    dispatch(GetAptClinic(body));
+    dispatch(GetAptClinic(body)).then(({ data }) => {
+      if (data) {
+        setTotalRows(data?.total_rows)
+      }
+    })
   };
 
 
@@ -334,7 +351,19 @@ const ClinicalMain = () => {
     dispatch(GetAptClinic(body));
   };
 
+  const handlePage1 = (newValue) => {
+    body.start_point = newValue - 1;
 
+    dispatch(GetAptClinic(body))
+  };
+
+  const handlerowsPerPage1 = (newPerPage, page) => {
+    body.start_point = 0,
+      body.limit = newPerPage,
+      page = 0
+    setRowsPerPage1(newPerPage);
+    dispatch(GetAptClinic(body))
+  };
 
 
 
@@ -417,44 +446,135 @@ const ClinicalMain = () => {
 
   return (
     <>
-      <Box sx={boxWrapper}>
-        {/* <Button
+
+      {/* <Button
           onClick={() => {
             navigate('doctor-calendar');
           }}
         >
           Coming soon Doctor Calendar ...
         </Button> */}
-        <Grid container spacing={2}>
-          {dashboardList?.map((item) => (
-            <Grid item xs={12} md={2.4}>
-              <DoctorPatientCard
-                bgcolor={item?.bgcolor}
-                color={item?.color}
-                isShadow={item?.name === filterObj?.appointment_status}
-                onClick={() => handleCardFilter(item)}
-              >
-                <Box>
-                  <Typography className="title">{item?.name}</Typography>
-                  <Typography className="number">{item?.number}</Typography>
-                </Box>
-                <Avatar src={item?.image} />
-              </DoctorPatientCard>
-            </Grid>
-          ))}
-        </Grid>
-
-        <Grid container spacing={2} marginTop>
+      <Grid container spacing={2}>
+        {dashboardList?.map((item) => (
+          <Grid item xs={12} md={2.4}>
+            <DoctorPatientCard
+              bgcolor={item?.bgcolor}
+              color={item?.color}
+              isShadow={item?.name === filterObj?.appointment_status}
+              onClick={() => handleCardFilter(item)}
+            >
+              <Box>
+                <Typography className="title">{item?.name}</Typography>
+                <Typography className="number">{item?.number}</Typography>
+              </Box>
+              <Avatar src={item?.image} />
+            </DoctorPatientCard>
+          </Grid>
+        ))}
+      </Grid>
+      <Box sx={boxWrapper}>
+        <Grid container spacing={2} >
+          {/* 
           <Box sx={{ display: 'flex', p: 2, justifyContent: 'space-between', alignItems: "center", width: "100%", mb: '0.25rem' }}>
             <Typography variant="h6" color="primary" >Clinical</Typography>
             <Stack direction={"row"} spacing={1} >
               <FilterGroupIcons isShow={isShowFilter} handleFilter={handleShowFilter} handleRefresh={handleReferesh} />
             </Stack>
-          </Box>
+          </Box> */}
 
 
           <Grid item xs={12} md={12}>
-            {/* {aptClinicList?.total_rows !== 0 ? (
+            <TitleWrapper>
+              <HeadTitle>{t('Clinical')}</HeadTitle>
+              <Wrapper>
+                <FilterGroupIcons isShow={isShowFilter} handleFilter={handleShowFilter} handleRefresh={handleReferesh} />
+              </Wrapper>
+            </TitleWrapper>
+          </Grid>
+          <Grid item xs={12} md={12}>
+            {isShowFilter ? filters : <></>}
+          </Grid>
+          <Grid item xs={12} md={12}>
+            <MainClinicalTable
+              tableData={aptClinicList?.data}
+              // totalRows={totalRows}
+              totalRows={aptClinicList?.total_rows}
+              setShow1={setShow1}
+              handlePerRowsChange={handlerowsPerPage1}
+              handlePageChange={handlePage1}
+              rowPerPage={rowsPerPage1}
+            />
+          </Grid>
+        </Grid>
+      </Box>
+
+      <DropDown control={show1} setcontrol={setShow1} ddWidth="8rem">
+        {apptStatusList?.map((item) => (
+          <MenuItem
+            sx={{
+              fontSize: '14px !important',
+              width: '8rem',
+              color:
+                selectedItem?.appt_status_information?.id === item?.id
+                  ? selectedItem?.appt_status_information?.font_colour
+                  : '#000',
+              backgroundColor:
+                selectedItem?.appt_status_information?.id === item?.id
+                  ? selectedItem?.appt_status_information?.colour
+                  : '',
+              '&:hover': {
+                backgroundColor:
+                  selectedItem?.appt_status_information?.id === item?.id
+                    ? selectedItem?.appt_status_information?.colour
+                    : '',
+                color:
+                  selectedItem?.appt_status_information?.id === item?.id
+                    ? selectedItem?.appt_status_information?.font_colour
+                    : '#000',
+              },
+            }}
+            onClick={() => handleStatus(item)}
+          >
+            {item?.name}
+          </MenuItem>
+        ))}
+      </DropDown>
+      <BodyChart {...{ open, setOpen }} />
+    </>
+  );
+};
+
+export default ClinicalMain;
+
+const tableHead = [
+  '',
+  'Date',
+  'Name',
+  'Gender',
+  'Age',
+  'Patient Type',
+  'Service Type',
+  // 'visit Id',
+  // 'Visit Time',
+  'Appointment Time',
+  'Duration',
+  'Status',
+  'Visit Type',
+  // 'Action',
+];
+
+const pStrStyle = {
+  display: 'flex',
+  alignItems: 'center',
+};
+
+const genderIconStyle = {
+  fontSize: '1rem',
+  color: '#6e6e6e !important',
+  marginLeft: '5px',
+  marginRight: '5px',
+};
+{/* {aptClinicList?.total_rows !== 0 ? (
               <>
                 <MuiTable headlist={tableHead}>
                   {aptClinicList?.data?.map((item, index) => {
@@ -583,80 +703,3 @@ const ClinicalMain = () => {
             ) : (
               <NoData value={t('Appointments')} />
             )} */}
-            <MainClinicalTable
-              tableData={aptClinicList?.data}
-              totalRows={aptClinicList?.total_rows}
-              setShow1={setShow1}
-              filters={isShowFilter ? filters : <></>}
-            />
-
-          </Grid>
-        </Grid>
-      </Box>
-
-      <DropDown control={show1} setcontrol={setShow1} ddWidth="8rem">
-        {apptStatusList?.map((item) => (
-          <MenuItem
-            sx={{
-              fontSize: '14px !important',
-              width: '8rem',
-              color:
-                selectedItem?.appt_status_information?.id === item?.id
-                  ? selectedItem?.appt_status_information?.font_colour
-                  : '#000',
-              backgroundColor:
-                selectedItem?.appt_status_information?.id === item?.id
-                  ? selectedItem?.appt_status_information?.colour
-                  : '',
-              '&:hover': {
-                backgroundColor:
-                  selectedItem?.appt_status_information?.id === item?.id
-                    ? selectedItem?.appt_status_information?.colour
-                    : '',
-                color:
-                  selectedItem?.appt_status_information?.id === item?.id
-                    ? selectedItem?.appt_status_information?.font_colour
-                    : '#000',
-              },
-            }}
-            onClick={() => handleStatus(item)}
-          >
-            {item?.name}
-          </MenuItem>
-        ))}
-      </DropDown>
-      <BodyChart {...{ open, setOpen }} />
-    </>
-  );
-};
-
-export default ClinicalMain;
-
-const tableHead = [
-  '',
-  'Date',
-  'Name',
-  'Gender',
-  'Age',
-  'Patient Type',
-  'Service Type',
-  // 'visit Id',
-  // 'Visit Time',
-  'Appointment Time',
-  'Duration',
-  'Status',
-  'Visit Type',
-  // 'Action',
-];
-
-const pStrStyle = {
-  display: 'flex',
-  alignItems: 'center',
-};
-
-const genderIconStyle = {
-  fontSize: '1rem',
-  color: '#6e6e6e !important',
-  marginLeft: '5px',
-  marginRight: '5px',
-};

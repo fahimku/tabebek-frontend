@@ -6,7 +6,7 @@ import DataTable from 'react-data-table-component'
 import { useDispatch } from 'react-redux'
 import { useSelector } from 'react-redux'
 import MuiDialog from 'src/components/form/MuiDialog'
-import DataTablePagination from 'src/components/ui/DataTablePagination'
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination'
 import MuiModal from 'src/components/ui/MuiModal'
 import { ageCalculator, getDateFormate } from 'src/constants/helper'
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table'
@@ -19,32 +19,38 @@ import { handleClinicalPatientConfirmed, handleClinicalReset } from '../config/C
 import { ClassPatientConfirmed } from 'src/features/schedules/pages/appointment-classes/config/ApptClassApi'
 import { useNavigate } from 'react-router-dom'
 
-const MainClinicalTable = ({ totalRows, loading, filters, setShow1, tableData }) => {
-    var isEdit = false;
-    var isCancel = false;
-    const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-    const { clinical_section_module } = roleHasPermissionList;
-    const { userData } = useSelector((state) => state.AuthSlice);
-    const { filterObj } = useSelector((state) => state.ClinicalSlice);
-    const [rowsPerPage1, setRowsPerPage1] = useState(10);
-    const [selectedItem, setSelectedItem] = useState(null);
-    const [clmn, setClmn] = useState(0);
+const MainClinicalTable = ({ loading, filters, setShow1, tableData, handlePageChange, handlePerRowsChange, rowPerPage, totalRows }) => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
+    const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+    const { userData } = useSelector((state) => state.AuthSlice);
+    const { filterObj } = useSelector((state) => state.ClinicalSlice);
+    const { clinical_section_module } = roleHasPermissionList;
+
+    const [selectedItem, setSelectedItem] = useState(null);
+    const [clmn, setClmn] = useState(0);
+    const [open, setOpen] = useState(false);
+
+    var isEdit = false;
+    var isCancel = false;
+
     const isShowColumn = (val) => {
         const obj = JSON.parse(localStorage.getItem('ClienicalTableColumns'));
         return obj[val];
     };
+
     const hideShowTableColumns = (val) => {
         const obj = JSON.parse(localStorage.getItem('ClienicalTableColumns'));
         obj[val] = !obj[val];
         localStorage.setItem('ClienicalTableColumns', JSON.stringify(obj));
         setClmn(clmn + 1);
     };
+
     const handleClinicalStatus = (event, item) => {
         setSelectedItem(item);
         setShow1(event?.currentTarget);
     };
+
     const handlePatientConfirm = (newValue, item, index) => {
         dispatch(
             ClassPatientConfirmed({
@@ -66,29 +72,12 @@ const MainClinicalTable = ({ totalRows, loading, filters, setShow1, tableData })
         patient_id: filterObj.search?.id || '',
         appointment_status: filterObj?.appointment_status === 'Total Patients' ? '' : filterObj?.appointment_status || '',
         start_point: 0,
-        limit: rowsPerPage1,
+        limit: rowPerPage,
     };
-    const [open, setOpen] = useState(false);
-
-    const handlePageChange = useCallback(
-        (page) => {
-            body.start_point = page - 1;
-            dispatch(GetAptClinic(body));
-        },
-        []
-    );
-
-    const handleRowSelected = useCallback((state) => {
-        setSelectedRows(state.selectedRows);
-    }, []);
 
 
-    const handlePerRowsChange = (newValue) => {
-        body.start_point = 0;
-        body.limit = newValue;
-        dispatch(GetAptClinic(body));
-        setRowsPerPage1(newValue);
-    };
+
+
     const handlePinedRow = (item, index) => {
         dispatch(
             handlePinAppr({
@@ -120,11 +109,94 @@ const MainClinicalTable = ({ totalRows, loading, filters, setShow1, tableData })
             })
         );
     }
+    const PatientClinicalName = ({ row }) => {
+        const handlePatientClinical = () => {
+            if (clinical_section_module?.view && !isCancel && !isEdit) {
+                dispatch(handleClinicalReset());
+                navigate(`patient-view/${row?.id}/${row?.patient_id}#invest-proced`);
+            }
+        }
+        const name = (
+            <Box
+                sx={{
+                    fontSize: '14px',
+                    fontWeight: isEdit ? "" : "600",
+                    ":hover": {
+                        color: t => isEdit ? "" : t.palette.primary.main,
+                        cursor: isEdit ? 'auto' : "pointer"
+                    }
+                }}
+                onClick={handlePatientClinical}
+            >
+                <Box sx={pStrStyle} >
+                    <p>
+                        {`${row?.patient_information?.patient_mrn > 0 ? row?.patient_information?.patient_mrn : row?.patient_information?.patient_temp_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''
+                            } ` || ''}
+                    </p>
+                    {row?.class_relation_id && <Groups2 sx={genderIconStyle} />}
+                </Box>
+            </Box>
+        )
+
+        return <CustomTableCell value={name} />
+    }
+
+
+    const PatientClinicalStatus = ({ row, index }) => {
+        const name = (
+            <Box sx={pStrStyle} >
+                <Button
+                    variant="outlined"
+                    disabled={isEdit || !userData?.user_settings?.allow_status_change}
+                    sx={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        width: '8rem',
+                        height: '27px',
+                        fontSize: '11px',
+                        textTransform: 'capitalize',
+                        color: `${row?.appt_status_information?.colour} !important`,
+                        border: `1px solid ${row?.appt_status_information?.colour} !important`,
+                        '&:hover': {
+                            border: `1px solid ${row?.appt_status_information?.colour} !important`,
+                        },
+
+                        '& .MuiButton-endIcon>*:nth-of-type(1)': {
+                            fontSize: '11px',
+                        },
+                    }}
+                    onClick={(event) => handleClinicalStatus(event, row)}
+                    endIcon={<KeyboardArrowDown />}
+                >
+                    {row?.appt_status_information?.name}
+                </Button>
+                <HtmlTooltip
+                    title={
+                        <Typography variant="caption" color="inherit">
+                            {row?.appointment_information?.patient_confirmed
+                                ? 'Patient confirmed'
+                                : 'Confirm patient'}
+                        </Typography>
+                    }
+                >
+                    <Checkbox
+                        size="small"
+                        disabled={isEdit}
+                        checked={row?.appointment_information?.patient_confirmed}
+                        onChange={(e) => handlePatientConfirm(e.target.checked, row, index)}
+                    />
+                </HtmlTooltip>
+            </Box>
+        )
+        return <CustomTableCell value={name} />
+    }
     const tableColumns = [
         {
-            name: "#",
+            name: "",
             sortable: false,
             omit: isShowColumn("appointmentPin"),
+            maxWidth: "2rem",
             selector: row => (
                 <IconButton
                     onClick={() => handlePinedRow(row)}
@@ -147,39 +219,18 @@ const MainClinicalTable = ({ totalRows, loading, filters, setShow1, tableData })
             name: "Date",
             sortable: false,
             omit: isShowColumn("appointmentDate"),
-            selector: row => row?.appointment_date ? moment(row?.appointment_date).format("DD-MM-YYYY") : "-"
+            cell: row => <CustomTableCell value={row?.appointment_date ? moment(row?.appointment_date).format("DD-MM-YYYY") : "-"} />
         },
 
         {
             name: "Name",
             sortable: false,
             omit: isShowColumn("appointmentName"),
-            selector: row => (
-                <Box
-                    sx={{
-                        fontSize: '14px',
-                        fontWeight: isEdit ? "" : "600",
-                        ":hover": {
-                            color: t => isEdit ? "" : t.palette.primary.main,
-                            cursor: isEdit ? 'auto' : "pointer"
-                        }
-                    }}
-                    onClick={() => {
-                        if (clinical_section_module?.view && !isCancel && !isEdit) {
-                            dispatch(handleClinicalReset());
-                            navigate(`patient-view/${row?.id}/${row?.patient_id}#invest-proced`);
-                        }
-                    }}
-                >
-                    <Box sx={pStrStyle} >
-                        <p>
-                            {`${row?.patient_information?.patient_mrn > 0 ? row?.patient_information?.patient_mrn : row?.patient_information?.patient_temp_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''
-                                } ` || ''}
-                        </p>
-                        {row?.class_relation_id && <Groups2 sx={genderIconStyle} />}
-                    </Box>
-                </Box>
-            )
+            cell: row => <PatientClinicalName row={row} />,
+            selector: row =>
+                `${row?.patient_information?.patient_mrn > 0 ? row?.patient_information?.patient_mrn : row?.patient_information?.patient_temp_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''
+                } ` || ''
+
         },
         {
             name: "Gender",
@@ -191,7 +242,7 @@ const MainClinicalTable = ({ totalRows, loading, filters, setShow1, tableData })
             name: "Age",
             sortable: false,
             omit: isShowColumn("patientAge"),
-            selector: row => row?.patient_information?.date_of_birth ? ageCalculator(row?.patient_information?.date_of_birth)?.age?.years : ""
+            selector: row => row?.patient_information?.date_of_birth ? `${ageCalculator(row?.patient_information?.date_of_birth)?.age?.years} y` : ""
         },
         {
             name: "Patient Type",
@@ -203,12 +254,14 @@ const MainClinicalTable = ({ totalRows, loading, filters, setShow1, tableData })
             name: "Service Type",
             sortable: false,
             omit: isShowColumn("patientServiceType"),
+            width: "8rem",
             selector: row => row.service_type_information?.name || ""
         },
         {
             name: "Appointment Time",
             sortable: false,
             omit: isShowColumn("patientAppointmentTime"),
+            width: "10rem",
             selector: row => row?.appointment_time ? fTimeString(row.appointment_time) : ""
         },
         {
@@ -220,53 +273,9 @@ const MainClinicalTable = ({ totalRows, loading, filters, setShow1, tableData })
         {
             name: "Status",
             sortable: false,
+            minWidth: "11rem",
             omit: isShowColumn("status"),
-            selector: (row, index) => (
-                <Box sx={pStrStyle} >
-                    <Button
-                        variant="outlined"
-                        disabled={isEdit || !userData?.user_settings?.allow_status_change}
-                        sx={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            width: '8rem',
-                            height: '27px',
-                            fontSize: '11px',
-                            textTransform: 'capitalize',
-                            color: `${row?.appt_status_information?.colour} !important`,
-                            border: `1px solid ${row?.appt_status_information?.colour} !important`,
-                            '&:hover': {
-                                border: `1px solid ${row?.appt_status_information?.colour} !important`,
-                            },
-
-                            '& .MuiButton-endIcon>*:nth-of-type(1)': {
-                                fontSize: '11px',
-                            },
-                        }}
-                        onClick={(event) => handleClinicalStatus(event, row)}
-                        endIcon={<KeyboardArrowDown />}
-                    >
-                        {row?.appt_status_information?.name}
-                    </Button>
-                    <HtmlTooltip
-                        title={
-                            <Typography variant="caption" color="inherit">
-                                {row?.appointment_information?.patient_confirmed
-                                    ? 'Patient confirmed'
-                                    : 'Confirm patient'}
-                            </Typography>
-                        }
-                    >
-                        <Checkbox
-                            size="small"
-                            disabled={isEdit}
-                            checked={row?.appointment_information?.patient_confirmed}
-                            onChange={(e) => handlePatientConfirm(e.target.checked, row, index)}
-                        />
-                    </HtmlTooltip>
-                </Box>
-            )
+            cell: (row, index) => <PatientClinicalStatus row={row} index={index} />
         },
         {
             name: "Visit Type",
@@ -295,19 +304,18 @@ const MainClinicalTable = ({ totalRows, loading, filters, setShow1, tableData })
     ]
     return (
         <>
-            {filters}
             <DataTable
-                title={" "}
+                title=''
                 columns={tableColumns}
                 data={tableData}
                 pagination
                 paginationServer
                 paginationTotalRows={totalRows}
                 paginationComponent={DataTablePagination}
-                // progressPending={loading}
+                progressPending={loading}
                 progressComponent={<LinearIndeterminate />}
-                onChangeRowsPerPage={handlePageChange}
-                onChangePage={handlePerRowsChange}
+                onChangeRowsPerPage={handlePerRowsChange}
+                onChangePage={handlePageChange}
                 direction='auto'
                 fixedHeaderScrollHeight='75vh'
                 responsive

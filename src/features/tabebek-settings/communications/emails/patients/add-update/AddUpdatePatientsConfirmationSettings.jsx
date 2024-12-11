@@ -134,7 +134,7 @@ const AddUpdatePatientsConfirmationSettings = ({ fetchList }) => {
             obj: {
                 name: watch('temp_name'),
                 user_type: watch('appointment_status'),
-                status: watch('appointment_status'),
+                status: "",
                 subject,
                 message: quillEmailContent,
                 type: 'Email',

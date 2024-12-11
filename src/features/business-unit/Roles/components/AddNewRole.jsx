@@ -177,8 +177,8 @@ const AddNewRole = () => {
           </TableContainer>
         </Grid>
         <Grid item xs={12} align="right">
-          <MuiSubmitBtn text={t(id ? 'Update' : 'SAVE')} onClick={() => handleAddNewRole()} />
           <MuiSubmitBtn text={t('Reset')} endIcon={<FlipCameraAndroidIcon />} onClick={() => setRoleName('')} />
+          <MuiSubmitBtn text={t(id ? 'Update' : 'SAVE')} onClick={() => handleAddNewRole()} />
         </Grid>
       </Grid>
     </>
