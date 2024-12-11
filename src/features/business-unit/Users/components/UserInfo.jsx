@@ -456,7 +456,7 @@ const UserInfo = ({ newtStep }) => {
             </Grid>
             <Grid item xs={12} md={6}>
               <MuiTextField
-                isRequired={true}
+                isRequired={!id}
                 name="password"
                 label="Password"
                 type={showPassword ? 'password' : 'text'}

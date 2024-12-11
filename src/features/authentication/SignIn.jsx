@@ -139,6 +139,7 @@ const SignIn = () => {
       .then(({ data }) => {
         accessToken = data?.data?.accessToken;
         if (data?.success) {
+          console.log(data);
           if (data?.data?.flag) {
             setOtherSession(true);
           } else {
