@@ -458,7 +458,7 @@ const PatientDemographics = () => {
         <TitleWrapper>
           <HeadTitle>
             <GoBack to="/reports" />
-            Patient By Users
+            {t('patient_by_users')}
           </HeadTitle>
           <Wrapper>
             <IconButton onClick={(event) => setShow(event.currentTarget)}>
@@ -466,8 +466,8 @@ const PatientDemographics = () => {
             </IconButton>
             {/* menu */}
             <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-              <MenuItem disabled>Export as pdf</MenuItem>
-              <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
+              <MenuItem disabled>{t('export_as_pdf')}</MenuItem>
+              <MenuItem onClick={() => downloadExcel()}>{t('export_as_excel')}</MenuItem>
             </DropDown>
           </Wrapper>
         </TitleWrapper>

@@ -964,6 +964,15 @@
   "package_amount": "Package Amount",
   "total_session": "Total Session",
   "consumed": "Consumed",
-  "refunded_amount": "Refunded Amount"
+  "refunded_amount": "Refunded Amount",
+  "visit_date": "Visit Date",
+  "practitioner_name": "Practitioner Name",
+  "diagonosis": "Diagonosis",
+  "chief_complaints": "Chief Complaints",
+  "clinic_notes": "Clinic Notes",
+  "serial_no": "Serial No",
+  "reg_date": "Registration Date",
+  "Salutation": "Salutation",
+  "created_date": "Created Date"
 
 }
