@@ -4,6 +4,7 @@ import { useCallback } from 'react';
 import DataTable from 'react-data-table-component';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { getDateFormate, getFixedAmount } from 'src/constants/helper';
+import { t } from 'i18next';
 
 import {
   LinearIndeterminate,
@@ -25,13 +26,13 @@ const InvServiceSalesRptTable = ({ tableData, loading, totalRows, handlePerRowsC
 
   const tableColums = [
     {
-      name: 'Date',
+      name: t('date'),
       sortable: false,
       omit: false,
       selector: (row) => getDateFormate(new Date(row?.invoice_date)) || '-',
     },
     {
-      name: 'Branch',
+      name: t('Branch'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={buInfo(row)?.name} /> || '',
@@ -42,7 +43,7 @@ const InvServiceSalesRptTable = ({ tableData, loading, totalRows, handlePerRowsC
       ),
     },
     {
-      name: 'Invoice No.',
+      name: t('invoice_no'),
       sortable: false,
       omit: false,
       selector: (row) =>
@@ -51,13 +52,13 @@ const InvServiceSalesRptTable = ({ tableData, loading, totalRows, handlePerRowsC
           : row?.branch_invoice_information?.performa_number || '-',
     },
     {
-      name: 'Service Code',
+      name: t('service_code'),
       sortable: false,
       omit: false,
       selector: (row) => row?.service_code || '-',
     },
     {
-      name: 'Service Desc.',
+      name: t('service_des'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.service_description_english} /> || '',
@@ -68,61 +69,61 @@ const InvServiceSalesRptTable = ({ tableData, loading, totalRows, handlePerRowsC
       ),
     },
     {
-      name: 'Qty',
+      name: t('qty'),
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.quantity) || 0,
     },
     {
-      name: 'Unit Price',
+      name: t('unit_price'),
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.unit_price) || 0,
     },
     {
-      name: 'Gross Amt.',
+      name: t('gross_amt'),
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.gross_amt) || 0,
     },
     {
-      name: 'Disc.(%)',
+      name: t('disc(%)'),
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.discount) || 0,
     },
     {
-      name: 'Disc.(amt)',
+      name: t('disc_amt'),
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.discount_amount) || 0,
     },
     {
-      name: 'VAT(%)',
+      name: t('vat(%)'),
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.vat) || 0,
     },
     {
-      name: 'VAT amt.',
+      name: t('vat_amt'),
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.vat_amount) || 0,
     },
     {
-      name: 'VAT Exemption',
+      name: t('vat_exemption'),
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(calcTotalVatExmpt(row)?.totalVatExmpt),
     },
     {
-      name: 'Net With VAT',
+      name: t('net_with_vat'),
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(calcTotalVatExmpt(row)?.totalNetWithVat),
     },
     {
-      name: 'Prepared By',
+      name: t('prepared_by'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.invoice_information?.created_by} /> || '',

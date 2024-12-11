@@ -13,6 +13,7 @@ import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { fNumber } from 'src/utils/formatNumber';
 import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
+import { t } from 'i18next';
 
 export const getCompName = (row) => {
   console.log(row);
@@ -70,25 +71,25 @@ const SalesRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, han
 
   const tableColums = [
     {
-      name: 'Date',
+      name: t('date'),
       sortable: false,
       omit: false,
       selector: (row) => getDateFormate(new Date(row?.create_date)) || '-',
     },
     {
-      name: 'Appt. ID',
+      name: t('appt_id'),
       sortable: false,
       omit: false,
       selector: (row) => row?.appointment_id || '-',
     },
     {
-      name: 'Patient MRN',
+      name: t('patient_mrn'),
       sortable: false,
       omit: false,
       selector: (row) => row?.patient_information?.patient_mrn || '-',
     },
     {
-      name: 'Patient Name',
+      name: t('patient_name'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={pName(row)} />,
@@ -99,19 +100,19 @@ const SalesRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, han
       ),
     },
     {
-      name: 'Patient ID',
+      name: t('patient_id'),
       sortable: false,
       omit: false,
       selector: (row) => row?.patient_information?.iqama_id_no || '-',
     },
     {
-      name: 'Nationality',
+      name: t('nationality'),
       sortable: false,
       omit: false,
       selector: (row) => row?.patient_information?.country_name || '-',
     },
     {
-      name: 'Branch',
+      name: t('Branch'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={buInfo(row)?.name} />,
@@ -122,7 +123,7 @@ const SalesRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, han
       ),
     },
     {
-      name: 'Practitioner',
+      name: t('practitioner'),
       sortable: false,
       omit: false,
       cell: (row) => (
@@ -135,13 +136,13 @@ const SalesRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, han
       // ),
     },
     {
-      name: 'Invioce Type',
+      name: t('invoice_type'),
       sortable: false,
       omit: false,
       selector: (row) => isInvoiceType(row?.invoice_type) || '-',
     },
     {
-      name: 'Cash/Insurance/Creditor',
+      name: t('cash_insurance_creditor'),
       sortable: false,
       omit: false,
       selector: (row) => (
@@ -151,49 +152,49 @@ const SalesRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, han
       ),
     },
     {
-      name: 'Invoice No.',
+      name: t('invoice_no'),
       sortable: false,
       omit: false,
       selector: (row) => (row?.invoice_number ? row?.invoice_number : row?.performa_number || '-'),
     },
     {
-      name: 'Gross Amt.',
+      name: t('gross_amt'),
       sortable: false,
       omit: false,
       selector: (row) => fNumber(row?.gross_amount) || 0,
     },
     {
-      name: 'Discount Amt.',
+      name: t('discount_amt'),
       sortable: false,
       omit: false,
       selector: (row) => fNumber(row?.discount_amount) || 0,
     },
     {
-      name: 'Net Before VAT',
+      name: t('net_before_vat'),
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.net_before_vat) || 0,
     },
     {
-      name: 'VAT',
+      name: t('vat'),
       sortable: false,
       omit: false,
       selector: (row) => (calcTotalVatExmpt(row)?.totalVatExmpt > 0 ? 0 : getFixedAmount(row?.tax) || 0),
     },
     {
-      name: 'VAT Exemption',
+      name: t('vat_exemption'),
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(calcTotalVatExmpt(row)?.totalVatExmpt) || 0,
     },
     {
-      name: 'Net Amt.',
+      name: t('net_amt'),
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(calcTotalVatExmpt(row)?.totalNetWithVat) || 0,
     },
     {
-      name: 'Credit Note Amt.',
+      name: t('credit_note_amt'),
       sortable: false,
       omit: false,
       selector: (row) => {
@@ -205,26 +206,26 @@ const SalesRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, han
       },
     },
     {
-      name: 'Status',
+      name: t('status'),
       sortable: false,
       omit: false,
       selector: (row) => handleStatus(row?.invoice_status) || '',
     },
     {
-      name: 'Payment Method',
+      name: t('payment_method'),
       sortable: false,
       omit: false,
       selector: (row) => getPaymentMethod(row)?.methodStr,
     },
     {
-      name: 'Payment Reference Number',
+      name: t('payment_reference_number'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={getPaymentMethod(row)?.refStr} />,
       selector: (row) => getPaymentMethod(row)?.refStr,
     },
     {
-      name: 'Invoice Created By',
+      name: t('invoice_created_by'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.invoice_information?.created_by} />,

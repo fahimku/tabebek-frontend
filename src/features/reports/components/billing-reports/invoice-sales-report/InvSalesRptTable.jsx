@@ -11,6 +11,7 @@ import {
 import { isInvoiceType } from 'src/features/billing/utils/UpdateCashInvoice';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { t } from 'i18next';
 
 const InvSalesRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const buInfo = (row) => JSON.parse(row?.invoice_information?.business_unit_info);
@@ -57,13 +58,13 @@ const InvSalesRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, 
 
   const tableColums = [
     {
-      name: 'Date',
+      name: t('date'),
       sortable: false,
       omit: false,
       selector: (row) => getDateFormate(new Date(row?.create_date)) || '-',
     },
     {
-      name: 'Branch',
+      name: t('Branch'),
       sortable: false,
       omit: false,
       cell: (row) => (
@@ -82,25 +83,25 @@ const InvSalesRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, 
       ),
     },
     {
-      name: 'Invoice No.',
+      name: t('invoice_no'),
       sortable: false,
       omit: false,
       selector: (row) => (row?.invoice_number ? row?.invoice_number : row?.performa_number || '-'),
     },
     {
-      name: 'Appointment No.',
+      name: t('appt_no'),
       sortable: false,
       omit: false,
       selector: (row) => row?.appointment_id || '-',
     },
     {
-      name: 'Bill Type',
+      name: t('bill_type'),
       sortable: false,
       omit: false,
       selector: (row) => isInvoiceType(row?.invoice_type) || '-',
     },
     {
-      name: 'Customer',
+      name: t('customer'),
       sortable: false,
       omit: false,
       cell: (row) => (
@@ -119,55 +120,55 @@ const InvSalesRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, 
       ),
     },
     {
-      name: 'Gross amt.',
+      name: t('gross_amt'),
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.gross_amount) || 0,
     },
     {
-      name: 'Disc.(amt)',
+      name: t('disc_amt'),
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.discount_amount) || 0,
     },
     {
-      name: 'Total before vat',
+      name: t('total_before_vat'),
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.net_before_vat) || 0,
     },
     {
-      name: 'VAT',
+      name: t('vat'),
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.tax) || 0,
     },
     {
-      name: 'VAT Exemption',
+      name: t('vat_exemption'),
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(tableCalc(row)?.vatExemption),
     },
     {
-      name: 'Net With VAT',
+      name: t('net_with_vat'),
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(tableCalc(row)?.netAmount),
     },
     {
-      name: 'Credit Applied',
+      name: t('credit_applied'),
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.cash_invoice_information?.credit_applied) || 0,
     },
     {
-      name: 'Receipt',
+      name: t('receipt'),
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.cash_invoice_information?.receipt_amount) || 0,
     },
     {
-      name: 'Balance',
+      name: t('balance'),
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(tableCalc(row)?.pendingAmount),
@@ -179,7 +180,7 @@ const InvSalesRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, 
     //   selector: (row) => row?.invoice_information?.created_by || '-',
     // },
     {
-      name: 'Invoice Created By',
+      name: t('invoice_created_by'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.invoice_information?.created_by} />,

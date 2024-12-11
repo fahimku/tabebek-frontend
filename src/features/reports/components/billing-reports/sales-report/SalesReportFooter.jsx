@@ -2,6 +2,7 @@ import { Box } from '@mui/material';
 import React from 'react';
 import { calcWrapper } from 'src/features/billing/create-invoice/cash-create/CreateCashInvoice';
 import { fNumber } from 'src/utils/formatNumber';
+import { t } from 'i18next';
 
 export const invSalesRptFooterCalc = (calcInfo) => {
   const aprvGross = calcInfo?.invoice_calculation_Info?.approved_gross_amount || 0;
@@ -124,39 +125,39 @@ const SalesReportFooter = ({ calcInfo }) => {
     <>
       <Box sx={calcWrapper}>
         <Box className="calclbl">
-          <Box>Gross Amount</Box>
+          <Box>{t('gross_amount')}</Box>
           <Box className="calcvalue">{fNumber(totalGrossAmt) || 0}</Box>
         </Box>
         <Box className="calclbl">
-          <Box>Discount Amount</Box>
+          <Box>{t('discount_amount')}</Box>
           <Box className="calcvalue">{fNumber(totalDiscAmt) || 0}</Box>
         </Box>
         <Box className="calclbl">
-          <Box>Net Before VAT</Box>
+          <Box>{t('net_before_vat')}</Box>
           <Box className="calcvalue">{fNumber(totalBeforeAmt) || 0}</Box>
         </Box>
         <Box className="calclbl">
-          <Box>Vat Amount</Box>
+          <Box>{t('vat_amount')}</Box>
           <Box className="calcvalue">{fNumber(totalVatAmt) || 0}</Box>
         </Box>
         <Box className="calclbl">
-          <Box>Vat Exemption Amount</Box>
+          <Box>{t('vat_exemption_amount')}</Box>
           <Box className="calcvalue">{fNumber(totalVatExmptAmt) || 0}</Box>
         </Box>
         <Box className="calclbl">
-          <Box>Net Amount</Box>
+          <Box>{t('net_amount')}</Box>
           <Box className="calcvalue">{fNumber(totalNetAmt) || 0}</Box>
         </Box>
         <Box className="calclbl">
-          <Box>Cancelled Amount</Box>
+          <Box>{t('Cancelled Amount')}</Box>
           <Box className="calcvalue">{fNumber(totalCancelledAmt) || 0}</Box>
         </Box>
         <Box className="calclbl">
-          <Box>Credit Net Amount</Box>
+          <Box>{t('credit_net_amount')}</Box>
           <Box className="calcvalue">{fNumber(totalCreditNetAmt) || 0}</Box>
         </Box>
         <Box className="calclbl">
-          <Box>Total Amount</Box>
+          <Box>{t('total_amount')}</Box>
           <Box className="calcvalue">{fNumber(totalAmt) || 0}</Box>
         </Box>
       </Box>
