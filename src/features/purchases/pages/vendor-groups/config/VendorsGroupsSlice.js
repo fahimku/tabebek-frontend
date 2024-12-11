@@ -27,12 +27,12 @@ const VendorsGroupsSlice = createSlice({
         state.vendorsList = data;
       }
     },
-    ['vendorsGroups/AddVendors/fulfilled']: (state, { payload: { data, status } }) => {
+    ['vendorsGroups/AddVendorGroup/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ['vendorsGroups/UpdateVendors/fulfilled']: (state, { payload: { data, status } }) => {
+    ['vendorsGroups/UpdateVendorGroup/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
@@ -42,7 +42,7 @@ const VendorsGroupsSlice = createSlice({
         state.singleVendor = data?.data;
       }
     },
-    ['vendorsGroups/DeleteSingleVendor/fulfilled']: (state, { payload: { data, status } }) => {
+    ['vendorsGroups/DeleteSingleVendorGroup/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }

@@ -121,9 +121,7 @@ const VendorsMain = () => {
     dispatch(GetVendors(body))
       .unwrap()
       .then(({ data }) => {
-        if (data.success) {
-          setLoading(false);
-        }
+        setLoading(false);
       });
   };
   useEffect(() => {
