@@ -25,33 +25,10 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import MuiModal from 'src/components/ui/MuiModal';
-import QuickAddVendorModel from './components/QuickAddVendorModel';
 import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
 
-const Menu1 = () => {
-  const [menu1, setMenu1] = useState(null);
-  return (
-    <>
-      <IconButton onClick={(e) => setMenu1(e.currentTarget)}>
-        <MoreIcon />
-      </IconButton>
-      {menu1 && (
-        <DropDown ddlist={[]} control={menu1} setcontrol={setMenu1}>
-          <MenuItem
-          // onClick={() => setShow1(true)}
-          >
-            import
-          </MenuItem>
-          <MenuItem
-          // onClick={() => dispatch(ExportFile("customer"))}
-          >
-            export
-          </MenuItem>
-        </DropDown>
-      )}
-    </>
-  );
-};
+// for the time comment
+// import QuickAddVendorModel from './components/QuickAddVendorModel';
 
 const Menu2 = ({ navigate, id, setOpenDelete, setDeleteID }) => {
   const dispatch = useDispatch();
@@ -132,13 +109,16 @@ const VendorsMain = () => {
   }, []);
 
   const handleNewVendor = () => {
-    setOpenQuickDlg(true);
-    // navigate('/vendors/add-vendor');
+    // setOpenQuickDlg(true);
+    navigate('/vendors/add-vendor');
   };
 
   const handleSearch = (newValue) => {
     setSearch(newValue);
-    body.search = newValue;
+  };
+
+  const handleFilter = () => {
+    body.search = search;
     fetchList();
   };
 
@@ -253,17 +233,22 @@ const VendorsMain = () => {
       </TitleWrapper>
 
       <Box sx={boxWrapper}>
-        <Grid container spacing={2} marginBottom>
+        <Grid container spacing={2} marginTop>
           {isShowFilter && (
-            <Grid item xs={12} md={6}>
-              <MuiTextField
-                name="search"
-                label={t('Search')}
-                placeholder="Search here"
-                inputValue={search}
-                changehandler={(newValue) => handleSearch(newValue)}
-              />
-            </Grid>
+            <>
+              <Grid item xs={12} md={6}>
+                <MuiTextField
+                  name="search"
+                  label={t('Search')}
+                  placeholder="Search here"
+                  inputValue={search}
+                  changehandler={(newValue) => handleSearch(newValue)}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiSubmitBtn onClick={handleFilter} text={t('filter')} />
+              </Grid>
+            </>
           )}
           <Grid item xs={12}>
             <DataTable
@@ -304,7 +289,7 @@ const VendorsMain = () => {
           <Typography align="center">{t('delete_confirmation_msg')}</Typography>
         </MuiModal>
       )}
-      {openQuickDlg && <QuickAddVendorModel open={openQuickDlg} setOpen={setOpenQuickDlg} />}
+      {/* {openQuickDlg && <QuickAddVendorModel open={openQuickDlg} setOpen={setOpenQuickDlg} />} */}
     </>
   );
 };

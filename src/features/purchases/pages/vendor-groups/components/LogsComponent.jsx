@@ -24,7 +24,8 @@ const LogsComponent = ({ logsData }) => {
             {typeof activityLogJson === 'object' &&
               activityLogJson?.length > 0 &&
               activityLogJson?.map((activityItem) => {
-                var activityString = `${userName} ${activityItem?.newLog || ''} ${logDate} ${logTime}`;
+                // var activityString = `${userName} ${activityItem?.id || ''}, previous: ${activityItem?.prevValue || 'N/A'}, New: ${activityItem?.newLog || 'N/A'}, ${logDate} ${logTime}`;
+
                 return (
                   activityItem && (
                     <>
@@ -33,7 +34,17 @@ const LogsComponent = ({ logsData }) => {
                           <TimelineDot variant="outlined" color="primary" />
                           <TimelineConnector />
                         </TimelineSeparator>
-                        <TimelineContent>{activityString}</TimelineContent>
+                        <TimelineContent>
+                          <b>{userName} </b>
+                          changed value of <b> {activityItem?.id} </b>
+                          from
+                          <b> {activityItem?.prevValue || 'N/A'} </b>
+                          to
+                          <b> {activityItem?.newLog || 'N/A'} </b>
+                          at
+                          <b> {logDate} </b>
+                          <b> {logTime} </b>
+                        </TimelineContent>
                       </TimelineItem>
                     </>
                   )
@@ -47,7 +58,11 @@ const LogsComponent = ({ logsData }) => {
               </TimelineSeparator>
 
               <TimelineContent>
-                {logString}
+                <b>{msg} </b>
+                by <b>{userName} </b>
+                at
+                <b> {logDate} </b>
+                <b> {logTime} </b>
                 {isComment && (
                   <StyledActivityComment direction="row" spacing={1}>
                     {isComment || ''}

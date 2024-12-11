@@ -770,9 +770,17 @@
   "create_service_order": "Create Service Order",
   "financial_information": "Financial Information",
   "form_settings": "Form Settings",
+  "default_payable_account": "Default payable account",
+  "mention_if_non_standard_receivable_account_aapplicable": "Mention if non-standard receivable account applicable",
+  "add_vendor": "Add Vendor",
+  "update_vendor": "Update Vendor",
+  "vendor_group": "Vendor Group",
+  "other_email": "Other Email",
   "add_sub_section": "Add Sub Section",
   "add_question": "Add Question",
   "sub_sec_title": "What is your sub section title?",
+  "building_number": "Building Number",
+  "plot_identification": "Plot Identification",
   "insurance_services": "Insurance Services",
   "insurance_packages": "Insurance Packages",
   "to": "To",
@@ -941,5 +949,4 @@
   "vat_on_taxable_sales": "Vat on Taxable Sales",
   "vat_on_exempt_sales": "Vat on Exempt Sales",
   "vat_payable_on_sales": "VAT Payable on Sales"
-
 }

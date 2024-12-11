@@ -424,7 +424,7 @@ export default AddUpdateCalendar;
 
 const defaultViewCalender = ['Today', 'Two Days', 'Five Days', 'One Week'];
 
-const customValueStyle = {
+export const customValueStyle = {
   '& .MuiAutocomplete-tag': {
     height: '1.4rem',
     fontSize: '12px !important',
