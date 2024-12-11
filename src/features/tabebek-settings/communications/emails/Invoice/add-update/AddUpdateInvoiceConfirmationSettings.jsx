@@ -16,7 +16,7 @@ import {
 } from '../../config/CommunicationsEmailSettingApi';
 import i18n from 'src/i18n/i18n';
 import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
-import { handleApptFormType, handleWelcomeFormEdit } from '../../config/CommunicationsEmailSettingSlice';
+import { CleanApptStatus, handleApptFormType, handleWelcomeFormEdit } from '../../config/CommunicationsEmailSettingSlice';
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
 import { toast } from 'react-toastify';
 import PreviewCommunicationsDetails from '../../../components/PreviewCommunicationsDetails';
@@ -174,6 +174,7 @@ const AddUpdateWelcomeConfirmationSetting = ({ fetchList }) => {
         setValue('section', '');
         setValue("invoice_status", "");
         dispatch(handleWelcomeFormEdit(null));
+        dispatch(CleanApptStatus())
     };
 
     return (

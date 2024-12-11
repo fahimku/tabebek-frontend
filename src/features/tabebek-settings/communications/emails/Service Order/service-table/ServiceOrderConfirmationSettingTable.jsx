@@ -6,7 +6,7 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { useDispatch } from 'react-redux';
-import { handleApptFormType, handleWelcomeFormEdit } from '../../config/CommunicationsEmailSettingSlice';
+import { ApptCloneStatus, handleApptFormType, handleWelcomeFormEdit } from '../../config/CommunicationsEmailSettingSlice';
 import { Box } from '@mui/material';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import ServiceOrderConfirmationTableAction from './ServiceOrderConfirmationTableAction';
@@ -24,6 +24,10 @@ const ServiceOrderConfirmationSettingTable = ({
   const handleEdit = (row) => {
     dispatch(handleApptFormType('ServiceOrder'));
     dispatch(handleWelcomeFormEdit(row));
+  };
+  const handleClone = (row) => {
+    dispatch(handleApptFormType('ServiceOrder'));
+    dispatch(ApptCloneStatus(row));
   };
   const tableColums = [
     {
@@ -66,7 +70,7 @@ const ServiceOrderConfirmationSettingTable = ({
     {
       name: 'Action',
       cell: (row) => (
-        <ServiceOrderConfirmationTableAction size="small" handleEdit={handleEdit} row={row} fetchList={fetchList} />
+        <ServiceOrderConfirmationTableAction handleClone={handleClone} size="small" handleEdit={handleEdit} row={row} fetchList={fetchList} />
       ),
       allowOverflow: true,
       button: true,

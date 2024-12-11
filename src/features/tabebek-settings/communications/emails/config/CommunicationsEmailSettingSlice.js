@@ -44,6 +44,9 @@ const CommunicationsEmailSettingSlice = createSlice({
     handleWelcomeFormEdit: (state, { payload }) => {
       state.singleWelcomeFormData = payload;
     },
+    CleanApptStatus: (state) => {
+      state.isClone = null;
+    },
   },
   extraReducers: {
     ['communicationsEmailSetting/CreateApptConfirmationTemplate/fulfilled']: (state, { payload: { data, status } }) => {
@@ -92,6 +95,7 @@ export const {
   handleWhatsAppFormEdit,
   handleApptConfirmationSettingList,
   ApptCloneStatus,
+  CleanApptStatus,
 } = CommunicationsEmailSettingSlice.actions;
 
 export default CommunicationsEmailSettingSlice.reducer;
