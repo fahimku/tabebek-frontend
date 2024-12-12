@@ -6,10 +6,12 @@ import { t } from 'i18next';
 import { useLocation } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { PaymentGeneralEntryTable } from '.';
+import { useSelector } from 'react-redux';
 
 const PaymentGeneralEntryCollapse = () => {
   const dispatch = useDispatch();
   const { state } = useLocation();
+  const { paymentGEList } = useSelector((state) => state.BillsPaymentSlice);
   const viewOnly = state?.isView;
 
   return (
@@ -19,7 +21,7 @@ const PaymentGeneralEntryCollapse = () => {
           <HeadTitle>{t('General Entry')}</HeadTitle>
         </AccordionSummary>
         <AccordionDetails>
-          <PaymentGeneralEntryTable />
+          <PaymentGeneralEntryTable dataList={paymentGEList} />
         </AccordionDetails>
       </AccordionStyle>
     </>
