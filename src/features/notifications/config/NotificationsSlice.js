@@ -18,9 +18,9 @@ const NotificationSlice = createSlice({
   extraReducers: {
     ['AllNotifications/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        // Add new notifications to the list
-        // state.notifications = [...state.notifications, ...(data?.data || [])];
-        state.notifications = data?.data;
+        // Append new notifications to the existing list
+        state.notifications = [...state.notifications, ...(data?.data || [])];
+        
         // Set total count from API response
         if (data?.total_rows) {
           state.notificationsCount = data.total_rows;

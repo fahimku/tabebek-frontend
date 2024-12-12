@@ -4,33 +4,23 @@ import { useSelector, useDispatch } from 'react-redux';
 import { toast } from 'react-toastify';
 import { t } from 'i18next';
 import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
-import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { DesktopDatePicker } from '@mui/x-date-pickers/DesktopDatePicker';
-import { useFormik } from 'formik';
-import * as Yup from 'yup';
 
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import {
   TableContainer,
   Table,
   TableHead,
-  Chip,
   TableBody,
   TableRow,
   TableCell,
   TextField,
   Autocomplete,
   Button,
-  Select,
-  MenuItem,
   IconButton,
   Paper,
   Typography,
-  Checkbox,
   Box,
-  FormControlLabel,
-  Grid,
+  Checkbox,
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
@@ -44,21 +34,32 @@ import { accountTableStyle } from 'src/features/accounts/styles';
 import i18n from 'src/i18n/i18n';
 import MuiModal from 'src/components/ui/MuiModal';
 import MuiDialog from 'src/components/form/MuiDialog';
-import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
+import { getChartAccountsDropdown } from 'src/features/accounts/config/AccountsApi';
+import { handleCustomerGroupsActivityLogs } from '../config/VendorsGroupsSlice';
 
-const AccountsTable = ({ formik, setIsDraft }) => {
+const AccountsTable = ({ formik, updateData }) => {
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const { id } = useParams();
 
-  const { inventoryUnitTypes } = useSelector((s) => s.InventoryProductsSlice);
-
-  const [open, setOpen] = useState(false);
   const [actionIndex, setActionIndex] = useState(null);
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
   const [openClmn, setOpenClmn] = useState(false);
   const [clmn, setClmn] = useState(0);
+  const [accounts, setAccounts] = useState([]);
+  const { userData } = useSelector((state) => state.AuthSlice);
+
+  const handleLogs = (type) => {
+    dispatch(
+      handleCustomerGroupsActivityLogs({
+        check: 'addUpdate',
+        id: `Accounts Table`,
+        newLog: type === 'Add' ? 'Add Row' : 'Remove Row',
+        prevValue: '',
+        updatedBy: userData?.name,
+      })
+    );
+  };
 
   useEffect(() => {
     if (isConfirm) {
@@ -66,11 +67,11 @@ const AccountsTable = ({ formik, setIsDraft }) => {
 
       if (updatedRows.length === 1) {
         formik.setFieldValue('rows', []);
-        setIsDraft(true);
+        handleLogs();
       } else {
         updatedRows.splice(actionIndex, 1);
         formik.setFieldValue('rows', updatedRows);
-        setIsDraft(true);
+        handleLogs();
       }
 
       // Reset state variables
@@ -103,25 +104,27 @@ const AccountsTable = ({ formik, setIsDraft }) => {
           account: null,
         },
       ]);
-      setIsDraft(true);
+      handleLogs('Add');
     }
   };
 
   const handleRemoveRow = (index) => {
     const { branch, account } = formik.values.rows[index];
+    const updatedRows = [...formik.values.rows];
 
-    if (!account && !branch) {
-      const updatedRows = [...formik.values.rows];
-
+    if (!branch && !account) {
+      // If there is only one row, clear the rows array
       if (updatedRows.length === 1) {
         formik.setFieldValue('rows', []);
-        setIsDraft(true);
+        handleLogs();
       } else {
-        updatedRows.splice(actionIndex, 1);
+        // Remove the row at the specified index
+        updatedRows.splice(index, 1);
         formik.setFieldValue('rows', updatedRows);
-        setIsDraft(true);
+        handleLogs();
       }
     } else {
+      // If the row has data, open the delete confirmation modal
       setActionIndex(index);
       setOpenDelete(true);
     }
@@ -136,7 +139,13 @@ const AccountsTable = ({ formik, setIsDraft }) => {
     const [movedRow] = rows.splice(result.source.index, 1);
     rows.splice(result.destination.index, 0, movedRow);
     formik.setFieldValue('rows', rows);
-    setIsDraft(true);
+    handleCustomerGroupsActivityLogs({
+      check: 'addUpdate',
+      id: `Accounts Table`,
+      newLog: 'row position changed',
+      prevValue: '',
+      updatedBy: userData?.name,
+    });
   };
 
   const isShowColumn = (val) => {
@@ -160,6 +169,16 @@ const AccountsTable = ({ formik, setIsDraft }) => {
       })
     );
   }
+
+  useEffect(() => {
+    dispatch(getChartAccountsDropdown(''))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          setAccounts(data?.data);
+        }
+      });
+  }, []);
 
   return (
     <>
@@ -244,25 +263,33 @@ const AccountsTable = ({ formik, setIsDraft }) => {
                                         outline:
                                           formik.touched.rows?.[index]?.branch &&
                                           Boolean(formik.errors.rows?.[index]?.branch)
-                                            ? `0.0625rem solid #d32f2f`
-                                            : `0.0625rem solid rgb(231, 231, 231)`,
+                                            ? '0.0625rem solid #d32f2f'
+                                            : '0.0625rem solid rgb(231, 231, 231)',
                                       }}
                                     >
                                       <Autocomplete
-                                        options={[]}
+                                        options={logedinBusinessunitList || []}
                                         sx={{
                                           fieldset: {
                                             border: 'none',
                                           },
                                         }}
                                         getOptionLabel={(option) =>
-                                          `${i18n.dir() === 'ltr' ? option.unit_type : option.unit_type_arabic}`
+                                          `${i18n.dir() === 'ltr' ? option.name : option.name}`
                                         }
-                                        value={formik.values.rows?.[index]?.branch}
-                                        // getOptionDisabled={(option) => option.id === unitType.id}
+                                        // value={formik.values.rows?.[index]?.branch}
+                                        value={
+                                          logedinBusinessunitList.find(
+                                            (option) => option.id === formik.values.rows?.[index]?.branch?.id
+                                          ) || null
+                                        }
+                                        getOptionDisabled={(option) =>
+                                          formik.values.rows.some(
+                                            (itm, idx) => idx !== index && Number(option.id) === Number(itm?.branch?.id)
+                                          )
+                                        }
                                         onChange={(event, newValue) => {
                                           formik.setFieldValue(`rows[${index}].branch`, newValue);
-                                          setIsDraft(true);
                                         }}
                                         renderInput={(params) => (
                                           <TextField
@@ -292,20 +319,29 @@ const AccountsTable = ({ formik, setIsDraft }) => {
                                       }}
                                     >
                                       <Autocomplete
-                                        options={[]}
+                                        options={accounts || []}
                                         sx={{
                                           fieldset: {
                                             border: 'none',
                                           },
                                         }}
                                         getOptionLabel={(option) =>
-                                          `${i18n.dir() === 'ltr' ? option.unit_type : option.unit_type_arabic}`
+                                          `${i18n.dir() === 'ltr' ? option.english_name : option.arabic_name}`
                                         }
-                                        value={formik.values.rows?.[index]?.account}
-                                        // getOptionDisabled={(option) => option.id === unitType.id}
+                                        // value={formik.values.rows?.[index]?.account || ''}
+                                        value={
+                                          accounts.find(
+                                            (option) => option.id === formik.values.rows?.[index]?.account?.id
+                                          ) || null
+                                        }
+                                        // getOptionDisabled={(option) =>
+                                        //   formik.values.rows.some(
+                                        //     (itm, idx) =>
+                                        //       idx !== index && Number(option.id) === Number(itm?.account?.id)
+                                        //   )
+                                        // }
                                         onChange={(event, newValue) => {
                                           formik.setFieldValue(`rows[${index}].account`, newValue);
-                                          setIsDraft(true);
                                         }}
                                         renderInput={(params) => (
                                           <TextField
@@ -327,7 +363,10 @@ const AccountsTable = ({ formik, setIsDraft }) => {
                                     style={{ border: '0.0625rem solid rgb(231, 231, 231)' }}
                                     width={20}
                                   >
-                                    <IconButton onClick={() => handleRemoveRow(index)}>
+                                    <IconButton
+                                      disabled={formik.values.rows.length < 2}
+                                      onClick={() => handleRemoveRow(index)}
+                                    >
                                       <DeleteIcon fontSize="small" />
                                     </IconButton>
                                   </TableCell>

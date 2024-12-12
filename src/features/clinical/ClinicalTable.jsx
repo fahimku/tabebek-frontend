@@ -19,7 +19,7 @@ const ClinicalTable = ({ setCreditAmt }) => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { invoice_service_qty, invoice_service_description, invoice_service_discount, invoice_service_delete } =
     roleHasPermissionList;
-  const { maximum_discount_percentage } = userData;
+  const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
   // console.log(invoiceDataObj?.services);
 
   // const [selectedRowsPerPage, setSelectedRowsPerPage] = useState([]);
@@ -47,7 +47,7 @@ const ClinicalTable = ({ setCreditAmt }) => {
     var val = parseFloat(value);
     var itemDisc = item?.dummyDisc;
     var itemDiscAmt = parseFloat(item?.max_discount === null ? 0 : item?.max_discount);
-    var totalDisc = parseFloat(itemDisc) + parseFloat(maximum_discount_percentage);
+    var totalDisc = parseFloat(itemDisc) + userMaxDisc;
 
     if (itemDiscAmt < totalDisc) totalDisc = itemDiscAmt;
 
@@ -77,7 +77,7 @@ const ClinicalTable = ({ setCreditAmt }) => {
     const { value } = e.target;
 
     let val = parseFloat(value);
-    var maxDicPercent = parseFloat(maximum_discount_percentage);
+    var maxDicPercent = userMaxDisc;
     var itemDiscAmt = parseFloat(item?.max_discount === null ? 0 : item?.max_discount);
     var itemDummyDiscAmt = parseFloat(item?.dummyDiscAmt > 0 ? item?.dummyDiscAmt : 0);
     var gAmt = parseFloat(item?.gross_amount);
@@ -130,7 +130,7 @@ const ClinicalTable = ({ setCreditAmt }) => {
     var itemDiscAmt = item?.max_discount === null ? 0 : parseInt(item?.max_discount);
     if (
       itemDiscAmt <= 0 ||
-      parseInt(maximum_discount_percentage) <= 0 ||
+      userMaxDisc <= 0 ||
       item?.quantity === '' ||
       !item?.checkbox_status ||
       !invoice_service_discount?.add ||
@@ -256,7 +256,6 @@ const ClinicalTable = ({ setCreditAmt }) => {
     ],
     []
   );
-
 
   return (
     <>

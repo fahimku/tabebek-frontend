@@ -208,6 +208,10 @@ scrollbar-width: thin; */
   min-height: 150px !important;
 }
 
+.css-1p5bfcj-MuiPaper-root {
+  width: 375px !important;
+}
+
 @media (max-width: 450px) {
   .css-jpln7h-MuiTabs-scroller {
     overflow-x: auto !important;

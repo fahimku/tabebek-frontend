@@ -7,7 +7,7 @@ import {
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import WelcomeConfirmationTableAction from './WelcomeConfirmationTableAction';
 import { useDispatch } from 'react-redux';
-import { handleApptFormType, handleWelcomeFormEdit } from '../../config/CommunicationsEmailSettingSlice';
+import { ApptCloneStatus, handleApptFormType, handleWelcomeFormEdit } from '../../config/CommunicationsEmailSettingSlice';
 import { Box } from '@mui/material';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
@@ -24,6 +24,10 @@ const WelcomeConfirmationSettingTable = ({
   const handleEdit = (row) => {
     dispatch(handleApptFormType('Welcome'));
     dispatch(handleWelcomeFormEdit(row));
+  };
+  const handleClone = (row) => {
+    dispatch(handleApptFormType('Welcome'));
+    dispatch(ApptCloneStatus(row));
   };
   const tableColums = [
     {
@@ -45,16 +49,16 @@ const WelcomeConfirmationSettingTable = ({
       cell: (row) => <CustomTableCell value={row?.businessUnit || ''} />,
     },
     {
-      name: 'Status',
+      name: 'Type',
       sortable: false,
       omit: false,
-      selector: (row) => row?.status || '-',
+      selector: (row) => row?.user_type || '-',
     },
 
     {
       name: 'Action',
       cell: (row) => (
-        <WelcomeConfirmationTableAction size="small" handleEdit={handleEdit} row={row} fetchList={fetchList} />
+        <WelcomeConfirmationTableAction handleClone={handleClone} size="small" handleEdit={handleEdit} row={row} fetchList={fetchList} />
       ),
       allowOverflow: true,
       button: true,

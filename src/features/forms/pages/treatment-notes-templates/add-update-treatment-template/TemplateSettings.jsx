@@ -8,21 +8,25 @@ import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { HeadTitle } from 'src/services/shared/sharedStyle';
 import { TemplateNoteSettingUpdate } from '../config/TreatmentNotesTemplatesApi';
+import { useSelector } from 'react-redux';
 
 const TemplateSettings = ({ data }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
+  const { treatmentNoteObj } = useSelector((s) => s.TreatmentNotesTemplatesSlice);
+
   const { handleSubmit, control, watch, setValue } = useForm({
     defaultValues: {
-      include_patient_address: false,
-      include_patient_dob: false,
-      include_patient_medicare: false,
-      show_specialist_profession: false,
-      include_patient_occupation: false,
-      include_patient_reference_number: false,
-      attach_service: false,
-      attach_diagnosis: false,
-      attach_body_charts: false,
+      include_patient_address: treatmentNoteObj?.include_patient_address || false,
+      include_patient_occupation: treatmentNoteObj?.include_patient_occupation || false,
+      include_patient_medicare: treatmentNoteObj?.include_patient_medicare || false,
+      include_patient_dob: treatmentNoteObj?.include_patient_dob || false,
+      include_patient_reference_number: treatmentNoteObj?.include_patient_reference_number || false,
+      show_specialist_profession: treatmentNoteObj?.show_specialist_profession || false,
+      attach_service: treatmentNoteObj?.attach_service || false,
+      attach_diagnosis: treatmentNoteObj?.attach_diagnosis || false,
+      attach_body_charts: treatmentNoteObj?.attach_body_charts || false,
+      print_added_notes: treatmentNoteObj?.print_added_notes || false,
     },
   });
   const handleSaveData = (data) => {
@@ -62,6 +66,16 @@ const TemplateSettings = ({ data }) => {
         <MuiCheckBox
           name="show_specialist_profession"
           label={t('show_specialist_profession')}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12}>
+        <MuiCheckBox
+          name="print_added_notes"
+          label={t('print_added_notes')}
           control={control}
           rules={{
             required: false,

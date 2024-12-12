@@ -28,7 +28,7 @@ const InnerPackageServices = ({ selectedItem }) => {
   const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { service_order_discount } = roleHasPermissionList;
-  const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
+  const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
 
   const handleInnerDiscount = (newValue, row, index) => {
     var itemMaxDisc = parseFloat(row?.max_discount) || 0;
@@ -265,7 +265,7 @@ const CreditSOAssignedItemsTable = ({ tableData, handleSOView }) => {
   const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
   const { singleCreditSOObj, creditPkgDetails } = useSelector((state) => state.CreditServiceOrderSlice);
   const { service_order_qty, service_order_discount, service_order_add_item } = roleHasPermissionList;
-  const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
+  const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
   const logedInBUObj = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0];
   const isMoveWithInv = logedInBUObj?.setting?.allow_bulk_wihtout_invoice;
   const isMoveWithPayment = logedInBUObj?.setting?.allow_bulk_without_payment;

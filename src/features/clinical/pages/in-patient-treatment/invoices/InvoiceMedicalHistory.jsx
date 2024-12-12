@@ -171,88 +171,149 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function InvoiceMedicalHistory({ invoice, data, isPrintAll, index, printedName }) {
-  // const { userData } = useSelector((state) => state.AuthSlice);
-  // console.log('invoice ->', userData);
+export default function InvoiceMedicalHistory({
+  invoice,
+  data,
+  isPrintAll,
+  index,
+  printedName,
+  show_only_added_clinical_notes,
+}) {
   const PrintView = (
     <>
-      <View style={{ marginTop: 10, marginBottom: 10 }}>
-        <Text style={[styles.titleEng, styles.bgTitle]}>
-          {isPrintAll && `${index}-`} Medical History/ <Text style={styles.titleArabic1}> </Text>
-        </Text>
-      </View>
-      <View>
-        <View style={[styles.mtb3]}>
-          <Text style={styles.titleEng1}>
-            Past medical history / <Text style={styles.titleArabic1}> </Text>
-          </Text>
-          {data?.past_medical_history ? (
-            <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
-              <Text style={[styles.titleArabic1]}>{data?.past_medical_history}</Text>
+      {!data?.past_medical_history &&
+      !data?.past_surgical_history &&
+      !data?.birth_history &&
+      !data?.vaccination_history &&
+      !data?.past_dental_history &&
+      !show_only_added_clinical_notes ? (
+        <></>
+      ) : (
+        <>
+          <View style={{ marginTop: 10, marginBottom: 10 }}>
+            <Text style={[styles.titleEng, styles.bgTitle]}>
+              {isPrintAll && `${index}-`} Medical History/ <Text style={styles.titleArabic1}> </Text>
+            </Text>
+          </View>
+
+          <View>
+            <View style={[styles.mtb3]}>
+              {!data?.past_medical_history && !show_only_added_clinical_notes ? null : (
+                <Text style={styles.titleEng1}>
+                  Past medical history / <Text style={styles.titleArabic1}> </Text>
+                </Text>
+              )}
+              {data?.past_medical_history ? (
+                <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
+                  <Text style={[styles.titleArabic1]}>{data?.past_medical_history}</Text>
+                </View>
+              ) : (
+                <>
+                  {!show_only_added_clinical_notes ? (
+                    <></>
+                  ) : (
+                    <View style={{ marginLeft: 10 }}>
+                      <Text style={[styles.titleNA]}>N/A</Text>
+                    </View>
+                  )}
+                </>
+              )}
             </View>
-          ) : (
-            <View style={{ marginLeft: 10 }}>
-              <Text style={[styles.titleNA]}>N/A</Text>
+
+            <View style={styles.mtb3}>
+              {!data?.past_surgical_history && !show_only_added_clinical_notes ? null : (
+                <Text style={styles.titleEng1}>
+                  Past surgical history / <Text style={styles.titleArabic1}> </Text>
+                </Text>
+              )}
+              {data?.past_surgical_history ? (
+                <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
+                  <Text style={styles.titleArabic1}>{data?.past_surgical_history}</Text>
+                </View>
+              ) : (
+                <>
+                  {!show_only_added_clinical_notes ? (
+                    <></>
+                  ) : (
+                    <View style={{ marginLeft: 10 }}>
+                      <Text style={[styles.titleNA]}>N/A</Text>
+                    </View>
+                  )}
+                </>
+              )}
             </View>
-          )}
-        </View>
-        <View style={styles.mtb3}>
-          <Text style={styles.titleEng1}>
-            Past surgical history / <Text style={styles.titleArabic1}> </Text>
-          </Text>
-          {data?.past_surgical_history ? (
-            <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
-              <Text style={styles.titleArabic1}>{data?.past_surgical_history}</Text>
+
+            <View style={styles.mtb3}>
+              {!data?.birth_history && !show_only_added_clinical_notes ? null : (
+                <Text style={styles.titleEng1}>
+                  Past birth history / <Text style={styles.titleArabic1}> </Text>
+                </Text>
+              )}
+              {data?.birth_history ? (
+                <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
+                  <Text style={styles.titleArabic1}>{data?.birth_history}</Text>
+                </View>
+              ) : (
+                <>
+                  {!show_only_added_clinical_notes ? (
+                    <></>
+                  ) : (
+                    <View style={{ marginLeft: 10 }}>
+                      <Text style={[styles.titleNA]}>N/A</Text>
+                    </View>
+                  )}
+                </>
+              )}
             </View>
-          ) : (
-            <View style={{ marginLeft: 10 }}>
-              <Text style={[styles.titleNA]}>N/A</Text>
+
+            <View style={styles.mtb3}>
+              {!data?.vaccination_history && !show_only_added_clinical_notes ? null : (
+                <Text style={styles.titleEng1}>
+                  Past vaccination history / <Text style={styles.titleArabic1}> </Text>
+                </Text>
+              )}
+              {data?.vaccination_history ? (
+                <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
+                  <Text style={styles.titleArabic1}>{data?.vaccination_history}</Text>
+                </View>
+              ) : (
+                <>
+                  {!show_only_added_clinical_notes ? (
+                    <></>
+                  ) : (
+                    <View style={{ marginLeft: 10 }}>
+                      <Text style={[styles.titleNA]}>N/A</Text>
+                    </View>
+                  )}
+                </>
+              )}
             </View>
-          )}
-        </View>
-        <View style={styles.mtb3}>
-          <Text style={styles.titleEng1}>
-            Past birth history / <Text style={styles.titleArabic1}> </Text>
-          </Text>
-          {data?.birth_history ? (
-            <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
-              <Text style={styles.titleArabic1}>{data?.birth_history}</Text>
+
+            <View style={styles.mtb3}>
+              {!data?.past_dental_history && !show_only_added_clinical_notes ? null : (
+                <Text style={styles.titleEng1}>
+                  Past dental history / <Text style={styles.titleArabic1}> </Text>
+                </Text>
+              )}
+              {data?.past_dental_history ? (
+                <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
+                  <Text style={styles.titleArabic1}>{data?.past_dental_history}</Text>
+                </View>
+              ) : (
+                <>
+                  {!show_only_added_clinical_notes ? (
+                    <></>
+                  ) : (
+                    <View style={{ marginLeft: 10 }}>
+                      <Text style={[styles.titleNA]}>N/A</Text>
+                    </View>
+                  )}
+                </>
+              )}
             </View>
-          ) : (
-            <View style={{ marginLeft: 10 }}>
-              <Text style={[styles.titleNA]}>N/A</Text>
-            </View>
-          )}
-        </View>
-        <View style={styles.mtb3}>
-          <Text style={styles.titleEng1}>
-            Past vaccination history / <Text style={styles.titleArabic1}> </Text>
-          </Text>
-          {data?.vaccination_history ? (
-            <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
-              <Text style={styles.titleArabic1}>{data?.vaccination_history}</Text>
-            </View>
-          ) : (
-            <View style={{ marginLeft: 10 }}>
-              <Text style={[styles.titleNA]}>N/A</Text>
-            </View>
-          )}
-        </View>
-        <View style={styles.mtb3}>
-          <Text style={styles.titleEng1}>
-            Past dental history / <Text style={styles.titleArabic1}> </Text>
-          </Text>
-          {data?.past_dental_history ? (
-            <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
-              <Text style={styles.titleArabic1}>{data?.past_dental_history}</Text>
-            </View>
-          ) : (
-            <View style={{ marginLeft: 10 }}>
-              <Text style={[styles.titleNA]}>N/A</Text>
-            </View>
-          )}
-        </View>
-      </View>
+          </View>
+        </>
+      )}
     </>
   );
   return isPrintAll ? (

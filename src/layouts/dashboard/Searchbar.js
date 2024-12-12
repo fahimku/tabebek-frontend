@@ -9,7 +9,7 @@ import { MIconButton } from '../../components/@material-extend';
 // ----------------------------------------------------------------------
 
 const APPBAR_MOBILE = 64;
-const APPBAR_DESKTOP = 92;
+const APPBAR_DESKTOP = 62;
 
 const SearchbarStyle = styled('div')(({ theme }) => ({
   top: 0,

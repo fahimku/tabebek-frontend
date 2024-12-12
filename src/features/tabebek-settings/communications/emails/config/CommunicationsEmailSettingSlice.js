@@ -10,9 +10,9 @@ const CommunicationsEmailSettingSlice = createSlice({
     patientConfirmationTemplatesList: [],
     patientIsConfirmType: '',
     patientSingleFormData: null,
+    isClone: null,
     singleWelcomeFormData: null,
     singleWhatsAppFormData: null,
-
   },
   reducers: {
     handleApptFormType: (state, { payload }) => {
@@ -28,6 +28,9 @@ const CommunicationsEmailSettingSlice = createSlice({
       const arr = state.ApptConfirmationTemplatesList.filter((item) => item?.id !== payload);
       state.ApptConfirmationTemplatesList = arr;
     },
+    ApptCloneStatus: (state, action) => {
+      state.isClone = action.payload;
+    },
     handlePatientFormType: (state, { payload }) => {
       state.patientIsConfirmType = payload;
     },
@@ -41,10 +44,14 @@ const CommunicationsEmailSettingSlice = createSlice({
     handleWelcomeFormEdit: (state, { payload }) => {
       state.singleWelcomeFormData = payload;
     },
+    CleanApptStatus: (state) => {
+      state.isClone = null;
+    },
   },
   extraReducers: {
-    ['communicationsEmailSetting/CreateApptConfirmationTemplate/fulfilled']: (_, { payload: { data, status } }) => {
+    ['communicationsEmailSetting/CreateApptConfirmationTemplate/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
+        state.isClone = null;
         toast.success(data?.message);
       }
     },
@@ -87,6 +94,8 @@ export const {
   handleApptConfirmFormEdit,
   handleWhatsAppFormEdit,
   handleApptConfirmationSettingList,
+  ApptCloneStatus,
+  CleanApptStatus,
 } = CommunicationsEmailSettingSlice.actions;
 
 export default CommunicationsEmailSettingSlice.reducer;

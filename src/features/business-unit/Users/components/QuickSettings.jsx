@@ -9,6 +9,8 @@ import { t } from 'i18next';
 import { BtnWrapper } from '../../../../services/shared/sharedStyle';
 import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
 import { handleQuickSettingActivityLogs, storeQuickSettingOld } from '../config/UsersSlice';
+import MuiTextField from 'src/components/form/MuiTextField';
+import { toast } from 'react-toastify';
 
 const QuickSettings = () => {
   const { id } = useParams();
@@ -36,12 +38,16 @@ const QuickSettings = () => {
       allow_edit_assesment_forms: false,
       allow_all_speciality_packages: false,
       allow_same_speciality_packages: false,
+      edit_all_clinic_notes: false,
+      edit_my_clinic_notes: false,
       allow_stamp_signs: false,
+      max_discount: 0,
     },
   });
   const { singleUserData, quickSettingOld, quick_setting_activity_log } = useSelector((state) => state.UsersSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const buInfo = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
 
   const updateQuickSett = (data) => {
     setValue('see_income', data?.see_income || false);
@@ -63,8 +69,11 @@ const QuickSettings = () => {
     setValue('inactive_user', data?.inactive_user === 'Active' ? false : true);
     setValue('allow_all_speciality_packages', data?.allow_all_speciality_packages || false);
     setValue('allow_same_speciality_packages', data?.allow_same_speciality_packages || false);
+    setValue('edit_all_clinic_notes', data?.edit_all_clinic_notes || false);
+    setValue('edit_my_clinic_notes', data?.edit_my_clinic_notes || false);
     setValue('allow_tele_health_appointment', data?.allow_tele_health_appointment || false);
     setValue('allow_edit_assesment_forms', data?.allow_edit_assesment_forms || false);
+    setValue('max_discount', data?.max_discount || false);
   };
 
   useEffect(() => {
@@ -102,10 +111,13 @@ const QuickSettings = () => {
       inactive_user: data?.inactive_user ? 'InActive' : 'Active',
       allow_all_speciality_packages: data?.allow_all_speciality_packages,
       allow_same_speciality_packages: data?.allow_same_speciality_packages,
+      edit_all_clinic_notes: data?.edit_all_clinic_notes,
+      edit_my_clinic_notes: data?.edit_my_clinic_notes,
       comment: '',
       activity_log: quick_setting_activity_log,
       allow_tele_health_appointment: data?.allow_tele_health_appointment,
       allow_edit_assesment_forms: data?.allow_edit_assesment_forms,
+      max_discount: data?.max_discount,
     };
     dispatch(AddUpdateQuickSettings(body))
       .unwrap()
@@ -131,7 +143,30 @@ const QuickSettings = () => {
 
   return (
     <>
-      <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit(handleAddQuickSettings)}>
+      <Grid container spacing={2} marginTop component="form" noValidate onSubmit={handleSubmit(handleAddQuickSettings)}>
+        <Grid item xs={12}>
+          <Grid container spacing={2}>
+            <Grid item xs={12} md={4}>
+              <MuiTextField
+                name="max_discount"
+                label={t('Allowed Discount(%)')}
+                type="number"
+                inputValue={watch('max_discount')}
+                changehandler={(newValue) => {
+                  if (newValue <= 100) {
+                    setValue('max_discount', newValue);
+                  } else {
+                    toast.warn('% less than 100');
+                  }
+                }}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+          </Grid>
+        </Grid>
         <Grid item xs={12} lg={3}>
           <FormGroup>
             <MuiCheckBox
@@ -267,11 +302,12 @@ const QuickSettings = () => {
                 required: false,
               }}
             />
+            {console.log(buInfo)}
             <MuiCheckBox
               label={t('Allow Tele-Health Appointments?')}
               name="allow_tele_health_appointment"
               control={control}
-              disabled={logedinBusinessunitList[0]?.setting?.allow_telehealth_appointment ? false : true}
+              disabled={buInfo?.setting?.allow_telehealth_appointment ? false : true}
               changehandler={(e) => {
                 dispatch(
                   handleQuickSettingActivityLogs({
@@ -306,6 +342,24 @@ const QuickSettings = () => {
             <MuiCheckBox
               label={t('Allow same speciality packages?')}
               name="allow_same_speciality_packages"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+            <MuiCheckBox
+              label={t('Edit My Clinic Notes?')}
+              name="edit_my_clinic_notes"
+              disabled={!buInfo?.setting?.edit_finilize_clinical_notes}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+            <MuiCheckBox
+              label={t('Edit All Practitioner Notes?')}
+              name="edit_all_clinic_notes"
+              disabled={!buInfo?.setting?.edit_finilize_clinical_notes}
               control={control}
               rules={{
                 required: false,

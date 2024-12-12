@@ -118,26 +118,26 @@ const TreatmentCard = ({ singleNote, handleEdit, disabledStatus, handleRefresh, 
 
         <CardContent>
           {singleNote?.content?.sections?.slice(0, 1)?.map((item) => {
-            const isFound = item?.questionsContent?.some((element) => element?.questionAns);
+            const isFound = item && item?.questionsContent?.some((element) => element?.questionAns);
 
-            const showAns =
-              item?.questionsContent &&
-              item?.questionsContent.length &&
-              item?.questionsContent.length > 0 &&
-              item?.questionsContent[0]?.qType === 'Yes/No'
-                ? (item?.questionsContent &&
-                    item?.questionsContent.length &&
-                    item?.questionsContent.length > 0 &&
-                    item?.questionsContent[0]?.questionAns) ||
-                  ''
-                : item?.questionsContent[0]?.qType === 'Drop Down'
-                  ? item?.questionsContent.length &&
-                    item?.questionsContent.length > 0 &&
-                    `${item?.questionsContent[0]?.questionAns.value} ${(item?.questionsContent[0]?.questionAns.subValue && ' - ' + item?.questionsContent[0]?.questionAns.subValue) || ''}`
-                  : item?.questionsContent &&
-                    item?.questionsContent.length &&
-                    item?.questionsContent.length > 0 &&
-                    item?.questionsContent[0]?.questionAns;
+            const showAns = (() => {
+              if (item?.questionsContent?.length > 0 && item.questionsContent[0]?.qType === 'Yes/No') {
+                return item.questionsContent[0]?.questionAns || '';
+              }
+
+              if (item?.questionsContent?.length > 0 && item.questionsContent[0]?.qType === 'Drop Down') {
+                const questionAns = item.questionsContent[0]?.questionAns;
+                const subValue = questionAns?.subValue ? ` - ${questionAns.subValue}` : '';
+                return `${questionAns?.value || ''}${subValue}`;
+              }
+
+              if (item?.questionsContent?.length > 0) {
+                return item.questionsContent[0]?.questionAns || '';
+              }
+
+              return '';
+            })();
+
             return (
               <>
                 {isFound && (

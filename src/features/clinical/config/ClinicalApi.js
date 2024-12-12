@@ -10,6 +10,14 @@ export const CreateAptClinicNote = createAsyncThunk(
       .then((response) => response)
       .catch((error) => error.response)
 );
+export const PreviousSoapHistory = createAsyncThunk(
+  'clinical/PreviousSoapHistory',
+  async (body) =>
+    await apiInstance
+      .post(`previous-soap-history`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
 
 export const GetCaseSummary = createAsyncThunk(
   'clinical/GetCaseSummary',
@@ -414,7 +422,7 @@ export const GetTreatmentNotes = createAsyncThunk('clinical/GetTreatmentNotes', 
 });
 
 export const GetPrevTreatmentNote = createAsyncThunk('clinical/GetPrevTreatmentNote', async (body) => {
-  let result = await AsyncInstance.get(`patient-previous-template-note/${body?.treatmentNoteId}/${body?.patientId}`)
+  let result = await AsyncInstance.post(`patient-previous-template-note`, body)
     .then((response) => {
       return response;
     })
@@ -698,8 +706,7 @@ export const clinicChartDelete = createAsyncThunk('clinical/clinicChartDelete', 
 });
 
 export const BranchSpeciality = createAsyncThunk('clinical/BranchSpeciality', async (id) => {
-  let result = await AsyncInstance
-    .get(`branch-speciality/${id}`)
+  let result = await AsyncInstance.get(`branch-speciality/${id}`)
     .then((response) => {
       return response;
     })
@@ -711,8 +718,7 @@ export const BranchSpeciality = createAsyncThunk('clinical/BranchSpeciality', as
 });
 
 export const BranchSpecialityUser = createAsyncThunk('clinical/BranchSpecialityUser', async (body) => {
-  let result = await AsyncInstance
-    .post(`branch-speciality-user`, body)
+  let result = await AsyncInstance.post(`branch-speciality-user`, body)
     .then((response) => {
       return response;
     })

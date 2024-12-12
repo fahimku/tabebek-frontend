@@ -41,7 +41,7 @@ const NotificationHeader = ({ isShow, setIsShow, handleRefresh, tabActive }) => 
             }
           </Typography>
         </Box>
-        {tabActive === 2 && <Wrapper>
+        {tabActive !== 1 && <Wrapper>
           <MuiSubmitBtn
             text={t('Mark all as read')}
             variant="text"

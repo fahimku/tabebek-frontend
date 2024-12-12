@@ -506,7 +506,6 @@ const handleClassRecurrList = (data, startTime, endTime, duration, apptStatus) =
       // console.log(-1);
       const s1 = moment(fTime24(item?.roster_info?.roster?.start_time), 'h:mm A');
       const e1 = moment(fTime24(item?.roster_info?.roster?.end_time), 'h:mm A');
-      // console.log({ apptStaffRoster });
 
       const s2 = moment(fTime24(startTime), 'h:mm A');
       const e2 = moment(fTime24(endTime), 'h:mm A');

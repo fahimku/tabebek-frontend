@@ -29,7 +29,7 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
   const { soPatient } = useSelector((state) => state?.ServiceOrderSlice);
   const { insDocsWithItems } = useSelector((state) => state.ServiceOrderInsuranceSlice);
   const { userData, roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
+  const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
   const { service_order_discount } = roleHasPermissionList;
 
   const IsDisableDisc = (row) =>
@@ -289,7 +289,7 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { insSOObj, insPkgDetails } = useSelector((state) => state.ServiceOrderInsuranceSlice);
   const { service_order_qty, service_order_discount, service_order_add_item } = roleHasPermissionList;
-  const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
+  const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
   const logedInBUObj = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0];
   const isMoveWithInv = logedInBUObj?.setting?.allow_bulk_wihtout_invoice;
   const isMoveWithPayment = logedInBUObj?.setting?.allow_bulk_without_payment;

@@ -192,6 +192,13 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       role: clinical_treatment_forms_module?.view, // change the permission
       // print:  ,
     },
+    {
+      title: 'Consent Forms',
+      to: 'consent-forms',
+      icon: <Icon icon="mdi:comment-outline" />,
+      role: clinical_treatment_forms_module?.view, // change the permission
+      // print: <></>,
+    },
   ];
 
   return (

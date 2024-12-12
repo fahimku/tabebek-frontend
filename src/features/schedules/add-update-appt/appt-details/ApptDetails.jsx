@@ -25,7 +25,7 @@ import { handleApptBulkServices, handleBillPackageService, handleStaffRosterBrea
 import { fTime24 } from 'src/utils/formatTime';
 import CancelApptModal from '../components/CancelApptModal';
 import PatientAvailabilityModal from '../components/PatientAvailabilityModal';
-import { handleAptBlockList, handleAptList } from '../../appt-calendar/config/ApptCalendarSlice';
+import { handleAptBlockList, handleAptList, isRangeBlocked } from '../../appt-calendar/config/ApptCalendarSlice';
 import { toast } from 'react-toastify';
 import CustomTimePicker from 'src/components/ui/CustomTimePicker';
 import RecurringAppt from '../recurring-appt';
@@ -44,6 +44,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     apptSpList,
     consulServiceObj,
     recentStaffBreak,
+    singleBlockSlots,
     aptRecurringweek,
     recurringList,
     isRepeatAppt,
@@ -134,33 +135,55 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           setValue('speciality_id', data?.data[0]);
 
           dispatch(
-            StaffRosterBreaks({
-              practitioner_id: newValue?.id,
-              date: moment(watch('date')).format('DD-MM-YYYY'),
-              allow_multiple_appointments: newValue?.allow_multiple_appointments,
+            handleStaffRosterBreak({
+              type: 'breakArr',
+              obj: data?.roster_info,
             })
-          )
-            .unwrap()
-            .then(({ data }) => {
-              if (data?.success) {
-                dispatch(
-                  handleStaffRosterBreak({
-                    type: 'breakArr',
-                    obj: data?.roster_info,
-                  })
-                );
-                const newObj = {
-                  id: singleApptData?.id,
-                };
-                if (newValue?.allow_multiple_appointments === 0 && singleApptData?.id) {
-                  dispatch(handleAptBlockList({ type: 'delete', event: newObj }));
-                  dispatch(handleStaffRosterBreak({ type: 'delete', event: newObj }));
-                }
-                setBtnLoading(false);
-              } else {
-                toast.warn('something went wrong.');
-              }
-            });
+          );
+          const newObj = {
+            id: singleApptData?.id,
+          };
+          if (newValue?.allow_multiple_appointments === 0 && singleApptData?.id) {
+            // dispatch(handleAptBlockList({ type: 'delete', event: newObj }));
+            // dispatch(handleStaffRosterBreak({ type: 'delete', event: newObj }));
+            // dispatch(
+            //   handleStaffRosterBreak({
+            //     type: 'list',
+            //     blockSlots: newBlockArr,
+            //     obj: selectedRoster?.roster_info,
+            //   })
+            // );
+          }
+          setBtnLoading(false);
+
+          // dispatch(
+          //   StaffRosterBreaks({
+          //     practitioner_id: newValue?.id,
+          //     date: moment(watch('date')).format('DD-MM-YYYY'),
+          //     allow_multiple_appointments: newValue?.allow_multiple_appointments,
+          //   })
+          // )
+          //   .unwrap()
+          //   .then(({ data }) => {
+          //     if (data?.success) {
+          //       dispatch(
+          //         handleStaffRosterBreak({
+          //           type: 'breakArr',
+          //           obj: data?.roster_info,
+          //         })
+          //       );
+          //       const newObj = {
+          //         id: singleApptData?.id,
+          //       };
+          //       if (newValue?.allow_multiple_appointments === 0 && singleApptData?.id) {
+          //         dispatch(handleAptBlockList({ type: 'delete', event: newObj }));
+          //         dispatch(handleStaffRosterBreak({ type: 'delete', event: newObj }));
+          //       }
+          //       setBtnLoading(false);
+          //     } else {
+          //       toast.warn('something went wrong.');
+          //     }
+          //   });
         } else {
           toast.warn('something went wrong.');
         }
@@ -267,50 +290,30 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     return newRecurrObj;
   };
 
-  const checkBlockTime = () => {
-    var s1 = moment(watch('start_time'), 'h:mm A').clone().add(1, 'minutes');
-    var e1 = moment(watch('end_time'), 'h:mm A').clone().subtract(1, 'minutes');
-    const startTime = moment(s1, 'HH:mm');
-    const endTime = moment(e1, 'HH:mm');
-
-    // console.log({
-    //   startTime,
-    //   endTime,
-    // });
-
-    const isBlock = recentStaffBreak?.find((i) => {
-      const sTime = moment(i?.start_time, 'HH:mm');
-      const eTime = moment(i?.end_time, 'HH:mm');
-      // console.log({
-      //   s: i?.start_time,
-      //   e: i?.end_time,
-      //   sTime,
-      //   eTime,
-      // });
-      const isStart = startTime.isBetween(sTime, eTime) || startTime.isSame(sTime, eTime);
-      const isEnd = endTime.isBetween(sTime, eTime) || endTime.isSame(sTime, eTime);
-      const isStart1 = sTime.isBetween(startTime, endTime) || sTime.isSame(startTime, endTime);
-      const isEnd1 = eTime.isBetween(startTime, endTime) || eTime.isSame(startTime, endTime);
-      // console.log({ isStart, isEnd, isStart1, isEnd1 });
-      return isStart || isEnd || isStart1 || isEnd1;
-    });
-    return isBlock;
+  const convertTimeToISO = (timeString) => {
+    const todayDate = moment(watch('date')).format('YYYY-MM-DD');
+    const fullDateTime = `${todayDate} ${timeString}`;
+    const dateWithTime = moment(fullDateTime, 'YYYY-MM-DD hh:mmA');
+    return dateWithTime;
   };
 
   const handleAppointment = (data) => {
-    const isBlock = checkBlockTime();
+    if (!apptStaffRoster?.roster?.available_status) {
+      toast.warn('Practitioner not available.');
+      return;
+    }
+    const isBlocked = isRangeBlocked(
+      convertTimeToISO(watch('start_time')),
+      convertTimeToISO(watch('end_time')),
+      data?.staff_id?.id,
+      singleBlockSlots
+    );
+    if (isBlocked?.status) {
+      toast.warn(`This slot is not available. Reason: ${isBlocked?.reason}`);
+      return;
+    }
     const isRecurringUnAvailable = recurringList?.find((i) => !i?.isAvailable);
     // console.log(isBlock, 'isBlock');
-
-    const s1 = moment(fTime24(apptStaffRoster?.roster?.start_time), 'h:mm A');
-    const e1 = moment(fTime24(apptStaffRoster?.roster?.end_time), 'h:mm A');
-    // console.log({ apptStaffRoster });
-
-    const s2 = moment(fTime24(data?.start_time), 'h:mm A');
-    const e2 = moment(fTime24(data?.end_time), 'h:mm A');
-    // console.log({ s1, e1, s2, e2 });
-    // const startTimeHours = s2.hours();
-    // const startTimeMinutes = s2.minutes();
 
     // const endTimeHours = e2.hours() === 0 ? 23 : e2.hours();
     // const endTimeMinutes = e2.minutes() === 0 ? 59 : e2.minutes();
@@ -318,42 +321,106 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     // console.log({ endTimeHours, endTimeMinutes, startTimeHours, startTimeMinutes });
 
     // var endTime = `${endTimeHours}:${endTimeMinutes}`;
-    if (!apptStaffRoster?.roster?.available_status) {
-      toast.warn('Practitioner not available.');
-    } else if (s2.isBefore(s1) || e1.isBefore(e2)) {
-      toast.warn('This time is out of schedule.');
-    } else if (isBlock?.reason) {
-      toast.warn(isBlock?.reason);
-    }
+
     // else if (isNextDate) {
     //   toast.warn('Midnight appointment not allowed.');
     // }
-    else if (patientApptAvailableObj) return setPatientAvailable(true);
-    else if (isRecurringUnAvailable) {
+    if (patientApptAvailableObj) {
+      setPatientAvailable(true);
+      return;
+    }
+    if (isRecurringUnAvailable) {
       toast.warn('Recurring schedule is unavailable.');
-    } else {
-      var apptDate = moment(data?.date).format('YYYY-MM-DD');
-      var filterDate = moment(new Date(selectedDay)).format('YYYY-MM-DD');
-      const date1 = moment(apptDate);
-      const date2 = moment(filterDate);
-      var recurringObj = null;
-      if (recurringList?.length > 0) {
-        recurringObj = watch('repeat_appt') ? handleRecurringArr() : null;
-      }
-      const subSpValue =
-        data?.speciality_id?.sub_specialities?.length > 0 ? data?.speciality_id?.sub_specialities[0]?.id : '';
+      return;
+    }
+    var apptDate = moment(data?.date).format('YYYY-MM-DD');
+    var filterDate = moment(new Date(selectedDay)).format('YYYY-MM-DD');
+    const date1 = moment(apptDate);
+    const date2 = moment(filterDate);
+    var recurringObj = null;
+    if (recurringList?.length > 0) {
+      recurringObj = watch('repeat_appt') ? handleRecurringArr() : null;
+    }
+    const subSpValue =
+      data?.speciality_id?.sub_specialities?.length > 0 ? data?.speciality_id?.sub_specialities[0]?.id : '';
 
-      const body = {
-        id: singleApptData?.id,
-        apptObj: {
-          appointment_id: '',
-          patient_id:
-            {
-              ...data?.patient_id,
-              register_type: 'Permanent',
-            } || null,
-          patient_type: data?.patient_type || '',
-          bill_type: 'Cash',
+    const body = {
+      id: singleApptData?.id,
+      apptObj: {
+        appointment_id: '',
+        patient_id:
+          {
+            ...data?.patient_id,
+            register_type: 'Permanent',
+          } || null,
+        patient_type: data?.patient_type || '',
+        bill_type: 'Cash',
+        visit_type: data?.visit_type || '',
+        appointment_status: data?.appointment_status?.id || '',
+        appointment_date: moment(data?.date).format('DD-MM-YYYY') || '',
+        start_time: fTime24(data?.start_time) || '',
+        duration: data?.duration || '',
+        end_time: fTime24(data?.end_time) || '',
+        service_type: data?.service_type?.id || '',
+        appointment_type: data?.appointment_type?.id || '',
+        reminder_profile: '',
+        staff_id: data?.staff_id?.id || '',
+        specialty_id: data?.speciality_id?.id || '',
+        sub_specialty_id: subSpValue,
+        comment: data?.comment || '',
+        visit_id: data?.visit_id || '',
+        allow_sms: data?.allow_sms || false,
+        request_id: '',
+        appointment_unique_id: '',
+        charge_consultation: data?.charge_consultation,
+        patient_confirmed: data?.patient_confirmed || false,
+        recuring_appointment: recurringObj,
+        telehealth_status: data?.staff_id?.allow_tele_health_appointment === 1 ? data?.telehealth_status : 'In Person',
+        business_unit_id: buID,
+        send_email: data?.send_email || false,
+      },
+    };
+    if (singleApptData?.id) {
+      console.log({ body });
+      dispatch(UpdateAppt(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            dispatch(ViewSingleAppt(singleApptData?.id));
+
+            if (watch('staff_id')?.allow_multiple_appointments === 0) {
+              dispatch(handleAptBlockList({ type: 'add', newAptObj: data?.data }));
+            }
+            if (date1.isSame(date2, 'day') || viewType === 'week') {
+              dispatch(
+                handleAptList({
+                  type: 'addUpdate',
+                  newAptObj: data?.data,
+                })
+              );
+            } else {
+              dispatch(
+                handleAptList({
+                  type: 'aptDelete',
+                  newAptObj: {
+                    ...data?.data,
+                    staff_id: {
+                      id: data?.data?.staff_id?.id,
+                    },
+                  },
+                  prevStartTime: singleApptData?.start_time?.start_time,
+                })
+              );
+            }
+          }
+        });
+    } else {
+      if (tempPatient) {
+        var tempObj = {
+          iqama_id_no: watch('iqama_id_no') || '',
+          name: watch('name') || '',
+          phone: watch('phone') || '',
+          country_id: watch('country_id')?.value || '',
           visit_type: data?.visit_type || '',
           appointment_status: data?.appointment_status?.id || '',
           appointment_date: moment(data?.date).format('DD-MM-YYYY') || '',
@@ -362,111 +429,44 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
           end_time: fTime24(data?.end_time) || '',
           service_type: data?.service_type?.id || '',
           appointment_type: data?.appointment_type?.id || '',
-          reminder_profile: '',
           staff_id: data?.staff_id?.id || '',
           specialty_id: data?.speciality_id?.id || '',
           sub_specialty_id: subSpValue,
           comment: data?.comment || '',
-          visit_id: data?.visit_id || '',
-          allow_sms: data?.allow_sms || false,
-          request_id: '',
           appointment_unique_id: '',
-          charge_consultation: data?.charge_consultation,
           patient_confirmed: data?.patient_confirmed || false,
-          recuring_appointment: recurringObj,
           telehealth_status:
             data?.staff_id?.allow_tele_health_appointment === 1 ? data?.telehealth_status : 'In Person',
-          business_unit_id: buID,
-        },
-      };
-      if (singleApptData?.id) {
-        console.log({ body });
-        dispatch(UpdateAppt(body))
+        };
+        dispatch(CreateTempAppt(tempObj))
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
-              dispatch(ViewSingleAppt(singleApptData?.id));
-
               if (watch('staff_id')?.allow_multiple_appointments === 0) {
                 dispatch(handleAptBlockList({ type: 'add', newAptObj: data?.data }));
               }
               if (date1.isSame(date2, 'day') || viewType === 'week') {
-                dispatch(
-                  handleAptList({
-                    type: 'addUpdate',
-                    newAptObj: data?.data,
-                  })
-                );
-              } else {
-                dispatch(
-                  handleAptList({
-                    type: 'aptDelete',
-                    newAptObj: {
-                      ...data?.data,
-                      staff_id: {
-                        id: data?.data?.staff_id?.id,
-                      },
-                    },
-                    prevStartTime: singleApptData?.start_time?.start_time,
-                  })
-                );
+                dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));
               }
             }
           });
       } else {
-        if (tempPatient) {
-          var tempObj = {
-            iqama_id_no: watch('iqama_id_no') || '',
-            name: watch('name') || '',
-            phone: watch('phone') || '',
-            country_id: watch('country_id')?.value || '',
-            visit_type: data?.visit_type || '',
-            appointment_status: data?.appointment_status?.id || '',
-            appointment_date: moment(data?.date).format('DD-MM-YYYY') || '',
-            start_time: fTime24(data?.start_time) || '',
-            duration: data?.duration || '',
-            end_time: fTime24(data?.end_time) || '',
-            service_type: data?.service_type?.id || '',
-            appointment_type: data?.appointment_type?.id || '',
-            staff_id: data?.staff_id?.id || '',
-            specialty_id: data?.speciality_id?.id || '',
-            sub_specialty_id: subSpValue,
-            comment: data?.comment || '',
-            appointment_unique_id: '',
-            patient_confirmed: data?.patient_confirmed || false,
-            telehealth_status:
-              data?.staff_id?.allow_tele_health_appointment === 1 ? data?.telehealth_status : 'In Person',
-          };
-          dispatch(CreateTempAppt(tempObj))
-            .unwrap()
-            .then(({ data }) => {
-              if (data?.success) {
-                if (watch('staff_id')?.allow_multiple_appointments === 0) {
-                  dispatch(handleAptBlockList({ type: 'add', newAptObj: data?.data }));
-                }
-                if (date1.isSame(date2, 'day') || viewType === 'week') {
-                  dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));
-                }
+        const cbody = {
+          ...body.apptObj,
+          business_unit_id: buID,
+        };
+        dispatch(CreateAppt(cbody))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              if (watch('staff_id')?.allow_multiple_appointments === 0) {
+                dispatch(handleAptBlockList({ type: 'add', newAptObj: data?.data }));
               }
-            });
-        } else {
-          const cbody = {
-            ...body.apptObj,
-            business_unit_id: buID,
-          };
-          dispatch(CreateAppt(cbody))
-            .unwrap()
-            .then(({ data }) => {
-              if (data?.success) {
-                if (watch('staff_id')?.allow_multiple_appointments === 0) {
-                  dispatch(handleAptBlockList({ type: 'add', newAptObj: data?.data }));
-                }
-                if (date1.isSame(date2, 'day') || viewType === 'week') {
-                  dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));
-                }
+              if (date1.isSame(date2, 'day') || viewType === 'week') {
+                dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));
               }
-            });
-        }
+            }
+          });
       }
     }
   };

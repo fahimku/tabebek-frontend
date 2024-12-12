@@ -22,7 +22,7 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
   const dispatch = useDispatch();
   const { soPatient, selectedItemsList } = useSelector((state) => state.ServiceOrderSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
-  const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
+  const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
 
   const handleInnerDiscount = (newValue, row, index) => {
     if (newValue < 0) return;
@@ -236,7 +236,7 @@ const Israil = ({ tableData, viewOnly }) => {
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { service_order_qty, service_order_discount, service_order_add_item } = roleHasPermissionList;
-  const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
+  const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
 
   const [actionId, setActionId] = useState(null);
   const [isConfirm, setIsConfirm] = useState(false);

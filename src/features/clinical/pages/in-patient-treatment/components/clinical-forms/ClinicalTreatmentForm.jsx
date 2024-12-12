@@ -166,8 +166,10 @@ const ClinicalTreatmentForm = ({
           setLoading(false);
           dispatch(
             GetPrevTreatmentNote({
-              treatmentNoteId: data?.template_note_id,
-              patientId: patientId,
+              template_note_id: data?.template_note_id,
+              patient_id: patientId,
+              staff_id: SingleAptClinicObj?.staff_id,
+              sub_specialty_id: SingleAptClinicObj?.sub_specialty_id,
             })
           )
             .unwrap()

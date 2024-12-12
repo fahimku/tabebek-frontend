@@ -122,6 +122,7 @@ const AddUpdateAppt = () => {
           setValue('visit_type', newObj?.visit_type);
           setValue('telehealth_status', newObj?.telehealth_status);
           setValue('start_time', fTimeString(newObj?.start_time));
+          setValue('send_email', newObj?.patient_information?.send_email || false);
           setValue('duration', newObj?.duration);
           setValue('end_time', fTimeString(newObj?.end_time));
           setValue('patient_confirmed', newObj?.appointment_information?.patient_confirmed);
@@ -272,7 +273,7 @@ const AddUpdateAppt = () => {
 
       setValue('patient_id', singlePatientView?.patient_information);
     } else {
-      setValue('staff_id', apptFilterObj?.staff_id);
+      setValue('staff_id', apptModalDetails?.staff_id);
       var findOne = SpListForPopUp?.find((i) => i?.id !== apptFilterObj?.sp_id);
       setValue('speciality_id', findOne?.id ? findOne : SpListForPopUp[0]);
       // console.log('12345678');
@@ -296,13 +297,13 @@ const AddUpdateAppt = () => {
             }
           });
       } else {
-        dispatch(
-          handleStaffRosterBreak({
-            type: 'list',
-            breakList: apptBlockTimeList,
-            obj: staffRosterObj,
-          })
-        );
+        // dispatch(
+        //   handleStaffRosterBreak({
+        //     type: 'list',
+        //     breakList: apptBlockTimeList,
+        //     obj: staffRosterObj,
+        //   })
+        // );
       }
     }
   };
@@ -484,7 +485,6 @@ const AddUpdateAppt = () => {
   const apptTitle = singleApptData?.id
     ? `${t('update_appointment')} - ${singleApptData?.appointment_id ? singleApptData?.appointment_id : ''}`
     : `${t('add_appointment')}`;
-
 
   return (
     <>

@@ -5,7 +5,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import { handleClinicalReset, handleSoapNote } from 'src/features/clinical/config/ClinicalSlice';
-import { GetClinicalSoapNoteHistory } from 'src/features/clinical/config/ClinicalApi';
+import { GetClinicalSoapNoteHistory, PreviousSoapHistory } from 'src/features/clinical/config/ClinicalApi';
 import MedicalHistorySkeleton from '../skeletons/MedicalHistorySkeleton';
 // import { SpeechToText } from 'src/components/speech-to-text';
 
@@ -14,7 +14,10 @@ const SoapForms = ({ setIsDraft }) => {
   const dataFetchRef = useRef();
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
+  const patientId = pathname?.split('/')[4];
+
   const { soapNoteObj, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+  console.log({ SingleAptClinicObj });
 
   const [loading, setLoading] = useState(false);
   const [sectionType, setSectionType] = useState('');
@@ -66,6 +69,26 @@ const SoapForms = ({ setIsDraft }) => {
     //   handleChange(`${soapNoteObj?.plan_soap} ${text}`, sectionType);
     // }
   };
+  const copyPrevious = () => {
+    setLoading(true);
+    dispatch(
+      PreviousSoapHistory({
+        patient_id: patientId,
+        staff_id: SingleAptClinicObj?.staff_id,
+        sub_specialty_id: SingleAptClinicObj?.sub_specialty_id,
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          handleChange(data?.data?.objective_soap?.title || '', 'objective_soap');
+          handleChange(data?.data?.plan_soap?.title || '', 'plan_soap');
+          handleChange(data?.data?.assessment_soap?.title || '', 'assessment_soap');
+          handleChange(data?.data?.subjective_soap?.title || '', 'subjective_soap');
+        }
+        setLoading(false);
+      });
+  };
 
   const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
   const mainContent = (
@@ -74,12 +97,10 @@ const SoapForms = ({ setIsDraft }) => {
         <SpeechToText callBackValue={handleText} sectionType={sectionType} />
 
       </Grid> */}
-      <Grid item xs={12}>
-        {!1 && (
-          <Button size="small" variant="outlined">
-            {t('copy_previous')}
-          </Button>
-        )}
+      <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <Button size="small" variant="outlined" onClick={copyPrevious}>
+          {t('copy_previous')}
+        </Button>
       </Grid>
 
       <Grid item xs={12} md={6}>
@@ -88,7 +109,7 @@ const SoapForms = ({ setIsDraft }) => {
           name="subjective_soap"
           label={t('Subjective')}
           multiline={true}
-          rows={3}
+          rows={5}
           inputValue={soapNoteObj?.subjective_soap}
           changehandler={(newValue) => {
             handleChange(newValue, 'subjective_soap');
@@ -102,7 +123,7 @@ const SoapForms = ({ setIsDraft }) => {
           name="objective_soap"
           label={t('Objective')}
           multiline={true}
-          rows={3}
+          rows={5}
           inputValue={soapNoteObj?.objective_soap}
           changehandler={(newValue) => {
             handleChange(newValue, 'objective_soap');
@@ -116,7 +137,7 @@ const SoapForms = ({ setIsDraft }) => {
           label={t('Assessment')}
           multiline={true}
           disabled={disabledStatus}
-          rows={3}
+          rows={5}
           inputValue={soapNoteObj?.assessment_soap}
           changehandler={(newValue) => {
             handleChange(newValue, 'assessment_soap');
@@ -129,7 +150,7 @@ const SoapForms = ({ setIsDraft }) => {
           name="plan_soap"
           label={t('Plan')}
           multiline={true}
-          rows={3}
+          rows={5}
           disabled={disabledStatus}
           inputValue={soapNoteObj?.plan_soap}
           changehandler={(newValue) => {

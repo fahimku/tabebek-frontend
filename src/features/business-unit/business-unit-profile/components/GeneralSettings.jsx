@@ -32,6 +32,8 @@ const GeneralSettings = () => {
       so_by_multiple: false,
       so_by_group: false,
       allow_telehealth_appointment: false,
+      show_only_added_clinical_notes: false,
+      edit_finilize_clinical_notes: false,
     },
   });
   const { BUGenSettingsObjsList, singleBusinessUnitData } = useSelector((state) => state.BusinessUnitProfileSlice);
@@ -63,6 +65,8 @@ const GeneralSettings = () => {
           setValue('so_by_multiple', data?.so_by_multiple);
           setValue('so_by_group', data?.so_by_group);
           setValue('allow_telehealth_appointment', data?.allow_telehealth_appointment);
+          setValue('show_only_added_clinical_notes', data?.show_only_added_clinical_notes);
+          setValue('edit_finilize_clinical_notes', data?.edit_finilize_clinical_notes);
         });
     }
   }, []);
@@ -260,6 +264,24 @@ const GeneralSettings = () => {
             <MuiCheckBox
               name="allow_telehealth_appointment"
               label={t('Allow Tele-Health Appointments?')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+            <br />
+            <MuiCheckBox
+              name="show_only_added_clinical_notes"
+              label={t('Show Added Clinical Notes Only?')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+            <br />
+            <MuiCheckBox
+              name="edit_finilize_clinical_notes"
+              label={t('Edit Finilized Clinical Notes?')}
               control={control}
               rules={{
                 required: false,

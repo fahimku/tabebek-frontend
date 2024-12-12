@@ -11,29 +11,69 @@ import Tax from './Tax';
 import ContactAndAddress from './ContactAndAddress';
 import Accounting from './Accounting';
 import Settings from './Settings';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { useForm } from 'react-hook-form';
 
 const AddupdateVendors = () => {
   const { id } = useParams();
+  const { handleSubmit, control, setValue, watch } = useForm({
+    defaultValues: {
+      name: '',
+      other_name: '',
+      vendor_group_id: '',
+      tax_id: '',
+      company_number: '',
+      phone: '',
+      mobile: '',
+      email: '',
+      other_email: '',
+      website: '',
+      language: 'English',
+      tag: '',
+      street: '',
+      city: '',
+      neighborhood: '',
+      state: '',
+      zip: '',
+      country: '',
+      buliding_number: '',
+      plot_identification: '',
+    },
+  });
 
   const [valueTab, setValueTab] = useState(0);
 
   const tabs = [
     {
       Tab: <Tab label="Details" value={0} />,
-      TabPanel: <VendorDetails />,
+      TabPanel: <VendorDetails {...{ handleSubmit, control, setValue, watch }} />,
+    },
+
+    {
+      Tab: <Tab label="Sales and Purchase" value={1} />,
+      TabPanel: <>coming soon</>,
     },
     {
-      Tab: <Tab label="Tax" value={1} />,
-      TabPanel: <Tax />,
-    },
-    {
-      Tab: <Tab label="Contact & Address" value={2} />,
-      TabPanel: <ContactAndAddress />,
-    },
-    {
-      Tab: <Tab label="Accounting" value={3} />,
+      Tab: <Tab label="Account Settings" value={2} />,
       TabPanel: <Accounting />,
     },
+    {
+      Tab: <Tab label="Bank Details" value={3} />,
+      TabPanel: <>coming soon</>,
+    },
+
+    // {
+    //   Tab: <Tab label="Tax" value={1} />,
+    //   TabPanel: <Tax />,
+    // },
+    // {
+    //   Tab: <Tab label="Contact & Address" value={2} />,
+    //   TabPanel: <ContactAndAddress />,
+    // },
+    // {
+    //   Tab: <Tab label="Accounting" value={3} />,
+    //   TabPanel: <Accounting />,
+    // },
     {
       Tab: <Tab label="Settings" value={4} />,
       TabPanel: <Settings />,
@@ -49,7 +89,7 @@ const AddupdateVendors = () => {
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/vendors" />
-          {id ? t('update vendor') : t('add vendor')}
+          {id ? t('update_vendor') : t('add_vendor')}
         </HeadTitle>
       </TitleWrapper>
       <Box sx={boxWrapper}>
@@ -68,6 +108,9 @@ const AddupdateVendors = () => {
                 </TabPanel>
               ))}
           </Grid>
+        </Grid>
+        <Grid item xs={12} textAlign="right">
+          <MuiSubmitBtn text={t(id ? 'update' : 'save')} variant="contained" />
         </Grid>
       </Box>
     </>

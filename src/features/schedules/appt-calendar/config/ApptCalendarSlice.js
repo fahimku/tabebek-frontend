@@ -1,5 +1,6 @@
 import { createSlice, current } from '@reduxjs/toolkit';
 import moment from 'moment';
+import { removeDuplicates } from 'src/utils/removeDuplicateValue';
 
 const spAllObj = {
   id: -1,
@@ -13,12 +14,12 @@ const subSpAllObj = {
 };
 
 const fObj = {
-  staff_id: null,
-  sp_id: null,
-  sub_sp_id: null,
+  staff_id: [],
+  sp_id: spAllObj,
+  sub_sp_id: subSpAllObj,
   appt_date: new Date(),
   patient_id: null,
-  appt_status: '',
+  appt_status: { id: 999, name: 'All' },
 };
 
 const ApptCalendarSlice = createSlice({
@@ -26,7 +27,7 @@ const ApptCalendarSlice = createSlice({
   initialState: {
     aptLoading: false,
     calendarStaffList: [],
-    calendarSpList: [],
+    calendarSpList: [spAllObj],
     SpListForPopUp: [],
     calendarSubSpList: [],
     calendarPatientList: [],
@@ -42,12 +43,15 @@ const ApptCalendarSlice = createSlice({
     apptFilterObj: fObj,
     isShowApptFilter: true,
     calSlotObj: null,
-    staffRosterObj: null,
+    staffRosterObj: {
+      practitioner: [], // Initialize as an empty array
+    },
     apptCount: 0,
     isFilterChanged: false,
     apptBlockTimeList: [],
     apptListReset: false,
     waitingApptCount: 0,
+    blockList: null,
   },
   reducers: {
     handleApptCalDate: (state, { payload }) => {
@@ -60,6 +64,8 @@ const ApptCalendarSlice = createSlice({
       if (payload.check === 'staff') {
         if (payload?.newValue) {
           state.apptFilterObj.staff_id = payload?.newValue;
+          state.apptFilterObj.sp_id = spAllObj;
+          state.apptFilterObj.sub_sp_id = subSpAllObj?.id;
           state.isFilterChanged = true;
         } else {
           state.apptFilterObj.staff_id = payload?.newValue;
@@ -182,13 +188,28 @@ const ApptCalendarSlice = createSlice({
     },
     ['apptCalendar/CalendarSpStaff/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.calendarSpList = [spAllObj, ...data?.data];
+        var newSpList = [...state.calendarSpList, ...data?.data];
+        state.calendarSpList = removeDuplicates(newSpList);
         state.SpListForPopUp = data?.data;
         state.calSlotObj = data?.slot_info;
-        state.apptFilterObj.sp_id = spAllObj?.id;
-        state.apptFilterObj.sub_sp_id = subSpAllObj?.id;
-        state.staffRosterObj = data?.roster_info;
         state.waitingApptCount = data?.waiting_appt || 0;
+        var lastDoc = state.apptFilterObj?.staff_id[state.apptFilterObj?.staff_id?.length - 1];
+        var newDocArr = [
+          ...state.staffRosterObj.practitioner,
+          {
+            id: lastDoc?.id,
+            name: lastDoc?.name,
+            resourceId: lastDoc?.id,
+            roster_info: data?.roster_info,
+          },
+        ];
+        state.staffRosterObj = {
+          practitioner: newDocArr,
+        };
+        const newBlockObj = computeBlockedSlots({
+          practitioner: newDocArr,
+        });
+        state.blockList = newBlockObj;
       }
     },
     ['apptCalendar/CalendarPatient/fulfilled']: (state, { payload: { data, status } }) => {
@@ -198,24 +219,16 @@ const ApptCalendarSlice = createSlice({
     },
     ['apptCalendar/CalendarApptsListView/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        const { arr1, arr3, arr4 } = handleBreakSlots(
-          state.staffRosterObj,
-          state.apptFilterObj?.staff_id?.id,
-          state.selectedDay
-        );
+        const { arr1, arr3, arr4 } = handleBreakSlots(state.staffRosterObj, state.selectedDay);
         state.CalendarApptListView = [...data?.data, ...arr1, ...arr3];
         state.apptBlockTimeList = arr4;
       }
     },
     ['apptCalendar/CalendarApptsDayView/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        const { arr1, arr3, arr4 } = handleBreakSlots(
-          state.staffRosterObj,
-          state.apptFilterObj?.staff_id?.id,
-          state.selectedDay
-        );
+        const { arr1, arr3, arr4 } = handleBreakSlots(state.staffRosterObj, state.selectedDay);
         state.CalendarApptList = [...data?.data, ...data?.class_appointment, ...arr1, ...arr3];
-        state.apptCount = data?.data?.length;
+        state.apptCount = groupEventsByUser(data?.data);
         state.apptBlockTimeList = arr4;
       }
     },
@@ -228,19 +241,20 @@ const ApptCalendarSlice = createSlice({
             book_time: i?.book_time,
             custom_break: i?.custom_break,
           };
-          const { arr1, arr3, arr4 } = handleBreakSlots(staffObj, state.apptFilterObj?.staff_id?.id, i?.roster_date);
+          const { arr1, arr3, arr4 } = handleBreakSlots(staffObj, i?.roster_date);
           loopApptList.push(...arr1, ...arr3);
         });
         // console.log(loopApptList, 'loopApptList');
         state.CalendarApptList = [...data?.data, ...data?.class_appointment, ...loopApptList];
-        // state.apptBlockTimeList = arr4;
 
         state.apptCount = data?.data?.length;
       }
     },
     ['apptCalendar/GetStaffRoster/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.staffRosterObj = data?.roster_info;
+        const newBlockObj = computeBlockedSlots(data);
+        state.blockList = newBlockObj;
+        state.staffRosterObj = data;
       }
     },
     ['apptCalendar/ApptDragDrop/fulfilled']: (state, { payload: { data, status } }) => {
@@ -262,76 +276,78 @@ export const {
 
 export default ApptCalendarSlice.reducer;
 
-const handleBreakSlots = (rosterObj, resourceId, calDate) => {
+const handleBreakSlots = (rosterObj, calDate) => {
   var date = new Date(calDate);
   var arr1 = [];
   var arr2 = [];
   var arr3 = [];
   var arr4 = [];
-  rosterObj?.temp_break?.map((i) => {
-    const s = i?.start_time?.split(':');
-    const e = i?.end_time?.split(':');
-    const slotStart = new Date(date.getFullYear(), date.getMonth(), date.getDate(), s[0], s[1], s[2]);
-    const slotEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate(), e[0], e[1], e[2]);
-    arr1.push({
-      ...i,
-      start: slotStart,
-      end: slotEnd,
-      title: i?.reason,
-      resourceId,
+  rosterObj?.practitioner?.map((dItem) => {
+    dItem?.roster_info?.temp_break?.map((i) => {
+      const s = i?.start_time?.split(':');
+      const e = i?.end_time?.split(':');
+      const slotStart = new Date(date.getFullYear(), date.getMonth(), date.getDate(), s[0], s[1], s[2]);
+      const slotEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate(), e[0], e[1], e[2]);
+      arr1.push({
+        ...i,
+        start: slotStart,
+        end: slotEnd,
+        title: i?.reason,
+        resourceId: dItem?.id,
+      });
+      arr4.push({
+        ...i,
+        reason: i?.reason,
+      });
     });
-    arr4.push({
-      ...i,
-      reason: i?.reason,
+    dItem?.roster_info?.book_time?.map((i) => {
+      const s = i?.start_time?.split(':');
+      const e = i?.end_time?.split(':');
+      const slotStart = new Date(date.getFullYear(), date.getMonth(), date.getDate(), s[0], s[1], s[2]);
+      const slotEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate(), e[0], e[1], e[2]);
+      arr2.push({
+        start: slotStart,
+        end: slotEnd,
+        title: 'There is already an appointment here.',
+        resourceId: dItem?.id,
+      });
+      arr4.push({
+        ...i,
+        reason: 'There is already an appointment here.',
+      });
     });
-  });
-  rosterObj?.book_time?.map((i) => {
-    const s = i?.start_time?.split(':');
-    const e = i?.end_time?.split(':');
-    const slotStart = new Date(date.getFullYear(), date.getMonth(), date.getDate(), s[0], s[1], s[2]);
-    const slotEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate(), e[0], e[1], e[2]);
-    arr2.push({
-      start: slotStart,
-      end: slotEnd,
-      title: 'There is already an appointment here.',
-      resourceId,
+    dItem?.roster_info?.class_time?.map((i) => {
+      const s = i?.start_time?.split(':');
+      const e = i?.end_time?.split(':');
+      const slotStart = new Date(date.getFullYear(), date.getMonth(), date.getDate(), s[0], s[1], s[2]);
+      const slotEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate(), e[0], e[1], e[2]);
+      arr2.push({
+        start: slotStart,
+        end: slotEnd,
+        title: 'There is already a class here.',
+        resourceId: dItem?.id,
+      });
+      arr4.push({
+        ...i,
+        reason: 'There is already a class here.',
+      });
     });
-    arr4.push({
-      ...i,
-      reason: 'There is already an appointment here.',
-    });
-  });
-  rosterObj?.class_time?.map((i) => {
-    const s = i?.start_time?.split(':');
-    const e = i?.end_time?.split(':');
-    const slotStart = new Date(date.getFullYear(), date.getMonth(), date.getDate(), s[0], s[1], s[2]);
-    const slotEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate(), e[0], e[1], e[2]);
-    arr2.push({
-      start: slotStart,
-      end: slotEnd,
-      title: 'There is already a class here.',
-      resourceId,
-    });
-    arr4.push({
-      ...i,
-      reason: 'There is already a class here.',
-    });
-  });
-  rosterObj?.custom_break?.map((i) => {
-    const s = i?.start_time?.split(':');
-    const e = i?.end_time?.split(':');
-    const slotStart = new Date(date.getFullYear(), date.getMonth(), date.getDate(), s[0], s[1], s[2]);
-    const slotEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate(), e[0], e[1], e[2]);
-    arr3.push({
-      ...i,
-      start: slotStart,
-      end: slotEnd,
-      title: 'The Practitioner is on break.',
-      resourceId,
-    });
-    arr4.push({
-      ...i,
-      reason: 'The Practitioner is on break.',
+    dItem?.roster_info?.custom_break?.map((i) => {
+      const s = i?.start_time?.split(':');
+      const e = i?.end_time?.split(':');
+      const slotStart = new Date(date.getFullYear(), date.getMonth(), date.getDate(), s[0], s[1], s[2]);
+      const slotEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate(), e[0], e[1], e[2]);
+      arr3.push({
+        ...i,
+        start: slotStart,
+        end: slotEnd,
+        title: 'The Practitioner is on break.',
+        resourceId: dItem?.id,
+      });
+      arr4.push({
+        ...i,
+        reason: 'The Practitioner is on break.',
+      });
     });
   });
   // console.log(arr1, arr2, arr3);
@@ -343,35 +359,86 @@ const handleBreakSlots = (rosterObj, resourceId, calDate) => {
   };
 };
 
-// important need most important
-// var newArr = data?.data?.map((i) => {
-//   var pName = `${i?.patient_information?.first_name || ''} ${i?.patient_information?.middle_name || ''} ${i?.patient_information?.family_name || ''}`;
+const groupEventsByUser = (events) => {
+  return events?.reduce((acc, event) => {
+    acc[event?.resourceId] = (acc[event?.resourceId] || 0) + 1;
+    return acc;
+  }, {});
+};
 
-//   var dateArr = i?.appointment_date?.split('-')?.map(Number);
-//   var timeArr = i?.start_time?.split(':')?.map(Number);
-//   var dateTimeArr = dateArr.concat(timeArr);
-//   var startDate = new Date(
-//     dateTimeArr[0],
-//     dateTimeArr[1] - 1,
-//     dateTimeArr[2],
-//     dateTimeArr[3],
-//     dateTimeArr[4],
-//     0
-//   );
+export const computeBlockedSlots = (SRObj) => {
+  const blockedSlots = new Map();
+  SRObj?.practitioner?.forEach((practitioner) => {
+    const rosterInfo = practitioner?.roster_info;
+    const startTime = new Date(new Date().toDateString() + ' ' + rosterInfo?.roster?.start_time);
+    const endTime = new Date(new Date().toDateString() + ' ' + rosterInfo?.roster?.end_time);
 
-//   var timeArr = i?.end_time?.split(':')?.map(Number);
-//   var newDateTArr = dateArr.concat(timeArr);
-//   var endDate = new Date(newDateTArr[0], newDateTArr[1] - 1, newDateTArr[2], newDateTArr[3], newDateTArr[4], 0);
-//   console.log({
-//     title: pName,
-//     start: startDate,
-//     end: endDate,
-//   });
+    // Start of day to the available start time
+    let currentTime = new Date(new Date().setHours(0, 0, 0, 0)); // 00:00
+    while (currentTime < startTime) {
+      blockedSlots.set(`${currentTime?.toISOString()}_${practitioner?.id}`, 'Out of Schedule');
+      currentTime = new Date(currentTime?.getTime() + 15 * 60 * 1000);
+    }
 
-//   return {
-//     ...i,
-//     title: pName,
-//     start: startDate,
-//     end: endDate,
-//   };
-// });
+    // From the available end time to the end of the day
+    currentTime = endTime;
+    while (currentTime < new Date(new Date().setHours(23, 59, 59, 999))) {
+      blockedSlots.set(`${currentTime?.toISOString()}_${practitioner?.id}`, 'Out of Schedule');
+      currentTime = new Date(currentTime?.getTime() + 15 * 60 * 1000);
+    }
+
+    // Add blocked slots based on breaks or events
+    const breaksOrEvents =
+      [...rosterInfo?.book_time, ...rosterInfo?.class_time, ...rosterInfo?.custom_break, ...rosterInfo?.temp_break] ||
+      [];
+
+    breaksOrEvents?.forEach((event) => {
+      const breakSTime = new Date(new Date().toDateString() + ' ' + event?.start_time);
+      const breakETime = new Date(new Date().toDateString() + ' ' + event?.end_time);
+
+      let currentTime = breakSTime;
+      while (currentTime < breakETime) {
+        blockedSlots.set(`${currentTime?.toISOString()}_${practitioner?.id}`, event?.reason || 'Booked Slot'); // Use practitioner.id as the unique identifier
+        currentTime = new Date(currentTime?.getTime() + 15 * 60 * 1000);
+      }
+    });
+  });
+  return blockedSlots;
+};
+
+export const isRangeBlocked = (start, end, resourceId, bSlots) => {
+  let currentTime = new Date(start),
+    endTime = new Date(end);
+
+  while (currentTime < endTime) {
+    const slotKey = `${currentTime.toISOString()}_${resourceId}`;
+
+    if (bSlots?.has(slotKey)) {
+      const reason = bSlots?.get(slotKey);
+      return { status: true, reason }; // Slot is blocked
+    }
+
+    currentTime = new Date(currentTime.getTime() + 15 * 60 * 1000);
+  }
+
+  return false; // All slots are valid
+};
+
+export const removeBlockedSlot = (blockedSlots, resourceId, start, end) => {
+  const updatedBlockedSlots = new Map(blockedSlots);
+  const startTime = new Date(start);
+  const endTime = new Date(end);
+  console.log({ startTime, endTime });
+
+  // Iterate through the range and remove slots
+  let currentTime = new Date(startTime);
+  while (currentTime < endTime) {
+    const slotKey = `${currentTime.toISOString()}_${resourceId}`;
+    if (updatedBlockedSlots.has(slotKey)) {
+      updatedBlockedSlots.delete(slotKey); // Remove the slot from the map
+    }
+    currentTime = new Date(currentTime.getTime() + 15 * 60 * 1000); // Increment by 15 minutes
+  }
+  console.log({ updatedBlockedSlots });
+  return updatedBlockedSlots;
+};

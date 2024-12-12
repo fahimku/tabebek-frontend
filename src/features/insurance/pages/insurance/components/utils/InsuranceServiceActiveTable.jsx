@@ -44,8 +44,6 @@ const InsuranceServiceActiveTable = () => {
   const [isConfirm, setIsConfirm] = useState(false);
   const [open, setOpen] = useState(false);
 
-  const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
-
   const forceUpdate = useForceUpdate();
   const { insuranceActiveServicesList } = useSelector((state) => state.InsuranceSlice);
   const dispatch = useDispatch();
@@ -500,15 +498,15 @@ const InsuranceServiceActiveTable = () => {
   // ];
 
   const handleInvestigationChange = (row, investigation, field, value) => {
-    const updatedData = insuranceActiveServicesList?.map(item => {
+    const updatedData = insuranceActiveServicesList?.map((item) => {
       if (item === row) {
         // Update the individual lab investigation
-        const updatedInvestigations = item.lab_investigation.map(inv => {
+        const updatedInvestigations = item.lab_investigation.map((inv) => {
           if (inv === investigation) {
             const newPrice = field === 'price' ? value : inv.price;
             const newDiscount = field === 'discount' ? value : inv.discount;
             const newDiscountType = field === 'discType' ? value : inv.discount_type;
-            
+
             // Calculate discount_amount based on discount type
             let newDiscountAmount;
             if (newDiscountType === '%') {
@@ -516,9 +514,9 @@ const InsuranceServiceActiveTable = () => {
             } else if (newDiscountType === 'AMT') {
               newDiscountAmount = newDiscount;
             }
-  
+
             const newNetAmount = newPrice - newDiscountAmount;
-  
+
             return {
               ...inv,
               [field]: value,
@@ -529,13 +527,13 @@ const InsuranceServiceActiveTable = () => {
           }
           return inv;
         });
-  
+
         // Calculate new totals for the row
         const totalPrice = updatedInvestigations.reduce((sum, inv) => sum + Number(inv.price), 0);
         const totalDiscount = updatedInvestigations.reduce((sum, inv) => sum + Number(inv.discount), 0);
         const totalDiscountAmount = updatedInvestigations.reduce((sum, inv) => sum + inv.discount_amount, 0);
         const totalNetAmount = updatedInvestigations.reduce((sum, inv) => sum + inv.net_amount, 0);
-  
+
         // Return updated row with new totals
         return {
           ...item,
@@ -547,8 +545,8 @@ const InsuranceServiceActiveTable = () => {
         };
       }
       return item;
-    });    
-  
+    });
+
     // Dispatch the updated data
     dispatch(
       handlePayersSelectedServices({
@@ -559,7 +557,7 @@ const InsuranceServiceActiveTable = () => {
   };
 
   // console.log(insuranceActiveServicesList,"insuranceActiveServicesList");
-  
+
   return (
     <>
       {open && (
@@ -589,272 +587,296 @@ const InsuranceServiceActiveTable = () => {
         {insuranceActiveServicesList && insuranceActiveServicesList.length > 0 ? (
           <Paper sx={ServiceTableStyle}>
             <TableContainer size="small">
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell style={{ minWidth: '4rem' }} ></TableCell>
-                  <TableCell>Code</TableCell>
-                  <TableCell>Naphis code</TableCell>
-                  <TableCell>Other Code</TableCell>
-                  <TableCell>Desc.</TableCell>
-                  <TableCell>Other Desc.</TableCell>
-                  <TableCell>Classification</TableCell>
-                  <TableCell>Price</TableCell>
-                  <TableCell>Max Discount (%)</TableCell>
-                  <TableCell>{t('discount')}</TableCell>
-                  <TableCell>Service Duration</TableCell>
-                  <TableCell>Approval</TableCell>
-                  <TableCell>Action</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {insuranceActiveServicesList?.map((row, index) => (
-                  <React.Fragment key={index}>
-                    <TableRow>
-                      <TableCell>
-                        {row?.service_type !== "Laboratory" ? null :
-                        <IconButton onClick={() => handleRowExpand(index)}>
-                          {expandedRow === index ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
-                        </IconButton>
-                        }
-                      </TableCell>
-                      <TableCell>{`SER - ${row?.code || row?.package_information?.code}` || '-'}</TableCell>
-                      <TableCell>{row?.nafis_code || '-'}</TableCell>
-                      <TableCell className="tableDiscDropDown">
-                        <Box sx={tableInputStyle}>
-                          <MuiTextField
-                            size="small"
-                            inputValue={row?.other_code}
-                            changehandler={(value) =>
-                              dispatch(handlePayersSelectedServices({ newValue: value, check: 'other_code', index, row }))
-                            }
-                          />
-                        </Box>
-                      </TableCell>
-                      <TableCell className="tableDiscDropDown">
-                        <Box sx={tableInputStyle}>
-                          <MuiTextField
-                            size="small"
-                            inputValue={row?.english_description}
-                            changehandler={(value) =>
-                              dispatch(handlePayersSelectedServices({ newValue: value, check: 'english_description', index, row }))
-                            }
-                          />
-                        </Box>
-                      </TableCell>
-                      <TableCell className="tableDiscDropDown">
-                        <Box sx={tableInputStyle}>
-                          <MuiTextField
-                            size="small"
-                            inputValue={row?.arabic_description}
-                            changehandler={(value) =>
-                              dispatch(handlePayersSelectedServices({ newValue: value, check: 'arabic_description', index, row }))
-                            }
-                          />
-                        </Box>
-                      </TableCell>
-                      <TableCell>
-                        <CustomTableCell value={row?.classification_id?.name || row?.classification_information?.name || '-'} />
-                      </TableCell>            
-                      <TableCell>
-                        <Box sx={tableInputStyle}>
-                          <MuiTextField
-                            size="small"
-                            type="number"
-                            inputValue={row?.price}
-                            disabled={row.service_type === "Laboratory"}
-                            changehandler={(value) => {
-                              let newValue = parseInt(value);
-                              if (!value) {
-                                newValue = 0;
+              <Table>
+                <TableHead>
+                  <TableRow>
+                    <TableCell style={{ minWidth: '4rem' }}></TableCell>
+                    <TableCell>Code</TableCell>
+                    <TableCell>Naphis code</TableCell>
+                    <TableCell>Other Code</TableCell>
+                    <TableCell>Desc.</TableCell>
+                    <TableCell>Other Desc.</TableCell>
+                    <TableCell>Classification</TableCell>
+                    <TableCell>Price</TableCell>
+                    <TableCell>Max Discount (%)</TableCell>
+                    <TableCell>{t('discount')}</TableCell>
+                    <TableCell>Service Duration</TableCell>
+                    <TableCell>Approval</TableCell>
+                    <TableCell>Action</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {insuranceActiveServicesList?.map((row, index) => (
+                    <React.Fragment key={index}>
+                      <TableRow>
+                        <TableCell>
+                          {row?.service_type !== 'Laboratory' ? null : (
+                            <IconButton onClick={() => handleRowExpand(index)}>
+                              {expandedRow === index ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
+                            </IconButton>
+                          )}
+                        </TableCell>
+                        <TableCell>{`SER - ${row?.code || row?.package_information?.code}` || '-'}</TableCell>
+                        <TableCell>{row?.nafis_code || '-'}</TableCell>
+                        <TableCell className="tableDiscDropDown">
+                          <Box sx={tableInputStyle}>
+                            <MuiTextField
+                              size="small"
+                              inputValue={row?.other_code}
+                              changehandler={(value) =>
+                                dispatch(
+                                  handlePayersSelectedServices({ newValue: value, check: 'other_code', index, row })
+                                )
                               }
-
-                              dispatch(
-                                handlePayersSelectedServices({
-                                  check: 'price',
-                                  newValue,
-                                  index,
-                                  disc: row?.discount,
-                                  row,
-                                })
-                              );
-                            }}
+                            />
+                          </Box>
+                        </TableCell>
+                        <TableCell className="tableDiscDropDown">
+                          <Box sx={tableInputStyle}>
+                            <MuiTextField
+                              size="small"
+                              inputValue={row?.english_description}
+                              changehandler={(value) =>
+                                dispatch(
+                                  handlePayersSelectedServices({
+                                    newValue: value,
+                                    check: 'english_description',
+                                    index,
+                                    row,
+                                  })
+                                )
+                              }
+                            />
+                          </Box>
+                        </TableCell>
+                        <TableCell className="tableDiscDropDown">
+                          <Box sx={tableInputStyle}>
+                            <MuiTextField
+                              size="small"
+                              inputValue={row?.arabic_description}
+                              changehandler={(value) =>
+                                dispatch(
+                                  handlePayersSelectedServices({
+                                    newValue: value,
+                                    check: 'arabic_description',
+                                    index,
+                                    row,
+                                  })
+                                )
+                              }
+                            />
+                          </Box>
+                        </TableCell>
+                        <TableCell>
+                          <CustomTableCell
+                            value={row?.classification_id?.name || row?.classification_information?.name || '-'}
                           />
-                        </Box>
-                      </TableCell>
-                      <TableCell>
-                        {row?.max_discount + '%'}
-                      </TableCell>
-                      <TableCell className="tableDiscDropDown">
-                        <TableInputWrapper isStyle={row?.type === 'Package' || row.service_type === "Laboratory" }>
-                        <MuiTextField
-                          inputValue={Number(
-                            getFixedAmount(row?.discount_type === '%' ? row?.discount : row?.discount_amount)
-                          ).toString()}
-                          type="number"
-                          disabled={row?.type === 'Package' || row.service_type === "Laboratory"}
-                          changehandler={(newValue) => handleDiscountWithType(newValue, row, index)}
-                        />
-                        {row?.type !== 'Package' && (
-                          <Box className="discDropDown">
-                            <MuiSelect
-                              label=""
-                              name="discountType"
-                              disabled={row.service_type === "Laboratory"}
-                              value={row?.discount_type || '%'}
-                              changeHandler={(newValue) => handleDiscType(newValue, index)}
+                        </TableCell>
+                        <TableCell>
+                          <Box sx={tableInputStyle}>
+                            <MuiTextField
+                              size="small"
+                              type="number"
+                              inputValue={row?.price}
+                              disabled={row.service_type === 'Laboratory'}
+                              changehandler={(value) => {
+                                let newValue = parseInt(value);
+                                if (!value) {
+                                  newValue = 0;
+                                }
+
+                                dispatch(
+                                  handlePayersSelectedServices({
+                                    check: 'price',
+                                    newValue,
+                                    index,
+                                    disc: row?.discount,
+                                    row,
+                                  })
+                                );
+                              }}
+                            />
+                          </Box>
+                        </TableCell>
+                        <TableCell>{row?.max_discount + '%'}</TableCell>
+                        <TableCell className="tableDiscDropDown">
+                          <TableInputWrapper isStyle={row?.type === 'Package' || row.service_type === 'Laboratory'}>
+                            <MuiTextField
+                              inputValue={Number(
+                                getFixedAmount(row?.discount_type === '%' ? row?.discount : row?.discount_amount)
+                              ).toString()}
+                              type="number"
+                              disabled={row?.type === 'Package' || row.service_type === 'Laboratory'}
+                              changehandler={(newValue) => handleDiscountWithType(newValue, row, index)}
+                            />
+                            {row?.type !== 'Package' && (
+                              <Box className="discDropDown">
+                                <MuiSelect
+                                  label=""
+                                  name="discountType"
+                                  disabled={row.service_type === 'Laboratory'}
+                                  value={row?.discount_type || '%'}
+                                  changeHandler={(newValue) => handleDiscType(newValue, index)}
+                                >
+                                  {['%', 'AMT'].map((option) => (
+                                    <MenuItem key={option} value={option}>
+                                      {option}
+                                    </MenuItem>
+                                  ))}
+                                </MuiSelect>
+                              </Box>
+                            )}
+                          </TableInputWrapper>
+                        </TableCell>
+
+                        <TableCell className="tableDiscDropDown">
+                          <FormControl fullWidth>
+                            <Select
+                              sx={{
+                                fieldset: {
+                                  border: 'none',
+                                },
+                              }}
+                              labelId="time-dropdown-label"
+                              id="time-dropdown"
+                              size="small"
+                              value={row?.service_duration}
+                              onChange={(e) => {
+                                row?.service_duration;
+                                dispatch(
+                                  handlePayersSelectedServices({
+                                    newValue: e.target.value,
+                                    check: 'service_duration',
+                                    index,
+                                    row,
+                                  })
+                                );
+                              }}
                             >
-                              {['%', 'AMT'].map((option) => (
-                                <MenuItem key={option} value={option}>
-                                  {option}
+                              {[
+                                { label: '15', value: '00:15:00' },
+                                { label: '30', value: '00:30:00' },
+                                { label: '45', value: '00:45:00' },
+                                { label: '60', value: '01:00:00' },
+                                { label: '75', value: '01:15:00' },
+                                { label: '90', value: '01:30:00' },
+                                { label: '120', value: '02:00:00' },
+                              ].map(({ label, value }) => (
+                                <MenuItem key={label} value={value}>
+                                  {label}
                                 </MenuItem>
                               ))}
-                            </MuiSelect>
-                          </Box>
-                        )}
-                       </TableInputWrapper>
-                      </TableCell>
-
-                      <TableCell className="tableDiscDropDown">
-                      <FormControl fullWidth>
-                      <Select
-                        sx={{
-                          fieldset: {
-                            border: 'none',
-                          },
-                        }}
-                        labelId="time-dropdown-label"
-                        id="time-dropdown"
-                        size="small"
-                        value={row?.service_duration}
-                        onChange={(e) => {
-                          row?.service_duration;
-                          dispatch(
-                            handlePayersSelectedServices({
-                              newValue: e.target.value,
-                              check: 'service_duration',
-                              index,
-                              row,
-                            })
-                          );
-                        }}
-                      >
-                        {[
-                          { label: '15', value: '00:15:00' },
-                          { label: '30', value: '00:30:00' },
-                          { label: '45', value: '00:45:00' },
-                          { label: '60', value: '01:00:00' },
-                          { label: '75', value: '01:15:00' },
-                          { label: '90', value: '01:30:00' },
-                          { label: '120', value: '02:00:00' },
-                        ].map(({ label, value }) => (
-                          <MenuItem key={label} value={value}>
-                            {label}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                      </FormControl>
-                      </TableCell>
-                      <TableCell>
-                      <CustomSwitch
-                          value={row?.approval_status === 'Yes' ? true : false}
-                          onChange={() =>
-                            dispatch(
-                              handlePayersSelectedServices({
-                                newValue: row?.approval_status === 'Yes' ? 'No' : 'Yes',
-                                check: 'approval_status',
-                                index,
-                                row,
-                              })
-                            )
-                          }
-                        />
-                      </TableCell>
-                      <TableCell>
-                        <IconButton
-                          onClick={() => {
-                            setActionIndex(index);
-                            setOpenDelete(true);
-                          }}
-                        >
-                        <DeleteIcon />
-                        </IconButton>
-                      </TableCell>
-                    </TableRow>
-
-                    {expandedRow === index && (
-                      <TableRow >
-                        <TableCell colSpan={14} style={{ padding: '0px' }}>
-                          <div style={{ padding: '0px' }}>
-                            <Table>
-                              <TableHead>
-                                <TableRow>
-                                  <TableCell>Code</TableCell>
-                                  <TableCell>Title</TableCell>
-                                  <TableCell>Price</TableCell>
-                                  <TableCell>Discount</TableCell>
-                                  <TableCell>Net Amt.</TableCell>
-                                </TableRow>
-                              </TableHead>
-                              <TableBody>
-                                {row?.lab_investigation?.map((investigation) => (
-                                  <TableRow key={investigation.id}>
-                                    <TableCell style={{ width: '10rem' }}>{`INVG-${investigation.code}`}</TableCell>
-                                    <TableCell style={{ width: '15rem' }}>{investigation.title}</TableCell>
-                                    <TableCell style={{ width: '15rem' }}>
-                                      <MuiTextField
-                                        label="Price"
-                                        type="number"
-                                        inputValue={investigation.price}
-                                        changehandler={(newValue) =>
-                                          handleInvestigationChange(row, investigation, "price", newValue)
-                                        }
-                                      />
-                                    </TableCell>
-                                    <TableCell style={{ width: '15rem' }}>
-                                      <TableInputWrapper isStyle={false}>
-                                        <MuiTextField
-                                          inputValue={Number(
-                                            getFixedAmount(investigation?.discount_type === '%' ? investigation?.discount : investigation?.discount_amount)
-                                          ).toString()}
-                                          type="number"
-                                          disabled={false}
-                                          changehandler={(newValue) => handleInvestigationChange(row, investigation, "discount", newValue)}
-                                        />
-                                        <Box className="discDropDown">
-                                          <MuiSelect
-                                            label=""
-                                            name="discountType"
-                                            value={investigation?.discount_type || '%'}
-                                            changeHandler={(newValue) => handleInvestigationChange(row, investigation, 'discType', newValue)}
-                                          >
-                                            {['%', 'AMT'].map((option) => (
-                                              <MenuItem key={option} value={option}>
-                                                {option}
-                                              </MenuItem>
-                                            ))}
-                                          </MuiSelect>
-                                        </Box>
-                                      </TableInputWrapper>
-                                    </TableCell>
-                                    <TableCell style={{ width: '12rem' }}>{getFixedAmount(investigation?.net_amount || 0) || 0}</TableCell>
-                                  </TableRow>
-                                ))}
-                              </TableBody>
-                            </Table>
-                          </div>
+                            </Select>
+                          </FormControl>
+                        </TableCell>
+                        <TableCell>
+                          <CustomSwitch
+                            value={row?.approval_status === 'Yes' ? true : false}
+                            onChange={() =>
+                              dispatch(
+                                handlePayersSelectedServices({
+                                  newValue: row?.approval_status === 'Yes' ? 'No' : 'Yes',
+                                  check: 'approval_status',
+                                  index,
+                                  row,
+                                })
+                              )
+                            }
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <IconButton
+                            onClick={() => {
+                              setActionIndex(index);
+                              setOpenDelete(true);
+                            }}
+                          >
+                            <DeleteIcon />
+                          </IconButton>
                         </TableCell>
                       </TableRow>
-                    )}
-                  </React.Fragment>
-                ))}
-              </TableBody>
-            </Table>
+
+                      {expandedRow === index && (
+                        <TableRow>
+                          <TableCell colSpan={14} style={{ padding: '0px' }}>
+                            <div style={{ padding: '0px' }}>
+                              <Table>
+                                <TableHead>
+                                  <TableRow>
+                                    <TableCell>Code</TableCell>
+                                    <TableCell>Title</TableCell>
+                                    <TableCell>Price</TableCell>
+                                    <TableCell>Discount</TableCell>
+                                    <TableCell>Net Amt.</TableCell>
+                                  </TableRow>
+                                </TableHead>
+                                <TableBody>
+                                  {row?.lab_investigation?.map((investigation) => (
+                                    <TableRow key={investigation.id}>
+                                      <TableCell style={{ width: '10rem' }}>{`INVG-${investigation.code}`}</TableCell>
+                                      <TableCell style={{ width: '15rem' }}>{investigation.title}</TableCell>
+                                      <TableCell style={{ width: '15rem' }}>
+                                        <MuiTextField
+                                          label="Price"
+                                          type="number"
+                                          inputValue={investigation.price}
+                                          changehandler={(newValue) =>
+                                            handleInvestigationChange(row, investigation, 'price', newValue)
+                                          }
+                                        />
+                                      </TableCell>
+                                      <TableCell style={{ width: '15rem' }}>
+                                        <TableInputWrapper isStyle={false}>
+                                          <MuiTextField
+                                            inputValue={Number(
+                                              getFixedAmount(
+                                                investigation?.discount_type === '%'
+                                                  ? investigation?.discount
+                                                  : investigation?.discount_amount
+                                              )
+                                            ).toString()}
+                                            type="number"
+                                            disabled={false}
+                                            changehandler={(newValue) =>
+                                              handleInvestigationChange(row, investigation, 'discount', newValue)
+                                            }
+                                          />
+                                          <Box className="discDropDown">
+                                            <MuiSelect
+                                              label=""
+                                              name="discountType"
+                                              value={investigation?.discount_type || '%'}
+                                              changeHandler={(newValue) =>
+                                                handleInvestigationChange(row, investigation, 'discType', newValue)
+                                              }
+                                            >
+                                              {['%', 'AMT'].map((option) => (
+                                                <MenuItem key={option} value={option}>
+                                                  {option}
+                                                </MenuItem>
+                                              ))}
+                                            </MuiSelect>
+                                          </Box>
+                                        </TableInputWrapper>
+                                      </TableCell>
+                                      <TableCell style={{ width: '12rem' }}>
+                                        {getFixedAmount(investigation?.net_amount || 0) || 0}
+                                      </TableCell>
+                                    </TableRow>
+                                  ))}
+                                </TableBody>
+                              </Table>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </React.Fragment>
+                  ))}
+                </TableBody>
+              </Table>
             </TableContainer>
           </Paper>
-          ) : (
-          null
-        )}
+        ) : null}
       </Box>
 
       {openDelete && (
@@ -867,7 +889,6 @@ const InsuranceServiceActiveTable = () => {
 };
 
 export default InsuranceServiceActiveTable;
-
 
 export const ServiceTableStyle = {
   boxShadow: 'none',
@@ -884,18 +905,18 @@ export const ServiceTableStyle = {
       padding: '5px 16px !important',
       // borderBottom: 'none !important',
       // borderColor: '#fff',
-      border: "0.5px solid #eee",
+      border: '0.5px solid #eee',
       fontSize: '13px',
       textTransform: 'Capitalize',
-      minWidth: "7rem",
+      minWidth: '7rem',
     },
-    '& :first-of-type' : {
-        paddingLeft: '5px !important',
-        boxShadow: 'none',
-      },
-      '& :last-of-type' : {
-        boxShadow: 'none',
-      }
+    '& :first-of-type': {
+      paddingLeft: '5px !important',
+      boxShadow: 'none',
+    },
+    '& :last-of-type': {
+      boxShadow: 'none',
+    },
   },
 
   '& .MuiTableBody-root': {
@@ -905,21 +926,21 @@ export const ServiceTableStyle = {
       cursor: 'pointer',
     },
     '& .MuiTableCell-root': {
-      border: "0.5px solid #eee",
+      border: '0.5px solid #eee',
       // borderColor: '#f1f1f1',
       // borderColor: '#fff',
       padding: '4px 16px',
       fontSize: '13px',
     },
     '& .tableDiscDropDown input': {
-        minWidth: "30px",
+      minWidth: '30px',
     },
     '& .tableDiscDropDown > .MuiBox-root': {
-      border: ".3px solid #c5c5c5",
-      borderRadius: "8px"
+      border: '.3px solid #c5c5c5',
+      borderRadius: '8px',
     },
     '& #time-dropdown': {
-      border: ".3px solid #c5c5c5"
-    }
+      border: '.3px solid #c5c5c5',
+    },
   },
 };

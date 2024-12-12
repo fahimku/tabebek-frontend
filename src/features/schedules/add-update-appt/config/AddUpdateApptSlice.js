@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import { invoiceCreditServicesCalc } from 'src/features/billing-new/service-orders/credit-service-order/credit-service-order-detail/utils';
 import { serviceOrderInsCalc } from 'src/features/billing-new/service-orders/insurance-service-order/utils';
 import { fTimeString } from 'src/utils/formatTime';
+import { computeBlockedSlots } from '../../appt-calendar/config/ApptCalendarSlice';
 
 const recurWeek = [
   {
@@ -116,6 +117,7 @@ const AddUpdateApptSlice = createSlice({
     apptTypeList: [],
     apptServiceTypeList: [],
     apptSoList: [],
+    singleBlockSlots: null,
   },
   reducers: {
     handleDeleteUsedServiceInAppt: (state, { payload }) => {
@@ -144,7 +146,9 @@ const AddUpdateApptSlice = createSlice({
         const sTime = moment(t1).format('LT');
         const eTime = moment(t2).format('LT');
         const diff = moment(t2).diff(moment(t1), 'minute');
+        console.log(payload?.sObj);
 
+        state.apptModalDetails.staff_id = payload?.sObj?.selectedDocObj;
         state.apptModalDetails.start_time = sTime;
         state.apptModalDetails.duration = diff;
         state.apptModalDetails.end_time = eTime;
@@ -175,7 +179,6 @@ const AddUpdateApptSlice = createSlice({
         state.calSlotObj = null;
         state.recentStaffBreak = [];
         state.apptStaffRoster = null;
-        state.apptBlockTimeList = [];
         state.recurringList = [];
         state.aptRecurringweek = recurWeek;
         state.recurringList = [];
@@ -254,7 +257,6 @@ const AddUpdateApptSlice = createSlice({
         var c_id = payload?.c_id || '';
         var coInsMax = parseFloat(payload?.coInsMax) || 0;
         var coInsPatientShare = payload?.coInsPatientShare || 0;
-        console.log(state.singleApptData?.patient_type);
 
         if (state.singleApptData?.patient_type === 'Insurance') {
           const {
@@ -507,7 +509,6 @@ const AddUpdateApptSlice = createSlice({
         ];
       } else if (payload.type === 'delete') {
         var arr = state.recentStaffBreak?.filter((i) => i?.id !== payload.event?.id);
-        // console.log({ arr });
         state.recentStaffBreak = arr;
       } else if (payload.type === 'update') {
         const apptBreakArr = [...state.recentStaffBreak];
@@ -518,7 +519,6 @@ const AddUpdateApptSlice = createSlice({
             start_time: payload?.newObj?.start_time,
             end_time: payload?.newObj?.end_time,
           };
-          // console.log({ newBreakObj });
           apptBreakArr[fIndex] = newBreakObj;
           state.recentStaffBreak = apptBreakArr;
         }
@@ -553,6 +553,7 @@ const AddUpdateApptSlice = createSlice({
       } else if (payload.type === 'list') {
         state.recentStaffBreak = payload.breakList;
         state.apptStaffRoster = payload?.obj;
+        state.singleBlockSlots = payload?.blockSlots;
       }
     },
     handleAptFrom: (state, { payload }) => {
@@ -669,6 +670,20 @@ const AddUpdateApptSlice = createSlice({
     ['apptAddUpdate/GetApptStaffSp/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.apptSpList = data?.data;
+        var newDocArr = [
+          {
+            id: state.apptModalDetails?.staff_id?.id,
+            name: state.apptModalDetails?.staff_id?.name,
+            resourceId: state.apptModalDetails?.staff_id?.id,
+            roster_info: data?.roster_info,
+          },
+        ];
+        state.apptStaffRoster = data?.roster_info;
+        const newBlockObj = computeBlockedSlots({
+          practitioner: newDocArr,
+        });
+        console.log({ newBlockObj });
+        state.singleBlockSlots = newBlockObj;
       }
     },
     // billing apis

@@ -989,6 +989,11 @@ const ClinicalSlice = createSlice({
         state.vital_sign = data?.data?.vital_sign;
       }
     },
+    ['clinical/PreviousSoapHistory/fulfilled']: (_, { payload: { status, data } }) => {
+      if (status === 200) {
+        // toast.success(data?.message);
+      }
+    },
     ['clinical/getDoctorClinicCommentPrint/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         state.doctor_clinic_comments_print = data.data;

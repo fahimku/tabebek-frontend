@@ -57,6 +57,7 @@ const UserInfo = ({ newtStep }) => {
       contract_end_date: '',
       line_manager: '',
       personal_email: '',
+      maximum_discount_percentage: '',
     },
   });
   const { id } = useParams();
@@ -236,6 +237,7 @@ const UserInfo = ({ newtStep }) => {
     data.line_manager = data?.line_manager?.id || '';
     data.inactive_user = 'Active';
     data.consultation_charge_id = watch('consultation_charge')?.id || '';
+    data.maximum_discount_percentage = '';
 
     const body = {
       id: id || singleUserData?.id,
@@ -454,7 +456,7 @@ const UserInfo = ({ newtStep }) => {
             </Grid>
             <Grid item xs={12} md={6}>
               <MuiTextField
-                isRequired={true}
+                isRequired={!id}
                 name="password"
                 label="Password"
                 type={showPassword ? 'password' : 'text'}
@@ -621,7 +623,7 @@ const UserInfo = ({ newtStep }) => {
                 }}
               />
             </Grid>
-            <Grid item xs={12} md={6}>
+            {/* <Grid item xs={12} md={6}>
               <MuiTextField
                 name="maximum_discount_percentage"
                 label={t('Allowed Discount(%)')}
@@ -648,7 +650,7 @@ const UserInfo = ({ newtStep }) => {
                   required: false,
                 }}
               />
-            </Grid>
+            </Grid> */}
             <Grid item xs={12} md={6}>
               <MuiAutoComplete
                 label={t('Default Consultation')}

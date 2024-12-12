@@ -10,7 +10,7 @@ import { useEffect } from 'react';
 import { t } from 'i18next';
 import { handleApptConfirmationSettingList } from '../../config/CommunicationsSmsSettingSlice';
 
-const InvoiceConfirmationTableAction = ({ row, handleEdit, fetchList }) => {
+const InvoiceConfirmationTableAction = ({ row, handleEdit, handleClone, fetchList }) => {
   const dispatch = useDispatch();
 
   const [menu, setMenu] = useState(null);
@@ -52,6 +52,7 @@ const InvoiceConfirmationTableAction = ({ row, handleEdit, fetchList }) => {
 
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
+            <MenuItem onClick={() => handleClone(row)}>Clone</MenuItem>
             <MenuItem onClick={() => handleEdit(row)}>Edit</MenuItem>
             <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>
           </DropDown>

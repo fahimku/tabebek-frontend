@@ -170,57 +170,70 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function InvoiceDiagnosis({ invoice, tableData, isPrintAll, index, printedName }) {
+export default function InvoiceDiagnosis({
+  invoice,
+  show_only_added_clinical_notes,
+  tableData,
+  isPrintAll,
+  index,
+  printedName,
+}) {
   const PrintView = (
     <>
-      <View style={{ marginTop: 10 }}>
-        <Text style={[styles.titleEng, styles.bgTitle]}>
-          {isPrintAll && `${index}-`} Final Disagoisis / <Text style={styles.titleArabic1}>تاريخ </Text>
-        </Text>
-      </View>
-
-      {tableData && tableData.length === 0 ? (
-        <View style={{ marginLeft: 10, marginTop: 10 }}>
-          <Text style={[styles.titleNA]}>N/A</Text>
-        </View>
+      {tableData && tableData.length === 0 && !show_only_added_clinical_notes ? (
+        <></>
       ) : (
-        <View style={{ paddingTop: 10 }}>
-          {tableData.length > 0 && (
-            <View style={styles.table}>
-              <View style={styles.tableHeader}>
-                <View style={styles.tableRow}>
-                  <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>Diagnosis Code</Text>
-                    <Text style={styles.titleArabic1}> وصف </Text>
+        <>
+          <View style={{ marginTop: 10 }}>
+            <Text style={[styles.titleEng, styles.bgTitle]}>
+              {isPrintAll && `${index}-`} Final Disagoisis / <Text style={styles.titleArabic1}>تاريخ </Text>
+            </Text>
+          </View>
+
+          {tableData && tableData.length === 0 ? (
+            <View style={{ marginLeft: 10, marginTop: 10 }}>
+              <Text style={[styles.titleNA]}>N/A</Text>
+            </View>
+          ) : (
+            <View style={{ paddingTop: 10 }}>
+              {tableData.length > 0 && (
+                <View style={styles.table}>
+                  <View style={styles.tableHeader}>
+                    <View style={styles.tableRow}>
+                      <View style={[styles.tableCell_5, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>Diagnosis Code</Text>
+                        <Text style={styles.titleArabic1}> وصف </Text>
+                      </View>
+                      <View style={[styles.tableCell_5, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>Diagnosis Description</Text>
+                        <Text style={styles.titleArabic1}> وصف </Text>
+                      </View>
+                      <View style={[styles.tableCell_5, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>Diagnosis Status</Text>
+                        <Text style={styles.titleArabic1}> وصف </Text>
+                      </View>
+                    </View>
                   </View>
-                  <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>Diagnosis Description</Text>
-                    <Text style={styles.titleArabic1}> وصف </Text>
-                  </View>
-                  <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>Diagnosis Status</Text>
-                    <Text style={styles.titleArabic1}> وصف </Text>
+                  <View style={styles.tableBody}>
+                    {tableData?.map((item) => (
+                      <View style={styles.tableRow}>
+                        <View style={[styles.tableCell_5, styles.tableBorder]}>
+                          <Text style={styles.subtitle2}>{item?.icd_code}</Text>
+                        </View>
+                        <View style={[styles.tableCell_5, styles.tableBorder]}>
+                          <Text style={styles.subtitle2}>{item?.icd_description}</Text>
+                        </View>
+                        <View style={[styles.tableCell_5, styles.tableBorder]}>
+                          <Text style={styles.subtitle2}>{item?.diagnosis_status}</Text>
+                        </View>
+                      </View>
+                    ))}
                   </View>
                 </View>
-              </View>
-              <View style={styles.tableBody}>
-                {tableData?.map((item) => (
-                  <View style={styles.tableRow}>
-                    <View style={[styles.tableCell_5, styles.tableBorder]}>
-                      <Text style={styles.subtitle2}>{item?.icd_code}</Text>
-                    </View>
-                    <View style={[styles.tableCell_5, styles.tableBorder]}>
-                      <Text style={styles.subtitle2}>{item?.icd_description}</Text>
-                    </View>
-                    <View style={[styles.tableCell_5, styles.tableBorder]}>
-                      <Text style={styles.subtitle2}>{item?.diagnosis_status}</Text>
-                    </View>
-                  </View>
-                ))}
-              </View>
+              )}
             </View>
           )}
-        </View>
+        </>
       )}
     </>
   );

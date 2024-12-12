@@ -7,7 +7,7 @@ import {
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import WhatsAppConfirmationTableAction from './WhatsAppConfirmationTableAction';
 import { useDispatch } from 'react-redux';
-import { handleApptFormType, handleWhatsAppFormEdit } from '../../config/CommunicationsEmailSettingSlice';
+import { ApptCloneStatus, handleApptFormType, handleWhatsAppFormEdit } from '../../config/CommunicationsEmailSettingSlice';
 import { Box } from '@mui/material';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
@@ -25,6 +25,10 @@ const WhatsAppConfirmationSettingTable = ({
     dispatch(handleApptFormType('WhatsApp'));
     dispatch(handleWhatsAppFormEdit(row));
   };
+  const handleClone = row => {
+    dispatch(handleApptFormType('WhatsApp'));
+    dispatch(ApptCloneStatus(row));
+  }
   const tableColums = [
     {
       name: 'Name',
@@ -45,16 +49,16 @@ const WhatsAppConfirmationSettingTable = ({
       cell: (row) => <CustomTableCell value={row?.businessUnit || ''} />,
     },
     {
-      name: 'Status',
+      name: 'Type',
       sortable: false,
       omit: false,
-      selector: (row) => row?.status || '-',
+      selector: (row) => row?.user_type || '-',
     },
 
     {
       name: 'Action',
       cell: (row) => (
-        <WhatsAppConfirmationTableAction size="small" handleEdit={handleEdit} row={row} fetchList={fetchList} />
+        <WhatsAppConfirmationTableAction handleClone={handleClone} size="small" handleEdit={handleEdit} row={row} fetchList={fetchList} />
       ),
       allowOverflow: true,
       button: true,

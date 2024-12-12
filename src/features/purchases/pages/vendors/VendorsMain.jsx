@@ -25,32 +25,10 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import MuiModal from 'src/components/ui/MuiModal';
-import QuickAddVendorModel from './components/QuickAddVendorModel';
+import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
 
-const Menu1 = () => {
-  const [menu1, setMenu1] = useState(null);
-  return (
-    <>
-      <IconButton onClick={(e) => setMenu1(e.currentTarget)}>
-        <MoreIcon />
-      </IconButton>
-      {menu1 && (
-        <DropDown ddlist={[]} control={menu1} setcontrol={setMenu1}>
-          <MenuItem
-          // onClick={() => setShow1(true)}
-          >
-            import
-          </MenuItem>
-          <MenuItem
-          // onClick={() => dispatch(ExportFile("customer"))}
-          >
-            export
-          </MenuItem>
-        </DropDown>
-      )}
-    </>
-  );
-};
+// for the time comment
+// import QuickAddVendorModel from './components/QuickAddVendorModel';
 
 const Menu2 = ({ navigate, id, setOpenDelete, setDeleteID }) => {
   const dispatch = useDispatch();
@@ -120,9 +98,7 @@ const VendorsMain = () => {
     dispatch(GetVendors(body))
       .unwrap()
       .then(({ data }) => {
-        if (data.success) {
-          setLoading(false);
-        }
+        setLoading(false);
       });
   };
   useEffect(() => {
@@ -133,13 +109,16 @@ const VendorsMain = () => {
   }, []);
 
   const handleNewVendor = () => {
-    setOpenQuickDlg(true);
-    // navigate('/vendors/add-vendor');
+    // setOpenQuickDlg(true);
+    navigate('/vendors/add-vendor');
   };
 
   const handleSearch = (newValue) => {
     setSearch(newValue);
-    body.search = newValue;
+  };
+
+  const handleFilter = () => {
+    body.search = search;
     fetchList();
   };
 
@@ -233,74 +212,68 @@ const VendorsMain = () => {
         <GoBack to="/buying" />
         <HeadTitle>{t('vendors')}</HeadTitle>
         <Wrapper>
+          <FilterGroupIcons
+            isShow={isShowFilter}
+            handleFilter={() => setIsShowFilter((o) => !o)}
+            handleRefresh={() => {
+              setSearch('');
+              setDisplayData(originalData); // Reset display data on refresh
+            }}
+          />
           <Button
-            onClick={() => handleNewVendor()}
+            onClick={handleNewVendor}
             size="small"
             variant="outlined"
-            sx={{ textTransform: 'capitalize' }}  
+            sx={{ textTransform: 'capitalize' }}
             startIcon={<AddIcon />}
           >
             {t('New')}
           </Button>
-          <Menu1 />
         </Wrapper>
       </TitleWrapper>
-      <Box sx={boxWrapper}>
-        <Grid container spacing={2} marginBottom>
-          <Grid item xs={12}>
-            <Box sx={{ display: 'flex', justifyContent: 'end', mb: '.8rem' }}>
-              <IconButton
-                sx={{
-                  backgroundColor: (t) => (isShowFilter ? t.palette.grey[300] : ''),
-                  color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
-                }}
-                onClick={() => setIsShowFilter((o) => !o)}
-              >
-                <FilterAltIcon />
-              </IconButton>
-              <IconButton
-                onClick={() => {
-                  handleSearch(' ');
-                }}
-              >
-                <FilterAltOffIcon />
-              </IconButton>
-            </Box>
-          </Grid>
-          {isShowFilter && (
-            <Grid item xs={12} md={6}>
-              <MuiTextField
-                name="search"
-                label={t('Search')}
-                placeholder="Search here"
-                inputValue={search}
-                changehandler={(newValue) => handleSearch(newValue)}
-              />
-            </Grid>
-          )}
-        </Grid>
 
-        <DataTable
-          // title={' '}
-          columns={visibleColumns}
-          data={vendorsList?.data}
-          pagination
-          paginationServer
-          paginationTotalRows={vendorsList?.total_rows || 0}
-          paginationComponent={CustomTablePagination}
-          progressPending={loading}
-          progressComponent={<LinearIndeterminate />}
-          onChangeRowsPerPage={handlePerRowsChange}
-          onChangePage={handlePageChange}
-          direction="auto"
-          responsive
-          subHeaderAlign="right"
-          subHeaderWrap
-          fixedHeader
-          highlightOnHover
-          pointerOnHover
-          customStyles={customStyles}
-        />
+      <Box sx={boxWrapper}>
+        <Grid container spacing={2} marginTop>
+          {isShowFilter && (
+            <>
+              <Grid item xs={12} md={6}>
+                <MuiTextField
+                  name="search"
+                  label={t('Search')}
+                  placeholder="Search here"
+                  inputValue={search}
+                  changehandler={(newValue) => handleSearch(newValue)}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiSubmitBtn onClick={handleFilter} text={t('filter')} />
+              </Grid>
+            </>
+          )}
+          <Grid item xs={12}>
+            <DataTable
+              // title={' '}
+              columns={visibleColumns}
+              data={vendorsList?.data}
+              pagination
+              paginationServer
+              paginationTotalRows={vendorsList?.total_rows || 0}
+              paginationComponent={CustomTablePagination}
+              progressPending={loading}
+              progressComponent={<LinearIndeterminate />}
+              onChangeRowsPerPage={handlePerRowsChange}
+              onChangePage={handlePageChange}
+              direction="auto"
+              responsive
+              subHeaderAlign="right"
+              subHeaderWrap
+              fixedHeader
+              highlightOnHover
+              pointerOnHover
+              customStyles={customStyles}
+            />
+          </Grid>
+        </Grid>
 
         <DataTableSettingModal
           open={open}
@@ -316,7 +289,7 @@ const VendorsMain = () => {
           <Typography align="center">{t('delete_confirmation_msg')}</Typography>
         </MuiModal>
       )}
-      {openQuickDlg && <QuickAddVendorModel open={openQuickDlg} setOpen={setOpenQuickDlg} />}
+      {/* {openQuickDlg && <QuickAddVendorModel open={openQuickDlg} setOpen={setOpenQuickDlg} />} */}
     </>
   );
 };

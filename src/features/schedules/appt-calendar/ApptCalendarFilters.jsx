@@ -1,8 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Autocomplete,
+  Checkbox,
+  Chip,
   CircularProgress,
   FormControl,
+  FormControlLabel,
   Grid,
   InputAdornment,
   InputLabel,
@@ -47,9 +50,11 @@ const ApptCalendarFilters = () => {
     viewType,
     waitingApptCount,
   } = useSelector((state) => state.ApptCalendarSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { appointment_information } = roleHasPermissionList;
+  const buID = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0]?.id : '';
 
   const [isShow, setIsShow] = useState(true);
   const [staff, setStaff] = useState('');
@@ -65,11 +70,11 @@ const ApptCalendarFilters = () => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success && data?.data?.length === 1) {
-            handleDoctorChange(data?.data[0]);
+            handleDoctorChange([data?.data[0]]);
             dispatch(
               handleSearchApptFilters({
                 check: 'staff_id',
-                value: data?.data[0],
+                value: [data?.data[0]],
               })
             );
           }
@@ -79,14 +84,16 @@ const ApptCalendarFilters = () => {
   }, []);
 
   const handleCalendarApi = (dObj) => {
+    var docIds = dObj?.practitioner_id?.map((i) => i?.id);
+    var docAMAids = dObj?.practitioner_id?.map((i) => i?.allow_multiple_appointments)?.toString();
     // toast.warn('Please select practitioner to view appointments.');
     if (!dObj?.practitioner_id) return;
     if (viewType === 'agenda') {
-      dObj.practitioner_id = dObj?.practitioner_id?.id;
+      dObj.practitioner_id = docIds;
       dObj.date = moment(dObj?.date).format('DD-MM-YYYY');
       dispatch(CalendarApptsListView(dObj));
     } else if (viewType === 'day') {
-      dObj.practitioner_id = dObj?.practitioner_id?.id;
+      dObj.practitioner_id = docIds;
       dObj.date = moment(dObj?.date).format('DD-MM-YYYY');
       dispatch(CalendarApptsDayView(dObj));
     } else if (viewType === 'week') {
@@ -97,20 +104,22 @@ const ApptCalendarFilters = () => {
         end_date: moment(newEndDate).format('DD-MM-YYYY'),
         patient_id: dObj?.patient_id,
         appointment_status: dObj?.appointment_status,
-        practitioner_id: dObj?.practitioner_id?.id,
+        practitioner_id: docIds,
         sub_speciality_id: dObj?.sub_speciality_id,
-        allow_multiple_appointments: dObj?.practitioner_id?.allow_multiple_appointments,
+        allow_multiple_appointments: docAMAids,
       };
       dispatch(CalendarApptsWeekMonthView(body));
     }
   };
 
   const handleDocApi = (newValue) => {
+    var lastItem = newValue[newValue?.length - 1];
+    if (!lastItem?.id) return;
     dispatch(
       CalendarSpStaff({
         date: apptFilterObj?.appt_date ? moment(apptFilterObj?.appt_date).format('DD-MM-YYYY') : '',
-        practitioner_id: newValue?.id,
-        allow_multiple_appointments: newValue?.allow_multiple_appointments,
+        practitioner_id: lastItem?.id,
+        allow_multiple_appointments: lastItem?.allow_multiple_appointments,
       })
     )
       .unwrap()
@@ -119,7 +128,7 @@ const ApptCalendarFilters = () => {
           const body = {
             date: apptFilterObj?.appt_date,
             patient_id: apptFilterObj?.patient_id,
-            appointment_status: apptFilterObj?.appt_status === 999 ? '' : apptFilterObj?.appt_status,
+            appointment_status: apptFilterObj?.appt_status?.id === 999 ? '' : apptFilterObj?.appt_status?.id,
             practitioner_id: newValue,
             sub_speciality_id: '',
           };
@@ -135,38 +144,36 @@ const ApptCalendarFilters = () => {
         newValue,
       })
     );
-    if (newValue) {
+    if (newValue?.length > 0) {
       handleDocApi(newValue);
     } else {
-      handleSp(null);
+      // handleSp(null);
     }
   };
 
   const handleSp = (newValue) => {
-    if (subSpValue) {
-      var subSpValue = null;
-      if (newValue !== -1) {
-        const findObj = calendarSpList?.find((i) => i?.id === newValue);
-        subSpValue = findObj?.sub_specialities?.length > 0 ? findObj?.sub_specialities[0]?.id : '';
-      } else {
-        subSpValue = '';
-      }
-      dispatch(
-        handleAptFilterBody({
-          check: 'sp',
-          newValue,
-          subSpValue,
-        })
-      );
-      const body = {
-        date: apptFilterObj?.appt_date,
-        patient_id: apptFilterObj?.patient_id,
-        appointment_status: apptFilterObj?.appt_status === 999 ? '' : apptFilterObj?.appt_status,
-        practitioner_id: apptFilterObj?.staff_id || '',
-        sub_speciality_id: subSpValue,
-      };
-      handleCalendarApi(body);
+    var subSpValue = null;
+    if (newValue?.id !== -1) {
+      const findObj = calendarSpList?.find((i) => i?.id === newValue?.id);
+      subSpValue = findObj?.sub_specialities?.length > 0 ? findObj?.sub_specialities[0]?.id : '';
+    } else {
+      subSpValue = '';
     }
+    dispatch(
+      handleAptFilterBody({
+        check: 'sp',
+        newValue,
+        subSpValue,
+      })
+    );
+    const body = {
+      date: apptFilterObj?.appt_date,
+      patient_id: apptFilterObj?.patient_id,
+      appointment_status: apptFilterObj?.appt_status?.id === 999 ? '' : apptFilterObj?.appt_status?.id,
+      practitioner_id: apptFilterObj?.staff_id || [],
+      sub_speciality_id: subSpValue,
+    };
+    handleCalendarApi(body);
   };
 
   //  call debounce callback for search
@@ -196,19 +203,11 @@ const ApptCalendarFilters = () => {
     const body = {
       date: apptFilterObj?.appt_date,
       patient_id: newValue?.id || '',
-      appointment_status: apptFilterObj?.appt_status === 999 ? '' : apptFilterObj?.appt_status,
+      appointment_status: apptFilterObj?.appt_status?.id === 999 ? '' : apptFilterObj?.appt_status?.id,
       practitioner_id: apptFilterObj?.staff_id || '',
       sub_speciality_id: apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id,
     };
     handleCalendarApi(body);
-  };
-
-  const handleApptStatusOpen = () => {
-    // dispatch(GetApptStatus('Appointment Calendar Filter'))
-    //   ?.unwrap()
-    //   .then(({ data }) => {
-    //     setApptStatusList([{ id: 0, name: 'All' }, ...data?.data]);
-    //   });
   };
 
   const handleApptStatus = (newValue) => {
@@ -221,7 +220,7 @@ const ApptCalendarFilters = () => {
     const body = {
       date: apptFilterObj?.appt_date,
       patient_id: apptFilterObj?.patient_id,
-      appointment_status: newValue === 999 ? '' : newValue,
+      appointment_status: newValue?.id === 999 ? '' : newValue?.id,
       practitioner_id: apptFilterObj?.staff_id || '',
       sub_speciality_id: apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id,
     };
@@ -237,11 +236,19 @@ const ApptCalendarFilters = () => {
       })
     );
     dispatch(handleApptCalDate(dateValue));
+
+    var dArr = apptFilterObj?.staff_id?.map((i) => {
+      return {
+        practitioner_id: i?.id,
+        allow_multiple_appointments: i?.allow_multiple_appointments,
+      };
+    });
+
     dispatch(
       GetStaffRoster({
-        practitioner_id: apptFilterObj?.staff_id,
-        date: moment(dateValue).format('DD-MM-YYYY'),
-        allow_multiple_appointments: apptFilterObj?.staff_id?.allow_multiple_appointments,
+        date: dateValue,
+        business_unit_id: buID,
+        practitioner: dArr,
       })
     )
       .unwrap()
@@ -250,7 +257,7 @@ const ApptCalendarFilters = () => {
           const body = {
             date: dateValue,
             patient_id: apptFilterObj?.patient_id,
-            appointment_status: apptFilterObj?.appt_status === 999 ? '' : apptFilterObj?.appt_status,
+            appointment_status: apptFilterObj?.appt_status?.id === 999 ? '' : apptFilterObj?.appt_status?.id,
             practitioner_id: apptFilterObj?.staff_id || '',
             sub_speciality_id: apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id,
           };
@@ -263,6 +270,25 @@ const ApptCalendarFilters = () => {
 
   const handleReset = () => {};
 
+  const Tags = (tagValue, getTagProps) =>
+    tagValue?.slice(0, 1)?.map((option, index) => {
+      return (
+        <>
+          <Chip {...getTagProps({ index })} label={option?.name} />
+          {tagValue?.length > 1 ? `+${tagValue?.length - 1}..` : null}
+        </>
+      );
+    });
+
+  const CustomOptions = (props, option, { selected }) => {
+    return (
+      <li {...props}>
+        <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
+      </li>
+    );
+  };
+  const InputField = (params) => <TextField focused {...params} label="Practitioners" placeholder="Choose" />;
+
   const pName = (option) =>
     option?.patient_mrn
       ? `${option?.patient_mrn || ''} - ${option?.first_name || ''} ${option?.middle_name || ''} ${
@@ -274,84 +300,86 @@ const ApptCalendarFilters = () => {
     <>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <Autocomplete
+          multiple
+          sx={calendatDocStyle}
+          limitTags={1}
           size="small"
-          id="staff_id"
-          // sx={doctorList}
-          options={calendarStaffList}
-          getOptionLabel={(option) => option?.name || ''}
-          isOptionEqualToValue={(option, value) => option?.id === value?.id}
-          value={apptFilterObj?.staff_id || ''}
+          options={calendarStaffList || []}
+          disableCloseOnSelect
+          value={apptFilterObj?.staff_id}
           onChange={(_, data) => handleDoctorChange(data)}
-          inputValue={staff}
-          onInputChange={(_, value) => setStaff(value)}
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              id="staff_id"
-              label={t('practitioner')}
-              placeholder={t('choose')}
-              focused
-              variant="outlined"
-            />
-          )}
+          renderTags={Tags}
+          getOptionLabel={(option) => option?.name}
+          renderOption={CustomOptions}
+          renderInput={InputField}
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <FormControl
-          focused
-          fullWidth
-          //  sx={spClasStyle}
-        >
-          <InputLabel>{t('speciality')}</InputLabel>
-          <Select
-            label={t('speciality')}
-            size="small"
-            disabled={!apptFilterObj?.staff_id?.id}
-            value={apptFilterObj?.sp_id}
-            onChange={(e) => handleSp(e.target.value)}
-          >
-            {calendarSpList?.map((item) => (
-              <MenuItem value={item?.id}>{item?.speciality_name}</MenuItem>
-            ))}
-          </Select>
-        </FormControl>
+        <Autocomplete
+          id="sp_id"
+          size="small"
+          disableClearable
+          disablePortal
+          disabled={apptFilterObj?.staff_id?.length === 0}
+          options={calendarSpList}
+          getOptionLabel={(option) => option?.speciality_name || ''}
+          isOptionEqualToValue={(option, value) => option?.id === value?.id}
+          value={apptFilterObj?.sp_id}
+          onChange={(_, value) => {
+            handleSp(value);
+          }}
+          renderInput={(params) => (
+            <TextField
+              focused
+              size="small"
+              {...params}
+              label={t('speciality')}
+              variant="outlined"
+              placeholder="Choose"
+            />
+          )}
+        />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <CustomDatePicker
           label={t('date')}
           selected={apptFilterObj?.appt_date}
           onChange={(date) => handleDateChange(date)}
-          disabled={!apptFilterObj?.staff_id?.id}
+          disabled={apptFilterObj?.staff_id?.length === 0}
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <FormControl
-          focused
-          fullWidth
-          // sx={spClasStyle}
-        >
-          <InputLabel>{t('appointment_status')}</InputLabel>
-          <Select
-            label={t('appointment_status')}
-            size="small"
-            disabled={!apptFilterObj?.staff_id?.id}
-            value={apptFilterObj?.appt_status}
-            onChange={(e) => handleApptStatus(e.target.value)}
-            onOpen={() => handleApptStatusOpen()}
-          >
-            {[{ id: 999, name: 'All' }, ...apptStatusList]?.map((item) => (
-              <MenuItem value={item?.id}>{item?.name}</MenuItem>
-            ))}
-          </Select>
-        </FormControl>
+        <Autocomplete
+          id="appointment_status"
+          size="small"
+          disableClearable
+          disablePortal
+          disabled={apptFilterObj?.staff_id?.length === 0}
+          options={[{ id: 999, name: 'All' }, ...apptStatusList]}
+          getOptionLabel={(option) => option?.name || ''}
+          isOptionEqualToValue={(option, value) => option?.id === value?.id}
+          value={apptFilterObj?.appt_status || { id: 999, name: 'All' }}
+          onChange={(_, value) => {
+            handleApptStatus(value);
+          }}
+          renderInput={(params) => (
+            <TextField
+              focused
+              size="small"
+              {...params}
+              label={t('appointment_status')}
+              variant="outlined"
+              placeholder="Choose"
+            />
+          )}
+        />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <Autocomplete
           size="small"
           ref={patientRef}
           id="patient_id"
-          // sx={doctorList}
-          disabled={!apptFilterObj?.staff_id?.id}
+          disabled={apptFilterObj?.staff_id?.length === 0}
           options={calendarPatientList}
           getOptionLabel={(option) => pName(option) || ''}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
@@ -401,3 +429,16 @@ const ApptCalendarFilters = () => {
 };
 
 export default ApptCalendarFilters;
+
+const calendatDocStyle = {
+  '&  .MuiAutocomplete-input': {
+    // height: '1rem',
+  },
+  '& .MuiAutocomplete-tag': {
+    height: '100%',
+    fontSize: '14px !important',
+    '& .MuiChip-deleteIcon': {
+      fontSize: '15px !important',
+    },
+  },
+};
