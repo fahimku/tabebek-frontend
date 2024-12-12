@@ -15,12 +15,14 @@ const ManageRoleTable = ({ tableData, loading, body, totalRows }) => {
         {
             name: "Role",
             sortable: false,
+            maxWidth: "45%",
             omit: false,
             selector: row => row?.role || ""
         },
         {
             name: "Number Of users",
             sortable: false,
+            maxWidth: "45%",
             omit: false,
             selector: row => row?.userCount || 0
         },
@@ -37,6 +39,7 @@ const ManageRoleTable = ({ tableData, loading, body, totalRows }) => {
                 </>
             ),
             sortable: false,
+            maxWidth: "10%",
             omit: false,
             cell: row => <ManageRoleActionTable item={row} body={body} />
         }
