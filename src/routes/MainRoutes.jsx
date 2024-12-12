@@ -394,6 +394,7 @@ import PaymentTermsNew from 'src/features/comapny-profile/components/payment-ter
 import ReminderProfileNew from 'src/features/comapny-profile/components/reminder-profile-new/ReminderProfileNew';
 import AddTaxNew from 'src/features/comapny-profile/components/add-tax-new/AddTaxNew';
 import GeneralLedgerMain from 'src/features/accounts/pages/general-ledger';
+import PublicProfile from 'src/pages/Profile';
 
 const Meetings = React.lazy(() =>
   import('src/Meetings')
@@ -505,6 +506,12 @@ const MainRoutes = () => {
         <Route element={<RequireAuth allowedPermissions={{ view: true }} />}>
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="dashboard" element={<DashboardOutlet />}></Route>
+        </Route>
+
+        {/* Profile route */}
+
+        <Route element={<RequireAuth allowedPermissions={{ view: true }} />}>
+          <Route path="profile" element={<PublicProfile />} />
         </Route>
 
         {/* Company route */}

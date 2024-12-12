@@ -18,6 +18,7 @@ import { GetAptClinic, handlePinAppr } from '../config/ClinicalApi'
 import { handleClinicalPatientConfirmed, handleClinicalReset } from '../config/ClinicalSlice'
 import { ClassPatientConfirmed } from 'src/features/schedules/pages/appointment-classes/config/ApptClassApi'
 import { useNavigate } from 'react-router-dom'
+import ClinicalShowItemTable from './ClinicalShowItemTable'
 
 const MainClinicalTable = ({ loading, filters, setShow1, tableData, handlePageChange, handlePerRowsChange, rowPerPage, totalRows }) => {
     const dispatch = useDispatch();
@@ -27,29 +28,39 @@ const MainClinicalTable = ({ loading, filters, setShow1, tableData, handlePageCh
     const { filterObj } = useSelector((state) => state.ClinicalSlice);
     const { clinical_section_module } = roleHasPermissionList;
 
-    const [selectedItem, setSelectedItem] = useState(null);
     const [clmn, setClmn] = useState(0);
     const [open, setOpen] = useState(false);
 
     var isEdit = false;
     var isCancel = false;
 
+
+    if (!localStorage.getItem('ClienicalTableColumns')) {
+        localStorage.setItem(
+            'ClienicalTableColumns',
+            JSON.stringify({
+                appointmentPin: false,
+                appointmentDate: false,
+                appointmentName: false,
+                patientGender: false,
+                patientAge: false,
+                patientAge: false,
+                patientServiceType: false,
+                patientAppointmentTime: false,
+                status: false,
+                visitType: false,
+            })
+        );
+    }
     const isShowColumn = (val) => {
         const obj = JSON.parse(localStorage.getItem('ClienicalTableColumns'));
         return obj[val];
     };
-
-    const hideShowTableColumns = (val) => {
-        const obj = JSON.parse(localStorage.getItem('ClienicalTableColumns'));
-        obj[val] = !obj[val];
-        localStorage.setItem('ClienicalTableColumns', JSON.stringify(obj));
-        setClmn(clmn + 1);
-    };
-
-    const handleClinicalStatus = (event, item) => {
-        setSelectedItem(item);
-        setShow1(event?.currentTarget);
-    };
+    // adding soon ...
+    // const handleClinicalStatus = (event, item) => {
+    //     setSelectedItem(item);
+    //     setShow1(event?.currentTarget);
+    // };
 
     const handlePatientConfirm = (newValue, item, index) => {
         dispatch(
@@ -75,9 +86,6 @@ const MainClinicalTable = ({ loading, filters, setShow1, tableData, handlePageCh
         limit: rowPerPage,
     };
 
-
-
-
     const handlePinedRow = (item, index) => {
         dispatch(
             handlePinAppr({
@@ -92,23 +100,7 @@ const MainClinicalTable = ({ loading, filters, setShow1, tableData, handlePageCh
                 }
             });
     };
-    if (!localStorage.getItem('ClienicalTableColumns')) {
-        localStorage.setItem(
-            'ClienicalTableColumns',
-            JSON.stringify({
-                appointmentPin: false,
-                appointmentDate: false,
-                appointmentName: false,
-                patientGender: false,
-                patientAge: false,
-                patientAge: false,
-                patientServiceType: false,
-                patientAppointmentTime: false,
-                status: false,
-                visitType: false,
-            })
-        );
-    }
+
     const PatientClinicalName = ({ row }) => {
         const handlePatientClinical = () => {
             if (clinical_section_module?.view && !isCancel && !isEdit) {
@@ -141,6 +133,12 @@ const MainClinicalTable = ({ loading, filters, setShow1, tableData, handlePageCh
         return <CustomTableCell value={name} />
     }
 
+    const hideShowTableColumns = (val) => {
+        const obj = JSON.parse(localStorage.getItem('ClienicalTableColumns'));
+        obj[val] = !obj[val];
+        localStorage.setItem('ClienicalTableColumns', JSON.stringify(obj));
+        setClmn(clmn + 1);
+    };
 
     const PatientClinicalStatus = ({ row, index }) => {
         const name = (
@@ -196,6 +194,7 @@ const MainClinicalTable = ({ loading, filters, setShow1, tableData, handlePageCh
             name: "",
             sortable: false,
             omit: isShowColumn("appointmentPin"),
+            disabled: true,
             maxWidth: "2rem",
             selector: row => (
                 <IconButton
@@ -218,6 +217,7 @@ const MainClinicalTable = ({ loading, filters, setShow1, tableData, handlePageCh
         {
             name: "Date",
             sortable: false,
+            disabled: true,
             omit: isShowColumn("appointmentDate"),
             cell: row => <CustomTableCell value={row?.appointment_date ? moment(row?.appointment_date).format("DD-MM-YYYY") : "-"} />
         },
@@ -225,6 +225,7 @@ const MainClinicalTable = ({ loading, filters, setShow1, tableData, handlePageCh
         {
             name: "Name",
             sortable: false,
+            disabled: true,
             omit: isShowColumn("appointmentName"),
             cell: row => <PatientClinicalName row={row} />,
             selector: row =>
@@ -247,12 +248,13 @@ const MainClinicalTable = ({ loading, filters, setShow1, tableData, handlePageCh
         {
             name: "Patient Type",
             sortable: false,
-            omit: ("patientAge"),
+            omit: isShowColumn("patientAge"),
             selector: row => row?.patient_type ? isInvoiceType(row?.patient_type) : ""
         },
         {
             name: "Service Type",
             sortable: false,
+            disabled: true,
             omit: isShowColumn("patientServiceType"),
             width: "8rem",
             selector: row => row.service_type_information?.name || ""
@@ -274,6 +276,7 @@ const MainClinicalTable = ({ loading, filters, setShow1, tableData, handlePageCh
             name: "Status",
             sortable: false,
             minWidth: "11rem",
+            disabled: true,
             omit: isShowColumn("status"),
             cell: (row, index) => <PatientClinicalStatus row={row} index={index} />
         },
@@ -327,121 +330,7 @@ const MainClinicalTable = ({ loading, filters, setShow1, tableData, handlePageCh
                 // selectableRows
                 customStyles={customStyles}
             />
-            <MuiDialog
-                open={open}
-                title="Manage Table Columns"
-                close={() => {
-                    setOpen(!open);
-                }}
-                size="xs"
-            >
-                <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-                    <Typography>Appointment Pin</Typography>
-                    <Checkbox
-                        size="small"
-                        disabled
-                        checked={!isShowColumn('appointmentPin')}
-                        onChange={() => {
-                            hideShowTableColumns('appointmentPin');
-                        }}
-                    />
-                </Box>
-                <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-                    <Typography>Appointment Date</Typography>
-                    <Checkbox
-                        disabled
-                        checked={!isShowColumn('appointmentDate')}
-                        size="small"
-                        onChange={() => {
-                            hideShowTableColumns('appointmentDate');
-                        }}
-                    />
-                </Box>
-                <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-                    <Typography>Appointment Name</Typography>
-                    <Checkbox
-                        disabled
-                        checked={!isShowColumn('appointmentName')}
-                        onChange={() => {
-                            hideShowTableColumns('appointmentName');
-                        }}
-                        size="small"
-                    />
-                </Box>
-                <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-                    <Typography>Patient Gender</Typography>
-                    <Checkbox
-                        checked={!isShowColumn('patientGender')}
-                        onChange={() => {
-                            hideShowTableColumns('patientGender');
-                        }}
-                        size="small"
-                    />
-                </Box>
-                <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-                    <Typography>Patient Age</Typography>
-                    <Checkbox
-                        checked={!isShowColumn('patientAge')}
-                        onChange={() => {
-                            hideShowTableColumns('patientAge');
-                        }}
-                        size="small"
-                    />
-                </Box>
-
-                <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-                    <Typography>Patient Service Type</Typography>
-                    <Checkbox
-                        disabled
-                        checked={!isShowColumn('patientServiceType')}
-                        onChange={() => {
-                            hideShowTableColumns('patientServiceType');
-                        }}
-                        size="small"
-                    />
-                </Box>
-                <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-                    <Typography>Patient AppointmentTime</Typography>
-                    <Checkbox
-                        size="small"
-                        checked={!isShowColumn('patientAppointmentTime')}
-                        onChange={() => {
-                            hideShowTableColumns('patientAppointmentTime');
-                        }}
-                    />
-                </Box>
-                <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-                    <Typography>Patient Appointment Duration</Typography>
-                    <Checkbox
-                        size="small"
-                        checked={!isShowColumn('patientAppointmentDuration')}
-                        onChange={() => {
-                            hideShowTableColumns('patientAppointmentDuration');
-                        }}
-                    />
-                </Box>
-                <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-                    <Typography>Status</Typography>
-                    <Checkbox
-                        disabled
-                        size="small"
-                        checked={!isShowColumn('status')}
-                        onChange={() => {
-                            hideShowTableColumns('status');
-                        }}
-                    />
-                </Box>
-                <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-                    <Typography>Visit Type</Typography>
-                    <Checkbox
-                        size="small"
-                        checked={!isShowColumn('visitType')}
-                        onChange={() => {
-                            hideShowTableColumns('visitType');
-                        }}
-                    />
-                </Box>
-            </MuiDialog>
+            <ClinicalShowItemTable open={open} setOpen={setOpen} isShowColumn={isShowColumn} hideShowTableColumns={hideShowTableColumns} />
 
         </>
     )
