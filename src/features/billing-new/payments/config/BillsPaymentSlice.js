@@ -1,4 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, current } from '@reduxjs/toolkit';
 import Decimal from 'decimal.js';
 import { toast } from 'react-toastify';
 
@@ -33,8 +33,25 @@ const BillsPaymentSlice = createSlice({
     patientAdvncPaymentList: [],
     checkedIdsArr: [],
     paymentLoading: false,
+    paymentGEList: [
+      {
+        account_id: '',
+        debit: 0,
+        credit: 0,
+        balance: 0,
+      },
+    ],
+    paymentAccLsit: [],
   },
   reducers: {
+    handlePaymentGE: (state, { payload }) => {
+      if (payload?.check === 'Acc') {
+        var arr = [...state.paymentGEList];
+        arr[payload?.index].account_id = payload?.newValue;
+      } else if (payload?.check === 'newItem') {
+        state.paymentGEList = payload?.newObj;
+      }
+    },
     emptyPaymentLogs: (state, { payload }) => {
       state.singleSOPaymentObj.receipt_log = [];
     },
@@ -61,6 +78,10 @@ const BillsPaymentSlice = createSlice({
           arr[payload.index][payload.name] = payload.newValue;
         }
         state.splitPaymentJson = arr;
+        if (arr[payload.index][payload.name] === 'mode_of_payment') {
+          console.log({ sdfsd: current(arr[payload.index][payload.name]), ppp: payload.newValue });
+        }
+        // const newAcc = state.paymentAccLsit?.find(i=> i?.id===arr[payload.index]  )
       } else if (payload.check === 'list') {
         state.splitPaymentJson = payload?.newArr;
       } else if (payload.check === 'del') {
@@ -579,10 +600,16 @@ const BillsPaymentSlice = createSlice({
         toast?.success(data?.message);
       }
     },
+    ['billspayment/GetpaymentAccs/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.paymentAccLsit = data?.data;
+      }
+    },
   },
 });
 
 export const {
+  handlePaymentGE,
   emptyPaymentLogs,
   setPaymentLoading,
   handleSOPaymentStatus,

@@ -477,3 +477,15 @@ export const AmendReceipt = createAsyncThunk('billspayment/AmendReceipt', async 
 
   return result;
 });
+
+export const GetpaymentAccs = createAsyncThunk('billspayment/GetpaymentAccs', async () => {
+  let result = await AsyncInstance.get(`child-chart-account`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

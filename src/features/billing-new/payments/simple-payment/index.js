@@ -1192,7 +1192,7 @@ const AddUpdateSimplePayment = () => {
             </Grid>
           )}
           <Grid item xs={12}>
-            <PaymentGeneralEntryCollapse watch={watch} control={control} />
+            <PaymentGeneralEntryCollapse />
           </Grid>
           <Grid item xs={12}>
             <SOPaymentAccountCollapse watch={watch} control={control} />
