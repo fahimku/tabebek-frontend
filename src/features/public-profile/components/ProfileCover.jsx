@@ -59,7 +59,7 @@ const ProfileCover = ({ profile }) => {
     return (
         <RootStyle>
             <InfoStyle>
-                <Box sx={{ position: 'relative', display: 'inline-block' }}>
+                <Box sx={{ position: 'relative', display: 'inline-block', mx: { md: 0, xs: "auto" }, width: "100%" }}>
                     <MyAvatar
                         src={avatarSrc}
                         alt="Avatar"
@@ -82,8 +82,8 @@ const ProfileCover = ({ profile }) => {
                         component="label"
                         sx={{
                             position: 'absolute',
-                            width: "100%",
-                            height: "100%",
+                            width: { xs: 80, md: 128 },
+                            height: { xs: 80, md: 128 },
                             top: '50%',
                             left: '50%',
                             transform: 'translate(-50%, -50%)',
