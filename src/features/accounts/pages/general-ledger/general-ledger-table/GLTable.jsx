@@ -1,21 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Box, Button, Grid, IconButton, MenuItem, TableCell, TableRow, Typography } from '@mui/material';
-import DropDown from '../../../../components/ui/DropDown';
-import {
-  HeadTitle,
-  HtmlTooltip,
-  MoreIcon,
-  TitleWrapper,
-  Wrapper,
-  boxWrapper,
-} from '../../../../services/shared/sharedStyle';
+import { HeadTitle, HtmlTooltip, TitleWrapper, Wrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
-import MuiTextField from '../../../../components/form/MuiTextField';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { DeleteSingleVendor, GetVendors } from './config/VendorApi';
-import AddIcon from '@mui/icons-material/Add';
 import GoBack from 'src/components/ui/GoBack';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
@@ -27,30 +16,9 @@ import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import MuiModal from 'src/components/ui/MuiModal';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
-import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import MuiCheckBox from 'src/components/form/MuiCheckBox';
+import { GetgeneralLedger } from '../config/GeneralLedgerApi';
 
-const Menu1 = () => {
-  const [menu1, setMenu1] = useState(null);
-  return (
-    <>
-      <IconButton onClick={(e) => setMenu1(e.currentTarget)}>
-        <MoreIcon />
-      </IconButton>
-      {menu1 && (
-        <DropDown ddlist={[]} control={menu1} setcontrol={setMenu1}>
-          <MenuItem
-          // onClick={() => dispatch(ExportFile("customer"))}
-          >
-            export
-          </MenuItem>
-        </DropDown>
-      )}
-    </>
-  );
-};
-
-const GeneralLedgerMain = () => {
+const GLTable = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const cleanUp = useRef(true);
@@ -75,38 +43,41 @@ const GeneralLedgerMain = () => {
 
   const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
-      from_date: '',
-      to_date: '',
-      business_unit: '',
-      account: '',
-      voucher_no: '',
-      payment_type: '',
-      party: '',
-      group_by: '',
-      project: '',
-      cost_center: '',
-      dimension: '',
-      dimension_type: '',
+      business_unit_id: 77,
+      start_point: 0,
+      limit: 10,
+      start_date: null,
+      end_date: null,
+      account_id: '',
+      patient_id: '',
+      voucher_type: '',
+      voucher_id: '',
+      against_voucher_type: '',
+      voucher_againstid: '',
+      party_type: '',
+      party_id: '',
     },
   });
 
-  useEffect(() => {
-    if (isConfirm) {
-      dispatch(DeleteSingleVendor(deleteID))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            setIsConfirm(false);
-            setOpenDelete(false);
-            fetchList();
-          }
-        });
-    }
-  }, [isConfirm]);
-
   const fetchList = () => {
     setLoading(true);
-    dispatch(GetVendors(body))
+    dispatch(
+      GetgeneralLedger({
+        business_unit_id: 77,
+        start_point: 0,
+        limit: 10,
+        start_date: '01-11-2024',
+        end_date: '12-12-2024',
+        account_id: '',
+        patient_id: '',
+        voucher_type: '',
+        voucher_id: '',
+        against_voucher_type: '',
+        voucher_againstid: '',
+        party_type: '',
+        party_id: '',
+      })
+    )
       .unwrap()
       .then(({ data }) => {
         if (data.success) {
@@ -114,22 +85,13 @@ const GeneralLedgerMain = () => {
         }
       });
   };
+
   useEffect(() => {
     if (cleanUp.current) {
       cleanUp.current = false;
       fetchList();
     }
   }, []);
-
-  const handleNewBlanketOrder = () => {
-    navigate('add');
-  };
-
-  const handleSearch = (newValue) => {
-    setSearch(newValue);
-    body.search = newValue;
-    fetchList();
-  };
 
   const tableColumns = [
     {
@@ -264,9 +226,7 @@ const GeneralLedgerMain = () => {
       <TitleWrapper>
         <GoBack to="/accounts" />
         <HeadTitle>{t('General Ledger')}</HeadTitle>
-        <Wrapper>
-          <Menu1 />
-        </Wrapper>
+        <Wrapper></Wrapper>
       </TitleWrapper>
       <Box sx={boxWrapper}>
         <Grid
@@ -452,19 +412,6 @@ const GeneralLedgerMain = () => {
                   }}
                 />
               </Grid>
-
-              {/* <Grid item xs={12} md={4}>
-                <MuiTextField
-                  name="search"
-                  label={t('Search')}
-                  placeholder="Search here"
-                  inputValue={search}
-                  changehandler={(newValue) => handleSearch(newValue)}
-                />
-              </Grid> */}
-              {/* <Grid item xs={12} md={2}>
-                <MuiSubmitBtn text={t('filters')} />
-              </Grid> */}
             </>
           )}
         </Grid>
@@ -509,4 +456,4 @@ const GeneralLedgerMain = () => {
   );
 };
 
-export default GeneralLedgerMain;
+export default GLTable;

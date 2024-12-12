@@ -432,6 +432,7 @@ const AddUpdateServiceOrderPayment = () => {
           payment_mode_id: i?.mode_of_payment?.id,
           payment_method: i?.mode_of_payment?.mode,
           payment_transaction_id: i?.trans_id,
+          account_id: i?.account_id,
           amount: parseFloat(i?.amount),
         });
       }
@@ -548,6 +549,7 @@ const AddUpdateServiceOrderPayment = () => {
       newArr.push({
         id: i?.id,
         payment_transaction_id: i?.trans_id,
+        account_id: i?.account_id,
       });
     });
     dispatch(

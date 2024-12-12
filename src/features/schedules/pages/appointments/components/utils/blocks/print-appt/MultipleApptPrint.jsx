@@ -369,11 +369,11 @@ export default function MultipleApptPrint({ invoice, tableData, SingleAptClinicO
                   </View>
                   <View style={[styles.tableCell_2, styles.tableBorder]}>
                     <Text style={styles.titleArabic1}>
-                      {`${item?.patient_information.patient_mrn || ''} - ${item?.patient_information.first_name || ''} ${item?.patient_information.middle_name || ''} ${item?.patient_information.family_name || ''} `}
+                      {`${item?.patient_information?.patient_mrn || ''} - ${item?.patient_information?.first_name || ''} ${item?.patient_information?.middle_name || ''} ${item?.patient_information?.family_name || ''} `}
                     </Text>
                   </View>
                   <View style={[styles.tableCell_2, styles.tableBorder]}>
-                    <Text style={styles.titleArabic1}>{item?.patient_information.phone || ''}</Text>
+                    <Text style={styles.titleArabic1}>{item?.patient_information?.phone || ''}</Text>
                   </View>
                   <View style={[styles.tableCell_2, styles.tableBorder]}>
                     <Text style={styles.titleArabic1}>{item?.staff_information?.name || ''}</Text>
@@ -413,4 +413,3 @@ export default function MultipleApptPrint({ invoice, tableData, SingleAptClinicO
 MultipleApptPrint.propTypes = {
   invoice: PropTypes.object.isRequired,
 };
-
