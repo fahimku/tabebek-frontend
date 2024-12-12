@@ -13,6 +13,7 @@ import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import i18n from 'src/i18n/i18n';
+import { t } from 'i18next';
 
 const PatientStatusReportTable = ({
   tableData,
@@ -27,7 +28,7 @@ const PatientStatusReportTable = ({
 
   const tableColums = [
     {
-      name: 'Patient MRN',
+      name: t('patient_mrn'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
@@ -35,7 +36,7 @@ const PatientStatusReportTable = ({
     },
 
     {
-      name: 'Patient Name',
+      name: t('patient_name'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
@@ -51,7 +52,7 @@ const PatientStatusReportTable = ({
       ),
     },
     {
-      name: 'National ID',
+      name: t('national_id'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
@@ -64,14 +65,14 @@ const PatientStatusReportTable = ({
       ),
     },
     {
-      name: 'Phone',
+      name: t('phone_number'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
       selector: (row) => row?.phone || '-',
     },
     {
-      name: 'Email',
+      name: t('email'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
@@ -81,14 +82,14 @@ const PatientStatusReportTable = ({
     },
 
     {
-      name: 'Registration Date',
+      name: t('reg_date'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
       selector: (row) => (row?.registration_date ? moment(row?.registration_date).format('DD-MM-YYYY') : '-'),
     },
     {
-      name: 'Country',
+      name: t('country'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
@@ -96,7 +97,7 @@ const PatientStatusReportTable = ({
     },
 
     {
-      name: 'Last Appt date',
+      name: t('last_appt_date'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
@@ -105,7 +106,7 @@ const PatientStatusReportTable = ({
     },
 
     {
-      name: 'Appt ID',
+      name: t('appt_id'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
@@ -113,7 +114,7 @@ const PatientStatusReportTable = ({
       cell: (row) => <CustomTableCell value={row?.last_appt?.appointment_id || '-'} />,
     },
     {
-      name: 'Doctor',
+      name: t('doctor'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
@@ -122,7 +123,7 @@ const PatientStatusReportTable = ({
     },
 
     {
-      name: 'Speclaity',
+      name: t('speciality'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
@@ -131,7 +132,7 @@ const PatientStatusReportTable = ({
     },
 
     {
-      name: 'Service',
+      name: t('service'),
       sortable: false,
       minWidth: '9rem',
       omit: false,

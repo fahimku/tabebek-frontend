@@ -14,6 +14,7 @@ import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import MuiChip from 'src/components/form/MuiChip';
 import { fNumber } from 'src/utils/formatNumber';
+import { t } from 'i18next';
 
 const patientAptClr = (status) => {
   switch (status) {
@@ -93,13 +94,13 @@ const AppointmenDailyReportTable = ({
 
   const tableColums = [
     {
-      name: 'ID',
+      name: t('appointment_id'),
       sortable: false,
       omit: false,
       selector: (row) => `APPT - ${row?.appointment_id}` || '-',
     },
     {
-      name: 'Patient Name',
+      name: t('patient_name'),
       sortable: false,
       omit: false,
       minWidth: '8rem',
@@ -127,7 +128,7 @@ const AppointmenDailyReportTable = ({
       ),
     },
     {
-      name: 'Practitioner',
+      name: t('practitioner'),
       sortable: false,
       omit: false,
       minWidth: '4rem',
@@ -139,7 +140,7 @@ const AppointmenDailyReportTable = ({
       ),
     },
     {
-      name: 'Department',
+      name: t('department'),
       sortable: false,
       omit: false,
       minWidth: '9rem',
@@ -147,33 +148,33 @@ const AppointmenDailyReportTable = ({
       selector: (row) => row?.speciality_information?.speciality_name || '-',
     },
     {
-      name: 'Type',
+      name: t('type'),
       sortable: false,
       omit: false,
       selector: (row) => row?.appt_type_information?.name || '-',
     },
     {
-      name: 'Service Type',
+      name: t('service_type'),
       sortable: false,
       omit: false,
       selector: (row) => row?.service_type_information?.name || '-',
     },
     {
-      name: 'Date',
+      name: t('date'),
       sortable: false,
       omit: false,
       minWidth: '9rem',
       selector: (row) => moment(row?.appointment_date).format('DD-MM-YYYY') || '-',
     },
     {
-      name: 'Time',
+      name: t('time'),
       sortable: false,
       omit: false,
       minWidth: '10rem',
       selector: (row) => fTimeString(row?.start_time) || '-',
     },
     {
-      name: 'Services',
+      name: t('services'),
       sortable: false,
       omit: false,
       minWidth: '10rem',
@@ -181,14 +182,14 @@ const AppointmenDailyReportTable = ({
       selector: (row) => row?.services?.map((i) => i?.english_description).toString() || '-',
     },
     {
-      name: 'Delivery Number',
+      name: t('delivery_number'),
       sortable: false,
       omit: false,
       minWidth: '10rem',
       selector: (row) => row?.delivery_information?.delivery_number || '-',
     },
     {
-      name: 'Delivery Date',
+      name: t('delivery_date'),
       sortable: false,
       omit: false,
       minWidth: '10rem',
@@ -198,14 +199,14 @@ const AppointmenDailyReportTable = ({
           : '-',
     },
     {
-      name: 'Invoice Number',
+      name: t('invoice_number'),
       sortable: false,
       omit: false,
       minWidth: '10rem',
       selector: (row) => row?.invoice_information?.invoice_number || '-',
     },
     {
-      name: 'Invoice Amount',
+      name: t('invoice_amount'),
       sortable: false,
       omit: false,
       minWidth: '10rem',
@@ -214,7 +215,7 @@ const AppointmenDailyReportTable = ({
         '-',
     },
     {
-      name: 'Invoice Date',
+      name: t('invoice_date'),
       sortable: false,
       omit: false,
       minWidth: '10rem',
@@ -224,7 +225,7 @@ const AppointmenDailyReportTable = ({
           : '-',
     },
     {
-      name: 'Invoice Created By',
+      name: t('invoice_created_by'),
       sortable: false,
       omit: false,
       minWidth: '10rem',
@@ -233,14 +234,14 @@ const AppointmenDailyReportTable = ({
     },
 
     {
-      name: 'Payment Number',
+      name: t('payment_number'),
       sortable: false,
       omit: false,
       minWidth: '10rem',
       selector: (row) => row?.receipt_information?.receipt_number || '-',
     },
     {
-      name: 'Payment Amount',
+      name: t('payment_amount'),
       sortable: false,
       omit: false,
       minWidth: '10rem',
@@ -248,7 +249,7 @@ const AppointmenDailyReportTable = ({
         fNumber((row?.receipt_information?.paid_amount || 0) + (row?.receipt_information?.advance_amount || 0)) || '-',
     },
     {
-      name: 'Payment Date',
+      name: t('payment_date'),
       sortable: false,
       omit: false,
       minWidth: '10rem',
@@ -258,14 +259,14 @@ const AppointmenDailyReportTable = ({
           : '-',
     },
     {
-      name: 'Created By',
+      name: t('created_by'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.created_by || ''} />,
       selector: (row) => <CustomTableCell value={row?.created_by || ''} />,
     },
     {
-      name: 'Status',
+      name: t('status'),
       sortable: false,
       omit: false,
       selector: (row) => row?.appt_status_information?.name || '-',

@@ -134,7 +134,7 @@ const PackageRpt = () => {
           options={logedinBusinessunitList}
           onChange={(_, newValue) => handleBusinessUnitId(newValue)}
           getOptionLabel={(option) => option?.name || ''}
-          renderInput={(params) => <TextField focused {...params} label={t('Business Unites')} placeholder="Choose" />}
+          renderInput={(params) => <TextField focused {...params} label={t('business_units')} placeholder={t('choose')} />}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
@@ -144,7 +144,7 @@ const PackageRpt = () => {
           options={doctors}
           onChange={(_, newValue) => handleStaffId(newValue)}
           getOptionLabel={(option) => option?.name || ''}
-          renderInput={(params) => <TextField focused {...params} label={t('Doctors')} placeholder="Choose" />}
+          renderInput={(params) => <TextField focused {...params} label={t('doctors')} placeholder={t('choose')} />}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
@@ -166,7 +166,7 @@ const PackageRpt = () => {
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
-          label={t('Start Date')}
+          label={t('start_date')}
           selected={watch('start_date')}
           onChange={(date) => setValue('start_date', date)}
         />
@@ -174,7 +174,7 @@ const PackageRpt = () => {
 
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
-          label={t('End Date')}
+          label={t('end_date')}
           selected={watch('end_date')}
           onChange={(date) => setValue('end_date', date)}
         />

@@ -231,7 +231,7 @@ const PatientClinicNoteReport = () => {
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiAutoComplete
           name="business_unit_id"
-          label={t('Branch')}
+          label={t('branch')}
           disableClearable={true}
           list={reportBUList}
           getOptionLabel={(option) => option?.name || ''}
@@ -252,7 +252,7 @@ const PatientClinicNoteReport = () => {
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiAutoComplete
           name="staff_id"
-          label={t('Practitioner')}
+          label={t('practitioner')}
           list={reportStaffList || []}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
           getOptionLabel={(option) => option?.name || ''}
@@ -268,7 +268,7 @@ const PatientClinicNoteReport = () => {
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiAutoComplete
           name="speciality_id"
-          label={t('Speciality')}
+          label={t('speciality')}
           disabled={!watch('staff_id')?.id}
           list={reportStaffSpList}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
@@ -284,7 +284,7 @@ const PatientClinicNoteReport = () => {
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiAutoComplete
           name="created_by_id"
-          label={t('Created By')}
+          label={t('created_by')}
           list={createdByList || []}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
           getOptionLabel={(option) => option?.name || ''}
@@ -299,13 +299,13 @@ const PatientClinicNoteReport = () => {
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <CustomDatePicker
-          label="Start Date"
+          label={t('start_date')}
           selected={watch('start_date')}
           onChange={(date) => handleStartDate(date)}
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <CustomDatePicker label="End Date" selected={watch('end_date')} onChange={(date) => handleEndDate(date)} />
+        <CustomDatePicker label={t('end_date')} selected={watch('end_date')} onChange={(date) => handleEndDate(date)} />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiSubmitBtn marginLeft="0px" text={t('filter')} />

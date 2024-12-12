@@ -321,8 +321,8 @@ const PatientDemographics = () => {
                 variant="outlined"
                 size="small"
                 focused
-                label="Patient"
-                placeholder="Search patient by name/ MRN/ Phone/ ID"
+                label={t('patient')}
+                placeholder={t('search_patient_by_placeholder')}
               />
             );
           }}
@@ -342,7 +342,7 @@ const PatientDemographics = () => {
               value: newValue,
             });
           }}
-          renderInput={(params) => <TextField focused {...params} label="Created By" placeholder="Select..." />}
+          renderInput={(params) => <TextField focused {...params} label={t('created_by')} placeholder={t('select')} />}
         />
       </Grid>
 
@@ -360,7 +360,7 @@ const PatientDemographics = () => {
               value: newValue,
             });
           }}
-          renderInput={(params) => <TextField focused {...params} label="Gender" placeholder="Select..." />}
+          renderInput={(params) => <TextField focused {...params} label={t('gender')} placeholder={t('select')} />}
         />
       </Grid>
 
@@ -395,8 +395,8 @@ const PatientDemographics = () => {
               InputLabelProps={{ shrink: true }}
               focused
               {...params}
-              label="Country Code"
-              placeholder="Select multiple.."
+              label={t('country_code')}
+              placeholder={t('select')}
             />
           )}
           onChange={(_, newValue) => {
@@ -427,7 +427,7 @@ const PatientDemographics = () => {
 
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
-          label={t('Start Date')}
+          label={t('start_date')}
           selected={filtersPatientDemographics.start_date}
           // maxDate={filtersPatientDemographics?.end_date}
           onChange={(date) => {
@@ -438,7 +438,7 @@ const PatientDemographics = () => {
 
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
-          label={t('End Date')}
+          label={t('end_date')}
           selected={filtersPatientDemographics?.end_date}
           // minDate={filtersPatientDemographics?.start_date}
           onChange={(date) => {

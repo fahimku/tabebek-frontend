@@ -137,7 +137,7 @@ const AgingReport = () => {
        <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
           name="business_unit_id"
-          label={t('Branch')}
+          label={t('branch')}
           disableClearable={true}
           list={reportBUList}
           getOptionLabel={(option) => option?.name || reportBUList[0]?.name}
@@ -160,7 +160,7 @@ const AgingReport = () => {
        <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiTextField
           name="intervalDay"
-          label={t('Interval(days)')}
+          label={t('interval_days')}
           type="number"
           required={false}
           control={control}
@@ -172,7 +172,7 @@ const AgingReport = () => {
        <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiTextField
           name="throughPastDue"
-          label={t('Through(days past due)')}
+          label={t('through_days_past_due')}
           type="number"
           required={false}
           control={control}

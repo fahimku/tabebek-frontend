@@ -351,18 +351,18 @@ const AppointmentAnalytics = () => {
               InputLabelProps={{
                 shrink: true,
               }}
-              label={t('Branch')}
+              label={t('branch')}
             />
           )}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <FormControl sx={{ minWidth: '100%' }}>
-          <InputLabel>Type</InputLabel>
-          <InputLabel htmlFor="type-select">Type</InputLabel>
+          <InputLabel>{t('type')}</InputLabel>
+          <InputLabel htmlFor="type-select">{t('type')}</InputLabel>
           <Select
             size="small"
-            label={'Type'}
+            label={t('type')}
             id="type-select"
             value={filtersAppointmentAnalytics.type}
             onChange={(e) => handleFilter({ check: 'type', value: e.target.value })}
@@ -437,7 +437,7 @@ const AppointmentAnalytics = () => {
               />
             </li>
           )}
-          renderInput={(params) => <TextField focused {...params} label="Speciality" placeholder="Select multiple.." />}
+          renderInput={(params) => <TextField focused {...params} label={t('speciality')} placeholder={t('select_multiple')} />}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
@@ -472,7 +472,7 @@ const AppointmentAnalytics = () => {
             </li>
           )}
           renderInput={(params) => (
-            <TextField focused {...params} label="Practitioner" placeholder="Select multiple.." />
+            <TextField focused {...params} label={t('practitioner')} placeholder={t('select_multiple')} />
           )}
         />
       </Grid>
@@ -483,7 +483,7 @@ const AppointmentAnalytics = () => {
           value={filtersAppointmentAnalytics?.appointment_status}
           changeHandler={(newValue) => handleFilter({ check: 'appointment_status', value: newValue })}
         >
-          <MenuItem value="">All</MenuItem>
+          <MenuItem value="">{t('all')}</MenuItem>
           {apptStatusList.map((item) => (
             <MenuItem value={item?.id}>{item?.name}</MenuItem>
           ))}
@@ -491,14 +491,14 @@ const AppointmentAnalytics = () => {
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiSelect
-          label={t('Service Type')}
+          label={t('service_type')}
           name="service_type"
           value={filtersAppointmentAnalytics?.service_type}
           changeHandler={(newValue) => {
             handleFilter({ check: 'service_type', value: newValue });
           }}
         >
-          <MenuItem value="">Choose</MenuItem>
+          <MenuItem value="">{t('choose')}</MenuItem>
           {apptServiceTypeList.map((item) => (
             <MenuItem value={item?.id}>{item?.name}</MenuItem>
           ))}
@@ -508,7 +508,7 @@ const AppointmentAnalytics = () => {
         <FormControl sx={{ minWidth: '100%' }}>
           <InputLabel htmlFor="interval-select">Interval</InputLabel>
           <Select
-            label={'Interval'}
+            label={t('interval')}
             size="small"
             value={filtersAppointmentAnalytics.interval}
             onChange={(e) => {
@@ -525,7 +525,7 @@ const AppointmentAnalytics = () => {
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
-          label={t('Start Date')}
+          label={t('start_date')}
           selected={filtersAppointmentAnalytics.start_date}
           // maxDate={filtersAppointmentAnalytics?.end_date}
           onChange={(date) => {
@@ -535,7 +535,7 @@ const AppointmentAnalytics = () => {
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
-          label={t('End Date')}
+          label={t('end_date')}
           selected={filtersAppointmentAnalytics?.end_date}
           // minDate={filtersAppointmentAnalytics?.start_date}
           onChange={(date) => {
@@ -555,7 +555,7 @@ const AppointmentAnalytics = () => {
         <TitleWrapper>
           <HeadTitle>
             <GoBack to="/reports" />
-            Appointment Analytics
+            {t('appointment_analytics')}
           </HeadTitle>
           <Wrapper>
             <IconButton onClick={(event) => setShow(event.currentTarget)}>
@@ -564,7 +564,7 @@ const AppointmentAnalytics = () => {
             {/* menu */}
             <DropDown ddlist={[]} control={show} setcontrol={setShow}>
               {/* <MenuItem>Export as pdf</MenuItem> */}
-              <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
+              <MenuItem onClick={() => downloadExcel()}>{t('export_as_excel')}</MenuItem>
             </DropDown>
           </Wrapper>
         </TitleWrapper>
