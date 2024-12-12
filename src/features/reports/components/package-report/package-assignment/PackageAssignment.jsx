@@ -310,7 +310,7 @@ const PackageAssignment = () => {
           options={logedinBusinessunitList}
           onChange={(_, newValue) => handleBusinessUnitId(newValue)}
           getOptionLabel={(option) => option?.name || ''}
-          renderInput={(params) => <TextField focused {...params} label={t('Business Unites')} placeholder="Choose" />}
+          renderInput={(params) => <TextField focused {...params} label={t('business_units')} placeholder={t('choose')} />}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
@@ -320,7 +320,7 @@ const PackageAssignment = () => {
           options={doctors}
           onChange={(_, newValue) => handleStaffId(newValue)}
           getOptionLabel={(option) => option?.name || ''}
-          renderInput={(params) => <TextField focused {...params} label={t('Doctors')} placeholder="Choose" />}
+          renderInput={(params) => <TextField focused {...params} label={t('doctors')} placeholder={t('choose')} />}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
@@ -330,8 +330,8 @@ const PackageAssignment = () => {
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiTextField
           name="search"
-          label={t('Order Number')}
-          placeholder="Search Order Number..."
+          label={t('order_number')}
+          placeholder={t('search_order_number')}
           // changehandler={(newValue) => handleSearch(newValue)}
           changehandler={(newValue) => setValue('order_number', newValue)}
           control={control}
@@ -342,14 +342,14 @@ const PackageAssignment = () => {
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
-          label={t('Start Date')}
+          label={t('start_date')}
           selected={watch('start_date')}
           onChange={(newValue) => setValue('start_date', newValue)}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
-          label={t('End Date')}
+          label={t('end_date')}
           selected={watch('end_date')}
           onChange={(newValue) => setValue('end_date', newValue)}
         />

@@ -225,7 +225,7 @@ const PackageRefundReport = () => {
           value={filterPackageRefundReport?.business_unit_id}
           onChange={(_, newValue) => handleBUId(newValue)}
           getOptionLabel={(option) => option?.name || ''}
-          renderInput={(params) => <TextField focused {...params} label={t('Branch')} placeholder="Choose" />}
+          renderInput={(params) => <TextField focused {...params} label={t('branch')} placeholder={t('choose')} />}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
@@ -236,7 +236,7 @@ const PackageRefundReport = () => {
           value={filterPackageRefundReport?.staff_id}
           onChange={(_, newValue) => handleStaffId(newValue)}
           getOptionLabel={(option) => option?.name || ''}
-          renderInput={(params) => <TextField focused {...params} label={t('Practitioner')} placeholder="Choose" />}
+          renderInput={(params) => <TextField focused {...params} label={t('practitioner')} placeholder={t('choose')} />}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
@@ -245,7 +245,7 @@ const PackageRefundReport = () => {
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiTextField
           name="order_number"
-          label={t('Order Number')}
+          label={t('order_number')}
           placeholder="123456"
           inputValue={filterPackageRefundReport?.order_number}
           changehandler={(newValue) => handleOrderNumber(newValue)}
@@ -253,7 +253,7 @@ const PackageRefundReport = () => {
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
-          label={t('Start Date')}
+          label={t('start_date')}
           selected={filterPackageRefundReport?.start_date}
           onChange={(date) => handleStartDate(date)}
         />
