@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Autocomplete, Box, Grid, MenuItem, TextField } from '@mui/material';
+import { Autocomplete, Box, Grid, Chip, MenuItem, TextField } from '@mui/material';
 import { HeadTitle, TitleWrapper } from '../../../../../services/shared/sharedStyle';
 import { t } from 'i18next';
 import MuiTextField from '../../../../../components/form/MuiTextField';
@@ -132,7 +132,7 @@ const VendorDetails = ({ handleSubmit, control, setValue, watch }) => {
 
         <Grid item xs={6} md={3}>
           <MuiPhoneNoFieldPP
-            label={t('phone')}
+            label={t('phone_number')}
             name="phone"
             value={watch('phone')}
             control={control}
@@ -145,7 +145,7 @@ const VendorDetails = ({ handleSubmit, control, setValue, watch }) => {
         </Grid>
         <Grid item xs={6} md={3}>
           <MuiPhoneNoFieldPP
-            label={t('mobile')}
+            label={t('mobile_number')}
             name="mobile"
             value={watch('mobile')}
             control={control}
@@ -213,37 +213,38 @@ const VendorDetails = ({ handleSubmit, control, setValue, watch }) => {
           <Autocomplete
             fullWidth
             multiple
-            height="auto"
+            freeSolo
             disableClearable
             sx={customValueStyle}
             name="tag"
             id="tag"
-            label={t('tags')}
-            size="sm"
             focused
-            // defaultValue={[]}
-            options={[]}
+            size="small"
+            options={[]} // Define pre-existing options here if needed
             value={watch('tag') || []}
             onChange={(event, newValue) => {
-              setValue('tag', newValue);
-              if (event.key === 'Enter') {
-                const newArr = newValue?.filter((i) => i % 5 === 0);
-                setValue('tag', newArr);
+              if (newValue) {
+                // Update the value using react-hook-form's `setValue`
+                setValue('tag', newValue, { shouldValidate: true });
               }
             }}
-            freeSolo
+            onInputChange={(event, inputValue) => {
+              if (event?.key === 'Enter' && inputValue?.trim()) {
+                const currentTags = watch('tag') || [];
+                // Avoid duplicate tags
+                if (!currentTags.includes(inputValue)) {
+                  setValue('tag', [...currentTags, inputValue], { shouldValidate: true });
+                }
+              }
+            }}
             renderTags={(tagValue, getTagProps) =>
-              tagValue
-                ?.filter((i) => i % 5 === 0)
-                ?.map((option, index) => <Chip {...getTagProps({ index })} label={option} />)
+              tagValue?.map((option, index) => <Chip {...getTagProps({ index })} label={option} />)
             }
             renderInput={(params) => (
               <TextField
                 {...params}
-                focused
                 sx={customInput}
-                height
-                size="small"
+                focused
                 variant="outlined"
                 label={t('tags')}
                 placeholder="Create Tags..."
@@ -251,6 +252,7 @@ const VendorDetails = ({ handleSubmit, control, setValue, watch }) => {
             )}
           />
         </Grid>
+
         <Grid item xs={12}>
           <TitleWrapper>
             <HeadTitle>{t('address')}</HeadTitle>

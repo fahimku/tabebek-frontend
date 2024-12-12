@@ -31,7 +31,7 @@ const AddupdateVendors = () => {
       other_email: '',
       website: '',
       language: 'English',
-      tag: '',
+      tag: [],
       street: '',
       city: '',
       neighborhood: '',
