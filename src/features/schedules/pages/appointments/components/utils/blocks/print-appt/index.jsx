@@ -192,8 +192,8 @@ export default function PrintApt({ invoice, printedName }) {
                   Name / <Text style={styles.titleArabic1}>الاسم </Text>
                 </Text>
                 <Text style={styles.titleArabic1}>
-                  {`${invoice?.patient_information.first_name || ''} ${invoice?.patient_information.middle_name || ''} ${
-                    invoice?.patient_information.family_name || ''
+                  {`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${
+                    invoice?.patient_information?.family_name || ''
                   }`}
                 </Text>
               </View>
@@ -430,4 +430,3 @@ export default function PrintApt({ invoice, printedName }) {
 PrintApt.propTypes = {
   invoice: PropTypes.object.isRequired,
 };
-

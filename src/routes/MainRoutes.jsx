@@ -252,7 +252,6 @@ import SalesPersonWiseTransactionSummaryMain from 'src/features/sales/pages/sale
 import ItemWiseSalesHistoryMain from 'src/features/sales/pages/item-wise-sales-history/ItemWiseSalesHistoryMain';
 import CustomerLedgerSummaryMain from 'src/features/accounts/pages/customer-ledger-summary/CustomerLedgerSummaryMain';
 import SupplierLedgerSummaryMain from 'src/features/accounts/pages/supplier-ledger-summary/SupplierLedgerSummaryMain';
-import GeneralLedgerMain from 'src/features/accounts/pages/general-ledger/GeneralLedgerMain';
 import PaymentEntryMain from 'src/features/accounts/pages/payment-entry/PaymentEntryMain';
 import AddUpdatePaymentEntry from 'src/features/accounts/pages/payment-entry/components/AddUpdatePaymentEntry';
 import PaymentRequestMain from 'src/features/accounts/pages/payment-request/PaymentRequestMain';
@@ -394,6 +393,7 @@ import AdminPassword from 'src/features/authentication/AdminPassword';
 import PaymentTermsNew from 'src/features/comapny-profile/components/payment-terms-new/PaymentTermsNew';
 import ReminderProfileNew from 'src/features/comapny-profile/components/reminder-profile-new/ReminderProfileNew';
 import AddTaxNew from 'src/features/comapny-profile/components/add-tax-new/AddTaxNew';
+import GeneralLedgerMain from 'src/features/accounts/pages/general-ledger';
 
 const Meetings = React.lazy(() =>
   import('src/Meetings')

@@ -87,6 +87,7 @@ import PatientAptSlice from 'src/patient-portal/features/appointments/config/Pat
 import PatientInvoiceSlice from 'src/patient-portal/features/invoices/config/PatientInvoiceSlice';
 import PatientPaymentsSlice from 'src/patient-portal/features/payments/config/PatientPaymentsSlice';
 import PatientServiceOrderSlice from 'src/patient-portal/features/service-order/config/PatientServiceOrderSlice';
+import GeneralLedgerSlice from 'src/features/accounts/pages/general-ledger/config/GeneralLedgeSlice';
 
 const reducers = combineReducers({
   SharedSlice,
@@ -170,6 +171,7 @@ const reducers = combineReducers({
   PatientInvoiceSlice,
   PatientPaymentsSlice,
   PatientServiceOrderSlice,
+  GeneralLedgerSlice,
 });
 
 const persistConfig = {

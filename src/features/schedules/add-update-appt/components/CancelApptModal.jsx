@@ -39,6 +39,7 @@ const CancelApptModal = ({ open, close }) => {
     }
     const body = {
       appointment_id: singleApptData?.id,
+      send_email: singleApptData?.patient_information?.send_email || false,
       reason: data?.delete_reason?.title,
       comment: data?.delete_comments,
       recurring_appt_id: data?.is_delete_recurring ? recurrIds : '',
