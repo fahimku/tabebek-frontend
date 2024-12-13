@@ -194,7 +194,7 @@ const PatientBalanceRpt = () => {
                 variant="outlined"
                 size="small"
                 focused
-                label="Patient"
+                label={t('patient')}
                 placeholder="Search patient by name/ MRN/ Phone/ ID"
               />
             );
@@ -232,7 +232,7 @@ const PatientBalanceRpt = () => {
         <TitleWrapper>
           <HeadTitle>
             <GoBack to="/reports" />
-            Patient Debit Balances
+            {t('patient_debit_balances')}
           </HeadTitle>
           <Wrapper>
             <IconButton onClick={(event) => setShow(event.currentTarget)}>
@@ -240,8 +240,8 @@ const PatientBalanceRpt = () => {
             </IconButton>
             {/* menu */}
             <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-              <MenuItem disabled>Export as pdf</MenuItem>
-              <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
+              <MenuItem disabled>{t('export_as_pdf')}</MenuItem>
+              <MenuItem onClick={() => downloadExcel()}>{t('export_as_excel')}</MenuItem>
             </DropDown>
           </Wrapper>
         </TitleWrapper>

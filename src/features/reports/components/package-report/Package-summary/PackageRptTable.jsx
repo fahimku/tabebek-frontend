@@ -12,6 +12,7 @@ import { fNumber } from 'src/utils/formatNumber';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
+import { t } from 'i18next';
 
 const PackageRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const [open, setOpen] = useState(false);
@@ -19,14 +20,14 @@ const PackageRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, h
 
   const tableColums = [
     {
-      name: 'From Date',
+      name: t('from_date'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={moment(row?.create_date).format('DD-MM-YYYY') || '-'} />,
       selector: (row) => moment(row?.create_date).format('DD-MM-YYYY') || '-',
     },
     {
-      name: 'Patient Name',
+      name: t('patient_name'),
       sortable: false,
       omit: false,
       cell: (row) => (
@@ -36,7 +37,7 @@ const PackageRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, h
       ),
     },
     {
-      name: 'MRN',
+      name: t('mrn'),
       sortable: false,
       omit: false,
       selector: (row) => row?.patient_information?.patient_mrn || '-',
@@ -49,33 +50,33 @@ const PackageRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, h
     //   selector: (row) => row?.patient_information?.reference_mrn || '-',
     // },
     {
-      name: 'ID / Iqama',
+      name: t('id_iqama'),
       sortable: false,
       omit: false,
       selector: (row) => row?.patient_information?.iqama_id_no || '-',
     },
     {
-      name: 'Nationality',
+      name: t('nationality'),
       sortable: false,
       omit: false,
       selector: (row) => row?.patient_information?.country_information?.name || '-',
     },
     {
-      name: 'Practitioner',
+      name: t('practitioner'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.docStr || '-'} />,
       selector: (row) => row?.docStr || '-',
     },
     {
-      name: 'Department',
+      name: t('department'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.specialityStr || '-'} />,
       selector: (row) => row?.specialityStr || '-',
     },
     {
-      name: 'SO No.',
+      name: t('so_no'),
       sortable: false,
       omit: false,
       cell: (row) => (
@@ -86,47 +87,47 @@ const PackageRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, h
       // selector: (row) => `PKG - ${row?.code || ''}` || '-',
     },
     {
-      name: 'Package Code',
+      name: t('package_code'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={`PKG - ${row?.code || ''}`} />,
       selector: (row) => `PKG - ${row?.code || ''}` || '-',
     },
     {
-      name: 'Description',
+      name: t('discription'),
       sortable: false,
       omit: false,
       selector: (row) => row?.pkgDescStr,
       cell: (row) => <CustomTableCell value={`${row?.english_description || ''}`} />,
     },
     {
-      name: 'Qty.',
+      name: t('qty'),
       sortable: false,
       omit: false,
       selector: (row) => row?.pkgDescStr,
       cell: (row) => <CustomTableCell value={row?.pkgQty} />,
     },
     {
-      name: 'Package Price',
+      name: t('package_price'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.price} />,
       selector: (row) => row?.srvCodeStr,
     },
     {
-      name: 'Discount Amount',
+      name: t('discount_amount'),
       sortable: false,
       omit: false,
       selector: (row) => fNumber(row?.discount_amount),
     },
     {
-      name: 'Net Amount',
+      name: t('net_amount'),
       sortable: false,
       omit: false,
       selector: (row) => fNumber(row?.net_amount),
     },
     {
-      name: 'Paid Amount',
+      name: t('paid_amount'),
       sortable: false,
       omit: false,
       selector: (row) => {
@@ -153,7 +154,7 @@ const PackageRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, h
     //   selector: (row) => parseFloat(row?.consumed_qty) - parseFloat(row?.credit_note_qty) || 0,
     // },
     {
-      name: 'Status',
+      name: t('status'),
       sortable: false,
       omit: false,
       minWidth: '14rem',

@@ -13,6 +13,7 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { useNavigate } from 'react-router-dom';
 import { PatientApptStatus } from '../appointment-daily-report/AppointmenDailyReportTable';
+import { t } from 'i18next';
 
 const AppointmentCancellationTable = ({
   tableData,
@@ -31,13 +32,13 @@ const AppointmentCancellationTable = ({
 
   const tableColums = [
     {
-      name: 'ID',
+      name: t('appointment_id'),
       sortable: false,
       omit: false,
       selector: (row) => row?.appointment_id || '-',
     },
     {
-      name: 'Patient Name',
+      name: t('patient_name'),
       sortable: false,
       omit: false,
       minWidth: '8rem',
@@ -65,7 +66,7 @@ const AppointmentCancellationTable = ({
       ),
     },
     {
-      name: 'Doctor',
+      name: t('doctor'),
       sortable: false,
       omit: false,
       minWidth: '4rem',
@@ -77,7 +78,7 @@ const AppointmentCancellationTable = ({
       ),
     },
     {
-      name: 'Speciality',
+      name: t('speciality'),
       sortable: false,
       omit: false,
       minWidth: '9rem',
@@ -85,7 +86,7 @@ const AppointmentCancellationTable = ({
       selector: (row) => row?.speciality_information?.speciality_name,
     },
     {
-      name: 'Sub Speciality',
+      name: t('sub_speciality'),
       sortable: false,
       omit: false,
       minWidth: '9rem',
@@ -93,40 +94,40 @@ const AppointmentCancellationTable = ({
       selector: (row) => row?.speciality_information?.sub_speciality,
     },
     {
-      name: 'Appt. Date',
+      name: t('appt_date'),
       sortable: false,
       omit: false,
       minWidth: '9rem',
       selector: (row) => moment(row?.appointment_date).format('DD-MM-YYYY') || '-',
     },
     {
-      name: 'Appt. Time',
+      name: t('appt_time'),
       sortable: false,
       omit: false,
       minWidth: '10rem',
       selector: (row) => fTimeString(row?.start_time) || '-',
     },
     {
-      name: 'Duration',
+      name: t('duration'),
       sortable: false,
       omit: false,
       selector: (row) => row?.duration || '-',
     },
     {
-      name: 'Appt. Type',
+      name: t('appt_type'),
       sortable: false,
       omit: false,
       selector: (row) => row?.appt_type_information?.name || '-',
     },
     {
-      name: 'Service Type',
+      name: t('service_type'),
       sortable: false,
       omit: false,
       minWidth: '10rem',
       selector: (row) => row?.service_type_information?.name || '-',
     },
     {
-      name: 'Cancelled By',
+      name: t('cancelled_by'),
       sortable: false,
       omit: false,
       minWidth: '8rem',
@@ -135,7 +136,7 @@ const AppointmentCancellationTable = ({
     },
 
     {
-      name: 'Cancelled Date',
+      name: t('cancelled_date'),
       sortable: false,
       omit: false,
       minWidth: '8rem',
@@ -145,7 +146,7 @@ const AppointmentCancellationTable = ({
       },
     },
     {
-      name: 'Cancelled Reason',
+      name: t('cancelled_reason'),
       sortable: false,
       omit: false,
       minWidth: '8rem',
@@ -153,7 +154,7 @@ const AppointmentCancellationTable = ({
       selector: (row) => <CustomTableCell value={row?.cancellation_information?.reason || '-'} />,
     },
     {
-      name: 'Cancelled Comment',
+      name: t('Cancelled Comment'),
       sortable: false,
       omit: false,
       minWidth: '10rem',
@@ -161,14 +162,14 @@ const AppointmentCancellationTable = ({
       selector: (row) => row?.cancellation_information?.comment || '-',
     },
     {
-      name: 'Created By',
+      name: t('created_by'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.created_by || '-'} />,
       selector: (row) => row?.created_by || '-',
     },
     {
-      name: 'Status',
+      name: t('status'),
       sortable: false,
       omit: false,
       cell: (row) => <PatientApptStatus row={row} />,

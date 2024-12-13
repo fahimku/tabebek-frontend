@@ -298,7 +298,7 @@ const SalesReport = () => {
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
           name="business_unit_id"
-          label={t('Branch')}
+          label={t('branch')}
           disableClearable={true}
           list={reportBUList}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
@@ -321,7 +321,7 @@ const SalesReport = () => {
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiSelect
           name="type"
-          label="Bill Type"
+          label={t('bill_type')}
           changeHandler={(newValue) => handleBillType(newValue)}
           control={control}
           rules={{
@@ -339,7 +339,7 @@ const SalesReport = () => {
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
           name="statff_id"
-          label={t('Practitioner')}
+          label={t('practitioner')}
           list={doctors}
           getOptionLabel={(option) => option?.name || ''}
           // changehandler={(newValue) => handleDoctorChange(newValue)}
@@ -360,7 +360,7 @@ const SalesReport = () => {
         <Grid item xs={12} sm={6} md={3} xl={2}>
           <MuiAutoComplete
             name="insurance_company_id"
-            label={t('Insurance Company')}
+            label={t('insurance_company')}
             disableClearable={true}
             list={reportBUInsuranceList}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
@@ -377,7 +377,7 @@ const SalesReport = () => {
         <Grid item xs={12} sm={6} md={3} xl={2}>
           <MuiAutoComplete
             name="credit_company_id"
-            label={t('Credit Company')}
+            label={t('credit_company_name')}
             disableClearable={true}
             list={reportBUCreditList}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
@@ -392,14 +392,14 @@ const SalesReport = () => {
       )}
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
-          label={t('Start Date')}
+          label={t('start_date')}
           selected={watch('start_date')}
           onChange={(newValue) => setValue('start_date', newValue)}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
-          label={t('End Date')}
+          label={t('end_date')}
           selected={watch('end_date')}
           onChange={(newValue) => setValue('end_date', newValue)}
         />

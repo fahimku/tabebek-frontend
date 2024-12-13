@@ -252,13 +252,13 @@ const PatientStatusReport = () => {
               value: newValue,
             });
           }}
-          renderInput={(params) => <TextField focused {...params} label="Bill Type" placeholder="Select..." />}
+          renderInput={(params) => <TextField focused {...params} label={t('bill_type')} placeholder="Select..." />}
         />
       </Grid>
 
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <TextField
-          label="Interval"
+          label={t('interval')}
           focused
           fullWidth
           size="small"
@@ -290,7 +290,7 @@ const PatientStatusReport = () => {
         <TitleWrapper>
           <HeadTitle>
             <GoBack to="/reports" />
-            Patient Status Report
+            {t('patient_status_report')}
           </HeadTitle>
           <Wrapper>
             <IconButton onClick={(event) => setShow(event.currentTarget)}>
@@ -298,8 +298,8 @@ const PatientStatusReport = () => {
             </IconButton>
             {/* menu */}
             <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-              <MenuItem disabled>Export as pdf</MenuItem>
-              <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
+              <MenuItem disabled>{t('export_as_pdf')}</MenuItem>
+              <MenuItem onClick={() => downloadExcel()}>{t('export_as_excel')}</MenuItem>
             </DropDown>
           </Wrapper>
         </TitleWrapper>

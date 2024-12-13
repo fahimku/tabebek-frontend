@@ -348,7 +348,7 @@ const AppointmenDailyReport = () => {
                 shrink: true,
               }}
               {...params}
-              label={t('Branch')}
+              label={t('branch')}
             />
           )}
         />
@@ -362,7 +362,7 @@ const AppointmenDailyReport = () => {
           onChange={(event, newValue) => {
             handleFilter({ check: 'created_by_id', value: newValue });
           }}
-          renderInput={(params) => <TextField focused {...params} label={t('Created By')} placeholder="Select..." />}
+          renderInput={(params) => <TextField focused {...params} label={t('created_by')} placeholder={t('select_multiple')} />}
         />
       </Grid>
       {/* <Grid item xs={12} sm={6} md={3} xl={2}>
@@ -415,7 +415,7 @@ const AppointmenDailyReport = () => {
               />
             </li>
           )}
-          renderInput={(params) => <TextField focused {...params} label="Speciality" placeholder="Select multiple.." />}
+          renderInput={(params) => <TextField focused {...params} label={t('speciality')} placeholder={t('select_multiple')} />}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
@@ -452,7 +452,7 @@ const AppointmenDailyReport = () => {
             </li>
           )}
           renderInput={(params) => (
-            <TextField focused {...params} label={t('Sub Speciality')} placeholder="Select multiple.." />
+            <TextField focused {...params} label={t('sub_speciality')} placeholder={t('select_multiple')} />
           )}
         />
       </Grid>
@@ -488,13 +488,13 @@ const AppointmenDailyReport = () => {
             </li>
           )}
           renderInput={(params) => (
-            <TextField focused {...params} label="Practitioner" placeholder="Select multiple.." />
+            <TextField focused {...params} label={t('practitioner')} placeholder={t('select_multiple')} />
           )}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiSelect
-          label={t('Appointment Status')}
+          label={t('appointment_status')}
           value={filtersAppointmentDailyReport.appointment_status}
           changeHandler={(newValue) => {
             handleFilter({ check: 'appointment_status', value: newValue });
@@ -508,7 +508,7 @@ const AppointmenDailyReport = () => {
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiSelect
-          label={t('Service Type')}
+          label={t('service_type')}
           name="service_type"
           value={filtersAppointmentDailyReport?.service_type}
           changeHandler={(newValue) => {
@@ -531,13 +531,13 @@ const AppointmenDailyReport = () => {
             handleFilter({ check: 'invoice_status', value: newValue });
           }}
           renderInput={(params) => (
-            <TextField focused {...params} label={t('Invoice Status')} placeholder="Select..." />
+            <TextField focused {...params} label={t('invoice_status')} placeholder={t('select')} />
           )}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
-          label={t('Start Date')}
+          label={t('start_date')}
           selected={filtersAppointmentDailyReport.start_date}
           // maxDate={filtersAppointmentDailyReport?.end_date}
           onChange={(date) => {
@@ -548,7 +548,7 @@ const AppointmenDailyReport = () => {
 
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
-          label={t('End Date')}
+          label={t('end_date')}
           selected={filtersAppointmentDailyReport?.end_date}
           // minDate={filtersAppointmentDailyReport?.start_date}
           onChange={(date) => {
@@ -568,7 +568,7 @@ const AppointmenDailyReport = () => {
         <TitleWrapper>
           <HeadTitle>
             <GoBack to="/reports" />
-            Appointment Daily Report
+            {t('appointment_daily_report')}
           </HeadTitle>
           <Wrapper>
             <IconButton onClick={(event) => setShow(event.currentTarget)}>
@@ -576,8 +576,8 @@ const AppointmenDailyReport = () => {
             </IconButton>
             {/* menu */}
             <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-              <MenuItem disabled>Export as pdf</MenuItem>
-              <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
+              <MenuItem disabled>{t('export_as_pdf')}</MenuItem>
+              <MenuItem onClick={() => downloadExcel()}>{t('export_as_excel')}</MenuItem>
             </DropDown>
           </Wrapper>
         </TitleWrapper>

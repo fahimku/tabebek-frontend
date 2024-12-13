@@ -290,7 +290,7 @@ const CashCollectionReport = () => {
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
           name="business_unit_id"
-          label={t('Branch')}
+          label={t('branch')}
           disableClearable={true}
           list={reportBUList}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
@@ -303,6 +303,7 @@ const CashCollectionReport = () => {
           rules={{
             required: false,
           }}
+          placeholder={t('choose')}
         />
       </Grid>
 
@@ -313,7 +314,7 @@ const CashCollectionReport = () => {
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
           name="staff_id"
-          label={t('Practitioner')}
+          label={t('practitioner')}
           list={doctors}
           getOptionLabel={(option) => option?.name || ''}
           // changehandler={(newValue) => handleDoctorChange(newValue)}
@@ -322,13 +323,14 @@ const CashCollectionReport = () => {
           rules={{
             required: false,
           }}
+          placeholder={t('choose')}
         />
       </Grid>
 
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
           name="payment_mode_id"
-          label={t('Payment Mode')}
+          label={t('payment_mode')}
           list={payments}
           getOptionLabel={(option) => option?.mode || ''}
           // changehandler={(newValue) => handlePaymentMode(newValue)}
@@ -337,6 +339,7 @@ const CashCollectionReport = () => {
           rules={{
             required: false,
           }}
+          placeholder={t('choose')}
         />
       </Grid>
 
@@ -359,14 +362,14 @@ const CashCollectionReport = () => {
               <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
             </li>
           )}
-          renderInput={(params) => <TextField focused {...params} label={t('User')} placeholder="Select multiple.." />}
+          renderInput={(params) => <TextField focused {...params} label={t('user')} placeholder={t('select_multiple')} />}
         />
       </Grid>
 
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
           name="status"
-          label={t('Status')}
+          label={t('status')}
           list={paymentStatusList}
           getOptionLabel={(option) => option || ''}
           // changehandler={(newValue) => handlePaymentMode(newValue)}
@@ -378,14 +381,14 @@ const CashCollectionReport = () => {
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
-          label={t('Start Date')}
+          label={t('start_date')}
           selected={watch('start_date')}
           onChange={(newValue) => setValue('start_date', newValue)}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
-          label={t('End Date')}
+          label={t('end_date')}
           selected={watch('end_date')}
           onChange={(newValue) => setValue('end_date', newValue)}
         />

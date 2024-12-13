@@ -173,7 +173,7 @@ const PatientRegistrationSummary = () => {
           <TitleWrapper>
             <HeadTitle>
               <GoBack to="/reports" />
-              Patient Clinic Note Summary
+              {t('patient_clinic_note_summary')}
             </HeadTitle>
             <Wrapper>
               <IconButton onClick={(event) => setShow(event.currentTarget)}>
@@ -182,8 +182,8 @@ const PatientRegistrationSummary = () => {
 
               {/* menu */}
               <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-                <MenuItem>export as pdf</MenuItem>
-                <MenuItem onClick={() => downloadExcel()}>export as excel</MenuItem>
+                <MenuItem>{t('export_as_pdf')}</MenuItem>
+                <MenuItem onClick={() => downloadExcel()}>{t('export_as_excel')}</MenuItem>
               </DropDown>
             </Wrapper>
           </TitleWrapper>
