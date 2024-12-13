@@ -1019,6 +1019,15 @@
   "interval_days": "Interval(days)",
   "through_days_past_due": "through(days past due)",
   "doctors": "Doctors",
-  "search_order_number": "Search Order Number..."
-  
+  "search_order_number": "Search Order Number...",
+  "tabebek_application": "Tabebek Application",
+  "all_users": "All Users",
+  "male_users": "Male Users",
+  "female_users": "Female Users",
+  "saudi_users": "Saudi Users",
+  "non_saudi_users": "Non-Saudi Users",
+  "active_users": "Active Users",
+  "inactive_users": "InActive Users",
+  "search_by_name_phone_email": "Search by Name/Phone/Email"
+
 }

@@ -54,7 +54,7 @@ const BusinessUnitListing = () => {
           <Wrapper>
             {business_unit_porfile?.add && (
               <MuiSubmitBtn
-                text="new"
+                text={t('new')}
                 type="button"
                 variant="contained"
                 width="5rem"
