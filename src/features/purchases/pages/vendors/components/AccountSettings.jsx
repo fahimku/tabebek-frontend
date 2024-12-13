@@ -20,38 +20,17 @@ const AccountSettings = ({ control, setValue, watch }) => {
     name: 'account_setting',
   });
 
-  // Fetch data and populate default values
   useEffect(() => {
-    dispatch(getAccountSettingType({ type: 'Vendor', customer_id: userID }));
-    dispatch(getChartAccountsDropdown(''));
-  }, []);
-
-  useEffect(() => {
-    if (accountSettingsTypes.length > 0) {
-      const initialSettings = accountSettingsTypes.map((type) => ({
-        type_id: type,
-        account_id: type?.account_information || '',
-      }));
-      replace(initialSettings); // Populate field array
+    if (watch('account_setting').length === 0) {
+      if (accountSettingsTypes.length > 0) {
+        const initialSettings = accountSettingsTypes.map((type) => ({
+          type_id: type,
+          account_id: type?.account_information || '',
+        }));
+        replace(initialSettings); // Populate field array
+      }
     }
   }, [accountSettingsTypes, replace]);
-
-  const onSubmit = (data) => {
-    const payload = data.account_setting.map((setting) => ({
-      account_id: setting.account_id,
-      type_id: setting.type_id,
-    }));
-
-    dispatch(
-      addUpdateAccountSetting({
-        customer_id: userID,
-        settings: payload,
-      })
-    )
-      .unwrap()
-      .then((res) => console.log('Success:', res))
-      .catch((err) => console.error('Error:', err));
-  };
 
   return (
     <>

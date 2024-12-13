@@ -35,14 +35,14 @@ export const MuiPhoneNoFieldPP = ({
           control={control}
           name={name}
           defaultValue=""
-          rules={{
-            required: isRequired ? `${t('Phone number is required')}` : false,
-            validate: (value) => {
-              const phoneRegex = /^\+?[1-9]\d{1,14}$/; // E.164 format regex
-              return phoneRegex.test(value) || `${t('Enter a valid phone number')}`;
-            },
-            ...rules,
-          }}
+          // rules={{
+          //   required: isRequired ? `${t('Phone number is required')}` : false,
+          //   validate: (value) => {
+          //     const phoneRegex = /^\+?[1-9]\d{1,14}$/; // E.164 format regex
+          //     return phoneRegex.test(value) || `${t('Enter a valid phone number')}`;
+          //   },
+          //   ...rules,
+          // }}
           render={({ field, fieldState }) => (
             <>
               <FormControl
@@ -51,7 +51,7 @@ export const MuiPhoneNoFieldPP = ({
                 required={isRequired || false}
                 variant="outlined"
                 margin={margin}
-                error={Boolean(fieldState?.error)}
+                // error={Boolean(fieldState?.error)}
               >
                 <TextField
                   {...field}
@@ -60,7 +60,7 @@ export const MuiPhoneNoFieldPP = ({
                   color="primary"
                   size="small"
                   fullWidth
-                  required={isRequired}
+                  // required={isRequired}
                   placeholder={placeholder || t('Phone')}
                   focused
                   value={inputValue}
@@ -68,7 +68,7 @@ export const MuiPhoneNoFieldPP = ({
                     handlePhoneValueChange(e);
                     field.onChange(e.target.value);
                   }}
-                  error={Boolean(fieldState?.error)}
+                  // error={Boolean(fieldState?.error)}
                   type="tel"
                   inputRef={inputRef}
                   InputProps={{
