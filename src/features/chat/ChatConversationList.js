@@ -38,7 +38,7 @@ export default function ChatConversationList({ conversations, isOpenSidebar, act
   };
 
   return (
-    <List disablePadding {...other}>
+    <List disablePadding {...other} sx={{ overflowY: 'Scroll', height: '100%' }}>
       {conversations?.map((converstaion, index) => (
         <>
           <ChatConversationItem

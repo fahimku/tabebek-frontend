@@ -3,7 +3,7 @@ import { Box, IconButton, Typography } from '@mui/material';
 import VideocamIcon from '@mui/icons-material/Videocam';
 import styled from '@emotion/styled';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
-import { Settings } from '@mui/icons-material';
+import { Person, Settings } from '@mui/icons-material';
 
 const NotifyCard = ({ item }) => {
 
@@ -11,6 +11,8 @@ const NotifyCard = ({ item }) => {
     if (type === 'Appointment') {
       return <CalendarMonthIcon />;
     } else if (type === "User Setting") {
+      return <Person />
+    } else {
       return <Settings />
     }
   };

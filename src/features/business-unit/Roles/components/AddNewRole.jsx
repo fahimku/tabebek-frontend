@@ -111,21 +111,24 @@ const AddNewRole = () => {
             </HeadTitle>
           </TitleWrapper>
         </Grid>
-        <Grid item xs={12} lg={4}>
-          <TextField
-            fullWidth
-            focused
-            sx={customInput}
-            label="Role Name"
-            variant="outlined"
-            size="small"
-            name="date_format"
-            value={roleName}
-            onChange={(e) => setRoleName(e.target.value)}
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <Box sx={boxWrapper}>
+      </Grid>
+
+      <Box sx={boxWrapper}>
+        <Grid container spacing={2}>
+          <Grid item xs={12} lg={4}>
+            <TextField
+              fullWidth
+              focused
+              sx={customInput}
+              label="Role Name"
+              variant="outlined"
+              size="small"
+              name="date_format"
+              value={roleName}
+              onChange={(e) => setRoleName(e.target.value)}
+            />
+          </Grid>
+          <Grid item xs={12}>
             <TableContainer sx={customTable} component={Paper}>
               <Table aria-label="simple table">
                 <TableHead>
@@ -176,13 +179,13 @@ const AddNewRole = () => {
                 <PermissionsTable />
               </Table>
             </TableContainer>
-          </Box>
+          </Grid>
+          <Grid item xs={12} align="right">
+            {/* <MuiSubmitBtn text={t('Reset')} endIcon={<FlipCameraAndroidIcon />} onClick={() => setRoleName('')} /> */}
+            <MuiSubmitBtn variant="contained" text={t(id ? 'Update' : 'SAVE')} onClick={() => handleAddNewRole()} />
+          </Grid>
         </Grid>
-        <Grid item xs={12} align="right">
-          <MuiSubmitBtn text={t('Reset')} endIcon={<FlipCameraAndroidIcon />} onClick={() => setRoleName('')} />
-          <MuiSubmitBtn variant="contained" text={t(id ? 'Update' : 'SAVE')} onClick={() => handleAddNewRole()} />
-        </Grid>
-      </Grid>
+      </Box>
     </>
   );
 };

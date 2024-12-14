@@ -31,11 +31,11 @@ const TabsWrapperStyle = styled('div')(({ theme }) => ({
 const PublicProfileMain = () => {
     const { userData } = useSelector((state) => state.AuthSlice);
 
-    const [currentTab, setCurrentTab] = useState('profile');
+    const [currentTab, setCurrentTab] = useState('Basic Info');
 
     const PROFILE_TABS = [
         {
-            value: 'profile',
+            value: 'Basic Info',
             icon: <AccountBox sx={{ width: 20, height: 20 }} />,
             component: <Profile />
         },
@@ -62,31 +62,30 @@ const PublicProfileMain = () => {
 
 
     return (
-        <div>
-            <Box sx={boxWrapper}>
-                <ProfileHeader />
-                <Card sx={{ height: 280, position: "relative", mb: 3 }} >
-                    <ProfileCover profile={userData} />
-                    <TabsWrapperStyle>
-                        <Tabs
-                            value={currentTab}
-                            scrollButtons="auto"
-                            variant="scrollable"
-                            allowScrollButtonsMobile
-                            onChange={handleChangeTab}
-                        >
-                            {PROFILE_TABS.map((tab) => (
-                                <Tab disableRipple key={tab.value} value={tab.value} icon={tab.icon} label={capitalCase(tab.value)} />
-                            ))}
-                        </Tabs>
-                    </TabsWrapperStyle>
-                </Card>
-                {PROFILE_TABS.map((tab) => {
-                    const isMatched = tab.value === currentTab;
-                    return isMatched && <Box key={tab.value}>{tab.component}</Box>;
-                })}
-            </Box>
-        </div>
+        <>
+            <ProfileHeader />
+            <Card sx={{ height: 280, position: "relative", mb: 3 }} >
+                <ProfileCover profile={userData} />
+                <TabsWrapperStyle>
+                    <Tabs
+                        value={currentTab}
+                        scrollButtons="auto"
+                        variant="scrollable"
+                        allowScrollButtonsMobile
+                        onChange={handleChangeTab}
+                    >
+                        {PROFILE_TABS.map((tab) => (
+                            <Tab disableRipple key={tab.value} value={tab.value} icon={tab.icon} label={capitalCase(tab.value)} />
+                        ))}
+                    </Tabs>
+                </TabsWrapperStyle>
+            </Card>
+            {PROFILE_TABS.map((tab) => {
+                const isMatched = tab.value === currentTab;
+                return isMatched && <Box key={tab.value}>{tab.component}</Box>;
+            })}
+
+        </>
     )
 }
 

@@ -9,7 +9,7 @@ import SearchNotFound from '../../components/SearchNotFound';
 ChatSearchResults.propTypes = {
   query: PropTypes.string,
   results: PropTypes.array,
-  onSelectContact: PropTypes.func
+  onSelectContact: PropTypes.func,
 };
 
 export default function ChatSearchResults({ query, results, onSelectContact }) {
@@ -24,35 +24,33 @@ export default function ChatSearchResults({ query, results, onSelectContact }) {
         </Typography>
       ) : (
         <>
-          
-            {results.map((result) => (
-              <ListItemButton
-                key={result.id}
-                onClick={() => onSelectContact(result)}
-                sx={{
-                  py: 1.5,
-                  px: 3
+          {results.map((result) => (
+            <ListItemButton
+              key={result.id}
+              onClick={() => onSelectContact(result)}
+              sx={{
+                py: 1.5,
+                px: 3,
+              }}
+            >
+              <ListItemAvatar>
+                <Avatar alt={result.name} src={result.avatar} />
+              </ListItemAvatar>
+              <ListItemText
+                primary={result.name}
+                primaryTypographyProps={{
+                  noWrap: true,
+                  variant: 'subtitle2',
                 }}
-              >
-                <ListItemAvatar>
-                  <Avatar alt={result.name} src={result.avatar} />
-                </ListItemAvatar>
-                <ListItemText
-                  primary={result.name}
-                  primaryTypographyProps={{
-                    noWrap: true,
-                    variant: 'subtitle2'
-                  }}
-                  secondary={result.email}
-                  secondaryTypographyProps={{
-                    noWrap: true,
-                    variant: 'body2',
-                    color: 'textSecondary'
-                  }}
-                />
-              </ListItemButton>
-            ))}
-          
+                secondary={result.email}
+                secondaryTypographyProps={{
+                  noWrap: true,
+                  variant: 'body2',
+                  color: 'textSecondary',
+                }}
+              />
+            </ListItemButton>
+          ))}
         </>
       )}
     </List>

@@ -10,11 +10,12 @@ import { handleNotifications } from 'src/features/header/config/HeaderSlice';
 import { ReadNotifications } from 'src/features/header/config/HeaderApi';
 
 const NotificationHeader = ({ isShow, setIsShow, handleRefresh, tabActive }) => {
+  console.log(tabActive)
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { notificationList, notificationCount } = useSelector((state) => state.HeaderSlice);
-  const { notifications, notificationsCount } = useSelector(state => state.NotificationSlice);
+  const { notificationList, } = useSelector((state) => state.HeaderSlice);
+  const { unreadNotificationCount, newNotificationCount, allNotificationsCount } = useSelector(state => state.NotificationSlice);
 
   const handleMarkAsRead = () => {
     dispatch(ReadNotifications(userData?.id));
@@ -35,10 +36,9 @@ const NotificationHeader = ({ isShow, setIsShow, handleRefresh, tabActive }) => 
         <Box>
           <HeadTitle>{t('Notifications')}</HeadTitle>
           <Typography component="p" fontSize={14}>
-            {notificationsCount > 0
-              ? `You have ${notificationsCount} ${tabActive === 0 ? "" : tabActive === 1 ? "New" : tabActive === 2 && 'Unread'} notification${notificationsCount > 1 ? 's' : ''}`
-              : 'No  notifications'
-            }
+            {tabActive === 0 && allNotificationsCount > 0 && `you have ${allNotificationsCount} messages`}
+            {tabActive === 1 && newNotificationCount > 0 && `you have ${newNotificationCount} messages`}
+            {tabActive === 2 && unreadNotificationCount > 0 && `you have ${unreadNotificationCount} messages`}
           </Typography>
         </Box>
         {tabActive !== 1 && <Wrapper>
@@ -46,7 +46,7 @@ const NotificationHeader = ({ isShow, setIsShow, handleRefresh, tabActive }) => 
             text={t('Mark all as read')}
             variant="text"
             type="button"
-            disabled={notificationsCount === 0}
+            disabled={unreadNotificationCount === 0}
             width="9rem"
             height="2.3rem"
             onClick={() => handleMarkAsRead()}
