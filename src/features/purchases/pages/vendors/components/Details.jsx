@@ -122,8 +122,8 @@ const VendorDetails = ({ handleSubmit, control, setValue, watch }) => {
           <MuiTextField
             name="company_number"
             label={t('company_id')}
-            isRequired={true}
             control={control}
+            isRequired={true}
             rules={{
               required: true,
             }}
@@ -135,11 +135,11 @@ const VendorDetails = ({ handleSubmit, control, setValue, watch }) => {
             label={t('phone_number')}
             name="phone"
             value={watch('phone')}
-            control={control}
-            isRequired={true}
+            isRequired={false}
             rules={{
-              required: true,
+              required: false,
             }}
+            control={control}
             onChange={(_, { inputValue }) => setValue('phone', inputValue)}
           />
         </Grid>
@@ -149,9 +149,9 @@ const VendorDetails = ({ handleSubmit, control, setValue, watch }) => {
             name="mobile"
             value={watch('mobile')}
             control={control}
-            isRequired={true}
+            isRequired={false}
             rules={{
-              required: true,
+              required: false,
             }}
             onChange={(_, { inputValue }) => setValue('mobile', inputValue)}
           />
@@ -173,8 +173,8 @@ const VendorDetails = ({ handleSubmit, control, setValue, watch }) => {
             name="other_email"
             type="email"
             label={t('other_email')}
-            isRequired={false}
             control={control}
+            isRequired={false}
             rules={{
               required: false,
             }}
