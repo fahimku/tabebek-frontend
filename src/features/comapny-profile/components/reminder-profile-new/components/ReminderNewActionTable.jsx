@@ -36,11 +36,11 @@ const ReminderNewActionTable = ({ item, body }) => {
                 </IconButton>
                 {menu && (
                     <DropDown ddlist={[]} width="7rem" control={menu} setcontrol={setMenu}>
-                        <MenuItem onClick={() => setOpen(true)}>Edit</MenuItem>
+                        <MenuItem onClick={() => setOpen(true)}>{t('edit')}</MenuItem>
                         <MenuItem onClick={() => {
                             setActionId(item.id);
                             setOpenDelete(true);
-                        }}>Delete</MenuItem>
+                        }}>{t('delete')}</MenuItem>
                     </DropDown>
                 )}
             </Box>

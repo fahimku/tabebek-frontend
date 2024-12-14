@@ -52,7 +52,7 @@ const AddUpdatePaymentTerms = ({ open, close, item, mode, body }) => {
             open={open}
             close={close}
             size="md"
-            title={mode === "Edit" ? t("Update Payment Terms") : t("Add Payment Terms")}
+            title={mode === "Edit" ? t("update_payment_terms") : t("add_payment_terms")}
         >
             <Grid
                 container
@@ -94,13 +94,13 @@ const AddUpdatePaymentTerms = ({ open, close, item, mode, body }) => {
                 </Grid>
                 <Grid item xs={12} md={6} />
                 <Grid item xs={12} display="flex" justifyContent="flex-end">
-                    <MuiSubmitBtn onClick={close} type="button" width="5.5rem" height="2.2rem" text="Cancel" />
+                    <MuiSubmitBtn onClick={close} type="button" width="5.5rem" height="2.2rem" text={t('close')} />
                     <MuiSubmitBtn
                         type="submit"
                         variant="contained"
                         width="5.5rem"
                         height="2.2rem"
-                        text={mode === 'Edit' ? t('Update') : t('Add')}
+                        text={mode === 'Edit' ? t('update') : t('add')}
                     />
                 </Grid>
             </Grid>

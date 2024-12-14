@@ -60,7 +60,7 @@ const PaymentTermsNew = () => {
                             <HeadTitle>{t("payment_terms")}</HeadTitle>
                             <Wrapper>
                                 <MuiSubmitBtn
-                                    text="New"
+                                    text={t("new")}
                                     type="button"
                                     width="5rem"
                                     height="2rem"
@@ -72,7 +72,7 @@ const PaymentTermsNew = () => {
                         </TitleWrapper>
                     </Grid>
                     <Grid item xs={12} md={10} >
-                        <MuiTextField placeholder={"search in table..."} name="search" changehandler={(newValue) => handleFilter(newValue)} />
+                        <MuiTextField placeholder={t("search")} name="search" changehandler={(newValue) => handleFilter(newValue)} />
                     </Grid>
                     <Grid item xs={12}>
                         <PaymentTermsTable tableData={paymentTermsList?.data} body={body} />

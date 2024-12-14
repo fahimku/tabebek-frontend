@@ -5,6 +5,7 @@ import DataTable from 'react-data-table-component';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import ReminderNewActionTable from './ReminderNewActionTable';
+import { t } from 'i18next';
 
 const ReminderNewTable = ({ tableData, body }) => {
     const [open, setOpen] = useState(false);
@@ -23,32 +24,32 @@ const ReminderNewTable = ({ tableData, body }) => {
     }
     const tableColumns = [
         {
-            name: "Delivery Method",
+            name: t('delivery_method'),
             sortable: false,
             omit: false,
             selector: row => row?.delivery_method_id || ""
         },
         {
-            name: "Template Type",
+            name: t('template_type'),
             sortable: false,
             omit: false,
             selector: row => row?.template_type_id || "",
 
         },
         {
-            name: "Template Name",
+            name: t('template_name'),
             sortable: false,
             omit: false,
             selector: row => row?.template_name || ""
         },
         {
-            name: "Subject",
+            name: t('subject'),
             sortable: false,
             omit: false,
             selector: row => row?.subject || ""
         },
         {
-            name: "Reminder Minutes",
+            name: t('reminder_before_minutes'),
             sortable: false,
             omit: false,
             sortable: false,

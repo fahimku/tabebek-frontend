@@ -8,6 +8,7 @@ import DataTableSettingModal from 'src/components/ui/DataTableSettingModal'
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate'
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table'
 import PaymentTermsActionTable from './PaymentTermsActionTable'
+import { t } from 'i18next';
 
 const PaymentTermsTable = ({ tableData, body }) => {
 
@@ -19,19 +20,19 @@ const PaymentTermsTable = ({ tableData, body }) => {
 
     const tableColumns = [
         {
-            name: "Payment Terms",
+            name: t("payment_terms"),
             sortable: false,
             omit: false,
             selector: row => row?.payment_term || ""
         },
         {
-            name: "Day After",
+            name: t("day_after"),
             sortable: false,
             omit: false,
             selector: row => `${row?.day_after}%` || ""
         },
         {
-            name: "Description",
+            name: t("discription"),
             sortable: false,
             omit: false,
             selector: row => row?.description || ""

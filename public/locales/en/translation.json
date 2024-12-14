@@ -1028,6 +1028,13 @@
   "non_saudi_users": "Non-Saudi Users",
   "active_users": "Active Users",
   "inactive_users": "InActive Users",
-  "search_by_name_phone_email": "Search by Name/Phone/Email"
-
+  "search_by_name_phone_email": "Search by Name/Phone/Email",
+  "update_payment_terms": "Update Payment Terms",
+  "add_payment_terms": "Add Payment Terms",
+  "close": "Close",
+  "update_reminder_new": "Update Reminder New",
+  "add_reminder_new": "Add Reminder New",
+  "welcome": "Welcome",
+  "clone": "Clone"
+  
 }

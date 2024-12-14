@@ -68,7 +68,7 @@ const AddUpdateReminderNew = ({ open, close, item, mode, body }) => {
             open={open}
             close={close}
             size="md"
-            title={mode === "Edit" ? t("Update Reminder New ") : t("Add Reminder New")}
+            title={mode === "Edit" ? t("update_reminder_new") : t("add_reminder_new")}
         >
             <Grid
                 container
@@ -143,13 +143,13 @@ const AddUpdateReminderNew = ({ open, close, item, mode, body }) => {
                     />
                 </Grid>
                 <Grid item xs={12} display="flex" justifyContent="flex-end">
-                    <MuiSubmitBtn onClick={close} type="button" width="5.5rem" height="2.2rem" text="Cancel" />
+                    <MuiSubmitBtn onClick={close} type="button" width="5.5rem" height="2.2rem" text={t('cancel')} />
                     <MuiSubmitBtn
                         type="submit"
                         variant="contained"
                         width="5.5rem"
                         height="2.2rem"
-                        text={mode === 'Edit' ? t('Update') : t('Add')}
+                        text={mode === 'Edit' ? t('update') : t('add')}
                     />
                 </Grid>
             </Grid>

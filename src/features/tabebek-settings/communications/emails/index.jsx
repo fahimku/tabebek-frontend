@@ -21,7 +21,7 @@ const EmailSettingsMain = () => {
 
   const tabs = [
     {
-      label: 'Appointment',
+      label: t('appointment'),
       content: <AppointmentEmailSettingsMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
@@ -29,7 +29,7 @@ const EmailSettingsMain = () => {
       isDisabled: false
     },
     {
-      label: 'Patients',
+      label: t('patients'),
       content: <PatientsEmailSettingsMain />,
       isDisabled: false,
       handleTabChange: (e, index) => {
@@ -37,7 +37,7 @@ const EmailSettingsMain = () => {
       },
     },
     {
-      label: 'Welcome',
+      label: t('welcome'),
       isDisabled: false,
       content: <WelcomeEmailSettingsMain />,
       handleTabChange: (e, index) => {
@@ -45,7 +45,7 @@ const EmailSettingsMain = () => {
       },
     },
     {
-      label: 'WhatsApp',
+      label: t('whatsApp'),
       isDisabled: false,
       content: <WhatsAppEmailSettingsMain />,
       handleTabChange: (e, index) => {
@@ -53,7 +53,7 @@ const EmailSettingsMain = () => {
       },
     },
     {
-      label: 'Invoice',
+      label: t('invoices'),
       isDisabled: false,
       content: <InvoiceEmailSettingsMain />,
       handleTabChange: (e, index) => {
@@ -61,7 +61,7 @@ const EmailSettingsMain = () => {
       },
     },
     {
-      label: 'Service Order',
+      label: t('service_order'),
       isDisabled: false,
       content: <ServiceOrderEmailSettingsMain />,
       handleTabChange: (e, index) => {
@@ -69,7 +69,7 @@ const EmailSettingsMain = () => {
       },
     },
     {
-      label: 'Payments',
+      label: t('payments'),
       isDisabled: false,
       content: <PaymentsEmailSettingsMain />,
       handleTabChange: (e, index) => {

@@ -7,6 +7,7 @@ import MuiModal from 'src/components/ui/MuiModal';
 import { useDispatch } from 'react-redux';
 import { DeletePaymentTerms, GetPaymentTerms } from 'src/features/comapny-profile/config/CompanyProfileApi';
 import { useTranslation } from 'react-i18next';
+import { t } from 'i18next';
 
 const PaymentTermsActionTable = ({ item, body }) => {
     const { t } = useTranslation();
@@ -36,11 +37,11 @@ const PaymentTermsActionTable = ({ item, body }) => {
                 </IconButton>
                 {menu && (
                     <DropDown ddlist={[]} width="7rem" control={menu} setcontrol={setMenu}>
-                        <MenuItem onClick={() => setOpen(true)}>Edit</MenuItem>
+                        <MenuItem onClick={() => setOpen(true)}>{t("edit")}</MenuItem>
                         <MenuItem onClick={() => {
                             setActionId(item.id);
                             setOpenDelete(true);
-                        }}>Delete</MenuItem>
+                        }}>{t("delete")}</MenuItem>
                     </DropDown>
                 )}
             </Box>
