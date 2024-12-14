@@ -19,8 +19,7 @@ import RequireAuth from './RequireAuth';
 
 // auth import
 import Register from '../features/authentication/Register';
-import ForgotPassword from '../features/authentication/ForgotPassword';
-import ResetPassword from '../features/authentication/ResetPassword';
+import ForgotPassword from '../features/authentication/components/forgot-password/ForgotPassword';
 import Authentication from '../pages/Authentication';
 
 // organization import
@@ -75,7 +74,6 @@ import Clinical from '../pages/Clinical';
 import Reports from '../pages/Reports';
 import ReportsOutlet from '../outlet/ReportsOutlet';
 import ApprovalReport from '../features/reports/components/approval-reports/approval-report/ApprovalReport';
-import ChangePasswordWithOtp from '../features/authentication/components/ChangePasswordWithOtp';
 import SinglePatientView from '../features/patients/components/SinglePatientView';
 import Vendors from '../pages/Vendors';
 import VendorsOutlet from '../outlet/VendorsOutlet';
@@ -483,8 +481,6 @@ const MainRoutes = () => {
           <Route path="sign-in" element={<Authentication />} />
           <Route path="register" element={<Register />} />
           <Route path="forgot-password" element={<ForgotPassword />} />
-          <Route path="change-password-with-otp/:id" element={<ChangePasswordWithOtp />} />
-          <Route path="reset-password" element={<ResetPassword />} />
           <Route path="meeting/:id" element={<Meetings />} />
         </Route>
 
