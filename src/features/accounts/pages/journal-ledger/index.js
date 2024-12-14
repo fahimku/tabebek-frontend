@@ -1,10 +1,10 @@
 import React from 'react';
-import { GLTable } from './general-ledger-table';
+import { JLTable } from './journal-ledger-table';
 
 const GeneralLedgerMain = () => {
   return (
     <>
-      <GLTable />
+      <JLTable />
     </>
   );
 };

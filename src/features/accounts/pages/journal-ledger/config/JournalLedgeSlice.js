@@ -1,7 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 
-const GeneralLedgerSlice = createSlice({
+const JournalLedgerSlice = createSlice({
   name: 'generalledger',
   initialState: {
     vendorsList: [],
@@ -22,6 +22,6 @@ const GeneralLedgerSlice = createSlice({
   },
 });
 
-export const { handleVendorList } = GeneralLedgerSlice.actions;
+export const { handleVendorList } = JournalLedgerSlice.actions;
 
-export default GeneralLedgerSlice.reducer;
+export default JournalLedgerSlice.reducer;
