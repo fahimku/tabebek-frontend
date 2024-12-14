@@ -215,7 +215,7 @@ const InvServiceSalesReport = () => {
               <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
             </li>
           )}
-          renderInput={(params) => <TextField focused {...params} label={t('Branch')} placeholder="Search.." />}
+          renderInput={(params) => <TextField focused {...params} label={t('branch')} placeholder={t('search')} />}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
@@ -267,20 +267,20 @@ const InvServiceSalesReport = () => {
                 {params.InputProps.endAdornment}
               </>
             );
-            return <TextField {...params} label={t('Search Service')} placeholder="Select multiple.." focused />;
+            return <TextField {...params} label={t('service')} placeholder={t('select_multiple')} focused />;
           }}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
-          label={t('Start Date')}
+          label={t('start_date')}
           selected={watch('start_date')}
           onChange={(newValue) => setValue('start_date', newValue)}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
-          label={t('End Date')}
+          label={t('end_date')}
           selected={watch('end_date')}
           onChange={(newValue) => setValue('end_date', newValue)}
         />

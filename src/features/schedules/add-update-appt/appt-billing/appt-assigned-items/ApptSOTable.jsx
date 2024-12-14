@@ -52,6 +52,14 @@ const ApptSOTable = () => {
         },
       });
     }
+    if (billing_service_order?.view && row?.status !== 'Draft') {
+      navigate(`/billing/view-service-order/${row?.id}`, {
+        state: {
+          isView: true,
+          status: row?.status,
+        },
+      });
+    }
     dispatch(handleAptFrom(''));
     dispatch(
       handleApptData({

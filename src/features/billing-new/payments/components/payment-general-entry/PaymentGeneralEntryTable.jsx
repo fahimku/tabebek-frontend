@@ -1,20 +1,98 @@
+import { Box } from '@mui/material';
 import React, { useState } from 'react';
+import { useDispatch } from 'react-redux';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
+import { GetpaymentAccs } from '../../config/BillsPaymentApi';
+import { useLocation, useParams } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { handlePaymentGE } from '../../config/BillsPaymentSlice';
 
-const PaymentGeneralEntryTable = () => {
+const PaymentAccountDropDown = ({ row, index }) => {
+  const dispatch = useDispatch();
+  const { id } = useParams();
+  const { state } = useLocation();
+  const viewOnly = state?.isView;
+  const { paymentAccLsit } = useSelector((state) => state?.BillsPaymentSlice);
+
+  const nameValue = (obj) => (obj?.account_code ? `${obj?.account_code || ''} - ${obj?.english_name || ''}` : '');
+
+  const [accSearch, setAccSearch] = useState(nameValue(row));
+
+  const handleOpenAccDropdown = () => {
+    if (paymentAccLsit?.length === 0) {
+      dispatch(GetpaymentAccs());
+    }
+  };
+
+  const handleAccChange = (newValue) => {
+    setAccSearch(nameValue(newValue));
+    dispatch(
+      handlePaymentGE({
+        check: 'Acc',
+        index,
+        newValue,
+      })
+    );
+  };
+
+  return (
+    <Box
+      sx={{
+        width: '100%',
+        fieldset: {
+          border: 'none',
+        },
+      }}
+    >
+      <MuiAutoComplete
+        name="account_id"
+        label=""
+        isRequired={true}
+        disableClearable={true}
+        list={paymentAccLsit || []}
+        disabled={viewOnly || id}
+        isOptionEqualToValue={(option, value) => option?.id === value?.id}
+        getOptionLabel={(option) => nameValue(option)}
+        inputValue={accSearch || ''}
+        onInputChange={(newValue) => setAccSearch(newValue)}
+        value={row?.account_id}
+        changehandler={(newValue) => handleAccChange(newValue)}
+        onOpen={() => handleOpenAccDropdown()}
+      />
+    </Box>
+  );
+};
+
+const PaymentGeneralEntryTable = ({ dataList }) => {
   const [omittedColumns, setOmittedColumns] = useState([]);
   const tableColumns = [
     {
-      name: 'Posting Date',
+      name: '#',
       sortable: false,
-      selector: (row) => row?.name || '-',
+      maxWidth: '2rem',
+      selector: (_, index) => `${index + 1}.` || '-',
     },
-
     {
       name: 'Account',
       sortable: false,
-      selector: (row) => row?.status || '-',
+      cell: (row, index) => <PaymentAccountDropDown row={row} index={index} />,
+    },
+    {
+      name: 'Debit',
+      sortable: false,
+      selector: (row) => row?.debit || 0,
+    },
+    {
+      name: 'Credit',
+      sortable: false,
+      selector: (row) => row?.credit || 0,
+    },
+    {
+      name: 'Balance',
+      sortable: false,
+      selector: (row) => row?.balance || 0,
     },
   ];
 
@@ -32,7 +110,7 @@ const PaymentGeneralEntryTable = () => {
       <StyledDataTable
         // title={' '}
         columns={visibleColumns}
-        data={[]}
+        data={dataList}
         direction="auto"
         responsive
         subHeaderAlign="right"

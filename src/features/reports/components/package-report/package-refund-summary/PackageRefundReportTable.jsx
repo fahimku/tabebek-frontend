@@ -10,6 +10,7 @@ import {
 import { fNumber } from 'src/utils/formatNumber';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
+import { t } from 'i18next';
 
 const PackageRefundReportTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const [open, setOpen] = useState(false);
@@ -23,13 +24,13 @@ const PackageRefundReportTable = ({ tableData, loading, totalRows, handlePerRows
       selector: (_, index) => index + 1 || '-',
     },
     {
-      name: 'MRN',
+      name: t('mrn'),
       sortable: false,
       omit: false,
       selector: (row) => row?.patient_mrn || '-',
     },
     {
-      name: 'Patient',
+      name: t('patient'),
       sortable: false,
       omit: false,
       cell: (row) => (
@@ -37,42 +38,42 @@ const PackageRefundReportTable = ({ tableData, loading, totalRows, handlePerRows
       ),
     },
     {
-      name: 'Practitioner',
+      name: t('practitioner'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.practitioners?.map((i) => i?.name)?.toString()} />,
       selector: (row) => row?.practitioners?.map((i) => i?.name)?.toString() || '-',
     },
     {
-      name: 'Package Date',
+      name: t('package_date'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : ''} />,
       selector: (row) => (row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '' || '-'),
     },
     {
-      name: 'Package Name',
+      name: t('package_name'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.services?.map((i) => i?.english_description)?.toString() || '-'} />,
       selector: (row) => row?.services?.map((i) => i?.english_description)?.toString() || '-',
     },
     {
-      name: 'Package Amount',
+      name: t('package_amount'),
       sortable: false,
       omit: false,
       cell: (row) => row?.grand_total || 0,
       selector: (row) => row?.grand_total || 0,
     },
     {
-      name: 'Total Session',
+      name: t('total_session'),
       sortable: false,
       omit: false,
       cell: (row) => row?.quantity || 0,
       selector: (row) => row?.quantity || 0,
     },
     {
-      name: 'Consumed',
+      name: t('consumed'),
       sortable: false,
       omit: false,
       cell: (row) => row?.consumed_qty || 0,
@@ -85,20 +86,20 @@ const PackageRefundReportTable = ({ tableData, loading, totalRows, handlePerRows
     //   selector: (row) => row?.quantity || '-',
     // },
     {
-      name: 'Receipt No.',
+      name: t('receipt_no'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.receipt_number || '-'} />,
       selector: (row) => row?.receipt_number || '-',
     },
     {
-      name: 'Refunded Amount',
+      name: t('refunded_amount'),
       sortable: false,
       omit: false,
       selector: (row) => fNumber(row?.receipt_amount),
     },
     {
-      name: 'Status',
+      name: t('status'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={handleStatus(row?.status) || '-'} />,

@@ -223,8 +223,8 @@ const PatientBalanceTwoRpt = () => {
                 variant="outlined"
                 size="small"
                 focused
-                label="Patient"
-                placeholder="Search patient by name/ MRN/ Phone/ ID"
+                label={t('patient')}
+                placeholder={t('search_patient_by_placeholder')}
               />
             );
           }}
@@ -233,7 +233,7 @@ const PatientBalanceTwoRpt = () => {
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
           name="type"
-          label={t('Type')}
+          label={t('type')}
           list={['All', 'Debit', 'Credit']}
           disabled={filtersPatientsBalance2?.patient_id?.id}
           disableClearable={true}
@@ -247,7 +247,7 @@ const PatientBalanceTwoRpt = () => {
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
-          label={t('Start Date')}
+          label={t('start_date')}
           selected={filtersPatientsBalance2.start_date}
           onChange={(date) => {
             handleFilter({ check: 'start_date', value: date });
@@ -256,7 +256,7 @@ const PatientBalanceTwoRpt = () => {
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
-          label={t('End Date')}
+          label={t('end_date')}
           selected={filtersPatientsBalance2?.end_date}
           onChange={(date) => {
             handleFilter({ check: 'end_date', value: date });
@@ -294,7 +294,7 @@ const PatientBalanceTwoRpt = () => {
         <TitleWrapper>
           <HeadTitle>
             <GoBack to="/reports" />
-            Patient Balances
+            {t('patient_balances')}
           </HeadTitle>
           <Wrapper>
             <IconButton onClick={(event) => setShow(event.currentTarget)}>
@@ -302,8 +302,8 @@ const PatientBalanceTwoRpt = () => {
             </IconButton>
             {/* menu */}
             <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-              <MenuItem disabled>Export as pdf</MenuItem>
-              <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
+              <MenuItem disabled>{t('export_as_pdf')}</MenuItem>
+              <MenuItem onClick={() => downloadExcel()}>{t('export_as_excel')}</MenuItem>
             </DropDown>
           </Wrapper>
         </TitleWrapper>

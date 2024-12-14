@@ -53,8 +53,8 @@ const SearchInvoicePatient = ({ fetchData, isClear }) => {
       <MuiAutoComplete
         innerRef={searchRef}
         name="patient_id"
-        label="Patient"
-        placeholder="Name/MRN/Phone/Iqama/ID"
+        label={t('patient')}
+        placeholder={t('search_patient_by_placeholder')}
         loading={loading}
         list={invoicePatientList}
         isOptionEqualToValue={(option, value) => option.id === value.id}

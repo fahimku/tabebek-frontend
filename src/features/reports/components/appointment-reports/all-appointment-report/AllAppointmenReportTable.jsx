@@ -13,6 +13,7 @@ import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import { PatientApptStatus } from '../appointment-daily-report/AppointmenDailyReportTable';
+import { t } from 'i18next';
 
 const AllAppointmenReportTable = ({
   tableData,
@@ -41,13 +42,13 @@ const AllAppointmenReportTable = ({
 
   const tableColums = [
     {
-      name: 'ID',
+      name: t('appointment_id'),
       sortable: false,
       omit: false,
       selector: (row) => `APPT - ${row?.appointment_id}` || '-',
     },
     {
-      name: 'Patient Name',
+      name: t('patient_name'),
       sortable: false,
       omit: false,
       minWidth: '8rem',
@@ -75,7 +76,7 @@ const AllAppointmenReportTable = ({
       ),
     },
     {
-      name: 'Iqama / ID',
+      name: t('iqama_id_no'),
       sortable: false,
       omit: false,
       minWidth: '4rem',
@@ -87,7 +88,7 @@ const AllAppointmenReportTable = ({
       ),
     },
     {
-      name: 'Practitioner',
+      name: t('practitioner'),
       sortable: false,
       omit: false,
       minWidth: '4rem',
@@ -99,7 +100,7 @@ const AllAppointmenReportTable = ({
       ),
     },
     {
-      name: 'Department',
+      name: t('department'),
       sortable: false,
       omit: false,
       minWidth: '9rem',
@@ -107,19 +108,19 @@ const AllAppointmenReportTable = ({
       selector: (row) => row?.speciality_information?.speciality_name || '-',
     },
     {
-      name: 'Type',
+      name: t('type'),
       sortable: false,
       omit: false,
       selector: (row) => row?.appt_type_information?.name || '-',
     },
     {
-      name: 'Service Type',
+      name: t('service_type'),
       sortable: false,
       omit: false,
       selector: (row) => row?.service_type_information?.name || '-',
     },
     {
-      name: 'Pkg Assignment Name',
+      name: t('pkg_assignment_name'),
       sortable: false,
       omit: false,
       minWidth: '13rem',
@@ -127,7 +128,7 @@ const AllAppointmenReportTable = ({
       selector: (row) => handlePkgArr(row)?.name?.toString() || '-',
     },
     {
-      name: 'Pkg Assignment Code',
+      name: t('pkg_assignment_code'),
       sortable: false,
       omit: false,
       minWidth: '13rem',
@@ -135,34 +136,34 @@ const AllAppointmenReportTable = ({
       selector: (row) => handlePkgArr(row)?.codeArr?.toString() || '-',
     },
     {
-      name: 'Date',
+      name: t('date'),
       sortable: false,
       omit: false,
       minWidth: '9rem',
       selector: (row) => moment(row?.appointment_date).format('DD-MM-YYYY') || '-',
     },
     {
-      name: 'Time',
+      name: t('time'),
       sortable: false,
       omit: false,
       minWidth: '10rem',
       selector: (row) => fTimeString(row?.start_time) || '-',
     },
     {
-      name: 'Duration',
+      name: t('duration'),
       sortable: false,
       omit: false,
       selector: (row) => row?.duration || '-',
     },
     {
-      name: 'Created By',
+      name: t('created_by'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.created_by || ''} />,
       selector: (row) => row?.created_by || '-',
     },
     {
-      name: 'Status',
+      name: t('status'),
       sortable: false,
       omit: false,
       selector: (row) => row?.appointment_status || '-',

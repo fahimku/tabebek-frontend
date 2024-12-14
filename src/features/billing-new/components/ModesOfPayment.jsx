@@ -187,16 +187,16 @@ const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
     <>
       <Box sx={tableInputStyle}>
         {/* {tableData?.length > 0 && ( */}
-          <StyledDataTable
-            title=""
-            columns={tableColums}
-            data={tableData || []}
-            direction="auto"
-            responsive
-            subHeaderAlign="right"
-            fixedHeader
-            noHeader={true}
-          />
+        <StyledDataTable
+          title=""
+          columns={tableColums}
+          data={tableData || []}
+          direction="auto"
+          responsive
+          subHeaderAlign="right"
+          fixedHeader
+          noHeader={true}
+        />
         {/* )} */}
         {/* {tableData?.length < paymentModeList?.length && !viewOnly && ( */}
         {!viewOnly && (

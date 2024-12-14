@@ -10,6 +10,7 @@ import {
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import moment from 'moment';
 import SettingsIcon from '@mui/icons-material/Settings';
+import { t } from 'i18next';
 
 const PatientClinicNoteReportTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const [open, setOpen] = useState(false);
@@ -18,7 +19,7 @@ const PatientClinicNoteReportTable = ({ tableData, loading, totalRows, handlePer
 
   const tableColums = [
     {
-      name: 'Visit Date',
+      name: t('visit_date'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
@@ -27,14 +28,14 @@ const PatientClinicNoteReportTable = ({ tableData, loading, totalRows, handlePer
       ),
     },
     {
-      name: 'Patient MRN',
+      name: t('patient_mrn'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
       selector: (row) => row?.patient_mrn || '-',
     },
     {
-      name: 'Patient Name',
+      name: t('patient_name'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
@@ -45,21 +46,21 @@ const PatientClinicNoteReportTable = ({ tableData, loading, totalRows, handlePer
       },
     },
     {
-      name: 'Gender',
+      name: t('gender'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
       selector: (row) => row?.gender || '-',
     },
     {
-      name: 'Patient ID',
+      name: t('patient_id'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
       selector: (row) => row?.iqama_id_no || '-',
     },
     {
-      name: 'Practitioner Name',
+      name: t('practitioner_name'),
       sortable: false,
       minWidth: '5rem',
       omit: false,
@@ -67,14 +68,14 @@ const PatientClinicNoteReportTable = ({ tableData, loading, totalRows, handlePer
       selector: (row) => row?.doctor_name || '',
     },
     {
-      name: 'Speciality',
+      name: t('speciality'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
       selector: (row) => row?.speciality || '-',
     },
     {
-      name: 'Appointment No.',
+      name: t('appt_no'),
       sortable: true,
       minWidth: '9rem',
       omit: false,
@@ -88,28 +89,28 @@ const PatientClinicNoteReportTable = ({ tableData, loading, totalRows, handlePer
     //   cell: (row) => <CustomTableCell value={row?.iqama_id_no || '-'} />,
     // },
     {
-      name: 'Diagonosis',
+      name: t('diagonosis'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
       cell: (row) => row?.diagnosis || '-',
     },
     {
-      name: 'Chief Complaints',
+      name: t('chief_complaints'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
       cell: (row) => <CustomTableCell value={row?.chiefcomplaint || '-'} />,
     },
     {
-      name: 'Clinic Notes',
+      name: t('clinic_notes'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
       cell: (row) => (row?.template_note?.length !== 0 ? 'Yes' : 'No'),
     },
     {
-      name: 'Created By',
+      name: t('created_by'),
       sortable: false,
       minWidth: '9rem',
       omit: false,

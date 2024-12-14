@@ -16,6 +16,7 @@ import { handlePatientBalanceInnerTable } from 'src/features/reports/config/Repo
 import { useDispatch } from 'react-redux';
 import { getFixedAmount } from 'src/constants/helper';
 import { useNavigate } from 'react-router-dom';
+import { t } from 'i18next';
 
 const PatientBalanceRptTable = ({ tableData, filters, loading, filtersPatientBalance }) => {
   const dispatch = useDispatch();
@@ -26,13 +27,13 @@ const PatientBalanceRptTable = ({ tableData, filters, loading, filtersPatientBal
 
   const tableColums = [
     {
-      name: 'Patient MRN',
+      name: t('patient_mrn'),
       sortable: false,
       omit: false,
       selector: (row) => row?.patient_mrn || '-',
     },
     {
-      name: 'Patient Name',
+      name: t('patient_name'),
       sortable: false,
       omit: false,
       cell: (row) => {
@@ -55,7 +56,7 @@ const PatientBalanceRptTable = ({ tableData, filters, loading, filtersPatientBal
       selector: (row) => `${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''} `,
     },
     {
-      name: 'Iqama / ID',
+      name: t('id_iqama_no'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.iqama_id_no || '-'} />,
@@ -66,43 +67,43 @@ const PatientBalanceRptTable = ({ tableData, filters, loading, filtersPatientBal
       ),
     },
     {
-      name: 'Phone',
+      name: t('phone_number'),
       sortable: false,
       omit: false,
       selector: (row) => row?.phone || '-',
     },
     {
-      name: 'ID Type',
+      name: t('id_type'),
       sortable: false,
       omit: false,
       selector: (row) => row?.id_type || '-',
     },
     {
-      name: 'Gender',
+      name: t('gender'),
       sortable: false,
       omit: false,
       selector: (row) => row?.gender || '-',
     },
     {
-      name: 'Date Of Birth',
+      name: t('date_of_birth'),
       sortable: false,
       omit: false,
       selector: (row) => (row?.date_of_birth ? moment(row?.date_of_birth).format('DD-MM-YYYY') : '-'),
     },
     {
-      name: 'Bill Type',
+      name: t('bill_type'),
       sortable: false,
       omit: false,
       selector: (row) => row.bill_type || '-',
     },
     {
-      name: 'Nationality',
+      name: t('nationality'),
       sortable: false,
       omit: false,
       selector: (row) => row?.name || '-',
     },
     {
-      name: 'Balance',
+      name: t('patient_balance'),
       sortable: false,
       omit: false,
       selector: (row) => {

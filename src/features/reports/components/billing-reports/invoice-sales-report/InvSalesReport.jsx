@@ -170,7 +170,7 @@ const InvSalesReport = () => {
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
           name="business_unit_id"
-          label={t('Branch')}
+          label={t('branch')}
           disableClearable={true}
           list={reportBUList}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
@@ -193,7 +193,7 @@ const InvSalesReport = () => {
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiSelect
           name="bill_type"
-          label="Bill Type"
+          label={t('bill_type')}
           changeHandler={(newValue) => handleBillType(newValue)}
           control={control}
           rules={{
@@ -212,7 +212,7 @@ const InvSalesReport = () => {
         <Grid item xs={12} sm={6} md={3} xl={2}>
           <MuiAutoComplete
             name="insurnaceIds"
-            label={t('Insurance Company')}
+            label={t('insurance_company')}
             disableClearable={true}
             list={reportBUInsuranceList}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
@@ -229,7 +229,7 @@ const InvSalesReport = () => {
         <Grid item xs={12} sm={6} md={3} xl={2}>
           <MuiAutoComplete
             name="creditorIds"
-            label={t('Credit Company')}
+            label={t('credit_company_name')}
             disableClearable={true}
             list={reportBUCreditList}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
@@ -244,14 +244,14 @@ const InvSalesReport = () => {
       )}
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
-          label={t('Start Date')}
+          label={t('start_date')}
           selected={watch('start_date')}
           onChange={(newValue) => setValue('start_date', newValue)}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
-          label={t('End Date')}
+          label={t('end_date')}
           selected={watch('end_date')}
           onChange={(newValue) => setValue('end_date', newValue)}
         />

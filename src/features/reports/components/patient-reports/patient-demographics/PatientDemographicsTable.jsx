@@ -12,6 +12,7 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
+import { t } from 'i18next';
 
 const PatientDemographicsTable = ({
   tableData,
@@ -42,7 +43,7 @@ const PatientDemographicsTable = ({
 
   const tableColums = [
     {
-      name: 'Serial No',
+      name: t('serial_no'),
       sortable: false,
       minWidth: '5rem',
       omit: false,
@@ -50,7 +51,7 @@ const PatientDemographicsTable = ({
     },
 
     {
-      name: 'Registration Date',
+      name: t('reg_date'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
@@ -58,7 +59,7 @@ const PatientDemographicsTable = ({
     },
 
     {
-      name: 'Salutation',
+      name: t('Salutation'),
       sortable: true,
       minWidth: '9rem',
       omit: false,
@@ -66,7 +67,7 @@ const PatientDemographicsTable = ({
     },
 
     {
-      name: 'Patient MRN',
+      name: t('patient_mrn'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
@@ -74,7 +75,7 @@ const PatientDemographicsTable = ({
     },
 
     {
-      name: 'Patient Name',
+      name: t('patient_name'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
@@ -90,7 +91,7 @@ const PatientDemographicsTable = ({
       ),
     },
     {
-      name: 'Iqama / ID',
+      name: t('id_iqama_no'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
@@ -104,14 +105,14 @@ const PatientDemographicsTable = ({
     },
 
     {
-      name: 'Phone',
+      name: t('phone_number'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
       selector: (row) => row?.phone || '-',
     },
     {
-      name: 'Email',
+      name: t('email_id'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
@@ -120,7 +121,7 @@ const PatientDemographicsTable = ({
       selector: (row) => row?.email || '-',
     },
     {
-      name: 'Id Type',
+      name: t('id_type'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
@@ -128,7 +129,7 @@ const PatientDemographicsTable = ({
     },
 
     {
-      name: 'Gender',
+      name: t('gender'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
@@ -136,7 +137,7 @@ const PatientDemographicsTable = ({
     },
 
     {
-      name: 'Date Of Birth',
+      name: t('date_of_birth'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
@@ -144,7 +145,7 @@ const PatientDemographicsTable = ({
       selector: (row) => (row?.date_of_birth ? moment(row?.date_of_birth).format('DD-MM-YYYY') : '-'),
     },
     {
-      name: 'Hijri Date Of Birth',
+      name: t('hijri_date_of_birth'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
@@ -152,77 +153,77 @@ const PatientDemographicsTable = ({
       selector: (row) => row?.hijri_date_of_birth || '-',
     },
     {
-      name: 'Bill Type',
+      name: t('bill_type'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
       selector: (row) => row.bill_type || '-',
     },
     {
-      name: 'Reference MRN',
+      name: t('reference_mrn'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
       selector: (row) => row.reference_mrn || '-',
     },
     {
-      name: 'Nationality',
+      name: t('nationality'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
       selector: (row) => row?.country_information?.name || '-',
     },
     {
-      name: 'Created Date',
+      name: t('created_date'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
       selector: (row) => (row?.created_at ? moment(row?.created_at).format('DD-MM-YYYY') : '-'),
     },
     {
-      name: 'Created By',
+      name: t('created_by'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
       selector: (row) => row?.created_by_information?.name || '-',
     },
     {
-      name: 'Patient Category',
+      name: t('patient_categorie'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
       selector: (row) => row?.patient_categorie || '-',
     },
     {
-      name: 'Religion',
+      name: t('religion'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
       selector: (row) => row?.religion || '-',
     },
     {
-      name: 'Profession',
+      name: t('profession'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
       selector: (row) => row?.profession || '-',
     },
     {
-      name: 'Language',
+      name: t('language'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
       selector: (row) => row?.language || '-',
     },
     {
-      name: 'New Born',
+      name: t('new_born'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
       selector: (row) => row?.new_born || '-',
     },
     {
-      name: 'Address',
+      name: t('address'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
@@ -230,14 +231,14 @@ const PatientDemographicsTable = ({
       cell: (row) => <CustomTableCell value={row?.address || '-'} />,
     },
     {
-      name: 'Marital Status',
+      name: t('marital_status'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
       selector: (row) => row?.marital_status || '-',
     },
     {
-      name: 'Location',
+      name: t('Location'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
@@ -245,7 +246,7 @@ const PatientDemographicsTable = ({
       cell: (row) => <CustomTableCell value={row?.location || '-'} />,
     },
     {
-      name: 'Referred By',
+      name: t('referred_by'),
       sortable: false,
       minWidth: '9rem',
       omit: false,
@@ -253,7 +254,7 @@ const PatientDemographicsTable = ({
       cell: (row) => <CustomTableCell value={row?.referred_by || '-'} />,
     },
     {
-      name: 'Blood Group',
+      name: t('blood_group'),
       sortable: false,
       minWidth: '9rem',
       omit: false,

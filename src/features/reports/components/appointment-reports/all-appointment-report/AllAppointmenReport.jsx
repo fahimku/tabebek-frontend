@@ -327,7 +327,7 @@ const AllAppointmenReport = () => {
                 shrink: true,
               }}
               {...params}
-              label={t('Branch')}
+              label={t('branch')}
             />
           )}
         />
@@ -341,7 +341,7 @@ const AllAppointmenReport = () => {
           onChange={(event, newValue) => {
             handleFilter({ check: 'created_by_id', value: newValue });
           }}
-          renderInput={(params) => <TextField focused {...params} label={t('Created By')} placeholder="Select..." />}
+          renderInput={(params) => <TextField focused {...params} label={t('created_by')} placeholder={t('select')} />}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
@@ -387,7 +387,7 @@ const AllAppointmenReport = () => {
               />
             </li>
           )}
-          renderInput={(params) => <TextField focused {...params} label="Speciality" placeholder="Select multiple.." />}
+          renderInput={(params) => <TextField focused {...params} label={t('speciality')} placeholder={t('select_multiple')} />}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
@@ -424,7 +424,7 @@ const AllAppointmenReport = () => {
             </li>
           )}
           renderInput={(params) => (
-            <TextField focused {...params} label={t('Sub Speciality')} placeholder="Select multiple.." />
+            <TextField focused {...params} label={t('sub_speciality')} placeholder={t('select_multiple')} />
           )}
         />
       </Grid>
@@ -460,13 +460,13 @@ const AllAppointmenReport = () => {
             </li>
           )}
           renderInput={(params) => (
-            <TextField focused {...params} label="Practitioner" placeholder="Select multiple.." />
+            <TextField focused {...params} label={t('practitioner')} placeholder={t('select_multiple')} />
           )}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiSelect
-          label={t('Appointment Status')}
+          label={t('appointment_status')}
           value={filtersAllAppointmentReport.appointment_status}
           changeHandler={(newValue) => {
             handleFilter({ check: 'appointment_status', value: newValue });
@@ -480,7 +480,7 @@ const AllAppointmenReport = () => {
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiSelect
-          label={t('Service Type')}
+          label={t('service_type')}
           name="service_type"
           value={filtersAllAppointmentReport?.service_type}
           changeHandler={(newValue) => {
@@ -495,7 +495,7 @@ const AllAppointmenReport = () => {
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
-          label={t('Start Date')}
+          label={t('start_date')}
           selected={filtersAllAppointmentReport.start_date}
           // maxDate={filtersAllAppointmentReport?.end_date}
           onChange={(date) => {
@@ -505,7 +505,7 @@ const AllAppointmenReport = () => {
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
-          label={t('End Date')}
+          label={t('end_date')}
           selected={filtersAllAppointmentReport?.end_date}
           // minDate={filtersAllAppointmentReport?.start_date}
           onChange={(date) => {
@@ -525,7 +525,7 @@ const AllAppointmenReport = () => {
         <TitleWrapper>
           <HeadTitle>
             <GoBack to="/reports" />
-            All Appointments Report
+            {t('all_appointments_report')}
           </HeadTitle>
           <Wrapper>
             <IconButton onClick={(event) => setShow(event.currentTarget)}>
@@ -533,7 +533,7 @@ const AllAppointmenReport = () => {
             </IconButton>
             {/* menu */}
             <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-              <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
+              <MenuItem onClick={() => downloadExcel()}>{t('export_as_excel')}</MenuItem>
             </DropDown>
           </Wrapper>
         </TitleWrapper>

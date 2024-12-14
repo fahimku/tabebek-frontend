@@ -1,30 +1,38 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Autocomplete, Button, Grid, MenuItem, TextField } from '@mui/material';
+import { Autocomplete, Box, Grid, Chip, MenuItem, TextField } from '@mui/material';
 import { HeadTitle, TitleWrapper } from '../../../../../services/shared/sharedStyle';
 import { t } from 'i18next';
 import MuiTextField from '../../../../../components/form/MuiTextField';
 import { useDispatch } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
-import GeneralDocuments from '../../../../../components/ui/GeneralDocuments';
+
 import { RandomGeneratedCode } from 'src/services/shared/SharedApi';
-import { AddVendors, GetSingleVendor, UpdateVendors } from '../config/VendorApi';
+import { AddVendors, GetSingleVendor, SearchPurchaseVendorGroup, UpdateVendors } from '../config/VendorApi';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { MuiPhoneNoFieldPP } from 'src/components/form/MuiPhoneNoFieldForPP';
-import { set } from 'date-fns';
 import { customValueStyle } from 'src/features/business-unit/business-unit-profile/components/utils/add-update-calendar/AddUpdateCalendar';
 import { customInput } from 'src/features/comapny-profile/profile.style';
 import MuiSelect from 'src/components/form/MuiSelect';
+import i18n from 'src/i18n/i18n';
+import ReactCountryFlag from 'react-country-flag';
+import { country_list } from 'src/services/shared/SharedObjects';
 
 const VendorDetails = ({ handleSubmit, control, setValue, watch }) => {
-  const [isDraft, setIsDraft] = useState(false);
-
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const cleanUp = useRef(true);
   const { id } = useParams();
+  const [vendorGroups, setVendorGroups] = useState([]);
 
   useEffect(() => {
+    dispatch(SearchPurchaseVendorGroup())
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.data) {
+          setVendorGroups(data?.data);
+        }
+      });
+
     if (id) {
       dispatch(GetSingleVendor(id))
         .unwrap()
@@ -57,57 +65,9 @@ const VendorDetails = ({ handleSubmit, control, setValue, watch }) => {
     }
   }, []);
 
-  const handleAddUpdate = () => {
-    const obj = {
-      id,
-      body: {
-        vendor_code: watch('vendor_code'),
-        vendor_name: watch('vendor_name'),
-        primary_contact_number: watch('primary_contact_number'),
-        secondary_contact_number: watch('secondary_contact_number'),
-        primary_email_id: watch('primary_email_id'),
-        secondary_email_id: watch('secondary_email_id'),
-        organization_name: watch('organization_name'),
-        website: watch('website'),
-        tax_number: watch('tax_number'),
-        status: watch('status'),
-        account_title: watch('account_title'),
-        account_number: watch('account_number'),
-        account_iban: watch('account_iban'),
-        account_swift_code: watch('account_swift_code'),
-        account_format: watch('account_format'),
-      },
-    };
-    if (id) {
-      dispatch(UpdateVendors(obj))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            navigate('/vendors');
-          }
-        });
-    } else {
-      dispatch(AddVendors(obj?.body))
-        .unwrap()
-        .then(({ data }) => {
-          console.log(data);
-          if (data?.success) {
-            navigate('/vendors');
-          }
-        });
-    }
-  };
-
   return (
     <>
-      <Grid
-        container
-        spacing={2}
-        marginBottom
-        component={'form'}
-        noValidate
-        onSubmit={handleSubmit((data) => handleAddUpdate())}
-      >
+      <Grid container spacing={2} marginBottom>
         <Grid item xs={6} md={3}>
           <MuiTextField
             name="name"
@@ -137,8 +97,9 @@ const VendorDetails = ({ handleSubmit, control, setValue, watch }) => {
             placeholder="choose"
             isRequired={true}
             disableClearable={true}
-            isOptionEqualToValue={(option, value) => option.name === value.name}
-            list={[]}
+            isOptionEqualToValue={(option, value) => option.name === value.name || ''}
+            value={watch('vendor_group_id') || ''}
+            list={vendorGroups || []}
             getOptionLabel={(option) => option.name || ''}
             control={control}
             rules={{
@@ -161,26 +122,37 @@ const VendorDetails = ({ handleSubmit, control, setValue, watch }) => {
           <MuiTextField
             name="company_number"
             label={t('company_id')}
-            isRequired={true}
             control={control}
+            isRequired={true}
             rules={{
-              required: false,
+              required: true,
             }}
           />
         </Grid>
+
         <Grid item xs={6} md={3}>
           <MuiPhoneNoFieldPP
-            label={t('phone')}
+            label={t('phone_number')}
+            name="phone"
             value={watch('phone')}
+            isRequired={false}
+            rules={{
+              required: false,
+            }}
             control={control}
             onChange={(_, { inputValue }) => setValue('phone', inputValue)}
           />
         </Grid>
         <Grid item xs={6} md={3}>
           <MuiPhoneNoFieldPP
-            label={t('mobile')}
+            label={t('mobile_number')}
+            name="mobile"
             value={watch('mobile')}
             control={control}
+            isRequired={false}
+            rules={{
+              required: false,
+            }}
             onChange={(_, { inputValue }) => setValue('mobile', inputValue)}
           />
         </Grid>
@@ -201,8 +173,8 @@ const VendorDetails = ({ handleSubmit, control, setValue, watch }) => {
             name="other_email"
             type="email"
             label={t('other_email')}
-            isRequired={false}
             control={control}
+            isRequired={false}
             rules={{
               required: false,
             }}
@@ -241,36 +213,38 @@ const VendorDetails = ({ handleSubmit, control, setValue, watch }) => {
           <Autocomplete
             fullWidth
             multiple
-            height="auto"
+            freeSolo
             disableClearable
             sx={customValueStyle}
             name="tag"
             id="tag"
-            size="sm"
             focused
-            // defaultValue={[]}
-            options={[]}
+            size="small"
+            options={[]} // Define pre-existing options here if needed
             value={watch('tag') || []}
             onChange={(event, newValue) => {
-              setValue('tag', newValue);
-              if (event.key === 'Enter') {
-                const newArr = newValue?.filter((i) => i % 5 === 0);
-                setValue('tag', newArr);
+              if (newValue) {
+                // Update the value using react-hook-form's `setValue`
+                setValue('tag', newValue, { shouldValidate: true });
               }
             }}
-            freeSolo
+            onInputChange={(event, inputValue) => {
+              if (event?.key === 'Enter' && inputValue?.trim()) {
+                const currentTags = watch('tag') || [];
+                // Avoid duplicate tags
+                if (!currentTags.includes(inputValue)) {
+                  setValue('tag', [...currentTags, inputValue], { shouldValidate: true });
+                }
+              }
+            }}
             renderTags={(tagValue, getTagProps) =>
-              tagValue
-                ?.filter((i) => i % 5 === 0)
-                ?.map((option, index) => <Chip {...getTagProps({ index })} label={option} />)
+              tagValue?.map((option, index) => <Chip {...getTagProps({ index })} label={option} />)
             }
             renderInput={(params) => (
               <TextField
                 {...params}
-                focused
                 sx={customInput}
-                height
-                size="small"
+                focused
                 variant="outlined"
                 label={t('tags')}
                 placeholder="Create Tags..."
@@ -278,6 +252,7 @@ const VendorDetails = ({ handleSubmit, control, setValue, watch }) => {
             )}
           />
         </Grid>
+
         <Grid item xs={12}>
           <TitleWrapper>
             <HeadTitle>{t('address')}</HeadTitle>
@@ -313,6 +288,32 @@ const VendorDetails = ({ handleSubmit, control, setValue, watch }) => {
             control={control}
             rules={{
               required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={6} md={3}>
+          <MuiAutoComplete
+            name="country_id"
+            label={t('country')}
+            isRequired={true}
+            defaultValue={country_list[0]}
+            list={country_list}
+            isOptionEqualToValue={(option, value) => option?.value === value?.value}
+            getOptionLabel={(option) => option?.label || ''}
+            renderOption={(props, option) => {
+              return (
+                <li {...props}>
+                  <Box component="span" mr={2}>
+                    <ReactCountryFlag countryCode={option?.code} svg />
+                  </Box>
+                  {option?.label}
+                </li>
+              );
+            }}
+            endIcon={<ReactCountryFlag countryCode={watch('country_id')?.code || ''} svg />}
+            control={control}
+            rules={{
+              required: true,
             }}
           />
         </Grid>

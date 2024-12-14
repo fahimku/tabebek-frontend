@@ -197,7 +197,7 @@ const DiscountReport = () => {
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
           name="business_unit_id"
-          label={t('Branch')}
+          label={t('branch')}
           disableClearable={true}
           list={reportBUList}
           getOptionLabel={(option) => option?.name || reportBUList[0]?.name || ''}
@@ -222,7 +222,7 @@ const DiscountReport = () => {
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
           name="speciality_id"
-          label={t('Speciality')}
+          label={t('speciality')}
           disableClearable={true}
           list={reportSpecialityList}
           getOptionLabel={(option) => option?.speciality_name || reportSpecialityList[0]?.speciality_name || ''}
@@ -249,7 +249,7 @@ const DiscountReport = () => {
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
           name="sub_speciality_id"
-          label={t('Sub Speciality')}
+          label={t('sub_speciality')}
           disableClearable={true}
           list={reportSubSpecialityList || []}
           getOptionLabel={(option) => option?.name || reportSubSpecialityList[0]?.name || ''}
@@ -294,7 +294,7 @@ const DiscountReport = () => {
             </li>
           )}
           renderInput={(params) => (
-            <TextField focused {...params} label="Practitioner" placeholder="Select multiple.." />
+            <TextField focused {...params} label={t('practitioner')} placeholder={t('select_multiple')} />
           )}
         />
       </Grid>
@@ -303,14 +303,14 @@ const DiscountReport = () => {
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
-          label={t('Start Date')}
+          label={t('start_date')}
           selected={watch('start_date')}
           onChange={(newValue) => setValue('start_date', newValue)}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
-          label={t('End Date')}
+          label={t('end_date')}
           selected={watch('end_date')}
           onChange={(newValue) => setValue('end_date', newValue)}
         />
@@ -327,7 +327,7 @@ const DiscountReport = () => {
         <TitleWrapper>
           <HeadTitle>
             <GoBack to="/reports" />
-            Discount Summary
+            {t('discount_summary')}
           </HeadTitle>
           <Wrapper>
             <IconButton onClick={(event) => setShow(event.currentTarget)}>
@@ -336,8 +336,8 @@ const DiscountReport = () => {
 
             {/* menu */}
             <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-              <MenuItem disabled>Export as pdf</MenuItem>
-              <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
+              <MenuItem disabled>{t('export_as_pdf')}</MenuItem>
+              <MenuItem onClick={() => downloadExcel()}>{t('export_as_excel')}</MenuItem>
             </DropDown>
           </Wrapper>
         </TitleWrapper>

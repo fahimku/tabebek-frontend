@@ -29,7 +29,7 @@ const responseErrorHandler = (error) => {
   if (error?.response?.status === 404) {
     toast.warn(errorObject?.message);
   } else if (error?.response?.status === 401) {
-    toast.warn(errorObject?.message);
+    // toast.warn(errorObject?.message);
     sessionStorage.clear();
     localStorage.clear();
     window.location.reload();

@@ -2,7 +2,14 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Box, Button, Grid, IconButton, MenuItem, TableCell, TableRow, Typography } from '@mui/material';
 import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
 import DropDown from '../../../../components/ui/DropDown';
-import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from '../../../../services/shared/sharedStyle';
+import {
+  HeadTitle,
+  HtmlTooltip,
+  MoreIcon,
+  TitleWrapper,
+  Wrapper,
+  boxWrapper,
+} from '../../../../services/shared/sharedStyle';
 import { t } from 'i18next';
 import MuiTextField from '../../../../components/form/MuiTextField';
 import { useDispatch, useSelector } from 'react-redux';
@@ -26,34 +33,11 @@ import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import MuiModal from 'src/components/ui/MuiModal';
 import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
+import TableAction from './components/TableAction';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 // for the time comment
 // import QuickAddVendorModel from './components/QuickAddVendorModel';
-
-const Menu2 = ({ navigate, id, setOpenDelete, setDeleteID }) => {
-  const dispatch = useDispatch();
-  const [menu, setMenu] = useState(null);
-
-  const handleDelete = () => {
-    setOpenDelete(true);
-    setDeleteID(id);
-    setMenu(null);
-  };
-
-  return (
-    <>
-      <IconButton onClick={(event) => setMenu(event.currentTarget)}>
-        <MoreVertIcon />
-      </IconButton>
-      {menu && (
-        <DropDown ddlist={[]} ddWidth="5rem" control={menu} setcontrol={setMenu}>
-          <MenuItem onClick={() => navigate(`update-vendor/${id}`)}>Edit</MenuItem>
-          <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>
-        </DropDown>
-      )}
-    </>
-  );
-};
 
 const VendorsMain = () => {
   const dispatch = useDispatch();
@@ -127,36 +111,87 @@ const VendorsMain = () => {
       name: 'Name',
       sortable: false,
       selector: (row) => row?.name || '-',
+      width: 250,
+
+      cell: (row) => (
+        <HtmlTooltip
+          title={
+            <Typography variant="caption" color="inherit">
+              {row?.name}
+            </Typography>
+          }
+        >
+          <Box
+            className="styledLink"
+            onClick={() => {
+              navigate(`update-vendor/${row?.id}`);
+            }}
+          >
+            {row?.name}
+          </Box>
+        </HtmlTooltip>
+      ),
     },
     {
-      name: 'Organization Name',
+      name: 'Other Name',
       sortable: false,
-      selector: (row) => row?.vendor_name || '-',
-    },
-    {
-      name: 'Code',
-      sortable: false,
-      selector: (row) => row?.vendor_code || '-',
+      selector: (row) => row?.other_name || '-',
+      width: 250,
+      cell: (row) => <CustomTableCell value={row?.other_name || ''} />,
     },
     {
       name: 'Email',
       sortable: false,
-      selector: (row) => row?.primary_email_id || '-',
+      selector: (row) => row?.email || '-',
+      width: 250,
+      cell: (row) => <CustomTableCell value={row?.email || ''} />,
     },
+    {
+      name: 'Other Email',
+      sortable: false,
+      selector: (row) => row?.other_email || '-',
+      width: 250,
+      cell: (row) => <CustomTableCell value={row?.other_email || ''} />,
+    },
+    {
+      name: 'Mobile No.',
+      sortable: false,
+      selector: (row) => row?.mobile || '-',
+      width: 250,
+      cell: (row) => <CustomTableCell value={row?.mobile || ''} />,
+    },
+    {
+      name: 'Phone No.',
+      sortable: false,
+      selector: (row) => row?.mobile || '-',
+      width: 250,
+      cell: (row) => <CustomTableCell value={row?.phone || ''} />,
+    },
+    {
+      name: 'Vendor Group',
+      sortable: false,
+      selector: (row) => row?.vendor_group_information?.name || '-',
+      width: 250,
+      cell: (row) => <CustomTableCell value={row?.vendor_group_information?.name || ''} />,
+    },
+
     {
       name: 'Performa Balance',
       sortable: false,
       selector: (row) => row?.balance || '-',
-    },
-    {
-      name: 'status',
-      sortable: false,
-      selector: (row) => row?.status || '-',
+      width: 250,
     },
     {
       name: 'Overdue',
       sortable: false,
       selector: (row) => row?.overdue || '-',
+      width: 250,
+    },
+    {
+      name: 'status',
+      sortable: false,
+      selector: (row) => row?.status || '-',
+      width: 250,
     },
     {
       name: (
@@ -171,15 +206,7 @@ const VendorsMain = () => {
         </>
       ),
 
-      cell: (row, index) => (
-        <Menu2
-          navigate={navigate}
-          id={row?.id}
-          setDeleteID={setDeleteID}
-          setOpenDelete={setOpenDelete}
-          fetchList={fetchList}
-        />
-      ),
+      cell: (row, index) => <TableAction row={row} fetchList={fetchList} />,
       allowOverflow: true,
       button: true,
     },
