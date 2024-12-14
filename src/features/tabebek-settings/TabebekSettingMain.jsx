@@ -35,14 +35,14 @@ const TabebekSettingMain = () => {
           name: t('users'),
           to: '/users',
         },
-        {
-          name: t('payment_terms'),
-          to: '/payment-terms',
-        },
-        {
-          name: t('reminder_profile'),
-          to: '/reminder-profile',
-        },
+        // {
+        //   name: t('payment_terms'),
+        //   to: '/payment-terms',
+        // },
+        // {
+        //   name: t('reminder_profile'),
+        //   to: '/reminder-profile',
+        // },
       ],
     },
     {
