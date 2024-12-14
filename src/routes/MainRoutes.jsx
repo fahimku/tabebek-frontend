@@ -393,7 +393,7 @@ import AdminPassword from 'src/features/authentication/AdminPassword';
 import PaymentTermsNew from 'src/features/comapny-profile/components/payment-terms-new/PaymentTermsNew';
 import ReminderProfileNew from 'src/features/comapny-profile/components/reminder-profile-new/ReminderProfileNew';
 import AddTaxNew from 'src/features/comapny-profile/components/add-tax-new/AddTaxNew';
-import GeneralLedgerMain from 'src/features/accounts/pages/general-ledger';
+import GeneralLedgerMain from 'src/features/accounts/pages/journal-ledger';
 import PublicProfile from 'src/pages/Profile';
 
 const Meetings = React.lazy(() =>
