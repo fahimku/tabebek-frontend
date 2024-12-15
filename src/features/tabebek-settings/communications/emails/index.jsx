@@ -13,6 +13,7 @@ import InvoiceEmailSettingsMain from './Invoice/InvoiceEmailSettingsMain';
 import ServiceOrderEmailSettingsMain from './Service Order/ServiceOrderEmailSettingsMain';
 import PaymentsEmailSettingsMain from './Payments/PaymentsEmailSettingsMain';
 import PatientsEmailSettingsMain from './patients/PatientsEmailSettingsMain';
+import AssesmentFormEmailSettingsMain from './assesment-form/AssesmentFormEmailSettingsMain';
 
 const EmailSettingsMain = () => {
   const MQ900 = useMediaQuery('(max-width:900px)');
@@ -75,6 +76,14 @@ const EmailSettingsMain = () => {
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
+    },
+    {
+      label: "Assesment Form",
+      isDisabled: false,
+      content: <AssesmentFormEmailSettingsMain />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index)
+      }
     }
   ];
 
