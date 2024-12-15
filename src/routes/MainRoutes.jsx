@@ -393,6 +393,7 @@ import ReminderProfileNew from 'src/features/comapny-profile/components/reminder
 import AddTaxNew from 'src/features/comapny-profile/components/add-tax-new/AddTaxNew';
 import GeneralLedgerMain from 'src/features/accounts/pages/journal-ledger';
 import PublicProfile from 'src/pages/Profile';
+import TabebekPortalApplicationNotificationMain from 'src/features/tabebek-settings/tabebek-application-portal-settings';
 
 const Meetings = React.lazy(() =>
   import('src/Meetings')
@@ -1115,6 +1116,7 @@ const MainRoutes = () => {
           <Route path="tabebek-settings" element={<TabebekSettings />} />
           <Route path="tabebek-settings" element={<TabebekSettingsOutlet />}>
             <Route path="tabebek-application-settings" element={<TabebekApplicationNotificationMain />} />
+            <Route path="tabebek-portal-settings" element={<TabebekPortalApplicationNotificationMain />} />
             <Route path="/tabebek-settings/notifications/portal" element={<PortalNotificationSettings />} />
             <Route path="email-settings" element={<EmailSettingsMain />} />
             <Route path="sms-settings" element={<SMSSettingsMain />} />

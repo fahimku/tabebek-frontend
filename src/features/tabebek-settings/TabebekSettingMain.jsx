@@ -126,6 +126,17 @@ const TabebekSettingMain = () => {
         },
       ],
     },
+    {
+      id: 7,
+      image: "/assets/images/covers/cover_28.jpg",
+      title: t("Tabebek Portal"),
+      menuList: [
+        {
+          name: t("gen_settings"),
+          to: "/tabebek-settings/tabebek-portal-settings"
+        }
+      ]
+    }
   ];
 
   return (
