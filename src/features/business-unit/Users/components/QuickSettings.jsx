@@ -375,6 +375,15 @@ const QuickSettings = () => {
                 required: false,
               }}
             />
+            <MuiCheckBox
+              label={t('Allow multi devices login?')}
+              name="multi_devices_login"
+              disabled={true}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
           </FormGroup>
         </Grid>
         <Grid item xs={12} lg={3}>

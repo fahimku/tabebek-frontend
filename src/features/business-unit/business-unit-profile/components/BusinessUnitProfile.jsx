@@ -526,7 +526,7 @@ const BusinessUnitProfile = ({ setvalue }) => {
               sendLogo={setLogoObj}
             /> */}
           </Grid>
-          <Grid item xs={12} lg={7}>
+          {/* <Grid item xs={12} lg={7}>
             <Grid container spacing={2}>
               <Grid item xs={12}>
                 <TitleWrapper>
@@ -584,8 +584,8 @@ const BusinessUnitProfile = ({ setvalue }) => {
                 />
               </Grid>
             </Grid>
-          </Grid>
-          <Grid item xs={12} lg={5}>
+          </Grid> */}
+          {/* <Grid item xs={12} lg={5}>
             <Grid container spacing={2}>
               <Grid item xs={12}>
                 <TitleWrapper>
@@ -618,7 +618,7 @@ const BusinessUnitProfile = ({ setvalue }) => {
                 />
               </Grid>
             </Grid>
-          </Grid>
+          </Grid> */}
 
           <Grid item xs={12} textAlign="right">
             <MuiSubmitBtn variant="contained" text={id || singleBusinessUnitData?.id ? t('update') : t('save')} />
