@@ -319,7 +319,7 @@ const VendorDetails = ({ handleSubmit, control, setValue, watch }) => {
         </Grid>
         <Grid item xs={6} md={3}>
           <MuiTextField
-            name="buliding_number"
+            name="C"
             label={t('building_number')}
             required={false}
             control={control}

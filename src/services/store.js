@@ -81,6 +81,7 @@ import NotificationSettingsSlice from 'src/features/tabebek-settings/notificatio
 import ChatSlice from 'src/features/chat/config/ChatSlice';
 import SalesOrderSlice from 'src/features/sales/pages/sales-order/config/SalesOrderSlice';
 import NotificationSlice from 'src/features/notifications/config/NotificationsSlice';
+import IntegerationTabebekSlice from 'src/features/tabebek-settings/tabebek-integerations-settings/config/IntegerationTabebekSlice';
 // patient portal slices are goes here
 import PatientAuthSlice from 'src/patient-portal/features/authentication/config/PatientAuthSlice';
 import PatientAptSlice from 'src/patient-portal/features/appointments/config/PatientAptSlice';
@@ -164,6 +165,7 @@ const reducers = combineReducers({
   SalesOrderSlice,
   SalesInvoiceSlice,
   SalesReturnsSlice,
+  IntegerationTabebekSlice,
   // PatientSettingSlice,
   RescheduleApptSlice,
   NotificationSettingsSlice,

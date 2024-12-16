@@ -43,7 +43,7 @@ const TabebekPortalApplicationNotificationMain = () => {
     <>
       <TitleWrapper>
         <HeadTitle>
-          <GoBack to="tabebek-settings" /> Tabebek Portal Settings
+          <GoBack to="/tabebek-settings" /> Tabebek Portal Settings
           <Box ml={'auto'}>{MQ900 && <SubModuleResMenu {...{ tabs, tabIndex, setTabIndex }} />}</Box>
         </HeadTitle>
       </TitleWrapper>
