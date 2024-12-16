@@ -383,6 +383,7 @@ export const DeleteCostCenter = createAsyncThunk('accounts/DeleteCostCenter', as
 // account setting get api call
 export const getAccountSettingType = createAsyncThunk('accounts/getAccountSettingType', async (body) => {
   let result = await apiInstance
+
     .post(`account-setting-type`, body)
     .then((response) => {
       return response;

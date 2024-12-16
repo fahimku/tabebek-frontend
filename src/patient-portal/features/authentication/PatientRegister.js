@@ -94,7 +94,8 @@ export default function PatientRegister() {
 
         const digitsCount = digitsOnly.replace(/\D/g, '').length;
 
-        return digitsCount >= 10 && digitsCount <= 13;
+        // return digitsCount >= 9 && digitsCount <= 13;
+        return digitsCount === 9;
       }),
   });
 
@@ -113,10 +114,11 @@ export default function PatientRegister() {
     },
 
     validationSchema: RegisterSchema,
-    onSubmit: async ({ governmentId: government_id, email, phone_number }, { resetForm }) => {
+    onSubmit: async ({ full_name, governmentId: government_id, email, phone_number }, { resetForm }) => {
       dispatch(
         PatientNewFileRequest({
           phone_number,
+          name: full_name,
           email,
           government_id,
           type: 'New File',

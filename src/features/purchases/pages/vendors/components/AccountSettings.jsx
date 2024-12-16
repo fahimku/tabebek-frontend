@@ -11,27 +11,13 @@ import { Grid } from '@mui/material';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 
 const AccountSettings = ({ control, setValue, watch }) => {
-  const dispatch = useDispatch();
   const { accountSettingsTypes, chartAccountsDropdown } = useSelector((state) => state.AccountsSlice);
-  const userID = '106'; // Replace with dynamic value as needed
 
   const { fields, append, replace } = useFieldArray({
     control,
     name: 'account_setting',
   });
-
-  useEffect(() => {
-    if (watch('account_setting').length === 0) {
-      if (accountSettingsTypes.length > 0) {
-        const initialSettings = accountSettingsTypes.map((type) => ({
-          type_id: type,
-          account_id: type?.account_information || '',
-        }));
-        replace(initialSettings); // Populate field array
-      }
-    }
-  }, [accountSettingsTypes, replace]);
-
+  
   return (
     <>
       <Grid container spacing={3}>

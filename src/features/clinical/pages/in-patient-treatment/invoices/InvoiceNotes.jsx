@@ -183,6 +183,7 @@ export default function InvoiceNotes({
 }) {
   // const invoice = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
   // const aptInfo = JSON.parse(invoice?.invoice_information?.appointment_info || null);
+
   const PrintView = (
     <>
       {!data?.title && !show_only_added_clinical_notes ? (

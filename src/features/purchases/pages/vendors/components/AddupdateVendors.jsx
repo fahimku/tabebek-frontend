@@ -12,12 +12,13 @@ import Tax from './Tax';
 import AccountSettings from './AccountSettings';
 import Settings from './Settings';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import { useForm } from 'react-hook-form';
+import { useFieldArray, useForm } from 'react-hook-form';
 import SalesAndPurchase from './SalesAndPurchase';
 import BankDetails from './BankDetails';
 import { AddVendors, GetSingleVendor, UpdateVendors } from '../config/VendorApi';
 import { getAccountSettingType, getChartAccountsDropdown } from 'src/features/accounts/config/AccountsApi';
 import { useSelector } from 'react-redux';
+import ActivityLogs from 'src/features/business-unit/Users/components/ActivityLogs';
 
 const AddupdateVendors = () => {
   const { id } = useParams();
@@ -34,10 +35,11 @@ const AddupdateVendors = () => {
       company_number: '',
       phone: '',
       mobile: '',
+      zip: '',
       email: '',
       other_email: '',
       website: '',
-      language: 'English',
+      language: '',
       tag: [],
       street: '',
       city: '',
@@ -102,21 +104,23 @@ const AddupdateVendors = () => {
     setValueTab(newValue);
   };
   const handleAddUpdate = (data) => {
+    console.log('data', data);
     const body = {
       company_type: 'Company',
       vendor_status: 'Approved',
       vendor_group_id: data?.vendor_group_id?.id || '',
       name: data?.name || '',
       other_name: data?.other_name || '',
-      tax_id: data?.tax_id?.id || '',
+      tax_id: data?.tax_id || '',
       company_number: data?.company_number || '',
       phone: data?.phone || '',
+      zip: data?.zip || '',
       mobile: data?.mobile || '',
       email: data?.email || '',
       other_email: data?.other_email || '',
       website: data?.website || '',
       language: data?.language || '',
-      tag: data?.tag.map((v) => v).toString() || '',
+      tag: (data?.tag && data?.tag.map((v) => v).toString()) || '',
       street: data?.street || '',
       city: data?.city || '',
       neighborhood: data?.neighborhood || '',
@@ -125,30 +129,29 @@ const AddupdateVendors = () => {
       country: data?.country?.value || '',
       buliding_number: data?.buliding_number || '',
       plot_identification: data?.plot_identification || '',
-      sale_person: data?.sale_person?.id || '',
-      sale_person: data?.sale_person?.id || '',
-      sale_payment_term: data?.sale_payment_term?.id || '',
+      sale_person: (data?.sale_person && data?.sale_person?.id) || '',
+      sale_payment_term: (data?.sale_payment_term && data?.sale_payment_term?.id) || '',
       sale_price_list: data?.sale_price_list || '',
-      // buyer_person: data?.buyer_person?.id || '', /// need to confirm
-      buyer_person: '',
+      buyer_person: (data?.buyer_person && data?.buyer_person?.id) || '', /// need to confirm
       buyer_payment_term: data?.buyer_payment_term || '',
       recipt_reminber: data?.recipt_reminber,
-      supplier_currency: data?.supplier_currency || '',
+      supplier_currency: 'SAR',
+      activity_log: '',
       account_setting: data.account_setting.map((val) => {
         return {
           account_id: val?.account_id?.id,
-          type_id: val?.type_id?.id,
+          type_id: val?.type_id,
         };
       }),
       bank_detail: data?.bank_detail,
       comment: data?.comment || '',
     };
 
-    dispatch(id ? UpdateVendors({ id, ...body }) : AddVendors(body))
+    dispatch(id ? UpdateVendors({ id, body }) : AddVendors(body))
       .unwrap()
       .then(({ data }) => {
         if (data.success) {
-          navigate('/vendors');
+          // navigate('/vendors');
         }
       });
   };
@@ -161,7 +164,7 @@ const AddupdateVendors = () => {
           if (success) {
             setValue('company_type', data?.company_type || '');
             setValue('vendor_status', data?.vendor_status || '');
-            setValue('vendor_group_id', data?.vendor_group_id || '');
+            setValue('vendor_group_id', data?.vendor_group_information || '');
             setValue('name', data?.name || '');
             setValue('other_name', data?.other_name || '');
             setValue('tax_id', data?.tax_id || '');
@@ -172,24 +175,34 @@ const AddupdateVendors = () => {
             setValue('other_email', data?.other_email || '');
             setValue('website', data?.website || '');
             setValue('language', data?.language || '');
-            setValue('tag', data?.tag || '');
+            setValue('tag', data?.tag ? data?.tag.split(',') : '');
             setValue('street', data?.street || '');
             setValue('city', data?.city || '');
             setValue('neighborhood', data?.neighborhood || '');
             setValue('state', data?.state || '');
             setValue('zip', data?.zip || '');
-            setValue('country', data?.country || '');
+            setValue('country', { label: data?.country_information?.name, value: data?.country_information?.id } || '');
             setValue('buliding_number', data?.buliding_number || '');
             setValue('plot_identification', data?.plot_identification || '');
-            setValue('sale_person', data?.sale_person || '');
             setValue('sale_person', data?.sale_person || '');
             setValue('sale_payment_term', data?.sale_payment_term || '');
             setValue('sale_price_list', data?.sale_price_list || '');
             setValue('buyer_person', data?.buyer_person || '');
             setValue('buyer_payment_term', data?.buyer_payment_term_information || '');
-            setValue('recipt_reminber', data?.recipt_reminber || '');
-            setValue('supplier_currency', data?.supplier_currency || '');
-            setValue('account_setting', data?.account_setting || '');
+            setValue('recipt_reminber', data?.recipt_reminber);
+            setValue('supplier_currency', data?.supplier_currency || 'SAR');
+            setValue('zip', data?.zip || '');
+            setValue(
+              'account_setting',
+              (data?.account_setting &&
+                data?.account_setting.map((val) => {
+                  return {
+                    type_id: val?.id,
+                    account_id: val?.account_information || '',
+                  };
+                })) ||
+                ''
+            );
             setValue('bank_detail', data?.bank_detail || '');
           }
         });
@@ -197,9 +210,28 @@ const AddupdateVendors = () => {
     if (accountSettingsTypes.length > 0) {
       return;
     }
-    dispatch(getAccountSettingType({ type: 'Vendor', customer_id: '106' })); // need to confirm
+    dispatch(getAccountSettingType({ type: 'Vendor', vendor_id: '' })); // need to confirm
     dispatch(getChartAccountsDropdown(''));
   }, []);
+
+  const { fields, append, replace } = useFieldArray({
+    control,
+    name: 'account_setting',
+  });
+
+  useEffect(() => {
+    if (!id) {
+      if (watch('account_setting').length === 0) {
+        if (accountSettingsTypes.length > 0) {
+          const initialSettings = accountSettingsTypes.map((type) => ({
+            type_id: type?.id,
+            account_id: type?.account_information || '',
+          }));
+          replace(initialSettings); // Populate field array
+        }
+      }
+    }
+  }, [accountSettingsTypes, replace]);
 
   return (
     <>
