@@ -134,6 +134,10 @@ const TabebekSettingMain = () => {
         {
           name: t("gen_settings"),
           to: "/tabebek-settings/tabebek-portal-settings"
+        },
+        {
+          name: t("Integerations"),
+          to: "/tabebek-settings/tabebek-integerations-settings"
         }
       ]
     }
