@@ -1035,6 +1035,8 @@
   "update_reminder_new": "Update Reminder New",
   "add_reminder_new": "Add Reminder New",
   "welcome": "Welcome",
-  "clone": "Clone"
+  "clone": "Clone",
+  "sms_content": "SMS Content",
+  "preview": "Preview"
   
 }

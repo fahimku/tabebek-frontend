@@ -11,6 +11,7 @@ import { Box } from '@mui/material';
 import { useDispatch } from 'react-redux';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import WhatsAppConfirmationTableAction from './WelcomeConfirmationTableAction';
+import { t } from 'i18next';
 
 const WhatsAppConfirmationSettingTable = ({
   tableData,
@@ -32,7 +33,7 @@ const WhatsAppConfirmationSettingTable = ({
   };
   const tableColums = [
     {
-      name: 'Name',
+      name: t('name'),
       sortable: false,
       omit: false,
       selector: (row) => row?.name || '-',
@@ -43,21 +44,21 @@ const WhatsAppConfirmationSettingTable = ({
       ),
     },
     {
-      name: 'Business Unit',
+      name: t('business_unit'),
       sortable: false,
       omit: false,
       selector: (row) => row?.businessUnit || '-',
       cell: (row) => <CustomTableCell value={row?.businessUnit || ''} />,
     },
     {
-      name: 'Status',
+      name: t('status'),
       sortable: false,
       omit: false,
       selector: (row) => row?.appt_status_information?.name || '-',
     },
 
     {
-      name: 'Action',
+      name: t('action'),
       cell: (row) => (
         <WhatsAppConfirmationTableAction handleClone={handleClone} size="small" handleEdit={handleEdit} row={row} fetchList={fetchList} />
       ),
