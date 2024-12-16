@@ -39,7 +39,7 @@ export default function ClinicalPInfoCard() {
 
       {/* Specialist and About Section */}
       <Divider sx={{ my: 2 }} />
-      <Typography variant="subtitle2" fontWeight="bold">
+      {/* <Typography variant="subtitle2" fontWeight="bold">
         Specialist
       </Typography>
       <Typography variant="body2" color="text.secondary">
@@ -52,10 +52,10 @@ export default function ClinicalPInfoCard() {
         Dr. Petra Winsburry is a seasoned general medicine practitioner with over 15 years of experience in providing
         comprehensive healthcare services. He is dedicated to ensuring the well-being of his patients through routine
         check-ups and preventive care.
-      </Typography>
+      </Typography> */}
 
       {/* Contact Information */}
-      <Divider sx={{ my: 2 }} />
+      {/* <Divider sx={{ my: 2 }} /> */}
       <List dense>
         <ListItem>
           <ListItemIcon>

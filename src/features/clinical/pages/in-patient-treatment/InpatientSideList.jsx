@@ -142,6 +142,13 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       // print: <></>,
     },
     {
+      title: 'treatment Plans',
+      to: 'treatment-plan',
+      role: clinical_treatment_forms_module?.view,
+      icon: <Icon icon="fa6-brands:wpforms" />,
+      // print: <></>,
+    },
+    {
       title: 'SOAP Notes',
       to: 'soap-notes',
       role: clinical_treatment_forms_module?.view,

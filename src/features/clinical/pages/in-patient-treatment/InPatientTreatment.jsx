@@ -832,6 +832,12 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       print: <></>,
     },
     {
+      title: 'Treatment Plans',
+      to: 'treatment-plan',
+      role: clinical_treatment_forms_module?.view,
+      print: <></>,
+    },
+    {
       title: 'SOAP Notes',
       to: 'soap-notes',
       role: clinical_treatment_forms_module?.view,
@@ -1064,6 +1070,20 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
               {active === 'presc-medic' && <PrescriptionMedicine setIsDraft={setIsDraft} />}
               {active === 'diagnosis' && <FinalDiagnosis setIsDraft={setIsDraft} />}
               {active === 'treatment-forms' && (
+                <ClinicalTreatmentForm
+                  watch={watch}
+                  control={control}
+                  reset={reset}
+                  selectedTemplate={selectedTemplate}
+                  setSelectedTemplate={setSelectedTemplate}
+                  prevNote={prevNote}
+                  setPrevNote={setPrevNote}
+                  tempObj={tempObj}
+                  setTempObj={setTempObj}
+                  setIsDraft={setIsDraft}
+                />
+              )}
+              {active === 'treatment-plan' && (
                 <ClinicalTreatmentForm
                   watch={watch}
                   control={control}
