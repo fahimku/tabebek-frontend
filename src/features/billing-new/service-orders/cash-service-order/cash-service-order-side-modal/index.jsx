@@ -11,9 +11,15 @@ import MuiSideModal from 'src/components/ui/MuiSideModal';
 import { t } from 'i18next';
 
 const ServiceOrderSideModal = ({ open, close, doctorList, mainArrIndex = 0 }) => {
-  const { billAssignServicesList } = useSelector((state) => state.AppointmentSlice);
-
   const [value, setValue] = useState(0);
+
+  const firstItem = doctorList[0]?.staff_id;
+  console.log({ firstItem });
+
+  var isSimpleSer = firstItem?.allow_service;
+  var isSimplePkg = firstItem?.allow_package;
+  var isAssignSer = firstItem?.allow_assign_service || false;
+  var isAssignPkg = firstItem?.allow_assign_package || false;
 
   const handleChange = (_, newValue) => {
     setValue(newValue);
@@ -23,41 +29,43 @@ const ServiceOrderSideModal = ({ open, close, doctorList, mainArrIndex = 0 }) =>
     {
       label: t('assigned_services'),
       TabPanel: <SOAssignedServices valueChange={setValue} doctorList={doctorList} mainArrIndex={mainArrIndex} />,
-      isShow: true,
+      isShow: isAssignSer,
     },
     {
       label: t('assigned_packages'),
       TabPanel: <SOAssignedPackages doctorList={doctorList} mainArrIndex={mainArrIndex} />,
-      isShow: true,
+      isShow: isAssignPkg,
     },
     {
       label: t('services'),
       TabPanel: <SOAllServices doctorList={doctorList} mainArrIndex={mainArrIndex} />,
-      isShow: billAssignServicesList?.allow_service,
+      isShow: isSimpleSer,
     },
     {
       label: t('packages'),
       TabPanel: <SOAllPackages doctorList={doctorList} mainArrIndex={mainArrIndex} />,
-      isShow: billAssignServicesList?.allow_package,
+      isShow: isSimplePkg,
     },
   ];
 
   return (
     <MuiSideModal open={open} close={close} title={t('services_packages')}>
       <Box sx={tabBox}>
-        <Tabs value={value} onChange={handleChange} aria-label="basic-tabs-patient">
-          {tabs?.map((v, i) => v?.isShow && <Tab label={v?.label} value={i} />)}
+        <Tabs value={value} onChange={handleChange} aria-label="s_p">
+          {tabs
+            ?.filter((j) => j?.isShow)
+            ?.map((v, i) => (
+              <Tab label={v?.label} value={i} />
+            ))}
         </Tabs>
       </Box>
-
-      {tabs?.map(
-        (v, i) =>
-          v?.isShow && (
-            <TabPanel value={value} index={i}>
-              {v?.TabPanel}
-            </TabPanel>
-          )
-      )}
+      {tabs
+        ?.filter((j) => j?.isShow)
+        ?.map((v, i) => (
+          <TabPanel value={value} index={i}>
+            {v?.TabPanel}
+          </TabPanel>
+        ))}
     </MuiSideModal>
   );
 };

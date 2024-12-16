@@ -15,30 +15,39 @@ import ApptInsuranceServices from './ApptInsuranceServices';
 import ApptInsurancePackages from './ApptInsurancePackages';
 
 const BillingServicesPackagesModal = ({ open, close, pType, c_id, isAdded, p_gender, docArr }) => {
-  const { billAssignServicesList } = useSelector((state) => state.AddUpdateApptSlice);
+  const { apptModalDetails } = useSelector((state) => state.AddUpdateApptSlice);
 
   const [value, setValue] = useState(0);
-
-  // useEffect(() => {
-  //   if (pType !== 'Cash' && billAssignServicesList?.allow_service && billAssignServicesList?.allow_package) {
-  //     setValue(2);
-  //   }
-  // }, [billAssignServicesList]);
 
   const handleChange = (_, newValue) => {
     setValue(newValue);
   };
 
+  var isSimpleSer = apptModalDetails?.staff_id?.allow_service;
+  var isSimplePkg = apptModalDetails?.staff_id?.allow_package;
+  var isAssignSer =
+    pType === 'Cash' &&
+    (apptModalDetails?.staff_id?.allow_assign_service ||
+      false ||
+      apptModalDetails?.staff_id?.allow_assign_package ||
+      false);
+  var isAssignPkg =
+    pType === 'Cash' &&
+    (apptModalDetails?.staff_id?.allow_assign_service ||
+      false ||
+      apptModalDetails?.staff_id?.allow_assign_package ||
+      false);
+
   const tabs = [
     {
       label: t('assigned_services'),
       TabPanel: <AssignedServices isAdded={isAdded} c_id={c_id} />,
-      isShow: pType === 'Cash',
+      isShow: isAssignSer,
     },
     {
       label: t('assigned_packages'),
       TabPanel: <AssignedPackages isAdded={isAdded} c_id={c_id} />,
-      isShow: pType === 'Cash',
+      isShow: isAssignPkg,
     },
     {
       label: t('Credit Services'),
@@ -64,13 +73,13 @@ const BillingServicesPackagesModal = ({ open, close, pType, c_id, isAdded, p_gen
       label: t('services'),
       TabPanel: <AllServices isAdded={isAdded} c_id={c_id} />,
       // isShow: true,
-      isShow: billAssignServicesList?.allow_service,
+      isShow: isSimpleSer,
     },
     {
       label: t('Packages'),
       TabPanel: <AllPackages isAdded={isAdded} c_id={c_id} />,
       // isShow: true,
-      isShow: billAssignServicesList?.allow_service,
+      isShow: isSimplePkg,
     },
   ];
 

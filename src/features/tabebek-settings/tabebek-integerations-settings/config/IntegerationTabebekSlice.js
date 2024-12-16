@@ -1,5 +1,4 @@
 import { createSlice } from '@reduxjs/toolkit';
-import React from 'react';
 import { toast } from 'react-toastify';
 
 const IntegerationTabebekSlice = createSlice({
@@ -8,11 +7,14 @@ const IntegerationTabebekSlice = createSlice({
     IngerationsData: [],
   },
   extraReducers: {
-    ['integeration-tabebek/CreateIntegerationZATCA']: (state, { payload: { data, status } }) => {
-      state.IngerationsData = [...state.IngerationsData, data?.data];
-      console.log(payload);
+    ['serviceorder/CreateIntegerationZATCA/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
-        toast.success('Integration ZATCA Created Sucessfully');
+        toast.success(data.message);
+      }
+    },
+    ['serviceorder/ZatcaWithOnBoarding/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
       }
     },
   },

@@ -1,4 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, current } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 
 const ServiceOrderSlice = createSlice({
@@ -109,8 +109,7 @@ const ServiceOrderSlice = createSlice({
       }
     },
     handleSOList: (state, { payload }) => {
-      var newArr = [...state.serviceOrderList?.data];
-      state.serviceOrderList.data = newArr?.filter((i) => i?.id !== payload);
+      state.serviceOrderList.data = state?.serviceOrderList?.data?.filter((i) => i?.id !== payload);
     },
     handleSOLinkedTranc: (state, { payload }) => {
       if (payload?.check === 'linkTrancObj') {

@@ -11,7 +11,7 @@ const TabebekIntegerationsSettingsMain = () => {
   const [tabIndex, setTabIndex] = useState(0);
   const tabs = [
     {
-      label: 'ZATCA Integerations',
+      label: 'ZATCA',
       content: <ZATCAIntegerations />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
@@ -22,7 +22,7 @@ const TabebekIntegerationsSettingsMain = () => {
     <>
       <TitleWrapper>
         <HeadTitle>
-          <GoBack to="/tabebek-settings" /> Tabebek Integerations Settings
+          <GoBack to="/tabebek-settings" /> Integerations
           <Box ml={'auto'}>{MQ900 && <SubModuleResMenu {...{ tabs, tabIndex, setTabIndex }} />}</Box>
         </HeadTitle>
       </TitleWrapper>
