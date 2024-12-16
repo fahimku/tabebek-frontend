@@ -142,7 +142,7 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       // print: <></>,
     },
     {
-      title: 'treatment Plans',
+      title: 'Treatment Plans',
       to: 'treatment-plan',
       role: clinical_treatment_forms_module?.view,
       icon: <Icon icon="fa6-brands:wpforms" />,

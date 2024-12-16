@@ -338,14 +338,15 @@ const filterBlockedSlotsByResourceId = (blockedSlots, resourceId) => {
   const slotsArr = new Map();
 
   // Iterate over each entry in the blockedSlots map
-  blockedSlots.forEach((reason, key) => {
-    const [slotTime, practitionerId] = key.split('_'); // Extract the practitionerId from the key
+  blockedSlots?.length > 0 &&
+    blockedSlots?.forEach((reason, key) => {
+      const [slotTime, practitionerId] = key.split('_'); // Extract the practitionerId from the key
 
-    // If the practitionerId matches the resourceId, add it to the filtered map
-    if (parseInt(practitionerId, 10) === resourceId) {
-      slotsArr.set(key, reason);
-    }
-  });
+      // If the practitionerId matches the resourceId, add it to the filtered map
+      if (parseInt(practitionerId, 10) === resourceId) {
+        slotsArr.set(key, reason);
+      }
+    });
 
   return slotsArr;
 };

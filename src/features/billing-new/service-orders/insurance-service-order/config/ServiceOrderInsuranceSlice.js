@@ -35,6 +35,7 @@ const ServiceOrderInsuranceSlice = createSlice({
     provisionalDiagnosisArr: [],
     insDocsWithItems: [insMultiStaffObj],
     aprGLen: 0,
+    ispendingApproval: false,
     insPkgDetails: {
       availed_sess: 0,
       availed_amt: 0,
@@ -602,7 +603,11 @@ const ServiceOrderInsuranceSlice = createSlice({
               }
             });
           }
-          if (i?.approval_status !== 'Completed') state.aprGLen = state.aprGLen + 1;
+          console.log(i?.approval_status);
+          if (i?.approval_status !== 'Completed') {
+            state.ispendingApproval = true;
+            state.aprGLen = state.aprGLen + 1;
+          }
         });
         state.provisionalDiagnosisArr = newDigList;
       }

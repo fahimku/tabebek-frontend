@@ -111,6 +111,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
   };
 
   const handleApptPractitioner = (newValue) => {
+    console.log({ newValue });
     setBtnLoading(true);
     dispatch(
       handleBillPackageService({

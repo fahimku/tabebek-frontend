@@ -200,7 +200,7 @@ const ApptCalendarSlice = createSlice({
             id: lastDoc?.id,
             name: lastDoc?.name,
             resourceId: lastDoc?.id,
-            roster_info: data?.roster_info,
+            roster_info: data?.roster_info || null,
           },
         ];
         state.staffRosterObj = {
@@ -368,6 +368,7 @@ const groupEventsByUser = (events) => {
 
 export const computeBlockedSlots = (SRObj) => {
   const blockedSlots = new Map();
+  console.log(SRObj);
   SRObj?.practitioner?.forEach((practitioner) => {
     const rosterInfo = practitioner?.roster_info;
     const startTime = new Date(new Date().toDateString() + ' ' + rosterInfo?.roster?.start_time);
@@ -388,9 +389,14 @@ export const computeBlockedSlots = (SRObj) => {
     }
 
     // Add blocked slots based on breaks or events
+    console.log({ rosterInfo });
     const breaksOrEvents =
-      [...rosterInfo?.book_time, ...rosterInfo?.class_time, ...rosterInfo?.custom_break, ...rosterInfo?.temp_break] ||
-      [];
+      [
+        ...(rosterInfo?.book_time || []),
+        ...(rosterInfo?.class_time || []),
+        ...(rosterInfo?.custom_break || []),
+        ...(rosterInfo?.temp_break || []),
+      ] || [];
 
     breaksOrEvents?.forEach((event) => {
       const breakSTime = new Date(new Date().toDateString() + ' ' + event?.start_time);

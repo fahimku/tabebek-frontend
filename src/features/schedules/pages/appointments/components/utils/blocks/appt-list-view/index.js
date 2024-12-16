@@ -51,7 +51,7 @@ const ApptListView = () => {
     end_date: searchApptFilterObj?.end_date ? moment(searchApptFilterObj?.end_date).format('DD-MM-YYYY') : '',
     appointment_status: searchApptFilterObj?.appointment_status,
     patient_id: searchApptFilterObj?.patient_id?.id || '',
-    staff_id: searchApptFilterObj?.staff_id?.id || '',
+    staff_id: searchApptFilterObj?.staff_id?.id ? [searchApptFilterObj?.staff_id?.id] : [],
     specialty_id: searchApptFilterObj?.specialty_id || '',
     sub_specialty_id: searchApptFilterObj?.sub_specialty_id || '',
     start_point: 0,
@@ -64,7 +64,7 @@ const ApptListView = () => {
     var docValue = '';
     if (!watch('staff_id')) {
       docValue = calendarStaffList?.map((i) => i?.id);
-    } else docValue = [watch('staff_id')?.id];
+    } else docValue = watch('staff_id')?.id ? [watch('staff_id')?.id] : [];
     body.staff_id = docValue;
 
     dispatch(SearchAppointment(body))
@@ -110,7 +110,7 @@ const ApptListView = () => {
       end_date: moment(new Date()).format('DD-MM-YYYY'),
       appointment_status: '',
       patient_id: '',
-      staff_id: '',
+      staff_id: [],
       specialty_id: '',
       sub_specialty_id: '',
       start_point: 0,
@@ -235,7 +235,7 @@ const ApptListView = () => {
       var docValue = '';
       if (!watch('staff_id')) {
         docValue = calendarStaffList?.map((i) => i?.id);
-      } else docValue = [watch('staff_id')?.id];
+      } else docValue = watch('staff_id')?.id ? [watch('staff_id')?.id] : [];
       body.staff_id = docValue;
 
       if (searchAppointmentList?.length < totalRows) {
