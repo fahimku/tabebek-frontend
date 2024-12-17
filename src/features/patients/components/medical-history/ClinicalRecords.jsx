@@ -11,6 +11,7 @@ import MuiTable from 'src/components/ui/MuiTable';
 import {
   GetCaseSummary,
   GetRecordSingleServiceOrderAppointment,
+  SingleAptClinicView,
   getPrintClinicalNote,
 } from 'src/features/clinical/config/ClinicalApi';
 import SummaryView from 'src/features/clinical/pages/in-patient-treatment/components/blocks/SummaryView';
@@ -68,6 +69,9 @@ const ClinicalRecords = () => {
   const { caseSummaryList } = useSelector((state) => state.ClinicalSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { singlePatientView } = useSelector((state) => state.PatientSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const buInfo = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
+  console.log('buInfo', buInfo);
   const {
     clinical_vital_signs_module,
     clinical_allergies_module,
@@ -119,7 +123,7 @@ const ClinicalRecords = () => {
     selectedServicesAndPackages,
     treatmentSelectedServicesAndPackages,
   } = useSelector((state) => state.ClinicalSlice);
-  console.log('appointmentData', appointmentData);
+
   // useEffect(() => {
   //   if (dataFetchedRef.current) return;
   //   dataFetchedRef.current = true;
@@ -328,7 +332,12 @@ const ClinicalRecords = () => {
       role: clinical_vital_signs_module?.view,
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
-          <VitalSignsPrint invoice={appointmentData} tableData={vitalSignsList} printedName={userData?.name} />
+          <VitalSignsPrint
+            invoice={appointmentData}
+            show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
+            tableData={vitalSignsList}
+            printedName={userData?.name}
+          />
         </InvoiceToolbar>
       ),
     },
@@ -338,7 +347,12 @@ const ClinicalRecords = () => {
       role: clinical_allergies_module?.view,
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceAllergies invoice={appointmentData} tableData={allergies} printedName={userData?.name} />
+          <InvoiceAllergies
+            invoice={appointmentData}
+            show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
+            tableData={allergies}
+            printedName={userData?.name}
+          />
         </InvoiceToolbar>
       ),
     },
@@ -348,7 +362,12 @@ const ClinicalRecords = () => {
       role: clinical_medical_history_module?.view,
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceMedicalHistory invoice={appointmentData} data={medicalHistory} printedName={userData?.name} />
+          <InvoiceMedicalHistory
+            invoice={appointmentData}
+            show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
+            data={medicalHistory}
+            printedName={userData?.name}
+          />
         </InvoiceToolbar>
       ),
     },
@@ -360,6 +379,7 @@ const ClinicalRecords = () => {
         <InvoiceToolbar handleOpen={() => {}}>
           <InvoiceCCHPI
             invoice={appointmentData}
+            show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             {...{
               body_sites,
               hpi_remarks,
@@ -379,7 +399,12 @@ const ClinicalRecords = () => {
       role: clinical_final_diagnosis_module?.view,
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceDiagnosis invoice={appointmentData} tableData={final_diagnosis} printedName={userData?.name} />
+          <InvoiceDiagnosis
+            invoice={appointmentData}
+            show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
+            tableData={final_diagnosis}
+            printedName={userData?.name}
+          />
         </InvoiceToolbar>
       ),
     },
@@ -395,7 +420,12 @@ const ClinicalRecords = () => {
       role: clinical_treatment_forms_module?.view,
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceSoapNotes invoice={appointmentData} data={soapNoteObj} printedName={userData?.name} />
+          <InvoiceSoapNotes
+            invoice={appointmentData}
+            show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
+            data={soapNoteObj}
+            printedName={userData?.name}
+          />
         </InvoiceToolbar>
       ),
     },
@@ -405,7 +435,12 @@ const ClinicalRecords = () => {
       role: clinical_treatment_forms_module?.view, // change the permission
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceNotes invoice={appointmentData} data={clinic_comment} printedName={userData?.name} />
+          <InvoiceNotes
+            invoice={appointmentData}
+            show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
+            data={clinic_comment}
+            printedName={userData?.name}
+          />
         </InvoiceToolbar>
       ),
     },
@@ -428,7 +463,12 @@ const ClinicalRecords = () => {
       role: clinical_treatment_forms_module?.view, // change the permission
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceComments invoice={appointmentData} data={doctor_clinic_comments} printedName={userData?.name} />
+          <InvoiceComments
+            invoice={appointmentData}
+            show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
+            data={doctor_clinic_comments}
+            printedName={userData?.name}
+          />
         </InvoiceToolbar>
       ),
     },

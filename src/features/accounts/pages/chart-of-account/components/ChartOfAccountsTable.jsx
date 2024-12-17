@@ -165,7 +165,10 @@ const ChartOfAccountsTable = ({ triggerDownload, setTriggerDownload }) => {
           </TableCell>
           <TableCell sx={fWeight}>{node?.account_category_information?.account_category}</TableCell>
           <TableCell sx={fWeight}>{node?.description}</TableCell>
-          <TableCell>
+          <TableCell>0.00</TableCell>
+          <TableCell>0.00</TableCell>
+          <TableCell>0.00</TableCell>
+          {/* <TableCell>
             <Switch
               checked={node?.accept_payments}
               onChange={(event) => paymentCheckChanged(event.target.checked, node)}
@@ -173,7 +176,7 @@ const ChartOfAccountsTable = ({ triggerDownload, setTriggerDownload }) => {
           </TableCell>
           <TableCell align="center">
             <AccountsTableAction row={node} />
-          </TableCell>
+          </TableCell> */}
         </TableRow>
         {expandedRows[node?.id] &&
           node?.children_recursive &&
@@ -270,8 +273,11 @@ const ChartOfAccountsTable = ({ triggerDownload, setTriggerDownload }) => {
                   <TableCell>Account Name</TableCell>
                   <TableCell>Type</TableCell>
                   <TableCell>Description</TableCell>
-                  <TableCell>Accept Payments</TableCell>
-                  <TableCell align="center">Actions</TableCell>
+                  <TableCell>Debit</TableCell>
+                  <TableCell>Credit</TableCell>
+                  <TableCell>Balance</TableCell>
+                  {/* <TableCell>Accept Payments</TableCell> */}
+                  {/* <TableCell align="center">Actions</TableCell> */}
                 </TableRow>
               </TableHead>
 

@@ -12,11 +12,11 @@ import FilePresentIcon from '@mui/icons-material/FilePresent';
 import GeneralDocuments from 'src/components/ui/GeneralDocuments';
 import ClinicalNotes from '../utils/patient-documents/ClinicalNotes';
 import RadiologyFiles from '../utils/patient-documents/RadiologyFiles';
-import PatientConsents from '../utils/patient-documents/PatientConsents';
 import PatientTreatmentNotes from './PatientTreatmentNotes';
 import ResponsiveLayout from 'src/components/ui/SubModuleLayout/ResponsiveLayout';
 import SubModuleResMenu from 'src/components/ui/SubModuleLayout/SubModuleResMenu';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
+import PatientConsents from '../utils/patient-documents/patient-consents/PatientConsents';
 
 
 

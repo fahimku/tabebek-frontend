@@ -108,10 +108,9 @@ const SalesOrderSlice = createSlice({
         state.unallocatedPaymentList = [];
       }
     },
-    handleSOList: (state, { payload }) => {
-      var newArr = [...state.salesOrderList?.data];
-      state.salesOrderList.data = newArr?.filter((i) => i?.id !== payload);
-    },
+    // handleSOList: (state, { payload }) => {
+    //   state.salesOrderList.data = state?.salesOrderList?.data?.filter((i) => i?.id !== payload);
+    // },
     handleSOLinkedTranc: (state, { payload }) => {
       if (payload?.check === 'linkTrancObj') {
         state.soLinkedTrancObj = payload.newObj;
@@ -319,7 +318,7 @@ export const {
   handleSOPatient,
   handleSOReset,
   handleUnallocateAmount,
-  handleSOList,
+  // handleSOList,
   handleSOLinkedTranc,
   handleSODeleteItem,
   handleSOConnections,

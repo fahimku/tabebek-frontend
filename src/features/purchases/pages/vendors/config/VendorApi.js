@@ -27,6 +27,14 @@ export const UpdateVendors = createAsyncThunk('vendors/UpdateVendors', async (ob
     .catch((error) => error.response);
 });
 
+export const SearchPurchaseVendorGroup = createAsyncThunk(
+  'vendors/SearchPurchaseVendorGroup',
+  async () =>
+    await apiInstance
+      .get(`search-purchase-vendor-group`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
 export const GetSingleVendor = createAsyncThunk(
   'vendors/GetSingleVendor',
   async (id) =>

@@ -49,9 +49,8 @@ const Roles = () => {
             {t('manage roles')}
           </HeadTitle>
           <MuiSubmitBtn
-            text={t('new role')}
+            text={t('new')}
             type="button"
-            width="8rem"
             onClick={() => navigate('/users/roles/create')}
             startIcon={<AddIcon />}
           />

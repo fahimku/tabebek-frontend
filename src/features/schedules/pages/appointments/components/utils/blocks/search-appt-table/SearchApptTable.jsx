@@ -50,6 +50,11 @@ import { handleSOFilters } from 'src/features/billing-new/service-orders/config/
 import { t } from 'i18next';
 import { handleIsReschModal } from 'src/features/schedules/re-schedule-appt/config/RescheduleApptSlice';
 import { ViewApptInReSchdle } from 'src/features/schedules/re-schedule-appt/config/RescheduleApptApi';
+import {
+  handleAptFrom,
+  handleCalSlot,
+  setApptModal,
+} from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
 
 const TableApptStatus = ({ selectedItem, index }) => {
   const dispatch = useDispatch();
@@ -176,6 +181,18 @@ const TableApptStatus = ({ selectedItem, index }) => {
 };
 
 const TableApptType = ({ row }) => {
+  const dispatch = useDispatch();
+  const handleViewAppt = () => {
+    dispatch(setApptModal(true));
+    dispatch(handleAptFrom('apptList'));
+    dispatch(
+      handleCalSlot({
+        check: 'event',
+        sObj: row,
+      })
+    );
+  };
+
   return (
     <Box
       sx={{
@@ -184,7 +201,9 @@ const TableApptType = ({ row }) => {
         alignItems: 'center',
       }}
     >
-      {row?.appointment_id}
+      <Box className="styledLink" onClick={() => handleViewAppt()}>
+        {row?.appointment_id}
+      </Box>
       <HtmlTooltip
         title={
           <Typography variant="caption" color="inherit">
@@ -426,7 +445,25 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
       sortable: false,
       omit: false,
       grow: 0,
-      cell: (row) => <CustomTableCell value={moment(row?.appointment_date).format('DD-MM-YYYY') || '-' || ''} />,
+      cell: (row) => {
+        const handleViewAppt = () => {
+          dispatch(setApptModal(true));
+          dispatch(handleAptFrom('apptList'));
+          dispatch(
+            handleCalSlot({
+              check: 'event',
+              sObj: row,
+            })
+          );
+        };
+
+        const newValue = (
+          <Box className="styledLink" onClick={() => handleViewAppt()}>
+            {moment(row?.appointment_date).format('DD-MM-YYYY') || '-' || ''}
+          </Box>
+        );
+        return <CustomTableCell value={newValue} />;
+      },
       selector: (row) => moment(row?.appointment_date).format('DD-MM-YYYY') || '-',
     },
     {

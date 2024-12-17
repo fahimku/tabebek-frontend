@@ -39,6 +39,7 @@ const QuickSettings = () => {
       allow_all_speciality_packages: false,
       allow_same_speciality_packages: false,
       edit_all_clinic_notes: false,
+      two_fa_authentication: false,
       edit_my_clinic_notes: false,
       allow_stamp_signs: false,
       max_discount: 0,
@@ -360,6 +361,24 @@ const QuickSettings = () => {
               label={t('Edit All Practitioner Notes?')}
               name="edit_all_clinic_notes"
               disabled={!buInfo?.setting?.edit_finilize_clinical_notes}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+            <MuiCheckBox
+              label={t('2FA Authentication?')}
+              name="two_fa_authentication"
+              disabled={true}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+            <MuiCheckBox
+              label={t('Allow multi devices login?')}
+              name="multi_devices_login"
+              disabled={true}
               control={control}
               rules={{
                 required: false,

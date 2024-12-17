@@ -2,16 +2,17 @@ import React, { useEffect, useState } from 'react'
 import Loading from 'src/components/Loading';
 import NotifyCard from './NotifyCard';
 import { useDispatch } from 'react-redux';
-import { GetAllNotification } from '../config/NotificationsApi';
+import { GetNewNotifications } from '../config/NotificationsApi';
 import { useSelector } from 'react-redux';
-import { Typography } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import { fDate } from 'src/utils/formatTime';
 import NoNotification from './NoNotification';
+import { clearNotifications } from '../config/NotificationsSlice';
 
 const NewNotifications = () => {
   const [loading, setLoading] = useState(false);
   const dispatch = useDispatch()
-  const { notifications } = useSelector(state => state.NotificationSlice);
+  const { newNotifications } = useSelector(state => state.NotificationSlice);
   const today = new Date();
   const newNotificationSettings = {
     'read_status': "",
@@ -24,8 +25,9 @@ const NewNotifications = () => {
 
 
   useEffect(() => {
+    dispatch(clearNotifications())
     setLoading(true);
-    dispatch(GetAllNotification(newNotificationSettings)).then(() => {
+    dispatch(GetNewNotifications(newNotificationSettings)).then(() => {
       setLoading(false);
     })
   }, [])
@@ -34,10 +36,12 @@ const NewNotifications = () => {
       {loading ? (
         <Loading text="Loading" />
       ) : (
-        notifications?.length > 0 ?
-          notifications?.map((item) => {
-            return <NotifyCard item={item} />;
-          }) : <NoNotification />
+        <Box sx={{ position: "relative", width: "100%", height: "100%" }}>
+          {newNotifications?.length > 0 ?
+            newNotifications?.map((item) => {
+              return <NotifyCard item={item} />;
+            }) : <NoNotification />}
+        </Box>
       )}
     </>
   )

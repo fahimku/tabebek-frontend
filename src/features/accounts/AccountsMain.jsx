@@ -7,6 +7,7 @@ import StarBorderIcon from '@mui/icons-material/StarBorder';
 import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import { useSelector } from 'react-redux';
+import { t } from 'i18next';
 
 const AccountsMain = () => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -160,6 +161,11 @@ const AccountsMain = () => {
               title: 'Mode Of Payment',
               redirect: '/accounts/modes-of-payment',
               hasPermission: services?.view,
+            },
+            {
+              title: t('payment_terms'),
+              redirect: '/payment-terms',
+              hasPermission: taxes?.view,
             },
             {
               title: 'Taxes',

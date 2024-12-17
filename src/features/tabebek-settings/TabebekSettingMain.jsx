@@ -35,14 +35,14 @@ const TabebekSettingMain = () => {
           name: t('users'),
           to: '/users',
         },
-        {
-          name: t('payment_terms'),
-          to: '/payment-terms',
-        },
-        {
-          name: t('reminder_profile'),
-          to: '/reminder-profile',
-        },
+        // {
+        //   name: t('payment_terms'),
+        //   to: '/payment-terms',
+        // },
+        // {
+        //   name: t('reminder_profile'),
+        //   to: '/reminder-profile',
+        // },
       ],
     },
     {
@@ -126,6 +126,21 @@ const TabebekSettingMain = () => {
         },
       ],
     },
+    {
+      id: 7,
+      image: "/assets/images/covers/cover_28.jpg",
+      title: t("Tabebek Portal"),
+      menuList: [
+        {
+          name: t("gen_settings"),
+          to: "/tabebek-settings/tabebek-portal-settings"
+        },
+        {
+          name: t("Integerations"),
+          to: "/tabebek-settings/tabebek-integerations-settings"
+        }
+      ]
+    }
   ];
 
   return (

@@ -26,6 +26,7 @@ import { toast } from 'react-toastify';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import SOPaymentActivityLogs from './SOPaymentActivityLogs';
 import {
+  handlePaymentGE,
   handlePaymentReset,
   handleSOPaymentAdvance,
   handleSOPaymentStatus,
@@ -206,7 +207,7 @@ const AddUpdateServiceOrderPayment = () => {
   };
 
   const GetViewObj = (id) => {
-    console.log('helo')
+    console.log('helo');
     dispatch(handlePaymentReset());
     dispatch(ServiceOrderPaymentView(id))
       .unwrap()
@@ -432,6 +433,7 @@ const AddUpdateServiceOrderPayment = () => {
           payment_mode_id: i?.mode_of_payment?.id,
           payment_method: i?.mode_of_payment?.mode,
           payment_transaction_id: i?.trans_id,
+          account_id: i?.mode_of_payment?.account_id,
           amount: parseFloat(i?.amount),
         });
       }
@@ -493,9 +495,9 @@ const AddUpdateServiceOrderPayment = () => {
           service_order: soObj,
           activity_log: '',
           practitioners: docArr,
-          customer_id: '',
+          customer_id: '106',
           customer_advance_account: '',
-          customer_receivable_account: '',
+          customer_receivable_account: '7',
         },
       };
 
@@ -548,6 +550,7 @@ const AddUpdateServiceOrderPayment = () => {
       newArr.push({
         id: i?.id,
         payment_transaction_id: i?.trans_id,
+        account_id: i?.mode_of_payment?.account_id,
       });
     });
     dispatch(
@@ -561,6 +564,12 @@ const AddUpdateServiceOrderPayment = () => {
   };
 
   const handleAdded = (value) => {
+    dispatch(
+      handlePaymentGE({
+        check: 'newItem',
+        newObj: splitPaymentJson,
+      })
+    );
     dispatch(handleSOPaymentStatus(value));
   };
 

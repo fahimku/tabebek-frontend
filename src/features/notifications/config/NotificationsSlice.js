@@ -4,14 +4,22 @@ const NotificationSlice = createSlice({
   name: 'notifications',
 
   initialState: {
-    notifications: [],
-    notificationsCount: 0,
+    allNotifications: [],
+    newNotifications: [],
+    unreadNotifications: [],
+    allNotificationsCount: 0,
+    newNotificationCount: 0,
+    unreadNotificationCount: 0,
   },
 
   reducers: {
     clearNotifications: (state) => {
-      state.notifications = [];
-      state.notificationsCount = 0;
+      state.allNotifications = [];
+      state.newNotifications = [];
+      state.unreadNotifications = [];
+      state.allNotificationsCount = 0;
+      state.newNotificationCount = 0;
+      state.unreadNotificationCount = 0;
     },
   },
 
@@ -19,11 +27,33 @@ const NotificationSlice = createSlice({
     ['AllNotifications/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         // Append new notifications to the existing list
-        state.notifications = [...state.notifications, ...(data?.data || [])];
-        
+        state.allNotifications = [...state.allNotifications, ...(data?.data || [])];
+
         // Set total count from API response
         if (data?.total_rows) {
-          state.notificationsCount = data.total_rows;
+          state.allNotificationsCount = data?.total_rows;
+        }
+      }
+    },
+    ['NewNotifications/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        // Append new notifications to the existing list
+        state.newNotifications = [...state.newNotifications, ...(data?.data || [])];
+
+        // Set total count from API response
+        if (data?.total_rows) {
+          state.newNotificationCount = data?.total_rows;
+        }
+      }
+    },
+    ['UnreadNotifications/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        // Append new notifications to the existing list
+        state.unreadNotifications = [...state.unreadNotifications, ...(data?.data || [])];
+
+        // Set total count from API response
+        if (data?.total_rows) {
+          state.unreadNotificationCount = data?.total_rows;
         }
       }
     },

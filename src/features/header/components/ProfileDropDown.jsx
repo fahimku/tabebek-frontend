@@ -166,7 +166,7 @@ const ProfileDropDown = ({ control, setcontrol }) => {
               )}
             ></MuiAutoComplete>
           </Box>
-          <MenuItem component={Link} to="#" onClick={() => setcontrol(null)}>
+          <MenuItem component={Link} to="/profile" onClick={() => setcontrol(null)}>
             <AccountCircleIcon />
             <Typography>{t('profile')}</Typography>
           </MenuItem>

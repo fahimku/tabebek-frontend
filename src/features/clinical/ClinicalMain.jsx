@@ -2,36 +2,51 @@ import {
   Autocomplete,
   Avatar,
   Box,
+  Button,
+  Checkbox,
   Grid,
+  IconButton,
+  MenuItem,
+  TableCell,
+  TableRow,
   TextField,
   Typography,
 } from '@mui/material';
-
 import { t } from 'i18next';
-
-import { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
-import { getToday } from '../../constants/helper';
+import { useNavigate } from 'react-router-dom';
+import MuiTable from '../../components/ui/MuiTable';
+import NoData from '../../components/ui/NoData';
+import { ageCalculator, getToday } from '../../constants/helper';
 import { dPatient, dNurse, dDoctor, dCompleteinvoice } from '../../constants/images';
-import { GetAptClinic } from './config/ClinicalApi';
+import { GetAptClinic, handlePinAppr } from './config/ClinicalApi';
+import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import { DoctorPatientCard } from './styles';
 import { getDateFormate } from '../../constants/helper';
 import { useRef } from 'react';
+import DropDown from 'src/components/ui/DropDown';
 import { AppointmentStatus } from '../schedules/pages/appointments/config/AppointmentApi';
-import { HeadTitle, TitleWrapper, Wrapper, boxWrapper } from 'src/services/shared/sharedStyle';
+import { isInvoiceType } from '../billing/utils/UpdateCashInvoice';
+import MuiPagination from 'src/components/form/MuiPagination';
+import { HtmlTooltip, boxWrapper } from 'src/services/shared/sharedStyle';
 import BodyChart from '../body-chart';
-import { handleFilterObj } from './config/ClinicalSlice';
+import { handleClinicalPatientConfirmed, handleClinicalReset, handleFilterObj } from './config/ClinicalSlice';
+import RefreshIcon from '@mui/icons-material/Refresh';
+import { ClassPatientConfirmed } from '../schedules/pages/appointment-classes/config/ApptClassApi';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import ClinicalPatientSearch from './utils/ClinicalPatientSearch';
+import { fTimeString } from 'src/utils/formatTime';
+import Groups2Icon from '@mui/icons-material/Groups2';
+import moment from 'moment';
 import { GetApptStatus } from '../schedules/add-update-appt/config/AddUpdateApptApi';
+import PushPinIcon from '@mui/icons-material/PushPin';
 import { ViewApptInReSchdle } from '../schedules/re-schedule-appt/config/RescheduleApptApi';
 import { handleIsReschModal } from '../schedules/re-schedule-appt/config/RescheduleApptSlice';
 import { handleNotify } from 'src/services/shared/SharedSlice';
 import { CalendarStaff } from '../schedules/appt-calendar/config/ApptCalendarApi';
-import MainClinicalTable from './clinical-table/MainClinicalTable';
-import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
-import ClinicalDropDown from './clinical-table/ClinicalDropDown';
 
 export const checkAptColor = (status) => {
   switch (status) {
@@ -75,20 +90,28 @@ export const statusArr = [
     title: 'In Progress',
     bgColor: '#008080c2',
   },
+  // {
+  //   title: 'Visited',
+  //   bgColor: '#BC8F8F',
+  // },
   {
     title: 'Completed',
     bgColor: '#12ac3e',
-  }
+  },
+  // {
+  //   title: 'Cancelled',
+  //   bgColor: '#CD0202',
+  // },
 ];
 
 const ClinicalMain = () => {
   const dispatch = useDispatch();
-  const { isNotify } = useSelector((state) => state.SharedSlice);
-  const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
-  const { aptClinicList, filterObj } = useSelector((state) => state.ClinicalSlice);
-  const { calendarStaffList } = useSelector((state) => state.ApptCalendarSlice);
-
+  const navigate = useNavigate();
   const dataFetchedRef = useRef(false);
+  const { userData } = useSelector((state) => state.AuthSlice);
+  const { isNotify } = useSelector((state) => state.SharedSlice);
+  const { aptClinicList, filterObj } = useSelector((state) => state.ClinicalSlice);
+  const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
   const { control, watch, setValue, reset } = useForm({
     defaultValues: {
       staff_id: filterObj.staff_id?.id || '',
@@ -99,14 +122,16 @@ const ClinicalMain = () => {
       limit: 20,
     },
   });
+  const { calendarStaffList } = useSelector((state) => state.ApptCalendarSlice);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { clinical_section_module } = roleHasPermissionList;
 
-
-  const [rowsPerPage1, setRowsPerPage1] = useState(10);
-  const [open, setOpen] = useState(false);
-  const [show1, setShow1] = useState(null);
-  const [selectedItem, setSelectedItem] = useState(null);
-  const [isShowFilter, setIsShowFilter] = useState(true);
+  const [page1, setPage1] = useState(0);
   const [staff, setStaff] = useState('');
+  const [rowsPerPage1, setRowsPerPage1] = useState(25);
+  const [show1, setShow1] = useState(null);
+  const [open, setOpen] = useState(false);
+  const [selectedItem, setSelectedItem] = useState(null);
 
   const body = {
     staff_id: filterObj.staff_id?.id || '',
@@ -117,9 +142,6 @@ const ClinicalMain = () => {
     start_point: 0,
     limit: rowsPerPage1,
   };
-
-
-
 
   useEffect(() => {
     if (isNotify) {
@@ -154,15 +176,14 @@ const ClinicalMain = () => {
 
   const handleStartDate = (newValue) => {
     body.start_date = getDateFormate(newValue) || '';
+    // body.end_date = getDateFormate(filterObj.end_date) || '';
     handleFilter({
       value: newValue,
       check: 'start_date',
     });
-    dispatch(GetAptClinic(body)).then(({ data }) => {
-      if (data) {
-        setTotalRows(data?.total_rows)
-      }
-    })
+    // body.start_date = getDateFormate(newValue);
+    // body.end_date = getDateFormate(watch('end_date'));
+    dispatch(GetAptClinic(body));
   };
 
   const handleEndDate = (newValue) => {
@@ -171,14 +192,21 @@ const ClinicalMain = () => {
       value: newValue,
       check: 'end_date',
     });
-    dispatch(GetAptClinic(body)).then(({ data }) => {
-      if (data) {
-        setTotalRows(data?.total_rows)
-      }
-    })
+    dispatch(GetAptClinic(body));
   };
 
+  const handlePage1 = (newValue) => {
+    setPage1(newValue);
+    body.start_point = newValue;
+    dispatch(GetAptClinic(body));
+  };
 
+  const handlerowsPerPage1 = (newValue) => {
+    setRowsPerPage1(newValue);
+    body.start_point = 0;
+    body.limit = newValue;
+    dispatch(GetAptClinic(body));
+  };
 
   const dashboardList = [
     {
@@ -256,10 +284,11 @@ const ClinicalMain = () => {
       check: 'appointment_status',
     });
     handleFilter({
-      value: calendarStaffList?.length > 0 ? calendarStaffList[0]?.id : '',
+      value: calendarStaffList?.length > 0 ? calendarStaffList[0] : null,
       check: 'staff_id',
     });
     reset();
+    setPage1(0);
     setRowsPerPage1(20);
     const body1 = {
       staff_id: calendarStaffList?.length > 0 ? calendarStaffList[0]?.id : '',
@@ -268,7 +297,7 @@ const ClinicalMain = () => {
       patient_id: '',
       appointment_status: '',
       start_point: 0,
-      limit: 10,
+      limit: 20,
     };
     dispatch(GetAptClinic(body1));
   };
@@ -279,14 +308,23 @@ const ClinicalMain = () => {
       value: newValue,
       check: 'staff_id',
     });
-    dispatch(GetAptClinic(body)).then(({ data }) => {
-      if (data) {
-        setTotalRows(data?.total_rows)
-      }
-    })
+    dispatch(GetAptClinic(body));
   };
 
-
+  const handlePatientConfirm = (newValue, item, index) => {
+    dispatch(
+      ClassPatientConfirmed({
+        appointment_id: item?.appointment_information?.appointment_id,
+        patient_confirmed: newValue,
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          dispatch(handleClinicalPatientConfirmed({ check: 'apptConfirm', index, newValue }));
+        }
+      });
+  };
 
   const handleCardFilter = (item) => {
     handleFilter({
@@ -297,128 +335,316 @@ const ClinicalMain = () => {
     dispatch(GetAptClinic(body));
   };
 
-  const handlePage1 = (newValue) => {
-    body.start_point = newValue - 1;
-
-    dispatch(GetAptClinic(body))
+  const handlePinedRow = (item, index) => {
+    dispatch(
+      handlePinAppr({
+        appointment_id: item?.id,
+        pin_status: !item?.pin_status,
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          dispatch(GetAptClinic(body));
+        }
+      });
   };
 
-  const handlerowsPerPage1 = (newPerPage, page) => {
-    body.start_point = 0,
-      body.limit = newPerPage,
-      page = 0
-    setRowsPerPage1(newPerPage);
-    dispatch(GetAptClinic(body))
+  const handleClinicalStatus = (event, item) => {
+    setSelectedItem(item);
+    setShow1(event?.currentTarget);
   };
-
-
-  const filters = (
-    <Grid container spacing={2}  >
-      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <Autocomplete
-          size="small"
-          id="staff_id"
-          disableClearable
-          options={calendarStaffList}
-          getOptionLabel={(option) => option?.name || ''}
-          isOptionEqualToValue={(option, value) => option?.id === value?.id}
-          value={filterObj?.staff_id || ''}
-          onChange={(_, data) => handleDoctorChange(data)}
-          inputValue={staff}
-          onInputChange={(_, value) => setStaff(value)}
-
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              id="staff_id"
-              label={t('practitioner')}
-              placeholder={t('choose')}
-              focused
-              variant="outlined"
-            />
-          )}
-        />
-      </Grid>
-      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <ClinicalPatientSearch control={control} setValue={setValue} watch={watch} />
-      </Grid>
-      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <CustomDatePicker
-
-          label={t('Start Date')}
-          selected={filterObj?.start_date}
-          onChange={(date) => {
-            handleStartDate(date);
-          }}
-        />
-      </Grid>
-
-      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <CustomDatePicker
-          label={t('End Date')}
-          selected={filterObj?.end_date}
-          onChange={(date) => {
-            handleEndDate(date);
-          }}
-        />
-      </Grid>
-    </Grid>
-  )
-
-
-  const handleShowFilter = () => {
-    setIsShowFilter(!isShowFilter);
-  }
 
   return (
     <>
-      <Grid container spacing={2}>
-        {dashboardList?.map((item) => (
-          <Grid item xs={12} md={2.4}>
-            <DoctorPatientCard
-              bgcolor={item?.bgcolor}
-              color={item?.color}
-              isShadow={item?.name === filterObj?.appointment_status}
-              onClick={() => handleCardFilter(item)}
-            >
-              <Box>
-                <Typography className="title">{item?.name}</Typography>
-                <Typography className="number">{item?.number}</Typography>
-              </Box>
-              <Avatar src={item?.image} />
-            </DoctorPatientCard>
-          </Grid>
-        ))}
-      </Grid>
       <Box sx={boxWrapper}>
-        <Grid container spacing={2} >
-          <Grid item xs={12} md={12}>
-            <TitleWrapper>
-              <HeadTitle>{t('Clinical')}</HeadTitle>
-              <Wrapper>
-                <FilterGroupIcons isShow={isShowFilter} handleFilter={handleShowFilter} handleRefresh={handleReferesh} />
-              </Wrapper>
-            </TitleWrapper>
-          </Grid>
-          <Grid item xs={12} md={12}>
-            {isShowFilter ? filters : <></>}
-          </Grid>
-          <Grid item xs={12} md={12}>
-            <MainClinicalTable
-              tableData={aptClinicList?.data}
-              totalRows={aptClinicList?.total_rows}
-              setShow1={setShow1}
-              handlePerRowsChange={handlerowsPerPage1}
-              handlePageChange={handlePage1}
-              rowPerPage={rowsPerPage1}
+        {/* <Button
+          onClick={() => {
+            navigate('doctor-calendar');
+          }}
+        >
+          Coming soon Doctor Calendar ...
+        </Button> */}
+        <Grid container spacing={2}>
+          {dashboardList?.map((item) => (
+            <Grid item xs={12} md={2.4}>
+              <DoctorPatientCard
+                bgcolor={item?.bgcolor}
+                color={item?.color}
+                isShadow={item?.name === filterObj?.appointment_status}
+                onClick={() => handleCardFilter(item)}
+              >
+                <Box>
+                  <Typography className="title">{item?.name}</Typography>
+                  <Typography className="number">{item?.number}</Typography>
+                </Box>
+                <Avatar src={item?.image} />
+              </DoctorPatientCard>
+            </Grid>
+          ))}
+        </Grid>
+
+        <Grid container spacing={2} marginTop>
+          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+            <Autocomplete
+              size="small"
+              id="staff_id"
+              disableClearable
+              options={calendarStaffList}
+              getOptionLabel={(option) => option?.name || ''}
+              isOptionEqualToValue={(option, value) => option?.id === value?.id}
+              value={filterObj?.staff_id || ''}
+              onChange={(_, data) => handleDoctorChange(data)}
+              inputValue={staff}
+              onInputChange={(_, value) => setStaff(value)}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  id="staff_id"
+                  label={t('practitioner')}
+                  placeholder={t('choose')}
+                  focused
+                  variant="outlined"
+                />
+              )}
             />
+          </Grid>
+          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+            <ClinicalPatientSearch control={control} setValue={setValue} watch={watch} />
+          </Grid>
+          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+            <CustomDatePicker
+              label={t('Start Date')}
+              selected={filterObj?.start_date}
+              onChange={(date) => {
+                handleStartDate(date);
+              }}
+            />
+          </Grid>
+
+          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+            <CustomDatePicker
+              label={t('End Date')}
+              selected={filterObj?.end_date}
+              // minDate={filterObj?.start_date}
+              onChange={(date) => {
+                handleEndDate(date);
+              }}
+            />
+          </Grid>
+          <Grid
+            item
+            xs={12}
+            md={4}
+            lg={3}
+            xl={2}
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <IconButton onClick={() => handleReferesh()}>
+              <RefreshIcon />
+            </IconButton>
+          </Grid>
+          <Grid item xs={12} md={12}>
+            {aptClinicList?.total_rows !== 0 ? (
+              <>
+                <MuiTable headlist={tableHead}>
+                  {aptClinicList?.data?.map((item, index) => {
+                    var isEdit = item?.appt_status_information?.no_edit;
+                    var isCancel = item?.appt_status_information?.is_cancelled;
+                    return (
+                      <TableRow key={item?.id}>
+                        <TableCell>
+                          {
+                            <IconButton
+                              onClick={() => handlePinedRow(item, index)}
+                              sx={{
+                                '.MuiSvgIcon-root': {
+                                  fontSize: '20px',
+                                  rotate: '30deg',
+                                  color: item?.pin_status ? 'green' : '#cfcfcf',
+                                  '&:hover': {
+                                    color: 'green',
+                                  },
+                                },
+                              }}
+                            >
+                              <PushPinIcon />
+                            </IconButton>
+                          }
+                        </TableCell>
+                        <TableCell>
+                          {item?.appointment_date ? moment(item?.appointment_date).format('DD-MM-YYYY') : '-'}
+                        </TableCell>
+                        <TableCell
+                          sx={{
+                            fontSize: '14px',
+                            fontWeight: isEdit ? '' : '600',
+                            ':hover': {
+                              color: (t) => (isEdit ? '' : t.palette.primary.main),
+                              cursor: isEdit ? 'auto' : 'pointer',
+                            },
+                          }}
+                          onClick={() => {
+                            if (clinical_section_module?.view && !isCancel && !isEdit) {
+                              dispatch(handleClinicalReset());
+                              navigate(`patient-view/${item?.id}/${item?.patient_id}#invest-proced`);
+                            }
+                          }}
+                        >
+                          <Box sx={pStrStyle}>
+                            <p>
+                              {`${item?.patient_information?.patient_mrn > 0 ? item?.patient_information?.patient_mrn : item?.patient_information?.patient_temp_mrn || ''} - ${item?.patient_information?.first_name || ''} ${item?.patient_information?.middle_name || ''} ${
+                                item?.patient_information?.family_name || ''
+                              } ` || ''}
+                            </p>
+                            {item?.class_relation_id && <Groups2Icon sx={genderIconStyle} />}
+                          </Box>
+                        </TableCell>
+                        <TableCell>{item?.patient_information?.gender || ''}</TableCell>
+                        <TableCell>
+                          {item?.patient_information?.date_of_birth
+                            ? ageCalculator(item?.patient_information?.date_of_birth)?.age?.years
+                            : ''}
+                        </TableCell>
+                        <TableCell>{item?.patient_type ? isInvoiceType(item?.patient_type) : ''}</TableCell>
+                        <TableCell>{item?.service_type_information?.name || ''}</TableCell>
+                        <TableCell>{item?.appointment_time ? fTimeString(item?.appointment_time) : ''}</TableCell>
+                        <TableCell>{item?.duration || ''}</TableCell>
+                        <TableCell
+                          sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                          }}
+                        >
+                          <Button
+                            variant="outlined"
+                            disabled={isEdit || !userData?.user_settings?.allow_status_change}
+                            sx={{
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                              width: '8rem',
+                              height: '27px',
+                              fontSize: '11px',
+                              textTransform: 'capitalize',
+                              color: `${item?.appt_status_information?.colour} !important`,
+                              border: `1px solid ${item?.appt_status_information?.colour} !important`,
+                              '&:hover': {
+                                border: `1px solid ${item?.appt_status_information?.colour} !important`,
+                              },
+
+                              '& .MuiButton-endIcon>*:nth-of-type(1)': {
+                                fontSize: '11px',
+                              },
+                            }}
+                            onClick={(event) => handleClinicalStatus(event, item)}
+                            endIcon={<KeyboardArrowDownIcon />}
+                          >
+                            {item?.appt_status_information?.name}
+                          </Button>
+                          <HtmlTooltip
+                            title={
+                              <Typography variant="caption" color="inherit">
+                                {item?.appointment_information?.patient_confirmed
+                                  ? 'Patient confirmed'
+                                  : 'Confirm patient'}
+                              </Typography>
+                            }
+                          >
+                            <Checkbox
+                              size="small"
+                              disabled={isEdit}
+                              checked={item?.appointment_information?.patient_confirmed}
+                              onChange={(e) => handlePatientConfirm(e.target.checked, item, index)}
+                            />
+                          </HtmlTooltip>
+                        </TableCell>
+                        <TableCell>{item?.visit_type}</TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </MuiTable>
+                <MuiPagination
+                  page={page1}
+                  rowsPerPage={rowsPerPage1}
+                  setPage={(newValue) => handlePage1(newValue)}
+                  setRowsPerPage={(newValue) => handlerowsPerPage1(newValue)}
+                  count={aptClinicList?.total_rows}
+                />
+              </>
+            ) : (
+              <NoData value={t('Appointments')} />
+            )}
           </Grid>
         </Grid>
       </Box>
-      <ClinicalDropDown show1={show1} setShow1={setShow1} apptStatusList={apptStatusList} handleStatus={handleStatus} selectedItem={selectedItem} />
+
+      <DropDown control={show1} setcontrol={setShow1} ddWidth="8rem" mtop="1.7rem">
+        {apptStatusList?.map((item) => (
+          <MenuItem
+            sx={{
+              fontSize: '14px !important',
+              width: '8rem',
+              color:
+                selectedItem?.appt_status_information?.id === item?.id
+                  ? selectedItem?.appt_status_information?.font_colour
+                  : '#000',
+              backgroundColor:
+                selectedItem?.appt_status_information?.id === item?.id
+                  ? selectedItem?.appt_status_information?.colour
+                  : '',
+              '&:hover': {
+                backgroundColor:
+                  selectedItem?.appt_status_information?.id === item?.id
+                    ? selectedItem?.appt_status_information?.colour
+                    : '',
+                color:
+                  selectedItem?.appt_status_information?.id === item?.id
+                    ? selectedItem?.appt_status_information?.font_colour
+                    : '#000',
+              },
+            }}
+            onClick={() => handleStatus(item)}
+          >
+            {item?.name}
+          </MenuItem>
+        ))}
+      </DropDown>
       <BodyChart {...{ open, setOpen }} />
     </>
   );
 };
 
 export default ClinicalMain;
+
+const tableHead = [
+  '',
+  'Date',
+  'Name',
+  'Gender',
+  'Age',
+  'Patient Type',
+  'Service Type',
+  // 'visit Id',
+  // 'Visit Time',
+  'Appointment Time',
+  'Duration',
+  'Status',
+  'Visit Type',
+  // 'Action',
+];
+
+const pStrStyle = {
+  display: 'flex',
+  alignItems: 'center',
+};
+
+const genderIconStyle = {
+  fontSize: '1rem',
+  color: '#6e6e6e !important',
+  marginLeft: '5px',
+  marginRight: '5px',
+};

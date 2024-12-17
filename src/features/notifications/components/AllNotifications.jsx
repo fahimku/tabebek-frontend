@@ -9,7 +9,7 @@ import NoNotification from './NoNotification';
 
 const AllNotifications = () => {
   const dispatch = useDispatch();
-  const { notifications, notificationsCount } = useSelector((state) => state.NotificationSlice);
+  const { allNotifications, allNotificationsCount } = useSelector((state) => state.NotificationSlice);
   const [loading, setLoading] = useState(false);
   const [startPoint, setStartPoint] = useState(0);
   const [hasMore, setHasMore] = useState(true);
@@ -87,11 +87,11 @@ const AllNotifications = () => {
     };
   }, [hasMore, loading]);
 
-  if (!notifications?.length && loading) {
+  if (!allNotifications?.length && loading) {
     return <Loading text="Loading Notifications..." />;
   }
 
-  if (!hasMore && !notifications?.length) {
+  if (!hasMore && !allNotifications?.length) {
     return (
       <NoNotification />
     );
@@ -99,7 +99,7 @@ const AllNotifications = () => {
 
   return (
     <Box sx={{ minHeight: '200px', pb: 4 }}>
-      {notifications?.map((item, index) => (
+      {allNotifications?.map((item, index) => (
         <NotifyCard key={item.id || index} item={item} />
       ))}
 
@@ -119,7 +119,7 @@ const AllNotifications = () => {
         </Box>
       )}
 
-      {!hasMore && notifications?.length > 0 && (
+      {!hasMore && allNotifications?.length > 0 && allNotificationsCount > 20 && (
         <Typography variant="body2" color="text.secondary" textAlign="center" sx={{ mt: 2 }}>
           No more notifications
         </Typography>

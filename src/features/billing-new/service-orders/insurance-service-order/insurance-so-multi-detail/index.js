@@ -23,8 +23,16 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
-  const { insDocsWithItems, insSOFooterObj, insSOObj, soInsLoading, insSOLogsArr, provisionalDiagnosisArr, aprGLen } =
-    useSelector((state) => state.ServiceOrderInsuranceSlice);
+  const {
+    insDocsWithItems,
+    insSOFooterObj,
+    insSOObj,
+    soInsLoading,
+    insSOLogsArr,
+    provisionalDiagnosisArr,
+    aprGLen,
+    ispendingApproval,
+  } = useSelector((state) => state.ServiceOrderInsuranceSlice);
   const { soPatient, serviceOrderStatus, cashCustomerObj } = useSelector((state) => state.ServiceOrderSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -445,8 +453,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
             <LoadingButton
               loading={soInsLoading}
               type="button"
-              disabled={isSaveDisable}
-              // || aprGLen > 0
+              disabled={isSaveDisable || ispendingApproval}
               width="9rem"
               variant="contained"
               onClick={() => handleInsSO('Approved')}

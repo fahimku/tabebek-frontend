@@ -69,7 +69,7 @@ const UpdateBusinessUnit = () => {
           {business_unit_calendar?.edit && (
             <Tab disabled={!singleBusinessUnitData?.id} label={`${t('calendar')}`} value={4} />
           )}
-          {business_unit_integration?.edit && (
+          {/* {business_unit_integration?.edit && (
             <Tab disabled={!singleBusinessUnitData?.id} label={`${t('integrations')}`} value={5} />
           )}
           {business_unit_social_media?.edit && (
@@ -77,7 +77,7 @@ const UpdateBusinessUnit = () => {
           )}
           {business_unit_calendar?.edit && (
             <Tab disabled={!singleBusinessUnitData?.id} label={`${t('incentives')}`} value={7} />
-          )}
+          )} */}
         </Tabs>
       </Box>
       <Box marginTop={2}>
@@ -104,7 +104,7 @@ const UpdateBusinessUnit = () => {
             <Calender />
           </Box>
         </TabPanel>
-        <TabPanel value={value} index={5}>
+        {/* <TabPanel value={value} index={5}>
           <Box sx={boxWrapper}>
             <CompanyIntegrations />
           </Box>
@@ -118,7 +118,7 @@ const UpdateBusinessUnit = () => {
           <Box sx={boxWrapper}>
             <BUIncentives />
           </Box>
-        </TabPanel>
+        </TabPanel> */}
       </Box>
     </>
   );

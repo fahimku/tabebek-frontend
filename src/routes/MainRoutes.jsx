@@ -19,8 +19,7 @@ import RequireAuth from './RequireAuth';
 
 // auth import
 import Register from '../features/authentication/Register';
-import ForgotPassword from '../features/authentication/ForgotPassword';
-import ResetPassword from '../features/authentication/ResetPassword';
+import ForgotPassword from '../features/authentication/components/forgot-password/ForgotPassword';
 import Authentication from '../pages/Authentication';
 
 // organization import
@@ -75,7 +74,6 @@ import Clinical from '../pages/Clinical';
 import Reports from '../pages/Reports';
 import ReportsOutlet from '../outlet/ReportsOutlet';
 import ApprovalReport from '../features/reports/components/approval-reports/approval-report/ApprovalReport';
-import ChangePasswordWithOtp from '../features/authentication/components/ChangePasswordWithOtp';
 import SinglePatientView from '../features/patients/components/SinglePatientView';
 import Vendors from '../pages/Vendors';
 import VendorsOutlet from '../outlet/VendorsOutlet';
@@ -252,7 +250,6 @@ import SalesPersonWiseTransactionSummaryMain from 'src/features/sales/pages/sale
 import ItemWiseSalesHistoryMain from 'src/features/sales/pages/item-wise-sales-history/ItemWiseSalesHistoryMain';
 import CustomerLedgerSummaryMain from 'src/features/accounts/pages/customer-ledger-summary/CustomerLedgerSummaryMain';
 import SupplierLedgerSummaryMain from 'src/features/accounts/pages/supplier-ledger-summary/SupplierLedgerSummaryMain';
-import GeneralLedgerMain from 'src/features/accounts/pages/general-ledger/GeneralLedgerMain';
 import PaymentEntryMain from 'src/features/accounts/pages/payment-entry/PaymentEntryMain';
 import AddUpdatePaymentEntry from 'src/features/accounts/pages/payment-entry/components/AddUpdatePaymentEntry';
 import PaymentRequestMain from 'src/features/accounts/pages/payment-request/PaymentRequestMain';
@@ -394,6 +391,10 @@ import AdminPassword from 'src/features/authentication/AdminPassword';
 import PaymentTermsNew from 'src/features/comapny-profile/components/payment-terms-new/PaymentTermsNew';
 import ReminderProfileNew from 'src/features/comapny-profile/components/reminder-profile-new/ReminderProfileNew';
 import AddTaxNew from 'src/features/comapny-profile/components/add-tax-new/AddTaxNew';
+import GeneralLedgerMain from 'src/features/accounts/pages/journal-ledger';
+import PublicProfile from 'src/pages/Profile';
+import TabebekPortalApplicationNotificationMain from 'src/features/tabebek-settings/tabebek-application-portal-settings';
+import TabebekIntegerationsSettingsMain from 'src/features/tabebek-settings/tabebek-integerations-settings';
 
 const Meetings = React.lazy(() =>
   import('src/Meetings')
@@ -482,8 +483,6 @@ const MainRoutes = () => {
           <Route path="sign-in" element={<Authentication />} />
           <Route path="register" element={<Register />} />
           <Route path="forgot-password" element={<ForgotPassword />} />
-          <Route path="change-password-with-otp/:id" element={<ChangePasswordWithOtp />} />
-          <Route path="reset-password" element={<ResetPassword />} />
           <Route path="meeting/:id" element={<Meetings />} />
         </Route>
 
@@ -505,6 +504,12 @@ const MainRoutes = () => {
         <Route element={<RequireAuth allowedPermissions={{ view: true }} />}>
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="dashboard" element={<DashboardOutlet />}></Route>
+        </Route>
+
+        {/* Profile route */}
+
+        <Route element={<RequireAuth allowedPermissions={{ view: true }} />}>
+          <Route path="profile" element={<PublicProfile />} />
         </Route>
 
         {/* Company route */}
@@ -1112,6 +1117,8 @@ const MainRoutes = () => {
           <Route path="tabebek-settings" element={<TabebekSettings />} />
           <Route path="tabebek-settings" element={<TabebekSettingsOutlet />}>
             <Route path="tabebek-application-settings" element={<TabebekApplicationNotificationMain />} />
+            <Route path="tabebek-portal-settings" element={<TabebekPortalApplicationNotificationMain />} />
+            <Route path="tabebek-integerations-settings" element={<TabebekIntegerationsSettingsMain />} />
             <Route path="/tabebek-settings/notifications/portal" element={<PortalNotificationSettings />} />
             <Route path="email-settings" element={<EmailSettingsMain />} />
             <Route path="sms-settings" element={<SMSSettingsMain />} />

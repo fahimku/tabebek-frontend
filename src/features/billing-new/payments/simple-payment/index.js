@@ -52,6 +52,7 @@ import RefundPaymentTable from './RefundPaymentTable';
 import moment from 'moment';
 import PaymentHeader from './PaymentHeader';
 import { LoadingButton } from '@mui/lab';
+import PaymentGeneralEntryCollapse from '../components/payment-general-entry/PaymentGeneralEntryCollapse';
 
 const AddUpdateSimplePayment = () => {
   const dispatch = useDispatch();
@@ -627,6 +628,7 @@ const AddUpdateSimplePayment = () => {
     var modeArr = [];
     var isFilled = [];
     var modeAmtSum = splitPaymentJson.reduce((a, c) => a + parseFloat(c?.amount), 0);
+    console.log({ splitPaymentJson });
     splitPaymentJson?.map((i) => {
       if (!i?.mode_of_payment?.type || !i?.amount || (!i?.trans_id && i?.mode_of_payment?.type !== 'Cash')) {
         isFilled.push(true);
@@ -636,6 +638,7 @@ const AddUpdateSimplePayment = () => {
           payment_mode_id: i?.mode_of_payment?.id,
           payment_method: i?.mode_of_payment?.mode,
           payment_transaction_id: i?.trans_id,
+          account_id: i?.mode_of_payment?.account_id,
           amount: parseFloat(i?.amount),
         });
       }
@@ -839,7 +842,7 @@ const AddUpdateSimplePayment = () => {
     var totalRecvAmt = rAmt + advanceGrandTotal;
     var modeArr = [];
     var isFilled = [];
-    var modeAmtSum = splitPaymentJson.reduce((a, c) => a + parseFloat(c?.amount), 0);
+    var modeAmtSum = splitPaymentJson?.reduce((a, c) => a + parseFloat(c?.amount), 0);
 
     splitPaymentJson?.map((i) => {
       if (!i?.mode_of_payment?.type || !i?.amount || (!i?.trans_id && i?.mode_of_payment?.type !== 'Cash')) {
@@ -850,6 +853,7 @@ const AddUpdateSimplePayment = () => {
           payment_mode_id: i?.mode_of_payment?.id,
           payment_method: i?.mode_of_payment?.mode,
           payment_transaction_id: i?.trans_id,
+          account_id: i?.account_id,
           amount: parseFloat(i?.amount),
         });
       }
@@ -981,6 +985,7 @@ const AddUpdateSimplePayment = () => {
           payment_mode_id: i?.mode_of_payment?.id,
           payment_method: i?.mode_of_payment?.mode,
           payment_transaction_id: i?.trans_id,
+          account_id: i?.account_id,
           amount: parseFloat(i?.amount),
         });
       }
@@ -1095,6 +1100,7 @@ const AddUpdateSimplePayment = () => {
       newArr.push({
         id: i?.id,
         payment_transaction_id: i?.trans_id,
+        account_id: i?.account_id,
       });
     });
     dispatch(
@@ -1185,6 +1191,9 @@ const AddUpdateSimplePayment = () => {
               <MuiSubmitBtn variant="contained" width="9rem" text="save" onClick={() => handleApprovedSave()} />
             </Grid>
           )}
+          <Grid item xs={12}>
+            <PaymentGeneralEntryCollapse />
+          </Grid>
           <Grid item xs={12}>
             <SOPaymentAccountCollapse watch={watch} control={control} />
           </Grid>
