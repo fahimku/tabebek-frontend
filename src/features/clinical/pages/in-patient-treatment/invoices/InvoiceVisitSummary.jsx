@@ -185,7 +185,6 @@ export default function InvoiceVisitSummary({
   roleHasPermissionList,
   printedName,
 }) {
-  
   const {
     clinical_vital_signs_module,
     clinical_allergies_module,

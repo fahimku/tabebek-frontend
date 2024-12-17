@@ -730,7 +730,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
           <VitalSignsPrint
-            show_only_added_clinical_notes={buInfo?.show_only_added_clinical_notes}
+            show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
             tableData={vitalSignsList}
             printedName={userData?.name}
@@ -745,7 +745,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
           <InvoiceAllergies
-            show_only_added_clinical_notes={buInfo?.show_only_added_clinical_notes}
+            show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
             tableData={allergies}
             printedName={userData?.name}
@@ -760,7 +760,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
           <InvoiceMedicalHistory
-            show_only_added_clinical_notes={buInfo?.show_only_added_clinical_notes}
+            show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
             data={medicalHistory}
             printedName={userData?.name}
@@ -775,7 +775,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
           <InvoiceCCHPI
-            show_only_added_clinical_notes={buInfo?.show_only_added_clinical_notes}
+            show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
             {...{
               body_sites,
@@ -800,7 +800,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
             tableData={selectedServicesAndPackages}
             SingleAptClinicObj={SingleAptClinicObj}
             printedName={userData?.name}
-            show_only_added_clinical_notes={buInfo?.show_only_added_clinical_notes}
+            show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
           />
         </InvoiceToolbar>
       ),
@@ -817,7 +817,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
           <InvoiceDiagnosis
-            show_only_added_clinical_notes={buInfo?.show_only_added_clinical_notes}
+            show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
             tableData={final_diagnosis}
             printedName={userData?.name}
@@ -838,7 +838,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
           <InvoiceSoapNotes
-            show_only_added_clinical_notes={buInfo?.show_only_added_clinical_notes}
+            show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
             data={soapNoteObj}
             printedName={userData?.name}
@@ -853,7 +853,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
           <InvoiceNotes
-            show_only_added_clinical_notes={buInfo?.show_only_added_clinical_notes}
+            show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
             data={clinic_comment}
             printedName={userData?.name}
@@ -882,7 +882,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
           <InvoiceComments
-            show_only_added_clinical_notes={buInfo?.show_only_added_clinical_notes}
+            show_only_added_clinical_notes={!buInfo?.setting?.show_only_added_clinical_notes}
             invoice={SingleAptClinicObj}
             data={doctor_clinic_comments}
             printedName={userData?.name}
@@ -1022,7 +1022,9 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
                           printData={printData}
                           servicesData={servicesData}
                           printedName={userData?.name}
-                          show_only_added_clinical_notes={logedinBusinessunitList[0]?.show_only_added_clinical_notes}
+                          show_only_added_clinical_notes={
+                            logedinBusinessunitList[0]?.setting?.show_only_added_clinical_notes
+                          }
                         />
                       }
                     />

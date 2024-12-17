@@ -80,7 +80,7 @@ export default function PatientPassword() {
 
   const mainArr = [
     {
-      title: 'Password for your Account',
+      title: 'Create your password',
       subTitle: 'Enter your password below.',
       component: (props) => <PasswordForm {...props} formik={stepOneFormik} />,
     },

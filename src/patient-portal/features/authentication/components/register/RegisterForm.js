@@ -104,7 +104,16 @@ export default function RegisterForm({ formik }) {
               getOptionLabel={(option) => option || ''}
               value={formik.values.id_type || null}
               onChange={(_, newValue) => {
+                if (newValue === 'ID') {
+                  formik.setFieldValue('nationality', {
+                    value: '191',
+                    code: 'SA',
+                    label: 'Saudi Arabia',
+                    phonecode: '966',
+                  });
+                }
                 setFieldValue('id_type', newValue);
+                setFieldValue('governmentId', '');
               }}
               renderInput={(params) => (
                 <TextField
@@ -132,6 +141,20 @@ export default function RegisterForm({ formik }) {
               {...getFieldProps('governmentId')}
               error={Boolean(touched.governmentId && errors.governmentId)}
               helperText={touched.governmentId && errors.governmentId}
+              onChange={(event) => {
+                const value = event.target.value;
+                if (formik.values.id_type === 'ID' || formik.values.id_type === 'Iqama') {
+                  // Allow only numeric values and limit to 10 characters
+                  if (/^\d*$/.test(value) && value.length <= 10) {
+                    formik.setFieldValue('governmentId', value);
+                  }
+                } else {
+                  // Allow alphanumeric values and limit to 10 characters
+                  if (/^[a-zA-Z0-9]*$/.test(value) && value.length <= 10) {
+                    formik.setFieldValue('governmentId', value);
+                  }
+                }
+              }}
             />
           </Grid>
 

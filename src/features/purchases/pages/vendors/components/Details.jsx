@@ -24,46 +24,46 @@ const VendorDetails = ({ handleSubmit, control, setValue, watch }) => {
   const { id } = useParams();
   const [vendorGroups, setVendorGroups] = useState([]);
 
-  useEffect(() => {
-    dispatch(SearchPurchaseVendorGroup())
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.data) {
-          setVendorGroups(data?.data);
-        }
-      });
+  // useEffect(() => {
+  //   dispatch(SearchPurchaseVendorGroup())
+  //     .unwrap()
+  //     .then(({ data }) => {
+  //       if (data?.data) {
+  //         setVendorGroups(data?.data);
+  //       }
+  //     });
 
-    if (id) {
-      dispatch(GetSingleVendor(id))
-        .unwrap()
-        .then(({ data: { data } }) => {
-          setValue('vendor_code', data?.vendor_code);
-          setValue('vendor_name', data?.vendor_name);
-          setValue('primary_contact_number', data?.primary_contact_number);
-          setValue('secondary_contact_number', data?.secondary_contact_number);
-          setValue('primary_email_id', data?.primary_email_id);
-          setValue('secondary_email_id', data?.secondary_email_id);
-          setValue('organization_name', data?.organization_name);
-          setValue('website', data?.website);
-          setValue('tax_number', data?.tax_number);
-          setValue('status', data?.status);
-          setValue('account_title', data?.account_title);
-          setValue('account_number', data?.account_number);
-          setValue('account_iban', data?.account_iban);
-          setValue('account_swift_code', data?.account_swift_code);
-          setValue('account_format', data?.account_format);
-        });
-    } else {
-      if (cleanUp.current) {
-        cleanUp.current = false;
-        dispatch(RandomGeneratedCode('purchase_vendor'))
-          .unwrap()
-          .then(({ data: { data } }) => {
-            setValue('vendor_code', data?.code);
-          });
-      }
-    }
-  }, []);
+  //   if (id) {
+  //     dispatch(GetSingleVendor(id))
+  //       .unwrap()
+  //       .then(({ data: { data } }) => {
+  //         setValue('vendor_code', data?.vendor_code);
+  //         setValue('vendor_name', data?.vendor_name);
+  //         setValue('primary_contact_number', data?.primary_contact_number);
+  //         setValue('secondary_contact_number', data?.secondary_contact_number);
+  //         setValue('primary_email_id', data?.primary_email_id);
+  //         setValue('secondary_email_id', data?.secondary_email_id);
+  //         setValue('organization_name', data?.organization_name);
+  //         setValue('website', data?.website);
+  //         setValue('tax_number', data?.tax_number);
+  //         setValue('status', data?.status);
+  //         setValue('account_title', data?.account_title);
+  //         setValue('account_number', data?.account_number);
+  //         setValue('account_iban', data?.account_iban);
+  //         setValue('account_swift_code', data?.account_swift_code);
+  //         setValue('account_format', data?.account_format);
+  //       });
+  //   } else {
+  //     if (cleanUp.current) {
+  //       cleanUp.current = false;
+  //       dispatch(RandomGeneratedCode('purchase_vendor'))
+  //         .unwrap()
+  //         .then(({ data: { data } }) => {
+  //           setValue('vendor_code', data?.code);
+  //         });
+  //     }
+  //   }
+  // }, []);
 
   return (
     <>
@@ -192,26 +192,26 @@ const VendorDetails = ({ handleSubmit, control, setValue, watch }) => {
           />
         </Grid>
         <Grid item xs={6} md={3}>
-          <MuiSelect
-            name="language"
+          <MuiAutoComplete
             label={t('language')}
+            name="language"
+            placeholder="choose"
+            isRequired={false}
+            isOptionEqualToValue={(option, value) => option === value || ''}
+            value={watch('language') || ''}
+            list={['English', 'Arabic']}
+            getOptionLabel={(option) => option || ''}
             control={control}
-            isRequired={true}
             rules={{
-              required: true,
+              required: false,
             }}
-          >
-            {['English', 'Arabic']?.map((item) => (
-              <MenuItem key={item} value={item}>
-                {item}
-              </MenuItem>
-            ))}
-          </MuiSelect>
+          />
         </Grid>
 
         <Grid item xs={6} md={3}>
           <Autocomplete
             fullWidth
+            limitTags={3}
             multiple
             freeSolo
             disableClearable
@@ -220,7 +220,7 @@ const VendorDetails = ({ handleSubmit, control, setValue, watch }) => {
             id="tag"
             focused
             size="small"
-            options={[]} // Define pre-existing options here if needed
+            options={watch('tag') || []} // Define pre-existing options here if needed
             value={watch('tag') || []}
             onChange={(event, newValue) => {
               if (newValue) {
@@ -238,15 +238,15 @@ const VendorDetails = ({ handleSubmit, control, setValue, watch }) => {
               }
             }}
             renderTags={(tagValue, getTagProps) =>
-              tagValue?.map((option, index) => <Chip {...getTagProps({ index })} label={option} />)
+              tagValue && tagValue?.map((option, index) => <Chip {...getTagProps({ index })} label={option} />)
             }
             renderInput={(params) => (
               <TextField
+                label={t('tags')}
                 {...params}
-                sx={customInput}
+                // sx={customInput}
                 focused
                 variant="outlined"
-                label={t('tags')}
                 placeholder="Create Tags..."
               />
             )}
@@ -282,6 +282,17 @@ const VendorDetails = ({ handleSubmit, control, setValue, watch }) => {
         </Grid>
         <Grid item xs={6} md={3}>
           <MuiTextField
+            name="zip"
+            label={t('Zip')}
+            required={false}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={6} md={3}>
+          <MuiTextField
             name="state"
             label={t('state')}
             required={false}
@@ -293,7 +304,7 @@ const VendorDetails = ({ handleSubmit, control, setValue, watch }) => {
         </Grid>
         <Grid item xs={6} md={3}>
           <MuiAutoComplete
-            name="country_id"
+            name="country"
             label={t('country')}
             isRequired={true}
             defaultValue={country_list[0]}

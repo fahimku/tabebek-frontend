@@ -27,6 +27,7 @@ const TemplateSettings = ({ data }) => {
       attach_diagnosis: treatmentNoteObj?.attach_diagnosis || false,
       attach_body_charts: treatmentNoteObj?.attach_body_charts || false,
       print_added_notes: treatmentNoteObj?.print_added_notes || false,
+      print_doctor_first_and_last_name: treatmentNoteObj?.print_doctor_first_and_last_name || false,
     },
   });
   const handleSaveData = (data) => {
@@ -76,6 +77,16 @@ const TemplateSettings = ({ data }) => {
         <MuiCheckBox
           name="print_added_notes"
           label={t('print_added_notes')}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12}>
+        <MuiCheckBox
+          name="print_doctor_first_and_last_name"
+          label={t('print_doctor_first_and_last_name')}
           control={control}
           rules={{
             required: false,

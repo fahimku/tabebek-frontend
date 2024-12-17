@@ -49,15 +49,15 @@ const SalesAndPurchase = ({ control, setValue, watch }) => {
             </Grid>
             <Grid item xs={12} md={6}>
               <MuiAutoComplete
-                name="sales_person"
+                name="sale_person"
                 label={t('sales_person')}
                 list={customersInsurance || []}
                 isOptionEqualToValue={(option, value) => option?.id === value?.id}
                 getOptionLabel={(option) =>
                   `${option?.customer_code ? option?.customer_code + ' - ' : ''}${option?.name || ''}` || ''
                 }
-                value={watch('sales_person') || ''}
-                changehandler={(newValue) => setValue('sales_person', newValue)}
+                value={watch('sale_person') || ''}
+                changehandler={(newValue) => setValue('sale_person', newValue)}
                 control={control}
               />
             </Grid>
@@ -121,8 +121,8 @@ const SalesAndPurchase = ({ control, setValue, watch }) => {
             </Grid>
             <Grid item xs={12} md={6}>
               <MuiCheckBox
-                name="receipt_reminder"
-                label={t('receipt_reminder')}
+                name="recipt_reminber"
+                label={t('receipt_reminber')}
                 control={control}
                 rules={{
                   required: false,

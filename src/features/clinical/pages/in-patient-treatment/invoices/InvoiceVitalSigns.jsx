@@ -178,6 +178,7 @@ export default function VitalSignsPrint({
   printedName,
   show_only_added_clinical_notes,
 }) {
+  console.log('show_only_added_clinical_notes', show_only_added_clinical_notes);
   const PrintView = (
     <>
       {tableData && tableData.length === 0 && !show_only_added_clinical_notes ? (
