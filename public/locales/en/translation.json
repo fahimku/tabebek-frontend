@@ -1058,6 +1058,9 @@
   "ask_tabebek" : "Ask Tabebek",
   "link": "Link",
   "payment": "Payment",
-  "other": "Other"
+  "other": "Other",
+  "tabebek_portal": "Tabebek Portal",
+  "tabebek_portal_settings": "Tabebek Portal Settings",
+  "zatca": "ZATCA"
 
 }

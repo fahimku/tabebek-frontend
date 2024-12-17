@@ -129,14 +129,14 @@ const TabebekSettingMain = () => {
     {
       id: 7,
       image: "/assets/images/covers/cover_28.jpg",
-      title: t("Tabebek Portal"),
+      title: t("tabebek_portal"),
       menuList: [
         {
           name: t("gen_settings"),
           to: "/tabebek-settings/tabebek-portal-settings"
         },
         {
-          name: t("Integerations"),
+          name: t("integrations"),
           to: "/tabebek-settings/tabebek-integerations-settings"
         }
       ]

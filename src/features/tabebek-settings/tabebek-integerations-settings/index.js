@@ -5,13 +5,14 @@ import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
 import SubModuleResMenu from 'src/components/ui/SubModuleLayout/SubModuleResMenu';
 import ResponsiveLayout from 'src/components/ui/SubModuleLayout/ResponsiveLayout';
+import { t } from 'i18next';
 
 const TabebekIntegerationsSettingsMain = () => {
   const MQ900 = useMediaQuery('(max-width:900px)');
   const [tabIndex, setTabIndex] = useState(0);
   const tabs = [
     {
-      label: 'ZATCA',
+      label: t("zatca"),
       content: <ZATCAIntegerations />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
@@ -22,7 +23,7 @@ const TabebekIntegerationsSettingsMain = () => {
     <>
       <TitleWrapper>
         <HeadTitle>
-          <GoBack to="/tabebek-settings" /> Integerations
+          <GoBack to="/tabebek-settings" /> {t("integrations")}
           <Box ml={'auto'}>{MQ900 && <SubModuleResMenu {...{ tabs, tabIndex, setTabIndex }} />}</Box>
         </HeadTitle>
       </TitleWrapper>
