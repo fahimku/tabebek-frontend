@@ -1,69 +1,62 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Autocomplete, Box, Grid, Chip, MenuItem, TextField } from '@mui/material';
+import { Autocomplete, Box, Grid, Chip, TextField } from '@mui/material';
 import { HeadTitle, TitleWrapper } from '../../../../../services/shared/sharedStyle';
 import { t } from 'i18next';
 import MuiTextField from '../../../../../components/form/MuiTextField';
 import { useDispatch } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
-
-import { RandomGeneratedCode } from 'src/services/shared/SharedApi';
-import { AddVendors, GetSingleVendor, SearchPurchaseVendorGroup, UpdateVendors } from '../config/VendorApi';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { MuiPhoneNoFieldPP } from 'src/components/form/MuiPhoneNoFieldForPP';
 import { customValueStyle } from 'src/features/business-unit/business-unit-profile/components/utils/add-update-calendar/AddUpdateCalendar';
-import { customInput } from 'src/features/comapny-profile/profile.style';
-import MuiSelect from 'src/components/form/MuiSelect';
-import i18n from 'src/i18n/i18n';
 import ReactCountryFlag from 'react-country-flag';
 import { country_list } from 'src/services/shared/SharedObjects';
+import MobileNoInput from 'src/components/form/MuiPhoneNoFieldForPP/MobileNoInput';
+import { SearchPurchaseVendorGroup } from '../config/VendorApi';
 
-const VendorDetails = ({ handleSubmit, control, setValue, watch }) => {
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const cleanUp = useRef(true);
-  const { id } = useParams();
+const VendorDetails = ({ control, setValue, watch }) => {
   const [vendorGroups, setVendorGroups] = useState([]);
+  const dispatch = useDispatch();
 
-  // useEffect(() => {
-  //   dispatch(SearchPurchaseVendorGroup())
-  //     .unwrap()
-  //     .then(({ data }) => {
-  //       if (data?.data) {
-  //         setVendorGroups(data?.data);
-  //       }
-  //     });
+  useEffect(() => {
+    dispatch(SearchPurchaseVendorGroup())
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.data) {
+          setVendorGroups(data?.data);
+        }
+      });
 
-  //   if (id) {
-  //     dispatch(GetSingleVendor(id))
-  //       .unwrap()
-  //       .then(({ data: { data } }) => {
-  //         setValue('vendor_code', data?.vendor_code);
-  //         setValue('vendor_name', data?.vendor_name);
-  //         setValue('primary_contact_number', data?.primary_contact_number);
-  //         setValue('secondary_contact_number', data?.secondary_contact_number);
-  //         setValue('primary_email_id', data?.primary_email_id);
-  //         setValue('secondary_email_id', data?.secondary_email_id);
-  //         setValue('organization_name', data?.organization_name);
-  //         setValue('website', data?.website);
-  //         setValue('tax_number', data?.tax_number);
-  //         setValue('status', data?.status);
-  //         setValue('account_title', data?.account_title);
-  //         setValue('account_number', data?.account_number);
-  //         setValue('account_iban', data?.account_iban);
-  //         setValue('account_swift_code', data?.account_swift_code);
-  //         setValue('account_format', data?.account_format);
-  //       });
-  //   } else {
-  //     if (cleanUp.current) {
-  //       cleanUp.current = false;
-  //       dispatch(RandomGeneratedCode('purchase_vendor'))
-  //         .unwrap()
-  //         .then(({ data: { data } }) => {
-  //           setValue('vendor_code', data?.code);
-  //         });
-  //     }
-  //   }
-  // }, []);
+    // if (id) {
+    //   dispatch(GetSingleVendor(id))
+    //     .unwrap()
+    //     .then(({ data: { data } }) => {
+    //       setValue('vendor_code', data?.vendor_code);
+    //       setValue('vendor_name', data?.vendor_name);
+    //       setValue('primary_contact_number', data?.primary_contact_number);
+    //       setValue('secondary_contact_number', data?.secondary_contact_number);
+    //       setValue('primary_email_id', data?.primary_email_id);
+    //       setValue('secondary_email_id', data?.secondary_email_id);
+    //       setValue('organization_name', data?.organization_name);
+    //       setValue('website', data?.website);
+    //       setValue('tax_number', data?.tax_number);
+    //       setValue('status', data?.status);
+    //       setValue('account_title', data?.account_title);
+    //       setValue('account_number', data?.account_number);
+    //       setValue('account_iban', data?.account_iban);
+    //       setValue('account_swift_code', data?.account_swift_code);
+    //       setValue('account_format', data?.account_format);
+    //     });
+    // } else {
+    //   if (cleanUp.current) {
+    //     cleanUp.current = false;
+    //     dispatch(RandomGeneratedCode('purchase_vendor'))
+    //       .unwrap()
+    //       .then(({ data: { data } }) => {
+    //         setValue('vendor_code', data?.code);
+    //       });
+    //   }
+    // }
+  }, []);
 
   return (
     <>
@@ -131,28 +124,22 @@ const VendorDetails = ({ handleSubmit, control, setValue, watch }) => {
         </Grid>
 
         <Grid item xs={6} md={3}>
-          <MuiPhoneNoFieldPP
+          <MobileNoInput
             label={t('phone_number')}
             name="phone"
             value={watch('phone')}
-            isRequired={false}
-            rules={{
-              required: false,
-            }}
+            isRequired={true}
             control={control}
             onChange={(_, { inputValue }) => setValue('phone', inputValue)}
           />
         </Grid>
         <Grid item xs={6} md={3}>
-          <MuiPhoneNoFieldPP
+          <MobileNoInput
             label={t('mobile_number')}
             name="mobile"
             value={watch('mobile')}
+            isRequired={true}
             control={control}
-            isRequired={false}
-            rules={{
-              required: false,
-            }}
             onChange={(_, { inputValue }) => setValue('mobile', inputValue)}
           />
         </Grid>
