@@ -9,6 +9,7 @@ import SplashScreenMain from './splash-screen';
 import OnBoardingMain from './on-boarding';
 import AskTabebekMain from './ask-tabebek';
 import AdvertisementMain from './advertisement';
+import { t } from 'i18next';
 
 const TabebekApplicationNotificationMain = () => {
   const MQ900 = useMediaQuery('(max-width:900px)');
@@ -17,28 +18,28 @@ const TabebekApplicationNotificationMain = () => {
 
   const tabs = [
     {
-      label: 'Splash Screen',
+      label: t('splash_screen'),
       content: <SplashScreenMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
     },
     {
-      label: 'On Boarding',
+      label: t('on_boarding'),
       content: <OnBoardingMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
     },
     {
-      label: 'Ask Tabebek',
+      label: t('ask_tabebek'),
       content: <AskTabebekMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
     },
     {
-      label: 'Advertisement',
+      label: t('advertisement'),
       content: <AdvertisementMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
@@ -51,7 +52,7 @@ const TabebekApplicationNotificationMain = () => {
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/tabebek-settings" />
-          Application Settings
+          {t('application_settings')}
           <Box ml={'auto'}>{MQ900 && <SubModuleResMenu {...{ tabs, tabIndex, setTabIndex }} />}</Box>
         </HeadTitle>
       </TitleWrapper>

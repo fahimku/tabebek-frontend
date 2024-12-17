@@ -8,6 +8,7 @@ import AppointmentStatusMain from './appointment-status';
 import ServiceTypeMain from './service-type';
 import AppointmentTypeMain from './appointment-type';
 import SubModuleResMenu from 'src/components/ui/SubModuleLayout/SubModuleResMenu';
+import { t } from 'i18next';
 
 const AppointmentGenSettingsMain = () => {
   const MQ900 = useMediaQuery('(max-width:900px)');
@@ -16,21 +17,21 @@ const AppointmentGenSettingsMain = () => {
 
   const tabs = [
     {
-      label: 'Appointment Status',
+      label: t('appointment_status'),
       content: <AppointmentStatusMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
     },
     {
-      label: 'Appointment Type',
+      label: t('appointment_type'),
       content: <AppointmentTypeMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
     },
     {
-      label: 'Service Type',
+      label: t('service_type'),
       content: <ServiceTypeMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
@@ -43,7 +44,7 @@ const AppointmentGenSettingsMain = () => {
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/tabebek-settings" />
-          Appointment General Settings
+          {t('appointment_general_settings')}
           <Box ml={'auto'}>{MQ900 && <SubModuleResMenu {...{ tabs, tabIndex, setTabIndex }} />}</Box>
         </HeadTitle>
       </TitleWrapper>

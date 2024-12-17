@@ -9,6 +9,7 @@ import AppointmentNotificationMain from './appointment-notifications';
 import ServiceOrderNotificationMain from './service-order-notifications';
 import InvoiceNotificationMain from './incoice-notifications';
 import PaymentsNotificationMain from './payment-notifications';
+import { t } from 'i18next';
 
 const PortalNotificationSettings = () => {
   const MQ900 = useMediaQuery('(max-width:900px)');
@@ -17,28 +18,28 @@ const PortalNotificationSettings = () => {
 
   const tabs = [
     {
-      label: 'Appointments',
+      label: t('appointments'),
       content: <AppointmentNotificationMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
     },
     {
-      label: 'Service Orders',
+      label: t('service_orders'),
       content: <ServiceOrderNotificationMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
     },
     {
-      label: 'Invoices',
+      label: t('invoices'),
       content: <InvoiceNotificationMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
     },
     {
-      label: 'Payments',
+      label: t('payments'),
       content: <PaymentsNotificationMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
@@ -51,7 +52,7 @@ const PortalNotificationSettings = () => {
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/tabebek-settings" />
-          Notifications Settings
+          {t('notifications_settings')}
           <Box ml={'auto'}>{MQ900 && <SubModuleResMenu {...{ tabs, tabIndex, setTabIndex }} />}</Box>
         </HeadTitle>
       </TitleWrapper>

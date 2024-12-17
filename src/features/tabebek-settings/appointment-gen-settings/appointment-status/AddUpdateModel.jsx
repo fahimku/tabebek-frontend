@@ -106,7 +106,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
         <Grid item xs={12}>
           <MuiTextField
             name="name"
-            label={t('Name')}
+            label={t('name')}
             control={control}
             isRequired={true}
             rules={{
@@ -116,7 +116,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
         </Grid>
         <Grid item xs={12}>
           <MultiSelectDropDown
-            label={t('Module')}
+            label={t('module_name')}
             options={statusModuleList}
             selected={watch('module')}
             setSelected={(newValue) => setValue('module', newValue)}
@@ -133,7 +133,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
           />
         </Grid>
         <Grid item xs={12} md={6}>
-          <MuiTextField inputValue={watch('font_colour')} name="font_colour" label={t('Font Clour')} disabled />
+          <MuiTextField inputValue={watch('font_colour')} name="font_colour" label={t('font_color')} disabled />
           <TwitterPicker
             color={watch('font_colour')}
             onChangeComplete={(color) => {
@@ -145,7 +145,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
           <FormGroup>
             <MuiCheckBox
               name="status"
-              label={t('In-Active ?')}
+              label={t('in_active')}
               control={control}
               rules={{
                 required: false,
@@ -153,7 +153,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
             />
             <MuiCheckBox
               name="no_edit"
-              label={t('No Edit ?')}
+              label={t('no_edit')}
               control={control}
               rules={{
                 required: false,
@@ -161,7 +161,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
             />
             <MuiCheckBox
               name="is_cancelled"
-              label={t('Is-Cancelled ?')}
+              label={t('is_cancelled')}
               disabled={watch('is_reschedule')}
               control={control}
               changehandler={(newValue) => handleCanceld(newValue)}
@@ -171,7 +171,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
             />
             <MuiCheckBox
               name="is_reschedule"
-              label={t('Is-Reschedule ?')}
+              label={t('is_reschedule')}
               disabled={watch('is_cancelled')}
               changehandler={(newValue) => handleReschedule(newValue)}
               control={control}
@@ -187,7 +187,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
             type="submit"
             width="5.5rem"
             height="2.2rem"
-            text={updateData ? t('Update') : t('Save')}
+            text={updateData ? t('update') : t('save')}
           />
         </Grid>
       </Grid>

@@ -102,7 +102,8 @@ const AppointmentStatusMain = () => {
       <Grid item xs={12} md={3}>
         <MuiTextField
           name="search"
-          label={t('Search')}
+          label={t('search')}
+          placeholder={t('search')}
           control={control}
           rules={{
             required: false,
@@ -112,7 +113,7 @@ const AppointmentStatusMain = () => {
       <Grid item xs={12} md={3}>
         <MuiAutoComplete
           name="status"
-          label={t('Status')}
+          label={t('status')}
           control={control}
           list={['Active', 'Inactive']}
           getOptionLabel={(option) => option || ''}
@@ -197,10 +198,10 @@ const AppointmentStatusMain = () => {
     <>
       <Box>
         <TitleWrapper>
-          <HeadTitle>{t('Appointments Status')}</HeadTitle>
+          <HeadTitle>{t('appointment_status')}</HeadTitle>
           <Wrapper>
             <MuiSubmitBtn
-              text="new"
+              text={t('new')}
               type="button"
               width="5rem"
               height="2rem"
@@ -220,10 +221,10 @@ const AppointmentStatusMain = () => {
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableCell>No</TableCell>
-                  {isShowColumn('name') && <TableCell style={{ width: '20rem', padding: '0' }}>Name</TableCell>}
-                  {isShowColumn('color') && <TableCell style={{ width: '6.25rem', padding: '0' }}>Color</TableCell>}
-                  {isShowColumn('status') && <TableCell style={{ width: '8.75rem', padding: '0' }}>Status</TableCell>}
+                  <TableCell>{t('No')}</TableCell>
+                  {isShowColumn('name') && <TableCell style={{ width: '20rem', padding: '0' }}>{t('name')}</TableCell>}
+                  {isShowColumn('color') && <TableCell style={{ width: '6.25rem', padding: '0' }}>{t('color')}</TableCell>}
+                  {isShowColumn('status') && <TableCell style={{ width: '8.75rem', padding: '0' }}>{t('status')}</TableCell>}
 
                   <TableCell align="center" width={20}>
                     <IconButton

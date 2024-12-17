@@ -622,7 +622,6 @@
   "add_vendor_group": "Add Vendor Group",
   "update_vendor_group": "Update Vendor Group",
   "parent_group_name": "Parent Group Name",
-
   "add_appointment": "Add Appointment",
   "net_price": "Net Price",
   "cheif_complaints": "Cheif Complaints",
@@ -858,7 +857,6 @@
   "buying_settings": "Buying Settings",
   "purchase_taxes_and_charges_template": "Purchase Taxes And Charges Template",
   "key_reports": "Key Reports",
-  "vendors_groups": "Vendors Groups",
   "customers_groups": "Customers Groups",
   "quotation": "Quotation",
   "sales_invoice": "Sales Invoice",
@@ -1037,6 +1035,21 @@
   "welcome": "Welcome",
   "clone": "Clone",
   "sms_content": "SMS Content",
-  "preview": "Preview"
-  
+  "preview": "Preview",
+  "appointment_notifications": "Appointment Notifications",
+  "notifications_settings": "Notifications Settings",
+  "appointment_general_settings": "Appointment General Settings",
+  "color" : "Color",
+  "font_color" : "Font Color",
+  "no_edit" : "No Edit ?",
+  "is_cancelled" : "Is-Cancelled ?",
+  "is_reschedule" : "Is-Reschedule ?",
+  "in_active?" : "In-Active ?",
+  "appointments_type" : "Appointments Type",
+  "application_settings" : "Application Settings",
+  "ask_tabebek" : "Ask Tabebek",
+  "link": "Link",
+  "payment": "Payment",
+  "other": "Other"
+
 }

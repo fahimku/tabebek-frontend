@@ -72,7 +72,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
         <Grid item xs={12}>
           <MuiTextField
             name="title"
-            label={t('Title')}
+            label={t('title')}
             required={true}
             control={control}
             rules={{
@@ -116,7 +116,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
         </Grid>
 
         <Grid item xs={12} textAlign="right">
-          <MuiSubmitBtn variant="contained" type="submit" width="5.5rem" height="2.2rem" text={t('Save')} />
+          <MuiSubmitBtn variant="contained" type="submit" width="5.5rem" height="2.2rem" text={t('save')} />
         </Grid>
       </Grid>
     </MuiDialog>
