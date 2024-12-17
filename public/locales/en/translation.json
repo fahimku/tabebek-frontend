@@ -50,7 +50,6 @@
   "tax_number": "Tax No",
   "tax_applied": "Tax Applied",
   "tax": "Tax",
-
   "currency": "Currency",
   "org_email": "Organization E-mail",
   "country": "Country",
@@ -967,7 +966,6 @@
   "package_price_without_tax": "Package Price Without Tax",
   "session_amount": "Session Amount",
   "sessions": "Sessions",
-  "tax": "Tax",
   "tax_exemption": "Tax Exemption",
   "package_price_with_tax": "Package Price With Tax",
   "availed_sessions": "Availed Sessions",
