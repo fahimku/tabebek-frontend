@@ -85,7 +85,7 @@ const TabebekSettingMain = () => {
     {
       id: 5,
       image: '/assets/images/covers/cover_28.jpg',
-      title: t('Tabebek Application'),
+      title: t('tabebek_application'),
       menuList: [
         {
           name: t('gen_settings'),
@@ -96,7 +96,7 @@ const TabebekSettingMain = () => {
     {
       id: 6,
       image: '/assets/images/covers/cover_28.jpg',
-      title: t('Gen. Setting'),
+      title: t('gen_settings'),
       menuList: [
         {
           name: t('cancelation_settings'),
@@ -107,10 +107,10 @@ const TabebekSettingMain = () => {
     {
       id: 6,
       image: '/assets/images/covers/cover_28.jpg',
-      title: t('Billing'),
+      title: t('billing'),
       menuList: [
         {
-          name: t('Gen. Setting'),
+          name: t('gen_settings'),
           to: '#',
         },
       ],
@@ -118,10 +118,10 @@ const TabebekSettingMain = () => {
     {
       id: 6,
       image: '/assets/images/covers/cover_28.jpg',
-      title: t('Patients'),
+      title: t('patients'),
       menuList: [
         {
-          name: t('Gen. Setting'),
+          name: t('gen_settings'),
           to: '#',
         },
       ],
@@ -146,7 +146,7 @@ const TabebekSettingMain = () => {
   return (
     <>
       <TitleWrapper>
-        <HeadTitle>{t('Settings')}</HeadTitle>
+        <HeadTitle>{t('settings')}</HeadTitle>
       </TitleWrapper>
 
       <Grid container spacing={2} marginTop>

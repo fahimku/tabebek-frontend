@@ -43,7 +43,7 @@ const ReminderProfileNew = () => {
                                 <HeadTitle>{t("delivery_method")}</HeadTitle>
                                 <Wrapper>
                                     <MuiSubmitBtn
-                                        text="New"
+                                        text={t("new")}
                                         type="button"
                                         width="5rem"
                                         height="2rem"

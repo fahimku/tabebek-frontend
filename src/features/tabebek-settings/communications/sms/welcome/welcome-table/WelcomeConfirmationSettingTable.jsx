@@ -10,6 +10,7 @@ import { ApptSmsStatusClone, handleApptFormType, handleWelcomeFormEdit } from '.
 import { Box } from '@mui/material';
 import { useDispatch } from 'react-redux';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { t } from 'i18next';
 
 const WelcomeConfirmationSettingTable = ({
   tableData,
@@ -31,7 +32,7 @@ const WelcomeConfirmationSettingTable = ({
   };
   const tableColums = [
     {
-      name: 'Name',
+      name: t('name'),
       sortable: false,
       omit: false,
       selector: (row) => row?.name || '-',
@@ -42,21 +43,21 @@ const WelcomeConfirmationSettingTable = ({
       ),
     },
     {
-      name: 'Business Unit',
+      name: t('business_unit'),
       sortable: false,
       omit: false,
       selector: (row) => row?.businessUnit || '-',
       cell: (row) => <CustomTableCell value={row?.businessUnit || ''} />,
     },
     {
-      name: 'Status',
+      name: t('status'),
       sortable: false,
       omit: false,
       selector: (row) => row?.appt_status_information?.name || '-',
     },
 
     {
-      name: 'Action',
+      name: t('action'),
       cell: (row) => (
         <WelcomeConfirmationTableAction handleClone={handleClone} size="small" handleEdit={handleEdit} row={row} fetchList={fetchList} />
       ),

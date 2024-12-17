@@ -6,49 +6,50 @@ import NoAccountsIcon from '@mui/icons-material/NoAccounts';
 import BoyIcon from '@mui/icons-material/Boy';
 import GirlIcon from '@mui/icons-material/Girl';
 import { useSelector } from 'react-redux';
+import { t } from 'i18next';
 
 const UserCards = () => {
   const theme = useTheme();
   const { allusersList } = useSelector((state) => state.UsersSlice);
   const userCardList = [
     {
-      title: 'All Users',
+      title: t('all_users'),
       bgColor: alpha(theme.palette.primary.main, 1.16),
       count: allusersList?.total_rows,
       icon: <PeopleIcon />,
     },
     {
-      title: 'Male Users',
+      title: t('male_users'),
       bgColor: alpha(theme.palette.error.light, 1.16),
       count: allusersList?.total_male_users,
       icon: <BoyIcon />,
     },
     {
-      title: 'Female Users',
+      title: t('female_users'),
       bgColor: alpha(theme.palette.error.light, 1.16),
       count: allusersList?.total_female_users,
       icon: <GirlIcon />,
     },
     {
-      title: 'Saudi Users',
+      title: t('saudi_users'),
       bgColor: alpha(theme.palette.warning.main, 1.16),
       count: allusersList?.total_saudi_users,
       icon: <PeopleIcon />,
     },
     {
-      title: 'Non-Saudi Users',
+      title: t('non_saudi_users'),
       bgColor: alpha(theme.palette.warning.main, 1.16),
       count: allusersList?.total_nonsaudi_users,
       icon: <PeopleIcon />,
     },
     {
-      title: 'Active Users',
+      title: t('active_users'),
       bgColor: alpha(theme.palette.success.main, 1.16),
       count: allusersList?.total_active_users,
       icon: <PeopleIcon />,
     },
     {
-      title: 'InActive Users',
+      title: t('inactive_users'),
       bgColor: alpha(theme.palette.error.main, 1.16),
       count: allusersList?.total_inactive_users,
       icon: <NoAccountsIcon />,

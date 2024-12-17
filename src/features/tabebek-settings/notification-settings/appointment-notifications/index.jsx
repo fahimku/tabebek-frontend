@@ -189,10 +189,10 @@ const AppointmentNotificationMain = () => {
       <Grid container spacing={2}>
         <Grid item xs={12}>
           <TitleWrapper>
-            <HeadTitle>{t('Appointment Notifications')}</HeadTitle>
+            <HeadTitle>{t('appointment_notifications')}</HeadTitle>
             <Wrapper>
               <MuiSubmitBtn
-                text="new"
+                text={t('new')}
                 type="button"
                 width="5rem"
                 height="2rem"

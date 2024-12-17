@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
 import EditIcon from '@mui/icons-material/Edit';
+import { t } from 'i18next';
 
 const TableAction = ({ row, handleEdit }) => {
   const [menu, setMenu] = useState(null);
@@ -26,7 +27,7 @@ const TableAction = ({ row, handleEdit }) => {
             <ListItemIcon>
               <EditIcon fontSize="small" />
             </ListItemIcon>
-            <ListItemText>Edit</ListItemText>
+            <ListItemText>{t('edit')}</ListItemText>
           </MenuItem>
         </DropDown>
       )}

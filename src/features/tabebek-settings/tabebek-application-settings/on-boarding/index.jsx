@@ -137,9 +137,9 @@ const OnBoardingMain = () => {
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableCell>No</TableCell>
-                  {isShowColumn('heading') && <TableCell style={{ width: '20rem', padding: '0' }}>Heading</TableCell>}
-                  {isShowColumn('content') && <TableCell style={{ width: '20rem', padding: '0' }}>Content</TableCell>}
+                  <TableCell>{t('No')}</TableCell>
+                  {isShowColumn('heading') && <TableCell style={{ width: '20rem', padding: '0' }}>{t('heading')}</TableCell>}
+                  {isShowColumn('content') && <TableCell style={{ width: '20rem', padding: '0' }}>{t('content')}</TableCell>}
 
                   <TableCell align="center" width={20}>
                     <IconButton
@@ -264,7 +264,7 @@ const OnBoardingMain = () => {
       {openClmn && (
         <MuiDialog
           open={openClmn}
-          title="Manage Table Columns"
+          title={t('manage_table_cols')}
           close={() => {
             setOpenClmn(!openClmn);
           }}
@@ -281,7 +281,7 @@ const OnBoardingMain = () => {
             />
           </Box>
           <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-            <Typography>Content</Typography>
+            <Typography>{t('content')}</Typography>
             <Checkbox
               checked={isShowColumn('content')}
               onChange={() => {

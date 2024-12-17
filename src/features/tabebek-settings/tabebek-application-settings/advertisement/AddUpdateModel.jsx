@@ -247,7 +247,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
         </Grid>
 
         <Grid item xs={12} textAlign="right">
-          <MuiSubmitBtn variant="contained" type="submit" width="5.5rem" height="2.2rem" text={t('Save')} />
+          <MuiSubmitBtn variant="contained" type="submit" width="5.5rem" height="2.2rem" text={t('save')} />
         </Grid>
       </Grid>
     </MuiDialog>

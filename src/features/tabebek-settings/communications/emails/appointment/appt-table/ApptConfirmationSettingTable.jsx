@@ -10,6 +10,7 @@ import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTabl
 import { ApptCloneStatus, handleApptConfirmFormEdit, handleApptFormType } from '../../config/CommunicationsEmailSettingSlice';
 import { Box } from '@mui/material';
 import { useDispatch } from 'react-redux';
+import { t } from 'i18next';
 
 const ApptConfirmationSettingTable = ({
   tableData,
@@ -31,7 +32,7 @@ const ApptConfirmationSettingTable = ({
   }
   const tableColums = [
     {
-      name: 'Name',
+      name: t('name'),
       sortable: false,
       omit: false,
       selector: (row) => row?.name || '-',
@@ -42,20 +43,20 @@ const ApptConfirmationSettingTable = ({
       ),
     },
     {
-      name: 'Business Unit',
+      name: t('business_unit'),
       sortable: false,
       omit: false,
       selector: (row) => row?.businessUnit || '-',
       cell: (row) => <CustomTableCell value={row?.businessUnit || ''} />,
     },
     {
-      name: 'Status',
+      name: t('status'),
       sortable: false,
       omit: false,
       selector: (row) => row?.appt_status_information?.name || '-',
     },
     {
-      name: 'Action',
+      name: t('action'),
       cell: (row) => (
         <ApptConfirmationTableAction handleEdit={handleEdit} size="small" handleClone={handleClone} row={row} fetchList={fetchList} />
       ),

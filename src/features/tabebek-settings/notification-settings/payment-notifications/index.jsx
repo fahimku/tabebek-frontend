@@ -189,7 +189,7 @@ const PaymentsNotificationMain = () => {
             <HeadTitle>{t('payment_notifications')}</HeadTitle>
             <Wrapper>
               <MuiSubmitBtn
-                text="new"
+                text={t('new')}
                 type="button"
                 width="5rem"
                 height="2rem"

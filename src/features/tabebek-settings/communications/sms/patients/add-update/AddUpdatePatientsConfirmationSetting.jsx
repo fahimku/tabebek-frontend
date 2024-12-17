@@ -191,7 +191,7 @@ const AddUpdatePatientsConfirmationSetting = ({ fetchList }) => {
             <Grid item xs={12}>
               <MuiTextField
                 name="temp_name"
-                label={t('Template Name')}
+                label={t('template_name')}
                 isRequired={true}
                 control={control}
                 rules={{
@@ -220,13 +220,13 @@ const AddUpdatePatientsConfirmationSetting = ({ fetchList }) => {
                     <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
                   </li>
                 )}
-                renderInput={(params) => <TextField focused {...params} label={t('Branch')} placeholder="Choose.." />}
+                renderInput={(params) => <TextField focused {...params} label={t('branch')} placeholder={t('choose')} />}
               />
             </Grid>
             <Grid item xs={12} md={6}>
               <MuiSelect
                 name="appointment_status"
-                label={t('Appointment Status')}
+                label={t('appointment_status')}
                 control={control}
                 rules={{
                   required: false,
@@ -247,7 +247,7 @@ const AddUpdatePatientsConfirmationSetting = ({ fetchList }) => {
                   color: (t) => t.palette.primary.main,
                 }}
               >
-                SMS Content
+                {t('sms_content')}
               </Typography>
             </Grid>
             <Grid item xs={12} md={3}>
@@ -310,7 +310,7 @@ const AddUpdatePatientsConfirmationSetting = ({ fetchList }) => {
             </Grid>
 
             <Grid item xs={12} textAlign="right">
-              <MuiSubmitBtn variant="contained" text="Save" />
+              <MuiSubmitBtn variant="contained" text={t('save')} />
             </Grid>
           </Grid>
         </Grid>

@@ -11,6 +11,7 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import UsersTableAction from './UsersTableAction';
 import { UserCloneStatus } from '../config/UsersSlice';
 import MuiChip from 'src/components/form/MuiChip';
+import { t } from 'i18next';
 
 const UserStatus = ({ status }) => {
   var color = '';
@@ -46,7 +47,7 @@ const UsersTable = ({ tableData, setSearch }) => {
     //   selector: (_, index) => index + 1,
     // },
     {
-      name: 'Name',
+      name: t('name'),
       sortable: false,
       omit: false,
       cell: (row) => {
@@ -68,21 +69,21 @@ const UsersTable = ({ tableData, setSearch }) => {
       selector: (row) => row?.name || '-',
     },
     {
-      name: 'Other Name',
+      name: t('other_name'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.other_name} />,
       selector: (row) => row?.other_name || '-',
     },
     {
-      name: 'E-mail',
+      name: t('email'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.email} />,
       selector: (row) => row?.email || '-',
     },
     {
-      name: 'Phone',
+      name: t('phone_number'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.phone} />,
@@ -95,19 +96,19 @@ const UsersTable = ({ tableData, setSearch }) => {
     //   selector: (row) => row?.phone || '-',
     // },
     {
-      name: 'Nationality',
+      name: t('nationality'),
       sortable: false,
       omit: false,
       selector: (row) => row?.national_id || '-',
     },
     {
-      name: 'Reg. No.',
+      name: t('registration_no'),
       sortable: false,
       omit: false,
       selector: (row) => row?.registration_no || '-',
     },
     {
-      name: 'Role',
+      name: t('role'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.role} />,
@@ -120,20 +121,20 @@ const UsersTable = ({ tableData, setSearch }) => {
     //   selector: (row) => row?.user_type || '-',
     // },
     {
-      name: 'Last Login',
+      name: t('last_login'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.last_login} />,
       selector: (row) => row?.last_login || '-',
     },
     {
-      name: '2FA',
+      name: t('2fa'),
       sortable: false,
       omit: false,
       selector: (row) => row?.factor_authentication || '-',
     },
     {
-      name: 'Status',
+      name: t('status'),
       sortable: false,
       omit: false,
       cell: (row) => <UserStatus status={row?.status} />,

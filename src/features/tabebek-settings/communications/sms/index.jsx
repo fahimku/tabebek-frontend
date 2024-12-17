@@ -24,7 +24,7 @@ const SMSSettingsMain = () => {
 
   const tabs = [
     {
-      label: 'Appointment',
+      label: t('appointment'),
       content: <AppointmentSMSlSettingsMain />,
       isDisabled: false,
       handleTabChange: (e, index) => {
@@ -32,7 +32,7 @@ const SMSSettingsMain = () => {
       },
     },
     {
-      label: 'Patients',
+      label: t('patients'),
       isDisabled: false,
       content: <PatientsSmsSettingsMain />,
       handleTabChange: (e, index) => {
@@ -42,7 +42,7 @@ const SMSSettingsMain = () => {
 
     {
       isDisabled: false,
-      label: 'Welcome',
+      label: t('welcome'),
       content: <WelcomeSmsSettingsMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
@@ -50,7 +50,7 @@ const SMSSettingsMain = () => {
     },
     {
       isDisabled: false,
-      label: 'WhatsApp',
+      label: t('whatsApp'),
       content: <WhatsappSmsSettingsMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
@@ -58,7 +58,7 @@ const SMSSettingsMain = () => {
     },
     {
       isDisabled: false,
-      label: 'Invoice',
+      label: t('invoices'),
       content: <InvoiceSmsSettingsMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
@@ -66,7 +66,7 @@ const SMSSettingsMain = () => {
     },
     {
       isDisabled: false,
-      label: 'Service Order',
+      label: t('service_order'),
       content: <ServiceOrderSmsSettingsMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
@@ -74,7 +74,7 @@ const SMSSettingsMain = () => {
     },
     {
       isDisabled: false,
-      label: 'Payments',
+      label: t('payments'),
       content: <PaymentsSmsSettingsMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
@@ -88,7 +88,7 @@ const SMSSettingsMain = () => {
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/tabebek-settings" />
-          {t('SMS')}
+          {t('sms_settings')}
           <Box ml={'auto'}>{MQ900 && <SubModuleResMenu {...{ tabs, tabIndex, setTabIndex }} />}</Box>
         </HeadTitle>
       </TitleWrapper>

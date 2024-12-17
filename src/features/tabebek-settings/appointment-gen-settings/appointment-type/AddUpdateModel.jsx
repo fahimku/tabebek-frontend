@@ -78,7 +78,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
         <Grid item xs={12}>
           <MuiTextField
             name="name"
-            label={t('Name')}
+            label={t('name')}
             control={control}
             isRequired={true}
             rules={{
@@ -87,7 +87,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
           />
         </Grid>
         <Grid item xs={12} md={6}>
-          <MuiTextField inputValue={watch('color')} name="color" label={t('Color')} disabled />
+          <MuiTextField inputValue={watch('color')} name="color" label={t('color')} disabled />
           <TwitterPicker
             color={watch('color')}
             onChangeComplete={(color) => {
@@ -96,7 +96,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
           />
         </Grid>
         <Grid item xs={12} md={6}>
-          <MuiTextField inputValue={watch('font_colour')} name="font_colour" label={t('Font Clour')} disabled />
+          <MuiTextField inputValue={watch('font_colour')} name="font_colour" label={t('font_color')} disabled />
           <TwitterPicker
             color={watch('font_colour')}
             onChangeComplete={(color) => {
@@ -108,7 +108,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
           <FormGroup>
             <MuiCheckBox
               name="status"
-              label={t('In-Active ?')}
+              label={t('in_active?')}
               control={control}
               rules={{
                 required: false,
@@ -122,7 +122,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
             type="submit"
             width="5.5rem"
             height="2.2rem"
-            text={updateData ? t('Update') : t('Save')}
+            text={updateData ? t('update') : t('save')}
           />
         </Grid>
       </Grid>

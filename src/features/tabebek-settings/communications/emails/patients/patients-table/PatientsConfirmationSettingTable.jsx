@@ -10,6 +10,7 @@ import { ApptCloneStatus, handleApptFormType, handleWelcomeFormEdit } from '../.
 import { Box } from '@mui/material';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import InvoiceConfirmationTableAction from './PatientsConfirmationTableAction';
+import { t } from 'i18next';
 
 const PatientsConfirmationSettingTable = ({
   tableData,
@@ -30,7 +31,7 @@ const PatientsConfirmationSettingTable = ({
   }
   const tableColums = [
     {
-      name: 'Name',
+      name: t('name'),
       sortable: false,
       omit: false,
       selector: (row) => row?.name || '-',
@@ -41,21 +42,21 @@ const PatientsConfirmationSettingTable = ({
       ),
     },
     {
-      name: 'Business Unit',
+      name: t('business_unit'),
       sortable: false,
       omit: false,
       selector: (row) => row?.businessUnit || '-',
       cell: (row) => <CustomTableCell value={row?.businessUnit || ''} />,
     },
     {
-      name: 'Type',
+      name: t('type'),
       sortable: false,
       omit: false,
       selector: (row) => row?.user_type || '-',
     },
 
     {
-      name: 'Action',
+      name: t('action'),
       cell: (row) => (
         <InvoiceConfirmationTableAction handleClone={handleClone} size="small" handleEdit={handleEdit} row={row} fetchList={fetchList} />
       ),

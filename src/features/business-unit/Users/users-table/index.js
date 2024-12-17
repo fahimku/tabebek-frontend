@@ -53,8 +53,8 @@ const Users = () => {
   const filters = (
     <MuiTextField
       name="search"
-      label={t('')}
-      placeholder="Search by Name/Phone/Email"
+      label={t('search')}
+      placeholder={t('search_by_name_phone_email')}
       inputValue={search}
       changehandler={(newValue) => setSearch(newValue)}
     />
@@ -115,7 +115,7 @@ const Users = () => {
               <Wrapper>
                 {users?.add && (
                   <MuiSubmitBtn
-                    text="new"
+                    text={t('new')}
                     type="button"
                     width="5rem"
                     height="2rem"
@@ -140,9 +140,9 @@ const Users = () => {
       </Box>
 
       <DropDown ddWidth="7rem" control={show} setcontrol={setShow}>
-        <MenuItem onClick={() => navigate('/users/roles')}>{t('Manage Roles')}</MenuItem>
+        <MenuItem onClick={() => navigate('/users/roles')}>{t('manage_roles')}</MenuItem>
         {/* <MenuItem onClick={() => setImportShow(true)}>{t('Import')}</MenuItem> */}
-        <MenuItem onClick={() => handleExportData()}>Export</MenuItem>
+        <MenuItem onClick={() => handleExportData()}>{t('export')}</MenuItem>
       </DropDown>
       {importShow && (
         <ImportFileModel

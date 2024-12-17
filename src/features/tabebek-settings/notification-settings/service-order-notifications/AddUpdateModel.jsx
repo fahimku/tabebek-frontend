@@ -84,7 +84,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       >
         <Grid item xs={12}>
           <MuiAutoComplete
-            label={t('Type')}
+            label={t('type')}
             name="type"
             placeholder=""
             isRequired={true}
@@ -100,7 +100,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
         </Grid>
         <Grid item xs={12}>
           <NewMultiSelectDropDown
-            label={t('Users')}
+            label={t('users')}
             hideAfter={3}
             options={branchUsers || []}
             selected={watch('users') || []}
@@ -135,7 +135,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
             type="submit"
             width="5.5rem"
             height="2.2rem"
-            text={updateData ? t('Update') : t('Save')}
+            text={updateData ? t('update') : t('save')}
           />
         </Grid>
       </Grid>

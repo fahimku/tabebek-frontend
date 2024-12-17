@@ -18,28 +18,28 @@ const GeneralSettingsMain = () => {
 
   const tabs = [
     {
-      label: 'Appointment',
+      label: t('appointment'),
       content: <AppointmentCancelationSettingsMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
     },
     {
-      label: 'Service Order',
+      label: t('service_order'),
       content: <ServiceOrderCancelationSettingsMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
     },
     {
-      label: 'Invoice',
+      label: t('invoice'),
       content: <InvoiceCancelationSettingsMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
     },
     {
-      label: 'Payment',
+      label: t('payment'),
       content: <PaymentCancelationSettingsMain />,
       handleTabChange: (e, index) => {
         setTabIndex(index);

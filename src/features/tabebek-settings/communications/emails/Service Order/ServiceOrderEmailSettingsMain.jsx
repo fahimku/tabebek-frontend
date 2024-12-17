@@ -102,7 +102,8 @@ const ServiceOrderEmailSettingsMain = () => {
                 <MuiTextField
                     innerRef={searchRef}
                     name="search"
-                    label={t('Search')}
+                    label={t('search')}
+                    Placeholder={t('search')}
                     required={false}
                     changehandler={(newValue) => handleSearchChange(newValue)}
                     control={control}
@@ -132,7 +133,7 @@ const ServiceOrderEmailSettingsMain = () => {
                                 sx={{ textTransform: 'capitalize' }}
                                 startIcon={<AddIcon />}
                             >
-                                {t('New')}
+                                {t('new')}
                             </Button>
                         </Wrapper>
                     </TitleWrapper>

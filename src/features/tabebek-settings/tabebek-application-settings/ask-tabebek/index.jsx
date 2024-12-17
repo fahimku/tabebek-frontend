@@ -11,6 +11,7 @@ import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { GetAskTabebek } from '../config/TabebekApplicationSettingsApi';
 import { handleAskFilters } from '../config/TabebekApplicationSettingsSlice';
 import moment from 'moment';
+import AskDataTable from './AskDataTable';
 
 const PendingApproval = () => {
   const dispatch = useDispatch();
@@ -125,7 +126,7 @@ const PendingApproval = () => {
                 variant="outlined"
                 size="small"
                 focused
-                label="Patient"
+                label={t('patient')}
                 placeholder="Search patient by name/ MRN/ Phone/ ID"
               />
             );
@@ -148,7 +149,7 @@ const PendingApproval = () => {
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <MuiSubmitBtn text="Filter" marginLeft="0px" onClick={() => fetchList()} />
+        <MuiSubmitBtn text={t('filter')} marginLeft="0px" onClick={() => fetchList()} />
       </Grid>
     </Grid>
   );

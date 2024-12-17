@@ -56,13 +56,13 @@ const TableAction = ({ row, fetchList, handleEdit }) => {
             <ListItemIcon>
               <EditIcon fontSize="small" />
             </ListItemIcon>
-            <ListItemText>Edit</ListItemText>
+            <ListItemText>{t('edit')}</ListItemText>
           </MenuItem>
           <MenuItem onClick={() => handleDelete()}>
             <ListItemIcon>
               <DeleteIcon fontSize="small" />
             </ListItemIcon>
-            <ListItemText>Delete</ListItemText>
+            <ListItemText>{t('delete')}</ListItemText>
           </MenuItem>
         </DropDown>
       )}

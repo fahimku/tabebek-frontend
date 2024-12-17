@@ -56,9 +56,9 @@ const PaymentsConfirmationTableAction = ({ row, handleEdit, handleClone, fetchLi
 
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-            <MenuItem onClick={() => handleClone(row)}>Clone</MenuItem>
-            <MenuItem onClick={() => handleEdit(row)}>Edit</MenuItem>
-            <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>
+            <MenuItem onClick={() => handleClone(row)}>{t('clone')}</MenuItem>
+            <MenuItem onClick={() => handleEdit(row)}>{t('edit')}</MenuItem>
+            <MenuItem onClick={() => handleDelete()}>{t('delete')}</MenuItem>
           </DropDown>
         )}
 

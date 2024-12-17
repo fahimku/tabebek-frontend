@@ -117,7 +117,7 @@ const AdvertisementMain = () => {
           <HeadTitle>{t('advertisement')}</HeadTitle>
           <Wrapper>
             <MuiSubmitBtn
-              text="new"
+              text={t('new')}
               type="button"
               width="5rem"
               height="2rem"
@@ -137,9 +137,9 @@ const AdvertisementMain = () => {
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableCell>No</TableCell>
-                  {isShowColumn('title') && <TableCell style={{ width: '20rem', padding: '0' }}>Title</TableCell>}
-                  {isShowColumn('status') && <TableCell style={{ width: '20rem', padding: '0' }}>Status</TableCell>}
+                  <TableCell>{t('No')}</TableCell>
+                  {isShowColumn('title') && <TableCell style={{ width: '20rem', padding: '0' }}>{t('title')}</TableCell>}
+                  {isShowColumn('status') && <TableCell style={{ width: '20rem', padding: '0' }}>{t('status')}</TableCell>}
 
                   <TableCell align="center" width={20}>
                     <IconButton
