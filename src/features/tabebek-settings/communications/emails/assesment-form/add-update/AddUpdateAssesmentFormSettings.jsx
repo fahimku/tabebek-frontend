@@ -25,7 +25,7 @@ const AddUpdateAssesmentFormSettings = ({ fetchList }) => {
         defaultValues: {
             temp_name: '',
             section: 'Customer',
-            order_status: "Paid",
+            order_status: "For Assessment Form",
             reminder_time: '',
             skip_weekends: false,
             apt_subject: '',
@@ -127,7 +127,7 @@ const AddUpdateAssesmentFormSettings = ({ fetchList }) => {
             id: singleWelcomeFormData?.id,
             obj: {
                 name: watch('temp_name'),
-                user_type: watch("section"),
+                user_type: "",
                 status: watch('order_status'),
                 subject,
                 message: quillEmailContent,
@@ -183,7 +183,7 @@ const AddUpdateAssesmentFormSettings = ({ fetchList }) => {
                         <Grid item xs={12}>
                             <MuiTextField
                                 name="temp_name"
-                                label={t('Template Name')}
+                                label={t('Type')}
                                 isRequired={true}
                                 control={control}
                                 rules={{
@@ -191,7 +191,7 @@ const AddUpdateAssesmentFormSettings = ({ fetchList }) => {
                                 }}
                             />
                         </Grid>
-                        <Grid item xs={12} md={4}>
+                        <Grid item xs={12} md={6}>
                             <Autocomplete
                                 multiple
                                 sx={insuranceStyle}
@@ -215,23 +215,8 @@ const AddUpdateAssesmentFormSettings = ({ fetchList }) => {
                                 renderInput={(params) => <TextField focused {...params} label={t('Branch')} placeholder="Choose.." />}
                             />
                         </Grid>
-                        <Grid item xs={12} md={4}>
-                            <MuiSelect
-                                name="section"
-                                label={t('Section')}
-                                control={control}
-
-                                rules={{
-                                    required: false,
-                                }}
-                            >
-                                {/* <MenuItem value="">All</MenuItem> */}
-                                {['Customer', 'Patient'].map((item) => (
-                                    <MenuItem value={item}>{item}</MenuItem>
-                                ))}
-                            </MuiSelect>
-                        </Grid>
-                        <Grid item xs={12} md={4}>
+                        
+                        <Grid item xs={12} md={6}>
                             <MuiSelect
                                 name="order_status"
                                 label={t('Status')}
@@ -270,8 +255,8 @@ const AddUpdateAssesmentFormSettings = ({ fetchList }) => {
                                 Email Content
                             </Typography>
                         </Grid>
-                        {watch('section') === 'Patient' && (
-                            <Grid item xs={12} md={3}>
+                        
+                            <Grid item xs={12} md={6}>
                                 <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'Patient')}>
                                     <MenuItem value="">Patient</MenuItem>
                                     {patientContentList.map((item) => (
@@ -281,35 +266,10 @@ const AddUpdateAssesmentFormSettings = ({ fetchList }) => {
                                     ))}
                                 </MuiSelect>
                             </Grid>
-                        )}
-                        {watch('section') === 'Customer' && (
-                            <Grid item xs={12} md={3}>
-                                <MuiSelect
-                                    label=""
-                                    value=""
-                                    changeHandler={(newValue) => handleContentChange(newValue, 'Practitioner')}
-                                >
-                                    <MenuItem value="">Customer</MenuItem>
-                                    {userContentList.map((item) => (
-                                        <MenuItem key={item} value={item}>
-                                            {item}
-                                        </MenuItem>
-                                    ))}
-                                </MuiSelect>
-                            </Grid>
-                        )}
-                        <Grid item xs={12} md={3}>
-                            <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'PatientForm')}>
-                                <MenuItem value="">Assesment Form</MenuItem>
-                                {orderList.map((item) => (
-                                    <MenuItem key={item} value={item}>
-                                        {item}
-                                    </MenuItem>
-                                ))}
-                            </MuiSelect>
-                        </Grid>
+                        
+                        
 
-                        <Grid item xs={12} md={3}>
+                        <Grid item xs={12} md={6}>
                             <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'Business')}>
                                 <MenuItem value="">Business</MenuItem>
                                 {businessContentList.map((item) => (
@@ -350,12 +310,15 @@ export const appointmentStatusList = [
     'Walk In',
 ];
 const orderStatus = [
-    "Paid",
-    "Unpaid",
-    "Partially Paid",
-    "Cancelled",
-    "Approved",
-    "Deleted"
+    "For Intake Form",
+    "For Progress Notes",
+    "For Template Planes",
+    "For Other documents",
+    "For Summary",
+    "For Policy",
+    "For Assessment Form",
+    "For Attendance",
+    "For Consent"
 ]
 
 
