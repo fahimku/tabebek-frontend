@@ -80,6 +80,8 @@ const AssignBusinessUnit = ({ setValue }) => {
   const { id } = useParams();
   const { businessUnitPermissions: data } = useSelector((state) => state.TreatmentNotesTemplatesSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
+  const { treatmentNoteObj } = useSelector((s) => s.TreatmentNotesTemplatesSlice);
+
   const [branchList, setBranchList] = useState([]);
 
   const [openDelete, setOpenDelete] = useState(false);
@@ -151,6 +153,7 @@ const AssignBusinessUnit = ({ setValue }) => {
         }
       });
   }, []);
+
   useEffect(() => {
     getTempSpDocs();
     setSpApi(false);
@@ -321,8 +324,7 @@ const AssignBusinessUnit = ({ setValue }) => {
   };
 
   const InnerTable = ({ selectedItem, setIsConfirmSub, setDeleteRowSub, setOpenDeleteSub }) => {
-    const bId = selectedItem?.business_unit_information?.id;
-
+    const bId = selectedItem?.business_unit_information?.id;    
     const handleAddSpDoc = () => {
       var lastObj = selectedItem.speciality[selectedItem.speciality.length - 1];
 
@@ -332,6 +334,7 @@ const AssignBusinessUnit = ({ setValue }) => {
         toast.warn('Please fill previous data first.');
       }
     };
+  
     const tableColums = [
       {
         name: 'Speciality',
@@ -379,11 +382,19 @@ const AssignBusinessUnit = ({ setValue }) => {
           <MultiSelectDropDown
             label={t('')}
             hideAfter={4}
-            options={row.docList || []}
-            selected={row.doctor_id || ''}
+            options={
+              row.docList && row.docList?.length > 0
+                ? row.docList?.map(({ name }) => name)
+                : []
+            }
+            selected={row?.doctor_id?.map((i) => i?.name || '') || []}
+            // options={row.docList || []}
+            // selected={row?.doctor_id || ''}
+            // selected={row.doctor_id || ''}
             optionLabel={'name'}
             setSelected={(value) => {
-              dispatch(handleBsPermissionsSubTbl({ check: 'doctor_id', mainItem: selectedItem, index, value }));
+              const updatedDoctors = row.docList.filter((doc) => value.includes(doc.name));
+              dispatch(handleBsPermissionsSubTbl({ check: 'doctor_id', mainItem: selectedItem, index, value : updatedDoctors }));
             }}
           />
         ),
@@ -394,7 +405,7 @@ const AssignBusinessUnit = ({ setValue }) => {
 
         cell: (row, index) => (
           <IconButton
-            disabled={selectedItem?.speciality.length === 1}
+            // disabled={selectedItem?.speciality.length === 1}
             onClick={() => {
               console.log('row', row);
               if (row.id) {
@@ -483,7 +494,7 @@ const AssignBusinessUnit = ({ setValue }) => {
     [data, spApi]
   );
 
-  return (
+  return ( 
     <>
       <Grid container spacing={2}>
         <Grid item xs={12}>
