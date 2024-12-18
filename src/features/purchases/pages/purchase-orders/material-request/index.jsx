@@ -87,32 +87,32 @@ const MaterialRequest = () => {
 
   const tableColums = [
     {
-      name: 'Date',
+      name: t('date'),
       sortable: false,
       selector: (row) => row?.name || '-',
     },
     {
-      name: 'Purchase Request No.',
+      name: t('purchase_request_no'),
       sortable: false,
       selector: (row) => row?.organization_name || '-',
     },
     {
-      name: 'Req. No.',
+      name: t('req_no'),
       sortable: false,
       selector: (row) => row?.customer_code || '-',
     },
     {
-      name: 'Required Date	',
+      name: t('required_date'),
       sortable: false,
       selector: (row) => row?.primary_email_id || '-',
     },
     {
-      name: 'Stock Type',
+      name: t('stock_type'),
       sortable: false,
       selector: (row) => row?.balance || '-',
     },
     {
-      name: 'status',
+      name: t('status'),
       sortable: false,
       selector: (row) => row?.status || '-',
     },
@@ -169,7 +169,7 @@ const MaterialRequest = () => {
               startIcon={<AddIcon />}
               onClick={() => navigate('add')}
             >
-              {t('New')}
+              {t('new')}
             </Button>
           )}
           <IconButton sx={{ ml: 0.5 }}>
@@ -177,8 +177,8 @@ const MaterialRequest = () => {
           </IconButton>
           {/* <MuiIcon color="primary" statusImage={} /> */}
           <DropDown ddlist={[]} control={menu1} setcontrol={setMenu1}>
-            <MenuItem onClick={() => setShow1(true)}>import</MenuItem>
-            <MenuItem onClick={() => dispatch(ExportFile('customer'))}>export</MenuItem>
+            <MenuItem onClick={() => setShow1(true)}>{t('import')}</MenuItem>
+            <MenuItem onClick={() => dispatch(ExportFile('customer'))}>{t('export')}</MenuItem>
           </DropDown>
         </Wrapper>
       </TitleWrapper>
@@ -188,7 +188,7 @@ const MaterialRequest = () => {
         <Grid container spacing={2} marginBottom component="form" noValidate onSubmit={handleSubmit(handleFilter)}>
           <Grid item xs={12}>
             <TitleWrapper>
-              <HeadTitle>{t('Material Request')}</HeadTitle>
+              <HeadTitle>{t('material_request')}</HeadTitle>
 
               <Wrapper>
                 <IconButton
@@ -219,8 +219,8 @@ const MaterialRequest = () => {
               <Grid item xs={6}>
                 <MuiTextField
                   name="search"
-                  label={t('Search')}
-                  placeholder=""
+                  label={t('search')}
+                  placeholder={t('search')}
                   required={false}
                   control={control}
                   rules={{

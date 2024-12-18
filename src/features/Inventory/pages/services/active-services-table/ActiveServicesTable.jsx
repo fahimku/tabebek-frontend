@@ -133,7 +133,7 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
 
   const tableColums = [
     {
-      name: 'Code',
+      name: t('code'),
       sortable: false,
       omit: isShowColumn('serviceCode'),
       selector: (row) => (
@@ -149,7 +149,7 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
     //   selector: (row) => row?.nphies_code || '',
     // },
     {
-      name: 'Description',
+      name: t('description'),
       sortable: false,
       omit: isShowColumn('serviceDescription'),
       grow: 2,
@@ -157,14 +157,14 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
       selector: (row) => row[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
     },
     {
-      name: 'Type',
+      name: t('type'),
       sortable: false,
       grow: 1,
       omit: isShowColumn('serviceType'),
       selector: (row) => row?.service_type || '',
     },
     {
-      name: 'Classification',
+      name: t('classification'),
       sortable: false,
       omit: isShowColumn('classification'),
       grow: 2,
@@ -172,26 +172,26 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
       selector: (row) => row?.classification_information?.name || '',
     },
     {
-      name: 'Sub Classification',
+      name: t('sub_classification'),
       sortable: false,
       omit: isShowColumn('subClassificationInformation'),
       cell: (row) => <CustomTableCell value={row?.sub_classification_information?.name} />,
       selector: (row) => row?.sub_classification_information?.name || '',
     },
     {
-      name: 'Price',
+      name: t('price'),
       sortable: false,
       omit: isShowColumn('price'),
       selector: (row) => fNumber(row?.price) || '',
     },
     {
-      name: 'Discount',
+      name: t('discount'),
       sortable: false,
       omit: isShowColumn('discount'),
       selector: (row) => fNumber(row?.discount) || '0',
     },
     {
-      name: 'Discount Amount',
+      name: t('discount_amount'),
       sortable: false,
       omit: isShowColumn('discountAmount'),
       selector: (row) => fNumber(row?.discount_amount) || '0',
@@ -234,11 +234,11 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
           options={logedinBusinessunitList}
           getOptionLabel={(option) => option?.name || ''}
           renderInput={(params) => (
-            <TextField {...params} label="Assign To Business Unit" InputLabelProps={{ shrink: true }} />
+            <TextField {...params} label={t('assign_to_business_unit')} InputLabelProps={{ shrink: true }} />
           )}
         />
         <Button variant="outlined" onClick={handleDeleteAll}>
-          Delete All
+        {t('delete_all')}
         </Button>
       </Box>
     ),
@@ -279,14 +279,14 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
       )}
       <MuiDialog
         open={open}
-        title="Manage Table Columns"
+        title={t('manage_table_cols')}
         close={() => {
           setOpen(!open);
         }}
         size="xs"
       >
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Service Code</Typography>
+          <Typography>{t('service_code')}</Typography>
           <Checkbox
             size="small"
             disabled
@@ -297,7 +297,7 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Nphies Code</Typography>
+          <Typography>{t('nphies_code')}</Typography>
           <Checkbox
             disabled
             checked={!isShowColumn('nphiesCode')}
@@ -308,7 +308,7 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Service Description</Typography>
+          <Typography>{t('service_desc')}</Typography>
           <Checkbox
             checked={!isShowColumn('serviceDescription')}
             onChange={() => {
@@ -318,7 +318,7 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Service Type</Typography>
+          <Typography>{t('service_type')}</Typography>
           <Checkbox
             checked={!isShowColumn('serviceType')}
             onChange={() => {
@@ -328,7 +328,7 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Classification</Typography>
+          <Typography>{t('classification')}</Typography>
           <Checkbox
             checked={!isShowColumn('classification')}
             onChange={() => {
@@ -338,7 +338,7 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Sub Classification Information</Typography>
+          <Typography>{t('sub_classification')}</Typography>
           <Checkbox
             checked={!isShowColumn('subClassificationInformation')}
             onChange={() => {
@@ -348,7 +348,7 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Price</Typography>
+          <Typography>{t('price')}</Typography>
           <Checkbox
             checked={!isShowColumn('price')}
             onChange={() => {
@@ -358,7 +358,7 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>discount</Typography>
+          <Typography>{t('discount')}</Typography>
           <Checkbox
             size="small"
             checked={!isShowColumn('discount')}
@@ -368,7 +368,7 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Discount Amount</Typography>
+          <Typography>{t('discount_amount')}</Typography>
           <Checkbox
             size="small"
             checked={!isShowColumn('discountAmount')}

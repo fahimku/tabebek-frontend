@@ -108,7 +108,7 @@ const VendorsMain = () => {
 
   const tableColumns = [
     {
-      name: 'Name',
+      name: t('name'),
       sortable: false,
       selector: (row) => row?.name || '-',
       width: 250,
@@ -133,42 +133,42 @@ const VendorsMain = () => {
       ),
     },
     {
-      name: 'Other Name',
+      name: t('other_name'),
       sortable: false,
       selector: (row) => row?.other_name || '-',
       width: 250,
       cell: (row) => <CustomTableCell value={row?.other_name || ''} />,
     },
     {
-      name: 'Email',
+      name: t('email_address'),
       sortable: false,
       selector: (row) => row?.email || '-',
       width: 250,
       cell: (row) => <CustomTableCell value={row?.email || ''} />,
     },
     {
-      name: 'Other Email',
+      name: t('other_email'),
       sortable: false,
       selector: (row) => row?.other_email || '-',
       width: 250,
       cell: (row) => <CustomTableCell value={row?.other_email || ''} />,
     },
     {
-      name: 'Mobile No.',
+      name: t('mobile_number'),
       sortable: false,
       selector: (row) => row?.mobile || '-',
       width: 250,
       cell: (row) => <CustomTableCell value={row?.mobile || ''} />,
     },
     {
-      name: 'Phone No.',
+      name: t('phone_number'),
       sortable: false,
       selector: (row) => row?.mobile || '-',
       width: 250,
       cell: (row) => <CustomTableCell value={row?.phone || ''} />,
     },
     {
-      name: 'Vendor Group',
+      name: t('vendor_group'),
       sortable: false,
       selector: (row) => row?.vendor_group_information?.name || '-',
       width: 250,
@@ -176,19 +176,19 @@ const VendorsMain = () => {
     },
 
     {
-      name: 'Performa Balance',
+      name: t('performa_balance'),
       sortable: false,
       selector: (row) => row?.balance || '-',
       width: 250,
     },
     {
-      name: 'Overdue',
+      name: t('overdue'),
       sortable: false,
       selector: (row) => row?.overdue || '-',
       width: 250,
     },
     {
-      name: 'status',
+      name: t('status'),
       sortable: false,
       selector: (row) => row?.status || '-',
       width: 250,
@@ -254,7 +254,7 @@ const VendorsMain = () => {
             sx={{ textTransform: 'capitalize' }}
             startIcon={<AddIcon />}
           >
-            {t('New')}
+            {t('new')}
           </Button>
         </Wrapper>
       </TitleWrapper>
@@ -266,8 +266,8 @@ const VendorsMain = () => {
               <Grid item xs={12} md={6}>
                 <MuiTextField
                   name="search"
-                  label={t('Search')}
-                  placeholder="Search here"
+                  label={t('search')}
+                  placeholder={t('search')}
                   inputValue={search}
                   changehandler={(newValue) => handleSearch(newValue)}
                 />

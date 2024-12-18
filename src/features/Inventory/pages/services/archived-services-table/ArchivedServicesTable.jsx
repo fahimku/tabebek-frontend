@@ -149,7 +149,7 @@ const ArchivedServicesTable = ({
 
   const tableColums = [
     {
-      name: 'Service Code',
+      name: t('service_code'),
       sortable: false,
       omit: isShowColumn('serviceCode'),
       selector: (row) => (
@@ -165,44 +165,44 @@ const ArchivedServicesTable = ({
     //   selector: (row) => row?.nphies_code || '',
     // },
     {
-      name: 'Service Description',
+      name: t('service_desc'),
       sortable: false,
       width: '12.5rem',
       omit: isShowColumn('serviceDescription'),
       selector: (row) => row?.english_description || '',
     },
     {
-      name: 'Service Type',
+      name: t('service_type'),
       sortable: false,
       omit: isShowColumn('serviceType'),
       selector: (row) => row?.service_type || '',
     },
     {
-      name: 'Classification',
+      name: t('classification'),
       sortable: false,
       omit: isShowColumn('classification'),
       selector: (row) => row?.classification_information?.name || '',
     },
     {
-      name: 'Sub Classification Information',
+      name: t('sub_classification'),
       sortable: false,
       omit: isShowColumn('subClassificationInformation'),
       selector: (row) => row?.sub_classification_information?.name || '',
     },
     {
-      name: 'Price',
+      name: t('price'),
       sortable: false,
       omit: isShowColumn('price'),
       selector: (row) => row?.price || '',
     },
     {
-      name: 'discount',
+      name: t('discount'),
       sortable: false,
       omit: isShowColumn('discount'),
       selector: (row) => row?.discount || '0',
     },
     {
-      name: 'Discount Amount',
+      name: t('discount_amount'),
       sortable: false,
       omit: isShowColumn('discountAmount'),
       selector: (row) => row?.discount_amount || '0',
@@ -253,14 +253,14 @@ const ArchivedServicesTable = ({
           options={logedinBusinessunitList}
           getOptionLabel={(option) => option?.name || ''}
           renderInput={(params) => (
-            <TextField {...params} label="Assign To Business Unit" InputLabelProps={{ shrink: true }} />
+            <TextField {...params} label={t('assign_to_business_unit')} InputLabelProps={{ shrink: true }} />
           )}
         />
         <Button variant="outlined" onClick={handleRestoreAll}>
-          Restore All
+        {t('restore_all')}
         </Button>
         <Button variant="outlined" onClick={handleDeleteAll}>
-          Delete All
+        {t('delete_all')}
         </Button>
       </Box>
     ),
@@ -301,14 +301,14 @@ const ArchivedServicesTable = ({
       )}
       <MuiDialog
         open={open}
-        title="Manage Table Columns"
+        title={t('manage_table_cols')}
         close={() => {
           setOpen(!open);
         }}
         size="xs"
       >
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Service Code</Typography>
+        <Typography>{t('service_code')}</Typography>
           <Checkbox
             size="small"
             checked={!isShowColumn('serviceCode')}
@@ -319,7 +319,7 @@ const ArchivedServicesTable = ({
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Nphies Code</Typography>
+        <Typography>{t('nphies_code')}</Typography>
           <Checkbox
             checked={!isShowColumn('nphiesCode')}
             size="small"
@@ -330,7 +330,7 @@ const ArchivedServicesTable = ({
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Service Description</Typography>
+        <Typography>{t('service_desc')}</Typography>
           <Checkbox
             checked={!isShowColumn('serviceDescription')}
             onChange={() => {
@@ -340,7 +340,7 @@ const ArchivedServicesTable = ({
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Service Type</Typography>
+        <Typography>{t('service_type')}</Typography>
           <Checkbox
             checked={!isShowColumn('serviceType')}
             onChange={() => {
@@ -350,7 +350,7 @@ const ArchivedServicesTable = ({
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Classification</Typography>
+        <Typography>{t('classification')}</Typography>
           <Checkbox
             checked={!isShowColumn('classification')}
             onChange={() => {
@@ -360,7 +360,7 @@ const ArchivedServicesTable = ({
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Sub Classification Information</Typography>
+        <Typography>{t('sub_classification')}</Typography>
           <Checkbox
             checked={!isShowColumn('subClassificationInformation')}
             onChange={() => {
@@ -370,7 +370,7 @@ const ArchivedServicesTable = ({
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Price</Typography>
+        <Typography>{t('price')}</Typography>
           <Checkbox
             checked={!isShowColumn('price')}
             onChange={() => {
@@ -380,7 +380,7 @@ const ArchivedServicesTable = ({
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>discount</Typography>
+        <Typography>{t('discount')}</Typography>
           <Checkbox
             size="small"
             checked={!isShowColumn('discount')}
@@ -390,7 +390,7 @@ const ArchivedServicesTable = ({
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Discount Amount</Typography>
+        <Typography>{t('discount_amount')}</Typography>
           <Checkbox
             size="small"
             checked={!isShowColumn('discountAmount')}
