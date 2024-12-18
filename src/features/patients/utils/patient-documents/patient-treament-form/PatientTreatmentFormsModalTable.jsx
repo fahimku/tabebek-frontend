@@ -1,54 +1,58 @@
-import React, { useEffect, useRef, useState } from 'react';
-import AddBoxIcon from '@mui/icons-material/AddBox';
+import React from 'react';
 import { IconButton } from '@mui/material';
 import { t } from 'i18next';
-import { useDispatch, useSelector } from 'react-redux';
-import DataTable from 'react-data-table-component';
-import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
-import { TemplateNoteSearch } from 'src/features/clinical/config/ClinicalApi';
+import { useDispatch } from 'react-redux';
+import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import AddBoxIcon from '@mui/icons-material/AddBox';
+import { handleTreatmentNote } from 'src/features/clinical/config/ClinicalSlice';
 
-const PatientTreatmentFormsModalTable = ({ tempType, close }) => {
+const TreatmentFormAction = ({ row }) => {
   const dispatch = useDispatch();
-  const fetchRef = useRef(false);
-  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const buID = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0]?.id : '';
-  const [list, setList] = useState([]);
-
-  const body = {
-    business_unit_id: buID,
-    staff_id: '',
-    speciality_id: '',
-    search: '',
-    template_type: tempType,
-    start_point: 0,
-    limit: 100000,
-  };
-
-  useEffect(() => {
-    if (fetchRef.current) return;
-    fetchRef.current = true;
-    dispatch(TemplateNoteSearch(body))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setList(data?.data);
-        }
-      });
-  }, []);
-
-  const handleAdd = (item) => {
-    // Handle adding treatment form
+  const handleAdd = () => {
     dispatch(
-      handleTreatmentNote({
+      storeAppointmentTemplateNote({
         check: 'ADD',
-        newValue: { ...item, status: 'Pending' },
+        newValue: { ...row, status: 'Pending' },
       })
     );
-    close();
+    console.log(row)
   };
 
-  const tableColums = [
+  return (
+    <IconButton onClick={handleAdd}>
+      <AddBoxIcon />
+    </IconButton>
+  );
+};
+
+const PatientTreatmentFormsModalTable = () => {
+  // Static data for the three rows
+  const staticData = [
+    {
+      id: 1,
+      name: '924IJU',
+      version_code: 'V1',
+      template_code: 'TC1',
+      template_type: 'For Assesment Form',
+    },
+    {
+      id: 2,
+      name: 'Form Checking',
+      version_code: 'V1',
+      template_code: 'TC2',
+      template_type: 'For Assesment Form',
+    },
+    {
+      id: 3,
+      name: 'Form Patient',
+      version_code: 'V1',
+      template_code: 'TC3',
+      template_type: 'For Assesment Form',
+    },
+  ];
+
+  const tableColumns = [
     {
       name: t('Name'),
       sortable: false,
@@ -72,24 +76,18 @@ const PatientTreatmentFormsModalTable = ({ tempType, close }) => {
     },
     {
       name: t('action'),
-      cell: (row) => (
-        <IconButton onClick={() => handleAdd(row)}>
-          <AddBoxIcon />
-        </IconButton>
-      ),
+      cell: (row) => <TreatmentFormAction row={row} />,
       allowOverflow: true,
       button: true,
     },
   ];
 
   return (
-    <DataTable
-      title=""
-      columns={tableColums}
-      data={list}
+    <StyledDataTable
+      columns={tableColumns}
+      data={staticData}
+      customStyles={tableInputStyle}
       pagination
-      paginationComponent={DataTablePagination}
-      customStyles={customStyles}
       noDataComponent={t('No Records Found')}
     />
   );
