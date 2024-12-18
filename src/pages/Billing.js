@@ -96,6 +96,12 @@ const Billing = () => {
               hasPermission: billing_invoices?.view,
               navigate: '',
             },
+            {
+              title: 'Performa Invoices',
+              redirect: '/billing/proformas',
+              hasPermission: billing_invoices?.view,
+              navigate: '',
+            },
           ],
         },
         {

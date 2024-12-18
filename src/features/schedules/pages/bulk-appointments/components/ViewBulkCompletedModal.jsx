@@ -1,60 +1,328 @@
-import React, { useState } from 'react';
-import { IconButton, TableCell, TableRow } from '@mui/material';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Button, Grid, IconButton, List, ListItem, ListItemText, Tooltip } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiDialog from 'src/components/form/MuiDialog';
-import MuiTable from 'src/components/ui/MuiTable';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import { ViewBulkAppointment } from 'src/features/schedules/pages/bulk-appointments/config/BulkAppointmentApi';
 import moment from 'moment';
 import { fTimeString } from 'src/utils/formatTime';
+import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
+import DataTable from 'react-data-table-component';
+import LinkIcon from '@mui/icons-material/Link';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+// import BulkPatientTreatmentForm from './BulkPatientTreatmentForm';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import MuiSideModal from 'src/components/ui/MuiSideModal';
+import ApptFormsModal from 'src/features/schedules/add-update-appt/appt-forms/appt-forms-modal';
 
 const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
   const dispatch = useDispatch();
-  const {
-    singleCompletedBulk: { bulkApppoinent },
-  } = useSelector((state) => state.BulkAppointmentSlice);
+  const { singleCompletedBulk } = useSelector((state) => state.BulkAppointmentSlice);
+  // console.log({ singleCompletedBulk });
+
+  const [selecteRow, setSelecteRow] = useState([]);
+  const [signLink, setSignLink] = useState('');
+  const [isCopy, setIsCopy] = useState(false);
+  const [toggledClearRows, setToggleClearRows] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [signUnSigned, setSignUnSigned] = useState('');
+  const [list, setList] = useState([]);
+  const [formShow, setFormShow] = useState(false);
+  console.log({ selectedItem });
+
+  useEffect(() => {
+    setList(singleCompletedBulk?.bulkApppoinent);
+  }, [singleCompletedBulk?.bulkApppoinent]);
+
+  const tNoteObj = {
+    business_unit_id: singleCompletedBulk?.business_unit_id || '',
+    staff_id: singleCompletedBulk?.staff_id || '',
+    speciality_id: singleCompletedBulk?.peciality_information?.id,
+  };
+
+  useEffect(() => {
+    const handleCopy = () => {
+      setIsCopy(false);
+    };
+    handleCopy();
+    const copyInterval = setInterval(handleCopy, 5000);
+    return () => {
+      clearInterval(copyInterval);
+    };
+  }, []);
+
+  const handleViewBulk = () => {
+    setShow(true);
+    dispatch(ViewBulkAppointment(selectedItem?.id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setList(data?.data?.bulkApppoinent);
+          setSignLink('');
+        }
+      });
+  };
+
+  const tableColums = [
+    {
+      name: 'SR.',
+      sortable: false,
+      omit: false,
+      selector: (_, index) => `${index + 1}.`,
+    },
+    {
+      name: 'Practitioner',
+      sortable: false,
+      omit: false,
+      selector: (row) => (
+        <Tooltip placement="left" title={`${row?.staff_information?.name || ''} `}>
+          <span>{`${row?.staff_information?.name || ''} `}</span>
+        </Tooltip>
+      ),
+      fixed: true,
+    },
+    {
+      name: 'Appointment Date',
+      sortable: false,
+      omit: false,
+      selector: (row) => (row?.date ? moment(row?.date).format('DD-MM-YYYY') : '-'),
+    },
+    {
+      name: 'Start Time',
+      sortable: false,
+      omit: false,
+      selector: (row) => fTimeString(row?.start_time),
+      style: {
+        minWidth: '0 !important',
+      },
+    },
+    {
+      name: 'End Time',
+      sortable: false,
+      omit: false,
+      selector: (row) => fTimeString(row?.end_time),
+      style: {
+        minWidth: '0 !important',
+      },
+    },
+    {
+      name: 'Status',
+      sortable: false,
+      omit: false,
+      cell: (row) => row?.bulk_status_information?.name || '',
+      style: {
+        minWidth: '0 !important',
+      },
+    },
+    {
+      name: 'Sign.',
+      sortable: false,
+      omit: false,
+      cell: (row) => {
+        return row?.attendance_certificate && row?.bulk_status_information?.name !== 'Absent' ? (
+          <img
+            src={row?.attendance_certificate?.signature}
+            alt="attendance_certificate"
+            style={{
+              width: '5rem',
+              height: '6rem',
+            }}
+          />
+        ) : (
+          ''
+        );
+      },
+      style: {
+        minWidth: '0 !important',
+      },
+    },
+  ];
+
+  const handleRowSelected = useCallback((state) => {
+    setSelecteRow(state.selectedRows);
+    setSignLink('');
+  }, []);
+
+  const handleGenerateLink = (formID) => {
+    var send_link = `${window.location.origin}/bulk-attendance-certificate#${formID}/`;
+    selecteRow?.map((item, index) => {
+      if (index < selecteRow?.length - 1) send_link += `${item?.hashId}/`;
+      else send_link += `${item?.hashId}`;
+    });
+    setSignLink(send_link);
+  };
+
+  const handleAttOpen = () => {
+    setFormShow(true);
+  };
+
+  const handleCopyLink = () => {
+    navigator.clipboard
+      .writeText(signLink)
+      .then(() => {
+        setIsCopy(true);
+      })
+      .catch((err) => {
+        toast.warn('Unable to copy text to clipboard..!');
+      });
+  };
+
+  const handleAssignTreatmentForm = () => {
+    setOpen(true);
+  };
+
+  const handleClose = () => {
+    setOpen(false);
+    setSelecteRow([]);
+    setToggleClearRows(!toggledClearRows);
+  };
+
+  const disabledRows = (row) => {
+    return row?.attendance_certificate?.signature || moment(row?.date).isAfter(moment(), 'day');
+  };
+
+  const handleSignUnSign = (newValue) => {
+    setSignUnSigned(newValue);
+    var newList;
+    if (newValue === 'Signed') {
+      newList = singleCompletedBulk?.bulkApppoinent?.filter((i) => i?.attendance_certificate?.signature);
+    } else if (newValue === 'Not-Signed') {
+      newList = singleCompletedBulk?.bulkApppoinent?.filter((i) => !i?.attendance_certificate?.signature);
+    } else {
+      newList = singleCompletedBulk?.bulkApppoinent;
+    }
+    setList(newList);
+  };
 
   return (
     <>
-      <IconButton
-        onClick={() => handleViewBulk()}
-        sx={{
-          ':hover': {
-            color: (t) => t.palette.primary.main,
-          },
-        }}
-      >
-        <RemoveRedEyeIcon />
-      </IconButton>
-      <MuiDialog close={() => setShow(false)} open={show} title={t('Bulk Services')} size="lg">
-        <MuiTable headlist={titles}>
-          {bulkApppoinent?.map((item, index) => (
-            <TableRow key={item?.id}>
-              <TableCell>{index + 1}.</TableCell>
-              <TableCell>{item?.staff_information?.name || '-'}</TableCell>
-              <TableCell>{item?.speciality_information?.speciality_name || '-'}</TableCell>
-              <TableCell>{item?.sub_specialty_information?.name || '-'}</TableCell>
-              <TableCell>{item?.date ? moment(item?.date).format('DD-MM-YYYY') : '-'}</TableCell>
-              <TableCell>{fTimeString(item?.start_time) || '-'}</TableCell>
-              <TableCell>{fTimeString(item?.end_time) || '-'}</TableCell>
-              <TableCell>{item?.bulk_status_information?.name || '-'}</TableCell>
-            </TableRow>
-          ))}
-        </MuiTable>
-      </MuiDialog>
+      <MuiSideModal close={() => setShow(false)} open={show} title={t('Bulk Services')} size="lg">
+        <Grid container spacing={2}>
+          <Grid item xs={12} md={4}>
+            <MuiAutoComplete
+              name="sign_unsigned"
+              label={t('')}
+              list={['Signed', 'Not-Signed']}
+              isOptionEqualToValue={(option, value) => option === value}
+              getOptionLabel={(option) => option || ''}
+              inputValue={signUnSigned}
+              value={signUnSigned}
+              changehandler={(newValue) => handleSignUnSign(newValue)}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <DataTable
+              title=""
+              columns={tableColums}
+              data={list}
+              direction="auto"
+              responsive
+              subHeaderAlign="right"
+              subHeaderWrap
+              fixedHeader
+              highlightOnHover
+              pointerOnHover
+              onSelectedRowsChange={handleRowSelected}
+              selectableRows
+              selectableRowDisabled={disabledRows}
+              clearSelectedRows={toggledClearRows}
+              customStyles={customStyles}
+            />
+          </Grid>
+          {selecteRow?.length > 0 && (
+            <Grid item xs={12} md={2}>
+              <Button variant="contained" type="button" onClick={() => handleAttOpen()}>
+                Attendance
+              </Button>
+            </Grid>
+          )}
+          {/* {selecteRow?.length > 0 && (
+            <Grid item xs={12} md={2}>
+              <Button variant="contained" type="button" onClick={() => handleAssignTreatmentForm()}>
+                Attach Form
+              </Button>
+            </Grid>
+          )} */}
+          {signLink && (
+            <Grid item xs={12}>
+              <List sx={sendFormStyle}>
+                <ListItem>
+                  <IconButton>
+                    <LinkIcon />
+                  </IconButton>
+                  <ListItemText
+                    primary={signLink}
+                    sx={{
+                      overflow: 'scroll',
+                    }}
+                  />
+                  <MuiSubmitBtn
+                    variant="text"
+                    width="9rem"
+                    height="2rem"
+                    text={isCopy ? 'Copied' : 'copy'}
+                    onClick={() => handleCopyLink()}
+                  />
+                </ListItem>
+              </List>
+            </Grid>
+          )}
+        </Grid>
+      </MuiSideModal>
+      {formShow && (
+        <ApptFormsModal
+          open={formShow}
+          close={() => setFormShow(false)}
+          tempType="For Attendance"
+          formIdForBulk={handleGenerateLink}
+        />
+      )}
+      {/* <BulkPatientTreatmentForm open={open} close={() => handleClose()} selecteRow={selecteRow} tNoteObj={tNoteObj} /> */}
     </>
   );
 };
 
 export default ViewBulkCompletedModal;
-const titles = [
-  '#',
-  'practitioner',
-  'Specialty',
-  'Sub Specialty',
-  'Appointment Date',
-  'Start Time',
-  'End Time',
-  'Status',
-];
+
+const sendFormStyle = {
+  width: '100%',
+  padding: '0 !important',
+  '.MuiListItem-root': {
+    display: 'flex',
+    justifyContent: 'flex-start',
+    alignContent: 'center',
+    borderBottom: (t) => `1px solid ${t.palette.grey.light}`,
+    ':hover': {
+      backgroundColor: (t) => t.palette.grey.light,
+      cursor: 'pointer',
+      '.MuiIconButton-root': {
+        svg: {
+          color: (t) => t.palette.primary.main,
+        },
+        ':hover': {
+          backgroundColor: 'none',
+        },
+      },
+    },
+    '.MuiListItemText-root': {
+      margin: '4px',
+    },
+    '.MuiIconButton-root': {
+      color: (t) => t.palette.primary.main,
+      borderRadius: '50%',
+      padding: '12px',
+      ':hover': {
+        backgroundColor: 'none',
+      },
+    },
+  },
+  '.qrWrapper': {
+    width: '50% !important',
+    margin: 'auto !important',
+    textAlign: 'center !important',
+    svg: {
+      width: '10rem !important',
+    },
+  },
+};

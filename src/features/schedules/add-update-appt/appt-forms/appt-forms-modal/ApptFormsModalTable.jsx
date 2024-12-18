@@ -10,7 +10,7 @@ import { handleBillPackageService } from '../../config/AddUpdateApptSlice';
 import { ApptFormsSearch } from '../config/ApptFormsApi';
 import { handleApptAttendanceForm, handleApptConsentForm } from '../config/ApptFormsSlice';
 
-const ApptFormsModalTable = ({ tempType, close }) => {
+const ApptFormsModalTable = ({ tempType, close, formIdForBulk }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
@@ -47,6 +47,10 @@ const ApptFormsModalTable = ({ tempType, close }) => {
           newValue: { ...item, status: 'Pending' },
         })
       );
+      if (formIdForBulk) {
+        formIdForBulk(item?.hashId);
+        close();
+      }
     }
     if (tempType === 'For Consent') {
       dispatch(

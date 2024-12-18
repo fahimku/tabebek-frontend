@@ -538,6 +538,7 @@ const ServiceOrderInsuranceSlice = createSlice({
       state.provisionalDiagnosisArr = [];
       state.insSOLogsArr = [];
       state.aprGLen = 0;
+      state.ispendingApproval = false;
     },
   },
 
@@ -575,6 +576,7 @@ const ServiceOrderInsuranceSlice = createSlice({
     },
     ['SOInsurance/GetInsServiceOrder/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
+        state.ispendingApproval = false;
         var newObj = data?.data;
         state.insSOObj = newObj;
         var newDigList = newObj?.diagnosis;

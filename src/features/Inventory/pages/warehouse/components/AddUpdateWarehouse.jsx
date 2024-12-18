@@ -114,8 +114,20 @@ const AddUpdateWarehouse = ({ open, close, item, mode }) => {
     }
   };
 
-  const handleAddUpdateWarehouse = async ({ account_id, business_unit_id, ...rest }) => {
-    const args = { account_id: account_id?.id || '', business_unit_id: business_unit_id?.id || '', ...rest };
+  const handleAddUpdateWarehouse = async (data) => {
+    console.log({ data });
+    const args = {
+      code: data?.code || '',
+      name: data?.name || '',
+      other_name: data?.other_name || '',
+      parent_id: data?.parent_id?.id || '',
+      account_id: data?.account_id?.id || '',
+      business_unit_id: data?.business_unit_id?.id || '',
+      is_disable: data?.is_disable || false,
+      description: data?.description || '',
+      comment: '',
+      activity_log: '',
+    };
 
     dispatch(item?.id && mode === 'Edit' ? updateWarehouse({ id: singleRecord.id, ...args }) : addWarehouse(args))
       .unwrap()
@@ -156,7 +168,7 @@ const AddUpdateWarehouse = ({ open, close, item, mode }) => {
                 isOptionEqualToValue={(option, value) => option?.id === value?.id}
                 list={parentWarehouseList}
                 value={watch('parent_id') || ''}
-                getOptionLabel={(option) => option?.cost_center_name || ''}
+                getOptionLabel={(option) => (option?.code ? `${option?.code} - ${option?.name}` : '')}
                 changehandler={(newValue) => handleParantChange(newValue)}
                 onOpen={() =>
                   dispatch(parentWarehouse())
@@ -178,10 +190,10 @@ const AddUpdateWarehouse = ({ open, close, item, mode }) => {
             <MuiTextField
               name="code"
               label={t('Code')}
-              isRequired={true}
+              isRequired={false}
               control={control}
               rules={{
-                required: true,
+                required: false,
               }}
             />
           </Grid>
@@ -199,11 +211,11 @@ const AddUpdateWarehouse = ({ open, close, item, mode }) => {
           <Grid item xs={12} md={6}>
             <MuiTextField
               name="other_name"
-              label={t('Arabic Name')}
-              isRequired={true}
+              label={t('Other Name')}
+              isRequired={false}
               control={control}
               rules={{
-                required: true,
+                required: false,
               }}
             />
           </Grid>
@@ -242,12 +254,12 @@ const AddUpdateWarehouse = ({ open, close, item, mode }) => {
             <MuiTextField
               name="description"
               label={t('Description')}
-              isRequired={true}
+              isRequired={false}
               rows={3}
               multiline
               control={control}
               rules={{
-                required: true,
+                required: false,
               }}
             />
           </Grid>

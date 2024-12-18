@@ -242,3 +242,27 @@ export const GetApptServiceTypeBulk = createAsyncThunk('bulkApt/GetApptServiceTy
 
   return result;
 });
+
+export const GetBulkAttendances = createAsyncThunk('bulkApt/GetBulkAttendances', async (body) => {
+  let result = await AsyncInstance.post(`share-bulk-attendance`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const SubmitBulkAttendances = createAsyncThunk('bulkApt/SubmitBulkAttendances', async (body) => {
+  let result = await AsyncInstance.post(`submit-bulk-attendance`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

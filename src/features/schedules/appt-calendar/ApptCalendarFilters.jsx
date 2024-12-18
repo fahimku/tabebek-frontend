@@ -50,11 +50,13 @@ const ApptCalendarFilters = () => {
     viewType,
     waitingApptCount,
   } = useSelector((state) => state.ApptCalendarSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { appointment_information } = roleHasPermissionList;
   const buID = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0]?.id : '';
+  console.log({ userData });
 
   const [isShow, setIsShow] = useState(true);
   const [staff, setStaff] = useState('');
@@ -70,6 +72,8 @@ const ApptCalendarFilters = () => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success && data?.data?.length === 1) {
+            const findOne = data?.data?.find((i) => i?.id === userData?.id);
+            console.log({ findOne });
             handleDoctorChange([data?.data[0]]);
             dispatch(
               handleSearchApptFilters({

@@ -88,10 +88,7 @@ const WarehouseTable = () => {
     let encounteredIds = new Set();
 
     function searchNodeByName(node, searchName) {
-      if (
-        node.name.toLowerCase().includes(searchName) ||
-        node.other_name.toLowerCase().includes(searchName)
-      ) {
+      if (node.name.toLowerCase().includes(searchName) || node.other_name.toLowerCase().includes(searchName)) {
         if (!encounteredIds.has(node.id)) {
           searchResult.push(node);
           encounteredIds.add(node.id);
@@ -123,8 +120,8 @@ const WarehouseTable = () => {
       paddingLeft: !node?.parent_cost_center_id
         ? `1rem`
         : node?.children_recursive?.length !== 0
-        ? `${level * 2}rem !important`
-        : `${level * 2.5}rem !important`,
+          ? `${level * 2}rem !important`
+          : `${level * 2.5}rem !important`,
       fontWeight: !node?.parent_cost_center_id ? 'bold' : '',
     };
     var fWeight = { fontWeight: !node?.parent_cost_center_id ? 'bold' : '' };
@@ -137,8 +134,9 @@ const WarehouseTable = () => {
                 {expandedRows[node.id] ? <ExpandMoreIcon /> : <ChevronRightIcon />}
               </IconButton>
             )}
-            {`${node?.code} - ${node?.name} / ${node?.other_name}`}
+            {`${node?.code || ''} - ${node?.name || ''}`}
           </TableCell>
+          <TableCell sx={fWeight}>{node?.other_name || '-'}</TableCell>
           <TableCell sx={fWeight}>{node?.parent_information?.name || '-'}</TableCell>
           <TableCell sx={fWeight}>{node?.parent_id ? 'Child' : 'Parent'}</TableCell>
           {/* <TableCell width={'500px'}>{node?.description}</TableCell> */}
@@ -201,6 +199,7 @@ const WarehouseTable = () => {
               <TableHead>
                 <TableRow key={0}>
                   <TableCell>Warehouse Name</TableCell>
+                  <TableCell>Other Name</TableCell>
                   <TableCell>Parent Warehouse</TableCell>
                   <TableCell>Type</TableCell>
                   {/* <TableCell>Description</TableCell> */}

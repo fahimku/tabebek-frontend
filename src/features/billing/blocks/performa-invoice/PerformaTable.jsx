@@ -1,18 +1,32 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import DataTable from 'react-data-table-component';
 import { getDateFormate } from 'src/constants/helper';
 import { isInvoiceType } from '../../utils/UpdateCashInvoice';
 import { LinearIndeterminate, customStyles } from '../invoice-blocks/invoice-table/InvoiceTable';
 import CustomTablePagination from '../invoice-blocks/invoice-table/CustomTablePagination';
-import { Tooltip } from '@mui/material';
+import { Box, IconButton, Tooltip } from '@mui/material';
 import PerformaTableAccordion from './PerformaTableAccordion';
 import PerformaTableAction from './PerformaTableAction';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import { t } from 'i18next';
+import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import SettingsIcon from '@mui/icons-material/Settings';
+import { useSelector } from 'react-redux';
 
 const PerformaTable = ({ tableData, filters, loading, totalRows, body, fetchList, setRowsPerPage }) => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { billing_service_order } = roleHasPermissionList;
+
+  const [omittedColumns, setOmittedColumns] = useState([]);
+  const [open, setOpen] = useState(false);
+
   const handlePerformaVat = (row) => {
     var newVat = 0;
     if (isInvoiceType(row?.invoice_type) === 'Credit') {
-      newVat =
+      newVat =  
         row?.credit_invoice_information?.vat_on_credit_receivable -
         row?.credit_invoice_information?.vat_exemption_credit_receivable;
     } else {
@@ -22,6 +36,21 @@ const PerformaTable = ({ tableData, filters, loading, totalRows, body, fetchList
   };
 
   const tableColums = [
+    {
+      name: t('no'),
+      sortable: false,
+      omit: false,
+      cell: (row) => {
+        return (
+          <Box
+            className="styledLink"
+            // onClick={() => handleNavigate(row)}
+          >
+            {row?.performa_number ? `proforma - ${row?.performa_number}` : `DRFT - ${row?.draft_number}` || '-'}
+          </Box>
+        );
+      },
+    },
     {
       name: 'Date',
       sortable: false,
@@ -110,11 +139,20 @@ const PerformaTable = ({ tableData, filters, loading, totalRows, body, fetchList
       },
     },
     {
-      name: 'Action',
+      name: (
+        <>
+          <IconButton
+            onClick={() => {
+              setOpen(!open);
+            }}
+          >
+            <SettingsIcon />
+          </IconButton>
+        </>
+      ),
       cell: (row) => <PerformaTableAction row={row} />,
       allowOverflow: true,
       button: true,
-      width: '56px',
     },
   ];
 
@@ -134,11 +172,20 @@ const PerformaTable = ({ tableData, filters, loading, totalRows, body, fetchList
 
   const ExpandedComponent = ({ data }) => <PerformaTableAccordion selectedItem={data} />;
 
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
+
+  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
+
   return (
     <>
       <DataTable
         title={filters}
-        columns={tableColums}
+        columns={visibleColumns}
         data={tableData}
         pagination
         paginationComponent={CustomTablePagination}
@@ -160,6 +207,14 @@ const PerformaTable = ({ tableData, filters, loading, totalRows, body, fetchList
         expandableRowsComponent={ExpandedComponent}
         pointerOnHover
         customStyles={customStyles}
+      />
+      <DataTableSettingModal
+        open={open}
+        close={() => setOpen(false)}
+        tableColums={tableColums}
+        omittedColumns={omittedColumns}
+        preDisabled={[t('no'), t('date'), t('appt_id'), t('patient'), t('bill_type')]}
+        handleCheckboxChange={handleCheckboxChange}
       />
     </>
   );

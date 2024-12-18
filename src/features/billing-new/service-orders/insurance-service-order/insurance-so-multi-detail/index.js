@@ -435,7 +435,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
     dispatch(handleServiceOrderStatus(value));
   };
 
-  // console.log({ insDocsWithItems });
+  console.log({ isSaveDisable, ispendingApproval });
   return (
     <>
       <Grid item xs={12}>

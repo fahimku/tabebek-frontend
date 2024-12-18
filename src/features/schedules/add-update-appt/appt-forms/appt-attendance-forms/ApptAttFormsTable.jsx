@@ -15,6 +15,7 @@ import SendToPApptAttendanceForm from './SendToPApptAttendanceForm';
 import { useNavigate } from 'react-router-dom';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import AttendanceCertificateFormPrint from 'src/components/_external-pages/attendance-certificate-print/AttendanceCertificateFormPrint';
+import { ConsentSignatureFormPrint } from 'src/components/_external-pages';
 
 const ApptFormAction = ({ row }) => {
   const dispatch = useDispatch();
@@ -108,7 +109,8 @@ const ApptFormAction = ({ row }) => {
           {t('delete_confirmation_msg')}
         </Typography>
       </MuiModal>
-      {open && <AttendanceCertificateFormPrint attendanceData={row} open={open} setOpen={setOpen} />}
+      {open && <ConsentSignatureFormPrint row={row} open={open} setOpen={setOpen} />}
+      {/* {open && <AttendanceCertificateFormPrint attendanceData={row} open={open} setOpen={setOpen} />} */}
 
       <SendToPApptAttendanceForm open={show} close={() => setShow(false)} row={row} />
     </>

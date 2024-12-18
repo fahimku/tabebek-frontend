@@ -395,10 +395,11 @@ import GeneralLedgerMain from 'src/features/accounts/pages/journal-ledger';
 import PublicProfile from 'src/pages/Profile';
 import TabebekPortalApplicationNotificationMain from 'src/features/tabebek-settings/tabebek-application-portal-settings';
 import TabebekIntegerationsSettingsMain from 'src/features/tabebek-settings/tabebek-integerations-settings';
+import AttForm from 'src/components/_external-pages/attendance-certificate/AttForm';
+import Proformas from 'src/features/billing-new/proforma-invoices';
+import BulkAttForm from 'src/features/schedules/pages/bulk-appointments/completed-bulk-apts/bulk-attendance-forms/BulkAttForm';
 
-const Meetings = React.lazy(() =>
-  import('src/Meetings')
-);
+const Meetings = React.lazy(() => import('src/Meetings'));
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
 const MainRoutes = () => {
@@ -467,7 +468,8 @@ const MainRoutes = () => {
         <Route path="view-ucaf/:id" element={<CompletedUcaf />} />
         <Route path="eligilibility-view/:id" element={<EligilibilityPrint />} />
         <Route path="cf" element={<ConsentSignatureForm />} />
-        <Route path="attendance-certificate" element={<AttendanceCertificateForm />} />
+        <Route path="attendance-certificate" element={<AttForm />} />
+        <Route path="bulk-attendance-certificate" element={<BulkAttForm />} />
         <Route path="thank-you" element={<ThankYouPage />} />
         <Route path="test" element={<TestingPdf />} />
 
@@ -827,6 +829,7 @@ const MainRoutes = () => {
             {/* <Route path="invoice/create-insurance-invoice" element={<CreateInsuranceInvoice />} /> */}
             <Route path="invoice/update-insurance-invoice/:id" element={<UpdateInsuranceInvoice />} />
 
+            <Route path="proformas" element={<Proformas />} />
             <Route path="performa/create-simple-invoice/" element={<AddSimpleInvoice />} />
             <Route path="performa/update-simple-invoice/:id" element={<AddSimpleInvoice />} />
 
