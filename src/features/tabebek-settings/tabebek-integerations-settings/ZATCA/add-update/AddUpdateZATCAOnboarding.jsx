@@ -85,7 +85,7 @@ const AddUpdateZATCAOnboarding = () => {
           >
             <Grid item xs={12}>
               <TitleWrapper>
-                <HeadTitle>On-boarding</HeadTitle>
+                <HeadTitle>{t("on_boarding")}</HeadTitle>
               </TitleWrapper>
             </Grid>
             <Grid item xs={12} md={6}>
