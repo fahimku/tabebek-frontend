@@ -7,8 +7,7 @@ import { useDispatch } from 'react-redux';
 import GoBack from 'src/components/ui/GoBack';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import VendorDetails from './Details';
-import Tax from './Tax';
-// import ContactAndAddress from './ContactAndAddress';
+
 import AccountSettings from './AccountSettings';
 import Settings from './Settings';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -18,13 +17,11 @@ import BankDetails from './BankDetails';
 import { AddVendors, GetSingleVendor, UpdateVendors } from '../config/VendorApi';
 import { getAccountSettingType, getChartAccountsDropdown } from 'src/features/accounts/config/AccountsApi';
 import { useSelector } from 'react-redux';
-import ActivityLogs from 'src/features/business-unit/Users/components/ActivityLogs';
 
 const AddupdateVendors = () => {
   const { id } = useParams();
   const dispatch = useDispatch();
   const { accountSettingsTypes } = useSelector((state) => state.AccountsSlice);
-  const navigate = useNavigate();
 
   const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
@@ -104,7 +101,6 @@ const AddupdateVendors = () => {
     setValueTab(newValue);
   };
   const handleAddUpdate = (data) => {
-    console.log('data', data);
     const body = {
       company_type: 'Company',
       vendor_status: 'Approved',

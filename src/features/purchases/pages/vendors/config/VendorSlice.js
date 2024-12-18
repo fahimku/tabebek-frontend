@@ -5,12 +5,22 @@ const VendorSlice = createSlice({
   name: 'vendors',
   initialState: {
     vendorsList: [],
+    activityLogs: [],
     singleVendor: {},
   },
   reducers: {
     handleVendorList: (state, { payload }) => {
       var arr = state.vendorsList?.data?.filter((item) => item?.id !== payload.id);
       state.vendorsList = arr === undefined ? [] : arr;
+    },
+    handleVendorActivityLogs: (state, { payload }) => {
+      const arr = [...state.activityLogs];
+      if (payload?.check === 'addUpdate') {
+        const addOrReplace = (arr, newObj) => [...arr.filter((o) => o.id !== newObj.id), { ...newObj }];
+        state.activityLogs = addOrReplace(arr, payload);
+      } else {
+        state.activityLogs = [];
+      }
     },
   },
   extraReducers: {
@@ -42,6 +52,6 @@ const VendorSlice = createSlice({
   },
 });
 
-export const { handleVendorList } = VendorSlice.actions;
+export const { handleVendorList, handleVendorActivityLogs } = VendorSlice.actions;
 
 export default VendorSlice.reducer;

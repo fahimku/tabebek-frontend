@@ -13,12 +13,15 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { GetBUPaymentTerms, InsTpaList } from 'src/features/insurance/pages/insurance/config/InsuranceApi';
+import { handleVendorActivityLogs } from '../config/VendorSlice';
+import { useSelector } from 'react-redux';
 
 // import { AddVendors, GetSingleVendor, UpdateVendors } from '../config/VendorApi';
 
 const SalesAndPurchase = ({ control, setValue, watch }) => {
   const dispatch = useDispatch();
-
+  const { userData } = useSelector((state) => state.AuthSlice);
+  const { singleVendor } = useSelector((state) => state.VendorSlice);
   const [customersInsurance, setCustomersInsurance] = useState([]);
   const [paymentTermsList, setPaymentTermsList] = useState([]);
 
@@ -57,8 +60,19 @@ const SalesAndPurchase = ({ control, setValue, watch }) => {
                   `${option?.customer_code ? option?.customer_code + ' - ' : ''}${option?.name || ''}` || ''
                 }
                 value={watch('sale_person') || ''}
-                changehandler={(newValue) => setValue('sale_person', newValue)}
                 control={control}
+                changehandler={(newValue) => {
+                  setValue('sale_person', newValue);
+                  dispatch(
+                    handleVendorActivityLogs({
+                      check: 'addUpdate',
+                      id: `Sales Person`,
+                      newLog: newValue?.name || '',
+                      updatedBy: userData?.name,
+                      prevValue: singleVendor?.sale_person_information.name || '',
+                    })
+                  );
+                }}
               />
             </Grid>
             <Grid item xs={12} md={6}>
@@ -66,10 +80,21 @@ const SalesAndPurchase = ({ control, setValue, watch }) => {
                 name="sale_payment_term"
                 label={t('payment_terms')}
                 list={paymentTermsList || []}
+                changehandler={(newValue) => {
+                  setValue('sale_payment_term', newValue);
+                  dispatch(
+                    handleVendorActivityLogs({
+                      check: 'addUpdate',
+                      id: `Sales Payment Term`,
+                      newLog: newValue?.name || '',
+                      updatedBy: userData?.name,
+                      prevValue: singleVendor?.sale_person_information.name || '',
+                    })
+                  );
+                }}
                 getOptionLabel={(option) => option?.payment_term || ''}
                 isOptionEqualToValue={(option, value) => option?.id === value?.id}
                 value={watch('sale_payment_term') || ''}
-                changehandler={(newValue) => setValue('sale_payment_term', newValue)}
                 control={control}
               />
             </Grid>
@@ -99,10 +124,21 @@ const SalesAndPurchase = ({ control, setValue, watch }) => {
                 name="buyer_person"
                 label={t('buyer')}
                 list={customersInsurance || []}
+                changehandler={(newValue) => {
+                  setValue('buyer_person', newValue);
+                  dispatch(
+                    handleVendorActivityLogs({
+                      check: 'addUpdate',
+                      id: `Buyer Person`,
+                      newLog: newValue?.name || '',
+                      updatedBy: userData?.name,
+                      prevValue: singleVendor?.buyer_person_information.name || '',
+                    })
+                  );
+                }}
                 isOptionEqualToValue={(option, value) => option?.id === value?.id}
                 getOptionLabel={(option) => option.name || ''}
                 value={watch('buyer_person') || ''}
-                changehandler={(newValue) => setValue('buyer_person', newValue)}
                 control={control}
               />
             </Grid>
@@ -124,6 +160,17 @@ const SalesAndPurchase = ({ control, setValue, watch }) => {
                 name="recipt_reminber"
                 label={t('receipt_reminber')}
                 control={control}
+                changehandler={(e) => {
+                  dispatch(
+                    handleVendorActivityLogs({
+                      check: 'addUpdate',
+                      id: `Sales Payment Term`,
+                      newLog: e.target.checked ? 'Yes' : 'No',
+                      updatedBy: userData?.name,
+                      prevValue: singleVendor?.recipt_reminber ? 'Yes' : 'No',
+                    })
+                  );
+                }}
                 rules={{
                   required: false,
                 }}
