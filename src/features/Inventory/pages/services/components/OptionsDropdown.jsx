@@ -6,6 +6,8 @@ import { GetServices, ImportInventoryServices } from '../config/ServicesApi';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import DropDown from 'src/components/ui/DropDown';
 import ImportFileModel from 'src/components/ui/ImportFileModel';
+import { t } from 'i18next';
+
 const OptionsDropdown = () => {
   const [show, setShow] = useState(null);
   const [importShow, setImportShow] = useState(false);
@@ -88,8 +90,8 @@ const OptionsDropdown = () => {
 
       {/* three dot dropdown */}
       <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-        <MenuItem onClick={() => setImportShow(true)}>Import</MenuItem>
-        <MenuItem onClick={() => handleDownload()}>Export</MenuItem>
+        <MenuItem onClick={() => setImportShow(true)}>{t('import')}</MenuItem>
+        <MenuItem onClick={() => handleDownload()}>{t('export')}</MenuItem>
       </DropDown>
       {importShow && (
         <ImportFileModel

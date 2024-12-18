@@ -60,9 +60,9 @@ const ServicesMain = () => {
     <>
       <TitleWrapper>
         <GoBack to="/services" />
-        <HeadTitle>{t('Services')}</HeadTitle>
+        <HeadTitle>{t('services')}</HeadTitle>
         <MuiSubmitBtn
-          text="new"
+          text={t('new')}
           type="button"
           width="5rem"
           height="2rem"

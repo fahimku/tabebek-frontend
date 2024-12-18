@@ -87,32 +87,32 @@ const VendorQuotation = () => {
 
   const tableColums = [
     {
-      name: 'Date',
+      name: t('date'),
       sortable: false,
       selector: (row) => row?.name || '-',
     },
     {
-      name: 'Purchase Request No.',
+      name: t('purchase_request_no'),
       sortable: false,
       selector: (row) => row?.organization_name || '-',
     },
     {
-      name: 'Req. No.',
+      name: t('req_no'),
       sortable: false,
       selector: (row) => row?.customer_code || '-',
     },
     {
-      name: 'Required Date	',
+      name: t('required_date'),
       sortable: false,
       selector: (row) => row?.primary_email_id || '-',
     },
     {
-      name: 'Stock Type',
+      name: t('stock_type'),
       sortable: false,
       selector: (row) => row?.balance || '-',
     },
     {
-      name: 'status',
+      name: t('status'),
       sortable: false,
       selector: (row) => row?.status || '-',
     },
@@ -160,7 +160,7 @@ const VendorQuotation = () => {
     <>
       <TitleWrapper>
         <GoBack to={'/buying'} />
-        <HeadTitle>{t('Vendor Quotation')}</HeadTitle>
+        <HeadTitle>{t('vendor_quotation')}</HeadTitle>
         <Wrapper>
           {customers?.add && (
             <Button
@@ -170,7 +170,7 @@ const VendorQuotation = () => {
               startIcon={<AddIcon />}
               onClick={() => navigate('add')}
             >
-              {t('New')}
+              {t('new')}
             </Button>
           )}
           <IconButton sx={{ ml: 0.5 }}>
@@ -178,8 +178,8 @@ const VendorQuotation = () => {
           </IconButton>
           {/* <MuiIcon color="primary" statusImage={} /> */}
           <DropDown ddlist={[]} control={menu1} setcontrol={setMenu1}>
-            <MenuItem onClick={() => setShow1(true)}>import</MenuItem>
-            <MenuItem onClick={() => dispatch(ExportFile('customer'))}>export</MenuItem>
+            <MenuItem onClick={() => setShow1(true)}>{t('import')}</MenuItem>
+            <MenuItem onClick={() => dispatch(ExportFile('customer'))}>{t('export')}</MenuItem>
           </DropDown>
         </Wrapper>
       </TitleWrapper>
@@ -191,7 +191,7 @@ const VendorQuotation = () => {
             title={
               <Typography variant="caption" color="inherit">
                 {' '}
-                Filter{' '}
+                {t('filter')}{' '}
               </Typography>
             }
           >
@@ -231,8 +231,8 @@ const VendorQuotation = () => {
             <Grid item xs={6}>
               <MuiTextField
                 name="search"
-                label={t('Search')}
-                placeholder=""
+                label={t('search')}
+                placeholder={t('search')}
                 required={false}
                 control={control}
                 rules={{

@@ -127,105 +127,105 @@ const PurchaseOrderAnalysisMain = () => {
 
   const tableColumns = [
     {
-      name: 'Date',
+      name: t('date'),
       minWidth: '12.5rem',
       sortable: false,
       selector: (row) => row?.name || '-',
     },
 
     {
-      name: 'Required By',
+      name: t('required_by'),
       minWidth: '12.5rem',
       sortable: false,
       selector: (row) => row?.status || '-',
     },
     {
-      name: 'Purchase Order',
+      name: t('purchase_order'),
       minWidth: '12.5rem',
       sortable: false,
       selector: (row) => row?.status || '-',
     },
     {
-      name: 'Status',
+      name: t('status'),
       minWidth: '12.5rem',
       sortable: false,
       selector: (row) => row?.status || '-',
     },
     {
-      name: 'Vendor',
+      name: t('vendors'),
       minWidth: '12.5rem',
       sortable: false,
       selector: (row) => row?.status || '-',
     },
     {
-      name: 'Project',
+      name: t('project'),
       minWidth: '12.5rem',
       sortable: false,
       selector: (row) => row?.status || '-',
     },
     {
-      name: 'Item Code',
+      name: t('item_code'),
       minWidth: '12.5rem',
       sortable: false,
       selector: (row) => row?.status || '-',
     },
     {
-      name: 'Qty',
+      name: t('qty'),
       minWidth: '12.5rem',
       sortable: false,
       selector: (row) => row?.status || '-',
     },
     {
-      name: 'Received Qty',
+      name: t('received_qty'),
       minWidth: '12.5rem',
       sortable: false,
       selector: (row) => row?.status || '-',
     },
     {
-      name: 'Payable Account',
+      name: t('payable_account'),
       minWidth: '12.5rem',
       sortable: false,
       selector: (row) => row?.status || '-',
     },
     {
-      name: 'Qty to Bill',
+      name: t('qty_to_bill'),
       minWidth: '12.5rem',
       sortable: false,
       selector: (row) => row?.status || '-',
     },
     {
-      name: 'Amount',
+      name: t('amount'),
       minWidth: '12.5rem',
       sortable: false,
       selector: (row) => row?.status || '-',
     },
     {
-      name: 'Billed Amount',
+      name: t('billed_amount'),
       minWidth: '12.5rem',
       sortable: false,
       selector: (row) => row?.status || '-',
     },
     {
-      name: 'Pending Amount',
+      name: t('pending_amount'),
       minWidth: '12.5rem',
       sortable: false,
       selector: (row) => row?.status || '-',
     },
     {
-      name: 'Received Qty Amount',
+      name: t('received_qty_amount'),
       minWidth: '12.5rem',
       sortable: false,
       selector: (row) => row?.status || '-',
     },
     {
-      name: 'Warehouse',
+      name: t('warehouse'),
       minWidth: '12.5rem',
       sortable: false,
       selector: (row) => row?.status || '-',
     },
 
     {
-      name: 'Business Unit',
+      name: t('business_unit'),
       minWidth: '12.5rem',
       sortable: false,
       selector: (row) => row?.status || '-',
@@ -286,7 +286,7 @@ const PurchaseOrderAnalysisMain = () => {
     <>
       <TitleWrapper>
         <GoBack to="/buying" />
-        <HeadTitle>{t('Purchase Order Analysis')}</HeadTitle>
+        <HeadTitle>{t('purchase_order_analysis')}</HeadTitle>
         <Wrapper>
           <Menu1 />
         </Wrapper>
@@ -306,7 +306,7 @@ const PurchaseOrderAnalysisMain = () => {
                 title={
                   <Typography variant="caption" color="inherit">
                     {' '}
-                    Filter{' '}
+                    {t('filter')}{' '}
                   </Typography>
                 }
               >
@@ -348,7 +348,7 @@ const PurchaseOrderAnalysisMain = () => {
               <Grid item xs={12} md={3}>
                 <MuiAutoComplete
                   name="business_unit"
-                  label={t('Business Unit')}
+                  label={t('business_unit')}
                   list={[]}
                   getOptionLabel={(option) => option || ''}
                   control={control}
@@ -360,7 +360,7 @@ const PurchaseOrderAnalysisMain = () => {
               <Grid item xs={12} md={3}>
                 <MuiDatePicker
                   name="from_date"
-                  label={t('From Date')}
+                  label={t('from_date')}
                   inputFormat="dd-MM-yyyy"
                   control={control}
                   rules={{
@@ -371,7 +371,7 @@ const PurchaseOrderAnalysisMain = () => {
               <Grid item xs={12} md={3}>
                 <MuiDatePicker
                   name="to_date"
-                  label={t('To Date')}
+                  label={t('to_date')}
                   inputFormat="dd-MM-yyyy"
                   control={control}
                   rules={{
@@ -383,7 +383,7 @@ const PurchaseOrderAnalysisMain = () => {
               <Grid item xs={12} md={3}>
                 <MuiAutoComplete
                   name="project"
-                  label={t('Project')}
+                  label={t('project')}
                   list={[]}
                   getOptionLabel={(option) => option || ''}
                   control={control}
@@ -395,7 +395,7 @@ const PurchaseOrderAnalysisMain = () => {
               <Grid item xs={12} md={3}>
                 <MuiAutoComplete
                   name="purchase_order"
-                  label={t('Purchase Order')}
+                  label={t('purchase_order')}
                   list={[]}
                   getOptionLabel={(option) => option || ''}
                   control={control}
@@ -408,7 +408,7 @@ const PurchaseOrderAnalysisMain = () => {
               <Grid item xs={12} md={3}>
                 <MuiAutoComplete
                   name="status"
-                  label={t('Status')}
+                  label={t('status')}
                   list={['To Bill ', 'To Receive', 'To Receive and Bill', 'Completed']}
                   getOptionLabel={(option) => option || ''}
                   control={control}

@@ -90,9 +90,9 @@ const AddUpdateZATCAOnboarding = () => {
             </Grid>
             <Grid item xs={12} md={6}>
               <MuiAutoComplete
-                label="Boarding Type"
+                label={t("boarding_type")}
                 name="portal"
-                placeholder="Choose"
+                placeholder={t("choose")}
                 isRequired={true}
                 disableClearable={true}
                 isOptionEqualToValue={(option, value) => option === value}
@@ -122,7 +122,7 @@ const AddUpdateZATCAOnboarding = () => {
             <Grid item xs={12} md={6}>
               <MuiTextField
                 name="company_name"
-                label="Company Name"
+                label={t("company_name")}
                 control={control}
                 rules={{
                   required: true,
@@ -132,7 +132,7 @@ const AddUpdateZATCAOnboarding = () => {
             <Grid item xs={12} md={6}>
               <MuiTextField
                 name="organisation_unit_name"
-                label="Organization Unit Name"
+                label={t("organization_unit_name")}
                 control={control}
                 rules={{
                   required: true,
@@ -142,7 +142,7 @@ const AddUpdateZATCAOnboarding = () => {
             <Grid item xs={12} md={6}>
               <MuiTextField
                 name="organisation_name"
-                label="Organization Name"
+                label={t("org_name")}
                 control={control}
                 rules={{
                   required: true,
@@ -152,7 +152,7 @@ const AddUpdateZATCAOnboarding = () => {
             <Grid item xs={12} md={6}>
               <MuiTextField
                 name="egs_serial_number"
-                label="EGS Serial Number"
+                label={t("egs_serial_number")}
                 control={control}
                 rules={{
                   required: true,
@@ -162,7 +162,7 @@ const AddUpdateZATCAOnboarding = () => {
             <Grid item xs={12} md={6}>
               <MuiTextField
                 name="vat_number"
-                label="vat Number"
+                label={t("vat_number")}
                 control={control}
                 rules={{
                   required: true,
@@ -172,7 +172,7 @@ const AddUpdateZATCAOnboarding = () => {
             <Grid item xs={12} md={6}>
               <MuiTextField
                 name="vat_number"
-                label="VAT Number"
+                label={t("vat_number")}
                 control={control}
                 rules={{
                   required: true,
@@ -182,7 +182,7 @@ const AddUpdateZATCAOnboarding = () => {
             <Grid item xs={12} md={6}>
               <MuiTextField
                 name="invoice_type"
-                label="Invoice Type"
+                label={t("invoice_type")}
                 control={control}
                 rules={{
                   required: true,
@@ -192,7 +192,7 @@ const AddUpdateZATCAOnboarding = () => {
             <Grid item xs={12} md={6}>
               <MuiTextField
                 name="auth_otp"
-                label="Auth OTP"
+                label={t("auth_otp")}
                 control={control}
                 rules={{
                   required: true,
@@ -202,7 +202,7 @@ const AddUpdateZATCAOnboarding = () => {
             <Grid item xs={12} md={6}>
               <MuiTextField
                 name="business_category"
-                label="Business Category"
+                label={t("business_category")}
                 control={control}
                 rules={{
                   required: true,
@@ -212,7 +212,7 @@ const AddUpdateZATCAOnboarding = () => {
             <Grid item xs={6} md={6}>
               <MuiTextField
                 name="register_address"
-                label={t('Register Address')}
+                label={t('register_address')}
                 required={true}
                 control={control}
                 rules={{
@@ -221,8 +221,8 @@ const AddUpdateZATCAOnboarding = () => {
               />
             </Grid>
             <Grid item xs={12} textAlign="right">
-              <MuiSubmitBtn variant="contained" type="button" text="On-Boarding" onClick={() => handleOnBoarding()} />
-              <MuiSubmitBtn variant="contained" text="Save" />
+              <MuiSubmitBtn variant="contained" type="button" text={t('on_boarding')} onClick={() => handleOnBoarding()} />
+              <MuiSubmitBtn variant="contained" text={t('save')} />
             </Grid>
           </Grid>
         </Grid>

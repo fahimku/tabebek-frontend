@@ -71,8 +71,8 @@ const ArchivedTableAction = ({ selectedItem, fetchList }) => {
 
       {menu && (
         <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-          <MenuItem onClick={() => handleRestore()}>Restore</MenuItem>
-          <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>
+          <MenuItem onClick={() => handleRestore()}>{t('restore')}</MenuItem>
+          <MenuItem onClick={() => handleDelete()}>{t('delete')}</MenuItem>
         </DropDown>
       )}
 
