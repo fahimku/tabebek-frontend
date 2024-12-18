@@ -50,7 +50,7 @@ const AddUpdateWarehouse = ({ open, close, item, mode }) => {
   const [bussinessUnits, setBussinessUnits] = useState([]);
   const [accountsList, setAccountsList] = useState([]);
   const [parentWarehouseList, setParentWarehouseList] = useState([]);
-
+  console.log(item)
   useEffect(() => {
     if (watch('parent_id')?.id === 0) {
       setBussinessUnits(logedinBusinessunitList);
@@ -74,7 +74,7 @@ const AddUpdateWarehouse = ({ open, close, item, mode }) => {
       setValue('name', singleRecord?.name);
       setValue('other_name', singleRecord?.other_name);
       setValue('is_disable', singleRecord?.is_disable);
-      setValue('parent_id', singleRecord?.parent_cost_center_information || '');
+      setValue('parent_id', singleRecord?.parent_information ? singleRecord?.parent_information : singleRecord?.parent_id);
       setValue('business_unit_id', singleRecord?.business_unit_information || '');
       setValue('account_id', singleRecord?.account_information || '');
       setValue('description', singleRecord?.description || '');
@@ -223,6 +223,7 @@ const AddUpdateWarehouse = ({ open, close, item, mode }) => {
           <Grid item xs={12} md={6}>
             <Autocomplete
               sx={insuranceStyle}
+              name="account_id"
               size="small"
               options={accountsList}
               value={watch('account_id') || ''}
@@ -232,12 +233,18 @@ const AddUpdateWarehouse = ({ open, close, item, mode }) => {
               getOptionLabel={(option) =>
                 option?.account_code && option?.english_name ? option?.account_code + ' - ' + option?.english_name : ''
               }
-              renderInput={(params) => <TextField focused {...params} label={t('Accounts')} placeholder="Choose" />}
+              renderInput={(params) => <TextField required focused {...params} label={t('Accounts')} placeholder="Choose" />}
+              isRequired={true}
+              control={control}
+              rules={{
+                required: true,
+              }}
             />
           </Grid>
           <Grid item xs={12} md={6}>
             <Autocomplete
               sx={insuranceStyle}
+              name="business_unit_id"
               size="small"
               options={logedinBusinessunitList}
               value={watch('business_unit_id') || ''}
@@ -246,8 +253,13 @@ const AddUpdateWarehouse = ({ open, close, item, mode }) => {
               }}
               getOptionLabel={(option) => option?.name || ''}
               renderInput={(params) => (
-                <TextField focused {...params} label={t('Business Unit')} placeholder="Choose" />
+                <TextField focused required {...params} label={t('Business Unit')} placeholder="Choose" />
               )}
+              isRequired={true}
+              control={control}
+              rules={{
+                required: true,
+              }}
             />
           </Grid>
           <Grid item xs={12}>

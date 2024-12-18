@@ -51,7 +51,7 @@ const WarehouseTable = () => {
   useEffect(() => {
     setData(warehouseList);
   }, [warehouseList]);
-
+  
   useEffect(() => {
     if (expandAll) {
       const uniqueIdsArray = collectIds(warehouseList);
@@ -114,17 +114,17 @@ const WarehouseTable = () => {
       setData(searchResult);
     }
   };
-
+ 
   const renderTree = (node, level = 0) => {
     var parentStyle = {
-      paddingLeft: !node?.parent_cost_center_id
+      paddingLeft: !node?.parent_id
         ? `1rem`
-        : node?.children_recursive?.length !== 0
+        : node?.children_recursive && node?.children_recursive?.length > 0
           ? `${level * 2}rem !important`
           : `${level * 2.5}rem !important`,
-      fontWeight: !node?.parent_cost_center_id ? 'bold' : '',
+      fontWeight: !node?.parent_id ? 'bold' : '',
     };
-    var fWeight = { fontWeight: !node?.parent_cost_center_id ? 'bold' : '' };
+    var fWeight = { fontWeight: !node?.parent_id ? 'bold' : '' };
     return (
       <>
         <TableRow hover key={node.id}>

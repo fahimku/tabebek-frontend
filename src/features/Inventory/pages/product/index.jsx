@@ -84,6 +84,7 @@ const InventoryProductMain = () => {
         search: query,
         start_point: page,
         limit: rowsPerPage,
+        status:'',
         product_type: formik?.values?.product_type,
         type: value === 0 ? 'Active' : 'Archived',
         category_id: formik.values.category_id?.id || '',
