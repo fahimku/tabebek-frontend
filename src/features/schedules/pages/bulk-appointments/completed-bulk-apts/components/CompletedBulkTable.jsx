@@ -55,12 +55,17 @@ const CompletedBulkTable = ({
   handlePageChange,
   fetchList,
 }) => {
-  const [omittedColumns, setOmittedColumns] = useState([]);
+  const [omittedColumns, setOmittedColumns] = useState([
+    'SO Expiry Date',
+    'Credit note qty.',
+    'Sub Speciality',
+    'No. Of Sessions',
+  ]);
   const [open, setOpen] = useState(false);
 
   const tableColums = [
     {
-      name: 'Service Order No.',
+      name: 'SO No.',
       sortable: false,
       omit: false,
       selector: (row) =>
@@ -83,12 +88,12 @@ const CompletedBulkTable = ({
       cell: (row) => {
         var dValue = (
           <Box className={isExpiredSO(row) ? 'blinking styledLink' : 'styledLink'}>
-            {moment(row?.so_expiry_date).format('DD-MM-YYYY')}
+            {row?.so_expiry_date ? moment(row?.so_expiry_date).format('DD-MM-YYYY') : 'N/A'}
           </Box>
         );
         return <CustomTableCell value={dValue} />;
       },
-      selector: (row) => moment(row?.so_expiry_date).format('DD-MM-YYYY') || '-',
+      selector: (row) => (row?.so_expiry_date ? moment(row?.so_expiry_date).format('DD-MM-YYYY') : 'N/A'),
     },
     {
       name: 'Patient',
@@ -125,7 +130,7 @@ const CompletedBulkTable = ({
       ),
     },
     {
-      name: 'Doctor',
+      name: 'Practitioner',
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.staff_information?.name || '-'} />,
@@ -150,7 +155,7 @@ const CompletedBulkTable = ({
       name: 'Bill Type',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.bill_type || '-'} />,
+      cell: (row) => <CustomTableCell value={row?.patient_type || '-'} />,
       fixed: true,
     },
 

@@ -26,7 +26,7 @@ const WarehouseMain = () => {
   return (
     <>
       <TitleWrapper>
-        <GoBack to="/services" />
+        <GoBack to="/buying" />
         <HeadTitle>{t('Warehouse')}</HeadTitle>
         <Wrapper>
           <MuiSubmitBtn
@@ -41,8 +41,7 @@ const WarehouseMain = () => {
         </Wrapper>
       </TitleWrapper>
       <Box sx={boxWrapper}>
-        <Grid container spacing={2}>
-          <Grid item xs={12}></Grid>
+        <Grid container spacing={2} marginTop>
           <WarehouseTable />
         </Grid>
       </Box>

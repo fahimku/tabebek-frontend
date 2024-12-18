@@ -82,6 +82,7 @@ import ChatSlice from 'src/features/chat/config/ChatSlice';
 import SalesOrderSlice from 'src/features/sales/pages/sales-order/config/SalesOrderSlice';
 import NotificationSlice from 'src/features/notifications/config/NotificationsSlice';
 import IntegerationTabebekSlice from 'src/features/tabebek-settings/tabebek-integerations-settings/config/IntegerationTabebekSlice';
+import ProformaInvoiceSlice from 'src/features/billing-new/proforma-invoices/config/ProformaInvoiceSlice';
 // patient portal slices are goes here
 import PatientAuthSlice from 'src/patient-portal/features/authentication/config/PatientAuthSlice';
 import PatientAptSlice from 'src/patient-portal/features/appointments/config/PatientAptSlice';
@@ -166,6 +167,7 @@ const reducers = combineReducers({
   SalesInvoiceSlice,
   SalesReturnsSlice,
   IntegerationTabebekSlice,
+  ProformaInvoiceSlice,
   // PatientSettingSlice,
   RescheduleApptSlice,
   NotificationSettingsSlice,

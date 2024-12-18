@@ -1093,6 +1093,15 @@ const BulkAppointmentSlice = createSlice({
         state.apptServiceTypeListBulk = data?.data;
       }
     },
+    ['bulkApt/GetBulkAttendances/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+      }
+    },
+    ['bulkApt/SubmitBulkAttendances/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
     ['bulkApt/GetApptStatusBulk/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.apptStatusListBulk = data?.data;

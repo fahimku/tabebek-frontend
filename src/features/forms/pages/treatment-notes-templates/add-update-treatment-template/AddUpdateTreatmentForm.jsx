@@ -335,7 +335,7 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
 
   const renderCard = useCallback(
     (card, index) => {
-      return watch('template_type') === 'For Consent' ? (
+      return watch('template_type') === 'For Consent' || watch('template_type') === 'For Attendance' ? (
         <></>
       ) : (
         <SectionAccordion
@@ -383,7 +383,10 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
         template_type: data?.template_type,
         content: sectionContent,
         section_count: sectionContent?.length || 0,
-        question_count: data?.template_type === 'For Consent' ? sectionContent?.length : qCount,
+        question_count:
+          data?.template_type === 'For Consent' || data?.template_type === 'For Attendance'
+            ? sectionContent?.length
+            : qCount,
         print_title: 'Treatment note Template 111',
         template_code: data?.template_code,
         version_code: data?.template_ver,
@@ -485,7 +488,9 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
                 label={t('Template Type')}
                 isRequired={true}
                 changeHandler={(newValue) => {
-                  setSectionContent(newValue === 'For Consent' ? tempCfState : tempState);
+                  setSectionContent(
+                    newValue === 'For Consent' || newValue === 'For Attendance' ? tempCfState : tempState
+                  );
                   setValue('template_type', newValue);
                 }}
                 control={control}
@@ -507,7 +512,7 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
         </Grid>
 
         <Grid item xs={12} md={10}>
-          {watch('template_type') === 'For Consent' ? (
+          {watch('template_type') === 'For Consent' || watch('template_type') === 'For Attendance' ? (
             <CfSectionAccordion
               // key={card.id}
               // index={index}
@@ -520,7 +525,7 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
             sectionContent && sectionContent?.length > 0 && sectionContent?.map((card, i) => renderCard(card, i))
           )}
         </Grid>
-        {watch('template_type') !== 'For Consent' && (
+        {(watch('template_type') !== 'For Consent' || watch('template_type') !== 'For Attendance') && (
           <Grid item xs={12} md={10}>
             <MuiSubmitBtn
               type="button"

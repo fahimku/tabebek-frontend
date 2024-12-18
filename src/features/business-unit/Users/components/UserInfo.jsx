@@ -466,9 +466,9 @@ const UserInfo = ({ newtStep }) => {
                     handleUserInfoActivityLogs({
                       check: 'addUpdate',
                       id: `password`,
-                      newLog: v,
+                      newLog: '*****',
                       updatedBy: userData?.name,
-                      prevValue: '$Passw*rd$',
+                      prevValue: '*****',
                     })
                   );
                 }}

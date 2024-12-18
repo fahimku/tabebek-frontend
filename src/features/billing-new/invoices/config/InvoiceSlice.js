@@ -775,6 +775,11 @@ const InvoiceSlice = createSlice({
         toast.success(data.message);
       }
     },
+    ['invoice/SubmitInvoiceToZatca/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
   },
 });
 

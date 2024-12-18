@@ -40,7 +40,12 @@ const PendingBulkTable = ({
   fetchList,
 }) => {
   const [open, setOpen] = useState(false);
-  const [omittedColumns, setOmittedColumns] = useState([]);
+  const [omittedColumns, setOmittedColumns] = useState([
+    'SO Expiry Date',
+    'Credit note qty.',
+    'Sub Speciality',
+    'No. Of Sessions',
+  ]);
   const navigate = useNavigate();
 
   const isExpiredSO = (row) => {
@@ -52,7 +57,7 @@ const PendingBulkTable = ({
   const tableColums = useMemo(
     () => [
       {
-        name: 'Service Order No.',
+        name: 'SO No.',
         sortable: false,
         omit: false,
         selector: (row) =>
@@ -74,12 +79,12 @@ const PendingBulkTable = ({
         cell: (row) => {
           var dValue = (
             <Box className={isExpiredSO(row) ? 'blinking styledLink' : 'styledLink'}>
-              {moment(row?.so_expiry_date).format('DD-MM-YYYY')}
+              {row?.so_expiry_date ? moment(row?.so_expiry_date).format('DD-MM-YYYY') : 'N/A'}
             </Box>
           );
           return <CustomTableCell value={dValue} />;
         },
-        selector: (row) => moment(row?.so_expiry_date).format('DD-MM-YYYY') || '-',
+        selector: (row) => (row?.so_expiry_date ? moment(row?.so_expiry_date).format('DD-MM-YYYY') : 'N/A'),
       },
       {
         name: 'Patient',
@@ -176,7 +181,7 @@ const PendingBulkTable = ({
         selector: (row) => row?.service_information?.no_of_session || '-',
       },
       {
-        name: 'qty.',
+        name: 'Qty',
         sortable: false,
         omit: false,
         selector: (row) => row?.unallocate_qty || 0,

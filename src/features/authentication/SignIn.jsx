@@ -22,6 +22,7 @@ import MoveImage from '../../assets/images/move-logo.png';
 import AocImage from '../../assets/images/aoc-logo.png';
 import SowtImage from '../../assets/images/sowt-logo.png';
 import EarthyImage from '../../assets/images/earthy-logo.png';
+import ChildSparkImage from '../../assets/images/childspark-logo.png';
 import { handleSelectedBU } from '../business-unit/Users/config/UsersSlice';
 import { GetLogedinBusinessUnits } from '../header/config/HeaderApi';
 import { toast } from 'react-toastify';
@@ -64,6 +65,8 @@ const getSideImage = () => {
     imgSource = SowtImage;
   } else if (location === 'https://earthy.tabebek.com') {
     imgSource = EarthyImage;
+  } else if (location === 'https://childspark.tabebek.com') {
+    imgSource = ChildSparkImage;
   } else {
     imgSource = SideImage;
   }
@@ -257,8 +260,6 @@ const SignIn = () => {
           <FormRightImage item xs={false} sm={false} md={6} bgimg={getSideImage()?.imgSource} />
 
           <CopyRight />
-
-
         </Grid>
       </RootStyle>
       <SessionOutModal open={isOtherSession} close={() => setOtherSession(false)} loginObj={loginObj} reset={reset} />
