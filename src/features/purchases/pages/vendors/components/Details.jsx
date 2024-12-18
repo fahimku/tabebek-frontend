@@ -12,9 +12,14 @@ import ReactCountryFlag from 'react-country-flag';
 import { country_list } from 'src/services/shared/SharedObjects';
 import MobileNoInput from 'src/components/form/MuiPhoneNoFieldForPP/MobileNoInput';
 import { SearchPurchaseVendorGroup } from '../config/VendorApi';
+import { handleVendorActivityLogs } from '../config/VendorSlice';
+import { useSelector } from 'react-redux';
 
 const VendorDetails = ({ control, setValue, watch }) => {
   const [vendorGroups, setVendorGroups] = useState([]);
+  const { userData } = useSelector((state) => state.AuthSlice);
+  const { singleVendor } = useSelector((state) => state.VendorSlice);
+
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -25,37 +30,6 @@ const VendorDetails = ({ control, setValue, watch }) => {
           setVendorGroups(data?.data);
         }
       });
-
-    // if (id) {
-    //   dispatch(GetSingleVendor(id))
-    //     .unwrap()
-    //     .then(({ data: { data } }) => {
-    //       setValue('vendor_code', data?.vendor_code);
-    //       setValue('vendor_name', data?.vendor_name);
-    //       setValue('primary_contact_number', data?.primary_contact_number);
-    //       setValue('secondary_contact_number', data?.secondary_contact_number);
-    //       setValue('primary_email_id', data?.primary_email_id);
-    //       setValue('secondary_email_id', data?.secondary_email_id);
-    //       setValue('organization_name', data?.organization_name);
-    //       setValue('website', data?.website);
-    //       setValue('tax_number', data?.tax_number);
-    //       setValue('status', data?.status);
-    //       setValue('account_title', data?.account_title);
-    //       setValue('account_number', data?.account_number);
-    //       setValue('account_iban', data?.account_iban);
-    //       setValue('account_swift_code', data?.account_swift_code);
-    //       setValue('account_format', data?.account_format);
-    //     });
-    // } else {
-    //   if (cleanUp.current) {
-    //     cleanUp.current = false;
-    //     dispatch(RandomGeneratedCode('purchase_vendor'))
-    //       .unwrap()
-    //       .then(({ data: { data } }) => {
-    //         setValue('vendor_code', data?.code);
-    //       });
-    //   }
-    // }
   }, []);
 
   return (
@@ -67,6 +41,17 @@ const VendorDetails = ({ control, setValue, watch }) => {
             label={t('name')}
             isRequired={true}
             control={control}
+            changehandler={(newValue) => {
+              dispatch(
+                handleVendorActivityLogs({
+                  check: 'addUpdate',
+                  id: `Name`,
+                  newLog: newValue,
+                  updatedBy: userData?.name,
+                  prevValue: singleVendor?.name,
+                })
+              );
+            }}
             rules={{
               required: true,
             }}
@@ -75,6 +60,17 @@ const VendorDetails = ({ control, setValue, watch }) => {
         <Grid item xs={6} md={3}>
           <MuiTextField
             name="other_name"
+            changehandler={(newValue) => {
+              dispatch(
+                handleVendorActivityLogs({
+                  check: 'addUpdate',
+                  id: `Other Name`,
+                  newLog: newValue,
+                  prevValue: singleVendor?.other_name,
+                  updatedBy: userData?.name,
+                })
+              );
+            }}
             label={t('other_name')}
             isRequired={false}
             control={control}
@@ -87,6 +83,18 @@ const VendorDetails = ({ control, setValue, watch }) => {
           <MuiAutoComplete
             label={t('vendor_group')}
             name="vendor_group_id"
+            cha
+            changehandler={(newValue) => {
+              dispatch(
+                handleVendorActivityLogs({
+                  check: 'addUpdate',
+                  id: `Vendor Group`,
+                  newLog: newValue?.name,
+                  updatedBy: userData?.name,
+                  prevValue: singleVendor?.vendor_group_information?.name || '',
+                })
+              );
+            }}
             placeholder="choose"
             isRequired={true}
             disableClearable={true}
@@ -104,6 +112,17 @@ const VendorDetails = ({ control, setValue, watch }) => {
           <MuiTextField
             name="tax_id"
             label={t('tax')}
+            changehandler={(newValue) => {
+              dispatch(
+                handleVendorActivityLogs({
+                  check: 'addUpdate',
+                  id: `Tax`,
+                  newLog: newValue,
+                  updatedBy: userData?.name,
+                  prevValue: singleVendor?.tax_id || '',
+                })
+              );
+            }}
             isRequired={true}
             control={control}
             rules={{
@@ -116,6 +135,17 @@ const VendorDetails = ({ control, setValue, watch }) => {
             name="company_number"
             label={t('company_id')}
             control={control}
+            changehandler={(newValue) => {
+              dispatch(
+                handleVendorActivityLogs({
+                  check: 'addUpdate',
+                  id: `Company Number`,
+                  newLog: newValue,
+                  updatedBy: userData?.name,
+                  prevValue: singleVendor?.company_number || '',
+                })
+              );
+            }}
             isRequired={true}
             rules={{
               required: true,
@@ -130,7 +160,18 @@ const VendorDetails = ({ control, setValue, watch }) => {
             value={watch('phone')}
             isRequired={true}
             control={control}
-            onChange={(_, { inputValue }) => setValue('phone', inputValue)}
+            onChange={(_, { inputValue }) => {
+              setValue('phone', inputValue);
+              dispatch(
+                handleVendorActivityLogs({
+                  check: 'addUpdate',
+                  id: `Phone`,
+                  newLog: inputValue,
+                  updatedBy: userData?.name,
+                  prevValue: singleVendor?.mobile || '',
+                })
+              );
+            }}
           />
         </Grid>
         <Grid item xs={6} md={3}>
@@ -140,7 +181,18 @@ const VendorDetails = ({ control, setValue, watch }) => {
             value={watch('mobile')}
             isRequired={true}
             control={control}
-            onChange={(_, { inputValue }) => setValue('mobile', inputValue)}
+            onChange={(_, { inputValue }) => {
+              setValue('mobile', inputValue);
+              dispatch(
+                handleVendorActivityLogs({
+                  check: 'addUpdate',
+                  id: `Mobile`,
+                  newLog: inputValue,
+                  updatedBy: userData?.name,
+                  prevValue: singleVendor?.mobile || '',
+                })
+              );
+            }}
           />
         </Grid>
         <Grid item xs={6} md={3}>
@@ -149,6 +201,17 @@ const VendorDetails = ({ control, setValue, watch }) => {
             type="email"
             label={t('email')}
             isRequired={false}
+            changehandler={(newValue) => {
+              dispatch(
+                handleVendorActivityLogs({
+                  check: 'addUpdate',
+                  id: `email`,
+                  newLog: newValue,
+                  updatedBy: userData?.name,
+                  prevValue: singleVendor?.email || '',
+                })
+              );
+            }}
             control={control}
             rules={{
               required: false,
@@ -161,6 +224,17 @@ const VendorDetails = ({ control, setValue, watch }) => {
             type="email"
             label={t('other_email')}
             control={control}
+            changehandler={(newValue) => {
+              dispatch(
+                handleVendorActivityLogs({
+                  check: 'addUpdate',
+                  id: `Other Email`,
+                  newLog: newValue,
+                  updatedBy: userData?.name,
+                  prevValue: singleVendor?.other_email || '',
+                })
+              );
+            }}
             isRequired={false}
             rules={{
               required: false,
@@ -172,6 +246,17 @@ const VendorDetails = ({ control, setValue, watch }) => {
             name="website"
             label={t('website')}
             required={false}
+            changehandler={(newValue) => {
+              dispatch(
+                handleVendorActivityLogs({
+                  check: 'addUpdate',
+                  id: `Website`,
+                  newLog: newValue,
+                  updatedBy: userData?.name,
+                  prevValue: singleVendor?.website || '',
+                })
+              );
+            }}
             control={control}
             rules={{
               required: false,
@@ -183,6 +268,17 @@ const VendorDetails = ({ control, setValue, watch }) => {
             label={t('language')}
             name="language"
             placeholder="choose"
+            changehandler={(newValue) => {
+              dispatch(
+                handleVendorActivityLogs({
+                  check: 'addUpdate',
+                  id: `Language`,
+                  newLog: newValue || '',
+                  updatedBy: userData?.name,
+                  prevValue: singleVendor?.language || '',
+                })
+              );
+            }}
             isRequired={false}
             isOptionEqualToValue={(option, value) => option === value || ''}
             value={watch('language') || ''}
@@ -213,6 +309,15 @@ const VendorDetails = ({ control, setValue, watch }) => {
               if (newValue) {
                 // Update the value using react-hook-form's `setValue`
                 setValue('tag', newValue, { shouldValidate: true });
+                dispatch(
+                  handleVendorActivityLogs({
+                    check: 'addUpdate',
+                    id: `Tags`,
+                    newLog: newValue.toString() || '',
+                    updatedBy: userData?.name,
+                    prevValue: singleVendor?.tag || '',
+                  })
+                );
               }
             }}
             onInputChange={(event, inputValue) => {
@@ -250,6 +355,17 @@ const VendorDetails = ({ control, setValue, watch }) => {
             name="street"
             label={t('street')}
             required={false}
+            changehandler={(newValue) => {
+              dispatch(
+                handleVendorActivityLogs({
+                  check: 'addUpdate',
+                  id: `Street`,
+                  newLog: newValue || '',
+                  updatedBy: userData?.name,
+                  prevValue: singleVendor?.street || '',
+                })
+              );
+            }}
             control={control}
             rules={{
               required: false,
@@ -260,6 +376,17 @@ const VendorDetails = ({ control, setValue, watch }) => {
           <MuiTextField
             name="city"
             label={t('city')}
+            changehandler={(newValue) => {
+              dispatch(
+                handleVendorActivityLogs({
+                  check: 'addUpdate',
+                  id: `City`,
+                  newLog: newValue || '',
+                  updatedBy: userData?.name,
+                  prevValue: singleVendor?.city || '',
+                })
+              );
+            }}
             required={false}
             control={control}
             rules={{
@@ -273,6 +400,17 @@ const VendorDetails = ({ control, setValue, watch }) => {
             label={t('Zip')}
             required={false}
             control={control}
+            changehandler={(newValue) => {
+              dispatch(
+                handleVendorActivityLogs({
+                  check: 'addUpdate',
+                  id: `Zip`,
+                  newLog: newValue || '',
+                  updatedBy: userData?.name,
+                  prevValue: singleVendor?.zip || '',
+                })
+              );
+            }}
             rules={{
               required: false,
             }}
@@ -284,6 +422,17 @@ const VendorDetails = ({ control, setValue, watch }) => {
             label={t('state')}
             required={false}
             control={control}
+            changehandler={(newValue) => {
+              dispatch(
+                handleVendorActivityLogs({
+                  check: 'addUpdate',
+                  id: `State`,
+                  newLog: newValue || '',
+                  updatedBy: userData?.name,
+                  prevValue: singleVendor?.state || '',
+                })
+              );
+            }}
             rules={{
               required: false,
             }}
@@ -296,6 +445,17 @@ const VendorDetails = ({ control, setValue, watch }) => {
             isRequired={true}
             defaultValue={country_list[0]}
             list={country_list}
+            changehandler={(newValue) => {
+              dispatch(
+                handleVendorActivityLogs({
+                  check: 'addUpdate',
+                  id: `country`,
+                  newLog: newValue.name || '',
+                  updatedBy: userData?.name,
+                  prevValue: singleVendor?.country_information?.name || '',
+                })
+              );
+            }}
             isOptionEqualToValue={(option, value) => option?.value === value?.value}
             getOptionLabel={(option) => option?.label || ''}
             renderOption={(props, option) => {
@@ -321,6 +481,17 @@ const VendorDetails = ({ control, setValue, watch }) => {
             label={t('building_number')}
             required={false}
             control={control}
+            changehandler={(newValue) => {
+              dispatch(
+                handleVendorActivityLogs({
+                  check: 'addUpdate',
+                  id: `Building Number`,
+                  newLog: newValue || '',
+                  updatedBy: userData?.name,
+                  prevValue: singleVendor?.buliding_number || '',
+                })
+              );
+            }}
             rules={{
               required: false,
             }}
@@ -332,6 +503,17 @@ const VendorDetails = ({ control, setValue, watch }) => {
             label={t('plot_identification')}
             required={false}
             control={control}
+            changehandler={(newValue) => {
+              dispatch(
+                handleVendorActivityLogs({
+                  check: 'addUpdate',
+                  id: `Plot Identification`,
+                  newLog: newValue || '',
+                  updatedBy: userData?.name,
+                  prevValue: singleVendor?.plot_identification || '',
+                })
+              );
+            }}
             rules={{
               required: false,
             }}
@@ -342,6 +524,17 @@ const VendorDetails = ({ control, setValue, watch }) => {
             name="neighborhood"
             label={t('neighborhood')}
             required={false}
+            changehandler={(newValue) => {
+              dispatch(
+                handleVendorActivityLogs({
+                  check: 'addUpdate',
+                  id: `Neighborhood`,
+                  newLog: newValue || '',
+                  updatedBy: userData?.name,
+                  prevValue: singleVendor?.neighborhood || '',
+                })
+              );
+            }}
             control={control}
             rules={{
               required: false,

@@ -11,10 +11,7 @@ import { useSelector } from 'react-redux';
 import { CalendarSpStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 import moment from 'moment';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
-import {
-  handleIsReschModal,
-  handleReschdlApptData,
-} from 'src/features/schedules/re-schedule-appt/config/RescheduleApptSlice';
+import { handleIsReschModal } from 'src/features/schedules/re-schedule-appt/config/RescheduleApptSlice';
 import { ViewApptInReSchdle } from 'src/features/schedules/re-schedule-appt/config/RescheduleApptApi';
 
 const DoctorChangeList = ({ row, index, watch, docList }) => {
@@ -358,11 +355,11 @@ const BulkAvailabilityTable = ({ data, watch, docList, apptStatusListBulk, isEdi
 
   return (
     <Box
-    // sx={{
-    //   'div.sc-eUlrpB.dZYcTC': {
-    //     overflow: 'visible',
-    //   },
-    // }}
+      sx={{
+        'div.sc-eUlrpB.dZYcTC': {
+          overflow: 'visible',
+        },
+      }}
     >
       <DataTable
         columns={tableColums}
