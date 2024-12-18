@@ -31,7 +31,7 @@ export default function PatientTreatmentNotes() {
           />
         </Grid>
         <Grid item xs={12}>
-          <ApptPatientTreatmentForm treatmentData={{
+          <ApptPatientTreatmentForm aptData={{
             patient_id: patientId,
             appointment_id: aptId,
             staff_id: treatmentNotesList?.[0]?.staff_id,
