@@ -73,12 +73,11 @@ const ApptCalendarFilters = () => {
         .then(({ data }) => {
           if (data?.success && data?.data?.length === 1) {
             const findOne = data?.data?.find((i) => i?.id === userData?.id);
-            console.log({ findOne });
-            handleDoctorChange([data?.data[0]]);
+            handleDoctorChange([findOne]);
             dispatch(
               handleSearchApptFilters({
                 check: 'staff_id',
-                value: [data?.data[0]],
+                value: [findOne],
               })
             );
           }

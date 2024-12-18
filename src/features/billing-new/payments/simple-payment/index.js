@@ -27,6 +27,7 @@ import {
   CreateInvAdvanceReceipt,
   AmendReceipt,
   ViewApprovePayReceipt,
+  GetpaymentAccs,
 } from '../config/BillsPaymentApi';
 import SOTypeOfPayment from './SOTypeOfPayment';
 import PaymentMode from './PaymentMode';
@@ -95,6 +96,7 @@ const AddUpdateSimplePayment = () => {
     splitPaymentJson,
     refundPaymentsList,
     paymentLoading,
+    paymentAccLsit,
   } = useSelector((state) => state?.BillsPaymentSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -618,6 +620,9 @@ const AddUpdateSimplePayment = () => {
         dispatch(handlePaymentReset());
         dispatch(PaymentCustomers());
         setValue('payment_type', '');
+        if (paymentAccLsit?.length === 0) {
+          dispatch(GetpaymentAccs());
+        }
       }
     }
   }, []);
