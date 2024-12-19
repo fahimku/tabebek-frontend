@@ -15,7 +15,7 @@ import PatientTNoteHistoryTable from './PatientTNoteHistoryTable';
 import { GetPatientTemplateNotes } from 'src/features/patients/config/PatientApi';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 
-const PatientProgressNoteHistory = () => {
+const PatientProgressNoteHistory = ({ disabledStatus }) => {
   const [open, setOpen] = useState(false);
   const dispatch = useDispatch();
   // const { id } = useParams();
@@ -289,6 +289,7 @@ const PatientProgressNoteHistory = () => {
           handlePageChange={handlePageChange}
           handlePerRowsChange={handlePerRowsChange}
           setOpen={setOpen}
+          disabledStatus={disabledStatus}
         />
       </MuiSideModal>
     </>

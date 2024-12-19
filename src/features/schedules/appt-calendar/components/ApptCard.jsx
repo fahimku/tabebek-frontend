@@ -107,6 +107,10 @@ const msgStyle = {
 const pStrStyle = {
   display: 'flex',
   alignItems: 'center',
+  p: {
+    fontSize: '12px',
+    fontWeight: 'bold',
+  },
 };
 const genderIconStyle = {
   fontSize: '1rem',

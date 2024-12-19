@@ -11,7 +11,7 @@ import { t } from 'i18next';
 import { DeleteClinicalTreatmentNote } from 'src/features/clinical/config/ClinicalApi';
 import { handleTreatmentNote, handleTreatmentNoteList } from 'src/features/clinical/config/ClinicalSlice';
 
-const PatientTNoteHistoryAction = ({ singleNote, setOpen }) => {
+const PatientTNoteHistoryAction = ({ singleNote, setOpen, disabledStatus }) => {
   const dispatch = useDispatch();
   const { userData } = useSelector((state) => state.AuthSlice);
   const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
@@ -47,8 +47,6 @@ const PatientTNoteHistoryAction = ({ singleNote, setOpen }) => {
     );
     setOpen(false);
   };
-
-  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
 
   return (
     <>

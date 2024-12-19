@@ -18,6 +18,7 @@ const PatientTNoteHistoryTable = ({
   handlePageChange,
   handlePerRowsChange,
   setOpen,
+  disabledStatus,
 }) => {
   const tableColums = [
     {
@@ -80,7 +81,9 @@ const PatientTNoteHistoryTable = ({
     },
     {
       name: 'Action',
-      cell: (row) => <PatientTNoteHistoryAction size="small" singleNote={row} setOpen={setOpen} />,
+      cell: (row) => (
+        <PatientTNoteHistoryAction size="small" singleNote={row} setOpen={setOpen} disabledStatus={disabledStatus} />
+      ),
       allowOverflow: true,
     },
   ];

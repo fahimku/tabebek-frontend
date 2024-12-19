@@ -31,11 +31,19 @@ const AddUpdatePatient = () => {
   const { id } = useParams();
   const { isCash, singlePatientView } = useSelector((state) => state.PatientSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  console.log({ roleHasPermissionList });
   const {
     patient_basic_Information,
     patient_financial_Information,
     patient_insurance_Information,
+    patient_activity_logs,
     patient_document_Information,
+    patient_settings,
+    patient_packages,
+    patient_appointments,
+    patient_dependents,
+    patient_medical_records,
+    patient_notes,
   } = roleHasPermissionList;
 
   const [value, setValue] = useState(1);
@@ -80,7 +88,7 @@ const AddUpdatePatient = () => {
     {
       label: 'Settings',
       TabPanel: <PatientSettings />,
-      isShow: true,
+      isShow: patient_settings?.view,
     },
     {
       label: 'Financials',
@@ -95,7 +103,7 @@ const AddUpdatePatient = () => {
     {
       label: 'Packages',
       TabPanel: <PatientPackages />,
-      isShow: patient_document_Information?.view,
+      isShow: patient_packages?.view,
     },
     {
       label: isCash,
@@ -104,7 +112,7 @@ const AddUpdatePatient = () => {
           <PatientInsuranceInfo pId={id || singlePatientView?.id} />
         </Box>
       ),
-      isShow: isCash === 'Insurance' && patient_insurance_Information?.view,
+      isShow: isCash === 'Insurance',
     },
     {
       label: isCash,
@@ -118,27 +126,27 @@ const AddUpdatePatient = () => {
     {
       label: 'Appointments',
       TabPanel: <PatientAppointments />,
-      isShow: true,
+      isShow: patient_appointments?.view,
     },
     {
       label: 'Dependents',
       TabPanel: <PatientDependents />,
-      isShow: true,
+      isShow: patient_dependents?.view,
     },
     {
       label: 'Medical Records',
       TabPanel: <ClinicalRecords />,
-      isShow: true,
+      isShow: patient_medical_records?.view,
     },
     {
       label: 'Notes',
       TabPanel: <PatientComments />,
-      isShow: true,
+      isShow: patient_notes?.view,
     },
     {
       label: 'Activity Logs',
       TabPanel: <PatientActivityLogs />,
-      isShow: true,
+      isShow: patient_activity_logs?.view,
     },
   ];
 
@@ -152,22 +160,21 @@ const AddUpdatePatient = () => {
       </TitleWrapper>
 
       <Box sx={tabBox}>
-        <Tabs value={value} onChange={handleChange} aria-label="basic-tabs-patient">
-          {tabs?.map(
-            (v, i) =>
-              v?.isShow && <Tab disabled={singlePatientView?.id || id ? false : true} label={v?.label} value={i} />
-          )}
+        <Tabs value={value} onChange={handleChange} aria-label="s_p">
+          {tabs
+            ?.filter((j) => j?.isShow)
+            ?.map((v, i) => (
+              <Tab label={v?.label} value={i} />
+            ))}
         </Tabs>
       </Box>
-
-      {tabs?.map(
-        (v, i) =>
-          v?.isShow && (
-            <TabPanel value={value} index={i}>
-              {v?.TabPanel}
-            </TabPanel>
-          )
-      )}
+      {tabs
+        ?.filter((j) => j?.isShow)
+        ?.map((v, i) => (
+          <TabPanel value={value} index={i}>
+            {v?.TabPanel}
+          </TabPanel>
+        ))}
 
       {/* <Box sx={{ width: '100%' }}>
         <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>

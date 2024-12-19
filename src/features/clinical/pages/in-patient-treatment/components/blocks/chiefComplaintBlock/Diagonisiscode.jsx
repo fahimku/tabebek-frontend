@@ -18,7 +18,7 @@ function sleep(delay = 0) {
   });
 }
 
-const Diagonisiscode = ({ skeletonLoading, setIsDraft }) => {
+const Diagonisiscode = ({ skeletonLoading, setIsDraft, disabledStatus }) => {
   const dispatch = useDispatch();
   const { provisional_diagnosis, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
   const { diagnosisTypeList, nphiesRelatedLists } = useSelector((state) => state.PatientSlice);
@@ -87,7 +87,6 @@ const Diagonisiscode = ({ skeletonLoading, setIsDraft }) => {
     setValue('');
   };
 
-  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
   const handleCodeSearch = React.useCallback(
     debounceFunc(() => {
       if (searchRef.current) {

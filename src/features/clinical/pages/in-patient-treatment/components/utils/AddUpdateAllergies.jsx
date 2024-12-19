@@ -14,7 +14,7 @@ import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTabl
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 
-const AddUpdateAllergies = ({ setLoading, setIsDraft }) => {
+const AddUpdateAllergies = ({ setLoading, setIsDraft, disabledStatus }) => {
   const dispatch = useDispatch();
   const dataFetchRef = useRef();
   const { pathname } = useLocation();
@@ -57,8 +57,6 @@ const AddUpdateAllergies = ({ setLoading, setIsDraft }) => {
     );
     reset();
   };
-
-  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
 
   const tableColumns = [
     {

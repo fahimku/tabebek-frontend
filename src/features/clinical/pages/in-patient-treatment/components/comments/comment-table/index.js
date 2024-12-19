@@ -15,7 +15,7 @@ import { getDoctorClinicComment } from 'src/features/clinical/config/ClinicalApi
 
 const today = moment(new Date()).format('DD-MM-YYYY');
 
-const CommentList = ({ setID, ID }) => {
+const CommentList = ({ setID, ID, disabledStatus }) => {
   const dispatch = useDispatch();
 
   const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
@@ -37,7 +37,6 @@ const CommentList = ({ setID, ID }) => {
   const [isShow, setIsShow] = useState(true);
   const [isClear, setIsClear] = useState(false);
 
-  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
   // const body = {
   //   start_point: 0,
   //   limit: rowsPerPage,
@@ -105,7 +104,14 @@ const CommentList = ({ setID, ID }) => {
         </Grid>
 
         <Grid item xs={12}>
-          <CommentTable setID={setID} ID={ID} filters="" loading={loading} fetchList={fetchList} />
+          <CommentTable
+            setID={setID}
+            ID={ID}
+            filters=""
+            loading={loading}
+            fetchList={fetchList}
+            disabledStatus={disabledStatus}
+          />
         </Grid>
       </Grid>
     </>

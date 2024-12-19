@@ -6,14 +6,13 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { PatientHistoryBox } from 'src/features/clinical/styles';
 import { handleHpiRemarks } from 'src/features/clinical/config/ClinicalSlice';
 
-const HpiRemarks = () => {
+const HpiRemarks = ({ disabledStatus }) => {
   const dispatch = useDispatch();
   const { hpi_remarks, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
 
   const handleChange = (newValue) => {
     dispatch(handleHpiRemarks(newValue));
   };
-  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
 
   return (
     <PatientHistoryBox>

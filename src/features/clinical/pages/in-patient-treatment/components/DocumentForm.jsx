@@ -23,7 +23,7 @@ import SystemUpdateAltIcon from '@mui/icons-material/SystemUpdateAlt';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import { DownloadImageLink } from 'src/constants/helper';
 
-const DocumentForm = ({ setIsDraft }) => {
+const DocumentForm = ({ setIsDraft, disabledStatus }) => {
   const dispatch = useDispatch();
   const dataFetchRef = useRef();
   const { pathname } = useLocation();
@@ -151,7 +151,6 @@ const DocumentForm = ({ setIsDraft }) => {
     },
   ];
 
-  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
   const mainContent = (
     <Grid container spacing={2} marginTop={2}>
       <Grid item xs={12} md={6}>

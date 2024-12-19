@@ -11,7 +11,7 @@ import { handlePresentIllnessList } from 'src/features/clinical/config/ClinicalS
 import { getToday } from 'src/constants/helper';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 
-const AddUpdateIllness = ({ setIsDraft }) => {
+const AddUpdateIllness = ({ setIsDraft, disabledStatus }) => {
   const dispatch = useDispatch();
   const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
 
@@ -40,7 +40,6 @@ const AddUpdateIllness = ({ setIsDraft }) => {
       })
     );
   };
-  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
 
   return (
     <PatientHistoryBox>

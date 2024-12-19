@@ -11,7 +11,7 @@ import { useLocation } from 'react-router-dom';
 import moment from 'moment';
 import { GetCashCustomers } from 'src/features/billing-new/service-orders/config/ServiceOrderApi';
 
-const AddUpdateInventigation = ({ setIsDraft }) => {
+const AddUpdateInventigation = ({ setIsDraft, disabledStatus }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { hash, pathname } = useLocation();
@@ -20,8 +20,6 @@ const AddUpdateInventigation = ({ setIsDraft }) => {
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { SingleAptClinicObj, selectedServicesAndPackages } = useSelector((state) => state.ClinicalSlice);
   const logedInBUObj = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0];
-
-  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
 
   const [customerID, setCustomerID] = useState('');
 
@@ -278,7 +276,7 @@ const AddUpdateInventigation = ({ setIsDraft }) => {
           {!disabledStatus && <ServicesPackagesSideModal setIsDraft={setIsDraft} />}
         </Grid>
         <Grid item xs={12}>
-          <SelectedPatientService setIsDraft={setIsDraft} />
+          <SelectedPatientService setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
         </Grid>
         <Grid item xs={12} textAlign="right">
           <Button

@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { GetSingleServiceOrderAppointment } from 'src/features/clinical/config/ClinicalApi';
 import InvestigationNewServicesPackages from './InvestigationServicesAndPackagesTables/InvestigationNewServicesPackages';
 
-const SelectedPatientService = ({ setIsDraft }) => {
+const SelectedPatientService = ({ setIsDraft, disabledStatus }) => {
   const dispatch = useDispatch();
   const dataFetchedRef = useRef();
   const { pathname } = useLocation();
@@ -57,7 +57,7 @@ const SelectedPatientService = ({ setIsDraft }) => {
 
   return (
     <Box mt={3}>
-      <InvestigationNewServicesPackages {...{ loading }} />
+      <InvestigationNewServicesPackages {...{ loading }} disabledStatus={disabledStatus} />
       {/* the following code is for later use start here */}
       {/* <TabContext value={value}>
         <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
