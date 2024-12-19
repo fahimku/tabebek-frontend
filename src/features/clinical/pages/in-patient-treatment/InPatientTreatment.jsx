@@ -1097,6 +1097,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
                   tempObj={tempObj}
                   setTempObj={setTempObj}
                   setIsDraft={setIsDraft}
+                  isPlan={true}
                 />
               )}
               {active === 'soap-notes' && <SoapForms setIsDraft={setIsDraft} />}
