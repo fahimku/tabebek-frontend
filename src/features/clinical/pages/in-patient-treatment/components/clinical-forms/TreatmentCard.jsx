@@ -69,7 +69,10 @@ const TreatmentCard = ({ singleNote, handleEdit, disabledStatus, handleRefresh, 
         <TreatmentNoteInvoicePDF invoice={invoiceData} printedName={userData?.name} />
       </InvoiceToolbar>
       {(isEditAssetForm || singleNote?.clinic_note_status !== 'Finalize') && (
-        <IconButton onClick={() => handleEdit(singleNote)} mb={0}>
+        <IconButton onClick={() => {
+          handleEdit(singleNote);
+          handleRefresh();
+        }} mb={0}>
           <BorderColorIcon />
         </IconButton>
       )}

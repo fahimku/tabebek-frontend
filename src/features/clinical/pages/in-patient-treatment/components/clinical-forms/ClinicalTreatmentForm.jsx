@@ -36,6 +36,7 @@ import AddIcon from '@mui/icons-material/Add';
 import i18n from 'src/i18n/i18n';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import ClinicalTreatmentTable from './ClinicalTreatmentTable';
 
 const ClinicalTreatmentForm = ({
   control,
@@ -47,6 +48,7 @@ const ClinicalTreatmentForm = ({
   prevNote,
   setPrevNote,
   setIsDraft,
+  isPlan
 }) => {
   const dispatch = useDispatch();
   const dataFetchedRef = useRef(false);
@@ -257,6 +259,7 @@ const ClinicalTreatmentForm = ({
     [selectedTemplate, prevNote, handleCopyPrevious]
   );
 
+  
   const saveAptTmpltNote = (data) => {
     let err = false;
     selectedTemplate?.find((value) => {
@@ -639,14 +642,14 @@ const ClinicalTreatmentForm = ({
                 </Wrapper>
               </TitleWrapper>
             </Grid>
-            {treatmentNotesList && treatmentNotesList.length === 0 && (
+            {!isPlan && treatmentNotesList && treatmentNotesList.length === 0 && (
               <Grid item xs={12}>
                 <Typography textAlign="center" width="100%">
                   No Record Found
                 </Typography>
               </Grid>
             )}
-            {treatmentNotesList?.map((item, index) => {
+            {!isPlan && treatmentNotesList?.map((item, index) => {
               return (
                 <Grid item xs={12} md={6} lg={4}>
                   <TreatmentCard
@@ -662,6 +665,18 @@ const ClinicalTreatmentForm = ({
                 </Grid>
               );
             })}
+            {isPlan && <Grid item xs={12}>
+              <ClinicalTreatmentTable
+                data={treatmentNotesList}
+                setSelectedTemplate={setSelectedTemplate}
+                setLoading={setLoading}
+                disabledStatus={disabledStatus}
+                handleRefresh={handleRefresh}
+                singleNoteId={singleNoteId}
+                handleEdit={handleEdit}
+              />
+
+            </Grid>}
           </>
         )}
       </Grid>
