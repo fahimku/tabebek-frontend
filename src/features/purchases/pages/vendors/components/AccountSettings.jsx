@@ -9,15 +9,19 @@ import { useFieldArray } from 'react-hook-form';
 
 import { Grid } from '@mui/material';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import { handleVendorActivityLogs } from '../config/VendorSlice';
 
 const AccountSettings = ({ control, setValue, watch }) => {
   const { accountSettingsTypes, chartAccountsDropdown } = useSelector((state) => state.AccountsSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
+  const { singleVendor } = useSelector((state) => state.VendorSlice);
+  const dispatch = useDispatch();
 
   const { fields, append, replace } = useFieldArray({
     control,
     name: 'account_setting',
   });
-  
+
   return (
     <>
       <Grid container spacing={3}>
@@ -35,7 +39,24 @@ const AccountSettings = ({ control, setValue, watch }) => {
                 }
                 isOptionEqualToValue={(option, value) => option?.id === value?.id}
                 value={chartAccountsDropdown.find((acc) => acc.id === field.value) || ''}
-                changehandler={(newValue) => setValue(`account_setting[${index}].account_id`, newValue || '')}
+                changehandler={(newValue) => {
+                  setValue(`account_setting[${index}].account_id`, newValue || '');
+
+                  dispatch(
+                    handleVendorActivityLogs({
+                      check: 'addUpdate',
+                      id: accountSettingsTypes[index]?.keyword || 'Account',
+                      newLog: newValue.account_code + ' - ' + newValue?.english_name,
+                      updatedBy: userData?.name,
+                      prevValue:
+                        singleVendor?.account_setting &&
+                        singleVendor?.account_setting[index] &&
+                        singleVendor?.account_setting[index]?.account_information
+                          ? `${singleVendor?.account_setting[index]?.account_information?.account_code} - ${singleVendor?.account_setting[index]?.account_information?.english_name}`
+                          : '',
+                    })
+                  );
+                }}
                 control={control}
                 disableClearable={true}
               />
@@ -48,26 +69,3 @@ const AccountSettings = ({ control, setValue, watch }) => {
 };
 
 export default AccountSettings;
-
-{
-  /* <Autocomplete
-              {...field}
-              size="small"
-              value={chartAccountsDropdown.find((acc) => acc.id === field.value) || null}
-              onChange={(_, newValue) => setValue(`account_setting[${index}].account_id`, newValue?.id || '')}
-              options={chartAccountsDropdown || []}
-              loading={!chartAccountsDropdown}
-              getOptionLabel={(option) => `${option?.account_code} - ${option?.english_name}`}
-              renderInput={(params) => (
-                <TextField
-                  {...params}
-                  label={accountSettingsTypes[index]?.keyword || 'Select Account'}
-                  variant="outlined"
-                  fullWidth
-                  InputLabelProps={{ shrink: true }}
-                  error={!!errors?.account_setting?.[index]?.account_id}
-                  helperText={errors?.account_setting?.[index]?.account_id?.message}
-                />
-              )}
-            /> */
-}

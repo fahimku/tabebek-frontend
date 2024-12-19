@@ -1,27 +1,38 @@
 import React, { useEffect, useState } from 'react';
 import { t } from 'i18next';
 import { redirect, useNavigate, useParams } from 'react-router-dom';
-import { Box, Grid, Tab, Tabs } from '@mui/material';
-import { HeadTitle, TitleWrapper, boxWrapper, tabBox } from '../../../../../services/shared/sharedStyle';
+import { AccordionDetails, AccordionSummary, Box, Grid, Tab, Tabs } from '@mui/material';
+import {
+  AccordionStyle,
+  HeadTitle,
+  TitleWrapper,
+  boxWrapper,
+  tabBox,
+} from '../../../../../services/shared/sharedStyle';
 import { useDispatch } from 'react-redux';
 import GoBack from 'src/components/ui/GoBack';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import VendorDetails from './Details';
-
 import AccountSettings from './AccountSettings';
 import Settings from './Settings';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { useFieldArray, useForm } from 'react-hook-form';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import SalesAndPurchase from './SalesAndPurchase';
 import BankDetails from './BankDetails';
 import { AddVendors, GetSingleVendor, UpdateVendors } from '../config/VendorApi';
 import { getAccountSettingType, getChartAccountsDropdown } from 'src/features/accounts/config/AccountsApi';
 import { useSelector } from 'react-redux';
+import MuiTextField from 'src/components/form/MuiTextField';
+import { handleVendorActivityLogs } from '../config/VendorSlice';
+import LogsComponent from './LogsComponent';
 
 const AddupdateVendors = () => {
   const { id } = useParams();
   const dispatch = useDispatch();
   const { accountSettingsTypes } = useSelector((state) => state.AccountsSlice);
+  const { singleVendor, activityLogs } = useSelector((state) => state.VendorSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
 
   const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
@@ -132,7 +143,7 @@ const AddupdateVendors = () => {
       buyer_payment_term: data?.buyer_payment_term || '',
       recipt_reminber: data?.recipt_reminber,
       supplier_currency: 'SAR',
-      activity_log: '',
+      activity_log: id ? activityLogs : '',
       account_setting: data.account_setting.map((val) => {
         return {
           account_id: val?.account_id?.id,
@@ -256,6 +267,41 @@ const AddupdateVendors = () => {
         </Grid>
         <Grid item xs={12} textAlign="right" mt={2}>
           <MuiSubmitBtn text={t(id ? 'update' : 'save')} variant="contained" />
+        </Grid>
+        <Grid item xs={12} mt={2}>
+          <AccordionStyle>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+              <HeadTitle>{t('comments_and_logs')}</HeadTitle>
+            </AccordionSummary>
+            <AccordionDetails>
+              <MuiTextField
+                name="comment"
+                label={t('Comment')}
+                rows={3}
+                changehandler={(newValue) => {
+                  dispatch(
+                    handleVendorActivityLogs({
+                      check: 'addUpdate',
+                      id: `Comment`,
+                      newLog: newValue,
+                      updatedBy: userData?.name,
+                      prevValue: '',
+                    })
+                  );
+                }}
+                multiline={true}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+              {singleVendor && singleVendor?.log && singleVendor?.log.length > 0 && (
+                <Box mt={1.5}>
+                  <LogsComponent logsData={singleVendor?.log} />
+                </Box>
+              )}
+            </AccordionDetails>
+          </AccordionStyle>
         </Grid>
       </Box>
     </>

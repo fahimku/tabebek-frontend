@@ -86,9 +86,9 @@ const SalesAndPurchase = ({ control, setValue, watch }) => {
                     handleVendorActivityLogs({
                       check: 'addUpdate',
                       id: `Sales Payment Term`,
-                      newLog: newValue?.name || '',
+                      newLog: newValue?.payment_term || '',
                       updatedBy: userData?.name,
-                      prevValue: singleVendor?.sale_person_information.name || '',
+                      prevValue: singleVendor?.sale_person_information.payment_term || '',
                     })
                   );
                 }}
@@ -164,7 +164,7 @@ const SalesAndPurchase = ({ control, setValue, watch }) => {
                   dispatch(
                     handleVendorActivityLogs({
                       check: 'addUpdate',
-                      id: `Sales Payment Term`,
+                      id: `Receipt remember`,
                       newLog: e.target.checked ? 'Yes' : 'No',
                       updatedBy: userData?.name,
                       prevValue: singleVendor?.recipt_reminber ? 'Yes' : 'No',
