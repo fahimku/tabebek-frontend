@@ -139,6 +139,11 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch, isapptEdit }
 
       {isShow && <ApptInValidPatientModal open={isShow} close={() => setShow(false)} emptyPatientId={emptyPatientId} />}
       <Snackbar
+        sx={{
+          '.MuiSnackbarContent-root': {
+            backgroundColor: '#5fc024',
+          },
+        }}
         anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
         open={open}
         autoHideDuration={5000}

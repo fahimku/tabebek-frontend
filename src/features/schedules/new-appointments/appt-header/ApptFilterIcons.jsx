@@ -6,7 +6,6 @@ import { useDispatch } from 'react-redux';
 import { handleApptFilterIcons } from '../../appt-calendar/config/ApptCalendarSlice';
 import { useSelector } from 'react-redux';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
-import { handleSearchApptFilters } from '../../pages/appointments/config/AppointmentSlice';
 import { t } from 'i18next';
 
 const ApptFilterIcons = () => {

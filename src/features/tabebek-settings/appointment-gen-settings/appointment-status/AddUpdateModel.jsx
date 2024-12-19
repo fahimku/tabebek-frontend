@@ -24,6 +24,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       is_cancelled: false,
       is_reschedule: false,
       module: [],
+      is_allow_colour: true,
     },
   });
 
@@ -34,6 +35,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       setValue('is_cancelled', updateData.is_cancelled);
       setValue('is_reschedule', updateData.is_reschedule);
       setValue('no_edit', updateData.no_edit);
+      setValue('is_allow_colour', updateData.is_allow_colour);
       setValue('module', updateData?.module && updateData?.module.length > 0 ? updateData.module.split(',') : []);
       setValue('color', updateData.colour || '');
       setValue('font_colour', updateData.font_colour || '');
@@ -51,6 +53,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       is_reschedule: data?.is_reschedule,
       module: data?.module.toString(),
       section: 'Appointment Status',
+      is_allow_colour: data?.is_allow_colour,
     };
 
     dispatch(!updateData ? AddAppointmentSettings(obj) : UpdateAppointmentSettings({ id: updateData?.id, body: obj }))
@@ -174,6 +177,15 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
               label={t('is_reschedule')}
               disabled={watch('is_cancelled')}
               changehandler={(newValue) => handleReschedule(newValue)}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+            <MuiCheckBox
+              name="is_allow_colour"
+              label={t('Is allow color')}
+              // changehandler={(newValue) => handleReschedule(newValue)}
               control={control}
               rules={{
                 required: false,

@@ -2,6 +2,13 @@ import { createSlice, current } from '@reduxjs/toolkit';
 import Decimal from 'decimal.js';
 import { toast } from 'react-toastify';
 
+const jlObj = {
+  account_id: '',
+  debit: 0,
+  credit: 0,
+  balance: 0,
+};
+
 const BillsPaymentSlice = createSlice({
   name: 'billspayment',
   initialState: {
@@ -80,6 +87,7 @@ const BillsPaymentSlice = createSlice({
         state.splitPaymentJson = arr;
         if (payload.name === 'mode_of_payment') {
           const newObj = state.paymentAccLsit?.find((i) => i?.id === payload?.newValue?.account_id);
+          // var obj= 
           state.paymentGEList = [...state.paymentGEList, newObj];
         }
       } else if (payload.check === 'list') {

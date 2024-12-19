@@ -157,9 +157,10 @@ const ClinicalMain = () => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            body.staff_id = data?.data[0]?.id || null;
+            const findOne = data?.data?.find((i) => i?.id === userData?.id);
+            body.staff_id = findOne?.id || null;
             handleFilter({
-              value: data?.data[0],
+              value: findOne,
               check: 'staff_id',
             });
             dispatch(GetAptClinic(body));
