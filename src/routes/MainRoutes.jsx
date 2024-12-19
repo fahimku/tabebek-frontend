@@ -398,6 +398,7 @@ import TabebekIntegerationsSettingsMain from 'src/features/tabebek-settings/tabe
 import AttForm from 'src/components/_external-pages/attendance-certificate/AttForm';
 import Proformas from 'src/features/billing-new/proforma-invoices';
 import BulkAttForm from 'src/features/schedules/pages/bulk-appointments/completed-bulk-apts/bulk-attendance-forms/BulkAttForm';
+import UserDashboard from 'src/pages/UserDashboard';
 
 const Meetings = React.lazy(() => import('src/Meetings'));
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
@@ -512,6 +513,7 @@ const MainRoutes = () => {
 
         <Route element={<RequireAuth allowedPermissions={{ view: true }} />}>
           <Route path="profile" element={<PublicProfile />} />
+          <Route path="user-dashboard" element={<UserDashboard />} />
         </Route>
 
         {/* Company route */}

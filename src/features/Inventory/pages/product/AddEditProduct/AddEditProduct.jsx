@@ -70,7 +70,6 @@ const AddEditProduct = () => {
   const { inventoryCategories, inventoryUnitTypes, accountsList, inventoryBusinessUnitTax, singleProduct } =
     useSelector((s) => s.InventoryProductsSlice);
   const navigate = useNavigate();
-
   // main formik start here
   const initialValues = {
     product_sku: '',
@@ -140,11 +139,13 @@ const AddEditProduct = () => {
     product_type: Yup.string(),
     status: Yup.string(),
   });
+  
+  // main formik end here
   const formik = useFormik({
     initialValues,
     validationSchema,
-    onSubmit: async (values) => {
-      if (formikTable.isValid && formikFinishTable.isValid) {
+        onSubmit: async (values) => {
+      if (formikTable.isValid || formikFinishTable.isValid) {
         const convertFilesToBase64 = async (filesWithUrl) => {
           try {
             const base64Promises =
@@ -203,7 +204,7 @@ const AddEditProduct = () => {
           product_type: values?.product_type, //'Product', 'Consumable', 'Finish Product'
           description: values?.description,
           pos_product: values?.POS_product,
-          comment:values?.comment,
+          comment: values?.comment,
           // status:values?.status,
           status: productID && !isDraft ? 'Approved' : 'Draft',
           product_image: await convertFilesToBase64(values.product_logos),
@@ -237,22 +238,21 @@ const AddEditProduct = () => {
             formik.values.product_type !== 'Finish Product'
               ? []
               : formikFinishTable.values.rows.map(({ id, product_id, unit_id, qty }) => {
-                  return {
-                    id: id || '',
-                    product_id: product_id?.id || '',
-                    unit_id: unit_id?.id || '',
-                    qty,
-                  };
-                }),
+                return {
+                  id: id || '',
+                  product_id: product_id?.id || '',
+                  unit_id: unit_id?.id || '',
+                  qty,
+                };
+              }),
         };
 
         dispatch(!productID ? addProduct(obj) : updateProduct({ id: productID, ...obj }))
           .unwrap()
           .then(({ data: { success } }) => {
             if (success) {
-              if (isRedirect) {
-                return navigate('/services/products');
-              }
+                navigate('/services/products');
+              
               formik.resetForm();
               formikTable.resetForm();
               setBarCodeValue(randomFixedInteger(16));
@@ -261,8 +261,6 @@ const AddEditProduct = () => {
       }
     },
   });
-  // main formik end here
-
   // formikTable of all type product table start here
   const formikTable = useFormik({
     initialValues: {
@@ -297,7 +295,12 @@ const AddEditProduct = () => {
         })
       ),
     }),
-    onSubmit: (values) => {},
+    onSubmit: (values) => {
+      console.log(first)
+      console.log(inventoryCategories);
+      console.log(singleProduct)
+      return;
+    },
   });
   // formikTable of all type product table end here
 
@@ -330,9 +333,12 @@ const AddEditProduct = () => {
         })
       ),
     }),
-    onSubmit: (values) => {},
+    onSubmit: (values) => {
+      console.log(values);
+    },
   });
   // formikFinishTable end here
+ 
 
   // file uploads start
   const onDrop = useCallback(
@@ -375,7 +381,7 @@ const AddEditProduct = () => {
     formik.setFieldValue('product_logos', []);
     setIsDraft(true);
   };
-
+  
   const convertSvgToBase64 = (svgString) => {
     return new Promise((resolve, reject) => {
       try {
@@ -449,7 +455,7 @@ const AddEditProduct = () => {
       formik.setFieldValue('mininum_item_level', singleProduct?.mininum_item_level || '');
       formik.setFieldValue('mininum_order_level', singleProduct?.mininum_order_level || '');
       formik.setFieldValue('product_type', singleProduct?.product_type || 'Product');
-      formik.setFieldValue('product_category', singleProduct?.category_information || nul);
+      formik.setFieldValue('product_category', singleProduct?.category_information || null);
       formik.setFieldValue('unit_type', singleProduct?.unit_type_information || null);
       formik.setFieldValue('tax', singleProduct?.tax_information || null);
       formik.setFieldValue(
@@ -1135,10 +1141,10 @@ const AddEditProduct = () => {
             type="submit"
             variant="contained"
             color="primary"
-            onClick={() => {
-              formikTable.handleSubmit();
-              formikFinishTable.handleSubmit();
-            }}
+            // onClick={() => {
+            //   formikTable.handleSubmit();
+            //   formikFinishTable.handleSubmit();
+            // }}
           >
             {productID && !isDraft ? 'Save as Approved' : 'Save as Draft'}
           </Button>
