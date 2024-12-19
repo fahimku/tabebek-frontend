@@ -17,7 +17,7 @@ import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
-const Referral = ({}) => {
+const Referral = ({ disabledStatus }) => {
   const dispatch = useDispatch();
   const dataFetchRef = useRef();
   const { pathname } = useLocation();
@@ -96,8 +96,6 @@ const Referral = ({}) => {
       button: true,
     },
   ];
-
-  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
 
   const TableAction = ({ selectedItem }) => {
     const [menu, setMenu] = useState(false);

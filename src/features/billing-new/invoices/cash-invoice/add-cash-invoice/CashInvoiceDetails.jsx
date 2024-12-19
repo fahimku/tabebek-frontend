@@ -670,7 +670,7 @@ const CashInvoiceDetails = () => {
             vat: i?.vat,
             vat_exemption: i?.vat_exemption,
             net_amount: i?.net_amount,
-            tax: i?.tax,
+            tax: i?.tax || 0,
             service_duration: i?.service_duration,
             no_of_session: i?.no_of_session,
             approval: 'No',
@@ -887,8 +887,8 @@ const CashInvoiceDetails = () => {
           invoice_information: {
             gross_amount: invFooterObj?.gross_amount || 0,
             discount_amount: invFooterObj?.discount_amount || 0,
-            net_before_vat: invFooterObj?.net_before_vat || 0,
-            tax: invFooterObj?.tax || 0,
+            net_before_vat: invFooterObj?.before_vat || 0,
+            tax: invFooterObj?.vat || 0,
             net_amount: getFixedAmount(netAmt) || 0,
             receipt_amount: receiptAmt || 0,
             pending_amount: getFixedAmount(pendingAmt) || 0,
@@ -900,8 +900,8 @@ const CashInvoiceDetails = () => {
             insurance_id: SOInvData?.insurance_company_id || '',
             policy_id: SOInvData?.policy_id || '',
             class_id: SOInvData?.class_id || '',
-            co_insurance: pType === 'Cash' ? invFooterObj?.net_before_vat || 0 : invFooterObj?.co_insurance || 0,
-            vat_on_co_insurance: pType === 'Cash' ? invFooterObj?.tax || 0 : invFooterObj?.vat_on_co_insurance || 0,
+            co_insurance: pType === 'Cash' ? invFooterObj?.before_vat || 0 : invFooterObj?.co_insurance || 0,
+            vat_on_co_insurance: pType === 'Cash' ? invFooterObj?.vat || 0 : invFooterObj?.vat_on_co_insurance || 0,
             coInsurance: pShare || 0, //patient share (%) applicable
             coInsuranceMax: pMaxAmt || 0, //patient share (amount) applicable
             insurance_credit_receivable: invFooterObj?.insurance_credit_receivable || 0,

@@ -27,6 +27,9 @@ const AddSubPatientTreatmentNote = ({
 }) => {
   const dispatch = useDispatch();
   const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const buInfo = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
 
   const [questionCards, setQuestionCards] = useState(sectionCard?.questionsContent);
   // console.log('sectionCard?.questionsContent::', secQuestIndex, sectionContent[secQuestIndex]);
@@ -67,7 +70,10 @@ const AddSubPatientTreatmentNote = ({
     },
     [questionCards]
   );
-  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
+  const disabledStatus =
+    SingleAptClinicObj?.clinic_note_status === 'Finalize' &&
+    !buInfo?.setting?.edit_finilize_clinical_notes &&
+    !userData?.user_settings?.edit_finalized_document;
 
   return (
     <Box sx={{ border: '1px dashed #ccc', p: '0.75rem', m: 1, borderRadius: '.5rem' }}>

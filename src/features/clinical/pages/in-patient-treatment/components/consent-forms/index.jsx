@@ -8,7 +8,7 @@ import ApptConsentForms from 'src/features/schedules/add-update-appt/appt-forms/
 import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 
-const TreatmentConsentForms = () => {
+const TreatmentConsentForms = ({ disabledStatus }) => {
   const [show, setShow] = useState(false);
   const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
   const { pathname } = useLocation();

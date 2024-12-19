@@ -565,8 +565,8 @@ const CashSOMultipleTable = ({ tableData, mainIndex, handleSOView }) => {
       sortable: false,
       omit: false,
       selector: (row) => {
-        var tax = row?.tax ? row?.tax : row?.tax_information?.precentage;
-        return row?.type === 'Service' ? tax : '-';
+        var tax = row?.tax ? row?.tax : row?.tax_information?.precentage || 0;
+        return row?.type === 'Service' ? tax : 0;
       },
     },
     {

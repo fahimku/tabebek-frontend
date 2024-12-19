@@ -15,7 +15,7 @@ import { handlePatientComment } from 'src/features/patients/config/PatientSlice'
 import { useForm } from 'react-hook-form';
 import { addDoctorClinicComment, updateDoctorClinicComment } from 'src/features/clinical/config/ClinicalApi';
 
-const AddUpdateComment = (recordId) => {
+const AddUpdateComment = ({ disabledStatus }) => {
   const dispatch = useDispatch();
   // const { id } = useParams();
   const { pathname } = useLocation();
@@ -103,6 +103,7 @@ const AddUpdateComment = (recordId) => {
             name="comment"
             label={t('Comment')}
             rows={3}
+            disabled={disabledStatus}
             multiline={true}
             isRequired={true}
             // changehandler={(newValue) => handleCommentChange(newValue)}
