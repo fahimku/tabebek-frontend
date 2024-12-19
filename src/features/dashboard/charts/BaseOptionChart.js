@@ -29,6 +29,7 @@ const useStyles = makeStyles((theme) =>
         //   borderBottomColor: `${theme.palette.background.paper} !important`,
         // },
       },
+      overflowY:"hidden",
 
       // Legend
       '.apexcharts-legend': {
