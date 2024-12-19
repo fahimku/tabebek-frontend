@@ -71,15 +71,17 @@ const ApptCalendarFilters = () => {
       dispatch(CalendarStaff())
         .unwrap()
         .then(({ data }) => {
-          if (data?.success && data?.data?.length === 1) {
+          if (data?.success) {
             const findOne = data?.data?.find((i) => i?.id === userData?.id);
-            handleDoctorChange([findOne]);
-            dispatch(
-              handleSearchApptFilters({
-                check: 'staff_id',
-                value: [findOne],
-              })
-            );
+            if (findOne?.id) {
+              handleDoctorChange([findOne]);
+              dispatch(
+                handleSearchApptFilters({
+                  check: 'staff_id',
+                  value: findOne,
+                })
+              );
+            }
           }
         });
     }

@@ -27,7 +27,6 @@ const ApptListView = () => {
     (state) => state.AppointmentSlice
   );
   const { isNotify } = useSelector((state) => state.SharedSlice);
-    const { userData } = useSelector((state) => state.AuthSlice);
   const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
   const { calendarStaffList, isShowApptFilter, apptListReset } = useSelector((state) => state.ApptCalendarSlice);
   const { control, watch, reset } = useForm({
@@ -39,7 +38,6 @@ const ApptListView = () => {
       staff_id: searchApptFilterObj?.staff_id,
     },
   });
-  // console.log(searchApptFilterObj);
 
   const [isPatient, setIsPatient] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -64,7 +62,7 @@ const ApptListView = () => {
 
     var docValue = '';
     if (!watch('staff_id')) {
-      docValue = calendarStaffList?.map((i) => i?.id === userData?.id);
+      docValue = calendarStaffList?.map((i) => i?.id);
     } else docValue = watch('staff_id')?.id ? [watch('staff_id')?.id] : [];
     body.staff_id = docValue;
 
@@ -268,6 +266,7 @@ const ApptListView = () => {
         <MuiAutoComplete
           name="staff_id"
           label={t('practitioner')}
+          disableClearable={true}
           list={calendarStaffList}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
           getOptionLabel={(option) => option?.name || ''}
