@@ -8,6 +8,7 @@ import AddIcon from '@mui/icons-material/Add';
 import { handleVendorActivityLogs } from '../config/VendorSlice';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
+import { useParams } from 'react-router-dom';
 
 const BankDetails = ({ control, setValue, watch }) => {
   const { singleVendor } = useSelector((state) => state.VendorSlice);
@@ -17,6 +18,7 @@ const BankDetails = ({ control, setValue, watch }) => {
     control,
     name: 'bank_detail',
   });
+  const { id } = useParams();
 
   return (
     <>
@@ -31,15 +33,17 @@ const BankDetails = ({ control, setValue, watch }) => {
                 disabled={fields.length < 2}
                 onClick={() => {
                   remove(index);
-                  dispatch(
-                    handleVendorActivityLogs({
-                      check: 'addUpdate',
-                      id: `Bank Details`,
-                      newLog: 'Row deleted',
-                      updatedBy: userData?.name,
-                      prevValue: '',
-                    })
-                  );
+                  if (id) {
+                    dispatch(
+                      handleVendorActivityLogs({
+                        check: 'addUpdate',
+                        id: `Bank Details`,
+                        newLog: 'Row deleted',
+                        updatedBy: userData?.name,
+                        prevValue: '',
+                      })
+                    );
+                  }
                 }}
               >
                 <DeleteIcon fontSize="small" />
@@ -48,27 +52,22 @@ const BankDetails = ({ control, setValue, watch }) => {
             <Grid item xs={12} md={4}>
               <MuiTextField
                 changehandler={(newValue) => {
-                  console.log(
-                    'newValue',
-                    singleVendor?.bank_detail,
-                    singleVendor?.bank_detail &&
-                      singleVendor?.bank_detail[index] &&
-                      singleVendor?.bank_detail[index]?.account_title
-                  );
-                  dispatch(
-                    handleVendorActivityLogs({
-                      check: 'addUpdate',
-                      id: `Bank detail ${index + 1} Account Title `,
-                      newLog: newValue,
-                      updatedBy: userData?.name,
-                      prevValue:
-                        singleVendor?.bank_detail &&
-                        singleVendor?.bank_detail[index] &&
-                        singleVendor?.bank_detail[index]?.account_title
-                          ? singleVendor?.bank_detail[index]?.account_title
-                          : '',
-                    })
-                  );
+                  if (id) {
+                    dispatch(
+                      handleVendorActivityLogs({
+                        check: 'addUpdate',
+                        id: `Bank detail ${index + 1} Account Title `,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue:
+                          singleVendor?.bank_detail &&
+                          singleVendor?.bank_detail[index] &&
+                          singleVendor?.bank_detail[index]?.account_title
+                            ? singleVendor?.bank_detail[index]?.account_title
+                            : '',
+                      })
+                    );
+                  }
                 }}
                 name={`bank_detail.${index}.account_title`}
                 label={t('account_title')}
@@ -81,20 +80,22 @@ const BankDetails = ({ control, setValue, watch }) => {
                 name={`bank_detail.${index}.account_number`}
                 label={t('account_number')}
                 changehandler={(newValue) => {
-                  dispatch(
-                    handleVendorActivityLogs({
-                      check: 'addUpdate',
-                      id: `Bank detail account number `,
-                      newLog: newValue,
-                      updatedBy: userData?.name,
-                      prevValue:
-                        singleVendor?.bank_detail &&
-                        singleVendor?.bank_detail[index] &&
-                        singleVendor?.bank_detail[index]?.account_number
-                          ? singleVendor?.bank_detail[index]?.account_number
-                          : '',
-                    })
-                  );
+                  if (id) {
+                    dispatch(
+                      handleVendorActivityLogs({
+                        check: 'addUpdate',
+                        id: `Bank detail account number `,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue:
+                          singleVendor?.bank_detail &&
+                          singleVendor?.bank_detail[index] &&
+                          singleVendor?.bank_detail[index]?.account_number
+                            ? singleVendor?.bank_detail[index]?.account_number
+                            : '',
+                      })
+                    );
+                  }
                 }}
                 control={control}
               />
@@ -103,20 +104,22 @@ const BankDetails = ({ control, setValue, watch }) => {
             <Grid item xs={12} md={4}>
               <MuiTextField
                 changehandler={(newValue) => {
-                  dispatch(
-                    handleVendorActivityLogs({
-                      check: 'addUpdate',
-                      id: `Bank detail IBAN`,
-                      newLog: newValue,
-                      updatedBy: userData?.name,
-                      prevValue:
-                        singleVendor?.bank_detail &&
-                        singleVendor?.bank_detail[index] &&
-                        singleVendor?.bank_detail[index]?.account_iban
-                          ? singleVendor?.bank_detail[index]?.account_iban
-                          : '',
-                    })
-                  );
+                  if (id) {
+                    dispatch(
+                      handleVendorActivityLogs({
+                        check: 'addUpdate',
+                        id: `Bank detail IBAN`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue:
+                          singleVendor?.bank_detail &&
+                          singleVendor?.bank_detail[index] &&
+                          singleVendor?.bank_detail[index]?.account_iban
+                            ? singleVendor?.bank_detail[index]?.account_iban
+                            : '',
+                      })
+                    );
+                  }
                 }}
                 name={`bank_detail.${index}.account_iban`}
                 label={t('account_iban')}
@@ -130,20 +133,22 @@ const BankDetails = ({ control, setValue, watch }) => {
                 label={t('account_swift_code')}
                 control={control}
                 changehandler={(newValue) => {
-                  dispatch(
-                    handleVendorActivityLogs({
-                      check: 'addUpdate',
-                      id: `Bank detail swift code`,
-                      newLog: newValue,
-                      updatedBy: userData?.name,
-                      prevValue:
-                        singleVendor?.bank_detail &&
-                        singleVendor?.bank_detail[index] &&
-                        singleVendor?.bank_detail[index]?.account_iban
-                          ? singleVendor?.bank_detail[index]?.account_iban
-                          : '',
-                    })
-                  );
+                  if (id) {
+                    dispatch(
+                      handleVendorActivityLogs({
+                        check: 'addUpdate',
+                        id: `Bank detail swift code`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue:
+                          singleVendor?.bank_detail &&
+                          singleVendor?.bank_detail[index] &&
+                          singleVendor?.bank_detail[index]?.account_iban
+                            ? singleVendor?.bank_detail[index]?.account_iban
+                            : '',
+                      })
+                    );
+                  }
                 }}
               />
             </Grid>
@@ -154,20 +159,22 @@ const BankDetails = ({ control, setValue, watch }) => {
                 label={t('account_format')}
                 control={control}
                 changehandler={(newValue) => {
-                  dispatch(
-                    handleVendorActivityLogs({
-                      check: 'addUpdate',
-                      id: `Bank detail account format`,
-                      newLog: newValue,
-                      updatedBy: userData?.name,
-                      prevValue:
-                        singleVendor?.bank_detail &&
-                        singleVendor?.bank_detail[index] &&
-                        singleVendor?.bank_detail[index]?.account_format
-                          ? singleVendor?.bank_detail[index]?.account_format
-                          : '',
-                    })
-                  );
+                  if (id) {
+                    dispatch(
+                      handleVendorActivityLogs({
+                        check: 'addUpdate',
+                        id: `Bank detail account format`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue:
+                          singleVendor?.bank_detail &&
+                          singleVendor?.bank_detail[index] &&
+                          singleVendor?.bank_detail[index]?.account_format
+                            ? singleVendor?.bank_detail[index]?.account_format
+                            : '',
+                      })
+                    );
+                  }
                 }}
               />
             </Grid>
@@ -189,16 +196,17 @@ const BankDetails = ({ control, setValue, watch }) => {
               account_swift_code: '',
               account_format: '',
             });
-
-            dispatch(
-              handleVendorActivityLogs({
-                check: 'addUpdate',
-                id: `Bank Details`,
-                newLog: 'New row added',
-                updatedBy: userData?.name,
-                prevValue: '',
-              })
-            );
+            if (id) {
+              dispatch(
+                handleVendorActivityLogs({
+                  check: 'addUpdate',
+                  id: `Bank Details`,
+                  newLog: 'New row added',
+                  updatedBy: userData?.name,
+                  prevValue: '',
+                })
+              );
+            }
           }}
           startIcon={<AddIcon />}
         >

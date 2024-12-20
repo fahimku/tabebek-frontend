@@ -24,6 +24,7 @@ const SalesAndPurchase = ({ control, setValue, watch }) => {
   const { singleVendor } = useSelector((state) => state.VendorSlice);
   const [customersInsurance, setCustomersInsurance] = useState([]);
   const [paymentTermsList, setPaymentTermsList] = useState([]);
+  const { id } = useParams();
 
   useEffect(() => {
     dispatch(InsTpaList())
@@ -63,17 +64,18 @@ const SalesAndPurchase = ({ control, setValue, watch }) => {
                 control={control}
                 changehandler={(newValue) => {
                   setValue('sale_person', newValue);
-                  dispatch(
-                    handleVendorActivityLogs({
-                      check: 'addUpdate',
-                      id: `Sales Person`,
-                      newLog: newValue?.name || '',
-                      updatedBy: userData?.name,
-                      prevValue: singleVendor?.sale_person_information
-                        ? singleVendor?.sale_person_information.name
-                        : '',
-                    })
-                  );
+                  if (id)
+                    dispatch(
+                      handleVendorActivityLogs({
+                        check: 'addUpdate',
+                        id: `Sales Person`,
+                        newLog: newValue?.name || '',
+                        updatedBy: userData?.name,
+                        prevValue: singleVendor?.sale_person_information
+                          ? singleVendor?.sale_person_information.name
+                          : '',
+                      })
+                    );
                 }}
               />
             </Grid>
@@ -84,17 +86,18 @@ const SalesAndPurchase = ({ control, setValue, watch }) => {
                 list={paymentTermsList || []}
                 changehandler={(newValue) => {
                   setValue('sale_payment_term', newValue);
-                  dispatch(
-                    handleVendorActivityLogs({
-                      check: 'addUpdate',
-                      id: `Sales Payment Term`,
-                      newLog: newValue?.payment_term || '',
-                      updatedBy: userData?.name,
-                      prevValue: singleVendor?.sale_person_information
-                        ? singleVendor?.sale_person_information.payment_term
-                        : '',
-                    })
-                  );
+                  if (id)
+                    dispatch(
+                      handleVendorActivityLogs({
+                        check: 'addUpdate',
+                        id: `Sales Payment Term`,
+                        newLog: newValue?.payment_term || '',
+                        updatedBy: userData?.name,
+                        prevValue: singleVendor?.sale_person_information
+                          ? singleVendor?.sale_person_information.payment_term
+                          : '',
+                      })
+                    );
                 }}
                 getOptionLabel={(option) => option?.payment_term || ''}
                 isOptionEqualToValue={(option, value) => option?.id === value?.id}
@@ -130,17 +133,18 @@ const SalesAndPurchase = ({ control, setValue, watch }) => {
                 list={customersInsurance || []}
                 changehandler={(newValue) => {
                   setValue('buyer_person', newValue);
-                  dispatch(
-                    handleVendorActivityLogs({
-                      check: 'addUpdate',
-                      id: `Buyer Person`,
-                      newLog: newValue?.name || '',
-                      updatedBy: userData?.name,
-                      prevValue: singleVendor?.buyer_person_information
-                        ? singleVendor?.buyer_person_information.name
-                        : '',
-                    })
-                  );
+                  if (id)
+                    dispatch(
+                      handleVendorActivityLogs({
+                        check: 'addUpdate',
+                        id: `Buyer Person`,
+                        newLog: newValue?.name || '',
+                        updatedBy: userData?.name,
+                        prevValue: singleVendor?.buyer_person_information
+                          ? singleVendor?.buyer_person_information.name
+                          : '',
+                      })
+                    );
                 }}
                 isOptionEqualToValue={(option, value) => option?.id === value?.id}
                 getOptionLabel={(option) => option.name || ''}
@@ -167,15 +171,16 @@ const SalesAndPurchase = ({ control, setValue, watch }) => {
                 label={t('receipt_reminber')}
                 control={control}
                 changehandler={(e) => {
-                  dispatch(
-                    handleVendorActivityLogs({
-                      check: 'addUpdate',
-                      id: `Receipt remember`,
-                      newLog: e.target.checked ? 'Yes' : 'No',
-                      updatedBy: userData?.name,
-                      prevValue: singleVendor?.recipt_reminber ? 'Yes' : 'No',
-                    })
-                  );
+                  if (id)
+                    dispatch(
+                      handleVendorActivityLogs({
+                        check: 'addUpdate',
+                        id: `Receipt remember`,
+                        newLog: e.target.checked ? 'Yes' : 'No',
+                        updatedBy: userData?.name,
+                        prevValue: singleVendor?.recipt_reminber ? 'Yes' : 'No',
+                      })
+                    );
                 }}
                 rules={{
                   required: false,
