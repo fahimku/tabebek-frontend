@@ -133,15 +133,15 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableCell>No</TableCell>
-                  <TableCell style={{ width: '31.25rem', padding: '0' }}> Unit Of</TableCell>
-                  <TableCell style={{ width: '6.25rem', padding: '0' }}>Number</TableCell>
-                  <TableCell style={{ width: '18.75rem', padding: '0' }}>Of Unit </TableCell>
-                  <TableCell style={{ width: '12.5rem', padding: '0' }}>Unit Purchase Price</TableCell>
-                  <TableCell style={{ width: '12.5rem', padding: '0' }}>Purchase Price Includes Vat</TableCell>
-                  <TableCell style={{ width: '12.5rem', padding: '0' }}>Unit Selling Price</TableCell>
-                  <TableCell style={{ width: '15.625rem', padding: '0' }}>Selling Price Includes Vat</TableCell>
-                  <TableCell style={{ width: '12.5rem', padding: '0' }}> Barcode</TableCell>
+                  <TableCell>{t('No')}</TableCell>
+                  <TableCell style={{ width: '31.25rem', padding: '0' }}>{t('unit_of')}</TableCell>
+                  <TableCell style={{ width: '6.25rem', padding: '0' }}>{t('number')}</TableCell>
+                  <TableCell style={{ width: '18.75rem', padding: '0' }}>{t('Of Unit')}</TableCell>
+                  <TableCell style={{ width: '12.5rem', padding: '0' }}>{t('Of unit_purchase_price')}</TableCell>
+                  <TableCell style={{ width: '12.5rem', padding: '0' }}>{t('purchase_price_includes_vat')}</TableCell>
+                  <TableCell style={{ width: '12.5rem', padding: '0' }}>{t('unit_selling_price')}</TableCell>
+                  <TableCell style={{ width: '15.625rem', padding: '0' }}>{t('selling_price_includes_vat')}</TableCell>
+                  <TableCell style={{ width: '12.5rem', padding: '0' }}>{t('barcode')}</TableCell>
                   <TableCell align="center" width={20}>
                     <IconButton
                       onClick={() => {

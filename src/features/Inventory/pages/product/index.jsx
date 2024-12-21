@@ -88,6 +88,8 @@ const InventoryProductMain = () => {
         type: value === 0 ? 'Active' : 'Archived',
         category_id: formik.values.category_id?.id || '',
         unit_type_id: formik.values.unit_type_id?.id || '',
+        status: "",
+
       })
     )
       .unwrap()
@@ -111,7 +113,7 @@ const InventoryProductMain = () => {
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/services" />
-          {t('Products')}
+          {t('products')}
         </HeadTitle>
         <Wrapper>
           <Box mt={1} display={'flex'}>
@@ -124,7 +126,7 @@ const InventoryProductMain = () => {
                 navigate('/services/product-add');
               }}
             >
-              New
+               {t('new')}
             </Button>
             <OptionsDropdown
               args={{
@@ -141,8 +143,8 @@ const InventoryProductMain = () => {
 
       <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
         <Tabs value={value} onChange={handleChange}>
-          <Tab label="Active" />
-          <Tab label="Archived" />
+          <Tab label={t('active')} />
+          <Tab label={t('archived')} />
         </Tabs>
       </Box>
       <Box sx={boxWrapper}>
@@ -181,7 +183,7 @@ const InventoryProductMain = () => {
                   setSearch(q);
                 }}
                 clearQuery={clearedQuery}
-                label="Search Products"
+                label={t('search')}
                 sx={{ width: { xs: '100%' } }}
               />
             </Grid>
@@ -200,12 +202,12 @@ const InventoryProductMain = () => {
                     size="small"
                     renderInput={(params) => (
                       <TextField
-                        placeholder="chose"
+                        placeholder={t('choose')}
                         size="small"
                         {...params}
                         InputLabelProps={{ shrink: true }}
                         fullWidth
-                        label="Product Category"
+                        label={t('product_category')}
                         error={formik.touched.category_id && Boolean(formik.errors.category_id)}
                       />
                     )}
@@ -224,12 +226,12 @@ const InventoryProductMain = () => {
                     size="small"
                     renderInput={(params) => (
                       <TextField
-                        placeholder="chose"
+                        placeholder={t('choose')}
                         size="small"
                         {...params}
                         InputLabelProps={{ shrink: true }}
                         fullWidth
-                        label="Unit Type"
+                        label={t('unit_type')}
                         error={formik.touched.unit_type_id && Boolean(formik.errors.unit_type_id)}
                       />
                     )}
@@ -237,11 +239,11 @@ const InventoryProductMain = () => {
                 </Grid>
                 <Grid item spacing={2} sm={4} xs={12}>
                   <FormControl fullWidth variant="outlined" sx={{ mb: 2 }}>
-                    <InputLabel htmlFor="product_type">Product Type</InputLabel>
+                    <InputLabel htmlFor="product_type">{t('product_type')}</InputLabel>
                     <Select
                       id="product_type"
                       name="product_type"
-                      label="Product Type"
+                      label={t('product_type')}
                       size="small"
                       InputLabelProps={{ shrink: true }}
                       value={formik.values.product_type}

@@ -56,7 +56,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
                 setMenu(null);
               }}
             >
-              Edit
+              {t('edit')}
             </MenuItem>
             <MenuItem
               onClick={() => {
@@ -65,7 +65,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
                 setMenu(null);
               }}
             >
-              Delete
+              {t('delete')}
             </MenuItem>
           </DropDown>
         )}
@@ -115,31 +115,31 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
 
   const tableColumns = [
     {
-      name: 'SKU',
+      name: t('sku'),
       sortable: false,
       omit: isShowColumn('productSKU'),
       selector: (row) => row['product_sku'] || '-',
     },
     {
-      name: 'Product Name',
+      name: t('product_name'),
       sortable: false,
       omit: isShowColumn('name'),
       selector: (row) => row[i18n.dir() === 'ltr' ? 'product_name' : 'other_name'] || '-',
     },
     {
-      name: 'Generic Name',
+      name: t('generic_name'),
       sortable: false,
       omit: isShowColumn('genericName'),
       selector: (row) => row['generic_name'] || '-',
     },
     {
-      name: 'Product Code',
+      name: t('product_code'),
       sortable: false,
       omit: isShowColumn('productCode'),
       selector: (row) => row['product_code'] || '-',
     },
     {
-      name: 'Category Name',
+      name: t('category_name'),
       sortable: false,
       omit: isShowColumn('category'),
       selector: (row) =>
@@ -150,49 +150,49 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
           : '-',
     },
     {
-      name: 'Unit Type',
+      name: t('unit_type'),
       sortable: false,
       omit: isShowColumn('unitType'),
       selector: (row) => row?.unit_type_information[i18n.dir() === 'ltr' ? 'unit_type' : 'unit_type_arabic'] || '-',
     },
     {
-      name: 'Buying Price',
+      name: t('buying_price'),
       sortable: false,
       omit: isShowColumn('buyingPrice'),
       selector: (row) => row['buying_price']?.toString().replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',') || '0',
     },
     {
-      name: 'Selling Price',
+      name: t('selling_price'),
       sortable: false,
       omit: isShowColumn('sellingPrice'),
       selector: (row) => row['selling_price']?.toString().replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',') || '0',
     },
     {
-      name: 'Qty',
+      name: t('qty'),
       sortable: false,
       omit: isShowColumn('qty'),
       selector: (row) => row['qty'] || '0',
     },
     {
-      name: 'Minium Item Level',
+      name: t('minium_item_level'),
       sortable: false,
       omit: isShowColumn('mininumItemLevel'),
       selector: (row) => row['mininum_item_level'] || '0',
     },
     {
-      name: 'Minium Order Level',
+      name: t('minium_order_level'),
       sortable: false,
       omit: isShowColumn('mininumOrderLevel'),
       selector: (row) => row['mininum_order_level'] || '0',
     },
     {
-      name: 'Valuation Method',
+      name: t('valuation_method'),
       sortable: false,
       omit: isShowColumn('valuationMethod'),
       selector: (row) => row['valuation_method'] || 'testing',
     },
     {
-      name: 'Product Type',
+      name: t('product_type'),
       sortable: false,
       omit: isShowColumn('productType'),
       selector: (row) => row['product_type'] || '-',
@@ -248,14 +248,14 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
       )}
       <MuiDialog
         open={open}
-        title="Manage Table Columns"
+        title={t('manage_table_cols')}
         close={() => {
           setOpen(!open);
         }}
         size="xs"
       >
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Barcode</Typography>
+          <Typography>{t('Barcode')}</Typography>
           <Checkbox
             checked={!isShowColumn('barcode')}
             onChange={() => {
@@ -264,7 +264,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Category</Typography>
+          <Typography>{t('category_name')}</Typography>
           <Checkbox
             checked={!isShowColumn('category')}
             onChange={() => {
@@ -273,7 +273,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Product Code</Typography>
+          <Typography>{t('product_code')}</Typography>
           <Checkbox
             checked={!isShowColumn('productCode')}
             onChange={() => {
@@ -282,7 +282,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Unit Type</Typography>
+          <Typography>{t('unit_type')}</Typography>
           <Checkbox
             checked={!isShowColumn('unitType')}
             onChange={() => {
@@ -291,7 +291,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Buying Price</Typography>
+          <Typography>{t('buying_price')}</Typography>
           <Checkbox
             checked={!isShowColumn('buyingPrice')}
             onChange={() => {
@@ -300,7 +300,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Selling Price</Typography>
+          <Typography>{t('selling_price')}</Typography>
           <Checkbox
             checked={!isShowColumn('sellingPrice')}
             onChange={() => {
@@ -309,7 +309,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Qty</Typography>
+          <Typography>{t('qty')}</Typography>
           <Checkbox
             checked={!isShowColumn('qty')}
             onChange={() => {
@@ -318,7 +318,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Minium Item Level</Typography>
+          <Typography>{t('minium_item_level')}</Typography>
           <Checkbox
             checked={!isShowColumn('mininumItemLevel')}
             onChange={() => {
@@ -327,7 +327,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Minium Order Level</Typography>
+          <Typography>{t('minium_order_level')}</Typography>
           <Checkbox
             checked={!isShowColumn('mininumOrderLevel')}
             onChange={() => {
@@ -336,7 +336,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Product Type</Typography>
+          <Typography>{t('product_type')}</Typography>
           <Checkbox
             checked={!isShowColumn('productType')}
             onChange={() => {
@@ -345,7 +345,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Valuation Method</Typography>
+          <Typography>{t('valuation_method')}</Typography>
           <Checkbox
             checked={!isShowColumn('valuationMethod')}
             onChange={() => {

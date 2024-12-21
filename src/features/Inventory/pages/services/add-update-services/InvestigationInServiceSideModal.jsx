@@ -32,42 +32,42 @@ const InvestigationInServiceSideModal = ({ tableData, open, close, fetchList, lo
 
   const tableColums = [
     {
-      name: 'Code',
+      name: t('code'),
       sortable: false,
       fixed: true,
       width: '10%',
       selector: (row) => `INVG - ${row?.code}` || '',
     },
     {
-      name: 'Name',
+      name: t('name'),
       sortable: false,
       fixed: true,
       width: '25%',
       selector: (row) => row?.title,
     },
     {
-      name: 'Price',
+      name: t('price'),
       sortable: false,
       fixed: true,
       width: '10%',
       selector: (row) => fNumber(row?.price),
     },
     {
-      name: 'Unit Type',
+      name: t('unit_type'),
       sortable: false,
       fixed: true,
       width: '15%',
       selector: (row) => row?.unit_type_information?.title || '-',
     },   
     {
-      name: 'Lab Test',
+      name: t('lab_test'),
       sortable: false,
       fixed: true,
       width: '15%',
       selector: (row) => row?.lab_test_information?.title || '-',
     },  
     {
-      name: 'Action',
+      name: t('action'),
       cell: (row, index) => (
         <IconButton onClick={() => handleAdd(row)}>
           <AddBoxIcon />
@@ -88,8 +88,8 @@ const InvestigationInServiceSideModal = ({ tableData, open, close, fetchList, lo
       <Grid item xs={12}>
         <MuiTextField 
         name="search" 
-        label={t('Search')} 
-        placeholder="Search"
+        label={t('search')} 
+        placeholder={t('search')}
         changehandler={(newValue) => handleSearch(newValue)}
         />
       </Grid>
@@ -97,7 +97,7 @@ const InvestigationInServiceSideModal = ({ tableData, open, close, fetchList, lo
   );
 
   return (
-    <MuiSideModal title="Investigation" open={open} close={close}>
+    <MuiSideModal title={t('investigation')} open={open} close={close}>
       <DataTable
         title={filters}
         columns={tableColums}
