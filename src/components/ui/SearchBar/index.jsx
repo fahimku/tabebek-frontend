@@ -38,6 +38,7 @@ const SearchBar = ({ onSearch, clearQuery, ...props }) => {
       value={query}
       onChange={handleInputChange}
       fullWidth
+      focused
       variant="outlined"
     />
   );
