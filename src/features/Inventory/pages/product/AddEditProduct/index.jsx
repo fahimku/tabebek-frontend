@@ -52,14 +52,14 @@ const ProductTabs = () => {
           </Box>
           {singleProduct !== null && (
             <Box sx={{ marginLeft: 'auto' }}>
-              <IconButton variant={'outlined'} disabled={singleProduct?.previous_id === null ? true : false}>
+              <IconButton variant={'outlined'} onClick={() => handlePage(singleProduct?.previous_id)} sx={{ cursor: 'pointer' }} disabled={singleProduct?.previous_id === null ? true : false}>
                 {' '}
-                <NavigateBefore onClick={() => handlePage(singleProduct?.previous_id)} sx={{ cursor: 'pointer' }} />
+                <NavigateBefore  />
               </IconButton>
               Page
-              <IconButton variant={'outlined'} disabled={singleProduct?.next_id === null ? true : false}>
+              <IconButton onClick={() => handlePage(singleProduct?.next_id)} sx={{ cursor: 'pointer' }} variant={'outlined'} disabled={singleProduct?.next_id === null ? true : false}>
                 {' '}
-                <NavigateNext onClick={() => handlePage(singleProduct?.next_id)} sx={{ cursor: 'pointer' }} />
+                <NavigateNext  />
               </IconButton>
             </Box>
           )}

@@ -14,7 +14,7 @@ import DataTable from 'react-data-table-component';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 
-const HistoryOfPresentIllness = ({ loading, setIsDraft }) => {
+const HistoryOfPresentIllness = ({ loading, setIsDraft, disabledStatus }) => {
   const { present_illness } = useSelector((state) => state.ClinicalSlice);
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [open, setOpen] = useState(false);
@@ -122,10 +122,10 @@ const HistoryOfPresentIllness = ({ loading, setIsDraft }) => {
       </TitleWrapper>
       <Grid container spacing={2} marginBottom={2}>
         <Grid item xs={10}>
-          {loading ? <Skeleton variant="text" sx={{ fontSize: '5rem' }} /> : <HpiRemarks />}
+          {loading ? <Skeleton variant="text" sx={{ fontSize: '5rem' }} /> : <HpiRemarks disabledStatus={disabledStatus} />}
         </Grid>
         <Grid item xs={12}>
-          <AddUpdateIllness setIsDraft={setIsDraft} />
+          <AddUpdateIllness setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
         </Grid>
         <Grid item xs={12}>
           <DataTable

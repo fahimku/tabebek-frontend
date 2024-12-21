@@ -5,7 +5,6 @@ import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   LinearIndeterminate,
-  customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { deleteProduct } from '../../configs/ProductCategoryApi';
 
@@ -16,9 +15,11 @@ import DropDown from 'src/components/ui/DropDown';
 import { useNavigate } from 'react-router-dom';
 import MuiModal from 'src/components/ui/MuiModal';
 import MuiDialog from 'src/components/form/MuiDialog';
+
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
+
 
 
 export default function ActiveTable({ loading, totalRows, setPage, page, rowsPerPage, setRowsPerPage, fetchList }) {

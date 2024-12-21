@@ -48,7 +48,8 @@ const ClinicalTreatmentForm = ({
   prevNote,
   setPrevNote,
   setIsDraft,
-  isPlan
+  isPlan,
+  disabledStatus,
 }) => {
   const dispatch = useDispatch();
   const dataFetchedRef = useRef(false);
@@ -259,7 +260,6 @@ const ClinicalTreatmentForm = ({
     [selectedTemplate, prevNote, handleCopyPrevious]
   );
 
-  
   const saveAptTmpltNote = (data) => {
     let err = false;
     selectedTemplate?.find((value) => {
@@ -466,8 +466,6 @@ const ClinicalTreatmentForm = ({
     }
   }, [singleNoteId]);
 
-  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
-
   const handleEdit = (data) => {
     setShow(true);
     dispatch(viewAppointmentTemplateNote(data?.id))
@@ -638,7 +636,7 @@ const ClinicalTreatmentForm = ({
                     startIcon={<AddIcon />}
                     onClick={() => handleNewForm()}
                   />
-                  <PatientProgressNoteHistory />
+                  <PatientProgressNoteHistory disabledStatus={disabledStatus} />
                 </Wrapper>
               </TitleWrapper>
             </Grid>
@@ -649,34 +647,36 @@ const ClinicalTreatmentForm = ({
                 </Typography>
               </Grid>
             )}
-            {!isPlan && treatmentNotesList?.map((item, index) => {
-              return (
-                <Grid item xs={12} md={6} lg={4}>
-                  <TreatmentCard
-                    singleNote={item}
-                    key={`${item?.id}_${index}`}
-                    setSelectedTemplate={setSelectedTemplate}
-                    setLoading={setLoading}
-                    handleEdit={handleEdit}
-                    disabledStatus={disabledStatus}
-                    handleRefresh={handleRefresh}
-                    singleNoteId={singleNoteId}
-                  />
-                </Grid>
-              );
-            })}
-            {isPlan && <Grid item xs={12}>
-              <ClinicalTreatmentTable
-                data={treatmentNotesList}
-                setSelectedTemplate={setSelectedTemplate}
-                setLoading={setLoading}
-                disabledStatus={disabledStatus}
-                handleRefresh={handleRefresh}
-                singleNoteId={singleNoteId}
-                handleEdit={handleEdit}
-              />
-
-            </Grid>}
+            {!isPlan &&
+              treatmentNotesList?.map((item, index) => {
+                return (
+                  <Grid item xs={12} md={6} lg={4}>
+                    <TreatmentCard
+                      singleNote={item}
+                      key={`${item?.id}_${index}`}
+                      setSelectedTemplate={setSelectedTemplate}
+                      setLoading={setLoading}
+                      handleEdit={handleEdit}
+                      disabledStatus={disabledStatus}
+                      handleRefresh={handleRefresh}
+                      singleNoteId={singleNoteId}
+                    />
+                  </Grid>
+                );
+              })}
+            {isPlan && (
+              <Grid item xs={12}>
+                <ClinicalTreatmentTable
+                  data={treatmentNotesList}
+                  setSelectedTemplate={setSelectedTemplate}
+                  setLoading={setLoading}
+                  disabledStatus={disabledStatus}
+                  handleRefresh={handleRefresh}
+                  singleNoteId={singleNoteId}
+                  handleEdit={handleEdit}
+                />
+              </Grid>
+            )}
           </>
         )}
       </Grid>
