@@ -3,6 +3,7 @@ import { Grid, Typography } from '@mui/material';
 import { CollapseStyle } from 'src/services/shared/sharedStyle';
 
 const ReceiptTableAccordion = ({ selectedItem }) => {
+  console.log(selectedItem)
   return (
     <>
       <Grid
@@ -39,11 +40,11 @@ const ReceiptTableAccordion = ({ selectedItem }) => {
           </CollapseStyle>
           <CollapseStyle>
             <Typography className="title">Created By:</Typography>
-            <Typography className="content">{selectedItem?.created_information?.name || '-'}</Typography>
+            <Typography className="content">{`${selectedItem?.created_information?.name} ${selectedItem.create_date}` || '-'}</Typography>
           </CollapseStyle>
           <CollapseStyle>
             <Typography className="title">Approved By:</Typography>
-            <Typography className="content">{selectedItem?.approved_information?.name || '-'}</Typography>
+            <Typography className="content">{`${selectedItem?.approved_information?.name} ${selectedItem.approve_date}`|| '-'}</Typography>
           </CollapseStyle>
         </Grid>
         {/* <Grid item xs={12} md={6} xl={3}>

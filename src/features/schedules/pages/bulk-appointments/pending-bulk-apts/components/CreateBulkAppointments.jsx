@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { Box, Grid, MenuItem } from '@mui/material';
@@ -36,6 +36,8 @@ import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { boxWrapper, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { GetAptTypes } from 'src/patient-portal/features/appointments/config/PatientAptApi';
+import { GetApptType } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 
 const isFloat = (n) => Number(n) === n && n % 1 !== 0;
 
@@ -57,6 +59,7 @@ const CreateBulkAppointments = () => {
       duration: '',
       start_time: '',
       expiry_date: null,
+      appointment_type:''
     },
   });
   const {
@@ -72,9 +75,15 @@ const CreateBulkAppointments = () => {
     apptStatusListBulk,
   } = useSelector((state) => state.BulkAppointmentSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
-  // console.log(availabilityList);
+
+  const { apptTypeList } = useSelector((state) => state.AddUpdateApptSlice)
+
+  
+  const newApptFetch = useRef();
 
   const { calSlotObj, calendarStaffList, calendarSpList } = useSelector((state) => state.ApptCalendarSlice);
+
+  const viewOnly = false;
 
   const maxExpiryDate = new Date(
     Math.max(
@@ -94,6 +103,7 @@ const CreateBulkAppointments = () => {
     { length: createSelectedItem?.quantity >= 5 ? createSelectedItem?.quantity : 5 },
     (_, i) => i + 1
   );
+  console.log(aptData)
 
   const handleDurationList = (selectedDuration) => {
     let arr = [];
@@ -401,6 +411,9 @@ const CreateBulkAppointments = () => {
     }
   };
 
+
+ 
+
   const handleClose = () => {
     reset();
     dispatch(
@@ -516,6 +529,7 @@ const CreateBulkAppointments = () => {
   useEffect(() => {
     handleClose();
     handleCreateBulk();
+
   }, []);
   return (
     <>
@@ -611,6 +625,24 @@ const CreateBulkAppointments = () => {
             list={apptStatusListBulk || []}
             isOptionEqualToValue={(option, value) => option.name === value.name}
             getOptionLabel={(option) => option.name || ''}
+            control={control}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={3}>
+          <MuiAutoComplete
+            name="appointment_type"
+            label={t('appointment_type')}
+            isRequired={true}
+            disableClearable={true}
+            disabled={viewOnly}
+            placeholder="Choose"
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            list={apptTypeList || []}
+            getOptionLabel={(option) => option?.name || ''}
+            onOpen={() => dispatch(GetApptType())}
             control={control}
             rules={{
               required: true,
