@@ -19,6 +19,7 @@ import MuiDialog from 'src/components/form/MuiDialog';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
+import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 
 
 

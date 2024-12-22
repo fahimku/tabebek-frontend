@@ -62,6 +62,8 @@ const AddEditProduct = ({ show, mode }) => {
   } = useSelector((s) => s.InventoryProductsSlice);
   const navigate = useNavigate();
 
+  console.log(singleCategory)
+
   const initialValues = {
     product_sku: '',
     product_name: '',
