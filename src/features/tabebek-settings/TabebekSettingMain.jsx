@@ -9,8 +9,6 @@ import { stathoscop } from 'src/constants/images';
 import { useNavigate } from 'react-router-dom';
 import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord';
 
-
-
 const TabebekSettingMain = () => {
   const navigate = useNavigate();
   const handleClick = (selectedItem) => {
@@ -35,10 +33,10 @@ const TabebekSettingMain = () => {
           name: t('users'),
           to: '/users',
         },
-        // {
-        //   name: t('payment_terms'),
-        //   to: '/payment-terms',
-        // },
+        {
+          name: t('Roles'),
+          to: '/users/roles',
+        },
         // {
         //   name: t('reminder_profile'),
         //   to: '/reminder-profile',
@@ -128,19 +126,19 @@ const TabebekSettingMain = () => {
     },
     {
       id: 7,
-      image: "/assets/images/covers/cover_28.jpg",
-      title: t("tabebek_portal"),
+      image: '/assets/images/covers/cover_28.jpg',
+      title: t('tabebek_portal'),
       menuList: [
         {
-          name: t("gen_settings"),
-          to: "/tabebek-settings/tabebek-portal-settings"
+          name: t('gen_settings'),
+          to: '/tabebek-settings/tabebek-portal-settings',
         },
         {
-          name: t("integrations"),
-          to: "/tabebek-settings/tabebek-integerations-settings"
-        }
-      ]
-    }
+          name: t('integrations'),
+          to: '/tabebek-settings/tabebek-integerations-settings',
+        },
+      ],
+    },
   ];
 
   return (

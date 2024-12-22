@@ -263,7 +263,19 @@ const PatientTrtmentForm = ({ watch, control, reset }) => {
     setSearchObj(null);
     setAptSearch('');
     setAptSearchObj(null);
-    dispatch(GetPatientTemplateNotes(id));
+    dispatch(
+      GetPatientTemplateNotes({
+        id,
+        filterObj: {
+          business_unit_id: '',
+          speciality_id: '',
+          staff_id: '',
+          start_date: '',
+          end_date: '',
+          appointment_id: '',
+        },
+      })
+    );
   };
   // console.log(singleNoteId);
 

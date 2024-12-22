@@ -181,7 +181,7 @@ export default function InvoiceComments({
 }) {
   const PrintView = (
     <>
-      {data.length === 0 && !show_only_added_clinical_notes ? (
+      {data?.length === 0 && !show_only_added_clinical_notes ? (
         <></>
       ) : (
         <>
