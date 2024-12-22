@@ -209,13 +209,21 @@ export default function InvoiceCCHPI({
   show_only_added_clinical_notes,
 }) {
   // console.log('invoice ->', body_sites, hpi_remarks, present_illness, provisional_diagnosis, chief_complaints);
+  console.log(
+    !chief_complaints.length === 0,
+    !provisional_diagnosis.length === 0,
+    !body_sites.length === 0,
+    !present_illness.length === 0,
+    !(hpi_remarks?.title || true),
+    show_only_added_clinical_notes
+  );
   const PrintView = (
     <>
-      {!chief_complaints.length === 0 &&
-      !provisional_diagnosis.length === 0 &&
-      !body_sites.length === 0 &&
-      !present_illness.length === 0 &&
-      !hpi_remarks?.title === 0 &&
+      {chief_complaints.length === 0 &&
+      provisional_diagnosis.length === 0 &&
+      body_sites.length === 0 &&
+      present_illness.length === 0 &&
+      !(hpi_remarks?.title || false) &&
       !show_only_added_clinical_notes ? (
         <></>
       ) : (

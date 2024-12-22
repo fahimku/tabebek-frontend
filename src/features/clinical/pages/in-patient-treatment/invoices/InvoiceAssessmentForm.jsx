@@ -185,7 +185,7 @@ export default function InvoiceAssessmentForm({
   printedName,
   show_only_added_clinical_notes,
 }) {
-  const updatedData = data.map((item) => {
+  const updatedData = data?.map((item) => {
     const obj = { ...item };
     obj.content = JSON.parse(item.content);
     return obj;
@@ -338,10 +338,12 @@ export default function InvoiceAssessmentForm({
 
   return isPrintAll ? (
     <>
-      <View style={{ marginTop: 10 }}>
-        <Text style={[styles.titleEng, styles.bgTitle]}>{isPrintAll && `${index}-`} Assessment Forms</Text>
-      </View>
-      {updatedData.map((v) => {
+      {!updatedData?.length === 0 && !show_only_added_clinical_notes && (
+        <View style={{ marginTop: 10 }}>
+          <Text style={[styles.titleEng, styles.bgTitle]}>{isPrintAll && `${index}-`} Assessment Forms</Text>
+        </View>
+      )}
+      {updatedData?.map((v) => {
         return (
           <TreatmentNoteInvoicePDF
             show_only_added_clinical_notes={show_only_added_clinical_notes}
@@ -358,7 +360,7 @@ export default function InvoiceAssessmentForm({
       invoice={invoice}
       titleArab={'مذكرة ذاتية وموضوعية وتقييم وخطة'}
       titleEng={'Assessment Forms'}
-      child={updatedData.map((v) => (
+      child={updatedData?.map((v) => (
         <TreatmentNoteInvoicePDF
           show_only_added_clinical_notes={show_only_added_clinical_notes}
           key={v.id}

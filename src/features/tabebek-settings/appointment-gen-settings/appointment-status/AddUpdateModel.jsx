@@ -25,6 +25,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       is_reschedule: false,
       module: [],
       is_allow_colour: true,
+      is_blink: false,
     },
   });
 
@@ -35,7 +36,8 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       setValue('is_cancelled', updateData.is_cancelled);
       setValue('is_reschedule', updateData.is_reschedule);
       setValue('no_edit', updateData.no_edit);
-      setValue('is_allow_colour', updateData.is_allow_colour);
+      setValue('is_allow_colour', updateData?.is_allow_colour || false);
+      setValue('is_blink', updateData?.is_blink || false);
       setValue('module', updateData?.module && updateData?.module.length > 0 ? updateData.module.split(',') : []);
       setValue('color', updateData.colour || '');
       setValue('font_colour', updateData.font_colour || '');
@@ -53,7 +55,8 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       is_reschedule: data?.is_reschedule,
       module: data?.module.toString(),
       section: 'Appointment Status',
-      is_allow_colour: data?.is_allow_colour,
+      is_allow_colour: data?.is_allow_colour || false,
+      is_blink: data?.is_blink || false,
     };
 
     dispatch(!updateData ? AddAppointmentSettings(obj) : UpdateAppointmentSettings({ id: updateData?.id, body: obj }))
@@ -184,7 +187,16 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
             />
             <MuiCheckBox
               name="is_allow_colour"
-              label={t('Is allow color')}
+              label={t('Allow color')}
+              // changehandler={(newValue) => handleReschedule(newValue)}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+            <MuiCheckBox
+              name="is_blink"
+              label={t('Allow Blink')}
               // changehandler={(newValue) => handleReschedule(newValue)}
               control={control}
               rules={{

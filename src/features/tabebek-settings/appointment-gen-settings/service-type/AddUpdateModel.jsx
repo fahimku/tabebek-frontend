@@ -21,6 +21,8 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       color: '#000000',
       font_colour: '#000000',
       status: false,
+      is_allow_colour: false,
+      is_blink: false,
     },
   });
 
@@ -29,6 +31,8 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       setValue('name', updateData.name);
       setValue('status', !updateData.status);
       setValue('color', updateData.colour);
+      setValue('is_allow_colour', updateData.is_allow_colour || false);
+      setValue('is_blink', updateData?.is_blink || false);
       setValue('font_colour', updateData.font_colour || '');
     }
   }, [updateData]);
@@ -44,6 +48,8 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       is_reschedule: false,
       module: '',
       section: 'Service Type',
+      is_allow_colour: data?.is_allow_colour || false,
+      is_blink: data?.is_blink || false,
     };
 
     dispatch(!updateData ? AddAppointmentSettings(obj) : UpdateAppointmentSettings({ id: updateData?.id, body: obj }))

@@ -66,6 +66,25 @@ const CompletedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCh
       selector: (row) => row?.approval_number || '',
     },
     {
+      name: 'Invoice No.',
+      sortable: false,
+      omit: false,
+      cell: (row) => {
+        const imapList = [];
+        row?.invoice_inforamtion?.map((i) => {
+          if (i?.invoice_number) {
+            imapList.push(`INV - ${i?.invoice_number}`);
+          } else if (i?.performa_number) {
+            imapList.push(`INV - ${i?.performa_number}`);
+          } else if (i?.draft_number) {
+            imapList.push(`DRFT - ${i?.draft_number}`);
+          }
+        });
+        return <Box className="styledLink">{imapList?.map((i) => i).toString() || '-'}</Box>;
+      },
+      selector: (row) => row?.approval_number || '',
+    },
+    {
       name: 'Date',
       sortable: false,
       omit: false,
