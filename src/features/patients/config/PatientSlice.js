@@ -46,6 +46,7 @@ const PatientSlice = createSlice({
     globalSpesList: [],
     patientFileRequestList: [],
     fRequestObj: null,
+    patientDocuments: [],
   },
   reducers: {
     handleFileRequestData: (state, { payload }) => {
@@ -336,6 +337,26 @@ const PatientSlice = createSlice({
     ['patient/GetPatientFileRequest/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.patientFileRequestList = data;
+      }
+    },
+    ['patient/UploadPatientDocument/fulfilled']: (state, { payload: { status, data }, meta }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['patient/EditPatientalDocument/fulfilled']: (state, { payload: { status, data }, meta }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['patient/DeletePatientDocument/fulfilled']: (state, { payload: { status, data }, meta }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['patient/GetPatientDocument/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.patientDocuments = data?.data;
       }
     },
   },

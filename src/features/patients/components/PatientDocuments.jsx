@@ -17,6 +17,7 @@ import ResponsiveLayout from 'src/components/ui/SubModuleLayout/ResponsiveLayout
 import SubModuleResMenu from 'src/components/ui/SubModuleLayout/SubModuleResMenu';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import PatientConsents from '../utils/patient-documents/patient-consents/PatientConsents';
+import PatientDocumentMain from './patient-document/PatientDocumentMain';
 
 
 
@@ -72,7 +73,8 @@ const PatientDocuments = () => {
       isDisabled: false,
       label: t('Gen. Docs.'),
       // icon: <FilePresentIcon />,
-      content: <GeneralDocuments type="patient_document" name={true} compType="Patient" />,
+      // content: <GeneralDocuments type="patient_document" name={true} compType="Patient" />,
+      content: <PatientDocumentMain type="patient_document" name={true} compType="Patient" />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
