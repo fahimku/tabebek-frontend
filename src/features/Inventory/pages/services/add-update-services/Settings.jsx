@@ -38,7 +38,7 @@ const ServiceSettings = ({ addedRecord }) => {
       <form onSubmit={handleSubmit(onSubmit)}>
         <MuiCheckBox
           name="allow_bulk"
-          label={t('Allow Bulk Appointments')}
+          label={t('allow_bulk_appointments')}
           control={control}
           rules={{
             required: false,
@@ -46,7 +46,7 @@ const ServiceSettings = ({ addedRecord }) => {
         />
 
         <Box textAlign="right">
-          <MuiSubmitBtn variant="contained" text={t('Save')} />
+          <MuiSubmitBtn variant="contained" text={t('save')} />
         </Box>
       </form>
     </Box>

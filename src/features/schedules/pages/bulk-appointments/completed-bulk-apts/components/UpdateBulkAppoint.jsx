@@ -41,6 +41,7 @@ import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { boxWrapper, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
+import { GetApptType } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 
 const isFloat = (n) => Number(n) === n && n % 1 !== 0;
 
@@ -75,6 +76,7 @@ const UpdateBulkAppoint = () => {
     bulkDoctorList,
   } = useSelector((state) => state.BulkAppointmentSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
+  const { apptTypeList } = useSelector(state => state.AddUpdateApptSlice)
   // console.log(availabilityList);
 
   const { apptFilterObj, calSlotObj, selectedDay, viewTypem, calendarStaffList, calendarSpList } = useSelector(
@@ -769,6 +771,23 @@ const UpdateBulkAppoint = () => {
             }}
           />
         </Grid>
+        <Grid item xs={12} md={3}>
+                  <MuiAutoComplete
+                    name="appointment_type"
+                    label={t('appointment_type')}
+                    isRequired={true}
+                    disableClearable={true}
+                    placeholder="Choose"
+                    isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                    list={apptTypeList || []}
+                    getOptionLabel={(option) => option?.name || ''}
+                    onOpen={() => dispatch(GetApptType())}
+                    control={control}
+                    rules={{
+                      required: true,
+                    }}
+                  />
+                </Grid>
         <Grid item xs={12} sx={6} md={3}>
           <MuiTextField
             name="name"

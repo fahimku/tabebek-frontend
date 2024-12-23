@@ -18,10 +18,8 @@ import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import DropDown from 'src/components/ui/DropDown';
 import { useForm } from 'react-hook-form';
-
 import {
   handleOpenMedicalRecord,
-  handleSoapNote,
   handleTreatmentNote,
   handleVitalSigns,
   storeAppointmentID,
@@ -34,13 +32,11 @@ import {
   getPrintClinicalNote,
 } from '../../config/ClinicalApi';
 import ClinicalTreatmentForm from './components/clinical-forms/ClinicalTreatmentForm';
-import InPatientDrawer from './InPatientDrawer';
 import InpatientSideList from './InpatientSideList';
 import SoapForms from './components/SoapForms';
 import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import VitalSignsPrint from './invoices/InvoiceVitalSigns';
-
 import InvoiceAllergies from './invoices/InvoiceAllergies';
 import InvoiceDiagnosis from './invoices/InvoiceDiagnosis';
 import InvoiceMedicalHistory from './invoices/InvoiceMedicalHistory';
@@ -53,18 +49,14 @@ import DocumentForm from './components/DocumentForm';
 import Referral from './components/Referral';
 import MuiDialog from 'src/components/form/MuiDialog';
 import InvoiceNotes from './invoices/InvoiceNotes';
-
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
 import PrintComponent from 'src/components/ui/PrintComponent';
-
 import Comments from './components/comments';
 import InvoiceComments from './invoices/InvoiceComments';
-import { reportTableWrapper } from 'src/features/reports/components/insuranceCompanyReports/alrajhi-report/AlrajhiReport';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import MedicalRecords from '../medical-records/MedicalRecords';
 import SlideshowIcon from '@mui/icons-material/Slideshow';
-import ConfirmDialog from 'src/features/schedules/pages/appointment-classes/add-update-appt-class/assigned-patients/assigned-services-model/ConfirmDialog';
 import UnSavedChangedDialog from './components/UnSavedChangedDialog';
 import TreatmentConsentForms from './components/consent-forms';
 
@@ -144,7 +136,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   // Initialize when data is first loaded
   useEffect(() => {
     if (soapNoteObj && medicalHistory && clinic_comment && isLoading) {
-      console.log('Initial data loaded:', { soapNoteObj, clinic_comment, medicalHistory });
+      // console.log('Initial data loaded:', { soapNoteObj, clinic_comment, medicalHistory });
 
       // Store deep copies of the initial states
       initialSoapNoteRef.current = JSON.parse(JSON.stringify(soapNoteObj));
@@ -213,14 +205,14 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   // Navigation prevention
   useEffect(() => {
     const shouldPrevent = !isLoading && hasChanges() && !pathname.includes('patient-view');
-    console.log('Navigation state:', {
-      shouldPrevent,
-      isLoading,
-      hasChanges: hasChanges(),
-      pathname,
-      initial: initialSoapNoteRef.current,
-      current: soapNoteObj,
-    });
+    // console.log('Navigation state:', {
+    //   shouldPrevent,
+    //   isLoading,
+    //   hasChanges: hasChanges(),
+    //   pathname,
+    //   initial: initialSoapNoteRef.current,
+    //   current: soapNoteObj,
+    // });
     setPreventNavigation(shouldPrevent);
   }, [hasChanges, pathname, isLoading]);
   // Handle all navigation events
@@ -457,7 +449,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       dispatch(handleTreatmentNote({ type: 'empty', singleObj: {} }));
       setSelectedTemplate(null);
       setTempObj(null);
-      console.log('com3e here :::');
+      // console.log('com3e here :::');
       setPrevNote(null);
       reset();
       if (active === 'vital-signs') {
@@ -923,10 +915,10 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     transition: 'margin-left 0.3s ease-in-out, width 0.3s ease-in-out',
   };
 
-  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
-  //  if( ){
-  //   buInfo
-  // }
+  const disabledStatus =
+    SingleAptClinicObj?.clinic_note_status === 'Finalize' &&
+    !buInfo?.setting?.edit_finilize_clinical_notes &&
+    !userData?.user_settings?.edit_finalized_document;
 
   return (
     <>
@@ -1029,7 +1021,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
                           servicesData={servicesData}
                           printedName={userData?.name}
                           show_only_added_clinical_notes={
-                            logedinBusinessunitList[0]?.setting?.show_only_added_clinical_notes
+                            !logedinBusinessunitList[0]?.setting?.show_only_added_clinical_notes
                           }
                         />
                       }
@@ -1063,14 +1055,28 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
           </Box>
           <Box sx={{ ...contentStyle, ...boxWrapper, display: { sm: 'block', xs: isSidebarOpen ? 'none' : 'block' } }}>
             <Box sx={{ padding: '1rem' }}>
-              {active === 'invest-proced' && <AddUpdateInventigation setIsDraft={setIsDraft} />}
-              {active === 'consent-forms' && <TreatmentConsentForms setIsDraft={setIsDraft} />}
-              {active === 'vital-signs' && clinical_vital_signs_module?.view && <VitalSigns setIsDraft={setIsDraft} />}
-              {active === 'allergies' && <AllergiesAndImmunization setIsDraft={setIsDraft} />}
-              {active === 'history-and-examination' && <HistoryAndExamination setIsDraft={setIsDraft} />}
-              {active === 'complaint' && <PresentingComplaint setIsDraft={setIsDraft} />}
-              {active === 'presc-medic' && <PrescriptionMedicine setIsDraft={setIsDraft} />}
-              {active === 'diagnosis' && <FinalDiagnosis setIsDraft={setIsDraft} />}
+              {active === 'invest-proced' && (
+                <AddUpdateInventigation setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
+              )}
+              {active === 'consent-forms' && (
+                <TreatmentConsentForms setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
+              )}
+              {active === 'vital-signs' && clinical_vital_signs_module?.view && (
+                <VitalSigns setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
+              )}
+              {active === 'allergies' && (
+                <AllergiesAndImmunization setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
+              )}
+              {active === 'history-and-examination' && (
+                <HistoryAndExamination setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
+              )}
+              {active === 'complaint' && (
+                <PresentingComplaint setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
+              )}
+              {active === 'presc-medic' && (
+                <PrescriptionMedicine setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
+              )}
+              {active === 'diagnosis' && <FinalDiagnosis setIsDraft={setIsDraft} disabledStatus={disabledStatus} />}
               {active === 'treatment-forms' && (
                 <ClinicalTreatmentForm
                   watch={watch}
@@ -1083,6 +1089,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
                   tempObj={tempObj}
                   setTempObj={setTempObj}
                   setIsDraft={setIsDraft}
+                  disabledStatus={disabledStatus}
                 />
               )}
               {active === 'treatment-plan' && (
@@ -1098,14 +1105,15 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
                   setTempObj={setTempObj}
                   setIsDraft={setIsDraft}
                   isPlan={true}
+                  disabledStatus={disabledStatus}
                 />
               )}
-              {active === 'soap-notes' && <SoapForms setIsDraft={setIsDraft} />}
-              {active === 'notes' && <NoteForms setIsDraft={setIsDraft} />}
+              {active === 'soap-notes' && <SoapForms setIsDraft={setIsDraft} disabledStatus={disabledStatus} />}
+              {active === 'notes' && <NoteForms setIsDraft={setIsDraft} disabledStatus={disabledStatus} />}
               {active === 'medicines' && <>Medicines</>}
-              {active === 'documents' && <DocumentForm setIsDraft={setIsDraft} />}
-              {active === 'referral' && <Referral setIsDraft={setIsDraft} />}
-              {active === 'comments' && <Comments setIsDraft={setIsDraft} />}
+              {active === 'documents' && <DocumentForm setIsDraft={setIsDraft} disabledStatus={disabledStatus} />}
+              {active === 'referral' && <Referral setIsDraft={setIsDraft} disabledStatus={disabledStatus} />}
+              {active === 'comments' && <Comments setIsDraft={setIsDraft} disabledStatus={disabledStatus} />}
             </Box>
           </Box>
         </Grid>
@@ -1137,7 +1145,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       {isOpenMedicalRecord && (
         <MuiSideModal
           width={75}
-          title="Previous Visits"
+          title={t('medical_records')}
           open={isOpenMedicalRecord}
           close={() => {
             dispatch(handleOpenMedicalRecord(false));

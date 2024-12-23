@@ -8,6 +8,7 @@ import DropDown from 'src/components/ui/DropDown';
 import ImportFileModel from 'src/components/ui/ImportFileModel';
 import { downloadDemo, exportProduct, importProduct } from '../configs/ProductCategoryApi';
 import i18n from 'src/i18n/i18n';
+import { t } from 'i18next';
 const OptionsDropdown = ({ args }) => {
   const [show, setShow] = useState(null);
   const [importShow, setImportShow] = useState(false);
@@ -24,7 +25,7 @@ const OptionsDropdown = ({ args }) => {
 
       {/* three dot dropdown */}
       <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-        <MenuItem onClick={() => setImportShow(true)}>Import</MenuItem>
+        <MenuItem onClick={() => setImportShow(true)}>{t('import')}</MenuItem>
         <MenuItem
           onClick={async () => {
             dispatch(exportProduct(args))
@@ -85,7 +86,7 @@ const OptionsDropdown = ({ args }) => {
             // Flatten the array
           }}
         >
-          Export
+          {t('export')}
         </MenuItem>
       </DropDown>
       {importShow && (

@@ -14,10 +14,9 @@ import CustomTablePagination from 'src/features/billing-new/invoices/invoice-tab
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import { useSelector } from 'react-redux';
 
-const CommentTable = ({ fetchList, setID, ID }) => {
+const CommentTable = ({ fetchList, setID, ID, disabledStatus }) => {
   const dispatch = useDispatch();
   const { SingleAptClinicObj, doctor_clinic_comments } = useSelector((state) => state.ClinicalSlice);
-  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
 
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [open, setOpen] = useState(false);

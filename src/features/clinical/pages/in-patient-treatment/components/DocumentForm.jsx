@@ -7,6 +7,7 @@ import { useLocation } from 'react-router-dom';
 import { handleChangeDocument, handleClinicalReset, handleSoapNote } from 'src/features/clinical/config/ClinicalSlice';
 import {
   DeleteClinicDocument,
+  EditClinicalDocument,
   GetClinicDocument,
   UploadClinicDocument,
 } from 'src/features/clinical/config/ClinicalApi';
@@ -23,12 +24,13 @@ import SystemUpdateAltIcon from '@mui/icons-material/SystemUpdateAlt';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import { DownloadImageLink } from 'src/constants/helper';
 
-const DocumentForm = ({ setIsDraft }) => {
+const DocumentForm = ({ setIsDraft, disabledStatus }) => {
   const dispatch = useDispatch();
   const dataFetchRef = useRef();
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
   const patientId = pathname?.split('/')[4];
+  const [newFileUpload , setNewFileUpload] = useState(null)
   const {
     soapNoteObj,
     SingleAptClinicObj,
@@ -36,12 +38,14 @@ const DocumentForm = ({ setIsDraft }) => {
     clinicDocuments,
   } = useSelector((state) => state.ClinicalSlice);
 
+  
+
   const [loading, setLoading] = useState(false);
   const [customerDoc, setCustomerDoc] = useState(null);
   const [titleDocument, setTitleDocument] = useState('');
   const [recordID, setRecordID] = useState('');
   const { control, reset, watch } = useForm({});
-
+  const [mode, setMode] = useState(null)
   useEffect(() => {
     if (dataFetchRef.current) return;
     dataFetchRef.current = true;
@@ -54,6 +58,8 @@ const DocumentForm = ({ setIsDraft }) => {
       appointment_id: aptId,
       patient_id: patientId || '',
       staff_id: SingleAptClinicObj?.staff_id || '',
+      start_point: 0,
+      limit:10
     };
     dispatch(GetClinicDocument(body))
       .unwrap()
@@ -63,7 +69,8 @@ const DocumentForm = ({ setIsDraft }) => {
         }
       });
   }, []);
-  console.log(watch('document'), 'isril');
+  
+  
 
   const handleChange = (newValue, type) => {
     setIsDraft(true);
@@ -79,17 +86,19 @@ const DocumentForm = ({ setIsDraft }) => {
     if (customerDoc === null || titleDocument === '') {
       return toast.warn('Please fill the form');
     }
+    const documentFile = mode === "Edit" ? newFileUpload || "" : customerDoc;
     const obj = {
       id: recordID || '',
       title: titleDocument,
-      document: customerDoc,
+      document: documentFile,
       staff_id: SingleAptClinicObj?.staff_id,
       patient_id: SingleAptClinicObj?.id,
       clinic_note_id: null,
       appointment_id: aptId,
+      status: 'Approved'
     };
 
-    dispatch(UploadClinicDocument(obj))
+    dispatch(mode === "Edit" ? EditClinicalDocument(obj): UploadClinicDocument(obj))
       .unwrap()
       .then((data) => {
         if (data.data.success) {
@@ -97,6 +106,9 @@ const DocumentForm = ({ setIsDraft }) => {
             appointment_id: aptId,
             patient_id: patientId || '',
             staff_id: SingleAptClinicObj?.staff_id || '',
+            start_point: 0,
+            limit: 10,
+            
           };
           dispatch(GetClinicDocument(body));
           resetForm();
@@ -109,6 +121,19 @@ const DocumentForm = ({ setIsDraft }) => {
     setTitleDocument('');
     setRecordID('');
     reset();
+  };
+  const getFileName = (url) => {
+    const fileName = url?.split('patientDocument/')[1];
+    const fileInput = document.querySelector('input[type="file"]');
+    const myFile = new File(['Hello World!'], fileName, {
+      type: 'text/plan',
+      lastModified: new Date(),
+    });
+    const dataTransfer = new DataTransfer();
+    dataTransfer?.items?.add(myFile);
+    if (fileInput) {
+      fileInput.files = dataTransfer?.files;
+    }
   };
   function isPDFUrl(url) {
     // Get the file extension from the URL
@@ -151,7 +176,6 @@ const DocumentForm = ({ setIsDraft }) => {
     },
   ];
 
-  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
   const mainContent = (
     <Grid container spacing={2} marginTop={2}>
       <Grid item xs={12} md={6}>
@@ -166,34 +190,37 @@ const DocumentForm = ({ setIsDraft }) => {
         />
       </Grid>
       <Grid item xs={12} md={6}>
-        <Controller
-          name="document"
-          control={control}
-          render={({ field }) => {
-            return (
-              <TextField
-                fullWidth
-                {...field}
-                size="small"
-                required={false}
-                disabled={disabledStatus}
-                focused
-                label={t('upload_file')}
-                type="file"
-                value={field.value}
-                InputLabelProps={{ shrink: true }}
-                onChange={(e) => {
-                  field.onChange(e.target.value);
-                  setCustomerDoc(e.target.files[0]);
+              <Controller
+                name="document"
+                control={control}
+                render={({ field }) => {
+                  return (
+                    <TextField
+                      fullWidth
+                      {...field}
+                      size="small"
+                      required={false}
+                      focused
+                      label={t('upload_file')}
+                      type="file"
+                      value={field.value}
+                      onChange={(e) => {
+                        if (mode === "Edit") {
+                          field.onChange(e.target.value);
+                          setNewFileUpload(e.target.files[0]);
+                        } else {
+                          field.onChange(e.target.value);
+                          setCustomerDoc(e.target.files[0]);
+                        }
+                      }}
+                    />
+                  );
+                }}
+                rules={{
+                  required: false,
                 }}
               />
-            );
-          }}
-          rules={{
-            required: false,
-          }}
-        />
-      </Grid>
+            </Grid>
       <Grid item xs={12} display={'flex'}>
         <Button disabled={disabledStatus} sx={{ ml: 'auto', mr: 1 }} variant="outlined" onClick={resetForm}>
           Reset
@@ -239,6 +266,8 @@ const DocumentForm = ({ setIsDraft }) => {
                 appointment_id: aptId,
                 patient_id: patientId || '',
                 staff_id: SingleAptClinicObj?.staff_id || '',
+                start_point: 0,
+                limit:10,
               };
               dispatch(GetClinicDocument(body));
             }
@@ -259,9 +288,11 @@ const DocumentForm = ({ setIsDraft }) => {
 
     const handleEdit = () => {
       setMenu(null);
+      getFileName(selectedItem?.document)
       setCustomerDoc(selectedItem.document);
       setTitleDocument(selectedItem.title);
       setRecordID(selectedItem.id);
+      setMode("Edit")
       // console.log('title', selectedItem.document);
       // const arr = selectedItem.document.split('/');
       // document.querySelector('input[type="file"]').value = ;

@@ -41,15 +41,15 @@ const OffersMain = () => {
 
   const tabs = [
     {
-      Tab: <Tab label={`${t('Active')} (${offersList?.active_package || 0})`} value={0} />,
+      Tab: <Tab label={`${t('active')} (${offersList?.active_package || 0})`} value={0} />,
       TabPanel: <ActiveOffers {...{ setIsImportActivePackages, isImportActivePackages }} />,
     },
     {
-      Tab: <Tab label={`${t('Archived')} (${offersList?.archived_package || 0})`} value={1} />,
+      Tab: <Tab label={`${t('archived')} (${offersList?.archived_package || 0})`} value={1} />,
       TabPanel: <ArchivedPackages {...{ setIsImportArchivedPackages, isImportArchivedPackages }} />,
     },
     {
-      Tab: <Tab label={`${t('Expired')} (${offersList?.expire_package || 0})`} value={2} />,
+      Tab: <Tab label={`${t('expired')} (${offersList?.expire_package || 0})`} value={2} />,
       TabPanel: <ExpireOffers {...{ isImportExpirePackages, setIsImportExpirePackages }} />,
     },
   ];
@@ -60,7 +60,7 @@ const OffersMain = () => {
         <GoBack to="/services" />
         <HeadTitle>{t('offers')}</HeadTitle>
         <MuiSubmitBtn
-          text="new"
+          text={t('new')}
           type="button"
           width="5rem"
           height="2rem"

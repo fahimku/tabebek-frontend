@@ -11,6 +11,7 @@ import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedS
 import AddEditProduct from './AddEditProduct';
 import { viewProduct } from '../configs/ProductCategoryApi';
 import GoBack from 'src/components/ui/GoBack';
+import { t } from 'i18next';
 
 const ProductTabs = () => {
   const [value, setValue] = useState(0);
@@ -28,8 +29,8 @@ const ProductTabs = () => {
   };
 
   const contentArr = [
-    { label: 'Details', component: <AddEditProduct /> },
-    { label: 'Dashboard', component: <>Coming Soon</> },
+    { label: t('details'), component: <AddEditProduct /> },
+    { label: t('dashboard'), component: <>Coming Soon</> },
   ];
   const { id: productID } = useParams();
 
@@ -38,22 +39,44 @@ const ProductTabs = () => {
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/services/products" />
-          {productID ? 'update product' : 'add product'}
+
+          {productID ? t('update_product') : t('add_product')}
+        </HeadTitle>
+
+        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          <Box borderBottom={2} borderColor={'divider'} width={'100%'}>
+            <Tabs value={value} onChange={handleChange}>
+              {contentArr.map((itm, index) => (
+                <Tab key={index} label={itm.label} />
+              ))}
+            </Tabs>
+          </Box>
           {singleProduct !== null && (
             <Box sx={{ marginLeft: 'auto' }}>
-              <IconButton variant={'outlined'} disabled={singleProduct?.previous_id === null ? true : false}>
+              <IconButton
+                variant={'outlined'}
+                onClick={() => handlePage(singleProduct?.previous_id)}
+                sx={{ cursor: 'pointer' }}
+                disabled={singleProduct?.previous_id === null ? true : false}
+              >
                 {' '}
-                <NavigateBefore onClick={() => handlePage(singleProduct?.previous_id)} sx={{ cursor: 'pointer' }} />
+                <NavigateBefore />
               </IconButton>
               Page
-              <IconButton variant={'outlined'} disabled={singleProduct?.next_id === null ? true : false}>
+              <IconButton
+                onClick={() => handlePage(singleProduct?.next_id)}
+                sx={{ cursor: 'pointer' }}
+                variant={'outlined'}
+                disabled={singleProduct?.next_id === null ? true : false}
+              >
                 {' '}
-                <NavigateNext onClick={() => handlePage(singleProduct?.next_id)} sx={{ cursor: 'pointer' }} />
+                <NavigateNext />
               </IconButton>
             </Box>
           )}
-        </HeadTitle>
+        </Box>
       </TitleWrapper>
+
       <Box sx={boxWrapper}>
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
           <Box borderBottom={2} borderColor={'divider'} width={'100%'}>

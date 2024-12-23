@@ -136,8 +136,10 @@ const MedicalRecords = ({ close }) => {
       name: 'Date',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.appointment_date || '-'} />,
-      selector: (row) => <CustomTableCell value={row?.appointment_date || '-'} />,
+      cell: (row) => (
+        <CustomTableCell value={row?.appointment_date ? moment(row?.appointment_date).format('DD-MM-YYYY') : '-'} />
+      ),
+      selector: (row) => (row?.appointment_date ? moment(row?.appointment_date).format('DD-MM-YYYY') : '-'),
     },
     {
       name: 'Specialist / Doctor Name',

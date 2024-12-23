@@ -127,7 +127,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
 
   const tableColumns = [
     {
-      name: 'SKU',
+      name: t('sku'),
       sortable: false,
       minWidth: '200px',
       omit: isShowColumn('productSKU'),
@@ -135,7 +135,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
       cell: (row) => <CustomTableCell value={row['product_sku'] || '-'} />,
     },
     {
-      name: 'Product Name',
+      name: t('product_name'),
       sortable: false,
       minWidth: '200px',
       omit: isShowColumn('name'),
@@ -143,7 +143,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
       cell: (row) => <CustomTableCell value={row[i18n.dir() === 'ltr' ? 'product_name' : 'other_name'] || '-'} />,
     },
     {
-      name: 'Generic Name',
+      name: t('generic_name'),
       sortable: false,
       minWidth: '200px',
       omit: isShowColumn('genericName'),
@@ -151,7 +151,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
       cell: (row) => <CustomTableCell value={row.generic_name || '-'} />,
     },
     {
-      name: 'Product Code',
+      name: t('product_code'),
       sortable: false,
       minWidth: '200px',
       omit: isShowColumn('productCode'),
@@ -159,7 +159,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
       cell: (row) => <CustomTableCell value={row?.product_code || '-'} />,
     },
     {
-      name: 'Category Name',
+      name: t('category_name'),
       sortable: false,
       minWidth: '200px',
       omit: isShowColumn('category'),
@@ -182,7 +182,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
       ),
     },
     {
-      name: 'Unit Type',
+      name: t('unit_type'),
       sortable: false,
       omit: isShowColumn('unitType'),
       minWidth: '200px',
@@ -194,7 +194,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
       ),
     },
     {
-      name: 'Buying Price',
+      name: t('buying_price'),
       sortable: false,
       omit: isShowColumn('buyingPrice'),
       selector: (row) => row['buying_price']?.toString().replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',') || '0',
@@ -203,7 +203,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
       ),
     },
     {
-      name: 'Selling Price',
+      name: t('selling_price'),
       sortable: false,
       omit: isShowColumn('sellingPrice'),
       selector: (row) => row['selling_price']?.toString().replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',') || '0',
@@ -214,32 +214,32 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
       ),
     },
     {
-      name: 'Qty',
+      name: t('qty'),
       sortable: false,
       omit: isShowColumn('qty'),
       selector: (row) => row['qty'] || '0',
     },
     {
-      name: 'Minium Item Level',
+      name: t('minium_item_level'),
       sortable: false,
       omit: isShowColumn('mininumItemLevel'),
       selector: (row) => row['mininum_item_level'] || '0',
     },
     {
-      name: 'Minium Order Level',
+      name: t('minium_order_level'),
       sortable: false,
       omit: isShowColumn('mininumOrderLevel'),
       selector: (row) => row['mininum_order_level'] || '0',
     },
     {
-      name: 'Valuation Method',
+      name: t('valuation_method'),
       sortable: false,
       omit: isShowColumn('valuationMethod'),
       selector: (row) => row['valuation_method'] || '-',
       cell: (row) => <CustomTableCell value={row['valuation_method'] || '-'} />,
     },
     {
-      name: 'Product Type',
+      name: t('product_type'),
       sortable: false,
       omit: isShowColumn('productType'),
       minWidth: '150px',
@@ -297,7 +297,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
       )}
       <MuiDialog
         open={open}
-        title="Manage Table Columns"
+        title={t('manage_table_cols')}
         close={() => {
           setOpen(!open);
         }}

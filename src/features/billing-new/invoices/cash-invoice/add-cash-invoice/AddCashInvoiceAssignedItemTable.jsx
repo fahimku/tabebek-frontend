@@ -25,7 +25,6 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue, watch }) => {
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { invoice_service_qty } = roleHasPermissionList;
   const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
-  console.log({ userMaxDisc });
 
   const [actionId, setActionId] = useState(null);
   const [isConfirm, setIsConfirm] = useState(false);
@@ -290,7 +289,10 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue, watch }) => {
       name: t('vat_amt'),
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.vat) || 0,
+      selector: (row) => {
+        console.log({ row });
+        return fNumber(row?.vat) || 0;
+      },
     },
     {
       name: t('citizen_vat_exempt'),

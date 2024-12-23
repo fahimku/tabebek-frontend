@@ -10,7 +10,7 @@ import MedicalHistorySkeleton from '../skeletons/MedicalHistorySkeleton';
 import { object } from 'yup';
 import { Button } from '@mui/material';
 
-const HistoryAndExamination = ({ setIsDraft }) => {
+const HistoryAndExamination = ({ setIsDraft, disabledStatus }) => {
   const dispatch = useDispatch();
   const dataFetchRef = useRef(false);
   const { pathname } = useLocation();
@@ -53,7 +53,6 @@ const HistoryAndExamination = ({ setIsDraft }) => {
     );
   };
 
-  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
   const mainContent = (
     <Grid container spacing={2} marginTop={2}>
       <Grid item xs={12} display={'flex'}>

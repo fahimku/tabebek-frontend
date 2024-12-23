@@ -21,7 +21,7 @@ const CashInvoice = () => {
   const dispatch = useDispatch();
   const { state } = useLocation();
   const viewOnly = state?.isView;
-  var invType = state?.billType || SOInvData?.actual_type || SOInvData?.bill_type;
+  var invType = state?.billType || SOInvData?.actual_type || SOInvData?.patient_information?.bill_type;
 
   const [value, setValue] = useState(0);
 
@@ -79,14 +79,33 @@ const CashInvoice = () => {
   ];
 
   var invTitle = '';
+  var invNumber = SOInvData?.invoice_number || SOInvData?.draft_number || '';
   if (invType === 'Insurance') {
-    invTitle = t(viewOnly ? t('Insurance Invoice') : id ? t('Insurance Invoice') : t('Insurance Invoice'));
+    invTitle = t(
+      viewOnly
+        ? `${t('Insurance Invoice')} - ${invNumber}`
+        : id
+          ? `${t('Insurance Invoice')} - ${invNumber}`
+          : `${t('Insurance Invoice')} - ${invNumber}`
+    );
   } else if (invType === 'Credit') {
-    invTitle = t(viewOnly ? t('Credit Invoice') : id ? t('Credit Invoice') : t('Credit Invoice'));
+    invTitle = t(
+      viewOnly
+        ? `${t('Credit Invoice')} - ${invNumber}`
+        : id
+          ? `${t('Credit Invoice')} - ${invNumber}`
+          : `${t('Credit Invoice')} - ${invNumber}`
+    );
   } else if (invType === 'Cash') {
-    invTitle = t(viewOnly ? t('cash_invoice') : id ? t('cash_invoice') : t('cash_invoice'));
+    invTitle = t(
+      viewOnly
+        ? `${t('cash_invoice')} - ${invNumber}`
+        : id
+          ? `${t('cash_invoice')} - ${invNumber}`
+          : `${t('cash_invoice')} - ${invNumber}`
+    );
   } else {
-    invTitle = t(viewOnly ? '' : id ? '' : t('cash_invoice'));
+    invTitle = t(viewOnly ? '' : id ? '' : `${t('cash_invoice')} - ${invNumber}`);
   }
   return (
     <>

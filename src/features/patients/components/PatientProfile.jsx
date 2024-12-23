@@ -251,6 +251,9 @@ const PatientProfile = () => {
 
   const handleIqamaId = (newValue) => {
     const strValue = newValue.toString();
+    if (strValue.length > 10) {
+      return;
+    }
     if (watch('id_type') === 'ID') {
       if (strValue?.charAt(0) <= '1' || strValue?.charAt(0) === '') {
         setValue('iqama_id_no', strValue);
@@ -309,6 +312,7 @@ const PatientProfile = () => {
 
 
   const handleAddUpdateProfile = (data) => {
+    
     data.language = watch('language') || '';
     data.patient_categorie = watch('patient_categorie') || '';
     data.patient_source = watch('patient_source')?.title || '';

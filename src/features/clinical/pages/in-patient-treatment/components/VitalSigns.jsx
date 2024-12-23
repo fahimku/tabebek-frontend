@@ -18,7 +18,7 @@ import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import moment from 'moment';
 
-const VitalSign = ({ setIsDraft }) => {
+const VitalSign = ({ setIsDraft, disabledStatus }) => {
   const dispatch = useDispatch();
   const dataFetchRef = useRef(false);
   const { pathname } = useLocation();
@@ -81,8 +81,6 @@ const VitalSign = ({ setIsDraft }) => {
       })
     );
   };
-
-  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
 
   const tableColumns = [
     {
@@ -389,9 +387,7 @@ const VitalSign = ({ setIsDraft }) => {
               changeHandler={(newValue) => handleChange(newValue, 'avpu')}
               displayEmpty
             >
-              <MenuItem value={''}>
-                {'Choose'}
-              </MenuItem>
+              <MenuItem value={''}>{'Choose'}</MenuItem>
               {avpuList?.map((item) => (
                 <MenuItem value={item}>{item}</MenuItem>
               ))}

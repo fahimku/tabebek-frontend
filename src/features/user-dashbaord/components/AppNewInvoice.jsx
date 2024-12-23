@@ -1,0 +1,175 @@
+import { Icon } from '@iconify/react';
+import { useRef, useState } from 'react';
+import { sentenceCase } from 'change-case';
+import { Link as RouterLink } from "react-router-dom"
+// material
+import arrowIosForwardFill from '@iconify/icons-eva/arrow-ios-forward-fill';
+import {
+    Box,
+    Menu,
+    Card,
+    Table,
+    Button,
+    Divider,
+    MenuItem,
+    TableRow,
+    TableBody,
+    TableCell,
+    TableHead,
+    Typography,
+    CardHeader,
+    TableContainer,
+    useTheme
+} from '@mui/material';
+import { Archive, Delete, Download, MoreVert, Print, Share } from '@mui/icons-material';
+// utils
+import mockData from '../../../utils/mock-data';
+//
+
+import { fCurrency } from 'src/utils/formatNumber';
+import { MIconButton } from 'src/components/@material-extend';
+import Scrollbar from 'src/components/Scrollbar';
+import Label from 'src/components/Label';
+
+// ----------------------------------------------------------------------
+
+const MOCK_INVOICES = [...Array(5)].map((_, index) => ({
+    id: mockData.id(index),
+    price: mockData.number.price(index),
+    category: (index === 0 && 'Android') || (index === 2 && 'Mac') || 'Windows',
+    status: (index === 0 && 'paid') || (index === 2 && 'out_of_date') || 'in_progress'
+}));
+
+// ----------------------------------------------------------------------
+
+function MoreMenuButton() {
+    const menuRef = useRef(null);
+    const [open, setOpen] = useState(false);
+
+    const handleOpen = () => {
+        setOpen(true);
+    };
+
+    const handleClose = () => {
+        setOpen(false);
+    };
+
+    return (
+        <>
+            <>
+                <MIconButton ref={menuRef} size="large" onClick={handleOpen}>
+                    <MoreVert sx={iconStyle} />
+                </MIconButton>
+            </>
+
+            <Menu
+                open={open}
+                anchorEl={menuRef.current}
+                onClose={handleClose}
+                PaperProps={{
+                    sx: { width: 200, maxWidth: '100%' }
+                }}
+                anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+                transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+            >
+                <MenuItem>
+                    <Download sx={iconStyle} />
+                    <Typography variant="body2" sx={{ ml: 2 }}>
+                        Download
+                    </Typography>
+                </MenuItem>
+                <MenuItem>
+                    <Print sx={iconStyle} />
+                    <Typography variant="body2" sx={{ ml: 2 }}>
+                        Print
+                    </Typography>
+                </MenuItem>
+                <MenuItem>
+                    <Share sx={iconStyle} />
+                    <Typography variant="body2" sx={{ ml: 2 }}>
+                        Share
+                    </Typography>
+                </MenuItem>
+                <MenuItem>
+                    <Archive sx={iconStyle} />
+                    <Typography variant="body2" sx={{ ml: 2 }}>
+                        Archive
+                    </Typography>
+                </MenuItem>
+
+                <Divider />
+                <MenuItem sx={{ color: 'error.main' }}>
+                    <Delete sx={iconStyle} />
+                    <Typography variant="body2" sx={{ ml: 2 }}>
+                        Delete
+                    </Typography>
+                </MenuItem>
+            </Menu>
+        </>
+    );
+}
+
+export default function AppNewInvoice() {
+    const theme = useTheme();
+
+    return (
+        <Card>
+            <CardHeader title="New Invoice" sx={{ mb: 3 }} />
+            <Scrollbar>
+                <TableContainer sx={{ minWidth: 720 }}>
+                    <Table>
+                        <TableHead>
+                            <TableRow>
+                                <TableCell>Invoice ID</TableCell>
+                                <TableCell>Category</TableCell>
+                                <TableCell>Price</TableCell>
+                                <TableCell>Status</TableCell>
+                                <TableCell />
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            {MOCK_INVOICES.map((row) => (
+                                <TableRow key={row.id}>
+                                    <TableCell>{`INV-${row.id}`}</TableCell>
+                                    <TableCell>{row.category}</TableCell>
+                                    <TableCell>{fCurrency(row.price)}</TableCell>
+                                    <TableCell>
+                                        <Label
+                                            variant={theme.palette.mode === 'light' ? 'ghost' : 'filled'}
+                                            color={
+                                                (row.status === 'in_progress' && 'warning') ||
+                                                (row.status === 'out_of_date' && 'error') ||
+                                                'success'
+                                            }
+                                        >
+                                            {sentenceCase(row.status)}
+                                        </Label>
+                                    </TableCell>
+                                    <TableCell align="right">
+                                        <MoreMenuButton />
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </TableContainer>
+            </Scrollbar>
+
+            <Divider />
+
+            <Box sx={{ p: 2, textAlign: 'right' }}>
+                <Button
+                    to="#"
+                    size="small"
+                    color="inherit"
+                    component={RouterLink}
+                    endIcon={<Icon icon={arrowIosForwardFill} />}
+                >
+                    View All
+                </Button>
+            </Box>
+        </Card>
+    );
+}
+
+const iconStyle = { width:20, height: 20 }

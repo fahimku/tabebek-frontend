@@ -55,42 +55,42 @@ const ServicesInPackageSideModal = ({ tableData, open, close }) => {
 
   const tableColums = [
     {
-      name: 'Code',
+      name: t('code'),
       sortable: false,
       fixed: true,
       width: '10%',
       selector: (row) => `SER - ${row?.code || ''}` || '-',
     },
     {
-      name: 'Desc.',
+      name: t('desc'),
       sortable: false,
       fixed: true,
       width: '40%',
       selector: (row) => row?.english_description,
     },
     {
-      name: 'Service Type',
+      name: t('service_type'),
       sortable: false,
       fixed: true,
       width: '15%',
       selector: (row) => row?.service_type,
     },
     {
-      name: 'Price',
+      name: t('price'),
       sortable: false,
       fixed: true,
       width: '10%',
       selector: (row) => fNumber(row?.price),
     },
     {
-      name: 'Net Amt',
+      name: t('net_amt'),
       sortable: false,
       fixed: true,
       width: '10%',
       selector: (row) => fNumber(row?.net_amount) || '-',
     },
     {
-      name: 'Action',
+      name: t('action'),
       cell: (row, index) => (
         <IconButton onClick={() => handleAdd(row)}>
           <AddBoxIcon />
@@ -105,13 +105,13 @@ const ServicesInPackageSideModal = ({ tableData, open, close }) => {
   const filters = (
     <Grid container spacing={2} marginTop>
       <Grid item xs={12}>
-        <MuiTextField name="search" label={t('Search')} />
+        <MuiTextField name="search" label={t('search')} placeholder={t('search')} />
       </Grid>
     </Grid>
   );
 
   return (
-    <MuiSideModal title="Services" open={open} close={close}>
+    <MuiSideModal title={t('services')} open={open} close={close}>
       <DataTable
         title={filters}
         columns={tableColums}

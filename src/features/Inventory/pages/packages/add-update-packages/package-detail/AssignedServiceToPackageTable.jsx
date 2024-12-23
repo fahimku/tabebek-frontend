@@ -601,13 +601,13 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
             <TableHead>
               <TableRow>
                 <TableCell></TableCell>
-                <TableCell>Code</TableCell>
-                <TableCell>Description</TableCell>
-                <TableCell>Price</TableCell>
-                <TableCell>Quantity</TableCell>
-                <TableCell>Discount</TableCell>
-                <TableCell>Net Amt.</TableCell>
-                <TableCell>Action</TableCell>
+                <TableCell>{t('code')}</TableCell>
+                <TableCell>{t('description')}</TableCell>
+                <TableCell>{t('price')}</TableCell>
+                <TableCell>{t('quantity')}</TableCell>
+                <TableCell>{t('discount')}</TableCell>
+                <TableCell>{t('net_amt')}</TableCell>
+                <TableCell>{t('action')}</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -689,11 +689,11 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
                           <Table>
                             <TableHead>
                               <TableRow>
-                                <TableCell>Code</TableCell>
-                                <TableCell>Title</TableCell>
-                                <TableCell>Price</TableCell>
-                                <TableCell>Discount</TableCell>
-                                <TableCell>Net Amt.</TableCell>
+                                <TableCell>{t('code')}</TableCell>
+                                <TableCell>{t('title')}</TableCell>
+                                <TableCell>{t('price')}</TableCell>
+                                <TableCell>{t('discount')}</TableCell>
+                                <TableCell>{t('net_amt')}</TableCell>
                               </TableRow>
                             </TableHead>
                             <TableBody>

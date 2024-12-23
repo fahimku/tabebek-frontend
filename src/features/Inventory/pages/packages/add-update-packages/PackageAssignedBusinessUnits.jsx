@@ -121,7 +121,7 @@ const PackageAssignedBusinessUnits = () => {
 
   const tableColums = [
     {
-      name: 'Branch',
+      name: t('branch'),
       sortable: false,
       minWidth: '30%',
       cell: (row, index) => (
@@ -130,7 +130,7 @@ const PackageAssignedBusinessUnits = () => {
       selector: (row) => row?.business_unit_information?.name || '-',
     },
     {
-      name: 'Action',
+      name: t('action'),
       cell: (_, index) => (
         <IconButton onClick={() => handleDeleteRow(index)}>
           <DeleteIcon />
@@ -212,7 +212,7 @@ const PackageAssignedBusinessUnits = () => {
                 width="8rem"
                 type="button"
                 startIcon={<AddIcon />}
-                text={t('Add More')}
+                text={t('add_more')}
                 onClick={() => handleAddMore()}
               />
             )}
@@ -233,7 +233,7 @@ const PackageAssignedBusinessUnits = () => {
               textSize="1rem"
               marginLeft="0px"
               type="button"
-              text={t('Save')}
+              text={t('save')}
               onClick={() => handleSave()}
             />
           </Grid>

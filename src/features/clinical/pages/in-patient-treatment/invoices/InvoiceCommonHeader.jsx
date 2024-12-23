@@ -78,12 +78,12 @@ const styles = StyleSheet.create({
   alignRight: { textAlign: 'right' },
   alignCenter: { textAlign: 'center' },
   page: {
-    paddingTop: 20,
+    paddingTop: 10,
     paddingBottom: 30,
-    paddingHorizontal: 25,
+    paddingHorizontal: 10,
     fontSize: 9,
     lineHeight: 1.6,
-    fontFamily: 'Tajawal',
+    fontFamily: 'IBM Plex Sans Arabic',
     backgroundColor: '#fff',
     textTransform: 'capitalize',
   },
@@ -130,8 +130,9 @@ const styles = StyleSheet.create({
   tableCell_5: { width: '90%' },
   tableCell_6: { width: '25%' },
   tableBorder: {
-    padding: '5px',
+    padding: '10px',
     backgroundColor: '#f7f7f7',
+    borderRadius: '5px',
   },
   padding_r: {
     paddingRight: 10,
@@ -221,16 +222,20 @@ export default function InvoiceCommonHeader({ invoice, titleEng, titleArab, chil
     <Document>
       <Page style={styles.page}>
         <View style={styles.tableBorder}>
-          <View style={[styles.gridContainer, { marginBottom: 30 }]}>
+          <View style={[styles.gridContainer, styles.mb40]}>
             <View style={{ alignItems: 'right', flexDirection: 'column' }}>
               <Text style={[styles.headEng, { lineHeight: 1.2 }]}>{titleEng || '-'}</Text>
               {/* <Text style={styles.headArabic}>{titleArab || ''} فاتورة ضريبيةالمبسطة</Text> */}
             </View>
-            <Image source={invoice?.business_unit_information?.image} style={{ height: 70 }} alt="sdfsdg" />
+            <Image
+              source={invoice?.business_unit_information?.image}
+              style={{ height: 50 }}
+              alt="business unit image"
+            />
           </View>
-          <View style={[styles.gridContainer, { marginTop: -45 }]}>
+          <View style={[styles.gridContainer, { marginTop: -30 }]}>
             <View style={styles.col3}>
-              <Text style={[styles.titleEng, { marginTop: -5 }]}>Patient Details:</Text>
+              {/* <Text style={[styles.titleEng, { marginTop: -5 }]}>Patient Details:</Text> */}
               <View style={styles.mtb3}>
                 <Text style={styles.titleEng1}>
                   Name / <Text style={styles.titleArabic1}>اسم </Text>
@@ -261,7 +266,7 @@ export default function InvoiceCommonHeader({ invoice, titleEng, titleArab, chil
                 <Text style={styles.titleArabic1}>{`${invoice?.iqama_id_no || '-'}`}</Text>
               </View>
             </View>
-            <View style={[styles.col3, { marginTop: 20 }]}>
+            <View style={styles.col3}>
               <View style={styles.mtb3}>
                 <Text style={styles.titleEng1}>
                   Specialist / Doctor Name / <Text style={styles.titleArabic1}>اسم الأخصائي / الدكتور</Text>
@@ -293,7 +298,7 @@ export default function InvoiceCommonHeader({ invoice, titleEng, titleArab, chil
                 <Text style={styles.titleArabic1}>{`${createdByName || '-'}`}</Text>
               </View>
             </View>
-            <View style={[{ marginTop: 20 }]}>
+            <View style={styles.col3}>
               {/* <Text style={styles.titleEng}>{invoice?.business_unit_information?.name}</Text> */}
               <Text style={styles.titleEng1}>{`${invoice?.business_unit_information?.name}` || '-'}</Text>
               {/* <Text style={styles.titleEng1}>Vat Registration No.</Text>

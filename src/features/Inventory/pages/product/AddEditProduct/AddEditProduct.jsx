@@ -70,7 +70,6 @@ const AddEditProduct = () => {
   const { inventoryCategories, inventoryUnitTypes, accountsList, inventoryBusinessUnitTax, singleProduct } =
     useSelector((s) => s.InventoryProductsSlice);
   const navigate = useNavigate();
-
   // main formik start here
   const initialValues = {
     product_sku: '',
@@ -140,6 +139,8 @@ const AddEditProduct = () => {
     product_type: Yup.string(),
     status: Yup.string(),
   });
+  
+  // main formik end here
   const formik = useFormik({
     initialValues,
     validationSchema,
@@ -240,13 +241,13 @@ const AddEditProduct = () => {
             formik.values.product_type !== 'Finish Product'
               ? []
               : formikFinishTable.values.rows.map(({ id, product_id, unit_id, qty }) => {
-                  return {
-                    id: id || '',
-                    product_id: product_id?.id || '',
-                    unit_id: unit_id?.id || '',
-                    qty,
-                  };
-                }),
+                return {
+                  id: id || '',
+                  product_id: product_id?.id || '',
+                  unit_id: unit_id?.id || '',
+                  qty,
+                };
+              }),
         };
 
         dispatch(!productID ? addProduct(obj) : updateProduct({ id: productID, ...obj }))
@@ -266,8 +267,6 @@ const AddEditProduct = () => {
       }
     },
   });
-  // main formik end here
-
   // formikTable of all type product table start here
   const formikTable = useFormik({
     initialValues: {
@@ -302,7 +301,12 @@ const AddEditProduct = () => {
         })
       ),
     }),
-    onSubmit: (values) => {},
+    onSubmit: (values) => {
+      console.log(first)
+      console.log(inventoryCategories);
+      console.log(singleProduct)
+      return;
+    },
   });
   // formikTable of all type product table end here
 
@@ -335,9 +339,12 @@ const AddEditProduct = () => {
         })
       ),
     }),
-    onSubmit: (values) => {},
+    onSubmit: (values) => {
+      console.log(values);
+    },
   });
   // formikFinishTable end here
+ 
 
   // file uploads start
   const onDrop = useCallback(
@@ -380,7 +387,7 @@ const AddEditProduct = () => {
     formik.setFieldValue('product_logos', []);
     setIsDraft(true);
   };
-
+  
   const convertSvgToBase64 = (svgString) => {
     return new Promise((resolve, reject) => {
       try {
@@ -550,13 +557,13 @@ const AddEditProduct = () => {
           <Grid container spacing={2}>
             <Grid item xs={12} sm={6} md={4}>
               <FormControl fullWidth variant="outlined">
-                <InputLabel htmlFor="product_type">Product Type</InputLabel>
+                <InputLabel htmlFor="product_type">{t('product_type')}</InputLabel>
                 <Select
                   InputLabelProps={{ shrink: true }}
                   id="product_type"
                   name="product_type"
                   size="small"
-                  label="Product Type"
+                  label={t('product_type')}
                   value={formik.values.product_type}
                   onChange={(e) => {
                     formik.handleChange(e);
@@ -579,7 +586,7 @@ const AddEditProduct = () => {
                 fullWidth
                 id="product_sku"
                 name="product_sku"
-                label="Product SKU *"
+                label={`${t('product_sku')} *`}
                 value={formik.values.product_sku}
                 onChange={(e) => {
                   formik.handleChange(e);
@@ -606,7 +613,7 @@ const AddEditProduct = () => {
                 fullWidth
                 id="product_name"
                 name="product_name"
-                label="Product Name *"
+                label={`${t('product_name')} *`}
                 value={formik.values.product_name}
                 onChange={(e) => {
                   formik.handleChange(e);
@@ -715,7 +722,7 @@ const AddEditProduct = () => {
                       {...params}
                       InputLabelProps={{ shrink: true }}
                       fullWidth
-                      label="Product Category *"
+                      label={`${t('product_category')} *`}
                       error={formik.touched.product_category && Boolean(formik.errors.product_category)}
                     />
                   );
@@ -770,7 +777,7 @@ const AddEditProduct = () => {
                       {...params}
                       InputLabelProps={{ shrink: true }}
                       fullWidth
-                      label="Unit Type *"
+                      label={`${t('unit_type')} *`}
                       error={formik.touched.unit_type && Boolean(formik.errors.unit_type)}
                     />
                   );
@@ -797,7 +804,7 @@ const AddEditProduct = () => {
                     {...params}
                     InputLabelProps={{ shrink: true }}
                     fullWidth
-                    label="Valuation Method *"
+                    label={`${t('valuation_method')} *`}
                     error={formik.touched.valuation_method && Boolean(formik.errors.valuation_method)}
                   />
                 )}
@@ -823,7 +830,7 @@ const AddEditProduct = () => {
                     {...params}
                     InputLabelProps={{ shrink: true }}
                     fullWidth
-                    label="Taxes *"
+                    label={`${t('taxes')} *`}
                     error={formik.touched.tax && Boolean(formik.errors.tax)}
                   />
                 )}
@@ -837,7 +844,7 @@ const AddEditProduct = () => {
                 fullWidth
                 id="mininum_item_level"
                 name="mininum_item_level"
-                label="Minimum Item Level"
+                label={t('minium_item_level')}
                 value={formik.values.mininum_item_level}
                 onChange={(e) => {
                   e.target.value = e.target.value.replace(/[^0-9.]/g, '');
@@ -862,7 +869,7 @@ const AddEditProduct = () => {
                 fullWidth
                 id="mininum_order_level"
                 name="mininum_order_level"
-                label="Minimum Order Level"
+                label={t('minium_order_level')}
                 value={formik.values.mininum_order_level}
                 onChange={(e) => {
                   e.target.value = e.target.value.replace(/[^0-9.]/g, '');
@@ -889,7 +896,7 @@ const AddEditProduct = () => {
                 rows={3}
                 id="description"
                 name="description"
-                label="Description"
+                label={t('discription')}
                 value={formik.values.description}
                 onChange={(e) => {
                   formik.handleChange(e);
@@ -928,7 +935,7 @@ const AddEditProduct = () => {
                 }}
               />
             }
-            label={`Inventory Item`}
+            label={t('inventory_item')}
           />
         </Grid>
 
@@ -1174,10 +1181,10 @@ const AddEditProduct = () => {
             type="submit"
             variant="contained"
             color="primary"
-            onClick={() => {
-              formikTable.handleSubmit();
-              formikFinishTable.handleSubmit();
-            }}
+            // onClick={() => {
+            //   formikTable.handleSubmit();
+            //   formikFinishTable.handleSubmit();
+            // }}
           >
             {productID && !isDraft ? 'Save as Approved' : 'Save as Draft'}
           </Button>

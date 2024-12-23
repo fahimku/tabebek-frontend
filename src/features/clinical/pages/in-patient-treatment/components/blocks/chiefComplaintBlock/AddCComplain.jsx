@@ -9,7 +9,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { handleCheifComplaints } from 'src/features/clinical/config/ClinicalSlice';
 import { PatientHistoryBox } from 'src/features/clinical/styles';
 
-const AddCComplain = ({ loading, setIsDraft }) => {
+const AddCComplain = ({ loading, setIsDraft, disabledStatus }) => {
   const dispatch = useDispatch();
   const { chief_complaints, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
   const [value, setValue] = useState('');
@@ -31,7 +31,7 @@ const AddCComplain = ({ loading, setIsDraft }) => {
   const handleRemove = (deleteItem) => {
     dispatch(handleCheifComplaints({ type: 'remove', title: deleteItem }));
   };
-  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
+
   return (
     <PatientHistoryBox>
       <Box className="head">{t('Present Complaint')}</Box>

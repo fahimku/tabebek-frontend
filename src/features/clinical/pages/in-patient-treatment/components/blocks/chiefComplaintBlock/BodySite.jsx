@@ -15,7 +15,7 @@ import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import DataTable from 'react-data-table-component';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 
-const BodySite = ({ loading, setIsDraft }) => {
+const BodySite = ({ loading, setIsDraft, disabledStatus }) => {
   const dispatch = useDispatch();
   const { body_sites, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
   const [omittedColumns, setOmittedColumns] = useState([]);
@@ -40,8 +40,6 @@ const BodySite = ({ loading, setIsDraft }) => {
     );
     reset();
   };
-
-  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
 
   const tableColumns = [
     {

@@ -607,6 +607,9 @@ export const StyledTimeLine = styled(Timeline)(({ theme }) => ({
     marginBottom: '10px',
     color: theme?.palette.grey[600],
     // color: '#909090',
+    b: {
+      fontWeight: '500 !important',
+    },
   },
   '.MuiTimelineDot-root': {
     marginTop: '0',
