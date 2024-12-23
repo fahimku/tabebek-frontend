@@ -119,7 +119,7 @@ const InventoryProductMain = () => {
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/services" />
-          {t('Products')}
+          {t('products')}
         </HeadTitle>
         <Wrapper>
           <Box mt={1.1} sx={{ display: 'flex' }}>
@@ -170,8 +170,8 @@ const InventoryProductMain = () => {
 
       <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
         <Tabs value={value} onChange={handleChange}>
-          <Tab label="Active" />
-          <Tab label="Archived" />
+          <Tab label={t('active')} />
+          <Tab label={t('archived')} />
         </Tabs>
       </Box>
       <Box sx={boxWrapper}>

@@ -190,7 +190,8 @@ const ActivePackages = ({ setIsImportActivePackages, isImportActivePackages }) =
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiTextField
           name="search"
-          label={t('Search')}
+          label={t('search')}
+          placeholder={t('search')}
           required={false}
           control={control}
           rules={{
@@ -201,7 +202,7 @@ const ActivePackages = ({ setIsImportActivePackages, isImportActivePackages }) =
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiAutoComplete
           name="classification_id"
-          label={t('Classification')}
+          label={t('classification')}
           list={classficList}
           getOptionLabel={(option) => option?.name || ''}
           changehandler={(data) => {
@@ -217,7 +218,7 @@ const ActivePackages = ({ setIsImportActivePackages, isImportActivePackages }) =
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiAutoComplete
           name="sub_classification_id"
-          label={t('Sub Classification')}
+          label={t('sub_classification')}
           list={subClassificationList}
           getOptionLabel={(option) => option?.name || ''}
           control={control}
@@ -229,7 +230,7 @@ const ActivePackages = ({ setIsImportActivePackages, isImportActivePackages }) =
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiAutoComplete
           name="service_type"
-          label="Service Type"
+          label={t('service_type')}
           list={serviceTypeList}
           getOptionLabel={(option) => option?.title || ''}
           control={control}
@@ -239,7 +240,7 @@ const ActivePackages = ({ setIsImportActivePackages, isImportActivePackages }) =
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <MuiSubmitBtn text="Filter" marginLeft="0px" />
+        <MuiSubmitBtn text={t('filter')} marginLeft="0px" />
       </Grid>
     </Grid>
   ) : (

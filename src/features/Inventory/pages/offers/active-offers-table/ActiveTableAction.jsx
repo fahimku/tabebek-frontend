@@ -61,9 +61,9 @@ const ActiveTableAction = ({ selectedItem, index, fetchList }) => {
 
       {menu && (
         <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-          <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>
-          <MenuItem onClick={() => handleClone()}>Clone Package</MenuItem>
-          <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>
+          <MenuItem onClick={() => handleEdit()}>{t('edit')}</MenuItem>
+          <MenuItem onClick={() => handleClone()}>{t('clone_package')}</MenuItem>
+          <MenuItem onClick={() => handleDelete()}>{t('delete')}</MenuItem>
         </DropDown>
       )}
 

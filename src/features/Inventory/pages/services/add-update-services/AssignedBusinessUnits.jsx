@@ -687,7 +687,7 @@ const AssignedBusinessUnits = () => {
     ...(singleService?.service_type === "Laboratory"
       ? [
           {
-            name: 'Expand',
+            name: t('expand'),
             cell: (row, index) => (
               <IconButton onClick={() => handleRowExpand(index)}>
                 {expandedRow === index ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
@@ -698,7 +698,7 @@ const AssignedBusinessUnits = () => {
         ]
       : []),
     {
-      name: 'Branch',
+      name: t('Branch'),
       sortable: false,
       minWidth: '200px',
       cell: (row, index) => (
@@ -707,7 +707,7 @@ const AssignedBusinessUnits = () => {
       selector: (row) => row?.business_unit_information?.name || '-',
     },
     {
-      name: 'Price',
+      name: t('price'),
       sortable: false,
       cell: (row, index) => (
         <MuiTextField
@@ -770,18 +770,18 @@ const AssignedBusinessUnits = () => {
       ],
     },
     {
-      name: 'Net Amt.',
+      name: t('net_amt'),
       sortable: false,
       selector: (row) => row?.net_amount || '-',
     },
     {
-      name: 'Tax',
+      name: t('tax'),
       sortable: false,
       // minWidth: '20%',
       cell: (row, index) => <TaxSelect row={row} index={index} taxList={taxList} handleData={handleData} />,
     },
     {
-      name: 'Action',
+      name: t('action'),
       cell: (row, index) => (
         <IconButton 
         disabled={row?.business_unit_information ? false : true}
@@ -1120,7 +1120,7 @@ const AssignedBusinessUnits = () => {
                 width="8rem"
                 type="button"
                 startIcon={<AddIcon />}
-                text={t('Add More')}
+                text={t('add_more')}
                 onClick={() => handleAddMore()}
               />
             )}
@@ -1143,7 +1143,7 @@ const AssignedBusinessUnits = () => {
               textSize="1rem"
               marginLeft="0px"
               type="button"
-              text={t('Save')}
+              text={t('save')}
               onClick={() => handleSave()}
             />
         </Grid>

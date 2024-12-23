@@ -340,7 +340,7 @@ const PackageDetails = ({ handleChange }) => {
           <Grid item xs={12} md={3}>
             <MuiTextField
               name="package_code"
-              label={t('Package Code')}
+              label={t('package_code')}
               isRequired={true}
               disabled={true}
               control={control}
@@ -353,7 +353,7 @@ const PackageDetails = ({ handleChange }) => {
             <MuiTextField
               name="nphies_code"
               isRequired={false}
-              label={t('Nphies Code')}
+              label={t('nphies_code')}
               control={control}
               rules={{
                 required: false,
@@ -363,7 +363,7 @@ const PackageDetails = ({ handleChange }) => {
           <Grid item xs={12} md={3}>
             <MuiTextField
               name="english_description"
-              label={t('Package Desc English')}
+              label={t('package_desc_english')}
               isRequired={true}
               control={control}
               rules={{
@@ -374,7 +374,7 @@ const PackageDetails = ({ handleChange }) => {
           <Grid item xs={12} md={3}>
             <MuiTextField
               name="arabic_description"
-              label={t('Package Desc Arabic')}
+              label={t('package_desc_arabic')}
               isRequired={false}
               control={control}
               rules={{
@@ -385,7 +385,7 @@ const PackageDetails = ({ handleChange }) => {
           <Grid item xs={12} md={3}>
             <MuiAutoComplete
               name="classification_id"
-              label={t('Classification')}
+              label={t('classification')}
               isRequired={true}
               control={control}
               list={serviceClassificationList}
@@ -411,7 +411,7 @@ const PackageDetails = ({ handleChange }) => {
           <Grid item xs={12} md={3}>
             <MuiAutoComplete
               name="sub_classification_id"
-              label={t('Sub Classification')}
+              label={t('sub_classification')}
               isRequired={true}
               disabled={!watch('classification_id')?.id}
               control={control}
@@ -436,7 +436,7 @@ const PackageDetails = ({ handleChange }) => {
           <Grid item xs={12} md={3}>
             <MuiSelect
               name="status"
-              label={t('Status')}
+              label={t('status')}
               isRequired={true}
               control={control}
               rules={{
@@ -452,14 +452,14 @@ const PackageDetails = ({ handleChange }) => {
           <Grid item xs={12} md={3}>
             <MuiSelect
               name="gender"
-              label={t('Applies To Gender')}
+              label={t('applies_to_gender')}
               isRequired={true}
               control={control}
               rules={{
                 required: true,
               }}
             >
-              <MenuItem value="">Choose</MenuItem>
+              <MenuItem value="">{t('choose')}</MenuItem>
               {genderList?.map((item) => (
                 <MenuItem value={item}>{item}</MenuItem>
               ))}
@@ -468,7 +468,7 @@ const PackageDetails = ({ handleChange }) => {
           <Grid item xs={12} md={3}>
             <MuiTextField
               name="price"
-              label={t('Price')}
+              label={t('price')}
               type="number"
               disabled={true}
               inputValue={getFixedAmount(totalNetAmount || 0)}
@@ -481,7 +481,7 @@ const PackageDetails = ({ handleChange }) => {
           <Grid item xs={12} md={3}>
             <MuiTextField
               name="low_price"
-              label={t('Low Price')}
+              label={t('low_price')}
               control={control}
               rules={{
                 required: false,
@@ -494,7 +494,7 @@ const PackageDetails = ({ handleChange }) => {
           </Grid>
           <Grid item xs={12} md={3}>
             <CustomDatePicker
-              label="Start Date"
+              label={t('start_date')}
               selected={watch('start_date')}
               onChange={(date) => setValue('start_date', date)}
             />
@@ -512,7 +512,7 @@ const PackageDetails = ({ handleChange }) => {
           </Grid>
           <Grid item xs={12} md={3}>
             <CustomDatePicker
-              label={t('End Date')}
+              label={t('end_date')}
               selected={watch('end_date')}
               onChange={(date) => setValue('end_date', date)}
             />
@@ -528,12 +528,12 @@ const PackageDetails = ({ handleChange }) => {
             /> */}
           </Grid>
           <Grid item xs={12} md={3}>
-            <MuiTextField name="commission" label={t('Commission')} control={control} />
+            <MuiTextField name="commission" label={t('commission')} control={control} />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
               name="note"
-              label={t('Note')}
+              label={t('note')}
               rows={2}
               multiline={true}
               control={control}
@@ -563,7 +563,7 @@ const PackageDetails = ({ handleChange }) => {
             <AssignedServiceToPackageTable tableData={singlePackageServices} />
           </Grid>
           <Grid item xs={12} textAlign="right">
-            <MuiSubmitBtn text={t('Cancel')} color="btnColor" type="reset" />
+            <MuiSubmitBtn text={t('cancel')} color="btnColor" type="reset" />
             <MuiSubmitBtn variant="contained" text={t('save')} type="submit" />
           </Grid>
           <Grid item xs={12}>

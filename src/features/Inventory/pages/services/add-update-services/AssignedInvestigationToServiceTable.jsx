@@ -198,18 +198,18 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
 
   const tableColums = [
     {
-      name: 'Code',
+      name: t('code'),
       sortable: false,
       selector: (row) => `INVG - ${row?.code}` || '',
     },
     {
-      name: 'Name',
+      name: t('name'),
       sortable: false,
       cell: (row) => <CustomTableCell value={row?.title || ''} />,
       selector: (row) => row?.title || '-',
     },
     {
-      name: 'Price',
+      name: t('price'),
       sortable: false,
       cell: (row, index) => (
         <MuiTextField
@@ -263,12 +263,12 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
       ],
     },
     {
-      name: 'Net Amt.',
+      name: t('net_amt'),
       sortable: false,
       selector: (row) => getFixedAmount(row?.net_amount || 0) || 0,
     },
     {
-      name: 'Action',
+      name: t('action'),
       cell: (row) => (
         <IconButton onClick={() => handleDeleteRow(row)}>
           <DeleteIcon />
@@ -330,7 +330,6 @@ const AssignedInvestigationToServiceTable = ({ tableData }) => {
     );
   };  
 
-  console.log(tableData,"tableData");
   const groupedData = tableData.reduce((acc, item) => {
     const key = item.lab_test_id;
     
