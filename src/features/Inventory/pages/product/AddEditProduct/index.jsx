@@ -39,10 +39,10 @@ const ProductTabs = () => {
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/services/products" />
+
           {productID ? t('update_product') : t('add_product')}
         </HeadTitle>
-      </TitleWrapper>
-      <Box sx={boxWrapper}>
+
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
           <Box borderBottom={2} borderColor={'divider'} width={'100%'}>
             <Tabs value={value} onChange={handleChange}>
@@ -53,17 +53,39 @@ const ProductTabs = () => {
           </Box>
           {singleProduct !== null && (
             <Box sx={{ marginLeft: 'auto' }}>
-              <IconButton variant={'outlined'} onClick={() => handlePage(singleProduct?.previous_id)} sx={{ cursor: 'pointer' }} disabled={singleProduct?.previous_id === null ? true : false}>
+              <IconButton
+                variant={'outlined'}
+                onClick={() => handlePage(singleProduct?.previous_id)}
+                sx={{ cursor: 'pointer' }}
+                disabled={singleProduct?.previous_id === null ? true : false}
+              >
                 {' '}
-                <NavigateBefore  />
+                <NavigateBefore />
               </IconButton>
               Page
-              <IconButton onClick={() => handlePage(singleProduct?.next_id)} sx={{ cursor: 'pointer' }} variant={'outlined'} disabled={singleProduct?.next_id === null ? true : false}>
+              <IconButton
+                onClick={() => handlePage(singleProduct?.next_id)}
+                sx={{ cursor: 'pointer' }}
+                variant={'outlined'}
+                disabled={singleProduct?.next_id === null ? true : false}
+              >
                 {' '}
-                <NavigateNext  />
+                <NavigateNext />
               </IconButton>
             </Box>
           )}
+        </Box>
+      </TitleWrapper>
+
+      <Box sx={boxWrapper}>
+        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          <Box borderBottom={2} borderColor={'divider'} width={'100%'}>
+            <Tabs value={value} onChange={handleChange}>
+              {contentArr.map((itm, index) => (
+                <Tab key={index} label={itm.label} />
+              ))}
+            </Tabs>
+          </Box>
         </Box>
 
         {contentArr.map((itm, index) => (
