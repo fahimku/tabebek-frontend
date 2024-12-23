@@ -68,7 +68,7 @@ const BarCode = ({ barCodeValue, setBarCodeValue }) => {
                 type="button"
                 marginLeft="0"
                 width="100%"
-                text="Enter Manually"
+                text={t('enter_manually')}
                 onClick={() => setIsManual(true)}
               />
             </Grid>
@@ -77,7 +77,7 @@ const BarCode = ({ barCodeValue, setBarCodeValue }) => {
                 type="button"
                 marginLeft="0"
                 width="100%"
-                text="Generate Random"
+                text={t('generate_random')}
                 onClick={() => setBarCodeValue(randomFixedInteger(16))}
               />
             </Grid>
@@ -87,14 +87,14 @@ const BarCode = ({ barCodeValue, setBarCodeValue }) => {
           <>
             <Grid item xs={12} xl={6}>
               <MuiTextField
-                label={t('Enter number')}
+                label={t('enter_number')}
                 inputValue={codeValue}
                 changehandler={(newValue) => setCodeValue(newValue)}
               />
             </Grid>
             <Grid item xs={12} xl={6} className="twoBtns">
-              <MuiSubmitBtn type="button" marginLeft="0" width="5rem" text="ok" onClick={() => handleOkay()} />
-              <MuiSubmitBtn type="button" width="5rem" text="cancel" onClick={() => handleCancel()} />
+              <MuiSubmitBtn type="button" marginLeft="0" width="5rem" text={t('ok')} onClick={() => handleOkay()} />
+              <MuiSubmitBtn type="button" width="5rem" text={t('cancel')} onClick={() => handleCancel()} />
             </Grid>
           </>
         )}

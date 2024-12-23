@@ -11,6 +11,7 @@ import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedS
 import AddEditProduct from './AddEditProduct';
 import { viewProduct } from '../configs/ProductCategoryApi';
 import GoBack from 'src/components/ui/GoBack';
+import { t } from 'i18next';
 
 const ProductTabs = () => {
   const [value, setValue] = useState(0);
@@ -28,8 +29,8 @@ const ProductTabs = () => {
   };
 
   const contentArr = [
-    { label: 'Details', component: <AddEditProduct /> },
-    { label: 'Dashboard', component: <>Coming Soon</> },
+    { label: t('details'), component: <AddEditProduct /> },
+    { label: t('dashboard'), component: <>Coming Soon</> },
   ];
   const { id: productID } = useParams();
 
@@ -38,7 +39,7 @@ const ProductTabs = () => {
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/services/products" />
-          {productID ? 'update product' : 'add product'}
+          {productID ? t('update_product') : t('add_product')}
         </HeadTitle>
       </TitleWrapper>
       <Box sx={boxWrapper}>

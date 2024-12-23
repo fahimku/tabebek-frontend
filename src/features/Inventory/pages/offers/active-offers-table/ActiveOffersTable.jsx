@@ -79,7 +79,7 @@ const ActiveOffersTable = ({ tableData, fetchList, totalRows, loading, handlePer
 
   const tableColums = [
     {
-      name: 'Package Code',
+      name: t('package_code'),
       sortable: false,
       omit: false,
       selector: (row) => (
@@ -89,13 +89,13 @@ const ActiveOffersTable = ({ tableData, fetchList, totalRows, loading, handlePer
       ),
     },
     {
-      name: 'Other Code',
+      name: t('other_code'),
       sortable: false,
       omit: false,
       selector: (row) => row?.nphies_code || '',
     },
     {
-      name: 'Description',
+      name: t('discription'),
       sortable: false,
       omit: false,
       cell: (row) => (
@@ -104,26 +104,26 @@ const ActiveOffersTable = ({ tableData, fetchList, totalRows, loading, handlePer
       selector: (row) => row[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
     },
     {
-      name: 'Start Date',
+      name: t('start_date'),
       sortable: false,
       omit: false,
       selector: (row) => (row?.start_date ? getDateFormate(new Date(row?.start_date)) : ''),
     },
     {
-      name: 'End Date',
+      name: t('end_date'),
       sortable: false,
       omit: false,
       selector: (row) => (row?.end_date ? getDateFormate(new Date(row?.end_date)) : ''),
     },
     {
-      name: 'Classification',
+      name: t('classification'),
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.classification_information?.name || ''} />,
       selector: (row) => row?.classification_information?.name || '',
     },
     {
-      name: 'Price',
+      name: t('price'),
       sortable: false,
       omit: false,
       selector: (row) => row?.price || '',

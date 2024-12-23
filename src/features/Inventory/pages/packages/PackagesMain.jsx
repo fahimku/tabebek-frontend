@@ -41,15 +41,15 @@ const PackagesMain = () => {
 
   const tabs = [
     {
-      Tab: <Tab label={`${t('Active')} (${packagesList?.active_package || 0})`} value={0} />,
+      Tab: <Tab label={`${t('active')} (${packagesList?.active_package || 0})`} value={0} />,
       TabPanel: <ActivePackages {...{ setIsImportActivePackages, isImportActivePackages }} />,
     },
     {
-      Tab: <Tab label={`${t('Archived')} (${packagesList?.archived_package || 0})`} value={1} />,
+      Tab: <Tab label={`${t('archived')} (${packagesList?.archived_package || 0})`} value={1} />,
       TabPanel: <ArchivedPackages {...{ setIsImportArchivedPackages, isImportArchivedPackages }} />,
     },
     {
-      Tab: <Tab label={`${t('Expired')} (${packagesList?.expire_package || 0})`} value={2} />,
+      Tab: <Tab label={`${t('expired')} (${packagesList?.expire_package || 0})`} value={2} />,
       TabPanel: <ExpirePackages {...{ isImportExpirePackages, setIsImportExpirePackages }} />,
     },
   ];
@@ -58,9 +58,9 @@ const PackagesMain = () => {
     <>
       <TitleWrapper>
         <GoBack to="/services" />
-        <HeadTitle>{t('Packages')}</HeadTitle>
+        <HeadTitle>{t('packages')}</HeadTitle>
         <MuiSubmitBtn
-          text="new"
+          text={t('new')}
           type="button"
           width="5rem"
           height="2rem"

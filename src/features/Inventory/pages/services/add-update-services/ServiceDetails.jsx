@@ -510,7 +510,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
           <Grid item xs={12} md={3}>
             <MuiTextField
               name="service_code"
-              label={t('Service Code')}
+              label={t('service_code')}
               disabled={true}
               control={control}
               rules={{
@@ -519,12 +519,12 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
             />
           </Grid>
           <Grid item xs={12} md={3}>
-            <MuiTextField name="nphies_code" label={t('Nphies Code')} control={control} />
+            <MuiTextField name="nphies_code" label={t('nphies_code')} control={control} />
           </Grid>
           <Grid item xs={12} md={3}>
             <MuiTextField
               name="english_description"
-              label={t('Service Desc English')}
+              label={t('service_desc_english')}
               isRequired={true}
               control={control}
               rules={{
@@ -535,7 +535,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
           <Grid item xs={12} md={3}>
             <MuiTextField
               name="arabic_description"
-              label={t('Service Desc Arabic')}
+              label={t('service_desc_arabic')}
               isRequired={false}
               control={control}
               rules={{
@@ -546,7 +546,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
           <Grid item xs={12} md={3}>
             <MuiAutoComplete
               name="service_type"
-              label={t('Service Type')}
+              label={t('service_type')}
               isRequired={true}
               disableClearable={true}
               list={servicetypeList}
@@ -563,7 +563,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
           <Grid item xs={12} md={3}>
             <MuiAutoComplete
               name="classification_id"
-              label={t('Classification')}
+              label={t('classification')}
               isRequired={true}
               disableClearable={true}
               list={serviceClassificationList}
@@ -581,7 +581,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
           <Grid item xs={12} md={3}>
             <MuiAutoComplete
               name="sub_classification_id"
-              label={t('Sub Classification')}
+              label={t('sub_classification')}
               isRequired={true}
               disableClearable={true}
               list={subClassificationList}
@@ -595,14 +595,14 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
           <Grid item xs={12} md={3}>
             <MuiSelect
               name="service_duration"
-              label={t('Service Duration')}
+              label={t('service_duration')}
               defaultValue={watch('service_duration')}
               control={control}
               rules={{
                 required: false,
               }}
             >
-              <MenuItem value="">Choose</MenuItem>
+              <MenuItem value="">{t('choose')}</MenuItem>
               {durationList?.map((item) => (
                 <MenuItem value={item}>{item}</MenuItem>
               ))}
@@ -611,7 +611,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
           <Grid item xs={12} md={3}>
             <MuiAutoComplete
               name="sample_type"
-              label={t('Sample Type')}
+              label={t('sample_type')}
               control={control}
               isRequired={watch('service_type')?.title === 'Laboratory' ? true : false}
               list={sampleTypeListOptions?.data || []}
@@ -630,7 +630,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
             <InputWithDropDownWrapper isStyle={false}>
               <MuiTextField
                 name="price"
-                label={t('Price(max)')}
+                label={t('price_max')}
                 isRequired={true}
                 readOnly={showInvestigation ? true : false}
                 // disabled={showInvestigation ? true : false}
@@ -700,7 +700,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
           <Grid item xs={12} md={3}>
             <MuiTextField
               name="minmum_price"
-              label={t('Price(min)')}
+              label={t('price_min')}
               disabled={true}
               control={control}
               rules={{
@@ -751,7 +751,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
           <Grid item xs={12} md={3}>
             <MuiTextField
               name="net_amount"
-              label={t('Net Price')}
+              label={t('net_price')}
               type="number"
               inputValue={Number(getFixedAmount(watch('net_amount')))}
               disabled={true}
@@ -768,7 +768,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
           <Grid item xs={12} md={3}>
             <MuiTextField
               name="cost_price"
-              label={t('Cost Price')}
+              label={t('cost_price')}
               type="number"
               changehandler={(newValue) => {
                 if (newValue < 0) {
@@ -790,7 +790,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
           <Grid item xs={12} md={3}>
             <MuiAutoComplete
               name="tax_id"
-              label={t('Vat Tax')}
+              label={t('vat_tax')}
               control={control}
               isRequired={true}
               list={businessUnitTaxList}
@@ -803,7 +803,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
           <Grid item xs={12} md={3}>
             <MuiTextField
               name="no_of_session"
-              label={t('No Of Session')}
+              label={t('no_of_session')}
               type="number"
               control={control}
               rules={{
@@ -836,10 +836,10 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
             />
           </Grid>
           <Grid item xs={12} md={3}>
-            <MuiTextField name="commission" label={t('Commission')} control={control} />
+            <MuiTextField name="commission" label={t('commission')} control={control} />
           </Grid>
           <Grid item xs={12} md={3}>
-            <MuiTextField name="special_code" label={t('Special Code')} control={control} />
+            <MuiTextField name="special_code" label={t('special_code')} control={control} />
           </Grid>
           {showInvestigation && (
             <>
@@ -850,7 +850,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
                   type="button"
                   width="9rem"
                   marginLeft="0"
-                  text={'Add Investigation'}
+                  text={t('add_investigation')}
                   onClick={() => {
                     if (watch('sample_type')) {
                       fetchInvestigationList();
@@ -868,8 +868,8 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
             </>
           )}
           <Grid item xs={12} textAlign="right">
-            <MuiSubmitBtn type="button" text={t('Cancel')} color="btnColor" onClick={() => handleReset()} />
-            <MuiSubmitBtn variant="contained" text={t('Save')} />
+            <MuiSubmitBtn type="button" text={t('cancel')} color="btnColor" onClick={() => handleReset()} />
+            <MuiSubmitBtn variant="contained" text={t('save')} />
           </Grid>
           <Grid item xs={12}>
             <AccordionStyle>

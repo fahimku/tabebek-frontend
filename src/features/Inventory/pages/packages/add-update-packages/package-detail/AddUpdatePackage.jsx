@@ -28,7 +28,7 @@ const AddUpdatePackage = () => {
 
   const tabs = [
     {
-      Tab: <Tab label="Details" value={0} />,
+      Tab: <Tab label={t('Details')} value={0} />,
       TabPanel: <PackageDetails {...{ handleChange }} />,
       isAllow: billing_service_orders?.view,
     },
@@ -39,7 +39,7 @@ const AddUpdatePackage = () => {
           sx={{
             display: 'none',
           }}
-          label="Settings"
+          label={t('settings')}
           value={1}
         />
       ),
@@ -47,12 +47,12 @@ const AddUpdatePackage = () => {
       isAllow: billing_invoices?.view,
     },
     {
-      Tab: <Tab disabled={!id && !isPackageClone} label="Assign Business Units" value={2} />,
+      Tab: <Tab disabled={!id && !isPackageClone} label={t('assign_business_units')} value={2} />,
       TabPanel: <PackageAssignedBusinessUnits />,
       isAllow: billing_invoices?.view,
     },
     {
-      Tab: <Tab disabled={!id && !isPackageClone} label="Assign Consent Forms" value={3} />,
+      Tab: <Tab disabled={!id && !isPackageClone} label={t('assign_consent_forms')} value={3} />,
       TabPanel: <AssignedPackageConsentForms />,
       isAllow: billing_invoices?.view,
     },

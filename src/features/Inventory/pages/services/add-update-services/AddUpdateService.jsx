@@ -28,7 +28,7 @@ const AddUpdateService = () => {
 
   const tabs = [
     {
-      Tab: <Tab label="Details" value={0} />,
+      Tab: <Tab label={t('details')} value={0} />,
       TabPanel: (
         <ServiceDetails
           setIsEnableForClService={setIsEnableForClService}
@@ -45,7 +45,7 @@ const AddUpdateService = () => {
           disabled={
             isServiceClone ? isEnableForClService : id ? false : isServiceClone ? false : addedRecord ? false : true
           }
-          label="Settings"
+          label={t('settings')}
           value={1}
         />
       ),
@@ -56,7 +56,7 @@ const AddUpdateService = () => {
       Tab: (
         <Tab
           disabled={isServiceClone ? isEnableForClService : !id && !isServiceClone}
-          label="Assign Business Units"
+          label={t('assign_business_units')}
           value={2}
         />
       ),
@@ -67,7 +67,7 @@ const AddUpdateService = () => {
       Tab: (
         <Tab
           disabled={isServiceClone ? isEnableForClService : !id && !isServiceClone}
-          label="Assign Consent Forms"
+          label={t('assign_consent_forms')}
           value={3}
         />
       ),
@@ -81,7 +81,7 @@ const AddUpdateService = () => {
           sx={{
             display: 'none',
           }}
-          label="Assign Diagnosis"
+          label={t('assign_diagnosis')}
           value={5}
         />
       ),
@@ -94,7 +94,7 @@ const AddUpdateService = () => {
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/services/list" />
-          {id ? t('Update Service') : t('Add Service')}
+          {id ? t('update_service') : t('add_service')}
         </HeadTitle>
       </TitleWrapper>
 

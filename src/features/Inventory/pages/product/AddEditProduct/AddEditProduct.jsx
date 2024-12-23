@@ -529,13 +529,13 @@ const AddEditProduct = () => {
           <Grid container spacing={2}>
             <Grid item xs={12} sm={6} md={4}>
               <FormControl fullWidth variant="outlined">
-                <InputLabel htmlFor="product_type">Product Type</InputLabel>
+                <InputLabel htmlFor="product_type">{t('product_type')}</InputLabel>
                 <Select
                   InputLabelProps={{ shrink: true }}
                   id="product_type"
                   name="product_type"
                   size="small"
-                  label="Product Type"
+                  label={t('product_type')}
                   value={formik.values.product_type}
                   onChange={(e) => {
                     formik.handleChange(e);
@@ -557,7 +557,7 @@ const AddEditProduct = () => {
                 fullWidth
                 id="product_sku"
                 name="product_sku"
-                label="Product SKU *"
+                label={`${t('product_sku')} *`}
                 value={formik.values.product_sku}
                 onChange={(e) => {
                   formik.handleChange(e);
@@ -583,7 +583,7 @@ const AddEditProduct = () => {
                 fullWidth
                 id="product_name"
                 name="product_name"
-                label="Product Name *"
+                label={`${t('product_name')} *`}
                 value={formik.values.product_name}
                 onChange={(e) => {
                   formik.handleChange(e);
@@ -683,12 +683,12 @@ const AddEditProduct = () => {
                   );
                   return (
                     <TextField
-                      placeholder="Choose"
+                      placeholder={t('choose')}
                       size="small"
                       {...params}
                       InputLabelProps={{ shrink: true }}
                       fullWidth
-                      label="Product Category *"
+                      label={`${t('product_category')} *`}
                       error={formik.touched.product_category && Boolean(formik.errors.product_category)}
                     />
                   );
@@ -737,12 +737,12 @@ const AddEditProduct = () => {
                   );
                   return (
                     <TextField
-                      placeholder="Choose"
+                      placeholder={t('choose')}
                       size="small"
                       {...params}
                       InputLabelProps={{ shrink: true }}
                       fullWidth
-                      label="Unit Type *"
+                      label={`${t('unit_type')} *`}
                       error={formik.touched.unit_type && Boolean(formik.errors.unit_type)}
                     />
                   );
@@ -763,12 +763,12 @@ const AddEditProduct = () => {
                 size="small"
                 renderInput={(params) => (
                   <TextField
-                    placeholder="Choose"
+                    placeholder={t('choose')}
                     size="small"
                     {...params}
                     InputLabelProps={{ shrink: true }}
                     fullWidth
-                    label="Valuation Method *"
+                    label={`${t('valuation_method')} *`}
                     error={formik.touched.valuation_method && Boolean(formik.errors.valuation_method)}
                   />
                 )}
@@ -788,12 +788,12 @@ const AddEditProduct = () => {
                 size="small"
                 renderInput={(params) => (
                   <TextField
-                    placeholder="Choose"
+                    placeholder={t('choose')}
                     size="small"
                     {...params}
                     InputLabelProps={{ shrink: true }}
                     fullWidth
-                    label="Taxes *"
+                    label={`${t('taxes')} *`}
                     error={formik.touched.tax && Boolean(formik.errors.tax)}
                   />
                 )}
@@ -806,7 +806,7 @@ const AddEditProduct = () => {
                 fullWidth
                 id="mininum_item_level"
                 name="mininum_item_level"
-                label="Minimum Item Level"
+                label={t('minium_item_level')}
                 value={formik.values.mininum_item_level}
                 onChange={(e) => {
                   e.target.value = e.target.value.replace(/[^0-9.]/g, '');
@@ -830,7 +830,7 @@ const AddEditProduct = () => {
                 fullWidth
                 id="mininum_order_level"
                 name="mininum_order_level"
-                label="Minimum Order Level"
+                label={t('minium_order_level')}
                 value={formik.values.mininum_order_level}
                 onChange={(e) => {
                   e.target.value = e.target.value.replace(/[^0-9.]/g, '');
@@ -856,7 +856,7 @@ const AddEditProduct = () => {
                 rows={3}
                 id="description"
                 name="description"
-                label="Description"
+                label={t('discription')}
                 value={formik.values.description}
                 onChange={(e) => {
                   formik.handleChange(e);
@@ -895,7 +895,7 @@ const AddEditProduct = () => {
                 }}
               />
             }
-            label={`Inventory Item`}
+            label={t('inventory_item')}
           />
         </Grid>
 
