@@ -9,7 +9,7 @@ import { GetClinicalAppointmentNotes, GetClinicalSoapNoteHistory } from 'src/fea
 import MedicalHistorySkeleton from '../skeletons/MedicalHistorySkeleton';
 // import { SpeechToText } from 'src/components/speech-to-text';
 
-const NoteForms = ({ setIsDraft }) => {
+const NoteForms = ({ setIsDraft, disabledStatus }) => {
   const dispatch = useDispatch();
   const dataFetchRef = useRef();
   const { pathname } = useLocation();
@@ -57,7 +57,6 @@ const NoteForms = ({ setIsDraft }) => {
     // }
   };
 
-  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
   const mainContent = (
     <Grid container spacing={2} marginTop={0}>
       {/* <Grid item xs={12} textAlign="right">

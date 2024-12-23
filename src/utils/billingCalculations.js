@@ -19,7 +19,7 @@ export const cashItemsCalculation = (mainArr, c_id) => {
     var iQty = parseFloat(i?.quantity || 0);
     var iDisc = parseFloat(i?.discount || 0);
     var iDiscAmt = parseFloat(i?.discount_amount || 0);
-    var iTax = parseFloat(i?.tax ? i?.tax : i?.tax_information?.precentage);
+    var iTax = parseFloat(i?.tax ? i?.tax : i?.tax_information?.precentage || 0);
 
     if (i?.type === 'Service' || i?.type === 'Consultation') {
       var sGrossAmt = getGrossAmount(iQty, iPrice);

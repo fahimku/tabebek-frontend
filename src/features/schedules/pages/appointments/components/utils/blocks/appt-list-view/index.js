@@ -38,7 +38,6 @@ const ApptListView = () => {
       staff_id: searchApptFilterObj?.staff_id,
     },
   });
-  // console.log(searchApptFilterObj);
 
   const [isPatient, setIsPatient] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -267,6 +266,7 @@ const ApptListView = () => {
         <MuiAutoComplete
           name="staff_id"
           label={t('practitioner')}
+          disableClearable={true}
           list={calendarStaffList}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
           getOptionLabel={(option) => option?.name || ''}

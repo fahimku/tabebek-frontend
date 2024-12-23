@@ -86,7 +86,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
         vat_exemption: i?.vat_exemption,
         net_amount: i?.net_amount,
         service_duration: i?.service_duration,
-        tax: i?.tax_information?.precentage || i?.tax || '',
+        tax: i?.tax_information?.precentage || i?.tax || 0,
         no_of_session: i?.no_of_session || '',
         quantity: i?.quantity,
         diagnosis: diagArr || [],
@@ -134,7 +134,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
             vat_exemption: sI?.vat_exemption,
             net_amount: sI?.net_amount,
             service_duration: sI?.service_duration,
-            tax: sI?.tax_information?.precentage || sI?.tax,
+            tax: sI?.tax_information?.precentage || sI?.tax || 0,
             no_of_session: sI?.no_of_session || '',
             quantity: sI?.quantity,
             type: 'Service',
@@ -435,7 +435,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
     dispatch(handleServiceOrderStatus(value));
   };
 
-  // console.log({ insDocsWithItems });
+  console.log({ isSaveDisable, ispendingApproval });
   return (
     <>
       <Grid item xs={12}>

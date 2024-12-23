@@ -923,10 +923,10 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     transition: 'margin-left 0.3s ease-in-out, width 0.3s ease-in-out',
   };
 
-  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
-  //  if( ){
-  //   buInfo
-  // }
+  const disabledStatus =
+    SingleAptClinicObj?.clinic_note_status === 'Finalize' &&
+    !buInfo?.setting?.edit_finilize_clinical_notes &&
+    !userData?.user_settings?.edit_finalized_document;
 
   return (
     <>
@@ -1063,14 +1063,28 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
           </Box>
           <Box sx={{ ...contentStyle, ...boxWrapper, display: { sm: 'block', xs: isSidebarOpen ? 'none' : 'block' } }}>
             <Box sx={{ padding: '1rem' }}>
-              {active === 'invest-proced' && <AddUpdateInventigation setIsDraft={setIsDraft} />}
-              {active === 'consent-forms' && <TreatmentConsentForms setIsDraft={setIsDraft} />}
-              {active === 'vital-signs' && clinical_vital_signs_module?.view && <VitalSigns setIsDraft={setIsDraft} />}
-              {active === 'allergies' && <AllergiesAndImmunization setIsDraft={setIsDraft} />}
-              {active === 'history-and-examination' && <HistoryAndExamination setIsDraft={setIsDraft} />}
-              {active === 'complaint' && <PresentingComplaint setIsDraft={setIsDraft} />}
-              {active === 'presc-medic' && <PrescriptionMedicine setIsDraft={setIsDraft} />}
-              {active === 'diagnosis' && <FinalDiagnosis setIsDraft={setIsDraft} />}
+              {active === 'invest-proced' && (
+                <AddUpdateInventigation setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
+              )}
+              {active === 'consent-forms' && (
+                <TreatmentConsentForms setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
+              )}
+              {active === 'vital-signs' && clinical_vital_signs_module?.view && (
+                <VitalSigns setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
+              )}
+              {active === 'allergies' && (
+                <AllergiesAndImmunization setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
+              )}
+              {active === 'history-and-examination' && (
+                <HistoryAndExamination setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
+              )}
+              {active === 'complaint' && (
+                <PresentingComplaint setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
+              )}
+              {active === 'presc-medic' && (
+                <PrescriptionMedicine setIsDraft={setIsDraft} disabledStatus={disabledStatus} />
+              )}
+              {active === 'diagnosis' && <FinalDiagnosis setIsDraft={setIsDraft} disabledStatus={disabledStatus} />}
               {active === 'treatment-forms' && (
                 <ClinicalTreatmentForm
                   watch={watch}
@@ -1083,6 +1097,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
                   tempObj={tempObj}
                   setTempObj={setTempObj}
                   setIsDraft={setIsDraft}
+                  disabledStatus={disabledStatus}
                 />
               )}
               {active === 'treatment-plan' && (
@@ -1097,14 +1112,16 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
                   tempObj={tempObj}
                   setTempObj={setTempObj}
                   setIsDraft={setIsDraft}
+                  isPlan={true}
+                  disabledStatus={disabledStatus}
                 />
               )}
-              {active === 'soap-notes' && <SoapForms setIsDraft={setIsDraft} />}
-              {active === 'notes' && <NoteForms setIsDraft={setIsDraft} />}
+              {active === 'soap-notes' && <SoapForms setIsDraft={setIsDraft} disabledStatus={disabledStatus} />}
+              {active === 'notes' && <NoteForms setIsDraft={setIsDraft} disabledStatus={disabledStatus} />}
               {active === 'medicines' && <>Medicines</>}
-              {active === 'documents' && <DocumentForm setIsDraft={setIsDraft} />}
-              {active === 'referral' && <Referral setIsDraft={setIsDraft} />}
-              {active === 'comments' && <Comments setIsDraft={setIsDraft} />}
+              {active === 'documents' && <DocumentForm setIsDraft={setIsDraft} disabledStatus={disabledStatus} />}
+              {active === 'referral' && <Referral setIsDraft={setIsDraft} disabledStatus={disabledStatus} />}
+              {active === 'comments' && <Comments setIsDraft={setIsDraft} disabledStatus={disabledStatus} />}
             </Box>
           </Box>
         </Grid>

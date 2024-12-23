@@ -106,7 +106,7 @@ const InnerPackageServices = ({ selectedItem, billType }) => {
   );
 };
 
-const InvestigationNewServicesPackages = ({ billType, loading }) => {
+const InvestigationNewServicesPackages = ({ billType, loading, disabledStatus }) => {
   const dispatch = useDispatch();
   const { selectedServicesAndPackages, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -218,8 +218,6 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
     // }
     return Number(row?.delivery_note_quantity) - Number(row?.credit_note_qty || 0) || 0;
   };
-
-  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
 
   const tableColums = [
     {

@@ -70,7 +70,7 @@ const CreditSOSingleDetail = ({ control, watch, setValue, handleSODraft, handleS
         vat_exemption: i?.vat_exemption,
         net_amount: i?.net_amount,
         service_duration: i?.service_duration,
-        tax: i?.tax_information?.precentage || i?.tax || '',
+        tax: i?.tax_information?.precentage || i?.tax || 0,
         no_of_session: i?.no_of_session || '',
         quantity: i?.quantity,
         discount_type: i?.discount_type || '%',

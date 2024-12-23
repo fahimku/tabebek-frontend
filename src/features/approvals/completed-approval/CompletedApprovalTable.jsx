@@ -53,16 +53,30 @@ const CompletedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCh
   };
   const tableColums = [
     {
-      name: 'Date',
+      name: 'Approval No.',
       sortable: false,
       omit: false,
       cell: (row) => {
         return (
           <Box className="styledLink" onClick={() => handleEdit(row)}>
-            {row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : ''}
+            {row?.approval_number || ''}
           </Box>
         );
       },
+      selector: (row) => row?.approval_number || '',
+    },
+    {
+      name: 'Date',
+      sortable: false,
+      omit: false,
+      cell: (row) => (row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : ''),
+      //   {
+      //   return (
+      //     <Box className="styledLink" onClick={() => handleEdit(row)}>
+      //       {row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : ''}
+      //     </Box>
+      //   );
+      // },
       selector: (row) => (row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : ''),
     },
     {
@@ -139,7 +153,7 @@ const CompletedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCh
         pointerOnHover
         customStyles={customStyles}
       />
-      {show && <CompletedAprUpdateModal open={show} close={() => setShow(false)} singleCompletedId={selected?.id} />}
+      {show && <CompletedAprUpdateModal open={show} close={() => setShow(false)} selectedId={selected?.id} />}
     </>
   );
 };

@@ -270,6 +270,7 @@ const UpdateBulkAppoint = () => {
       start_time: watch('start_time'),
       staff_id: watch('staff_id')?.id ? watch('staff_id')?.id : bulkDoctorList[0]?.id,
       sub_specialty_id: watch('sub_specialty_id')?.id || bulkSubSpecialityList[0]?.id,
+      appointment_ids: availabilityList?.map((i) => i?.id),
     };
     // if (watch('start_time')?.start_time && watch('session_per_day') && watch('session_interval')) {
 

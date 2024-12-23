@@ -19,7 +19,7 @@ function sleep(delay = 0) {
   });
 }
 
-const FinalDiagnosis = ({ setIsDraft }) => {
+const FinalDiagnosis = ({ setIsDraft, disabledStatus }) => {
   const dispatch = useDispatch();
   const dataFetchedRef = useRef();
   const { pathname } = useLocation();
@@ -101,8 +101,6 @@ const FinalDiagnosis = ({ setIsDraft }) => {
       setValue('status', '');
     }
   };
-
-  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
 
   return (
     <PatientHistoryBox>

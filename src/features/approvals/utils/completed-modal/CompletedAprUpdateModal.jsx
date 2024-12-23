@@ -97,6 +97,7 @@ const CompletedAprUpdateModal = ({ open, close, selectedId }) => {
         }
       }
     });
+    console.log({ arr1, serviceList, completedSelectedArr });
 
     const body = {
       id: singleCompletedApr?.id,
@@ -126,13 +127,15 @@ const CompletedAprUpdateModal = ({ open, close, selectedId }) => {
         .then(({ data }) => {
           if (data?.success) {
             if (serviceList?.length === arr1?.length) {
-              dispatch(
-                handleApprovalList({
-                  check: 'completed',
-                  id: selectedId,
-                })
-              );
-              dispatch(handleEmptyData());
+              if (status !== 'Approved') {
+                dispatch(
+                  handleApprovalList({
+                    check: 'completed',
+                    id: selectedId,
+                  })
+                );
+                dispatch(handleEmptyData());
+              }
             }
             close();
           }

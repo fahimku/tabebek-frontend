@@ -10,7 +10,7 @@ const DocPatientServices = () => {
         <SelectPatientService />
       </Grid>
       <Grid item xs={12} md={6}>
-        <SelectedPatientService />
+        <SelectedPatientService />  
       </Grid>
     </Grid>
   )

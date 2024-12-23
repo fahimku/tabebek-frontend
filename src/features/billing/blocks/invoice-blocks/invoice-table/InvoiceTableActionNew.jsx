@@ -17,6 +17,7 @@ import { t } from 'i18next';
 import InsuranceInvPrintIcon from 'src/features/billing-new/invoices/invoice-print-actions/InsuranceInvPrintIcon';
 import CreditInvPrintIcon from 'src/features/billing-new/invoices/invoice-print-actions/CreditInvPrintIcon';
 import CashInvPrintIcon from 'src/features/billing-new/invoices/invoice-print-actions/CashInvPrintIcon';
+import { SubmitInvoiceToZatca } from 'src/features/billing-new/invoices/config/InvoiceApi';
 
 const InvoiceTableActionNew = ({ row, fetchList }) => {
   const dispatch = useDispatch();
@@ -71,6 +72,13 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
       });
     } else if (invoices_section?.edit) {
     }
+  };
+
+  const handleSubmitToZatca = () => {
+    const body = {
+      invoice_id: row?.id,
+    };
+    dispatch(SubmitInvoiceToZatca(body));
   };
 
   const handleWhatsappLink = () => {
@@ -148,6 +156,12 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
             {row?.invoice_status !== 'Approved' && draft_invoice?.delete && (
               <DraftDeleteReasonModal billType={checkInvoiceType(row)} serviceid={row?.id} fetchList={fetchList} />
             )}
+            {/* <MenuItem onClick={() => handleSubmitToZatca()}>
+              <ListItemIcon>
+                <RemoveRedEyeIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText>{t('Submit to ZATCA')}</ListItemText>
+            </MenuItem> */}
           </DropDown>
         )}
       </Box>

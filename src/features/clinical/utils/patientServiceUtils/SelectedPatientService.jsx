@@ -18,7 +18,7 @@ const SelectedPatientService = () => {
                 <TableCell>{item?.name}</TableCell>
                 <TableCell>{item?.email}</TableCell>
                 <TableCell align="center">
-                  {/* <MuiIcon
+                  {/* <MuiIcon 
                 statusImage={
                   <BorderColorIcon
                     onClick={() =>

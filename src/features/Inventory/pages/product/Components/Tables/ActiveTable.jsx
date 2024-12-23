@@ -5,7 +5,6 @@ import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   LinearIndeterminate,
-  customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { deleteProduct } from '../../configs/ProductCategoryApi';
 
@@ -17,6 +16,7 @@ import { useNavigate } from 'react-router-dom';
 import MuiModal from 'src/components/ui/MuiModal';
 import MuiDialog from 'src/components/form/MuiDialog';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
+import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 
 export default function ActiveTable({ loading, totalRows, setPage, page, rowsPerPage, setRowsPerPage, fetchList }) {
   const { inventoryProducts } = useSelector((s) => s.InventoryProductsSlice);

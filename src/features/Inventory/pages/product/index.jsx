@@ -35,10 +35,13 @@ import ActiveTable from './Components/Tables/ActiveTable';
 import ArchivedTable from './Components/Tables/ArchivedTable';
 import { useNavigate } from 'react-router-dom';
 import OptionsDropdown from './Components/OptionsDropdown';
+import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 
 const InventoryProductMain = () => {
   const dispatch = useDispatch();
   const { inventoryCategories, inventoryUnitTypes } = useSelector((s) => s.InventoryProductsSlice);
+  
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [loading, setLoading] = useState(false);
@@ -66,30 +69,60 @@ const InventoryProductMain = () => {
       unit_type_id: Yup.mixed().nullable(),
       product_type: Yup.string(),
     }),
+  
   });
-
+const fetchList = (query = '') => {
+  setLoading(true);
+  dispatch(
+    getInventoryProductList({
+      search: query,
+      start_point: page,
+      limit: rowsPerPage,
+      status: '',
+      product_type: formik?.values?.product_type,
+      type: value === 0 ? 'Active' : 'Archived',
+      category_id: formik.values.category_id?.id || '',
+      unit_type_id: formik.values.unit_type_id?.id || '',
+    })
+  )
+    .unwrap()
+    .then(({ data }) => {
+      if (data?.success) {
+        setLoading(false);
+        setTotalRows(data?.total_rows);
+      }
+    });
+  dispatch(getInventoryParentCategories())
+    .unwrap()
+    .then(({ data: { data, success } }) => {
+      if (success) {
+        setParentCatList(data);
+      }
+    });
+  };
   useEffect(() => {
+
     fetchList();
-  }, [page, rowsPerPage, formik.values, value]);
+  }, [page, rowsPerPage, value]);
 
   useEffect(() => {
     dispatch(categoriesList());
     dispatch(unitTypesList());
   }, []);
 
-  const fetchList = (query = '') => {
-    setLoading(true);
+  const handleRefresh = () => {
+    formik.resetForm(); 
+    setSearch(''); 
     dispatch(
       getInventoryProductList({
-        search: query,
-        start_point: page,
+        search: "",
+        start_point: 0,
         limit: rowsPerPage,
-        product_type: formik?.values?.product_type,
+        status: '',
+        product_type: "",
         type: value === 0 ? 'Active' : 'Archived',
-        category_id: formik.values.category_id?.id || '',
-        unit_type_id: formik.values.unit_type_id?.id || '',
-        status: "",
-
+        category_id: '',
+        unit_type_id:  '',
       })
     )
       .unwrap()
@@ -106,7 +139,12 @@ const InventoryProductMain = () => {
           setParentCatList(data);
         }
       });
+    // setRefreshTrigger((prev) => !prev);
   };
+
+ 
+
+  
 
   return (
     <>
@@ -116,18 +154,21 @@ const InventoryProductMain = () => {
           {t('products')}
         </HeadTitle>
         <Wrapper>
-          <Box mt={1} display={'flex'}>
-            <Button
-              variant="outlined"
-              sx={{ width: '5rem', height: '2rem', ml: 1 }}
-              size={'small'}
+          <FilterGroupIcons isShow={isShowFilter} handleFilter={() => setIsShowFilter((o) => !o)} handleRefresh={handleRefresh} />
+
+            <MuiSubmitBtn
+              text={t('new')}
+              type="button"
+              width="5rem"
+              height="2rem"
+              textSize="16px"
               startIcon={<AddIcon />}
               onClick={() => {
                 navigate('/services/product-add');
               }}
             >
                {t('new')}
-            </Button>
+            </MuiSubmitBtn>
             <OptionsDropdown
               args={{
                 search,
@@ -137,7 +178,6 @@ const InventoryProductMain = () => {
                 unit_type_id: formik.values.unit_type_id?.id || '',
               }}
             />
-          </Box>
         </Wrapper>
       </TitleWrapper>
 
@@ -148,33 +188,8 @@ const InventoryProductMain = () => {
         </Tabs>
       </Box>
       <Box sx={boxWrapper}>
-        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'flex-end' }}>
-          <Box>
-            <TitleWrapper>
-              <Wrapper>
-                <IconButton
-                  sx={{
-                    backgroundColor: (t) => (isShowFilter ? t.palette.grey[300] : ''),
-                    color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
-                  }}
-                  onClick={() => setIsShowFilter((o) => !o)}
-                >
-                  <FilterAltIcon />
-                </IconButton>
-                <IconButton
-                  onClick={() => {
-                    formik.resetForm();
-                    setClearedQuery(!clearedQuery);
-                  }}
-                >
-                  <FilterAltOffIcon />
-                </IconButton>
-              </Wrapper>
-            </TitleWrapper>
-          </Box>
-        </Box>
 
-        <Box display={isShowFilter ? 'flex' : 'none'} sx={{ width: '100%', justifyContent: 'space-between', mt: 2 }}>
+        <Box  sx={{ width: '100%', justifyContent: 'space-between', mt: 2 }}>
           <Grid container spacing={2}>
             <Grid item xs={12} sm={4}>
               <SearchBar
@@ -189,7 +204,7 @@ const InventoryProductMain = () => {
             </Grid>
             <Grid item xs={12} sm={8}>
               <Grid container spacing={2}>
-                <Grid item spacing={2} sm={4} xs={12}>
+                <Grid item spacing={2} sm={3} xs={12}>
                   <Autocomplete
                     id="category_id"
                     name="category_id"
@@ -202,7 +217,7 @@ const InventoryProductMain = () => {
                     size="small"
                     renderInput={(params) => (
                       <TextField
-                        placeholder={t('choose')}
+                        placeholder="choose"
                         size="small"
                         {...params}
                         InputLabelProps={{ shrink: true }}
@@ -213,7 +228,7 @@ const InventoryProductMain = () => {
                     )}
                   />
                 </Grid>
-                <Grid item spacing={2} sm={4} xs={12}>
+                <Grid item spacing={2} sm={3} xs={12}>
                   <Autocomplete
                     id="unit_type_id"
                     name="unit_type_id"
@@ -226,7 +241,7 @@ const InventoryProductMain = () => {
                     size="small"
                     renderInput={(params) => (
                       <TextField
-                        placeholder={t('choose')}
+                        placeholder="choose"
                         size="small"
                         {...params}
                         InputLabelProps={{ shrink: true }}
@@ -237,7 +252,7 @@ const InventoryProductMain = () => {
                     )}
                   />
                 </Grid>
-                <Grid item spacing={2} sm={4} xs={12}>
+                <Grid item spacing={2} sm={3} xs={12}>
                   <FormControl fullWidth variant="outlined" sx={{ mb: 2 }}>
                     <InputLabel htmlFor="product_type">{t('product_type')}</InputLabel>
                     <Select
@@ -256,6 +271,9 @@ const InventoryProductMain = () => {
                       <MenuItem value="Finish Product">Finish Product</MenuItem>
                     </Select>
                   </FormControl>
+                </Grid>
+                <Grid item spacing={2} sm={3} xs={12}>
+                  <Button variant="outlined" onClick={()=>fetchList()}>Filter</Button>
                 </Grid>
               </Grid>
             </Grid>

@@ -33,6 +33,9 @@ const AddPatientTreatmentNote = ({
 }) => {
   const dispatch = useDispatch();
   const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const buInfo = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
 
   const [questionCards, setQuestionCards] = useState(sectionCard?.questionsContent);
   const [isExpand, setIsExpand] = useState(false);
@@ -77,7 +80,11 @@ const AddPatientTreatmentNote = ({
     },
     [questionCards]
   );
-  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
+
+  const disabledStatus =
+    SingleAptClinicObj?.clinic_note_status === 'Finalize' &&
+    !buInfo?.setting?.edit_finilize_clinical_notes &&
+    !userData?.user_settings?.edit_finalized_document;
 
   return (
     <>

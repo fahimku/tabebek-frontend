@@ -180,3 +180,16 @@ export const InvoiceDateTime = createAsyncThunk('invoice/InvoiceDateTime', async
 
   return result;
 });
+
+export const SubmitInvoiceToZatca = createAsyncThunk('invoice/SubmitInvoiceToZatca', async (body) => {
+  let result = await apiInstance
+    .post(`zatca-invoice-submit`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

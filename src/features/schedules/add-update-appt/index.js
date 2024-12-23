@@ -1,4 +1,4 @@
-import { Box, Button, Tab, Tabs } from '@mui/material';
+import { Box, Button, Snackbar, Tab, Tabs } from '@mui/material';
 import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { TabPanel } from 'src/components/ui/TabPanel';
@@ -95,6 +95,7 @@ const AddUpdateAppt = () => {
   const [select, setSelect] = useState(0);
   const [meetingModal, setMeetingModal] = useState(false);
   const [isBlinking, setIsBlinking] = useState(false);
+  const [openSnack, setOpenSnack] = useState(false);
 
   const updateApptApi = () => {
     dispatch(ViewSingleAppt(calSlotObj?.id))
@@ -127,6 +128,11 @@ const AddUpdateAppt = () => {
           setValue('end_time', fTimeString(newObj?.end_time));
           setValue('patient_confirmed', newObj?.appointment_information?.patient_confirmed);
           setValue('comment', newObj?.comment);
+          if (newObj?.patient_information?.comment) {
+            setOpenSnack(true);
+          } else {
+            setOpenSnack(false);
+          }
 
           dispatch(GetApptType())
             ?.unwrap()
@@ -486,6 +492,14 @@ const AddUpdateAppt = () => {
     ? `${t('update_appointment')} - ${singleApptData?.appointment_id ? singleApptData?.appointment_id : ''}`
     : `${t('add_appointment')}`;
 
+  const handleSnackClose = (event, reason) => {
+    if (reason === 'clickaway') {
+      return;
+    }
+
+    setOpenSnack(false);
+  };
+
   return (
     <>
       <MuiSideModal
@@ -560,6 +574,18 @@ const AddUpdateAppt = () => {
             </TabPanel>
           ))}
       </MuiSideModal>
+      <Snackbar
+        sx={{
+          '.MuiSnackbarContent-root': {
+            backgroundColor: '#5fc024',
+          },
+        }}
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+        open={openSnack}
+        autoHideDuration={5000}
+        onClose={handleSnackClose}
+        message={watch('patient_id')?.comment}
+      />
     </>
   );
 };
