@@ -14,6 +14,9 @@ const DropDown = ({ ddlist, control, setcontrol, mtop, children, ddWidth }) => {
     '& .MuiSvgIcon-root': {
       color: 'gray !important',
     },
+    '.MuiListItemIcon-root': {
+      marginRight: '0',
+    },
     '& .MuiMenu-list': {
       // width: ddWidth || '100%',
       minWidth: ddWidth || '8.5rem',

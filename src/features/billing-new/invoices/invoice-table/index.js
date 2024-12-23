@@ -3,7 +3,7 @@ import DataTable from 'react-data-table-component';
 import { getDateFormate } from 'src/constants/helper';
 import StatusChip from './StatusChip';
 import CustomTablePagination from './CustomTablePagination';
-import { Box, IconButton, LinearProgress, Tooltip } from '@mui/material';
+import { Box, Chip, IconButton, LinearProgress, Stack, Tooltip } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { handleCIAdvance, handleCashInvoiceStatus } from '../cash-invoice/config/CashInvoiceSlice';
@@ -22,6 +22,33 @@ import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import InvoiceTableActionNew from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTableActionNew';
 import { t } from 'i18next';
 import InvoiceDetailView from 'src/features/billing/blocks/invoice-blocks/InvoiceDetailView';
+
+const ZatcaStatus = ({ row }) => {
+  var str =
+    row?.zatca_information === 'Not Reported' ? row?.zatca_information : row?.zatca_information?.split(' - ')[1];
+
+  return (
+    <Stack
+      direction="row"
+      spacing={1}
+      sx={{
+        '.MuiChip-root': {
+          color: str === 'Not Reported' ? 'rgb(183, 29, 24)' : 'rgb(17, 141, 87)',
+          backgroundColor: str === 'Not Reported' ? 'rgba(255, 86, 48, 0.16)' : 'rgba(34, 197, 94, 0.16)',
+          fontWeight: 600,
+          borderRadius: '5px',
+          height: '25px',
+          '.MuiChip-label': {
+            paddingLeft: '7px',
+            paddingRight: '7px',
+          },
+        },
+      }}
+    >
+      <Chip label={str} />
+    </Stack>
+  );
+};
 
 export const checkInvoiceType = (row) => {
   const type = row?.invoice_type;
@@ -272,6 +299,13 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
         row?.invoice_status !== 'Draft'
           ? fNumber(row?.cash_invoice_information?.pending_amount)
           : fNumber(insuranceValue(row)?.totalDue) || 0,
+    },
+    {
+      name: t('Zatca status'),
+      sortable: false,
+      omit: false,
+      cell: (row) => <ZatcaStatus row={row} />,
+      selector: (row) => row?.invoice_status,
     },
     {
       name: t('status'),

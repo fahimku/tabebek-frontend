@@ -605,8 +605,7 @@ const ServiceOrderInsuranceSlice = createSlice({
               }
             });
           }
-          console.log(i?.approval_status);
-          if (i?.approval_status !== 'Completed') {
+          if (i?.approval_status !== 'Completed' && i?.approval_status !== 'Not Required') {
             state.ispendingApproval = true;
             state.aprGLen = state.aprGLen + 1;
           }

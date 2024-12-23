@@ -106,6 +106,7 @@ const ServiceOrderTable = ({ tableData, loading, totalRows, handlePageChange, ha
       name: t('date'),
       sortable: false,
       omit: false,
+      cell: (row) => <CustomTableCell value={row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-'} />,
       selector: (row) => (row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-'),
       // selector: (row) => Changed by bagicha sir
       //   row?.appt_class_information?.appointment_date
