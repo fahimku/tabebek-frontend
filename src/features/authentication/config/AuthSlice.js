@@ -21,7 +21,6 @@ const AuthSlice = createSlice({
       // persistStore.flush();
     },
     handleFireBaseData: (state, { payload }) => {
-      console.log(payload?.notification);
       state.fireBaseData = payload?.notification;
     },
     handleFireBaseDeviceKey: (state, { payload }) => {
@@ -32,6 +31,9 @@ const AuthSlice = createSlice({
     },
     handleProfileData: (state, { payload }) => {
       state.userData = payload;
+    },
+    handleProfileRoles: (state, { payload }) => {
+      state.roleHasPermissionList = payload;
     },
   },
   extraReducers: {
@@ -93,7 +95,13 @@ const AuthSlice = createSlice({
   },
 });
 
-export const { SignOut, handleFireBaseData, handleFireBaseDeviceKey, handleOpenPasswordPrompt, handleProfileData } =
-  AuthSlice.actions;
+export const {
+  SignOut,
+  handleFireBaseData,
+  handleFireBaseDeviceKey,
+  handleOpenPasswordPrompt,
+  handleProfileData,
+  handleProfileRoles,
+} = AuthSlice.actions;
 
 export default AuthSlice.reducer;

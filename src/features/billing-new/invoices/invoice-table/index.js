@@ -300,13 +300,13 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
           ? fNumber(row?.cash_invoice_information?.pending_amount)
           : fNumber(insuranceValue(row)?.totalDue) || 0,
     },
-    {
-      name: t('Zatca status'),
-      sortable: false,
-      omit: false,
-      cell: (row) => <ZatcaStatus row={row} />,
-      selector: (row) => row?.invoice_status,
-    },
+    // {
+    //   name: t('Zatca status'),
+    //   sortable: false,
+    //   omit: false,
+    //   cell: (row) => <ZatcaStatus row={row} />,
+    //   selector: (row) => row?.invoice_status,
+    // },
     {
       name: t('status'),
       sortable: false,

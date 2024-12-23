@@ -181,6 +181,14 @@ const ServiceOrderTable = ({ tableData, loading, totalRows, handlePageChange, ha
       },
     },
     {
+      name: 'Approval No.',
+      sortable: false,
+      omit: false,
+      cell: (row) => <CustomTableCell value={row?.approval?.map((i) => i?.approval_number || '')?.toString() || ''} />,
+      selector: (row) => row?.approval?.map((i) => i?.approval_number || '')?.toString() || '',
+      fixed: true,
+    },
+    {
       name: t('status'),
       sortable: false,
       omit: false,

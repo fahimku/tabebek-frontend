@@ -56,12 +56,12 @@ const DashboardMain = () => {
         data?.data?.map((i) => {
           atts.push({
             appointment_id: i?.appointment_id,
-            business_unit_id:  i?.business_unit_id,
-            patient_id:  i?.patient_id,
-            staff_id:  i?.staff_id,
-            template_id:  i?.appointment_id,
-            create_date:  i?.create_date,
-            created_at:  i?.created_at,
+            business_unit_id: i?.business_unit_id,
+            patient_id: i?.patient_id,
+            staff_id: i?.staff_id,
+            template_id: i?.appointment_id,
+            create_date: i?.create_date,
+            created_at: i?.created_at,
           });
         });
         return;
@@ -158,7 +158,7 @@ const DashboardMain = () => {
 
   return (
     <>
-      <button onClick={() => handleClickd()}>click</button>
+      {/* <button onClick={() => handleClickd()}>click</button> */}
       {/* <Demo /> */}
       {/* <TestUse /> */}
       {/* <AdapterJalali /> */}

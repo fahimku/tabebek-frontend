@@ -47,6 +47,8 @@ const AddUpdatePaymentMode = () => {
     mode: '',
     type: 'Cash',
     enable_status: true,
+    amount_value: null,
+    main_account_id: null,
     branches: id
       ? []
       : [
@@ -191,7 +193,6 @@ const AddUpdatePaymentMode = () => {
     {
       name: 'Business Units',
       sortable: false,
-
       style: { padding: '0' },
       cell: (_, index) => (
         <Box
@@ -311,8 +312,6 @@ const AddUpdatePaymentMode = () => {
     },
   ];
 
-  console.log('formik', formik);
-
   return (
     <>
       <Box sx={boxWrapper}>
@@ -322,9 +321,10 @@ const AddUpdatePaymentMode = () => {
         </TitleWrapper>
         <form onSubmit={formik.handleSubmit}>
           <Grid mt={1} container spacing={2}>
-            <Grid item xs={12} sm={6}>
+            <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
               <TextField
                 label="Mode"
+                focused
                 name="mode"
                 size="small"
                 InputLabelProps={{
@@ -336,11 +336,12 @@ const AddUpdatePaymentMode = () => {
                 error={formik.touched.mode && Boolean(formik.errors.mode)}
               />
             </Grid>
-            <Grid item xs={12} sm={6}>
+            <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
               <FormControl fullWidth>
                 <InputLabel id="type-label">Type</InputLabel>
                 <Select
                   labelId="type-label"
+                  focused
                   name="type"
                   size="small"
                   value={formik.values.type}
@@ -353,6 +354,34 @@ const AddUpdatePaymentMode = () => {
                 </Select>
               </FormControl>
             </Grid>
+
+            <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+              <Autocomplete
+                options={accountsList || []}
+                getOptionSelected={(option, value) => option?.id === value?.id}
+                fullWidth
+                isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                getOptionLabel={(option) => `${i18n.dir() === 'ltr' ? option?.english_name : option?.arabic_name}`}
+                value={formik?.values?.main_account_id || null}
+                onChange={(event, newValue) => {
+                  formik.setFieldValue(`main_account_id`, newValue);
+                }}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Account"
+                    focused
+                    variant="outlined"
+                    size="small"
+                    error={
+                      formik.touched.branches?.[index]?.account_id &&
+                      Boolean(formik.errors.branches?.[index]?.account_id)
+                    }
+                  />
+                )}
+              />
+            </Grid>
+
             <Grid item xs={12}>
               <CustomSwitch
                 labelJSX={<Box mb={0.25}>Enabled</Box>}
