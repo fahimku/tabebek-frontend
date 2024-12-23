@@ -39,17 +39,6 @@ const ProductTabs = () => {
         <HeadTitle>
           <GoBack to="/services/products" />
           {productID ? 'update product' : 'add product'}
-        </HeadTitle>
-      </TitleWrapper>
-      <Box sx={boxWrapper}>
-        <Box sx={{ display: 'flex', alignItems: 'center' }}>
-          <Box borderBottom={2} borderColor={'divider'} width={'100%'}>
-            <Tabs value={value} onChange={handleChange}>
-              {contentArr.map((itm, index) => (
-                <Tab key={index} label={itm.label} />
-              ))}
-            </Tabs>
-          </Box>
           {singleProduct !== null && (
             <Box sx={{ marginLeft: 'auto' }}>
               <IconButton variant={'outlined'} disabled={singleProduct?.previous_id === null ? true : false}>
@@ -63,6 +52,17 @@ const ProductTabs = () => {
               </IconButton>
             </Box>
           )}
+        </HeadTitle>
+      </TitleWrapper>
+      <Box sx={boxWrapper}>
+        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          <Box borderBottom={2} borderColor={'divider'} width={'100%'}>
+            <Tabs value={value} onChange={handleChange}>
+              {contentArr.map((itm, index) => (
+                <Tab key={index} label={itm.label} />
+              ))}
+            </Tabs>
+          </Box>
         </Box>
 
         {contentArr.map((itm, index) => (

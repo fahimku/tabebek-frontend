@@ -99,7 +99,7 @@ const AddEditProduct = () => {
     mininum_order_level: '',
     product_type: 'Product',
     status: 'Draft',
-    comment:"",
+    comment: '',
   };
   const validationSchema = Yup.object({
     product_sku: Yup.string().required('Product SKU is required'),
@@ -113,7 +113,7 @@ const AddEditProduct = () => {
     tax: Yup.object().nullable().required('Tax is required'),
     selling_account: Yup.object().nullable(),
     cogs_account: Yup.object().nullable(),
-    comment:Yup.object().nullable(),
+    comment: Yup.object().nullable(),
     buying_account: Yup.object().nullable(),
     buying_price: Yup.string().test({
       test: function (value) {
@@ -143,6 +143,8 @@ const AddEditProduct = () => {
   const formik = useFormik({
     initialValues,
     validationSchema,
+    enableReinitialize: true,
+
     onSubmit: async (values) => {
       if (formikTable.isValid && formikFinishTable.isValid) {
         const convertFilesToBase64 = async (filesWithUrl) => {
@@ -203,7 +205,8 @@ const AddEditProduct = () => {
           product_type: values?.product_type, //'Product', 'Consumable', 'Finish Product'
           description: values?.description,
           pos_product: values?.POS_product,
-          comment:values?.comment,
+          comment: values?.comment || '',
+          activity_log: '',
           // status:values?.status,
           status: productID && !isDraft ? 'Approved' : 'Draft',
           product_image: await convertFilesToBase64(values.product_logos),
@@ -253,9 +256,11 @@ const AddEditProduct = () => {
               if (isRedirect) {
                 return navigate('/services/products');
               }
-              formik.resetForm();
-              formikTable.resetForm();
-              setBarCodeValue(randomFixedInteger(16));
+              if (!productID) {
+                formik.resetForm();
+                formikTable.resetForm();
+                setBarCodeValue(randomFixedInteger(16));
+              }
             }
           });
       }
@@ -397,12 +402,119 @@ const AddEditProduct = () => {
   // life cycles are here
 
   useEffect(() => {
-    dispatch(categoriesList());
-    dispatch(unitTypesList());
-    dispatch(businessUnitTaxList());
-    if (productID) {
-      dispatch(viewProduct(productID));
-    }
+    dispatch(categoriesList())
+      .unwrap()
+      .then(({ data }) => {
+        if (data.data) {
+          dispatch(unitTypesList())
+            .unwrap()
+            .then(() => {
+              dispatch(businessUnitTaxList())
+                .unwrap()
+                .then(({ data }) => {
+                  if (data.success) {
+                    if (productID) {
+                      dispatch(viewProduct(productID))
+                        .unwrap()
+                        .then(({ data }) => {
+                          const singlePrt = data?.data;
+                          if (data.success && singlePrt) {
+                            const formattedValues = {
+                              product_sku: singlePrt?.product_sku || '',
+                              product_name: singlePrt?.product_name || '',
+                              product_other_name: singlePrt?.other_name || '',
+                              generic_name: singlePrt?.generic_name || '',
+                              sfda_code: singlePrt?.sfda_code || '',
+                              valuation_method: singlePrt?.valuation_method || '',
+                              description: singlePrt?.description || '',
+                              buying_price: singlePrt?.buying_price?.toString() || '',
+                              selling_price: singlePrt?.selling_price?.toString() || '',
+                              is_buying_product: singlePrt?.buying_product || false,
+                              selling_account: singlePrt?.sale_account_information || null,
+                              cogs_account: singlePrt?.cogs_account_information || null,
+                              buying_account: singlePrt?.purchase_account_information || null,
+                              is_selling_product: singlePrt?.selling_product || false,
+                              selling_price_include_VAT: singlePrt?.selling_include_vat || false,
+                              buying_price_include_VAT: singlePrt?.buying_include_vat || false,
+                              POS_product: singlePrt?.pos_product || false,
+                              inventory_item: singlePrt?.inventory_item || false,
+                              mininum_item_level: singlePrt?.mininum_item_level || '',
+                              mininum_order_level: singlePrt?.mininum_order_level || '',
+                              product_type: singlePrt?.product_type || 'Product',
+                              product_category: singlePrt?.category_information || null,
+                              unit_type: singlePrt?.unit_type_information || null,
+                              tax: singlePrt?.tax_information || null,
+                              product_logos:
+                                singlePrt?.product_image?.length > 0
+                                  ? singlePrt?.product_image.map((file) => ({ file, preview: file }))
+                                  : [],
+                            };
+
+                            formik.setValues(formattedValues, false);
+
+                            // Set values for formikTable
+                            formikTable.setValues(
+                              {
+                                rows:
+                                  singlePrt?.product_variation?.length > 0
+                                    ? singlePrt.product_variation.map(
+                                        ({
+                                          barcode,
+                                          number,
+                                          id,
+                                          unit_selling_price,
+                                          unit_purchase_price,
+                                          unit_of_information,
+                                          of_unit_information,
+                                          selling_price_include_vat,
+                                          purchase_price_include_vat,
+                                        }) => ({
+                                          id,
+                                          unit_purchase_price: unit_purchase_price?.toString() || '',
+                                          number: number?.toString() || '',
+                                          unit_selling_price: unit_selling_price?.toString() || '',
+                                          of_unit: of_unit_information || null,
+                                          barcode,
+                                          unit_of: unit_of_information || null,
+                                          purchase_price_includes_vat: purchase_price_include_vat || false,
+                                          selling_price_includes_vat: selling_price_include_vat || false,
+                                        })
+                                      )
+                                    : [],
+                              },
+                              false
+                            );
+
+                            // Set values for formikFinishTable
+                            formikFinishTable.setValues(
+                              {
+                                rows:
+                                  singlePrt?.product_recipe?.length > 0
+                                    ? singlePrt.product_recipe.map(
+                                        ({ id, product_information, unit_id, qty, unit_information }) => ({
+                                          id,
+                                          product_id: product_information || null,
+                                          unit_id: unit_information || null,
+                                          qty: qty || '',
+                                        })
+                                      )
+                                    : [],
+                              },
+                              false
+                            );
+
+                            // Manually trigger validation for all forms
+                            formik.validateForm();
+                            formikTable.validateForm();
+                            formikFinishTable.validateForm();
+                          }
+                        });
+                    }
+                  }
+                });
+            });
+        }
+      });
   }, []);
 
   useEffect(() => {
@@ -425,96 +537,11 @@ const AddEditProduct = () => {
     }
   }, [formik.values.product_type]);
 
-  useEffect(() => {
-    if (productID && singleProduct !== null) {
-      setBarCodeValue(singleProduct?.barcode || '');
-      formik.setFieldValue('product_sku', singleProduct?.product_sku || '');
-      formik.setFieldValue('product_name', singleProduct?.product_name || '');
-      formik.setFieldValue('product_other_name', singleProduct?.other_name || '');
-      formik.setFieldValue('generic_name', singleProduct?.generic_name || '');
-      formik.setFieldValue('sfda_code', singleProduct?.sfda_code || '');
-      formik.setFieldValue('valuation_method', singleProduct?.valuation_method || '');
-      formik.setFieldValue('description', singleProduct?.description || '');
-      formik.setFieldValue('buying_price', singleProduct?.buying_price?.toString() || '');
-      formik.setFieldValue('selling_price', singleProduct?.selling_price?.toString() || '');
-      formik.setFieldValue('is_buying_product', singleProduct?.buying_product || false);
-      formik.setFieldValue('selling_account', singleProduct?.sale_account_information || null);
-      formik.setFieldValue('cogs_account', singleProduct?.cogs_account_information || null);
-      formik.setFieldValue('buying_account', singleProduct?.purchase_account_information || null);
-      formik.setFieldValue('is_selling_product', singleProduct?.selling_product || false);
-      formik.setFieldValue('selling_price_include_VAT', singleProduct?.selling_include_vat || false);
-      formik.setFieldValue('buying_price_include_VAT', singleProduct?.buying_include_vat || false);
-      formik.setFieldValue('POS_product', singleProduct?.pos_product || false);
-      formik.setFieldValue('inventory_item', singleProduct?.inventory_item || false);
-      formik.setFieldValue('mininum_item_level', singleProduct?.mininum_item_level || '');
-      formik.setFieldValue('mininum_order_level', singleProduct?.mininum_order_level || '');
-      formik.setFieldValue('product_type', singleProduct?.product_type || 'Product');
-      formik.setFieldValue('product_category', singleProduct?.category_information || nul);
-      formik.setFieldValue('unit_type', singleProduct?.unit_type_information || null);
-      formik.setFieldValue('tax', singleProduct?.tax_information || null);
-      formik.setFieldValue(
-        'product_logos',
-        singleProduct?.product_image
-          ? singleProduct?.product_image?.length &&
-              singleProduct?.product_image.map((file) => {
-                return {
-                  file,
-                  preview: file,
-                };
-              })
-          : []
-      );
+  console.log('product type', formik);
 
-      // formikTable start
-      formikTable.setFieldValue(
-        'rows',
-        (singleProduct &&
-          singleProduct?.product_variation.length > 0 &&
-          singleProduct.product_variation.map(
-            ({
-              barcode,
-              number,
-              id,
-              unit_selling_price,
-              unit_purchase_price,
-              unit_of_information,
-              of_unit_information,
-              selling_price_include_vat,
-              purchase_price_include_vat,
-            }) => {
-              return {
-                id,
-                unit_purchase_price: unit_purchase_price.toString(),
-                number: number.toString() || '',
-                unit_selling_price: unit_selling_price.toString() || '',
-                of_unit: of_unit_information || null,
-                barcode,
-                unit_of: unit_of_information,
-                purchase_price_includes_vat: purchase_price_include_vat,
-                selling_price_includes_vat: selling_price_include_vat,
-              };
-            }
-          )) ||
-          []
-      );
+  // useEffect(() => {
 
-      // formikTable start
-      formikFinishTable.setFieldValue(
-        'rows',
-        (singleProduct &&
-          singleProduct?.product_recipe?.length > 0 &&
-          singleProduct?.product_recipe.map(({ id, product_information, unit_id, qty, unit_information }) => {
-            return {
-              id,
-              product_id: product_information,
-              unit_id: unit_information,
-              qty,
-            };
-          })) ||
-          []
-      );
-    }
-  }, [singleProduct]);
+  // }, [singleProduct]);
 
   return (
     <form onSubmit={formik.handleSubmit}>
@@ -546,6 +573,7 @@ const AddEditProduct = () => {
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
               <TextField
+                focused
                 size="small"
                 InputLabelProps={{ shrink: true }}
                 fullWidth
@@ -572,6 +600,7 @@ const AddEditProduct = () => {
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
               <TextField
+                focused
                 size="small"
                 InputLabelProps={{ shrink: true }}
                 fullWidth
@@ -588,6 +617,7 @@ const AddEditProduct = () => {
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
               <TextField
+                focused
                 size="small"
                 InputLabelProps={{ shrink: true }}
                 fullWidth
@@ -604,6 +634,7 @@ const AddEditProduct = () => {
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
               <TextField
+                focused
                 size="small"
                 InputLabelProps={{ shrink: true }}
                 fullWidth
@@ -620,6 +651,7 @@ const AddEditProduct = () => {
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
               <TextField
+                focused
                 size="small"
                 InputLabelProps={{ shrink: true }}
                 fullWidth
@@ -677,6 +709,7 @@ const AddEditProduct = () => {
                   );
                   return (
                     <TextField
+                      focused
                       placeholder="Choose"
                       size="small"
                       {...params}
@@ -731,6 +764,7 @@ const AddEditProduct = () => {
                   );
                   return (
                     <TextField
+                      focused
                       placeholder="Choose"
                       size="small"
                       {...params}
@@ -757,6 +791,7 @@ const AddEditProduct = () => {
                 size="small"
                 renderInput={(params) => (
                   <TextField
+                    focused
                     placeholder="Choose"
                     size="small"
                     {...params}
@@ -782,6 +817,7 @@ const AddEditProduct = () => {
                 size="small"
                 renderInput={(params) => (
                   <TextField
+                    focused
                     placeholder="Choose"
                     size="small"
                     {...params}
@@ -795,6 +831,7 @@ const AddEditProduct = () => {
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
               <TextField
+                focused
                 size="small"
                 InputLabelProps={{ shrink: true }}
                 fullWidth
@@ -819,6 +856,7 @@ const AddEditProduct = () => {
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
               <TextField
+                focused
                 size="small"
                 InputLabelProps={{ shrink: true }}
                 fullWidth
@@ -843,6 +881,7 @@ const AddEditProduct = () => {
             </Grid>
             <Grid item xs={12}>
               <TextField
+                focused
                 size="small"
                 InputLabelProps={{ shrink: true }}
                 fullWidth

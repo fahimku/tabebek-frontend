@@ -2,8 +2,6 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import AsyncInstance from 'src/config/AsyncAxiosInstance';
 import apiInstance from 'src/config/AxiosInstance';
 
-// services Main
-
 export const getInventoryProductList = createAsyncThunk(
   'inventory/productList',
   async (body) =>

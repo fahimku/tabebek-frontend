@@ -47,6 +47,11 @@ const InventoryProductsSlice = createSlice({
         toast.success(data?.message);
       }
     },
+    ['inventory/updateProduct/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
     ['inventory/deleteProduct/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
