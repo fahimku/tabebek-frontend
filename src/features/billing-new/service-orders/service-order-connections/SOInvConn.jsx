@@ -36,7 +36,7 @@ const SOInvConn = () => {
             }
           >
             <Box className="styledLink" onClick={() => handleInvMove()}>
-              {`${t('inv')} - ${item?.invoice_number || ''}.`}
+              {`${t('inv')} - ${item?.invoice_number ? item?.invoice_number : item?.draft_number || ''}.`}
             </Box>
           </HtmlTooltip>
         </Box>

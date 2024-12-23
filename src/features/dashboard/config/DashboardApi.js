@@ -13,3 +13,27 @@ export const GetDashboardOverview = createAsyncThunk('appointment/GetDashboardOv
 
   return result;
 });
+
+export const ManageApptAtt = createAsyncThunk('appointment/ManageApptAtt', async (body) => {
+  let result = await AsyncInstance.get(`manage-appointment-attendance`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const SubmitApptAtt = createAsyncThunk('appointment/SubmitApptAtt', async (body) => {
+  let result = await AsyncInstance.get(`submit-appointment-attendance`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

@@ -18,8 +18,8 @@ const Roles = () => {
 
   const [page1, setPage1] = useState(0);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
-  const [loading, setLoading] = useState(false)
-  const [totalRows, setTotalRows] = useState(0)
+  const [loading, setLoading] = useState(false);
+  const [totalRows, setTotalRows] = useState(0);
 
   const body = {
     start_point: page1,
@@ -27,48 +27,40 @@ const Roles = () => {
   };
 
   useEffect(() => {
-    setLoading(true)
+    setLoading(true);
     dispatch(GetRolesList(body)).then(({ data }) => {
       if (data) {
-        setTotalRows(data?.total_rows)
+        setTotalRows(data?.total_rows);
       }
-      setLoading(false)
-    })
+      setLoading(false);
+    });
   }, [page1, rowsPerPage1]);
-
-
-
-
 
   return (
     <>
-      <>
-        <TitleWrapper>
-          <HeadTitle>
-            <GoBack to="/users" />
-            {t('manage roles')}
-          </HeadTitle>
-          <MuiSubmitBtn
-            text={t('new')}
-            type="button"
-            onClick={() => navigate('/users/roles/create')}
-            startIcon={<AddIcon />}
-          />
-        </TitleWrapper>
-        <Box sx={boxWrapper} >
-          <Grid container spacing={2}>
-            <Grid item xs={12}>
-              <ManageRoleTable
-                tableData={rolesList?.data}
-                body={body}
-                loading={loading}
-                totalRows={totalRows}
+      <Box sx={boxWrapper}>
+        <Grid container spacing={2}>
+          <Grid item xs={12}>
+            <TitleWrapper>
+              <HeadTitle>
+                <GoBack to="/settings" />
+                {t('manage roles')}
+              </HeadTitle>
+              <MuiSubmitBtn
+                text={t('new')}
+                width="5rem"
+                height="2rem"
+                type="button"
+                onClick={() => navigate('/users/roles/create')}
+                startIcon={<AddIcon />}
               />
-            </Grid>
+            </TitleWrapper>
           </Grid>
-        </Box>
-      </>
-
+          <Grid item xs={12}>
+            <ManageRoleTable tableData={rolesList?.data} body={body} loading={loading} totalRows={totalRows} />
+          </Grid>
+        </Grid>
+      </Box>
     </>
   );
 };

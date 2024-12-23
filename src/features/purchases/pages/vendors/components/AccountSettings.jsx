@@ -1,26 +1,23 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import {
-  getAccountSettingType,
-  getChartAccountsDropdown,
-  addUpdateAccountSetting,
-} from 'src/features/accounts/config/AccountsApi';
 import { useFieldArray } from 'react-hook-form';
 
 import { Grid } from '@mui/material';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { handleVendorActivityLogs } from '../config/VendorSlice';
+import { useParams } from 'react-router-dom';
 
-const AccountSettings = ({ control, setValue, watch }) => {
+const AccountSettings = ({ control, setValue }) => {
   const { accountSettingsTypes, chartAccountsDropdown } = useSelector((state) => state.AccountsSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   const { singleVendor } = useSelector((state) => state.VendorSlice);
   const dispatch = useDispatch();
 
-  const { fields, append, replace } = useFieldArray({
+  const { fields } = useFieldArray({
     control,
     name: 'account_setting',
   });
+  const { id } = useParams();
 
   return (
     <>
@@ -42,20 +39,21 @@ const AccountSettings = ({ control, setValue, watch }) => {
                 changehandler={(newValue) => {
                   setValue(`account_setting[${index}].account_id`, newValue || '');
 
-                  dispatch(
-                    handleVendorActivityLogs({
-                      check: 'addUpdate',
-                      id: accountSettingsTypes[index]?.keyword || 'Account',
-                      newLog: newValue.account_code + ' - ' + newValue?.english_name,
-                      updatedBy: userData?.name,
-                      prevValue:
-                        singleVendor?.account_setting &&
-                        singleVendor?.account_setting[index] &&
-                        singleVendor?.account_setting[index]?.account_information
-                          ? `${singleVendor?.account_setting[index]?.account_information?.account_code} - ${singleVendor?.account_setting[index]?.account_information?.english_name}`
-                          : '',
-                    })
-                  );
+                  if (id)
+                    dispatch(
+                      handleVendorActivityLogs({
+                        check: 'addUpdate',
+                        id: accountSettingsTypes[index]?.keyword || 'Account',
+                        newLog: newValue.account_code + ' - ' + newValue?.english_name,
+                        updatedBy: userData?.name,
+                        prevValue:
+                          singleVendor?.account_setting &&
+                          singleVendor?.account_setting[index] &&
+                          singleVendor?.account_setting[index]?.account_information
+                            ? `${singleVendor?.account_setting[index]?.account_information?.account_code} - ${singleVendor?.account_setting[index]?.account_information?.english_name}`
+                            : '',
+                      })
+                    );
                 }}
                 control={control}
                 disableClearable={true}

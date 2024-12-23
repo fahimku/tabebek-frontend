@@ -16,6 +16,7 @@ import DropDown from 'src/components/ui/DropDown';
 import ImportFileModel from 'src/components/ui/ImportFileModel';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import { UserCards } from '../user-cards';
+import GoBack from 'src/components/ui/GoBack';
 
 const Users = () => {
   const navigate = useNavigate();
@@ -111,7 +112,10 @@ const Users = () => {
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <TitleWrapper>
-              <HeadTitle>{/* {`${t('users')} (${allusersList?.data?.length})`} */}</HeadTitle>
+              <HeadTitle>
+                <GoBack to="/settings" />
+                {`${t('users')}`}
+              </HeadTitle>
               <Wrapper>
                 {users?.add && (
                   <MuiSubmitBtn

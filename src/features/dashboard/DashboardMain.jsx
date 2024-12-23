@@ -12,7 +12,7 @@ import AnalyticsNewsUpdate from './components/dashboard-main/AnalyticsNewsUpdate
 import AnalyticsOrderTimeline from './components/dashboard-main/AnalyticsOrderTimeline';
 import AnalyticsTrafficBySite from './components/dashboard-main/AnalyticsTrafficBySite';
 import { useDispatch, useSelector } from 'react-redux';
-import { GetDashboardOverview } from './config/DashboardApi';
+import { GetDashboardOverview, ManageApptAtt, SubmitApptAtt } from './config/DashboardApi';
 import { useRef } from 'react';
 import { boxWrapper } from 'src/services/shared/sharedStyle';
 import axios from 'axios';
@@ -44,8 +44,23 @@ const DashboardMain = () => {
       });
   }, []);
 
+  const handleClickd = () => {
+    const mBody = {
+      start_date: '01-07-2024',
+      end_date: '10-07-2024',
+    };
+    dispatch(ManageApptAtt(mBody)).then(({ data }) => {
+      if (data?.success) {
+        console.log({ data });
+        const sBody = {};
+        dispatch(SubmitApptAtt(sBody));
+      }
+    });
+  };
+
   return (
     <>
+      <button onClick={() => handleClickd()}>click</button>
       {/* <Demo /> */}
       {/* <TestUse /> */}
       {/* <AdapterJalali /> */}

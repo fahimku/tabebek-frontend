@@ -47,6 +47,7 @@ import { ViewApptInReSchdle } from '../schedules/re-schedule-appt/config/Resched
 import { handleIsReschModal } from '../schedules/re-schedule-appt/config/RescheduleApptSlice';
 import { handleNotify } from 'src/services/shared/SharedSlice';
 import { CalendarStaff } from '../schedules/appt-calendar/config/ApptCalendarApi';
+import BlinkingDot from 'src/components/ui/BlinkDot';
 
 export const checkAptColor = (status) => {
   switch (status) {
@@ -520,6 +521,9 @@ const ClinicalMain = () => {
                             alignItems: 'center',
                           }}
                         >
+                          {item?.appt_status_information?.is_blink && (
+                            <BlinkingDot color={item?.appt_status_information?.colour} />
+                          )}
                           <Button
                             variant="outlined"
                             disabled={isEdit || !userData?.user_settings?.allow_status_change}

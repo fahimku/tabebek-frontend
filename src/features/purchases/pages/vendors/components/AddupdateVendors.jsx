@@ -33,6 +33,7 @@ const AddupdateVendors = () => {
   const { accountSettingsTypes } = useSelector((state) => state.AccountsSlice);
   const { singleVendor, activityLogs } = useSelector((state) => state.VendorSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
+  const navigate = useNavigate();
 
   const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
@@ -158,61 +159,66 @@ const AddupdateVendors = () => {
       .unwrap()
       .then(({ data }) => {
         if (data.success) {
-          // navigate('/vendors');
+          if (!id) {
+            navigate('/vendors/update-vendor/' + data.id, { replace: true });
+          }
+          fetchSingleVendor(data.id);
         }
       });
   };
-
+  const fetchSingleVendor = (id) => {
+    dispatch(GetSingleVendor(id))
+      .unwrap()
+      .then(({ data: { data, success } }) => {
+        if (success) {
+          setValue('company_type', data?.company_type || '');
+          setValue('vendor_status', data?.vendor_status || '');
+          setValue('vendor_group_id', data?.vendor_group_information || '');
+          setValue('name', data?.name || '');
+          setValue('other_name', data?.other_name || '');
+          setValue('tax_id', data?.tax_id || '');
+          setValue('company_number', data?.company_number || '');
+          setValue('phone', data?.phone || '');
+          setValue('mobile', data?.mobile || '');
+          setValue('email', data?.email || '');
+          setValue('other_email', data?.other_email || '');
+          setValue('website', data?.website || '');
+          setValue('language', data?.language || '');
+          setValue('tag', data?.tag ? data?.tag.split(',') : '');
+          setValue('street', data?.street || '');
+          setValue('city', data?.city || '');
+          setValue('neighborhood', data?.neighborhood || '');
+          setValue('state', data?.state || '');
+          setValue('zip', data?.zip || '');
+          setValue('country', { label: data?.country_information?.name, value: data?.country_information?.id } || '');
+          setValue('buliding_number', data?.buliding_number || '');
+          setValue('plot_identification', data?.plot_identification || '');
+          setValue('sale_person', data?.sale_person || '');
+          setValue('sale_payment_term', data?.sale_payment_term || '');
+          setValue('sale_price_list', data?.sale_price_list || '');
+          setValue('buyer_person', data?.buyer_person || '');
+          setValue('buyer_payment_term', data?.buyer_payment_term_information || '');
+          setValue('recipt_reminber', data?.recipt_reminber);
+          setValue('supplier_currency', data?.supplier_currency || 'SAR');
+          setValue('zip', data?.zip || '');
+          setValue(
+            'account_setting',
+            (data?.account_setting &&
+              data?.account_setting.map((val) => {
+                return {
+                  type_id: val?.id,
+                  account_id: val?.account_information || '',
+                };
+              })) ||
+              ''
+          );
+          setValue('bank_detail', data?.bank_detail || '');
+        }
+      });
+  };
   useEffect(() => {
     if (id) {
-      dispatch(GetSingleVendor(id))
-        .unwrap()
-        .then(({ data: { data, success } }) => {
-          if (success) {
-            setValue('company_type', data?.company_type || '');
-            setValue('vendor_status', data?.vendor_status || '');
-            setValue('vendor_group_id', data?.vendor_group_information || '');
-            setValue('name', data?.name || '');
-            setValue('other_name', data?.other_name || '');
-            setValue('tax_id', data?.tax_id || '');
-            setValue('company_number', data?.company_number || '');
-            setValue('phone', data?.phone || '');
-            setValue('mobile', data?.mobile || '');
-            setValue('email', data?.email || '');
-            setValue('other_email', data?.other_email || '');
-            setValue('website', data?.website || '');
-            setValue('language', data?.language || '');
-            setValue('tag', data?.tag ? data?.tag.split(',') : '');
-            setValue('street', data?.street || '');
-            setValue('city', data?.city || '');
-            setValue('neighborhood', data?.neighborhood || '');
-            setValue('state', data?.state || '');
-            setValue('zip', data?.zip || '');
-            setValue('country', { label: data?.country_information?.name, value: data?.country_information?.id } || '');
-            setValue('buliding_number', data?.buliding_number || '');
-            setValue('plot_identification', data?.plot_identification || '');
-            setValue('sale_person', data?.sale_person || '');
-            setValue('sale_payment_term', data?.sale_payment_term || '');
-            setValue('sale_price_list', data?.sale_price_list || '');
-            setValue('buyer_person', data?.buyer_person || '');
-            setValue('buyer_payment_term', data?.buyer_payment_term_information || '');
-            setValue('recipt_reminber', data?.recipt_reminber);
-            setValue('supplier_currency', data?.supplier_currency || 'SAR');
-            setValue('zip', data?.zip || '');
-            setValue(
-              'account_setting',
-              (data?.account_setting &&
-                data?.account_setting.map((val) => {
-                  return {
-                    type_id: val?.id,
-                    account_id: val?.account_information || '',
-                  };
-                })) ||
-                ''
-            );
-            setValue('bank_detail', data?.bank_detail || '');
-          }
-        });
+      fetchSingleVendor(id);
     }
     if (accountSettingsTypes.length > 0) {
       return;
@@ -268,41 +274,43 @@ const AddupdateVendors = () => {
         <Grid item xs={12} textAlign="right" mt={2}>
           <MuiSubmitBtn text={t(id ? 'update' : 'save')} variant="contained" />
         </Grid>
-        <Grid item xs={12} mt={2}>
-          <AccordionStyle>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-              <HeadTitle>{t('comments_and_logs')}</HeadTitle>
-            </AccordionSummary>
-            <AccordionDetails>
-              <MuiTextField
-                name="comment"
-                label={t('Comment')}
-                rows={3}
-                changehandler={(newValue) => {
-                  dispatch(
-                    handleVendorActivityLogs({
-                      check: 'addUpdate',
-                      id: `Comment`,
-                      newLog: newValue,
-                      updatedBy: userData?.name,
-                      prevValue: '',
-                    })
-                  );
-                }}
-                multiline={true}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-              {singleVendor && singleVendor?.log && singleVendor?.log.length > 0 && (
-                <Box mt={1.5}>
-                  <LogsComponent logsData={singleVendor?.log} />
-                </Box>
-              )}
-            </AccordionDetails>
-          </AccordionStyle>
-        </Grid>
+        {id && (
+          <Grid item xs={12} mt={2}>
+            <AccordionStyle>
+              <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+                <HeadTitle>{t('comments_and_logs')}</HeadTitle>
+              </AccordionSummary>
+              <AccordionDetails>
+                <MuiTextField
+                  name="comment"
+                  label={t('Comment')}
+                  rows={3}
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handleVendorActivityLogs({
+                        check: 'addUpdate',
+                        id: `Comment`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: '',
+                      })
+                    );
+                  }}
+                  multiline={true}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+                {singleVendor && singleVendor?.log && singleVendor?.log.length > 0 && (
+                  <Box mt={1.5}>
+                    <LogsComponent logsData={singleVendor?.log} />
+                  </Box>
+                )}
+              </AccordionDetails>
+            </AccordionStyle>
+          </Grid>
+        )}
       </Box>
     </>
   );

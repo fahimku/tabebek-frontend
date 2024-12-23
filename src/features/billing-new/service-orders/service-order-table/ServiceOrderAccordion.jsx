@@ -5,6 +5,7 @@ import { CollapseStyle } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
 
 const ServiceOrderAccordion = ({ selectedItem }) => {
+  console.log(selectedItem)
   return (
     <>
       <Grid
@@ -48,13 +49,13 @@ const ServiceOrderAccordion = ({ selectedItem }) => {
           {selectedItem?.created_by_information?.id && (
             <CollapseStyle>
               <Typography className="title">{t('created_by')}:</Typography>
-              <Typography className="content">{selectedItem?.created_by_information?.name || '-'}</Typography>
+              <Typography className="content">{`${selectedItem?.created_by_information?.name} ${selectedItem?.create_date} `|| '-'}</Typography>
             </CollapseStyle>
           )}
           {selectedItem?.approved_by_information?.id && (
             <CollapseStyle>
               <Typography className="title">{t('approved_by')}:</Typography>
-              <Typography className="content">{selectedItem?.approved_by_information?.name || '-'}</Typography>
+              <Typography className="content">{`${selectedItem?.approved_by_information?.name} ${selectedItem?.approve_date} ` || '-'}</Typography>
             </CollapseStyle>
           )}
         </Grid>

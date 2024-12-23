@@ -332,7 +332,7 @@ export default function InvoiceVisitSummary({
         <InvoiceComments
           invoice={invoice}
           show_only_added_clinical_notes={show_only_added_clinical_notes}
-          data={printData?.comments && printData?.comments.length > 0 && printData?.comments}
+          data={printData?.comments || []}
           isPrintAll={true}
           printedName={printedName}
         />

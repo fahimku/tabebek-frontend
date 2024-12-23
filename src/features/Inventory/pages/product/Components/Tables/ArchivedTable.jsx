@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { IconButton, MenuItem, Typography, Box, Checkbox } from '@mui/material';
+import { IconButton, MenuItem, Typography, Box, Checkbox, ListItemIcon, ListItemText } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -16,7 +16,10 @@ import { useNavigate } from 'react-router-dom';
 import MuiModal from 'src/components/ui/MuiModal';
 import SettingsIcon from '@mui/icons-material/Settings';
 import MuiDialog from 'src/components/form/MuiDialog';
-import DataTablePagination from 'src/components/ui/DataTablePagination';
+import DeleteIcon from '@mui/icons-material/Delete';
+import ReplayIcon from '@mui/icons-material/Replay';
+
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 export default function ActiveTable({ loading, totalRows, setPage, page, rowsPerPage, setRowsPerPage, fetchList }) {
   const { inventoryProducts } = useSelector((s) => s.InventoryProductsSlice);
@@ -59,7 +62,10 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
                 setMenu(null);
               }}
             >
-              {t('restore')}
+              <ListItemIcon>
+                <ReplayIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText> {t('restore')}</ListItemText>
             </MenuItem>
             <MenuItem
               onClick={() => {
@@ -68,7 +74,10 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
                 setMenu(null);
               }}
             >
-              {t('delete')}
+              <ListItemIcon>
+                <DeleteIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText> {t('delete')}</ListItemText>
             </MenuItem>
           </DropDown>
         )}
@@ -120,30 +129,39 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
     {
       name: t('sku'),
       sortable: false,
+      minWidth: '200px',
       omit: isShowColumn('productSKU'),
       selector: (row) => row['product_sku'] || '-',
+      cell: (row) => <CustomTableCell value={row['product_sku'] || '-'} />,
     },
     {
       name: t('product_name'),
       sortable: false,
+      minWidth: '200px',
       omit: isShowColumn('name'),
       selector: (row) => row[i18n.dir() === 'ltr' ? 'product_name' : 'other_name'] || '-',
+      cell: (row) => <CustomTableCell value={row[i18n.dir() === 'ltr' ? 'product_name' : 'other_name'] || '-'} />,
     },
     {
       name: t('generic_name'),
       sortable: false,
+      minWidth: '200px',
       omit: isShowColumn('genericName'),
       selector: (row) => row['generic_name'] || '-',
+      cell: (row) => <CustomTableCell value={row.generic_name || '-'} />,
     },
     {
       name: t('product_code'),
       sortable: false,
+      minWidth: '200px',
       omit: isShowColumn('productCode'),
       selector: (row) => row['product_code'] || '-',
+      cell: (row) => <CustomTableCell value={row?.product_code || '-'} />,
     },
     {
       name: t('category_name'),
       sortable: false,
+      minWidth: '200px',
       omit: isShowColumn('category'),
       selector: (row) =>
         row?.category_information
@@ -151,24 +169,49 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
             ' - ' +
             row?.category_information[i18n.dir() === 'ltr' ? 'name' : 'other_name']
           : '-',
+      cell: (row) => (
+        <CustomTableCell
+          value={
+            row?.category_information
+              ? row?.category_information?.code +
+                ' - ' +
+                row?.category_information[i18n.dir() === 'ltr' ? 'name' : 'other_name']
+              : '-'
+          }
+        />
+      ),
     },
     {
       name: t('unit_type'),
       sortable: false,
       omit: isShowColumn('unitType'),
+      minWidth: '200px',
       selector: (row) => row?.unit_type_information[i18n.dir() === 'ltr' ? 'unit_type' : 'unit_type_arabic'] || '-',
+      cell: (row) => (
+        <CustomTableCell
+          value={row?.unit_type_information[i18n.dir() === 'ltr' ? 'unit_type' : 'unit_type_arabic'] || '-'}
+        />
+      ),
     },
     {
       name: t('buying_price'),
       sortable: false,
       omit: isShowColumn('buyingPrice'),
       selector: (row) => row['buying_price']?.toString().replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',') || '0',
+      cell: (row) => (
+        <CustomTableCell value={row['buying_price']?.toString().replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',') || '0'} />
+      ),
     },
     {
       name: t('selling_price'),
       sortable: false,
       omit: isShowColumn('sellingPrice'),
       selector: (row) => row['selling_price']?.toString().replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',') || '0',
+      cell: (row) => (
+        <CustomTableCell
+          value={row['selling_price']?.toString().replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',') || '0'}
+        />
+      ),
     },
     {
       name: t('qty'),
@@ -192,13 +235,16 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
       name: t('valuation_method'),
       sortable: false,
       omit: isShowColumn('valuationMethod'),
-      selector: (row) => row['valuation_method'] || 'testing',
+      selector: (row) => row['valuation_method'] || '-',
+      cell: (row) => <CustomTableCell value={row['valuation_method'] || '-'} />,
     },
     {
       name: t('product_type'),
       sortable: false,
       omit: isShowColumn('productType'),
+      minWidth: '150px',
       selector: (row) => row['product_type'] || '-',
+      cell: (row) => <CustomTableCell value={row['product_type'] || '-'} />,
     },
     {
       name: (

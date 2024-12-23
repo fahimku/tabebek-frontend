@@ -16,6 +16,7 @@ import { useDispatch } from 'react-redux';
 import { t } from 'i18next';
 
 const InvoiceDetailView = ({ selectedItem, isStatus }) => {
+  console.log(selectedItem)
   const dispatch = useDispatch();
   // const specialityInfo = JSON.parse(selectedItem?.invoice_information?.speciality_info || null);
   const insInfo = JSON.parse(selectedItem?.invoice_information?.insurance_info || null);
@@ -213,11 +214,11 @@ const InvoiceDetailView = ({ selectedItem, isStatus }) => {
               <>
                 <CollapseStyle>
                   <Typography className="title">{t('created_by')}:</Typography>
-                  <Typography className="content">{selectedItem?.invoice_information?.created_by || '-'}</Typography>
+                    <Typography className="content">{`${selectedItem?.invoice_information?.created_by} ${selectedItem?.create_date}` || '-'}</Typography>
                 </CollapseStyle>
                 <CollapseStyle>
                   <Typography className="title">{t('approved_by')}:</Typography>
-                  <Typography className="content">{selectedItem?.invoice_information?.approved_by || '-'}</Typography>
+                    <Typography className="content">{`${selectedItem?.invoice_information?.approved_by} ${selectedItem?.approved_date}` || '-'}</Typography>
                 </CollapseStyle>
               </>
             )}

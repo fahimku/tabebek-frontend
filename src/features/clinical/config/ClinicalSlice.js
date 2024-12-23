@@ -1143,6 +1143,11 @@ const ClinicalSlice = createSlice({
         toast.success(data.message);
       }
     },
+    ['clinical/EditClinicalDocument/fulfilled']: (state, { payload: { status, data }, meta }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
     ['clinical/DeleteClinicDocument/fulfilled']: (state, { payload: { status, data }, meta }) => {
       if (status === 200) {
         toast.success(data.message);

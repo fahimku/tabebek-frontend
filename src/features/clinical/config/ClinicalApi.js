@@ -550,7 +550,7 @@ export const UploadClinicDocument = createAsyncThunk('clinical/UploadClinicDocum
   };
   if (typeof body.document === 'string') {
     let result = await apiInstance
-      .post(`upload-clinic-document`, body)
+      .post(`add-patient-document`, body)
       .then((response) => {
         return response;
       })
@@ -568,9 +568,49 @@ export const UploadClinicDocument = createAsyncThunk('clinical/UploadClinicDocum
   formData.append('patient_id', body.patient_id);
   formData.append('clinic_note_id', body.clinic_note_id);
   formData.append('appointment_id', body?.appointment_id);
+  formData.append("status",body?.status )
 
   let result = await apiInstance
-    .post(`upload-clinic-document`, formData, config)
+    .post(`add-patient-document`, formData, config)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const EditClinicalDocument = createAsyncThunk('clinical/EditClinicalDocument', async ({ id, ...body }) => {
+  const config = {
+    headers: {
+      'content-type': 'multipart/form-data',
+    },
+  };
+  if (typeof body.document === 'string') {
+    let result = await apiInstance
+      .post(`update-patient-document/${id}`, body,config)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+  const formData = new FormData();
+  formData.append('id', body.id);
+  formData.append('title', body.title);
+  formData.append('document', typeof body.document === 'string' ? null : body.document);
+  formData.append('staff_id', body.staff_id);
+  formData.append('patient_id', body.patient_id);
+  formData.append('clinic_note_id', body.clinic_note_id);
+  formData.append('appointment_id', body?.appointment_id);
+  formData.append('status', body?.status);
+  let result = await apiInstance
+    .post(`update-patient-document/${id}`, formData, config)
     .then((response) => {
       return response;
     })
@@ -582,7 +622,7 @@ export const UploadClinicDocument = createAsyncThunk('clinical/UploadClinicDocum
 });
 
 export const GetClinicDocument = createAsyncThunk('clinical/GetClinicDocument', async (body) => {
-  let result = await AsyncInstance.post(`clinic-document`, body)
+  let result = await AsyncInstance.post(`patient-document`, body)
     .then((response) => {
       return response;
     })
@@ -605,7 +645,7 @@ export const GetClinicDocumentView = createAsyncThunk('clinical/GetClinicDocumen
 });
 
 export const DeleteClinicDocument = createAsyncThunk('clinical/DeleteClinicDocument', async (id) => {
-  let result = await AsyncInstance.get(`delete-clinic-document/${id}`)
+  let result = await AsyncInstance.post(`delete-patient-document/${id}`)
     .then((response) => {
       return response;
     })
