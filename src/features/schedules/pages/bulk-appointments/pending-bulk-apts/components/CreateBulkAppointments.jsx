@@ -59,7 +59,7 @@ const CreateBulkAppointments = () => {
       duration: '',
       start_time: '',
       expiry_date: null,
-      appointment_type:''
+      appointment_type: '',
     },
   });
   const {
@@ -76,9 +76,8 @@ const CreateBulkAppointments = () => {
   } = useSelector((state) => state.BulkAppointmentSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
 
-  const { apptTypeList } = useSelector((state) => state.AddUpdateApptSlice)
+  const { apptTypeList } = useSelector((state) => state.AddUpdateApptSlice);
 
-  
   const newApptFetch = useRef();
 
   const { calSlotObj, calendarStaffList, calendarSpList } = useSelector((state) => state.ApptCalendarSlice);
@@ -103,7 +102,7 @@ const CreateBulkAppointments = () => {
     { length: createSelectedItem?.quantity >= 5 ? createSelectedItem?.quantity : 5 },
     (_, i) => i + 1
   );
-  console.log(aptData)
+  console.log(aptData);
 
   const handleDurationList = (selectedDuration) => {
     let arr = [];
@@ -372,11 +371,9 @@ const CreateBulkAppointments = () => {
         end_time: watch('end_time') ? moment(watch('end_time'), ['hh:mm A']).format('HH:mm') : '', // taking from input
         // visit_type: singlePendingBulk?.appointment_information?.visit_type,
         visit_type: 'Standard',
-        // appointment_type: singlePendingBulk?.appointment_information?.appointment_type || '', // need to check
-        appointment_type: 'New Appt' || '', // need to check
+        appointment_type: watch('appointment_type')?.id || '',
         consent_form: '',
         service_type: watch('service_type')?.id || '',
-
         // sub_specialty_id: watch('sub_specialty_id')?.id || bulkSubSpecialityList[0]?.id,
         // patient_type: isInvoiceType(singlePendingBulk?.invoice_type),
         // start_time: watch('start_time')?.start_time,
@@ -410,9 +407,6 @@ const CreateBulkAppointments = () => {
       }
     }
   };
-
-
- 
 
   const handleClose = () => {
     reset();
@@ -529,7 +523,6 @@ const CreateBulkAppointments = () => {
   useEffect(() => {
     handleClose();
     handleCreateBulk();
-
   }, []);
   return (
     <>
@@ -625,24 +618,6 @@ const CreateBulkAppointments = () => {
             list={apptStatusListBulk || []}
             isOptionEqualToValue={(option, value) => option.name === value.name}
             getOptionLabel={(option) => option.name || ''}
-            control={control}
-            rules={{
-              required: true,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} md={3}>
-          <MuiAutoComplete
-            name="appointment_type"
-            label={t('appointment_type')}
-            isRequired={true}
-            disableClearable={true}
-            disabled={viewOnly}
-            placeholder="Choose"
-            isOptionEqualToValue={(option, value) => option?.id === value?.id}
-            list={apptTypeList || []}
-            getOptionLabel={(option) => option?.name || ''}
-            onOpen={() => dispatch(GetApptType())}
             control={control}
             rules={{
               required: true,
@@ -756,6 +731,24 @@ const CreateBulkAppointments = () => {
             }}
           />
         </Grid>
+        <Grid item xs={12} md={3}>
+          <MuiAutoComplete
+            name="appointment_type"
+            label={t('appointment_type')}
+            isRequired={true}
+            disableClearable={true}
+            disabled={viewOnly}
+            placeholder="Choose"
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            list={apptTypeList || []}
+            getOptionLabel={(option) => option?.name || ''}
+            onOpen={() => dispatch(GetApptType())}
+            control={control}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
 
         <Grid item xs={12} sx={6} md={3}>
           <MuiSelect
@@ -810,7 +803,7 @@ const CreateBulkAppointments = () => {
             ))}
           </MuiSelect>
         </Grid>
-        <Grid item xs={12} sx={6} md={3}>
+        {/* <Grid item xs={12} sx={6} md={3}>
           <CustomDatePicker
             label={t('Expiry Date')}
             selected={watch('expiry_date')}
@@ -819,17 +812,7 @@ const CreateBulkAppointments = () => {
               setValue('expiry_date', value);
             }}
           />
-
-          {/* <MuiDatePicker
-                name="expiry_date"
-                label={t('Expiry Date')}
-                inputFormat="dd-MM-yyyy"
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              /> */}
-        </Grid>
+        </Grid> */}
         <Grid item xs={12} sx={6} md={3}>
           <Box>
             <MuiTextField

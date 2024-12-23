@@ -12,6 +12,7 @@ import { GenerateInvoicePdf } from 'src/features/billing/config/BillingApi';
 const PerformaTableAction = ({ row }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { userData } = useSelector((state) => state.AuthSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { approve_invoice, draft_invoice, invoice_print } = roleHasPermissionList;
   // const isEdit = approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit;
@@ -50,9 +51,9 @@ const PerformaTableAction = ({ row }) => {
         alignItems: 'center',
       }}
     >
-      {/* <InvoiceToolbar handleOpen={() => handleOpenPreview(row?.id)}>
-        <PerformaPrint invoice={printAbleInvoice} />
-      </InvoiceToolbar> */}
+      <InvoiceToolbar handleOpen={() => handleOpenPreview(row?.id)}>
+        <PerformaPrint invoice={printAbleInvoice} printedName={userData?.name || ''} />
+      </InvoiceToolbar>
 
       {/* <IconButton onClick={(event) => setAnchorEl(event.currentTarget)}>
         <MoreVertIcon />

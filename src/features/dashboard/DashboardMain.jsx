@@ -52,7 +52,105 @@ const DashboardMain = () => {
     dispatch(ManageApptAtt(mBody)).then(({ data }) => {
       if (data?.success) {
         console.log({ data });
-        const sBody = {};
+        var atts = [];
+        data?.data?.map((i) => {
+          atts.push({
+            appointment_id: i?.appointment_id,
+            business_unit_id:  i?.business_unit_id,
+            patient_id:  i?.patient_id,
+            staff_id:  i?.staff_id,
+            template_id:  i?.appointment_id,
+            create_date:  i?.create_date,
+            created_at:  i?.created_at,
+          });
+        });
+        return;
+        const sBody = {
+          attendances: [
+            {
+              appointment_id: 33628,
+              business_unit_id: 77,
+              patient_id: 21556,
+              staff_id: 21556,
+              template_id: 12,
+              create_date: '2024-07-09 10:15:38',
+              created_at: '2024-07-09 10:15:38',
+              content: {
+                sections: [
+                  {
+                    id: '0f31a030-0501-479a-b093-3f916615d02f',
+                    questionTitle: 'Test',
+                    questionTitleArabic: null,
+                    questionDescriptionArabic: null,
+                    longText: null,
+                    longTextArabic: null,
+                    isShowQuestionDesc: false,
+                    qType: 'Short Text',
+                    isRequired: false,
+                    questionAns: 'cxxdgdsf',
+                    isShowDetail: false,
+                    details: null,
+                    detailsArabic: null,
+                    termsAndConditions: null,
+                    termsAndConditionsArabic: null,
+                    alignmentRdoOrChbx: 'horizontal',
+                    alignmentRdoOrChbxClmns: 3,
+                    checkBoxContent: [
+                      {
+                        id: 'a15393b4-9bbc-458c-b7ea-18bba010a9f7',
+                        isAdd: true,
+                        value: null,
+                        valueArabic: null,
+                        valueAns: false,
+                      },
+                    ],
+                  },
+                ],
+              },
+            },
+            {
+              appointment_id: 33771,
+              business_unit_id: 77,
+              patient_id: 21756,
+              staff_id: 21756,
+              template_id: 12,
+              create_date: '2024-07-09 13:37:51',
+              created_at: '2024-07-09 13:37:51',
+              content: {
+                sections: [
+                  {
+                    id: '0f31a030-0501-479a-b093-3f916615d02f',
+                    questionTitle: 'Test',
+                    questionTitleArabic: null,
+                    questionDescriptionArabic: null,
+                    longText: null,
+                    longTextArabic: null,
+                    isShowQuestionDesc: false,
+                    qType: 'Short Text',
+                    isRequired: false,
+                    questionAns: 'cxxdgdsf',
+                    isShowDetail: false,
+                    details: null,
+                    detailsArabic: null,
+                    termsAndConditions: null,
+                    termsAndConditionsArabic: null,
+                    alignmentRdoOrChbx: 'horizontal',
+                    alignmentRdoOrChbxClmns: 3,
+                    checkBoxContent: [
+                      {
+                        id: 'a15393b4-9bbc-458c-b7ea-18bba010a9f7',
+                        isAdd: true,
+                        value: null,
+                        valueArabic: null,
+                        valueAns: false,
+                      },
+                    ],
+                  },
+                ],
+              },
+            },
+          ],
+        };
         dispatch(SubmitApptAtt(sBody));
       }
     });

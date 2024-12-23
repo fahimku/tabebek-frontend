@@ -76,7 +76,7 @@ const UpdateBulkAppoint = () => {
     bulkDoctorList,
   } = useSelector((state) => state.BulkAppointmentSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { apptTypeList } = useSelector(state => state.AddUpdateApptSlice)
+  const { apptTypeList } = useSelector((state) => state.AddUpdateApptSlice);
   // console.log(availabilityList);
 
   const { apptFilterObj, calSlotObj, selectedDay, viewTypem, calendarStaffList, calendarSpList } = useSelector(
@@ -369,10 +369,8 @@ const UpdateBulkAppoint = () => {
         start_time: watch('start_time') ? moment(watch('start_time'), ['hh:mm A']).format('HH:mm') : '', // taking from input
         duration: watch('duration') || '0', // taking from input
         end_time: watch('end_time') ? moment(watch('end_time'), ['hh:mm A']).format('HH:mm') : '', // taking from input
-
         visit_type: 'Standard',
-
-        appointment_type: 'New Appt' || '', // need to check
+        appointment_type: watch('appointment_type')?.id || '',
         consent_form: '',
         service_type: watch('service_type')?.id || '',
 
@@ -600,7 +598,7 @@ const UpdateBulkAppoint = () => {
                       );
                       setValue('start_time', moment(singleBulkAptData?.start_time, 'HH:mm:ss').format('hh:mm A'));
                       setValue('end_time', moment(singleBulkAptData?.end_time, 'HH:mm:ss').format('hh:mm A'));
-                      setValue('expiry_date', singleBulkAptData?.expiry_date);
+                      setValue('expiry_date', singleBulkAptData?.expiry_date || '');
                       setValue('duration', singleBulkAptData?.duration);
                       setValue('patient_mrn', singleBulkAptData?.patient_information?.patient_mrn);
                       setValue('patient_type', singleBulkAptData?.patient_type);
@@ -608,6 +606,7 @@ const UpdateBulkAppoint = () => {
                       // setValue('service_type', singleBulkAptData?.service_type);
                       setValue('reminder_profile', singleBulkAptData?.reminder_profile);
                       setValue('session_interval', singleBulkAptData?.session_interval);
+                      setValue('appointment_type', singleBulkAptData?.appt_type_information);
 
                       singleBulkAptData &&
                         singleBulkAptData?.session_day.split(',')?.map((item) => {
@@ -771,23 +770,6 @@ const UpdateBulkAppoint = () => {
             }}
           />
         </Grid>
-        <Grid item xs={12} md={3}>
-                  <MuiAutoComplete
-                    name="appointment_type"
-                    label={t('appointment_type')}
-                    isRequired={true}
-                    disableClearable={true}
-                    placeholder="Choose"
-                    isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                    list={apptTypeList || []}
-                    getOptionLabel={(option) => option?.name || ''}
-                    onOpen={() => dispatch(GetApptType())}
-                    control={control}
-                    rules={{
-                      required: true,
-                    }}
-                  />
-                </Grid>
         <Grid item xs={12} sx={6} md={3}>
           <MuiTextField
             name="name"
@@ -892,6 +874,23 @@ const UpdateBulkAppoint = () => {
           />
         </Grid>
 
+        <Grid item xs={12} md={3}>
+          <MuiAutoComplete
+            name="appointment_type"
+            label={t('appointment_type')}
+            isRequired={true}
+            disableClearable={true}
+            placeholder="Choose"
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            list={apptTypeList || []}
+            getOptionLabel={(option) => option?.name || ''}
+            onOpen={() => dispatch(GetApptType())}
+            control={control}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
         <Grid item xs={12} sx={6} md={3}>
           <MuiSelect
             name="session_per_day"
@@ -945,7 +944,7 @@ const UpdateBulkAppoint = () => {
             ))}
           </MuiSelect>
         </Grid>
-        <Grid item xs={12} sx={6} md={3}>
+        {/* <Grid item xs={12} sx={6} md={3}>
           <CustomDatePicker
             label={t('Expiry Date')}
             selected={watch('expiry_date')}
@@ -954,7 +953,7 @@ const UpdateBulkAppoint = () => {
               setValue('expiry_date', value);
             }}
           />
-        </Grid>
+        </Grid> */}
         <Grid item xs={12} sx={6} md={3}>
           <MuiTextField
             label={t('Primary Doctor')}

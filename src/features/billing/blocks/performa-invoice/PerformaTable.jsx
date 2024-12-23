@@ -39,7 +39,7 @@ const PerformaTable = ({ tableData, filters, loading, totalRows, body, fetchList
     {
       name: t('no'),
       sortable: false,
-      omit: false,
+      omit: false, 
       cell: (row) => {
         return (
           <Box
