@@ -4,6 +4,7 @@ import { CollapseStyle } from 'src/services/shared/sharedStyle';
 import { getDateFormate } from 'src/constants/helper';
 
 const CreditNoteTableAccordion = ({ selectedItem }) => {
+  console.log(selectedItem)
   return (
     <>
       <Grid
@@ -44,11 +45,11 @@ const CreditNoteTableAccordion = ({ selectedItem }) => {
           </CollapseStyle>
           <CollapseStyle>
             <Typography className="title">Created By:</Typography>
-            <Typography className="content">{selectedItem?.created_information?.name || '-'}</Typography>
+            <Typography className="content">{`${selectedItem?.created_information?.name} ${selectedItem.create_date} ` || '-'}</Typography>
           </CollapseStyle>
           <CollapseStyle>
             <Typography className="title">Approved By:</Typography>
-            <Typography className="content">{selectedItem?.approved_information?.name || '-'}</Typography>
+            <Typography className="content">{`${selectedItem?.approved_information?.name} ${selectedItem.approved_date} ` || '-'}</Typography>
           </CollapseStyle>
           <CollapseStyle>
             <Typography className="title">Date:</Typography>

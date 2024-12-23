@@ -26,6 +26,8 @@ const PortalSettings = () => {
         black_list: false,
         allow_sent_email_billing: false,
         allow_sent_sms_billing: false,
+        is_active_access: false,
+        activity_logs:false,
       },
     });
   useEffect(() => {
@@ -46,6 +48,8 @@ const PortalSettings = () => {
           setValue('black_list', newObj?.black_list);
           setValue('allow_sent_email_billing', newObj?.sent_email_billing);
           setValue('allow_sent_sms_billing', newObj?.sent_sms_billing);
+          setValue("is_active_access", newObj?.is_active_access)
+          setValue("activity_logs", newObj?.activity_logs)
         }
       });
   }, []);
@@ -63,9 +67,15 @@ const PortalSettings = () => {
         black_list: data?.black_list || false,
         sent_email_billing: data?.allow_sent_email_billing || false,
         sent_sms_billing: data?.allow_sent_sms_billing || false,
+        is_active_access: data?.is_active_access || false,
+        activity_logs: data?.activity_logs || false,
       },
     };
-    dispatch(UpdatePatientSettings(body));
+    dispatch(UpdatePatientSettings(body)).unwrap().then(({ data }) => {
+      if (data?.success) {
+        dispatch(GetPatientSettings(id))
+      }
+    })
   };
   
   return (
@@ -278,6 +288,24 @@ const PortalSettings = () => {
                             required: false,
                           }}
                         />
+          </Grid>
+          <Grid item xs={12} sx={itemStyle}>
+            {/* <MuiCheckBox
+                          name="allow_payments"
+                          label={t('Allow Payments')}
+                          control={control}
+                          rules={{
+                            required: false,
+                          }}
+                        /> */}
+            <Typography variant="body">Allow Credential</Typography>
+            <MuiSwitch
+              name="is_active_access"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
           </Grid>
           <Grid item xs={12} textAlign="right">
                    <MuiSubmitBtn type="submit" variant="contained" text={t('Save')} />

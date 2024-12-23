@@ -141,6 +141,8 @@ const VerifyOtp = ({ setStep, email }) => {
                                         fieldset: {
                                             background: 'rgba(219, 219, 219, 0.4)',
                                             borderColor: digit ? 'green !important' : '#DFE3E8 !important',
+                                            borderWidth:digit ?  "2px !important" :"1px",
+                                            borderRadius:digit ? "8px" :"4px"
                                         },
                                         input: {
                                             color: '#000 !important',

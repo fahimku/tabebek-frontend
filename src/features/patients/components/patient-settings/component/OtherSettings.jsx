@@ -24,7 +24,9 @@ const OtherSettings = () => {
           allow_mobapp_appt: false,
           black_list: false,
           allow_sent_email_billing: false,
-          allow_sent_sms_billing: false,
+              allow_sent_sms_billing: false,
+              is_active_access: false,
+              activity_logs: false,
         },
       });
     
@@ -45,7 +47,9 @@ const OtherSettings = () => {
               setValue('allow_mobapp_appt', newObj?.allow_mobapp_appt);
               setValue('black_list', newObj?.black_list);
               setValue('allow_sent_email_billing', newObj?.sent_email_billing);
-              setValue('allow_sent_sms_billing', newObj?.sent_sms_billing);
+                setValue('allow_sent_sms_billing', newObj?.sent_sms_billing);
+                setValue("is_active_access", newObj?.is_active_access)
+                setValue("activity_logs", newObj?.activity_logs)
             }
           });
       }, []);
@@ -63,7 +67,9 @@ const OtherSettings = () => {
             allow_mobapp_appt: data?.allow_mobapp_appt || false,
             black_list: data?.black_list || false,
             sent_email_billing: data?.allow_sent_email_billing || false,
-            sent_sms_billing: data?.allow_sent_sms_billing || false,
+              sent_sms_billing: data?.allow_sent_sms_billing || false,
+              is_active_access: data?.is_active_access || false,
+              activity_logs: data?.activity_logs || false,
           },
         };
         dispatch(UpdatePatientSettings(body));
