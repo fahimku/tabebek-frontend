@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
 import { getDateFormate } from 'src/constants/helper';
-import { Box, IconButton, Tooltip } from '@mui/material';
+import { Box, IconButton, Typography } from '@mui/material';
 import { getInvoiceType } from '../../utils/invoicetype';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import { customStyles } from '../../invoices/invoice-table';
-import DataTablePagination from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import PerformaTableAccordion from './PerformaTableAccordion';
 import PerformaTableAction from './PerformaTableAction';
 import { t } from 'i18next';
@@ -15,6 +15,7 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import { useSelector } from 'react-redux';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { handleStatus } from '../../service-orders/service-order-table';
+import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 
 const ProformaInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const dispatch = useDispatch();
@@ -48,7 +49,7 @@ const ProformaInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChan
             className="styledLink"
             // onClick={() => handleNavigate(row)}
           >
-            {row?.performa_number ? `Proforma - ${row?.performa_number}` : `DRFT - ${row?.draft_number}` || '-'}
+            {row?.performa_number ? `PROFORMA - ${row?.performa_number}` : `DRFT - ${row?.draft_number}` || '-'}
           </Box>
         );
       },
@@ -57,30 +58,42 @@ const ProformaInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChan
       name: 'Date',
       sortable: false,
       omit: false,
+      cell: (row) => <CustomTableCell value={row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-'} />,
       selector: (row) => (row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-'),
     },
     {
-      name: 'Patient',
+      name: t('patient'),
       sortable: false,
       omit: false,
-      selector: (row) => (
-        <Tooltip
-          placement="left"
-          title={`${row?.patient_information?.patient_mrn || '-'} - ${row?.patient_information?.first_name || ''} ${
-            row?.patient_information?.family_name || ''
-          } `}
-        >
-          <span>{`${row?.patient_information?.patient_mrn || '-'} - ${row?.patient_information?.first_name || ''} ${
-            row?.patient_information?.family_name || ''
-          } `}</span>
-        </Tooltip>
-      ),
-      fixed: true,
+      cell: (row) => {
+        const iValue = (
+          <HtmlTooltip
+            title={
+              <Typography variant="caption" color="inherit">
+                {t('go_to_file')}
+              </Typography>
+            }
+          >
+            <Box
+              className="styledLink"
+              onClick={() => {
+                navigate(`/patient/update/${row?.patient_id}`);
+              }}
+            >
+              {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
+                row?.patient_information?.middle_name || ''
+              } ${row?.patient_information?.family_name || ''} `}
+            </Box>
+          </HtmlTooltip>
+        );
+        return <CustomTableCell value={iValue} />;
+      },
     },
     {
       name: 'Practitioner',
       sortable: false,
       omit: false,
+      cell: (row) => <CustomTableCell value={row?.practitioners?.map((i) => i?.staff_information?.name)?.toString()} />,
       selector: (row) => row?.practitioners?.map((i) => i?.staff_information?.name)?.toString(),
       style: {
         minWidth: '0 !important',
@@ -90,13 +103,20 @@ const ProformaInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChan
       name: 'Approval No.',
       sortable: false,
       omit: false,
-      selector: (row) => row?.approval_number || '-',
+      cell: (row) => <CustomTableCell value={row?.approval?.map((i) => i?.approval_number || '')?.toString() || '-'} />,
+      selector: (row) => row?.approval?.map((i) => i?.approval_number || '')?.toString() || '-',
       fixed: true,
     },
     {
       name: 'Company',
       sortable: false,
       omit: false,
+      cell: (row) => {
+        const insInfo = JSON.parse(
+          row?.invoice_information?.insurance_info || row?.invoice_information?.credit_info || null
+        );
+        return <CustomTableCell value={insInfo?.name || '-'} />;
+      },
       selector: (row) => {
         const insInfo = JSON.parse(
           row?.invoice_information?.insurance_info || row?.invoice_information?.credit_info || null
@@ -120,7 +140,8 @@ const ProformaInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChan
       selector: (row) =>
         getInvoiceType(row?.invoice_type) === 'Credit'
           ? row?.credit_invoice_information?.credit_receivable
-          : row?.performa_invoice_information?.insurance_receivable,
+          : // : row?.performa_invoice_information?.insurance_receivable, waheed sir said to change
+            row?.performa_invoice_information?.net_insurance_receivable,
       style: {
         minWidth: '0 !important',
       },

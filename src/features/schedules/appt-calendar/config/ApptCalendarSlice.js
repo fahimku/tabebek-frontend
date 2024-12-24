@@ -368,9 +368,21 @@ const groupEventsByUser = (events) => {
 
 export const computeBlockedSlots = (SRObj) => {
   const blockedSlots = new Map();
-  console.log(SRObj);
   SRObj?.practitioner?.forEach((practitioner) => {
     const rosterInfo = practitioner?.roster_info;
+    // console.log(rosterInfo?.roster?.available_status);
+    // if (!rosterInfo?.roster?.available_status) {
+    //   // Block all day slots if the status is false
+    //   let currentTime = new Date(new Date().setHours(0, 0, 0, 0)); // Start of day
+    //   const endOfDay = new Date(new Date().setHours(23, 59, 59, 999)); // End of day
+    //   while (currentTime <= endOfDay) {
+    //     blockedSlots.set(`${currentTime?.toISOString()}_${practitioner?.id}`, 'Unavailable - Inactive Status');
+    //     currentTime = new Date(currentTime?.getTime() + 15 * 60 * 1000); // Increment by 15 minutes
+    //   }
+    //   console.log({ blockedSlots });
+    //   return; // Skip further processing for this practitioner
+    // }
+
     const startTime = new Date(new Date().toDateString() + ' ' + rosterInfo?.roster?.start_time);
     const endTime = new Date(new Date().toDateString() + ' ' + rosterInfo?.roster?.end_time);
 
@@ -389,7 +401,7 @@ export const computeBlockedSlots = (SRObj) => {
     }
 
     // Add blocked slots based on breaks or events
-    console.log({ rosterInfo });
+    // console.log({ rosterInfo });
     const breaksOrEvents =
       [
         ...(rosterInfo?.book_time || []),

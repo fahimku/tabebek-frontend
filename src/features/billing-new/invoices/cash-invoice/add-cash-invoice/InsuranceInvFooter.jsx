@@ -93,11 +93,11 @@ const InsuranceInvFooter = ({ control, watch, setValue, handleAdded, handleRecei
             <MuiTextField
               label="Total Before VAT"
               disabled={true}
-              inputValue={Number(invFooterObj?.net_before_vat || 0)?.toFixed(2)}
+              inputValue={Number(invFooterObj?.before_vat || 0)?.toFixed(2)}
             />
           </Grid>
           <Grid item xs={12}>
-            <MuiTextField label="Total VAT" disabled={true} inputValue={Number(invFooterObj?.tax || 0)?.toFixed(2)} />
+            <MuiTextField label="Total VAT" disabled={true} inputValue={Number(invFooterObj?.vat || 0)?.toFixed(2)} />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField

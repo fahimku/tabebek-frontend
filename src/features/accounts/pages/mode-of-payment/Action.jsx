@@ -10,7 +10,6 @@ import { deletePaymentMethod, getPaymentMode } from './config/ModeOfPaymentApi';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 
 const Action = ({ index, data }) => {
-
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
   const [menu, setMenu] = useState(false);

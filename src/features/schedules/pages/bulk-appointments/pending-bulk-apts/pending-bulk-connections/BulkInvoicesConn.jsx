@@ -1,0 +1,91 @@
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { Box, Grid, List, ListItem, ListItemText, Typography } from '@mui/material';
+import { connectionListStyle, HtmlTooltip, UlDot } from 'src/services/shared/sharedStyle';
+import { t } from 'i18next';
+import moment from 'moment';
+import {
+  handleCashInvoiceStatus,
+  handleCIAdvance,
+} from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceSlice';
+import { useDispatch } from 'react-redux';
+
+const BulkInvoicesConn = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { singlePendingBulk } = useSelector((state) => state.BulkAppointmentSlice);
+
+  //   console.log({ soInvConnections });
+
+  const InvText = ({ item }) => {
+    var str = `, ${item?.create_date ? moment(item?.create_date).format('lll') : ''}`;
+
+    const handleInvMove = () => {
+      dispatch(handleCIAdvance());
+      dispatch(handleCashInvoiceStatus(false));
+      if (item?.invoice_status !== 'Draft') {
+        var invType = item?.bill_type;
+        navigate(`/billing/invoices/view-invoice/${item?.brach_invoice_id}`, {
+          state: {
+            isView: true,
+            billType:
+              invType === 'Cash'
+                ? 'Cash'
+                : invType === 'Cash Insurance'
+                  ? 'Insurance'
+                  : invType === 'Cash Credit'
+                    ? 'Credit'
+                    : 'Cash',
+          },
+        });
+      } else {
+        navigate(`/billing/invoices/update-invoice/${item?.brach_invoice_id}`);
+      }
+    };
+
+    return (
+      <>
+        <Box sx={connectionListStyle}>
+          <HtmlTooltip
+            title={
+              <Typography variant="caption" color="inherit">
+                {t('Move to invoice')}
+              </Typography>
+            }
+          >
+            <Box className="styledLink" onClick={() => handleInvMove()}>
+              {item?.performa_number
+                ? `PROFORMA - ${item?.performa_number}${str}`
+                : item?.invoice_number
+                  ? `INV - ${item?.invoice_number}${str}`
+                  : `DRAFT - ${item?.draft_number}${str}` || '-'}
+            </Box>
+          </HtmlTooltip>
+        </Box>
+      </>
+    );
+  };
+
+  return (
+    <>
+      <Grid container spacing={2}>
+        <Grid item xs={12}>
+          <List dense="dense">
+            {singlePendingBulk?.invoice?.length > 0 &&
+              singlePendingBulk?.invoice?.map((item) => {
+                return (
+                  <ListItem>
+                    <UlDot />
+                    <ListItemText primary={<InvText item={item} />} />
+                  </ListItem>
+                );
+              })}
+          </List>
+        </Grid>
+      </Grid>
+    </>
+  );
+};
+
+export default BulkInvoicesConn;

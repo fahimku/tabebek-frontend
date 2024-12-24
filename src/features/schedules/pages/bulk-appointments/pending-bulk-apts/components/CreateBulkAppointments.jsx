@@ -102,7 +102,7 @@ const CreateBulkAppointments = () => {
     { length: createSelectedItem?.quantity >= 5 ? createSelectedItem?.quantity : 5 },
     (_, i) => i + 1
   );
-  console.log(aptData);
+  // console.log(aptData);
 
   const handleDurationList = (selectedDuration) => {
     let arr = [];
@@ -455,10 +455,14 @@ const CreateBulkAppointments = () => {
               .then(({ data }) => {
                 if (data.success) {
                   const index = data?.data?.findIndex((i) => i?.id === singleBulkData?.staff_information?.id);
+                  if (index === -1) return toast.warn('Practitioner is not in list.');
                   setValue('staff_id', data?.data[index]);
+                  var dateValue = singleBulkData?.approval?.id
+                    ? singleBulkData?.approval?.approval_date
+                    : singleBulkData?.create_date;
                   dispatch(
                     CalendarSpStaff({
-                      date: watch('date') ? moment(watch('date')).format('DD-MM-YYYY') : moment().format('DD-MM-YYYY'),
+                      date: moment(dateValue).format('DD-MM-YYYY'),
                       practitioner_id: data?.data[index]?.id,
                       allow_multiple_appointments: data?.data[index]?.allow_multiple_appointments,
                     })
@@ -474,7 +478,7 @@ const CreateBulkAppointments = () => {
                           })
                         );
                         setValue('speciality_id', data?.data[0] || '');
-                        setValue('date', getToday());
+                        setValue('date', dateValue);
 
                         setValue(
                           'name',
@@ -482,11 +486,11 @@ const CreateBulkAppointments = () => {
                             singleBulkData?.patient_information?.family_name || ''
                           }`
                         );
-                        console.log(
-                          'checkking',
-                          singleBulkData?.service_information?.service_duration,
-                          moment.duration(singleBulkData?.service_information?.service_duration).asMinutes().toString()
-                        );
+                        // console.log(
+                        //   'checkking',
+                        //   singleBulkData?.service_information?.service_duration,
+                        //   moment.duration(singleBulkData?.service_information?.service_duration).asMinutes().toString()
+                        // );
                         setValue(
                           'duration',
                           moment.duration(singleBulkData?.service_information?.service_duration).asMinutes().toString()
@@ -526,15 +530,7 @@ const CreateBulkAppointments = () => {
   }, []);
   return (
     <>
-      <Box>
-        <TitleWrapper>
-          <HeadTitle>
-            <GoBack to="/bulk-appointment" />
-            {t('Create Bulk Appointment')}
-          </HeadTitle>
-        </TitleWrapper>
-      </Box>
-      <Grid sx={boxWrapper} container spacing={2} marginTop={0} component="form" noValidate>
+      <Grid container spacing={2} marginTop={0} component="form" noValidate>
         <Grid item xs={12} sx={6} md={3}>
           <MuiAutoComplete
             name="business_unit"

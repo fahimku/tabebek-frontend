@@ -146,7 +146,6 @@ const BulkAvailabilityTable = ({ data, watch, docList, apptStatusListBulk, isEdi
     {
       name: 'Speciality',
       omit: false,
-
       selector: (row) => row?.speciality || '',
       cell: (row, index) => {
         return (
@@ -341,7 +340,7 @@ const BulkAvailabilityTable = ({ data, watch, docList, apptStatusListBulk, isEdi
 
   useEffect(() => {
     if (isEdit && watch('appointment_status')) {
-      singleCompletedBulk?.bulkApppoinent.map((val, index) => {
+      singleCompletedBulk?.bulkApppoinent?.map((val, index) => {
         dispatch(
           handleTableChange({
             check: 'appointment_status',

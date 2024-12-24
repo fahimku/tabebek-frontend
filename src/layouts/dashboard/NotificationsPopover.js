@@ -39,7 +39,9 @@ import NotificationSound from './message-pop-alert.mp3';
 import { handleNotify } from 'src/services/shared/SharedSlice';
 import Loading from 'src/components/Loading';
 import { GetQuickSettings } from 'src/features/business-unit/Users/config/UsersApi';
-import { handleProfileData } from 'src/features/authentication/config/AuthSlice';
+import { handleProfileData, handleProfileRoles } from 'src/features/authentication/config/AuthSlice';
+import { GetSingleRole } from 'src/features/business-unit/Roles/config/RolesApi';
+import { RoleHasPermission } from 'src/features/authentication/config/AuthApi';
 
 // ----------------------------------------------------------------------
 
@@ -157,6 +159,15 @@ export default function NotificationsPopover() {
                     user_settings: data?.data,
                   })
                 );
+              }
+            });
+          dispatch(handleNotify(true));
+        } else if (payload?.data?.type === 'Role Permission') {
+          dispatch(RoleHasPermission())
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success && data?.data) {
+                dispatch(handleProfileRoles(data?.data));
               }
             });
           dispatch(handleNotify(true));
