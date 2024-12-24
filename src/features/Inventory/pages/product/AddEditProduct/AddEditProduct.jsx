@@ -54,6 +54,8 @@ import ShowInfoIcon from 'src/components/ui/ShowInfoIcon';
 import MuiTextField from 'src/components/form/MuiTextField';
 import ServiceOrderActivityLogs from 'src/features/billing-new/service-orders/components/ServiceOrderActivityLogs';
 import { handleServiceOrderStatus } from 'src/features/sales/pages/sales-order/config/SalesOrderSlice';
+import { handleProductActivityLogs } from '../configs/ProductCategorySlice';
+import LogsComponent from '../Components/LogsComponent';
 
 const AddEditProduct = () => {
   const { id: productID } = useParams();
@@ -67,8 +69,15 @@ const AddEditProduct = () => {
   const [showCat, setShowCat] = useState(false);
   const [isDraft, setIsDraft] = useState(false);
 
-  const { inventoryCategories, inventoryUnitTypes, accountsList, inventoryBusinessUnitTax, singleProduct } =
-    useSelector((s) => s.InventoryProductsSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
+  const {
+    activityLogs,
+    inventoryCategories,
+    inventoryUnitTypes,
+    accountsList,
+    inventoryBusinessUnitTax,
+    singleProduct,
+  } = useSelector((s) => s.InventoryProductsSlice);
   const navigate = useNavigate();
 
   // main formik start here
@@ -113,7 +122,7 @@ const AddEditProduct = () => {
     tax: Yup.object().nullable().required('Tax is required'),
     selling_account: Yup.object().nullable(),
     cogs_account: Yup.object().nullable(),
-    comment: Yup.object().nullable(),
+    comment: Yup.string(),
     buying_account: Yup.object().nullable(),
     buying_price: Yup.string().test({
       test: function (value) {
@@ -206,7 +215,7 @@ const AddEditProduct = () => {
           description: values?.description,
           pos_product: values?.POS_product,
           comment: values?.comment || '',
-          activity_log: '',
+          activity_log: productID ? activityLogs : '',
           // status:values?.status,
           status: productID && !isDraft ? 'Approved' : 'Draft',
           product_image: await convertFilesToBase64(values.product_logos),
@@ -305,7 +314,7 @@ const AddEditProduct = () => {
     onSubmit: (values) => {},
   });
   // formikTable of all type product table end here
-
+  console.log('formik', formik.errors);
   // formikFinishTable start here
   const formikFinishTable = useFormik({
     initialValues: {
@@ -356,6 +365,17 @@ const AddEditProduct = () => {
       });
 
       formik.setFieldValue('product_logos', [...formik.values.product_logos, ...files]);
+      if (productID) {
+        dispatch(
+          handleProductActivityLogs({
+            check: 'addUpdate',
+            id: `New amage(s) added `,
+            newLog: '',
+            updatedBy: userData?.name,
+            prevValue: '',
+          })
+        );
+      }
     },
     [formik]
   );
@@ -373,11 +393,33 @@ const AddEditProduct = () => {
   const removeImage = (indexToRemove) => {
     const updatedImages = formik.values.product_logos.filter((_, index) => index !== indexToRemove);
     formik.setFieldValue('product_logos', updatedImages);
+    if (productID) {
+      dispatch(
+        handleProductActivityLogs({
+          check: 'addUpdate',
+          id: `Remove image attached`,
+          newLog: '',
+          updatedBy: userData?.name,
+          prevValue: '',
+        })
+      );
+    }
     setIsDraft(true);
   };
 
   const removeAllImages = () => {
     formik.setFieldValue('product_logos', []);
+    if (productID) {
+      dispatch(
+        handleProductActivityLogs({
+          check: 'addUpdate',
+          id: `Remove all images`,
+          newLog: '',
+          updatedBy: userData?.name,
+          prevValue: '',
+        })
+      );
+    }
     setIsDraft(true);
   };
 
@@ -549,27 +591,40 @@ const AddEditProduct = () => {
         <Grid item md={8} xs={12} spacing={2}>
           <Grid container spacing={2}>
             <Grid item xs={12} sm={6} md={4}>
-              <FormControl fullWidth variant="outlined">
-                <InputLabel htmlFor="product_type">Product Type</InputLabel>
-                <Select
-                  InputLabelProps={{ shrink: true }}
-                  id="product_type"
-                  name="product_type"
-                  size="small"
-                  label="Product Type"
-                  value={formik.values.product_type}
-                  onChange={(e) => {
-                    formik.handleChange(e);
-                    setIsDraft(true);
-                  }}
-                  onBlur={formik.handleBlur}
-                  error={formik.touched.product_type && Boolean(formik.errors.product_type)}
-                >
-                  <MenuItem value="Product">Product</MenuItem>
-                  <MenuItem value="Consumable">Consumable</MenuItem>
-                  <MenuItem value="Finish Product">Finish Product</MenuItem>
-                </Select>
-              </FormControl>
+              <Autocomplete
+                id="product_type"
+                disableClearable
+                options={['Product', 'Consumable', 'Finish Product']}
+                value={formik.values.product_type}
+                onChange={(event, newValue) => {
+                  formik.setFieldValue('product_type', newValue);
+                  if (productID) {
+                    dispatch(
+                      handleProductActivityLogs({
+                        check: 'addUpdate',
+                        id: `Product Type`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        newLog: singleProduct?.product_type,
+                      })
+                    );
+                  }
+                  setIsDraft(true);
+                }}
+                onBlur={formik.handleBlur}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Product Type"
+                    variant="outlined"
+                    size="small"
+                    fullWidth
+                    focused
+                    error={formik.touched.product_type && Boolean(formik.errors.product_type)}
+                    helperText={formik.touched.product_type && formik.errors.product_type}
+                  />
+                )}
+              />
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
               <TextField
@@ -582,6 +637,18 @@ const AddEditProduct = () => {
                 label="Product SKU *"
                 value={formik.values.product_sku}
                 onChange={(e) => {
+                  if (productID) {
+                    dispatch(
+                      handleProductActivityLogs({
+                        check: 'addUpdate',
+                        id: `Product SKU`,
+                        newLog: e.target.value,
+                        updatedBy: userData?.name,
+                        prevValue: singleProduct?.product_sku || '',
+                      })
+                    );
+                  }
+
                   formik.handleChange(e);
                   setIsDraft(true);
                 }}
@@ -590,7 +657,19 @@ const AddEditProduct = () => {
                   endAdornment: (
                     <RefreshIcon
                       onClick={() => {
-                        formik.setFieldValue('product_sku', randomFixedInteger(12));
+                        const value = randomFixedInteger(12);
+                        formik.setFieldValue('product_sku', value);
+                        if (productID) {
+                          dispatch(
+                            handleProductActivityLogs({
+                              check: 'addUpdate',
+                              id: `Product SKU`,
+                              newLog: value,
+                              updatedBy: userData?.name,
+                              prevValue: singleProduct?.product_sku || '',
+                            })
+                          );
+                        }
                         setIsDraft(true);
                       }}
                     />
@@ -609,6 +688,17 @@ const AddEditProduct = () => {
                 label="Product Name *"
                 value={formik.values.product_name}
                 onChange={(e) => {
+                  if (productID) {
+                    dispatch(
+                      handleProductActivityLogs({
+                        check: 'addUpdate',
+                        id: `Product Name`,
+                        newLog: e.target.value || '',
+                        updatedBy: userData?.name,
+                        prevValue: singleProduct?.product_name || '',
+                      })
+                    );
+                  }
                   formik.handleChange(e);
                   setIsDraft(true);
                 }}
@@ -627,6 +717,17 @@ const AddEditProduct = () => {
                 value={formik.values.product_other_name}
                 onChange={(e) => {
                   formik.handleChange(e);
+                  if (productID) {
+                    dispatch(
+                      handleProductActivityLogs({
+                        check: 'addUpdate',
+                        id: `Product Other Name`,
+                        newLog: e.target.value || '',
+                        updatedBy: userData?.name,
+                        prevValue: singleProduct?.product_other_name || '',
+                      })
+                    );
+                  }
                   setIsDraft(true);
                 }}
                 error={formik.touched.product_other_name && Boolean(formik.errors.product_other_name)}
@@ -644,6 +745,17 @@ const AddEditProduct = () => {
                 value={formik.values.generic_name}
                 onChange={(e) => {
                   formik.handleChange(e);
+                  if (productID) {
+                    dispatch(
+                      handleProductActivityLogs({
+                        check: 'addUpdate',
+                        id: `Generic Name`,
+                        newLog: e.target.value || '',
+                        updatedBy: userData?.name,
+                        prevValue: singleProduct?.generic_name || '',
+                      })
+                    );
+                  }
                   setIsDraft(true);
                 }}
                 error={formik.touched.generic_name && Boolean(formik.errors.generic_name)}
@@ -661,6 +773,17 @@ const AddEditProduct = () => {
                 value={formik.values.sfda_code}
                 onChange={(e) => {
                   formik.handleChange(e);
+                  if (productID) {
+                    dispatch(
+                      handleProductActivityLogs({
+                        check: 'addUpdate',
+                        id: `SFDA Code`,
+                        newLog: e.target.value || '',
+                        updatedBy: userData?.name,
+                        prevValue: singleProduct?.sfda_code || '',
+                      })
+                    );
+                  }
                   setIsDraft(true);
                 }}
                 error={formik.touched.sfda_code && Boolean(formik.errors.sfda_code)}
@@ -686,6 +809,18 @@ const AddEditProduct = () => {
                 }
                 onChange={(event, newValue) => {
                   formik.setFieldValue('product_category', newValue);
+                  if (productID) {
+                    dispatch(
+                      handleProductActivityLogs({
+                        check: 'addUpdate',
+                        id: `Product Category`,
+                        newLog: newValue.name || 'N/A',
+                        updatedBy: userData?.name,
+                        prevValue:
+                          (singleProduct?.category_information && singleProduct?.category_information?.name) || 'N/A',
+                      })
+                    );
+                  }
                   setIsDraft(true);
                 }}
                 value={formik.values.product_category}
@@ -731,6 +866,19 @@ const AddEditProduct = () => {
                 getOptionLabel={(option) => `${i18n.dir() === 'ltr' ? option.unit_type : option.unit_type_arabic}`}
                 onChange={(event, newValue) => {
                   formik.setFieldValue('unit_type', newValue);
+                  if (productID) {
+                    dispatch(
+                      handleProductActivityLogs({
+                        check: 'addUpdate',
+                        id: `Unit Type`,
+                        newLog: newValue.unit_type || 'N/A',
+                        updatedBy: userData?.name,
+                        prevValue:
+                          (singleProduct?.unit_type_information && singleProduct?.unit_type_information?.unit_type) ||
+                          'N/A',
+                      })
+                    );
+                  }
                   setIsDraft(true);
                   formikTable.setFieldValue(
                     'rows',
@@ -785,6 +933,17 @@ const AddEditProduct = () => {
                 getOptionLabel={(option) => option}
                 onChange={(event, newValue) => {
                   formik.setFieldValue('valuation_method', newValue);
+                  if (productID) {
+                    dispatch(
+                      handleProductActivityLogs({
+                        check: 'addUpdate',
+                        id: `Valuation Method`,
+                        newLog: newValue || '',
+                        updatedBy: userData?.name,
+                        prevValue: singleProduct?.valuation_method || '',
+                      })
+                    );
+                  }
                   setIsDraft(true);
                 }}
                 value={formik.values.valuation_method}
@@ -811,6 +970,19 @@ const AddEditProduct = () => {
                 getOptionLabel={(option) => `${option.precentage} - ${option.description}`}
                 onChange={(event, newValue) => {
                   formik.setFieldValue('tax', newValue);
+                  if (productID) {
+                    dispatch(
+                      handleProductActivityLogs({
+                        check: 'addUpdate',
+                        id: `Tax`,
+                        newLog: `${newValue.precentage || ''} - ${newValue.description || ''}` || '',
+                        updatedBy: userData?.name,
+                        prevValue:
+                          `${singleProduct?.tax_information.precentage || ''} - ${singleProduct?.tax_information.description || ''}` ||
+                          '',
+                      })
+                    );
+                  }
                   setIsDraft(true);
                 }}
                 value={formik.values.tax}
@@ -842,6 +1014,17 @@ const AddEditProduct = () => {
                 onChange={(e) => {
                   e.target.value = e.target.value.replace(/[^0-9.]/g, '');
                   formik.setFieldValue(`mininum_item_level`, e.target.value);
+                  if (productID) {
+                    dispatch(
+                      handleProductActivityLogs({
+                        check: 'addUpdate',
+                        id: `Mininum Item Level`,
+                        newLog: e.target.value || '',
+                        updatedBy: userData?.name,
+                        prevValue: singleProduct?.mininum_item_level || '',
+                      })
+                    );
+                  }
                   setIsDraft(true);
                 }}
                 error={formik.touched.mininum_item_level && Boolean(formik.errors.mininum_item_level)}
@@ -867,6 +1050,17 @@ const AddEditProduct = () => {
                 onChange={(e) => {
                   e.target.value = e.target.value.replace(/[^0-9.]/g, '');
                   formik.setFieldValue(`mininum_order_level`, e.target.value);
+                  if (productID) {
+                    dispatch(
+                      handleProductActivityLogs({
+                        check: 'addUpdate',
+                        id: `Mininum Order Level`,
+                        newLog: e.target.value || '',
+                        updatedBy: userData?.name,
+                        prevValue: singleProduct?.mininum_order_level || '',
+                      })
+                    );
+                  }
                   setIsDraft(true);
                 }}
                 error={formik.touched.mininum_order_level && Boolean(formik.errors.mininum_order_level)}
@@ -894,6 +1088,17 @@ const AddEditProduct = () => {
                 onChange={(e) => {
                   formik.handleChange(e);
                   setIsDraft(true);
+                  if (productID) {
+                    dispatch(
+                      handleProductActivityLogs({
+                        check: 'addUpdate',
+                        id: `Description`,
+                        newLog: e.target.value || '',
+                        updatedBy: userData?.name,
+                        prevValue: singleProduct?.description || '',
+                      })
+                    );
+                  }
                 }}
                 error={formik.touched.description && Boolean(formik.errors.description)}
               />
@@ -902,7 +1107,23 @@ const AddEditProduct = () => {
         </Grid>
         <Grid item md={4} xs={12} spacing={2}>
           <Grid item xs={12} pb={0}>
-            <BarCode barCodeValue={barCodeValue} setBarCodeValue={setBarCodeValue} />
+            <BarCode
+              barCodeValue={barCodeValue}
+              setBarCodeValue={setBarCodeValue}
+              barcodeChanged={() => {
+                if (productID) {
+                  dispatch(
+                    handleProductActivityLogs({
+                      check: 'addUpdate',
+                      id: `Barcode changed`,
+                      newLog: '',
+                      updatedBy: userData?.name,
+                      newLog: '',
+                    })
+                  );
+                }
+              }}
+            />
           </Grid>
         </Grid>
 
@@ -921,6 +1142,17 @@ const AddEditProduct = () => {
                 onChange={(e) => {
                   formik.setFieldValue(`inventory_item`, e.target.checked);
                   setIsDraft(true);
+                  if (productID) {
+                    dispatch(
+                      handleProductActivityLogs({
+                        check: 'addUpdate',
+                        id: `Selling Product`,
+                        newLog: e.target.checked ? 'Yes' : 'No',
+                        updatedBy: userData?.name,
+                        prevValue: singleProduct?.is_selling_product ? 'Yes' : 'No',
+                      })
+                    );
+                  }
                   if (e.target.checked) {
                     formik.setFieldValue(`is_buying_product`, e.target.checked);
                     formik.setFieldValue(`is_selling_product`, e.target.checked);
@@ -1088,28 +1320,6 @@ const AddEditProduct = () => {
             </AccordionDetails>
           </Accordion>
         </Grid>
-        <Grid item xs={12}>
-          <AccordionStyle>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-              <HeadTitle>Comments & Logs</HeadTitle>
-            </AccordionSummary>
-            <AccordionDetails>
-              {!viewOnly && (
-                <MuiTextField
-                  name="comment"
-                  label={t('Comment')}
-                  rows={3}
-                  multiline={true}
-                  value={formik.values.comment}
-                  onChange={(e) => {
-                    formik.handleChange(e);
-                  }}
-                />
-              )}
-              <ServiceOrderActivityLogs logsData={[]} />
-            </AccordionDetails>
-          </AccordionStyle>
-        </Grid>
 
         {/* <Grid item xs={12} pt={2} display={'flex'} justifyContent={'end'}>
           <Button
@@ -1181,6 +1391,44 @@ const AddEditProduct = () => {
           >
             {productID && !isDraft ? 'Save as Approved' : 'Save as Draft'}
           </Button>
+        </Grid>
+
+        <Grid item xs={12}>
+          <AccordionStyle>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+              <HeadTitle>{t('comments_and_logs')}</HeadTitle>
+            </AccordionSummary>
+            <AccordionDetails>
+              {!viewOnly && (
+                <TextField
+                  focused
+                  fullWidth
+                  name="comment"
+                  label={t('Comment')}
+                  rows={3}
+                  multiline={true}
+                  value={formik.values.comment}
+                  onChange={(e) => {
+                    formik.handleChange(e);
+                    if (productID) {
+                      dispatch(
+                        handleProductActivityLogs({
+                          check: 'addUpdate',
+                          id: `Comment`,
+                          newLog: e.target.value,
+                          updatedBy: userData?.name,
+                          prevValue: '',
+                        })
+                      );
+                    }
+                  }}
+                />
+              )}
+              <Box mt={1.5}>
+                <LogsComponent logsData={singleProduct?.log} />
+              </Box>
+            </AccordionDetails>
+          </AccordionStyle>
         </Grid>
       </Grid>
       {show && (

@@ -9,7 +9,7 @@ import { randomFixedInteger } from 'src/constants/helper';
 import { t } from 'i18next';
 import MuiTextField from 'src/components/form/MuiTextField';
 
-const BarCode = ({ barCodeValue, setBarCodeValue }) => {
+const BarCode = ({ barCodeValue, setBarCodeValue, barcodeChanged }) => {
   const [isManual, setIsManual] = useState(false);
   const [codeValue, setCodeValue] = useState('');
   // const [barCodeValue, setBarCodeValue] = useState('');
@@ -23,6 +23,7 @@ const BarCode = ({ barCodeValue, setBarCodeValue }) => {
       setBarCodeValue(codeValue);
       setCodeValue('');
       setIsManual(false);
+      barcodeChanged();
     } else {
       toast.warn('Enter Value');
     }
@@ -78,7 +79,10 @@ const BarCode = ({ barCodeValue, setBarCodeValue }) => {
                 marginLeft="0"
                 width="100%"
                 text={t('generate_random')}
-                onClick={() => setBarCodeValue(randomFixedInteger(16))}
+                onClick={() => {
+                  barcodeChanged();
+                  setBarCodeValue(randomFixedInteger(16));
+                }}
               />
             </Grid>
           </>
