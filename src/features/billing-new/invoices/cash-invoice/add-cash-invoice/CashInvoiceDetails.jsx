@@ -924,7 +924,7 @@ const CashInvoiceDetails = () => {
         },
       };
 
-      console.log({ body });
+      // console.log({ body, invFooterObj });
 
       // return;
 
@@ -936,6 +936,8 @@ const CashInvoiceDetails = () => {
           body.obj.credit_invoice_id = SOInvData?.credit_invoice_information?.id || '';
           body.obj.performa_invoice_id = SOInvData?.performa_invoice_information?.id || '';
           body.obj.visit_id = SOInvData?.visit_information?.visit_id || '';
+          // console.log({ body, invFooterObj });
+          // return;
           dispatch(UpdateDraftCashInvoice(body))
             .unwrap()
             .then(({ data }) => {
@@ -960,6 +962,8 @@ const CashInvoiceDetails = () => {
           body.obj.pair_to = pairTo;
           body.obj.visit_id = SOInvData?.visit_information?.visit_id || '';
 
+          // console.log({ body, invFooterObj });
+          // return;
           dispatch(ApproveDraftCashInvoice(body))
             .unwrap()
             .then(({ data }) => {
@@ -1078,6 +1082,7 @@ const CashInvoiceDetails = () => {
               <LoadingButton
                 loading={isInvLoading}
                 type="button"
+                disabled={selectedInvServices?.length === 0}
                 width="9rem"
                 variant="contained"
                 onClick={() => handleCreateCashInvoice('Approved')}
@@ -1089,6 +1094,7 @@ const CashInvoiceDetails = () => {
                 <LoadingButton
                   loading={isInvLoading}
                   type="button"
+                  disabled={selectedInvServices?.length === 0}
                   width="9rem"
                   variant="contained"
                   onClick={() => handleCreateCashInvoice('Draft')}

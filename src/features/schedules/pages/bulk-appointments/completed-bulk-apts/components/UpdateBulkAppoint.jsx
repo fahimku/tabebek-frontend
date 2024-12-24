@@ -622,8 +622,8 @@ const UpdateBulkAppoint = () => {
                         dispatch(handleTableChange({ check: 'removeAll' }));
 
                         singleBulkAptData?.bulkApppoinent?.length > 0 &&
-                          singleBulkAptData?.bulkApppoinent.map((item) => {
-                            setIdArr((old) => [...old, item.id]);
+                          singleBulkAptData?.bulkApppoinent?.map((item) => {
+                            setIdArr((old) => [...old, item?.id]);
                             dispatch(
                               handleTableChange({
                                 check: 'updateList',
@@ -668,15 +668,7 @@ const UpdateBulkAppoint = () => {
 
   return (
     <>
-      <Box>
-        <TitleWrapper>
-          <HeadTitle>
-            <GoBack to="/bulk-appointment" />
-            {t('Update Bulk Appointment')}
-          </HeadTitle>
-        </TitleWrapper>
-      </Box>
-      <Grid sx={boxWrapper} container spacing={2} marginTop={0} component="form" noValidate>
+      <Grid container spacing={2} marginTop={0} component="form" noValidate>
         <Grid item xs={12} sx={6} md={3}>
           <MuiAutoComplete
             name="business_unit"

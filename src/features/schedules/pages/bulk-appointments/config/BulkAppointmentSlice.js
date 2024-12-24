@@ -78,6 +78,7 @@ const BulkAppointmentSlice = createSlice({
         day: 'Saturday',
       },
     ],
+    creatBulkObj: null,
   },
   reducers: {
     handleCreateBulkPendingSelectedItem: (state, { payload }) => {
@@ -258,9 +259,11 @@ const BulkAppointmentSlice = createSlice({
           ...(tempBreak && tempBreak?.length > 0 ? tempBreak : []),
           ...(bookTime && bookTime?.length > 0 ? bookTime.filter(({ id }) => id !== arr[payload.index].id) : []),
         ];
+        console.log({ checkMainArr });
 
         if (roster?.available_status) {
           const isTrue = checkBulkTime(checkMainArr, startTime, endTime);
+          console.log({ isTrue });
           if (isTrue) {
             arr[payload.index] = { ...arr[payload.index], status: 'UnAvailable', color_code: 'red' };
           } else {

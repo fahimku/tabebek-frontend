@@ -322,8 +322,6 @@ import AddUpdateCredit from 'src/features/insurance/pages/credits/components/Add
 
 import PackageRefundReport from 'src/features/reports/components/package-report/package-refund-summary/PackageRefundReport';
 import AddUpdateInvoice from 'src/features/billing-new/invoices/add-update-invoice';
-import CreateBulkAppointments from 'src/features/schedules/pages/bulk-appointments/pending-bulk-apts/components/CreateBulkAppointments';
-import UpdateBulkAppoint from 'src/features/schedules/pages/bulk-appointments/completed-bulk-apts/components/UpdateBulkAppoint';
 import AppointmentGenSettingsMain from 'src/features/tabebek-settings/appointment-gen-settings';
 import ServiceOrderWhatsAppApprovePrint from 'src/features/billing-new/billing-prints/service-order-prints/ServiceOrderWhatsAppApprovePrint';
 import InvoiceWhatsAppCashPrint from 'src/features/billing/blocks/invoicesPrintFormates/InvoiceWhatsAppCashPrint';
@@ -399,6 +397,8 @@ import AttForm from 'src/components/_external-pages/attendance-certificate/AttFo
 import Proformas from 'src/features/billing-new/proforma-invoices';
 import BulkAttForm from 'src/features/schedules/pages/bulk-appointments/completed-bulk-apts/bulk-attendance-forms/BulkAttForm';
 import UserDashboard from 'src/pages/UserDashboard';
+import AddPendingBulk from 'src/features/schedules/pages/bulk-appointments/pending-bulk-apts/add-bulk/AddPendingBulk';
+import UpdateCompletedBulk from 'src/features/schedules/pages/bulk-appointments/completed-bulk-apts/update-bulk/UpdateCompletedBulk';
 
 const Meetings = React.lazy(() => import('src/Meetings'));
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
@@ -785,8 +785,8 @@ const MainRoutes = () => {
         {/* @Bulk Appointments */}
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.appointment} />}>
           <Route path="bulk-appointment" element={<BulkAppointments />} />
-          <Route path="bulk-appointment-create" element={<CreateBulkAppointments />} />
-          <Route path="bulk-appointment-update" element={<UpdateBulkAppoint />} />
+          <Route path="bulk-appointment-create" element={<AddPendingBulk />} />
+          <Route path="bulk-appointment-update" element={<UpdateCompletedBulk />} />
           <Route path="bulk-appointment" element={<BulkAppointmentsOutlet />}>
             <Route path="create" element={<AddUpdatePatient />} />
             <Route path="update/:id" element={<AddUpdatePatient />} />

@@ -198,8 +198,8 @@ const CashInvoiceSlice = createSlice({
             ...state.invFooterObj,
             gross_amount: totalGrossAmount,
             discount_amount: totalDiscountAmount,
-            net_before_vat: totalBeforeVat,
-            tax: totalVatAmount,
+            before_vat: totalBeforeVat,
+            vat: totalVatAmount,
             // cash_invoice_information
             citizen_vat_exemption: totalVatExmpt,
             net_amount: netAmount,

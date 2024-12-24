@@ -49,7 +49,7 @@ const ProformaInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChan
             className="styledLink"
             // onClick={() => handleNavigate(row)}
           >
-            {row?.performa_number ? `Proforma - ${row?.performa_number}` : `DRFT - ${row?.draft_number}` || '-'}
+            {row?.performa_number ? `PROFORMA - ${row?.performa_number}` : `DRFT - ${row?.draft_number}` || '-'}
           </Box>
         );
       },
@@ -140,7 +140,7 @@ const ProformaInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChan
       selector: (row) =>
         getInvoiceType(row?.invoice_type) === 'Credit'
           ? row?.credit_invoice_information?.credit_receivable
-          : // : row?.performa_invoice_information?.insurance_receivable, waheed sir said to change 
+          : // : row?.performa_invoice_information?.insurance_receivable, waheed sir said to change
             row?.performa_invoice_information?.net_insurance_receivable,
       style: {
         minWidth: '0 !important',

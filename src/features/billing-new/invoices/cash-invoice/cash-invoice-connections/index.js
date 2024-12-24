@@ -11,6 +11,7 @@ import InvSOConn from './InvSOConn';
 import InvAdvanceConn from './InvAdvanceConn';
 import InvApptConn from './InvApptConn';
 import InvApprovalsCon from './InvApprovalsCon';
+import InvCreditNoteConn from './InvCreditNoteConn';
 
 const CashInvoiceConnections = () => {
   const dispatch = useDispatch();
@@ -50,6 +51,13 @@ const CashInvoiceConnections = () => {
     {
       label: 'Service orders',
       content: <InvSOConn />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+    {
+      label: 'Credit Notes',
+      content: <InvCreditNoteConn />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
