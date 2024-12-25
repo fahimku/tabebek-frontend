@@ -47,7 +47,7 @@ const PendingBulkApts = ({ isShow, isCheck }) => {
     setLoading(true);
     const fetchObj = {
       ...body,
-      patient_id: filtersBulkApt?.patient_id || '',
+      patient_id: filtersBulkApt?.patient_id?.id || '',
       start_date: filtersBulkApt?.start_date ? moment(filtersBulkApt?.start_date).format('DD-MM-YYYY') : '',
       end_date: filtersBulkApt?.end_date ? moment(filtersBulkApt?.end_date).format('DD-MM-YYYY') : '',
       insurance_id: (filtersBulkApt?.insurance_id && filtersBulkApt?.insurance_id?.id) || '',
@@ -62,6 +62,8 @@ const PendingBulkApts = ({ isShow, isCheck }) => {
           : '',
 
       invoice_number: filtersBulkApt?.invoice_number || '',
+      performa_number: filtersBulkApt?.performa_number || '',
+      approval_number: filtersBulkApt?.approval_number || '',
       business_unit_id: userData?.default_login_business_unit_id,
     };
     dispatch(GetPendingBulkApts(fetchObj))
@@ -177,8 +179,8 @@ const PendingBulkApts = ({ isShow, isCheck }) => {
         <MuiTextField
           name="so_number"
           inputValue={filtersBulkApt?.so_number}
-          label={t('So Number')}
-          placeholder={t('So Number')}
+          label={t('order_number')}
+          placeholder={t('order_number')}
           required={false}
           changehandler={(newValue) => handleFilter({ check: 'so_number', value: newValue })}
           control={control}
@@ -189,16 +191,76 @@ const PendingBulkApts = ({ isShow, isCheck }) => {
       </Grid>
 
       <Grid item xs={6} md={4} lg={3}>
-        <MuiTextField
+        <TextField
           name="invoice_number"
           label={t('invoice_number')}
-          inputValue={filtersBulkApt?.invoice_number}
+          value={filtersBulkApt?.invoice_number}
+          type="text"
+          variant="outlined"
+          color="primary"
+          size="small"
+          fullWidth
           placeholder={t('Invoice Number')}
-          required={false}
-          changehandler={(newValue) => handleFilter({ check: 'invoice_number', value: newValue })}
-          control={control}
-          rules={{
-            required: false,
+          focused
+          onChange={(e) => {
+            const value = e.target.value;
+
+            // Allow only positive numbers (replace invalid input with blank)
+            if (/^\d*$/.test(value)) {
+              handleFilter({ check: 'invoice_number', value });
+            } else {
+              handleFilter({ check: 'invoice_number', value: '' });
+            }
+          }}
+          inputProps={{
+            inputMode: 'numeric',
+            pattern: '[0-9]*',
+          }}
+        />
+      </Grid>
+      <Grid item xs={6} md={4} lg={3}>
+        <TextField
+          name="performa_number"
+          label={t('performa_number')}
+          value={filtersBulkApt?.performa_number}
+          type="text"
+          variant="outlined"
+          color="primary"
+          size="small"
+          fullWidth
+          placeholder={t('Perfoma Number')}
+          focused
+          onChange={(e) => {
+            const value = e.target.value;
+            console.log('value', value);
+            // Allow only positive numbers (replace invalid input with blank)
+            if (/^\d*$/.test(value)) {
+              handleFilter({ check: 'performa_number', value });
+            } else {
+              handleFilter({ check: 'performa_number', value: '' });
+            }
+          }}
+          inputProps={{
+            inputMode: 'numeric',
+            pattern: '[0-9]*',
+          }}
+        />
+      </Grid>
+      <Grid item xs={6} md={4} lg={3}>
+        <TextField
+          name="approval_number"
+          label={t('approval_number')}
+          value={filtersBulkApt?.approval_number}
+          type="text"
+          variant="outlined"
+          color="primary"
+          size="small"
+          fullWidth
+          placeholder={t('Approval Number')}
+          focused
+          onChange={(e) => {
+            const value = e.target.value;
+            handleFilter({ check: 'approval_number', value });
           }}
         />
       </Grid>

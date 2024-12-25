@@ -300,6 +300,7 @@ const UpdateBulkAppoint = () => {
                 speciality: watch('speciality_id'),
                 appointment_status: watch('appointment_status'),
                 data: checkAvlData,
+                isFromEdit: true,
                 specialityList: calendarSpList.filter((v, i) => {
                   return i !== 0;
                 }),
@@ -609,6 +610,7 @@ const UpdateBulkAppoint = () => {
                       setValue('appointment_type', singleBulkAptData?.appt_type_information);
 
                       singleBulkAptData &&
+                        singleBulkAptData?.session_day &&
                         singleBulkAptData?.session_day.split(',')?.map((item) => {
                           dispatch(
                             handleWeekDays({
@@ -685,7 +687,6 @@ const UpdateBulkAppoint = () => {
             }}
           />
         </Grid>
-
         <Grid item xs={12} sx={6} md={3}>
           <MuiAutoComplete
             name="staff_id"
@@ -718,7 +719,6 @@ const UpdateBulkAppoint = () => {
             }}
           />
         </Grid>
-
         <Grid item xs={12} sx={6} md={3}>
           <MuiAutoComplete
             name="speciality_id"
@@ -745,7 +745,6 @@ const UpdateBulkAppoint = () => {
             }}
           />
         </Grid>
-
         <Grid item xs={12} sx={6} md={3}>
           <MuiAutoComplete
             name="appointment_status"
@@ -762,6 +761,24 @@ const UpdateBulkAppoint = () => {
             }}
           />
         </Grid>
+        <Grid item xs={12} md={3}>
+          <MuiAutoComplete
+            name="appointment_type"
+            label={t('appointment_type')}
+            isRequired={true}
+            disableClearable={true}
+            placeholder="Choose"
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            list={apptTypeList || []}
+            getOptionLabel={(option) => option?.name || ''}
+            onOpen={() => dispatch(GetApptType())}
+            control={control}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+
         <Grid item xs={12} sx={6} md={3}>
           <MuiTextField
             name="name"
@@ -824,7 +841,7 @@ const UpdateBulkAppoint = () => {
             label={t('duration')}
             isRequired={true}
             disableClearable={true}
-            list={calSlotObj?.duration?.split(',') || []}
+            list={(calSlotObj?.duration && calSlotObj?.duration?.split(',')) || []}
             isOptionEqualToValue={(option, value) => option === value}
             getOptionLabel={(option) => option || ''}
             changehandler={(newValue) => handleDuration(newValue)}
@@ -837,7 +854,6 @@ const UpdateBulkAppoint = () => {
         <Grid item xs={12} sx={6} md={3}>
           <CustomTimePicker isReset={startTimeReset} label={t('To')} disabled={true} timeValue={watch('end_time')} />
         </Grid>
-
         <Grid item xs={12} sx={6} md={3}>
           <MuiTextField
             name="visit_type"
@@ -849,7 +865,6 @@ const UpdateBulkAppoint = () => {
             }}
           />
         </Grid>
-
         <Grid item xs={12} sx={6} md={3}>
           <MuiAutoComplete
             name="service_type"
@@ -865,7 +880,6 @@ const UpdateBulkAppoint = () => {
             }}
           />
         </Grid>
-
         <Grid item xs={12} md={3}>
           <MuiAutoComplete
             name="appointment_type"

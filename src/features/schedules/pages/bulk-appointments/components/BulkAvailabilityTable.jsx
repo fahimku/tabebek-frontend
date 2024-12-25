@@ -48,6 +48,7 @@ const DoctorChangeList = ({ row, index, watch, docList }) => {
     <Box width="100%">
       <Autocomplete
         options={docList || []}
+        fullWidth
         disableClearable={true}
         disabled={row.bulk_status_information?.is_reschedule}
         getOptionLabel={(option) => option.name || ''}
@@ -135,12 +136,12 @@ const BulkAvailabilityTable = ({ data, watch, docList, apptStatusListBulk, isEdi
     {
       name: 'Practitioner',
       cell: (row, index) => (
-        <Box sx={{ width: '180px' }}>
+        <Box width={'100%'}>
           <DoctorChangeList docList={docList} row={row} index={index} watch={watch} />
         </Box>
       ),
       omit: false,
-      width: '20%',
+
       selector: (row) => row?.practitioner_name,
     },
     {
@@ -149,7 +150,7 @@ const BulkAvailabilityTable = ({ data, watch, docList, apptStatusListBulk, isEdi
       selector: (row) => row?.speciality || '',
       cell: (row, index) => {
         return (
-          <Box width={'200px'}>
+          <Box width={'100%'}>
             <Autocomplete
               disabled={row.bulk_status_information?.is_reschedule}
               name="speciality"
@@ -197,10 +198,12 @@ const BulkAvailabilityTable = ({ data, watch, docList, apptStatusListBulk, isEdi
       ),
       omit: false,
 
+      width: '200px',
       selector: (row) => row?.date,
     },
     {
       name: 'From',
+      width: '250px',
       cell: (row, index) => (
         <Box sx={{ width: '200px' }}>
           {' '}
@@ -251,7 +254,7 @@ const BulkAvailabilityTable = ({ data, watch, docList, apptStatusListBulk, isEdi
     },
     {
       name: 'To',
-      // cell: (row) => row?.To?.slice(0, 5),
+
       cell: (row, index) => (
         <Box sx={{ width: '200px' }}>
           {' '}
@@ -259,6 +262,7 @@ const BulkAvailabilityTable = ({ data, watch, docList, apptStatusListBulk, isEdi
         </Box>
       ),
       omit: false,
+      width: '250px',
 
       selector: (row) => row?.endTime,
     },
@@ -269,10 +273,11 @@ const BulkAvailabilityTable = ({ data, watch, docList, apptStatusListBulk, isEdi
       selector: (row) => row?.speciality || '',
       cell: (row, index) => {
         return (
-          <Box width={'200px'}>
+          <Box width={'100%'}>
             <Autocomplete
               name="appointment_status"
               label={t('')}
+              fullWidth
               value={row?.appointment_status || null}
               disableClearable={true}
               disabled={row.bulk_status_information?.is_reschedule || row.status === 'UnAvailable'}
@@ -356,7 +361,7 @@ const BulkAvailabilityTable = ({ data, watch, docList, apptStatusListBulk, isEdi
     <Box
       sx={{
         'div.sc-eUlrpB.dZYcTC': {
-          overflow: 'visible',
+          overflowY: 'visible',
         },
       }}
     >

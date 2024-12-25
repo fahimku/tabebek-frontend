@@ -1,11 +1,11 @@
-import { useRef } from 'react';
-import { Autocomplete, Box, Grid, MenuItem, TextField } from '@mui/material';
+import { useCallback, useRef } from 'react';
+import { Autocomplete, Box, CircularProgress, Grid, InputAdornment, MenuItem, TextField } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
-import { GetCompletedBulkApts } from '../config/BulkAppointmentApi';
+import { CalendarBulkPatient, GetCompletedBulkApts } from '../config/BulkAppointmentApi';
 import MuiTextField from 'src/components/form/MuiTextField';
 import CompletedBulkTable from './components/CompletedBulkTable';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
@@ -15,6 +15,7 @@ import { handleCompleteFiltersBulkApt } from '../config/BulkAppointmentSlice';
 import moment from 'moment';
 import MuiSelect from 'src/components/form/MuiSelect';
 import { boxWrapper } from 'src/services/shared/sharedStyle';
+import { debounceFunc } from 'src/constants/helper';
 
 const CompletedBulkApts = ({ isShow, isCheck }) => {
   const dispatch = useDispatch();
@@ -34,14 +35,19 @@ const CompletedBulkApts = ({ isShow, isCheck }) => {
       service_order_number: '',
     },
   });
-  const { bulkAppoinmentList, filtersCompleteBulkApt } = useSelector((state) => state.BulkAppointmentSlice);
+  const { bulkAppoinmentList, filtersCompleteBulkApt, patientList } = useSelector(
+    (state) => state.BulkAppointmentSlice
+  );
   // console.log(bulkAppoinmentList);
   const { userData } = useSelector((state) => state.AuthSlice);
   const { reportBUInsuranceList, reportBUCreditList } = useSelector((state) => state.ReportsSlice);
 
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [patientName, setPatientName] = useState('');
   const [totalRows, setTotalRows] = useState(0);
+  const [pLoad, setPLoad] = useState(false);
+  const patientRef = useRef();
 
   let body = {
     start_point: 0,
@@ -53,7 +59,7 @@ const CompletedBulkApts = ({ isShow, isCheck }) => {
 
     const fetchObj = {
       ...body,
-      patient_id: filtersCompleteBulkApt?.patient_id || '',
+      patient_id: filtersCompleteBulkApt?.patient_id?.id || '',
       start_date: filtersCompleteBulkApt?.start_date
         ? moment(filtersCompleteBulkApt?.start_date).format('DD-MM-YYYY')
         : '',
@@ -71,6 +77,8 @@ const CompletedBulkApts = ({ isShow, isCheck }) => {
           ? filtersCompleteBulkApt?.insurance_id && filtersCompleteBulkApt?.insurance_id?.id
           : '',
       invoice_number: filtersCompleteBulkApt?.invoice_number || '',
+      performa_number: filtersCompleteBulkApt?.performa_number || '',
+      approval_number: filtersCompleteBulkApt?.approval_number || '',
       business_unit_id: userData?.default_login_business_unit_id,
     };
 
@@ -112,6 +120,29 @@ const CompletedBulkApts = ({ isShow, isCheck }) => {
     dispatch(handleCompleteFiltersBulkApt(args));
   };
 
+  const handlePatientSearch = useCallback(
+    debounceFunc(() => {
+      if (patientRef.current) {
+        setPLoad(true);
+        return dispatch(
+          CalendarBulkPatient({
+            text: patientRef.current,
+          })
+        ).then(() => {
+          setPLoad(false);
+        });
+      }
+    }, 1000),
+    []
+  );
+
+  const pName = (option) =>
+    option?.patient_mrn
+      ? `${option?.patient_mrn || ''} - ${option?.first_name || ''} ${option?.middle_name || ''} ${
+          option?.family_name || ''
+        } - ${option?.phone || ''} `
+      : '';
+
   const filters = (
     <Grid
       container
@@ -123,9 +154,40 @@ const CompletedBulkApts = ({ isShow, isCheck }) => {
       onSubmit={handleSubmit((data) => fetchList())}
     >
       <Grid item xs={6} md={4} lg={3}>
-        <SearchInvoicePatient
-          fetchData={(value) => {
-            handleFilter({ check: 'patient_id', value });
+        <Autocomplete
+          size="small"
+          ref={patientRef}
+          id="patient_id"
+          options={patientList || []}
+          getOptionLabel={(option) => pName(option) || ''}
+          isOptionEqualToValue={(option, value) => option?.id === value?.id}
+          value={filtersCompleteBulkApt?.patient_id || ''}
+          onChange={(_, value) => handleFilter({ check: 'patient_id', value })}
+          inputValue={patientName}
+          onInputChange={(_, value) => {
+            patientRef.current = value;
+            setPatientName(value);
+          }}
+          renderInput={(params) => {
+            params.inputProps.onKeyDown = (e) => handlePatientSearch(e);
+            params.InputProps.endAdornment = (
+              <>
+                <InputAdornment position="end">
+                  {pLoad && <CircularProgress  color="inherit" size={20} />}
+                </InputAdornment>
+                {params.InputProps.endAdornment}
+              </>
+            );
+            return (
+              <TextField
+                {...params}
+                variant="outlined"
+                size="small"
+                focused
+                label="Patient"
+                placeholder="Search patient by name/ MRN/ Phone/ ID"
+              />
+            );
           }}
         />
       </Grid>
@@ -133,9 +195,9 @@ const CompletedBulkApts = ({ isShow, isCheck }) => {
       <Grid item xs={6} md={4} lg={3}>
         <MuiTextField
           name="so_number"
-          label={t('So Number')}
+          label={t('order_number')}
           inputValue={filtersCompleteBulkApt?.so_number}
-          placeholder={t('So Number')}
+          placeholder={t('order_number')}
           required={false}
           changehandler={(newValue) => handleFilter({ check: 'so_number', value: newValue })}
           control={control}
@@ -146,16 +208,76 @@ const CompletedBulkApts = ({ isShow, isCheck }) => {
       </Grid>
 
       <Grid item xs={6} md={4} lg={3}>
-        <MuiTextField
+        <TextField
           name="invoice_number"
           label={t('invoice_number')}
+          value={filtersCompleteBulkApt?.invoice_number}
+          type="text"
+          variant="outlined"
+          color="primary"
+          size="small"
+          fullWidth
           placeholder={t('Invoice Number')}
-          inputValue={filtersCompleteBulkApt?.invoice_number}
-          required={false}
-          changehandler={(newValue) => handleFilter({ check: 'invoice_number', value: newValue })}
-          control={control}
-          rules={{
-            required: false,
+          focused
+          onChange={(e) => {
+            const value = e.target.value;
+
+            // Allow only positive numbers (replace invalid input with blank)
+            if (/^\d*$/.test(value)) {
+              handleFilter({ check: 'invoice_number', value });
+            } else {
+              handleFilter({ check: 'invoice_number', value: '' });
+            }
+          }}
+          inputProps={{
+            inputMode: 'numeric',
+            pattern: '[0-9]*',
+          }}
+        />
+      </Grid>
+      <Grid item xs={6} md={4} lg={3}>
+        <TextField
+          name="performa_number"
+          label={t('performa_number')}
+          value={filtersCompleteBulkApt?.performa_number}
+          type="text"
+          variant="outlined"
+          color="primary"
+          size="small"
+          fullWidth
+          placeholder={t('Perfoma Number')}
+          focused
+          onChange={(e) => {
+            const value = e.target.value;
+            console.log('value', value);
+            // Allow only positive numbers (replace invalid input with blank)
+            if (/^\d*$/.test(value)) {
+              handleFilter({ check: 'performa_number', value });
+            } else {
+              handleFilter({ check: 'performa_number', value: '' });
+            }
+          }}
+          inputProps={{
+            inputMode: 'numeric',
+            pattern: '[0-9]*',
+          }}
+        />
+      </Grid>
+      <Grid item xs={6} md={4} lg={3}>
+        <TextField
+          name="approval_number"
+          label={t('approval_number')}
+          value={filtersCompleteBulkApt?.approval_number}
+          type="text"
+          variant="outlined"
+          color="primary"
+          size="small"
+          fullWidth
+          placeholder={t('Approval Number')}
+          focused
+          onChange={(e) => {
+            const value = e.target.value;
+            handleFilter({ check: 'approval_number', value });
           }}
         />
       </Grid>
