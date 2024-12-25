@@ -73,7 +73,7 @@ const CompletedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCh
         const imapList = [];
         row?.invoice_inforamtion?.map((i) => {
           if (i?.performa_number) {
-            imapList.push(`PROFORMA - ${i?.performa_number}`);
+            imapList.push(`PRO - ${i?.performa_number}`);
           } else if (i?.invoice_number) {
             imapList.push(`INV - ${i?.invoice_number}`);
           } else if (i?.draft_number) {

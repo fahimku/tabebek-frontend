@@ -52,7 +52,7 @@ const BulkInvNumber = ({ row }) => {
         return (
           <Box className="styledLink" onClick={() => handleInvNavigate(i)}>
             {i?.performa_number
-              ? `PROFORMA - ${i?.performa_number}`
+              ? `PRO - ${i?.performa_number}`
               : i?.invoice_number
                 ? `INV - ${i?.invoice_number}`
                 : `DRAFT - ${i?.draft_number}` || '-'}
