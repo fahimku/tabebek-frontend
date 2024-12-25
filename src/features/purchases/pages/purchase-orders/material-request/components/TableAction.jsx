@@ -7,6 +7,7 @@ import { useDispatch } from 'react-redux';
 import DropDown from 'src/components/ui/DropDown';
 import { IconButton, MenuItem, Typography } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import { DeleteMaterialRequest } from 'src/features/sales/pages/customers/config/CustomerApi';
 // import { ChangeCustomerStatus, DeleteCustomer } from '../config/CustomerApi';
 // import { handleServiceClone, handleServicesTable } from '';
 
@@ -23,11 +24,11 @@ const TableAction = ({ selectedItem, index, fetchList }) => {
 
   useEffect(() => {
     if (isConfirm) {
-      dispatch(DeleteCustomer(selectedItem?.main_id))
+      dispatch(DeleteMaterialRequest(selectedItem?.main_id))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            setIsConfirm(false);
+            setIsConfirm(false);  
             setOpenDelete(false);
             fetchList();
           }

@@ -43,6 +43,11 @@ const InventoryWhereHouseSlice = createSlice({
         toast.success(data?.message);
       }
     },
+    ['inventory/GetWarehouseData/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.singleRecord = data?.data;
+      }
+    }
   },
 });
 

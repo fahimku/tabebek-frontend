@@ -148,7 +148,7 @@ const WarehouseTable = () => {
             )}
           </TableCell>
           <TableCell textAlign="center">
-            <WarehouseTableAction row={node} />
+            <WarehouseTableAction row={node}   />
           </TableCell>
         </TableRow>
         {expandedRows[node.id] &&

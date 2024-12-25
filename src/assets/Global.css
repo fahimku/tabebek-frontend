@@ -221,3 +221,8 @@ scrollbar-width: thin; */
     display: none;
   }
 }
+
+.hZZlND {
+  overflow-y:visible !important;
+  /* overflow-x: auto !important; */
+}
