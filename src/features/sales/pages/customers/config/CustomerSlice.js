@@ -4,10 +4,15 @@ import { toast } from 'react-toastify';
 const CustomerSlice = createSlice({
   name: 'customers',
   initialState: {
-    customersList: [],
+    materialList: [],
     customerPTList: [],
     singleCustomer: {},
     customerDocsList: [],
+    branchWarehouseList: [],
+    rowsList: [],
+    rowsListAdded: [],
+    materialRequstList: [],
+    singleMaterialItem: [],
     customerFilters: {
       search: '',
       customer_code: '',
@@ -31,11 +36,16 @@ const CustomerSlice = createSlice({
         customer_group_id: '',
       };
     },
+    handleRow:(state, payload) =>{
+      if (payload.type === "Add") {
+        state.rowsListAdded = [];
+      }
+    }
   },
   extraReducers: {
     ['customers/GetCustomers/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.customersList = data;
+        state.materialList = data;
       }
     },
     ['customers/AddCustomer/fulfilled']: (state, { payload: { data, status } }) => {
@@ -119,9 +129,50 @@ const CustomerSlice = createSlice({
         toast.success(data.message);
       }
     },
+    ['customer/GetBranchWarehouse/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.branchWarehouseList = data?.data;
+      }
+    },
+    ['customer/SearchProduct/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.rowsList = data?.data;
+      }
+    },
+    ['customer/GetSingleProduct/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.rowsListAdded = [...state.rowsListAdded, data?.data];
+      }
+    },
+    ['customer/AddMaterialRequest/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['customer/GetAllMaterialRequest/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.materialRequstList = data?.data;
+      }
+    },
+    ['customer/DeleteMaterialRequest/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['customer/UpdateMaterialRequest/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['customer/GetSingleMaterialRequest/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.singleMaterialItem = data?.data;
+        state.rowsListAdded = data?.data?.items;
+      }
+    },
   },
 });
 
-export const { handleCustomerFilters, resetFilters } = CustomerSlice.actions;
+export const { handleCustomerFilters, resetFilters, handleRow } = CustomerSlice.actions;
 
 export default CustomerSlice.reducer;

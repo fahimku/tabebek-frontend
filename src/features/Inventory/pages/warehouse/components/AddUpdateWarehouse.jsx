@@ -46,6 +46,8 @@ const AddUpdateWarehouse = ({ open, close, item, mode }) => {
     },
   });
 
+  console.log(singleRecord);
+
   const [selectedBranches, setSelectedBranches] = useState([]);
   const [bussinessUnits, setBussinessUnits] = useState([]);
   const [accountsList, setAccountsList] = useState([]);
@@ -75,14 +77,14 @@ const AddUpdateWarehouse = ({ open, close, item, mode }) => {
       setValue('other_name', singleRecord?.other_name);
       setValue('is_disable', singleRecord?.is_disable);
       setValue('parent_id', singleRecord?.parent_information ? singleRecord?.parent_information : singleRecord?.parent_id);
-      setValue('business_unit_id', singleRecord?.business_unit_information || '');
+      setValue('business_unit_id', singleRecord ? singleRecord?.business_units[0] : '');
       setValue('account_id', singleRecord?.account_information || '');
       setValue('description', singleRecord?.description || '');
       // setValue('is_parent', singleRecord?.is_parent);
 
       if (singleRecord?.business_units) {
         setBussinessUnits(singleRecord?.business_units);
-        setSelectedBranches(singleRecord?.business_units.filter((e) => e.checkbox_status));
+        setSelectedBranches(singleRecord?.business_units[0]);
       }
     }
 
@@ -122,13 +124,12 @@ const AddUpdateWarehouse = ({ open, close, item, mode }) => {
       other_name: data?.other_name || '',
       parent_id: data?.parent_id?.id || '',
       account_id: data?.account_id?.id || '',
-      business_unit_id: data?.business_unit_id?.id || '',
+      business_units: [data?.business_unit_id[0]?.id ]|| '',
       is_disable: data?.is_disable || false,
       description: data?.description || '',
       comment: '',
       activity_log: '',
     };
-
     dispatch(item?.id && mode === 'Edit' ? updateWarehouse({ id: singleRecord.id, ...args }) : addWarehouse(args))
       .unwrap()
       .then(({ data }) => {
@@ -249,6 +250,7 @@ const AddUpdateWarehouse = ({ open, close, item, mode }) => {
               options={logedinBusinessunitList}
               value={watch('business_unit_id') || ''}
               onChange={(event, newValue) => {
+                console.log(newValue);
                 setValue('business_unit_id', newValue);
               }}
               getOptionLabel={(option) => option?.name || ''}

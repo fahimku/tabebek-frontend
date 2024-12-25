@@ -8,7 +8,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { useForm } from 'react-hook-form';
 import MuiModal from 'src/components/ui/MuiModal';
 import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from 'src/services/shared/sharedStyle';
-import { DeleteCustomer, GetCustomers } from 'src/features/sales/pages/customers/config/CustomerApi';
+import { DeleteCustomer, GetAllMaterialRequest, GetCustomers } from 'src/features/sales/pages/customers/config/CustomerApi';
 import { ExportFile } from 'src/services/shared/SharedApi';
 import DropDown from 'src/components/ui/DropDown';
 import ImportModal from 'src/components/ui/ImportModal';
@@ -25,13 +25,14 @@ import TableAction from './components/TableAction';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import GoBack from 'src/components/ui/GoBack';
+import { handleRow } from 'src/features/sales/pages/customers/config/CustomerSlice';
 // import QuickAddCustomerModel from './components/QuickAddCustomerModel';
 
 const MaterialRequest = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { handleSubmit, control, reset, setValue, watch } = useForm();
-  const { customersList } = useSelector((state) => state.CustomerSlice);
+  const { materialRequstList } = useSelector((state) => state.CustomerSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { customers } = roleHasPermissionList;
   // console.log(customersList);
@@ -52,11 +53,16 @@ const MaterialRequest = () => {
   const body = {
     start_point: page1,
     limit: rowsPerPage1,
-    search: '',
+    code: '',
+    status: '',
+    target_warehouse_id:"",
+    business_unit_id: "",
+    required_by: "",
+    transaction_date:""
   };
 
   const fetchList = () => {
-    dispatch(GetCustomers(body))
+    dispatch(GetAllMaterialRequest(body))
       .unwrap()
       .then(({ data }) => {
         if (data.success) {
@@ -89,27 +95,32 @@ const MaterialRequest = () => {
     {
       name: t('date'),
       sortable: false,
-      selector: (row) => row?.name || '-',
+      selector: (row) => row?.transaction_date || '-',
     },
     {
-      name: t('purchase_request_no'),
+      name: t('Bussiness Unit'),
       sortable: false,
-      selector: (row) => row?.organization_name || '-',
+      selector: (row) => row?.business_unit_information?.name || '-',
     },
     {
-      name: t('req_no'),
+      name: t('Purpose'),
       sortable: false,
-      selector: (row) => row?.customer_code || '-',
+      selector: (row) => row?.purpose || '-',
     },
     {
       name: t('required_date'),
       sortable: false,
-      selector: (row) => row?.primary_email_id || '-',
+      selector: (row) => row?.required_by || '-',
     },
     {
-      name: t('stock_type'),
+      name: t('Target Warehouse'),
       sortable: false,
-      selector: (row) => row?.balance || '-',
+      selector: (row) => row?.target_warehouse_information?.name || '-',
+    },
+    {
+      name: t('Scan Barcode'),
+      sortable: false,
+      selector: (row) => row?.scan_barcode || '-',
     },
     {
       name: t('status'),
@@ -167,7 +178,12 @@ const MaterialRequest = () => {
               variant="outlined"
               size="small"
               startIcon={<AddIcon />}
-              onClick={() => navigate('add')}
+              onClick={() => {
+                navigate('add');
+                dispatch(handleRow({
+                  type:"Add"
+                }))
+              }}
             >
               {t('new')}
             </Button>
@@ -237,10 +253,10 @@ const MaterialRequest = () => {
             <DataTable
               // title={' '}
               columns={visibleColumns}
-              data={customersList?.data}
+              data={materialRequstList}
               pagination
               paginationServer
-              paginationTotalRows={customersList?.total_rows}
+              paginationTotalRows={materialRequstList?.total_rows || 0}
               paginationComponent={CustomTablePagination}
               progressPending={loading}
               progressComponent={<LinearIndeterminate />}
