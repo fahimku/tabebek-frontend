@@ -1322,62 +1322,62 @@ const AddEditProduct = () => {
         </Grid>
 
         {/* <Grid item xs={12} pt={2} display={'flex'} justifyContent={'end'}>
-          <Button
-            sx={{ textTransform: 'none', mr: 1 }}
-            variant="outlined"
-            color="primary"
-            onClick={() => {
-              navigate('/services/products');
-            }}
-          >
-            Cancel
-          </Button>
-          <FormControl variant="outlined">
-            <InputLabel htmlFor="status">Status</InputLabel>
-            <Select
-              InputLabelProps={{ shrink: true }}
-              id="status"
-              name="status"
-              size="small"
-              label="Status"
-              value={formik.values.status}
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              error={formik.touched.status && Boolean(formik.errors.status)}
+            <Button
+              sx={{ textTransform: 'none', mr: 1 }}
+              variant="outlined"
+              color="primary"
+              onClick={() => {
+                navigate('/services/products');
+              }}
             >
-              <MenuItem value="Draft">Draft</MenuItem>
-              <MenuItem value="Approved">Approved</MenuItem>
-            </Select>
-          </FormControl>
+              Cancel
+            </Button>
+            <FormControl variant="outlined">
+              <InputLabel htmlFor="status">Status</InputLabel>
+              <Select
+                InputLabelProps={{ shrink: true }}
+                id="status"
+                name="status"
+                size="small"
+                label="Status"
+                value={formik.values.status}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                error={formik.touched.status && Boolean(formik.errors.status)}
+              >
+                <MenuItem value="Draft">Draft</MenuItem>
+                <MenuItem value="Approved">Approved</MenuItem>
+              </Select>
+            </FormControl>
 
-          <Button
-            sx={{ textTransform: 'none', ml: 1 }}
-            type="submit"
-            variant="contained"
-            color="primary"
-            onClick={() => {
-              setIsRedirect(true);
-              formikTable.handleSubmit();
-              formikFinishTable.handleSubmit();
-            }}
-          >
-            {productID ? 'Save' : 'Save And Close'}
-          </Button>
-          {!productID && (
             <Button
               sx={{ textTransform: 'none', ml: 1 }}
               type="submit"
               variant="contained"
               color="primary"
               onClick={() => {
+                setIsRedirect(true);
                 formikTable.handleSubmit();
                 formikFinishTable.handleSubmit();
               }}
             >
-              Save
+              {productID ? 'Save' : 'Save And Close'}
             </Button>
-          )}
-        </Grid> */}
+            {!productID && (
+              <Button
+                sx={{ textTransform: 'none', ml: 1 }}
+                type="submit"
+                variant="contained"
+                color="primary"
+                onClick={() => {
+                  formikTable.handleSubmit();
+                  formikFinishTable.handleSubmit();
+                }}
+              >
+                Save
+              </Button>
+            )}
+          </Grid> */}
         <Grid item xs={12} pt={2} display={'flex'} justifyContent={'end'}>
           <Button
             sx={{ textTransform: 'none', ml: 1 }}

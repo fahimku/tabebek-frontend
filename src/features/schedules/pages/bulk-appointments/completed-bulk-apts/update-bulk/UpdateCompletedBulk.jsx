@@ -33,7 +33,7 @@ const UpdateCompletedBulk = () => {
     <>
       <TitleWrapper>
         <HeadTitle>
-          <GoBack to="/bulk-appointment" />
+          <GoBack to="/bulk-appointment?tab=1" />
           {t('Update Bulk Appointment')}
         </HeadTitle>
       </TitleWrapper>
