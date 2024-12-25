@@ -49,7 +49,7 @@ const ProformaInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChan
             className="styledLink"
             // onClick={() => handleNavigate(row)}
           >
-            {row?.performa_number ? `PROFORMA - ${row?.performa_number}` : `DRFT - ${row?.draft_number}` || '-'}
+            {row?.performa_number ? `PRO - ${row?.performa_number}` : `DRFT - ${row?.draft_number}` || '-'}
           </Box>
         );
       },

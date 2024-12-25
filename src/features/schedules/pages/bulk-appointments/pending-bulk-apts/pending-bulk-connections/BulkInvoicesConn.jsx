@@ -56,7 +56,7 @@ const BulkInvoicesConn = () => {
           >
             <Box className="styledLink" onClick={() => handleInvMove()}>
               {item?.performa_number
-                ? `PROFORMA - ${item?.performa_number}${str}`
+                ? `PRO - ${item?.performa_number}${str}`
                 : item?.invoice_number
                   ? `INV - ${item?.invoice_number}${str}`
                   : `DRAFT - ${item?.draft_number}${str}` || '-'}
