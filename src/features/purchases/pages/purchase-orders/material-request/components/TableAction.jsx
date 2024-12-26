@@ -7,9 +7,7 @@ import { useDispatch } from 'react-redux';
 import DropDown from 'src/components/ui/DropDown';
 import { IconButton, MenuItem, Typography } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import { DeleteMaterialRequest } from 'src/features/sales/pages/customers/config/CustomerApi';
-// import { ChangeCustomerStatus, DeleteCustomer } from '../config/CustomerApi';
-// import { handleServiceClone, handleServicesTable } from '';
+import { DeleteMaterialRequest } from '../config/MaterialRequestApi';
 
 const TableAction = ({ selectedItem, index, fetchList }) => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -24,7 +22,7 @@ const TableAction = ({ selectedItem, index, fetchList }) => {
 
   useEffect(() => {
     if (isConfirm) {
-      dispatch(DeleteMaterialRequest(selectedItem?.main_id))
+      dispatch(DeleteMaterialRequest(selectedItem?.id))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {

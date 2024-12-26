@@ -5,32 +5,40 @@ import { useDispatch } from "react-redux";
 import { useSelector } from "react-redux"
 import MuiSideModal from "src/components/ui/MuiSideModal"
 import { customStyles } from "src/features/billing-new/invoices/invoice-table";
-import { GetSingleProduct, SearchProduct } from "src/features/sales/pages/customers/config/CustomerApi";
 import { StyledDataTable } from "src/services/shared/sharedStyle";
+import { GetSingleProduct, SearchProduct } from "../config/MaterialRequestApi";
 
 
-const AddNewMaterialRequestAction = ({row}) => {
+const AddNewMaterialRequestAction = ({ row, setIsDraft, setOpenModal }) => {
     const dispatch = useDispatch();
 
 
 
     return (
-        <IconButton onClick={()=>dispatch(GetSingleProduct(row?.id))}>
+        <IconButton onClick={() => dispatch(GetSingleProduct(row?.id)).unwrap().then(({ data }) => {
+            if (data?.success) {
+                setOpenModal(false)
+                setIsDraft(true)
+            }
+        })}>
             <AddBox />
         </IconButton>
     )
 }
 
-const AddNewRowMaterialRequest = ({ openModal, setOpenModal }) => {
+const AddNewRowMaterialRequest = ({ openModal, setOpenModal , setIsDraft}) => {
     const dispatch = useDispatch();
-    const { rowsList } = useSelector(state => state.CustomerSlice);
+    const { rowsList } = useSelector(state => state.MaterialRequestSlice);
 
     const body = {
         search: "",
         start_point: 0,
         limit:100
     }
-    
+    useEffect(() => {
+
+        dispatch(SearchProduct(body))
+    },[])
 
     const tableColumns = [
         {
@@ -52,7 +60,7 @@ const AddNewRowMaterialRequest = ({ openModal, setOpenModal }) => {
             selector: row => `${row?.unit_type}`
         }, {
             name: "Action",
-            cell: row => <AddNewMaterialRequestAction row={row} />,
+            cell: row => <AddNewMaterialRequestAction setOpenModal={setOpenModal} setIsDraft={setIsDraft} row={row} />,
             allowOverflow: true,
             button:true
         }
