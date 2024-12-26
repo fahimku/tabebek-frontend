@@ -44,7 +44,6 @@ const WarehouseTableAction = ({ row }) => {
   const handleEdit = () => {
     setMode('Edit');
     setMenu(null);
-    dispatch(GetWarehouseData(row?.id));
     setShow(true);
   };
 
