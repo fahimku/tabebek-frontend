@@ -47,6 +47,7 @@ const ProformaInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChan
       navigate(`/billing/invoices/view-invoice/${row?.id}`, {
         state: {
           isView: true,
+          section: 'Proforma',
           billType:
             invType === 'Cash'
               ? 'Cash'
