@@ -605,7 +605,7 @@ const AddEditProduct = () => {
                         id: `Product Type`,
                         newLog: newValue,
                         updatedBy: userData?.name,
-                        newLog: singleProduct?.product_type,
+                        prevValue: singleProduct?.product_type,
                       })
                     );
                   }

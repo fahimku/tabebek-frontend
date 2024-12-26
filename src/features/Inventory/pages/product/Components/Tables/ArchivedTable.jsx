@@ -127,21 +127,19 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
 
   const tableColumns = [
     {
-      name: t('sku'),
-      sortable: false,
-      minWidth: '200px',
-      omit: isShowColumn('productSKU'),
-      selector: (row) => row['product_sku'] || '-',
-      cell: (row) => <CustomTableCell value={row['product_sku'] || '-'} />,
-    },
-    {
       name: t('product_name'),
       sortable: false,
       minWidth: '200px',
       omit: isShowColumn('name'),
-      selector: (row) => row[i18n.dir() === 'ltr' ? 'product_name' : 'other_name'] || '-',
-      cell: (row) => <CustomTableCell value={row[i18n.dir() === 'ltr' ? 'product_name' : 'other_name'] || '-'} />,
+      selector: (row) =>
+        `${row[i18n.dir() === 'ltr' ? 'product_name' : 'other_name']} ${row?.product_code ? ' - ' + row?.product_code : ''} `,
+      cell: (row) => (
+        <CustomTableCell
+          value={`${row[i18n.dir() === 'ltr' ? 'product_name' : 'other_name']} ${row?.product_code ? ' - ' + row?.product_code : ''} `}
+        />
+      ),
     },
+
     {
       name: t('generic_name'),
       sortable: false,
@@ -151,13 +149,14 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
       cell: (row) => <CustomTableCell value={row.generic_name || '-'} />,
     },
     {
-      name: t('product_code'),
+      name: t('sku'),
       sortable: false,
       minWidth: '200px',
-      omit: isShowColumn('productCode'),
-      selector: (row) => row['product_code'] || '-',
-      cell: (row) => <CustomTableCell value={row?.product_code || '-'} />,
+      omit: isShowColumn('productSKU'),
+      selector: (row) => row['product_sku'] || '-',
+      cell: (row) => <CustomTableCell value={row['product_sku'] || '-'} />,
     },
+
     {
       name: t('category_name'),
       sortable: false,

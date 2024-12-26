@@ -211,6 +211,35 @@ const PatientProfile = () => {
       setValue('date_of_birth', null);
       setValue('hijri_date_of_birth', ``);
       hijriInput.value = '';
+      dispatch(
+        handlePatientActivityLogs({
+          check: 'addUpdate',
+          id: `Date of Birth`,
+          newLog: 'N/A',
+          updatedBy: userData?.name,
+          prevValue: singlePatientView?.date_of_birth
+            ? moment(singlePatientView?.date_of_birth).format('DD-MM-YYYY')
+            : 'N/A',
+        })
+      );
+      dispatch(
+        handlePatientActivityLogs({
+          check: 'addUpdate',
+          id: `Hijri Date of Birth`,
+          newLog: 'N/A',
+          updatedBy: userData?.name,
+          prevValue: singlePatientView?.hijri_date_of_birth || 'N/A',
+        })
+      );
+      dispatch(
+        handlePatientActivityLogs({
+          check: 'addUpdate',
+          id: `age`,
+          newLog: 'N/A',
+          updatedBy: userData?.name,
+          prevValue: singlePatientView?.age || 'N/A',
+        })
+      );
       setValue('age', ``);
     } else {
       setValue('date_of_birth', newValue);
@@ -310,9 +339,7 @@ const PatientProfile = () => {
     );
   };
 
-
   const handleAddUpdateProfile = (data) => {
-    
     data.language = watch('language') || '';
     data.patient_categorie = watch('patient_categorie') || '';
     data.patient_source = watch('patient_source')?.title || '';
@@ -805,15 +832,17 @@ const PatientProfile = () => {
                   required={true}
                   onChangeCallback={(phone, data) => {
                     setValue('phone', data?.inputValue);
-                    dispatch(
-                      handlePatientActivityLogs({
-                        check: 'addUpdate',
-                        id: `Phone`,
-                        newLog: data?.inputValue,
-                        updatedBy: userData?.name,
-                        prevValue: singlePatientView?.age,
-                      })
-                    );
+                    if (id) {
+                      dispatch(
+                        handlePatientActivityLogs({
+                          check: 'addUpdate',
+                          id: `Phone`,
+                          newLog: data?.inputValue,
+                          updatedBy: userData?.name,
+                          prevValue: singlePatientView?.phone,
+                        })
+                      );
+                    }
                   }}
                   control={control}
                 />
@@ -977,7 +1006,7 @@ const PatientProfile = () => {
                           id: `Co-Insurance BY`,
                           newLog: newValue,
                           updatedBy: userData?.name,
-                          prevValue: singlePatientView?.paid_credit_id,
+                          prevValue: singlePatientView?.paid_credit_id && singlePatientView?.paid_credit_id?.name,
                         })
                       );
                     }}
@@ -1130,7 +1159,9 @@ const PatientProfile = () => {
                         id: `Consulting Doctor`,
                         newLog: newValue,
                         updatedBy: userData?.name,
-                        prevValue: singlePatientView?.consulting_doctor_id,
+                        prevValue:
+                          (singlePatientView?.consulting_doctor_id && singlePatientView?.consulting_doctor_id?.name) ||
+                          'N/A',
                       })
                     );
                   }}
@@ -1155,7 +1186,7 @@ const PatientProfile = () => {
                         id: `Patient Source`,
                         newLog: newValue,
                         updatedBy: userData?.name,
-                        prevValue: singlePatientView?.patient_source,
+                        prevValue: singlePatientView?.patient_source || 'N/A',
                       })
                     );
                   }}
@@ -1179,7 +1210,8 @@ const PatientProfile = () => {
                         id: `Speciality`,
                         newLog: newValue,
                         updatedBy: userData?.name,
-                        prevValue: singlePatientView?.speciality_id,
+                        prevValue:
+                          (singlePatientView?.speciality_id && singlePatientView?.speciality_id?.name) || 'N/A',
                       })
                     );
                   }}
@@ -1279,7 +1311,7 @@ const PatientProfile = () => {
                         id: `Patient Category`,
                         newLog: newValue,
                         updatedBy: userData?.name,
-                        prevValue: singlePatientView?.first_name,
+                        prevValue: singlePatientView?.patient_categorie,
                       })
                     );
                   }}
