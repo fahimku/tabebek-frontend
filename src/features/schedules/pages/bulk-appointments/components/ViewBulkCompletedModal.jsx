@@ -1,10 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button, Grid, IconButton, List, ListItem, ListItemText, Tooltip } from '@mui/material';
+import { Box, Button, Grid, IconButton, List, ListItem, ListItemText, MenuItem, Tooltip } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiDialog from 'src/components/form/MuiDialog';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
-import { ViewBulkAppointment } from 'src/features/schedules/pages/bulk-appointments/config/BulkAppointmentApi';
+import {
+  GetApptStatusBulk,
+  ViewBulkAppointment,
+} from 'src/features/schedules/pages/bulk-appointments/config/BulkAppointmentApi';
 import moment from 'moment';
 import { fTimeString } from 'src/utils/formatTime';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
@@ -15,13 +18,18 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import ApptFormsModal from 'src/features/schedules/add-update-appt/appt-forms/appt-forms-modal';
+import MuiSelect from 'src/components/form/MuiSelect';
+import { MultiApptStatus } from '../../appointments/config/AppointmentApi';
 
 const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
   const dispatch = useDispatch();
-  const { singleCompletedBulk } = useSelector((state) => state.BulkAppointmentSlice);
+  const { singleCompletedBulk, apptStatusListBulk } = useSelector((state) => state.BulkAppointmentSlice);
+
+  const [status, setStatus] = useState('');
+
   // console.log({ singleCompletedBulk });
 
-  const [selecteRow, setSelecteRow] = useState([]);
+  const [selectedRows, setSelectedRows] = useState([]);
   const [signLink, setSignLink] = useState('');
   const [isCopy, setIsCopy] = useState(false);
   const [toggledClearRows, setToggleClearRows] = useState(false);
@@ -42,6 +50,9 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
   };
 
   useEffect(() => {
+    dispatch(GetApptStatusBulk('Bulk Appointment'))
+      ?.unwrap()
+      .then(({ data: sData }) => {});
     const handleCopy = () => {
       setIsCopy(false);
     };
@@ -140,14 +151,14 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
   ];
 
   const handleRowSelected = useCallback((state) => {
-    setSelecteRow(state.selectedRows);
+    setSelectedRows(state.selectedRows);
     setSignLink('');
   }, []);
 
   const handleGenerateLink = (formID) => {
     var send_link = `${window.location.origin}/bulk-attendance-certificate#${formID}/`;
-    selecteRow?.map((item, index) => {
-      if (index < selecteRow?.length - 1) send_link += `${item?.hashId}/`;
+    selectedRows?.map((item, index) => {
+      if (index < selectedRows?.length - 1) send_link += `${item?.hashId}/`;
       else send_link += `${item?.hashId}`;
     });
     setSignLink(send_link);
@@ -174,7 +185,7 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
 
   const handleClose = () => {
     setOpen(false);
-    setSelecteRow([]);
+    setSelectedRows([]);
     setToggleClearRows(!toggledClearRows);
   };
 
@@ -195,6 +206,57 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
     setList(newList);
   };
 
+  const contextActions = React.useMemo(() => {
+    const isStatus = selectedRows?.find((i) => i?.appt_status_information?.no_edit);
+
+    const handleStatus = (newValue) => {
+      setStatus(newValue);
+
+      const body = {
+        appointment_status: newValue,
+        appointments: selectedRows?.map((i) => {
+          var pName = `${i?.patient_information?.first_name || ''} ${i?.patient_information?.middle_name || ''} ${i?.patient_information?.family_name || ''}`;
+          return {
+            id: i?.id,
+            appointment_id: i?.appointment_id,
+            patient_name: pName,
+          };
+        }),
+      };
+      dispatch(MultiApptStatus(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            handleViewBulk();
+            setSelectedRows([]);
+            handleClearRows();
+            setStatus('');
+          }
+        });
+    };
+
+    const handleClearRows = () => {
+      setToggleClearRows(!toggledClearRows);
+    };
+
+    return (
+      <>
+        <Box sx={{ width: '30rem', display: 'flex', justifyContent: 'space-between' }}>
+          <Box sx={{ width: '10rem', ml: 'auto', mr: 1 }}>
+            <MuiSelect label="Status" value={status} changeHandler={(newValue) => handleStatus(newValue)}>
+              <MenuItem value="">Choose</MenuItem>
+              {apptStatusListBulk?.map((option, index) => (
+                <MenuItem key={`${option?.id}_${index}`} disabled={option?.is_reschedule} value={option?.id}>
+                  {option?.name}
+                </MenuItem>
+              ))}
+            </MuiSelect>
+          </Box>
+        </Box>
+      </>
+    );
+  }, [list, selectedRows, apptStatusListBulk]);
+
   return (
     <>
       <MuiSideModal close={() => setShow(false)} open={show} title={t('Bulk Services')} size="lg">
@@ -213,7 +275,7 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
           </Grid>
           <Grid item xs={12}>
             <DataTable
-              title=""
+              title={selectedRows?.length > 0 ? ' ' : ''}
               columns={tableColums}
               data={list}
               direction="auto"
@@ -228,16 +290,17 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
               selectableRowDisabled={disabledRows}
               clearSelectedRows={toggledClearRows}
               customStyles={customStyles}
+              contextActions={contextActions}
             />
           </Grid>
-          {selecteRow?.length > 0 && (
+          {selectedRows?.length > 0 && (
             <Grid item xs={12} md={2}>
               <Button variant="contained" type="button" onClick={() => handleAttOpen()}>
                 Attendance
               </Button>
             </Grid>
           )}
-          {/* {selecteRow?.length > 0 && (
+          {/* {selectedRows?.length > 0 && (
             <Grid item xs={12} md={2}>
               <Button variant="contained" type="button" onClick={() => handleAssignTreatmentForm()}>
                 Attach Form
@@ -278,7 +341,7 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
           formIdForBulk={handleGenerateLink}
         />
       )}
-      {/* <BulkPatientTreatmentForm open={open} close={() => handleClose()} selecteRow={selecteRow} tNoteObj={tNoteObj} /> */}
+      {/* <BulkPatientTreatmentForm open={open} close={() => handleClose()} selectedRows={selectedRows} tNoteObj={tNoteObj} /> */}
     </>
   );
 };
