@@ -27,8 +27,9 @@ export default function CashPrint({ invoice, printedName }) {
             <View style={printstyles.mtb3}>
               <Text
                 style={printstyles.titleArabic1}
-              >{`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${invoice?.patient_information?.family_name || ''
-                }`}</Text>
+              >{`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${
+                invoice?.patient_information?.family_name || ''
+              }`}</Text>
             </View>
 
             <View style={printstyles.mtb3}>
@@ -263,14 +264,11 @@ export default function CashPrint({ invoice, printedName }) {
         <View style={[printstyles.tableRow1, printstyles.noBorder]}>
           <View style={printstyles.tableCell_4}>
             {invoice?.cash_barcode ? (
-              <Image
-                source={{ uri: invoice.cash_barcode }}
-                style={{ marginBottom: 10, width: 50, height: 50 }}
-              />
+              <Image source={{ uri: invoice.cash_barcode }} style={{ marginBottom: 10, height: 100 }} />
             ) : (
               <Image
                 source={`${window.location.origin}/assets/barcode.gif`}
-                style={{ marginBottom: 10, width: 50, height: 50 }}
+                style={{ marginBottom: 10, height: 100 }}
               />
             )}
           </View>

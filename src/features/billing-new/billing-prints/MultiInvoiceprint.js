@@ -1,7 +1,6 @@
 import PropTypes from 'prop-types';
 import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
 import { currencyFormate } from 'src/constants/helper';
-import { pdfAbelFont, pdfTajawalMediumFont } from 'src/fonts/fonts';
 import { fNumber } from 'src/utils/formatNumber';
 import moment from 'moment';
 // utils
@@ -43,7 +42,7 @@ const styles = StyleSheet.create({
   subTitle: {
     color: '#354058',
     fontSize: 10,
-    fontFamily: 'Abel',
+    fontFamily: 'IBM Plex Sans Arabic',
   },
   lowerTitle: {
     color: '#354058',
@@ -81,7 +80,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 25,
     fontSize: 9,
     lineHeight: 1.6,
-    fontFamily: 'Tajawal',
+    fontFamily: 'IBM Plex Sans Arabic',
     backgroundColor: '#fff',
     textTransform: 'capitalize',
   },
@@ -231,15 +230,21 @@ const InvPrintFormate = ({ invItem, buInfo }) => {
               {invItem?.create_date ? moment(invItem?.create_date).format('DD-MM-YYYY') : '-'}
             </Text>
           </View>
-
           <View style={styles.mtb3}>
+            <Text style={styles.titleEng1}>
+              Created By / <Text style={styles.titleArabic1}>أنشأه</Text>
+            </Text>
+            <Text style={styles.titleArabic1}>{invItem?.invoice_information?.created_by || '-'}</Text>
+          </View>
+
+          {/* <View style={styles.mtb3}>
             <Text style={styles.titleEng1}>
               Specialist / Doctor Name / <Text style={styles.titleArabic1}>اسم الأخصائي / الدكتور</Text>
             </Text>
             <Text style={styles.titleArabic1}>{`${invItem?.invoice_information?.practitioner_info || '-'}`}</Text>
-          </View>
+          </View> */}
         </View>
-        <View style={[{ marginTop: 20 }]}>
+        <View style={styles.col3}>
           <Text style={styles.titleEng}>{buInfo?.name}</Text>
           <Text style={styles.titleArabic1}>{`${buInfo?.address}` || '-'}</Text>
           <Text style={styles.titleEng1}>Vat Registration No.</Text>
@@ -255,6 +260,39 @@ const InvPrintFormate = ({ invItem, buInfo }) => {
             </Text>
           </View>
         </View>
+      </View>
+      <View style={[styles.gridContainer, { marginTop: 10 }]}>
+        {invItem?.practitioners?.length > 0 &&
+          invItem?.practitioners?.map((i) => {
+            return (
+              <>
+                <View style={styles.col3}>
+                  <View style={styles.mtb3}>
+                    <Text style={styles.titleEng1}>
+                      Practitioner / <Text style={styles.titleArabic1}>اسم الأخصائي / الدكتور </Text>
+                    </Text>
+                    <Text style={styles.titleArabic1}>{i?.staff_information?.name || ''}</Text>
+                  </View>
+                </View>
+                <View style={styles.col3}>
+                  <View style={styles.mtb3}>
+                    <Text style={styles.titleEng1}>
+                      Speciality / <Text style={styles.titleArabic1}>التخصص </Text>
+                    </Text>
+                    <Text style={styles.titleArabic1}>{i?.speciality_information?.name || ''}</Text>
+                  </View>
+                </View>
+                <View style={styles.col3}>
+                  <View style={styles.mtb3}>
+                    <Text style={styles.titleEng1}>
+                      Practitioner Type / <Text style={styles.titleArabic1}> </Text>
+                    </Text>
+                    <Text style={styles.titleArabic1}>{i?.type || ''}</Text>
+                  </View>
+                </View>
+              </>
+            );
+          })}
       </View>
 
       <View style={styles.table}>
@@ -590,6 +628,11 @@ export default function MultiInvoiceprint({ invoice, printedBy }) {
           <Page style={styles.page}>
             <InvPrintFormate invItem={i} buInfo={buInfo} />
             {/* page numbering */}
+            {printedBy && (
+              <Text style={styles.createdBy} fixed>
+                {`Printed by: | ${printedBy || ''} ${moment().format('lll')}`}
+              </Text>
+            )}
             <Text
               style={styles.pageNumber}
               render={({ pageNumber, totalPages }) => `Page ${pageNumber || ''} of ${totalPages || ''}`}
@@ -605,14 +648,3 @@ export default function MultiInvoiceprint({ invoice, printedBy }) {
 MultiInvoiceprint.propTypes = {
   invoice: PropTypes.object.isRequired,
 };
-
-Font.register({
-  family: 'Abel',
-  src: pdfAbelFont,
-});
-
-// Register Font
-Font.register({
-  family: 'Tajawal',
-  src: pdfTajawalMediumFont,
-});

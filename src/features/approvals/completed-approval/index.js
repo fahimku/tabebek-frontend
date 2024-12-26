@@ -37,6 +37,7 @@ const CompletedApproval = () => {
     staff_id: completedAprlFilter?.staff_id?.id || '',
     order_number: completedAprlFilter?.order_number || '',
     approval_number: completedAprlFilter?.approval_number || '',
+    performa_number: completedAprlFilter?.performa_number || '',
     service_order_id: '',
     insurance_company_id: completedAprlFilter?.insurance_company_id?.id || '',
     start_date: moment(completedAprlFilter?.start_date),
@@ -57,6 +58,7 @@ const CompletedApproval = () => {
     body.insurance_company_id = completedAprlFilter?.insurance_company_id?.id || '';
     body.order_number = completedAprlFilter?.order_number || '';
     body.approval_number = completedAprlFilter?.approval_number || '';
+    body.performa_number = completedAprlFilter?.performa_number || '';
 
     dispatch(GetCompletedApr(body))
       .unwrap()
@@ -147,6 +149,16 @@ const CompletedApproval = () => {
       handleCompletedFilters({
         check: 'changeValue',
         name: 'approval_number',
+        value: newValue,
+      })
+    );
+  };
+
+  const handleProformaNoChange = (newValue) => {
+    dispatch(
+      handleCompletedFilters({
+        check: 'changeValue',
+        name: 'performa_number',
         value: newValue,
       })
     );
@@ -281,6 +293,15 @@ const CompletedApproval = () => {
           required={false}
           inputValue={completedAprlFilter?.approval_number}
           changehandler={(newValue) => handleApprovalNoChange(newValue)}
+        />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiTextField
+          name="performa_number"
+          label={t('Proforma Number')}
+          required={false}
+          inputValue={completedAprlFilter?.performa_number}
+          changehandler={(newValue) => handleProformaNoChange(newValue)}
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
