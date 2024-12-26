@@ -1130,5 +1130,6 @@
   "purchase_price_includes_vat": "Purchase Price Includes Vat",
   "unit_selling_price": "Unit Selling Price",
   "selling_price_includes_vat": "Selling Price Includes Vat",
-  "barcode": "Barcode"
+  "barcode": "Barcode",
+  "Arabic": "Arabic"
 }

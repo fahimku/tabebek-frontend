@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useEffect } from 'react';
 import { Box, Checkbox, FormControlLabel, FormLabel, Radio, RadioGroup } from '@mui/material';
 import { t } from 'i18next';
+import CfRadioBtnGroup from '../consent-forms/components/cf-choosetype-components/CfRadioBtnGroup';
 
 export const RadioDragDrop = ({ index, questionCards, setQuestionCards, questionCard }) => {
   const [radioCards, setRadioCards] = useState(questionCard?.radioBtnContent);
@@ -35,7 +36,15 @@ export const RadioDragDrop = ({ index, questionCards, setQuestionCards, question
 
   const renderCard = useCallback(
     (card, index) => (
-      <RadioBtnGroup
+      // <RadioBtnGroup
+      //   key={card.id}
+      //   radioCards={radioCards}
+      //   setRadioCards={setRadioCards}
+      //   item={card}
+      //   index={index}
+      //   moveCard={moveCard}
+      // />
+      <CfRadioBtnGroup
         key={card.id}
         radioCards={radioCards}
         setRadioCards={setRadioCards}

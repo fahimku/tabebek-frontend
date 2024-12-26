@@ -125,16 +125,19 @@ export default function SubSectionAccordion({
     });
   };
 
-  const handleSecTitle = (e) => {
+  const handleSecTitle = (e, key) => {
     const { value } = e.target;
     setSectionContent((prevCards) => {
-      return update(prevCards, { [index]: { $merge: { sectionTitle: value } } });
+      // return update(prevCards, { [index]: { $merge: { sectionTitle: value } } });
+      return update(prevCards, { [index]: { $merge: { [key]: value } } });
+
     });
   };
 
-  const handleSecDesc = (value) => {
+  const handleSecDesc = (value, key) => {
     setSectionContent((prevCards) => {
-      return update(prevCards, { [index]: { $merge: { sectionDescription: value } } });
+      // return update(prevCards, { [index]: { $merge: { sectionDescription: value } } });
+      return update(prevCards, { [index]: { $merge: { [key]: value } } });
     });
   };
 
@@ -160,12 +163,24 @@ export default function SubSectionAccordion({
               <DragIndicatorIcon />
             </IconButton>
             <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+            <Box sx={{ width: '100%', display: 'flex' }}>
               <input
                 placeholder={t('sub_sec_title')}
                 className="secTitleStyle"
                 value={sectionItem?.sectionTitle}
-                onChange={(e) => handleSecTitle(e)}
+                // onChange={(e) => handleSecTitle(e)}
+                onChange={(e) => handleSecTitle(e, 'sectionTitle')}
               />
+              <input
+                  placeholder="ما هو عنوان القسم الفرعي الخاص بك؟"
+                  className="secTitleStyle"
+                  style={{
+                    direction: 'rtl',
+                  }}
+                  value={sectionItem?.sectionTitleArabic}
+                  onChange={(e) => handleSecTitle(e, 'sectionTitleArabic')}
+                />
+              </Box>
               <Typography
                 variant="overline"
                 sx={{ textDecoration: 'underline', fontStyle: 'italic' }}
@@ -190,13 +205,29 @@ export default function SubSectionAccordion({
         </AccordionSummary>
         <AccordionDetails>
           {sectionItem.isShowSectionDesc && (
+            <>
+            <Box sx={{ width: '100%', display: 'flex', mb: 1 }}>
             <MuiTextField
               sx={{ fontStyle: 'italic' }}
               placeholder="What is your Section Description ?"
               className="secTitleStyle"
               inputValue={sectionItem?.sectionDescription}
-              changehandler={(e) => handleSecDesc(e)}
+              changehandler={(e) => handleSecDesc(e, "sectionDescription")}
+
             />
+            <TextField
+              size="small"
+              sx={{ ml: 1 }}
+              fullWidth
+              placeholder="ما هو وصف القسم الخاص بك؟"
+              style={{
+                direction: 'rtl',
+              }}
+              value={sectionItem?.sectionDescriptionArabic}
+              onChange={(e) => handleSecDesc(e.target.value, 'sectionDescriptionArabic')}
+            />
+            </Box>
+            </>
           )}
 
           <AddQuestion isSubSection={true} questionCards={questionCards} setQuestionCards={setQuestionCards} />

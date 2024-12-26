@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useEffect } from 'react';
 import { Box, Checkbox, FormControlLabel, FormLabel, Radio, RadioGroup } from '@mui/material';
 import { t } from 'i18next';
+import CfCheckboxBtnGroup from '../consent-forms/components/cf-choosetype-components/CfCheckboxBtnGroup';
 
 export const CheckboxDragDrop = ({ index, questionCards, setQuestionCards, questionCard }) => {
   const [checkboxCards, setCheckboxCards] = useState(questionCard?.checkBoxContent);
@@ -37,7 +38,15 @@ export const CheckboxDragDrop = ({ index, questionCards, setQuestionCards, quest
 
   const renderCard = useCallback(
     (card, index) => (
-      <CheckboxBtnGroup
+      // <CheckboxBtnGroup
+      //   key={card.id}
+      //   checkboxCards={checkboxCards}
+      //   setCheckboxCards={setCheckboxCards}
+      //   item={card}
+      //   index={index}
+      //   moveCard={moveCard}
+      // />
+      <CfCheckboxBtnGroup
         key={card.id}
         checkboxCards={checkboxCards}
         setCheckboxCards={setCheckboxCards}
