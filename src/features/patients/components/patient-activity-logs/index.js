@@ -4,95 +4,101 @@ import TimelineSeparator from '@mui/lab/TimelineSeparator';
 import TimelineConnector from '@mui/lab/TimelineConnector';
 import TimelineContent from '@mui/lab/TimelineContent';
 import TimelineDot from '@mui/lab/TimelineDot';
-import { useSelector } from 'react-redux';
+
 import { getDateFormate } from 'src/constants/helper';
-import { StyledActivityComment, StyledTimeLine } from 'src/services/shared/sharedStyle';
-import moment from 'moment';
+import { boxWrapper, StyledActivityComment, StyledTimeLine } from 'src/services/shared/sharedStyle';
+import { json, useParams } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import { PatientLogs } from '../../config/PatientApi';
 import { Box } from '@mui/material';
-import { pWrapper } from '../AddUpdatePatient';
 
 const PatientActivityLogs = () => {
-  const { singlePatientView } = useSelector((state) => state.PatientSlice);
-  var fDate = `${
-    singlePatientView?.patient_created?.created_at
-      ? getDateFormate(new Date(singlePatientView?.patient_created?.created_at))
-      : ''
-  }, `;
-  var fTime = `${
-    singlePatientView?.patient_created?.created_at
-      ? new Date(singlePatientView?.patient_created?.created_at).toLocaleTimeString()
-      : ''
-  }.`;
+  const dispatch = useDispatch();
+  const [logs, setLogs] = React.useState([]);
+  const { id } = useParams();
+  // const { logs } = useSelector((state) => state.PatientSlice);
+  React.useEffect(() => {
+    dispatch(PatientLogs(id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          setLogs(data?.data);
+        }
+      });
+  }, []);
 
   return (
     <>
-      <Box sx={pWrapper}>
-        <StyledTimeLine>
-          <TimelineItem>
-            <TimelineSeparator>
-              <TimelineDot variant="outlined" color="primary" />
-              <TimelineConnector />
-            </TimelineSeparator>
-            <TimelineContent>{`Created By: ${singlePatientView?.patient_created?.name} on ${fDate} ${fTime}`}</TimelineContent>
-          </TimelineItem>
-          {singlePatientView?.patient_log?.map((item) => {
-            // console.log(item?.activity_logs);
-            const activityLogJson = JSON.parse(item?.activity_logs || null);
-            var logDate = `${item?.created_at ? getDateFormate(new Date(item?.created_at)) : ''}, `;
-            var logTime = `${item?.created_at ? new Date(item?.created_at).toLocaleTimeString() : ''}.`;
+      {logs.length > 0 && (
+        <Box sx={boxWrapper}>
+          <StyledTimeLine>
+            {logs?.map((item, index) => {
+              let activityLogJson = null;
 
-            return (
-              <>
-                <TimelineItem key={item?.id}>
-                  <TimelineSeparator>
-                    <TimelineDot variant="outlined" color="primary" />
-                    <TimelineConnector />
-                  </TimelineSeparator>
-                  <Box>
-                    {activityLogJson?.length > 0 &&
-                      activityLogJson?.map((ai) => {
-                        var userName = ai?.updatedBy || "' '";
-                        var type = ai?.id || "' '";
-                        var prevValue = ai?.prevValue || "' '";
-                        var msg = ai?.newLog || "' '";
-                        return (
-                          ai && (
-                            <TimelineContent>
-                              <b>{userName} </b>
-                              changed value of <b> {type} </b>
-                              from
-                              <b> {prevValue} </b>
-                              to
-                              <b> {msg} </b>
-                              at
-                              <b> {logDate} </b>
-                              <b> {logTime} </b>
-                            </TimelineContent>
-                          )
-                        );
-                      })}
-                  </Box>
-                </TimelineItem>
-              </>
-            );
-          })}
-        </StyledTimeLine>
-      </Box>
+              try {
+                // Safely parse activity_logs
+                activityLogJson = item?.activity_logs ? JSON.parse(item.activity_logs) : null;
+              } catch (error) {
+                console.error('Invalid JSON in activity_logs:', item?.activity_logs, error);
+              }
+
+              const userName = item?.user_information?.name || 'Unknown User';
+              const msg = item?.message || '';
+              const isComment = item?.comment || '';
+              const logDate = item?.process_date ? getDateFormate(new Date(item.process_date)) : 'Unknown Date';
+              const logTime = item?.process_date ? new Date(item.process_date).toLocaleTimeString() : 'Unknown Time';
+              console.log('Activieyjson', activityLogJson);
+
+              return (
+                <React.Fragment key={index}>
+                  {/* Render activity log if valid */}
+                  {Array.isArray(activityLogJson) &&
+                    activityLogJson.map((activityItem, subIndex) => {
+                      if (!activityItem || typeof activityItem !== 'object') return null;
+
+                      return (
+                        <TimelineItem key={`${item.id}-${subIndex}`}>
+                          <TimelineSeparator>
+                            <TimelineDot variant="outlined" color="primary" />
+                            <TimelineConnector />
+                          </TimelineSeparator>
+                          <TimelineContent>
+                            <b>{userName}</b> changed the value of
+                            <b> {activityItem?.id || 'N/A'} </b>
+                            from
+                            <b> {activityItem?.prevValue || 'N/A'} </b>
+                            to
+                            <b> {activityItem?.newLog || 'N/A'} </b>
+                            on
+                            <b> {logDate} </b> at <b> {logTime} </b>.
+                          </TimelineContent>
+                        </TimelineItem>
+                      );
+                    })}
+
+                  {/* Render main log */}
+                  <TimelineItem key={item.id}>
+                    <TimelineSeparator>
+                      <TimelineDot variant="outlined" color="primary" />
+                      <TimelineConnector />
+                    </TimelineSeparator>
+                    <TimelineContent>
+                      <b>{msg}</b> by <b>{userName}</b> at <b>{logDate}</b> <b>{logTime}</b>
+                      {isComment && (
+                        <StyledActivityComment direction="row" spacing={1}>
+                          {isComment}
+                        </StyledActivityComment>
+                      )}
+                    </TimelineContent>
+                  </TimelineItem>
+                </React.Fragment>
+              );
+            })}
+          </StyledTimeLine>
+        </Box>
+      )}
     </>
   );
 };
 
 export default PatientActivityLogs;
-
-// var activityString =
-//   <b>{userName}</b> +
-//   'changed value of ' +
-//   <b>{type}</b> +
-//   'from' +
-//   <b>{prevValue}</b> +
-//   'to' +
-//   <b>{msg}</b> +
-//   'at' +
-//   <b>{logDate}</b> +
-//   <b>{logTime}</b> +
-//   '.';
