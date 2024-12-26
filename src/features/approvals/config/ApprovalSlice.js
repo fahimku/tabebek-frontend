@@ -38,6 +38,7 @@ const ApprovalSlice = createSlice({
       insurance_company_id: '',
       order_number: '',
       approval_number: '',
+      performa_number: '',
     },
     rejectedAprlFilter: {
       start_date: null,

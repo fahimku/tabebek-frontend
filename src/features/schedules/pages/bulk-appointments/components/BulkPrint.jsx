@@ -429,7 +429,7 @@ export default function BulkPrint({ bulkData }) {
                   sign = i?.questionAns;
                 }
               });
-              console.log(sign);
+              // console.log(sign);
               return (
                 <View style={styles.tableRow} key={item.id}>
                   <View style={[styles.tableCell_1, styles.tableBorder]}>
@@ -451,7 +451,7 @@ export default function BulkPrint({ bulkData }) {
                     <Text>{item?.bulk_status_information?.name}</Text>
                   </View>
                   <View style={[styles.tableCell_4, styles.tableBorder]}>
-                    {sign ? <Image source={sign} style={{ height: 70 }} alt="attendance certificate" /> : ''}
+                    {sign ? <Image source={sign} style={{ height: 40 }} alt="attendance certificate" /> : ''}
                   </View>
                 </View>
               );

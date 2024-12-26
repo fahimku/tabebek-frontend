@@ -16,6 +16,7 @@ import { useSelector } from 'react-redux';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { handleStatus } from '../../service-orders/service-order-table';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
+import { handleCashInvoiceStatus, handleCIAdvance } from '../../invoices/cash-invoice/config/CashInvoiceSlice';
 
 const ProformaInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const dispatch = useDispatch();
@@ -38,6 +39,27 @@ const ProformaInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChan
     return { newVat };
   };
 
+  const handleNavigate = (row) => {
+    dispatch(handleCIAdvance());
+    dispatch(handleCashInvoiceStatus(false));
+    if (row?.invoice_status !== 'Draft') {
+      var invType = row?.invoice_type;
+      navigate(`/billing/invoices/view-invoice/${row?.id}`, {
+        state: {
+          isView: true,
+          billType:
+            invType === 'Cash'
+              ? 'Cash'
+              : invType === 'Cash Insurance' || invType === 'Insurance'
+                ? 'Insurance'
+                : invType === 'Cash Credit' || invType === 'Credit'
+                  ? 'Credit'
+                  : 'Cash',
+        },
+      });
+    }
+  };
+
   const tableColums = [
     {
       name: t('no'),
@@ -45,10 +67,7 @@ const ProformaInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChan
       omit: false,
       cell: (row) => {
         return (
-          <Box
-            className="styledLink"
-            // onClick={() => handleNavigate(row)}
-          >
+          <Box className="styledLink" onClick={() => handleNavigate(row)}>
             {row?.performa_number ? `PRO - ${row?.performa_number}` : `DRFT - ${row?.draft_number}` || '-'}
           </Box>
         );

@@ -9,7 +9,7 @@ import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnot
 import BulkPrint from '../../components/BulkPrint';
 import { useDispatch } from 'react-redux';
 import { getDateFormate } from 'src/constants/helper';
-import { Box, IconButton, Typography } from '@mui/material';
+import { Box, IconButton, LinearProgress, Typography } from '@mui/material';
 import SettingsIcon from '@mui/icons-material/Settings';
 import i18next from 'i18next';
 import ActionComplete from './ActionComplete';
@@ -24,6 +24,49 @@ import {
   handleCIAdvance,
 } from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceSlice';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
+
+const BulkAttendanceRange = ({ row }) => {
+  const usedValue = row?.attendance_count || 0;
+  const totalValue = row?.quantity || 1; // Avoid division by zero
+  const ProgressValue = Math.min(Math.max(parseInt((usedValue / totalValue) * 100), 0), 100); // Clamp between 0-100
+
+  const pColor = ProgressValue <= 30 ? '#ff6f61' : ProgressValue <= 80 ? '#1e88e5' : '#43a047'; // Dynamic colors
+
+  return (
+    <Box sx={{ width: '100%', position: 'relative', padding: '10px 0' }}>
+      {/* Linear Progress Bar */}
+      <LinearProgress
+        variant="determinate"
+        value={ProgressValue}
+        sx={{
+          height: 20,
+          borderRadius: 10,
+          backgroundColor: '#e0e0e0', // Gray for unfilled part
+          '& .MuiLinearProgress-bar': {
+            transform: ProgressValue > 0 ? `translateX(-${100 - ProgressValue}%) !important` : 0,
+            backgroundColor: pColor, // Dynamic color for filled portion
+            transition: 'width 0.5s ease-in-out', // Smooth animation when filling
+          },
+        }}
+      />
+      {/* Text Display */}
+      <Typography
+        variant="body2"
+        sx={{
+          position: 'absolute',
+          top: '50%',
+          left: '50%',
+          fontSize: '9px',
+          transform: 'translate(-50%, -50%)',
+          color: '#555555',
+          fontWeight: 'bold',
+        }}
+      >
+        {ProgressValue}% Complete
+      </Typography>
+    </Box>
+  );
+};
 
 const isExpiredSO = (row) => {
   const now = moment();
@@ -63,9 +106,9 @@ const BulkInvNumber = ({ row }) => {
           billType:
             invType === 'Cash'
               ? 'Cash'
-              : invType === 'Cash Insurance'
+              : invType === 'Cash Insurance' || invType === 'Insurance'
                 ? 'Insurance'
-                : invType === 'Cash Credit'
+                : invType === 'Cash Credit' || invType === 'Credit'
                   ? 'Credit'
                   : 'Cash',
         },
@@ -98,6 +141,7 @@ const CompletedBulkTable = ({ tableData, loading, totalRows, handlePerRowsChange
     'Credit note qty.',
     'Sub Speciality',
     'No. Of Sessions',
+    'Credit note qty',
   ]);
   const [open, setOpen] = useState(false);
 
@@ -278,16 +322,48 @@ const CompletedBulkTable = ({ tableData, loading, totalRows, handlePerRowsChange
       selector: (row) => row?.service_information?.no_of_session || '-',
     },
     {
-      name: 'qty.',
+      name: 'Qty',
       sortable: false,
       omit: false,
       selector: (row) => row?.quantity || 0,
     },
     {
-      name: 'Credit note qty.',
+      name: 'Credit note qty',
       sortable: false,
       omit: false,
-      selector: (row) => row?.service_information?.credit_note_qty || 0,
+      selector: (row) => row?.credit_note_qty || 0,
+    },
+    {
+      name: 'Total count',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.bulkCount?.total_count || 0,
+    },
+    {
+      name: 'Consumed count',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.bulkCount?.consumed_count || 0,
+    },
+    {
+      name: 'Visited count',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.vistCount?.total_count || 0,
+    },
+    {
+      name: 'Remaining qty',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.bulkCount?.remaining_qty || 0,
+    },
+    {
+      name: 'Attendance Range',
+      sortable: false,
+      omit: false,
+      minWidth: '11rem',
+      cell: (row) => <BulkAttendanceRange row={row} />,
+      fixed: true,
     },
     {
       name: (

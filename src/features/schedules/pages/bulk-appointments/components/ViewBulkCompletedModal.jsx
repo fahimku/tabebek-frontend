@@ -120,13 +120,19 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
       sortable: false,
       omit: false,
       cell: (row) => {
-        return row?.attendance_certificate && row?.bulk_status_information?.name !== 'Absent' ? (
+        var sign = null;
+        row?.attendance_information?.content?.sections?.map((i) => {
+          if (i?.qType === 'Signature' && i?.signatureType === 'Draw') {
+            sign = i?.questionAns;
+          }
+        });
+        return sign ? (
           <img
-            src={row?.attendance_certificate?.signature}
+            src={sign}
             alt="attendance_certificate"
             style={{
-              width: '5rem',
-              height: '6rem',
+              width: '3rem',
+              height: '3rem',
             }}
           />
         ) : (
@@ -179,7 +185,13 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
   };
 
   const disabledRows = (row) => {
-    return row?.attendance_certificate?.signature || moment(row?.date).isAfter(moment(), 'day');
+    var sign = null;
+    row?.attendance_information?.content?.sections?.map((i) => {
+      if (i?.qType === 'Signature' && i?.signatureType === 'Draw') {
+        sign = i?.questionAns;
+      }
+    });
+    return sign || moment(row?.date).isAfter(moment(), 'day');
   };
 
   const handleSignUnSign = (newValue) => {

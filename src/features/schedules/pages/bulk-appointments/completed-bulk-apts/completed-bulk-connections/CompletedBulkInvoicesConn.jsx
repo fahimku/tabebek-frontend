@@ -32,9 +32,9 @@ const CompletedBulkInvoicesConn = () => {
             billType:
               invType === 'Cash'
                 ? 'Cash'
-                : invType === 'Cash Insurance'
+                : invType === 'Cash Insurance' || invType === 'Insurance'
                   ? 'Insurance'
-                  : invType === 'Cash Credit'
+                  : invType === 'Cash Credit' || invType === 'Credit'
                     ? 'Credit'
                     : 'Cash',
           },

@@ -79,15 +79,10 @@ const CashInvoice = () => {
   ];
 
   var invTitle = '';
-  var invNumber = SOInvData?.invoice_number || SOInvData?.draft_number || '';
+  var invNumber = SOInvData?.performa_number || SOInvData?.invoice_number || SOInvData?.draft_number || '';
   if (invType === 'Insurance') {
-    invTitle = t(
-      viewOnly
-        ? `${t('Insurance Invoice')} - ${invNumber}`
-        : id
-          ? `${t('Insurance Invoice')} - ${invNumber}`
-          : `${t('Insurance Invoice')} - ${invNumber}`
-    );
+    var title = SOInvData?.performa_number ? 'Proforma' : 'Insurance';
+    invTitle = `${title}${t(' Invoice')} - ${invNumber}`;
   } else if (invType === 'Credit') {
     invTitle = t(
       viewOnly
