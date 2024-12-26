@@ -125,10 +125,7 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
       // return update(prevCards, { [index]: { $merge: { sectionTitle: value } } });
       return update(prevCards, { [index]: { $merge: { [key]: value } } });
     });
-  };
-
-  console.log(sectionContent,"sectionContent");
-  
+  };  
 
   const handleSecDesc = (value, key) => {
     setSectionContent((prevCards) => {

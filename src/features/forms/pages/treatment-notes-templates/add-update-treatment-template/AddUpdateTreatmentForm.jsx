@@ -440,8 +440,6 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
     'For Consent',
   ];
   console.log(watch(),"watch");
-  
-
   return (
     <>
       <Grid
