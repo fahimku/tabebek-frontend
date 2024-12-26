@@ -3,12 +3,8 @@ import { Grid, Typography } from '@mui/material';
 import { getDateFormate } from 'src/constants/helper';
 import { CollapseStyle } from 'src/services/shared/sharedStyle';
 import moment from 'moment';
-// import ServiceOrderView from './ServiceOrderView';
-// import { useSelector } from 'react-redux';
 
 const PendingAccordionDetails = ({ selectedItem }) => {
-  // const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  // const { billing_service_orders } = roleHasPermissionList;
   var invArr = [];
   selectedItem?.invoice?.map((i) => {
     var str = `, ${i?.invoice_status || ''}, ${i?.create_date ? moment(i?.create_date).format('lll') : ''}`;

@@ -268,7 +268,7 @@ const PendingBulkApts = ({ isShow, isCheck }) => {
       <Grid item xs={6} md={4} lg={3}>
         <MuiSelect
           name="bill_type"
-          label={t('Bill Type')}
+          label={t('bill_type')}
           value={filtersBulkApt?.bill_type}
           changeHandler={(value) => {
             handleFilter({ check: 'bill_type', value });
