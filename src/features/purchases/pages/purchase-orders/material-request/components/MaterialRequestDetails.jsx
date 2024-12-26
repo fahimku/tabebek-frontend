@@ -16,12 +16,14 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { useSelector } from 'react-redux';
 import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
-import { AddMaterialRequest, GetBranchWarehouse, GetSingleMaterialRequest, GetSingleProduct, SearchProduct, UpdateMaterialRequest } from 'src/features/sales/pages/customers/config/CustomerApi';
 import { Add, SettingsSystemDaydreamSharp } from '@mui/icons-material';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import AddNewRowMaterialRequest from './AddNewRowMaterialRequest';
 import AddItemsMaterialRequest from './AddItemsMaterialRequest';
 import moment from 'moment';
+import { toast } from 'react-toastify';
+import { AddMaterialRequest, GetBranchWarehouse, GetSingleMaterialRequest, SearchProduct, UpdateMaterialRequest } from '../config/MaterialRequestApi';
+import { resetRow } from '../config/MaterialRequestSlice';
 
 // import { AddVendors, GetSingleVendor, UpdateVendors } from '../config/VendorApi';
 
@@ -35,25 +37,12 @@ const MaterialRequestDetails = () => {
 
   const [loading, setLoading] = useState(false);
   const [openModal, setOpenModal] = useState(false)
-  const [items, setItems] = useState([]);
+  const [referenceId, setReferenceId] = useState(null);
   const {
-      reportBUList,
+    reportBUList,
   } = useSelector((state) => state.ReportsSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { branchWarehouseList, rowsListAdded, singleMaterialItem , rowsList } = useSelector(state => state.CustomerSlice);
-
-
-  const handleBranchWarehouse = ()=>{
-    dispatch(GetBranchWarehouse(watch("business_unit_id")?.id));
-  }
-
-  useEffect(() => {
-    dispatch(GetBranchWarehouse(watch("business_unit_id")?.id));
-    // if (!rowsListAdded || rowsListAdded.length < 1) {
-    //   dispatch(GetSingleProduct(rowsList[0]?.id));
-    // }
-  },[])
-  console.log(singleMaterialItem);
+  const { branchWarehouseList, rowsListAdded } = useSelector(state => state.MaterialRequestSlice);
   // const formikTable = useFormik({
   //   initialValues: {
   //     rows: [
@@ -100,75 +89,86 @@ const MaterialRequestDetails = () => {
           id: "",
           item_code: "",
           required_by: "",
-          quantity: 1,
+          quantity: 0,
           target_warehouse: "",
           UOM: "",
-          rate:""
-       }
-     ]
+          rate: ""
+        }
+      ]
     },
   });
 
-  const { append, remove, fields } = useFieldArray({
+  const { remove } = useFieldArray({
     control,
-    name:"items"
+    name: "items"
   })
-  
 
-    useEffect(() => {
-      if (id) {
-        dispatch(GetSingleMaterialRequest(id)).unwrap().then(({ data }) => {
-          if (data?.success) {
-            setValue("transaction_date", data?.data?.transaction_date);
-            setValue("purpose", data?.data?.purpose);
-            setValue("required_by", data?.data?.required_by);
-            setValue("scan_barcode", data?.data?.scan_barcode);
-            setValue("set_target_warehouse", data?.data?.target_warehouse_information);
-            if (data?.data?.items) {
-              setItems(data?.data?.items)
-              data?.data?.items.forEach((item, index) => {
-                setValue(`items[${index}].quantity`, item.quantity);
-                setValue(`items[${index}].required_by`, item.required_by);
-                setValue(`items[${index}].target_warehouse`, item.target_warehouse_information);
-                setValue(`items[${index}].UOM`, item.reference_information.product_variation[0]);
-              });
-            }
+
+  useEffect(() => {
+    rowsListAdded.forEach((item, index) => {
+      setValue(`items[${index}].quantity`, Number(watch(`items[${index}].quantity`)) + 1  );
+    });
+  }, [rowsListAdded, watch("items")]);
+
+
+
+
+  useEffect(() => {
+    if (id) {
+      dispatch(GetSingleMaterialRequest(id)).unwrap().then(({ data }) => {
+        if (data?.success) {
+          setValue("transaction_date", data?.data?.transaction_date);
+          setValue("purpose", data?.data?.purpose);
+          setValue("required_by", data?.data?.required_by);
+          setValue("scan_barcode", data?.data?.scan_barcode);
+          setValue("set_target_warehouse", data?.data?.target_warehouse_information);
+          if (data?.data?.items) {
+            data?.data?.items.forEach((item, index) => {
+              setReferenceId(item.reference_id)
+              setValue(`items[${index}].quantity`, item.quantity);
+              setValue(`items[${index}].required_by`, item.required_by);
+              setValue(`items[${index}].target_warehouse`, item.target_warehouse_information);
+              setValue(`items[${index}].UOM`, item.reference_information.product_variation[0]);
+              setValue(`items[${index}].rate`, item.price); 
+            });
           }
-        })
-        
-      } 
-    }, []);
+        }
+      })
 
-  const handleTransactionDate = newValue =>{
+    }
+  }, []);
+
+  const handleTransactionDate = newValue => {
+    setIsDraft(true);
     setValue("transaction_date", newValue)
   }
 
-  const handleRequired = newValue =>{
+  const handleRequired = newValue => {
+    setIsDraft(true)
     setValue("required_by", newValue)
   }
 
   useEffect(() => {
-     if (userData?.id) {
-    
-       dispatch(GetReportBUApi(userData?.id))
-         .unwrap()
-         .then(({ data: { data } }) => {
-           var buId = data?.length > 0 ? data[0]?.id : '';
-           setValue('business_unit_id', buId && data[0]);
-         })
-        }
-  },[])
+    if (userData?.id) {
+
+      dispatch(GetReportBUApi(userData?.id))
+        .unwrap()
+        .then(({ data: { data } }) => {
+          var buId = data?.length > 0 ? data[0]?.id : '';
+          setValue('business_unit_id', buId && data[0]);
+          dispatch(GetBranchWarehouse(watch("business_unit_id")?.id))
+        })
+    }
+  }, [])
 
   const handleAddUpdate = (data) => {
-    // if (!formikTable.isValid) {
-    //   return;
-    // }
-
-    
-
+    if (!rowsListAdded || rowsListAdded.length === 0) {
+      toast.error("please add some product")
+      return;
+    }
     const obj = {
       body: {
-        id:id || "",
+        id: id || "",
         transaction_date: moment(watch('transaction_date')).format('DD-MM-YYYY'),
         purpose: watch('purpose'),
         required_by: moment(watch('required_by')).format('DD-MM-YYYY'),
@@ -176,38 +176,41 @@ const MaterialRequestDetails = () => {
         scan_barcode: watch('scan_barcode'),
         target_warehouse_id: watch("set_target_warehouse")?.id,
         comment: watch("comment"),
-        status:"Approved",
+        status: isDraft ? "Draft" : "Approved",
+        create_date: moment(new Date()).format("DD-MM-YYYY"),
+        create_time: moment(new Date()).format("hh-ss"),
         items: watch("items").map((item, index) => ({
-          id:  "",
-          reference_id: 27,
+          id: "",
+          reference_id: id ? referenceId : (rowsListAdded && rowsListAdded?.length !== 0) ?  rowsListAdded[index].id : "",
           reference_section: "Product",
-          required_by: moment(watch(`items[${index}].required_by`)).format('DD-MM-YYYY'),
-          quantity: item.quantity,
-          target_warehouse_id:  watch("set_target_warehouse")?.id,
-          unit_of_measure_id: id ? 5 :item.UOM.of_unit_id?.unit_type ,
-          price:600,
+          required_by: moment(watch(`items[${index}].required_by`)).format('DD-MM-YYYY') || "",
+          quantity: item.quantity ||"",
+          target_warehouse_id: watch("set_target_warehouse")?.id || "",
+          unit_of_measure_id: item.UOM.unit_of_id || "",
+          price:item.rate || "",
         })),
-        activity_log:""
+        activity_log: ""
       },
     };
-        if (id) {
-          dispatch(UpdateMaterialRequest(obj.body))
-            .unwrap()
-            .then(({ data }) => {
-              if (data?.success) {
-                navigate('/buying/material-request');
-              }
-            });
-        } else {
-          dispatch(AddMaterialRequest(obj?.body))
-            .unwrap()
-            .then(({ data }) => {
-              console.log(data);
-              if (data?.success) {
-                navigate('/buying/material-request');
-              }
-            });
-        }
+    if (id) {
+      dispatch(UpdateMaterialRequest(obj.body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            navigate('/buying/material-request');
+            dispatch(resetRow())
+          }
+        });
+    } else {
+      dispatch(AddMaterialRequest(obj?.body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            navigate('/buying/material-request');
+            dispatch(resetRow())
+          }
+        });
+    }
   };
 
   return (
@@ -255,7 +258,10 @@ const MaterialRequestDetails = () => {
             //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => option || ''}
             value={watch('purpose') || ''}
-            changehandler={(newValue) => setValue('purpose', newValue)}
+            changehandler={(newValue) => {
+              setValue('purpose', newValue);
+              setIsDraft(true);
+            }}
             control={control}
             isRequired={true}
             rules={{
@@ -272,9 +278,6 @@ const MaterialRequestDetails = () => {
             required
           />
         </Grid>
-        
-          
-        
 
         <Grid item xs={12}>
           <TitleWrapper>
@@ -310,37 +313,42 @@ const MaterialRequestDetails = () => {
             label={t('Set Target Warehouse')}
             list={branchWarehouseList}
             getOptionLabel={(option) => option?.name || ''}
-            onOpen={()=> handleBranchWarehouse()}
-            isRequired={false}
+            isRequired={true}
+            changehandler={newValue => {
+              setValue("set_target_warehouse", newValue);
+              setIsDraft(true)
+            }}
             control={control}
             rules={{
-              required: false,
+              required: true,
             }}
           />
         </Grid>
         {/* <Grid item xs={12}>
           <DragableTable formik={formikTable} setIsDraft={setIsDraft} />
         </Grid> */}
-          <Grid item xs={12} >
-          <AddItemsMaterialRequest control={control} items={items} tableData={ rowsListAdded} register={register} setValue={setValue} watch={watch} />
-          </Grid>
-        
+        <Grid item xs={12} >
+          <AddItemsMaterialRequest
+            control={control}
+            remove={remove}
+            tableData={rowsListAdded}
+            register={register}
+            setValue={setValue}
+            watch={watch}
+            setIsDraft={setIsDraft}
+          />
+        </Grid>
+
         <Grid item xs={12} >
           <Button type="button"
             variant="outlined"
             color="primary"
             onClick={() => {
-              const body = {
-                search: '',
-                start_point: 0,
-                limit:10
-              }
               setOpenModal(true);
-              dispatch(SearchProduct(body))
             }}
             size="small"
             startIcon={<Add sx={{ fontSize: '1.25rem' }} />} >
-             Add Item
+            Add Item
           </Button>
         </Grid>
 
@@ -355,6 +363,7 @@ const MaterialRequestDetails = () => {
                 label={t('Comment')}
                 rows={3}
                 // disabled={viewOnly}
+                changehandler={()=> setIsDraft(true)}
                 multiline={true}
                 control={control}
                 rules={{
@@ -379,7 +388,7 @@ const MaterialRequestDetails = () => {
           </Button>
         </Grid>
       </Grid>
-      <AddNewRowMaterialRequest openModal={openModal} setOpenModal={setOpenModal} />
+      <AddNewRowMaterialRequest openModal={openModal} setIsDraft={setIsDraft} setOpenModal={setOpenModal} />
     </>
   );
 };

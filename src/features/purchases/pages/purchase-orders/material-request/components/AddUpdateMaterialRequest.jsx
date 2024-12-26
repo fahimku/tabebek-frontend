@@ -45,7 +45,7 @@ const AddUpdateMaterialRequest = () => {
           <HeadTitle>
             <GoBack to="/buying/material-request" />
             {id ? t('Update Material Request') : t('Add Material Request')}
-            <Box sx={{ ml: 1 }}>{handleStatus('New')}</Box>
+            <Box sx={{ ml: 1 }}>{handleStatus(id ? "Draft":'New')}</Box>
           </HeadTitle>
         </TitleWrapper>
         <DropDownItm />

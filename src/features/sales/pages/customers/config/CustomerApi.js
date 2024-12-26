@@ -38,7 +38,7 @@ export const ChangeCustomerStatus = createAsyncThunk('customers/ChangeCustomerSt
 
 export const GetCustomers = createAsyncThunk('customers/GetCustomers', async (body) => {
   let result = await apiInstance
-    .post(`material-request`, body)
+    .post(`get-customer`, body)
     .then((response) => {
       return response;
     })
@@ -163,109 +163,6 @@ export const customerContact = createAsyncThunk('customers/customerContact', asy
 export const DeleteCustomer = createAsyncThunk('customers/DeleteCustomer', async (id) => {
   let result = await apiInstance
     .get(`delete-customer/${id}`)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
-
-export const GetBranchWarehouse = createAsyncThunk('customer/GetBranchWarehouse', async (id) => {
-  let result = await apiInstance
-    .get(`branch-warehouse/${id}`)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
-
-export const SearchProduct = createAsyncThunk('customer/SearchProduct', async (body) => {
-  let result = await apiInstance
-    .post(`search-product`, body)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
-
-export const GetSingleProduct = createAsyncThunk('customer/GetSingleProduct', async (id) => {
-  let result = await apiInstance
-    .get(`view-search-product/${id}`)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
-
-export const AddMaterialRequest = createAsyncThunk('customer/AddMaterialRequest', async (body) => {
-  let result = await apiInstance
-    .post(`add-material-request`, body)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
-
-export const GetAllMaterialRequest = createAsyncThunk('customer/GetAllMaterialRequest', async (body) => {
-  let result = await apiInstance
-    .post(`material-request`, body)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
-export const DeleteMaterialRequest = createAsyncThunk('customer/DeleteMaterialRequest', async (id) => {
-  let result = await apiInstance
-    .get(`delete-material-request/${id}`)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
-
-export const UpdateMaterialRequest = createAsyncThunk('customer/UpdateMaterialRequest', async ({id , ...body}) => {
-  let result = await apiInstance
-    .post(`update-material-request/${id}`, body)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
-
-export const GetSingleMaterialRequest = createAsyncThunk('customer/GetSingleMaterialRequest', async (id) => {
-  let result = await apiInstance
-    .get(`view-material-request/${id}`)
     .then((response) => {
       return response;
     })

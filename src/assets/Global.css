@@ -223,6 +223,5 @@ scrollbar-width: thin; */
 }
 
 .hZZlND {
-  overflow-y:visible !important;
-  /* overflow-x: auto !important; */
+  overflow:visible !important;
 }
