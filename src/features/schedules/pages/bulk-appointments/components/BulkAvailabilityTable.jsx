@@ -1,5 +1,5 @@
-import { Autocomplete, Box, Chip, Stack, TextField } from '@mui/material';
-import React, { useEffect } from 'react';
+import { Autocomplete, Box, Button, Chip, MenuItem, Stack, TextField } from '@mui/material';
+import React, { useCallback, useEffect, useState } from 'react';
 import DataTable from 'react-data-table-component';
 import { useDispatch } from 'react-redux';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
@@ -13,6 +13,8 @@ import moment from 'moment';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { handleIsReschModal } from 'src/features/schedules/re-schedule-appt/config/RescheduleApptSlice';
 import { ViewApptInReSchdle } from 'src/features/schedules/re-schedule-appt/config/RescheduleApptApi';
+import MuiSelect from 'src/components/form/MuiSelect';
+import { MultiApptStatus } from '../../appointments/config/AppointmentApi';
 
 const DoctorChangeList = ({ row, index, watch, docList }) => {
   const dispatch = useDispatch();
@@ -109,6 +111,9 @@ const TimeChangeList = ({ row, index, watch }) => {
 const BulkAvailabilityTable = ({ data, watch, docList, apptStatusListBulk, isEdit }) => {
   const dispatch = useDispatch();
   const { singleCompletedBulk } = useSelector((state) => state.BulkAppointmentSlice);
+  const [status, setStatus] = useState('');
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [toggledClearRows, setToggleClearRows] = useState(false);
 
   const handleTableDate = (newValue, index, row) => {
     dispatch(
@@ -357,6 +362,65 @@ const BulkAvailabilityTable = ({ data, watch, docList, apptStatusListBulk, isEdi
     }
   }, [isEdit, watch('appointment_status')]);
 
+  const contextActions = React.useMemo(() => {
+    const handleStatus = (newValue) => {
+      console.log('newValue', newValue);
+      setStatus(newValue);
+      selectedRows.map((val) => {
+        const index = data.findIndex((item) => item.id === val.id);
+        if (index !== -1) {
+          dispatch(handleTableChange({ check: 'appointment_status', newValue, index }));
+        }
+      });
+
+      // const body = {
+      //   appointment_status: newValue,
+      //   appointments: selectedRows?.map((i) => {
+      //     var pName = `${i?.patient_information?.first_name || ''} ${i?.patient_information?.middle_name || ''} ${i?.patient_information?.family_name || ''}`;
+      //     return {
+      //       id: i?.id,
+      //       appointment_id: i?.appointment_id,
+      //       patient_name: pName,
+      //     };
+      //   }),
+      // };
+      // dispatch(MultiApptStatus(body))
+      //   .unwrap()
+      //   .then(({ data }) => {
+      //     if (data?.success) {
+      //       handleViewBulk();
+      //       setSelectedRows([]);
+      //       handleClearRows();
+      //       setStatus('');
+      //     }
+      //   });
+    };
+
+    const handleClearRows = () => {
+      setToggleClearRows(!toggledClearRows);
+    };
+
+    return (
+      <>
+        <Box sx={{ width: '40rem', display: 'flex', justifyContent: 'space-between' }}>
+          <Box sx={{ width: '10rem', ml: 'auto', mr: 1 }}>
+            <MuiSelect label="Status" value={status} changeHandler={(newValue) => handleStatus(newValue)}>
+              <MenuItem value="">Choose</MenuItem>
+              {apptStatusListBulk?.map((option, index) => (
+                <MenuItem key={`${option?.id}_${index}`} disabled={option?.is_reschedule} value={option}>
+                  {option?.name}
+                </MenuItem>
+              ))}
+            </MuiSelect>
+          </Box>
+        </Box>
+      </>
+    );
+  }, [data, status, selectedRows, apptStatusListBulk]);
+
+  const handleRowSelected = useCallback((state) => {
+    setSelectedRows(state.selectedRows);
+  }, []);
   return (
     <Box
       sx={{
@@ -366,6 +430,7 @@ const BulkAvailabilityTable = ({ data, watch, docList, apptStatusListBulk, isEdi
       }}
     >
       <DataTable
+        title={selectedRows?.length > 0 ? ' ' : ''}
         columns={tableColums}
         data={data || []}
         direction="auto"
@@ -375,6 +440,10 @@ const BulkAvailabilityTable = ({ data, watch, docList, apptStatusListBulk, isEdi
         fixedHeader
         highlightOnHover
         pointerOnHover
+        onSelectedRowsChange={handleRowSelected}
+        selectableRows
+        clearSelectedRows={toggledClearRows}
+        contextActions={contextActions}
         customStyles={customStyles}
       />
     </Box>

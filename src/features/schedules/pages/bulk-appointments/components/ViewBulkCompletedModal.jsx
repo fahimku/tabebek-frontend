@@ -29,15 +29,14 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
 
   // console.log({ singleCompletedBulk });
 
-  const [selectedRows, setSelectedRows] = useState([]);
   const [signLink, setSignLink] = useState('');
   const [isCopy, setIsCopy] = useState(false);
-  const [toggledClearRows, setToggleClearRows] = useState(false);
   const [open, setOpen] = useState(false);
   const [signUnSigned, setSignUnSigned] = useState('');
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [toggledClearRows, setToggleClearRows] = useState(false);
   const [list, setList] = useState([]);
   const [formShow, setFormShow] = useState(false);
-  console.log({ selectedItem });
 
   useEffect(() => {
     setList(singleCompletedBulk?.bulkApppoinent);
@@ -289,8 +288,8 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
               selectableRows
               selectableRowDisabled={disabledRows}
               clearSelectedRows={toggledClearRows}
-              customStyles={customStyles}
               contextActions={contextActions}
+              customStyles={customStyles}
             />
           </Grid>
           {selectedRows?.length > 0 && (
