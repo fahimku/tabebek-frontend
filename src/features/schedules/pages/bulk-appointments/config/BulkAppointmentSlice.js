@@ -528,6 +528,9 @@ const BulkAppointmentSlice = createSlice({
       } else if (payload?.check === 'appointment_status') {
         arr[payload.index].appointment_status = payload.newValue;
         state.availabilityList = arr;
+      } else if (payload?.check === 'appointment_status_all') {
+        arr[payload.index].appointment_status = payload.newValue;
+        state.availabilityList = arr;
       } else if (payload?.check === 'duration') {
         arr[payload.index].duration = payload.newValue;
         const end_t = moment(moment(arr[payload.index].startTime, ['h:mm A']).format('HH:mm'), 'HH:mm')
