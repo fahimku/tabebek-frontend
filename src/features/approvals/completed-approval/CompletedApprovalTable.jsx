@@ -12,7 +12,10 @@ import { Box } from '@mui/material';
 import { useDispatch } from 'react-redux';
 import { ViewCompletedApr } from '../config/ApprovalApi';
 import CompletedAprUpdateModal from '../utils/completed-modal/CompletedAprUpdateModal';
-import { handleCashInvoiceStatus, handleCIAdvance } from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceSlice';
+import {
+  handleCashInvoiceStatus,
+  handleCIAdvance,
+} from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceSlice';
 const CompletedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -52,34 +55,26 @@ const CompletedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCh
       dispatch(handleCIAdvance());
       dispatch(handleCashInvoiceStatus(false));
       if (i?.invoice_status !== 'Draft') {
-        var invType = row?.patient_type;
         navigate(`/billing/invoices/view-invoice/${i?.brach_invoice_id}`, {
           state: {
             isView: true,
-            billType:
-              invType === 'Cash'
-                ? 'Cash'
-                : invType === 'Cash Insurance' || invType === 'Insurance'
-                  ? 'Insurance'
-                  : invType === 'Cash Credit' || invType === 'Credit'
-                    ? 'Credit'
-                    : 'Cash',
+            billType: 'Insurance',
           },
         });
-      } else if (invoices_section?.edit) {
+      } else {
         navigate(`/billing/invoices/update-invoice/${i?.brach_invoice_id}`);
       }
     };
     return (
       <>
-        {row?.invoice?.map((i) => {
+        {row?.invoice_inforamtion?.map((i) => {
           return (
             <Box className="styledLink" onClick={() => handleInvNavigate(i)}>
               {i?.performa_number
                 ? `PRO - ${i?.performa_number}`
                 : i?.invoice_number
                   ? `INV - ${i?.invoice_number}`
-                  : `DRAFT - ${i?.draft_number}` || '-'}
+                  : `DRFT - ${i?.draft_number}` || '-'}
             </Box>
           );
         })}
@@ -115,8 +110,8 @@ const CompletedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCh
       name: 'Invoice No.',
       sortable: false,
       omit: false,
-      cell: (row) => (row?.invoice?.length > 0 ? <BulkInvNumber row={row} /> : '-'),
-      selector: (row) => row?.invoice?.map((i) => i?.invoice_number)?.toString() || '',
+      cell: (row) => (row?.invoice_inforamtion?.length > 0 ? <BulkInvNumber row={row} /> : '-'),
+      selector: (row) => row?.invoice_inforamtion?.map((i) => i?.invoice_number)?.toString() || '',
     },
     {
       name: 'Date',

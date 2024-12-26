@@ -91,7 +91,7 @@ export default function InsuranceInvApproved({ invoice, printedName }) {
               <Text style={printstyles.titleEng1}>
                 Created by: / <Text style={printstyles.titleArabic1}>أنشأه</Text>
               </Text>
-              <Text style={printstyles.titleArabic1}>{`${invoice?.created_by_information?.name || '-'}`}</Text>
+              <Text style={printstyles.titleArabic1}>{`${invoice?.invoice_information?.created_by || '-'}`}</Text>
             </View>
           </View>
 

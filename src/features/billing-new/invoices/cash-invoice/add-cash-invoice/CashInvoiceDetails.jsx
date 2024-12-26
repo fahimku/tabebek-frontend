@@ -999,8 +999,11 @@ const CashInvoiceDetails = () => {
     dispatch(
       InvoiceDateTime({
         invoice_id: id,
-        invoice_date: moment(watch('invoice_date')).format('DD-MM-YYYY'),
-        invoice_time: watch('invoice_time'),
+        obj: {
+          create_date: moment(watch('invoice_date')).format('DD-MM-YYYY'),
+          create_time: watch('invoice_time'),
+          comment: '',
+        },
       })
     );
   };
@@ -1110,7 +1113,7 @@ const CashInvoiceDetails = () => {
 
         {viewOnly && watch('show_time_date') && (
           <Grid item xs={12} align="right">
-            <MuiSubmitBtn variant="contained" width="9rem" text={t('save')} onClick={() => handleApprovedSave()} />
+            <MuiSubmitBtn variant="contained" width="5rem" text={t('save')} onClick={() => handleApprovedSave()} />
           </Grid>
         )}
         <Grid item xs={12}>
