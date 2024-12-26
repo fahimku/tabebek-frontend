@@ -66,6 +66,18 @@ export const UpdateTempPatient = createAsyncThunk('patient/UpdateTempPatient', a
   return result;
 });
 
+export const PatientLogs = createAsyncThunk('patient/PatientLogs', async (id) => {
+  let result = await apiInstance
+    .get(`patient-logs/${id}`)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
 export const DeletePatient = createAsyncThunk('patient/DeletePatient', async (id) => {
   let result = await apiInstance
     .get(`delete-patient/${id}`)

@@ -202,7 +202,7 @@ const InventoryProductMain = () => {
                 size="small"
                 renderInput={(params) => (
                   <TextField
-                    placeholder="chose"
+                    placeholder="choose"
                     size="small"
                     {...params}
                     focused
@@ -225,7 +225,7 @@ const InventoryProductMain = () => {
                 size="small"
                 renderInput={(params) => (
                   <TextField
-                    placeholder="chose"
+                    placeholder="choose"
                     size="small"
                     {...params}
                     focused
@@ -249,7 +249,7 @@ const InventoryProductMain = () => {
                 size="small"
                 renderInput={(params) => (
                   <TextField
-                    placeholder="chose"
+                    placeholder="choose"
                     size="small"
                     {...params}
                     focused
