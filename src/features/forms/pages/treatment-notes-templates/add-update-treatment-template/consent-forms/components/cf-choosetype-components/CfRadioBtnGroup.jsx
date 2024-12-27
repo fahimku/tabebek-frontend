@@ -9,7 +9,7 @@ import { useDrag, useDrop } from 'react-dnd';
 import update from 'immutability-helper';
 import { v4 as uuidv4 } from 'uuid';
 
-const CfRadioBtnGroup = ({ radioCards, setRadioCards, item, index, moveCard }) => {
+const CfRadioBtnGroup = ({ radioCards, setRadioCards, item, index, moveCard, language }) => {
   const ref = useRef(null);
 
   const [{ handlerId }, drop] = useDrop({
@@ -112,6 +112,7 @@ const CfRadioBtnGroup = ({ radioCards, setRadioCards, item, index, moveCard }) =
         {item?.isAdd ? <RemoveCircleOutlineIcon /> : <AddCircleOutlineIcon />}
       </IconButton>
       <Radio readOnly disableRipple disabled checked={item?.isAdd} value={item?.isAdd} className="radioStyle" />
+      {language !== "arabic" &&
       <input
         type="text"
         className="secTitleStyle"
@@ -120,6 +121,8 @@ const CfRadioBtnGroup = ({ radioCards, setRadioCards, item, index, moveCard }) =
         value={item?.value}
         onChange={(e) => handleRadioInputChange(e, 'value')}
       />
+      }
+      {language !== "english" &&
       <input
         type="text"
         className="secTitleStyle"
@@ -129,6 +132,7 @@ const CfRadioBtnGroup = ({ radioCards, setRadioCards, item, index, moveCard }) =
         value={item?.valueArabic}
         onChange={(e) => handleRadioInputChange(e, 'valueArabic')}
       />
+      }
     </Box>
   );
 };

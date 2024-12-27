@@ -23,6 +23,7 @@ export default function SubSectionAccordion({
   sectionContent,
   setSectionContent,
   moveCard,
+  language
 }) {
   const ref = useRef(null);
 
@@ -164,6 +165,7 @@ export default function SubSectionAccordion({
             </IconButton>
             <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
             <Box sx={{ width: '100%', display: 'flex' }}>
+              {language !== "arabic" &&
               <input
                 placeholder={t('sub_sec_title')}
                 className="secTitleStyle"
@@ -171,6 +173,8 @@ export default function SubSectionAccordion({
                 // onChange={(e) => handleSecTitle(e)}
                 onChange={(e) => handleSecTitle(e, 'sectionTitle')}
               />
+              }
+              {language !== "english" &&
               <input
                   placeholder="ما هو عنوان القسم الفرعي الخاص بك؟"
                   className="secTitleStyle"
@@ -180,6 +184,7 @@ export default function SubSectionAccordion({
                   value={sectionItem?.sectionTitleArabic}
                   onChange={(e) => handleSecTitle(e, 'sectionTitleArabic')}
                 />
+              }
               </Box>
               <Typography
                 variant="overline"
@@ -207,6 +212,7 @@ export default function SubSectionAccordion({
           {sectionItem.isShowSectionDesc && (
             <>
             <Box sx={{ width: '100%', display: 'flex', mb: 1 }}>
+            {language !== "arabic" &&
             <MuiTextField
               sx={{ fontStyle: 'italic' }}
               placeholder="What is your Section Description ?"
@@ -215,6 +221,8 @@ export default function SubSectionAccordion({
               changehandler={(e) => handleSecDesc(e, "sectionDescription")}
 
             />
+            }
+            {language !== "english" &&
             <TextField
               size="small"
               sx={{ ml: 1 }}
@@ -226,11 +234,12 @@ export default function SubSectionAccordion({
               value={sectionItem?.sectionDescriptionArabic}
               onChange={(e) => handleSecDesc(e.target.value, 'sectionDescriptionArabic')}
             />
+            }
             </Box>
             </>
           )}
 
-          <AddQuestion isSubSection={true} questionCards={questionCards} setQuestionCards={setQuestionCards} />
+          <AddQuestion isSubSection={true} questionCards={questionCards} setQuestionCards={setQuestionCards} language={language}/>
         </AccordionDetails>
         <AccordionDetails sx={sectionFooter}>
           <MuiSubmitBtn

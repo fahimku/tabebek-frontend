@@ -236,7 +236,7 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
       attach_service: false,
       attach_diagnosis: false,
       attach_body_charts: false,
-      language: "english",
+      language: "both",
     },
   });
   const [sectionContent, setSectionContent] = useState([]);
@@ -320,7 +320,7 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
           setValue('attach_service', data?.attach_service);
           setValue('attach_diagnosis', data?.attach_diagnosis);
           setValue('attach_body_charts', data?.attach_body_charts);
-          setValue('language', data?.language || "english");
+          setValue('language', data?.language || "both");
         });
     } else {
       if (fetchRef.current) return;
@@ -347,11 +347,12 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
           sectionContent={sectionContent}
           setSectionContent={setSectionContent}
           moveCard={moveCard}
+          language={watch("language")}
         />
       );
     },
     [sectionContent]
-  );
+  );  
 
   const moveCard = useCallback((dragIndex, hoverIndex) => {
     setSectionContent((prevCards) => {
@@ -439,7 +440,7 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
     'For Attendance',
     'For Consent',
   ];
-  console.log(watch(),"watch");
+
   return (
     <>
       <Grid

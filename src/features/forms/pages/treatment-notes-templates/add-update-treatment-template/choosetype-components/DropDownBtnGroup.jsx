@@ -11,7 +11,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 import MoveDownIcon from '@mui/icons-material/MoveDown';
 
-const DropDownBtnGroup = ({ dropDownCards, setDropDownCards, item, index, moveCard }) => {
+const DropDownBtnGroup = ({ dropDownCards, setDropDownCards, item, index, moveCard, language }) => {
   const ref = useRef(null);
 
   const [{ handlerId }, drop] = useDrop({
@@ -164,7 +164,7 @@ const DropDownBtnGroup = ({ dropDownCards, setDropDownCards, item, index, moveCa
         </IconButton>
 
         {/* <Checkbox readOnly disableRipple checked={item?.isAdd} value={item?.isAdd} /> */}
-
+        {language !== "arabic" &&
         <input
           type="text"
           className="secTitleStyle"
@@ -173,6 +173,8 @@ const DropDownBtnGroup = ({ dropDownCards, setDropDownCards, item, index, moveCa
           onChange={(e) => handleBoxInputChange(e, 'value')}
 
         />
+        }
+        {language !== "english" &&
         <input
           placeholder="نص العنصر..."
           className="secTitleStyle"
@@ -182,6 +184,7 @@ const DropDownBtnGroup = ({ dropDownCards, setDropDownCards, item, index, moveCa
           value={item?.valueArabic}
           onChange={(e) => handleBoxInputChange(e, 'valueArabic')}
         />
+        }
         <IconButton
           sx={{
             '.MuiSvgIcon-root': {

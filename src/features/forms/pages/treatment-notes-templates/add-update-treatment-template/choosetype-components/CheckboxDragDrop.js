@@ -7,7 +7,7 @@ import { Box, Checkbox, FormControlLabel, FormLabel, Radio, RadioGroup } from '@
 import { t } from 'i18next';
 import CfCheckboxBtnGroup from '../consent-forms/components/cf-choosetype-components/CfCheckboxBtnGroup';
 
-export const CheckboxDragDrop = ({ index, questionCards, setQuestionCards, questionCard }) => {
+export const CheckboxDragDrop = ({ index, questionCards, setQuestionCards, questionCard, language }) => {
   const [checkboxCards, setCheckboxCards] = useState(questionCard?.checkBoxContent);
 
   const moveCard = useCallback(
@@ -37,7 +37,7 @@ export const CheckboxDragDrop = ({ index, questionCards, setQuestionCards, quest
   }, [checkboxCards]);
 
   const renderCard = useCallback(
-    (card, index) => (
+    (card, index, language) => (
       // <CheckboxBtnGroup
       //   key={card.id}
       //   checkboxCards={checkboxCards}
@@ -53,6 +53,7 @@ export const CheckboxDragDrop = ({ index, questionCards, setQuestionCards, quest
         item={card}
         index={index}
         moveCard={moveCard}
+        language={language}
       />
     ),
     [checkboxCards]
@@ -74,7 +75,7 @@ export const CheckboxDragDrop = ({ index, questionCards, setQuestionCards, quest
 
   return (
     <div>
-      {checkboxCards?.map((card, i) => renderCard(card, i))}
+      {checkboxCards?.map((card, i) => renderCard(card, i, language))}
       <FormLabel component="label">Select Layout</FormLabel>
       <RadioGroup
         row={'horizontal'} // Set row layout based on the selected option

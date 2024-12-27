@@ -17,7 +17,7 @@ import { newTempObj, newTempQstObj } from '../AddUpdateTreatmentForm';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { t } from 'i18next';
 
-export default function SectionAccordion({ index, sectionItem, sectionContent, setSectionContent, moveCard }) {
+export default function SectionAccordion({ index, sectionItem, sectionContent, setSectionContent, moveCard, language }) {
   const ref = useRef(null);
 
   const [expand, setExpand] = useState(true);
@@ -139,7 +139,7 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
       return update(prevCards, { [index]: { $merge: { isShowSectionDesc: value } } });
     });
   };
-  // console.log('sectionItem::::', sectionItem)
+  
   return (
     <>
       <Accordion sx={style} expanded={expand}>
@@ -157,6 +157,7 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
             </IconButton>
             <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
               <Box sx={{ width: '100%', display: 'flex' }}>
+              {language !== "arabic" && 
               <input
                 placeholder={t('what_is_your_section_title')}
                 className="secTitleStyle"
@@ -164,6 +165,8 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
                 // onChange={(e) => handleSecTitle(e)}
                 onChange={(e) => handleSecTitle(e, 'sectionTitle')}
               />
+              }
+              {language !== "english" &&
               <input
                   placeholder="ما هو عنوان القسم الخاص بك؟"
                   className="secTitleStyle"
@@ -173,6 +176,7 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
                   value={sectionItem?.sectionTitleArabic}
                   onChange={(e) => handleSecTitle(e, 'sectionTitleArabic')}
                 />
+                }
               </Box>
               <Typography
                 variant="overline"
@@ -200,13 +204,16 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
           {sectionItem.isShowSectionDesc && (
             <>
             <Box sx={{ width: '100%', display: 'flex', mb: 1 }}>
-              <MuiTextField
-                sx={{ fontStyle: 'italic' }}
-                placeholder={t('what_is_your_section_description')}
-                className="secTitleStyle"
-                inputValue={sectionItem?.sectionDescription}
-                changehandler={(e) => handleSecDesc(e, "sectionDescription")}
-              />
+              {language !== "arabic" &&
+                <MuiTextField
+                  sx={{ fontStyle: 'italic' }}
+                  placeholder={t('what_is_your_section_description')}
+                  className="secTitleStyle"
+                  inputValue={sectionItem?.sectionDescription}
+                  changehandler={(e) => handleSecDesc(e, "sectionDescription")}
+                />
+              }
+              {language !== "english" &&
               <TextField
                   size="small"
                   sx={{ ml: 1 }}
@@ -218,11 +225,12 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
                   value={sectionItem?.sectionDescriptionArabic}
                   onChange={(e) => handleSecDesc(e.target.value, 'sectionDescriptionArabic')}
                 />
+              }
               </Box>
             </>
           )}
 
-          <AddQuestion questionCards={questionCards} setQuestionCards={setQuestionCards} />
+          <AddQuestion questionCards={questionCards} setQuestionCards={setQuestionCards} language={language}/>
         </AccordionDetails>
         <AccordionDetails sx={sectionFooter}>
           <MuiSubmitBtn

@@ -3,7 +3,7 @@ import { Box, Checkbox, Grid } from '@mui/material';
 import update from 'immutability-helper';
 import { QuillEditor } from 'src/components/form/editor';
 
-const CfLongText = ({ index, questionCards, setQuestionCards }) => {
+const CfLongText = ({ index, questionCards, setQuestionCards, language }) => {
   const reactQuillRef = useRef();
   const reactQuillRefArabic = useRef();
 
@@ -22,6 +22,7 @@ const CfLongText = ({ index, questionCards, setQuestionCards }) => {
 
   return (
     <Grid container spacing={2}>
+      
       <Grid
         item
         md={6}
@@ -34,6 +35,7 @@ const CfLongText = ({ index, questionCards, setQuestionCards }) => {
           },
         }}
       >
+        {language !== "arabic" &&
         <QuillEditor
           style={{ width: '100%' }}
           id={`longText${questionCards[index]?.id}_${index}_`}
@@ -42,7 +44,10 @@ const CfLongText = ({ index, questionCards, setQuestionCards }) => {
           value={questionCards[index]?.longText || ''}
           onChange={(val) => changeValue(val, 'longText')}
         />
+        }
       </Grid>
+      
+      
       <Grid
         item
         md={6}
@@ -55,6 +60,7 @@ const CfLongText = ({ index, questionCards, setQuestionCards }) => {
           },
         }}
       >
+        {language !== "english" &&
         <QuillEditor
           id={`longTextArabic${questionCards[index]?.id}_${index}_`}
           reactQuillRef={reactQuillRefArabic}
@@ -63,7 +69,9 @@ const CfLongText = ({ index, questionCards, setQuestionCards }) => {
           placeholder="أدخل النص بالعربية..."
           // style={{ width: '100%', direction: 'rtl', textAlign: 'right' }}
         />
+      }
       </Grid>
+    
     </Grid>
   );
 };
