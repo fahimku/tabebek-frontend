@@ -14,7 +14,7 @@ import TemplateSettings from './TemplateSettings';
 
 const AddUpdateTreatmentFormMain = () => {
   const [value, setValue] = useState(0);
-  const { id } = useParams();
+  const { id } = useParams();  
 
   const handleChange = (_, newValue) => {
     setValue(newValue);
@@ -29,12 +29,12 @@ const AddUpdateTreatmentFormMain = () => {
     {
       label: t('assign_business_units'),
       TabPanel: <AssignBusinessUnit setValue={setValue} />,
-      isDisabled: !id,
+      isDisabled: value === 0 && !id,
     },
     {
       label: t('settings'),
       TabPanel: <TemplateSettings setValue={setValue} />,
-      isDisabled: !id,
+      isDisabled: value === 0 && !id,
     },
   ];
 
