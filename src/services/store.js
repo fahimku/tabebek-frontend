@@ -58,6 +58,7 @@ import DocBreakTimeSlice from 'src/features/schedules/pages/appointments/compone
 import ClassificationSlice from 'src/features/Classifications/config/ClassificationSlice';
 // import SpecialitiesSlice from 'src/features/specialities/config/SpecialitiesSlice';
 import SpecialitiesSlice from 'src/features/Specialities/config/SpecialitiesSlice';
+import MaterialRequestSlice from "src/features/purchases/pages/purchase-orders/material-request/config/MaterialRequestSlice";
 import ModeOfPaymentSlice from 'src/features/accounts/pages/mode-of-payment/config/ModeOfPaymentSlice';
 import BillsPaymentSlice from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 import CCItemsSlice from 'src/features/clinical/pages/current-Items/config/CCItemsSlice';
@@ -132,6 +133,7 @@ const reducers = combineReducers({
   CashInvoiceSlice,
   InvoiceSlice,
   AccountsSlice,
+  MaterialRequestSlice,
   DirectInvoiceSlice,
   TabebekApplicationSettingsSlice,
   CommunicationsEmailSettingSlice,

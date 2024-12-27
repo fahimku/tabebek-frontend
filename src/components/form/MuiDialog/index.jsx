@@ -42,8 +42,8 @@ export default MuiDialog;
 
 const headerWrapper = {
   textTransform: 'capitalize',
-  fontWeight: 'bold',
-  fontSize: '1rem',
+  fontWeight: '500',
+  fontSize: '14px',
   padding: '10px 24px !important',
   color: (theme) => theme.palette.primary.dark,
   // backgroundColor: (theme) => theme.palette.grey[300],

@@ -6,8 +6,10 @@ import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTabl
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import ManageRoleActionTable from './ManageRoleActionTable';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import { useNavigate } from 'react-router-dom';
 
 const ManageRoleTable = ({ tableData, loading, body, totalRows }) => {
+  const navigate = useNavigate();
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [open, setOpen] = useState(false);
 
@@ -19,7 +21,7 @@ const ManageRoleTable = ({ tableData, loading, body, totalRows }) => {
       omit: false,
       cell: (row) => {
         const iValue = (
-          <Box className="styledLink" onClick={() => navigate(`/users/roles/update/${item?.id}`)}>
+          <Box className="styledLink" onClick={() => navigate(`/users/roles/update/${row?.id}`)}>
             {row?.role}
           </Box>
         );

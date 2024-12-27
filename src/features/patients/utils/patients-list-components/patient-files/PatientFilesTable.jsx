@@ -13,7 +13,8 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import moment from 'moment';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { useDispatch } from 'react-redux';
-import { handlePatientActivityLogs } from 'src/features/patients/config/PatientSlice';
+import { PhoneDisplay } from 'src/components/display-components/PhoneDisplay';
+import { EmailDisplay } from 'src/components/display-components/EmailDisplay';
 
 const PatientFilesTable = ({
   loading,
@@ -120,7 +121,11 @@ const PatientFilesTable = ({
       sortable: false,
       omit: false,
       minWidth: '10rem',
-      cell: (row) => <CustomTableCell value={row?.phone} />,
+      cell: (row) => (
+        <CustomTableCell
+          value={<PhoneDisplay phoneNumber={row?.phone} hasPermission={row?.patient_settings?.is_active_access} />}
+        />
+      ),
       selector: (row) => row?.phone || '-',
     },
     {
@@ -136,7 +141,11 @@ const PatientFilesTable = ({
       sortable: false,
       omit: false,
       minWidth: '10rem',
-      cell: (row) => <CustomTableCell value={row?.email} />,
+      cell: (row) => (
+        <CustomTableCell
+          value={<EmailDisplay email={row?.email} hasPermission={row?.patient_settings?.is_active_access} />}
+        />
+      ),
       selector: (row) => row?.email || '-',
     },
     {

@@ -61,7 +61,7 @@ const RolesSlice = createSlice({
       { payload: { data, status } }
     ) => {
       if (status === 200) {
-        toast.success(data.message);
+        // toast.success(data.message);
       }
     },
     ["userRoles/DeleteRole/fulfilled"]: (

@@ -39,14 +39,14 @@ const PerformaTable = ({ tableData, filters, loading, totalRows, body, fetchList
     {
       name: t('no'),
       sortable: false,
-      omit: false,
+      omit: false, 
       cell: (row) => {
         return (
           <Box
             className="styledLink"
             // onClick={() => handleNavigate(row)}
           >
-            {row?.performa_number ? `proforma - ${row?.performa_number}` : `DRFT - ${row?.draft_number}` || '-'}
+            {row?.performa_number ? `PRO - ${row?.performa_number}` : `DRFT - ${row?.draft_number}` || '-'}
           </Box>
         );
       },

@@ -15,7 +15,7 @@ import {
 } from 'src/features/accounts/config/AccountsApi';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import AddUpdateCostCenter from './AddUpdateWarehouse';
-import { deleteWarehouse, warehouseTreeView } from '../configs/InventoryWhereHouseApi';
+import { deleteWarehouse, GetWarehouseData, warehouseTreeView } from '../configs/InventoryWhereHouseApi';
 import { handleSingleRecord } from '../configs/InventoryWhereHouseSlice';
 
 const WarehouseTableAction = ({ row }) => {
@@ -44,7 +44,6 @@ const WarehouseTableAction = ({ row }) => {
   const handleEdit = () => {
     setMode('Edit');
     setMenu(null);
-    dispatch(handleSingleRecord(row));
     setShow(true);
   };
 

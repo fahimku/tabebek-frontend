@@ -37,11 +37,40 @@ const ProductTabs = () => {
   return (
     <>
       <TitleWrapper>
-        <HeadTitle>
-          <GoBack to="/services/products" />
-          {productID ? t('update_product') : t('add_product')}
+        <HeadTitle sx={{ display: 'flex', justifyContent: 'space-between' }}>
+          <Box display={'flex'}>
+            <GoBack to="/services/products" />
+
+            {productID ? t('update_product') : t('add_product')}
+          </Box>
+          <Box sx={{ display: 'flex', alignItems: 'center' }}>
+            {singleProduct !== null && (
+              <Box sx={{ marginLeft: 'auto' }}>
+                <IconButton
+                  variant={'outlined'}
+                  onClick={() => handlePage(singleProduct?.previous_id)}
+                  sx={{ cursor: 'pointer' }}
+                  disabled={singleProduct?.previous_id === null ? true : false}
+                >
+                  {' '}
+                  <NavigateBefore />
+                </IconButton>
+                Page
+                <IconButton
+                  onClick={() => handlePage(singleProduct?.next_id)}
+                  sx={{ cursor: 'pointer' }}
+                  variant={'outlined'}
+                  disabled={singleProduct?.next_id === null ? true : false}
+                >
+                  {' '}
+                  <NavigateNext />
+                </IconButton>
+              </Box>
+            )}
+          </Box>
         </HeadTitle>
       </TitleWrapper>
+
       <Box sx={boxWrapper}>
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
           <Box borderBottom={2} borderColor={'divider'} width={'100%'}>
@@ -51,19 +80,6 @@ const ProductTabs = () => {
               ))}
             </Tabs>
           </Box>
-          {singleProduct !== null && (
-            <Box sx={{ marginLeft: 'auto' }}>
-              <IconButton variant={'outlined'} onClick={() => handlePage(singleProduct?.previous_id)} sx={{ cursor: 'pointer' }} disabled={singleProduct?.previous_id === null ? true : false}>
-                {' '}
-                <NavigateBefore  />
-              </IconButton>
-              Page
-              <IconButton onClick={() => handlePage(singleProduct?.next_id)} sx={{ cursor: 'pointer' }} variant={'outlined'} disabled={singleProduct?.next_id === null ? true : false}>
-                {' '}
-                <NavigateNext  />
-              </IconButton>
-            </Box>
-          )}
         </Box>
 
         {contentArr.map((itm, index) => (

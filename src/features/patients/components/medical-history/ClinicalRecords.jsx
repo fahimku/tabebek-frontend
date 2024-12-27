@@ -4,7 +4,7 @@ import React, { useCallback, useState } from 'react';
 import { useRef } from 'react';
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import MuiPagination from 'src/components/form/MuiPagination';
 import NoData from 'src/components/ui/NoData';
 import MuiTable from 'src/components/ui/MuiTable';
@@ -57,10 +57,14 @@ import { pWrapper } from '../AddUpdatePatient';
 import CommentTableView from './view-blocks/CommentTableView';
 import InvoiceComments from 'src/features/clinical/pages/in-patient-treatment/invoices/InvoiceComments';
 import { reportTableWrapper } from 'src/features/reports/components/insuranceCompanyReports/alrajhi-report/AlrajhiReport';
+import useFileAccess from 'src/hooks/useFileAccess';
+import { toast } from 'react-toastify';
+import FileAccessPasswordModal from '../FileAccessPasswordModal';
 
 const ClinicalRecords = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { id } = useParams();
   const { pathname } = useLocation();
 
   const patientId = pathname?.split('/')[3];
@@ -180,21 +184,38 @@ const ClinicalRecords = () => {
     fetchList();
   };
 
+  const MedicalRecordView = ({ row }) => {
+    const { hasAccess, showPasswordModal, checkAccess, closePasswordModal } = useFileAccess(
+      row?.patient_file_credential_status,
+      row?.user_patient_file_access
+    );
+
+    useEffect(() => {
+      if (hasAccess) {
+        setAppointmentData(row);
+        setIsShowDetails(true);
+      }
+    }, [hasAccess]);
+    return (
+      <>
+        <Box className="styledLink" onClick={checkAccess}>
+          {row?.appointment_date || '-'}
+        </Box>
+        <FileAccessPasswordModal
+          pID={id}
+          buID={buInfo?.id}
+          showPasswordModal={showPasswordModal}
+          closePasswordModal={closePasswordModal}
+        />
+      </>
+    );
+  };
+
   const tableColums = [
     {
       name: 'Date',
       sortable: false,
-      selector: (row) => (
-        <Typography
-          className={'styledLink'}
-          onClick={() => {
-            setAppointmentData(row);
-            setIsShowDetails(true);
-          }}
-        >
-          {row?.appointment_date || '-'}
-        </Typography>
-      ),
+      selector: (row) => <MedicalRecordView row={row} />,
     },
     {
       name: 'Specialist / Doctor Name',

@@ -14,6 +14,7 @@ const CashInvoiceSlice = createSlice({
     isInvLoading: false,
     invPaymentConnections: [],
     invSOConnections: [],
+    invCreditConnections: [],
     invAdvanceConnections: [],
     invApptConnections: [],
     invLinkedTrancObj: null,
@@ -198,8 +199,8 @@ const CashInvoiceSlice = createSlice({
             ...state.invFooterObj,
             gross_amount: totalGrossAmount,
             discount_amount: totalDiscountAmount,
-            net_before_vat: totalBeforeVat,
-            tax: totalVatAmount,
+            before_vat: totalBeforeVat,
+            vat: totalVatAmount,
             // cash_invoice_information
             citizen_vat_exemption: totalVatExmpt,
             net_amount: netAmount,
@@ -238,6 +239,7 @@ const CashInvoiceSlice = createSlice({
       } else if (payload?.check === 'empty') {
         state.invPaymentConnections = [];
         state.invSOConnections = [];
+        state.invCreditConnections = [];
         state.invAdvanceConnections = [];
         state.invApptConnections = [];
       }
@@ -329,6 +331,7 @@ const CashInvoiceSlice = createSlice({
       if (status === 200) {
         state.invPaymentConnections = data?.rec_conn;
         state.invSOConnections = data?.so_conn;
+        state.invCreditConnections = data?.credit_note_conn;
         state.invAdvanceConnections = data?.advance_conn;
         state.invApptConnections = data?.appt_conn;
       }

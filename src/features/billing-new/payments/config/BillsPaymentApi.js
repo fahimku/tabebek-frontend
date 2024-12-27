@@ -341,7 +341,7 @@ export const GetPatientAdvancePayments = createAsyncThunk('billspayment/GetPatie
 });
 
 export const PaymentDateTime = createAsyncThunk('billspayment/PaymentDateTime', async (body) => {
-  let result = await AsyncInstance.post(`payment-date-time`, body)
+  let result = await AsyncInstance.post(`rec-date-time/${body?.id}`, body?.obj)
     .then((response) => {
       return response;
     })

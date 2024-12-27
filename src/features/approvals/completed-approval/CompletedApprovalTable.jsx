@@ -12,6 +12,10 @@ import { Box } from '@mui/material';
 import { useDispatch } from 'react-redux';
 import { ViewCompletedApr } from '../config/ApprovalApi';
 import CompletedAprUpdateModal from '../utils/completed-modal/CompletedAprUpdateModal';
+import {
+  handleCashInvoiceStatus,
+  handleCIAdvance,
+} from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceSlice';
 const CompletedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -23,6 +27,7 @@ const CompletedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCh
     var pName = `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`;
     return pName;
   };
+
   const handleSOEdit = (row) => {
     if (row?.order_number) {
       navigate(`/billing/view-service-order/${row?.service_order_id}`, {
@@ -42,6 +47,41 @@ const CompletedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCh
     }
   };
 
+  const BulkInvNumber = ({ row }) => {
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
+
+    const handleInvNavigate = (i) => {
+      dispatch(handleCIAdvance());
+      dispatch(handleCashInvoiceStatus(false));
+      if (i?.invoice_status !== 'Draft') {
+        navigate(`/billing/invoices/view-invoice/${i?.brach_invoice_id}`, {
+          state: {
+            isView: true,
+            billType: 'Insurance',
+          },
+        });
+      } else {
+        navigate(`/billing/invoices/update-invoice/${i?.brach_invoice_id}`);
+      }
+    };
+    return (
+      <>
+        {row?.invoice_inforamtion?.map((i) => {
+          return (
+            <Box className="styledLink" onClick={() => handleInvNavigate(i)}>
+              {i?.performa_number
+                ? `PRO - ${i?.performa_number}`
+                : i?.invoice_number
+                  ? `INV - ${i?.invoice_number}`
+                  : `DRFT - ${i?.draft_number}` || '-'}
+            </Box>
+          );
+        })}
+      </>
+    );
+  };
+
   const handlePEdit = (row) => {
     navigate(`/patient/update/${row?.patient_information?.id}`);
   };
@@ -51,6 +91,7 @@ const CompletedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCh
     setSelected(row);
     setShow(true);
   };
+
   const tableColums = [
     {
       name: 'Approval No.',
@@ -69,20 +110,8 @@ const CompletedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCh
       name: 'Invoice No.',
       sortable: false,
       omit: false,
-      cell: (row) => {
-        const imapList = [];
-        row?.invoice_inforamtion?.map((i) => {
-          if (i?.invoice_number) {
-            imapList.push(`INV - ${i?.invoice_number}`);
-          } else if (i?.performa_number) {
-            imapList.push(`INV - ${i?.performa_number}`);
-          } else if (i?.draft_number) {
-            imapList.push(`DRFT - ${i?.draft_number}`);
-          }
-        });
-        return <Box className="styledLink">{imapList?.map((i) => i).toString() || '-'}</Box>;
-      },
-      selector: (row) => row?.approval_number || '',
+      cell: (row) => (row?.invoice_inforamtion?.length > 0 ? <BulkInvNumber row={row} /> : '-'),
+      selector: (row) => row?.invoice_inforamtion?.map((i) => i?.invoice_number)?.toString() || '',
     },
     {
       name: 'Date',

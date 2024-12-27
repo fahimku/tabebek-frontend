@@ -102,3 +102,16 @@ export const parentWarehouse = createAsyncThunk(
         return error.response;
       })
 );
+
+
+export const GetWarehouseData = createAsyncThunk(
+  'inventory/GetWarehouseData',
+  async (id) =>
+    await AsyncInstance.get(`view-warehouse/${id}`)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      })
+);

@@ -10,6 +10,7 @@ const InventoryProductsSlice = createSlice({
     inventoryBusinessUnitTax: [],
     recipeProductList: [],
     accountsList: [],
+    activityLogs: [],
     singleProduct: null,
     productFilter: {
       product_type: 'Product',
@@ -25,6 +26,15 @@ const InventoryProductsSlice = createSlice({
     },
     handleFilter: (state, { payload }) => {
       state.productFilter[payload.check] = payload.value;
+    },
+    handleProductActivityLogs: (state, { payload }) => {
+      const arr = [...state.activityLogs];
+      if (payload?.check === 'addUpdate') {
+        const addOrReplace = (arr, newObj) => [...arr.filter((o) => o.id !== newObj.id), { ...newObj }];
+        state.activityLogs = addOrReplace(arr, payload);
+      } else {
+        state.activityLogs = [];
+      }
     },
     clearFilter: (state) => {
       state.productFilter = {
@@ -96,6 +106,7 @@ const InventoryProductsSlice = createSlice({
   },
 });
 
-export const { clearRecipeProductList, clearFilter, handleFilter } = InventoryProductsSlice.actions;
+export const { clearRecipeProductList, handleProductActivityLogs, clearFilter, handleFilter } =
+  InventoryProductsSlice.actions;
 
 export default InventoryProductsSlice.reducer;

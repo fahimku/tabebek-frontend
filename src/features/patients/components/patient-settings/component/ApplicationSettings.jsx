@@ -24,6 +24,8 @@ const ApplicationSettings = () => {
           black_list: false,
           allow_sent_email_billing: false,
           allow_sent_sms_billing: false,
+          is_active_access: false,
+          activity_logs: false,
         },
       });
   useEffect(() => {
@@ -44,6 +46,8 @@ const ApplicationSettings = () => {
             setValue('black_list', newObj?.black_list);
             setValue('allow_sent_email_billing', newObj?.sent_email_billing);
             setValue('allow_sent_sms_billing', newObj?.sent_sms_billing);
+            setValue("is_active_access", newObj?.is_active_access)
+            setValue("activity_logs", newObj?.activity_logs)
           }
         });
     }, []);
@@ -61,6 +65,8 @@ const ApplicationSettings = () => {
           black_list: data?.black_list || false,
           sent_email_billing: data?.allow_sent_email_billing || false,
           sent_sms_billing: data?.allow_sent_sms_billing || false,
+          is_active_access: data?.is_active_access || false,
+          activity_logs: data?.activity_logs || false,
         },
       };
       dispatch(UpdatePatientSettings(body));

@@ -3,16 +3,13 @@ import { Grid, MenuItem, Typography, Button, IconButton } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useForm } from 'react-hook-form';
 import MuiModal from 'src/components/ui/MuiModal';
 import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from 'src/services/shared/sharedStyle';
-import { DeleteCustomer, GetCustomers } from 'src/features/sales/pages/customers/config/CustomerApi';
 import { ExportFile } from 'src/services/shared/SharedApi';
 import DropDown from 'src/components/ui/DropDown';
 import ImportModal from 'src/components/ui/ImportModal';
-import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import AddIcon from '@mui/icons-material/Add';
 import { Box } from '@mui/system';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
@@ -25,20 +22,39 @@ import TableAction from './components/TableAction';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import GoBack from 'src/components/ui/GoBack';
+
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import moment from 'moment';
+import { GetAllMaterialRequest, GetBranchWarehouse } from './config/MaterialRequestApi';
+import { resetRow } from './config/MaterialRequestSlice';
 // import QuickAddCustomerModel from './components/QuickAddCustomerModel';
 
 const MaterialRequest = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { handleSubmit, control, reset, setValue, watch } = useForm();
-  const { customersList } = useSelector((state) => state.CustomerSlice);
+  const { handleSubmit, control, reset, setValue, watch } = useForm({
+    defaultValues: {
+      business_unit_id: "",
+      set_target_warehouse: "",
+      transaction_date:"",
+      required_by: "",
+      draft_number: "",
+      status:""
+    }
+  });
+  const {
+      reportBUList,
+    } = useSelector((state) => state.ReportsSlice);
+    const { userData } = useSelector((state) => state.AuthSlice);
+  const { materialRequstList, branchWarehouseList } = useSelector((state) => state.MaterialRequestSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { customers } = roleHasPermissionList;
   // console.log(customersList);
 
   const [open, setOpen] = useState(false);
   const [page1, setPage1] = useState(0);
-  const [openDlg, setOpenDlg] = useState(false);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
   const [show1, setShow1] = useState(false);
   const [menu1, setMenu1] = useState(null);
@@ -49,14 +65,23 @@ const MaterialRequest = () => {
   const [loading, setLoading] = useState(true);
   const [omittedColumns, setOmittedColumns] = useState([]);
 
+  
+
   const body = {
     start_point: page1,
     limit: rowsPerPage1,
-    search: '',
+    code: '',
+    status: '',
+    target_warehouse_id:"",
+    business_unit_id: "",
+    required_by: "",
+    transaction_date: "",
+    draft_number: "",
+    code:""
   };
 
   const fetchList = () => {
-    dispatch(GetCustomers(body))
+    dispatch(GetAllMaterialRequest(body))
       .unwrap()
       .then(({ data }) => {
         if (data.success) {
@@ -81,35 +106,64 @@ const MaterialRequest = () => {
   }, [isConfirm]);
 
   const handleFilter = (data) => {
-    body.search = data.search || '';
+    body.business_unit_id = data?.business_unit_id?.id || "";
+    body.required_by =data?.required_by  ?  moment(data.required_by).format('DD-MM-YYYY') : "";
+    body.draft_number = data.draft_number || "";
+    body.target_warehouse_id = data.set_target_warehouse?.id || "";
+    body.status = data?.status || "";
+    body.transaction_date = data?.transaction_date  ?  moment(data.transaction_date).format("DD-MM-YYYY") : ""
     fetchList();
   };
 
+  const handleEdit = (row) => {
+    navigate(`/buying/material-request/${row?.id}`);
+  }
+
   const tableColums = [
+    {
+      name: "#",
+      sortable: false,
+      selector: (row, index) => `MR - ${index + 1}` || "-",
+      cell: (row, index) => (
+        <Box className="styledLink" onClick={() => handleEdit(row)}>
+          {`MR - ${index + 1}` || '-'}
+        </Box>
+      ),
+  },
     {
       name: t('date'),
       sortable: false,
-      selector: (row) => row?.name || '-',
+      selector: (row) => row?.transaction_date || '-',
     },
     {
-      name: t('purchase_request_no'),
+      name: t('Bussiness Unit'),
       sortable: false,
-      selector: (row) => row?.organization_name || '-',
+      selector: (row) => row?.business_unit_information?.name || '-',
     },
     {
-      name: t('req_no'),
+      name: t('Purpose'),
       sortable: false,
-      selector: (row) => row?.customer_code || '-',
+      selector: (row) => row?.purpose || '-',
     },
     {
-      name: t('required_date'),
+      name: t('Required Date'),
       sortable: false,
-      selector: (row) => row?.primary_email_id || '-',
+      selector: (row) => row?.required_by || '-',
     },
     {
-      name: t('stock_type'),
+      name: t('Target Warehouse'),
       sortable: false,
-      selector: (row) => row?.balance || '-',
+      selector: (row) => row?.target_warehouse_information?.name || '-',
+    },
+    {
+      name: t('Scan Barcode'),
+      sortable: false,
+      selector: (row) => row?.scan_barcode || '-',
+    },
+    {
+      name: t("Draft Number"),
+      sortable: false,
+      selector:row => row?.draft_number || "-",
     },
     {
       name: t('status'),
@@ -155,6 +209,97 @@ const MaterialRequest = () => {
       prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
     );
   };
+  
+  const filters = (
+    <>
+      <Grid item xs={12} md={3} >
+        <MuiAutoComplete
+          name="business_unit_id"
+          label={t('branch')}
+          disableClearable={true}
+          list={reportBUList || []}
+          isOptionEqualToValue={(option, value) => option?.id === value?.id}
+          getOptionLabel={(option) => option?.name || reportBUList[0]?.name}
+          changehandler={(newValue) => {
+            setValue("business_unit_id", newValue);
+          }}
+          onOpen={() => {
+            dispatch(GetReportBUApi(userData?.id))
+            .unwrap()
+            .then(({ data: { data } }) => {
+              var buId = data?.length > 0 ? data[0]?.id : '';
+              setValue('business_unit_id', buId && data[0]);
+              dispatch(GetBranchWarehouse(watch("business_unit_id")?.id))
+            })
+          }}
+          control={control}
+          rules={{
+            required: false,
+          }}
+          placeholder={t('choose')}
+        />
+      </Grid>
+      <Grid item xs={12} md={3} >
+        <MuiAutoComplete
+          name={"set_target_warehouse"}
+          label={t('Set Target Warehouse')}
+          list={branchWarehouseList}
+          getOptionLabel={(option) => option?.name || ''}
+          isRequired={false}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} md={3}>
+        <CustomDatePicker
+          name="transaction_date"
+          label={t('Transaction Date')}
+          selected={watch("transaction_date")}
+          onChange={newValue => setValue("transaction_date", newValue)}
+        />
+      </Grid>
+      <Grid item xs={12} md={3}>
+        <CustomDatePicker
+          name="required_by"
+          label={t('Required By')}
+          selected={watch("required_by")}
+          onChange={newValue => setValue("required_by", newValue)}
+        />
+      </Grid>
+      <Grid item xs={12} md={3}>
+        <MuiAutoComplete
+          list={["Approved", "Draft"]}
+          name="status"
+          label={t("Status")}
+          getOptionLabel={option => option}
+          isRequired={false}
+          control={control}
+          rules={{
+            required:false
+          }}
+          placeholder={"choose...."}
+        />
+      </Grid>
+      <Grid item xs={12} md={3} >
+        <MuiTextField
+          name="draft_number"
+          label="Draft Number"
+          control={control}
+          rules={{
+            required: false
+          }}
+        />
+      </Grid>
+
+      <Grid item xs={12} md={3} >
+        <Button variant='outlined' type="submit">
+          Filter
+        </Button>
+      </Grid>
+    </>
+  )
 
   return (
     <>
@@ -167,7 +312,10 @@ const MaterialRequest = () => {
               variant="outlined"
               size="small"
               startIcon={<AddIcon />}
-              onClick={() => navigate('add')}
+              onClick={() => {
+                navigate('add');
+                dispatch(resetRow())
+              }}
             >
               {t('new')}
             </Button>
@@ -185,7 +333,7 @@ const MaterialRequest = () => {
 
       {/* <PermissionsGate access={customers?.view}> */}
       <Box sx={boxWrapper}>
-        <Grid container spacing={2} marginBottom component="form" noValidate onSubmit={handleSubmit(handleFilter)}>
+        <Grid container spacing={2} marginBottom component="form" noValidate onSubmit={handleSubmit((data => handleFilter(data)))}>
           <Grid item xs={12}>
             <TitleWrapper>
               <HeadTitle>{t('material_request')}</HeadTitle>
@@ -205,7 +353,7 @@ const MaterialRequest = () => {
                     if (watch('search') === '') {
                       return;
                     }
-                    setValue('search', '');
+                    reset()
                     fetchList();
                   }}
                 >
@@ -214,33 +362,15 @@ const MaterialRequest = () => {
               </Wrapper>
             </TitleWrapper>
           </Grid>
-          {isShowFilter && (
-            <>
-              <Grid item xs={6}>
-                <MuiTextField
-                  name="search"
-                  label={t('search')}
-                  placeholder={t('search')}
-                  required={false}
-                  control={control}
-                  rules={{
-                    required: false,
-                  }}
-                />
-              </Grid>
-              <Grid item xs={2}>
-                <MuiSubmitBtn text={t('filter')} />
-              </Grid>
-            </>
-          )}
+          {isShowFilter && filters}
           <Grid item xs={12}>
             <DataTable
               // title={' '}
               columns={visibleColumns}
-              data={customersList?.data}
+              data={materialRequstList}
               pagination
               paginationServer
-              paginationTotalRows={customersList?.total_rows}
+              paginationTotalRows={materialRequstList?.total_rows || 0}
               paginationComponent={CustomTablePagination}
               progressPending={loading}
               progressComponent={<LinearIndeterminate />}

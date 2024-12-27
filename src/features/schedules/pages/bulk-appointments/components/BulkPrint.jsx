@@ -164,6 +164,19 @@ const styles = StyleSheet.create({
 // ----------------------------------------------------------------------
 
 export default function BulkPrint({ bulkData }) {
+  var dAmt = 0;
+  if (bulkData?.service_information?.bill_type === 'Cash') {
+    dAmt = bulkData?.service_information?.net_amount;
+  } else if (bulkData?.service_information?.bill_type === 'Insurance') {
+    var pShare = Number(bulkData?.coinsurance_patient_share || 0);
+    var pShareMax = Number(bulkData?.coinsurance_max || 0);
+    var netAmt = Number(bulkData?.service_information?.net_amount || 0);
+    var dPercentAmt = netAmt * (pShare / 100);
+    if (dPercentAmt > pShareMax) {
+      dAmt = pShareMax;
+    } else dAmt = dPercentAmt;
+  }
+
   return (
     <Document>
       <Page style={styles.page}>
@@ -326,7 +339,7 @@ export default function BulkPrint({ bulkData }) {
                 <Text style={styles.titleArabic1}> الخصم</Text>
               </View>
               <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>VAT(%)</Text>
+                <Text style={styles.subtitle2}>Deductible</Text>
                 <Text style={styles.titleArabic1}>نسبة ض ق م</Text>
               </View>
               <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
@@ -346,26 +359,26 @@ export default function BulkPrint({ bulkData }) {
                 <Text style={styles.titleArabic1}>{bulkData?.service_information?.code}</Text>
               </View>
               <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.titleArabic1}>{bulkData?.service_information?.english_description}</Text> -
-                <Text style={styles.titleArabic1}> {bulkData?.service_information?.arabic_description}</Text>
+                <Text style={styles.titleArabic1}>{bulkData?.service_information?.english_description || ''}</Text> -
+                <Text style={styles.titleArabic1}> {bulkData?.service_information?.arabic_description || ''}</Text>
               </View>
               <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
                 <Text style={styles.titleArabic1}>{bulkData?.service_information?.quantity}</Text>
               </View>
               <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
-                <Text style={styles.titleArabic1}>{fNumber(bulkData?.service_information?.unit_price)}</Text>
+                <Text style={styles.titleArabic1}>{fNumber(bulkData?.service_information?.price)}</Text>
               </View>
               <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
-                <Text style={styles.titleArabic1}>{fNumber(bulkData?.service_information?.gross_amt)}</Text>
+                <Text style={styles.titleArabic1}>{fNumber(bulkData?.service_information?.gross_amount)}</Text>
               </View>
               <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
                 <Text style={styles.titleArabic1}>{fNumber(bulkData?.service_information?.discount_amount)}</Text>
               </View>
               <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
-                <Text style={styles.titleArabic1}>{fNumber(bulkData?.service_information?.vat)}</Text>
+                <Text style={styles.titleArabic1}>{fNumber(dAmt)}</Text>
               </View>
               <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-                <Text style={styles.titleArabic1}>{fNumber(bulkData?.service_information?.vat_amount)}</Text>
+                <Text style={styles.titleArabic1}>{fNumber(bulkData?.service_information?.vat)}</Text>
               </View>
               <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
                 <Text style={styles.titleArabic1}>{fNumber(bulkData?.service_information?.net_amount)}</Text>
@@ -401,32 +414,48 @@ export default function BulkPrint({ bulkData }) {
                 <Text style={styles.subtitle2}>Status</Text>
                 <Text style={styles.titleArabic1}> حالة</Text>
               </View>
+              <View style={[styles.tableCell_4, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Sign.</Text>
+                <Text style={styles.titleArabic1}> </Text>
+              </View>
             </View>
           </View>
 
           <View style={styles.tableBody}>
-            {bulkData?.bulkApppoinent?.map((item, index) => (
-              <View style={styles.tableRow} key={item.id}>
-                <View style={[styles.tableCell_1, styles.tableBorder]}>
-                  <Text style={styles.subtitle2}>{index + 1}.</Text>
+            {bulkData?.bulkApppoinent?.map((item, index) => {
+              var sign = null;
+              item?.attendance_information?.content?.sections?.map((i) => {
+                if (i?.qType === 'Signature' && i?.signatureType === 'Draw') {
+                  sign = i?.questionAns;
+                }
+              });
+              // console.log(sign);
+              return (
+                <View style={styles.tableRow} key={item.id}>
+                  <View style={[styles.tableCell_1, styles.tableBorder]}>
+                    <Text style={styles.subtitle2}>{index + 1}.</Text>
+                  </View>
+                  <View style={[styles.tableCell_6, styles.tableBorder]}>
+                    <Text>{item?.staff_information?.name || ''}</Text>
+                  </View>
+                  <View style={[styles.tableCell_4, styles.tableBorder]}>
+                    <Text>{item?.date ? moment(item?.date).format('DD-MM-YYYY') : ''}</Text>
+                  </View>
+                  <View style={[styles.tableCell_4, styles.tableBorder]}>
+                    <Text>{`${item?.start_time ? fTimeString(item?.start_time) : ''}`}</Text>
+                  </View>
+                  <View style={[styles.tableCell_4, styles.tableBorder]}>
+                    <Text>{`${item?.end_time ? fTimeString(item?.end_time) : ''}`}</Text>
+                  </View>
+                  <View style={[styles.tableCell_4, styles.tableBorder]}>
+                    <Text>{item?.bulk_status_information?.name}</Text>
+                  </View>
+                  <View style={[styles.tableCell_4, styles.tableBorder]}>
+                    {sign ? <Image source={sign} style={{ height: 40 }} alt="attendance certificate" /> : ''}
+                  </View>
                 </View>
-                <View style={[styles.tableCell_6, styles.tableBorder]}>
-                  <Text>{item?.staff_information?.name || ''}</Text>
-                </View>
-                <View style={[styles.tableCell_4, styles.tableBorder]}>
-                  <Text>{item?.date ? moment(item?.date).format('DD-MM-YYYY') : ''}</Text>
-                </View>
-                <View style={[styles.tableCell_4, styles.tableBorder]}>
-                  <Text>{`${item?.start_time ? fTimeString(item?.start_time) : ''}`}</Text>
-                </View>
-                <View style={[styles.tableCell_4, styles.tableBorder]}>
-                  <Text>{`${item?.end_time ? fTimeString(item?.end_time) : ''}`}</Text>
-                </View>
-                <View style={[styles.tableCell_4, styles.tableBorder]}>
-                  <Text>{item?.bulk_status_information?.name}</Text>
-                </View>
-              </View>
-            ))}
+              );
+            })}
           </View>
         </View>
 

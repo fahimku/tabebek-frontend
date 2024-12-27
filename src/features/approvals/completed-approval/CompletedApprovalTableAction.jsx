@@ -1,14 +1,18 @@
-import { IconButton, MenuItem } from '@mui/material';
+import { IconButton, MenuItem, Typography } from '@mui/material';
 import React, { useState } from 'react';
-import UcafModal from '../utils/UcafModal';
 import { useSelector } from 'react-redux';
 import DropDown from 'src/components/ui/DropDown';
-import { GetCompletedApprovalUcaf, GetUcafData, ViewCompletedApr } from '../config/ApprovalApi';
+import { ViewCompletedApr } from '../config/ApprovalApi';
 import { useDispatch } from 'react-redux';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import PrintComponent from 'src/components/ui/PrintComponent';
 import UCAFPDF from '../utils/UCAFPDF';
 import CompletedAprUpdateModal from '../utils/completed-modal/CompletedAprUpdateModal';
+import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
+import PerformaPrint from 'src/features/billing/blocks/invoicesPrintFormates/PerformaPrint';
+import { GenerateInvoicePdf } from 'src/features/billing/config/BillingApi';
+import { HtmlTooltip } from 'src/services/shared/sharedStyle';
+import { t } from 'i18next';
 
 const CompletedApprovalTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
@@ -20,6 +24,7 @@ const CompletedApprovalTableAction = ({ selectedItem }) => {
   const [show1, setShow1] = useState(false);
   const [showDropDown, setShowDropDown] = useState(null);
   const [printableObj, setPrintableObj] = useState(null);
+  const [printAbleInvoice, setPrintAbleInvoice] = useState(null);
 
   const handleEdit = () => {
     dispatch(ViewCompletedApr(selectedItem?.id));
@@ -49,15 +54,15 @@ const CompletedApprovalTableAction = ({ selectedItem }) => {
   };
 
   const handleOpenPreview = (selectedId) => {
-    // const body = {
-    //   invoiceid: selectedId,
-    //   apiType: 'print-branch-invoice',
-    // };
-    // dispatch(GenerateInvoicePdf(body))
-    //   .unwrap()
-    //   .then(({ data: { data } }) => {
-    //     setPrintAbleInvoice(data);
-    //   });
+    const body = {
+      invoiceid: selectedId,
+      apiType: 'print-branch-invoice',
+    };
+    dispatch(GenerateInvoicePdf(body))
+      .unwrap()
+      .then(({ data: { data } }) => {
+        setPrintAbleInvoice(data);
+      });
   };
 
   const handleOpen = (event) => {
@@ -76,6 +81,13 @@ const CompletedApprovalTableAction = ({ selectedItem }) => {
           child={<UCAFPDF printObj={printableObj} printedName={userData?.name} />}
         />
       )}
+
+      {/* <InvoiceToolbar
+          disabled={selectedItem?.invoice_inforamtion[0]?.id}
+          handleOpen={() => handleOpenPreview(selectedItem?.invoice_inforamtion[0]?.id)}
+        >
+          <PerformaPrint invoice={printAbleInvoice} />
+        </InvoiceToolbar> */}
       <IconButton onClick={(event) => handleOpen(event)}>
         <MoreVertIcon />
       </IconButton>
@@ -87,7 +99,9 @@ const CompletedApprovalTableAction = ({ selectedItem }) => {
         <MenuItem disabled={selectedItem?.preauth !== null ? false : true} onClick={() => handlePreAuth()}>
           PreAuth
         </MenuItem>
-        {/* <MenuItem disabled={selectedItem?.invoice_information?.id ? false : true}>
+        {/* <MenuItem
+        // disabled={selectedItem?.invoice_information?.id ? false : true}
+        >
           <InvoiceToolbar handleOpen={() => handleOpenPreview(selectedItem?.invoice_information?.id)}>
             <PerformaPrint invoice={printAbleInvoice} />
           </InvoiceToolbar>

@@ -170,7 +170,7 @@ export const GetMultipleInvoices = createAsyncThunk('invoice/GetMultipleInvoices
 
 export const InvoiceDateTime = createAsyncThunk('invoice/InvoiceDateTime', async (body) => {
   let result = await apiInstance
-    .post(`invoice-time-date`, body)
+    .post(`inv-date-time/${body?.invoice_id}`, body?.obj)
     .then((response) => {
       return response;
     })

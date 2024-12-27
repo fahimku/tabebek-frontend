@@ -237,7 +237,8 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
       customer_id: '',
     };
 
-    console.log({ footerTotalObj, body });
+    // console.log({ footerTotalObj, body });
+    // return;
 
     if (singleServiceOrderObj?.id && state?.isAmendSO) {
       const amendBody = {
@@ -283,6 +284,8 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
           allow_auto_bulk: logedInBUObj?.setting?.allow_auto_bulk,
         },
       };
+      // console.log({ updateBody });
+      // return;
       dispatch(UpdateCashServiceOrder(updateBody))
         .unwrap()
         .then(({ data }) => {

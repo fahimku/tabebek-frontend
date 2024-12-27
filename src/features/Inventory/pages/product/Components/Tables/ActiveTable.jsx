@@ -3,9 +3,7 @@ import { Box, Checkbox, IconButton, ListItemIcon, ListItemText, MenuItem, Typogr
 import SettingsIcon from '@mui/icons-material/Settings';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
-import {
-  LinearIndeterminate,
-} from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
+import { LinearIndeterminate } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { deleteProduct } from '../../configs/ProductCategoryApi';
 
 import DataTable from 'react-data-table-component';
@@ -21,8 +19,6 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 
-
-
 export default function ActiveTable({ loading, totalRows, setPage, page, rowsPerPage, setRowsPerPage, fetchList }) {
   const { inventoryProducts } = useSelector((s) => s.InventoryProductsSlice);
   const [isConfirm, setIsConfirm] = useState(false);
@@ -30,7 +26,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
   const [clmn, setClmn] = useState(0);
   const [open, setOpen] = useState(false);
   const dispatch = useDispatch();
-
+  const navigate = useNavigate();
   useEffect(() => {
     if (isConfirm) {
       dispatch(deleteProduct({ id: deleteID, type: 0 })).then(({ payload: { status } }) => {
@@ -126,20 +122,19 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
 
   const tableColumns = [
     {
-      name: t('sku'),
-      sortable: false,
-      minWidth: '200px',
-      omit: isShowColumn('productSKU'),
-      selector: (row) => row['product_sku'] || '-',
-      cell: (row) => <CustomTableCell value={row['product_sku'] || '-'} />,
-    },
-    {
       name: t('product_name'),
       sortable: false,
       minWidth: '200px',
       omit: isShowColumn('name'),
-      selector: (row) => row[i18n.dir() === 'ltr' ? 'product_name' : 'other_name'] || '-',
-      cell: (row) => <CustomTableCell value={row[i18n.dir() === 'ltr' ? 'product_name' : 'other_name'] || '-'} />,
+      selector: (row) =>
+        `${row[i18n.dir() === 'ltr' ? 'product_name' : 'other_name']} ${row?.product_code ? ' - ' + row?.product_code : ''} `,
+      cell: (row) => (
+        <Box className="styledLink" onClick={() => navigate(`/services/product-edit/${row?.id}`)}>
+          <CustomTableCell
+            value={`${row[i18n.dir() === 'ltr' ? 'product_name' : 'other_name']} ${row?.product_code ? ' - ' + row?.product_code : ''} `}
+          />
+        </Box>
+      ),
     },
     {
       name: t('generic_name'),
@@ -150,13 +145,14 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
       cell: (row) => <CustomTableCell value={row.generic_name || '-'} />,
     },
     {
-      name: t('product_code'),
+      name: t('sku'),
       sortable: false,
       minWidth: '200px',
-      omit: isShowColumn('productCode'),
-      selector: (row) => row['product_code'] || '-',
-      cell: (row) => <CustomTableCell value={row?.product_code || '-'} />,
+      omit: isShowColumn('productSKU'),
+      selector: (row) => row['product_sku'] || '-',
+      cell: (row) => <CustomTableCell value={row['product_sku'] || '-'} />,
     },
+
     {
       name: t('category_name'),
       sortable: false,

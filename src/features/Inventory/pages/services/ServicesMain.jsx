@@ -14,6 +14,7 @@ import { BUServiceClassification, ServiceType } from './config/ServicesApi';
 import GoBack from 'src/components/ui/GoBack';
 import OptionsDropdown from './components/OptionsDropdown';
 import { handleServiceClone, handleServiceSingleInvestigation } from './config/ServiceSlice';
+import ExpiredService from './expired-service-table';
 
 const ServicesMain = () => {
   const dispatch = useDispatch();
@@ -54,6 +55,10 @@ const ServicesMain = () => {
       Tab: <Tab label={`${t('Archived')} (${servicesList?.total_archived_service || 0})`} value={1} />,
       TabPanel: <ArchivedServices />,
     },
+    {
+      Tab: <Tab label={` ${t("Expired")} (${servicesList?.total_expiry_service || 0})`} value={2} />,
+      TabPanel: <ExpiredService />
+    }
   ];
 
   return (

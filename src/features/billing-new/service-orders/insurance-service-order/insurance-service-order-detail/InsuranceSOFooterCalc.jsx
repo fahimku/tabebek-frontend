@@ -12,6 +12,7 @@ const InsuranceSOFooterCalc = () => {
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { insSOObj, insSOFooterObj, insPkgDetails } = useSelector((state) => state.ServiceOrderInsuranceSlice);
+  console.log({ insSOFooterObj });
   return (
     <>
       <Grid item xs={12} lg={6} xl={8} />

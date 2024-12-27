@@ -8,11 +8,17 @@ import CashInvoiceCancelModal from './CashInvoiceCancelModal';
 import CashInvPrintIcon from '../../invoice-print-actions/CashInvPrintIcon';
 import InsuranceInvPrintIcon from '../../invoice-print-actions/InsuranceInvPrintIcon';
 import CreditInvPrintIcon from '../../invoice-print-actions/CreditInvPrintIcon';
+import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
+import PerformaPrint from 'src/features/billing/blocks/invoicesPrintFormates/PerformaPrint';
+import { GenerateInvoicePdf } from 'src/features/billing/config/BillingApi';
+import { useDispatch } from 'react-redux';
 
 const CashInvoiceActions = ({ setValue }) => {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
   const { state } = useLocation();
+  const { userData } = useSelector((state) => state.AuthSlice);
   const { SOInvData } = useSelector((state) => state.CashInvoiceSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { approve_invoice, draft_invoice, billing_draft_payment, invoice_credit_note } = roleHasPermissionList;
@@ -20,6 +26,21 @@ const CashInvoiceActions = ({ setValue }) => {
   const amendTo = SOInvData?.ahmed_to_information;
 
   const [menu, setMenu] = useState(null);
+  const [printAbleInvoice, setPrintAbleInvoice] = useState({});
+
+  const handleOpenPreview = () => {
+    const body = {
+      invoiceid: SOInvData?.id,
+      apiType: 'print-branch-invoice',
+    };
+    dispatch(GenerateInvoicePdf(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setPrintAbleInvoice(data?.data);
+        }
+      });
+  };
 
   const handleMoveToPayment = () => {
     if (SOInvData?.id) {
@@ -82,29 +103,33 @@ const CashInvoiceActions = ({ setValue }) => {
           alignItems: 'center',
         }}
       >
-        {invType === 'Cash' && (
+        {invType === 'Cash' ? (
           <CashInvPrintIcon
             isDraftPrint={isDraftPrint}
             isApprovePrint={isApprovePrint}
             id={SOInvData?.id}
             from="inside"
           />
-        )}
-        {invType === 'Cash Insurance' && (
+        ) : invType === 'Cash Insurance' && state?.section !== 'Proforma' ? (
           <InsuranceInvPrintIcon
             isDraftPrint={isDraftPrint}
             isApprovePrint={isApprovePrint}
             id={SOInvData?.id}
             from="inside"
           />
-        )}
-        {invType === 'Cash Credit' && (
-          <CreditInvPrintIcon
-            isDraftPrint={isDraftPrint}
-            isApprovePrint={isApprovePrint}
-            id={SOInvData?.id}
-            from="inside"
-          />
+        ) : invType === 'Cash Insurance' && state?.section === 'Proforma' ? (
+          <InvoiceToolbar handleOpen={() => handleOpenPreview(SOInvData?.id)}>
+            <PerformaPrint invoice={printAbleInvoice} printedName={userData?.name || ''} />
+          </InvoiceToolbar>
+        ) : (
+          invType === 'Cash Credit' && (
+            <CreditInvPrintIcon
+              isDraftPrint={isDraftPrint}
+              isApprovePrint={isApprovePrint}
+              id={SOInvData?.id}
+              from="inside"
+            />
+          )
         )}
 
         {(isPayment || isCreditNote || isCancelInv) && (

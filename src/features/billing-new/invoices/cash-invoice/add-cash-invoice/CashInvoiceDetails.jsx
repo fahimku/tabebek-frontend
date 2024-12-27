@@ -233,8 +233,10 @@ const CashInvoiceDetails = () => {
           var pName = `${pInfo?.patient_mrn || ''} ${
             pInfo?.first_name || ''
           } ${pInfo?.middle_name || ''} ${pInfo?.family_name || ''}`;
+          // var aprlDate = newObj?.approval_information[0]?.approval_date;
           setValue('patient_id', pName);
           setValue('bill_type', pInfo?.bill_type);
+          // if (aprlDate) setValue('invoice_date', aprlDate);
           setValue('patient_gender', pInfo?.gender);
           setValue('patient_IqamaID', pInfo?.iqama_id_no);
           setValue('patient_advance_amount', pInfo?.advance_amount);
@@ -924,7 +926,7 @@ const CashInvoiceDetails = () => {
         },
       };
 
-      console.log({ body });
+      // console.log({ body, invFooterObj });
 
       // return;
 
@@ -936,6 +938,8 @@ const CashInvoiceDetails = () => {
           body.obj.credit_invoice_id = SOInvData?.credit_invoice_information?.id || '';
           body.obj.performa_invoice_id = SOInvData?.performa_invoice_information?.id || '';
           body.obj.visit_id = SOInvData?.visit_information?.visit_id || '';
+          // console.log({ body, invFooterObj });
+          // return;
           dispatch(UpdateDraftCashInvoice(body))
             .unwrap()
             .then(({ data }) => {
@@ -960,6 +964,8 @@ const CashInvoiceDetails = () => {
           body.obj.pair_to = pairTo;
           body.obj.visit_id = SOInvData?.visit_information?.visit_id || '';
 
+          // console.log({ body, invFooterObj });
+          // return;
           dispatch(ApproveDraftCashInvoice(body))
             .unwrap()
             .then(({ data }) => {
@@ -993,8 +999,11 @@ const CashInvoiceDetails = () => {
     dispatch(
       InvoiceDateTime({
         invoice_id: id,
-        invoice_date: moment(watch('invoice_date')).format('DD-MM-YYYY'),
-        invoice_time: watch('invoice_time'),
+        obj: {
+          create_date: moment(watch('invoice_date')).format('DD-MM-YYYY'),
+          create_time: watch('invoice_time'),
+          comment: '',
+        },
       })
     );
   };
@@ -1078,6 +1087,7 @@ const CashInvoiceDetails = () => {
               <LoadingButton
                 loading={isInvLoading}
                 type="button"
+                disabled={selectedInvServices?.length === 0}
                 width="9rem"
                 variant="contained"
                 onClick={() => handleCreateCashInvoice('Approved')}
@@ -1089,6 +1099,7 @@ const CashInvoiceDetails = () => {
                 <LoadingButton
                   loading={isInvLoading}
                   type="button"
+                  disabled={selectedInvServices?.length === 0}
                   width="9rem"
                   variant="contained"
                   onClick={() => handleCreateCashInvoice('Draft')}
@@ -1102,7 +1113,7 @@ const CashInvoiceDetails = () => {
 
         {viewOnly && watch('show_time_date') && (
           <Grid item xs={12} align="right">
-            <MuiSubmitBtn variant="contained" width="9rem" text={t('save')} onClick={() => handleApprovedSave()} />
+            <MuiSubmitBtn variant="contained" width="5rem" text={t('save')} onClick={() => handleApprovedSave()} />
           </Grid>
         )}
         <Grid item xs={12}>

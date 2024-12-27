@@ -66,6 +66,18 @@ export const UpdateTempPatient = createAsyncThunk('patient/UpdateTempPatient', a
   return result;
 });
 
+export const PatientLogs = createAsyncThunk('patient/PatientLogs', async (id) => {
+  let result = await apiInstance
+    .get(`patient-logs/${id}`)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
 export const DeletePatient = createAsyncThunk('patient/DeletePatient', async (id) => {
   let result = await apiInstance
     .get(`delete-patient/${id}`)
@@ -512,7 +524,7 @@ export const UploadPatientDocument = createAsyncThunk('patient/UploadPatientDocu
   formData.append('patient_id', body.patient_id);
   formData.append('clinic_note_id', body.clinic_note_id);
   formData.append('appointment_id', body?.appointment_id);
-  formData.append("status",body?.status )
+  formData.append('status', body?.status);
 
   let result = await apiInstance
     .post(`add-patient-document`, formData, config)
@@ -534,7 +546,7 @@ export const EditPatientDocument = createAsyncThunk('patient/EditPatientDocument
   };
   if (typeof body.document === 'string') {
     let result = await apiInstance
-      .post(`update-patient-document/${id}`, body,config)
+      .post(`update-patient-document/${id}`, body, config)
       .then((response) => {
         return response;
       })
@@ -579,6 +591,66 @@ export const GetPatientDocument = createAsyncThunk('patient/GetPatientDocument',
 
 export const DeletePatientDocument = createAsyncThunk('patient/DeletePatientDocument', async (id) => {
   let result = await AsyncInstance.post(`delete-patient-document/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const AddCredentialPatient = createAsyncThunk('patient/AddCredentialPatient', async (body) => {
+  let result = await AsyncInstance.post('add-patient-credential', body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetCredentialPatient = createAsyncThunk('patient/GetCredentialPatient', async (body) => {
+  let result = await AsyncInstance.post('patient-credential', body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+export const UpdateCredentialPatient = createAsyncThunk('patient/UpdateCredentialPatient', async ({ id, ...body }) => {
+  let result = await AsyncInstance.post(`update-patient-credential/${id}`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const DeleteCredentialPatient = createAsyncThunk('patient/DeleteCredentialPatient', async ({ id, ...body }) => {
+  let result = await AsyncInstance.get(`delete-patient-credential/${id}`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const PatientFileAccess = createAsyncThunk('patient/PatientFileAccess', async (body) => {
+  let result = await apiInstance
+    .post(`get-patient-file-access`, body)
     .then((response) => {
       return response;
     })

@@ -160,7 +160,7 @@ const CreditInvPrintIcon = ({ isDraftPrint, isApprovePrint, id, from }) => {
                 setOpenPrint(false);
                 setPrintAbleInvoice(null);
               }}
-              child={<InsuranceInvApproved invoice={printAbleInvoice} printedName={userData?.name} />}
+              child={<InsuranceInvApproved invoice={printAbleInvoice} printedName={userData?.name || ''} />}
             />
           )}
         </>

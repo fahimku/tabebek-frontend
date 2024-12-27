@@ -254,7 +254,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
       service_type: finalUniqueArr?.toString() || '',
       so_type: 'Cash Insurance',
       paid_status: 'Unpaid',
-      pending_total: 0,
+      pending_total: insSOFooterObj?.net_amount,
       paid_total: 0,
       so_section: staffArr?.length > 1 ? 'Group' : 'Single',
       cash_customer_id: cashCustomerObj?.id || '',
@@ -273,7 +273,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
         net_amount: insSOFooterObj?.net_amount,
         credit_applied: 0,
         receipt_amount: 0,
-        pending_amount: 0,
+        pending_amount: insSOFooterObj?.net_amount,
         // ins obj
         insurance_credit_receivable: insSOFooterObj?.insurance_receivable,
         vat_on_insurance_credit_receivable: insSOFooterObj?.vat_on_insurance_receivable,
@@ -286,8 +286,8 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
         credit_by_id: '',
         credit_company_id: '',
         credit_id: '',
-        co_insurance: insSOFooterObj?.net_before_vat,
-        vat_on_co_insurance: insSOFooterObj?.tax,
+        co_insurance: insSOFooterObj?.co_insurance,
+        vat_on_co_insurance: insSOFooterObj?.vat_on_co_insurance,
       },
       advance_use: 0,
       bill_services: finalItemsArr,
@@ -385,6 +385,8 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
           allow_auto_bulk: logedInBUObj?.setting?.allow_auto_bulk,
         },
       };
+      // console.log({ updateBody });
+      // return;
       dispatch(UpdateInsSO(updateBody))
         .unwrap()
         .then(({ data }) => {
@@ -435,7 +437,7 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
     dispatch(handleServiceOrderStatus(value));
   };
 
-  console.log({ isSaveDisable, ispendingApproval });
+  // console.log({ isSaveDisable, ispendingApproval });
   return (
     <>
       <Grid item xs={12}>

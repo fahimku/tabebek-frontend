@@ -22,12 +22,13 @@ import { useRef } from 'react';
 import {
   addWarehouse,
   childChartAccount,
+  GetWarehouseData,
   parentWarehouse,
   updateWarehouse,
   warehouseTreeView,
 } from '../configs/InventoryWhereHouseApi';
 
-const AddUpdateWarehouse = ({ open, close, item, mode }) => {
+const AddUpdateWarehouse = ({ open, close, item, mode, selectedItem }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { costCenterList, singleCostCenter, businessUnitsList } = useSelector((state) => state.AccountsSlice);
@@ -46,43 +47,53 @@ const AddUpdateWarehouse = ({ open, close, item, mode }) => {
     },
   });
 
+
   const [selectedBranches, setSelectedBranches] = useState([]);
   const [bussinessUnits, setBussinessUnits] = useState([]);
   const [accountsList, setAccountsList] = useState([]);
   const [parentWarehouseList, setParentWarehouseList] = useState([]);
-  console.log(item)
   useEffect(() => {
-    if (watch('parent_id')?.id === 0) {
-      setBussinessUnits(logedinBusinessunitList);
+    if (watch('parent_id')?.id) {
+      const selectedParentWarehouse = watch("parent_id");
+      const selectedAccount = accountsList.filter(item => item.id === selectedParentWarehouse?.account_information?.id)
+      setValue("account_id", selectedAccount[0] || singleRecord?.account_information);
+      if (selectedParentWarehouse?.business_unit_information?.length === 1) {
+        setSelectedBranches(logedinBusinessunitList.filter(item => item?.id === selectedParentWarehouse?.business_unit_information[0]?.id));
+        setValue("business_unit_id", selectedBranches)
+      } 
     }
   }, [watch('parent_id')]);
 
+
   useEffect(() => {
     dispatch(childChartAccount())
-      .unwrap()
+      .unwrap() 
       .then(({ data }) => {
         if (data.success) {
           setAccountsList(data?.data);
         }
       });
 
-    if (item?.id && mode === 'Edit' && singleRecord?.id) {
+    if (item?.id && mode === 'Edit' ) {
       if (fetchRef.current) return;
       fetchRef.current = true;
 
-      setValue('code', singleRecord?.code);
-      setValue('name', singleRecord?.name);
-      setValue('other_name', singleRecord?.other_name);
-      setValue('is_disable', singleRecord?.is_disable);
-      setValue('parent_id', singleRecord?.parent_information ? singleRecord?.parent_information : singleRecord?.parent_id);
-      setValue('business_unit_id', singleRecord?.business_unit_information || '');
-      setValue('account_id', singleRecord?.account_information || '');
-      setValue('description', singleRecord?.description || '');
-      // setValue('is_parent', singleRecord?.is_parent);
+      dispatch(GetWarehouseData(item?.id)).unwrap().then(({ data :{data, success} }) => {
+        if(success) {
+          setValue('code', data?.code);
+          setValue('name', data?.name);
+          setValue('other_name', data?.other_name);
+          setValue('is_disable', data?.is_disable);
+          setValue('parent_id', data?.parent_information !== null ? data?.parent_information : "");
+          setSelectedBranches(data?.business_units);
+          setValue('business_unit_id', data?.business_units ? data?.business_units[0] : '');
+          setValue('account_id', data?.account_information ?  data?.account_information : '');
+          setValue('description', data?.description || ''); 
+        }
+      })
 
-      if (singleRecord?.business_units) {
-        setBussinessUnits(singleRecord?.business_units);
-        setSelectedBranches(singleRecord?.business_units.filter((e) => e.checkbox_status));
+      if (singleRecord?.business_units?.length > 0) {
+        setSelectedBranches(singleRecord?.business_units);
       }
     }
 
@@ -114,6 +125,9 @@ const AddUpdateWarehouse = ({ open, close, item, mode }) => {
     }
   };
 
+
+  console.log(watch("account_id"));
+
   const handleAddUpdateWarehouse = async (data) => {
     console.log({ data });
     const args = {
@@ -122,13 +136,12 @@ const AddUpdateWarehouse = ({ open, close, item, mode }) => {
       other_name: data?.other_name || '',
       parent_id: data?.parent_id?.id || '',
       account_id: data?.account_id?.id || '',
-      business_unit_id: data?.business_unit_id?.id || '',
+      business_units: [selectedBranches[0]?.id ]|| '',
       is_disable: data?.is_disable || false,
       description: data?.description || '',
       comment: '',
       activity_log: '',
     };
-
     dispatch(item?.id && mode === 'Edit' ? updateWarehouse({ id: singleRecord.id, ...args }) : addWarehouse(args))
       .unwrap()
       .then(({ data }) => {
@@ -176,6 +189,7 @@ const AddUpdateWarehouse = ({ open, close, item, mode }) => {
                     .then(({ data }) => {
                       if (data.success) {
                         setParentWarehouseList(data?.data);
+                        
                       }
                     })
                 }
@@ -184,6 +198,7 @@ const AddUpdateWarehouse = ({ open, close, item, mode }) => {
                   required: false,
                 }}
               />
+              
             </Grid>
           )}
           <Grid item xs={12} md={6}>
@@ -221,12 +236,13 @@ const AddUpdateWarehouse = ({ open, close, item, mode }) => {
           </Grid>
 
           <Grid item xs={12} md={6}>
-            <Autocomplete
+            <MuiAutoComplete
               sx={insuranceStyle}
               name="account_id"
               size="small"
-              options={accountsList}
-              value={watch('account_id') || ''}
+              list={accountsList}
+              label={"Account"}
+              value={watch('account_id')}
               onChange={(event, newValue) => {
                 setValue('account_id', newValue);
               }}
@@ -243,23 +259,24 @@ const AddUpdateWarehouse = ({ open, close, item, mode }) => {
           </Grid>
           <Grid item xs={12} md={6}>
             <Autocomplete
+              multiple
               sx={insuranceStyle}
-              name="business_unit_id"
+              limitTags={1}
               size="small"
               options={logedinBusinessunitList}
-              value={watch('business_unit_id') || ''}
-              onChange={(event, newValue) => {
-                setValue('business_unit_id', newValue);
-              }}
-              getOptionLabel={(option) => option?.name || ''}
-              renderInput={(params) => (
-                <TextField focused required {...params} label={t('Business Unit')} placeholder="Choose" />
+              disableCloseOnSelect={true}
+              value={selectedBranches}
+              onChange={(_, newValue) => setSelectedBranches(newValue)}
+              getOptionLabel={(option) => option?.name || logedinBusinessunitList[0]?.name}
+              renderTags={(tagValue, getTagProps) =>
+                tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option.name} />)
+              }
+              renderOption={(props, option, { selected }) => (
+                <li {...props}>
+                  <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
+                </li>
               )}
-              isRequired={true}
-              control={control}
-              rules={{
-                required: true,
-              }}
+              renderInput={(params) => <TextField focused required {...params} label={t('branch')} placeholder={t('search')} />}
             />
           </Grid>
           <Grid item xs={12}>

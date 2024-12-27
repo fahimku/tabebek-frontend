@@ -47,6 +47,8 @@ const PatientSlice = createSlice({
     patientFileRequestList: [],
     fRequestObj: null,
     patientDocuments: [],
+    credentialpatients: [],
+    isCredential: '',
   },
   reducers: {
     handleFileRequestData: (state, { payload }) => {
@@ -120,6 +122,9 @@ const PatientSlice = createSlice({
         state.patientSingleTreatmentNote = payload?.singleObj;
         state.singleNoteId = payload?.id;
       }
+    },
+    handleCredentialPatient: (state, { payload }) => {
+      state.isCredential = payload;
     },
   },
   extraReducers: {
@@ -359,6 +364,31 @@ const PatientSlice = createSlice({
         state.patientDocuments = data?.data;
       }
     },
+    ['patient/AddCredentialPatient/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['patient/UpdateCredentialPatient/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['patient/GetCredentialPatient/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.credentialpatients = data?.data;
+      }
+    },
+    ['patient/DeleteCredentialPatient/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['patient/PatientFileAccess/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
   },
 });
 
@@ -373,6 +403,7 @@ export const {
   handleSinglePatientView,
   handlePatienType,
   handlePatientTreatmentForm,
+  handleCredentialPatient,
 } = PatientSlice.actions;
 
 export default PatientSlice.reducer;
