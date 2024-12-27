@@ -76,7 +76,7 @@ const InventoryProductMain = () => {
 
   useEffect(() => {
     fetchList();
-  }, [page, rowsPerPage]);
+  }, [page, rowsPerPage, value]);
   //formik.values, value
 
   useEffect(() => {
