@@ -9,7 +9,7 @@ import { useDrag, useDrop } from 'react-dnd';
 import update from 'immutability-helper';
 import { v4 as uuidv4 } from 'uuid';
 
-const CfCheckboxBtnGroup = ({ checkboxCards, setCheckboxCards, item, index, moveCard }) => {
+const CfCheckboxBtnGroup = ({ checkboxCards, setCheckboxCards, item, index, moveCard, language }) => {
   const ref = useRef(null);
 
   const [{ handlerId }, drop] = useDrop({
@@ -114,7 +114,7 @@ const CfCheckboxBtnGroup = ({ checkboxCards, setCheckboxCards, item, index, move
           {item?.isAdd ? <RemoveCircleOutlineIcon /> : <AddCircleOutlineIcon />}
         </IconButton>
         <Checkbox readOnly disableRipple checked={item?.isAdd} value={item?.isAdd} />
-
+        {language !== "arabic" &&
         <input
           type="text"
           className="secTitleStyle"
@@ -123,6 +123,8 @@ const CfCheckboxBtnGroup = ({ checkboxCards, setCheckboxCards, item, index, move
           value={item?.value}
           onChange={(e) => handleBoxInputChange(e, 'value')}
         />
+        }
+        {language !== "english" &&
         <input
           type="text"
           className="secTitleStyle"
@@ -132,6 +134,7 @@ const CfCheckboxBtnGroup = ({ checkboxCards, setCheckboxCards, item, index, move
           value={item?.valueArabic}
           onChange={(e) => handleBoxInputChange(e, 'valueArabic')}
         />
+        }
       </Box>
     </>
   );

@@ -236,6 +236,7 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
       attach_service: false,
       attach_diagnosis: false,
       attach_body_charts: false,
+      language: "both",
     },
   });
   const [sectionContent, setSectionContent] = useState([]);
@@ -319,6 +320,7 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
           setValue('attach_service', data?.attach_service);
           setValue('attach_diagnosis', data?.attach_diagnosis);
           setValue('attach_body_charts', data?.attach_body_charts);
+          setValue('language', data?.language || "both");
         });
     } else {
       if (fetchRef.current) return;
@@ -345,11 +347,12 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
           sectionContent={sectionContent}
           setSectionContent={setSectionContent}
           moveCard={moveCard}
+          language={watch("language")}
         />
       );
     },
     [sectionContent]
-  );
+  );  
 
   const moveCard = useCallback((dragIndex, hoverIndex) => {
     setSectionContent((prevCards) => {
@@ -400,6 +403,7 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
         attach_service: data?.attach_service,
         attach_diagnosis: data?.attach_diagnosis,
         attach_body_charts: data?.attach_body_charts,
+        language: data?.language,
       },
     };
 
@@ -506,6 +510,23 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
                     {item}
                   </MenuItem>
                 ))}
+              </MuiSelect>
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiSelect
+                label={t('Select Language')}
+                changeHandler={(newValue) => {
+                  setValue('language', newValue);
+                }}
+                name="language"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              >
+                  <MenuItem value={"english"}>{"English"}</MenuItem>
+                  <MenuItem value={"arabic"}>{"Arabic"}</MenuItem>
+                  <MenuItem value={"both"}>{"English & Arabic"}</MenuItem>
               </MuiSelect>
             </Grid>
           </Grid>

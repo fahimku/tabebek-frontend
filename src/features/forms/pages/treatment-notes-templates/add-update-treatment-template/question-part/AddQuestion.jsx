@@ -5,7 +5,7 @@ import { Grid } from '@mui/material';
 import QuestionAccordion from './QuestionAccordion';
 import SubSectionAccordion from '../section-part/SubSectionAccordion';
 
-const AddQuestion = ({ isSubSection, questionCards, setQuestionCards }) => {
+const AddQuestion = ({ isSubSection, questionCards, setQuestionCards, language }) => {
   const moveCard = useCallback((dragIndex, hoverIndex) => {
     setQuestionCards((prevCards) => {
       return update(prevCards, {
@@ -16,9 +16,9 @@ const AddQuestion = ({ isSubSection, questionCards, setQuestionCards }) => {
       });
     });
   }, []);
-
+  
   const renderCard = useCallback(
-    (card, index) => {
+    (card, index, language) => {
       return card?.type !== 'section' ? (
         <QuestionAccordion
           key={card?.id}
@@ -28,6 +28,7 @@ const AddQuestion = ({ isSubSection, questionCards, setQuestionCards }) => {
           questionCards={questionCards}
           setQuestionCards={setQuestionCards}
           questionCard={card}
+          language={language}
         />
       ) : (
         <SubSectionAccordion
@@ -37,6 +38,7 @@ const AddQuestion = ({ isSubSection, questionCards, setQuestionCards }) => {
             sectionContent: questionCards,
             setSectionContent: setQuestionCards,
             moveCard,
+            language: language
           }}
         />
       );
@@ -48,7 +50,7 @@ const AddQuestion = ({ isSubSection, questionCards, setQuestionCards }) => {
     <>
       <Grid container spacing={2} marginBottom="2rem">
         <Grid item xs={12} md={12}>
-          {questionCards?.map((card, i) => renderCard(card, i))}
+          {questionCards?.map((card, i) => renderCard(card, i, language))}
         </Grid>
       </Grid>
     </>

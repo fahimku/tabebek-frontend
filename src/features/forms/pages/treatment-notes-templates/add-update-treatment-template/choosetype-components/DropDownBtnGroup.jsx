@@ -11,7 +11,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 import MoveDownIcon from '@mui/icons-material/MoveDown';
 
-const DropDownBtnGroup = ({ dropDownCards, setDropDownCards, item, index, moveCard }) => {
+const DropDownBtnGroup = ({ dropDownCards, setDropDownCards, item, index, moveCard, language }) => {
   const ref = useRef(null);
 
   const [{ handlerId }, drop] = useDrop({
@@ -123,21 +123,24 @@ const DropDownBtnGroup = ({ dropDownCards, setDropDownCards, item, index, moveCa
     });
   };
 
-  const handleSubItemChange = (e, parentIndex, subIndex) => {
+  const handleSubItemChange = (e, parentIndex, subIndex, newValue ) => {
     const { value } = e.target;
     setDropDownCards((prevCards) => {
       return update(prevCards, {
         [parentIndex]: {
-          subDropDownContent: { [subIndex]: { $merge: { value } } },
+          subDropDownContent: { [subIndex]: { $merge: { [newValue]: value } } },
+          
         },
       });
     });
   };
 
-  const handleBoxInputChange = (e) => {
+  const handleBoxInputChange = (e, newValue) => {
     const { value } = e.target;
     setDropDownCards((prevCards) => {
-      return update(prevCards, { [index]: { $merge: { value } } });
+      // return update(prevCards, { [index]: { $merge: { value } } });
+      return update(prevCards, { [index]: { $merge: { [newValue]: value } } });
+
     });
   };
 
@@ -161,14 +164,27 @@ const DropDownBtnGroup = ({ dropDownCards, setDropDownCards, item, index, moveCa
         </IconButton>
 
         {/* <Checkbox readOnly disableRipple checked={item?.isAdd} value={item?.isAdd} /> */}
-
+        {language !== "arabic" &&
         <input
           type="text"
           className="secTitleStyle"
           placeholder="Item text..."
           value={item?.value}
-          onChange={(e) => handleBoxInputChange(e)}
+          onChange={(e) => handleBoxInputChange(e, 'value')}
+
         />
+        }
+        {language !== "english" &&
+        <input
+          placeholder="نص العنصر..."
+          className="secTitleStyle"
+          style={{
+            direction: 'rtl',
+          }}
+          value={item?.valueArabic}
+          onChange={(e) => handleBoxInputChange(e, 'valueArabic')}
+        />
+        }
         <IconButton
           sx={{
             '.MuiSvgIcon-root': {
@@ -201,7 +217,16 @@ const DropDownBtnGroup = ({ dropDownCards, setDropDownCards, item, index, moveCa
               className="secTitleStyle"
               placeholder="Sub item text..."
               value={subItem.value}
-              onChange={(e) => handleSubItemChange(e, index, subIndex)} // You can define a function to handle changes for sub-items
+              onChange={(e) => handleSubItemChange(e, index, subIndex, "value")} // You can define a function to handle changes for sub-items
+            />
+             <input
+              placeholder="نص العنصر الفرعي..."
+              className="secTitleStyle"
+              style={{
+                direction: 'rtl',
+              }}
+              value={subItem?.valueArabic}
+              onChange={(e) => handleSubItemChange(e, index, subIndex, 'valueArabic')}
             />
             <IconButton
               sx={{
