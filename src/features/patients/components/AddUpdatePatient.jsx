@@ -146,7 +146,7 @@ const AddUpdatePatient = () => {
     {
       label: 'Activity Logs',
       TabPanel: <PatientActivityLogs />,
-      isShow: patient_activity_logs?.view,
+      isShow: patient_activity_logs?.view && id,
     },
   ];
 

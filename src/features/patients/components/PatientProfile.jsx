@@ -9,12 +9,12 @@ import MuiCheckBox from '../../../components/form/MuiCheckBox';
 import MuiSelect from '../../../components/form/MuiSelect';
 import MuiSubmitBtn from '../../../components/form/MuiSubmitBtn';
 import MuiTextField from '../../../components/form/MuiTextField';
-// import UploadLogo from "../../../components/ui/UploadLogo";
+
 import { ageCalculator, getDateFormate, getToday } from '../../../constants/helper';
 import PermissionsGate from '../../../routes/permissions/PermissionsGate';
 import { RandomGeneratedCode } from '../../../services/shared/SharedApi';
 import { HeadTitle, TitleWrapper } from '../../../services/shared/sharedStyle';
-// import { LogoDiv } from "../../business-unit/styles";
+
 import {
   AddPatient,
   GetCreditCompanies,
@@ -41,7 +41,7 @@ import { pWrapper } from './AddUpdatePatient';
 import moment from 'moment';
 import { MuiPhoneNumberField } from 'src/components/form/MuiPhoneNumberField';
 import ReactCountryFlag from 'react-country-flag';
-import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import CustomDatePickerFrmHok from 'src/components/form/ReactDatePicker/CustomDatePickerFrmHok';
 import PatientCreditModal from './PatientCreditModal';
 
 const PatientProfile = () => {
@@ -49,7 +49,15 @@ const PatientProfile = () => {
   const fetchRef = useRef();
   const { id } = useParams();
   const navigate = useNavigate();
-  const { handleSubmit, control, reset, setValue, watch, getValues } = useForm({
+  const {
+    handleSubmit,
+    control,
+    reset,
+    setValue,
+    watch,
+    getValues,
+    formState: { errors },
+  } = useForm({
     defaultValues: {
       patient_mrn: '',
       registration_date: getDateFormate(getToday()),
@@ -182,7 +190,7 @@ const PatientProfile = () => {
             setValue('patient_mrn', data?.code);
           });
       }
-      // console.log({ fRequestObj });
+
       if (fRequestObj?.id) {
         setValue('email', fRequestObj?.email);
         setValue('phone', fRequestObj?.phone_number);
@@ -765,8 +773,15 @@ const PatientProfile = () => {
                 </MuiSelect>
               </Grid>
               <Grid item xs={12} md={3}>
-                <CustomDatePicker
+                <CustomDatePickerFrmHok
+                  name={'date_of_birth'}
+                  control={control}
                   label="Date Of Birth"
+                  isRequired={true}
+                  rules={{
+                    required: true,
+                  }}
+                  errors={errors}
                   selected={watch('date_of_birth')}
                   maxDate={new Date()}
                   onChange={(newValue) => handleDateOfBirth(newValue)}

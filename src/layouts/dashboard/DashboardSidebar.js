@@ -119,28 +119,37 @@ export default function DashboardSidebar({ isOpenSidebar, onCloseSidebar }) {
         },
       }}
     >
-      <Stack
-        spacing={3}
+      <Box
         sx={{
-          pl: 2.5,
-          pr: 2.5,
-          pt: 3,
-          pb: 2,
-          ...(isCollapse && {
-            alignItems: 'center',
-          }),
+          position: 'sticky', // Make the logo bar sticky at the top
+          top: 0,
+          zIndex: 2,
+          backgroundColor: 'background.default', // Ensure proper background color
         }}
       >
-        <Stack direction="row" alignItems="center" justifyContent="space-between">
-          <Box component={RouterLink} to="#" sx={{ display: 'inline-flex' }}>
-            <Logo />
-          </Box>
+        <Stack
+          spacing={3}
+          sx={{
+            pl: 2.5,
+            pr: 2.5,
+            pt: 3,
+            pb: 2,
+            ...(isCollapse && {
+              alignItems: 'center',
+            }),
+          }}
+        >
+          <Stack direction="row" alignItems="center" justifyContent="space-between">
+            <Box component={RouterLink} to="#" sx={{ display: 'inline-flex' }}>
+              <Logo />
+            </Box>
 
-          <MHidden width="lgDown">
-            {!isCollapse && <IconCollapse onToggleCollapse={onToggleCollapse} collapseClick={collapseClick} />}
-          </MHidden>
+            <MHidden width="lgDown">
+              {!isCollapse && <IconCollapse onToggleCollapse={onToggleCollapse} collapseClick={collapseClick} />}
+            </MHidden>
+          </Stack>
         </Stack>
-      </Stack>
+      </Box>
 
       <NavSection navConfig={sidebarConfig} isShow={!isCollapse} />
     </Scrollbar>
