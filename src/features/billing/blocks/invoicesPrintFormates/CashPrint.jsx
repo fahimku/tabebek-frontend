@@ -24,6 +24,9 @@ export default function CashPrint({ invoice, printedName }) {
         </View>
         <View style={[printstyles.gridContainer, { marginTop: -30 }]}>
           <View style={printstyles.col3}>
+            <Text style={printstyles.titleEng1}>
+              Name / <Text style={printstyles.titleArabic1}>اسم </Text>
+            </Text>
             <View style={printstyles.mtb3}>
               <Text
                 style={printstyles.titleArabic1}
@@ -191,7 +194,7 @@ export default function CashPrint({ invoice, printedName }) {
             {invoice?.services?.map((item, index) => (
               <View style={printstyles.tableRow} key={item?.id || index + 1}>
                 <View style={[printstyles.tableCell_3, printstyles.tableBorder]}>
-                  <Text style={printstyles.titleArabic1}>{item?.code}</Text>
+                  <Text style={printstyles.titleArabic1}>{`SER - ${item?.code}`}</Text>
                 </View>
                 <View style={[printstyles.tableCell_5, printstyles.tableBorder]}>
                   <Text style={printstyles.titleArabic1}>{item?.english_description}</Text>

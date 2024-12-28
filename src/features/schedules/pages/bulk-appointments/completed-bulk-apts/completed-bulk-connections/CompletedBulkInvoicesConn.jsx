@@ -25,10 +25,12 @@ const CompletedBulkInvoicesConn = () => {
       dispatch(handleCIAdvance());
       dispatch(handleCashInvoiceStatus(false));
       if (item?.invoice_status !== 'Draft') {
+        console.log('ASFD');
         var invType = item?.patient_type;
         navigate(`/billing/invoices/view-invoice/${item?.brach_invoice_id}`, {
           state: {
             isView: true,
+            section: item?.performa_number ? 'Proforma' : 'Insurance',
             billType:
               invType === 'Cash'
                 ? 'Cash'

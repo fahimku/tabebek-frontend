@@ -59,6 +59,7 @@ const CompletedApprovalTable = ({ tableData, loading, totalRows, handlePerRowsCh
           state: {
             isView: true,
             billType: 'Insurance',
+            section: i?.performa_number ? 'Proforma' : 'Insurance',
           },
         });
       } else {
