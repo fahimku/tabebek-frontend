@@ -56,6 +56,7 @@ import ServiceOrderActivityLogs from 'src/features/billing-new/service-orders/co
 import { handleServiceOrderStatus } from 'src/features/sales/pages/sales-order/config/SalesOrderSlice';
 import { handleProductActivityLogs } from '../configs/ProductCategorySlice';
 import LogsComponent from '../Components/LogsComponent';
+import { id } from 'date-fns/locale';
 
 const AddEditProduct = () => {
   const { id: productID } = useParams();
@@ -262,14 +263,23 @@ const AddEditProduct = () => {
           .unwrap()
           .then(({ data: { success } }) => {
             if (success) {
-              if (isRedirect) {
-                return navigate('/services/products');
+              if (productID) {
+                viewApiCall();
+                if (!isDraft) {
+                  navigate('/services/products');
+                }
+                setIsDraft(false);
+              } else {
+                navigate('/services/products');
               }
-              if (!productID) {
-                formik.resetForm();
-                formikTable.resetForm();
-                setBarCodeValue(randomFixedInteger(16));
-              }
+              // if (isRedirect) {
+              //   return navigate('/services/products');
+              // }
+              // if (!productID) {
+              //   formik.resetForm();
+              //   formikTable.resetForm();
+              //   setBarCodeValue(randomFixedInteger(16));
+              // }
             }
           });
       }
@@ -456,101 +466,7 @@ const AddEditProduct = () => {
                 .then(({ data }) => {
                   if (data.success) {
                     if (productID) {
-                      dispatch(viewProduct(productID))
-                        .unwrap()
-                        .then(({ data }) => {
-                          const singlePrt = data?.data;
-                          if (data.success && singlePrt) {
-                            const formattedValues = {
-                              product_sku: singlePrt?.product_sku || '',
-                              product_name: singlePrt?.product_name || '',
-                              product_other_name: singlePrt?.other_name || '',
-                              generic_name: singlePrt?.generic_name || '',
-                              sfda_code: singlePrt?.sfda_code || '',
-                              valuation_method: singlePrt?.valuation_method || '',
-                              description: singlePrt?.description || '',
-                              buying_price: singlePrt?.buying_price?.toString() || '',
-                              selling_price: singlePrt?.selling_price?.toString() || '',
-                              is_buying_product: singlePrt?.buying_product || false,
-                              selling_account: singlePrt?.sale_account_information || null,
-                              cogs_account: singlePrt?.cogs_account_information || null,
-                              buying_account: singlePrt?.purchase_account_information || null,
-                              is_selling_product: singlePrt?.selling_product || false,
-                              selling_price_include_VAT: singlePrt?.selling_include_vat || false,
-                              buying_price_include_VAT: singlePrt?.buying_include_vat || false,
-                              POS_product: singlePrt?.pos_product || false,
-                              inventory_item: singlePrt?.inventory_item || false,
-                              mininum_item_level: singlePrt?.mininum_item_level || '',
-                              mininum_order_level: singlePrt?.mininum_order_level || '',
-                              product_type: singlePrt?.product_type || 'Product',
-                              product_category: singlePrt?.category_information || null,
-                              unit_type: singlePrt?.unit_type_information || null,
-                              tax: singlePrt?.tax_information || null,
-                              product_logos:
-                                singlePrt?.product_image?.length > 0
-                                  ? singlePrt?.product_image.map((file) => ({ file, preview: file }))
-                                  : [],
-                            };
-
-                            formik.setValues(formattedValues, false);
-
-                            // Set values for formikTable
-                            formikTable.setValues(
-                              {
-                                rows:
-                                  singlePrt?.product_variation?.length > 0
-                                    ? singlePrt.product_variation.map(
-                                        ({
-                                          barcode,
-                                          number,
-                                          id,
-                                          unit_selling_price,
-                                          unit_purchase_price,
-                                          unit_of_information,
-                                          of_unit_information,
-                                          selling_price_include_vat,
-                                          purchase_price_include_vat,
-                                        }) => ({
-                                          id,
-                                          unit_purchase_price: unit_purchase_price?.toString() || '',
-                                          number: number?.toString() || '',
-                                          unit_selling_price: unit_selling_price?.toString() || '',
-                                          of_unit: of_unit_information || null,
-                                          barcode,
-                                          unit_of: unit_of_information || null,
-                                          purchase_price_includes_vat: purchase_price_include_vat || false,
-                                          selling_price_includes_vat: selling_price_include_vat || false,
-                                        })
-                                      )
-                                    : [],
-                              },
-                              false
-                            );
-
-                            // Set values for formikFinishTable
-                            formikFinishTable.setValues(
-                              {
-                                rows:
-                                  singlePrt?.product_recipe?.length > 0
-                                    ? singlePrt.product_recipe.map(
-                                        ({ id, product_information, unit_id, qty, unit_information }) => ({
-                                          id,
-                                          product_id: product_information || null,
-                                          unit_id: unit_information || null,
-                                          qty: qty || '',
-                                        })
-                                      )
-                                    : [],
-                              },
-                              false
-                            );
-
-                            // Manually trigger validation for all forms
-                            formik.validateForm();
-                            formikTable.validateForm();
-                            formikFinishTable.validateForm();
-                          }
-                        });
+                      viewApiCall();
                     }
                   }
                 });
@@ -558,6 +474,102 @@ const AddEditProduct = () => {
         }
       });
   }, []);
+
+  const viewApiCall = () => {
+    dispatch(viewProduct(productID))
+      .unwrap()
+      .then(({ data }) => {
+        const singlePrt = data?.data;
+        if (data.success && singlePrt) {
+          const formattedValues = {
+            product_sku: singlePrt?.product_sku || '',
+            product_name: singlePrt?.product_name || '',
+            product_other_name: singlePrt?.other_name || '',
+            generic_name: singlePrt?.generic_name || '',
+            sfda_code: singlePrt?.sfda_code || '',
+            valuation_method: singlePrt?.valuation_method || '',
+            description: singlePrt?.description || '',
+            buying_price: singlePrt?.buying_price?.toString() || '',
+            selling_price: singlePrt?.selling_price?.toString() || '',
+            is_buying_product: singlePrt?.buying_product || false,
+            selling_account: singlePrt?.sale_account_information || null,
+            cogs_account: singlePrt?.cogs_account_information || null,
+            buying_account: singlePrt?.purchase_account_information || null,
+            is_selling_product: singlePrt?.selling_product || false,
+            selling_price_include_VAT: singlePrt?.selling_include_vat || false,
+            buying_price_include_VAT: singlePrt?.buying_include_vat || false,
+            POS_product: singlePrt?.pos_product || false,
+            inventory_item: singlePrt?.inventory_item || false,
+            mininum_item_level: singlePrt?.mininum_item_level || '',
+            mininum_order_level: singlePrt?.mininum_order_level || '',
+            product_type: singlePrt?.product_type || 'Product',
+            product_category: singlePrt?.category_information || null,
+            unit_type: singlePrt?.unit_type_information || null,
+            tax: singlePrt?.tax_information || null,
+            product_logos:
+              singlePrt?.product_image?.length > 0
+                ? singlePrt?.product_image.map((file) => ({ file, preview: file }))
+                : [],
+          };
+
+          formik.setValues(formattedValues, false);
+
+          // Set values for formikTable
+          formikTable.setValues(
+            {
+              rows:
+                singlePrt?.product_variation?.length > 0
+                  ? singlePrt.product_variation.map(
+                      ({
+                        barcode,
+                        number,
+                        id,
+                        unit_selling_price,
+                        unit_purchase_price,
+                        unit_of_information,
+                        of_unit_information,
+                        selling_price_include_vat,
+                        purchase_price_include_vat,
+                      }) => ({
+                        id,
+                        unit_purchase_price: unit_purchase_price?.toString() || '',
+                        number: number?.toString() || '',
+                        unit_selling_price: unit_selling_price?.toString() || '',
+                        of_unit: of_unit_information || null,
+                        barcode,
+                        unit_of: unit_of_information || null,
+                        purchase_price_includes_vat: purchase_price_include_vat || false,
+                        selling_price_includes_vat: selling_price_include_vat || false,
+                      })
+                    )
+                  : [],
+            },
+            false
+          );
+
+          // Set values for formikFinishTable
+          formikFinishTable.setValues(
+            {
+              rows:
+                singlePrt?.product_recipe?.length > 0
+                  ? singlePrt.product_recipe.map(({ id, product_information, unit_id, qty, unit_information }) => ({
+                      id,
+                      product_id: product_information || null,
+                      unit_id: unit_information || null,
+                      qty: qty || '',
+                    }))
+                  : [],
+            },
+            false
+          );
+
+          // Manually trigger validation for all forms
+          formik.validateForm();
+          formikTable.validateForm();
+          formikFinishTable.validateForm();
+        }
+      });
+  };
 
   useEffect(() => {
     if (formik.values.product_type !== 'Product') {
@@ -655,7 +667,7 @@ const AddEditProduct = () => {
                 error={formik.touched.product_sku && Boolean(formik.errors.product_sku)}
                 InputProps={{
                   endAdornment: (
-                    <RefreshIcon
+                    <IconButton
                       onClick={() => {
                         const value = randomFixedInteger(12);
                         formik.setFieldValue('product_sku', value);
@@ -672,7 +684,9 @@ const AddEditProduct = () => {
                         }
                         setIsDraft(true);
                       }}
-                    />
+                    >
+                      <RefreshIcon />
+                    </IconButton>
                   ),
                 }}
               />
@@ -1392,44 +1406,45 @@ const AddEditProduct = () => {
             {productID && !isDraft ? 'Save as Approved' : 'Save as Draft'}
           </Button>
         </Grid>
-
-        <Grid item xs={12}>
-          <AccordionStyle>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-              <HeadTitle>{t('comments_and_logs')}</HeadTitle>
-            </AccordionSummary>
-            <AccordionDetails>
-              {!viewOnly && (
-                <TextField
-                  focused
-                  fullWidth
-                  name="comment"
-                  label={t('Comment')}
-                  rows={3}
-                  multiline={true}
-                  value={formik.values.comment}
-                  onChange={(e) => {
-                    formik.handleChange(e);
-                    if (productID) {
-                      dispatch(
-                        handleProductActivityLogs({
-                          check: 'addUpdate',
-                          id: `Comment`,
-                          newLog: e.target.value,
-                          updatedBy: userData?.name,
-                          prevValue: '',
-                        })
-                      );
-                    }
-                  }}
-                />
-              )}
-              <Box mt={1.5}>
-                <LogsComponent logsData={singleProduct?.log} />
-              </Box>
-            </AccordionDetails>
-          </AccordionStyle>
-        </Grid>
+        {productID && (
+          <Grid item xs={12}>
+            <AccordionStyle>
+              <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+                <HeadTitle>{t('comments_and_logs')}</HeadTitle>
+              </AccordionSummary>
+              <AccordionDetails>
+                {!viewOnly && (
+                  <TextField
+                    focused
+                    fullWidth
+                    name="comment"
+                    label={t('Comment')}
+                    rows={3}
+                    multiline={true}
+                    value={formik.values.comment}
+                    onChange={(e) => {
+                      formik.handleChange(e);
+                      if (productID) {
+                        dispatch(
+                          handleProductActivityLogs({
+                            check: 'addUpdate',
+                            id: `Comment`,
+                            newLog: e.target.value,
+                            updatedBy: userData?.name,
+                            prevValue: '',
+                          })
+                        );
+                      }
+                    }}
+                  />
+                )}
+                <Box mt={1.5}>
+                  <LogsComponent logsData={singleProduct?.log} />
+                </Box>
+              </AccordionDetails>
+            </AccordionStyle>
+          </Grid>
+        )}
       </Grid>
       {show && (
         <AddEditUniteType
