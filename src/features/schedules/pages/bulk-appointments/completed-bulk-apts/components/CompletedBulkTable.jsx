@@ -103,6 +103,7 @@ const BulkInvNumber = ({ row }) => {
       navigate(`/billing/invoices/view-invoice/${i?.brach_invoice_id}`, {
         state: {
           isView: true,
+          section: i?.performa_number ? 'Proforma' : 'Insurance',
           billType:
             invType === 'Cash'
               ? 'Cash'
@@ -113,7 +114,7 @@ const BulkInvNumber = ({ row }) => {
                   : 'Cash',
         },
       });
-    } else if (invoices_section?.edit) {
+    } else {
       navigate(`/billing/invoices/update-invoice/${i?.brach_invoice_id}`);
     }
   };

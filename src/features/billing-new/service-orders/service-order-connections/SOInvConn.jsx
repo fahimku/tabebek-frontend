@@ -23,6 +23,7 @@ const SOInvConn = () => {
       navigate(`/billing/invoices/view-invoice/${item?.brach_invoice_id}`, {
         state: {
           isView: true,
+          section: item?.performa_number ? 'Proforma' : 'Insurance',
         },
       });
     };

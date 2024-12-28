@@ -10,7 +10,7 @@ import moment from 'moment';
 
 export default function InsuranceInvApproved({ invoice, printedName }) {
   console.log({ invoice });
-  const buInfo = invoice?.business_unit_information || null;
+  const buInfo = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
   const patientInfo = invoice?.patient_information;
   const cashInvInfo = invoice?.cash_invoice_information || null;
   var invDate = invoice?.create_date ? moment(invoice?.create_date).format('DD-MM-YYYY') : '-';
@@ -20,10 +20,8 @@ export default function InsuranceInvApproved({ invoice, printedName }) {
       <Page style={printstyles.page}>
         <View style={[printstyles.gridContainer, printstyles.mb40]}>
           <View style={{ alignItems: 'right', flexDirection: 'column' }}>
-            <Text style={[printstyles.headEng, { lineHeight: 1.2 }]}>
-              Approved Invoice - {invoice?.draft_number || ''}
-            </Text>
-            <Text style={printstyles.headArabic}>فاتورة مسودة</Text>
+            <Text style={[printstyles.headEng, { lineHeight: 1.2 }]}>Simplified Tax Invoice</Text>
+            <Text style={printstyles.headArabic}>فاتورة ضريبية مبسطة</Text>
           </View>
           {invoice?.business_unit_image && (
             <Image source={invoice?.business_unit_image} style={{ height: 60 }} alt="business unit image" />
@@ -193,7 +191,7 @@ export default function InsuranceInvApproved({ invoice, printedName }) {
             {invoice?.services?.map((item) => (
               <View style={printstyles.tableRow} key={item.id}>
                 <View style={[printstyles.tableCell_3, printstyles.tableBorder]}>
-                  <Text style={printstyles.titleArabic1}>{item?.code}</Text>
+                  <Text style={printstyles.titleArabic1}>{`SER - ${item?.code || ''}`}</Text>
                 </View>
                 <View style={[printstyles.tableCell_5, printstyles.tableBorder]}>
                   <Text style={printstyles.titleArabic1}>{item?.english_description}</Text>
