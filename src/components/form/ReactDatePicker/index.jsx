@@ -8,18 +8,18 @@ import { Box, FormHelperText } from '@mui/material';
 import styled from '@emotion/styled';
 
 const CustomDatePicker = (props) => {
-  const { label, formik, id, ...other } = props;
+  const { label, formik, id,isTable, ...other } = props;
   const isClr = formik?.touched?.[id] && formik?.errors?.[id];
 
   return (
     <>
-      <CustomDPWrapper color={isClr ? '#FF4842' : ''}>
-        <label className="custom-date-picker-label focused">{label}</label>
+      <CustomDPWrapper color={isClr ? '#FF4842' : ''} isTable={isTable} >
+        {!isTable && <label className="custom-date-picker-label focused">{label}</label>}
         <DatePicker
           {...props}
           id
           showIcon
-          className="custom-date-picker"
+          className={ "custom-date-picker"}
           dateFormat="dd/MM/yyyy"
           placeholderText="DD/MM/YYYY"
           peekNextMonth
@@ -29,6 +29,7 @@ const CustomDatePicker = (props) => {
           todayButton="Today"
           isClearable={props.isClearable === undefined ? true : Boolean(props.isClearable)}
           icon={<InsertInvitationIcon />}
+        
         />
       </CustomDPWrapper>
       {formik && id && formik.errors && formik.touched && (
@@ -53,7 +54,7 @@ CustomDatePicker.defaultProps = {
   onBlur: () => null,
 };
 
-export const CustomDPWrapper = styled(Box)(({ theme, color }) => ({
+export const CustomDPWrapper = styled(Box)(({ theme, color , isTable}) => ({
   position: 'relative !important',
   input: { fontSize: '12px !important' },
   '.custom-date-picker-label': {
@@ -77,15 +78,15 @@ export const CustomDPWrapper = styled(Box)(({ theme, color }) => ({
     borderRadius: '4px !important',
     padding: '10px !important',
     transition: 'border-color 0.2s ease-out !important',
-    paddingRight: '30px !important',
+    paddingRight:isTable ? "0px !important": '30px !important',
   },
   '.custom-date-picker:focus': { outline: 'none !important' },
   '.react-datepicker-wrapper': { width: '100% !important' },
   '.react-datepicker__input-container input': {
-    padding: '8px 12px !important',
+    padding:isTable ? "0px !important" :'8px 12px !important',
     fontSize: '14px !important',
     borderRadius: '4px !important',
-    border: '1px solid #dcdcdc !important',
+    border:isTable ? "0px !important": '1px solid #dcdcdc !important',
     outline: 'none !important',
     width: '100% !important',
     height: '2.5rem !important',

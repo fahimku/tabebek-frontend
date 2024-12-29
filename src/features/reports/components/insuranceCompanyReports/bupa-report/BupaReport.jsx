@@ -14,7 +14,8 @@ import DropDown from 'src/components/ui/DropDown';
 import BupaRptTable from './BupaRptTable';
 import { reportTableWrapper } from '../tawuniya-report/TawuniyaReport';
 import InsuranceTableFooter from '../InsuranceTableFooter';
-
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import * as XLSX from "xlsx";
 const BupaReport = () => {
   const dispatch = useDispatch();
   const { handleSubmit, control, watch, setValue } = useForm({
@@ -100,13 +101,20 @@ const BupaReport = () => {
   };
 
   const downloadExcel = () => {
-    const body = {
-      business_unit_id: watch('business_unit_id')?.id || reportBUList[0]?.id,
-      start_date: getDateFormate(watch('start_date')),
-      end_date: getDateFormate(watch('end_date')),
-      type: 'Bupa',
-    };
-    dispatch(ExportInsuranceSummary(body));
+    // const body = {
+    //   business_unit_id: watch('business_unit_id')?.id || reportBUList[0]?.id,
+    //   start_date: getDateFormate(watch('start_date')),
+    //   end_date: getDateFormate(watch('end_date')),
+    //   type: 'Bupa',
+    // };
+    // dispatch(ExportInsuranceSummary(body));
+    const workSheet = XLSX.utils.json_to_sheet(bupaSummaryList?.data)
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, workSheet, "Table Data");
+
+    // Export the workbook to an Excel file
+    XLSX.writeFile(workbook, "TableData.xlsx");
+
   };
 
   const filters = (
@@ -115,6 +123,7 @@ const BupaReport = () => {
       spacing={2}
       component="form"
       marginTop
+      marginBottom={2}
       noValidate
       onSubmit={handleSubmit((data) => handleFilters(data))}
     >
@@ -133,7 +142,7 @@ const BupaReport = () => {
         />
       </Grid>
       <Grid item xs={6} md={3}>
-        <MuiDatePicker
+        {/* <MuiDatePicker
           name="start_date"
           label={t('start_date')}
           maxDate={watch('end_date')}
@@ -142,14 +151,36 @@ const BupaReport = () => {
           rules={{
             required: false,
           }}
+        /> */}
+        <CustomDatePicker
+          name="start_date"
+          label={t('start_date')}
+          maxDate={watch('end_date')}
+          selected={watch("start_date")}
+          onChange={newValue => setValue("start_date", newValue)}
+          control={control}
+          rules={{
+            required: false,
+          }}
         />
       </Grid>
       <Grid item xs={6} md={3}>
-        <MuiDatePicker
+        {/* <MuiDatePicker
           name="end_date"
           label={t('End Date')}
           minDate={watch('start_date')}
           inputFormat="dd-MM-yyyy"
+          control={control}
+          rules={{
+            required: false,
+          }}
+        /> */}
+        <CustomDatePicker
+          name="end_date"
+          label={t('End Date')}
+          minDate={watch('start_date')}
+          selected={watch("end_date")}
+          onChange={newValue => setValue("end_date", newValue)}
           control={control}
           rules={{
             required: false,
@@ -181,9 +212,9 @@ const BupaReport = () => {
             </DropDown>
           </Wrapper>
         </TitleWrapper>
+        {filters}
         <BupaRptTable
           tableData={bupaSummaryList?.data}
-          filters={filters}
           loading={loading}
           totalRows={totalRows}
           handlePerRowsChange={handlePerRowsChange}

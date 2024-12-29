@@ -76,6 +76,7 @@ const BusinessUnitListing = () => {
                   }}
                 >
                   <CardHeader
+                    onClick={() => navigate(`/business-unit/update/${item?.id}`)}
                     avatar={
                       <Avatar sx={{ bgcolor: red[500] }} aria-label="recipe">
                         {item?.name.charAt(0)}
@@ -83,7 +84,11 @@ const BusinessUnitListing = () => {
                     }
                     action={
                       business_unit_porfile?.edit && (
-                        <IconButton aria-label="options" onClick={(event) => handleOptions(event, item?.id)}>
+                        <IconButton aria-label="options" onClick={(event) => {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          handleOptions(event, item?.id)
+                        }}>
                           <MoreVertIcon />
                         </IconButton>
                       )
@@ -102,7 +107,9 @@ const BusinessUnitListing = () => {
                     alt="business unit image"
                     sx={{
                       objectFit: 'contain',
+                      cursor: 'pointer',
                     }}
+                    onClick={() => navigate(`/business-unit/update/${item?.id}`)}
                   />
                 </Card>
               </Grid>

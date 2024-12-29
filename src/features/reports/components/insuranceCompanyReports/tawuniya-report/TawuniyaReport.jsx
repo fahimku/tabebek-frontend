@@ -13,6 +13,7 @@ import { getToday, getDateFormate } from 'src/constants/helper';
 import DropDown from 'src/components/ui/DropDown';
 import TawuniyaRptTable from './TawuniyaRptTable';
 import InsuranceTableFooter from '../InsuranceTableFooter';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const TawuniyaReport = () => {
   const dispatch = useDispatch();
@@ -28,7 +29,7 @@ const TawuniyaReport = () => {
   const { userData } = useSelector((state) => state.AuthSlice);
   const { tawniyaSummaryList, reportBUList } = useSelector((state) => state.ReportsSlice);
   // console.log(reportBUList);
-
+  console.log(tawniyaSummaryList);
   const [show, setShow] = useState(false);
 
   const [loading, setLoading] = useState(false);
@@ -115,6 +116,7 @@ const TawuniyaReport = () => {
       spacing={2}
       component="form"
       marginTop
+      marginBottom={2}
       noValidate
       onSubmit={handleSubmit((data) => handleFilters(data))}
     >
@@ -133,7 +135,7 @@ const TawuniyaReport = () => {
         />
       </Grid>
       <Grid item xs={6} md={3}>
-        <MuiDatePicker
+        {/* <MuiDatePicker
           name="start_date"
           label={t('start_date')}
           maxDate={watch('end_date')}
@@ -142,14 +144,36 @@ const TawuniyaReport = () => {
           rules={{
             required: false,
           }}
+        /> */}
+        <CustomDatePicker
+          name="start_date"
+          label={t('start_date')}
+          maxDate={watch('end_date')}
+          selected={watch("start_date")}
+          onChange={newValue => setValue("start_date",newValue)}
+          control={control}
+          rules={{
+            required: false,
+          }}
         />
       </Grid>
       <Grid item xs={6} md={3}>
-        <MuiDatePicker
+        {/* <MuiDatePicker
           name="end_date"
           label={t('End Date')}
           minDate={watch('start_date')}
-          inputFormat="dd-MM-yyyy"
+          inputFormat="dd-MM-yyyy" 
+          control={control}
+          rules={{
+            required: false,
+          }}
+        /> */}
+        <CustomDatePicker
+          name="end_date"
+          label={t('end_date')}
+          minDate={watch('start_point')}
+          selected={watch("end_date")}
+          onChange={newValue => setValue("end_date", newValue)}
           control={control}
           rules={{
             required: false,
@@ -181,9 +205,9 @@ const TawuniyaReport = () => {
             </DropDown>
           </Wrapper>
         </TitleWrapper>
+        {filters}
         <TawuniyaRptTable
           tableData={tawniyaSummaryList?.data}
-          filters={filters}
           loading={loading}
           totalRows={totalRows}
           handlePerRowsChange={handlePerRowsChange}

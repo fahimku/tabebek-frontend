@@ -6,6 +6,7 @@ const MaterialRequestSlice = createSlice({
   initialState: {
     branchWarehouseList: [],
     rowsList: [],
+    activityLogs:[],
     rowsListAdded: [],
     materialRequstList: [],
     singleMaterialItem: [],
@@ -18,6 +19,12 @@ const MaterialRequestSlice = createSlice({
       const rowId = action.payload;
       state.rowsListAdded = state.rowsListAdded.filter((row) => row.id !== rowId);
     },
+    handleMaterialRequestActivityLogs: (state, { payload }) => {
+      const arr = [...state.activityLogs];
+      if (payload?.check === "addUpdate") {
+        // const addOrReplace = (arr, newObj)=> [...arr.filter(o) => o?.id !== newObj?.id]
+      }
+    }
   },
   extraReducers: {
     ['customer/GetBranchWarehouse/fulfilled']: (state, { payload: { data, status } }) => {

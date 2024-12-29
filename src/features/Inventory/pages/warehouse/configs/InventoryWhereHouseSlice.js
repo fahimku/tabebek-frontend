@@ -5,6 +5,7 @@ const InventoryWhereHouseSlice = createSlice({
   name: 'InventoryWhereHouse',
   initialState: {
     warehouseList: [],
+    activityLogs:[],
     globalInventoryUnitType: [],
     singleRecord: {},
   },
@@ -12,6 +13,16 @@ const InventoryWhereHouseSlice = createSlice({
     handleSingleRecord: (state, { payload }) => {
       state.singleRecord = payload;
     },
+    handleWarehouseActivityLogs: (state, { payload }) => {
+      const arr = [...state.activityLogs];
+      if (payload?.check === "addUpdate") {
+        const addOrReplace = (arr, newObj) => [...arr.filter((o) => o.id !== newObj.id), { ...newObj }]
+        state.activityLogs = addOrReplace(arr, payload);
+      } else {
+        state.activityLogs = [];
+      }
+    }
+    
   },
   extraReducers: {
     ['inventory/addWarehouse/fulfilled']: (state, { payload: { data, status } }) => {
@@ -51,6 +62,6 @@ const InventoryWhereHouseSlice = createSlice({
   },
 });
 
-export const { handleSingleRecord } = InventoryWhereHouseSlice.actions;
+export const { handleSingleRecord, handleWarehouseActivityLogs } = InventoryWhereHouseSlice.actions;
 
 export default InventoryWhereHouseSlice.reducer;

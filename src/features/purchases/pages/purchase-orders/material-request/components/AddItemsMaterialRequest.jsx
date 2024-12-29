@@ -42,6 +42,7 @@ const AddItemsMaterialRequest = ({ control, register, setValue, watch, tableData
                     }}
                 >
                     <CustomDatePicker
+                        isTable={true}
                         control={control}
                         name={`items[${index}].required_by`}
                         isRequired
@@ -53,6 +54,8 @@ const AddItemsMaterialRequest = ({ control, register, setValue, watch, tableData
                     />
                 </TableCell>
             ),
+            allowOverflow: true,
+            minWidth:"12.5rem"
         },
         {
             name: "Qty.",

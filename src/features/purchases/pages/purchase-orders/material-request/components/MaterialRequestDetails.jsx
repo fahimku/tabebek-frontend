@@ -228,12 +228,13 @@ const MaterialRequestDetails = () => {
             name="business_unit_id"
             label={t('branch')}
             disableClearable={true}
-            list={reportBUList}
+            list={reportBUList ||[]}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => option?.name || reportBUList[0]?.name}
             changehandler={(newValue) => {
               setValue("business_unit_id", newValue);
             }}
+            isRequired={false}
             control={control}
             rules={{
               required: false,

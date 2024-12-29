@@ -16,12 +16,21 @@ const WarehouseMain = () => {
   const fetchRef = useRef(false);
 
   const [show, setShow] = useState(false);
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [mode, setMode] = useState("Add");
 
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
     dispatch(warehouseTreeView());
   }, []);
+
+  const handleReset = () => {
+    setSelectedItem(false);
+    setMode("Add");
+    setSelectedItem(null)
+    setShow(false);
+  }
 
   return (
     <>
@@ -42,11 +51,15 @@ const WarehouseMain = () => {
       </TitleWrapper>
       <Box sx={boxWrapper}>
         <Grid container spacing={2} marginTop>
-          <WarehouseTable />
+          <WarehouseTable
+            setShow={setShow}
+            setSelectedItem={setSelectedItem}
+            setMode={setMode}
+          />
         </Grid>
       </Box>
 
-      {show && <AddUpdateWarehouse open={show} close={() => setShow(false)} mode="Add" item={null} />}
+      {show && <AddUpdateWarehouse setMode={setMode} setSelectedItem={setSelectedItem} open={show} close={handleReset} mode={mode} item={selectedItem} />}
     </>
   );
 };

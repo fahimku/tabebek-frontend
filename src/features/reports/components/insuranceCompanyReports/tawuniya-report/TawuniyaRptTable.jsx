@@ -9,7 +9,7 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 
-const TawuniyaRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+const TawuniyaRptTable = ({ tableData,  loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   // const patientInfo = (row) => JSON.parse(row?.invoice_information?.patient_info);
   // const specialityInfo = (row) => JSON.parse(row?.invoice_information?.speciality_info);
   // const insuranceInfo = (row) => JSON.parse(row?.invoice_information?.insurance_info);
@@ -413,7 +413,7 @@ const TawuniyaRptTable = ({ tableData, filters, loading, totalRows, handlePerRow
   return (
     <>
       <DataTable
-        title={filters}
+        title={""}
         columns={tableColums}
         data={tableData}
         pagination
