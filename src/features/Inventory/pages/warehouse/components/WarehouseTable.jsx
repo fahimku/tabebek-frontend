@@ -145,6 +145,7 @@ const WarehouseTable = ({setShow,setSelectedItem , setMode}) => {
             
           </TableCell>
           <TableCell sx={fWeight}>{node?.other_name || '-'}</TableCell>
+          <TableCell sx={fWeight}>{node?.code || "" }</TableCell>
           <TableCell sx={fWeight}>{node?.parent_information?.name || '-'}</TableCell>
           <TableCell sx={fWeight}>{node?.parent_id ? 'Child' : 'Parent'}</TableCell>
           {/* <TableCell width={'500px'}>{node?.description}</TableCell> */}
@@ -209,6 +210,7 @@ const WarehouseTable = ({setShow,setSelectedItem , setMode}) => {
                   <TableRow key={0}>
                     <TableCell>Warehouse Name</TableCell>
                     <TableCell>Other Name</TableCell>
+                    <TableCell>Code</TableCell>
                     <TableCell>Parent Warehouse</TableCell>
                     <TableCell>Type</TableCell>
                     {/* <TableCell>Description</TableCell> */}

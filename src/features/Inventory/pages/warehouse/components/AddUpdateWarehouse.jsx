@@ -90,7 +90,7 @@ const AddUpdateWarehouse = ({ open, close, item, mode, setMode, setSelectedItem 
           setValue('other_name', data?.other_name);
           setValue('is_disable', data?.is_disable);
           setValue('parent_id', data?.parent_information !== null ? data?.parent_information : "");
-          setSelectedBranches(data?.business_units);
+          setSelectedBranches(logedinBusinessunitList?.filter(item => item?.id === data?.business_units[0]?.id));
           setValue('business_unit_id', data?.business_units ? data?.business_units[0] : '');
           setValue('account_id', data?.account_information ?  data?.account_information : '');
           setValue('description', data?.description || ''); 
@@ -345,7 +345,6 @@ const AddUpdateWarehouse = ({ open, close, item, mode, setMode, setSelectedItem 
               value={selectedBranches}
               onChange={(_, newValue) => {
                 setSelectedBranches(newValue);
-                console.log(newValue)
                 if (mode === "Edit") {
                   dispatch(
                     handleWarehouseActivityLogs({

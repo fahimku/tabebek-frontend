@@ -84,7 +84,11 @@ const BusinessUnitListing = () => {
                     }
                     action={
                       business_unit_porfile?.edit && (
-                        <IconButton aria-label="options" onClick={(event) => handleOptions(event, item?.id)}>
+                        <IconButton aria-label="options" onClick={(event) => {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          handleOptions(event, item?.id)
+                        }}>
                           <MoreVertIcon />
                         </IconButton>
                       )
