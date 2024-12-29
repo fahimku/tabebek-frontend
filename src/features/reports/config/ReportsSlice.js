@@ -314,6 +314,14 @@ const ReportsSlice = createSlice({
       appointment_status: '',
       service_type: '',
     },
+    filtersBupa: {
+      start_date: '',
+      end_date: '',
+    },
+    filtersTawuniya: {
+      start_date: '',
+      end_date: '',
+    },
     filtersAppointmentAnalytics: {
       appointment_status: '',
       staff_ids: [],
@@ -376,6 +384,12 @@ const ReportsSlice = createSlice({
     },
     handleFiltersPatientBalance: (state, { payload }) => {
       state.filtersPatientBalance[payload.check] = payload.value;
+    },
+    handleFiltersBubaReport: (state, { payload }) => {
+      state.filtersBupa[payload.check] = payload.value;
+    },
+    handleFiltersTawuniyaReport: (state, { payload }) => {
+      state.filtersTawuniya[payload.check] = payload.value;
     },
     handleFiltersPatientsBalance2: (state, { payload }) => {
       state.filtersPatientsBalance2[payload.check] = payload.value;
@@ -711,6 +725,8 @@ export const {
   handleFiltersAppointmentDailyReport,
   handleFiltersPatientDemographics,
   handleFiltersPatientBalance,
+  handleFiltersBubaReport,
+  handleFiltersTawuniyaReport,
   handleFiltersPatientsBalance2,
   handleFiltersPatientStatusReport,
   handleFiltersAppointmentCancelationReport,

@@ -5,17 +5,19 @@ import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
-import { ExportInsuranceSummary, GetReportBUApi, GetBupaSummary } from 'src/features/reports/config/ReportsApi';
+import {  GetReportBUApi, GetBupaSummary } from 'src/features/reports/config/ReportsApi';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
-import { getToday, getDateFormate } from 'src/constants/helper';
+import { getToday, getDateFormate, getFixedAmount } from 'src/constants/helper';
 import DropDown from 'src/components/ui/DropDown';
 import BupaRptTable from './BupaRptTable';
 import { reportTableWrapper } from '../tawuniya-report/TawuniyaReport';
 import InsuranceTableFooter from '../InsuranceTableFooter';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import * as XLSX from "xlsx";
+import { handleFiltersBubaReport } from 'src/features/reports/config/ReportsSlice';
+import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 const BupaReport = () => {
   const dispatch = useDispatch();
   const { handleSubmit, control, watch, setValue } = useForm({
@@ -28,7 +30,7 @@ const BupaReport = () => {
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { bupaSummaryList, reportBUList } = useSelector((state) => state.ReportsSlice);
+  const { bupaSummaryList, reportBUList, filtersBupa } = useSelector((state) => state.ReportsSlice);
 
   const [show, setShow] = useState(false);
 
@@ -40,15 +42,15 @@ const BupaReport = () => {
     start_point: 0,
     limit: rowsPerPage,
     business_unit_id: watch('business_unit_id')?.id || null,
-    start_date: getDateFormate(watch('start_date')),
-    end_date: getDateFormate(watch('end_date')),
+    start_date: getDateFormate(filtersBupa?.start_date),
+    end_date: getDateFormate(filtersBupa?.end_date),
   };
 
   const fetchList = () => {
     setLoading(true);
     body.business_unit_id = watch('business_unit_id')?.id || reportBUList[0]?.id;
-    body.start_date = getDateFormate(watch('start_date'));
-    body.end_date = getDateFormate(watch('end_date'));
+    body.start_date = getDateFormate(filtersBupa?.start_date);
+    body.end_date = getDateFormate(filtersBupa?.end_date);
     dispatch(GetBupaSummary(body))
       .unwrap()
       .then(({ data }) => {
@@ -68,8 +70,8 @@ const BupaReport = () => {
             business_unit_id: data[0]?.id,
             start_point: 0,
             limit: 10,
-            start_date: getDateFormate(getToday()),
-            end_date: getDateFormate(getToday()),
+            start_date: getDateFormate(filtersBupa?.start_date),
+            end_date: getDateFormate(filtersBupa?.end_date),
           };
           dispatch(GetBupaSummary(body))
             .unwrap()
@@ -82,11 +84,12 @@ const BupaReport = () => {
   }, []);
 
   const handleFilters = (data) => {
-    body.business_unit_id = data?.business_unit_id?.id || reportBUList[0]?.id;
-    body.start_date = getDateFormate(data?.start_date);
-    body.end_date = getDateFormate(data?.end_date);
     fetchList();
   };
+
+  const handleFilter = (args) => {
+    dispatch(handleFiltersBubaReport(args));
+    };
 
   const handlePageChange = (page) => {
     body.start_point = page - 1;
@@ -100,20 +103,88 @@ const BupaReport = () => {
     setRowsPerPage(newPerPage);
   };
 
-  const downloadExcel = () => {
-    // const body = {
-    //   business_unit_id: watch('business_unit_id')?.id || reportBUList[0]?.id,
-    //   start_date: getDateFormate(watch('start_date')),
-    //   end_date: getDateFormate(watch('end_date')),
-    //   type: 'Bupa',
-    // };
-    // dispatch(ExportInsuranceSummary(body));
-    const workSheet = XLSX.utils.json_to_sheet(bupaSummaryList?.data)
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, workSheet, "Table Data");
+  const downloadExcel =async () => {
+    const flattenedArray = bupaSummaryList?.data && bupaSummaryList?.data?.length > 0 && bupaSummaryList?.data?.reduce((result, row) => {
+      const policyInfo = (row) => {
+        const info = row?.invoice_information?.policy_info;
+        return info ? JSON.parse(info) : null;
+      };
+      const patientInfo = (row) => row?.patient_information;
+      const specialityInfo = (row) => {
+        console.log(row)
+        const info = row?.invoice_information?.insurance_info;
+        return info ? JSON.parse(info) : null;
+      };
 
-    // Export the workbook to an Excel file
-    XLSX.writeFile(workbook, "TableData.xlsx");
+      result.push([
+        policyInfo(row)?.policy_number || '-',
+        patientInfo(row)?.patient_mrn || '-',
+        `${patientInfo(row)?.first_name || ''} ${patientInfo(row)?.family_name || ''}`,
+        patientInfo(row)?.iqama_id_no || '-',
+        patientInfo(row)?.country_information?.name || '-',
+        row?.performa_number || '-',
+        getDateFormate(new Date(row?.invoice_date)) || '-',
+        row?.practitioners[0]?.staff_information?.name || '-',
+        specialityInfo(row)?.name || '-',
+        row?.approval_information?.approval_number || '-',
+        row?.chief_complaints[0]?.chief_complaint || '',
+        row?.global_diagnosis[0]?.icd_code || '-',
+        'O',
+        row?.service_code || '-',
+        row?.service_description_english || '',
+        getDateFormate(new Date(row?.invoice_date)) || '-',
+        row?.quantity || '-',
+        getFixedAmount(row?.gross_amt) || '-',
+        getFixedAmount(row?.discount_amount) || 0,
+        getFixedAmount(row?.net_after_discount) || 0,
+        getFixedAmount(row?.deductible_co_insurance_amount) || 0,
+        getFixedAmount(row?.net_payable_amount) || 0,
+        getFixedAmount(row?.vat) || '',
+        getFixedAmount(row?.patient_vat_amount) || 0,
+        getFixedAmount(row?.net_vat_amount) || 0,
+        policyInfo(row)?.policy_holder_name || '',
+        policyInfo(row)?.policy_number || '-',
+        row?.weigh || '1'
+      ])
+      return result;
+    }, [])
+    
+    await handleDownloadXLSX(
+      [
+        [
+          "Membership No.",
+          'Patient File No.',
+          'Patient Name',
+          'Patient ID',
+          'Nationality',
+          "Invoice No.",
+          "Invoice Date",
+          "Specialist / Doctor Name",
+          "SPECIALTY",
+          "PREAUTH",
+          "Clinical Data",
+          "ICD10 Code",
+          "Claim Type",
+          "Service Code",
+          "Service Description",
+          "Service Date",
+          "Qty",
+          "Gross Amount",
+          "Discount",
+          "Net After Discount",
+          "Deductible",
+          "Net Payable Amount",
+          "Vat Percentage",
+          "Patient Vat Amount",
+          "Net Vat Amount",
+          "Policy Name",
+          "Policy",
+          "Vat Indicator"
+        ],
+        ...(flattenedArray || [])
+      ],
+      "Bupa Reports"
+    )
 
   };
 
@@ -156,8 +227,10 @@ const BupaReport = () => {
           name="start_date"
           label={t('start_date')}
           maxDate={watch('end_date')}
-          selected={watch("start_date")}
-          onChange={newValue => setValue("start_date", newValue)}
+          selected={filtersBupa?.start_date}
+          onChange={newValue => {
+            handleFilter({check:"start_date",value:newValue})
+          }}
           control={control}
           rules={{
             required: false,
@@ -179,8 +252,10 @@ const BupaReport = () => {
           name="end_date"
           label={t('End Date')}
           minDate={watch('start_date')}
-          selected={watch("end_date")}
-          onChange={newValue => setValue("end_date", newValue)}
+          selected={filtersBupa?.end_date}
+          onChange={newValue => {
+            handleFilter({check:"end_date",value:newValue})
+          }}
           control={control}
           rules={{
             required: false,
