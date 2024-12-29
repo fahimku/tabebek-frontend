@@ -16,6 +16,7 @@ import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedS
 import GoBack from 'src/components/ui/GoBack';
 import BusinessUnitSpecialities from './components/business-unit-speciality';
 import ResponsiveLayout from 'src/components/ui/SubModuleLayout/ResponsiveLayout';
+import BussinessUnitAttachment from './components/BussinessUnitAttachment';
 
 const UpdateBusinessUnit = () => {
   const MQ900 = useMediaQuery('(max-width:900px');
@@ -106,7 +107,15 @@ const UpdateBusinessUnit = () => {
         setTabIndex(index);
       },
     },
-  ].filter(Boolean); // Filter out any `false` or `undefined` entries.
+    business_unit_porfile?.edit && {
+      isDisabled: !singleBusinessUnitData?.id,
+      label: t("attachments"),
+      content:<BussinessUnitAttachment />,
+      handleTabChange: (e,index) => {
+        setTabIndex(index)
+      }
+    }
+  ].filter(Boolean); 
 
   return (
     <>

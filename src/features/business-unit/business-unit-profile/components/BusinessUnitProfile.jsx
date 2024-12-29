@@ -38,7 +38,7 @@ import { IconButton } from '@material-ui/core';
 import BusinessUnitMap from './business-unit-map';
 import AddIcon from '@mui/icons-material/Add';
 
-const MemoDoc = React.memo(GeneralDocuments);
+
 
 const BusinessUnitProfile = ({ setvalue }) => {
   const dispatch = useDispatch();
@@ -631,14 +631,7 @@ const BusinessUnitProfile = ({ setvalue }) => {
           </Grid>
         </Grid>
       </Box>
-      <Box sx={boxWrapper}>
-        <Grid container>
-          <Grid item xs={12} md={7}>
-            <MemoDoc type="business_unit_document" />
-          </Grid>
-          <Grid item xs={12} md={5}></Grid>
-        </Grid>
-      </Box>
+      
       <AddTaxModal open={open} close={() => setOpen(false)} />
     </>
   );

@@ -26,6 +26,7 @@ import MuiDatePicker from '../../form/MuiDatePicker';
 import { HeadTitle, TitleWrapper } from '../../../services/shared/sharedStyle';
 import { getToday } from '../../../constants/helper';
 import MuiTable from '../MuiTable';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
   const dispatch = useDispatch();
@@ -73,7 +74,7 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
   }, [isConfirm]);
 
   const getFileName = (url) => {
-    const fileName = url?.split('patientDocument/')[1];
+    const fileName = url?.split('/').pop();
     const fileInput = document.querySelector('input[type="file"]');
     const myFile = new File(['Hello World!'], fileName, {
       type: 'text/plan',
@@ -99,8 +100,8 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
   const handleCustomerDocs = (data) => {
     const docObj = {
       title: data.title,
-      issue_date: data.issue_date,
-      expiry_date: data.expiry_date,
+      issue_date: moment(data?.issue_date).format('DD-MM-YYYY'),
+      expiry_date: moment(data?.expiry_date).format('DD-MM-YYYY'),
       type,
       id: id || idFromCom,
       document: customerDoc,
@@ -167,7 +168,7 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
       {isCompType ? (
         <>
           <Grid item xs={12} md={6}>
-            <MuiDatePicker
+            {/* <MuiDatePicker
               name="issue_date"
               label={t('issue_date')}
               maxDate={watch('expiry_date')}
@@ -176,15 +177,37 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
               rules={{
                 required: false,
               }}
+            /> */}
+            <CustomDatePicker
+              name="issue_date"
+              label={t('issue_date')}
+              maxDate={watch('expiry_date')}
+              selected={watch("issue_date")}
+              onChange={newValue => setValue("issue_date",newValue)}
+              control={control}
+              rules={{
+                required: false,
+              }}
             />
           </Grid>
 
           <Grid item xs={12} md={6}>
-            <MuiDatePicker
+            {/* <MuiDatePicker    
               name="expiry_date"
               label={t('expiry_date')}
               minDate={watch('issue_date')}
               inputFormat="dd-MM-yyyy"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            /> */}
+            <CustomDatePicker
+              name="expiry_date"
+              label={t('expiry_date')}
+              minDate={watch('issue_date')}
+              selected={watch("expiry_date")}
+              onChange={newValue => setValue("expiry_date", newValue)}
               control={control}
               rules={{
                 required: false,

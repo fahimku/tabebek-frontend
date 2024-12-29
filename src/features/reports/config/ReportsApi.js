@@ -134,7 +134,7 @@ export const GetPatientAnalysisSummary = createAsyncThunk(
       .then((response) => response)
       .catch((error) => error.response)
 );
-
+ 
 // Insurance company reports
 // Tawniya insurance company
 export const GetTawniyaSummary = createAsyncThunk(
@@ -590,7 +590,9 @@ export const ExportInsuranceSummary = createAsyncThunk('reports/ExportInsuranceS
   })
     .then((response) => response.blob())
     .then((blob) => {
+      console.log(blob)
       downloadFile(blob, 'InsuranceSummary');
+      
     });
 });
 
