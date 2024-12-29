@@ -76,6 +76,7 @@ const BusinessUnitListing = () => {
                   }}
                 >
                   <CardHeader
+                    onClick={() => navigate(`/business-unit/update/${item?.id}`)}
                     avatar={
                       <Avatar sx={{ bgcolor: red[500] }} aria-label="recipe">
                         {item?.name.charAt(0)}
@@ -102,7 +103,9 @@ const BusinessUnitListing = () => {
                     alt="business unit image"
                     sx={{
                       objectFit: 'contain',
+                      cursor: 'pointer',
                     }}
+                    onClick={() => navigate(`/business-unit/update/${item?.id}`)}
                   />
                 </Card>
               </Grid>

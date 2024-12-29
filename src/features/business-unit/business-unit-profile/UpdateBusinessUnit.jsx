@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Box, Tab, Tabs } from '@mui/material';
+import { Box, Tab, Tabs, useMediaQuery } from '@mui/material';
 import BusinessUnitProfile from './components/BusinessUnitProfile';
 import GeneralSettings from './components/GeneralSettings';
 import Classifications from './components/business-unit-classificaitons';
@@ -15,8 +15,11 @@ import { TabPanel } from 'src/components/ui/TabPanel';
 import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
 import BusinessUnitSpecialities from './components/business-unit-speciality';
+import ResponsiveLayout from 'src/components/ui/SubModuleLayout/ResponsiveLayout';
 
 const UpdateBusinessUnit = () => {
+  const MQ900 = useMediaQuery('(max-width:900px');
+  const [tabIndex, setTabIndex] = useState(0);
   const dispatch = useDispatch();
   const { singleBusinessUnitData } = useSelector((state) => state.BusinessUnitProfileSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -46,15 +49,77 @@ const UpdateBusinessUnit = () => {
     setValue(newValue);
   };
 
+  const tabs = [
+    business_unit_porfile?.edit && {
+      isDisabled: false,
+      label: t('profile'),
+      content: <BusinessUnitProfile setvalue={setValue} />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+    business_unit_general_settings?.edit && {
+      isDisabled: !singleBusinessUnitData?.id,
+      label: t('gen_settings'),
+      content: (
+        <Box sx={boxWrapper}>
+          <GeneralSettings />
+        </Box>
+      ),
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+    business_unit_classification?.edit && {
+      isDisabled: !singleBusinessUnitData?.id,
+      label: t('classification'),
+      content: (
+        <Box sx={boxWrapper}>
+          <Classifications />
+        </Box>
+      ),
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+    business_unit_speciality?.edit && {
+      isDisabled: !singleBusinessUnitData?.id,
+      label: t('speciality'),
+      content: (
+        <Box sx={boxWrapper}>
+          <BusinessUnitSpecialities />
+        </Box>
+      ),
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+    business_unit_calendar?.edit && {
+      isDisabled: !singleBusinessUnitData?.id,
+      label: t('calendar'),
+      content: (
+        <Box sx={boxWrapper}>
+          <Calender />
+        </Box>
+      ),
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+  ].filter(Boolean); // Filter out any `false` or `undefined` entries.
+
   return (
     <>
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/business-unit" />
           {t('profile')}
+
+          <Box ml="auto">{MQ900 && <SubModuleResMenu {...{ tabs, tabIndex, setTabIndex }} />}</Box>
         </HeadTitle>
       </TitleWrapper>
-      <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+      <ResponsiveLayout {...{ tabs, tabIndex, setTabIndex, isHideLeftBar: MQ900 }} />
+      {/*<Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
         <Tabs value={value} onChange={handleChange} aria-label="basic tabs example">
           {business_unit_porfile?.edit && <Tab label={`${t('profile')}`} value={0} />}
           {business_unit_general_settings?.edit && (
@@ -77,7 +142,7 @@ const UpdateBusinessUnit = () => {
           )}
           {business_unit_calendar?.edit && (
             <Tab disabled={!singleBusinessUnitData?.id} label={`${t('incentives')}`} value={7} />
-          )} */}
+          )} 
         </Tabs>
       </Box>
       <Box marginTop={2}>
@@ -118,8 +183,8 @@ const UpdateBusinessUnit = () => {
           <Box sx={boxWrapper}>
             <BUIncentives />
           </Box>
-        </TabPanel> */}
-      </Box>
+        </TabPanel> 
+      </Box>*/}
     </>
   );
 };

@@ -10,6 +10,7 @@ import {
   Grid,
   Paper,
   TableContainer,
+  Box,
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
@@ -25,7 +26,7 @@ import { styled } from '@mui/material/styles';
 import UnfoldLessIcon from '@mui/icons-material/UnfoldLess';
 import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore';
 
-const WarehouseTable = () => {
+const WarehouseTable = ({setShow,setSelectedItem , setMode}) => {
   const ref = useRef();
   const dispatch = useDispatch();
 
@@ -123,6 +124,8 @@ const WarehouseTable = () => {
           ? `${level * 2}rem !important`
           : `${level * 2.5}rem !important`,
       fontWeight: !node?.parent_id ? 'bold' : '',
+      display: node?.children_recursive?.length !== 0 ? "flex" : "table-cell",
+      alignItems:node?.children_recursive?.length !== 0 && "center"
     };
     var fWeight = { fontWeight: !node?.parent_id ? 'bold' : '' };
     return (
@@ -134,7 +137,12 @@ const WarehouseTable = () => {
                 {expandedRows[node.id] ? <ExpandMoreIcon /> : <ChevronRightIcon />}
               </IconButton>
             )}
-            {`${node?.code || ''} - ${node?.name || ''}`}
+            <Box className="styledLink" onClick={() => {
+              setShow(true);
+              setSelectedItem(node);
+              setMode("Edit");
+            }} >{`${node?.code || ''} - ${node?.name || ''}`}</Box>
+            
           </TableCell>
           <TableCell sx={fWeight}>{node?.other_name || '-'}</TableCell>
           <TableCell sx={fWeight}>{node?.parent_information?.name || '-'}</TableCell>
@@ -148,10 +156,10 @@ const WarehouseTable = () => {
             )}
           </TableCell>
           <TableCell textAlign="center">
-            <WarehouseTableAction row={node}   />
+            <WarehouseTableAction row={node} setMode={setMode} setSelectedItem={setSelectedItem} setShow={setShow}  />
           </TableCell>
         </TableRow>
-        {expandedRows[node.id] &&
+        {expandedRows[node.id] &&   
           node.children_recursive &&
           node.children_recursive.map((child) => renderTree(child, level + 1))}
       </>
@@ -193,24 +201,26 @@ const WarehouseTable = () => {
         </Button>
       </Grid>
       <Grid item xs={12}>
-        <Paper sx={accountTableStyle}>
-          <TableContainer size="small">
-            <Table stickyHeader aria-label="sticky table">
-              <TableHead>
-                <TableRow key={0}>
-                  <TableCell>Warehouse Name</TableCell>
-                  <TableCell>Other Name</TableCell>
-                  <TableCell>Parent Warehouse</TableCell>
-                  <TableCell>Type</TableCell>
-                  {/* <TableCell>Description</TableCell> */}
-                  <TableCell>Status</TableCell>
-                  <TableCell>Actions</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>{data?.map((node) => renderTree(node))}</TableBody>
-            </Table>
-          </TableContainer>
-        </Paper>
+        {data && data?.length > 0 ? data?.map(() => (
+          <Paper sx={accountTableStyle}>
+            <TableContainer size="small">
+              <Table stickyHeader aria-label="sticky table">
+                <TableHead>
+                  <TableRow key={0}>
+                    <TableCell>Warehouse Name</TableCell>
+                    <TableCell>Other Name</TableCell>
+                    <TableCell>Parent Warehouse</TableCell>
+                    <TableCell>Type</TableCell>
+                    {/* <TableCell>Description</TableCell> */}
+                    <TableCell>Status</TableCell>
+                    <TableCell>Actions</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>{data?.map((node) => renderTree(node))}</TableBody>
+              </Table>
+            </TableContainer>
+          </Paper>
+        )):<Box sx={{textAlign:"center", margin:t => t.spacing(2,0)}} >There is no record to display</Box>}
       </Grid>
     </>
   );
