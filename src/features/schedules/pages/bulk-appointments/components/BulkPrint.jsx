@@ -254,12 +254,12 @@ export default function BulkPrint({ bulkData }) {
               <Text style={styles.subTitle}>{`${bulkData?.primary_staff_information?.name || '-'}`}</Text>
             </View>
 
-            <View style={styles.mtb3}>
+            {/* <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
                 Specialist / Doctor Name / <Text style={styles.titleArabic1}>اسم الأخصائي / الدكتور</Text>
               </Text>
               <Text style={styles.subTitle}>{`${bulkData?.staff_information?.name || '-'}`}</Text>
-            </View>
+            </View> */}
 
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
@@ -396,6 +396,7 @@ export default function BulkPrint({ bulkData }) {
               </View>
               <View style={[styles.tableCell_6, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>practitioner</Text>
+                {/* Now showing primary doctor in future will manage in setting which doctor need to show . */}
                 <Text style={styles.titleArabic1}> طبيب</Text>
               </View>
               <View style={[styles.tableCell_4, styles.tableBorder]}>
@@ -436,7 +437,7 @@ export default function BulkPrint({ bulkData }) {
                     <Text style={styles.subtitle2}>{index + 1}.</Text>
                   </View>
                   <View style={[styles.tableCell_6, styles.tableBorder]}>
-                    <Text>{item?.staff_information?.name || ''}</Text>
+                    <Text>{bulkData?.primary_staff_information?.name || ''}</Text>
                   </View>
                   <View style={[styles.tableCell_4, styles.tableBorder]}>
                     <Text>{item?.date ? moment(item?.date).format('DD-MM-YYYY') : ''}</Text>
