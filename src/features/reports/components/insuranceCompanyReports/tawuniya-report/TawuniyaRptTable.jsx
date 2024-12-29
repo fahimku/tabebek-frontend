@@ -1,7 +1,10 @@
-import { Tooltip } from '@mui/material';
-import React from 'react';
+import { Settings } from '@mui/icons-material';
+import { Box, IconButton, Tooltip } from '@mui/material';
+import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
-import DataTablePagination from 'src/components/ui/DataTablePagination';
+import { useNavigate } from 'react-router-dom';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { ageCalculator, getDateFormate, getFixedAmount } from 'src/constants/helper';
 
 import {
@@ -15,12 +18,18 @@ const TawuniyaRptTable = ({ tableData,  loading, totalRows, handlePerRowsChange,
   // const insuranceInfo = (row) => JSON.parse(row?.invoice_information?.insurance_info);
   const policyInfo = (row) => JSON.parse(row?.invoice_information?.policy_info);
 
+  const navigate = useNavigate();
+
+  const [omittedColumns, setOmittedColumns] = useState([]);
+    const [open, setOpen] = useState(false);
+
   const tableColums = [
     {
       name: 'PROVIDER ID',
       sortable: false,
       omit: false,
       selector: (row) => row?.provider_id || '-',
+      width:"8rem"
     },
     {
       name: 'PAYER ID',
@@ -33,43 +42,60 @@ const TawuniyaRptTable = ({ tableData,  loading, totalRows, handlePerRowsChange,
       sortable: false,
       omit: false,
       selector: (_, index) => index + 1 || '-',
+      width:"11rem",
     },
     {
       name: 'MEMBER ID',
       sortable: false,
       omit: false,
       selector: (row) => row?.invoice_information?.member_id || '-',
+      width:"9rem"
     },
     {
       name: 'NATIONAL ID',
       sortable: false,
       omit: false,
       selector: (row) => row?.patient_information?.iqama_id_no || '-',
+      width:"9rem"
     },
     {
       name: 'POLICY NO.',
       sortable: false,
       omit: false,
       selector: (row) => policyInfo(row)?.policy_number || '-',
+      width:"8rem"
     },
     {
       name: 'FULL NAME',
       sortable: false,
       omit: false,
-      selector: (row) => (
-        <Tooltip
-          placement="left"
-          title={`${row?.patient_information?.first_name || ''} ${row?.patient_information?.family_name || ''}`}
-        >
-          <span>{`${row?.patient_information?.first_name || ''} ${row?.patient_information?.family_name || ''}`}</span>
-        </Tooltip>
-      ),
+      cell: (row) => {
+        const iValue = (
+          <Box
+            className="styledLink"
+            onClick={() => {
+              navigate(`/patient/update/${row?.patient_information?.id}`);
+            }}
+          >
+            {`${row?.patient_information?.first_name || ''} ${row?.patient_information?.family_name || ''}`}
+          </Box>
+        );
+        return (
+          <Tooltip title="Go to file">
+            <CustomTableCell value={iValue} />
+          </Tooltip>
+        );
+      },
+      selector: (row) =>  `${row?.patient_information?.first_name || ''} ${row?.patient_information?.family_name || ''}` ,
+
+      width:"10rem"
     },
     {
       name: 'PAT. FILE NO.',
       sortable: false,
       omit: false,
       selector: (row) => row?.patient_information?.patient_mrn || '-',
+      width:"10rem"
     },
     {
       name: 'MEMBER AGE',
@@ -79,6 +105,7 @@ const TawuniyaRptTable = ({ tableData,  loading, totalRows, handlePerRowsChange,
         row?.patient_information?.date_of_birth
           ? ageCalculator(row?.patient_information?.date_of_birth)?.age?.years
           : '-',
+      width:"10rem"
     },
     {
       name: 'UNIT AGE',
@@ -90,65 +117,73 @@ const TawuniyaRptTable = ({ tableData,  loading, totalRows, handlePerRowsChange,
       name: 'GENDER',
       sortable: false,
       omit: false,
-      selector: (row) => row?.patient_information?.gender?.charAt(0) || '-',
+      selector: (row) => row?.patient_information?.gender || '-',
     },
     {
       name: 'NATIONALITY',
       sortable: false,
       omit: false,
-      selector: (row) => row?.patient_information?.shortname || '-',
+      selector: (row) => row?.patient_information?.country_information?.name || '-',
+      width:"9rem"
     },
     {
       name: 'PHY. ID',
       sortable: false,
       omit: false,
-      selector: (row) => row?.staff_information?.registration_no || '-',
+      selector: (row) => row?.practitioners[0]?.staff_information?.id || '-',
     },
     {
       name: 'PHY. NAME',
       sortable: false,
       omit: false,
       selector: (row) => (
-        <Tooltip placement="left" title={row?.invoice_information?.practitioner_info}>
-          <span>{row?.invoice_information?.practitioner_info || '-'}</span>
+        <Tooltip placement="left" title={row?.practitioners[0]?.staff_information?.name}>
+          <span>{row?.practitioners[0]?.staff_information?.name || '-'}</span>
         </Tooltip>
       ),
+      width:"10rem"
     },
     {
       name: 'PHY. CATEGORY',
       sortable: false,
       omit: false,
       selector: (row) => row?.phycategory || 'SPECIALIST',
+      width:"9rem"
     },
     {
       name: 'DEPT. CODE',
       sortable: false,
       omit: false,
       selector: (row) => row?.deptcode || '69',
+      width:"10rem"
     },
     {
       name: 'VISIT TYPE',
       sortable: false,
       omit: false,
       selector: (row) => row?.visitType || 'NEW',
+      width:"8rem"
     },
     {
       name: 'CLAIM DATE',
       sortable: false,
       omit: false,
       selector: (row) => new Date(row?.approval_information?.approval_date)?.toLocaleDateString() || '-',
+      width:"9rem"
     },
     {
       name: 'CLAIM TYPE',
       sortable: false,
       omit: false,
       selector: (row) => row?.claim_type || 'OUTPATIENT',
+      width:"9rem"
     },
     {
       name: 'APPREF NO.',
       sortable: false,
       omit: false,
-      selector: (row) => row?.approval_information?.approval_no || '-',
+      selector: (row) => row?.approval_information?.approval_number || '-',
+      width:"8rem"
     },
     // {
     //   name: 'ADMISSION DATE',
@@ -197,10 +232,11 @@ const TawuniyaRptTable = ({ tableData,  loading, totalRows, handlePerRowsChange,
       sortable: false,
       omit: false,
       selector: (row) => (
-        <Tooltip placement="left" title={row?.chiefComplaint}>
-          <span>{row?.chiefComplaint || '-'}</span>
+        <Tooltip placement="left" title={row?.chief_complaints[0]?.chief_complaint}>
+          <span>{row?.chief_complaints[0]?.chief_complaint || '-'}</span>
         </Tooltip>
       ),
+      width:"9rem"
     },
     // {
     //   name: 'SIGNIFICANT SIGN',
@@ -219,18 +255,21 @@ const TawuniyaRptTable = ({ tableData,  loading, totalRows, handlePerRowsChange,
       sortable: false,
       omit: false,
       selector: (row) => row?.durationofillness || '1',
+      width:"12rem"
     },
     {
       name: 'UNIT OF ILLNESS DURATION',
       sortable: false,
       omit: false,
       selector: (row) => row?.unitofillnessduration || 'DAY',
+      width:"14rem"
     },
     {
       name: 'TEMPERATURE',
       sortable: false,
       omit: false,
       selector: (row) => row?.temperature || '36',
+      width:"9rem"
     },
     // {
     //   name: 'BLOOD PRESSURE',
@@ -273,22 +312,25 @@ const TawuniyaRptTable = ({ tableData,  loading, totalRows, handlePerRowsChange,
       sortable: false,
       omit: false,
       selector: (row) => (
-        <Tooltip placement="left" title={row?.diagnosiscode}>
-          <span>{row?.diagnosiscode || '-'}</span>
+        <Tooltip placement="left" title={row?.global_diagnosis[0]?.icd_code}>
+          <span>{row?.global_diagnosis[0]?.icd_code || '-'}</span>
         </Tooltip>
       ),
+      width:"10rem"
     },
     {
       name: 'DIAGNOSIS DESC',
       sortable: false,
       omit: false,
-      selector: (row) => row?.diagnosisdesc || '-',
+      selector: (row) => row?.global_diagnosis[0]?.code_description || '-',
+      width:"10rem"
     },
     {
       name: 'INVOICE NO.',
       sortable: false,
       omit: false,
       selector: (row) => row?.performa_number || '-',
+      width:"9rem"
     },
     {
       name: 'SERVICE  CODE',
@@ -299,36 +341,42 @@ const TawuniyaRptTable = ({ tableData,  loading, totalRows, handlePerRowsChange,
           <span>{row?.service_code || '-'}</span>
         </Tooltip>
       ),
+      width:"11rem"
     },
     {
       name: 'SERVICE DATE',
       sortable: false,
       omit: false,
       selector: (row) => new Date(row?.approval_information?.approval_date)?.toLocaleDateString() || '-',
+      width:"9rem"
     },
     {
       name: 'SERVICE DESC',
       sortable: false,
       omit: false,
       selector: (row) => row?.service_description_english || '-',
+      width:"10rem"
     },
     {
       name: 'UNIT SERVICE PRICE',
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.unit_price) || '-',
+      width:"12rem"
     },
     {
       name: 'UNIT SERVICE TYPE',
       sortable: false,
       omit: false,
-      selector: (row) => row?.unitservicetype || 'N/A',
+      selector: (row) => row?.service_diagnosis[0]?.diagnosis_type || 'N/A',
+      width:"11rem"
     },
     {
       name: 'QTY',
       sortable: false,
       omit: false,
       selector: (row) => row?.quantity || '-',
+      width:"2rem"
     },
     // {
     //   name: 'TOOTH NO.',
@@ -347,18 +395,30 @@ const TawuniyaRptTable = ({ tableData,  loading, totalRows, handlePerRowsChange,
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.deductible_co_insurance_amount) || '-',
+      width:"13rem"
     },
     {
       name: 'TOT. SERVICE NET VAT RATE',
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.vat) || '-',
+      width:"14rem"
     },
     {
       name: 'TOT. SERVICE PAT. SHARE VAT RATE',
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.vat) || '-',
+      width:"17rem"
+    },
+    {
+      name: <IconButton   onClick={() => setOpen(true)}>
+        <Settings />
+      </IconButton>,
+      button: true,
+      sortable: false,
+      omit:false,
+      selector: (_) => "-",
     },
     // {
     //   name: 'LAB. TEST CODE',
@@ -381,7 +441,7 @@ const TawuniyaRptTable = ({ tableData,  loading, totalRows, handlePerRowsChange,
     // {
     //   name: 'LAB. COMP. CODE',
     //   sortable: false,
-    //   omit: false,
+    //   omit: false, 
     //   selector: (row) => row?.labcompcode || '',
     // },
     // {
@@ -410,11 +470,19 @@ const TawuniyaRptTable = ({ tableData,  loading, totalRows, handlePerRowsChange,
     // },
   ];
 
+  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
+
   return (
     <>
       <DataTable
         title={""}
-        columns={tableColums}
+        columns={visibleColumns}
         data={tableData}
         pagination
         paginationComponent={DataTablePagination}
@@ -433,6 +501,14 @@ const TawuniyaRptTable = ({ tableData,  loading, totalRows, handlePerRowsChange,
         highlightOnHover
         pointerOnHover
         customStyles={customStyles}
+      />
+      <DataTableSettingModal
+        open={open}
+        close={() => setOpen(false)}
+        tableColums={tableColums}
+        omittedColumns={omittedColumns}
+        preDisabled={["VISIT TYPE", "NATIONALITY", "MEMBER AGE", "FULL NAME", "POLICY NO.", "MEMBER ID", "PAYER ID","PROVIDER ID","PHY. ID","PHY. NAME"]}
+        handleCheckboxChange={handleCheckboxChange}
       />
     </>
   );

@@ -1,8 +1,9 @@
 import { Settings } from '@mui/icons-material';
-import { IconButton, Tooltip } from '@mui/material';
+import { Box, IconButton, Tooltip } from '@mui/material';
 import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
-import DataTablePagination from 'src/components/ui/DataTablePagination';
+import { useNavigate } from 'react-router-dom';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { getDateFormate, getFixedAmount } from 'src/constants/helper';
 
@@ -12,6 +13,7 @@ import {
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 
 const BupaRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+  const navigate = useNavigate();
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [open, setOpen] = useState(false);
   const patientInfo = (row) => row?.patient_information;
@@ -52,14 +54,24 @@ const BupaRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       name: 'Patient Name',
       sortable: false,
       omit: false,
-      selector: (row) => (
-        <Tooltip
-          placement="left"
-          title={`${patientInfo(row)?.first_name || ''} ${patientInfo(row)?.family_name || ''}`}
-        >
-          <span>{`${patientInfo(row)?.first_name || ''} ${patientInfo(row)?.family_name || ''}`}</span>
-        </Tooltip>
-      ),
+      cell: (row) => {
+        const iValue = (
+          <Box
+            className="styledLink"
+            onClick={() => {
+              navigate(`/patient/update/${row?.patient_information?.id}`);
+            }}
+          >
+            {`${patientInfo(row)?.first_name || ''} ${patientInfo(row)?.family_name || ''}`}
+          </Box>
+        );
+        return (
+          <Tooltip title="Go to file">
+            <CustomTableCell value={iValue} />
+          </Tooltip>
+        );
+      },
+      selector: (row) => `${ patientInfo(row)?.first_name || ''} ${ patientInfo(row)?.family_name || ''}`,
       width:"9rem"
     },
     {
@@ -501,7 +513,7 @@ const BupaRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
         close={() => setOpen(false)}
         tableColums={tableColums}
         omittedColumns={omittedColumns}
-        preDisabled={['Invoice No.', "Nationality", "Patient Name", "Membership No.","Claim Seq No."]}
+        preDisabled={['Invoice No.', "Nationality", "Patient Name", "Membership No.", "Claim Seq No.", "Clinical Data", "SPECIALTY","Specialist / Doctor Name"]}
         handleCheckboxChange={handleCheckboxChange}
       />
     </>
