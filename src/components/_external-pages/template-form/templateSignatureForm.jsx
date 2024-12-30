@@ -1,5 +1,5 @@
 import { Box, Paper, Typography, Divider } from '@mui/material';
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { useRef } from 'react';
 import { useEffect } from 'react';
@@ -8,6 +8,7 @@ import { useLocation } from 'react-router-dom';
 // import { ConsentHashedInfo } from 'src/services/shared/SharedApi';
 import DynamicFields from './DynamicFields';
 import { ViewSingleTreatmentNote } from 'src/features/forms/pages/treatment-notes-templates/config/TreatmentNotesTemplatesApi';
+import DynamicFieldNew from './DynamicFieldNew';
 
 // const SuccessBox = ({ isSubmitted }) => {
 //   return (
@@ -86,7 +87,6 @@ const TemplateSignatureForm = () => {
       dispatch(ViewSingleTreatmentNote(hash?.replace("#", "")))
         .unwrap()
         .then(({ data: { data } }) => {
-          console.log(data,"data");
           setIsSubmitted('form');
           setTemplateData(data);
           
@@ -110,6 +110,30 @@ const TemplateSignatureForm = () => {
     }
   }, []);
 
+  const renderCard = useCallback(
+    (card, index) => {
+      return templateData?.template_type === "For Consent" || templateData?.template_type === "For Attendance" ? (
+        <></>
+      ) : (
+        <DynamicFieldNew
+          setIsSubmitted={setIsSubmitted}
+          attID={templateData?.id}
+          content={card}
+        />
+        // <SectionAccordion
+        //   key={card.id}
+        //   index={index}
+        //   sectionItem={card}
+        //   sectionContent={sectionContent}
+        //   setSectionContent={setSectionContent}
+        //   moveCard={moveCard}
+        //   language={watch("language")}
+        // />
+      );
+    },
+    [templateData]
+  ); 
+
   console.log(templateData,"templateData");
   
 
@@ -129,10 +153,6 @@ const TemplateSignatureForm = () => {
               boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
             }}
           >
-            {/* <AttTemplateHeader
-              title={consentData?.template_information?.name || ''}
-              buImg={consentData?.business_unit_information?.image || ''}
-            /> */}
             <Box
               sx={{
                 display: 'flex',
@@ -227,17 +247,20 @@ const TemplateSignatureForm = () => {
                 {` This notice is proof of a visit to the center only and is not considered a sick leave report`}
               </Typography>
             </Typography> */}
-            
-            <DynamicFields
+            {templateData?.template_type === "For Consent" || templateData?.template_type === "For Attendance" ? 
+              <DynamicFields
+                setIsSubmitted={setIsSubmitted}
+                attID={templateData?.id}
+                content={templateData?.content}
+              />
+            :
+            <DynamicFieldNew
               setIsSubmitted={setIsSubmitted}
               attID={templateData?.id}
-              content={templateData.template_type === "For Consent" || templateData.template_type === "For Attendance" ? 
-                templateData?.content : []
-                // templateData?.content && templateData?.content?.length > 0 && templateData?.content?.map((card, i) => {
-                //   return card?.questionsContent
-                // })
-              }
+              content={templateData?.content}
             />
+            // templateData?.content && templateData?.content?.length > 0 && templateData?.content?.map((card, i) => renderCard(card, i)) 
+            }
           </Box>
         </>
       ) : isSubmitted === 'submited' || isSubmitted === 'submit' ? (
