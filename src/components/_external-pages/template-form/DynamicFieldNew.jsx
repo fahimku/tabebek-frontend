@@ -34,7 +34,7 @@ function DynamicFieldNew({ attID, content }) {
   const reactQuillRef = useRef();
 
   const [expand, setExpand] = useState(true);
-  const [questionCards, setQuestionCards] = useState(content);
+  // const [questionCards, setQuestionCards] = useState(content);
   const [sectionContent, setSectionContent] = useState(content);
 
   const { control, handleSubmit, setValue } = useForm({
@@ -55,22 +55,22 @@ function DynamicFieldNew({ attID, content }) {
     </IconButton>
   );
 
-  const formatIntoPng = (i) => {
+  const formatIntoPng = (sectionIndex, subSectionIndex = null, questionIndex) => {
     if (signatureRef.current) {
       const dataURL = signatureRef.current.toDataURL();
-      handleAnswer(dataURL, i);
+      handleAnswer(dataURL, sectionIndex, subSectionIndex, questionIndex);
       return dataURL;
     }
   };
-  const clearSignature = (i) => {
+  const clearSignature = (sectionIndex, subSectionIndex = null, questionIndex) => {
     signatureRef.current.clear();
-    handleAnswer('', i);
+    handleAnswer('', sectionIndex, subSectionIndex, questionIndex);
   };
 
   const onSubmit = () => {
     let err = false;
 
-    questionCards.some((value) => {
+    sectionContent.some((value) => {
       if (value.isRequired && value.qType !== 'Long Text') {
         if (value.qType === 'Checkboxes') {
           if (!value.checkBoxContent.some(({ valueAns }) => Boolean(valueAns))) {
@@ -106,7 +106,7 @@ function DynamicFieldNew({ attID, content }) {
     const body = {
       id: attID,
       content: {
-        sections: questionCards,
+        sections: sectionContent,
       },
     };
 
@@ -119,79 +119,125 @@ function DynamicFieldNew({ attID, content }) {
       });
   };
 
-  const handleAnswer = (value, index) => {
-    setQuestionCards((prevCards) => {
-      return update(prevCards, { [index]: { $merge: { questionAns: value } } });
-    });
-  };
-
-  const changeLongTextValue = (value, index, key) => {
-    setQuestionCards((prevCards) => {
-      return update(prevCards, { [index]: { $merge: { [key]: value } } });
-    });
-  };
-
-  console.log(questionCards,"DynamicFieldNew");
-  console.log(sectionContent,"sectionContent");
-
-  const handleCheckboxAnswer = (value, index, checkBoxIndex) => {
-    setQuestionCards((prevCards) => {
-      return update(prevCards, {
-        [index]: {
-          checkBoxContent: {
-            [checkBoxIndex]: {
-              valueAns: { $set: value },
+  const handleAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex) => {    
+    setSectionContent((prevContent) => {
+      if (subSectionIndex !== null) {
+        // Update a question in a sub-section
+        return update(prevContent, {
+          [sectionIndex]: {
+            questionsContent: {
+              [subSectionIndex]: {
+                questionsContent: {
+                  [questionIndex]: { $merge: { questionAns: value } },
+                },
+              },
             },
           },
-        },
-      });
+        });
+      } else {
+        // Update a question in the main section
+        return update(prevContent, {
+          [sectionIndex]: {
+            questionsContent: {
+              [questionIndex]: { $merge: { questionAns: value } },
+            },
+          },
+        });
+      }
+    });
+  };
+  
+  // const handleAnswer = (value, index) => {
+  //   setSectionContent((prevCards) => {      
+  //     return update(prevCards, { [index]: { $merge: { questionAns: value } } });
+  //   });
+  // };
+
+  const changeLongTextValue = (value, sectionIndex, subSectionIndex = null, questionIndex) => {
+    setSectionContent((prevContent) => {
+      if (subSectionIndex !== null) {
+        // Update a question in a sub-section
+        return update(prevContent, {
+          [sectionIndex]: {
+            questionsContent: {
+              [subSectionIndex]: {
+                questionsContent: {
+                  [questionIndex]: { $merge: { longText: value } },
+                },
+              },
+            },
+          },
+        });
+      } else {
+        // Update a question in the main section
+        return update(prevContent, {
+          [sectionIndex]: {
+            questionsContent: {
+              [questionIndex]: { $merge: { longText: value } },
+            },
+          },
+        });
+      }
     });
   };
 
-  return (
-    <Box component="form" noValidate onSubmit={handleSubmit(onSubmit)} sx={{ marginTop: "20px" }}>
+  console.log(sectionContent,"sectionContent");
+  const handleCheckboxAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex, checkboxIndex) => {
+    setSectionContent((prevCards) => {
+      if (subSectionIndex !== null) {
+        // Update a checkbox in a sub-section
+        return update(prevCards, {
+          [sectionIndex]: {
+            questionsContent: {
+              [subSectionIndex]: {
+                questionsContent: {
+                  [questionIndex]: {
+                    checkBoxContent: {
+                      [checkboxIndex]: {
+                        valueAns: { $set: value },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        });
+      } else {
+        // Update a checkbox in the main section
+        return update(prevCards, {
+          [sectionIndex]: {
+            questionsContent: {
+              [questionIndex]: {
+                checkBoxContent: {
+                  [checkboxIndex]: {
+                    valueAns: { $set: value },
+                  },
+                },
+              },
+            },
+          },
+        });
+      }
+    });
+  };
+  
+  // const handleCheckboxAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex) => {
+  //   setSectionContent((prevCards) => {
+  //     return update(prevCards, {
+  //       [index]: {
+  //         checkBoxContent: {
+  //           [checkBoxIndex]: {
+  //             valueAns: { $set: value },
+  //           },
+  //         },
+  //       },
+  //     });
+  //   });
+  // };
 
-      {sectionContent?.map((section, index) => (
-        <React.Fragment key={section.id}>
-          {
-          <Accordion sx={style} expanded={expand}>
-          <AccordionSummary
-            expandIcon={toggleIcon}
-            aria-controls={section?.id}
-            id={`panel-${section?.id}`}
-            // ref={preview}
-            // data-handler-id={handlerId}
-            sx={summaryStyle}
-          >
-            <Box className="summaryBox">
-              <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-                <Box sx={{ width: '100%', display: 'flex', color: "#000", fontSize: "14px" }}>
-                  {section.sectionTitle}
-                </Box>
-                {/* <Typography
-                  variant="overline"
-                  sx={{ textDecoration: 'underline', fontStyle: 'italic' }}
-                  color={'#757575'}
-                >
-                  <span onClick={() => toggleSectionDescription(!sectionItem.isShowSectionDesc)}>
-                    {!sectionItem.isShowSectionDesc ? t('show') : t('hide')} {t('discription')}
-                  </span>
-                </Typography> */}
-              </Box>
-              
-            </Box>
-          </AccordionSummary>
-          <AccordionDetails>
-            dsd
-            {/* <AddQuestion questionCards={questionCards} setQuestionCards={setQuestionCards} language={language}/> */}
-          </AccordionDetails>
-        </Accordion>
-          
-          }
-        </React.Fragment>
-      ))}
-      
-      {questionCards?.map((question, index) => (
+  const renderQuestions = (question, sectionIndex, subSectionIndex, questionIndex) => {
+      return (
         <React.Fragment key={question.id}>
           {
           question.qType === 'Short Text' ? (
@@ -220,9 +266,11 @@ function DynamicFieldNew({ attID, content }) {
                   error={question?.isRequired && Boolean(question?.questionAns)}
                   value={question?.questionAns || ''}
                   size="small"
+                  // onChange={(e) => {
+                  //   handleAnswer(e.target.value, index);
+                  // }}
                   onChange={(e) => {
-                    console.log('e', e.target.value);
-                    handleAnswer(e.target.value, index);
+                    handleAnswer(e.target.value, sectionIndex, subSectionIndex, questionIndex);
                   }}
                   fullWidth
                 />
@@ -251,11 +299,14 @@ function DynamicFieldNew({ attID, content }) {
               <Grid item xs={6}>
                 <QuillEditor
                   style={{ width: '100%' }}
-                  id={`longText${question.id}_${index}_`}
+                  id={`longText${question.id}_${questionIndex}_`}
                   reactQuillRef={reactQuillRef}
                   placeholder="Enter English text..."
                   value={question.longText || ''}
-                  onChange={(val) => changeLongTextValue(val, index ,'longText')}
+                  // onChange={(val) => changeLongTextValue(val, index ,'longText')}
+                  onChange={(val) => {
+                    changeLongTextValue(val, sectionIndex, subSectionIndex, questionIndex);
+                  }}
                 />
               </Grid>
             </Grid>
@@ -283,8 +334,11 @@ function DynamicFieldNew({ attID, content }) {
                 <CustomDatePicker
                   label={''}
                   selected={question?.questionAns || ''}
+                  // onChange={(date) => {
+                  //   handleAnswer(date, index);
+                  // }}
                   onChange={(date) => {
-                    handleAnswer(date, index);
+                    handleAnswer(date, sectionIndex, subSectionIndex, questionIndex);
                   }}
                 />
               </Grid>
@@ -302,7 +356,7 @@ function DynamicFieldNew({ attID, content }) {
                       </Typography>
                     )}
                     {question.signatureType === 'Draw' && (
-                      <IconButton onClick={() => clearSignature(index)}>
+                      <IconButton onClick={() => clearSignature(sectionIndex, subSectionIndex, questionIndex)}>
                         <RefreshIcon />
                       </IconButton>
                     )}
@@ -314,7 +368,7 @@ function DynamicFieldNew({ attID, content }) {
                   )}
                 </Box>
               </Grid>
-              <Grid item xs={6}>
+              {/* <Grid item xs={6}>
                 <Box sx={{ mb: 0 }}>
                   <Typography variant="h6" mb={0} sx={{ textAlign: 'right' }}>
                     {question.signatureType === 'Draw' && (
@@ -335,7 +389,7 @@ function DynamicFieldNew({ attID, content }) {
                     </Typography>
                   )}
                 </Box>
-              </Grid>
+              </Grid> */}
               <Grid item xs={12} display="flex" justifyContent="center">
                 {question.signatureType === 'Type' ? (
                   <TextField
@@ -344,8 +398,11 @@ function DynamicFieldNew({ attID, content }) {
                     error={question?.isRequired && Boolean(question?.questionAns)}
                     value={question?.questionAns || ''}
                     size="small"
+                    // onChange={(e) => {
+                    //   handleAnswer(e.target.value, index);
+                    // }}
                     onChange={(e) => {
-                      handleAnswer(e.target.value, index);
+                      handleAnswer(e.target.value, sectionIndex, subSectionIndex, questionIndex);
                     }}
                   />
                 ) : (
@@ -372,7 +429,8 @@ function DynamicFieldNew({ attID, content }) {
                                 className: 'signature-canvas',
                               }}
                               ref={signatureRef}
-                              onEnd={() => formatIntoPng(index)}
+                              // onEnd={() => formatIntoPng(index)}
+                              onEnd={() => formatIntoPng(sectionIndex, subSectionIndex, questionIndex)}
                             />
                           </FormControl>
                         );
@@ -411,7 +469,10 @@ function DynamicFieldNew({ attID, content }) {
                 control={
                   <Checkbox
                     checked={question.questionAns}
-                    onChange={(e) => handleAnswer(e.target.checked, index)}
+                    // onChange={(e) => handleAnswer(e.target.checked, index)}
+                    onChange={(e) => {
+                      handleAnswer(e.target.checked, sectionIndex, subSectionIndex, questionIndex);
+                    }}
                     size="small"
                   />
                 }
@@ -472,8 +533,10 @@ function DynamicFieldNew({ attID, content }) {
                               checked={question.questionAns === radio.value} // Check if this radio button is selected
                               onChange={(e) => {
                                 const newValue = e.target.value === question.questionAns ? '' : e.target.value;
-                                handleAnswer(newValue, index, radioIndex); // Update the answer on change
+                                // handleAnswer(newValue, index, radioIndex);
+                                handleAnswer(newValue, sectionIndex, subSectionIndex, questionIndex);
                               }}
+                              
                             />
                           }
                           // label={lang === 'ar' ? radio?.valueArabic : radio?.value}
@@ -518,7 +581,7 @@ function DynamicFieldNew({ attID, content }) {
                       checkbox?.isAdd && (
                         <Controller
                           key={checkbox.id}
-                          name={`content.${index}.questionsContent.${index}.checkBoxContent.${checkboxIndex}.valueAns`}
+                          name={`content.${sectionIndex}.questionsContent.${subSectionIndex}.checkBoxContent.${checkboxIndex}.valueAns`}
                           control={control}
                           render={({ field }) => (
                             <FormControlLabel
@@ -529,8 +592,17 @@ function DynamicFieldNew({ attID, content }) {
                                   onChange={(e) => {
                                     const newValue = e.target.checked;
                                     field.onChange(newValue); // Update form state
-                                    handleCheckboxAnswer(newValue, index, checkboxIndex); // Update internal state
+                                    // handleCheckboxAnswer(newValue, sectionIndex, subSectionIndex, questionIndex); // Update internal state
+                                    handleCheckboxAnswer(
+                                      newValue,
+                                      sectionIndex,
+                                      subSectionIndex,
+                                      questionIndex,
+                                      checkboxIndex
+                                    ); // Update internal state
+                                    
                                   }}
+                                  
                                 />
                               }
                               label={checkbox?.value}
@@ -544,161 +616,65 @@ function DynamicFieldNew({ attID, content }) {
               </FormControl>
               </Grid>
             </Grid>
-          ) 
+          )
           : ""
-          // (
-          //   <Grid container my={2} spacing={2}>
-          //     {['en', 'ar'].map((lang) => (
-          //       <Grid item xs={6} key={lang} sx={{ direction: lang === 'ar' ? 'rtl' : 'ltr' }}>
-          //         <Box sx={{ mb: 0 }}>
-          //           {question?.qType === 'Terms and Conditions' ? (
-          //             <FormControlLabel
-          //               control={
-          //                 <Checkbox
-          //                   checked={question.questionAns}
-          //                   onChange={(e) => handleAnswer(e.target.checked, index)}
-          //                   size="small"
-          //                 />
-          //               }
-          //               label={
-          //                 <Typography variant="h6" fontSize={16} fontWeight="bold" color="primary">
-          //                   {lang === 'ar' ? question?.questionTitleArabic : question?.questionTitle}
-          //                   {question?.isRequired && (
-          //                     <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
-          //                       *
-          //                     </Typography>
-          //                   )}
-          //                 </Typography>
-          //               }
-          //             />
-          //           ) : (
-          //             <Typography variant="h6" mb={0} sx={{ textAlign: lang === 'ar' ? 'right' : 'left' }}>
-          //               {lang === 'ar' ? question?.questionTitleArabic : question?.questionTitle}
-          //               {question?.isRequired && (
-          //                 <Typography
-          //                   component={'span'}
-          //                   color={
-          //                     question?.qType === 'Checkboxes'
-          //                       ? question.checkBoxContent.some(({ valueAns }) => Boolean(valueAns))
-          //                         ? 'primary'
-          //                         : 'error'
-          //                       : Boolean(question?.questionAns)
-          //                         ? 'primary'
-          //                         : 'error'
-          //                   }
-          //                 >
-          //                   *
-          //                 </Typography>
-          //               )}
-          //             </Typography>
-          //           )}
-          //           {question.isShowQuestionDesc && (
-          //             <Typography
-          //               variant="body1"
-          //               mb={0}
-          //               sx={{ textAlign: lang === 'ar' ? 'right' : 'left', fontStyle: 'italic' }}
-          //             >
-          //               {lang === 'ar' ? question?.questionDescriptionArabic : question?.questionDescription}
-          //             </Typography>
-          //           )}
-          //           {question?.qType === 'Long Text' && (
-          //             <Typography
-          //               variant="body2"
-          //               dangerouslySetInnerHTML={{
-          //                 __html: lang === 'ar' ? question?.longTextArabic : question?.longText,
-          //               }}
-          //               sx={{ textAlign: lang === 'ar' ? 'right' : 'left' }}
-          //             />
-          //           )}
-
-          //           {/* Render various question types */}
-          //           {question?.qType === 'Terms and Conditions' && (
-          //             <Box sx={{ textAlign: lang === 'ar' ? 'right' : 'left' }}>
-          //               <Typography
-          //                 variant="body2"
-          //                 dangerouslySetInnerHTML={{
-          //                   __html: lang === 'ar' ? question?.termsAndConditionsArabic : question?.termsAndConditions,
-          //                 }}
-          //               />
-          //             </Box>
-          //           )}
-
-          //           {question?.qType === 'Checkboxes' && (
-          //             <FormControl
-          //               component="fieldset"
-          //               required={question?.isRequired}
-          //               sx={{ textAlign: lang === 'ar' ? 'right' : 'left' }}
-          //             >
-          //               <FormGroup row sx={{ textAlign: lang === 'ar' ? 'right' : 'left' }}>
-          //                 {question?.checkBoxContent?.map(
-          //                   (checkbox, checkboxIndex) =>
-          //                     checkbox?.isAdd && (
-          //                       <Controller
-          //                         key={checkbox.id}
-          //                         name={`content.${index}.questionsContent.${index}.checkBoxContent.${checkboxIndex}.valueAns`}
-          //                         control={control}
-          //                         render={({ field }) => (
-          //                           <FormControlLabel
-          //                             control={
-          //                               <Checkbox
-          //                                 {...field}
-          //                                 checked={field.value || false} // Ensure checkbox reflects the value from state
-          //                                 onChange={(e) => {
-          //                                   const newValue = e.target.checked;
-          //                                   field.onChange(newValue); // Update form state
-          //                                   handleCheckboxAnswer(newValue, index, checkboxIndex); // Update internal state
-          //                                 }}
-          //                               />
-          //                             }
-          //                             label={lang === 'ar' ? checkbox?.valueArabic : checkbox?.value}
-          //                             sx={{ textAlign: lang === 'ar' ? 'right' : 'left' }}
-          //                           />
-          //                         )}
-          //                       />
-          //                     )
-          //                 )}
-          //               </FormGroup>
-          //             </FormControl>
-          //           )}
-
-          //           {question?.qType === 'Radio Button' && (
-          //             <FormControl
-          //               component="fieldset"
-          //               required={question?.isRequired}
-          //               sx={{ textAlign: lang === 'ar' ? 'right' : 'left' }}
-          //             >
-          //               <RadioGroup row>
-          //                 {question?.radioBtnContent?.map(
-          //                   (radio, radioIndex) =>
-          //                     radio?.isAdd && (
-          //                       <FormControlLabel
-          //                         key={radio.id}
-          //                         control={
-          //                           <Radio
-          //                             value={radio.value} // Use the radio value directly
-          //                             checked={question.questionAns === radio.value} // Check if this radio button is selected
-          //                             onChange={(e) => {
-          //                               const newValue = e.target.value === question.questionAns ? '' : e.target.value;
-          //                               handleAnswer(newValue, index, radioIndex); // Update the answer on change
-          //                             }}
-          //                           />
-          //                         }
-          //                         // label={lang === 'ar' ? radio?.valueArabic : radio?.value}
-          //                         label={lang === 'ar' ? radio?.valueArabic : radio?.value}
-          //                         sx={{ textAlign: lang === 'ar' ? 'right' : 'left' }}
-          //                       />
-          //                     )
-          //                 )}
-          //               </RadioGroup>
-          //             </FormControl>
-          //           )}
-          //         </Box>
-          //       </Grid>
-          //     ))}
-          //   </Grid>
-          // )
           }
         </React.Fragment>
+      )
+  }; 
+
+  return (
+    <Box component="form" noValidate onSubmit={handleSubmit(onSubmit)} sx={{ marginTop: "20px" }}>
+      {sectionContent?.map((section, sectionIndex) => (
+        <Accordion key={section.id} sx={style} expanded={expand}>
+          <AccordionSummary
+            expandIcon={toggleIcon}
+            aria-controls={section?.id}
+            id={`panel-${section?.id}`}
+            sx={summaryStyle}
+          >
+            <Box className="summaryBox">
+              <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+                <Box sx={{ width: '100%', display: 'flex', color: '#000', fontSize: '14px' }}>
+                  {section.sectionTitle}
+                </Box>
+              </Box>
+            </Box>
+          </AccordionSummary>
+          <AccordionDetails>
+            {section.questionsContent?.map((subSection, subSectionIndex) => (
+              subSection.type === 'section' ? (
+                <Accordion key={subSection.id} sx={style} expanded={expand}>
+                  <AccordionSummary
+                    expandIcon={toggleIcon}
+                    aria-controls={subSection?.id}
+                    id={`sub-panel-${subSection?.id}`}
+                    sx={summaryStyle}
+                  >
+                    <Box className="summaryBox">
+                      <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+                        <Box sx={{ width: '100%', display: 'flex', color: '#000', fontSize: '14px' }}>
+                          {subSection.sectionTitle}
+                        </Box>
+                      </Box>
+                    </Box>
+                  </AccordionSummary>
+                  <AccordionDetails>
+                    {subSection.questionsContent?.length > 0 ? (
+                      subSection.questionsContent.map((question, questionIndex) => (
+                        renderQuestions(question, sectionIndex, subSectionIndex, questionIndex)
+                      ))
+                    ) : (
+                      <Typography>No content available.</Typography>
+                    )}
+                  </AccordionDetails>
+                </Accordion>
+              ) : (
+                renderQuestions(subSection, sectionIndex, null, subSectionIndex)
+              )
+            ))}
+          </AccordionDetails>
+        </Accordion>
       ))}
 
       <Button type="submit" variant="contained" onClick={() => onSubmit()} fullWidth color="primary" sx={{marginTop: "20px" }}>
