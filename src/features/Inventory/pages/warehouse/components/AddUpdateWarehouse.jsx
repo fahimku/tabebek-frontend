@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Autocomplete, Checkbox, Chip, FormControlLabel, Grid, TextField } from '@mui/material';
+import { AccordionDetails, AccordionSummary, Autocomplete, Box, Checkbox, Chip, FormControlLabel, Grid, TextField } from '@mui/material';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import MuiTextField from 'src/components/form/MuiTextField';
@@ -17,7 +17,7 @@ import { useEffect } from 'react';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import { insuranceStyle } from 'src/services/shared/sharedStyle';
+import { AccordionStyle, HeadTitle, insuranceStyle } from 'src/services/shared/sharedStyle';
 import { useRef } from 'react';
 import {
   addWarehouse,
@@ -27,13 +27,18 @@ import {
   updateWarehouse,
   warehouseTreeView,
 } from '../configs/InventoryWhereHouseApi';
+import { ExpandMore } from '@mui/icons-material';
+import { handleWarehouseActivityLogs } from '../configs/InventoryWhereHouseSlice';
+import { toast } from 'react-toastify';
+import LogsComponent from './LogsComponent';
 
-const AddUpdateWarehouse = ({ open, close, item, mode, selectedItem }) => {
+const AddUpdateWarehouse = ({ open, close, item, mode, setMode, setSelectedItem }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { costCenterList, singleCostCenter, businessUnitsList } = useSelector((state) => state.AccountsSlice);
-  const { singleRecord } = useSelector((state) => state.InventoryWhereHouseSlice);
+  const { singleRecord, activityLogs } = useSelector((state) => state.InventoryWhereHouseSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
   const { handleSubmit, control, reset, setValue, watch } = useForm({
     defaultValues: {
       code: '',
@@ -85,7 +90,7 @@ const AddUpdateWarehouse = ({ open, close, item, mode, selectedItem }) => {
           setValue('other_name', data?.other_name);
           setValue('is_disable', data?.is_disable);
           setValue('parent_id', data?.parent_information !== null ? data?.parent_information : "");
-          setSelectedBranches(data?.business_units);
+          setSelectedBranches(logedinBusinessunitList?.filter(item => item?.id === data?.business_units[0]?.id));
           setValue('business_unit_id', data?.business_units ? data?.business_units[0] : '');
           setValue('account_id', data?.account_information ?  data?.account_information : '');
           setValue('description', data?.description || ''); 
@@ -129,6 +134,10 @@ const AddUpdateWarehouse = ({ open, close, item, mode, selectedItem }) => {
   console.log(watch("account_id"));
 
   const handleAddUpdateWarehouse = async (data) => {
+    if (selectedBranches?.length === 0) {
+      toast.error("please, select a business unit");
+      return;
+    }
     console.log({ data });
     const args = {
       code: data?.code || '',
@@ -140,7 +149,7 @@ const AddUpdateWarehouse = ({ open, close, item, mode, selectedItem }) => {
       is_disable: data?.is_disable || false,
       description: data?.description || '',
       comment: '',
-      activity_log: '',
+      activity_log: mode === "Edit" ? activityLogs: '',
     };
     dispatch(item?.id && mode === 'Edit' ? updateWarehouse({ id: singleRecord.id, ...args }) : addWarehouse(args))
       .unwrap()
@@ -153,6 +162,8 @@ const AddUpdateWarehouse = ({ open, close, item, mode, selectedItem }) => {
 
   const handleReset = () => {
     dispatch(warehouseTreeView());
+    setMode("Add");
+    setSelectedItem(null);
     close();
     reset();
   };
@@ -182,7 +193,20 @@ const AddUpdateWarehouse = ({ open, close, item, mode, selectedItem }) => {
                 list={parentWarehouseList}
                 value={watch('parent_id') || ''}
                 getOptionLabel={(option) => (option?.code ? `${option?.code} - ${option?.name}` : '')}
-                changehandler={(newValue) => handleParantChange(newValue)}
+                changehandler={(newValue) => {
+                  handleParantChange(newValue);
+                  if (mode === "Edit") {
+                    dispatch(
+                      handleWarehouseActivityLogs({
+                        check: "addUpdate",
+                        id: `Parent warehouse id`,
+                        newLog: newValue?.name,
+                        updatedBy: userData?.name,
+                        prevValue: item.parent_information ? `${item?.parent_information?.code} - ${item?.parent_information?.name}` : ""
+                      })
+                    )
+                  }
+                }}
                 onOpen={() =>
                   dispatch(parentWarehouse())
                     .unwrap()
@@ -206,6 +230,19 @@ const AddUpdateWarehouse = ({ open, close, item, mode, selectedItem }) => {
               name="code"
               label={t('Code')}
               isRequired={false}
+              changehandler={newValue => {
+                if (mode === "Edit") {
+                  dispatch(
+                    handleWarehouseActivityLogs({
+                      check: "addUpdate",
+                      id: `Code`,
+                      newLog: newValue,
+                      updatedBy: userData?.name,
+                      prevValue: item?.code || ""
+                    })
+                  )
+                }
+              }}
               control={control}
               rules={{
                 required: false,
@@ -216,6 +253,19 @@ const AddUpdateWarehouse = ({ open, close, item, mode, selectedItem }) => {
             <MuiTextField
               name="name"
               label={t('English Name')}
+              changehandler={newValue => {
+                if (mode === "Edit") {
+                  dispatch(
+                    handleWarehouseActivityLogs({
+                      check: "addUpdate",
+                      id: `English Name`,
+                      newLog: newValue,
+                      updatedBy: userData?.name,
+                      prevValue: item?.name || ""
+                    })
+                  )
+                }
+              }}
               isRequired={true}
               control={control}
               rules={{
@@ -227,6 +277,19 @@ const AddUpdateWarehouse = ({ open, close, item, mode, selectedItem }) => {
             <MuiTextField
               name="other_name"
               label={t('Other Name')}
+              changehandler={(newValue) => {
+                if (mode === "Edit") {
+                  dispatch(
+                    handleWarehouseActivityLogs({
+                      check: "addUpdate",
+                      id: `Other Name`,
+                      newLog: newValue,
+                      updatedBy: userData?.name,
+                      prevValue: item?.other_name || ""
+                    })
+                  )
+                }
+              }}
               isRequired={false}
               control={control}
               rules={{
@@ -245,6 +308,20 @@ const AddUpdateWarehouse = ({ open, close, item, mode, selectedItem }) => {
               value={watch('account_id')}
               onChange={(event, newValue) => {
                 setValue('account_id', newValue);
+              }}
+              changehandler={newValue => {
+                console.log(newValue);
+                if (mode === "Edit") {
+                  dispatch(
+                    handleWarehouseActivityLogs({
+                      check: "addUpdate",
+                      id: `Account id`,
+                      newLog: newValue?.english_name,
+                      updatedBy: userData?.name,
+                      prevValue: item?.account_information?.english_name || ""
+                    })
+                  )
+                }
               }}
               getOptionLabel={(option) =>
                 option?.account_code && option?.english_name ? option?.account_code + ' - ' + option?.english_name : ''
@@ -266,7 +343,20 @@ const AddUpdateWarehouse = ({ open, close, item, mode, selectedItem }) => {
               options={logedinBusinessunitList}
               disableCloseOnSelect={true}
               value={selectedBranches}
-              onChange={(_, newValue) => setSelectedBranches(newValue)}
+              onChange={(_, newValue) => {
+                setSelectedBranches(newValue);
+                if (mode === "Edit") {
+                  dispatch(
+                    handleWarehouseActivityLogs({
+                      check: "addUpdate",
+                      id: `Bussiness Unit id`,
+                      newLog: newValue[0]?.name || "",
+                      updatedBy: userData?.name,
+                      prevValue: selectedBranches[0]?.name || ""
+                    })
+                  )
+                }
+              }}
               getOptionLabel={(option) => option?.name || logedinBusinessunitList[0]?.name}
               renderTags={(tagValue, getTagProps) =>
                 tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option.name} />)
@@ -285,6 +375,19 @@ const AddUpdateWarehouse = ({ open, close, item, mode, selectedItem }) => {
               label={t('Description')}
               isRequired={false}
               rows={3}
+              changehandler={newValue => {
+                if (mode === "Edit") {
+                  dispatch(
+                    handleWarehouseActivityLogs({
+                      check: "addUpdate",
+                      id: `Description`,
+                      newLog: newValue,
+                      updatedBy: userData?.name,
+                      prevValue: item?.description || ""
+                    })
+                  )
+                }
+              }}
               multiline
               control={control}
               rules={{
@@ -297,12 +400,60 @@ const AddUpdateWarehouse = ({ open, close, item, mode, selectedItem }) => {
             <MuiCheckBox
               name="is_disable"
               label="Is Disabled ?"
+              changehandler={() => {
+                if (mode === 'Edit') {
+                  dispatch(
+                    handleWarehouseActivityLogs({
+                      check: "addUpdate",
+                      id: `Is Disabled`,
+                      newLog: !item?.is_disable,
+                      updatedBy: userData?.name,
+                      prevValue: item?.is_disable 
+                    })
+                  )
+                }
+              }}
               control={control}
               rules={{
                 required: false,
               }}
             />
           </Grid>
+          {mode === "Edit" && (
+            <Grid item xs={12} >
+              <AccordionStyle>
+                <AccordionSummary expandIcon={<ExpandMore />} aria-controls="panel1a-content" id="panel1a-header">
+                  <HeadTitle>{ t("comments_and_logs") }</HeadTitle>
+                </AccordionSummary>
+                <AccordionDetails>
+                  <MuiTextField
+                    name="comment"
+                    label={t("Comment")}
+                    rows={3}
+                    changehandler={newValue => {
+                      dispatch(
+                        handleWarehouseActivityLogs({
+                          check: "addUpdate",
+                          id: `Comment`,
+                          newLog: newValue,
+                          updatedBy: userData?.name,
+                          prevValue:item?.comment||""
+                        })
+                      )
+                    }}
+                    isRequired={false}
+                    control={control}
+                    rules={{
+                      required:false
+                    }}
+                  />
+                  {singleRecord?.log && singleRecord?.log?.length > 0 && <Box mt={2} >
+                    <LogsComponent logsData={singleRecord?.log} />
+                  </Box>}
+                </AccordionDetails>
+              </AccordionStyle>
+            </Grid>
+          )}
           <Grid item xs={12} display="flex" justifyContent="flex-end">
             <MuiSubmitBtn type="button" width="5.5rem" height="2.2rem" text="Cancel" onClick={() => close()} />
             <MuiSubmitBtn

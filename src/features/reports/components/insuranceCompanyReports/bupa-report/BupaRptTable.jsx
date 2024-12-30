@@ -1,7 +1,10 @@
-import { Tooltip } from '@mui/material';
-import React from 'react';
+import { Settings } from '@mui/icons-material';
+import { Box, IconButton, Tooltip } from '@mui/material';
+import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
-import DataTablePagination from 'src/components/ui/DataTablePagination';
+import { useNavigate } from 'react-router-dom';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { getDateFormate, getFixedAmount } from 'src/constants/helper';
 
 import {
@@ -9,11 +12,21 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 
-const BupaRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+const BupaRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+  const navigate = useNavigate();
+  const [omittedColumns, setOmittedColumns] = useState([]);
+  const [open, setOpen] = useState(false);
   const patientInfo = (row) => row?.patient_information;
-  const specialityInfo = (row) => JSON.parse(row?.invoice_information?.speciality_info);
-  // const insuranceInfo = (row) => JSON.parse(row?.invoice_information?.insurance_info);
-  const policyInfo = (row) => JSON.parse(row?.invoice_information?.policy_info);
+  const specialityInfo = (row) => {
+    console.log(row)
+    const info = row?.invoice_information?.insurance_info;
+    return info ? JSON.parse(info) : null; 
+  };
+
+  const policyInfo = (row) => {
+    const info = row?.invoice_information?.policy_info;
+    return info ? JSON.parse(info) : null; 
+  };
 
   const tableColums = [
     {
@@ -21,90 +34,111 @@ const BupaRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCha
       sortable: false,
       omit: false,
       selector: (_, index) => index + 1 || '-',
+      width:"8rem"
     },
     {
       name: 'Membership No.',
       sortable: false,
       omit: false,
       selector: (row) => policyInfo(row)?.policy_number || '-',
+      width: "9rem"
     },
     {
       name: 'Patient File No.',
       sortable: false,
       omit: false,
       selector: (row) => patientInfo(row)?.patient_mrn || '-',
+      width: "9rem"
     },
     {
       name: 'Patient Name',
       sortable: false,
       omit: false,
-      selector: (row) => (
-        <Tooltip
-          placement="left"
-          title={`${patientInfo(row)?.first_name || ''} ${patientInfo(row)?.family_name || ''}`}
-        >
-          <span>{`${patientInfo(row)?.first_name || ''} ${patientInfo(row)?.family_name || ''}`}</span>
-        </Tooltip>
-      ),
+      cell: (row) => {
+        const iValue = (
+          <Box
+            className="styledLink"
+            onClick={() => {
+              navigate(`/patient/update/${row?.patient_information?.id}`);
+            }}
+          >
+            {`${patientInfo(row)?.first_name || ''} ${patientInfo(row)?.family_name || ''}`}
+          </Box>
+        );
+        return (
+          <Tooltip title="Go to file">
+            <CustomTableCell value={iValue} />
+          </Tooltip>
+        );
+      },
+      selector: (row) => `${ patientInfo(row)?.first_name || ''} ${ patientInfo(row)?.family_name || ''}`,
+      width:"9rem"
     },
     {
       name: 'Patient ID',
       sortable: false,
       omit: false,
       selector: (row) => patientInfo(row)?.iqama_id_no || '-',
+      width:"8rem"
     },
     {
       name: 'Nationality',
       sortable: false,
       omit: false,
-      selector: (row) => patientInfo(row)?.country_name || '-',
+      selector: (row) => patientInfo(row)?.country_information?.name || '-',
+      width:"8rem"
     },
     {
       name: 'Invoice No.',
       sortable: false,
       omit: false,
       selector: (row) => row?.performa_number || '-',
+      width: "8rem"
     },
     {
       name: 'Invoice Date',
       sortable: false,
       omit: false,
       selector: (row) => getDateFormate(new Date(row?.invoice_date)) || '-',
+      width:"8rem"
     },
     {
       name: 'Specialist / Doctor Name',
       sortable: false,
       omit: false,
-      selector: (row) => row?.invoice_information?.practitioner_info || '-',
+      selector: (row) => row?.practitioners[0]?.staff_information?.name || '-',
+      width:"13rem"
     },
     {
       name: 'SPECIALTY',
       sortable: false,
       omit: false,
-      selector: (row) => specialityInfo(row)?.specialityName || '-',
+      selector: (row) => specialityInfo(row)?.name || '-',
+      width:"7rem"
     },
     {
       name: 'PREAUTH',
       sortable: false,
       omit: false,
-      selector: (row) => row?.approval_information?.approval_no || '-',
+      selector: (row) => row?.approval_information?.approval_number || '-',
     },
     {
       name: 'Clinical Data',
       sortable: false,
       omit: false,
-      width: '6%',
       selector: (row) => (
-        <Tooltip placement="left" title={row?.chiefComplaint || ''}>
-          <span>{row?.chiefComplaint || ''}</span>
+        <Tooltip placement="left" title={row?.chief_complaints[0]?.chief_complaint || ''}>
+          <span>{row?.chief_complaints[0]?.chief_complaint || ''}</span>
         </Tooltip>
       ),
+      width:"12rem"
     },
     {
       name: 'ICD10 Code',
       sortable: false,
       omit: false,
-      selector: (row) => row?.diagnosiscode || '-',
+      selector: (row) => row?.global_diagnosis[0]?.icd_code || '-',
+      width:"8rem"
     },
     // {
     //   name: 'ICD10 Code1',
@@ -117,12 +151,14 @@ const BupaRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCha
       sortable: false,
       omit: false,
       selector: (_) => 'O',
+      width:"7rem"
     },
     {
       name: 'Service Code',
       sortable: false,
       omit: false,
       selector: (row) => row?.service_code || '-',
+      width:"8rem"
     },
     {
       name: 'Service Description',
@@ -133,6 +169,7 @@ const BupaRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCha
           <span>{row?.service_description_english || ''}</span>
         </Tooltip>
       ),
+      width: "10rem"
     },
     // {
     //   name: 'Tooth No.',
@@ -145,18 +182,21 @@ const BupaRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCha
       sortable: false,
       omit: false,
       selector: (row) => getDateFormate(new Date(row?.invoice_date)) || '-',
+      width:"8rem"
     },
     {
       name: 'Qty',
       sortable: false,
       omit: false,
       selector: (row) => row?.quantity || '-',
+      width:"2rem"
     },
     {
       name: 'Gross Amount',
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.gross_amt) || '-',
+      width:"8rem"
     },
     {
       name: 'Discount',
@@ -169,36 +209,42 @@ const BupaRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCha
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.net_after_discount) || 0,
+      width:"10rem"
     },
     {
       name: 'Deductible',
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.deductible_co_insurance_amount) || 0,
+      width:"8rem"
     },
     {
       name: 'Net Payable Amount',
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.net_payable_amount) || 0,
+      width:"11rem"
     },
     {
       name: 'Vat Percentage',
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.vat) || '',
+      width:"9rem"
     },
     {
       name: 'Patient Vat Amount',
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.patient_vat_amount) || 0,
+      width:"11rem"
     },
     {
       name: 'Net Vat Amount',
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.net_vat_amount) || 0,
+      width: "9rem"
     },
     // {
     //   name: 'Temperature',
@@ -245,6 +291,7 @@ const BupaRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCha
           <span>{policyInfo(row)?.policy_holder_name || ''}</span>
         </Tooltip>
       ),
+      width:"9rem"
     },
     // {
     //   name: 'Med iCode',
@@ -281,7 +328,15 @@ const BupaRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCha
       sortable: false,
       omit: false,
       selector: (row) => row?.weigh || '1',
+      width:"8rem"
     },
+    {
+      name: <IconButton onClick={()=>setOpen(true)}>
+        <Settings />
+      </IconButton>,
+      button: true,
+      selector:(_) => "-"
+    }
     // {
     //   name: 'Id No.',
     //   sortable: false,
@@ -421,12 +476,19 @@ const BupaRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCha
     //   selector: (row) => row?.labresultunit || '-',
     // },
   ];
+  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
 
   return (
     <>
       <DataTable
-        title={filters}
-        columns={tableColums}
+        title={""}
+        columns={visibleColumns}
         data={tableData}
         pagination
         paginationComponent={DataTablePagination}
@@ -445,6 +507,14 @@ const BupaRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCha
         highlightOnHover
         pointerOnHover
         customStyles={customStyles}
+      />
+      <DataTableSettingModal
+        open={open}
+        close={() => setOpen(false)}
+        tableColums={tableColums}
+        omittedColumns={omittedColumns}
+        preDisabled={['Invoice No.', "Nationality", "Patient Name", "Membership No.", "Claim Seq No.", "Clinical Data", "SPECIALTY","Specialist / Doctor Name"]}
+        handleCheckboxChange={handleCheckboxChange}
       />
     </>
   );

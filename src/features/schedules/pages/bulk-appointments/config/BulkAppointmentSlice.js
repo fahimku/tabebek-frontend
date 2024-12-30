@@ -1233,6 +1233,10 @@ const bulkAvailabilityCheck = ({
         prevObj = item;
       }
       var isTrue = checkBulkTime(newList, startTime, endTime);
+      var bArrObj =
+        state?.singleCompletedBulk?.bulkApppoinent?.length > 0
+          ? state?.singleCompletedBulk?.bulkApppoinent[index]
+          : null;
 
       if (isTrue) {
         newRecurrArr.push({
@@ -1242,11 +1246,8 @@ const bulkAvailabilityCheck = ({
             duration,
             specialityList,
             speciality,
-            appointment_status: Boolean(
-              state.singleCompletedBulk.bulkApppoinent[index] &&
-                state.singleCompletedBulk.bulkApppoinent[index]?.bulk_status_information
-            )
-              ? state.singleCompletedBulk.bulkApppoinent[index]?.bulk_status_information
+            appointment_status: Boolean(bArrObj?.bulk_status_information || false)
+              ? bArrObj?.bulk_status_information
               : appointment_status,
           },
           startTime: startTime,
@@ -1263,11 +1264,8 @@ const bulkAvailabilityCheck = ({
               duration,
               specialityList,
               speciality,
-              appointment_status: Boolean(
-                state.singleCompletedBulk.bulkApppoinent[index] &&
-                  state.singleCompletedBulk.bulkApppoinent[index]?.bulk_status_information
-              )
-                ? state.singleCompletedBulk.bulkApppoinent[index]?.bulk_status_information
+              appointment_status: Boolean(bArrObj?.bulk_status_information || false)
+                ? bArrObj?.bulk_status_information
                 : appointment_status,
             },
             startTime: startTime,
@@ -1283,11 +1281,8 @@ const bulkAvailabilityCheck = ({
               duration,
               specialityList,
               speciality,
-              appointment_status: Boolean(
-                state.singleCompletedBulk.bulkApppoinent[index] &&
-                  state.singleCompletedBulk.bulkApppoinent[index]?.bulk_status_information
-              )
-                ? state.singleCompletedBulk.bulkApppoinent[index]?.bulk_status_information
+              appointment_status: Boolean(bArrObj?.bulk_status_information || false)
+                ? bArrObj?.bulk_status_information || false
                 : appointment_status,
             },
             startTime: startTime,
@@ -1305,11 +1300,8 @@ const bulkAvailabilityCheck = ({
           duration,
           specialityList,
           speciality,
-          appointment_status: Boolean(
-            state.singleCompletedBulk.bulkApppoinent[index] &&
-              state.singleCompletedBulk.bulkApppoinent[index]?.bulk_status_information
-          )
-            ? state.singleCompletedBulk.bulkApppoinent[index]?.bulk_status_information
+          appointment_status: Boolean(bArrObj?.bulk_status_information || false)
+            ? bArrObj?.bulk_status_information || false
             : appointment_status,
         },
         startTime: startTime,

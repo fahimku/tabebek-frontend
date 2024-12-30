@@ -18,14 +18,12 @@ import AddUpdateCostCenter from './AddUpdateWarehouse';
 import { deleteWarehouse, GetWarehouseData, warehouseTreeView } from '../configs/InventoryWhereHouseApi';
 import { handleSingleRecord } from '../configs/InventoryWhereHouseSlice';
 
-const WarehouseTableAction = ({ row }) => {
+const WarehouseTableAction = ({ row , setSelectedItem , setShow , setMode }) => {
   const dispatch = useDispatch();
 
   const [menu, setMenu] = useState(null);
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
-  const [show, setShow] = useState(false);
-  const [mode, setMode] = useState('Edit');
 
   useEffect(() => {
     if (isConfirm) {
@@ -41,9 +39,10 @@ const WarehouseTableAction = ({ row }) => {
     }
   }, [isConfirm]);
 
-  const handleEdit = () => {
+  const handleEdit = (row) => {
     setMode('Edit');
     setMenu(null);
+    setSelectedItem(row)
     setShow(true);
   };
 
@@ -70,7 +69,7 @@ const WarehouseTableAction = ({ row }) => {
           {row && row?.is_parent && !row.enable_status ? (
             <MenuItem onClick={() => handleAddChild()}>Add Child</MenuItem>
           ) : null}
-          <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>
+          <MenuItem onClick={() => handleEdit(row)}>Edit</MenuItem>
           <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>
         </DropDown>
       )}
@@ -79,7 +78,6 @@ const WarehouseTableAction = ({ row }) => {
           <Typography align="center">{t('delete_confirmation_msg')}</Typography>
         </MuiModal>
       )}
-      {show && <AddUpdateCostCenter open={show} close={() => setShow(false)} mode={mode} item={row} />}
     </>
   );
 };
