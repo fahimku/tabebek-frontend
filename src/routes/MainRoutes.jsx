@@ -399,6 +399,7 @@ import BulkAttForm from 'src/features/schedules/pages/bulk-appointments/complete
 import UserDashboard from 'src/pages/UserDashboard';
 import AddPendingBulk from 'src/features/schedules/pages/bulk-appointments/pending-bulk-apts/add-bulk/AddPendingBulk';
 import UpdateCompletedBulk from 'src/features/schedules/pages/bulk-appointments/completed-bulk-apts/update-bulk/UpdateCompletedBulk';
+import TemplateSignatureForm from 'src/components/_external-pages/template-form/templateSignatureForm';
 
 const Meetings = React.lazy(() => import('src/Meetings'));
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
@@ -473,6 +474,7 @@ const MainRoutes = () => {
         <Route path="bulk-attendance-certificate" element={<BulkAttForm />} />
         <Route path="thank-you" element={<ThankYouPage />} />
         <Route path="test" element={<TestingPdf />} />
+        <Route path="tf" element={<TemplateSignatureForm />} />
 
         {/* whats app routes are starting over here */}
         <Route path="service-order/:id" element={<ServiceOrderWhatsAppApprovePrint />} />
