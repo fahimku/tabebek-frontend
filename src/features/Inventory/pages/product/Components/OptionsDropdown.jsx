@@ -38,10 +38,10 @@ const OptionsDropdown = ({ args }) => {
                     data?.data.reduce((result, row) => {
                       // Add speciality to the result array
                       result.push([
-                        row['product_sku'],
+                        row['product_code'],
                         row[i18n.dir() === 'ltr' ? 'product_name' : 'other_name'],
                         row['generic_name'],
-                        row['product_code'],
+                        row['product_sku'],
                         row?.category_information
                           ? row?.category_information?.code +
                             ' - ' +
@@ -63,10 +63,10 @@ const OptionsDropdown = ({ args }) => {
                   await handleDownloadXLSX(
                     [
                       [
-                        'SKU',
+                        'Code',
                         'Product Name',
                         'Generic Name',
-                        'Product Code',
+                        'SKU',
                         'Category Name',
                         'Unit Type',
                         'Buying Price',

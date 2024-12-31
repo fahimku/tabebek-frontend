@@ -62,7 +62,7 @@ const AddEditProduct = ({ show, mode }) => {
   } = useSelector((s) => s.InventoryProductsSlice);
   const navigate = useNavigate();
 
-  console.log(singleCategory)
+  console.log(singleCategory);
 
   const initialValues = {
     product_sku: '',
@@ -358,9 +358,6 @@ const AddEditProduct = ({ show, mode }) => {
   const removeAllImages = () => {
     formik.setFieldValue('product_logos', []);
   };
-
-  console.log('formik -->', formik, formikTable);
-
   function convertSvgToBase64(svgString, callback) {
     // Create a Blob from the SVG string
     const blob = new Blob([svgString], { type: 'image/svg+xml' });
@@ -799,7 +796,7 @@ const AddEditProduct = ({ show, mode }) => {
                 >
                   Save
                 </Button>
-              )}  
+              )}
             </Grid>
           </Grid>
         </form>

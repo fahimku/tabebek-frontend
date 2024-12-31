@@ -33,10 +33,11 @@ import { debounce } from 'lodash';
 
 const FinishProductTable = ({ formik, setIsDraft }) => {
   const dispatch = useDispatch();
-  const { inventoryUnitTypes, recipeProductList } = useSelector((s) => s.InventoryProductsSlice);
+  const { singleProduct, inventoryUnitTypes, recipeProductList } = useSelector((s) => s.InventoryProductsSlice);
   const [actionIndex, setActionIndex] = useState(null);
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
+
   useEffect(() => {
     if (isConfirm) {
       const updatedRows = [...formik.values.rows];

@@ -37,12 +37,16 @@ import { accountTableStyle } from 'src/features/accounts/styles';
 import MuiDialog from 'src/components/form/MuiDialog';
 
 import i18n from 'src/i18n/i18n';
+import { handleProductActivityLogs } from '../configs/ProductCategorySlice';
+import MuiModal from 'src/components/ui/MuiModal';
 
 const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJournalData, codeGenerate }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { id: productID } = useParams();
 
-  const { inventoryUnitTypes } = useSelector((s) => s.InventoryProductsSlice);
+  const { inventoryUnitTypes, singleProduct } = useSelector((s) => s.InventoryProductsSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
 
   const [open, setOpen] = useState(false);
   const [actionIndex, setActionIndex] = useState(null);
@@ -77,14 +81,7 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
       rows &&
       rows.length > 0 &&
       rows.some((row) => {
-        return (
-          !row.unit_purchase_price ||
-          !row.number ||
-          !row.unit_selling_price ||
-          !row.of_unit ||
-          !row.unit_of ||
-          !row.barcode
-        );
+        return !row.unit_purchase_price || !row.number || !row.unit_selling_price || !row.of_unit || !row.unit_of;
       });
     if (hasEmptyColumn) {
       // show a message
@@ -232,6 +229,23 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                     onChange={(event, newValue) => {
                                       formik.setFieldValue(`rows[${index}].unit_of`, newValue);
                                       setIsDraft(true);
+                                      if (productID) {
+                                        dispatch(
+                                          handleProductActivityLogs({
+                                            check: 'addUpdate',
+                                            id: `Unit Type`,
+                                            newLog: newValue?.unit_type || 'N/A',
+                                            updatedBy: userData?.name,
+                                            prevValue:
+                                              (singleProduct?.product_variation &&
+                                                singleProduct?.product_variation[index] &&
+                                                singleProduct?.product_variation[index]?.unit_of_information &&
+                                                singleProduct?.product_variation[index]?.unit_of_information
+                                                  ?.unit_type) ||
+                                              'N/A',
+                                          })
+                                        );
+                                      }
                                     }}
                                     renderInput={(params) => (
                                       <TextField
@@ -262,7 +276,6 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                     name={`rows[${index}].number`}
                                     disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
                                     sx={{
-                                      direction: 'rtl',
                                       fieldset: {
                                         border: 'none',
                                       },
@@ -275,6 +288,21 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                     onChange={(e) => {
                                       e.target.value = e.target.value.replace(/[^0-9.]/g, '');
                                       formik.setFieldValue(`rows[${index}].number`, e.target.value);
+                                      if (productID) {
+                                        dispatch(
+                                          handleProductActivityLogs({
+                                            check: 'addUpdate',
+                                            id: `Numbers`,
+                                            newLog: e.target.value || 'N/A',
+                                            updatedBy: userData?.name,
+                                            prevValue:
+                                              (singleProduct?.product_variation &&
+                                                singleProduct?.product_variation[index] &&
+                                                singleProduct?.product_variation[index]?.number) ||
+                                              'N/A',
+                                          })
+                                        );
+                                      }
                                       setIsDraft(true);
                                     }}
                                     error={
@@ -318,7 +346,6 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                     size="small"
                                     type="text"
                                     sx={{
-                                      direction: 'rtl',
                                       fieldset: {
                                         border: 'none',
                                       },
@@ -330,6 +357,21 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                     onChange={(e) => {
                                       e.target.value = e.target.value.replace(/[^0-9.]/g, '');
                                       formik.setFieldValue(`rows[${index}].unit_purchase_price`, e.target.value);
+                                      if (productID) {
+                                        dispatch(
+                                          handleProductActivityLogs({
+                                            check: 'addUpdate',
+                                            id: `Unit purchase price`,
+                                            newLog: e.target.value || 'N/A',
+                                            updatedBy: userData?.name,
+                                            prevValue:
+                                              (singleProduct?.product_variation &&
+                                                singleProduct?.product_variation[index] &&
+                                                singleProduct?.product_variation[index]?.unit_purchase_price) ||
+                                              'N/A',
+                                          })
+                                        );
+                                      }
                                       setIsDraft(true);
                                     }}
                                   />
@@ -357,6 +399,22 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                             `rows[${index}].purchase_price_includes_vat`,
                                             e.target.checked
                                           );
+                                          if (productID) {
+                                            dispatch(
+                                              handleProductActivityLogs({
+                                                check: 'addUpdate',
+                                                id: `Purchase price includes vat`,
+                                                newLog: e.target.checked ? 'Yes' : 'No',
+                                                updatedBy: userData?.name,
+                                                prevValue:
+                                                  singleProduct?.product_variation &&
+                                                  singleProduct?.product_variation[index] &&
+                                                  singleProduct?.product_variation[index]?.purchase_price_include_vat
+                                                    ? 'Yes'
+                                                    : 'No',
+                                              })
+                                            );
+                                          }
                                           setIsDraft(true);
                                         }}
                                       />
@@ -381,7 +439,6 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                     size="small"
                                     type="text"
                                     sx={{
-                                      direction: 'rtl',
                                       fieldset: {
                                         border: 'none',
                                       },
@@ -393,6 +450,22 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                     onChange={(e) => {
                                       e.target.value = e.target.value.replace(/[^0-9.]/g, '');
                                       formik.setFieldValue(`rows[${index}].unit_selling_price`, e.target.value);
+                                      if (productID) {
+                                        dispatch(
+                                          handleProductActivityLogs({
+                                            check: 'addUpdate',
+                                            id: `Purchase price includes vat`,
+                                            newLog: e.target.value || '',
+                                            updatedBy: userData?.name,
+                                            prevValue:
+                                              singleProduct?.product_variation &&
+                                              singleProduct?.product_variation[index] &&
+                                              singleProduct?.product_variation[index]?.purchase_price_include_vat
+                                                ? 'Yes'
+                                                : 'No',
+                                          })
+                                        );
+                                      }
                                       setIsDraft(true);
                                     }}
                                     error={
@@ -456,10 +529,6 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                       formik.setFieldValue(`rows[${index}].barcode`, e.target.value);
                                       setIsDraft(true);
                                     }}
-                                    error={
-                                      formik.touched.rows?.[index]?.barcode &&
-                                      Boolean(formik.errors.rows?.[index]?.barcode)
-                                    }
                                   />
                                 </TableCell>
 

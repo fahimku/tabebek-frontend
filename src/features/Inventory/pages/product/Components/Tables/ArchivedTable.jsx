@@ -20,6 +20,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import ReplayIcon from '@mui/icons-material/Replay';
 
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 
 export default function ActiveTable({ loading, totalRows, setPage, page, rowsPerPage, setRowsPerPage, fetchList }) {
   const { inventoryProducts } = useSelector((s) => s.InventoryProductsSlice);
@@ -27,6 +28,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
   const [deleteID, setDeleteID] = useState('');
   const [clmn, setClmn] = useState(0);
   const [open, setOpen] = useState(false);
+  const [omittedColumns, setOmittedColumns] = useState([]);
 
   const dispatch = useDispatch();
 
@@ -127,17 +129,21 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
 
   const tableColumns = [
     {
+      name: t('code'),
+      sortable: false,
+      minWidth: '80px',
+      omit: isShowColumn('name'),
+      selector: (row) => (row?.product_code ? 'PRDT - ' + row?.product_code : '-'),
+
+      cell: (row) => <CustomTableCell value={row?.product_code ? 'PRDT - ' + row?.product_code : '-'} />,
+    },
+    {
       name: t('product_name'),
       sortable: false,
       minWidth: '200px',
       omit: isShowColumn('name'),
-      selector: (row) =>
-        `${row[i18n.dir() === 'ltr' ? 'product_name' : 'other_name']} ${row?.product_code ? ' - ' + row?.product_code : ''} `,
-      cell: (row) => (
-        <CustomTableCell
-          value={`${row[i18n.dir() === 'ltr' ? 'product_name' : 'other_name']} ${row?.product_code ? ' - ' + row?.product_code : ''} `}
-        />
-      ),
+      selector: (row) => row[i18n.dir() === 'ltr' ? 'product_name' : 'other_name'] || '-',
+      cell: (row) => <CustomTableCell value={row[i18n.dir() === 'ltr' ? 'product_name' : 'other_name'] || '-'} />,
     },
 
     {
@@ -264,144 +270,50 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
     },
   ];
 
+  const handleCheckboxChange = (columnName) => {
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
+  const visibleColumns = tableColumns.filter((column) => !omittedColumns?.includes(column?.name));
+
   return (
     <>
-      {clmn !== -1 && (
-        <DataTable
-          columns={tableColumns}
-          data={inventoryProducts}
-          pagination
-          progressPending={loading}
-          paginationComponent={DataTablePagination}
-          progressComponent={<LinearIndeterminate />}
-          paginationServer
-          paginationTotalRows={totalRows}
-          onChangeRowsPerPage={(newPerPage, _) => {
-            setPage(0);
-            setRowsPerPage(newPerPage);
-          }}
-          onChangePage={(page) => {
-            setPage(page - 1);
-          }}
-          direction="auto"
-          fixedHeaderScrollHeight="600px"
-          responsive
-          subHeaderAlign="right"
-          subHeaderWrap
-          fixedHeader
-          highlightOnHover
-          pointerOnHover
-          customStyles={customStyles}
-        />
-      )}
-      <MuiDialog
-        open={open}
-        title={t('manage_table_cols')}
-        close={() => {
-          setOpen(!open);
+      <DataTable
+        columns={visibleColumns}
+        data={inventoryProducts}
+        pagination
+        progressPending={loading}
+        paginationComponent={DataTablePagination}
+        progressComponent={<LinearIndeterminate />}
+        paginationServer
+        paginationTotalRows={totalRows}
+        onChangeRowsPerPage={(newPerPage, _) => {
+          setPage(0);
+          setRowsPerPage(newPerPage);
         }}
-        size="xs"
-      >
-        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Barcode</Typography>
-          <Checkbox
-            checked={!isShowColumn('barcode')}
-            onChange={() => {
-              hideShowTableColumns('barcode');
-            }}
-          />
-        </Box>
-        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Category</Typography>
-          <Checkbox
-            checked={!isShowColumn('category')}
-            onChange={() => {
-              hideShowTableColumns('category');
-            }}
-          />
-        </Box>
-        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Product Code</Typography>
-          <Checkbox
-            checked={!isShowColumn('productCode')}
-            onChange={() => {
-              hideShowTableColumns('productCode');
-            }}
-          />
-        </Box>
-        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Unit Type</Typography>
-          <Checkbox
-            checked={!isShowColumn('unitType')}
-            onChange={() => {
-              hideShowTableColumns('unitType');
-            }}
-          />
-        </Box>
-        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Buying Price</Typography>
-          <Checkbox
-            checked={!isShowColumn('buyingPrice')}
-            onChange={() => {
-              hideShowTableColumns('buyingPrice');
-            }}
-          />
-        </Box>
-        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Selling Price</Typography>
-          <Checkbox
-            checked={!isShowColumn('sellingPrice')}
-            onChange={() => {
-              hideShowTableColumns('sellingPrice');
-            }}
-          />
-        </Box>
-        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Qty</Typography>
-          <Checkbox
-            checked={!isShowColumn('qty')}
-            onChange={() => {
-              hideShowTableColumns('qty');
-            }}
-          />
-        </Box>
-        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Minium Item Level</Typography>
-          <Checkbox
-            checked={!isShowColumn('mininumItemLevel')}
-            onChange={() => {
-              hideShowTableColumns('mininumItemLevel');
-            }}
-          />
-        </Box>
-        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Minium Order Level</Typography>
-          <Checkbox
-            checked={!isShowColumn('mininumOrderLevel')}
-            onChange={() => {
-              hideShowTableColumns('mininumOrderLevel');
-            }}
-          />
-        </Box>
-        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Product Type</Typography>
-          <Checkbox
-            checked={!isShowColumn('productType')}
-            onChange={() => {
-              hideShowTableColumns('productType');
-            }}
-          />
-        </Box>
-        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Valuation Method</Typography>
-          <Checkbox
-            checked={!isShowColumn('valuationMethod')}
-            onChange={() => {
-              hideShowTableColumns('valuationMethod');
-            }}
-          />
-        </Box>
-      </MuiDialog>
+        onChangePage={(page) => {
+          setPage(page - 1);
+        }}
+        direction="auto"
+        fixedHeaderScrollHeight="600px"
+        responsive
+        subHeaderAlign="right"
+        subHeaderWrap
+        fixedHeader
+        highlightOnHover
+        pointerOnHover
+        customStyles={customStyles}
+      />
+
+      <DataTableSettingModal
+        open={open}
+        close={() => setOpen(false)}
+        tableColums={tableColumns}
+        omittedColumns={omittedColumns}
+        preDisabled={[t('code'), t('product_name')]}
+        handleCheckboxChange={handleCheckboxChange}
+      />
     </>
   );
 }
