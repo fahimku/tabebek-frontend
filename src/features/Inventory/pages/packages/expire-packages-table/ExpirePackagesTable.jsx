@@ -57,12 +57,14 @@ const ExpirePackagesTable = ({ tableData, fetchList, totalRows, loading, handleP
           {'PKG - ' + row?.code}
         </Link>
       ),
+      width: "9rem",
     },
     {
       name: 'Other Code',
       sortable: false,
       omit: false,
       selector: (row) => row?.nphies_code || '',
+      width: "8rem"
     },
     {
       name: 'Description',
@@ -70,24 +72,28 @@ const ExpirePackagesTable = ({ tableData, fetchList, totalRows, loading, handleP
       sortable: false,
       omit: false,
       selector: (row) => row[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
+      width: "8rem"
     },
     {
       name: 'Start Date',
       sortable: false,
       omit: false,
       selector: (row) => (row?.start_date ? getDateFormate(new Date(row?.start_date)) : ''),
+      // width:"8rem",
     },
     {
       name: 'End Date',
       sortable: false,
       omit: false,
       selector: (row) => (row?.end_date ? getDateFormate(new Date(row?.end_date)) : ''),
+      // width:"8rem",
     },
     {
       name: 'Classification',
       sortable: false,
       omit: false,
       selector: (row) => row?.classification_information?.name || '',
+      width: "9rem"
     },
     {
       name: 'Price',

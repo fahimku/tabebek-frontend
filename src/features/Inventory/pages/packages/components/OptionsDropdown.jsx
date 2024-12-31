@@ -49,7 +49,7 @@ const OptionsDropdown = ({ setFlag, flag }) => {
             'Gender',
             'Start Date',
             'End Date',
-            'Note',
+            'Note', 
           ]}
           open={importShow}
           close={() => {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { IconButton, MenuItem, Typography } from '@mui/material';
+import { IconButton, ListItemIcon, ListItemText, MenuItem, Typography } from '@mui/material';
 import DropDown from 'src/components/ui/DropDown';
 import { useState } from 'react';
 import { useEffect } from 'react';
@@ -7,16 +7,12 @@ import { useDispatch } from 'react-redux';
 import MuiModal from 'src/components/ui/MuiModal';
 import { t } from 'i18next';
 import {
-  DeleteCostCenter,
   GetAddChildDetails,
   GetAllCostCenterForSearch,
-  GetAllCostCenterTree,
-  ViewSingleForEdit,
 } from 'src/features/accounts/config/AccountsApi';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import AddUpdateCostCenter from './AddUpdateWarehouse';
-import { deleteWarehouse, GetWarehouseData, warehouseTreeView } from '../configs/InventoryWhereHouseApi';
-import { handleSingleRecord } from '../configs/InventoryWhereHouseSlice';
+import {  deleteWarehouse, warehouseTreeView } from '../configs/InventoryWhereHouseApi';
+import { Delete, Edit } from '@mui/icons-material';
 
 const WarehouseTableAction = ({ row , setSelectedItem , setShow , setMode }) => {
   const dispatch = useDispatch();
@@ -69,8 +65,18 @@ const WarehouseTableAction = ({ row , setSelectedItem , setShow , setMode }) => 
           {row && row?.is_parent && !row.enable_status ? (
             <MenuItem onClick={() => handleAddChild()}>Add Child</MenuItem>
           ) : null}
-          <MenuItem onClick={() => handleEdit(row)}>Edit</MenuItem>
-          <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>
+          <MenuItem onClick={() => handleEdit(row)}>
+            <ListItemIcon>
+              <Edit fontSize="small" />
+            </ListItemIcon>
+            <ListItemText> Edit</ListItemText>
+          </MenuItem>
+          <MenuItem onClick={() => handleDelete()}>
+            <ListItemIcon>
+              <Delete fontSize="small" />
+            </ListItemIcon>
+            <ListItemText> Delete</ListItemText>
+          </MenuItem>
         </DropDown>
       )}
       {openDelete && (

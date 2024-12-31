@@ -12,6 +12,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { boxWrapper } from 'src/services/shared/sharedStyle';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
+import { handleExpireSFilter } from '../config/ServiceSlice';
 
 const ExpiredService = () => {
   const dispatch = useDispatch();
@@ -35,7 +36,7 @@ const ExpiredService = () => {
 
   const body = {
     start_point: 0,
-    limit: 10,
+    limit: rowsPerPage,
     type: 'Expire',
     search: '',
     classification_id: '',
@@ -69,6 +70,7 @@ const ExpiredService = () => {
     body.sub_classification_id = data?.sub_classification_id?.id || '';
     body.service_type = data?.service_type?.title || '';
     body.created_by_id = data?.created_by_id || '';
+    dispatch(handleExpireSFilter(body));
     dispatch(GetServices(body))
       .unwrap()
       .then(({ data }) => {
@@ -81,6 +83,8 @@ const ExpiredService = () => {
 
   const handlePageChange = (page) => {
     body.start_point = page - 1;
+    dispatch(handleExpireSFilter(body));
+
     fetchList();
   };
 
@@ -88,6 +92,8 @@ const ExpiredService = () => {
     page = 0;
     body.start_point = 0;
     body.limit = newPerPage;
+    dispatch(handleExpireSFilter(body));
+
     fetchList();
     setRowsPerPage(newPerPage);
   };
