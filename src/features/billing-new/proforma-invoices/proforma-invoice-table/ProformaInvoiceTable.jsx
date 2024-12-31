@@ -51,7 +51,7 @@ const ProformaInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChan
           billType:
             invType === 'Cash'
               ? 'Cash'
-              : invType === 'Cash Insurance' || invType === 'Insurance'
+              : invType === 'Cash Insurance' || invType === 'Insurance' || invType === 'Insurance Performa'
                 ? 'Insurance'
                 : invType === 'Cash Credit' || invType === 'Credit'
                   ? 'Credit'

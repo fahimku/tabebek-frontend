@@ -17,7 +17,8 @@ const ServiceOrderConnections = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { id } = useParams();
-  const { soPatient } = useSelector((state) => state?.ServiceOrderSlice);
+  const { soPaymentsConnections, soInvConnections, soAdvanceConnections, soApptConnections, soApprovalsConnections } =
+    useSelector((state) => state.ServiceOrderSlice);
 
   const MQ900 = useMediaQuery('(max-width:900px)');
 
@@ -38,49 +39,50 @@ const ServiceOrderConnections = () => {
   }, []);
 
   const tabs = [
-    {
+    soPaymentsConnections?.length > 0 && {
       label: 'Payments',
+      // isHideLeftBar: soPaymentsConnections?.length > 0,
       content: <SOPaymentConn />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
     },
-    {
+    soInvConnections?.length > 0 && {
       label: 'Invoices',
+      // isHideLeftBar: soInvConnections?.length > 0,
       content: <SOInvConn />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
     },
-    {
+    soAdvanceConnections?.length > 0 && {
       label: 'Advance uses',
+      // isHideLeftBar: soAdvanceConnections?.length > 0,
       content: <SOAdvanceConn />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
     },
-    {
+    soApptConnections?.length > 0 && {
       label: 'Appointments',
+      // isHideLeftBar: soApptConnections?.length > 0,
       content: <SOApptConn />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
     },
-    {
+    soApprovalsConnections?.length > 0 && {
       label: 'Approvals',
+      // isHideLeftBar: soApprovalsConnections?.length > 0,
       content: <SOApprovalsCon />,
       // isShow: soPatient?.patient_id?.bill_type === 'Insurance',
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
     },
-  ];
+  ].filter(Boolean);
 
-  return (
-    <>
-      <ResponsiveLayout {...{ tabs, tabIndex, setTabIndex, isHideLeftBar: MQ900 }} />
-    </>
-  );
+  return <>{tabs?.length > 0 && <ResponsiveLayout {...{ tabs, tabIndex, setTabIndex, isHideLeftBar: MQ900 }} />}</>;
 };
 
 export default ServiceOrderConnections;

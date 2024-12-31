@@ -278,7 +278,13 @@ const PatientProgressNoteHistory = ({ disabledStatus }) => {
   );
   return (
     <>
-      <MuiSubmitBtn text="Notes History" width="8.3rem" height="2.2rem" onClick={() => handleOpen()} />
+      <MuiSubmitBtn
+        text="Notes History"
+        disabled={disabledStatus}
+        width="8.3rem"
+        height="2.2rem"
+        onClick={() => handleOpen()}
+      />
 
       <MuiSideModal open={open} close={() => setOpen(false)} title="Patient Notes History">
         <PatientTNoteHistoryTable

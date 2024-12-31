@@ -93,6 +93,7 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     isOpenMedicalRecord,
   } = useSelector((state) => state.ClinicalSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
+  var noEdit = SingleAptClinicObj?.appt_status_information?.no_edit;
 
   const {
     clinical_vital_signs_module,
@@ -916,10 +917,10 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   };
 
   const disabledStatus =
-    SingleAptClinicObj?.clinic_note_status === 'Finalize' &&
-    !buInfo?.setting?.edit_finilize_clinical_notes &&
-    !userData?.user_settings?.edit_finalized_document;
-
+    noEdit ||
+    (SingleAptClinicObj?.clinic_note_status === 'Finalize' &&
+      !buInfo?.setting?.edit_finilize_clinical_notes &&
+      !userData?.user_settings?.edit_finalized_document);
   return (
     <>
       <Grid container spacing={1} marginTop={0}>

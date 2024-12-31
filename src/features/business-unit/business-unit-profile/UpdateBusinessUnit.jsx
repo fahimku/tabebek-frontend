@@ -17,6 +17,7 @@ import GoBack from 'src/components/ui/GoBack';
 import BusinessUnitSpecialities from './components/business-unit-speciality';
 import ResponsiveLayout from 'src/components/ui/SubModuleLayout/ResponsiveLayout';
 import BussinessUnitAttachment from './components/BussinessUnitAttachment';
+import SubModuleResMenu from 'src/components/ui/SubModuleLayout/SubModuleResMenu';
 
 const UpdateBusinessUnit = () => {
   const MQ900 = useMediaQuery('(max-width:900px');
@@ -109,13 +110,13 @@ const UpdateBusinessUnit = () => {
     },
     business_unit_porfile?.edit && {
       isDisabled: !singleBusinessUnitData?.id,
-      label: t("attachments"),
-      content:<BussinessUnitAttachment />,
-      handleTabChange: (e,index) => {
-        setTabIndex(index)
-      }
-    }
-  ].filter(Boolean); 
+      label: t('attachments'),
+      content: <BussinessUnitAttachment />,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    },
+  ].filter(Boolean);
 
   return (
     <>

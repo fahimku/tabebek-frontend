@@ -221,58 +221,59 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue, watch }) => {
       name: t('discount'),
       sortable: false,
       omit: false,
-      selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || 0),
-      cell: (row, index) =>
-        viewOnly || is_so_return ? (
-          row?.discount_type === '%' ? (
-            `${row?.discount || 0}(%)`
-          ) : (
-            `${row?.discount_amount || 0}(AMT)`
-          )
-        ) : (
-          <TableInputWrapper isStyle={row?.type === 'Package'}>
-            <MuiTextField
-              inputValue={Number(
-                getFixedAmount(row?.discount_type === '%' ? row?.discount : row?.discount_amount)
-              ).toString()}
-              type="number"
-              disabled={row?.type === 'Package'}
-              changehandler={(newValue) => handleDiscountWithType(newValue, row, index)}
-            />
-            {row?.type !== 'Package' && (
-              <Box className="discDropDown">
-                <MuiSelect
-                  label=""
-                  name="discountType"
-                  value={row?.discount_type || '%'}
-                  changeHandler={(newValue) => handleDiscType(newValue, index)}
-                >
-                  {['%', 'AMT'].map((option) => (
-                    <MenuItem key={option} value={option}>
-                      {option}
-                    </MenuItem>
-                  ))}
-                </MuiSelect>
-              </Box>
-            )}
-          </TableInputWrapper>
-        ),
-      conditionalCellStyles: [
-        {
-          when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly && is_so_return,
-          style: {
-            padding: '0',
-            minWidth: '12rem',
-          },
-        },
-        {
-          when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly,
-          style: {
-            padding: !is_so_return && '0',
-            minWidth: '12rem',
-          },
-        },
-      ],
+      selector: (row) => (row?.discount_type === '%' ? `${row?.discount} %` : `${row?.discount_amount} Amt.` || 0),
+      cell: (row) => (row?.discount_type === '%' ? `${row?.discount} %` : `${row?.discount_amount} Amt.` || 0),
+      // cell: (row, index) =>
+      //   viewOnly || is_so_return ? (
+      //     row?.discount_type === '%' ? (
+      //       `${row?.discount || 0}(%)`
+      //     ) : (
+      //       `${row?.discount_amount || 0}(AMT)`
+      //     )
+      //   ) : (
+      //     <TableInputWrapper isStyle={row?.type === 'Package'}>
+      //       <MuiTextField
+      //         inputValue={Number(
+      //           getFixedAmount(row?.discount_type === '%' ? row?.discount : row?.discount_amount)
+      //         ).toString()}
+      //         type="number"
+      //         disabled={row?.type === 'Package'}
+      //         changehandler={(newValue) => handleDiscountWithType(newValue, row, index)}
+      //       />
+      //       {row?.type !== 'Package' && (
+      //         <Box className="discDropDown">
+      //           <MuiSelect
+      //             label=""
+      //             name="discountType"
+      //             value={row?.discount_type || '%'}
+      //             changeHandler={(newValue) => handleDiscType(newValue, index)}
+      //           >
+      //             {['%', 'AMT'].map((option) => (
+      //               <MenuItem key={option} value={option}>
+      //                 {option}
+      //               </MenuItem>
+      //             ))}
+      //           </MuiSelect>
+      //         </Box>
+      //       )}
+      //     </TableInputWrapper>
+      //   ),
+      // conditionalCellStyles: [
+      //   {
+      //     when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly && is_so_return,
+      //     style: {
+      //       padding: '0',
+      //       minWidth: '12rem',
+      //     },
+      //   },
+      //   {
+      //     when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly,
+      //     style: {
+      //       padding: !is_so_return && '0',
+      //       minWidth: '12rem',
+      //     },
+      //   },
+      // ],
     },
     {
       name: `${t('vat')}(%)`,

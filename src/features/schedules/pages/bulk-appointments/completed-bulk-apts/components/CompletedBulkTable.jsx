@@ -167,7 +167,7 @@ const CompletedBulkTable = ({ tableData, loading, totalRows, handlePerRowsChange
 
   const tableColums = [
     {
-      name: 'Date',
+      name: 'Bulk No.',
       sortable: false,
       omit: false,
       cell: (row) => {
@@ -179,10 +179,30 @@ const CompletedBulkTable = ({ tableData, loading, totalRows, handlePerRowsChange
               navigate('/bulk-appointment-update', { state });
             }}
           >
-            {row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-'}
+            {`BLK - ${row?.bulk_number}` || '-'}
           </Box>
         );
       },
+      selector: (row) => `BLK - ${row?.bulk_number}` || '-',
+    },
+    {
+      name: 'Date',
+      sortable: false,
+      omit: false,
+      cell: (row) => (row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-'),
+      //   {
+      //   return (
+      //     <Box
+      //       className="styledLink"
+      //       onClick={() => {
+      //         const state = { updateSelectedItem: row };
+      //         navigate('/bulk-appointment-update', { state });
+      //       }}
+      //     >
+      //       {row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-'}
+      //     </Box>
+      //   );
+      // },
       selector: (row) => (row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-'),
     },
     {

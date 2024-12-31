@@ -42,7 +42,7 @@ const PatientCreditInfo = ({ pId }) => {
       });
       setValue('patient_share', selectedPatientCredit?.patient_share || 0);
       setValue('maximum_payable', selectedPatientCredit?.maximum_payable || 0);
-      setValue('expiry_date', selectedPatientCredit?.expiry_limit);
+      setValue('expiry_date', moment(selectedPatientCredit?.expiry_date).format('YYYY-MM-DD') || null);
     } else {
       dispatch(PatientCredit(pId));
     }
