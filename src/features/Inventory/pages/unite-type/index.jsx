@@ -1,4 +1,4 @@
-import { Box, Button, Grid, IconButton, MenuItem, Typography } from '@mui/material';
+import { Box, Button, Grid, IconButton, ListItemIcon, ListItemText, MenuItem, Typography } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -13,8 +13,9 @@ import {
 
 import DataTable from 'react-data-table-component';
 import DropDown from 'src/components/ui/DropDown';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
+
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
 import { getInventoryUnitTypes, deleteInventoryUnitType } from './configs/UniteTypeApi';
 import { editSingleInventoryUnitTypes } from './configs/UniteTypeSlice';
 import MuiModal from 'src/components/ui/MuiModal';
@@ -24,7 +25,6 @@ import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import i18n from 'src/i18n/i18n';
 import AddIcon from '@mui/icons-material/Add';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
-
 
 const UniteTypeMain = () => {
   const dispatch = useDispatch();
@@ -51,6 +51,18 @@ const UniteTypeMain = () => {
       sortable: false,
       omit: false,
       selector: (row) => row[i18n.dir() === 'ltr' ? 'unit_type' : 'unit_type_arabic'],
+      cell: (row) => (
+        <Box
+          className="styledLink"
+          onClick={() => {
+            dispatch(editSingleInventoryUnitTypes(row));
+            setMode('Edit');
+            setShow(true);
+          }}
+        >
+          {row[i18n.dir() === 'ltr' ? 'unit_type' : 'unit_type_arabic']}
+        </Box>
+      ),
     },
     {
       name: 'Representation',
@@ -91,7 +103,7 @@ const UniteTypeMain = () => {
     return (
       <div>
         <IconButton onClick={(event) => setMenu(event.currentTarget)}>
-          <MoreIcon color="primary" />
+          <MoreIcon />
         </IconButton>
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
@@ -103,7 +115,10 @@ const UniteTypeMain = () => {
                 setShow(true);
               }}
             >
-              <EditOutlinedIcon style={{ color: 'gray', paddingRight: '0.3125rem' }} size="sm" /> Edit
+              <ListItemIcon>
+                <EditIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText>{t('edit')}</ListItemText>
             </MenuItem>
             <MenuItem
               onClick={() => {
@@ -112,7 +127,10 @@ const UniteTypeMain = () => {
                 setMenu(null);
               }}
             >
-              <DeleteOutlineOutlinedIcon style={{ color: 'gray', paddingRight: '0.3125rem' }} size="sm" /> Delete
+              <ListItemIcon>
+                <DeleteIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText>{t('delete')}</ListItemText>
             </MenuItem>
           </DropDown>
         )}
@@ -151,45 +169,41 @@ const UniteTypeMain = () => {
           {t('Unit Types')}
         </HeadTitle>
         <Wrapper>
-          <Box mt={1}>
-            <Button
-              variant="outlined"
-              sx={{ width: '5rem', height: '2rem', ml: 1 }}
-              size={'small'}
+          <IconButton
+            sx={{
+              backgroundColor: (t) => (isShowFilter ? t.palette.grey[300] : ''),
+              color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
+            }}
+            onClick={() => setIsShowFilter((o) => !o)}
+          >
+            <FilterAltIcon />
+          </IconButton>
+          <IconButton onClick={() => setClearedQuery(!clearedQuery)}>
+            <FilterAltOffIcon />
+          </IconButton>
+          <Box>
+            <MuiSubmitBtn
+              text={t('new')}
+              type="button"
+              width="5rem"
+              height="2rem"
+              textSize="16px"
               startIcon={<AddIcon />}
               onClick={() => {
                 setShow(true);
                 setMode('Add');
               }}
-            >
-              New
-            </Button>
+            />
           </Box>
         </Wrapper>
       </TitleWrapper>
       <Box sx={boxWrapper}>
-        <Grid container spacing={2}>
-          <Grid item xs={12} display={'flex'} justifyContent={'flex-end'}>
-            <IconButton
-              sx={{
-                backgroundColor: (t) => (isShowFilter ? t.palette.grey[300] : ''),
-                color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
-              }}
-              onClick={() => setIsShowFilter((o) => !o)}
-            >
-              <FilterAltIcon />
-            </IconButton>
-            <IconButton onClick={() => setClearedQuery(!clearedQuery)}>
-              <FilterAltOffIcon />
-            </IconButton>
-          </Grid>
-        </Grid>
-
         <Box display={isShowFilter ? 'block' : 'none'}>
           <SearchBar
             onSearch={(q) => fetchList(q)}
             clearQuery={clearedQuery}
-            label="Search Categories"
+            label="Search Unit Type"
+            placeholder="Search here..."
             sx={{ width: { xs: '100%', sm: '50%', md: '40% ' } }}
           />
         </Box>
