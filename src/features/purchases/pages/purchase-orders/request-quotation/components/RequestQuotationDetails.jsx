@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AccordionDetails, AccordionSummary, Box, Button, Checkbox, Grid, Typography } from '@mui/material';
+import { AccordionDetails, AccordionSummary, Box, Button, Checkbox, Grid, Stack, Typography } from '@mui/material';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { AccordionStyle, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
@@ -15,15 +15,35 @@ import DragableSuppliersTable from './DragableSuppliersTable';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import LogsComponent from './LogsComponent';
+import { useSelector } from 'react-redux';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import { Add } from '@mui/icons-material';
+import SupliersTable from './SupliersTable';
+import AddSupliersItem from './AddSupliersItem';
+import AddProductMaterialRequest from './AddProductMaterialRequest';
+import ProductMaterialTable from './ProductMaterialTable';
 
 // import { AddVendors, GetSingleVendor, UpdateVendors } from '../config/VendorApi';
 
 const RequestQuotationDetails = () => {
+
+
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+
+  const { suppliersAdded } = useSelector(state => state.RequestQuotationSlice)
+
+
+  console.log(suppliersAdded);
+
   const [isDraft, setIsDraft] = useState(false);
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const cleanUp = useRef(true);
+
+  const [openSuppliesModal, setOpenSuppliesModal] = useState(false);
+  const [openProductMaterialModal, setOpenProductMaterialModal] = useState(false);
+
   const { id } = useParams();
 
   const formikTable = useFormik({
@@ -96,6 +116,24 @@ const RequestQuotationDetails = () => {
       terms: '',
       incoterm: '',
       comment: '',
+      vendors: [
+        {
+          vendor_id:""
+        }
+      ],
+      items: [
+        {
+          id: "",
+          product_id: "",
+          materail_reques_id: "",
+          reference_section: "",
+          required_by: "",
+          qunatity: "",
+          target_warehouse_id: "",
+          unit_of_measure_id: "",
+          price:""
+        }
+      ]
     },
   });
 
@@ -187,36 +225,11 @@ const RequestQuotationDetails = () => {
         onSubmit={handleSubmit((data) => handleAddUpdate())}
       >
         <Grid item xs={6} md={3}>
-          <MuiTextField
-            name="code"
-            label={t('code')}
-            isRequired={true}
-            disabled={true}
-            control={control}
-            changehandler={() => setIsDraft(true)}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={6} md={3}>
-          <MuiDatePicker
-            name="date"
-            label={t('Date')}
-            inputFormat="dd-MM-yyyy"
-            control={control}
-            isRequired={true}
-            rules={{
-              required: true,
-            }}
-          />
-        </Grid>
-        <Grid item xs={6} md={3}>
           <MuiAutoComplete
             name="business_unit_id"
-            label={t('Business Unit')}
-            list={[]}
-            //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            label={t('Branch')}
+            list={logedinBusinessunitList}
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => option.name || ''}
             value={watch('business_unit_id') || ''}
             changehandler={(newValue) => setValue('business_unit_id', newValue)}
@@ -228,10 +241,25 @@ const RequestQuotationDetails = () => {
           />
         </Grid>
         <Grid item xs={6} md={3}>
-          <MuiDatePicker
+          <CustomDatePicker
+            name="date"
+            label={t('Date')}
+            inputFormat="dd-MM-yyyy"
+            control={control}
+            selected={watch("date")}
+            isRequired={true}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        
+        <Grid item xs={6} md={3}>
+          <CustomDatePicker
             name="required_by"
             label={t('Required By')}
             inputFormat="dd-MM-yyyy"
+            selected={watch("required_by")}
             control={control}
             isRequired={true}
             rules={{
@@ -243,10 +271,15 @@ const RequestQuotationDetails = () => {
           <TitleWrapper>
             <HeadTitle>{t('Suppliers')}</HeadTitle>
           </TitleWrapper>
-          <DragableSuppliersTable formik={formikSuppliersTable} setIsDraft={setIsDraft} />
+
+          <SupliersTable tableData={suppliersAdded} />
+          {/* <DragableSuppliersTable formik={formikSuppliersTable} setIsDraft={setIsDraft} /> */}
+          <Button onClick={()=>setOpenSuppliesModal(true)} size="small" sx={{mt:1}} variant="outlined" startIcon={<Add />} >
+            Add Row
+          </Button>
         </Grid>
 
-        <Grid item xs={12}>
+        {/* <Grid item xs={12}>
           <TitleWrapper>
             <HeadTitle>{t('Email Details')}</HeadTitle>
           </TitleWrapper>
@@ -265,8 +298,8 @@ const RequestQuotationDetails = () => {
               required: true,
             }}
           />
-        </Grid>
-        <Grid item xs={12} md={6}>
+        </Grid> */}
+        {/* <Grid item xs={12} md={6}>
           <Grid container>
             <Grid item xs={12}>
               <MuiCheckBox
@@ -299,16 +332,24 @@ const RequestQuotationDetails = () => {
               </Typography>
             </Grid>
           </Grid>
-        </Grid>
+        </Grid> */}
 
         <Grid item xs={12}>
           <TitleWrapper>
             <HeadTitle>{t('Items')}</HeadTitle>
           </TitleWrapper>
-          <DragableTable formik={formikTable} setIsDraft={setIsDraft} />
+          {/* <DragableTable formik={formikTable} setIsDraft={setIsDraft} /> */}
+          <ProductMaterialTable />
+            
+            <Button size="small" variant='outlined' sx={{ mt: 1 }} startIcon={<Add />} onClick={() => {
+              setOpenProductMaterialModal(true)
+            }}>
+              Add New
+          </Button>
         </Grid>
+          <AddProductMaterialRequest open={openProductMaterialModal} close={() => setOpenProductMaterialModal(false)} title={"Add Items"} />
 
-        <Grid item xs={12}>
+        {/* <Grid item xs={12}>
           <AccordionStyle>
             <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
               <HeadTitle sx={{ fontSize: '.9rem' }}>Terms and Conditions </HeadTitle>
@@ -385,7 +426,7 @@ const RequestQuotationDetails = () => {
               </Grid>
             </AccordionDetails>
           </AccordionStyle>
-        </Grid>
+        </Grid> */}
 
         <Grid item xs={12} textAlign="right">
           <Button
@@ -421,6 +462,9 @@ const RequestQuotationDetails = () => {
           </AccordionStyle>
         </Grid>
       </Grid>
+      <AddSupliersItem open={openSuppliesModal} close={() => setOpenSuppliesModal(false)} title="Suppliers" />
+      
+      
     </>
   );
 };

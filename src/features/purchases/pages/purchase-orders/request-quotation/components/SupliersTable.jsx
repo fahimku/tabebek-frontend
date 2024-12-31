@@ -1,0 +1,112 @@
+import { Delete, Settings } from '@mui/icons-material'
+import { Box, IconButton } from '@mui/material'
+import React, { useState } from 'react'
+import { useDispatch } from 'react-redux'
+import MuiCheckBox from 'src/components/form/MuiCheckBox'
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal'
+import { customStyles } from 'src/features/billing-new/invoices/invoice-table'
+import { StyledDataTable } from 'src/services/shared/sharedStyle'
+import { handleDeleteSupplierItem } from '../config/RequestQuotationSlice'
+
+const SupliersTable = ({ tableData }) => {
+
+    const dispatch = useDispatch()
+
+
+    const [omittedColumns, setOmittedColumns] = useState([]);
+    const [open, setOpen] = useState(false);
+    
+    const handleDeleteAddedItem = (row) => {
+        dispatch(handleDeleteSupplierItem(row))  
+    }
+
+
+    const tableColumns = [
+        {
+            name: "#",
+            sortable: false,
+            omit: false,
+            selector: (_, index) => `${index + 1} .` || ""
+        },
+        {
+            name: "Code",
+            sortable: false,
+            omit: false,
+            selector: (row) => `${row?.code}` || ""
+        },
+        {
+            name: "Name",
+            sortable: false,
+            omit: false,
+            selector: (row) => `${row?.name}` || ""
+        },
+        {
+            name: "Phone",
+            sortable: false,
+            omit: false,
+            selector: (row) => `${row?.phone}` || ""
+        },
+        {
+            name: "email",
+            sortable: false,
+            omit: false,
+            selector: (row) => `${row?.email}` || ""
+        },
+        {
+            name: "Send Email",
+            sortable: false,
+            omit: false,
+            selector: (row) => (
+                <Box sx={{ paddingLeft: 1.5 }}  >
+                    <MuiCheckBox
+                        name="send_email"
+
+                        rules={{
+                            required: false
+                        }}
+                    />
+                </Box>
+            )
+        },
+        {
+            name: <IconButton onClick={() => {
+                setOpen(!open);
+            }}>
+                <Settings />
+            </IconButton>,
+            button: true,
+            selector: row => (
+                <IconButton onClick={() => handleDeleteAddedItem(row)}>
+                    <Delete />
+                </IconButton>
+            )
+        }
+    ];
+    const visibleColumns = tableColumns.filter((column) => !omittedColumns?.includes(column?.name));
+    const handleCheckboxChange = (columnName) => {
+        // Toggle the visibility of the column
+        setOmittedColumns((prevColumns) =>
+            prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+        );
+    };
+  return (
+      <>
+          <StyledDataTable
+              data={tableData}
+              columns={visibleColumns}
+              customStyles={customStyles}
+          />
+          <DataTableSettingModal
+              open={open}
+              close={() => setOpen(false)}
+              tableColums={tableColumns}
+              omittedColumns={omittedColumns}
+              preDisabled={["Code","ID","Name"]}
+              handleCheckboxChange={handleCheckboxChange}
+          />
+      </>
+    )
+    
+}
+
+export default SupliersTable
