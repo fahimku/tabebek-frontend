@@ -19,6 +19,7 @@ import {
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import { useDispatch } from 'react-redux';
+import { handleCompletedFilters } from 'src/features/approvals/config/ApprovalSlice';
 
 const BulkInvNumber = ({ row }) => {
   const dispatch = useDispatch();
@@ -65,6 +66,9 @@ const BulkInvNumber = ({ row }) => {
 };
 
 const PendingBulkTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange, fetchList }) => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
   const [open, setOpen] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([
     'SO Expiry Date',
@@ -72,7 +76,6 @@ const PendingBulkTable = ({ tableData, loading, totalRows, handlePerRowsChange, 
     'Sub Speciality',
     'No. Of Sessions',
   ]);
-  const navigate = useNavigate();
 
   const isExpiredSO = (row) => {
     const now = moment();
@@ -163,8 +166,14 @@ const PendingBulkTable = ({ tableData, loading, totalRows, handlePerRowsChange, 
             <Box
               className="styledLink"
               onClick={() => {
-                const state = { aprl_id: row?.approval?.id };
-                navigate('/approvals', { state });
+                dispatch(
+                  handleCompletedFilters({
+                    check: 'changeValue',
+                    name: 'approval_number',
+                    value: row?.approval?.approval_number,
+                  })
+                );
+                navigate('/approvals?tab=4');
               }}
             >
               {row?.approval?.approval_number || '-'}

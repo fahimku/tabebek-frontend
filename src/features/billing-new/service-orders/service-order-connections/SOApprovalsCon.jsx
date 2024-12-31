@@ -6,6 +6,7 @@ import { Box, Grid, List, ListItem, ListItemText, Typography } from '@mui/materi
 import { connectionListStyle, HtmlTooltip, UlDot } from 'src/services/shared/sharedStyle';
 import moment from 'moment';
 import { t } from 'i18next';
+import { handleCompletedFilters } from 'src/features/approvals/config/ApprovalSlice';
 
 const SOApprovalsCon = () => {
   const dispatch = useDispatch();
@@ -24,7 +25,14 @@ const SOApprovalsCon = () => {
     var aStatus = item?.approval_status ? `Status: ${item?.approval_status}` : '';
 
     const handleAprlMove = () => {
-      navigate(`/approvals`);
+      dispatch(
+        handleCompletedFilters({
+          check: 'changeValue',
+          name: 'approval_number',
+          value: item?.approval_number,
+        })
+      );
+      navigate('/approvals?tab=4');
     };
 
     return (

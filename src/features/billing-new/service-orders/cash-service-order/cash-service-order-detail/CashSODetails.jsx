@@ -54,7 +54,6 @@ const CashSODetails = () => {
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { draft_service_order, approve_service_order, service_order_add_item } = roleHasPermissionList;
-  console.log({ singleServiceOrderObj });
 
   const handleSOView = (stId) => {
     dispatch(GetApprovedServiceOrderView(stId))
@@ -317,7 +316,7 @@ const CashSODetails = () => {
     //   handleRefrralApi(state?.refrral_so_id);
     // }
     setValue('order_type', 'Sales');
-  }, [state, id, singleServiceOrderObj?.id]);
+  }, [state]);
 
   return (
     <>
