@@ -46,6 +46,7 @@ const BulkAppointmentSlice = createSlice({
       performa_number: '',
       invoice_number: '',
       approval_number: '',
+      bulk_number: '',
     },
     patientList: [],
 
@@ -108,6 +109,7 @@ const BulkAppointmentSlice = createSlice({
         performa_number: '',
         invoice_number: '',
         approval_number: '',
+        bulk_number: '',
       };
     },
     handleFiltersBulkApt: (state, { payload }) => {

@@ -187,7 +187,7 @@ export default function BulkPrint({ bulkData }) {
           </View>
           <Image source={bulkData?.business_unit_information?.image} style={{ height: 70 }} alt="business_unit_image" />
         </View>
-        <View style={[styles.gridContainer, { marginTop: -45 }]}>
+        <View style={[styles.gridContainer, { marginTop: -30 }]}>
           <View style={styles.col3}>
             <Text style={[styles.titleEng, { marginTop: -5 }]}>Patient Details:</Text>
             <View style={styles.mtb3}>
@@ -229,16 +229,17 @@ export default function BulkPrint({ bulkData }) {
               <Text style={styles.subTitle}>{`${bulkData?.visit_type || '-'}`}</Text>
             </View>
 
-            <View style={styles.mtb3}>
+            {/* <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
                 SO Expiry Date / <Text style={styles.titleArabic1}>رقم الزيارة</Text>
               </Text>
               <Text
                 style={styles.subTitle}
               >{`${bulkData?.so_expiry_date ? moment(bulkData?.so_expiry_date).format('DD-MM-YYYY') : '-'}`}</Text>
-            </View>
+            </View> */}
           </View>
-          <View style={[styles.col3, { marginTop: 20 }]}>
+
+          <View style={styles.col3}>
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
                 Appointment Date / <Text style={styles.titleArabic1}>تاريخ الموعد</Text>
@@ -275,37 +276,36 @@ export default function BulkPrint({ bulkData }) {
               <Text style={styles.subTitle}>{`${bulkData?.sub_speciality_information?.name || '-'}`}</Text>
             </View>
           </View>
-          <View style={[styles.col3, { textAlign: 'right', marginTop: 30 }]}>
+
+          <View style={styles.col3}>
             <View style={styles.mtb3}>
-              <Text style={styles.titleEng1}>
-                {/* {bulkData?.invoice_information?.invoice_number ? 'Invoice' : 'Performa'} No: */}
-                <Text style={styles.subTitle}>
-                  {` ${
-                    bulkData?.section === 'Service Order'
-                      ? bulkData?.service_order_information?.order_number
-                        ? `Service Order No - ${bulkData?.service_order_information?.order_number || ''}`
-                        : `Service Order No - ${bulkData?.service_order_information?.draft_number || ''}`
-                      : bulkData?.invoice_information && bulkData?.invoice_information?.invoice_number
-                        ? `Invoice No - ${bulkData?.invoice_information?.invoice_number || ''}`
-                        : `Performa No - ${bulkData?.invoice_information?.performa_number || ''}`
-                  }` || '-'}
-                </Text>
-              </Text>
+              {bulkData?.invoice?.map((item) => {
+                return item?.performa_number ? (
+                  <Text style={styles.titleEng1}>
+                    Proforma No. :<Text style={styles.subTitle}>{`  ${item?.performa_number}`}</Text>
+                  </Text>
+                ) : item?.invoice_number ? (
+                  <Text style={styles.titleEng1}>
+                    Invoice No. :<Text style={styles.subTitle}>{`  ${item?.invoice_number}`}</Text>
+                  </Text>
+                ) : (
+                  <Text style={styles.titleEng1}>
+                    Draft No. :<Text style={styles.subTitle}>{`   ${item?.draft_number}`}</Text>
+                  </Text>
+                );
+              })}
             </View>
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Visit ID:{' '}
-                <Text style={styles.subTitle}>{` ${bulkData?.parent_appointment_information?.visit_id || '-'}`}</Text>
+                Approal No. :<Text style={styles.subTitle}>{`  ${bulkData?.approval?.approval_number || '-'}`}</Text>
               </Text>
             </View>
 
-            {/* <View style={styles.mtb3}>
-              <Text style={styles.titleEng1}>Business Unit From:</Text>
-              <Text style={styles.subTitle}>{`${bulkData?.business_unit_information?.name || '-'}`}</Text>
-            </View> */}
             <View style={styles.mtb3}>
-              <Text style={styles.titleEng1}>Business Unit:</Text>
-              <Text style={styles.subTitle}>{`${bulkData?.business_unit_information?.name || '-'}`}</Text>
+              <Text style={styles.titleEng1}>
+                Business Unit:
+                <Text style={styles.subTitle}>{` ${bulkData?.business_unit_information?.name || '-'}`}</Text>
+              </Text>
             </View>
           </View>
         </View>

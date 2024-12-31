@@ -12,6 +12,7 @@ import InvAdvanceConn from './InvAdvanceConn';
 import InvApptConn from './InvApptConn';
 import InvApprovalsCon from './InvApprovalsCon';
 import InvCreditNoteConn from './InvCreditNoteConn';
+import InvZatcaInfo from './InvZatcaInfo';
 
 const CashInvoiceConnections = () => {
   const dispatch = useDispatch();
@@ -83,6 +84,13 @@ const CashInvoiceConnections = () => {
         setTabIndex(index);
       },
     },
+    // {
+    //   label: 'Zatca Info.',
+    //   content: <InvZatcaInfo />,
+    //   handleTabChange: (e, index) => {
+    //     setTabIndex(index);
+    //   },
+    // },
   ];
 
   return (

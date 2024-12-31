@@ -525,6 +525,7 @@ export const UploadPatientDocument = createAsyncThunk('patient/UploadPatientDocu
   formData.append('clinic_note_id', body.clinic_note_id);
   formData.append('appointment_id', body?.appointment_id);
   formData.append('status', body?.status);
+  formData.append('activity_logs', body?.activity_logs || '');
 
   let result = await apiInstance
     .post(`add-patient-document`, formData, config)
@@ -565,6 +566,8 @@ export const EditPatientDocument = createAsyncThunk('patient/EditPatientDocument
   formData.append('clinic_note_id', body.clinic_note_id);
   formData.append('appointment_id', body?.appointment_id);
   formData.append('status', body?.status);
+  formData.append('activity_logs', body?.activity_logs);
+  
   let result = await apiInstance
     .post(`update-patient-document/${id}`, formData, config)
     .then((response) => {

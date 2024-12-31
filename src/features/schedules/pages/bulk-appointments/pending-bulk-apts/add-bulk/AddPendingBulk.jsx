@@ -34,7 +34,7 @@ const AddPendingBulk = () => {
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/bulk-appointment?tab=0" />
-          {t('Create Bulk Appointment')}
+          {t('Create Bulk Appointment')} 
         </HeadTitle>
       </TitleWrapper>
       <Box sx={boxWrapper}>

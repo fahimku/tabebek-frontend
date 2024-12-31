@@ -85,11 +85,11 @@ const BillsPaymentSlice = createSlice({
           arr[payload.index][payload.name] = payload.newValue;
         }
         state.splitPaymentJson = arr;
-        if (payload.name === 'mode_of_payment') {
-          const newObj = state.paymentAccLsit?.find((i) => i?.id === payload?.newValue?.account_id);
-          // var obj= 
-          state.paymentGEList = [...state.paymentGEList, newObj];
-        }
+        // if (payload.name === 'mode_of_payment') {
+        //   const newObj = state.paymentAccLsit?.find((i) => i?.id === payload?.newValue?.account_id);
+        //   // var obj= 
+        //   state.paymentGEList = [...state.paymentGEList, newObj];
+        // }
       } else if (payload.check === 'list') {
         state.splitPaymentJson = payload?.newArr;
       } else if (payload.check === 'del') {

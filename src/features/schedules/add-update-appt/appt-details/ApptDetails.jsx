@@ -511,6 +511,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               >
                 <IconButton
                   sx={addPatientStyle}
+                  size="small"
                   onClick={() => window.open(`/patient/update/${watch('patient_id')?.id}`, '_blank')}
                 >
                   <CreateIcon />
@@ -975,6 +976,7 @@ export const apptPatientStyle = {
 };
 
 const addPatientStyle = {
+  marginRight: '5px',
   backgroundColor: (t) => t.palette.grey[300],
 };
 

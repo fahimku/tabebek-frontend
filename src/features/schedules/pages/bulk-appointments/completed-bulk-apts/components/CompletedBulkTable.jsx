@@ -24,6 +24,7 @@ import {
   handleCIAdvance,
 } from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceSlice';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
+import { handleCompletedFilters } from 'src/features/approvals/config/ApprovalSlice';
 
 const BulkAttendanceRange = ({ row }) => {
   const usedValue = row?.attendance_count || 0;
@@ -136,7 +137,9 @@ const BulkInvNumber = ({ row }) => {
 };
 
 const CompletedBulkTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange, fetchList }) => {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
+
   const [omittedColumns, setOmittedColumns] = useState([
     'SO Expiry Date',
     'Credit note qty.',
@@ -167,7 +170,7 @@ const CompletedBulkTable = ({ tableData, loading, totalRows, handlePerRowsChange
 
   const tableColums = [
     {
-      name: 'Date',
+      name: 'Bulk No.',
       sortable: false,
       omit: false,
       cell: (row) => {
@@ -179,10 +182,30 @@ const CompletedBulkTable = ({ tableData, loading, totalRows, handlePerRowsChange
               navigate('/bulk-appointment-update', { state });
             }}
           >
-            {row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-'}
+            {`BLK - ${row?.bulk_number}` || '-'}
           </Box>
         );
       },
+      selector: (row) => `BLK - ${row?.bulk_number}` || '-',
+    },
+    {
+      name: 'Date',
+      sortable: false,
+      omit: false,
+      cell: (row) => (row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-'),
+      //   {
+      //   return (
+      //     <Box
+      //       className="styledLink"
+      //       onClick={() => {
+      //         const state = { updateSelectedItem: row };
+      //         navigate('/bulk-appointment-update', { state });
+      //       }}
+      //     >
+      //       {row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-'}
+      //     </Box>
+      //   );
+      // },
       selector: (row) => (row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-'),
     },
     {
@@ -227,8 +250,14 @@ const CompletedBulkTable = ({ tableData, loading, totalRows, handlePerRowsChange
           <Box
             className="styledLink"
             onClick={() => {
-              const state = { aprl_id: row?.approval?.id };
-              navigate('/approvals', { state });
+              dispatch(
+                handleCompletedFilters({
+                  check: 'changeValue',
+                  name: 'approval_number',
+                  value: row?.approval?.approval_number,
+                })
+              );
+              navigate('/approvals?tab=4');
             }}
           >
             {row?.approval?.approval_number || '-'}

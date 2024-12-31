@@ -1,7 +1,7 @@
 import { Tab, Tabs } from '@mui/material';
 import { Box } from '@mui/system';
 import { t } from 'i18next';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import PatientFinancialInfo from './PatientFinancialInfo';
 import PatientInsuranceInfo from './PatientInsuranceInfo';
@@ -25,13 +25,17 @@ import PatientComments from './patient-comments';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import { PatientCredit, SinglePatientInsurance } from '../config/PatientApi';
 import PatientCreditInfo from './PatientCreditInfo';
+import useFileAccess from 'src/hooks/useFileAccess';
+import FileAccessPasswordModal from './FileAccessPasswordModal';
 
 const AddUpdatePatient = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { isCash, singlePatientView } = useSelector((state) => state.PatientSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  console.log({ roleHasPermissionList });
+  const { hasAccess, setHasAccess, showPasswordModal, checkAccess, closePasswordModal } = useFileAccess(true, true);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const buInfo = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
   const {
     patient_basic_Information,
     patient_financial_Information,
@@ -52,7 +56,20 @@ const AddUpdatePatient = () => {
   //   setValue(singlePatientView?.id || id ? 0 : 1);
   // }, []);
 
-  const handleChange = (_, newValue) => {
+  useEffect(() => {
+    console.log({ hasAccess });
+    if (hasAccess) {
+      setValue(8);
+    }
+  }, [hasAccess]);
+
+  const handleChange = (value, newValue) => {
+    console.log(value?.target?.innerText);
+    if (value?.target?.innerText === 'Medical Records') {
+      checkAccess();
+    } else {
+      setValue(newValue);
+    }
     dispatch(
       handlePatientTreatmentForm({
         type: 'edit',
@@ -60,7 +77,6 @@ const AddUpdatePatient = () => {
         id: null,
       })
     );
-    setValue(newValue);
     if (isCash === 'Insurance') {
       dispatch(SinglePatientInsurance(id));
     }
@@ -175,6 +191,14 @@ const AddUpdatePatient = () => {
             {v?.TabPanel}
           </TabPanel>
         ))}
+
+      <FileAccessPasswordModal
+        pID={id}
+        buID={buInfo?.id}
+        setHasAccess={setHasAccess}
+        showPasswordModal={showPasswordModal}
+        closePasswordModal={closePasswordModal}
+      />
 
       {/* <Box sx={{ width: '100%' }}>
         <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>

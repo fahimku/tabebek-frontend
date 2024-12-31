@@ -630,6 +630,7 @@ const ClinicalTreatmentForm = ({
                   <MuiSubmitBtn
                     text="new"
                     type="button"
+                    disabled={disabledStatus}
                     width="5rem"
                     height="2rem"
                     textSize="16px"

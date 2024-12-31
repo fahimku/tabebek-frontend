@@ -266,3 +266,15 @@ export const SubmitBulkAttendances = createAsyncThunk('bulkApt/SubmitBulkAttenda
 
   return result;
 });
+
+export const BulkNumber = createAsyncThunk('bulkApt/BulkNumber', async (body) => {
+  let result = await AsyncInstance.post(`manage-bulk-number`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

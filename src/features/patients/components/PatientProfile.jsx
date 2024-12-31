@@ -395,26 +395,26 @@ const PatientProfile = () => {
                   check: 'remove',
                 })
               );
-              dispatch(
-                SearchPatient({
-                  search: watch('patient_mrn'),
-                })
-              )
-                .unwrap()
-                .then(({ data: { data } }) => {
-                  dispatch(
-                    handleAppointmentData({
-                      check: 'patient',
-                      value: data[0],
-                    })
-                  );
-                  dispatch(
-                    handleAppointmentData({
-                      check: 'patientBillType',
-                      value: data[0]?.bill_type,
-                    })
-                  );
-                });
+              // dispatch(
+              //   SearchPatient({
+              //     search: watch('patient_mrn'),
+              //   })
+              // )
+              //   .unwrap()
+              //   .then(({ data: { data } }) => {
+              //     dispatch(
+              //       handleAppointmentData({
+              //         check: 'patient',
+              //         value: data[0],
+              //       })
+              //     );
+              //     dispatch(
+              //       handleAppointmentData({
+              //         check: 'patientBillType',
+              //         value: data[0]?.bill_type,
+              //       })
+              //     );
+              //   });
               // navigate('/patient');
               dispatch(handlePatientActivityLogs());
             }
@@ -434,26 +434,26 @@ const PatientProfile = () => {
                   check: 'remove',
                 })
               );
-              dispatch(
-                SearchPatient({
-                  search: watch('patient_mrn'),
-                })
-              )
-                .unwrap()
-                .then(({ data: { data } }) => {
-                  dispatch(
-                    handleAppointmentData({
-                      check: 'patient',
-                      value: data[0],
-                    })
-                  );
-                  dispatch(
-                    handleAppointmentData({
-                      check: 'patientBillType',
-                      value: data[0]?.bill_type,
-                    })
-                  );
-                });
+              // dispatch(
+              //   SearchPatient({
+              //     search: watch('patient_mrn'),
+              //   })
+              // )
+              //   .unwrap()
+              //   .then(({ data: { data } }) => {
+              //     dispatch(
+              //       handleAppointmentData({
+              //         check: 'patient',
+              //         value: data[0],
+              //       })
+              //     );
+              //     dispatch(
+              //       handleAppointmentData({
+              //         check: 'patientBillType',
+              //         value: data[0]?.bill_type,
+              //       })
+              //     );
+              //   });
               // navigate('/patient');
               dispatch(handlePatientActivityLogs());
             }

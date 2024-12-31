@@ -8,7 +8,7 @@ const ResponsiveLayout = ({ tabs, tabIndex, setTabIndex, isHideLeftBar }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <Box sx={{ display: 'flex', width: "100%" }}>
+    <Box sx={{ display: 'flex', width: '100%' }}>
       <Grid container spacing={2} marginTop={0}>
         {/* </Grid> */}
         {!isHideLeftBar && (
@@ -30,7 +30,7 @@ const ResponsiveLayout = ({ tabs, tabIndex, setTabIndex, isHideLeftBar }) => {
                     backgroundColor: (theme) => `${theme.palette.common.white} !important`,
                     borderRadius: '0.3125rem', // Consistent with ListSideBarStyle
                     transition: 'all 0.2s ease-in-out',
-                    minWidth: "100%",
+                    minWidth: '100%',
                     '&:hover': {
                       backgroundColor: (theme) => `${theme.palette.secondary.main} !important`,
                       color: (theme) => `${theme.palette.secondary.contrastText} !important`,
@@ -60,7 +60,7 @@ const ResponsiveLayout = ({ tabs, tabIndex, setTabIndex, isHideLeftBar }) => {
                       textTransform: 'capitalize !important',
                       minWidth: '100%',
                       my: 0.25,
-                      bgcolor: "black"
+                      bgcolor: 'black',
                     }}
                     key={index}
                     label={tab?.label}
@@ -71,7 +71,7 @@ const ResponsiveLayout = ({ tabs, tabIndex, setTabIndex, isHideLeftBar }) => {
           </Grid>
         )}
         <Grid item xs={12} md={isHideLeftBar ? 12 : 9}>
-          <RightSideArea>{tabs[tabIndex].content}</RightSideArea>
+          <RightSideArea>{tabs[tabIndex]?.content}</RightSideArea>
         </Grid>
       </Grid>
     </Box>

@@ -358,12 +358,9 @@ const AddUpdateAppt = () => {
     return () => clearInterval(interval);
   }, [singleApptData?.start, singleApptData?.start_time]);
 
-  const handleAptTab = (newValue) => {
-    setSelect(newValue);
-  };
+  const handleAptTab = () => {};
 
-  const handleBillTab = (newValue) => {
-    setSelect(newValue);
+  const handleBillTab = () => {
     dispatch(
       handleApptData({
         check: 'fillData',
@@ -387,31 +384,26 @@ const AddUpdateAppt = () => {
     dispatch(setApptModal(false));
   };
 
-  const handleInsCreditTab = (newValue) => {
-    setSelect(newValue);
+  const handleInsCreditTab = () => {
     if (watch('patient_type') === 'Insurance') {
       dispatch(SinglePatientInsurance(watch('patient_id')?.id));
     }
   };
 
-  const handleChange = (_, newValue) => {
-    switch (newValue) {
-      case 0:
-        handleAptTab(newValue);
-        break;
-      case 1:
-        handleBillTab(newValue);
-        break;
-      case 2:
-        handleInsCreditTab(newValue);
-        break;
-      case 3:
-        setSelect(3);
-        break;
-      case 4:
-        setSelect(4);
-        break;
+  const handleChange = (value, newValue) => {
+    const tabText = value?.target?.innerText;
+    console.log({ tabText });
+    if (tabText === 'Details') {
+      handleAptTab();
+    } else if (tabText === 'Billing') {
+      handleBillTab();
+    } else if (tabText === 'My Packages') {
+    } else if (tabText === 'Insurance' || tabText === 'Credit') {
+      handleInsCreditTab();
+    } else if (tabText === 'Forms') {
+    } else if (tabText === 'Activity Logs') {
     }
+    setSelect(newValue);
   };
 
   const is_billing = () => {
@@ -458,24 +450,14 @@ const AddUpdateAppt = () => {
     },
     {
       label: t(watch('patient_type')),
-      TabPanel: <PatientInsuranceInfo pId={watch('patient_id')?.id} />,
-      isShow: isInsPatient,
+      TabPanel:
+        watch('patient_type') === 'Insurance' ? (
+          <PatientInsuranceInfo pId={watch('patient_id')?.id} />
+        ) : (
+          <PatientCreditInfo pId={watch('patient_id')?.id} />
+        ),
+      isShow: watch('patient_type') === 'Insurance' ? isInsPatient : isCreditPatient,
     },
-    {
-      label: t(watch('patient_type')),
-      TabPanel: <PatientCreditInfo pId={watch('patient_id')?.id} />,
-      isShow: isCreditPatient,
-    },
-    // {
-    //   label: 'Invoices',
-    //   TabPanel: <>Invoices</>,
-    //   isShow: watch('patient_id')?.id,
-    // },
-    // {
-    //   label: 'Receipts',
-    //   TabPanel: <>Receipts</>,
-    //   isShow: watch('patient_id')?.id,
-    // },
     {
       label: 'Forms',
       TabPanel: <ApptForms />,

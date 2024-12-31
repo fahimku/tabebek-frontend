@@ -17,6 +17,8 @@ const CashInvoiceSlice = createSlice({
     invCreditConnections: [],
     invAdvanceConnections: [],
     invApptConnections: [],
+    invAprlConnections: [],
+    invZatcaArr: [],
     invLinkedTrancObj: null,
     invCustomers: [],
   },
@@ -242,6 +244,8 @@ const CashInvoiceSlice = createSlice({
         state.invCreditConnections = [];
         state.invAdvanceConnections = [];
         state.invApptConnections = [];
+        state.invAprlConnections = [];
+        state.invZatcaArr = [];
       }
     },
     handleInvLinkedTranc: (state, { payload }) => {
@@ -334,6 +338,8 @@ const CashInvoiceSlice = createSlice({
         state.invCreditConnections = data?.credit_note_conn;
         state.invAdvanceConnections = data?.advance_conn;
         state.invApptConnections = data?.appt_conn;
+        state.invAprlConnections = data?.approval_conn;
+        state.invZatcaArr = data?.zatca_conn;
       }
     },
     ['cashInvoice/CancelInvoice/fulfilled']: (_, { payload: { data, status } }) => {
