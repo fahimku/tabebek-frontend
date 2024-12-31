@@ -8,16 +8,16 @@ import { useDispatch, useSelector } from 'react-redux';
 import {  GetReportBUApi, GetBupaSummary } from 'src/features/reports/config/ReportsApi';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import { getToday, getDateFormate, getFixedAmount } from 'src/constants/helper';
 import DropDown from 'src/components/ui/DropDown';
 import BupaRptTable from './BupaRptTable';
 import { reportTableWrapper } from '../tawuniya-report/TawuniyaReport';
 import InsuranceTableFooter from '../InsuranceTableFooter';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
-import * as XLSX from "xlsx";
-import { handleFiltersBubaReport } from 'src/features/reports/config/ReportsSlice';
+import { clearFiltersBupareport, handleFiltersBubaReport } from 'src/features/reports/config/ReportsSlice';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
+import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
+import { id } from 'date-fns/locale';
 const BupaReport = () => {
   const dispatch = useDispatch();
   const { handleSubmit, control, watch, setValue } = useForm({
@@ -33,6 +33,8 @@ const BupaReport = () => {
   const { bupaSummaryList, reportBUList, filtersBupa } = useSelector((state) => state.ReportsSlice);
 
   const [show, setShow] = useState(false);
+
+  const [showFilters, setShowFilters] = useState(true);
 
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -104,7 +106,7 @@ const BupaReport = () => {
   };
 
   const downloadExcel =async () => {
-    const flattenedArray = bupaSummaryList?.data && bupaSummaryList?.data?.length > 0 && bupaSummaryList?.data?.reduce((result, row) => {
+    const flattenedArray = bupaSummaryList?.data && bupaSummaryList?.data?.length > 0 && bupaSummaryList?.data?.reduce((result, row,index) => {
       const policyInfo = (row) => {
         const info = row?.invoice_information?.policy_info;
         return info ? JSON.parse(info) : null;
@@ -117,76 +119,97 @@ const BupaReport = () => {
       };
 
       result.push([
+        index + 1,
         policyInfo(row)?.policy_number || '-',
-        patientInfo(row)?.patient_mrn || '-',
-        `${patientInfo(row)?.first_name || ''} ${patientInfo(row)?.family_name || ''}`,
-        patientInfo(row)?.iqama_id_no || '-',
-        patientInfo(row)?.country_information?.name || '-',
-        row?.performa_number || '-',
+        row?.patient_information?.patient_mrn || "-",
+        `${patientInfo(row)?.first_name || ''} ${patientInfo(row)?.middle_name || ""} ${patientInfo(row)?.family_name || ''}`,
+        row?.patient_information?.id,
+        row?.patient_information?.country_information?.name,
+        row?.performa_number,
         getDateFormate(new Date(row?.invoice_date)) || '-',
-        row?.practitioners[0]?.staff_information?.name || '-',
-        specialityInfo(row)?.name || '-',
+        row?.practitioners[0]?.staff_information?.name || '',
+        row?.global_diagnosis[0]?.icd_code,
         row?.approval_information?.approval_number || '-',
         row?.chief_complaints[0]?.chief_complaint || '',
-        row?.global_diagnosis[0]?.icd_code || '-',
-        'O',
-        row?.service_code || '-',
-        row?.service_description_english || '',
-        getDateFormate(new Date(row?.invoice_date)) || '-',
-        row?.quantity || '-',
-        getFixedAmount(row?.gross_amt) || '-',
-        getFixedAmount(row?.discount_amount) || 0,
+        row?.global_diagnosis[0]?.icd_code,
+        "",
+        "OUTPATIENT",
+        row?.service_code,
+        row?.service_description_english || "-",
+        "",
+        row?.approval_information?.approval_date || '-',
+        row?.quantity || 0,
+        row?.gross_amt,
+        row?.discount_amount,
         getFixedAmount(row?.net_after_discount) || 0,
         getFixedAmount(row?.deductible_co_insurance_amount) || 0,
         getFixedAmount(row?.net_payable_amount) || 0,
-        getFixedAmount(row?.vat) || '',
+        getFixedAmount(row?.vat) || 0,
         getFixedAmount(row?.patient_vat_amount) || 0,
         getFixedAmount(row?.net_vat_amount) || 0,
+        "36",
+        "",
+        "",
+        "",
+        "",
+        "",
         policyInfo(row)?.policy_holder_name || '',
+        row?.unitofillnessduration || "",
+        "",
         policyInfo(row)?.policy_number || '-',
-        row?.weigh || '1'
+        row?.pulse || '-',
+        row?.respiratoryrate || '-',
+        row?.weigh || '1',
+        row?.commreport || '-',
+        row?.radiologyreport || '-',
+        row?.diagnosiscode || '-',
+        row?.diagnosisdesc || '-',
+        "",
+        "",
+        "",
+        "",
+        row?.unit_type || "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        row?.labdesc || '-',
+        row?.labtestdate || '-',
+        row?.global_diagnosis[0]?.type, //
+        "", //
+        "",
+        ""
       ])
       return result;
     }, [])
     
     await handleDownloadXLSX(
       [
-        [
-          "Membership No.",
-          'Patient File No.',
-          'Patient Name',
-          'Patient ID',
-          'Nationality',
-          "Invoice No.",
-          "Invoice Date",
-          "Specialist / Doctor Name",
-          "SPECIALTY",
-          "PREAUTH",
-          "Clinical Data",
-          "ICD10 Code",
-          "Claim Type",
-          "Service Code",
-          "Service Description",
-          "Service Date",
-          "Qty",
-          "Gross Amount",
-          "Discount",
-          "Net After Discount",
-          "Deductible",
-          "Net Payable Amount",
-          "Vat Percentage",
-          "Patient Vat Amount",
-          "Net Vat Amount",
-          "Policy Name",
-          "Policy",
-          "Vat Indicator"
-        ],
+        ["Claim_Seq_No", "Membership_No", "Patient_File_No", "Patient_Name", "Patient_ID", "Nationality", "Invoice_No", "Invoice_Date", "DOCTOR_NAME", "SPECIALTY", "PREAUTH", "Clinical_Data", "ICD10_Code", "ICD10_Code1", "Claim_Type", "Service_Code", "Service_Description", "Tooth_No", "Service_date", "Qty", "Gross_Amount", "Discount", "Net_After_Discount", "Deductible", "Net_Payable_Amount", "VatPercentage", "PatientVatAmount", "NetVatAmount", "Temperature", "Respiratory_rate", "Blood_pressure", "Height", "Weight", "Pulse", "Policy_Name", "MediCode", "Notes", "Policy", "Refer_Ind", "Emr_Ind", "VatIndicator", "Idno", "EmergencyArrivalCode", "EmergencyStartDate", "EmergencyWaitingTime", "TriageDate", "AdmissionType", "DischargeDepositionsType", "EnconuterType", "CareType", "TriageCategoryType", "EmergencyDepositionType", "SCFHSNumber", "AttachmentLocation", "PBMDuration", "PBMTimes", "PBMUnit", "PBMPer", "PBMUnitType", "ServiceEventType", "ARDRG", "DiagnosisType", "DiagnosisDate", "OnsetConditionType", "ACHICode"],
         ...(flattenedArray || [])
       ],
       "Bupa Reports"
     )
 
   };
+
+  const handleRefresh = () => {
+    setLoading(true);
+    dispatch(clearFiltersBupareport())
+    body.start_date = "";
+    body.end_date = "";
+    dispatch(GetBupaSummary(body)).unwrap().then(({ data }) => {
+      if(data?.success) {
+        setLoading(false);
+        
+      }
+    })
+  }
 
   const filters = (
     <Grid
@@ -277,6 +300,7 @@ const BupaReport = () => {
             Bupa insurance Summary
           </HeadTitle>
           <Wrapper>
+            <FilterGroupIcons isShow={showFilters} handleRefresh={handleRefresh } handleFilter={()=> setShowFilters(!showFilters)}  />
             <IconButton onClick={(event) => setShow(event.currentTarget)}>
               <MoreIcon />
             </IconButton>
@@ -287,7 +311,7 @@ const BupaReport = () => {
             </DropDown>
           </Wrapper>
         </TitleWrapper>
-        {filters}
+        {showFilters && filters}
         <BupaRptTable
           tableData={bupaSummaryList?.data}
           loading={loading}

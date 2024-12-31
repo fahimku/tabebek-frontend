@@ -8,22 +8,31 @@ import DropDown from 'src/components/ui/DropDown';
 import ImportFileModel from 'src/components/ui/ImportFileModel';
 import { t } from 'i18next';
 
-const OptionsDropdown = () => {
+const OptionsDropdown = ({value}) => {
   const [show, setShow] = useState(null);
   const [importShow, setImportShow] = useState(false);
   const [successData, setSuccessData] = useState({ disabled: true, data: [] });
   const [failedData, setFailedData] = useState({ disabled: true, data: [] });
 
   const dispatch = useDispatch();
-  const { activeSFilters } = useSelector((state) => state.ServiceSlice);
+  const { activeSFilters, archivedFilters, expiredFilters } = useSelector((state) => state.ServiceSlice);
+
+  let filters;
+  if (value === 1) {
+    filters = archivedFilters;
+  } else if (value === 2) {
+    filters = expiredFilters;
+  } else {
+    filters = activeSFilters; 
+  }
 
   const handleDownload = async () => {
-    const body = {
-      ...activeSFilters,
-      start_point: 0,
-      limit: 10000000,
-    };
-    dispatch(GetServices(body))
+    // const body = {
+    //   ...activeSFilters,
+    //   start_point: 0,
+    //   limit: 10000000,
+    // };
+    dispatch(GetServices(filters))
       .unwrap()
       .then(async ({ data }) => {
         // Flatten the array
@@ -32,13 +41,14 @@ const OptionsDropdown = () => {
           data?.data?.length > 0 &&
           data?.data?.reduce((result, item) => {
             // Add speciality to the result array
-            result.push([
-              item.nphies_code,
+            result.push([ 
+              `SER ${item?.code}`,
               item.english_description,
               item.arabic_description,
               item.service_type,
               item.classification_information?.name,
               item.sub_classification_information?.name,
+              item?.survice_duration, 
               item.price,
               item.max_discount,
               item.max_discount_amount,
@@ -57,7 +67,7 @@ const OptionsDropdown = () => {
         await handleDownloadXLSX(
           [
             [
-              'Nphies Code',
+              'Service Code',
               'English Description',
               'Arabic Description',
               'Service Type',

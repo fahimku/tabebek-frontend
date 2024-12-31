@@ -14,8 +14,9 @@ import DropDown from 'src/components/ui/DropDown';
 import TawuniyaRptTable from './TawuniyaRptTable';
 import InsuranceTableFooter from '../InsuranceTableFooter';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
-import { handleFiltersTawuniyaReport } from 'src/features/reports/config/ReportsSlice';
+import { ClearFiltersTawuniyaReport, handleFiltersTawuniyaReport } from 'src/features/reports/config/ReportsSlice';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
+import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
 
 const TawuniyaReport = () => {
   const dispatch = useDispatch();
@@ -33,6 +34,8 @@ const TawuniyaReport = () => {
   // console.log(reportBUList);
 
   const [show, setShow] = useState(false);
+
+  const [showFilters, setShowFilters] = useState(true);
 
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -102,97 +105,128 @@ const TawuniyaReport = () => {
     body.limit = newPerPage;
     if (reportBUList?.length !== 0) fetchList();
     setRowsPerPage(newPerPage);
-  };
+  }; 
 
   const downloadExcel = async () => {
-      const flattenedArray = tawniyaSummaryList?.data && tawniyaSummaryList?.data?.length > 0 && tawniyaSummaryList?.data?.reduce((result, row) => {
+      const flattenedArray = tawniyaSummaryList?.data && tawniyaSummaryList?.data?.length > 0 && tawniyaSummaryList?.data?.reduce((result, row,index) => {
         const policyInfo = (row) => JSON.parse(row?.invoice_information?.policy_info);
   
         result.push([
           row?.provider_id || '-',
           row?.payer_id || '-',
+          index+ 1 ,
           row?.invoice_information?.member_id || '-',
           row?.patient_information?.iqama_id_no || '-',
           policyInfo(row)?.policy_number || '-',
           `${row?.patient_information?.first_name || ''} ${row?.patient_information?.family_name || ''}`,
           row?.patient_information?.patient_mrn || '-',
+          "",
+          "",
           row?.patient_information?.date_of_birth
                     ? ageCalculator(row?.patient_information?.date_of_birth)?.age?.years
                     : '-',
           'Year' || '-',
-          row?.patient_information?.gender || '-',//
-          row?.patient_information?.country_information?.name || '-',//
-          row?.practitioners[0]?.staff_information?.id || '-',//
-          row?.practitioners[0]?.staff_information?.name || '-',//
-          row?.phycategory || 'SPECIALIST',//
-          row?.deptcode || '69',//
-          row?.visitType || 'NEW',//
-          new Date(row?.approval_information?.approval_date)?.toLocaleDateString() || '-',//
-          row?.claim_type || 'OUTPATIENT',//
-          row?.approval_information?.approval_number || '-',//
-          row?.chief_complaints[0]?.chief_complaint || '-',//
-          row?.durationofillness || '1',//
-          row?.unitofillnessduration || 'DAY',// 
-          row?.temperature || '36',//
-          row?.global_diagnosis[0]?.icd_code || '-',//
-          row?.global_diagnosis[0]?.code_description || '-',// 
-          row?.performa_number || '-',//
-          row?.service_code || '-',//
-          new Date(row?.approval_information?.approval_date)?.toLocaleDateString() || '-',//
-          row?.service_description_english || '-',//
-          getFixedAmount(row?.unit_price) || '-',
-          row?.service_diagnosis[0]?.diagnosis_type || 'N/A',
-          row?.quantity || '-',
-           getFixedAmount(row?.deductible_co_insurance_amount) || '-',
-          getFixedAmount(row?.vat) || '-'
+          row?.patient_information?.gender || '-',
+          row?.patient_information?.country_information?.name || '-',
+          row?.practitioners[0]?.staff_information?.id || '-',
+          row?.invoice_information?.practitioner_info || "-",
+          "SPECIALIST",
+          "69",
+          "NEW",
+          row?.approval_information?.approval_date,
+          "OUTPATIENT",
+          "",
+          row?.approval_information?.approval_number,
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "1" || "-",
+          "Day",
+          "36",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          row?.global_diagnosis[0]?.icd_code,
+          row?.global_diagnosis[0]?.code_description,
+          row?.performa_number,
+          row?.service_diagnosis[0]?.icd_code,
+          row?.approval_information?.approval_date,
+          row?.service_description_english || "-",
+          row?.unit_price,
+          "N/A",
+          row?.quantity || 0,
+          "",
+          getFixedAmount(row?.discount_amount) || 0,
+          getFixedAmount(row?.deductible_co_insurance_amount) || '-',
+          row?.vat,
+          row?.vat,
+           "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+           
+        
+          // row?.global_diagnosis[0]?.icd_code|"-",
+          // row?.global_diagnosis[0]?.code_description | "-",
+          // row?.performa_number,
+          // row?.approval_information?.approval_date,
+          // row?.service_description_english ||"-",
+          // getFixedAmount(row?.unit_price) || '-',
+          // row?.unit_price || "-",
+          // "N/A",
+          // row?.quantity || 0,
+          // "",
+          // getFixedAmount(row?.discount_amount) || '-',
+          // row?.vat || "-",
+          // row?.vat || "-",
+          // "",
+          // "",
+          // "",
+          // "",
+          // "",
+          // "",
+          // "",
+          // ""
         ])
         return result;
       }, [])
       
       await handleDownloadXLSX(
         [
-          [
-            "PROVIDER ID",
-            'PAYER ID',
-            'MEMBER ID',
-            'NATIONAL ID',
-            "POLICY NO.",
-            "FULL NAME",
-            "PAT. FILE NO.",
-            "MEMBER AGE",
-            "UNIT AGE",
-            "GENDER",
-            "NATIONALITY",
-            "PHY. ID",
-            "PHY. NAME",
-            "PHY. CATEGORY",
-            "DEPT. CODE",
-            "VISIT TYPE",
-            'CLAIM DATE',
-            "CLAIM TYPE",
-            "APPREF NO.",
-            "MAIN SYMPTOM",
-            "DURATION OF ILLNESS",
-            "UNIT OF ILLNESS DURATION",
-            "TEMPERATURE",
-            "DIAGNOSIS CODE",
-            "DIAGNOSIS DESC",
-            "INVOICE NO.",
-            "SERVICE CODE",
-            "SERVICE DATE",
-            "SERVICE DESC",
-            "UNIT SERVICE PRICE",
-            "UNIT SERVICE TYPE",
-            "QTY",
-            "TOT. SERVICE PAT. SHARE",
-            "TOT. SERVICE PAT. SHARE VAT RATE",
-          ],
+          ["PROVIDERID", "PAYERID", "PROVCLAIMNO", "MEMBERID", "NATIONALID", "POLICYNO", "FULLNAME", "PATFILENO", "ACCCODE", "MEMBERDOB", "MEMBERAGE", "UNITAGE", "GENDER", "NATIONALITY", "PHYID", "PHYNAME", "PHYCATEGORY", "DEPTCODE", "VISITTYPE", "CLAIMDATE", "CLAIMTYPE", "ELIGREFNO", "APPREFNO", "ADMISSIONDATE", "DISCHARGEDATE", "LENGTHOFSTAY", "UNITOFSTAY", "ROOMNO", "BEDNO", "HEIGHT", "MAINSYMPTOM", "SIGNIFICANTSIGN", "OTHERCOND", "DURATIONOFILLNESS", "UNITOFILLNESSDURATION", "TEMPERATURE", "BLOODPRESSURE", "PULSE", "RESPIRATORYRATE", "WEIGH", "COMMREPORT", "RADIOLOGYREPORT", "DIAGNOSISCODE", "DIAGNOSISDESC", "INVOICENO", "SERVICECODE", "SERVICEDATE", "SERVICEDESC", "UNITSERVICEPRICE", "UNITSERVICETYPE", "QTY", "TOOTHNO", "TOTSERVICEDISC", "TOTSERVICEPATSHARE", "TOTSERVICENETVATRATE", "TOTSERVICEPATSHAREVATRATE", "LABTESTCODE", "LABDESC", "LABTESTDATE", "LABCOMPCODE", "LABCOMPDESC", "LABRESULT", "LABRESULTUNIT", "LABRESULTCOMMENT" ],
           ...(flattenedArray || [])
         ],
         "Tawniya Report"
       )
   
-    };
+  };
+  
+
+  const handleRefresh = () => {
+    dispatch(ClearFiltersTawuniyaReport());
+    setLoading(true)
+    body.start_date = "";
+    body.end_date = "";
+    dispatch(GetTawniyaSummary(body)).unwrap().then(({ data }) => {
+      if (data?.success) {
+        setLoading(false);
+      }
+    })
+  }
 
   const filters = (
     <Grid
@@ -283,6 +317,7 @@ const TawuniyaReport = () => {
             Tawuniya insurance Summary
           </HeadTitle>
           <Wrapper>
+            <FilterGroupIcons isShow={showFilters} handleFilter={()=>setShowFilters(!showFilters)} handleRefresh={handleRefresh} />
             <IconButton onClick={(event) => setShow(event.currentTarget)}>
               <MoreIcon />
             </IconButton>
@@ -293,7 +328,7 @@ const TawuniyaReport = () => {
             </DropDown>
           </Wrapper>
         </TitleWrapper>
-        {filters}
+        {showFilters && filters}
         <TawuniyaRptTable
           tableData={tawniyaSummaryList?.data}
           loading={loading}

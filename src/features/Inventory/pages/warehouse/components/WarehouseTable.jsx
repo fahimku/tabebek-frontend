@@ -26,7 +26,8 @@ import { styled } from '@mui/material/styles';
 import UnfoldLessIcon from '@mui/icons-material/UnfoldLess';
 import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore';
 
-const WarehouseTable = ({setShow,setSelectedItem , setMode}) => {
+const WarehouseTable = ({ setShow, setSelectedItem, setMode }) => {
+  
   const ref = useRef();
   const dispatch = useDispatch();
 
@@ -82,6 +83,8 @@ const WarehouseTable = ({setShow,setSelectedItem , setMode}) => {
     const uniqueIdsArray = Array.from(uniqueIds);
     return uniqueIdsArray;
   }
+
+  console.log(data)
 
   const handleFilter = (value) => {
     // console.log('value', value);
@@ -202,7 +205,7 @@ const WarehouseTable = ({setShow,setSelectedItem , setMode}) => {
         </Button>
       </Grid>
       <Grid item xs={12}>
-        {data && data?.length > 0 ? data?.map(() => (
+        {data && data?.length > 0 ? (
           <Paper sx={accountTableStyle}>
             <TableContainer size="small">
               <Table stickyHeader aria-label="sticky table">
@@ -222,7 +225,7 @@ const WarehouseTable = ({setShow,setSelectedItem , setMode}) => {
               </Table>
             </TableContainer>
           </Paper>
-        )):<Box sx={{textAlign:"center", margin:t => t.spacing(2,0)}} >There is no record to display</Box>}
+        ):<Box sx={{textAlign:"center", margin:t => t.spacing(2,0)}} >There is no record to display</Box>}
       </Grid>
     </>
   );

@@ -21,8 +21,10 @@ const InventoryWhereHouseSlice = createSlice({
       } else {
         state.activityLogs = [];
       }
+    },
+    clearActivityLogs: (state, { payload }) => {
+      state.activityLogs = [];
     }
-    
   },
   extraReducers: {
     ['inventory/addWarehouse/fulfilled']: (state, { payload: { data, status } }) => {
@@ -62,6 +64,6 @@ const InventoryWhereHouseSlice = createSlice({
   },
 });
 
-export const { handleSingleRecord, handleWarehouseActivityLogs } = InventoryWhereHouseSlice.actions;
+export const { handleSingleRecord, handleWarehouseActivityLogs, clearActivityLogs } = InventoryWhereHouseSlice.actions;
 
 export default InventoryWhereHouseSlice.reducer;

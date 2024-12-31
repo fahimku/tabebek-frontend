@@ -45,6 +45,7 @@ const ActiveServices = () => {
     created_by_id: '',
   };
 
+
   const fetchList = () => {
     setLoading(true);
     dispatch(GetServices(body))
@@ -71,7 +72,7 @@ const ActiveServices = () => {
     body.sub_classification_id = data?.sub_classification_id?.id || '';
     body.service_type = data?.service_type?.title || '';
     body.created_by_id = data?.created_by_id || '';
-
+    
     dispatch(handleActiveSFilter(body));
     dispatch(GetServices(body))
       .unwrap()
@@ -86,6 +87,7 @@ const ActiveServices = () => {
   const handlePageChange = useCallback(
     (page) => {
       body.start_point = page - 1;
+      dispatch(handleActiveSFilter(body));
       fetchList();
     },
     []
@@ -96,6 +98,7 @@ const ActiveServices = () => {
       // page = 0;
       body.start_point = 0;
       body.limit = newPerPage;
+      dispatch(handleActiveSFilter(body));
       fetchList();
       setRowsPerPage(newPerPage);
     },

@@ -29,6 +29,7 @@ const CustomDatePicker = (props) => {
           todayButton="Today"
           isClearable={props.isClearable === undefined ? true : Boolean(props.isClearable)}
           icon={<InsertInvitationIcon />}
+          
         
         />
       </CustomDPWrapper>
