@@ -54,9 +54,6 @@ export default function SellAndBuyProductComponent({ formik, setIsDraft }) {
                 <TextField
                   focused
                   name={`selling_price`}
-                  sx={{
-                    direction: 'rtl',
-                  }}
                   variant="outlined"
                   fullWidth
                   label={`Selling Price`}
@@ -65,6 +62,7 @@ export default function SellAndBuyProductComponent({ formik, setIsDraft }) {
                   }}
                   size="small"
                   type="text"
+                  placeholder="Selling price"
                   value={formik.values.selling_price.replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',')}
                   onChange={(e) => {
                     e.target.value = e.target.value.replace(/[^0-9.]/g, '');
@@ -122,7 +120,7 @@ export default function SellAndBuyProductComponent({ formik, setIsDraft }) {
                       {...params}
                       InputLabelProps={{ shrink: true }}
                       label="Sales Account"
-                      placeholder="chose"
+                      placeholder="Choose"
                     />
                   )}
                 />
@@ -164,7 +162,7 @@ export default function SellAndBuyProductComponent({ formik, setIsDraft }) {
                       {...params}
                       InputLabelProps={{ shrink: true }}
                       label="COGS Account"
-                      placeholder="chose"
+                      placeholder="Choose"
                     />
                   )}
                 />
@@ -273,13 +271,11 @@ export default function SellAndBuyProductComponent({ formik, setIsDraft }) {
                     focused
                     name={`buying_price`}
                     label={'Buying Price'}
-                    sx={{
-                      direction: 'rtl',
-                    }}
                     InputLabelProps={{
                       shrink: true,
                     }}
                     variant="outlined"
+                    placeholder="Buying price"
                     fullWidth
                     size="small"
                     type="text"
@@ -336,7 +332,7 @@ export default function SellAndBuyProductComponent({ formik, setIsDraft }) {
                         {...params}
                         InputLabelProps={{ shrink: true }}
                         label={'Purchase Account'}
-                        placeholder="chose"
+                        placeholder="Choose"
                       />
                     )}
                   />

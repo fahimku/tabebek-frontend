@@ -7,7 +7,7 @@ import MuiAutoComplete from "src/components/form/MuiAutoComplete";
 import CustomDatePicker from "src/components/form/ReactDatePicker";
 import { customStyles } from "src/features/billing-new/invoices/invoice-table";
 import { StyledDataTable } from "src/services/shared/sharedStyle";
-import { deleteRow } from "../config/MaterialRequestSlice";
+// import { deleteRow } from "../config/MaterialRequestSlice";
 
 const AddItemsMaterialRequest = ({ control, register, setValue, watch, tableData, remove, setIsDraft }) => {
     const dispatch = useDispatch();
@@ -186,7 +186,7 @@ const AddItemsMaterialRequest = ({ control, register, setValue, watch, tableData
             omit: false,
             cell: (row,index) => <IconButton disabled={tableData.length < 2}
                 onClick={() => {
-                    dispatch(deleteRow(row?.id))
+                    // dispatch(deleteRow(row?.id))
                     remove(index)
                 }}
             ><Delete /></IconButton>,

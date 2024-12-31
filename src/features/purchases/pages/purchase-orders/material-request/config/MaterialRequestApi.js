@@ -1,9 +1,24 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
+
+import AsyncInstance from 'src/config/AsyncAxiosInstance';
 import apiInstance from 'src/config/AxiosInstance';
 
+// services Main
 
+export const GetMaterialRequests = createAsyncThunk('materialRequest/GetMaterialRequests', async (body) => {
+  let result = await apiInstance
+    .post(`material-request`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
 
-export const GetBranchWarehouse = createAsyncThunk('customer/GetBranchWarehouse', async (id) => {
+  return result;
+});
+
+export const BranchWarehouse = createAsyncThunk('materialRequest/BranchWarehouse', async (id) => {
   let result = await apiInstance
     .get(`branch-warehouse/${id}`)
     .then((response) => {
@@ -80,7 +95,7 @@ export const DeleteMaterialRequest = createAsyncThunk('customer/DeleteMaterialRe
   return result;
 });
 
-export const UpdateMaterialRequest = createAsyncThunk('customer/UpdateMaterialRequest', async ({id , ...body}) => {
+export const UpdateMaterialRequest = createAsyncThunk('customer/UpdateMaterialRequest', async ({ id, ...body }) => {
   let result = await apiInstance
     .post(`update-material-request/${id}`, body)
     .then((response) => {
@@ -106,9 +121,9 @@ export const GetSingleMaterialRequest = createAsyncThunk('customer/GetSingleMate
   return result;
 });
 
-export const SearchMaterialRequest = createAsyncThunk('customer/SearchMaterialRequest', async (body) => {
+export const SearchPurchaseProducts = createAsyncThunk('materialRequest/SearchPurchaseProducts', async (text) => {
   let result = await apiInstance
-    .get(`search-product`, body)
+    .get(`purchase-product-search/${text}`)
     .then((response) => {
       return response;
     })
