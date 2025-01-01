@@ -12,10 +12,10 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 
-const TawuniyaRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+const TawuniyaRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange, rowsPerPage }) => {
   // const patientInfo = (row) => JSON.parse(row?.invoice_information?.patient_info);
   // const specialityInfo = (row) => JSON.parse(row?.invoice_information?.speciality_info);
-  // const insuranceInfo = (row) => JSON.parse(row?.invoice_information?.insurance_info);
+  const insuranceInfo = (row) => JSON.parse(row?.invoice_information?.insurance_info);
   const policyInfo = (row) => JSON.parse(row?.invoice_information?.policy_info);
 
   const navigate = useNavigate();
@@ -41,7 +41,11 @@ const TawuniyaRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, 
       name: 'PROV. CLAIM NO.',
       sortable: false,
       omit: false,
-      selector: (_, index) => index + 1 || '-', // mange
+      selector: (row, index) => {
+        const currentPage = 1; 
+        const rowNumber = (currentPage - 1) * rowsPerPage + index + 1;
+        return rowNumber || '-';
+      },  //! mange
       width: '11rem',
     },
     {
@@ -62,11 +66,11 @@ const TawuniyaRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, 
       name: 'POLICY NO.',
       sortable: false,
       omit: false,
-      selector: (row) => policyInfo(row)?.policy_number || '-', /// if insuranceInfo is coming otherwise policyInfo
+      selector: (row) => insuranceInfo(row)?.policy_number ||  policyInfo(row)?.policy_number || '-', ///! if insuranceInfo is coming otherwise policyInfo
       width: '8rem',
     },
     {
-      name: 'FULL NAME', //manage
+      name: 'FULL NAME', //! manage
       sortable: false,
       omit: false,
       cell: (row) => {
@@ -77,7 +81,7 @@ const TawuniyaRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, 
               navigate(`/patient/update/${row?.patient_information?.id}`);
             }}
           >
-            {`${row?.patient_information?.first_name || ''} ${row?.patient_information?.family_name || ''}`}
+            {`${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name ||""} ${row?.patient_information?.family_name || ''}`}
           </Box>
         );
         return (
@@ -86,7 +90,7 @@ const TawuniyaRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, 
           </Tooltip>
         );
       },
-      selector: (row) => `${row?.patient_information?.first_name || ''} ${row?.patient_information?.family_name || ''}`,
+      selector: (row) => `${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name ||""} ${row?.patient_information?.family_name || ''}`,
 
       width: '10rem',
     },
@@ -133,12 +137,12 @@ const TawuniyaRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, 
       selector: (row) => row?.practitioners[0]?.staff_information?.id || '-',
     },
     {
-      name: 'PHY. NAME', // if invoice_information  show otherwise practitioners
+      name: 'PHY. NAME', //! if invoice_information  show otherwise practitioners
       sortable: false,
       omit: false,
       selector: (row) => (
-        <Tooltip placement="left" title={row?.practitioners[0]?.staff_information?.name}>
-          <span>{row?.practitioners[0]?.staff_information?.name || '-'}</span>
+        <Tooltip placement="left" title={row?.invoice_information?.practitioner_info || row?.practitioners[0]?.staff_information?.name}>
+          <span>{row?.invoice_information?.practitioner_info || row?.practitioners[0]?.staff_information?.name}</span>
         </Tooltip>
       ),
       width: '10rem',
@@ -308,28 +312,44 @@ const TawuniyaRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, 
     //   selector: (row) => row?.radiologyreport || '',
     // },
     {
-      name: 'DIAGNOSIS CODE', //  show all diagnosis with coma
+      name: 'DIAGNOSIS CODE', //!  show all diagnosis with coma
       sortable: false,
       omit: false,
-      selector: (row) => (
-        <Tooltip placement="left" title={row?.global_diagnosis[0]?.icd_code}>
-          <span>{row?.global_diagnosis[0]?.icd_code || '-'}</span>
-        </Tooltip>
-      ),
+      selector: (row) => {
+        // Extract all icd_code values from global_diagnosis
+        const diagnosisCodes = row?.global_diagnosis?.map(diagnosis => diagnosis?.icd_code).filter(Boolean);
+        const diagnosisCodeString = diagnosisCodes.join(", ") || '-';  // Join them or show '-' if there are none
+
+        return (
+          <Tooltip placement="bottom" title={diagnosisCodeString || '-'}>
+            <span>{diagnosisCodeString}</span>
+          </Tooltip>
+        );
+      },
       width: '10rem',
     },
     {
-      name: 'DIAGNOSIS DESC', //  show all diagnosis with coma
+      name: 'DIAGNOSIS DESC', //!  show all diagnosis with coma
       sortable: false,
       omit: false,
-      selector: (row) => row?.global_diagnosis[0]?.code_description || '-',
+      selector: (row) => {
+        // Extract all code_description values from global_diagnosis
+        const descriptionCodes = row?.global_diagnosis?.map(diagnosis => diagnosis?.code_description).filter(Boolean);
+        const descriptionCodeString = descriptionCodes.join(", ") || '-';
+
+        return (
+          <Tooltip placement="bottom" title={descriptionCodes[0] || '-'}>
+            <span>{descriptionCodeString}</span>
+          </Tooltip>
+        );
+      },
       width: '10rem',
     },
     {
-      name: 'INVOICE NO.', // conditin if performa_number, invoice_number, draft_number ..
+      name: 'INVOICE NO.', //! conditin if performa_number, invoice_number, draft_number ..
       sortable: false,
       omit: false,
-      selector: (row) => row?.performa_number || '-',
+      selector: (row) => row?.performa_number || row?.invoice_number || row?.draft_number ||"-" ,
       width: '9rem',
     },
     {

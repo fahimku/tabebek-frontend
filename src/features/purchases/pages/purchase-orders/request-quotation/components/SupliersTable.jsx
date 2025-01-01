@@ -1,6 +1,6 @@
 import { Delete, Settings } from '@mui/icons-material'
 import { Box, IconButton } from '@mui/material'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useDispatch } from 'react-redux'
 import MuiCheckBox from 'src/components/form/MuiCheckBox'
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal'
@@ -8,9 +8,16 @@ import { customStyles } from 'src/features/billing-new/invoices/invoice-table'
 import { StyledDataTable } from 'src/services/shared/sharedStyle'
 import { handleDeleteSupplierItem } from '../config/RequestQuotationSlice'
 
-const SupliersTable = ({ tableData }) => {
+const SupliersTable = ({ tableData, setValue }) => {
 
     const dispatch = useDispatch()
+
+    useEffect(() => {
+        
+        const updatedVendors = tableData?.map(item => ({ vendor_id: item.id }));
+        setValue("vendors", updatedVendors);
+
+    },[tableData])
 
 
     const [omittedColumns, setOmittedColumns] = useState([]);

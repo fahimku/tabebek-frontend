@@ -7,6 +7,7 @@ import { t } from "i18next"
 import { TabContext, TabPanel } from "@mui/lab"
 import AddNewProductTable from "./AddNewProductTable"
 import { tabBox } from "src/services/shared/sharedStyle"
+import AddNewMaterialTable from "./AddNewMaterialTable"
 
 const AddProductMaterialRequest = ({ open, close, title }) => {
     const [value, setValue] = useState(0);
@@ -24,7 +25,7 @@ const AddProductMaterialRequest = ({ open, close, title }) => {
         },
         {
             label: t('Material Request'),
-            TabPanel: <h2>Soon... </h2>,
+            TabPanel: <AddNewMaterialTable />,
         },
     ];
 

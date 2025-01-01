@@ -5,7 +5,8 @@ const InventoryWhereHouseSlice = createSlice({
   name: 'InventoryWhereHouse',
   initialState: {
     warehouseList: [],
-    activityLogs:[],
+    activityLogs: [],
+    wareHouseBusinessUnit:[],
     globalInventoryUnitType: [],
     singleRecord: {},
   },
@@ -35,6 +36,11 @@ const InventoryWhereHouseSlice = createSlice({
     ['inventory/warehouseTreeView/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.warehouseList = data.data;
+      }
+    },
+    ['inventory/GetWarehouseWithBusinessUnit/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.wareHouseBusinessUnit = data?.data;
       }
     },
     ['inventory/deleteWarehouse/fulfilled']: (state, { payload: { data, status } }) => {

@@ -1,18 +1,26 @@
 import { Delete, Settings, Watch } from '@mui/icons-material'
 import { IconButton, TextField } from '@mui/material'
-import React from 'react'
+import React, { useEffect } from 'react'
 import { useDispatch } from 'react-redux'
 import { useSelector } from 'react-redux'
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete'
 import CustomDatePicker from 'src/components/form/ReactDatePicker'
 import { StyledDataTable } from 'src/services/shared/sharedStyle'
 import { handleDeleteProductMaterialItem } from '../config/RequestQuotationSlice'
+import { GetWarehouseWithBusinessUnit } from 'src/features/Inventory/pages/warehouse/configs/InventoryWhereHouseApi'
 
-const ProductMaterialTable = () => {
+const ProductMaterialTable = ({control, register,setValue , watch}) => {
     const dispatch = useDispatch();
 
     const { productsMaterialAdded } = useSelector(state => state.RequestQuotationSlice);
-    const { branchWarehouseList } = useSelector(state => state.MaterialRequestSlice);
+    const { wareHouseBusinessUnit } = useSelector(state => state.InventoryWhereHouseSlice);
+
+    useEffect(() => {
+        dispatch(GetWarehouseWithBusinessUnit("77"))
+    }, [])
+    
+    console.log(wareHouseBusinessUnit);
+
     const handleDeleteItem = (row) => {
         dispatch(handleDeleteProductMaterialItem(row));
      }
@@ -35,11 +43,12 @@ const ProductMaterialTable = () => {
             name: "Required By",
             sortable: false,
             omit: false,
-            cell: (_, index) => (
+            cell: (row, index) => (
                 <CustomDatePicker
                     isTable
                     name={`items[${index}].required_by`}
-                    // selected={Watch(`items[${index}].required_by`)}
+                    selected={watch(`items[${index}].required_by`)}
+                    onChange={newValue => setValue(`items[${index}].required_by`,newValue)}
                     isRequied={true}
                     rules={{
                         required:true
@@ -53,10 +62,11 @@ const ProductMaterialTable = () => {
             omit: false,
             selector: (row, index) => (
                 <TextField
-                    name={`items[${index}].qunatity`}
+                    {...register(`items[${index}].quantity`)}
                     required={true}
                     variant="outlined"
                     fullWidth
+                    value={watch(`items[${index}].quantity`)}
                     size="small"
                     type="text"
                     sx={{
@@ -77,11 +87,10 @@ const ProductMaterialTable = () => {
             omit: false,
             selector: (row, index) => (
                 <MuiAutoComplete
-                name={`items[${index}].target_warehouse`}
-                list={branchWarehouseList}
-                getOptionLabel={(option) => option?.name || ''}
-                isRequired={true}
-                // value={watch("set_target_warehouse")}
+                    name={`items[${index}].target_warehouse_id`}
+                    list={wareHouseBusinessUnit || []}
+                    getOptionLabel={(option) => option?.name || ''}
+                    isRequired={true}
                     changehandler={() => { }}
                     sx={{
                         fieldset: {
@@ -89,14 +98,14 @@ const ProductMaterialTable = () => {
                         },
                         background:"red !important"
                     }}
-                // control={control}
-                rules={{
-                    required: true,
-                    }}
+                    control={control}
+                    rules={{
+                        required: true,
+                        }}
                     
             />
             ),
-            width:"12rem"
+            width:"20rem"
         },
         {
             name: "UOM",
@@ -104,26 +113,26 @@ const ProductMaterialTable = () => {
             omit: false,
             selector: (row, index) => (
                 <MuiAutoComplete
-                    name={`items[${index}].UOM`}
+                    name={`items[${index}].unit_of_measure_id`}
                     list={row?.product_variation}
                     getOptionLabel={(option) => option.unit_of_information?.unit_type || ""}
                     isRequired={true}
-                    // control={control}
+                    control={control}
                     // changehandler={() => setIsDraft(true)}
                     rules={{
                         required: true,
                     }}
                 />
             ),
-            width:"12rem",
+            width:"15rem",
         },
         {
             name: "Price",
             sortable: false,
             omit: false,
-            selector: (row) => (
+            selector: (row,index) => (
                 <TextField
-                    // {...register(`items[${index}].rate`)}
+                    {...register(`items[${index}].price`)}
                     variant="outlined"
                     fullWidth
                     size="small"
@@ -136,6 +145,7 @@ const ProductMaterialTable = () => {
                     InputLabelProps={{
                         shrink: true,
                     }}
+                    required
                 />
             )
         },
