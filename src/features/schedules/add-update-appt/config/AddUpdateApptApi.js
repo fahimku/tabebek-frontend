@@ -1,6 +1,7 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import AsyncInstance from 'src/config/AsyncAxiosInstance';
 import apiInstance from 'src/config/AxiosInstance';
+import RespondioInstance from 'src/config/RespondioInstance';
 
 export const GetApptId = createAsyncThunk('apptAddUpdate/GetApptId', async () => {
   let result = await AsyncInstance.get(`code-generate/appointment`)
@@ -473,6 +474,21 @@ export const AssignApptMyPkgs = createAsyncThunk('apptAddUpdate/AssignApptMyPkgs
 export const GetAssignedMyPkgs = createAsyncThunk('apptAddUpdate/GetAssignedMyPkgs', async (id) => {
   let result = await apiInstance
     .get(`get-assign-my-packages/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const SendRespndioApptMsg = createAsyncThunk('apptAddUpdate/SendRespndioApptMsg', async (body) => {
+  let result = await RespondioInstance.post(
+    `contact/phone:${body?.phone?.replace(/\s+/g, '')}/message`,
+    body?.respioObj
+  )
     .then((response) => {
       return response;
     })

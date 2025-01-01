@@ -17,6 +17,7 @@ import { HeadTitle, TitleWrapper } from '../../../services/shared/sharedStyle';
 
 import {
   AddPatient,
+  CreateRespondioContact,
   GetCreditCompanies,
   PatientCredit,
   SinglePatientInsurance,
@@ -475,6 +476,28 @@ const PatientProfile = () => {
                 check: 'remove',
               })
             );
+
+            const rBody = {
+              firstName: watch('first_name'),
+              lastName: watch('middle_name'),
+              phone: watch('phone'),
+              email: watch('email'),
+              language: 'ar',
+              profilePic: '',
+              countryCode: 'SA',
+              status: 'open',
+              patient_number: watch('patient_mrn'),
+              gender: watch('gender'),
+            };
+            const filteredObject = Object.fromEntries(Object.entries(rBody).filter(([key, value]) => value !== ''));
+
+            dispatch(CreateRespondioContact(filteredObject));
+            // .unwrap()
+            // .then(({ data }) => {
+            //   console.log(data);
+            //   if (data?.success) {
+            //   }
+            // });
             navigate('/patient');
           }
         });
