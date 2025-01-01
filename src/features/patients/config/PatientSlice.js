@@ -48,7 +48,7 @@ const PatientSlice = createSlice({
     fRequestObj: null,
     patientDocuments: [],
     credentialpatients: [],
-    isCredential:""
+    isCredential: '',
   },
   reducers: {
     handleFileRequestData: (state, { payload }) => {
@@ -125,7 +125,7 @@ const PatientSlice = createSlice({
     },
     handleCredentialPatient: (state, { payload }) => {
       state.isCredential = payload;
-    }
+    },
   },
   extraReducers: {
     ['patient/GetPatients/fulfilled']: (state, { payload: { data, status } }) => {
@@ -364,26 +364,31 @@ const PatientSlice = createSlice({
         state.patientDocuments = data?.data;
       }
     },
-    ["patient/AddCredentialPatient/fulfilled"]: (state, { payload: { status, data } }) => {
+    ['patient/AddCredentialPatient/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ["patient/UpdateCredentialPatient/fulfilled"]: (state, { payload: { status, data } }) => {
+    ['patient/UpdateCredentialPatient/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ["patient/GetCredentialPatient/fulfilled"]: (state, { payload: { status, data } }) => {
+    ['patient/GetCredentialPatient/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
-        state.credentialpatients = data?.data
+        state.credentialpatients = data?.data;
       }
     },
-    ["patient/DeleteCredentialPatient/fulfilled"]: (state, { payload: { status, data } }) => {
+    ['patient/DeleteCredentialPatient/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
-    }
+    },
+    ['patient/PatientFileAccess/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
   },
 });
 

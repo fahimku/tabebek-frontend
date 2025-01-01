@@ -3,7 +3,7 @@ import { Box, Checkbox, Grid } from '@mui/material';
 import update from 'immutability-helper';
 import { QuillEditor } from 'src/components/form/editor';
 
-const CfTermsAndConditions = ({ index, questionCards, setQuestionCards }) => {
+const CfTermsAndConditions = ({ index, questionCards, setQuestionCards,language }) => {
   const reactQuillRef = useRef();
   const reactQuillRefArabic = useRef();
 
@@ -38,6 +38,7 @@ const CfTermsAndConditions = ({ index, questionCards, setQuestionCards }) => {
             },
           }}
         >
+          {language !== "arabic" &&
           <QuillEditor
             style={{ width: '100%' }}
             id={`terms_and_conditions_${questionCards[index]?.id}_${index}_`}
@@ -46,6 +47,7 @@ const CfTermsAndConditions = ({ index, questionCards, setQuestionCards }) => {
             value={questionCards[index]?.termsAndConditions || ''}
             onChange={(val) => changeValue(val, 'termsAndConditions')}
           />
+          }
         </Grid>
         <Grid
           item
@@ -59,6 +61,7 @@ const CfTermsAndConditions = ({ index, questionCards, setQuestionCards }) => {
             },
           }}
         >
+          {language !== "english" &&
           <QuillEditor
             id={`terms_and_conditions_arabic_${questionCards[index]?.id}_${index}_`}
             reactQuillRef={reactQuillRefArabic}
@@ -68,6 +71,7 @@ const CfTermsAndConditions = ({ index, questionCards, setQuestionCards }) => {
             placeholder="الشروط والأحكام"
             style={{ width: '100%', direction: 'rtl', textAlign: 'right' }}
           />
+          }
         </Grid>
       </Grid>
     </Box>

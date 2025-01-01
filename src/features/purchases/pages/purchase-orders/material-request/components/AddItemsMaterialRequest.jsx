@@ -1,22 +1,18 @@
 import { Delete } from "@mui/icons-material";
 import { IconButton, TableCell, TextField } from "@mui/material";
-import { useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { useSelector } from "react-redux"
 import { useParams } from "react-router-dom";
 import MuiAutoComplete from "src/components/form/MuiAutoComplete";
-import MuiTextField from "src/components/form/MuiTextField";
 import CustomDatePicker from "src/components/form/ReactDatePicker";
-import { CustomTableCell } from "src/components/ui/DataTablePagination";
 import { customStyles } from "src/features/billing-new/invoices/invoice-table";
-import { GetBranchWarehouse } from "src/features/sales/pages/customers/config/CustomerApi";
 import { StyledDataTable } from "src/services/shared/sharedStyle";
+import { deleteRow } from "../config/MaterialRequestSlice";
 
-const AddItemsMaterialRequest = ({ control, register, items, setValue, watch, tableData }) => {
+const AddItemsMaterialRequest = ({ control, register, setValue, watch, tableData, remove, setIsDraft }) => {
     const dispatch = useDispatch();
-    const { branchWarehouseList } = useSelector(state => state.CustomerSlice);
+    const { branchWarehouseList } = useSelector(state => state.MaterialRequestSlice);
     const { id } = useParams()
-    console.log(items)
     const tableColumns = [
         {
             name: "NO.",
@@ -45,9 +41,21 @@ const AddItemsMaterialRequest = ({ control, register, items, setValue, watch, ta
                         zIndex:50,
                     }}
                 >
-                    <CustomDatePicker control={control} name={`items[${index}].required_by`} selected={watch(`items[${index}].required_by`)} onChange={(newValue) => setValue(`items[${index}].required_by`,newValue)} sx={{width:"100%"}} />
+                    <CustomDatePicker
+                        isTable={true}
+                        control={control}
+                        name={`items[${index}].required_by`}
+                        isRequired
+                        selected={watch(`items[${index}].required_by`)}
+                        onChange={(newValue) => {
+                            setValue(`items[${index}].required_by`, newValue);
+                            setIsDraft(true)
+                        }}
+                    />
                 </TableCell>
             ),
+            allowOverflow: true,
+            minWidth:"12.5rem"
         },
         {
             name: "Qty.",
@@ -74,7 +82,11 @@ const AddItemsMaterialRequest = ({ control, register, items, setValue, watch, ta
                         InputLabelProps={{
                             shrink: true,
                         }}
-                        value={row.quantity}
+                        value={watch(`items[${index}].quantity`)}
+                        onChange={e => {
+                            setValue(`items[${index}].quantity`, e.target.value);
+                            setIsDraft(true)
+                        }}
                     />
                 </TableCell>
             ),
@@ -98,6 +110,7 @@ const AddItemsMaterialRequest = ({ control, register, items, setValue, watch, ta
                         getOptionLabel={(option) => option?.name || ''}
                         isRequired={false}
                         value={watch("set_target_warehouse")}
+                        changehandler={()=> setIsDraft(true)}
                         control={control}
                         rules={{
                             required: false,
@@ -122,10 +135,11 @@ const AddItemsMaterialRequest = ({ control, register, items, setValue, watch, ta
                         name={`items[${index}].UOM`}
                         list={row?.product_variation}
                         getOptionLabel={(option) => option.unit_of_information?.unit_type || ""}
-                        isRequired={false}
+                        isRequired={true}
                         control={control}
+                        changehandler={() => setIsDraft(true)}
                         rules={{
-                            required: false,
+                            required: true,
                         }}
                     />
                 </TableCell>
@@ -158,6 +172,10 @@ const AddItemsMaterialRequest = ({ control, register, items, setValue, watch, ta
                             shrink: true,
                         }}
                         value={watch(`items[${index}].rate`)}
+                        onChange={e => {
+                            setValue(`items[${index}].rate`, e.target.value);
+                            setIsDraft(true)
+                        }}
                     />
                 </TableCell>
             ),
@@ -166,7 +184,12 @@ const AddItemsMaterialRequest = ({ control, register, items, setValue, watch, ta
             name: "Actions",
             sortable: false,
             omit: false,
-            cell: row => <IconButton disabled={tableData.length < 2}><Delete /></IconButton>,
+            cell: (row,index) => <IconButton disabled={tableData.length < 2}
+                onClick={() => {
+                    dispatch(deleteRow(row?.id))
+                    remove(index)
+                }}
+            ><Delete /></IconButton>,
             button:true,
         }
         

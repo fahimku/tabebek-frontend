@@ -17,10 +17,13 @@ const SOInvConn = () => {
   //   console.log({ soInvConnections });
 
   const InvText = ({ item }) => {
+    var invStr =
+      `PRO - ${item?.performa_number}, INV - ${item?.invoice_number}` || `DRFT - ${item?.draft_number}` || '';
     const handleInvMove = () => {
       navigate(`/billing/invoices/view-invoice/${item?.brach_invoice_id}`, {
         state: {
           isView: true,
+          section: item?.performa_number ? 'Proforma' : 'Insurance',
         },
       });
     };
@@ -36,7 +39,7 @@ const SOInvConn = () => {
             }
           >
             <Box className="styledLink" onClick={() => handleInvMove()}>
-              {`${t('inv')} - ${item?.invoice_number ? item?.invoice_number : item?.draft_number || ''}.`}
+              {invStr}
             </Box>
           </HtmlTooltip>
         </Box>

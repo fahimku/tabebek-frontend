@@ -6,7 +6,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useDrag, useDrop } from 'react-dnd';
 import { useRef } from 'react';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
-import { Box, IconButton, MenuItem, Select, Typography } from '@mui/material';
+import { Box, IconButton, MenuItem, Select, Typography, TextField } from '@mui/material';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useState } from 'react';
@@ -29,8 +29,10 @@ import Signature from '../Signature';
 import Grid from 'src/theme/overrides/Grid';
 import YesNoToggle from 'src/components/ui/YesNoToggle';
 import { t } from 'i18next';
+import CfLongText from '../consent-forms/components/cf-choosetype-components/CfLongText';
+import CfTermsAndConditions from '../consent-forms/components/cf-choosetype-components/CfTermsAndConditions';
 
-const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQuestionCards, questionCard }) => {
+const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQuestionCards, questionCard, language }) => {
   const ref = useRef(null);
 
   const [expand, setExpand] = useState(true);
@@ -125,15 +127,19 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
     </IconButton>
   );
 
-  const handleQstTitle = (e) => {
+  const handleQstTitle = (e, key) => {
     const { value } = e.target;
     setQuestionCards((prevCards) => {
-      return update(prevCards, { [index]: { $merge: { questionTitle: value } } });
+      // return update(prevCards, { [index]: { $merge: { questionTitle: value } } });
+      return update(prevCards, { [index]: { $merge: { [key]: value } } });
+
     });
   };
-  const handleQstDes = (value) => {
+  const handleQstDes = (e, key) => {
+    const { value } = e.target;
     setQuestionCards((prevCards) => {
-      return update(prevCards, { [index]: { $merge: { questionDescription: value } } });
+      // return update(prevCards, { [index]: { $merge: { questionDescription: value } } });
+      return update(prevCards, { [index]: { $merge: { [key]: value } } });
     });
   };
   const handleQstLmt = (value) => {
@@ -217,6 +223,8 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
     'Terms and Conditions',
     !isSubSection && 'Signature',
   ];
+  // console.log(language,"language");
+  
   return (
     <>
       <Accordion key={questionCard?.id} sx={style} expanded={expand}>
@@ -234,12 +242,27 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
             </IconButton>
 
             <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+            <Box sx={{ width: '100%', display: 'flex' }}>
+              {language !== "arabic" &&
+                <input
+                  placeholder={t('enter_your_question_here')}
+                  className="secTitleStyle"
+                  value={questionCard?.questionTitle}
+                  onChange={(e) => handleQstTitle(e, "questionTitle")}
+                />
+              }
+              {language !== "english" &&
               <input
-                placeholder={t('enter_your_question_here')}
-                className="secTitleStyle"
-                value={questionCard?.questionTitle}
-                onChange={(e) => handleQstTitle(e)}
-              />
+                  placeholder="أدخل سؤالك بالعربية هنا"
+                  className="secTitleStyle"
+                  style={{
+                    direction: 'rtl',
+                  }}
+                  value={questionCard?.questionTitleArabic}
+                  onChange={(e) => handleQstTitle(e, 'questionTitleArabic')}
+                />
+                }
+              </Box>
               <Typography
                 variant="overline"
                 sx={{ textDecoration: 'underline', fontStyle: 'italic' }}
@@ -254,12 +277,35 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
         </AccordionSummary>
         <AccordionDetails>
           {questionCard?.isShowQuestionDesc && (
-            <Box pb={1}>
-              <MuiTextField
+            <Box sx={{ width: '100%', display: 'flex', mb: 1 }}>
+              {/* <MuiTextField
                 inputValue={questionCard?.questionDescription}
                 changehandler={handleQstDes}
                 placeholder={t('what_is_question_description')}
+              /> */}
+              {language !== "arabic" &&
+              <TextField
+                size="small"
+                fullWidth
+                sx={{ mr: 1 }}
+                placeholder={t('what_is_question_description')}
+                value={questionCard?.questionDescription}
+                onChange={(e) => handleQstDes(e, 'questionDescription')}
               />
+              }
+              {language !== "english" &&
+              <TextField
+                size="small"
+                sx={{ ml: 1 }}
+                fullWidth
+                placeholder="ما هو وصف السؤال؟"
+                style={{
+                  direction: 'rtl',
+                }}
+                value={questionCard?.questionDescriptionArabic}
+                onChange={(e) => handleQstDes(e, 'questionDescriptionArabic')}
+              />
+              }
             </Box>
           )}
           {questionCard?.qType === 'Short Text' ? (
@@ -279,7 +325,14 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
             <SingleLineInput type="date" />
           ) : questionCard?.qType === 'Long Text' ? (
             <>
-              <SingleLineInput type="textarea" rows="4" multiline={true} />
+              {/* <SingleLineInput type="textarea" rows="4" multiline={true} /> */}
+              <CfLongText
+                index={index}
+                questionCards={questionCards}
+                setQuestionCards={setQuestionCards}
+                questionCard={questionCard}
+                language={language}
+              />
               <Box mt={1.5}>
                 <MuiTextField
                   label={t('minimum_limit')}
@@ -296,6 +349,7 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
               questionCards={questionCards}
               setQuestionCards={setQuestionCards}
               questionCard={questionCard}
+              language={language}
             />
           ) : questionCard?.qType === 'Checkboxes' ? (
             <CheckboxDragDrop
@@ -303,6 +357,7 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
               questionCards={questionCards}
               setQuestionCards={setQuestionCards}
               questionCard={questionCard}
+              language={language}
             />
           ) : questionCard?.qType === 'Yes/No' ? (
             <YesNoToggle disabled={true} />
@@ -312,13 +367,21 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
               questionCards={questionCards}
               setQuestionCards={setQuestionCards}
               questionCard={questionCard}
+              language={language}
             />
           ) : questionCard?.qType === 'Terms and Conditions' ? (
-            <TermsAndConditions
+            // <TermsAndConditions
+            //   index={index}
+            //   questionCards={questionCards}
+            //   setQuestionCards={setQuestionCards}
+            //   questionCard={questionCard}
+            // />
+            <CfTermsAndConditions
               index={index}
               questionCards={questionCards}
               setQuestionCards={setQuestionCards}
               questionCard={questionCard}
+              language={language}
             />
           ) : questionCard?.qType === 'Star Rating' ? (
             <StarRating
@@ -326,6 +389,7 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
               questionCards={questionCards}
               setQuestionCards={setQuestionCards}
               questionCard={questionCard}
+              language={language}
             />
           ) : questionCard?.qType === 'Select Matrix' ? (
             <SelectMatrix
@@ -333,6 +397,7 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
               questionCards={questionCards}
               setQuestionCards={setQuestionCards}
               questionCard={questionCard}
+              language={language}
             />
           ) : questionCard?.qType === 'Signature' && !isSubSection ? (
             <Signature
@@ -340,6 +405,7 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
               questionCards={questionCards}
               setQuestionCards={setQuestionCards}
               questionCard={questionCard}
+              language={language}
             />
           ) : (
             ''

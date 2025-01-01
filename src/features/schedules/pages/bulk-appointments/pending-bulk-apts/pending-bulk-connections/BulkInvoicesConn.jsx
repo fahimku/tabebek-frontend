@@ -29,12 +29,13 @@ const BulkInvoicesConn = () => {
         navigate(`/billing/invoices/view-invoice/${item?.brach_invoice_id}`, {
           state: {
             isView: true,
+            section: item?.performa_number ? 'Proforma' : 'Insurance',
             billType:
               invType === 'Cash'
                 ? 'Cash'
-                : invType === 'Cash Insurance'
+                : invType === 'Cash Insurance' || invType === 'Insurance'
                   ? 'Insurance'
-                  : invType === 'Cash Credit'
+                  : invType === 'Cash Credit' || invType === 'Credit'
                     ? 'Credit'
                     : 'Cash',
           },
@@ -56,7 +57,7 @@ const BulkInvoicesConn = () => {
           >
             <Box className="styledLink" onClick={() => handleInvMove()}>
               {item?.performa_number
-                ? `PROFORMA - ${item?.performa_number}${str}`
+                ? `PRO - ${item?.performa_number}${str}`
                 : item?.invoice_number
                   ? `INV - ${item?.invoice_number}${str}`
                   : `DRAFT - ${item?.draft_number}${str}` || '-'}

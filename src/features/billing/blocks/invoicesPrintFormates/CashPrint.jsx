@@ -24,11 +24,15 @@ export default function CashPrint({ invoice, printedName }) {
         </View>
         <View style={[printstyles.gridContainer, { marginTop: -30 }]}>
           <View style={printstyles.col3}>
+            <Text style={printstyles.titleEng1}>
+              Name / <Text style={printstyles.titleArabic1}>اسم </Text>
+            </Text>
             <View style={printstyles.mtb3}>
               <Text
                 style={printstyles.titleArabic1}
-              >{`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${invoice?.patient_information?.family_name || ''
-                }`}</Text>
+              >{`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${
+                invoice?.patient_information?.family_name || ''
+              }`}</Text>
             </View>
 
             <View style={printstyles.mtb3}>
@@ -190,7 +194,7 @@ export default function CashPrint({ invoice, printedName }) {
             {invoice?.services?.map((item, index) => (
               <View style={printstyles.tableRow} key={item?.id || index + 1}>
                 <View style={[printstyles.tableCell_3, printstyles.tableBorder]}>
-                  <Text style={printstyles.titleArabic1}>{item?.code}</Text>
+                  <Text style={printstyles.titleArabic1}>{`SER - ${item?.code}`}</Text>
                 </View>
                 <View style={[printstyles.tableCell_5, printstyles.tableBorder]}>
                   <Text style={printstyles.titleArabic1}>{item?.english_description}</Text>
@@ -263,14 +267,11 @@ export default function CashPrint({ invoice, printedName }) {
         <View style={[printstyles.tableRow1, printstyles.noBorder]}>
           <View style={printstyles.tableCell_4}>
             {invoice?.cash_barcode ? (
-              <Image
-                source={{ uri: invoice.cash_barcode }}
-                style={{ marginBottom: 10, width: 50, height: 50 }}
-              />
+              <Image source={{ uri: invoice.cash_barcode }} style={{ marginBottom: 10, height: 100 }} />
             ) : (
               <Image
                 source={`${window.location.origin}/assets/barcode.gif`}
-                style={{ marginBottom: 10, width: 50, height: 50 }}
+                style={{ marginBottom: 10, height: 100 }}
               />
             )}
           </View>

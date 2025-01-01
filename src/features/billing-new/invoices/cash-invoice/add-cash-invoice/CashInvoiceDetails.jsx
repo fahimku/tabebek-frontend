@@ -233,8 +233,10 @@ const CashInvoiceDetails = () => {
           var pName = `${pInfo?.patient_mrn || ''} ${
             pInfo?.first_name || ''
           } ${pInfo?.middle_name || ''} ${pInfo?.family_name || ''}`;
+          // var aprlDate = newObj?.approval_information[0]?.approval_date;
           setValue('patient_id', pName);
           setValue('bill_type', pInfo?.bill_type);
+          // if (aprlDate) setValue('invoice_date', aprlDate);
           setValue('patient_gender', pInfo?.gender);
           setValue('patient_IqamaID', pInfo?.iqama_id_no);
           setValue('patient_advance_amount', pInfo?.advance_amount);
@@ -997,8 +999,11 @@ const CashInvoiceDetails = () => {
     dispatch(
       InvoiceDateTime({
         invoice_id: id,
-        invoice_date: moment(watch('invoice_date')).format('DD-MM-YYYY'),
-        invoice_time: watch('invoice_time'),
+        obj: {
+          create_date: moment(watch('invoice_date')).format('DD-MM-YYYY'),
+          create_time: watch('invoice_time'),
+          comment: '',
+        },
       })
     );
   };
@@ -1108,7 +1113,7 @@ const CashInvoiceDetails = () => {
 
         {viewOnly && watch('show_time_date') && (
           <Grid item xs={12} align="right">
-            <MuiSubmitBtn variant="contained" width="9rem" text={t('save')} onClick={() => handleApprovedSave()} />
+            <MuiSubmitBtn variant="contained" width="5rem" text={t('save')} onClick={() => handleApprovedSave()} />
           </Grid>
         )}
         <Grid item xs={12}>

@@ -11,7 +11,7 @@ const PendingAccordionDetails = ({ selectedItem }) => {
     if (i?.invoice_number) {
       invArr.push(`INV - ${i?.invoice_number}${str}`);
     } else if (i?.performa_number) {
-      invArr.push(`PROFORMA - ${i?.performa_number}${str}`);
+      invArr.push(`PRO - ${i?.performa_number}${str}`);
     } else {
       invArr.push(`DRAFT - ${i?.draft_number}${str}`);
     }

@@ -354,10 +354,10 @@ export default function PerformaPrint({ invoice, printedName }) {
 
         <View style={[printstyles.tableRow1, printstyles.noBorder]}>
           <View style={printstyles.tableCell_4}>
-            <Image
+            {/* <Image
               source={isInsurance === 'Insurance' ? invoice?.insurance_barcode : invoice?.credit_barcode}
               style={{ height: 100 }}
-            />
+            /> */}
           </View>
           <View style={printstyles.tableCell_5}>
             <View style={[printstyles.tableRow1, printstyles.noBorder]}>

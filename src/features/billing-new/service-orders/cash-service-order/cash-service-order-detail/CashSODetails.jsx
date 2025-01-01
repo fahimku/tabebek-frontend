@@ -34,7 +34,7 @@ const CashSODetails = () => {
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
- 
+
   const { control, reset, setValue, watch } = useForm({
     defaultValues: {
       customer_id: '',
@@ -55,6 +55,7 @@ const CashSODetails = () => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { draft_service_order, approve_service_order, service_order_add_item } = roleHasPermissionList;
   console.log({ singleServiceOrderObj });
+
   const handleSOView = (stId) => {
     dispatch(GetApprovedServiceOrderView(stId))
       .unwrap()

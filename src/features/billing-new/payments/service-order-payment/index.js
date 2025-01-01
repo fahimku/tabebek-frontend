@@ -550,15 +550,19 @@ const AddUpdateServiceOrderPayment = () => {
       newArr.push({
         id: i?.id,
         payment_transaction_id: i?.trans_id,
-        account_id: i?.mode_of_payment?.account_id,
+        account_id: i?.account_id,
       });
     });
+
     dispatch(
       PaymentDateTime({
-        id: id,
-        payment_date: moment(watch('receipt_date')).format('DD-MM-YYYY'),
-        payment_time: watch('receipt_time'),
-        payment_trans_ids: newArr,
+        id,
+        obj: {
+          create_date: moment(watch('receipt_date')).format('DD-MM-YYYY'),
+          create_time: watch('receipt_time'),
+          comment: '',
+          payment_trans_ids: newArr,
+        },
       })
     );
   };
@@ -654,7 +658,7 @@ const AddUpdateServiceOrderPayment = () => {
           )}
           {viewOnly && watch('show_time_date') && (
             <Grid item xs={12} align="right">
-              <MuiSubmitBtn variant="contained" width="9rem" text="save" onClick={() => handleApprovedSave()} />
+              <MuiSubmitBtn variant="contained" width="5rem" text="save" onClick={() => handleApprovedSave()} />
             </Grid>
           )}
           <Grid item xs={12}>

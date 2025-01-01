@@ -7,8 +7,7 @@ import DropDownBtnGroup from './DropDownBtnGroup';
 import { Box, Checkbox, FormControlLabel } from '@mui/material';
 import { t } from 'i18next';
 
-export const DropdownDragDrop = ({ index, questionCards, setQuestionCards, questionCard }) => {
-  console.log(index, questionCards, setQuestionCards, questionCard);
+export const DropdownDragDrop = ({ index, questionCards, setQuestionCards, questionCard, language }) => {
   const [dropDownCards, setDropDownCards] = useState(questionCard?.dropDownContent);
 
   const toggleCheckBox = (e) => {
@@ -42,7 +41,7 @@ export const DropdownDragDrop = ({ index, questionCards, setQuestionCards, quest
   }, [dropDownCards]);
 
   const renderCard = useCallback(
-    (card, index) => (
+    (card, index,language) => (
       <DropDownBtnGroup
         key={card.id}
         dropDownCards={dropDownCards}
@@ -50,6 +49,7 @@ export const DropdownDragDrop = ({ index, questionCards, setQuestionCards, quest
         item={card}
         index={index}
         moveCard={moveCard}
+        language={language}
       />
     ),
     [dropDownCards]
@@ -59,7 +59,7 @@ export const DropdownDragDrop = ({ index, questionCards, setQuestionCards, quest
 
   return (
     <div>
-      {dropDownCards?.map((card, i) => renderCard(card, i))}
+      {dropDownCards?.map((card, i) => renderCard(card, i, language))}
       <Box style={{ fontSize: '.15rem' }}>
         <FormControlLabel
           control={<Checkbox size="small" checked={questionCards[index]?.isShowDetail} onChange={toggleCheckBox} />}
