@@ -112,41 +112,71 @@ const BupaReport = () => {
         return info ? JSON.parse(info) : null;
       };
       const patientInfo = (row) => row?.patient_information;
-      const specialityInfo = (row) => {
-        console.log(row)
+      const insuranceInfo = (row) => {
+        console.log(row);
         const info = row?.invoice_information?.insurance_info;
         return info ? JSON.parse(info) : null;
       };
 
+      const currentPage = 1;
+      const rowNumber = (currentPage - 1) * rowsPerPage + index + 1;
+      const formatDatePuba = (originalDate) => {
+        const date = new Date(originalDate);
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        const year = date.getFullYear();
+
+
+        return `${month}/${day}/${year}`;
+      }
+
+      const patientVat = row => {
+        let patientVatAmount = 0;
+        if (row?.deductible_co_insurance_amount) {
+          patientVatAmount = (row?.deductible_co_insurance_amount / 100) * row?.vat;
+          return getFixedAmount(patientVatAmount || 0);
+        }
+      }
+
+      const netVat = (row) => {
+              const netPayloadAmount = (row?.gross_amt - row?.discount_amount) - row?.deductible_co_insurance_amount;
+              const netVatAmount = (netPayloadAmount / 100) * row?.vat;
+      
+              return getFixedAmount(netVatAmount || 0)
+            }
+
+      const diagnosisCodes = row?.global_diagnosis?.map(diagnosis => diagnosis?.icd_code).filter(Boolean);
+      const diagnosisCodeString = diagnosisCodes.join(", ") || '-';
+
       result.push([
-        index + 1,
+        rowNumber || 0,
         policyInfo(row)?.policy_number || '-',
         row?.patient_information?.patient_mrn || "-",
-        `${patientInfo(row)?.first_name || ''} ${patientInfo(row)?.middle_name || ""} ${patientInfo(row)?.family_name || ''}`,
+        `${patientInfo(row)?.first_name || ''} ${patientInfo(row)?.middle_name ?? ''} ${patientInfo(row)?.family_name || ''}`,
         row?.patient_information?.id,
         row?.patient_information?.country_information?.name,
         row?.performa_number,
-        getDateFormate(new Date(row?.invoice_date)) || '-',
+        formatDatePuba(row?.invoice_date) || '-',
         row?.practitioners[0]?.staff_information?.name || '',
-        row?.global_diagnosis[0]?.icd_code,
+        row?.invoice_information.speciality_info || '-',
         row?.approval_information?.approval_number || '-',
         row?.chief_complaints[0]?.chief_complaint || '',
-        row?.global_diagnosis[0]?.icd_code,
+        diagnosisCodeString,
         "",
         "OUTPATIENT",
         row?.service_code,
         row?.service_description_english || "-",
         "",
-        row?.approval_information?.approval_date || '-',
+        formatDatePuba(row?.invoice_date),
         row?.quantity || 0,
         row?.gross_amt,
         row?.discount_amount,
-        getFixedAmount(row?.net_after_discount) || 0,
+        getFixedAmount(row?.gross_amt - row?.discount_amount) || 0,
         getFixedAmount(row?.deductible_co_insurance_amount) || 0,
-        getFixedAmount(row?.net_payable_amount) || 0,
+        getFixedAmount((row?.gross_amt - row?.discount_amount) - row?.deductible_co_insurance_amount) || 0,
         getFixedAmount(row?.vat) || 0,
-        getFixedAmount(row?.patient_vat_amount) || 0,
-        getFixedAmount(row?.net_vat_amount) || 0,
+        patientVat(row),
+        netVat(row),
         "36",
         "",
         "",
@@ -319,6 +349,7 @@ const BupaReport = () => {
           handlePerRowsChange={handlePerRowsChange}
           handlePageChange={handlePageChange}
           fetchList={fetchList}
+          rowsPerPage={rowsPerPage}
         />
         <InsuranceTableFooter calcInfo={bupaSummaryList?.calculation_Info} />
       </Box>
