@@ -326,7 +326,7 @@ const TawuniyaRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, 
       width: '10rem',
     },
     {
-      name: 'INVOICE NO.', // conditin if performa_number ..
+      name: 'INVOICE NO.', // conditin if performa_number, invoice_number, draft_number ..
       sortable: false,
       omit: false,
       selector: (row) => row?.performa_number || '-',
