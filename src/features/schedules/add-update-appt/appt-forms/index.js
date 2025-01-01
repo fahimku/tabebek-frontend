@@ -9,6 +9,7 @@ import ApptAttendanceForms from './appt-attendance-forms';
 import ApptConsentForms from './appt-consent-forms';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import { useSelector } from 'react-redux';
+import ApptTemplateForms from './appt-template-forms';
 
 const ApptForms = () => {
   const { selectedAttendanceForm, selectedConsentForm } = useSelector((state) => state.ApptFormsSlice);
@@ -42,12 +43,12 @@ const ApptForms = () => {
     <>
       <Grid container spacing={2} marginBottom={2} marginTop={0}>
         <Grid item xs={12} md={3.3}>
-          <Box sx={tabBox}>
+          {/* <Box sx={tabBox}>
             <Tabs value={value} onChange={handleChange} aria-label="forms">
               <Tab label="Attendances" value={0} />
               <Tab label="Consents" value={1} />
             </Tabs>
-          </Box>
+          </Box> */}
         </Grid>
         <Grid item xs={12} md={8.7} display="flex" justifyContent="flex-end" alignItems="end">
           <MuiSubmitBtn
@@ -61,15 +62,16 @@ const ApptForms = () => {
           />
         </Grid>
         <Grid item xs={12}>
-          <TabPanel value={value} index={0}>
-            <ApptAttendanceForms />
-          </TabPanel>
+          {/* <TabPanel value={value} index={0}> */}
+            {/* <ApptAttendanceForms /> */}
+            <ApptTemplateForms />
+          {/* </TabPanel> */}
         </Grid>
-        <Grid item xs={12}>
+        {/* <Grid item xs={12}>
           <TabPanel value={value} index={1}>
             <ApptConsentForms />
           </TabPanel>
-        </Grid>
+        </Grid> */}
       </Grid>
 
       {isShow && <ApptFormsModal open={isShow} close={() => setShow(false)} tempType={tempType} />}

@@ -9,20 +9,25 @@ import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTabl
 import { handleBillPackageService } from '../../config/AddUpdateApptSlice';
 import { ApptFormsSearch } from '../config/ApptFormsApi';
 import { handleApptAttendanceForm, handleApptConsentForm } from '../config/ApptFormsSlice';
+import { ViewSingleTreatmentNote } from 'src/features/forms/pages/treatment-notes-templates/config/TreatmentNotesTemplatesApi';
 
 const ApptFormsModalTable = ({ tempType, close, formIdForBulk }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const buID = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0]?.id : '';
+  const { singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
   const [list, setList] = useState([]);
+
+  console.log(singleApptData,"singleApptData");
+  
 
   const body = {
     business_unit_id: buID,
     staff_id: '',
     speciality_id: '',
     search: '',
-    template_type: tempType,
+    template_type: '',
     start_point: 0,
     limit: 100000,
   };
@@ -39,27 +44,44 @@ const ApptFormsModalTable = ({ tempType, close, formIdForBulk }) => {
       });
   }, []);
 
-  const handleAdd = (item) => {
-    if (tempType === 'For Attendance') {
-      dispatch(
-        handleApptAttendanceForm({
-          check: 'ADD',
-          newValue: { ...item, status: 'Pending' },
-        })
-      );
-      if (formIdForBulk) {
-        formIdForBulk(item?.hashId);
-        close();
-      }
-    }
-    if (tempType === 'For Consent') {
-      dispatch(
-        handleApptConsentForm({
-          check: 'ADD',
-          newValue: { ...item, status: 'Pending' },
-        })
-      );
-    }
+  const handleAdd = (item) => {    
+    dispatch(ViewSingleTreatmentNote(item.id))
+        .unwrap()
+        .then(({ data: { data } }) => {
+          console.log(data,"data");
+             dispatch(
+                handleApptAttendanceForm({
+                check: 'ADD',
+                newValue: { ...data, share_status: 'Pending' },
+              })
+            );
+          // if (typeof data?.content === 'object' && typeof data?.content !== 'string') {
+          //   setSectionContent(data?.content);
+          // } else {
+          //   setSectionContent(JSON.parse(data?.content));
+          // }
+
+        });
+    // if (tempType === 'For Attendance') {
+    //   dispatch(
+    //     handleApptAttendanceForm({
+    //       check: 'ADD',
+    //       newValue: { ...item, share_status: 'Pending' },
+    //     })
+    //   );
+    //   if (formIdForBulk) {
+    //     formIdForBulk(item?.hashId);
+    //     close();
+    //   }
+    // }
+    // if (tempType === 'For Consent') {
+    //   dispatch(
+    //     handleApptConsentForm({
+    //       check: 'ADD',
+    //       newValue: { ...item, share_status: 'Pending' },
+    //     })
+    //   );
+    // }
   };
 
   const tableColums = [

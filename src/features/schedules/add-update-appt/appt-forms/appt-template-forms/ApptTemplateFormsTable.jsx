@@ -1,0 +1,178 @@
+import React, { useEffect, useState } from 'react';
+import { Box, IconButton, ListItemIcon, ListItemText, MenuItem, Typography } from '@mui/material';
+import { t } from 'i18next';
+import { useDispatch, useSelector } from 'react-redux';
+import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import DropDown from 'src/components/ui/DropDown';
+import { handleApptAttendanceForm } from '../config/ApptFormsSlice';
+import DeleteIcon from '@mui/icons-material/Delete';
+import ShareIcon from '@mui/icons-material/Share';
+import MuiModal from 'src/components/ui/MuiModal';
+import { DeleteAttForm, DeletePatientTemplate } from '../config/ApptFormsApi';
+import SendToPApptAttendanceForm from './SendToPApptAttendanceForm';
+import { useNavigate } from 'react-router-dom';
+import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
+import AttendanceCertificateFormPrint from 'src/components/_external-pages/attendance-certificate-print/AttendanceCertificateFormPrint';
+import { ConsentSignatureFormPrint } from 'src/components/_external-pages';
+
+const ApptFormAction = ({ row }) => {
+  const dispatch = useDispatch();
+  const [menu, setMenu] = useState(null);
+  const navigate = useNavigate();
+  const [isConfirm, setIsConfirm] = useState(false);
+  const [openDelete, setOpenDelete] = useState(false);
+  const [show, setShow] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (isConfirm) {
+      if (row?.hash_id) {
+        dispatch(DeletePatientTemplate(row?.id))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              dispatch(
+                handleApptAttendanceForm({
+                  check: 'DELETE',
+                  id: row?.id,
+                })
+              );
+            }
+            setIsConfirm(false);
+            setOpenDelete(false);
+          });
+      } else {
+        dispatch(
+          handleApptAttendanceForm({
+            check: 'DELETE',
+            id: row?.id,
+          })
+        );
+        setIsConfirm(false);
+        setOpenDelete(false);
+      }
+    }
+  }, [isConfirm]);
+
+  const handlePDF = () => {
+    setOpen(true);
+  };
+
+  const handleShareWithPatient = () => {
+    setShow(true);
+  };
+
+  const handleDelete = () => {
+    setOpenDelete(true);
+  };
+  return (
+    <>
+      <IconButton onClick={(event) => setMenu(event.currentTarget)}>
+        <MoreVertIcon />
+      </IconButton>
+      {menu && (
+        <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
+          {row?.hash_id && row.share_status === 'Pending' && (
+            <>
+              <MenuItem onClick={() => handleShareWithPatient()}>
+                <ListItemIcon>
+                  <ShareIcon />
+                </ListItemIcon>
+                <ListItemText primary={t('Share')} />
+              </MenuItem>
+            </>
+          )}
+          {row.share_status !== 'Pending' && (
+            <>
+              <MenuItem onClick={() => handlePDF()}>
+                <ListItemIcon>
+                  <RemoveRedEyeIcon />
+                </ListItemIcon>
+                <ListItemText primary={t('View')} />
+              </MenuItem>
+            </>
+          )}
+          {(row?.share_status === 'Pending' || row?.share_status === 'Draft') && (
+            <MenuItem onClick={() => handleDelete()}>
+              <ListItemIcon>
+                <DeleteIcon />
+              </ListItemIcon>
+              <ListItemText primary={t('Delete')} />
+            </MenuItem>
+          )}
+        </DropDown>
+      )}
+      <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+        <Typography align="center" fontSize={18}>
+          {t('delete_confirmation_msg')}
+        </Typography>
+      </MuiModal>
+      {open && <ConsentSignatureFormPrint row={row} open={open} setOpen={setOpen} />}
+      {/* {open && <AttendanceCertificateFormPrint attendanceData={row} open={open} setOpen={setOpen} />} */}
+
+      <SendToPApptAttendanceForm open={show} close={() => setShow(false)} row={row} />
+    </>
+  );
+};
+
+const ApptTemplateFormsTable = ({ listDate }) => {
+  const dispatch = useDispatch();
+  const { singleApptData } = useSelector((state) => state.ApptFormsSlice);
+
+  const tableColums = [
+    {
+      name: t('Name'),
+      sortable: false,
+      cell: (row) => <CustomTableCell value={row?.name || row?.template_information?.name || ''} />,
+      selector: (row) => row?.name || row?.template_information?.name || '',
+    },
+    // {
+    //   name: t('Version Code'),
+    //   sortable: false,
+    //   selector: (row) => row?.version_code || row?.template_information?.version_code || '',
+    // },
+    // {
+    //   name: t('Template Code'),
+    //   sortable: false,
+    //   selector: (row) => row?.template_code || row?.template_information?.template_code || '',
+    // },
+    {
+      name: t('Template Type'),
+      sortable: false,
+      selector: (row) => row?.template_type || row?.template_information?.template_type || '',
+    },
+    {
+      name: t('Status'),
+      sortable: false,
+      selector: (row) => row?.share_status,
+    },
+    {
+      name: t('action'),
+      cell: (row, index) => <ApptFormAction row={row} />,
+      allowOverflow: true,
+      button: true,
+    },
+  ];
+
+  return (
+    <>
+      <Box sx={tableInputStyle}>
+        <StyledDataTable
+          title=""
+          columns={tableColums}
+          data={listDate || []}
+          direction="auto"
+          responsive
+          subHeaderAlign="right"
+          fixedHeader
+          highlightOnHover
+          pointerOnHover
+        />
+      </Box>
+    </>
+  );
+};
+
+export default ApptTemplateFormsTable;

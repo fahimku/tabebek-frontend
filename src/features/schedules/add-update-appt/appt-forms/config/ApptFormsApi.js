@@ -93,3 +93,42 @@ export const DeleteConsentsForm = createAsyncThunk('apptforms/DeleteConsentsForm
 
   return result;
 });
+
+export const ViewPatientTemplate = createAsyncThunk('apptforms/ViewPatientTemplate', async (body) => {
+  let result = await apiInstance
+    .post(`patient-template`, body)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const AssignPatientTemplateToAppt = createAsyncThunk('apptforms/AssignPatientTemplateToAppt', async (body) => {
+  let result = await apiInstance
+    .post(`assign-patient-template`, body)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const DeletePatientTemplate = createAsyncThunk('apptforms/DeletePatientTemplate', async (id) => {
+  let result = await apiInstance
+    .get(`delete-patient-template/${id}`)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
