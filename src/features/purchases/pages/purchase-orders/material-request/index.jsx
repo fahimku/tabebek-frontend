@@ -49,9 +49,7 @@ const MaterialRequest = () => {
       status: '',
     },
   });
-  const { reportBUList } = useSelector((state) => state.ReportsSlice);
-  const { userData } = useSelector((state) => state.AuthSlice);
-  const { materialRequstList, branchWarehouseList } = useSelector((state) => state.MaterialRequestSlice);
+
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { customers } = roleHasPermissionList;
   // console.log(customersList);
@@ -59,7 +57,6 @@ const MaterialRequest = () => {
   const [open, setOpen] = useState(false);
 
   const [page, setPage1] = useState(0);
-  const [openDlg, setOpenDlg] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
 
   const [show1, setShow1] = useState(false);
@@ -248,11 +245,6 @@ const MaterialRequest = () => {
             startIcon={<AddIcon />}
             onClick={() => {
               navigate('add');
-              dispatch(
-                handleRow({
-                  type: 'Add',
-                })
-              );
             }}
           >
             {t('new')}
@@ -352,7 +344,7 @@ const MaterialRequest = () => {
               </Grid>
               <Grid item xs={6} md={4}>
                 <CustomDatePicker
-                  label={t('transaction_date')}
+                  label={t('transaction_data')}
                   selected={materialRequestFilters?.transaction_date}
                   onChange={(value) => handleMtRqFilter({ check: 'transaction_date', value })}
                 />

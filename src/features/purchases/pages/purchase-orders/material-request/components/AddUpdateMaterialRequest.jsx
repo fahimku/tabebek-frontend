@@ -22,15 +22,19 @@ const AddUpdateMaterialRequest = () => {
   const tabs = [
     {
       Tab: <Tab label="Details" value={0} />,
+
+      TabPanel: <></>,
       TabPanel: <MaterialRequestDetails />,
     },
     {
       Tab: <Tab label="Terms" value={1} />,
-      TabPanel: <Terms />,
+      // TabPanel: <Terms />,
+      TabPanel: <></>,
     },
     {
       Tab: <Tab label="More Info" value={2} />,
-      TabPanel: <MoreInfo />,
+      // TabPanel: <MoreInfo />,
+      TabPanel: <></>,
     },
   ];
 
@@ -45,7 +49,7 @@ const AddUpdateMaterialRequest = () => {
           <HeadTitle>
             <GoBack to="/buying/material-request" />
             {id ? t('Update Material Request') : t('Add Material Request')}
-            <Box sx={{ ml: 1 }}>{handleStatus(id ? "Draft":'New')}</Box>
+            <Box sx={{ ml: 1 }}>{handleStatus(id ? 'Draft' : 'New')}</Box>
           </HeadTitle>
         </TitleWrapper>
         <DropDownItm />
