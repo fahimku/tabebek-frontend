@@ -486,10 +486,10 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
                             {
                               type: 'location',
                               location: {
-                                name: 'Specialized Technology Solutions',
-                                address: 'DAMMAM, Saudi arabia',
-                                latitude: '26.381927771714697',
-                                longitude: '50.103515612909334',
+                                name: buObj?.name,
+                                address: 'Riyadh, Saudi arabia',
+                                latitude: '24.75786646133495',
+                                longitude: '46.7188503110314',
                               },
                             },
                           ],

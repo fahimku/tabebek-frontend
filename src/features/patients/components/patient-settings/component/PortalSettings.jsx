@@ -1,35 +1,35 @@
-import { Box, Grid, Typography } from "@mui/material"
-import { pWrapper } from "../../AddUpdatePatient"
-import { useDispatch } from "react-redux";
-import { useParams } from "react-router-dom";
-import { useEffect, useRef } from "react";
-import { useForm } from "react-hook-form";
-import { GetPatientSettings, UpdatePatientSettings } from "src/features/patients/config/PatientApi";
-import MuiSwitch from "src/components/form/MuiSwitch";
-import MuiSubmitBtn from "src/components/form/MuiSubmitBtn";
-import { t } from "i18next";
-
+import { Box, Grid, Typography } from '@mui/material';
+import { pWrapper } from '../../AddUpdatePatient';
+import { useDispatch } from 'react-redux';
+import { useParams } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { useForm } from 'react-hook-form';
+import { GetPatientSettings, UpdatePatientSettings } from 'src/features/patients/config/PatientApi';
+import MuiSwitch from 'src/components/form/MuiSwitch';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { t } from 'i18next';
 
 const PortalSettings = () => {
   const dispatch = useDispatch();
-    const { id } = useParams();
-    const fetchRef = useRef(false);
-    const { control, handleSubmit, setValue, watch } = useForm({
-      defaultValues: {
-        credit_limit: '',
-        block_on_this_limit: false,
-        allow_sms: false,
-        allow_email: false,
-        allow_remainders: false,
-        allow_webapp_appt: false,
-        allow_mobapp_appt: false,
-        black_list: false,
-        allow_sent_email_billing: false,
-        allow_sent_sms_billing: false,
-        is_active_access: false,
-        activity_logs:false,
-      },
-    });
+  const { id } = useParams();
+  const fetchRef = useRef(false);
+  const { control, handleSubmit, setValue, watch } = useForm({
+    defaultValues: {
+      credit_limit: '',
+      block_on_this_limit: false,
+      allow_sms: false,
+      allow_email: false,
+      allow_remainders: false,
+      allow_webapp_appt: false,
+      allow_mobapp_appt: false,
+      black_list: false,
+      allow_sent_email_billing: false,
+      allow_sent_sms_billing: false,
+      is_active_access: false,
+      activity_logs: false,
+      allow_whatsapp: false,
+    },
+  });
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
@@ -48,8 +48,9 @@ const PortalSettings = () => {
           setValue('black_list', newObj?.black_list);
           setValue('allow_sent_email_billing', newObj?.sent_email_billing);
           setValue('allow_sent_sms_billing', newObj?.sent_sms_billing);
-          setValue("is_active_access", newObj?.is_active_access)
-          setValue("activity_logs", newObj?.activity_logs)
+          setValue('is_active_access', newObj?.is_active_access);
+          setValue('activity_logs', newObj?.activity_logs);
+          setValue('allow_whatsapp', newObj?.allow_whatsapp);
         }
       });
   }, []);
@@ -69,28 +70,32 @@ const PortalSettings = () => {
         sent_sms_billing: data?.allow_sent_sms_billing || false,
         is_active_access: data?.is_active_access || false,
         activity_logs: data?.activity_logs || false,
+        allow_whatsapp: data?.allow_whatsapp || false,
+        in_active: data?.in_active || false,
       },
     };
-    dispatch(UpdatePatientSettings(body)).unwrap().then(({ data }) => {
-      if (data?.success) {
-        dispatch(GetPatientSettings(id))
-      }
-    })
+    dispatch(UpdatePatientSettings(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          dispatch(GetPatientSettings(id));
+        }
+      });
   };
-  
+
   return (
     <>
       <Box>
-           <Grid
-             container
-             marginTop
-             spacing={2}
-             component="form"
-             noValidate
-             onSubmit={handleSubmit((data) => handlePatientSettings(data))}
+        <Grid
+          container
+          marginTop
+          spacing={2}
+          component="form"
+          noValidate
+          onSubmit={handleSubmit((data) => handlePatientSettings(data))}
         >
-                      <Grid item xs={12} sx={itemStyle}>
-                        {/* <MuiCheckBox
+          <Grid item xs={12} sx={itemStyle}>
+            {/* <MuiCheckBox
                           name="allow_sms"
                           label={t('Allow SMS')}
                           control={control}
@@ -98,19 +103,19 @@ const PortalSettings = () => {
                             required: false,
                           }}
                         /> */}
-                        <Typography variant="body" sx={{ ml: 0.5 }}>
-                          Allow SMS
-                        </Typography>
-                        <MuiSwitch
-                          name="allow_sms"
-                          control={control}
-                          rules={{
-                            required: false,
-                          }}
-                        />
-                      </Grid>
-                      <Grid item xs={12} sx={itemStyle}>
-                        {/* <MuiCheckBox
+            <Typography variant="body" sx={{ ml: 0.5 }}>
+              Allow SMS
+            </Typography>
+            <MuiSwitch
+              name="allow_sms"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} sx={itemStyle}>
+            {/* <MuiCheckBox
                           name="allow_email"
                           label={t('Allow Email')}
                           control={control}
@@ -118,17 +123,27 @@ const PortalSettings = () => {
                             required: false,
                           }}
                         /> */}
-                        <Typography variant="body">Allow Email</Typography>
-                        <MuiSwitch
-                          name="allow_email"
-                          control={control}
-                          rules={{
-                            required: false,
-                          }}
-                        />
-                      </Grid>
-                      <Grid item xs={12} sx={itemStyle}>
-                        {/* <MuiCheckBox
+            <Typography variant="body">Allow Email</Typography>
+            <MuiSwitch
+              name="allow_email"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} sx={itemStyle}>
+            <Typography variant="body">Allow Whatsapp</Typography>
+            <MuiSwitch
+              name="allow_whatsapp"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} sx={itemStyle}>
+            {/* <MuiCheckBox
                           name="allow_remainders"
                           label={t('Allow Reminders')}
                           control={control}
@@ -136,17 +151,17 @@ const PortalSettings = () => {
                             required: false,
                           }}
                         /> */}
-                        <Typography variant="body">Allow Reminders</Typography>
-                        <MuiSwitch
-                          name="allow_remainders"
-                          control={control}
-                          rules={{
-                            required: false,
-                          }}
-                        />
-                      </Grid>
-                      <Grid item xs={12} sx={itemStyle}>
-                        {/* <MuiCheckBox
+            <Typography variant="body">Allow Reminders</Typography>
+            <MuiSwitch
+              name="allow_remainders"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} sx={itemStyle}>
+            {/* <MuiCheckBox
                           name="allow_webapp_appt"
                           label={t('Allow appointments')}
                           control={control}
@@ -154,17 +169,17 @@ const PortalSettings = () => {
                             required: false,
                           }}
                         /> */}
-                        <Typography variant="body">Allow Appointments</Typography>
-                        <MuiSwitch
-                          name="allow_webapp_appt"
-                          control={control}
-                          rules={{
-                            required: false,
-                          }}
-                        />
-                      </Grid>
-                      <Grid item xs={12} sx={itemStyle}>
-                        {/* <MuiCheckBox
+            <Typography variant="body">Allow Appointments</Typography>
+            <MuiSwitch
+              name="allow_webapp_appt"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} sx={itemStyle}>
+            {/* <MuiCheckBox
                           name="allow_cancel_appt"
                           label={t('Allow Cancel Appointments')}
                           control={control}
@@ -172,17 +187,17 @@ const PortalSettings = () => {
                             required: false,
                           }}
                         /> */}
-                        <Typography variant="body">Allow Cancel Appointments</Typography>
-                        <MuiSwitch
-                          name="allow_cancel_appt"
-                          control={control}
-                          rules={{
-                            required: false,
-                          }}
-                        />
-                      </Grid>
-                      <Grid item xs={12} sx={itemStyle}>
-                        {/* <MuiCheckBox
+            <Typography variant="body">Allow Cancel Appointments</Typography>
+            <MuiSwitch
+              name="allow_cancel_appt"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} sx={itemStyle}>
+            {/* <MuiCheckBox
                           name="allow_status_change"
                           label={t('Allow Status Change')}
                           control={control}
@@ -190,17 +205,17 @@ const PortalSettings = () => {
                             required: false,
                           }}
                         /> */}
-                        <Typography variant="body">Allow Status Change</Typography>
-                        <MuiSwitch
-                          name="allow_status_change"
-                          control={control}
-                          rules={{
-                            required: false,
-                          }}
-                        />
-                      </Grid>
-                      <Grid item xs={12} sx={itemStyle}>
-                        {/* <MuiCheckBox
+            <Typography variant="body">Allow Status Change</Typography>
+            <MuiSwitch
+              name="allow_status_change"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} sx={itemStyle}>
+            {/* <MuiCheckBox
                           name="allow_add_docs"
                           label={t('Allow Add Documents')}
                           control={control}
@@ -208,17 +223,17 @@ const PortalSettings = () => {
                             required: false,
                           }}
                         /> */}
-                        <Typography variant="body">Allow Add Documents</Typography>
-                        <MuiSwitch
-                          name="allow_add_docs"
-                          control={control}
-                          rules={{
-                            required: false,
-                          }}
-                        />
-                      </Grid>
-                      <Grid item xs={12} sx={itemStyle}>
-                        {/* <MuiCheckBox
+            <Typography variant="body">Allow Add Documents</Typography>
+            <MuiSwitch
+              name="allow_add_docs"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} sx={itemStyle}>
+            {/* <MuiCheckBox
                           name="allow_notifications"
                           label={t('Allow Notifications')}
                           control={control}
@@ -226,17 +241,17 @@ const PortalSettings = () => {
                             required: false,
                           }}
                         /> */}
-                        <Typography variant="body">Allow Notifications</Typography>
-                        <MuiSwitch
-                          name="allow_notifications"
-                          control={control}
-                          rules={{
-                            required: false,
-                          }}
-                        />
-                      </Grid>
-                      <Grid item xs={12} sx={itemStyle}>
-                        {/* <MuiCheckBox
+            <Typography variant="body">Allow Notifications</Typography>
+            <MuiSwitch
+              name="allow_notifications"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} sx={itemStyle}>
+            {/* <MuiCheckBox
                           name="allow_service_type"
                           label={t('Allow Service Type')}
                           control={control}
@@ -244,17 +259,17 @@ const PortalSettings = () => {
                             required: false,
                           }}
                         /> */}
-                        <Typography variant="body">Allow Service Type</Typography>
-                        <MuiSwitch
-                          name="allow_service_type"
-                          control={control}
-                          rules={{
-                            required: false,
-                          }}
-                        />
-                      </Grid>
-                      <Grid item xs={12} sx={itemStyle}>
-                        {/* <MuiCheckBox
+            <Typography variant="body">Allow Service Type</Typography>
+            <MuiSwitch
+              name="allow_service_type"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} sx={itemStyle}>
+            {/* <MuiCheckBox
                           name="allow_purchases"
                           label={t('Allow Purchases')}
                           control={control}
@@ -262,17 +277,17 @@ const PortalSettings = () => {
                             required: false,
                           }}
                         /> */}
-                        <Typography variant="body">Allow Purchases</Typography>
-                        <MuiSwitch
-                          name="allow_purchases"
-                          control={control}
-                          rules={{
-                            required: false,
-                          }}
-                        />
-                      </Grid>
-                      <Grid item xs={12} sx={itemStyle}>
-                        {/* <MuiCheckBox
+            <Typography variant="body">Allow Purchases</Typography>
+            <MuiSwitch
+              name="allow_purchases"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} sx={itemStyle}>
+            {/* <MuiCheckBox
                           name="allow_payments"
                           label={t('Allow Payments')}
                           control={control}
@@ -280,14 +295,14 @@ const PortalSettings = () => {
                             required: false,
                           }}
                         /> */}
-                        <Typography variant="body">Allow Payments</Typography>
-                        <MuiSwitch
-                          name="allow_payments"
-                          control={control}
-                          rules={{
-                            required: false,
-                          }}
-                        />
+            <Typography variant="body">Allow Payments</Typography>
+            <MuiSwitch
+              name="allow_payments"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
           </Grid>
           <Grid item xs={12} sx={itemStyle}>
             {/* <MuiCheckBox
@@ -308,15 +323,15 @@ const PortalSettings = () => {
             />
           </Grid>
           <Grid item xs={12} textAlign="right">
-                   <MuiSubmitBtn type="submit" variant="contained" text={t('Save')} />
-                 </Grid>
-                    </Grid>
-        </Box>
+            <MuiSubmitBtn type="submit" variant="contained" text={t('Save')} />
+          </Grid>
+        </Grid>
+      </Box>
     </>
-  )
-}
+  );
+};
 
-export default PortalSettings
+export default PortalSettings;
 const itemStyle = {
   display: 'flex',
   justifyContent: 'space-between',
