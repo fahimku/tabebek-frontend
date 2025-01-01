@@ -546,7 +546,7 @@ const CashInvoiceDetails = () => {
             // cash_invoice_information
             citizen_vat_exemption: newObj?.cash_invoice_information?.citizen_vat_exemption,
             net_amount: newObj?.cash_invoice_information?.net_amount,
-            co_insurance_with_vat: newObj?.co_insurance_with_vat,
+            co_insurance_with_vat: newObj?.cash_invoice_information?.co_insurance_with_vat,
             co_insurance: newObj?.co_insurance,
             vat_on_co_insurance: newObj?.vat_on_co_insurance,
             // credit invoice info
@@ -818,6 +818,8 @@ const CashInvoiceDetails = () => {
     else {
       var usedAdvance = [];
       const { docArr, soArr, invServiceArr } = handleSelectedInvItems(netAmt);
+      console.log({ invServiceArr, selectedInvServices });
+      return;
 
       ciAdvancePaymentsList?.map((item) => {
         var allocateAmt = Number(item?.allocate_amount || 0);

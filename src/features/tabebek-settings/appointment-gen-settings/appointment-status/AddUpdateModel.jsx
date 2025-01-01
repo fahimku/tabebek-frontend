@@ -26,6 +26,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       module: [],
       is_allow_colour: true,
       is_blink: false,
+      is_allow_edit_form: false,
     },
   });
 
@@ -38,6 +39,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       setValue('no_edit', updateData.no_edit);
       setValue('is_allow_colour', updateData?.is_allow_colour || false);
       setValue('is_blink', updateData?.is_blink || false);
+      setValue('is_allow_edit_form', updateData?.is_allow_edit_form || false);
       setValue('module', updateData?.module && updateData?.module.length > 0 ? updateData.module.split(',') : []);
       setValue('color', updateData.colour || '');
       setValue('font_colour', updateData.font_colour || '');
@@ -57,6 +59,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       section: 'Appointment Status',
       is_allow_colour: data?.is_allow_colour || false,
       is_blink: data?.is_blink || false,
+      is_allow_edit_form: data?.is_allow_edit_form || false,
     };
 
     dispatch(!updateData ? AddAppointmentSettings(obj) : UpdateAppointmentSettings({ id: updateData?.id, body: obj }))
@@ -197,6 +200,15 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
             <MuiCheckBox
               name="is_blink"
               label={t('Allow Blink')}
+              // changehandler={(newValue) => handleReschedule(newValue)}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+            <MuiCheckBox
+              name="is_allow_edit_form"
+              label={t('Allow Edit Form')}
               // changehandler={(newValue) => handleReschedule(newValue)}
               control={control}
               rules={{
