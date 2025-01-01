@@ -107,7 +107,7 @@ const TawuniyaReport = () => {
     setRowsPerPage(newPerPage);
   }; 
 
-  const downloadExcel = async () => {
+  const downloadExcel = async () => {// put 0 where number is not available
       const flattenedArray = tawniyaSummaryList?.data && tawniyaSummaryList?.data?.length > 0 && tawniyaSummaryList?.data?.reduce((result, row,index) => {
         const policyInfo = (row) => JSON.parse(row?.invoice_information?.policy_info);
   
