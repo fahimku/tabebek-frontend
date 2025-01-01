@@ -108,23 +108,31 @@ const TawuniyaReport = () => {
   }; 
 
   const downloadExcel = async () => {// put 0 where number is not available
-      const flattenedArray = tawniyaSummaryList?.data && tawniyaSummaryList?.data?.length > 0 && tawniyaSummaryList?.data?.reduce((result, row,index) => {
+    
+      const flattenedArray = tawniyaSummaryList?.data && tawniyaSummaryList?.data?.length > 0 && tawniyaSummaryList?.data?.reduce((result, row,
+        index) => {
+        const currentPage = 1;
+        const rowNumber = (currentPage - 1) * rowsPerPage + index + 1;
         const policyInfo = (row) => JSON.parse(row?.invoice_information?.policy_info);
-  
+        const insuranceInfo = (row) => JSON.parse(row?.invoice_information?.insurance_info);
+        const diagnosisCodes = row?.global_diagnosis?.map(diagnosis => diagnosis?.icd_code).filter(Boolean);
+        const diagnosisCodeString = diagnosisCodes.join(", ") || '-';
+        const descriptionCodes = row?.global_diagnosis?.map(diagnosis => diagnosis?.code_description).filter(Boolean);
+        const descriptionCodeString = descriptionCodes.join(", ") || '-';
         result.push([
           row?.provider_id || '-',
           row?.payer_id || '-',
-          index+ 1 ,
-          row?.invoice_information?.member_id || '-',
+          rowNumber || 0,
+          row?.invoice_information?.member_id || '',
           row?.patient_information?.iqama_id_no || '-',
-          policyInfo(row)?.policy_number || '-',
-          `${row?.patient_information?.first_name || ''} ${row?.patient_information?.family_name || ''}`,
+          insuranceInfo(row)?.policy_number || policyInfo(row)?.policy_number || '-',
+          `${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name ?? ""} ${row?.patient_information?.family_name || ''}`,
           row?.patient_information?.patient_mrn || '-',
           "",
           "",
           row?.patient_information?.date_of_birth
                     ? ageCalculator(row?.patient_information?.date_of_birth)?.age?.years
-                    : '-',
+                    : '0',
           'Year' || '-',
           row?.patient_information?.gender || '-',
           row?.patient_information?.country_information?.name || '-',
@@ -156,9 +164,9 @@ const TawuniyaReport = () => {
           "",
           "",
           "",
-          row?.global_diagnosis[0]?.icd_code,
-          row?.global_diagnosis[0]?.code_description,
-          row?.performa_number,
+          diagnosisCodeString,
+          descriptionCodeString,
+          row?.performa_number || row?.invoice_number || row?.draft_number || 0,
           row?.service_diagnosis[0]?.icd_code,
           row?.approval_information?.approval_date,
           row?.service_description_english || "-",
@@ -178,28 +186,7 @@ const TawuniyaReport = () => {
           "",
           "",
           "",
-           
-        
-          // row?.global_diagnosis[0]?.icd_code|"-",
-          // row?.global_diagnosis[0]?.code_description | "-",
-          // row?.performa_number,
-          // row?.approval_information?.approval_date,
-          // row?.service_description_english ||"-",
-          // getFixedAmount(row?.unit_price) || '-',
-          // row?.unit_price || "-",
-          // "N/A",
-          // row?.quantity || 0,
-          // "",
-          // getFixedAmount(row?.discount_amount) || '-',
-          // row?.vat || "-",
-          // row?.vat || "-",
-          // "",
-          // "",
-          // "",
-          // "",
-          // "",
-          // "",
-          // "",
+          
           // ""
         ])
         return result;
@@ -333,6 +320,7 @@ const TawuniyaReport = () => {
           tableData={tawniyaSummaryList?.data}
           loading={loading}
           totalRows={totalRows}
+          rowsPerPage={rowsPerPage}
           handlePerRowsChange={handlePerRowsChange}
           handlePageChange={handlePageChange}
           fetchList={fetchList}

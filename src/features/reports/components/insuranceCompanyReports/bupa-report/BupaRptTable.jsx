@@ -12,12 +12,12 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 
-const BupaRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+const BupaRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange, rowsPerPage }) => {
   const navigate = useNavigate();
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [open, setOpen] = useState(false);
   const patientInfo = (row) => row?.patient_information;
-  const specialityInfo = (row) => {
+  const insuranceInfo = (row) => {
     console.log(row);
     const info = row?.invoice_information?.insurance_info;
     return info ? JSON.parse(info) : null;
@@ -28,12 +28,26 @@ const BupaRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
     return info ? JSON.parse(info) : null;
   };
 
+  const formatDatePuba = (originalDate) => {
+    const date = new Date(originalDate);
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const year = date.getFullYear();
+
+
+    return `${month}/${day}/${year}`;
+  }
+
   const tableColums = [
     {
       name: 'Claim Seq No.',
       sortable: false,
       omit: false,
-      selector: (_, index) => index + 1 || '-',
+      selector: (row, index) => { //! Manage
+        const currentPage = 1;
+        const rowNumber = (currentPage - 1) * rowsPerPage + index + 1;
+        return rowNumber || '-';
+      },
       width: '8rem',
     },
     {
@@ -62,7 +76,7 @@ const BupaRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
               navigate(`/patient/update/${row?.patient_information?.id}`);
             }}
           >
-            {`${patientInfo(row)?.first_name || ''} ${patientInfo(row)?.family_name || ''}`}
+            {`${patientInfo(row)?.first_name || ''} ${patientInfo(row)?.middle_name || ""} ${patientInfo(row)?.family_name || ''}`}
           </Box>
         );
         return (
@@ -71,7 +85,7 @@ const BupaRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
           </Tooltip>
         );
       },
-      selector: (row) => `${patientInfo(row)?.first_name || ''} ${patientInfo(row)?.family_name || ''}`,
+      selector: (row) => `${patientInfo(row)?.first_name || ''} ${patientInfo(row)?.middle_name} ${patientInfo(row)?.family_name || ''}`,
       width: '9rem',
     },
     {
@@ -96,10 +110,10 @@ const BupaRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       width: '8rem',
     },
     {
-      name: 'Invoice Date', // formate
+      name: 'Invoice Date', // !formate
       sortable: false,
       omit: false,
-      selector: (row) => getDateFormate(new Date(row?.invoice_date)) || '-',
+      selector: (row) =>  formatDatePuba(row?.invoice_date) || "-",
       width: '8rem',
     },
     {
@@ -110,10 +124,10 @@ const BupaRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       width: '13rem',
     },
     {
-      name: 'SPECIALTY', //wrong
+      name: 'SPECIALTY', //! wrong
       sortable: false,
       omit: false,
-      selector: (row) => specialityInfo(row)?.name || '-',
+      selector: (row) => row?.invoice_information.speciality_info || '-',
       width: '7rem',
     },
     {
@@ -134,10 +148,19 @@ const BupaRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       width: '12rem',
     },
     {
-      name: 'ICD10 Code', //all
+      name: 'ICD10 Code', //! all
       sortable: false,
       omit: false,
-      selector: (row) => row?.global_diagnosis[0]?.icd_code || '-',
+      selector: (row) =>{
+              const diagnosisCodes = row?.global_diagnosis?.map(diagnosis => diagnosis?.icd_code).filter(Boolean);
+              const diagnosisCodeString = diagnosisCodes.join(", ") || '-'; 
+      
+              return (
+                <Tooltip placement="bottom" title={diagnosisCodeString || '-'}>
+                  <span>{diagnosisCodeString}</span>
+                </Tooltip>
+              );
+            },
       width: '8rem',
     },
     // {
@@ -181,7 +204,7 @@ const BupaRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       name: 'Service Date', //fomate m/d/Y
       sortable: false,
       omit: false,
-      selector: (row) => getDateFormate(new Date(row?.invoice_date)) || '-',
+      selector: (row) =>  formatDatePuba(row?.invoice_date) || '-' ,
       width: '8rem',
     },
     {
@@ -206,10 +229,10 @@ const BupaRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
     },
     {
       name: 'Net After Discount',
-      // $detail->net_after_discount = $detail->gross_amt - $detail->discount_amount;
+      //! $detail->net_after_discount = $detail->gross_amt - $detail->discount_amount;
       sortable: false,
       omit: false,
-      selector: (row) => getFixedAmount(row?.net_after_discount) || 0,
+      selector: (row) => getFixedAmount(row?.gross_amt - row?.discount_amount) || 0,
       width: '10rem',
     },
     {
@@ -224,7 +247,7 @@ const BupaRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       // $detail->net_payable_amount = ($detail->gross_amt - $detail->discount_amount) - $detail->deductible_co_insurance_amount;
       sortable: false,
       omit: false,
-      selector: (row) => getFixedAmount(row?.net_payable_amount) || 0,
+      selector: (row) => getFixedAmount((row?.gross_amt - row?.discount_amount) - row?.deductible_co_insurance_amount) || 0,
       width: '11rem',
     },
     {
@@ -243,7 +266,13 @@ const BupaRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       //               }
       sortable: false,
       omit: false,
-      selector: (row) => getFixedAmount(row?.patient_vat_amount) || 0,
+      selector: (row) => {
+        let patientVatAmount = 0;
+        if (row?.deductible_co_insurance_amount) {
+          patientVatAmount = (row?.deductible_co_insurance_amount / 100) * row?.vat;
+          return getFixedAmount(patientVatAmount || 0);
+        }
+      },
       width: '11rem',
     },
     {
@@ -251,7 +280,12 @@ const BupaRptTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       // $detail->net_vat_amount = ($detail->net_payable_amount / 100) * $detail->vat;
       sortable: false,
       omit: false,
-      selector: (row) => getFixedAmount(row?.net_vat_amount) || 0,
+      selector: (row) => {
+        const netPayloadAmount = (row?.gross_amt - row?.discount_amount) - row?.deductible_co_insurance_amount;
+        const netVatAmount = (netPayloadAmount / 100) * row?.vat;
+
+        return getFixedAmount(netVatAmount || 0)
+      },
       width: '9rem',
     },
     // {

@@ -22,6 +22,8 @@ import SupliersTable from './SupliersTable';
 import AddSupliersItem from './AddSupliersItem';
 import AddProductMaterialRequest from './AddProductMaterialRequest';
 import ProductMaterialTable from './ProductMaterialTable';
+import { getDateFormate } from 'src/constants/helper';
+import moment from 'moment';
 
 // import { AddVendors, GetSingleVendor, UpdateVendors } from '../config/VendorApi';
 
@@ -100,7 +102,7 @@ const RequestQuotationDetails = () => {
     onSubmit: (values) => {},
   });
 
-  const { handleSubmit, control, setValue, watch } = useForm({
+  const { handleSubmit, control, setValue, watch, register } = useForm({
     defaultValues: {
       code: 'code',
       date: '',
@@ -171,29 +173,35 @@ const RequestQuotationDetails = () => {
   //   }, []);
 
   const handleAddUpdate = () => {
-    if (!formikTable.isValid) {
-      return;
-    }
+    // if (!formikTable.isValid) {
+    //   return;
+    // }
     const obj = {
       id,
       body: {
-        vendor_code: watch('vendor_code'),
-        vendor_name: watch('vendor_name'),
-        primary_contact_number: watch('primary_contact_number'),
-        secondary_contact_number: watch('secondary_contact_number'),
-        primary_email_id: watch('primary_email_id'),
-        secondary_email_id: watch('secondary_email_id'),
-        organization_name: watch('organization_name'),
-        website: watch('website'),
-        tax_number: watch('tax_number'),
-        status: watch('status'),
-        account_title: watch('account_title'),
-        account_number: watch('account_number'),
-        account_iban: watch('account_iban'),
-        account_swift_code: watch('account_swift_code'),
-        account_format: watch('account_format'),
+        id: id || "",
+        create_date: getDateFormate(new Date()),
+        create_time: getDateFormate(new Date()),
+        request_date: watch("date"),
+        business_unit_id: watch("business_unit_id")?.id,
+        required_by: watch("required_by"),
+        vendors: watch("vendors"),   
+        items: watch("items").map((item, index) => ({
+          id: "",
+          product_id: 47,
+          materail_request_id: "",
+          materail_request_item_id: "",
+          reference_section: "Product",
+          required_by: moment(watch(`items[${index}].required_by`)).format('DD-MM-YYYY') || '',
+          quantity: item.qunatity || "",
+          target_warehouse_id: watch(`items[${index}].target_warehouse_id`, item.target_warehouse_id?.id),
+          unit_of_measure_id: watch(`items[${index}].unit_of_measure_id`, item.unit_of_measure_id?.id),
+          price:item.price || ""
+        }))
       },
     };
+    console.log(obj.body);
+    return;
     //     if (id) {
     //       dispatch(UpdateVendors(obj))
     //         .unwrap()
@@ -244,9 +252,9 @@ const RequestQuotationDetails = () => {
           <CustomDatePicker
             name="date"
             label={t('Date')}
-            inputFormat="dd-MM-yyyy"
             control={control}
             selected={watch("date")}
+            onChange={newValue => setValue("date", newValue)}
             isRequired={true}
             rules={{
               required: true,
@@ -258,8 +266,8 @@ const RequestQuotationDetails = () => {
           <CustomDatePicker
             name="required_by"
             label={t('Required By')}
-            inputFormat="dd-MM-yyyy"
             selected={watch("required_by")}
+            onChange={newValue => setValue("required_by",newValue)}
             control={control}
             isRequired={true}
             rules={{
@@ -272,7 +280,7 @@ const RequestQuotationDetails = () => {
             <HeadTitle>{t('Suppliers')}</HeadTitle>
           </TitleWrapper>
 
-          <SupliersTable tableData={suppliersAdded} />
+          <SupliersTable setValue={setValue} tableData={suppliersAdded} />
           {/* <DragableSuppliersTable formik={formikSuppliersTable} setIsDraft={setIsDraft} /> */}
           <Button onClick={()=>setOpenSuppliesModal(true)} size="small" sx={{mt:1}} variant="outlined" startIcon={<Add />} >
             Add Row
@@ -339,7 +347,7 @@ const RequestQuotationDetails = () => {
             <HeadTitle>{t('Items')}</HeadTitle>
           </TitleWrapper>
           {/* <DragableTable formik={formikTable} setIsDraft={setIsDraft} /> */}
-          <ProductMaterialTable />
+          <ProductMaterialTable setValue={setValue} register={register} control={control} watch={watch} />
             
             <Button size="small" variant='outlined' sx={{ mt: 1 }} startIcon={<Add />} onClick={() => {
               setOpenProductMaterialModal(true)
