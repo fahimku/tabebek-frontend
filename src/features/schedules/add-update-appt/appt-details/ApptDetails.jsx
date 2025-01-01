@@ -14,6 +14,7 @@ import {
   CreateTempAppt,
   GetApptStaffSp,
   PatientApptCheck,
+  SendRespndioApptMsg,
   StaffRosterBreaks,
   UpdateAppt,
   ViewSingleAppt,
@@ -22,7 +23,7 @@ import moment from 'moment';
 import ApptPatientSearch from './ApptPatientSearch';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import { handleApptBulkServices, handleBillPackageService, handleStaffRosterBreak } from '../config/AddUpdateApptSlice';
-import { fTime24 } from 'src/utils/formatTime';
+import { fTime24, fTimeString } from 'src/utils/formatTime';
 import CancelApptModal from '../components/CancelApptModal';
 import PatientAvailabilityModal from '../components/PatientAvailabilityModal';
 import { handleAptBlockList, handleAptList, isRangeBlocked } from '../../appt-calendar/config/ApptCalendarSlice';
@@ -59,7 +60,8 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { appointment_status, patient_advance_balance, patient_due_balance } = roleHasPermissionList;
-  const buID = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0]?.id : '';
+  const buObj = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
+  console.log({ buObj });
 
   const [isCancelAppt, setCancelAppt] = useState(false);
   const [isPatientAvailable, setPatientAvailable] = useState(false);
@@ -377,7 +379,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
         patient_confirmed: data?.patient_confirmed || false,
         recuring_appointment: recurringObj,
         telehealth_status: data?.staff_id?.allow_tele_health_appointment === 1 ? data?.telehealth_status : 'In Person',
-        business_unit_id: buID,
+        business_unit_id: buObj?.id,
         send_email: data?.send_email || false,
       },
     };
@@ -454,7 +456,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
       } else {
         const cbody = {
           ...body.apptObj,
-          business_unit_id: buID,
+          business_unit_id: buObj?.id,
         };
         dispatch(CreateAppt(cbody))
           .unwrap()
@@ -466,6 +468,71 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               if (date1.isSame(date2, 'day') || viewType === 'week') {
                 dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));
               }
+              const apptData = data?.data;
+              const body = {
+                phone: data?.data?.patient_information?.phone,
+                respioObj: {
+                  channelId: 175566,
+                  message: {
+                    type: 'whatsapp_template',
+                    template: {
+                      id: 43305471,
+                      name: 'confirmation_en',
+                      components: [
+                        {
+                          type: 'header',
+                          format: 'location',
+                          parameters: [
+                            {
+                              type: 'location',
+                              location: {
+                                name: 'Specialized Technology Solutions',
+                                address: 'DAMMAM, Saudi arabia',
+                                latitude: '26.381927771714697',
+                                longitude: '50.103515612909334',
+                              },
+                            },
+                          ],
+                        },
+                        {
+                          type: 'body',
+                          text: 'Welcome to Earthy Center 🌿\n\nYour appointment has been booked with doctor {{1}} on {{2}} at {{3}} in {{4}} branch. \n\nHave A Good Day!',
+                          parameters: [
+                            {
+                              type: 'text',
+                              text: apptData?.staff_id?.name,
+                            },
+                            {
+                              type: 'text',
+                              text: moment(apptData?.appointment_date).format('DD-MM-YYYY'),
+                            },
+                            {
+                              type: 'text',
+                              text: fTimeString(apptData?.start_time),
+                            },
+                            {
+                              type: 'text',
+                              text: buObj?.name,
+                            },
+                          ],
+                        },
+                      ],
+                      bundle: {},
+                      channelId: 175566,
+                      botId: 184285,
+                      languageCode: 'en',
+                      namespace: null,
+                      category: 'UTILITY',
+                      status: 'approved',
+                      statusDetail: null,
+                      templateId: '513623157714958',
+                      label: null,
+                      qualityScore: 'UNKNOWN',
+                    },
+                  },
+                },
+              };
+              dispatch(SendRespndioApptMsg(body));
             }
           });
       }
