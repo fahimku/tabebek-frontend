@@ -31,7 +31,7 @@ export const BranchWarehouse = createAsyncThunk('materialRequest/BranchWarehouse
   return result;
 });
 
-export const SearchProduct = createAsyncThunk('customer/SearchProduct', async (body) => {
+export const SearchProduct = createAsyncThunk('materialRequest/SearchProductList', async (body) => {
   let result = await apiInstance
     .post(`search-product`, body)
     .then((response) => {
@@ -44,7 +44,7 @@ export const SearchProduct = createAsyncThunk('customer/SearchProduct', async (b
   return result;
 });
 
-export const GetSingleProduct = createAsyncThunk('customer/GetSingleProduct', async (id) => {
+export const GetSingleProduct = createAsyncThunk('materialRequest/GetSingleProduct', async (id) => {
   let result = await apiInstance
     .get(`view-search-product/${id}`)
     .then((response) => {
@@ -57,7 +57,7 @@ export const GetSingleProduct = createAsyncThunk('customer/GetSingleProduct', as
   return result;
 });
 
-export const AddMaterialRequest = createAsyncThunk('customer/AddMaterialRequest', async (body) => {
+export const AddMaterialRequest = createAsyncThunk('materialRequest/AddMaterialRequest', async (body) => {
   let result = await apiInstance
     .post(`add-material-request`, body)
     .then((response) => {
@@ -70,7 +70,7 @@ export const AddMaterialRequest = createAsyncThunk('customer/AddMaterialRequest'
   return result;
 });
 
-export const GetAllMaterialRequest = createAsyncThunk('customer/GetAllMaterialRequest', async (body) => {
+export const GetAllMaterialRequest = createAsyncThunk('materialRequest/GetAllMaterialRequest', async (body) => {
   let result = await apiInstance
     .post(`material-request`, body)
     .then((response) => {
@@ -82,7 +82,7 @@ export const GetAllMaterialRequest = createAsyncThunk('customer/GetAllMaterialRe
 
   return result;
 });
-export const DeleteMaterialRequest = createAsyncThunk('customer/DeleteMaterialRequest', async (id) => {
+export const DeleteMaterialRequest = createAsyncThunk('materialRequest/DeleteMaterialRequest', async (id) => {
   let result = await apiInstance
     .get(`delete-material-request/${id}`)
     .then((response) => {
@@ -95,7 +95,7 @@ export const DeleteMaterialRequest = createAsyncThunk('customer/DeleteMaterialRe
   return result;
 });
 
-export const UpdateMaterialRequest = createAsyncThunk('customer/UpdateMaterialRequest', async ({ id, ...body }) => {
+export const UpdateMaterialRequest = createAsyncThunk('materialRequest/UpdateMaterialRequest', async ({ id, ...body }) => {
   let result = await apiInstance
     .post(`update-material-request/${id}`, body)
     .then((response) => {
@@ -108,7 +108,7 @@ export const UpdateMaterialRequest = createAsyncThunk('customer/UpdateMaterialRe
   return result;
 });
 
-export const GetSingleMaterialRequest = createAsyncThunk('customer/GetSingleMaterialRequest', async (id) => {
+export const GetSingleMaterialRequest = createAsyncThunk('materialRequest/GetSingleMaterialRequest', async (id) => {
   let result = await apiInstance
     .get(`view-material-request/${id}`)
     .then((response) => {
