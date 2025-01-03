@@ -132,3 +132,23 @@ export const DeletePatientTemplate = createAsyncThunk('apptforms/DeletePatientTe
 
   return result;
 });
+
+export const sharePatientTemplate = createAsyncThunk('apptforms/sharePatientTemplate', async (body) => {
+  let result = await apiInstance
+    .post(`share-patient-template`, body)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const SubmitPatientTemplate= createAsyncThunk('shared/SubmitPatienttemplate', async (body) => {
+  return await apiInstance
+    .post(`submit-patient-template`, body)
+    .then((response) => response)
+    .catch((error) => error.response);
+});

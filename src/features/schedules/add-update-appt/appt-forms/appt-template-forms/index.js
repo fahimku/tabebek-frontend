@@ -70,7 +70,6 @@ const ApptTemplateForms = () => {
       practitioner_id: singleApptData?.staff_id?.id || '',
       specialty_id: singleApptData?.speciality_information?.id || '',
       business_unit_id: singleApptData?.business_unit_id || '',
-      // template_id: tempIds || [],
       templates: tempIds || []
     };
     

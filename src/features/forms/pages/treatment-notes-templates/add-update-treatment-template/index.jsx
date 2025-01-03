@@ -16,6 +16,9 @@ const AddUpdateTreatmentFormMain = () => {
   const [value, setValue] = useState(0);
   const { id } = useParams();  
 
+  console.log(value,"value");
+  
+
   const handleChange = (_, newValue) => {
     setValue(newValue);
   };

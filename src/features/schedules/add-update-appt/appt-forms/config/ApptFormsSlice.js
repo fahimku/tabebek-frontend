@@ -8,6 +8,7 @@ const ApptFormsSlice = createSlice({
     selectedAttendanceForm: [],
     selectedConsentForm: [],
     selectedTemplateForm: [],
+    shareTemplateForm: []
   },
   reducers: {
     handleApptAttendanceForm: (state, { payload }) => {
@@ -75,6 +76,16 @@ const ApptFormsSlice = createSlice({
       }
     },
     ['apptforms/DeletePatientTemplate/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['apptforms/sharePatientTemplate/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.shareTemplateForm = data?.data;
+      }
+    },
+    ['shared/SubmitPatienttemplate/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
       }

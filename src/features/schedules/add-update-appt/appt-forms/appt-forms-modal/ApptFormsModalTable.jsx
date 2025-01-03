@@ -17,10 +17,8 @@ const ApptFormsModalTable = ({ tempType, close, formIdForBulk }) => {
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const buID = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0]?.id : '';
   const { singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
+  const { selectedTemplateForm } = useSelector((state) => state.ApptFormsSlice);
   const [list, setList] = useState([]);
-
-  console.log(singleApptData,"singleApptData");
-  
 
   const body = {
     business_unit_id: buID,
@@ -48,11 +46,10 @@ const ApptFormsModalTable = ({ tempType, close, formIdForBulk }) => {
     dispatch(ViewSingleTreatmentNote(item.id))
         .unwrap()
         .then(({ data: { data } }) => {
-          console.log(data,"data");
              dispatch(
                 handleApptAttendanceForm({
                 check: 'ADD',
-                newValue: { ...data, share_status: 'Pending' },
+                newValue: { ...data, template_id: item.id, share_status: 'Pending' },
               })
             );
           // if (typeof data?.content === 'object' && typeof data?.content !== 'string') {
@@ -107,12 +104,18 @@ const ApptFormsModalTable = ({ tempType, close, formIdForBulk }) => {
       selector: (row) => row?.template_type || '',
     },
     {
-      name: t('action'),
-      cell: (row) => (
-        <IconButton onClick={() => handleAdd(row)}>
-          <AddBoxIcon />
-        </IconButton>
-      ),
+      name: t('Action'),
+      cell: (row) => {
+        const isDisabled = selectedTemplateForm.some(
+          (template) => template.template_id === row.id
+        );
+  
+        return (
+          <IconButton onClick={() => handleAdd(row)} disabled={isDisabled}>
+            <AddBoxIcon />
+          </IconButton>
+        );
+      },
       allowOverflow: true,
       button: true,
     },

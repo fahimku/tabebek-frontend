@@ -11,11 +11,13 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import ShareIcon from '@mui/icons-material/Share';
 import MuiModal from 'src/components/ui/MuiModal';
 import { DeleteAttForm, DeletePatientTemplate } from '../config/ApptFormsApi';
-import SendToPApptAttendanceForm from './SendToPApptAttendanceForm';
+import SendToPApptAttendanceForm from './SendToPApptTemplateForm';
 import { useNavigate } from 'react-router-dom';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import AttendanceCertificateFormPrint from 'src/components/_external-pages/attendance-certificate-print/AttendanceCertificateFormPrint';
 import { ConsentSignatureFormPrint } from 'src/components/_external-pages';
+import SendToPApptTemplateForm from './SendToPApptTemplateForm';
+import TemplateSignatureFormPrint from 'src/components/_external-pages/template-form/TemplateSignatureFormPrint';
 
 const ApptFormAction = ({ row }) => {
   const dispatch = useDispatch();
@@ -74,7 +76,7 @@ const ApptFormAction = ({ row }) => {
       </IconButton>
       {menu && (
         <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-          {row?.hash_id && row.share_status === 'Pending' && (
+          {row?.hash_id && row.share_status === 'Draft' && (
             <>
               <MenuItem onClick={() => handleShareWithPatient()}>
                 <ListItemIcon>
@@ -109,10 +111,10 @@ const ApptFormAction = ({ row }) => {
           {t('delete_confirmation_msg')}
         </Typography>
       </MuiModal>
-      {open && <ConsentSignatureFormPrint row={row} open={open} setOpen={setOpen} />}
+      {open && <TemplateSignatureFormPrint row={row} open={open} setOpen={setOpen} />}
       {/* {open && <AttendanceCertificateFormPrint attendanceData={row} open={open} setOpen={setOpen} />} */}
 
-      <SendToPApptAttendanceForm open={show} close={() => setShow(false)} row={row} />
+      <SendToPApptTemplateForm open={show} close={() => setShow(false)} row={row} />
     </>
   );
 };

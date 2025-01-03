@@ -14,13 +14,16 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import DoneIcon from '@mui/icons-material/Done';
+import { toast } from 'react-toastify';
 
-const SendToPApptAttendanceForm = ({ open, close, row }) => {
+const SendToPApptTemplateForm = ({ open, close, row }) => {
   const [qrString, setQrString] = useState();
   const [isQr, setIsQr] = useState(false);
   const [isCopy, setIsCopy] = useState(false);
 
-  const send_link = `${window.location.origin}/attendance-certificate#${row?.hash_id}`;
+  console.log(row,"row");
+  
+  const send_link = `${window.location.origin}/template-certificate#${row?.hash_id}`;
 
   useEffect(() => {
     const handleCopy = () => {
@@ -40,8 +43,9 @@ const SendToPApptAttendanceForm = ({ open, close, row }) => {
 
   const handleCopyLink = () => {
     navigator.clipboard
-      .writeText(`${window.location.origin}/attendance-certificate#${row?.hash_id}`)
+      .writeText(`${window.location.origin}/template-certificate#${row?.hash_id}`)
       .then(() => {
+        toast.success('Link copied!');
         setIsCopy(true);
       })
       .catch((err) => {
@@ -78,7 +82,7 @@ const SendToPApptAttendanceForm = ({ open, close, row }) => {
             <IconButton onClick={() => handleCopyLink()}>{isCopy ? <DoneIcon /> : <ContentCopyIcon />}</IconButton>
             <IconButton
               onClick={() => {
-                window.open(`/attendance-certificate#${row?.hash_id}`);
+                window.open(`/template-certificate#${row?.hash_id}`);
               }}
             >
               <OpenInNewIcon />
@@ -100,7 +104,7 @@ const SendToPApptAttendanceForm = ({ open, close, row }) => {
   );
 };
 
-export default SendToPApptAttendanceForm;
+export default SendToPApptTemplateForm;
 
 const sendFormStyle = {
   width: '100%',

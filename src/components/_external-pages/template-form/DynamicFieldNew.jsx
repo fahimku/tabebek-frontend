@@ -26,14 +26,17 @@ import ReactSignatureCanvas from 'react-signature-canvas';
 import { toast } from 'react-toastify';
 import { QuillEditor } from 'src/components/form/editor';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { SubmitPatientTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
 
-function DynamicFieldNew({ attID, content }) {
+function DynamicFieldNew({ templateData, content }) {
   const dispatch = useDispatch();
   const signatureRef = useRef();
   const navigate = useNavigate();
   const reactQuillRef = useRef();
 
   const [expand, setExpand] = useState(true);
+  const [expandedSections, setExpandedSections] = useState({}); // Track individual Accordion states
+
   // const [questionCards, setQuestionCards] = useState(content);
   const [sectionContent, setSectionContent] = useState(content);
 
@@ -48,6 +51,13 @@ function DynamicFieldNew({ attID, content }) {
     //   })),
     // },
   });
+
+  const toggleAccordion = (sectionId) => {
+    setExpandedSections((prev) => ({
+      ...prev,
+      [sectionId]: !prev[sectionId],
+    }));
+  };
 
   const toggleIcon = (
     <IconButton onClick={() => setExpand((prev) => !prev)} className="toggleStyle">
@@ -104,13 +114,18 @@ function DynamicFieldNew({ attID, content }) {
     // });
 
     const body = {
-      id: attID,
+      id: templateData.id,
+      name: templateData?.template_information?.name,
+      comment: "",
+      activity_log: "",
       content: {
         sections: sectionContent,
       },
     };
+    console.log(body,"body");
+    
 
-    dispatch(SubmitPatientConsentForm(body))
+    dispatch(SubmitPatientTemplate(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -626,40 +641,80 @@ function DynamicFieldNew({ attID, content }) {
   return (
     <Box component="form" noValidate onSubmit={handleSubmit(onSubmit)} sx={{ marginTop: "20px" }}>
       {sectionContent?.map((section, sectionIndex) => (
-        <Accordion key={section.id} sx={style} expanded={expand}>
-          <AccordionSummary
-            expandIcon={toggleIcon}
-            aria-controls={section?.id}
-            id={`panel-${section?.id}`}
-            sx={summaryStyle}
-          >
-            <Box className="summaryBox">
-              <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-                <Box sx={{ width: '100%', display: 'flex', color: '#000', fontSize: '14px' }}>
+        // <Accordion key={section.id} sx={style} expanded={!!expandedSections[section.id]}>
+        //   <AccordionSummary
+        //     // expandIcon={toggleIcon}
+        //     expandIcon={
+        //       <IconButton onClick={() => toggleAccordion(section.id)} className="toggleStyle">
+        //         <ExpandMoreIcon />
+        //       </IconButton>
+        //     }
+        //     aria-controls={section?.id}
+        //     id={`panel-${section?.id}`}
+        //     sx={summaryStyle}
+        //   >
+            // <Box key={section.id} className="summaryBox">
+            //   <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+            //     <Box sx={{ width: '100%', display: 'flex', color: '#000', fontSize: '14px' }}>
+            //       {section.sectionTitle}
+            //     </Box>
+            //   </Box>
+            // </Box>
+            <>
+              <Box 
+                sx={{
+                  marginTop: '1rem',
+                  backgroundColor: '#f3f3f3',
+                  padding: '5px 10px',
+                  fontSize: '12px',
+                }}
+              >
+                <Typography variant="h6" fontWeight="bold">
                   {section.sectionTitle}
-                </Box>
+                </Typography>
               </Box>
-            </Box>
-          </AccordionSummary>
-          <AccordionDetails>
-            {section.questionsContent?.map((subSection, subSectionIndex) => (
-              subSection.type === 'section' ? (
-                <Accordion key={subSection.id} sx={style} expanded={expand}>
-                  <AccordionSummary
-                    expandIcon={toggleIcon}
-                    aria-controls={subSection?.id}
-                    id={`sub-panel-${subSection?.id}`}
-                    sx={summaryStyle}
-                  >
-                    <Box className="summaryBox">
-                      <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-                        <Box sx={{ width: '100%', display: 'flex', color: '#000', fontSize: '14px' }}>
-                          {subSection.sectionTitle}
-                        </Box>
+              {section.questionsContent?.map((subSection, subSectionIndex) => (
+                subSection.type === 'section' ? (
+                  <Box key={subSection.id} >
+                    {/* Subsection Title */}
+                    <Typography variant="h6" fontWeight="light" sx={{ marginTop: '1rem', backgroundColor: '#f3f3f3', padding: '3px 10px', fontSize: '11px' }}>
+                      {subSection.sectionTitle}
+                    </Typography>
+
+                    {/* Render Subsection Questions */}
+                    {subSection.questionsContent?.length > 0 ? (
+                      <Box>
+                        {subSection.questionsContent.map((question, questionIndex) => (
+                          renderQuestions(question, sectionIndex, subSectionIndex, questionIndex)
+                        ))}
                       </Box>
-                    </Box>
-                  </AccordionSummary>
-                  <AccordionDetails>
+                    ) : (
+                      <Typography>No content available.</Typography>
+                    )}
+                  </Box>
+                ) : (
+                  // If subSection.type is not 'section', render it directly as a question
+                  renderQuestions(subSection, sectionIndex, null, subSectionIndex)
+                )
+              ))}
+          {/* // </AccordionSummary> */}
+          {/* // <AccordionDetails> */}
+            {/* {section.questionsContent?.map((subSection, subSectionIndex) => (
+              subSection.type === 'section' ? (
+                    <Box 
+                    sx={{
+                      marginTop: '1rem',
+                      backgroundColor: '#f3f3f3',
+                      padding: '3px 10px',
+                      fontSize: '11px',
+                    }}
+                  >
+                    <Typography variant="h6" fontWeight="light">
+                    {subSection.sectionTitle}
+                    </Typography>
+                  </Box>
+
+                  <Box key={subSection.id}>
                     {subSection.questionsContent?.length > 0 ? (
                       subSection.questionsContent.map((question, questionIndex) => (
                         renderQuestions(question, sectionIndex, subSectionIndex, questionIndex)
@@ -667,14 +722,52 @@ function DynamicFieldNew({ attID, content }) {
                     ) : (
                       <Typography>No content available.</Typography>
                     )}
-                  </AccordionDetails>
-                </Accordion>
+                  </Box>
+                  
+                  //     {subSection.questionsContent?.length > 0 ? (
+                //       subSection.questionsContent.map((question, questionIndex) => (
+                //         renderQuestions(question, sectionIndex, subSectionIndex, questionIndex)
+                //       ))
+                //     ) : (
+                //       <Typography>No content available.</Typography>
+                //     )}
+                // <Accordion key={subSection.id} sx={style} expanded={!!expandedSections[subSection.id]}>
+                //   <AccordionSummary
+                //     // expandIcon={toggleIcon}
+                //     expandIcon={
+                //       <IconButton onClick={() => toggleAccordion(subSection.id)} className="toggleStyle">
+                //         <ExpandMoreIcon />
+                //       </IconButton>
+                //     }
+                //     aria-controls={subSection?.id}
+                //     id={`sub-panel-${subSection?.id}`}
+                //     sx={summaryStyle}
+                //   >
+                //     <Box className="summaryBox">
+                //       <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+                //         <Box sx={{ width: '100%', display: 'flex', color: '#000', fontSize: '14px' }}>
+                //           {subSection.sectionTitle}
+                //         </Box>
+                //       </Box>
+                //     </Box>
+                //   </AccordionSummary>
+                //   <AccordionDetails>
+                //     {subSection.questionsContent?.length > 0 ? (
+                //       subSection.questionsContent.map((question, questionIndex) => (
+                //         renderQuestions(question, sectionIndex, subSectionIndex, questionIndex)
+                //       ))
+                //     ) : (
+                //       <Typography>No content available.</Typography>
+                //     )}
+                //   </AccordionDetails>
+                // </Accordion>
               ) : (
                 renderQuestions(subSection, sectionIndex, null, subSectionIndex)
               )
-            ))}
-          </AccordionDetails>
-        </Accordion>
+            ))} */}
+          {/* // </AccordionDetails> */}
+        {/* // </Accordion> */}
+        </>
       ))}
 
       <Button type="submit" variant="contained" onClick={() => onSubmit()} fullWidth color="primary" sx={{marginTop: "20px" }}>

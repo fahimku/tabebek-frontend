@@ -5,10 +5,14 @@ import { useRef } from 'react';
 import { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 import { useLocation } from 'react-router-dom';
-// import { ConsentHashedInfo } from 'src/services/shared/SharedApi';
 import DynamicFields from './DynamicFields';
-import { ViewSingleTreatmentNote } from 'src/features/forms/pages/treatment-notes-templates/config/TreatmentNotesTemplatesApi';
 import DynamicFieldNew from './DynamicFieldNew';
+import { sharePatientTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
+import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
+import DataTable from 'react-data-table-component';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import moment from 'moment';
+import { fTimeString } from 'src/utils/formatTime';
 
 // const SuccessBox = ({ isSubmitted }) => {
 //   return (
@@ -77,18 +81,22 @@ const TemplateSignatureForm = () => {
   const [consentData, setConsentData] = useState(null);
   const [templateData, setTemplateData] = useState(null);
   const [isSubmitted, setIsSubmitted] = useState('');
+  const [loading, setLoading] = useState(true);
 
-  // const patientInfo = consentData?.patient_information;
+  const body = {
+    hash_id: hash?.replace("#", ""),
+  };
 
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
     if (hash) {
-      dispatch(ViewSingleTreatmentNote(hash?.replace("#", "")))
+      dispatch(sharePatientTemplate(body))
         .unwrap()
         .then(({ data: { data } }) => {
           setIsSubmitted('form');
           setTemplateData(data);
+          setLoading(false)
           
           // if (typeof data?.content === 'object' && typeof data?.content !== 'string') {
           //   setSectionContent(data?.content);
@@ -135,10 +143,75 @@ const TemplateSignatureForm = () => {
   ); 
 
   console.log(templateData,"templateData");
+
+  const tableColums = [
+    {
+      name: '#',
+      sortable: false,
+      omit: false,
+      width: '4rem',
+      selector: (_, index) => `${index + 1}.`,
+    },
+    {
+      name: 'Appt. No.',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.appointment_id || '-',
+    },
+    {
+      name: 'Service',
+      sortable: false,
+      omit: false,
+      cell: (row) => (
+        <CustomTableCell
+          value={row?.services?.map((i) => `${i?.service_code} - ${i?.service_description_english}`)?.toString() || '-'}
+        />
+      ),
+      selector: (row) =>
+        row?.services?.map((i) => `${i?.service_code} - ${i?.service_description_english}`)?.toString() || '-',
+    },
+    {
+      name: 'Appt. Date',
+      sortable: false,
+      omit: false,
+      selector: (row) => (row?.appointment_date ? moment(row?.appointment_date).format('DD-MM-YYYY') : '-'),
+    },
+    {
+      name: 'Start Time',
+      sortable: false,
+      omit: false,
+      selector: (row) => fTimeString(row?.start_time),
+      style: {
+        minWidth: '0 !important',
+      },
+    },
+    {
+      name: 'End Time',
+      sortable: false,
+      omit: false,
+      selector: (row) => fTimeString(row?.end_time),
+      style: {
+        minWidth: '0 !important',
+      },
+    },
+    // {
+    //   name: 'Appointment Status',
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => row?.appointment_status || '-',
+    // },
+  ];
   
-
-  // const pName = `${patientInfo?.first_name || ''} ${patientInfo?.middle_name || ''} ${patientInfo?.family_name || ''}`;
-
+  const patientInfo = templateData?.patient_information;
+  const pName = `${patientInfo?.first_name || ''} ${patientInfo?.middle_name || ''} ${patientInfo?.family_name || ''}`;
+  if(loading) {
+    return (
+      ""
+    );
+  }
+  if(!templateData) {
+    return ("No Data Found");
+  }
   return (
     <>
       {isSubmitted === 'form' ? (
@@ -161,10 +234,9 @@ const TemplateSignatureForm = () => {
               }}
             >
               <Typography variant="h4" fontWeight="bold">
-                {"Form " + templateData?.template_type}
+                {templateData?.template_information?.name}
               </Typography>
-              {/* <img src={buImg} width="10%" alt="logoname" /> */}
-              
+              <img src={templateData?.business_unit_information?.image} width="10%" alt="logoname" />
             </Box>
             <Divider sx={{ marginY: 2 }} />
             <Box
@@ -200,44 +272,51 @@ const TemplateSignatureForm = () => {
             >
               <Box className="pTitle">
                 <Typography variant="h6" fontWeight="bold">
-                  Form Information
+                  Patient Information
                 </Typography>
-              </Box>
-             
+              </Box>         
               <Box className="pData">
                 <Typography className="leftText" component="p">
-                  Template Version:
+                Patient’s Full Name:
                 </Typography>
                 <Typography className="rightText" component="p">
-                  {templateData?.version_code || ''}
+                  {pName}
                 </Typography>
                 
               </Box>
               <Box className="pData">
                 <Typography className="leftText" component="p">
-                  Template Code:
+                MRN:
                 </Typography>
                 <Typography className="rightText" component="p">
-                  {templateData?.template_code || ''}
+                  {patientInfo?.patient_mrn || ''}
                 </Typography>
                 
               </Box>
               <Box className="pData">
                 <Typography className="leftText" component="p">
-                  Template Name:
+                ID Number:
                 </Typography>
                 <Typography className="rightText" component="p">
-                  {templateData?.name || ''}
+                  {patientInfo?.iqama_id_no || ''}
                 </Typography>
               </Box>
               <Box className="pData">
                 <Typography className="leftText" component="p">
-                  Template Type:
+                Nationality:
                 </Typography>
                 <Typography className="rightText" component="p">
-                  {templateData?.template_type || ''}
+                {patientInfo?.country_information?.name || ''}
                 </Typography>
               </Box>
+            </Box>
+            <Box mt={2}>
+              <DataTable
+                title=""
+                columns={tableColums}
+                data={[templateData?.appointment_information]}
+                customStyles={customStyles}
+              />
             </Box>
 
             {/* <DynamicForm attID={consentData?.id} content={consentData?.template_information?.content || []} /> */}
@@ -247,16 +326,17 @@ const TemplateSignatureForm = () => {
                 {` This notice is proof of a visit to the center only and is not considered a sick leave report`}
               </Typography>
             </Typography> */}
-            {templateData?.template_type === "For Consent" || templateData?.template_type === "For Attendance" ? 
-              <DynamicFields
-                setIsSubmitted={setIsSubmitted}
-                attID={templateData?.id}
-                content={templateData?.content}
-              />
-            :
+            {
+            // templateData?.template_type === "For Consent" || templateData?.template_type === "For Attendance" ? 
+            //   <DynamicFields
+            //     setIsSubmitted={setIsSubmitted}
+            //     attID={templateData?.id}
+            //     content={templateData?.content}
+            //   />
+            // :
             <DynamicFieldNew
               setIsSubmitted={setIsSubmitted}
-              attID={templateData?.id}
+              templateData={templateData}
               content={templateData?.content}
             />
             // templateData?.content && templateData?.content?.length > 0 && templateData?.content?.map((card, i) => renderCard(card, i)) 
