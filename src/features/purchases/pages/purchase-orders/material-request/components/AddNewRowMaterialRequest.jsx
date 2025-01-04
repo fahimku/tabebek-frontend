@@ -5,11 +5,16 @@ import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
-import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import { GetSingleProduct, SearchProduct } from '../config/MaterialRequestApi';
 import { t } from 'i18next';
+import { handleMtReqActivityLogs } from '../config/MaterialRequestSlice';
+import { useParams } from 'react-router-dom';
+import DataTable from 'react-data-table-component';
 
 const AddNewMaterialRequestAction = ({ row, setIsDraft, setOpenModal }) => {
+  const { userData } = useSelector((state) => state.AuthSlice);
+  const { id } = useParams();
+
   const dispatch = useDispatch();
 
   return (
@@ -19,7 +24,17 @@ const AddNewMaterialRequestAction = ({ row, setIsDraft, setOpenModal }) => {
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
-              setOpenModal(false);
+              if (id) {
+                dispatch(
+                  handleMtReqActivityLogs({
+                    check: 'addUpdate',
+                    id: `Add New Row - ` + data.data.product_name + data.data.product_sku,
+                    newLog: '',
+                    updatedBy: userData?.name,
+                    prevValue: '',
+                  })
+                );
+              }
               setIsDraft(true);
             }
           })
@@ -78,7 +93,7 @@ const AddNewRowMaterialRequest = ({ openModal, setOpenModal, setIsDraft }) => {
 
   return (
     <MuiSideModal open={openModal} close={() => setOpenModal(false)} title="Products">
-      <StyledDataTable data={productList || []} columns={tableColumns} customStyles={customStyles} />
+      <DataTable data={productList || []} columns={tableColumns} customStyles={customStyles} />
     </MuiSideModal>
   );
 };

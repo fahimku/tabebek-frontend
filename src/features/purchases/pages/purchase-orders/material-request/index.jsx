@@ -31,8 +31,15 @@ import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import moment from 'moment';
 import { BranchWarehouse, GetBranchWarehouse, GetMaterialRequests } from './config/MaterialRequestApi';
-import { handleMaterialRequestFilter } from './config/MaterialRequestSlice';
+import {
+  handleMaterialRequestFilter,
+  handleResetAllMtReq,
+  resetMaterialRequestFilters,
+  resetMaterialRequestRow,
+} from './config/MaterialRequestSlice';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { handleMtReqStatus } from './components/AddUpdateMaterialRequest';
 
 // import QuickAddCustomerModel from './components/QuickAddCustomerModel';
 
@@ -125,52 +132,62 @@ const MaterialRequest = () => {
     fetchList();
   };
 
-  const handleEdit = (row) => {
-    navigate(`/buying/material-request/${row?.id}`);
-  };
-
   const tableColums = [
     {
       name: t('code'),
       sortable: false,
       selector: (row) => row?.code || '-',
-      cell: (row) => <Box className="styledLink"> {row?.code || '-'}</Box>,
+      cell: (row) => (
+        <Box
+          onClick={() => {
+            navigate(
+              row.status === 'Approved'
+                ? `/buying/material-request-view/${row?.id}`
+                : `/buying/material-request/${row?.id}`
+            );
+          }}
+          className="styledLink"
+        >
+          {`${row.status === 'Approved' ? 'CODE' : 'DRFT'} - ${row[row.status === 'Approved' ? 'code' : 'draft_number'] ?? '-'}`}
+        </Box>
+      ),
     },
     {
       name: t('Purpose'),
       sortable: false,
       selector: (row) => row?.purpose || '-',
+      cell: (row) => <CustomTableCell value={row?.purpose || '-'} />,
     },
     {
       name: t('Required Date'),
       sortable: false,
-      selector: (row) => row?.required_by || '-',
+      selector: (row) => (row?.required_by ? moment(row?.required_by).format('DD-MM-YYYY') : '-'),
     },
     {
       name: t('User'),
       sortable: false,
       selector: (row) => row?.user_information?.name || '-',
+      cell: (row) => <CustomTableCell value={row?.user_information?.name || '-'} />,
     },
 
     {
       name: t('Target Warehouse'),
       sortable: false,
       selector: (row) => row?.target_warehouse_information?.name || '-',
+      cell: (row) => <CustomTableCell value={row?.target_warehouse_information?.name || '-'} />,
     },
     {
       name: t('Scan Barcode'),
       sortable: false,
       selector: (row) => row?.scan_barcode || '-',
+      cell: (row) => <CustomTableCell value={row?.scan_barcode || '-'} />,
     },
-    {
-      name: t('Draft Number'),
-      sortable: false,
-      selector: (row) => row?.draft_number || '-',
-    },
+
     {
       name: t('status'),
       sortable: false,
-      selector: (row) => row?.status || '-',
+      width: '7.25rem',
+      selector: (row) => handleMtReqStatus(row?.status) || '-',
     },
 
     {
@@ -245,6 +262,8 @@ const MaterialRequest = () => {
             startIcon={<AddIcon />}
             onClick={() => {
               navigate('add');
+              dispatch(resetMaterialRequestRow());
+              dispatch(handleResetAllMtReq());
             }}
           >
             {t('new')}

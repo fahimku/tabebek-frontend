@@ -19,6 +19,7 @@ export const initSingleClinicRoster = {
 const UsersSlice = createSlice({
   name: 'users',
   initialState: {
+    userRoomList: [],
     allusersList: [],
     userRolesList: [],
     allowedPayableAccountList: [],
@@ -43,7 +44,6 @@ const UsersSlice = createSlice({
     checkedServicesList: [],
     checkedPackageServicesList: [],
     userPermissionsList: [],
-    userRoomList: [],
     singleClinicalRole: [],
     selectedBusinessUnitClassificationList: [],
     selectedBusinessUnitSubClassificationList: [],
@@ -671,6 +671,11 @@ const UsersSlice = createSlice({
       }
     },
     ['users/GetUserRoom/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        // state.userRoomList = data?.data;
+      }
+    },
+    ['users/BusinessUnitChildWarehouse/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.userRoomList = data?.data;
       }
