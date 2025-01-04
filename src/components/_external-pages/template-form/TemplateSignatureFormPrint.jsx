@@ -21,7 +21,7 @@ const TemplateSignatureFormPrint = ({ open, setOpen, row }) => {
     const element = document.getElementById('pdf-content');
     const options = {
       margin: 0.2,
-      filename: 'Consent_Form.pdf',
+      filename: 'Template_Form.pdf',
       image: { type: 'jpeg', quality: 0.98 },
       html2canvas: { scale: 2.5, useCORS: true },
       jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
