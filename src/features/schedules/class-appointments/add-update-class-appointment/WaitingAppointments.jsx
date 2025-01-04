@@ -44,7 +44,7 @@ const WaitingAppointmentMain = () => {
       priority: '',
       sequence: '',
       patient_id: '',
-    },
+    }, 
   });
 
   const [loading, setLoading] = useState(false);

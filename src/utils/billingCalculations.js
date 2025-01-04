@@ -252,7 +252,7 @@ export const invoiceCreditItemsCalc = (arr, c_id, coinsurancePatientShare, coins
           ...item,
           gross_amount: grossAmount,
           discount_amount: sDiscAmt,
-          vat_amount: vatAmount,
+          vat: vatAmount,
           net_amount: netAmount,
           credit_insurance_share: creditReceivable,
           patient_share: allPatientShare,
@@ -354,7 +354,7 @@ export const invoiceInsuranceItemsCalc = (arr, c_id, coInsPatientShare, coInsMax
 
           var spatientVat = (allPatientShare / 100) * iTax;
           vatExmpt = isExempt ? spatientVat : 0;
-
+          allPatientShare = allPatientShare + spatientVat - vatExmpt;
           totalPatientShare += allPatientShare;
           totalPatientVat += spatientVat;
           // end patient share
@@ -370,14 +370,15 @@ export const invoiceInsuranceItemsCalc = (arr, c_id, coInsPatientShare, coInsMax
           // end insurance receivable
 
           vatAmount = spatientVat + sInsReceivableVat;
-          netAmount = singlePriceBeforeVat + spatientVat - vatExmpt;
+          netAmount = singlePriceBeforeVat + spatientVat + sInsReceivableVat - vatExmpt;
+          console.log({ netAmount, singlePriceBeforeVat, vatAmount, vatExmpt, spatientVat, sInsReceivableVat });
         }
         servicePkgObj = {
           ...item,
           gross_amount: sGrossAmt,
           // discount: iDisc,
           discount_amount: sDiscAmt,
-          vat_amount: vatAmount,
+          vat: vatAmount,
           net_amount: netAmount,
           credit_insurance_share: insReceivable,
           patient_share: allPatientShare,
@@ -476,7 +477,7 @@ export const invoiceInsuranceItemsCalc = (arr, c_id, coInsPatientShare, coInsMax
             discount_amount: sDiscAmt,
             before_vat: singlePriceBeforeVat,
             tax: sITax,
-            vat_amount: vatAmount,
+            vat: vatAmount,
             net_amount: netAmount,
             vat_exemption: vatExmpt,
             order_type: sI?.service_type,
@@ -508,7 +509,7 @@ export const invoiceInsuranceItemsCalc = (arr, c_id, coInsPatientShare, coInsMax
           gross_amount: pkgGross,
           discount_amount: pkgDiscAmt,
           before_vat: pkgBeforeVat,
-          vat_amount: pkgVatAmt,
+          vat: pkgVatAmt,
           net_amount: pkgNetAmt,
           vat_exemption: pkgVatExmpt,
           credit_insurance_share: pkgCreditInsShare,

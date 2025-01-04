@@ -468,71 +468,73 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
               if (date1.isSame(date2, 'day') || viewType === 'week') {
                 dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));
               }
-              const apptData = data?.data;
-              const body = {
-                phone: data?.data?.patient_information?.phone,
-                respioObj: {
-                  channelId: 175566,
-                  message: {
-                    type: 'whatsapp_template',
-                    template: {
-                      id: 43305471,
-                      name: 'confirmation_en',
-                      components: [
-                        {
-                          type: 'header',
-                          format: 'location',
-                          parameters: [
-                            {
-                              type: 'location',
-                              location: {
-                                name: buObj?.name,
-                                address: 'Riyadh, Saudi arabia',
-                                latitude: '24.75786646133495',
-                                longitude: '46.7188503110314',
+              if (window.location.origin === 'https://earthy.tabebek.com') {
+                const apptData = data?.data;
+                const body = {
+                  phone: data?.data?.patient_information?.phone,
+                  respioObj: {
+                    channelId: 175566,
+                    message: {
+                      type: 'whatsapp_template',
+                      template: {
+                        id: 43305471,
+                        name: 'confirmation_en',
+                        components: [
+                          {
+                            type: 'header',
+                            format: 'location',
+                            parameters: [
+                              {
+                                type: 'location',
+                                location: {
+                                  name: buObj?.name,
+                                  address: 'Riyadh, Saudi arabia',
+                                  latitude: '24.75786646133495',
+                                  longitude: '46.7188503110314',
+                                },
                               },
-                            },
-                          ],
-                        },
-                        {
-                          type: 'body',
-                          text: 'Welcome to Earthy Center 🌿\n\nYour appointment has been booked with doctor {{1}} on {{2}} at {{3}} in {{4}} branch. \n\nHave A Good Day!',
-                          parameters: [
-                            {
-                              type: 'text',
-                              text: apptData?.staff_id?.name,
-                            },
-                            {
-                              type: 'text',
-                              text: moment(apptData?.appointment_date).format('DD-MM-YYYY'),
-                            },
-                            {
-                              type: 'text',
-                              text: fTimeString(apptData?.start_time),
-                            },
-                            {
-                              type: 'text',
-                              text: buObj?.name,
-                            },
-                          ],
-                        },
-                      ],
-                      bundle: {},
-                      channelId: 175566,
-                      botId: 184285,
-                      languageCode: 'en',
-                      namespace: null,
-                      category: 'UTILITY',
-                      status: 'approved',
-                      statusDetail: null,
-                      templateId: '513623157714958',
-                      label: null,
-                      qualityScore: 'UNKNOWN',
+                            ],
+                          },
+                          {
+                            type: 'body',
+                            text: 'Welcome to Earthy Center 🌿\n\nYour appointment has been booked with doctor {{1}} on {{2}} at {{3}} in {{4}} branch. \n\nHave A Good Day!',
+                            parameters: [
+                              {
+                                type: 'text',
+                                text: apptData?.staff_id?.name,
+                              },
+                              {
+                                type: 'text',
+                                text: moment(apptData?.appointment_date).format('DD-MM-YYYY'),
+                              },
+                              {
+                                type: 'text',
+                                text: fTimeString(apptData?.start_time),
+                              },
+                              {
+                                type: 'text',
+                                text: buObj?.name,
+                              },
+                            ],
+                          },
+                        ],
+                        bundle: {},
+                        channelId: 175566,
+                        botId: 184285,
+                        languageCode: 'en',
+                        namespace: null,
+                        category: 'UTILITY',
+                        status: 'approved',
+                        statusDetail: null,
+                        templateId: '513623157714958',
+                        label: null,
+                        qualityScore: 'UNKNOWN',
+                      },
                     },
                   },
-                },
-              };
-              dispatch(SendRespndioApptMsg(body));
+                };
+                dispatch(SendRespndioApptMsg(body));
+              }
             }
           });
       }

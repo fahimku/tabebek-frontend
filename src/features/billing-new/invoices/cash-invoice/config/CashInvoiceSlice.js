@@ -207,7 +207,7 @@ const CashInvoiceSlice = createSlice({
             citizen_vat_exemption: totalVatExmpt,
             net_amount: netAmount,
             quantity: totalQty,
-            co_insurance_with_vat: coInsWithVat,
+            co_insurance_with_vat: totalPatientShare,
             co_insurance: totalPatientShare,
             vat_on_co_insurance: totalPatientVat,
             // credit invoice info

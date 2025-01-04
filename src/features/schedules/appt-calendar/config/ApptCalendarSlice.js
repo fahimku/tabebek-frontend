@@ -49,6 +49,7 @@ const ApptCalendarSlice = createSlice({
     apptCount: 0,
     isFilterChanged: false,
     apptBlockTimeList: [],
+    apptDocWaitingList: [],
     apptListReset: false,
     waitingApptCount: 0,
     blockList: null,
@@ -230,6 +231,7 @@ const ApptCalendarSlice = createSlice({
         state.CalendarApptList = [...data?.data, ...data?.class_appointment, ...arr1, ...arr3];
         state.apptCount = groupEventsByUser(data?.data);
         state.apptBlockTimeList = arr4;
+        state.apptDocWaitingList = data?.doctor_info || [];
       }
     },
     ['apptCalendar/CalendarApptsWeekMonthView/fulfilled']: (state, { payload: { data, status } }) => {

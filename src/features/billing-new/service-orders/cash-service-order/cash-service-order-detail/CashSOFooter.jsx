@@ -12,6 +12,7 @@ const CashSOFooter = () => {
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { singleServiceOrderObj, footerTotalObj, cashPkgDetails } = useSelector((state) => state.CashServiceOrderSlice);
+  console.log({ footerTotalObj });
 
   return (
     <>

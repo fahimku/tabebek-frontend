@@ -477,27 +477,30 @@ const PatientProfile = () => {
               })
             );
 
-            const rBody = {
-              firstName: watch('first_name'),
-              lastName: watch('middle_name'),
-              phone: watch('phone'),
-              email: watch('email'),
-              language: 'ar',
-              profilePic: '',
-              countryCode: 'SA',
-              status: 'open',
-              patient_number: watch('patient_mrn'),
-              gender: watch('gender'),
-            };
-            const filteredObject = Object.fromEntries(Object.entries(rBody).filter(([key, value]) => value !== ''));
+            if (window.location.origin === 'https://earthy.tabebek.com') {
+              const rBody = {
+                firstName: watch('first_name'),
+                lastName: watch('middle_name'),
+                phone: watch('phone'),
+                email: watch('email'),
+                language: 'ar',
+                profilePic: '',
+                countryCode: 'SA',
+                status: 'open',
+                patient_number: watch('patient_mrn'),
+                gender: watch('gender'),
+              };
+              const filteredObject = Object.fromEntries(Object.entries(rBody).filter(([key, value]) => value !== ''));
 
-            dispatch(CreateRespondioContact(filteredObject));
-            // .unwrap()
-            // .then(({ data }) => {
-            //   console.log(data);
-            //   if (data?.success) {
-            //   }
-            // });
+              dispatch(CreateRespondioContact(filteredObject));
+              // .unwrap()
+              // .then(({ data }) => {
+              //   console.log(data);
+              //   if (data?.success) {
+              //   }
+              // });
+            }
+
             navigate('/patient');
           }
         });

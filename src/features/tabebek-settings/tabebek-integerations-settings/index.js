@@ -18,13 +18,13 @@ const TabebekIntegerationsSettingsMain = () => {
         setTabIndex(index);
       },
     },
-    {
-      label: t('respond.io'),
-      content: <ZATCAIntegerations />,
-      handleTabChange: (e, index) => {
-        setTabIndex(index);
-      },
-    },
+    // {
+    //   label: t('respond.io'),
+    //   content: <ZATCAIntegerations />,
+    //   handleTabChange: (e, index) => {
+    //     setTabIndex(index);
+    //   },
+    // },
   ];
   return (
     <>
