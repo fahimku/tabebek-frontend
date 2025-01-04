@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import DataTable from 'react-data-table-component'
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
@@ -6,26 +6,65 @@ import { AddProductItemRequestQuotation, GetProductsRequstQuotation } from '../c
 import { IconButton } from '@mui/material';
 import { AddBox } from '@mui/icons-material';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
+import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 
-const AddNewProductTable = () => {
+const AddNewProductTable = ({ setSelectedItem, setIsDraft, watch, setValue }) => {
 
     const dispatch = useDispatch();
+    
 
     const { productsList } = useSelector(state => state.RequestQuotationSlice)
 
+    const [rowsPerPage, setRowsPerPage] = useState(10); 
+    const [page1, setPage1] = useState(0);
+    const [loading, setLoading] = useState(false);
+
+    const body = {
+        "search": "",
+        "start_point": page1,
+        "limit": rowsPerPage,
+    }
+
+    const fetchList = () => {
+        dispatch(GetProductsRequstQuotation(body))
+            .unwrap()
+            .then(({ data }) => {
+                if (data?.success) {
+                    setLoading(false);
+                }
+            })    
+    }
+
     useEffect(() => {
-        const body = {
-            "search": "",
-            "start_point": 0,
-            "limit": 10
-        }
-       dispatch(GetProductsRequstQuotation(body ))
-    }, [])
+        setLoading(true);
+        fetchList();
+    }, [page1, rowsPerPage])
+    
+
+
+     const handlePageChange = useCallback((page) => {
+        body.start_point = page - 1;
+        fetchList();
+      }, []);
+    
+      const handlePerRowsChange = useCallback((newPerPage, page) => {
+        page = 0;
+        body.start_point = 0;
+        body.limit = newPerPage;
+        setRowsPerPage(newPerPage);
+        fetchList();
+      }, []);
     
 
     const handleAddProductsMaterial = (row) => {
+        console.log(row);
         dispatch(AddProductItemRequestQuotation(row?.id))
+        setIsDraft(true);
+        setSelectedItem(row);
     }
+
+    
     
     const tableColumns = [
         {
@@ -35,7 +74,7 @@ const AddNewProductTable = () => {
             selector:(_,index) => `${index + 1}` || ""
         },
         {
-            name: "product Name",
+            name: "Product Name",
             sortable: false,
             omit: false,
             selector: (row) => `${row?.product_name}` || "-"
@@ -68,7 +107,23 @@ const AddNewProductTable = () => {
               title={" "}
               data={productsList?.data}
               columns={tableColumns}
-              customStyles={customStyles}
+            pagination
+            progressPending={loading}
+            paginationComponent={DataTablePagination}
+            progressComponent={<LinearIndeterminate />}
+            paginationServer
+            paginationTotalRows={productsList?.total_rows}
+            onChangeRowsPerPage={handlePerRowsChange}
+            onChangePage={handlePageChange}
+            direction="auto"
+            fixedHeaderScrollHeight="75vh"
+            responsive
+            subHeaderAlign="right"
+            subHeaderWrap
+            fixedHeader
+            highlightOnHover
+            pointerOnHover
+            customStyles={customStyles}
           />
       
   )

@@ -8,7 +8,7 @@ import { customStyles } from 'src/features/billing-new/invoices/invoice-table'
 import { StyledDataTable } from 'src/services/shared/sharedStyle'
 import { handleDeleteSupplierItem } from '../config/RequestQuotationSlice'
 
-const SupliersTable = ({ tableData, setValue }) => {
+const SupliersTable = ({ tableData, setValue , setIsDraft }) => {
 
     const dispatch = useDispatch()
 
@@ -25,6 +25,7 @@ const SupliersTable = ({ tableData, setValue }) => {
     
     const handleDeleteAddedItem = (row) => {
         dispatch(handleDeleteSupplierItem(row))  
+        setIsDraft(true)
     }
 
 
@@ -54,7 +55,7 @@ const SupliersTable = ({ tableData, setValue }) => {
             selector: (row) => `${row?.phone}` || ""
         },
         {
-            name: "email",
+            name: "Email", 
             sortable: false,
             omit: false,
             selector: (row) => `${row?.email}` || ""

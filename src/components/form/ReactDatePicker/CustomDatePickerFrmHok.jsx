@@ -17,6 +17,7 @@ const CustomDatePickerFrmHok = ({
   rules,
   onChange,
   defaultValue,
+  isTable,
   errors,
   ...props
 }) => {
@@ -31,7 +32,7 @@ const CustomDatePickerFrmHok = ({
 
         return (
           <>
-            <CustomDPWrapper color={error ? '#FF4842' : ''}>
+            <CustomDPWrapper isTable={isTable} color={error ? '#FF4842' : ''}>
               <label className="custom-date-picker-label focused">{(label || '') + (isRequired ? '*' : '')}</label>
               <ForwardedDatePicker
                 {...props}
@@ -66,6 +67,7 @@ CustomDatePickerFrmHok.propTypes = {
   control: PropTypes.object.isRequired, // React Hook Form control
   rules: PropTypes.object, // Validation rules for React Hook Form
   defaultValue: PropTypes.any,
+  isTable: PropTypes.bool,
   errors: PropTypes.object, // Validation errors from React Hook Form
 };
 

@@ -22,6 +22,7 @@ import { clearRequestQuotationFilters, handleRequestQuotationFilters } from './c
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { getDateFormate } from 'src/constants/helper';
 import RequestQuotationFilters from './components/RequestQuotationFilters';
+import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 // import QuickAddCustomerModel from './components/QuickAddCustomerModel';
 
 const RequestQuotation = () => {
@@ -103,13 +104,52 @@ const RequestQuotation = () => {
 
 
   const handleRefresh = () => {
-    reset();
-    fetchList()
+    const body = {
+      start_point: 0,
+      limit: 10,
+      create_date:  "",
+      required_by: "",
+      business_unit_id: "",
+      status: "",
+      code: "",
+      draft_number: ""
+    }
+    dispatch(handleRequestQuotationFilters({ check:"REPLACE_OBJ", value:body}))
+    dispatch(GetRequsetQuotation(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.succes) {
+          setLoading(false);
+        }
+      });
   }
 
-  const filters = (
-    <></>
-  )
+
+  const downloadExcel = async () => {
+    const flattenedArray = requestQuotationList?.data && requestQuotationList?.data?.length > 0 && requestQuotationList?.data?.reduce((result, row, index) => {
+      result.push([
+
+      ])
+      return result;
+    }, [])
+    
+    await handleDownloadXLSX(
+      [
+        [
+          "Request Quotation No.",
+          "Create Date",
+          "Create Time",
+          "Request Date",
+          "Required By",
+          "Status",
+          "Draft Number",
+        ],
+        ...(flattenedArray || [])
+      ]
+    )
+  }
+
+ 
 
   
 
@@ -143,7 +183,6 @@ const RequestQuotation = () => {
       </TitleWrapper>
 
       <Box sx={boxWrapper}>
-        <Grid container spacing={2} marginTop p={1} >
 
         {isShowFilter && <RequestQuotationFilters fetchList={fetchList} />}
 
@@ -155,7 +194,6 @@ const RequestQuotation = () => {
         handlePerRowsChange={handlePerRowsChange}
         loading={loading}
         />
-        </Grid>
       </Box>
 
       <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>

@@ -4,15 +4,13 @@ import TimelineSeparator from '@mui/lab/TimelineSeparator';
 import TimelineConnector from '@mui/lab/TimelineConnector';
 import TimelineContent from '@mui/lab/TimelineContent';
 import TimelineDot from '@mui/lab/TimelineDot';
-import { useSelector } from 'react-redux';
 import { getDateFormate } from 'src/constants/helper';
 import { StyledActivityComment, StyledTimeLine } from 'src/services/shared/sharedStyle';
 
-const LogsComponent = () => {
-  const { singleServiceOrderObj } = useSelector((state) => state.ServiceOrderSlice);
+const RequestQoutationLogs = ({ logsData }) => {
   return (
     <StyledTimeLine>
-      {singleServiceOrderObj?.service_order_log?.map((item) => {
+      {logsData?.map((item) => {
         const activityLogJson = JSON.parse(item?.activity_log || null);
         var userName = `${item?.user_information?.name}: `;
         var msg = item?.message ? `${item?.message}, ` : '';
@@ -23,24 +21,24 @@ const LogsComponent = () => {
 
         return (
           <>
-            {/* {activityLogJson
-              ? activityLogJson?.map((activityItem) => {
-                  var activityString = `${userName} ${activityItem || ''}.`;
-                  return (
-                    activityItem && (
-                      <>
-                        <TimelineItem key={item?.id}>
-                          <TimelineSeparator>
-                            <TimelineDot variant="outlined" color="primary" />
-                            <TimelineConnector />
-                          </TimelineSeparator>
-                          <TimelineContent>{activityString}</TimelineContent>
-                        </TimelineItem>
-                      </>
-                    )
-                  );
-                })
-              : ''} */}
+            {typeof activityLogJson === 'object' &&
+              activityLogJson?.length > 0 &&
+              activityLogJson?.map((activityItem) => {
+                var activityString = `${userName} ${activityItem?.newLog || ''} ${logDate} ${logTime}`;
+                return (
+                  activityItem && (
+                    <>
+                      <TimelineItem key={item?.id}>
+                        <TimelineSeparator>
+                          <TimelineDot variant="outlined" color="primary" />
+                          <TimelineConnector />
+                        </TimelineSeparator>
+                        <TimelineContent>{activityString}</TimelineContent>
+                      </TimelineItem>
+                    </>
+                  )
+                );
+              })}
 
             <TimelineItem key={item?.id}>
               <TimelineSeparator>
@@ -64,4 +62,4 @@ const LogsComponent = () => {
   );
 };
 
-export default LogsComponent;
+export default RequestQoutationLogs;

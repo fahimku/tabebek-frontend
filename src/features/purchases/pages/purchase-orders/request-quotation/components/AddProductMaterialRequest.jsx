@@ -9,10 +9,9 @@ import AddNewProductTable from "./AddNewProductTable"
 import { tabBox } from "src/services/shared/sharedStyle"
 import AddNewMaterialTable from "./AddNewMaterialTable"
 
-const AddProductMaterialRequest = ({ open, close, title }) => {
+const AddProductMaterialRequest = ({ open, close, title, setValue:setvalue, setSelectedItem , setIsDraft , watch }) => {
     const [value, setValue] = useState(0);
     
-
     const handleChange = (e,newValue) => {
             setValue(newValue);
     };
@@ -21,11 +20,11 @@ const AddProductMaterialRequest = ({ open, close, title }) => {
     const tabs = [
         {
             label: t('Products'),
-            TabPanel: <AddNewProductTable />,
+            TabPanel: <AddNewProductTable setValue={setvalue} watch={watch} setSelectedItem={setSelectedItem} setIsDraft={setIsDraft} />,
         },
         {
             label: t('Material Request'),
-            TabPanel: <AddNewMaterialTable />,
+            TabPanel: <AddNewMaterialTable setValue={setvalue} watch={watch} setSelectedItem={setSelectedItem} setIsDraft={setIsDraft} />,
         },
     ];
 
