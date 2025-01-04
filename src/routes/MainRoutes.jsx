@@ -937,8 +937,9 @@ const MainRoutes = () => {
           {/* Purchases vendors */}
           <Route path="buying" element={<Buying />} />
           <Route path="buying/material-request" element={<MaterialRequest />} />
-          <Route path="buying/material-request/add" element={<AddUpdateMaterialRequest />} />
-          <Route path="buying/material-request/:id" element={<AddUpdateMaterialRequest />} />
+          <Route path="buying/material-request/add" element={<AddUpdateMaterialRequest isViewOnly={false} />} />
+          <Route path="buying/material-request/:id" element={<AddUpdateMaterialRequest isViewOnly={false} />} />
+          <Route path="buying/material-request-view/:id" element={<AddUpdateMaterialRequest isViewOnly={true} />} />
 
           <Route path="buying/request-for-quotation" element={<RequestQuotation />} />
           <Route path="buying/request-for-quotation/add" element={<AddUpdateRequestQuotation />} />

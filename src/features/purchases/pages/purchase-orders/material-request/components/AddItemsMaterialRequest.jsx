@@ -2,16 +2,19 @@ import { Delete } from '@mui/icons-material';
 import { Box, IconButton, TableCell, TextField } from '@mui/material';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
+
 import { useParams } from 'react-router-dom';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
-import { StyledDataTable } from 'src/services/shared/sharedStyle';
-// import { deleteRow } from "../config/MaterialRequestSlice";
+import { StyledDataTable, TableInputWrapper } from 'src/services/shared/sharedStyle';
+import { handleDeleteRow, handleMtReqActivityLogs } from '../config/MaterialRequestSlice';
+import moment from 'moment';
 
 const AddItemsMaterialRequest = ({
   control,
   warehouseList,
+  isViewOnly,
   register,
   setValue,
   watch,
@@ -19,6 +22,12 @@ const AddItemsMaterialRequest = ({
   remove,
   setIsDraft,
 }) => {
+  const { id } = useParams();
+  const { userData } = useSelector((state) => state.AuthSlice);
+  const { singleMtReq } = useSelector((state) => state.MaterialRequestSlice);
+
+  const dispatch = useDispatch();
+
   const tableColumns = [
     {
       name: '#',
@@ -31,7 +40,9 @@ const AddItemsMaterialRequest = ({
       name: 'Item',
       sortable: false,
       omit: false,
-      selector: (row) => `${row?.product_sku} - ${row?.product_name}` || '-',
+      selector: (row) =>
+        `${row?.product_sku || row?.reference_information?.product_sku || ''} - ${row?.product_name || row?.reference_information?.product_name || ''}` ||
+        '-',
     },
     {
       name: 'Req. By',
@@ -42,11 +53,28 @@ const AddItemsMaterialRequest = ({
         <Box>
           <CustomDatePicker
             isTable={true}
+            disabled={isViewOnly}
+            readonly={isViewOnly}
             control={control}
             name={`items[${index}].required_by`}
             isRequired={false}
             selected={watch(`items[${index}].required_by`)}
             onChange={(newValue) => {
+              if (id && !row.newAdded) {
+                const item = singleMtReq?.items?.find((v) => v.id === row.id);
+                dispatch(
+                  handleMtReqActivityLogs({
+                    check: 'addUpdate',
+                    id:
+                      `${row?.product_sku || row?.reference_information?.product_sku || ''} - ${row?.product_name || row?.reference_information?.product_name || ''} - ` +
+                      (index + 1) +
+                      ` - Required Date`,
+                    newLog: newValue ? moment(newValue).format('DD-MM-YYYY') : 'N/A',
+                    updatedBy: userData?.name,
+                    prevValue: item.required_by ? moment(item?.required_by).format('DD-MM-YYYY') : 'N/A',
+                  })
+                );
+              }
               setValue(`items[${index}].required_by`, newValue);
               setIsDraft(true);
             }}
@@ -70,6 +98,7 @@ const AddItemsMaterialRequest = ({
             fullWidth
             size="small"
             type="text"
+            disabled={isViewOnly}
             sx={{
               fieldset: {
                 border: 'none',
@@ -80,6 +109,22 @@ const AddItemsMaterialRequest = ({
             }}
             value={watch(`items[${index}].quantity`)}
             onChange={(e) => {
+              if (id && !row.newAdded) {
+                const item = singleMtReq?.items?.find((v) => v.id === row.id);
+                dispatch(
+                  handleMtReqActivityLogs({
+                    check: 'addUpdate',
+                    id:
+                      `${row?.product_sku || row?.reference_information?.product_sku || ''} - ${row?.product_name || row?.reference_information?.product_name || ''} - ` +
+                      (index + 1) +
+                      ` - Quantity`,
+                    newLog: e.target.value || 'N/A',
+                    updatedBy: userData?.name,
+                    prevValue: item.quantity || 'N/A',
+                  })
+                );
+              }
+
               setValue(`items[${index}].quantity`, e.target.value);
               setIsDraft(true);
             }}
@@ -94,24 +139,46 @@ const AddItemsMaterialRequest = ({
       width: '270px',
       cell: (row, index) => (
         <Box width={'100%'}>
-          <MuiAutoComplete
-            fullWidth
-            sx={{
-              fieldset: {
-                border: 'none',
-              },
-            }}
-            name={`items[${index}].target_warehouse`}
-            list={warehouseList}
-            getOptionLabel={(option) => option?.name || ''}
-            isRequired={false}
-            value={watch('set_target_warehouse')}
-            changehandler={() => setIsDraft(true)}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
+          <TableInputWrapper isStyle={isViewOnly}>
+            <MuiAutoComplete
+              fullWidth
+              sx={{
+                fieldset: {
+                  border: 'none',
+                },
+              }}
+              name={`items[${index}].target_warehouse`}
+              list={warehouseList}
+              getOptionLabel={(option) => option?.name || ''}
+              isRequired={false}
+              disabled={isViewOnly}
+              isOptionEqualToValue={(option, value) => option.name === value?.name}
+              value={watch('set_target_warehouse')}
+              changehandler={(newValue) => {
+                if (id && !row.newAdded) {
+                  const item = singleMtReq?.items?.find((v) => v.id === row.id);
+                  dispatch(
+                    handleMtReqActivityLogs({
+                      check: 'addUpdate',
+                      id:
+                        `${row?.product_sku || row?.reference_information?.product_sku || ''} - ${row?.product_name || row?.reference_information?.product_name || ''} - ` +
+                        (index + 1) +
+                        ` - Target Warehouse`,
+                      newLog: newValue?.name || 'N/A',
+                      updatedBy: userData?.name,
+                      prevValue: item.target_warehouse_information?.name || 'N/A',
+                    })
+                  );
+                }
+
+                setIsDraft(true);
+              }}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </TableInputWrapper>
         </Box>
       ),
     },
@@ -122,23 +189,42 @@ const AddItemsMaterialRequest = ({
       width: '270px',
       cell: (row, index) => (
         <Box width={'100%'}>
-          <MuiAutoComplete
-            fullWidth
-            sx={{
-              fieldset: {
-                border: 'none',
-              },
-            }}
-            name={`items[${index}].UOM`}
-            list={row?.product_variation}
-            getOptionLabel={(option) => option.unit_of_information?.unit_type || ''}
-            isRequired={false}
-            control={control}
-            changehandler={() => setIsDraft(true)}
-            rules={{
-              required: false,
-            }}
-          />
+          <TableInputWrapper isStyle={isViewOnly}>
+            <MuiAutoComplete
+              disabled={isViewOnly}
+              fullWidth
+              name={`items[${index}].UOM`}
+              isOptionEqualToValue={(option, value) =>
+                option.unit_of_information?.unit_type === value?.unit_of_information?.unit_type
+              }
+              getOptionLabel={(option) => option.unit_of_information?.unit_type || ''}
+              list={row?.product_variation || row?.reference_information?.product_variation || []}
+              isRequired={false}
+              control={control}
+              changehandler={(newValue) => {
+                if (id && !row.newAdded) {
+                  const item = singleMtReq?.items?.find((v) => v.id === row.id);
+                  dispatch(
+                    handleMtReqActivityLogs({
+                      check: 'addUpdate',
+                      id:
+                        `${row?.product_sku || row?.reference_information?.product_sku || ''} - ${row?.product_name || row?.reference_information?.product_name || ''} - ` +
+                        (index + 1) +
+                        ` - UOM`,
+                      newLog: newValue?.unit_type || 'N/A',
+                      updatedBy: userData?.name,
+                      prevValue: item.unit_of_measure_infromation?.unit_type || 'N/A',
+                    })
+                  );
+                }
+
+                setIsDraft(true);
+              }}
+              rules={{
+                required: false,
+              }}
+            />
+          </TableInputWrapper>
         </Box>
       ),
       minWidth: '12rem',
@@ -154,6 +240,7 @@ const AddItemsMaterialRequest = ({
             {...register(`items[${index}].rate`)}
             variant="outlined"
             fullWidth
+            disabled={isViewOnly}
             size="small"
             type="text"
             sx={{
@@ -166,6 +253,22 @@ const AddItemsMaterialRequest = ({
             }}
             value={watch(`items[${index}].rate`)}
             onChange={(e) => {
+              if (id && !row.newAdded) {
+                const item = singleMtReq?.items?.find((v) => v.id === row.id);
+                dispatch(
+                  handleMtReqActivityLogs({
+                    check: 'addUpdate',
+                    id:
+                      `${row?.product_sku || row?.reference_information?.product_sku || ''} - ${row?.product_name || row?.reference_information?.product_name || ''} - ` +
+                      (index + 1) +
+                      ` - Rate`,
+                    newLog: e.target.value || 'N/A',
+                    updatedBy: userData?.name,
+                    prevValue: item.rate || 'N/A',
+                  })
+                );
+              }
+
               setValue(`items[${index}].rate`, e.target.value);
               setIsDraft(true);
             }}
@@ -176,12 +279,24 @@ const AddItemsMaterialRequest = ({
     {
       name: 'Actions',
       sortable: false,
-      omit: false,
+      omit: isViewOnly ? true : false,
       cell: (row, index) => (
         <IconButton
           disabled={tableData.length < 2}
           onClick={() => {
-            // dispatch(deleteRow(row?.id))
+            if (id) {
+              dispatch(
+                handleMtReqActivityLogs({
+                  check: 'addUpdate',
+                  id: `Delete Row ${row?.product_sku || row?.reference_information?.product_sku || ''} - ${row?.product_name || row?.reference_information?.product_name || ''}`,
+                  newLog: '',
+                  updatedBy: userData?.name,
+                  prevValue: '',
+                })
+              );
+            }
+            dispatch(handleDeleteRow(row?.id));
+
             remove(index);
           }}
         >
@@ -193,9 +308,22 @@ const AddItemsMaterialRequest = ({
   ];
 
   return (
-    <Box sx={{ overflowX: 'auto', overflowY: 'visible' }}>
+    <Box
+      sx={{
+        overflowX: 'auto',
+        overflowY: 'visible',
+        'div.sc-eUlrpB.dZYcTC': {
+          overflowY: 'visible',
+        },
+      }}
+    >
       {' '}
-      <StyledDataTable data={tableData} columns={tableColumns} customStyles={customStyles} />
+      <StyledDataTable
+        style={{ border: '1px solid red' }}
+        data={tableData}
+        columns={tableColumns}
+        customStyles={customStyles}
+      />
     </Box>
   );
 };

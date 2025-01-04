@@ -7,6 +7,8 @@ const MaterialRequestSlice = createSlice({
     materialRequestList: [],
     productList: [],
     rowsListAdded: [],
+    activityLogs: [],
+    singleMtReq: null,
     materialRequestFilters: {
       transaction_date: '', // custom date picker
       required_by: '',
@@ -22,9 +24,33 @@ const MaterialRequestSlice = createSlice({
     handleMaterialRequestFilter: (state, { payload }) => {
       state.materialRequestFilters[payload.check] = payload.value;
     },
+    handleResetAllMtReq: (state, { payload }) => {
+      state.rowsListAdded = [];
+      state.productList = [];
+      state.activityLogs = [];
+      state.singleMtReq = null;
+    },
     resetMaterialRequestRow: (state, { payload }) => {
       state.rowsListAdded = [];
     },
+
+    handleMtReqActivityLogs: (state, { payload }) => {
+      const arr = [...state.activityLogs];
+      if (payload?.check === 'addUpdate') {
+        const addOrReplace = (arr, newObj) => [...arr.filter((o) => o.id !== newObj.id), { ...newObj }];
+        state.activityLogs = addOrReplace(arr, payload);
+      } else {
+        state.activityLogs = [];
+      }
+    },
+    handleDeleteRow: (state, { payload }) => {
+      if (state.rowsListAdded && state.rowsListAdded.length > 0) {
+        state.rowsListAdded = state.rowsListAdded.filter((val) => Number(val.id) !== Number(payload));
+      } else {
+        state.rowsListAdded = [];
+      }
+    },
+
     resetMaterialRequestFilters: () => {
       state.materialRequestFilters = {
         transaction_date: '', // custom date picker
@@ -61,17 +87,19 @@ const MaterialRequestSlice = createSlice({
     },
     ['materialRequest/GetSingleProduct/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        const alreadyAdded = state.rowsListAdded.some((val) => val.id === data?.data?.id);
-        if (alreadyAdded) {
-          toast.warn('Item already added.');
-        } else {
-          state.rowsListAdded.push(data?.data);
-        }
+        // const alreadyAdded = state.rowsListAdded.some((val) => val.id === data?.data?.id);
+        state.rowsListAdded.push({ newAdded: true, ...data?.data });
+        // if (alreadyAdded) {
+        //   toast.warn('Item already added.');
+        // } else {
+        //   state.rowsListAdded.push(data?.data);
+        // }
       }
     },
     ['materialRequest/GetSingleMaterialRequest/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.rowsListAdded = data?.data?.items || [];
+        state.singleMtReq = data?.data || null;
       }
     },
     ['materialRequest/SearchPurchaseVendors/fulfilled']: (state, { payload: { data, status } }) => {
@@ -92,7 +120,13 @@ const MaterialRequestSlice = createSlice({
   },
 });
 
-export const { handleMaterialRequestFilter, resetMaterialRequestFilters, resetMaterialRequestRow } =
-  MaterialRequestSlice.actions;
+export const {
+  handleMaterialRequestFilter,
+  handleDeleteRow,
+  handleMtReqActivityLogs,
+  resetMaterialRequestFilters,
+  resetMaterialRequestRow,
+  handleResetAllMtReq,
+} = MaterialRequestSlice.actions;
 
 export default MaterialRequestSlice.reducer;

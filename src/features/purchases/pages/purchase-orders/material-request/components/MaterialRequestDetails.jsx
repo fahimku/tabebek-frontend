@@ -11,13 +11,12 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import DragableTable from './DragableTable';
-import LogsComponent from 'src/features/accounts/pages/journal-entry/pages/LogsComponent';
+import LogsComponent from './LogsComponent';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { useSelector } from 'react-redux';
 import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
-import { Add, SettingsSystemDaydreamSharp } from '@mui/icons-material';
-import MuiSideModal from 'src/components/ui/MuiSideModal';
+import { Add } from '@mui/icons-material';
 import AddNewRowMaterialRequest from './AddNewRowMaterialRequest';
 import AddItemsMaterialRequest from './AddItemsMaterialRequest';
 import moment from 'moment';
@@ -25,16 +24,14 @@ import { toast } from 'react-toastify';
 import {
   AddMaterialRequest,
   BranchWarehouse,
+  GetBranchUsersMtReq,
   GetSingleMaterialRequest,
-  SearchProduct,
+  GetStaffWarehouse,
   UpdateMaterialRequest,
 } from '../config/MaterialRequestApi';
-import { addMaterialRequestRow, resetMaterialRequestRow } from '../config/MaterialRequestSlice';
-// import { resetRow } from '../config/MaterialRequestSlice';
+import { handleMtReqActivityLogs, handleResetAllMtReq } from '../config/MaterialRequestSlice';
 
-// import { AddVendors, GetSingleVendor, UpdateVendors } from '../config/VendorApi';
-
-const MaterialRequestDetails = () => {
+const MaterialRequestDetails = ({ isViewOnly }) => {
   const [isDraft, setIsDraft] = useState(false);
 
   const dispatch = useDispatch();
@@ -44,11 +41,12 @@ const MaterialRequestDetails = () => {
 
   const [loading, setLoading] = useState(false);
   const [openModal, setOpenModal] = useState(false);
+  const [usersList, setUsersList] = useState([]);
   const [referenceId, setReferenceId] = useState(null);
   const [warehouseList, setWarehouseList] = useState(null);
   const { reportBUList } = useSelector((state) => state.ReportsSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { branchWarehouseList, rowsListAdded } = useSelector((state) => state.MaterialRequestSlice);
+  const { singleMtReq, activityLogs, rowsListAdded } = useSelector((state) => state.MaterialRequestSlice);
 
   const {
     handleSubmit,
@@ -63,6 +61,7 @@ const MaterialRequestDetails = () => {
       transaction_date: '',
       purpose: '',
       required_by: '',
+      user_id: '',
       business_unit_id: '',
       scan_barcode: '',
       set_target_warehouse: '',
@@ -71,6 +70,7 @@ const MaterialRequestDetails = () => {
         {
           id: '',
           item_code: '',
+          reference_id: '',
           required_by: '',
           quantity: 0,
           target_warehouse: '',
@@ -90,45 +90,78 @@ const MaterialRequestDetails = () => {
     rowsListAdded &&
       rowsListAdded.length > 0 &&
       rowsListAdded.forEach((item, index) => {
-        setValue(`items[${index}].quantity`, Number(watch(`items[${index}].quantity`)) + 1);
+        if (index === rowsListAdded.length - 1) {
+          setValue(`items[${index}].quantity`, 1);
+        }
       });
   }, [rowsListAdded, watch('items')]);
 
+  const viewApiCall = (ID) => {
+    dispatch(GetSingleMaterialRequest(id || ID))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setValue('transaction_date', data?.data?.transaction_date ? new Date(data?.data?.transaction_date) : '');
+          setValue('purpose', data?.data?.purpose);
+          setValue('required_by', data?.data?.required_by ? new Date(data?.data?.required_by) : '');
+          setValue('user_id', data?.data?.user_information || '');
+          setValue('scan_barcode', data?.data?.scan_barcode);
+          setValue('set_target_warehouse', data?.data?.target_warehouse_information);
+          if (data?.data?.items) {
+            data?.data &&
+              data?.data?.items &&
+              data?.data?.items.length > 0 &&
+              data?.data?.items.forEach((item, index) => {
+                setReferenceId(item.reference_id);
+                setValue(`items[${index}].id`, item.id);
+                setValue(`items[${index}].reference_id`, item.reference_id);
+                setValue(`items[${index}].quantity`, item.quantity);
+                setValue(`items[${index}].required_by`, item.required_by ? new Date(item.required_by) : '');
+                setValue(`items[${index}].target_warehouse`, item.target_warehouse_information);
+                setValue(`items[${index}].UOM`, item.reference_information.product_variation[0]);
+                setValue(`items[${index}].rate`, item.price);
+              });
+          }
+        }
+        return data;
+      });
+  };
+
   useEffect(() => {
     if (id) {
-      dispatch(GetSingleMaterialRequest(id))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            setValue('transaction_date', data?.data?.transaction_date);
-            setValue('purpose', data?.data?.purpose);
-            setValue('required_by', data?.data?.required_by);
-            setValue('scan_barcode', data?.data?.scan_barcode);
-            setValue('set_target_warehouse', data?.data?.target_warehouse_information);
-            if (data?.data?.items) {
-              data?.data &&
-                data?.data?.items &&
-                data?.data?.items.length > 0 &&
-                data?.data?.items.forEach((item, index) => {
-                  setReferenceId(item.reference_id);
-                  setValue(`items[${index}].quantity`, item.quantity);
-                  setValue(`items[${index}].required_by`, item.required_by);
-                  setValue(`items[${index}].target_warehouse`, item.target_warehouse_information);
-                  setValue(`items[${index}].UOM`, item.reference_information.product_variation[0]);
-                  setValue(`items[${index}].rate`, item.price);
-                });
-            }
-          }
-        });
+      viewApiCall();
     }
   }, []);
 
   const handleTransactionDate = (newValue) => {
+    if (id) {
+      dispatch(
+        handleMtReqActivityLogs({
+          check: 'addUpdate',
+          id: `Transaction Date`,
+          newLog: newValue ? moment(newValue).format('DD-MM-YYYY') : 'N/A',
+          updatedBy: userData?.name,
+          prevValue: singleMtReq?.transaction_date ? moment(singleMtReq?.transaction_date).format('DD-MM-YYYY') : 'N/A',
+        })
+      );
+    }
     setIsDraft(true);
     setValue('transaction_date', newValue);
   };
 
   const handleRequired = (newValue) => {
+    if (id) {
+      dispatch(
+        handleMtReqActivityLogs({
+          check: 'addUpdate',
+          id: `Required Date`,
+          newLog: newValue ? moment(newValue).format('DD-MM-YYYY') : 'N/A',
+          updatedBy: userData?.name,
+          prevValue: singleMtReq?.product_type,
+          prevValue: singleMtReq?.required_by ? moment(singleMtReq?.required_by).format('DD-MM-YYYY') : 'N/A',
+        })
+      );
+    }
     setIsDraft(true);
     setValue('required_by', newValue);
   };
@@ -143,8 +176,16 @@ const MaterialRequestDetails = () => {
           dispatch(BranchWarehouse(watch('business_unit_id')?.id))
             .unwrap()
             .then(({ data }) => {
-              if (data.success) {
+              if (data?.success) {
                 setWarehouseList(data?.data);
+              }
+            });
+
+          dispatch(GetBranchUsersMtReq(watch('business_unit_id')?.id))
+            .unwrap()
+            .then(({ data }) => {
+              if (data.success) {
+                setUsersList(data?.data);
               }
             });
         });
@@ -154,14 +195,12 @@ const MaterialRequestDetails = () => {
   const handleAddUpdate = (data) => {
     // Function to check and log errors
     const checkForErrors = () => {
-      console.log('come here');
       // Validate inner table fields
       const items = watch('items'); // Get the items array from the form
       for (let i = 0; i < items.length; i++) {
         const item = items[i];
-        console.log('come in loop', item);
 
-        if (!item.quantity || !item.UOM || !item.required_by || !item?.target_warehouse) {
+        if ((!item.quantity || !item.UOM || !item.required_by || !item?.target_warehouse, !item?.rate)) {
           console.log('error');
           toast.error(
             `Error in item ${i + 1}: ${
@@ -192,7 +231,7 @@ const MaterialRequestDetails = () => {
 
     const obj = {
       id: id || '',
-      user_id: '', // need to confirm with rizwanbhai
+      user_id: watch('user_id')?.id || '', // need to confirm with rizwanbhai
       transaction_date: moment(watch('transaction_date')).format('DD-MM-YYYY'),
       purpose: watch('purpose'),
       required_by: moment(watch('required_by')).format('DD-MM-YYYY'),
@@ -204,16 +243,20 @@ const MaterialRequestDetails = () => {
       create_date: moment(new Date()).format('DD-MM-YYYY'),
       create_time: moment(new Date()).format('hh-ss'),
       items: watch('items').map((item, index) => ({
-        id: '',
-        reference_id: id ? referenceId : rowsListAdded && rowsListAdded?.length !== 0 ? rowsListAdded[index].id : '',
+        id: item.id || '',
+        reference_id: id
+          ? watch(`items[${index}].reference_id`) || (rowsListAdded && rowsListAdded[index] && rowsListAdded[index].id)
+          : rowsListAdded && rowsListAdded?.length !== 0
+            ? rowsListAdded[index].id
+            : '',
         reference_section: 'Product',
         required_by: moment(watch(`items[${index}].required_by`)).format('DD-MM-YYYY') || '',
         quantity: item.quantity || '',
-        target_warehouse_id: watch('set_target_warehouse')?.id || '',
+        target_warehouse_id: item?.target_warehouse?.id || '',
         unit_of_measure_id: item.UOM.unit_of_id || '',
         price: item.rate || '',
       })),
-      activity_log: '',
+      activity_log: id ? activityLogs : '',
     };
 
     // Perform API call for update or addition
@@ -222,24 +265,26 @@ const MaterialRequestDetails = () => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            navigate('/buying/material-request');
-            dispatch(resetMaterialRequestRow());
+            dispatch(handleResetAllMtReq());
+            setIsDraft(false);
+            viewApiCall(data?.id);
+            if (data.success) {
+              navigate(isDraft ? `/buying/material-request/${data?.id}` : `/buying/material-request-view/${data?.id}`, {
+                replace: true,
+              });
+            }
           }
-        })
-        .catch(() => {
-          toast.error('Failed to update the material request.');
         });
     } else {
       dispatch(AddMaterialRequest(obj))
         .unwrap()
         .then(({ data }) => {
-          if (data?.success) {
-            navigate('/buying/material-request');
-            dispatch(resetMaterialRequestRow());
+          if (data.success) {
+            dispatch(handleResetAllMtReq());
+            setIsDraft(false);
+            viewApiCall(data?.id);
+            navigate(`/buying/material-request/${data?.id}`, { replace: true });
           }
-        })
-        .catch(() => {
-          toast.error('Failed to add the material request.');
         });
     }
   };
@@ -260,12 +305,44 @@ const MaterialRequestDetails = () => {
           <MuiAutoComplete
             name="business_unit_id"
             label={t('branch')}
+            disabled={isViewOnly}
             disableClearable={true}
             list={reportBUList || []}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            value={watch('business_unit_id') || ''}
             getOptionLabel={(option) => option?.name || reportBUList[0]?.name}
             changehandler={(newValue) => {
+              if (id) {
+                dispatch(
+                  handleMtReqActivityLogs({
+                    check: 'addUpdate',
+                    id: `Business Unit`,
+                    newLog: newValue?.name || 'N/A',
+                    updatedBy: userData?.name,
+                    prevValue: singleMtReq?.business_unit_information?.name || ' N/A',
+                  })
+                );
+                dispatch(
+                  handleMtReqActivityLogs({
+                    check: 'addUpdate',
+                    id: `Target Warehouse`,
+                    newLog: 'N/A',
+                    updatedBy: userData?.name,
+                    prevValue: singleMtReq?.target_warehouse_information?.name || 'N/A',
+                  })
+                );
+                dispatch(
+                  handleMtReqActivityLogs({
+                    check: 'addUpdate',
+                    id: `User`,
+                    newLog: 'N/A',
+                    updatedBy: userData?.name,
+                    prevValue: singleMtReq?.user_information?.name || 'N/A',
+                  })
+                );
+              }
               setValue('business_unit_id', newValue);
+              setValue('user_id', '');
               setValue('set_target_warehouse', '');
               dispatch(BranchWarehouse(newValue?.id))
                 .unwrap()
@@ -284,9 +361,64 @@ const MaterialRequestDetails = () => {
           />
         </Grid>
         <Grid item xs={6} md={3}>
+          <MuiAutoComplete
+            name="user_id"
+            label={t('users')}
+            disabled={isViewOnly}
+            list={usersList || []}
+            onOpen={() => {
+              dispatch(GetBranchUsersMtReq(watch('business_unit_id')?.id || ''))
+                .unwrap()
+                .then(({ data }) => {
+                  if (data.success) {
+                    setUsersList(data?.data || []);
+                  }
+                });
+            }}
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            value={watch('user_id') || ''}
+            getOptionLabel={(option) => option?.name || ''}
+            changehandler={(newValue) => {
+              dispatch(
+                GetStaffWarehouse({
+                  user_id: newValue ? newValue?.id : '',
+                  business_unit_id: watch('business_unit_id') ? watch('business_unit_id')?.id : '',
+                })
+              )
+                .unwrap()
+                .then(({ data }) => {
+                  if (data.success) {
+                    const Twh = warehouseList.find((v) => Number(v?.id) === Number(data?.data?.room_id));
+                    setValue('set_target_warehouse', Twh || '');
+                  }
+                });
+              if (id) {
+                dispatch(
+                  handleMtReqActivityLogs({
+                    check: 'addUpdate',
+                    id: `User`,
+                    newLog: newValue?.name || 'N/A',
+                    updatedBy: userData?.name,
+                    prevValue: singleMtReq?.user_information?.name || ' N/A',
+                  })
+                );
+              }
+              setValue('user_id', newValue);
+            }}
+            isRequired={false}
+            control={control}
+            rules={{
+              required: false,
+            }}
+            placeholder={t('choose')}
+          />
+        </Grid>
+        <Grid item xs={6} md={3}>
           <CustomDatePicker
             name="transaction_date"
             label={t('Transaction Date')}
+            disabled={isViewOnly}
+            readonly={isViewOnly}
             selected={watch('transaction_date')}
             onChange={(newValue) => handleTransactionDate(newValue)}
             required
@@ -296,11 +428,23 @@ const MaterialRequestDetails = () => {
           <MuiAutoComplete
             name="purpose"
             label={t('Purpose')}
+            disabled={isViewOnly}
             list={['purchase', 'Material Transfer', 'Material Issue', 'Manufacture', 'Customer Provided']}
             //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => option || ''}
             value={watch('purpose') || ''}
             changehandler={(newValue) => {
+              if (id) {
+                dispatch(
+                  handleMtReqActivityLogs({
+                    check: 'addUpdate',
+                    id: `Purpose`,
+                    newLog: newValue,
+                    updatedBy: userData?.name,
+                    prevValue: singleMtReq?.purpose || 'N/A',
+                  })
+                );
+              }
               setValue('purpose', newValue);
               setIsDraft(true);
             }}
@@ -315,6 +459,8 @@ const MaterialRequestDetails = () => {
           <CustomDatePicker
             name="required_by"
             label={t('Required By')}
+            disabled={isViewOnly}
+            readonly={isViewOnly}
             selected={watch('required_by')}
             onChange={(newValue) => handleRequired(newValue)}
             required
@@ -331,33 +477,51 @@ const MaterialRequestDetails = () => {
           <MuiTextField
             name="scan_barcode"
             label={t('Scan Barcode')}
-            isRequired={true}
+            disabled={isViewOnly}
+            isRequired={false}
             control={control}
-            changehandler={() => setIsDraft(true)}
+            changehandler={(newValue) => {
+              if (id) {
+                dispatch(
+                  handleMtReqActivityLogs({
+                    check: 'addUpdate',
+                    id: `Scan Barcode`,
+                    newLog: newValue || 'N/A',
+                    updatedBy: userData?.name,
+                    prevValue: singleMtReq?.scan_barcode || 'N/A',
+                  })
+                );
+              }
+              setIsDraft(true);
+            }}
             rules={{
-              required: true,
+              required: false,
             }}
           />
         </Grid>
         <Grid item xs={6} md={3}>
-          {/* <MuiTextField
-            name="set_target_warehouse"
-            label={t('Set Target Warehouse')}
-            isRequired={true}
-            changehandler={() => setIsDraft(true)}
-            control={control}
-            rules={{
-              required: true,
-            }}
-          /> */}
           <MuiAutoComplete
             name={'set_target_warehouse'}
             label={t('Set Target Warehouse')}
             list={warehouseList || []}
+            disabled={isViewOnly}
+            isOptionEqualToValue={(option, value) => option?.name === value?.name}
             getOptionLabel={(option) => option?.name || ''}
             isRequired={true}
             changehandler={(newValue) => {
+              if (id) {
+                dispatch(
+                  handleMtReqActivityLogs({
+                    check: 'addUpdate',
+                    id: `Warehouse`,
+                    newLog: newValue?.name || 'N/A',
+                    updatedBy: userData?.name,
+                    prevValue: singleMtReq?.target_warehouse_information?.name || 'N/A',
+                  })
+                );
+              }
               setValue('set_target_warehouse', newValue);
+
               setIsDraft(true);
             }}
             control={control}
@@ -366,12 +530,11 @@ const MaterialRequestDetails = () => {
             }}
           />
         </Grid>
-        {/* <Grid item xs={12}>
-          <DragableTable formik={formikTable} setIsDraft={setIsDraft} />
-        </Grid> */}
+
         <Grid item xs={12}>
           <AddItemsMaterialRequest
             control={control}
+            isViewOnly={isViewOnly}
             warehouseList={warehouseList || []}
             remove={remove}
             tableData={rowsListAdded || []}
@@ -382,56 +545,56 @@ const MaterialRequestDetails = () => {
           />
         </Grid>
 
-        <Grid item xs={12}>
-          <Button
-            type="button"
-            variant="outlined"
-            color="primary"
-            onClick={() => {
-              setOpenModal(true);
-            }}
-            size="small"
-            startIcon={<Add sx={{ fontSize: '1.25rem' }} />}
-          >
-            Add Item
-          </Button>
-        </Grid>
+        {!isViewOnly && (
+          <Grid item xs={12}>
+            <Button
+              type="button"
+              variant="outlined"
+              color="primary"
+              onClick={() => {
+                setOpenModal(true);
+              }}
+              size="small"
+              startIcon={<Add sx={{ fontSize: '1.25rem' }} />}
+            >
+              Item
+            </Button>
+          </Grid>
+        )}
+        {!isViewOnly && (
+          <Grid item xs={12} textAlign="right">
+            <Button type="submit" sx={{ textTransform: 'capitalize' }} variant="contained">
+              {id && !isDraft ? 'Save as Approved' : 'Save as Draft'}
+            </Button>
+          </Grid>
+        )}
 
-        <Grid item xs={12}>
-          <AccordionStyle>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-              <HeadTitle>Comments & Logs</HeadTitle>
-            </AccordionSummary>
-            <AccordionDetails>
-              <MuiTextField
-                name="comment"
-                label={t('Comment')}
-                rows={3}
-                // disabled={viewOnly}
-                changehandler={() => setIsDraft(true)}
-                multiline={true}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-              <LogsComponent />
-            </AccordionDetails>
-          </AccordionStyle>
-        </Grid>
-
-        <Grid item xs={12} textAlign="right">
-          <Button
-            type="submit"
-            // onClick={() => {
-            //   formikTable.handleSubmit();
-            // }}
-            sx={{ textTransform: 'capitalize' }}
-            variant="contained"
-          >
-            {id && !isDraft ? 'Save as Approved' : 'Save as Draft'}
-          </Button>
-        </Grid>
+        {id && (
+          <Grid item xs={12}>
+            <AccordionStyle>
+              <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+                <HeadTitle>Comments & Logs</HeadTitle>
+              </AccordionSummary>
+              <AccordionDetails>
+                {!isViewOnly && (
+                  <MuiTextField
+                    name="comment"
+                    label={t('Comment')}
+                    rows={3}
+                    disabled={isViewOnly}
+                    changehandler={() => setIsDraft(true)}
+                    multiline={true}
+                    control={control}
+                    rules={{
+                      required: false,
+                    }}
+                  />
+                )}
+                <LogsComponent logsData={singleMtReq?.log || []} />
+              </AccordionDetails>
+            </AccordionStyle>
+          </Grid>
+        )}
       </Grid>
       {openModal && (
         <AddNewRowMaterialRequest openModal={openModal} setIsDraft={setIsDraft} setOpenModal={setOpenModal} />

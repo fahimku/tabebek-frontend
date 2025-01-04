@@ -9,8 +9,7 @@ const config = {
 };
 
 export const GetAllUsers = createAsyncThunk('users/GetAllUsers', async (body) => {
-  let result = await AsyncInstance
-    .post(`user-list`, body)
+  let result = await AsyncInstance.post(`user-list`, body)
     .then((response) => {
       return response;
     })
@@ -24,6 +23,18 @@ export const GetAllUsers = createAsyncThunk('users/GetAllUsers', async (body) =>
 export const GetUserRoles = createAsyncThunk('users/GetUserRoles', async () => {
   let result = await apiInstance
     .get(`roles`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+export const BusinessUnitChildWarehouse = createAsyncThunk('users/BusinessUnitChildWarehouse', async (id) => {
+  let result = await AsyncInstance
+    .get(`business-unit-child-warehouse/` + id)
     .then((response) => {
       return response;
     })
