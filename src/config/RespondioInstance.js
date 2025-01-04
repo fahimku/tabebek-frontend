@@ -21,7 +21,7 @@ const responseErrorHandler = (error) => {
     toast.error("It seems there's an issue with your internet connection. Please check your network and try again.");
   }
   const errorObject = getErrorMessageByStatusCode(error);
-  toast.error(errorObject?.message);
+  //   toast.error(errorObject?.message);
 
   return Promise.reject(error);
 };

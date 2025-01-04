@@ -33,19 +33,47 @@ const WaitingAppointmentTable = ({
   const [open, setOpen] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
 
+  const StaffCell = ({ row }) => {
+    const handleViewAppt = () => {
+      setShow(true);
+
+      setMode('Edit');
+
+      setValue('appointment_date', row.appointment_date);
+      setValue('patient_id', row.patient_information);
+
+      setValue('speciality_id', {
+        speciality_name: row?.speciality_information?.name,
+        id: row?.speciality_information?.id,
+        sub_specialities: [row?.sub_speciality_information],
+      });
+      setValue('sub_speciality_id', row.sub_speciality_information);
+      setValue('staff_id', row.staff_information);
+      setValue('priority', row.priority);
+      setValue('id', row.id);
+      setValue('sequence', row.sequence);
+      setValue('note', row.note || '');
+      setValue('type', row.type);
+      setValue('class_recurring_id', row.class_recurring_information || '');
+    };
+    return (
+      <CustomTableCell
+        value={
+          <Box className="styledLink" onClick={() => handleViewAppt()}>
+            {row?.staff_information?.name || '-'}
+          </Box>
+        }
+      />
+    );
+  };
+
   const tableColums = [
     {
       name: 'Practitioner',
       sortable: false,
       omit: false,
       selector: (row) => row?.staff_information?.name || '-',
-      cell: (row) => {
-        return (
-          <Tooltip title="Go to file">
-            <CustomTableCell value={row?.staff_information?.name || '-'} />
-          </Tooltip>
-        );
-      },
+      cell: (row) => <StaffCell row={row} />,
     },
     {
       name: 'Speciality',

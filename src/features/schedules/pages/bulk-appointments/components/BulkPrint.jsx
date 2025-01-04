@@ -275,6 +275,12 @@ export default function BulkPrint({ bulkData }) {
               </Text>
               <Text style={styles.subTitle}>{`${bulkData?.sub_speciality_information?.name || '-'}`}</Text>
             </View>
+            <View style={styles.mtb3}>
+              <Text style={styles.titleEng1}>
+                Bulk No. / <Text style={styles.titleArabic1}>التخصص الفرعي</Text>
+              </Text>
+              <Text style={styles.subTitle}>{`${bulkData?.bulk_number || ''}` || ''}</Text>
+            </View>
           </View>
 
           <View style={styles.col3}>

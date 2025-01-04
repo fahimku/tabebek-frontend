@@ -51,21 +51,29 @@ const AddUpdatePatient = () => {
   } = roleHasPermissionList;
 
   const [value, setValue] = useState(1);
+  const [textVlu, setTextVlu] = useState('');
 
   // useEffect(() => {
   //   setValue(singlePatientView?.id || id ? 0 : 1);
   // }, []);
 
   useEffect(() => {
-    console.log({ hasAccess });
     if (hasAccess) {
-      setValue(8);
+      console.log(textVlu);
+      if (textVlu === 'Medical Records') {
+        setValue(8);
+        setHasAccess(false);
+      } else if (textVlu === 'Documents') {
+        setValue(4);
+        setHasAccess(false);
+      }
     }
   }, [hasAccess]);
 
   const handleChange = (value, newValue) => {
     console.log(value?.target?.innerText);
-    if (value?.target?.innerText === 'Medical Records') {
+    setTextVlu(value?.target?.innerText);
+    if (value?.target?.innerText === 'Medical Records' || value?.target?.innerText === 'Documents') {
       checkAccess();
     } else {
       setValue(newValue);

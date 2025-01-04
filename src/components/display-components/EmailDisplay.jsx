@@ -11,7 +11,7 @@ export const EmailDisplay = ({ email, hasPermission }) => {
 
   return (
     <div>
-      {hasPermission ? (
+      {!hasPermission ? (
         <span>{email}</span>
       ) : (
         <HtmlTooltip title="You don't have permission to view the full email">

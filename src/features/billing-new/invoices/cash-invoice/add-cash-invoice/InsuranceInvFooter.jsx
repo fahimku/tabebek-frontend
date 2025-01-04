@@ -47,7 +47,7 @@ const InsuranceInvFooter = ({ control, watch, setValue, handleAdded, handleRecei
             <MuiTextField
               label="Net Patient Share"
               disabled={true}
-              inputValue={Number(invFooterObj?.net_amount || 0)?.toFixed(2)}
+              inputValue={Number(invFooterObj?.co_insurance || 0)?.toFixed(2)}
             />
           </Grid>
           <Grid item xs={12}>

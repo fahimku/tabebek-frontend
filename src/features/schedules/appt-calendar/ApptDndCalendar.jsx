@@ -17,6 +17,8 @@ import { handleClsObj } from '../class-appointments/config/ClassApptSlice';
 import AddUpdateClassAppointment from '../class-appointments/add-update-class-appointment';
 import ApptDragDropModal from './components/ApptDragDropModal';
 import styled from '@emotion/styled';
+import WaitingApptSidemodal from '../class-appointments/waiting-side-modal/WaitingApptSidemodal';
+import { handleWaitingAppointmentsFilters } from '../waiting/configs/WaitingAppointmentSlice';
 
 const localizer = momentLocalizer(moment);
 const DnDCalendar = withDragAndDrop(Calendar);
@@ -49,38 +51,58 @@ const StyledCalendar = styled(DnDCalendar)(({ theme }) => ({
   // Add more customizations as needed
 }));
 
+const StyledWCount = styled('span')(({ theme }) => ({
+  cursor: 'pointer',
+  margin: '0 5px',
+}));
+
 const ApptDndCalendar = () => {
   const dispatch = useDispatch();
   const calendarRef = useRef(null);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const { apptFilterObj, CalendarApptList, selectedDay, viewType, blockList, apptCount, staffRosterObj } = useSelector(
-    (state) => state.ApptCalendarSlice
-  );
+  const {
+    apptFilterObj,
+    CalendarApptList,
+    selectedDay,
+    viewType,
+    blockList,
+    apptCount,
+    apptDocWaitingList,
+    staffRosterObj,
+  } = useSelector((state) => state.ApptCalendarSlice);
 
   // const ptAppt =
   //   logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.setting?.past_time_appointments?.split(' ');
   // const ptValue = Number(ptAppt[0] || 0);
   // const ptType = ptAppt[1]?.toLowerCase() || '';
+  console.log({ apptCount });
 
   const rowLength =
     logedinBusinessunitList?.length > 0 ? Number(logedinBusinessunitList[0]?.slot_info?.minutes_per_row || 0) : 15;
 
+  const [openClassAppt, setOpenClassAppt] = useState(false);
+  const [openWAppt, setOpenWAppt] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState(null);
+  const [movedEvent, setMovedEvent] = useState(null);
+  const [dragShow, setDragShow] = useState(false);
+
   const doctorList = apptFilterObj?.staff_id?.map((item) => {
+    var wCount = apptDocWaitingList?.find((i) => i?.resourceId === item?.id)?.waiting_count || 0;
     const singleCount = apptCount[item?.id] || 0;
+    const handleWCount = () => {
+      dispatch(handleWaitingAppointmentsFilters({ check: 'staff_id', value: item }));
+      setOpenWAppt(true);
+    };
     return {
       resourceId: item?.id || '',
       title: (
         <Box sx={staffTitleStyle}>
-          {`${item?.name} `} <span>{singleCount}</span>
+          <StyledWCount onClick={() => handleWCount()}>{`W - ${wCount}`}</StyledWCount> {`${item?.name} `}{' '}
+          <span>{singleCount}</span>
         </Box>
       ),
     };
   });
-
-  const [openClassAppt, setOpenClassAppt] = useState(false);
-  const [selectedEvent, setSelectedEvent] = useState(null);
-  const [movedEvent, setMovedEvent] = useState(null);
-  const [dragShow, setDragShow] = useState(false);
 
   const { defaultDate, scrollToTime } = useMemo(
     () => ({
@@ -328,6 +350,7 @@ const ApptDndCalendar = () => {
       {openClassAppt && (
         <AddUpdateClassAppointment open={openClassAppt} close={() => setOpenClassAppt(false)} id={selectedEvent?.id} />
       )}
+      {openWAppt && <WaitingApptSidemodal open={openWAppt} close={() => setOpenWAppt(false)} />}
     </>
   );
 };
