@@ -4,6 +4,7 @@ import AttTemplateHeader from '../attendance-certificate/AttTemplateHeader';
 import DynamicFields from './DynamicFields';
 import html2pdf from 'html2pdf.js';
 import CloseIcon from '@mui/icons-material/Close';
+import ViewDynamicFields from './ViewDynamicFields';
 
 const TemplateSignatureFormPrint = ({ open, setOpen, row }) => {
   console.log(row,"row");
@@ -149,7 +150,12 @@ const TemplateSignatureFormPrint = ({ open, setOpen, row }) => {
               </Box>
             </Box>
 
-            <DynamicFields content={content?.sections || []} />
+            {/* <DynamicFields content={content?.sections || []} /> */}
+            <ViewDynamicFields
+              // setIsSubmitted={setIsSubmitted}
+              // templateData={templateData}
+              content={content}
+            />
           </Box>
         </Box>
       </Dialog>

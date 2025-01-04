@@ -122,9 +122,7 @@ function DynamicFieldNew({ templateData, content }) {
         sections: sectionContent,
       },
     };
-    console.log(body,"body");
-    
-
+  
     dispatch(SubmitPatientTemplate(body))
       .unwrap()
       .then(({ data }) => {
@@ -162,12 +160,6 @@ function DynamicFieldNew({ templateData, content }) {
     });
   };
   
-  // const handleAnswer = (value, index) => {
-  //   setSectionContent((prevCards) => {      
-  //     return update(prevCards, { [index]: { $merge: { questionAns: value } } });
-  //   });
-  // };
-
   const changeLongTextValue = (value, sectionIndex, subSectionIndex = null, questionIndex) => {
     setSectionContent((prevContent) => {
       if (subSectionIndex !== null) {
@@ -236,20 +228,6 @@ function DynamicFieldNew({ templateData, content }) {
       }
     });
   };
-  
-  // const handleCheckboxAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex) => {
-  //   setSectionContent((prevCards) => {
-  //     return update(prevCards, {
-  //       [index]: {
-  //         checkBoxContent: {
-  //           [checkBoxIndex]: {
-  //             valueAns: { $set: value },
-  //           },
-  //         },
-  //       },
-  //     });
-  //   });
-  // };
 
   const renderQuestions = (question, sectionIndex, subSectionIndex, questionIndex) => {
       return (
@@ -641,25 +619,6 @@ function DynamicFieldNew({ templateData, content }) {
   return (
     <Box component="form" noValidate onSubmit={handleSubmit(onSubmit)} sx={{ marginTop: "20px" }}>
       {sectionContent?.map((section, sectionIndex) => (
-        // <Accordion key={section.id} sx={style} expanded={!!expandedSections[section.id]}>
-        //   <AccordionSummary
-        //     // expandIcon={toggleIcon}
-        //     expandIcon={
-        //       <IconButton onClick={() => toggleAccordion(section.id)} className="toggleStyle">
-        //         <ExpandMoreIcon />
-        //       </IconButton>
-        //     }
-        //     aria-controls={section?.id}
-        //     id={`panel-${section?.id}`}
-        //     sx={summaryStyle}
-        //   >
-            // <Box key={section.id} className="summaryBox">
-            //   <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-            //     <Box sx={{ width: '100%', display: 'flex', color: '#000', fontSize: '14px' }}>
-            //       {section.sectionTitle}
-            //     </Box>
-            //   </Box>
-            // </Box>
             <>
               <Box 
                 sx={{
@@ -697,76 +656,6 @@ function DynamicFieldNew({ templateData, content }) {
                   renderQuestions(subSection, sectionIndex, null, subSectionIndex)
                 )
               ))}
-          {/* // </AccordionSummary> */}
-          {/* // <AccordionDetails> */}
-            {/* {section.questionsContent?.map((subSection, subSectionIndex) => (
-              subSection.type === 'section' ? (
-                    <Box 
-                    sx={{
-                      marginTop: '1rem',
-                      backgroundColor: '#f3f3f3',
-                      padding: '3px 10px',
-                      fontSize: '11px',
-                    }}
-                  >
-                    <Typography variant="h6" fontWeight="light">
-                    {subSection.sectionTitle}
-                    </Typography>
-                  </Box>
-
-                  <Box key={subSection.id}>
-                    {subSection.questionsContent?.length > 0 ? (
-                      subSection.questionsContent.map((question, questionIndex) => (
-                        renderQuestions(question, sectionIndex, subSectionIndex, questionIndex)
-                      ))
-                    ) : (
-                      <Typography>No content available.</Typography>
-                    )}
-                  </Box>
-                  
-                  //     {subSection.questionsContent?.length > 0 ? (
-                //       subSection.questionsContent.map((question, questionIndex) => (
-                //         renderQuestions(question, sectionIndex, subSectionIndex, questionIndex)
-                //       ))
-                //     ) : (
-                //       <Typography>No content available.</Typography>
-                //     )}
-                // <Accordion key={subSection.id} sx={style} expanded={!!expandedSections[subSection.id]}>
-                //   <AccordionSummary
-                //     // expandIcon={toggleIcon}
-                //     expandIcon={
-                //       <IconButton onClick={() => toggleAccordion(subSection.id)} className="toggleStyle">
-                //         <ExpandMoreIcon />
-                //       </IconButton>
-                //     }
-                //     aria-controls={subSection?.id}
-                //     id={`sub-panel-${subSection?.id}`}
-                //     sx={summaryStyle}
-                //   >
-                //     <Box className="summaryBox">
-                //       <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-                //         <Box sx={{ width: '100%', display: 'flex', color: '#000', fontSize: '14px' }}>
-                //           {subSection.sectionTitle}
-                //         </Box>
-                //       </Box>
-                //     </Box>
-                //   </AccordionSummary>
-                //   <AccordionDetails>
-                //     {subSection.questionsContent?.length > 0 ? (
-                //       subSection.questionsContent.map((question, questionIndex) => (
-                //         renderQuestions(question, sectionIndex, subSectionIndex, questionIndex)
-                //       ))
-                //     ) : (
-                //       <Typography>No content available.</Typography>
-                //     )}
-                //   </AccordionDetails>
-                // </Accordion>
-              ) : (
-                renderQuestions(subSection, sectionIndex, null, subSectionIndex)
-              )
-            ))} */}
-          {/* // </AccordionDetails> */}
-        {/* // </Accordion> */}
         </>
       ))}
 

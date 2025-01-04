@@ -121,7 +121,7 @@ const ApptFormAction = ({ row }) => {
 
 const ApptTemplateFormsTable = ({ listDate }) => {
   const dispatch = useDispatch();
-  const { singleApptData } = useSelector((state) => state.ApptFormsSlice);
+  const { singleApptData } = useSelector((state) => state.ApptFormsSlice);  
 
   const tableColums = [
     {
