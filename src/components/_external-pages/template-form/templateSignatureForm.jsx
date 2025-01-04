@@ -14,55 +14,55 @@ import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import moment from 'moment';
 import { fTimeString } from 'src/utils/formatTime';
 
-// const SuccessBox = ({ isSubmitted }) => {
-//   return (
-//     <Paper
-//       sx={{
-//         width: '80%',
-//         margin: 'auto',
-//         marginTop: '1rem',
-//         // borderTopLeftRadius: '0',
-//         // borderTopRightRadius: '0',
-//       }}
-//     >
-//       <Box
-//         sx={{
-//           background: (t) => t.palette.primary.dark,
-//           color: (t) => t.palette.common.white,
-//           padding: '1.5rem',
-//           borderTopLeftRadius: '5px',
-//           borderTopRightRadius: '5px',
-//         }}
-//       >
-//         {isSubmitted === 'submit' ? (
-//           <>
-//             <h4>Thank you! We've received your information.</h4>
-//           </>
-//         ) : (
-//           <>
-//             <h3>This information has already been sent. There's nothing more to do. Hooray!</h3>
-//           </>
-//         )}
-//       </Box>
-//       <Box
-//         sx={{
-//           padding: '1rem',
-//           textAlign: 'right',
-//           fontSize: '12px',
-//           a: {
-//             textDecoration: 'underline',
-//             color: (t) => t.palette.primary.dark,
-//           },
-//         }}
-//       >
-//         {'Powered By © '}
-//         <a href="https://tabebek.com" target="_blank">
-//           tabebek
-//         </a>
-//       </Box>
-//     </Paper>
-//   );
-// };
+const SuccessBox = ({ isSubmitted }) => {
+  return (
+    <Paper
+      sx={{
+        width: '80%',
+        margin: 'auto',
+        marginTop: '1rem',
+        // borderTopLeftRadius: '0',
+        // borderTopRightRadius: '0',
+      }}
+    >
+      <Box
+        sx={{
+          background: (t) => t.palette.primary.dark,
+          color: (t) => t.palette.common.white,
+          padding: '1.5rem',
+          borderTopLeftRadius: '5px',
+          borderTopRightRadius: '5px',
+        }}
+      >
+        {isSubmitted === 'submit' ? (
+          <>
+            <h4>Thank you! We've received your information.</h4>
+          </>
+        ) : (
+          <>
+            <h3>This information has already been sent. There's nothing more to do. Hooray!</h3>
+          </>
+        )}
+      </Box>
+      <Box
+        sx={{
+          padding: '1rem',
+          textAlign: 'right',
+          fontSize: '12px',
+          a: {
+            textDecoration: 'underline',
+            color: (t) => t.palette.primary.dark,
+          },
+        }}
+      >
+        {'Powered By © '}
+        <a href="https://tabebek.com" target="_blank">
+          tabebek
+        </a>
+      </Box>
+    </Paper>
+  );
+};
 
 const TemplateSignatureForm = () => {
   const dispatch = useDispatch();
@@ -93,10 +93,16 @@ const TemplateSignatureForm = () => {
     if (hash) {
       dispatch(sharePatientTemplate(body))
         .unwrap()
-        .then(({ data: { data } }) => {
-          setIsSubmitted('form');
-          setTemplateData(data);
-          setLoading(false)
+        .then(({ data }) => {
+          console.log(data,"data");
+          if (data?.success) {
+            setTemplateData(data?.data);
+            setIsSubmitted('form');
+            setLoading(false)
+
+          } else {
+            setIsSubmitted('submited');
+          }
           
           // if (typeof data?.content === 'object' && typeof data?.content !== 'string') {
           //   setSectionContent(data?.content);
@@ -319,33 +325,17 @@ const TemplateSignatureForm = () => {
               />
             </Box>
 
-            {/* <DynamicForm attID={consentData?.id} content={consentData?.template_information?.content || []} /> */}
-            {/* <Typography variant="h6" fontWeight="bold" mt={2}>
-              Note:
-              <Typography variant="span" fontWeight="normal" fontSize={14} color="red">
-                {` This notice is proof of a visit to the center only and is not considered a sick leave report`}
-              </Typography>
-            </Typography> */}
-            {
-            // templateData?.template_type === "For Consent" || templateData?.template_type === "For Attendance" ? 
-            //   <DynamicFields
-            //     setIsSubmitted={setIsSubmitted}
-            //     attID={templateData?.id}
-            //     content={templateData?.content}
-            //   />
-            // :
+            
             <DynamicFieldNew
-              setIsSubmitted={setIsSubmitted}
+              // setIsSubmitted={setIsSubmitted}
               templateData={templateData}
               content={templateData?.content}
             />
-            // templateData?.content && templateData?.content?.length > 0 && templateData?.content?.map((card, i) => renderCard(card, i)) 
-            }
+            
           </Box>
         </>
       ) : isSubmitted === 'submited' || isSubmitted === 'submit' ? (
-        // <SuccessBox isSubmitted={isSubmitted} />
-        ""
+        <SuccessBox isSubmitted={isSubmitted} />
       ) : (
         ''
       )}

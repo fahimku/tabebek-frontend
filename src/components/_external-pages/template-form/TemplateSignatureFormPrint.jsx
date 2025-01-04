@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Typography, Button, Dialog, AppBar, Toolbar, IconButton, Slide } from '@mui/material';
+import { Box, Typography, Button, Dialog, AppBar, Toolbar, IconButton, Slide,Divider } from '@mui/material';
 import AttTemplateHeader from '../attendance-certificate/AttTemplateHeader';
 import DynamicFields from './DynamicFields';
 import html2pdf from 'html2pdf.js';
@@ -64,10 +64,19 @@ const TemplateSignatureFormPrint = ({ open, setOpen, row }) => {
               boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
             }}
           >
-            <AttTemplateHeader
-              title={template_information?.name || ''}
-              buImg={business_unit_information?.image || ''}
-            />
+           <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+              }}
+            >
+              <Typography variant="h4" fontWeight="bold">
+                {template_information?.name}
+              </Typography>
+              {business_unit_information?.image && <img src={business_unit_information?.image} width="10%" alt="logoname" />}
+            </Box>
+            <Divider sx={{ marginY: 2 }} />
             <Box
               sx={{
                 marginTop: '1rem',
@@ -108,45 +117,37 @@ const TemplateSignatureFormPrint = ({ open, setOpen, row }) => {
                 <Typography className="leftText" component="p">
                   Patient’s Full Name:
                 </Typography>
-                <Typography className="centerText" component="p">
+                <Typography className="rightText" component="p">
                   {pName}
                 </Typography>
-                <Typography className="rightText" component="p">
-                  اسم المريض الكامل
-                </Typography>
+                
               </Box>
               <Box className="pData">
                 <Typography className="leftText" component="p">
                   MRN:
                 </Typography>
-                <Typography className="centerText" component="p">
+                <Typography className="rightText" component="p">
                   {patientInfo?.patient_mrn || ''}
                 </Typography>
-                <Typography className="rightText" component="p">
-                  رقم السجل الطبي
-                </Typography>
+                
               </Box>
               <Box className="pData">
                 <Typography className="leftText" component="p">
                   ID Number:
                 </Typography>
-                <Typography className="centerText" component="p">
+                <Typography className="rightText" component="p">
                   {patientInfo?.iqama_id_no || ''}
                 </Typography>
-                <Typography className="rightText" component="p">
-                  رقم الهوية
-                </Typography>
+               
               </Box>
               <Box className="pData">
                 <Typography className="leftText" component="p">
                   Nationality:
                 </Typography>
-                <Typography className="centerText" component="p">
+                <Typography className="rightText" component="p">
                   {patientInfo?.country_information?.name || ''}
                 </Typography>
-                <Typography className="rightText" component="p">
-                  الجنسية
-                </Typography>
+                
               </Box>
             </Box>
 

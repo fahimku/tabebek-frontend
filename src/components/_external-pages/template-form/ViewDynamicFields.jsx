@@ -13,7 +13,8 @@ import {
   Paper,
   Grid,
   IconButton,
-  TextField, Accordion, AccordionSummary, AccordionDetails
+  TextField, Accordion, Select, MenuItem, 
+  ToggleButton, ToggleButtonGroup,
 } from '@mui/material';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import update from 'immutability-helper';
@@ -27,18 +28,21 @@ import { toast } from 'react-toastify';
 import { QuillEditor } from 'src/components/form/editor';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { SubmitPatientTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
+import { Rating } from 'react-simple-star-rating';
+import styled from '@emotion/styled';
 
-function ViewDynamicFields({ content }) {
+function DynamicFieldNew({ content }) {
   const dispatch = useDispatch();
   const signatureRef = useRef();
   const navigate = useNavigate();
   const reactQuillRef = useRef();
+console.log(content,"content");
 
   const [expand, setExpand] = useState(true);
   const [expandedSections, setExpandedSections] = useState({}); // Track individual Accordion states
 
   // const [questionCards, setQuestionCards] = useState(content);
-  const [sectionContent, setSectionContent] = useState(content?.sections || []);
+  const [sectionContent, setSectionContent] = useState(content);
 
   const { control, handleSubmit, setValue } = useForm({
     // defaultValues: {
@@ -77,7 +81,87 @@ function ViewDynamicFields({ content }) {
     handleAnswer('', sectionIndex, subSectionIndex, questionIndex);
   };
 
+  const onSubmit = () => {
+    let err = false;
+
+    sectionContent.forEach((section) => {
+      section.questionsContent.forEach((question) => {
+        if (question.isRequired) {
+          // Check for Short Text, Long Text, Drop Down, Date, Yes/No, Signature
+          if (["Short Text", "Long Text", "Date", "Drop Down", "Yes/No", "Signature"].includes(question.qType)) {
+            if (!question.questionAns || (typeof question.questionAns === "string" && question.questionAns.trim() === "")) {
+              err = true;
+            }
+          }
+
+          // Check for Checkboxes
+          if (question.qType === "Checkboxes") {
+            const isAnyChecked = question.checkBoxContent.some(({ valueAns }) => Boolean(valueAns));
+            if (!isAnyChecked) {
+              err = true;
+            }
+          }
+
+          // Check for Radio Button
+          if (question.qType === "Radio Button") {
+            if (!question.questionAns || question.questionAns === null) {
+              err = true;
+            }
+          }
+
+          // Check for Terms and Conditions
+          if (question.qType === "Terms and Conditions") {
+            if (!question.questionAns) {
+              err = true;
+            }
+          }
+        }
+      });
+    });
+
+    if (err) {
+      toast.warn("Please fill all required fields.");
+      return;
+    }
+    // content?.forEach((section, sIndex) => {
+    //   const newQ = section?.questionsContent?.map((question, qIndex) => {
+    //     const newAns = data?.content[sIndex]?.questionsContent[qIndex]?.questionAns || '';
+    //     return {
+    //       ...question,
+    //       questionAns: newAns,
+    //     };
+    //   });
+    //   formArr.push({
+    //     ...section,
+    //     questionsContent: newQ,
+    //   });
+    // });
+
+    const body = {
+      id: templateData.id,
+      name: templateData?.template_information?.name,
+      comment: "",
+      activity_log: "",
+      content: {
+        sections: sectionContent,
+      },
+    };
+
+    console.log(body,"body");
+    
+  
+    dispatch(SubmitPatientTemplate(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          navigate('/thank-you');
+        }
+      });
+  };
+
   const handleAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex) => {    
+    console.log(value,"value");
+    
     setSectionContent((prevContent) => {
       if (subSectionIndex !== null) {
         // Update a question in a sub-section
@@ -167,6 +251,49 @@ function ViewDynamicFields({ content }) {
                   },
                 },
               },
+            },
+          },
+        });
+      }
+    });
+  };
+
+  const StyledRating = styled(Rating)({
+    '& .MuiRating-iconFilled': {
+      color: '#ff6d75',
+    },
+    '& .MuiRating-iconHover': {
+      color: '#ff6d75',
+      pointerEvents: 'none',
+    },
+    '& .MuiRating-iconEmpty': {
+      color: '#ff6d75',
+      pointerEvents: 'none',
+    },
+  });
+
+  const handleInputAreaChange = (newValue, sectionIndex, subSectionIndex = null, questionIndex, questionCard) => {    
+    const valueToSet = newValue === questionCard?.questionAns ? 0 : newValue;
+    setSectionContent((prevContent) => {
+      if (subSectionIndex !== null) {
+        // Update a question in a sub-section
+        return update(prevContent, {
+          [sectionIndex]: {
+            questionsContent: {
+              [subSectionIndex]: {
+                questionsContent: {
+                  [questionIndex]: { $merge: { questionAns: valueToSet } },
+                },
+              },
+            },
+          },
+        });
+      } else {
+        // Update a question in the main section
+        return update(prevContent, {
+          [sectionIndex]: {
+            questionsContent: {
+              [questionIndex]: { $merge: { questionAns: valueToSet } },
             },
           },
         });
@@ -306,29 +433,7 @@ function ViewDynamicFields({ content }) {
                   )}
                 </Box>
               </Grid>
-              {/* <Grid item xs={6}>
-                <Box sx={{ mb: 0 }}>
-                  <Typography variant="h6" mb={0} sx={{ textAlign: 'right' }}>
-                    {question.signatureType === 'Draw' && (
-                      <IconButton onClick={() => clearSignature(index)}>
-                        <RefreshIcon />
-                      </IconButton>
-                    )}
-                    {question?.isRequired && (
-                      <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
-                        *
-                      </Typography>
-                    )}
-                    {question?.questionTitleArabic}
-                  </Typography>
-                  {question.isShowQuestionDesc && (
-                    <Typography variant="body1" mb={0} sx={{ textAlign: 'right', fontStyle: 'italic' }}>
-                      {question?.questionDescriptionArabic}
-                    </Typography>
-                  )}
-                </Box>
-              </Grid> */}
-              <Grid item xs={12} display="flex" justifyContent="center">
+              <Grid item xs={6} display="flex" justifyContent="left">
                 {question.signatureType === 'Type' ? (
                   <TextField
                     name=""
@@ -555,6 +660,162 @@ function ViewDynamicFields({ content }) {
               </Grid>
             </Grid>
           )
+          : question.qType === 'Star Rating' ? (
+            <Grid container my={2} spacing={2}>
+              <Grid item xs={6}>
+                <Box sx={{ mb: 0 }}>
+                  <Typography variant="h6" mb={0} sx={{ textAlign: 'left' }}>
+                    {question?.questionTitle}
+                    {question?.isRequired && (
+                      <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
+                        *
+                      </Typography>
+                    )}
+                  </Typography>
+                  {question.isShowQuestionDesc && (
+                    <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left' }}>
+                      {question?.questionDescription}
+                    </Typography>
+                  )}
+                </Box>
+              </Grid>
+              <Grid item xs={6}>
+                <Box>
+                  <StyledRating
+                    value={question?.questionAns || 0}
+                    initialValue={question?.questionAns || 0}
+                    onClick={(newValue) =>{
+                      handleInputAreaChange(newValue, sectionIndex, subSectionIndex, questionIndex, question)}
+                    }
+                    name="customized-color"
+                  />
+                </Box>
+              </Grid>
+            </Grid>
+          )
+          : question.qType === 'Drop Down' ? (
+            <Grid container my={2} spacing={2}>
+              <Grid item xs={6}>
+                <Box sx={{ mb: 0 }}>
+                  <Typography variant="h6" mb={0} sx={{ textAlign: 'left' }}>
+                    {question?.questionTitle}
+                    {question?.isRequired && (
+                      <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
+                        *
+                      </Typography>
+                    )}
+                  </Typography>
+                  {question.isShowQuestionDesc && (
+                    <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left' }}>
+                      {question?.questionDescription}
+                    </Typography>
+                  )}
+                </Box>
+              </Grid>
+              <Grid item xs={6}>
+                <Box>
+                  <Select
+                      size="small"
+                      id={question.id}
+                      placeholder={`Choose`}
+                      fullWidth
+                      value={question.questionAns}
+                      onChange={(e) => {
+                        const newValue = e.target.value === question.questionAns ? '' : e.target.value;
+                        handleAnswer(newValue, sectionIndex, subSectionIndex, questionIndex);
+                      }}
+                    >
+                      {question?.dropDownContent?.map(
+                      (dropDown, dropDownIndex) =>
+                        dropDown?.isAdd && (
+                          <MenuItem key={dropDown.id} value={dropDown.value}>{dropDown.value}</MenuItem>
+                        )
+                      )}
+                      {/* {defaultCountries.map((c) => {
+                        const countryData = parseCountry(c);
+                        return (
+                          <MenuItem key={countryData.iso2} value={countryData.iso2}>
+                            <FlagImage iso2={countryData.iso2} style={{ marginRight: '8px' }} />
+                            <Typography marginRight="8px">{countryData.name}</Typography>
+                            <Typography color="gray">+{countryData.dialCode}</Typography>
+                          </MenuItem>
+                        );
+                      })} */}
+                    </Select>
+                  {/* <StyledRating
+                    value={question?.questionAns || 0}
+                    initialValue={question?.questionAns || 0}
+                    onClick={(newValue) =>{
+                      handleInputAreaChange(newValue, sectionIndex, subSectionIndex, questionIndex, question)}
+                    }
+                    name="customized-color"
+                  /> */}
+                </Box>
+              </Grid>
+            </Grid>
+          )
+          : question.qType === 'Yes/No' ? (
+            <Grid container my={2} spacing={2}>
+              <Grid item xs={6}>
+                <Box sx={{ mb: 0 }}>
+                  <Typography variant="h6" mb={0} sx={{ textAlign: 'left' }}>
+                    {question?.questionTitle}
+                    {question?.isRequired && (
+                      <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
+                        *
+                      </Typography>
+                    )}
+                  </Typography>
+                  {question.isShowQuestionDesc && (
+                    <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left' }}>
+                      {question?.questionDescription}
+                    </Typography>
+                  )}
+                </Box>
+              </Grid>
+              <Grid item xs={6}>
+              <Box display="flex" width="100%">
+                <ToggleButtonGroup
+                  value={question.questionAns}
+                  exclusive
+                  onChange={(e) => {
+                    const newValue = e.target.value === question.questionAns ? '' : e.target.value;
+                    handleAnswer(newValue, sectionIndex, subSectionIndex, questionIndex);
+                  }}
+                  fullWidth
+                >
+                  <ToggleButton size="small" value={"yes"} style={{ flex: 1, justifyContent: 'flex-start' }}>
+                    <Box display="flex" alignItems="center">
+                      <Radio
+                        checked={question.questionAns === "yes"}
+                        value={"yes"}
+                        color="primary"
+                        size="small"
+                        // disabled={disabled}
+                        // disableRipple={disableRipple}
+                      />
+                      <Typography variant="button">{"Yes"}</Typography>
+                    </Box>
+                  </ToggleButton>
+
+                  <ToggleButton size="small" value={"no"} style={{ flex: 1, justifyContent: 'flex-start' }}>
+                    <Box display="flex" alignItems="center">
+                      <Radio
+                        checked={question.questionAns === "no"}
+                        value={"no"}
+                        // disabled={disabled}
+                        color="primary"
+                        size="small"
+                        // disableRipple={disableRipple}
+                      />
+                      <Typography variant="button">{"No"}</Typography>
+                    </Box>
+                  </ToggleButton>
+                </ToggleButtonGroup>
+              </Box>
+              </Grid>
+            </Grid>
+          )
           : ""
           }
         </React.Fragment>
@@ -562,9 +823,9 @@ function ViewDynamicFields({ content }) {
   }; 
 
   return (
-    <Box component="form" sx={{ marginTop: "20px" }}>
+    <Box component="form" noValidate onSubmit={handleSubmit(onSubmit)} sx={{ marginTop: "20px" }}>
       {sectionContent?.map((section, sectionIndex) => (
-        <>
+            <>
               <Box 
                 sx={{
                   marginTop: '1rem',
@@ -607,56 +868,4 @@ function ViewDynamicFields({ content }) {
   );
 }
 
-export default ViewDynamicFields;
-
-const style = {
-  marginBottom: '.5rem',
-  backgroundColor: 'white',
-  borderRadius: '5px',
-};
-
-const summaryStyle = {
-  display: 'flex',
-  justifyContent: 'flex-start',
-  alignItems: 'center',
-  fontSize: { xs: '12px', lg: '16px' },
-  fontWeight: '600',
-  textTransform: 'capitalize',
-  width: '100%',
-  backgroundColor: (t) => t.palette.grey[300],
-  color: (t) => t.palette.grey[300],
-  borderRadius: '5px 5px 0 0',
-  '.secTitleStyle': {
-    height: '2.2rem',
-    background: 'transparent',
-    border: 'none',
-    padding: '5px',
-    width: '80%',
-    ':hover': {
-      border: (t) => `2px solid ${t.palette.primary.main}`,
-      borderRadius: '5px',
-    },
-    ':focus': {
-      outlineColor: (t) => t.palette.primary.main,
-    },
-  },
-  '.toggleStyle': {
-    borderRadius: '50%',
-    width: '3rem',
-    height: '3rem',
-  },
-  '.summaryBox': {
-    display: 'flex',
-    alignItems: 'center',
-    width: '95%',
-  },
-  '.dragIcon': {
-    marginRight: '5px',
-    cursor: 'move',
-    borderRadius: '50%',
-    '.MuiSvgIcon-root': {
-      cursor: 'move',
-      fontSize: '1.6rem',
-    },
-  },
-};
+export default DynamicFieldNew;
