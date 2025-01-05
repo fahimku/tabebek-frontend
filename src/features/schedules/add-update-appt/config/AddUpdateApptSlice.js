@@ -117,6 +117,7 @@ const AddUpdateApptSlice = createSlice({
     apptTypeList: [],
     apptServiceTypeList: [],
     apptSoList: [],
+    waitingReqData: null,
     singleBlockSlots: null,
   },
   reducers: {
@@ -186,6 +187,7 @@ const AddUpdateApptSlice = createSlice({
         state.isRepeatAppt = false;
         state.singleApptLogs = [];
         state.apptSoList = [];
+        state.waitingReqData = null;
         state.bulkAptsServicesList = [];
       }
     },
@@ -1016,6 +1018,12 @@ const AddUpdateApptSlice = createSlice({
         state.selectedBulkServices = lsArr;
         state.singlebillApptUsedList = usArr;
         // state.singlebillApptUsedList = state.singlebillApptUsedList.concat(usArr);
+      }
+    },
+    ['apptAddUpdate/CreateApptFromWaiting/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        console.log(data?.data);
+        state.waitingReqData = data?.data;
       }
     },
   },

@@ -541,13 +541,13 @@ const CashInvoiceDetails = () => {
           var fObj = {
             gross_amount: newObj?.gross_amount,
             discount_amount: newObj?.discount_amount,
-            net_before_vat: newObj?.net_before_vat,
-            tax: newObj?.tax,
+            before_vat: newObj?.net_before_vat,
+            vat: newObj?.tax,
             // cash_invoice_information
             citizen_vat_exemption: newObj?.cash_invoice_information?.citizen_vat_exemption,
             net_amount: newObj?.cash_invoice_information?.net_amount,
             co_insurance_with_vat: newObj?.cash_invoice_information?.co_insurance_with_vat,
-            co_insurance: newObj?.co_insurance,
+            co_insurance: newObj?.cash_invoice_information?.co_insurance,
             vat_on_co_insurance: newObj?.vat_on_co_insurance,
             // credit invoice info
             insurance_credit_receivable: 0,
@@ -981,8 +981,8 @@ const CashInvoiceDetails = () => {
         // body.obj.visit_id = '';
         body.obj.visit_id = SOInvData?.visit_information?.visit_id || '';
         if (state.isAmend) body.obj.invoice_parent_id = SOInvData?.id || '';
-        console.log({ body });
-        return;
+        // console.log({ body });
+        // return;
         dispatch(CreateCashInvoice(body?.obj))
           .unwrap()
           .then(({ data }) => {

@@ -54,6 +54,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
     apptStatusList,
     apptTypeList,
     apptServiceTypeList,
+    waitingReqData,
   } = useSelector((state) => state.AddUpdateApptSlice);
   const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
   const { calSlotObj, selectedDay, viewType } = useSelector((state) => state.ApptCalendarSlice);
@@ -457,6 +458,7 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
         const cbody = {
           ...body.apptObj,
           business_unit_id: buObj?.id,
+          waiting_appt_id: waitingReqData?.id || '',
         };
         dispatch(CreateAppt(cbody))
           .unwrap()

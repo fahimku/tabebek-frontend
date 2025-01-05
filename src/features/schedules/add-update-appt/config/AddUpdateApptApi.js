@@ -498,3 +498,16 @@ export const SendRespndioApptMsg = createAsyncThunk('apptAddUpdate/SendRespndioA
 
   return result;
 });
+
+export const CreateApptFromWaiting = createAsyncThunk('apptAddUpdate/CreateApptFromWaiting', async (id) => {
+  let result = await apiInstance
+    .get(`create-waiting-appt/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

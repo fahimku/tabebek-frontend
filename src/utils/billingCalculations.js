@@ -468,7 +468,7 @@ export const invoiceInsuranceItemsCalc = (arr, c_id, coInsPatientShare, coInsMax
             // end insurance receivable
 
             vatAmount = spatientVat + sInsReceivableVat;
-            netAmount = singlePriceBeforeVat + sInsReceivableVat + spatientVat - vatExmpt;
+            netAmount = singlePriceBeforeVat + spatientVat + sInsReceivableVat - vatExmpt;
           }
           var innerServiceObj = {
             ...sI,

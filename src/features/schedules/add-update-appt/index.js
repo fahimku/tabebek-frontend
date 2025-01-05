@@ -16,6 +16,7 @@ import {
 } from './config/AddUpdateApptSlice';
 import { fTimeString } from 'src/utils/formatTime';
 import {
+  CreateApptFromWaiting,
   GetApptServiceType,
   GetApptStaff,
   GetApptStaffSp,
@@ -314,6 +315,107 @@ const AddUpdateAppt = () => {
     }
   };
 
+  const waitingApptApi = () => {
+    dispatch(CreateApptFromWaiting(calSlotObj?.waiting_appt_id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const newObj = data?.data;
+          setValue('patient_id', newObj?.patient_information);
+          setValue('patient_type', newObj?.patient_information?.bill_type || '');
+          setValue('staff_id', newObj?.staff_id);
+          setValue('date', newObj?.appointment_date);
+          setValue('till_date', newObj?.recuring_appointment?.end_date);
+          setValue('visit_type', newObj?.visit_type);
+          setValue('telehealth_status', newObj?.telehealth_status);
+          setValue('start_time', fTimeString(newObj?.start_time));
+          setValue('send_email', newObj?.patient_information?.send_email || false);
+          setValue('duration', newObj?.duration || '15');
+          setValue('end_time', fTimeString(newObj?.end_time));
+          setValue('patient_confirmed', newObj?.appointment_information?.patient_confirmed);
+          setValue('comment', newObj?.comment);
+          if (newObj?.patient_information?.comment) {
+            setOpenSnack(true);
+          } else {
+            setOpenSnack(false);
+          }
+
+          dispatch(GetApptType())
+            ?.unwrap()
+            .then(({ data }) => {
+              var selected = data?.data?.find((i) => i?.id == newObj?.appointment_type);
+              setValue('appointment_type', selected || null);
+            });
+          dispatch(GetApptStatus('Update Appointment'))
+            ?.unwrap()
+            .then(({ data }) => {
+              var selected = data?.data?.find((i) => i?.id == newObj?.appointment_status);
+              setValue('appointment_status', selected || null);
+            });
+          dispatch(GetApptServiceType())
+            ?.unwrap()
+            .then(({ data }) => {
+              var selected = data?.data?.find((i) => i?.id == newObj?.service_type);
+              setValue('service_type', selected || null);
+            });
+
+          if (newObj?.patient_type === 'Insurance') {
+            dispatch(SinglePatientInsurance(newObj?.patient_information?.id));
+          }
+          if (newObj?.patient_type === 'Credit') {
+            dispatch(PatientCredit(newObj?.patient_information?.id));
+          }
+
+          if (newObj?.recuring_appointment?.appointments?.length > 0) {
+            setValue('repeat_appt', true);
+          }
+          dispatch(
+            handleStaffRosterBreak({
+              type: 'breakArr',
+              obj: newObj?.roster_info,
+            })
+          );
+
+          if (newObj?.staff_id?.allow_multiple_appointments == 0) {
+            dispatch(handleStaffRosterBreak({ type: 'delete', event: newObj }));
+          }
+          dispatch(GetApptStaff())
+            .unwrap()
+            .then(({ data }) => {
+              if (data.success) {
+                dispatch(
+                  GetApptStaffSp({
+                    date: moment(newObj?.appointment_date).format('DD-MM-YYYY'),
+                    practitioner_id: newObj?.staff_id?.id,
+                    allow_multiple_appointments: newObj?.staff_id?.allow_multiple_appointments,
+                  })
+                )
+                  .unwrap()
+                  .then(({ data }) => {
+                    if (data?.success) {
+                      var selected = data?.data?.find((i) => i?.id == newObj?.speciality_id);
+
+                      const spData = {
+                        id: selected?.id,
+                        speciality_name: selected?.speciality_name,
+                        sub_specialities: selected?.sub_specialities,
+                      };
+                      setValue('speciality_id', spData || null);
+                      // console.log(data);
+                      dispatch(
+                        handleStaffRosterBreak({
+                          type: 'breakArr',
+                          obj: data?.roster_info,
+                        })
+                      );
+                    }
+                  });
+              }
+            });
+        }
+      });
+  };
+
   useEffect(() => {
     if (newApptFetch.current) return;
     newApptFetch.current = true;
@@ -326,6 +428,8 @@ const AddUpdateAppt = () => {
     );
     if (calSlotObj?.id) {
       updateApptApi();
+    } else if (calSlotObj?.waiting_appt_id) {
+      waitingApptApi();
     } else {
       addAppApi();
     }
@@ -392,7 +496,6 @@ const AddUpdateAppt = () => {
 
   const handleChange = (value, newValue) => {
     const tabText = value?.target?.innerText;
-    console.log({ tabText });
     if (tabText === 'Details') {
       handleAptTab();
     } else if (tabText === 'Billing') {
