@@ -55,7 +55,10 @@ const AddUpdatePatient = () => {
   } = roleHasPermissionList;
 
   const [value, setValue] = useState(1);
-  const [textVlu, setTextVlu] = useState('');
+  const [textVlu, setTextVlu] = useState({
+    text: '',
+    number: 1,
+  });
 
   useEffect(() => {
     if (fetchRef.current) return;
@@ -65,19 +68,21 @@ const AddUpdatePatient = () => {
 
   useEffect(() => {
     if (hasAccess) {
-      if (textVlu === 'Medical Records') {
-        setValue(8);
+      if (textVlu?.text === 'Medical Records') {
+        setValue(textVlu?.number);
         setHasAccess(false);
-      } else if (textVlu === 'Documents') {
-        setValue(4);
+      } else if (textVlu?.text === 'Documents') {
+        setValue(textVlu?.number);
         setHasAccess(false);
       }
     }
   }, [hasAccess]);
 
   const handleChange = (value, newValue) => {
-    console.log(value?.target?.innerText);
-    setTextVlu(value?.target?.innerText);
+    setTextVlu({
+      text: value?.target?.innerText,
+      number: newValue,
+    });
     if (value?.target?.innerText === 'Medical Records' || value?.target?.innerText === 'Documents') {
       checkAccess();
     } else {
