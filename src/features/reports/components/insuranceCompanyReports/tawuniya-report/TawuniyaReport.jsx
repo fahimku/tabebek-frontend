@@ -94,7 +94,6 @@ const TawuniyaReport = () => {
     dispatch(handleFiltersTawuniyaReport(args));
   };
 
-
   const handlePageChange = (page) => {
     body.start_point = page - 1;
     if (reportBUList?.length !== 0) fetchList();
@@ -105,128 +104,197 @@ const TawuniyaReport = () => {
     body.limit = newPerPage;
     if (reportBUList?.length !== 0) fetchList();
     setRowsPerPage(newPerPage);
-  }; 
+  };
 
-  const downloadExcel = async () => {// put 0 where number is not available
-      setLoading(true)
+  const downloadExcel = async () => {
+    // put 0 where number is not available
     const body = {
       business_unit_id: watch('business_unit_id')?.id || reportBUList[0]?.id,
-      start_date: "",
-      end_date: "",
+      start_date: '',
+      end_date: '',
       start_point: 0,
-      limit:totalRows,
-    }
-      dispatch(GetTawniyaSummary(body)).unwrap().then(({ data }) => {
+      limit: totalRows,
+    };
+    dispatch(GetTawniyaSummary(body))
+      .unwrap()
+      .then(({ data }) => {
         if (data?.success) {
-          setLoading(false);
-        }
-      })
+          const flattenedArray =
+            data?.data &&
+            data?.data?.length > 0 &&
+            data?.data?.reduce((result, row, index) => {
+              const currentPage = 1;
+              const rowNumber = (currentPage - 1) * rowsPerPage + index + 1;
+              const policyInfo = (row) => JSON.parse(row?.invoice_information?.policy_info);
+              const insuranceInfo = (row) => JSON.parse(row?.invoice_information?.insurance_info);
+              const diagnosisCodes = row?.global_diagnosis?.map((diagnosis) => diagnosis?.icd_code).filter(Boolean);
+              const diagnosisCodeString = diagnosisCodes.join(', ') || '-';
+              const descriptionCodes = row?.global_diagnosis
+                ?.map((diagnosis) => diagnosis?.code_description)
+                .filter(Boolean);
+              const descriptionCodeString = descriptionCodes.join(', ') || '-';
+              result.push([
+                row?.provider_id || '-',
+                row?.payer_id || '-',
+                rowNumber || 0,
+                row?.invoice_information?.member_id || '',
+                row?.patient_information?.iqama_id_no || '-',
+                insuranceInfo(row)?.policy_number || policyInfo(row)?.policy_number || '-',
+                `${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name ?? ''} ${row?.patient_information?.family_name || ''}`,
+                row?.patient_information?.patient_mrn || '-',
+                '',
+                '',
+                row?.patient_information?.date_of_birth
+                  ? ageCalculator(row?.patient_information?.date_of_birth)?.age?.years
+                  : '0',
+                'Year' || '-',
+                row?.patient_information?.gender || '-',
+                row?.patient_information?.country_information?.name || '-',
+                row?.practitioners[0]?.staff_information?.id || '-',
+                row?.invoice_information?.practitioner_info || '-',
+                'SPECIALIST',
+                '69',
+                'NEW',
+                row?.approval_information?.approval_date,
+                'OUTPATIENT',
+                '',
+                row?.approval_information?.approval_number,
+                '',
+                '',
+                '',
+                '',
+                '',
+                '',
+                '',
+                '',
+                '',
+                '',
+                '1' || '-',
+                'Day',
+                '36',
+                '',
+                '',
+                '',
+                '',
+                '',
+                '',
+                diagnosisCodeString,
+                descriptionCodeString,
+                row?.performa_number || row?.invoice_number || row?.draft_number || 0,
+                row?.service_diagnosis[0]?.icd_code,
+                row?.approval_information?.approval_date,
+                row?.service_description_english || '-',
+                row?.unit_price,
+                'N/A',
+                row?.quantity || 0,
+                '',
+                getFixedAmount(row?.discount_amount) || 0,
+                getFixedAmount(row?.deductible_co_insurance_amount) || '-',
+                row?.vat,
+                row?.vat,
+                '',
+                '',
+                '',
+                '',
+                '',
+                '',
+                '',
+                '',
 
-      const flattenedArray = tawniyaSummaryList?.data && tawniyaSummaryList?.data?.length > 0 && tawniyaSummaryList?.data?.reduce((result, row,
-        index) => {
-        const currentPage = 1;
-        const rowNumber = (currentPage - 1) * rowsPerPage + index + 1;
-        const policyInfo = (row) => JSON.parse(row?.invoice_information?.policy_info);
-        const insuranceInfo = (row) => JSON.parse(row?.invoice_information?.insurance_info);
-        const diagnosisCodes = row?.global_diagnosis?.map(diagnosis => diagnosis?.icd_code).filter(Boolean);
-        const diagnosisCodeString = diagnosisCodes.join(", ") || '-';
-        const descriptionCodes = row?.global_diagnosis?.map(diagnosis => diagnosis?.code_description).filter(Boolean);
-        const descriptionCodeString = descriptionCodes.join(", ") || '-';
-        result.push([
-          row?.provider_id || '-',
-          row?.payer_id || '-',
-          rowNumber || 0,
-          row?.invoice_information?.member_id || '',
-          row?.patient_information?.iqama_id_no || '-',
-          insuranceInfo(row)?.policy_number || policyInfo(row)?.policy_number || '-',
-          `${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name ?? ""} ${row?.patient_information?.family_name || ''}`,
-          row?.patient_information?.patient_mrn || '-',
-          "",
-          "",
-          row?.patient_information?.date_of_birth
-                    ? ageCalculator(row?.patient_information?.date_of_birth)?.age?.years
-                    : '0',
-          'Year' || '-',
-          row?.patient_information?.gender || '-',
-          row?.patient_information?.country_information?.name || '-',
-          row?.practitioners[0]?.staff_information?.id || '-',
-          row?.invoice_information?.practitioner_info || "-",
-          "SPECIALIST",
-          "69",
-          "NEW",
-          row?.approval_information?.approval_date,
-          "OUTPATIENT",
-          "",
-          row?.approval_information?.approval_number,
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "1" || "-",
-          "Day",
-          "36",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          diagnosisCodeString,
-          descriptionCodeString,
-          row?.performa_number || row?.invoice_number || row?.draft_number || 0,
-          row?.service_diagnosis[0]?.icd_code,
-          row?.approval_information?.approval_date,
-          row?.service_description_english || "-",
-          row?.unit_price,
-          "N/A",
-          row?.quantity || 0,
-          "",
-          getFixedAmount(row?.discount_amount) || 0,
-          getFixedAmount(row?.deductible_co_insurance_amount) || '-',
-          row?.vat,
-          row?.vat,
-           "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          
-          // ""
-        ])
-        return result;
-      }, [])
-      
-      await handleDownloadXLSX(
-        [
-          ["PROVIDERID", "PAYERID", "PROVCLAIMNO", "MEMBERID", "NATIONALID", "POLICYNO", "FULLNAME", "PATFILENO", "ACCCODE", "MEMBERDOB", "MEMBERAGE", "UNITAGE", "GENDER", "NATIONALITY", "PHYID", "PHYNAME", "PHYCATEGORY", "DEPTCODE", "VISITTYPE", "CLAIMDATE", "CLAIMTYPE", "ELIGREFNO", "APPREFNO", "ADMISSIONDATE", "DISCHARGEDATE", "LENGTHOFSTAY", "UNITOFSTAY", "ROOMNO", "BEDNO", "HEIGHT", "MAINSYMPTOM", "SIGNIFICANTSIGN", "OTHERCOND", "DURATIONOFILLNESS", "UNITOFILLNESSDURATION", "TEMPERATURE", "BLOODPRESSURE", "PULSE", "RESPIRATORYRATE", "WEIGH", "COMMREPORT", "RADIOLOGYREPORT", "DIAGNOSISCODE", "DIAGNOSISDESC", "INVOICENO", "SERVICECODE", "SERVICEDATE", "SERVICEDESC", "UNITSERVICEPRICE", "UNITSERVICETYPE", "QTY", "TOOTHNO", "TOTSERVICEDISC", "TOTSERVICEPATSHARE", "TOTSERVICENETVATRATE", "TOTSERVICEPATSHAREVATRATE", "LABTESTCODE", "LABDESC", "LABTESTDATE", "LABCOMPCODE", "LABCOMPDESC", "LABRESULT", "LABRESULTUNIT", "LABRESULTCOMMENT" ],
-          ...(flattenedArray || [])
-        ],
-        "Tawniya Report"
-      )
-  
+                // ""
+              ]);
+              return result;
+            }, []);
+
+          handleDownloadXLSX(
+            [
+              [
+                'PROVIDERID',
+                'PAYERID',
+                'PROVCLAIMNO',
+                'MEMBERID',
+                'NATIONALID',
+                'POLICYNO',
+                'FULLNAME',
+                'PATFILENO',
+                'ACCCODE',
+                'MEMBERDOB',
+                'MEMBERAGE',
+                'UNITAGE',
+                'GENDER',
+                'NATIONALITY',
+                'PHYID',
+                'PHYNAME',
+                'PHYCATEGORY',
+                'DEPTCODE',
+                'VISITTYPE',
+                'CLAIMDATE',
+                'CLAIMTYPE',
+                'ELIGREFNO',
+                'APPREFNO',
+                'ADMISSIONDATE',
+                'DISCHARGEDATE',
+                'LENGTHOFSTAY',
+                'UNITOFSTAY',
+                'ROOMNO',
+                'BEDNO',
+                'HEIGHT',
+                'MAINSYMPTOM',
+                'SIGNIFICANTSIGN',
+                'OTHERCOND',
+                'DURATIONOFILLNESS',
+                'UNITOFILLNESSDURATION',
+                'TEMPERATURE',
+                'BLOODPRESSURE',
+                'PULSE',
+                'RESPIRATORYRATE',
+                'WEIGH',
+                'COMMREPORT',
+                'RADIOLOGYREPORT',
+                'DIAGNOSISCODE',
+                'DIAGNOSISDESC',
+                'INVOICENO',
+                'SERVICECODE',
+                'SERVICEDATE',
+                'SERVICEDESC',
+                'UNITSERVICEPRICE',
+                'UNITSERVICETYPE',
+                'QTY',
+                'TOOTHNO',
+                'TOTSERVICEDISC',
+                'TOTSERVICEPATSHARE',
+                'TOTSERVICENETVATRATE',
+                'TOTSERVICEPATSHAREVATRATE',
+                'LABTESTCODE',
+                'LABDESC',
+                'LABTESTDATE',
+                'LABCOMPCODE',
+                'LABCOMPDESC',
+                'LABRESULT',
+                'LABRESULTUNIT',
+                'LABRESULTCOMMENT',
+              ],
+              ...(flattenedArray || []),
+            ],
+            'Tawniya Report'
+          );
+        }
+      });
   };
-  
 
   const handleRefresh = () => {
     dispatch(ClearFiltersTawuniyaReport());
-    setLoading(true)
-    body.start_date = "";
-    body.end_date = "";
-    dispatch(GetTawniyaSummary(body)).unwrap().then(({ data }) => {
-      if (data?.success) {
-        setLoading(false);
-      }
-    })
-  }
+    setLoading(true);
+    body.start_date = '';
+    body.end_date = '';
+    dispatch(GetTawniyaSummary(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setLoading(false);
+        }
+      });
+  };
 
   const filters = (
     <Grid
@@ -267,8 +335,8 @@ const TawuniyaReport = () => {
           name="start_date"
           label={t('start_date')}
           selected={filtersTawuniya?.start_date}
-          onChange={newValue => {
-            handleFilter({check:"start_date",value:newValue})
+          onChange={(newValue) => {
+            handleFilter({ check: 'start_date', value: newValue });
           }}
           control={control}
           rules={{
@@ -291,8 +359,8 @@ const TawuniyaReport = () => {
           name="end_date"
           label={t('end_date')}
           selected={filtersTawuniya?.end_date}
-          onChange={newValue => {
-            handleFilter({ check: "end_date", value: newValue })
+          onChange={(newValue) => {
+            handleFilter({ check: 'end_date', value: newValue });
           }}
           control={control}
           rules={{
@@ -315,7 +383,11 @@ const TawuniyaReport = () => {
             Tawuniya insurance Summary
           </HeadTitle>
           <Wrapper>
-            <FilterGroupIcons isShow={showFilters} handleFilter={()=>setShowFilters(!showFilters)} handleRefresh={handleRefresh} />
+            <FilterGroupIcons
+              isShow={showFilters}
+              handleFilter={() => setShowFilters(!showFilters)}
+              handleRefresh={handleRefresh}
+            />
             <IconButton onClick={(event) => setShow(event.currentTarget)}>
               <MoreIcon />
             </IconButton>
