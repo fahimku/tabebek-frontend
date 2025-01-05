@@ -105,16 +105,31 @@ const BupaReport = () => {
     setRowsPerPage(newPerPage);
   };
 
-  const downloadExcel =async () => {
+  const downloadExcel = async () => {
+    setLoading(true);
+    const body = {
+      business_unit_id: watch('business_unit_id')?.id || reportBUList[0]?.id,
+      start_date: "",
+      end_date: "",
+      start_point: 0,
+      limit:totalRows
+    }
+    dispatch(GetBupaSummary(body))
+      .unwrap()
+      .then(({ data }) => {
+        setTotalRows(data?.total_rows);
+        setLoading(false);
+      });
+
     const flattenedArray = bupaSummaryList?.data && bupaSummaryList?.data?.length > 0 && bupaSummaryList?.data?.reduce((result, row,index) => {
       const policyInfo = (row) => {
         const info = row?.invoice_information?.policy_info;
         return info ? JSON.parse(info) : null;
       };
       const patientInfo = (row) => row?.patient_information;
-      const insuranceInfo = (row) => {
+      const specialityInfo = (row) => {
         console.log(row);
-        const info = row?.invoice_information?.insurance_info;
+        const info = row?.invoice_information?.speciality_info;
         return info ? JSON.parse(info) : null;
       };
 
@@ -158,7 +173,7 @@ const BupaReport = () => {
         row?.performa_number,
         formatDatePuba(row?.invoice_date) || '-',
         row?.practitioners[0]?.staff_information?.name || '',
-        row?.invoice_information.speciality_info || '-',
+        row?.invoice_information.speciality_info || specialityInfo(row)?.specialityName || "-",
         row?.approval_information?.approval_number || '-',
         row?.chief_complaints[0]?.chief_complaint || '',
         diagnosisCodeString,
@@ -279,7 +294,6 @@ const BupaReport = () => {
         <CustomDatePicker
           name="start_date"
           label={t('start_date')}
-          maxDate={watch('end_date')}
           selected={filtersBupa?.start_date}
           onChange={newValue => {
             handleFilter({check:"start_date",value:newValue})
@@ -304,7 +318,6 @@ const BupaReport = () => {
         <CustomDatePicker
           name="end_date"
           label={t('End Date')}
-          minDate={watch('start_date')}
           selected={filtersBupa?.end_date}
           onChange={newValue => {
             handleFilter({check:"end_date",value:newValue})

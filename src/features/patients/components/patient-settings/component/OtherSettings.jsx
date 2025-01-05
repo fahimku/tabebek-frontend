@@ -6,6 +6,7 @@ import { useDispatch } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import MuiSwitch from 'src/components/form/MuiSwitch';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { GetPatientSettings, UpdatePatientSettings } from 'src/features/patients/config/PatientApi';
 
@@ -122,33 +123,45 @@ const OtherSettings = () => {
         <Grid
           item
           xs={12}
-          sx={{
-            '.MuiTypography-root': {
-              color: (t) => t.palette.secondary.main,
-            },
-          }}
+          sx={itemStyle}
         >
-          <MuiCheckBox
+          {/* <MuiCheckBox
             name="black_list"
             label={t('BLACK LIST THIS PATIENT')}
             control={control}
             rules={{
               required: false,
             }}
+          /> */}
+          <Typography variant='body'>
+            BLACK LIST THIS PATIENT
+          </Typography>
+          <MuiSwitch
+            name="black_list"
+            control={control}
+            rules={{
+              required: false,
+            }} 
           />
         </Grid>
         <Grid
           item
           xs={12}
-          sx={{
-            '.MuiTypography-root': {
-              color: (t) => t.palette.secondary.main,
-            },
-          }}
+          sx={itemStyle}
         >
-          <MuiCheckBox
+          {/* <MuiCheckBox
             name="in_active"
             label={t('In-active')}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          /> */}
+          <Typography variant='body'>
+            In active
+          </Typography>
+          <MuiSwitch
+            name="in_active"
             control={control}
             rules={{
               required: false,
@@ -164,3 +177,9 @@ const OtherSettings = () => {
 };
 
 export default OtherSettings;
+
+const itemStyle = {
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+};
