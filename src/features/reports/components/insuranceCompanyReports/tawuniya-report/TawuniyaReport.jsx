@@ -108,7 +108,20 @@ const TawuniyaReport = () => {
   }; 
 
   const downloadExcel = async () => {// put 0 where number is not available
-    
+      setLoading(true)
+    const body = {
+      business_unit_id: watch('business_unit_id')?.id || reportBUList[0]?.id,
+      start_date: "",
+      end_date: "",
+      start_point: 0,
+      limit:totalRows,
+    }
+      dispatch(GetTawniyaSummary(body)).unwrap().then(({ data }) => {
+        if (data?.success) {
+          setLoading(false);
+        }
+      })
+
       const flattenedArray = tawniyaSummaryList?.data && tawniyaSummaryList?.data?.length > 0 && tawniyaSummaryList?.data?.reduce((result, row,
         index) => {
         const currentPage = 1;
@@ -253,7 +266,6 @@ const TawuniyaReport = () => {
         <CustomDatePicker
           name="start_date"
           label={t('start_date')}
-          maxDate={filtersTawuniya?.end_date}
           selected={filtersTawuniya?.start_date}
           onChange={newValue => {
             handleFilter({check:"start_date",value:newValue})
@@ -278,7 +290,6 @@ const TawuniyaReport = () => {
         <CustomDatePicker
           name="end_date"
           label={t('end_date')}
-          minDate={watch('start_point')}
           selected={filtersTawuniya?.end_date}
           onChange={newValue => {
             handleFilter({ check: "end_date", value: newValue })

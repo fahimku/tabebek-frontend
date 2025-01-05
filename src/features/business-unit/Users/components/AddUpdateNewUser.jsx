@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Box, Tab, Tabs } from '@mui/material';
 import UserInfo from './UserInfo';
 import ClinicalRole from './ClinicalRole';
-import QuickSettings from './QuickSettings';
 import UserIncentives from './UserIncentives';
 import Roster from './Roster';
 import { useDispatch, useSelector } from 'react-redux';
@@ -14,6 +13,7 @@ import { TabPanel } from 'src/components/ui/TabPanel';
 import { SetRoleShowForm, handleClinicalRole } from '../config/UsersSlice';
 import GeneralDocuments from 'src/components/ui/GeneralDocuments';
 import ActivityLogs from './ActivityLogs';
+import UpdateSettingsUser from './QuickSettings';
 
 const AddUpdateNewUser = () => {
   const dispatch = useDispatch();
@@ -93,7 +93,7 @@ const AddUpdateNewUser = () => {
       </TabPanel>
       <TabPanel value={value} index={2}>
         <Box sx={boxWrapper}>
-          <QuickSettings />
+          <UpdateSettingsUser />
         </Box>
       </TabPanel>
       <TabPanel value={value} index={3}>
