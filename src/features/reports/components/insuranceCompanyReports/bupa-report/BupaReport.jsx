@@ -279,7 +279,6 @@ const BupaReport = () => {
         <CustomDatePicker
           name="start_date"
           label={t('start_date')}
-          maxDate={watch('end_date')}
           selected={filtersBupa?.start_date}
           onChange={newValue => {
             handleFilter({check:"start_date",value:newValue})
@@ -304,7 +303,6 @@ const BupaReport = () => {
         <CustomDatePicker
           name="end_date"
           label={t('End Date')}
-          minDate={watch('start_date')}
           selected={filtersBupa?.end_date}
           onChange={newValue => {
             handleFilter({check:"end_date",value:newValue})

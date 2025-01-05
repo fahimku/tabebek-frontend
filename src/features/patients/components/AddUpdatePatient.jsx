@@ -1,7 +1,7 @@
 import { Tab, Tabs } from '@mui/material';
 import { Box } from '@mui/system';
 import { t } from 'i18next';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import PatientFinancialInfo from './PatientFinancialInfo';
 import PatientInsuranceInfo from './PatientInsuranceInfo';
@@ -23,17 +23,21 @@ import ClinicalRecords from './medical-history/ClinicalRecords';
 import PatientComments from './patient-comments';
 
 import { TabPanel } from 'src/components/ui/TabPanel';
-import { PatientCredit, SinglePatientInsurance } from '../config/PatientApi';
+import { CheckFileAccess, PatientCredit, SinglePatientInsurance } from '../config/PatientApi';
 import PatientCreditInfo from './PatientCreditInfo';
 import useFileAccess from 'src/hooks/useFileAccess';
 import FileAccessPasswordModal from './FileAccessPasswordModal';
 
 const AddUpdatePatient = () => {
   const dispatch = useDispatch();
+  const fetchRef = useRef(false);
   const { id } = useParams();
-  const { isCash, singlePatientView } = useSelector((state) => state.PatientSlice);
+  const { isCash, singlePatientView, fileAccess } = useSelector((state) => state.PatientSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  const { hasAccess, setHasAccess, showPasswordModal, checkAccess, closePasswordModal } = useFileAccess(true, true);
+  const { hasAccess, setHasAccess, showPasswordModal, checkAccess, closePasswordModal } = useFileAccess(
+    fileAccess?.patient_file_credential_status,
+    fileAccess?.user_patient_file_access
+  );
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const buInfo = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
   const {
@@ -53,13 +57,14 @@ const AddUpdatePatient = () => {
   const [value, setValue] = useState(1);
   const [textVlu, setTextVlu] = useState('');
 
-  // useEffect(() => {
-  //   setValue(singlePatientView?.id || id ? 0 : 1);
-  // }, []);
+  useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
+    if (id) dispatch(CheckFileAccess(id));
+  }, [id]);
 
   useEffect(() => {
     if (hasAccess) {
-      console.log(textVlu);
       if (textVlu === 'Medical Records') {
         setValue(8);
         setHasAccess(false);
