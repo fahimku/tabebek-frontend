@@ -676,3 +676,16 @@ export const CreateRespondioContact = createAsyncThunk('patient/CreateRespondioC
 
   return result;
 });
+
+export const CheckFileAccess = createAsyncThunk('patient/CheckFileAccess', async (id) => {
+  let result = await apiInstance
+    .get(`check-patient-file-access/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

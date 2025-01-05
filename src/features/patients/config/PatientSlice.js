@@ -49,6 +49,7 @@ const PatientSlice = createSlice({
     patientDocuments: [],
     credentialpatients: [],
     isCredential: '',
+    fileAccess: null,
   },
   reducers: {
     handleFileRequestData: (state, { payload }) => {
@@ -387,6 +388,11 @@ const PatientSlice = createSlice({
     ['patient/PatientFileAccess/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         toast.success(data.message);
+      }
+    },
+    ['patient/CheckFileAccess/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.fileAccess = data?.data;
       }
     },
   },
