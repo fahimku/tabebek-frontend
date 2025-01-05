@@ -100,7 +100,7 @@ const RequestQuotationTable = ({ fetchList, tableData, totalRows, handlePerRowsC
               close={() => setOpen(false)}
               tableColums={tableColums}
               omittedColumns={omittedColumns}
-              preDisabled={['#', "Request Date","Required Date","Status"]}
+              preDisabled={['#', "Request Date","Required Date","Status","Draft Number"]}
               handleCheckboxChange={handleCheckboxChange}
           />
       </> 

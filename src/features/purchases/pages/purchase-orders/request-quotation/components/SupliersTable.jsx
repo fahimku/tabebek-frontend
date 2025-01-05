@@ -30,17 +30,13 @@ const SupliersTable = ({ tableData, setValue , setIsDraft }) => {
 
 
     const tableColumns = [
-        {
-            name: "#",
-            sortable: false,
-            omit: false,
-            selector: (_, index) => `${index + 1} .` || ""
-        },
+        
         {
             name: "Code",
             sortable: false,
             omit: false,
-            selector: (row) => `${row?.code}` || ""
+            selector: (row) => `${row?.code}` || "",
+            width:"8rem"
         },
         {
             name: "Name",

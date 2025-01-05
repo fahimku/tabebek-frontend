@@ -9,7 +9,8 @@ const RequestQuotationSlice = createSlice({
     productsList: [],
     productsMaterialAdded: [],
     materialList: [],
-    activityLogs:[],
+    activityLogs: [],
+    addUpdateItem:[],
     singleRequestQuotation: null,
     filtersRequestQuotation: {
       business_unit_id: '',
@@ -57,7 +58,17 @@ const RequestQuotationSlice = createSlice({
       } else {
         state.activityLogs = [];
       }
-    }
+    },
+    handleAddQuantity: (state, { payload }) => {
+      if (payload?.check === 'qty') {
+        const arr = [...state.productsMaterialAdded];
+        const existingIndex = arr.findIndex((item) => item?.id === payload?.value?.id);
+        if (existingIndex !== -1) {
+          arr[existingIndex].quantity = payload?.qty; 
+          state.productsMaterialAdded = arr;
+        }
+      }
+    },
   },
   extraReducers: {
     ['requestQuotation/GetRequsetQuotation/fulfilled']: (state, { payload: { data, status } }) => {
@@ -82,31 +93,49 @@ const RequestQuotationSlice = createSlice({
     },
     ['requestQuotation/AddProductItemRequestQuotation/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200 && data?.data) {
-        const existingItemIndex = state.productsMaterialAdded.findIndex((item) => item.product_name === data.data.product_name);
-
-        if (existingItemIndex !== -1) {
-          state.productsMaterialAdded[existingItemIndex].quantity =
-            (state.productsMaterialAdded[existingItemIndex].quantity + 1);
-        } else {
-          state.productsMaterialAdded = [...state.productsMaterialAdded, { ...data.data, quantity: 1 }];
-        }
-      }
-    },
-
-    ['requestQuotation/AddProductMaterialRequestQuotation/fulfilled']: (state, { payload: { status, data } }) => {
-      if (status === 200 && data?.data) {
         const existingItemIndex = state.productsMaterialAdded.findIndex(
-          (item) => item.code === data.data.code
+          (item) => item.product_name === data.data.product_name && item.type === 'Product'
         );
 
         if (existingItemIndex !== -1) {
           state.productsMaterialAdded[existingItemIndex].quantity =
             state.productsMaterialAdded[existingItemIndex].quantity + 1;
         } else {
-          state.productsMaterialAdded = [...state.productsMaterialAdded, { ...data.data, quantity: 1 }];
+          state.productsMaterialAdded = [
+            ...state.productsMaterialAdded,
+            { ...data.data, quantity: 1, type: 'Product', product_id :data?.data?.id , material_request_id:"",material_request_item_id:""},
+          ];
         }
       }
     },
+
+    ['requestQuotation/AddProductMaterialRequestQuotation/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200 && Array.isArray(data?.data?.items)) {
+        data.data.items.forEach((newItem) => {
+          // Find an existing item that matches both `id` and `type`
+          const existingItemIndex = state.productsMaterialAdded.findIndex(
+            (item) => item.id === newItem.reference_information?.id && item.type === 'Material Request Product'
+          );
+
+          if (existingItemIndex !== -1) {
+            // If the item exists, increment its quantity by 1
+            state.productsMaterialAdded[existingItemIndex].quantity = +state.productsMaterialAdded[existingItemIndex].quantity + 1;
+          } else {
+            // If the item doesn't exist, add it with its existing quantity or default to 1
+            state.productsMaterialAdded = [
+              ...state.productsMaterialAdded,
+              {
+                ...newItem,
+                quantity: 1, // Default quantity is 1
+                product_name:  newItem?.reference_information?.product_name,
+                type: 'Material Request Product', // Assign the type explicitly,
+              },
+            ];
+          }
+        });
+      }
+    },
+
     ['requestQuotation/CreateRequestquotation/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         toast.success(data?.message);
@@ -120,9 +149,17 @@ const RequestQuotationSlice = createSlice({
 
         state.productsMaterialAdded = data?.data?.items.map((item) => ({
           ...item,
-          product_name: item.product_information?.product_name,
+          product_id:item?.product_id,
+          product_name:
+            item?.reference_section === 'Product'
+              ? item.product_information?.product_name
+              : item?.product_information?.items?.reference_information?.product_name,
           product_variation: item?.product_information?.product_variation,
-          
+          type: item?.reference_section,
+          product_variation:
+            item?.reference_section === 'Product'
+              ? item.product_information?.product_variation
+              : item?.product_information?.items?.reference_information?.product_variation,
         }));
       }
     },
@@ -141,6 +178,7 @@ export const {
   handleDeleteProductMaterialItem,
   handleClearAdded,
   handleRequestQuotationActivityLogs,
+  handleAddQuantity,
 } = RequestQuotationSlice.actions; 
 
 export default RequestQuotationSlice.reducer;

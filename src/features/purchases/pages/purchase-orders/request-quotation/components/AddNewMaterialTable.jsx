@@ -10,7 +10,7 @@ import AddProductMaterialRequest from "./AddProductMaterialRequest";
 import DataTablePagination from "src/components/ui/DataTablePagination";
 import { LinearIndeterminate } from "src/components/ui/LinearIndeterminate";
 
-const AddNewMaterialTable = ({ setSelectedItem ,setIsDraft , setValue, watch }) => {
+const AddNewMaterialTable = ({ setSelectedItem, setIsDraft, setOpenProductMaterialModal }) => {
 
     const dispatch = useDispatch();
 
@@ -66,11 +66,9 @@ const AddNewMaterialTable = ({ setSelectedItem ,setIsDraft , setValue, watch }) 
        
    
     const handleAddMaterialRequest = (row) => {
-        console.log(row);
         dispatch(AddProductMaterialRequestQuotation(row?.id))
-        setSelectedItem(row);
         setIsDraft(true)
-        // setValue(`items[${watch("items").length > 0 ? watch("items")?.length - 1 : 0}].reference_section`, "Material Request Product")
+        setOpenProductMaterialModal(false)
     }
     
     const tableColumns = [

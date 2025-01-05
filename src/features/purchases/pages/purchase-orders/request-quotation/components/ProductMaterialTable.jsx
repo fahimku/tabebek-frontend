@@ -6,11 +6,12 @@ import { useSelector } from 'react-redux'
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete'
 import CustomDatePicker from 'src/components/form/ReactDatePicker'
 import { StyledDataTable } from 'src/services/shared/sharedStyle'
-import { handleDeleteProductMaterialItem, handleRequestQuotationActivityLogs } from '../config/RequestQuotationSlice'
+import { handleAddQuantity, handleDeleteProductMaterialItem, handleRequestQuotationActivityLogs } from '../config/RequestQuotationSlice'
 import { GetWarehouseWithBusinessUnit } from 'src/features/Inventory/pages/warehouse/configs/InventoryWhereHouseApi'
 import { toast } from 'react-toastify'
 import { useParams } from 'react-router-dom'
 import CustomDatePickerFrmHok from 'src/components/form/ReactDatePicker/CustomDatePickerFrmHok'
+import MuiTextField from 'src/components/form/MuiTextField'
 
 const ProductMaterialTable = ({control, register,setValue , watch,errors , remove , setIsDraft}) => {
     const dispatch = useDispatch();
@@ -49,6 +50,12 @@ const ProductMaterialTable = ({control, register,setValue , watch,errors , remov
             width:"3rem"
         },
         {
+            name: "Type",
+            sortable: false,
+            omit: false,
+            selector:(row) => `${row?.type}` || "-"
+        },
+        {
             name: "Item Code",
             sortable: false,
             omit: false,
@@ -82,12 +89,7 @@ const ProductMaterialTable = ({control, register,setValue , watch,errors , remov
                             )
                         }
                     }}
-                    isRequied={true}
-                    errors={errors}
                     control={control}
-                    rules={{
-                        required:true
-                    }}
                 />
             )
         },
@@ -97,13 +99,11 @@ const ProductMaterialTable = ({control, register,setValue , watch,errors , remov
             omit: false,
             selector: (row, index) => (
                 <TextField
-                    {...register(`items[${index}].quantity`)}
-                    required={true}
                     variant="outlined"
                     fullWidth
-                    value={watch(`items[${index}].quantity`)}
+                    value={row?.quantity}
                     onChange={e => {
-                        setValue(`items[${index}].quantity`, e.target.value);
+                        dispatch(handleAddQuantity({ check:"qty",value:row , qty:e.target.value}))
                         setIsDraft(true)
                         if (id) {
                             dispatch(
@@ -141,7 +141,6 @@ const ProductMaterialTable = ({control, register,setValue , watch,errors , remov
                     name={`items[${index}].target_warehouse_id`}
                     list={wareHouseBusinessUnit || []}
                     getOptionLabel={(option) => option?.name || ''}
-                    isRequired={true}
                     changehandler={newValue => {
                         setIsDraft(true)
                         if (id) {
@@ -167,11 +166,9 @@ const ProductMaterialTable = ({control, register,setValue , watch,errors , remov
                         },
                         background:"red !important"
                     }}
-                    
                     control={control}
-                    rules={{
-                        required: true,
-                        }}
+
+                    
                     
             />
             ),
@@ -182,19 +179,13 @@ const ProductMaterialTable = ({control, register,setValue , watch,errors , remov
             sortable: false,
             omit: false,
             selector: (row, index) => {
-                const combinedProductVariations = [
-                    ...(row?.product_variation || []),
-                    ...(row?.items?.map(item => item.reference_information?.product_variation).flat() || []),
-                ];
                 return(<>
                     {console.log(row)}
                     <MuiAutoComplete
                         isTable
                         name={`items[${index}].unit_of_measure_id`}
-                        list={combinedProductVariations}
+                        list={row?.product_variation ?? row?.reference_information?.product_variation }
                         getOptionLabel={(option) => option.unit_of_information?.unit_type || ""}
-                        isRequired={true}
-                        control={control}
                         changehandler={newValue => {
                             setIsDraft(true);
                             if (id) {
@@ -209,9 +200,8 @@ const ProductMaterialTable = ({control, register,setValue , watch,errors , remov
                                 )
                             }
                         }}
-                        rules={{
-                            required: true,
-                        }}
+                        control={control}
+
                     />
                 </>
             )},
@@ -236,14 +226,14 @@ const ProductMaterialTable = ({control, register,setValue , watch,errors , remov
                     InputLabelProps={{
                         shrink: true,
                     }}
-                    required
                     onChange={(newValue) => {
+                        setIsDraft(true);
                         if (id) {
                             dispatch(
                                 handleRequestQuotationActivityLogs({
                                     check: "addUpdate",
                                     id: `Price`,
-                                    newLog: newValue,
+                                    newLog: newValue.target?.value,
                                     updatedBy: userData?.name,
                                     prevValue: singleRequestQuotation?.items[index]?.price
                                 })

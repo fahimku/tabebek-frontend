@@ -10,21 +10,13 @@ import { t } from 'i18next'
 import { useDispatch } from 'react-redux'
 import MuiSelect from 'src/components/form/MuiSelect'
 
-const RequestQuotationFilters = ({fetchList}) => {
+const RequestQuotationFilters = ({control}) => {
     const dispatch = useDispatch()
     const { filtersRequestQuotation } = useSelector(state => state.RequestQuotationSlice)
       const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
     
 
-    const { handleSubmit, control, reset, setValue, watch } = useForm({
-        defaultValues: {
-          business_unit_id: "",
-          create_date: "",
-          required_by: "",
-          status: "",
-          draft_number:""
-        }
-      });
+    
 
     const handleBranchChange = (newValue) => {
         dispatch(handleRequestQuotationFilters({
@@ -66,12 +58,10 @@ const RequestQuotationFilters = ({fetchList}) => {
         }))
     }
 
-    const handleFilters = () => {
-        fetchList();
-    };
+    
       
   return (
-      <Grid container marginBottom component="form" spacing={2} novalidate onSubmit={handleSubmit(handleFilters)} >
+      <>
           <Grid item xs={12} md={2} sm={4}>
               <MuiAutoComplete
                   name="business_unit_id"
@@ -139,7 +129,7 @@ const RequestQuotationFilters = ({fetchList}) => {
                   Filters
               </Button>
           </Grid>
-      </Grid>
+      </>
   )
 }
 

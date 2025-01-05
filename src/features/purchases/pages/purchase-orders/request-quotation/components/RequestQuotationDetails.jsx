@@ -45,10 +45,12 @@ const RequestQuotationDetails = () => {
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const [selectedItem, setSelectedItem] = useState(null);
+  // const [selectedItem, setSelectedItem] = useState(null);
 
   const [openSuppliesModal, setOpenSuppliesModal] = useState(false);
   const [openProductMaterialModal, setOpenProductMaterialModal] = useState(false);
+
+  const [originalData, setOriginalData] = useState([])
 
   const { id } = useParams();
 
@@ -106,7 +108,10 @@ const RequestQuotationDetails = () => {
     onSubmit: (values) => {},
   });
 
-  const { handleSubmit, control, formState : {errors}, setValue, watch, register } = useForm({
+ 
+  console.log(productsMaterialAdded);
+
+  const { handleSubmit, control, formState : {errors}, setValue, reset, watch, register } = useForm({
     defaultValues: {
       code: 'code',
       date: getToday(),
@@ -131,7 +136,7 @@ const RequestQuotationDetails = () => {
         {
           id: "",
           product_id: "",
-          reference_type:"",
+          reference_section:"", 
           material_request_id: "",
           material_request_item_id:"",
           reference_section: "Product",
@@ -149,51 +154,95 @@ const RequestQuotationDetails = () => {
       name: 'items',
     });
 
+
+  //   if (selectedItem) {
+  //     const existingIndex = productsMaterialAdded?.findIndex(item =>
+  //     ((selectedItem?.code && item?.code === selectedItem?.code) ??
+  //       (selectedItem?.product_name && item?.product_name === selectedItem?.product_name)) &&
+  //       item.type
+
+  //     );
+
+  //     if (existingIndex === -1) {
+  //       // Add new item with quantity 1
+  //       setValue(`items[${productsMaterialAdded?.length - 1}].quantity`, productsMaterialAdded[productsMaterialAdded?.length - 1]?.quantity);
+  //     } else {
+  //       // Update quantity of existing item
+  //       const currentQuantity = Number(watch(`items[${existingIndex}].quantity`)) || 0;
+  //       setValue(`items[${existingIndex}].quantity`, currentQuantity + 1);
+  //     }
+  //   }
+  // }, [productsMaterialAdded, watch("items")]);
+
+
+  
+
+
   useEffect(() => {
-    if (selectedItem) {
-      const existingIndex = productsMaterialAdded?.findIndex(item =>
-        (selectedItem?.code && item?.code === selectedItem?.code) ??
-        (selectedItem?.product_name && item?.product_name === selectedItem?.product_name)
-      );
-
-      if (existingIndex === -1) {
-        // Add new item with quantity 1
-        setValue(`items[${productsMaterialAdded?.length - 1}].quantity`, productsMaterialAdded[productsMaterialAdded?.length - 1]?.quantity);
-      } else {
-        // Update quantity of existing item
-        const currentQuantity = Number(watch(`items[${existingIndex}].quantity`)) || 0;
-        setValue(`items[${existingIndex}].quantity`, currentQuantity + 1);
-      }
-    }
-  }, [productsMaterialAdded, watch("items")]);
-
-
-
-    useEffect(() => {
+    setOriginalData(productsMaterialAdded);
       if (id) {
         dispatch(ViewSingleDraftRequestQuotation(id))
           .unwrap()
           .then(({ data : {success, data} }) => {
             if (success) {
+              console.log(data);
               const vendors = data?.vendors.map(vendor => ({ vendor_id: vendor.vendor_id, id:vendor?.id }));
               setValue("business_unit_id", data?.business_unit_information);
               setValue("date", data?.request_date);
               setValue("required_by", data?.required_by);
               setValue("vendors", vendors);
               data?.items.map((item, index) => {
+                console.log(item.material_request_id)
+                setValue(`items[${index}].id`,item?.id)
                 setValue(`items[${index}].required_by`,item.required_by);
                 setValue(`items[${index}].quantity`, item.quantity);
+                setValue(`items[${index}].type`, item?.reference_section);
                 setValue(`items[${index}].target_warehouse_id`, item.target_warehouse_information);
-                setValue(`items[${index}].unit_of_measure_id`, item.product_information?.product_variation[0]);
+                setValue(`items[${index}].unit_of_measure_id`,item?.reference_section === "Product" ? item.product_information?.product_variation[0] : item.product_information.items?.reference_information?.product_variation[0]);
+                setValue(`items[${index}].product_id`, item?.product_id);
+                setValue(`items[${index}].material_request_id`, item?.material_request_id);
+                setValue(`items[${index}].material_request_item_id`, item?.material_request_item_id)
+                setValue(`items[${index}].reference_section`, item?.reference_section);
                 setValue(`items[${index}].price`, item?.price);
               })
             }
           })
       } else {
+        reset();
         dispatch(handleClearAdded())
       }
-    }, []);
+  }, []);
+  
 
+
+
+ 
+  
+  const handleAddNewItems = () => {
+    const businessUnitId = watch("business_unit_id"); // Get business unit ID
+    const items = watch("items") || []; // Watch items array
+    const allFieldsFilled = items.every((item,index) => {
+      return (
+        item.required_by &&
+        item.price &&
+        productsMaterialAdded[index]?.quantity > 0 && 
+        item.target_warehouse_id &&
+        item.unit_of_measure_id
+      );
+    });
+    console.log(items)
+    if (!businessUnitId) {
+      toast.warn("Please, select a business unit first.");
+      return;
+    }
+
+    if (items.length > 0 && !allFieldsFilled && productsMaterialAdded?.length > 0) {
+      toast.warn("Please, fill all fields in the items.");
+      return;
+    }
+
+    setOpenProductMaterialModal(true); 
+  };
   const handleAddUpdate = (data) => {
     if (suppliersAdded.length === 0) {
       toast.warning("Please , Add  at least one of vendors")
@@ -203,70 +252,71 @@ const RequestQuotationDetails = () => {
       toast.warning("Please , Add  at least one of items")
       return;
     }
-    const obj = {
-      id,
-      body: {
-        id: id || "",
-        create_date: moment(new Date()).format('DD-MM-YYYY'),
-                create_time: moment(new Date()).format('hh-ss'),
-        request_date: moment(watch(`date`)).format('DD-MM-YYYY') || '',
-        business_unit_id: watch("business_unit_id")?.id,
-        required_by: moment(watch(`required_by`)).format('DD-MM-YYYY') || '',
-        vendors: watch("vendors"),
-        comment: data?.comment  ?? "",
-        status: isDraft ? "Draft" : "Approved",
-        activity_log:id ? activityLogs : "",
-        items: watch("items").map((item, index) => ({
-          id: singleRequestQuotation?.id ?? "",
-          product_id: item?.product_id ?? productsMaterialAdded[index]?.id,
-          material_request_id: item?.reference_section === "Material Request Product" ? item?.material_request_id : "" ,
-          material_request_item_id: item?.reference_section === "Material Request Product" ? item?.material_request_item_id : "",
-          reference_section: "Product",
-          required_by: moment(watch(`items[${index}].required_by`)).format('DD-MM-YYYY') || '',
-          quantity: item.quantity || "",
-          target_warehouse_id: watch(`items[${index}].target_warehouse_id`)?.id,
-          unit_of_measure_id: watch(`items[${index}].unit_of_measure_id`)?.unit_of_id,
-          price: item.price || ""
-        }))
-      },
-    };
-    dispatch(id ? UpdateRequestQuotation(obj): CreateRequestquotation(obj.body))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          dispatch(handleClearAdded())
-          navigate("/buying/request-for-quotation")
-      }
-    })
-  };
-  
-  const handleAddNewItems = () => {
+
+
     const businessUnitId = watch("business_unit_id"); // Get business unit ID
     const items = watch("items") || []; // Watch items array
-    const allFieldsFilled = items.every(item => {
+    const allFieldsFilled = items.every((item, index) => {
       return (
         item.required_by &&
         item.price &&
-        item.quantity > 0 && 
+        productsMaterialAdded[index]?.quantity > 0 &&
         item.target_warehouse_id &&
         item.unit_of_measure_id
       );
     });
-
-    // Validate business unit selection
+    console.log(items)
     if (!businessUnitId) {
       toast.warn("Please, select a business unit first.");
       return;
     }
 
-    // Validate all fields in items
     if (items.length > 0 && !allFieldsFilled && productsMaterialAdded?.length > 0) {
       toast.warn("Please, fill all fields in the items.");
       return;
     }
 
-    // Open modal if all conditions are met
-    setOpenProductMaterialModal(true);
+
+    const obj = {
+      id,
+      body: {
+        id: id || "",
+        create_date: moment(new Date()).format('DD-MM-YYYY'),
+        create_time: moment(new Date()).format('HH:mm'),
+        request_date: moment(watch(`date`)).format('DD-MM-YYYY') || '',
+        business_unit_id: watch("business_unit_id")?.id,
+        required_by: moment(watch(`required_by`)).format('DD-MM-YYYY') || '',
+        vendors: watch("vendors"),
+        comment: data?.comment ?? "",
+        status: isDraft ? "Draft" : "Approved",
+        ...(id && { activity_log: activityLogs ?? "" }),
+        items: watch("items").map((item, index) => ({
+          id: id ? item?.id ?? "" : "",
+          product_id: item?.product_id ? item?.product_id :
+            (productsMaterialAdded[index]?.type === "Product"
+              ? productsMaterialAdded[index]?.id
+              : productsMaterialAdded[index]?.reference_information?.id),
+          material_request_id: item?.material_request_id ?? productsMaterialAdded[index].material_id ?? "",
+          material_request_item_id: item?.material_request_item_id ? item?.material_request_item_id : productsMaterialAdded[index]?.type === "Material Request Product" ? productsMaterialAdded[index]?.id : "",
+          reference_section: item?.reference_section ?? productsMaterialAdded[index].type,
+          required_by: moment(item?.required_by).format("DD-MM-YYYY") ?? moment(watch(`items[${index}].required_by`)).format('DD-MM-YYYY'),
+          quantity: productsMaterialAdded[index].quantity || "",
+          target_warehouse_id: item?.target_warehouse_id?.id ?? watch(`items[${index}].target_warehouse_id`)?.id,
+          unit_of_measure_id: item.unit_of_measure_id?.unit_of_id ?? watch(`items[${index}].unit_of_measure_id`)?.unit_of_id,
+          price: item.price || ""
+        }))
+      },
+    };
+    // console.log(obj.body);
+    // return;
+    dispatch(id ? UpdateRequestQuotation(obj) : CreateRequestquotation(obj.body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          dispatch(handleClearAdded())
+          navigate("/buying/request-for-quotation")
+        }
+      })
   };
 
 
@@ -449,10 +499,9 @@ const RequestQuotationDetails = () => {
         <AddProductMaterialRequest
           watch={watch}
           setIsDraft={setIsDraft}
-          setSelectedItem={setSelectedItem}
+          setOpenProductMaterialModal={setOpenProductMaterialModal}
           setValue={setValue}
           open={openProductMaterialModal}
-          close={() => setOpenProductMaterialModal(false)}
           title={"Add Items"}
         />
 

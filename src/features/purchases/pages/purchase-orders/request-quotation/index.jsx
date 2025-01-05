@@ -34,6 +34,15 @@ const RequestQuotation = () => {
   const { customers } = roleHasPermissionList;
   console.log(requestQuotationList);
   
+  const { handleSubmit, control, reset, setValue, watch } = useForm({
+          defaultValues: {
+            business_unit_id: "",
+            create_date: "",
+            required_by: "",
+            status: "",
+            draft_number:""
+          }
+        });
 
  
   const [page1, setPage1] = useState(0);
@@ -127,8 +136,15 @@ const RequestQuotation = () => {
 
   const downloadExcel = async () => {
     const flattenedArray = requestQuotationList?.data && requestQuotationList?.data?.length > 0 && requestQuotationList?.data?.reduce((result, row, index) => {
+      const currentPage = 1;
+      const rowNumber = (currentPage - 1) * rowsPerPage1 + index + 1;
       result.push([
-
+        rowNumber,
+        row?.create_date,
+        row?.request_date,
+        row?.required_by,
+        row?.status,
+        row?.draft_number,
       ])
       return result;
     }, [])
@@ -138,18 +154,21 @@ const RequestQuotation = () => {
         [
           "Request Quotation No.",
           "Create Date",
-          "Create Time",
           "Request Date",
           "Required By",
           "Status",
           "Draft Number",
         ],
-        ...(flattenedArray || [])
-      ]
+        ...(flattenedArray || []),
+        
+      ],
+      "Request Qoutation"
     )
   }
 
- 
+  const handleFilters = () => {
+    fetchList();
+  };
 
   
 
@@ -177,23 +196,28 @@ const RequestQuotation = () => {
           {/* <MuiIcon color="primary" statusImage={} /> */}
           <DropDown ddlist={[]} control={menu1} setcontrol={setMenu1}>
             <MenuItem onClick={() => setShow1(true)}>import</MenuItem>
-            <MenuItem onClick={() => dispatch(ExportFile('customer'))}>export</MenuItem>
+            <MenuItem onClick={downloadExcel}>export</MenuItem>
+            {/* <MenuItem onClick={() => dispatch(ExportFile('customer'))}>export</MenuItem> */}
           </DropDown>
         </Wrapper>
       </TitleWrapper>
 
       <Box sx={boxWrapper}>
 
-        {isShowFilter && <RequestQuotationFilters fetchList={fetchList} />}
+        <Grid container marginTop component="form" spacing={2} novalidate onSubmit={handleSubmit(handleFilters)} >
+          {isShowFilter && <RequestQuotationFilters control={control} />}
 
-      <RequestQuotationTable
-        tableData={requestQuotationList?.data}
-        fetchList={fetchList}
-        totalRows={requestQuotationList?.total_rows}
-        handlePageChange={handlePageChange}
-        handlePerRowsChange={handlePerRowsChange}
-        loading={loading}
-        />
+          <Grid item xs={12}>
+            <RequestQuotationTable
+              tableData={requestQuotationList?.data}
+              fetchList={fetchList}
+              totalRows={requestQuotationList?.total_rows}
+              handlePageChange={handlePageChange}
+              handlePerRowsChange={handlePerRowsChange}
+              loading={loading}
+            />
+          </Grid>
+        </Grid>
       </Box>
 
       <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>

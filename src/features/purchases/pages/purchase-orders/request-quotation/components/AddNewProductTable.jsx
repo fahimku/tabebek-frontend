@@ -9,7 +9,7 @@ import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 
-const AddNewProductTable = ({ setSelectedItem, setIsDraft, watch, setValue }) => {
+const AddNewProductTable = ({ setSelectedItem, setIsDraft, setOpenProductMaterialModal }) => {
 
     const dispatch = useDispatch();
     
@@ -61,7 +61,7 @@ const AddNewProductTable = ({ setSelectedItem, setIsDraft, watch, setValue }) =>
         console.log(row);
         dispatch(AddProductItemRequestQuotation(row?.id))
         setIsDraft(true);
-        setSelectedItem(row);
+        setOpenProductMaterialModal(false);
     }
 
     

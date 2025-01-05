@@ -7,7 +7,7 @@ import TimelineDot from '@mui/lab/TimelineDot';
 import { getDateFormate } from 'src/constants/helper';
 import { StyledActivityComment, StyledTimeLine } from 'src/services/shared/sharedStyle';
 
-const RequestQoutationLogs = ({ logsData }) => {
+const ServiceOrderActivityLogs = ({ logsData }) => {
   return (
     <StyledTimeLine>
       {logsData?.map((item) => {
@@ -62,4 +62,4 @@ const RequestQoutationLogs = ({ logsData }) => {
   );
 };
 
-export default RequestQoutationLogs;
+export default ServiceOrderActivityLogs;

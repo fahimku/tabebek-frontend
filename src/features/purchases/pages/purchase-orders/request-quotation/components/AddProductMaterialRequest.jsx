@@ -9,7 +9,7 @@ import AddNewProductTable from "./AddNewProductTable"
 import { tabBox } from "src/services/shared/sharedStyle"
 import AddNewMaterialTable from "./AddNewMaterialTable"
 
-const AddProductMaterialRequest = ({ open, close, title, setValue:setvalue, setSelectedItem , setIsDraft , watch }) => {
+const AddProductMaterialRequest = ({ open, title, setValue: setvalue, setOpenProductMaterialModal,  setIsDraft , watch }) => {
     const [value, setValue] = useState(0);
     
     const handleChange = (e,newValue) => {
@@ -20,16 +20,16 @@ const AddProductMaterialRequest = ({ open, close, title, setValue:setvalue, setS
     const tabs = [
         {
             label: t('Products'),
-            TabPanel: <AddNewProductTable setValue={setvalue} watch={watch} setSelectedItem={setSelectedItem} setIsDraft={setIsDraft} />,
+            TabPanel: <AddNewProductTable setOpenProductMaterialModal={setOpenProductMaterialModal} setValue={setvalue}  setIsDraft={setIsDraft} />,
         },
         {
             label: t('Material Request'),
-            TabPanel: <AddNewMaterialTable setValue={setvalue} watch={watch} setSelectedItem={setSelectedItem} setIsDraft={setIsDraft} />,
+            TabPanel: <AddNewMaterialTable setOpenProductMaterialModal={setOpenProductMaterialModal} setValue={setvalue}  setIsDraft={setIsDraft} />,
         },
     ];
 
   return (
-      <MuiSideModal open={open} close={close} title={title}>
+      <MuiSideModal open={open} close={() => setOpenProductMaterialModal(false)} title={title}>
           {/* Wrap with TabContext */}
           <TabContext value={String(value)}>
               <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
