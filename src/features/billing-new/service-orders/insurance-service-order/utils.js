@@ -64,7 +64,7 @@ export const serviceOrderInsCalc = (arr, c_id, coInsPatientShare, coInsMax) => {
 
           var spatientVat = (allPatientShare / 100) * iTax;
           vatExmpt = isExempt ? spatientVat : 0;
-
+          allPatientShare = allPatientShare + spatientVat - vatExmpt;
           totalPatientShare += allPatientShare;
           totalPatientVat += spatientVat;
           // end patient share
@@ -80,7 +80,7 @@ export const serviceOrderInsCalc = (arr, c_id, coInsPatientShare, coInsMax) => {
           // end insurance receivable
 
           vatAmount = spatientVat + sInsReceivableVat;
-          netAmount = singlePriceBeforeVat + spatientVat - vatExmpt;
+          netAmount = singlePriceBeforeVat + spatientVat + sInsReceivableVat - vatExmpt;
         }
         servicePkgObj = {
           ...item,
@@ -177,7 +177,7 @@ export const serviceOrderInsCalc = (arr, c_id, coInsPatientShare, coInsMax) => {
             // end insurance receivable
 
             vatAmount = spatientVat + sInsReceivableVat;
-            netAmount = singlePriceBeforeVat + sInsReceivableVat + spatientVat - vatExmpt;
+            netAmount = singlePriceBeforeVat + spatientVat + sInsReceivableVat - vatExmpt;
           }
           var innerServiceObj = {
             ...sI,

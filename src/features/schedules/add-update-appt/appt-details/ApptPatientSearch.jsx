@@ -17,13 +17,15 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch, isapptEdit }
   const dispatch = useDispatch();
   const searchRef = useRef('');
   const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
-  const { apptPatientSearchList, consulServiceObj, singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
+  const { apptPatientSearchList, consulServiceObj, singleApptData, waitingReqData } = useSelector(
+    (state) => state.AddUpdateApptSlice
+  );
 
   // const [searchObj, setSearchObj] = useState();
   const [loading, setLoading] = useState(false);
   const [isShow, setShow] = useState(false);
   const [emptyPatientId, setEmptyPatientId] = useState('');
-  const [open, setOpen] = useState(false); 
+  const [open, setOpen] = useState(false);
 
   //  call debounce callback for search
   const handlePatientSearch = React.useCallback(
@@ -140,7 +142,7 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch, isapptEdit }
         placeholder={t('search_patient_by_placeholder')}
         loading={loading}
         isRequired={!tempPatient}
-        disabled={singleApptData?.id || tempPatient || isapptEdit}
+        disabled={singleApptData?.id || waitingReqData?.id || tempPatient || isapptEdit}
         getOptionDisabled={(option) => option?.patient_settings?.in_active || false}
         list={apptPatientSearchList}
         isOptionEqualToValue={(option, value) => option?.id === value?.id}

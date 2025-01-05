@@ -10,7 +10,7 @@ import { useDispatch } from 'react-redux';
 import { handlePatientComment } from 'src/features/patients/config/PatientSlice';
 import moment from 'moment';
 import { deleteApptWaiting } from '../configs/WaitingAppointmentApi';
-import { handleAptFrom, setApptModal } from '../../add-update-appt/config/AddUpdateApptSlice';
+import { handleAptFrom, handleCalSlot, setApptModal } from '../../add-update-appt/config/AddUpdateApptSlice';
 
 const TableAction = ({ row, fetchList, setShow, show, setMode, mode, setValue }) => {
   const dispatch = useDispatch();
@@ -68,7 +68,14 @@ const TableAction = ({ row, fetchList, setShow, show, setMode, mode, setValue })
   };
   const handleCreateAppointment = () => {
     dispatch(setApptModal(true));
+    setMenu(null);
     dispatch(handleAptFrom('apptList'));
+    dispatch(
+      handleCalSlot({
+        check: 'event',
+        sObj: { ...row, id: '', waiting_appt_id: row?.id, duration: '15,30,45,60' },
+      })
+    );
   };
 
   return (
