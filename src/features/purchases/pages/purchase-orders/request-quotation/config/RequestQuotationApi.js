@@ -74,3 +74,58 @@ export const AddProductItemRequestQuotation = createAsyncThunk(
     return result;
   }
 );
+export const AddProductMaterialRequestQuotation = createAsyncThunk(
+  'requestQuotation/AddProductMaterialRequestQuotation',
+  async (id) => {
+    let result = await apiInstance
+      .get(`view-material-request/${id}`)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+    return result;
+  }
+);
+
+
+export const CreateRequestquotation = createAsyncThunk('requestQuotation/CreateRequestquotation', async (body) => {
+  let result = await apiInstance
+    .post(`draft-quotation-request`,body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
+
+export const ViewSingleDraftRequestQuotation = createAsyncThunk(
+  'requestQuotation/ViewSingleDraftRequestQuotation',
+  async (id) => {
+    let result = await apiInstance
+      .get(`view-draft-quotation-request/${id}`)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+    return result;
+  }
+);
+
+
+export const UpdateRequestQuotation = createAsyncThunk('requestQuotation/UpdateRequestQuotation', async (obj) => {
+  let result = await apiInstance
+    .post(`update-quotation-request/${obj.id}`,obj.body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});

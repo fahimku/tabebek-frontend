@@ -9,8 +9,10 @@ import { useSelector } from 'react-redux'
 import { IconButton } from '@mui/material'
 import DataTable from 'react-data-table-component'
 import { handleAddSupplierItem } from '../config/RequestQuotationSlice'
+import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate'
+import DataTablePagination from 'src/components/ui/DataTablePagination'
 
-const AddSupliersItem = ({ open, close, title }) => {
+const AddSupliersItem = ({ open, close, title, setIsDraft }) => {
 
     const dispatch = useDispatch();
 
@@ -26,6 +28,7 @@ const AddSupliersItem = ({ open, close, title }) => {
 
     const handleAddItem = (row) => {
         dispatch(handleAddSupplierItem(row))
+        setIsDraft(true);
     }
 
     const tableColumns = [
@@ -49,7 +52,7 @@ const AddSupliersItem = ({ open, close, title }) => {
             selector: (row) => `${row?.phone}` || ""
         },
         {
-            name: "email",
+            name: "Email",
             sortable: false,
             omit: false,
             selector: (row) => `${row?.email}` || ""
@@ -68,8 +71,20 @@ const AddSupliersItem = ({ open, close, title }) => {
   return (
       <MuiSideModal open={open} title={title} close={close} >
           <DataTable
-              data={supliersList || []}
+              data={supliersList?.data || []}
               columns={tableColumns}
+              pagination 
+              paginationComponent={DataTablePagination}
+              paginationTotalRows={supliersList?.total_rows}
+              progressComponent={<LinearIndeterminate />}
+              direction="auto"
+              fixedHeaderScrollHeight="75vh"
+              responsive
+              subHeaderAlign="right"
+              subHeaderWrap
+              fixedHeader
+              highlightOnHover
+              pointerOnHover
               customStyles={customStyles}
           />
     </MuiSideModal>

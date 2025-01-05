@@ -32,6 +32,7 @@ const MuiAutoComplete = ({
   onClose,
   handleKeyDown,
   popupIcon,
+  isTable,
   ref,
 }) =>
   control ? (
@@ -51,6 +52,10 @@ const MuiAutoComplete = ({
             disableClearable={disableClearable}
             popupIcon={popupIcon || <ArrowDropDownIcon />}
             disabled={disabled}
+            sx={{
+              "& .css-p3eerg-MuiInputBase-root-MuiOutlinedInput-root fieldset": {
+                border:isTable && "transparent !important"
+              }}}
             autoSelect={false}
             isOptionEqualToValue={isOptionEqualToValue}
             getOptionLabel={getOptionLabel || ''}
@@ -160,6 +165,7 @@ MuiAutoComplete.propTypes = {
   changehandler: PropTypes.func,
   onOpen: PropTypes.func,
   onClose: PropTypes.func,
+  isTable: PropTypes.bool,
   getOptionDisabled: PropTypes.func,
 };
 

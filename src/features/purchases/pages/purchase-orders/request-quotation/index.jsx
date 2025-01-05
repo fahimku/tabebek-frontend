@@ -22,6 +22,7 @@ import { clearRequestQuotationFilters, handleRequestQuotationFilters } from './c
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { getDateFormate } from 'src/constants/helper';
 import RequestQuotationFilters from './components/RequestQuotationFilters';
+import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 // import QuickAddCustomerModel from './components/QuickAddCustomerModel';
 
 const RequestQuotation = () => {
@@ -33,6 +34,15 @@ const RequestQuotation = () => {
   const { customers } = roleHasPermissionList;
   console.log(requestQuotationList);
   
+  const { handleSubmit, control, reset, setValue, watch } = useForm({
+          defaultValues: {
+            business_unit_id: "",
+            create_date: "",
+            required_by: "",
+            status: "",
+            draft_number:""
+          }
+        });
 
  
   const [page1, setPage1] = useState(0);
@@ -103,13 +113,62 @@ const RequestQuotation = () => {
 
 
   const handleRefresh = () => {
-    reset();
-    fetchList()
+    const body = {
+      start_point: 0,
+      limit: 10,
+      create_date:  "",
+      required_by: "",
+      business_unit_id: "",
+      status: "",
+      code: "",
+      draft_number: ""
+    }
+    dispatch(handleRequestQuotationFilters({ check:"REPLACE_OBJ", value:body}))
+    dispatch(GetRequsetQuotation(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.succes) {
+          setLoading(false);
+        }
+      });
   }
 
-  const filters = (
-    <></>
-  )
+
+  const downloadExcel = async () => {
+    const flattenedArray = requestQuotationList?.data && requestQuotationList?.data?.length > 0 && requestQuotationList?.data?.reduce((result, row, index) => {
+      const currentPage = 1;
+      const rowNumber = (currentPage - 1) * rowsPerPage1 + index + 1;
+      result.push([
+        rowNumber,
+        row?.create_date,
+        row?.request_date,
+        row?.required_by,
+        row?.status,
+        row?.draft_number,
+      ])
+      return result;
+    }, [])
+    
+    await handleDownloadXLSX(
+      [
+        [
+          "Request Quotation No.",
+          "Create Date",
+          "Request Date",
+          "Required By",
+          "Status",
+          "Draft Number",
+        ],
+        ...(flattenedArray || []),
+        
+      ],
+      "Request Qoutation"
+    )
+  }
+
+  const handleFilters = () => {
+    fetchList();
+  };
 
   
 
@@ -137,24 +196,27 @@ const RequestQuotation = () => {
           {/* <MuiIcon color="primary" statusImage={} /> */}
           <DropDown ddlist={[]} control={menu1} setcontrol={setMenu1}>
             <MenuItem onClick={() => setShow1(true)}>import</MenuItem>
-            <MenuItem onClick={() => dispatch(ExportFile('customer'))}>export</MenuItem>
+            <MenuItem onClick={downloadExcel}>export</MenuItem>
+            {/* <MenuItem onClick={() => dispatch(ExportFile('customer'))}>export</MenuItem> */}
           </DropDown>
         </Wrapper>
       </TitleWrapper>
 
       <Box sx={boxWrapper}>
-        <Grid container spacing={2} marginTop p={1} >
 
-        {isShowFilter && <RequestQuotationFilters fetchList={fetchList} />}
+        <Grid container marginTop component="form" spacing={2} novalidate onSubmit={handleSubmit(handleFilters)} >
+          {isShowFilter && <RequestQuotationFilters control={control} />}
 
-      <RequestQuotationTable
-        tableData={requestQuotationList?.data}
-        fetchList={fetchList}
-        totalRows={requestQuotationList?.total_rows}
-        handlePageChange={handlePageChange}
-        handlePerRowsChange={handlePerRowsChange}
-        loading={loading}
-        />
+          <Grid item xs={12}>
+            <RequestQuotationTable
+              tableData={requestQuotationList?.data}
+              fetchList={fetchList}
+              totalRows={requestQuotationList?.total_rows}
+              handlePageChange={handlePageChange}
+              handlePerRowsChange={handlePerRowsChange}
+              loading={loading}
+            />
+          </Grid>
         </Grid>
       </Box>
 

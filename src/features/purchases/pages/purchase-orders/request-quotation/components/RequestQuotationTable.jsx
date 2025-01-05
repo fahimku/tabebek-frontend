@@ -1,4 +1,4 @@
-import { IconButton } from '@mui/material';
+import { Box, IconButton } from '@mui/material';
 import React, { useState } from 'react'
 import DataTable from 'react-data-table-component';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
@@ -8,38 +8,41 @@ import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import SettingsIcon from '@mui/icons-material/Settings';
 import CustomTablePagination from 'src/features/billing-new/invoices/invoice-table/CustomTablePagination';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
+import { useNavigate } from 'react-router-dom';
 const RequestQuotationTable = ({ fetchList, tableData, totalRows, handlePerRowsChange, handlePageChange, loading }) => {
     const [omittedColumns, setOmittedColumns] = useState([]);
     const [open, setOpen] = useState(false);
+
+    const navigate = useNavigate();
     
     const tableColums = [
         {
-            name: 'Date',
+            name: '#',
             sortable: false,
-            selector: (row) => row?.name || '-',
+            selector: (row, index) => (
+                <Box className="styledLink" onClick={() => navigate(`/buying/request-for-quotation/${row?.id}`)} >
+                    RQ - {index + 1} 
+                </Box>
+            ),
         },
         {
-            name: 'Purchase Request No.',
+            name: 'Request Date',
             sortable: false,
-            selector: (row) => row?.organization_name || '-',
+            selector: (row) => row?.request_date || '-',
         },
         {
-            name: 'Req. No.',
+            name: 'Required Date',
             sortable: false,
-            selector: (row) => row?.customer_code || '-',
+            selector: (row) => row?.required_by || '-',
         },
         {
-            name: 'Required Date	',
+            name: 'Draft Number',
             sortable: false,
-            selector: (row) => row?.primary_email_id || '-',
+            selector: (row) => row?.draft_number || '-',
         },
         {
-            name: 'Stock Type',
-            sortable: false,
-            selector: (row) => row?.balance || '-',
-        },
-        {
-            name: 'status',
+            name: 'Status',
             sortable: false,
             selector: (row) => row?.status || '-',
         },
@@ -70,19 +73,20 @@ const RequestQuotationTable = ({ fetchList, tableData, totalRows, handlePerRowsC
     };
   return (
       <>
-          <StyledDataTable
-              // title={' '}
+          <DataTable
+              title={''}
               columns={visibleColumns}
               data={tableData}
               pagination
+              progressPending={loading}
+              paginationComponent={DataTablePagination}
+              progressComponent={<LinearIndeterminate />}
               paginationServer
               paginationTotalRows={totalRows}
-              paginationComponent={CustomTablePagination}
-              progressPending={loading}
-              progressComponent={<LinearIndeterminate />}
               onChangeRowsPerPage={handlePerRowsChange}
               onChangePage={handlePageChange}
               direction="auto"
+              fixedHeaderScrollHeight="75vh"
               responsive
               subHeaderAlign="right"
               subHeaderWrap
@@ -96,10 +100,10 @@ const RequestQuotationTable = ({ fetchList, tableData, totalRows, handlePerRowsC
               close={() => setOpen(false)}
               tableColums={tableColums}
               omittedColumns={omittedColumns}
-              preDisabled={['Name']}
+              preDisabled={['#', "Request Date","Required Date","Status","Draft Number"]}
               handleCheckboxChange={handleCheckboxChange}
           />
-      </>
+      </> 
   )
 }
 
