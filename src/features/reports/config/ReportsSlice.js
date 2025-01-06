@@ -231,6 +231,7 @@ const ReportsSlice = createSlice({
     reportDoctorList: [],
     tawniyaSummaryList: [],
     bupaSummaryList: [],
+    aletihadSummaryList: [],
     medgulfSummaryList: [],
     malathSummaryList: [],
     tcsSummaryList: [],
@@ -317,10 +318,17 @@ const ReportsSlice = createSlice({
     filtersBupa: {
       start_date: '',
       end_date: '',
+      performa_number: '',
     },
     filtersTawuniya: {
       start_date: '',
       end_date: '',
+      performa_number: '',
+    },
+    filtersAlEtihad: {
+      start_date: '',
+      end_date: '',
+      performa_number: '',
     },
     filtersAppointmentAnalytics: {
       appointment_status: '',
@@ -386,23 +394,43 @@ const ReportsSlice = createSlice({
       state.filtersPatientBalance[payload.check] = payload.value;
     },
     handleFiltersBubaReport: (state, { payload }) => {
-      state.filtersBupa[payload.check] = payload.value;
+      if (payload?.check === 'changeValue') {
+        state.filtersBupa[payload?.name] = payload?.value;
+      } else if (payload?.check === 'replaceObj') {
+        state.filtersBupa = payload?.value;
+      }
     },
     clearFiltersBupareport: (state, { payload }) => {
       state.filtersBupa = {
         start_date: '',
-        end_date:''
-      }
+        end_date: '',
+        patient_id: '',
+        performa_number: '',
+      };
     },
     handleFiltersTawuniyaReport: (state, { payload }) => {
-      state.filtersTawuniya[payload.check] = payload.value;
+     if (payload?.check === 'changeValue') {
+       state.filtersTawuniya[payload?.name] = payload?.value;
+     } else if (payload?.check === 'replaceObj') {
+       state.filtersTawuniya = payload?.value;
+     }
     },
     ClearFiltersTawuniyaReport: (state, { payload }) => {
       state.filtersTawuniya = {
-        start_date: "",
-        end_date:""
+        start_date: '',
+        end_date: '',
+        patient_id: '',
+        performa_number: '',
+      };
+    },
+    handleFiltersAlEtihadReport: (state, { payload }) => {
+      if (payload?.check === 'changeValue') {
+        state.filtersAlEtihad[payload?.name] = payload?.value;
+      } else if (payload?.check === 'replaceObj') {
+        state.filtersAlEtihad = payload?.value;
       }
     },
+    
     handleFiltersPatientsBalance2: (state, { payload }) => {
       state.filtersPatientsBalance2[payload.check] = payload.value;
     },
@@ -582,6 +610,11 @@ const ReportsSlice = createSlice({
         state.bupaSummaryList = data;
       }
     },
+    ['reports/GetAlEtihadSummary/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.aletihadSummaryList = data;
+      }
+    },
     ['reports/GetMedgulfSummary/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.medgulfSummaryList = data;
@@ -739,6 +772,7 @@ export const {
   handleFiltersPatientBalance,
   handleFiltersBubaReport,
   handleFiltersTawuniyaReport,
+  handleFiltersAlEtihadReport,
   handleFiltersPatientsBalance2,
   handleFiltersPatientStatusReport,
   handleFiltersAppointmentCancelationReport,
@@ -749,6 +783,7 @@ export const {
   clearFiltersBupareport,
   handleFiltersCashCollectionReport,
   ClearFiltersTawuniyaReport,
+  ClearFiltersAlEtihadReport,
   handleFilterPackageRefundReport,
   handlePatientBalanceInnerTable,
 } = ReportsSlice.actions;

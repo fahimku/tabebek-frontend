@@ -154,6 +154,15 @@ export const GetBupaSummary = createAsyncThunk(
       .catch((error) => error.response)
 );
 
+// Al Etihad insurance company
+export const GetAlEtihadSummary = createAsyncThunk(
+  'reports/GetAlEtihadSummary',
+  async (body) =>
+    await AsyncInstance.post(`al-etihad-insurance-sumamry-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
 // Medgulf insurance company
 export const GetMedgulfSummary = createAsyncThunk(
   'reports/GetMedgulfSummary',

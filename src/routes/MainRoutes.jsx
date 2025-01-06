@@ -400,6 +400,7 @@ import UserDashboard from 'src/pages/UserDashboard';
 import AddPendingBulk from 'src/features/schedules/pages/bulk-appointments/pending-bulk-apts/add-bulk/AddPendingBulk';
 import UpdateCompletedBulk from 'src/features/schedules/pages/bulk-appointments/completed-bulk-apts/update-bulk/UpdateCompletedBulk';
 import TemplateSignatureForm from 'src/components/_external-pages/template-form/templateSignatureForm';
+import AlEtihadReport from 'src/features/reports/components/insuranceCompanyReports/al-etihad-report/AlEtihadReport';
 
 const Meetings = React.lazy(() => import('src/Meetings'));
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
@@ -895,6 +896,7 @@ const MainRoutes = () => {
             <Route path="patient-analysis-summary" element={<PatientAnalysisSummary />} />
             <Route path="tawniya-insurance-summary" element={<TawuniyaReport />} />
             <Route path="bupa-insurance-summary" element={<BupaReport />} />
+            <Route path="al-etihad-insurance-sumamry" element={<AlEtihadReport />} />
             <Route path="medgulf-insurance-summary" element={<MedgulfReport />} />
             <Route path="malath-insurance-summary" element={<MalathReport />} />
             <Route path="tcs-insurance-summary" element={<TcsReport />} />

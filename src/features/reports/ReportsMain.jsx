@@ -28,6 +28,7 @@ const ReportsMain = () => {
     appointment_summary_report,
     tawuniya_insurance_summary_report,
     bupa_insurance_summary_report,
+    al_etihad_insurance_sumamry_report,
     medgulf_insurance_summary_report,
     malath_insurance_summary_report,
     tcs_insurance_summary_report,
@@ -278,6 +279,7 @@ const ReportsMain = () => {
       isShow:
         tawuniya_insurance_summary_report?.view ||
         bupa_insurance_summary_report?.view ||
+        al_etihad_insurance_sumamry_report?.view ||
         medgulf_insurance_summary_report?.view ||
         malath_insurance_summary_report?.view ||
         tcs_insurance_summary_report?.view ||
@@ -298,36 +300,43 @@ const ReportsMain = () => {
         },
         {
           id: 3,
+          name: "Al Etihad Insurance Sumamry Report",
+          to: "al-etihad-insurance-sumamry",
+          isShow: true,
+          // isShow: al_etihad_insurance_sumamry_report?.view,
+        },
+        {
+          id: 4,
           name: 'Medgulf Insurance Summary',
           to: 'medgulf-insurance-summary',
           isShow: medgulf_insurance_summary_report?.view,
         },
         {
-          id: 4,
+          id: 5,
           name: 'Malath Insurance Summary',
           to: 'malath-insurance-summary',
           isShow: malath_insurance_summary_report?.view,
         },
         {
-          id: 5,
+          id: 6,
           name: 'TCS Insurance Summary',
           to: 'tcs-insurance-summary',
           isShow: tcs_insurance_summary_report?.view,
         },
         {
-          id: 6,
+          id: 7,
           name: 'GIG Insurance Summary',
           to: 'gig-insurance-summary',
           isShow: gig_insurance_summary_report?.view,
         },
         {
-          id: 7,
+          id: 8,
           name: 'Next Care Health Summary',
           to: 'next-care-health-summary',
           isShow: gig_insurance_summary_report?.view,
         },
         {
-          id: 8,
+          id: 9,
           name: 'Al-Rajhi Summary',
           to: 'alrajhi-summary',
           isShow: discount_report?.view,
