@@ -1,4 +1,4 @@
-import { Box, Paper, Typography, Divider } from '@mui/material';
+import { Box, Paper, Typography, Divider, Grid } from '@mui/material';
 import React, { useState, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { useRef } from 'react';
@@ -13,6 +13,7 @@ import DataTable from 'react-data-table-component';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import moment from 'moment';
 import { fTimeString } from 'src/utils/formatTime';
+import { StyledDataTable } from 'src/services/shared/sharedStyle';
 
 const SuccessBox = ({ isSubmitted }) => {
   return (
@@ -68,7 +69,7 @@ const TemplateSignatureForm = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { hash } = useLocation();
-    
+
   const { handleSubmit, control, setValue } = useForm({
     defaultValues: {
       sign_name: '',
@@ -84,7 +85,7 @@ const TemplateSignatureForm = () => {
   const [loading, setLoading] = useState(true);
 
   const body = {
-    hash_id: hash?.replace("#", ""),
+    hash_id: hash?.replace('#', ''),
   };
 
   useEffect(() => {
@@ -94,22 +95,20 @@ const TemplateSignatureForm = () => {
       dispatch(sharePatientTemplate(body))
         .unwrap()
         .then(({ data }) => {
-          console.log(data,"data");
+          console.log(data, 'data');
           if (data?.success) {
             setTemplateData(data?.data);
             setIsSubmitted('form');
-            setLoading(false)
-
+            setLoading(false);
           } else {
             setIsSubmitted('submited');
           }
-          
+
           // if (typeof data?.content === 'object' && typeof data?.content !== 'string') {
           //   setSectionContent(data?.content);
           // } else {
           //   setSectionContent(JSON.parse(data?.content));
           // }
-
         });
       // dispatch(ConsentHashedInfo(hash))
       //   .unwrap()
@@ -126,14 +125,10 @@ const TemplateSignatureForm = () => {
 
   const renderCard = useCallback(
     (card, index) => {
-      return templateData?.template_type === "For Consent" || templateData?.template_type === "For Attendance" ? (
+      return templateData?.template_type === 'For Consent' || templateData?.template_type === 'For Attendance' ? (
         <></>
       ) : (
-        <DynamicFieldNew
-          setIsSubmitted={setIsSubmitted}
-          attID={templateData?.id}
-          content={card}
-        />
+        <DynamicFieldNew setIsSubmitted={setIsSubmitted} attID={templateData?.id} content={card} />
         // <SectionAccordion
         //   key={card.id}
         //   index={index}
@@ -146,9 +141,9 @@ const TemplateSignatureForm = () => {
       );
     },
     [templateData]
-  ); 
+  );
 
-  console.log(templateData,"templateData");
+  console.log(templateData, 'templateData');
 
   const tableColums = [
     {
@@ -207,16 +202,14 @@ const TemplateSignatureForm = () => {
     //   selector: (row) => row?.appointment_status || '-',
     // },
   ];
-  
+
   const patientInfo = templateData?.patient_information;
   const pName = `${patientInfo?.first_name || ''} ${patientInfo?.middle_name || ''} ${patientInfo?.family_name || ''}`;
-  if(loading) {
-    return (
-      ""
-    );
+  if (loading) {
+    return '';
   }
-  if(!templateData) {
-    return ("No Data Found");
+  if (!templateData) {
+    return 'No Data Found';
   }
   return (
     <>
@@ -225,10 +218,10 @@ const TemplateSignatureForm = () => {
           <Box
             sx={{
               backgroundColor: '#fff',
-              padding: 4,
+              padding: 2,
               borderRadius: 2,
-              maxWidth: '1000px',
-              margin: '5rem auto',
+              maxWidth: '45%',
+              margin: '1rem auto',
               boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
             }}
           >
@@ -239,99 +232,105 @@ const TemplateSignatureForm = () => {
                 alignItems: 'center',
               }}
             >
-              <Typography variant="h4" fontWeight="bold">
+              <Typography variant="h6" fontWeight="500">
                 {templateData?.template_information?.name}
               </Typography>
               <img src={templateData?.business_unit_information?.image} width="10%" alt="logoname" />
             </Box>
             <Divider sx={{ marginY: 2 }} />
-            <Box
-              sx={{
-                marginTop: '1rem',
-                backgroundColor: '#f3f3f3',
-                '.pTitle': {
-                  padding: '5px 10px',
-                  backgroundColor: '#dcdcdc',
-                  fontSize: '13px',
-                },
-                '.pData': {
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  padding: '5px 10px',
-                  fontSize: '13px',
-                  '.leftText': {
-                    width: { xs: '25%', md: '40%' },
-                    textAlign: 'left',
-                  },
-                  '.centerText': {
-                    width: { xs: '50%', md: '40%' },
-                    textAlign: 'center',
-                  },
-                  '.rightText': {
-                    width: { xs: '25%', md: '40%' },
-                    textAlign: 'right',
-                    direction: 'rtl', // Ensures Arabic text flows correctly
-                  },
-                },
-              }}
-            >
-              <Box className="pTitle">
-                <Typography variant="h6" fontWeight="bold">
-                  Patient Information
-                </Typography>
-              </Box>         
-              <Box className="pData">
-                <Typography className="leftText" component="p">
-                Patient’s Full Name:
-                </Typography>
-                <Typography className="rightText" component="p">
-                  {pName}
-                </Typography>
-                
-              </Box>
-              <Box className="pData">
-                <Typography className="leftText" component="p">
-                MRN:
-                </Typography>
-                <Typography className="rightText" component="p">
-                  {patientInfo?.patient_mrn || ''}
-                </Typography>
-                
-              </Box>
-              <Box className="pData">
-                <Typography className="leftText" component="p">
-                ID Number:
-                </Typography>
-                <Typography className="rightText" component="p">
-                  {patientInfo?.iqama_id_no || ''}
-                </Typography>
-              </Box>
-              <Box className="pData">
-                <Typography className="leftText" component="p">
-                Nationality:
-                </Typography>
-                <Typography className="rightText" component="p">
-                {patientInfo?.country_information?.name || ''}
-                </Typography>
-              </Box>
-            </Box>
-            <Box mt={2}>
-              <DataTable
-                title=""
-                columns={tableColums}
-                data={[templateData?.appointment_information]}
-                customStyles={customStyles}
-              />
-            </Box>
-
-            
+            <Grid container spacing={2}>
+              <Grid item xs={12}>
+                <Box
+                  sx={{
+                    border: '1px solid #f4f6f8',
+                    borderRadius: '5px',
+                    '.pTitle': {
+                      display: 'flex',
+                      alignItems: 'center',
+                      padding: '2px 5px',
+                      backgroundColor: '#f4f6f8',
+                      fontSize: '12px',
+                      minHeight: '32px',
+                      background: 'linear-gradient(90deg, rgba(79,182,187,1) 0%, rgba(0,224,255,1) 100%)',
+                    },
+                    '.pData': {
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      padding: '2px 5px',
+                      '.leftText': {
+                        width: { xs: '25%', md: '40%' },
+                        textAlign: 'left',
+                        fontSize: '12px',
+                      },
+                      '.centerText': {
+                        width: { xs: '50%', md: '40%' },
+                        textAlign: 'center',
+                        fontSize: '12px',
+                      },
+                      '.rightText': {
+                        width: { xs: '25%', md: '40%' },
+                        textAlign: 'right',
+                        fontSize: '12px',
+                        direction: 'rtl', // Ensures Arabic text flows correctly
+                      },
+                    },
+                  }}
+                >
+                  <Box className="pTitle">
+                    <Typography variant="p" fontWeight="500">
+                      Patient Information
+                    </Typography>
+                  </Box>
+                  <Box className="pData">
+                    <Typography className="leftText" component="p">
+                      Patient’s Full Name:
+                    </Typography>
+                    <Typography className="rightText" component="p">
+                      {pName}
+                    </Typography>
+                  </Box>
+                  <Box className="pData">
+                    <Typography className="leftText" component="p">
+                      MRN:
+                    </Typography>
+                    <Typography className="rightText" component="p">
+                      {patientInfo?.patient_mrn || ''}
+                    </Typography>
+                  </Box>
+                  <Box className="pData">
+                    <Typography className="leftText" component="p">
+                      ID Number:
+                    </Typography>
+                    <Typography className="rightText" component="p">
+                      {patientInfo?.iqama_id_no || ''}
+                    </Typography>
+                  </Box>
+                  <Box className="pData">
+                    <Typography className="leftText" component="p">
+                      Nationality:
+                    </Typography>
+                    <Typography className="rightText" component="p">
+                      {patientInfo?.country_information?.name || ''}
+                    </Typography>
+                  </Box>
+                </Box>
+              </Grid>
+              <Grid item xs={12}>
+                <StyledDataTable
+                  title=""
+                  columns={tableColums}
+                  data={[templateData?.appointment_information]}
+                  dense
+                  customStyles={customStyles}
+                />
+              </Grid>
+            </Grid>
             <DynamicFieldNew
               // setIsSubmitted={setIsSubmitted}
               templateData={templateData}
               content={templateData?.content}
             />
-            
           </Box>
         </>
       ) : isSubmitted === 'submited' || isSubmitted === 'submit' ? (
