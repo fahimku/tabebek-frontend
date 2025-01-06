@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { TextField, Grid, Chip, FormControlLabel, Checkbox, Autocomplete } from '@mui/material';
+import { TextField, Grid, Chip, FormControlLabel, Checkbox, Autocomplete, Typography } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   AddBUSpeciality,
@@ -16,6 +16,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { insuranceStyle } from 'src/services/shared/sharedStyle';
 import { handleBUSpeciality } from '../../config/BusinessUnitSlice';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
+import MuiSwitch from 'src/components/form/MuiSwitch';
 
 const Tags = (tagValue, getTagProps) =>
   tagValue?.slice(0, 1)?.map((option, index) => {
@@ -214,51 +215,70 @@ const AddUpdateBUSpeciality = ({ fetchData }) => {
             }}
           />
         </Grid>
-        <Grid item xs={12} md={4}>
-          <MuiCheckBox
-            name="assign_service_invoice"
-            label={t('assign_service_to_invoice')}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-          <br />
-          <MuiCheckBox
-            name="chief_complaint_required"
-            label={t('chief_complaint')}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-          <br />
-          <MuiCheckBox
-            name="assessment_required"
-            label={t('assessment_required')}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-          <br />
-          <MuiCheckBox
-            name="dental_tab_activity_required"
-            label={t('dental_tab_activity_required')}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-          <br />
-          <MuiCheckBox
-            name="triage_tab_required"
-            label={t('triage_tab_required')}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
+        <Grid item xs={12} container >
+          <Grid item xs={12} md={6} sx={itemStyle}>
+            <Typography variant="body" >
+              {t('assign_service_to_invoice')}
+            </Typography>
+            <MuiSwitch
+              name="assign_service_invoice"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={6} sx={itemStyle}>
+            <Typography variant="body" >
+              {t('chief_complaint')}
+            </Typography>
+            <MuiSwitch
+              name="chief_complaint_required"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          
+          <Grid item xs={12} md={6} sx={itemStyle}>
+            <Typography variant="body" >
+              {t('assessment_required')}
+            </Typography>
+            <MuiSwitch
+              name="assessment_required"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          
+          <Grid item xs={12} md={6} sx={itemStyle}>
+            <Typography variant="body" >
+              {t('dental_tab_activity_required')}
+            </Typography>
+            <MuiSwitch
+              name="dental_tab_activity_required"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          
+          <Grid item xs={12} md={6} sx={itemStyle}>
+            <Typography xs={12} md={6} sx={itemStyle} >
+              {t('triage_tab_required')}
+            </Typography>
+            <MuiSwitch
+              name="triage_tab_required"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
         </Grid>
         <Grid item xs={12} textAlign="right">
           <MuiSubmitBtn type="button" text={t('Cancel')} marginLeft="0px" onClick={() => handleCancel()} />
@@ -270,3 +290,9 @@ const AddUpdateBUSpeciality = ({ fetchData }) => {
 };
 
 export default AddUpdateBUSpeciality;
+
+const itemStyle = {
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+};

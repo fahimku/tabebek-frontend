@@ -1,7 +1,7 @@
-import { Grid, IconButton, TableCell, TableRow, TextField, Typography } from '@mui/material';
+import { Box, Grid, IconButton, MenuItem, TableCell, TableRow, TextField, Typography } from '@mui/material';
 import { t } from 'i18next';
 import moment from 'moment';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
@@ -27,6 +27,12 @@ import { HeadTitle, TitleWrapper } from '../../../services/shared/sharedStyle';
 import { getToday } from '../../../constants/helper';
 import MuiTable from '../MuiTable';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import DataTable from 'react-data-table-component';
+import { MoreVert } from '@mui/icons-material';
+import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
+import DropDown from '../DropDown';
+import DataTablePagination from '../DataTablePagination';
+import { LinearIndeterminate } from '../LinearIndeterminate';
 
 const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
   const dispatch = useDispatch();
@@ -49,7 +55,9 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
   const [customerDoc, setCustomerDoc] = useState(null);
+  const [loading,setLoading] = useState(false)
 
+  
   const body = {
     id: id || idFromCom,
     type,
@@ -58,10 +66,16 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
       limit: rowsPerPage1,
     },
   };
-
+  const fetchList = (body) => {
+    setLoading(true)
+    dispatch(GetDocuments(body)).unwrap().then(() => {
+      setLoading(false)
+    })
+  }
   useEffect(() => {
+    
     if (id || idFromCom) {
-      dispatch(GetDocuments(body));
+      fetchList(body)
     }
   }, []);
 
@@ -72,6 +86,20 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
       });
     }
   }, [isConfirm]);
+
+  const handlePerRowsChange = useCallback((newPerPage, page) => {
+    page = 0;
+    body.start_point = 0;
+    body.pagination.limit = newPerPage;
+    setRowsPerPage1(newPerPage);
+    fetchList(body)
+  }, []);
+
+  const handlePageChange = useCallback((page) => {
+    body.pagination.start_point = page - 1;
+    fetchList(body)
+  }, []);
+
 
   const getFileName = (url) => {
     const fileName = url?.split('/').pop();
@@ -135,6 +163,51 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
   const docTitles = isCompType
     ? ['document_title', 'issue_date', 'expiry_date', 'action']
     : ['document_title', 'action'];
+  
+  
+    
+  
+  const tableColumnsCompType = [
+    {
+      name: "Document Title",
+      sortable: false,
+      omit: false,
+      selector: row => <Box className="styledLink">{ `${row?.title}` || "-" }</Box>
+    },
+    {
+      name: "Issue Date",
+      sortable: false,
+      omit: false,
+      selector: row => `${moment(row?.issue_date).format("MM-DD-YYYY")}` || "-"
+    },
+    {
+      name: "Expiry Date",
+      sortable: false,
+      omit: false,
+      selector: row => `${moment(row?.expiry_date).format("MM-DD-YYYY")}` || "-"
+    },
+    {
+      name: "Action",
+      button: true,
+      allowOverflow: true,
+      selector: row => <TableAction row={row} handleUpdateDoc={handleUpdateDoc} setActionId={setActionId} setOpenDelete={setOpenDelete}  />
+    }
+  ]
+  
+  const tableCoumns = [
+    {
+      name: "Document Title",
+      sortable: false,
+      omit: false,
+      selector: row => <Box className="styledLink">{`${row?.title}` || "-"}</Box>
+    },
+    {
+      name: "Issue Date",
+      sortable: false,
+      omit: false,
+      selector: row => `${moment(row?.expiry_date).format("MM-DD-YYYY")}` || "-"
+    },
+  ]
 
   return (
     <Grid
@@ -168,16 +241,6 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
       {isCompType ? (
         <>
           <Grid item xs={12} md={6}>
-            {/* <MuiDatePicker
-              name="issue_date"
-              label={t('issue_date')}
-              maxDate={watch('expiry_date')}
-              inputFormat="dd-MM-yyyy"
-              control={control}
-              rules={{
-                required: false,
-              }}
-            /> */}
             <CustomDatePicker
               name="issue_date"
               label={t('issue_date')}
@@ -192,16 +255,6 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
           </Grid>
 
           <Grid item xs={12} md={6}>
-            {/* <MuiDatePicker    
-              name="expiry_date"
-              label={t('expiry_date')}
-              minDate={watch('issue_date')}
-              inputFormat="dd-MM-yyyy"
-              control={control}
-              rules={{
-                required: false,
-              }}
-            /> */}
             <CustomDatePicker
               name="expiry_date"
               label={t('expiry_date')}
@@ -251,52 +304,29 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
         <MuiSubmitBtn width="5rem" height="2rem" variant="contained" type="submit" text={t('upload')} />
       </Grid>
       <Grid item xs={12}>
-        {documentsList?.total_rows !== 0 ? (
-          <>
-            <MuiTable headlist={docTitles}>
-              {documentsList?.data?.map((item) => (
-                <TableRow hover key={item?.id}>
-                  <TableCell>{item?.title}</TableCell>
-                  {isCompType ? (
-                    <>
-                      <TableCell>{moment(item?.issue_date).format('MM-DD-YYYY')}</TableCell>
-                      <TableCell>{moment(item?.expiry_date).format('MM-DD-YYYY')}</TableCell>
-                    </>
-                  ) : (
-                    ''
-                  )}
-                  <TableCell textAlign="center">
-                    <IconButton
-                      onClick={() => {
-                        setActionId(item?.id);
-                        setOpenDelete(true);
-                      }}
-                    >
-                      <DeleteIcon />
-                    </IconButton>
-                    <IconButton onClick={() => handleUpdateDoc(item)}>
-                      <BorderColorIcon />
-                    </IconButton>
-                    <IconButton onClick={() => dispatch(DownloadDocument(item))}>
-                      <SystemUpdateAltIcon />
-                    </IconButton>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </MuiTable>
-            <MuiPagination
-              page={page1}
-              rowsPerPage={rowsPerPage1}
-              setPage={setPage1}
-              setRowsPerPage={setRowsPerPage1}
-              label={t('documents_per_page')}
-              count={documentsList?.total_rows}
-            />
-          </>
-        ) : (
-          <NoData value={t('documents')} />
-        )}
+        <DataTable 
+          data={documentsList?.data}
+          columns={isCompType ? tableColumnsCompType : tableCoumns}
+          pagination
+          paginationComponent={DataTablePagination}
+          progressPending={loading}
+          progressComponent={<LinearIndeterminate />}
+          paginationServer
+          paginationTotalRows={documentsList?.total_rows}
+          onChangeRowsPerPage={handlePerRowsChange}
+          onChangePage={handlePageChange}
+          direction="auto"
+          fixedHeaderScrollHeight="75vh"
+          responsive
+          subHeaderAlign="right"
+          subHeaderWrap
+          fixedHeader
+          highlightOnHover
+          pointerOnHover
+          customStyles={customStyles}
+        />
       </Grid>
+      
       <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
         <Typography align="center">{t('delete_confirmation_msg')}</Typography>
       </MuiModal>
@@ -305,3 +335,41 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
 };
 
 export default GeneralDocuments;
+
+const TableAction = ({ row, handleUpdateDoc, setActionId, setOpenDelete }) => {
+  const dispatch = useDispatch();
+  const [menu, setMenu] = useState(null);
+  return (
+    <>
+      <IconButton
+        onClick={(event) => {
+          setMenu(event.currentTarget);
+        }}
+      >
+        <MoreVert />
+      </IconButton>
+
+      {menu && <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
+        <MenuItem
+          onClick={() => handleUpdateDoc(row)}
+        >
+          Edit
+        </MenuItem>
+        <MenuItem
+          onClick={() => {
+            setActionId(row?.id);
+            setOpenDelete(true);
+          }}
+        >
+          Delete
+        </MenuItem>
+        <MenuItem
+          onClick={() => dispatch(DownloadDocument(row))}
+        >
+          Download
+        </MenuItem>
+      </DropDown>}
+
+    </>
+  )
+}

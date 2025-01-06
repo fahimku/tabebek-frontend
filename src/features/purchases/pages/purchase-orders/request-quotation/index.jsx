@@ -75,7 +75,6 @@ const RequestQuotation = () => {
       .then(({ data }) => {
         if (data.success) {
           setLoading(false);
-          setTotalRows(data?.total_rows)
         }
       });
   };
@@ -138,24 +137,7 @@ const RequestQuotation = () => {
 
 
   const downloadExcel = async () => {
-    const body = {
-      start_point: 0,
-      limit: totalRows,
-      create_date: "",
-      required_by: "",
-      business_unit_id: "",
-      status: "",
-      code: "",
-      draft_number: ""
-    }
-    dispatch(GetRequsetQuotation(body))
-      .unwrap()
-      .then(({ data }) => {
-        if (data.succes) {
-          setLoading(false);
-          setTotalRows(data?.total_rows)
-        }
-      });
+    
     const flattenedArray = requestQuotationList?.data && requestQuotationList?.data?.length > 0 && requestQuotationList?.data?.reduce((result, row, index) => {
       const currentPage = 1;
       const rowNumber = (currentPage - 1) * rowsPerPage1 + index + 1;

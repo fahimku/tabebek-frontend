@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { t } from 'i18next';
-import { CircularProgress, Snackbar } from '@mui/material';
+import { Box, CircularProgress, Dialog, IconButton, Snackbar } from '@mui/material';
 import { debounceFunc } from 'src/constants/helper';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { PatientApptCheck, SearchApptPatient } from '../config/AddUpdateApptApi';
@@ -12,6 +12,8 @@ import moment from 'moment';
 import { toast } from 'react-toastify';
 import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 import Label from 'src/components/Label';
+import { Close } from '@mui/icons-material';
+import StyledDialog from './StyledDialog';
 
 const ApptPatientSearch = ({ tempPatient, control, setValue, watch, isapptEdit }) => {
   const dispatch = useDispatch();
@@ -179,7 +181,7 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch, isapptEdit }
       />
 
       {isShow && <ApptInValidPatientModal open={isShow} close={() => setShow(false)} emptyPatientId={emptyPatientId} />}
-      <Snackbar
+      {/* <Snackbar
         sx={{
           '.MuiSnackbarContent-root': {
             backgroundColor: '#5fc024',
@@ -190,7 +192,10 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch, isapptEdit }
         autoHideDuration={5000}
         onClose={handleClose}
         message={watch('patient_id')?.comment}
-      />
+      /> */}
+      <StyledDialog open={open} handleClose={handleClose}>
+        {watch('patient_id')?.comment}
+      </StyledDialog>
     </>
   );
 };

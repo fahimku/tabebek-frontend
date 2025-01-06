@@ -3,7 +3,7 @@ import { t } from 'i18next';
 
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import DataTable from 'react-data-table-component';
-import { IconButton, MenuItem, Typography } from '@mui/material';
+import { Box, IconButton, MenuItem, Typography } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
 import MuiModal from 'src/components/ui/MuiModal';
@@ -65,12 +65,23 @@ const TableAction = ({ selectedItem, fetchData }) => {
 };
 
 const BUSpecialityTable = ({ tableData, fetchData }) => {
+  const dispatch = useDispatch();
+  const handleEdit = row => {
+    dispatch(
+      handleBUSpeciality({
+        check: 'edit',
+        selectedItem:row,
+      })
+    );
+  }
   const tableColums = [
     {
       name: 'Speciality',
       sortable: false,
       omit: false,
-      selector: (row) => row?.speciality_name || '-',
+      selector: (row) => <Box className="styledLink" onClick={()=> handleEdit(row)} >
+        {row?.speciality_name || '-'}
+      </Box>,
     },
     {
       name: 'Sub Speciality',

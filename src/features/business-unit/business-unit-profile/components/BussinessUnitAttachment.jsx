@@ -6,7 +6,7 @@ import { boxWrapper } from 'src/services/shared/sharedStyle'
 const BussinessUnitAttachment = () => {
     const MemoDoc = React.memo(GeneralDocuments);
   return (
-      <Box sx={boxWrapper}>
+      <Box>
           <Grid container>
               <Grid item xs={12} md={7}>
                   <MemoDoc type="business_unit_document" />
