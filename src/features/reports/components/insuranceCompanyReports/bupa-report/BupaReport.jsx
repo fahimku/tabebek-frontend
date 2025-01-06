@@ -5,7 +5,7 @@ import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
-import {  GetReportBUApi, GetBupaSummary } from 'src/features/reports/config/ReportsApi';
+import { GetReportBUApi, GetBupaSummary } from 'src/features/reports/config/ReportsApi';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { getToday, getDateFormate, getFixedAmount } from 'src/constants/helper';
@@ -91,7 +91,7 @@ const BupaReport = () => {
 
   const handleFilter = (args) => {
     dispatch(handleFiltersBubaReport(args));
-    };
+  };
 
   const handlePageChange = (page) => {
     body.start_point = page - 1;
@@ -106,155 +106,218 @@ const BupaReport = () => {
   };
 
   const downloadExcel = async () => {
-    setLoading(true);
     const body = {
       business_unit_id: watch('business_unit_id')?.id || reportBUList[0]?.id,
-      start_date: "",
-      end_date: "",
+      start_date: '',
+      end_date: '',
       start_point: 0,
-      limit:totalRows
-    }
+      limit: totalRows,
+    };
     dispatch(GetBupaSummary(body))
       .unwrap()
       .then(({ data }) => {
-        setTotalRows(data?.total_rows);
-        setLoading(false);
-      });
+        const flattenedArray =
+          data?.data &&
+          data?.data?.length > 0 &&
+          data?.data?.reduce((result, row, index) => {
+            const policyInfo = (row) => {
+              const info = row?.invoice_information?.policy_info;
+              return info ? JSON.parse(info) : null;
+            };
+            const patientInfo = (row) => row?.patient_information;
+            const specialityInfo = (row) => {
+              const spInfo = JSON.parse(row?.invoice_information.speciality_info || null);
+              return spInfo?.specialityName || '-';
+            };
 
-    const flattenedArray = bupaSummaryList?.data && bupaSummaryList?.data?.length > 0 && bupaSummaryList?.data?.reduce((result, row,index) => {
-      const policyInfo = (row) => {
-        const info = row?.invoice_information?.policy_info;
-        return info ? JSON.parse(info) : null;
-      };
-      const patientInfo = (row) => row?.patient_information;
-      const specialityInfo = (row) => {
-        console.log(row);
-        const info = row?.invoice_information?.speciality_info;
-        return info ? JSON.parse(info) : null;
-      };
+            const currentPage = 1;
+            const rowNumber = (currentPage - 1) * rowsPerPage + index + 1;
+            const formatDatePuba = (originalDate) => {
+              const date = new Date(originalDate);
+              const month = String(date.getMonth() + 1).padStart(2, '0');
+              const day = String(date.getDate()).padStart(2, '0');
+              const year = date.getFullYear();
 
-      const currentPage = 1;
-      const rowNumber = (currentPage - 1) * rowsPerPage + index + 1;
-      const formatDatePuba = (originalDate) => {
-        const date = new Date(originalDate);
-        const month = String(date.getMonth() + 1).padStart(2, '0');
-        const day = String(date.getDate()).padStart(2, '0');
-        const year = date.getFullYear();
+              return `${month}/${day}/${year}`;
+            };
 
+            const patientVat = (row) => {
+              let patientVatAmount = 0;
+              if (row?.deductible_co_insurance_amount) {
+                patientVatAmount = (row?.deductible_co_insurance_amount / 100) * row?.vat;
+                return getFixedAmount(patientVatAmount || 0);
+              }
+            };
 
-        return `${month}/${day}/${year}`;
-      }
-
-      const patientVat = row => {
-        let patientVatAmount = 0;
-        if (row?.deductible_co_insurance_amount) {
-          patientVatAmount = (row?.deductible_co_insurance_amount / 100) * row?.vat;
-          return getFixedAmount(patientVatAmount || 0);
-        }
-      }
-
-      const netVat = (row) => {
-              const netPayloadAmount = (row?.gross_amt - row?.discount_amount) - row?.deductible_co_insurance_amount;
+            const netVat = (row) => {
+              const netPayloadAmount = row?.gross_amt - row?.discount_amount - row?.deductible_co_insurance_amount;
               const netVatAmount = (netPayloadAmount / 100) * row?.vat;
-      
-              return getFixedAmount(netVatAmount || 0)
-            }
 
-      const diagnosisCodes = row?.global_diagnosis?.map(diagnosis => diagnosis?.icd_code).filter(Boolean);
-      const diagnosisCodeString = diagnosisCodes.join(", ") || '-';
+              return getFixedAmount(netVatAmount || 0);
+            };
 
-      result.push([
-        rowNumber || 0,
-        policyInfo(row)?.policy_number || '-',
-        row?.patient_information?.patient_mrn || "-",
-        `${patientInfo(row)?.first_name || ''} ${patientInfo(row)?.middle_name ?? ''} ${patientInfo(row)?.family_name || ''}`,
-        row?.patient_information?.id,
-        row?.patient_information?.country_information?.name,
-        row?.performa_number,
-        formatDatePuba(row?.invoice_date) || '-',
-        row?.practitioners[0]?.staff_information?.name || '',
-        row?.invoice_information.speciality_info || specialityInfo(row)?.specialityName || "-",
-        row?.approval_information?.approval_number || '-',
-        row?.chief_complaints[0]?.chief_complaint || '',
-        diagnosisCodeString,
-        "",
-        "OUTPATIENT",
-        row?.service_code,
-        row?.service_description_english || "-",
-        "",
-        formatDatePuba(row?.invoice_date),
-        row?.quantity || 0,
-        row?.gross_amt,
-        row?.discount_amount,
-        getFixedAmount(row?.gross_amt - row?.discount_amount) || 0,
-        getFixedAmount(row?.deductible_co_insurance_amount) || 0,
-        getFixedAmount((row?.gross_amt - row?.discount_amount) - row?.deductible_co_insurance_amount) || 0,
-        getFixedAmount(row?.vat) || 0,
-        patientVat(row),
-        netVat(row),
-        "36",
-        "",
-        "",
-        "",
-        "",
-        "",
-        policyInfo(row)?.policy_holder_name || '',
-        row?.unitofillnessduration || "",
-        "",
-        policyInfo(row)?.policy_number || '-',
-        row?.pulse || '-',
-        row?.respiratoryrate || '-',
-        row?.weigh || '1',
-        row?.commreport || '-',
-        row?.radiologyreport || '-',
-        row?.diagnosiscode || '-',
-        row?.diagnosisdesc || '-',
-        "",
-        "",
-        "",
-        "",
-        row?.unit_type || "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        row?.labdesc || '-',
-        row?.labtestdate || '-',
-        row?.global_diagnosis[0]?.type, //
-        "", //
-        "",
-        ""
-      ])
-      return result;
-    }, [])
-    
-    await handleDownloadXLSX(
-      [
-        ["Claim_Seq_No", "Membership_No", "Patient_File_No", "Patient_Name", "Patient_ID", "Nationality", "Invoice_No", "Invoice_Date", "DOCTOR_NAME", "SPECIALTY", "PREAUTH", "Clinical_Data", "ICD10_Code", "ICD10_Code1", "Claim_Type", "Service_Code", "Service_Description", "Tooth_No", "Service_date", "Qty", "Gross_Amount", "Discount", "Net_After_Discount", "Deductible", "Net_Payable_Amount", "VatPercentage", "PatientVatAmount", "NetVatAmount", "Temperature", "Respiratory_rate", "Blood_pressure", "Height", "Weight", "Pulse", "Policy_Name", "MediCode", "Notes", "Policy", "Refer_Ind", "Emr_Ind", "VatIndicator", "Idno", "EmergencyArrivalCode", "EmergencyStartDate", "EmergencyWaitingTime", "TriageDate", "AdmissionType", "DischargeDepositionsType", "EnconuterType", "CareType", "TriageCategoryType", "EmergencyDepositionType", "SCFHSNumber", "AttachmentLocation", "PBMDuration", "PBMTimes", "PBMUnit", "PBMPer", "PBMUnitType", "ServiceEventType", "ARDRG", "DiagnosisType", "DiagnosisDate", "OnsetConditionType", "ACHICode"],
-        ...(flattenedArray || [])
-      ],
-      "Bupa Reports"
-    )
+            const diagnosisCodes = row?.global_diagnosis?.map((diagnosis) => diagnosis?.icd_code).filter(Boolean);
+            const diagnosisCodeString = diagnosisCodes.join(', ') || '-';
 
+            result.push([
+              rowNumber || 0,
+              policyInfo(row)?.policy_number || '-',
+              row?.patient_information?.patient_mrn || '-',
+              `${patientInfo(row)?.first_name || ''} ${patientInfo(row)?.middle_name ?? ''} ${patientInfo(row)?.family_name || ''}`,
+              row?.patient_information?.id,
+              row?.patient_information?.country_information?.name,
+              row?.performa_number,
+              formatDatePuba(row?.invoice_date) || '-',
+              row?.practitioners[0]?.staff_information?.name || '',
+              specialityInfo(row) || '-',
+              row?.approval_information?.approval_number || '-',
+              row?.chief_complaints[0]?.chief_complaint || '',
+              diagnosisCodeString,
+              '',
+              'OUTPATIENT',
+              row?.service_code,
+              row?.service_description_english || '-',
+              '',
+              formatDatePuba(row?.invoice_date),
+              row?.quantity || 0,
+              row?.gross_amt,
+              row?.discount_amount,
+              getFixedAmount(row?.gross_amt - row?.discount_amount) || 0,
+              getFixedAmount(row?.deductible_co_insurance_amount) || 0,
+              getFixedAmount(row?.gross_amt - row?.discount_amount - row?.deductible_co_insurance_amount) || 0,
+              getFixedAmount(row?.vat) || 0,
+              patientVat(row),
+              netVat(row),
+              '36',
+              '',
+              '',
+              '',
+              '',
+              '',
+              policyInfo(row)?.policy_holder_name || '',
+              row?.unitofillnessduration || '',
+              '',
+              policyInfo(row)?.policy_number || '-',
+              row?.pulse || '-',
+              row?.respiratoryrate || '-',
+              row?.weigh || '1',
+              row?.commreport || '-',
+              row?.radiologyreport || '-',
+              row?.diagnosiscode || '-',
+              row?.diagnosisdesc || '-',
+              '',
+              '',
+              '',
+              '',
+              row?.unit_type || '',
+              '',
+              '',
+              '',
+              '',
+              '',
+              '',
+              '',
+              '',
+              '',
+              row?.labdesc || '-',
+              row?.labtestdate || '-',
+              row?.global_diagnosis[0]?.type, //
+              '', //
+              '',
+              '',
+            ]);
+            return result;
+          }, []);
+
+        handleDownloadXLSX(
+          [
+            [
+              'Claim_Seq_No',
+              'Membership_No',
+              'Patient_File_No',
+              'Patient_Name',
+              'Patient_ID',
+              'Nationality',
+              'Invoice_No',
+              'Invoice_Date',
+              'DOCTOR_NAME',
+              'SPECIALTY',
+              'PREAUTH',
+              'Clinical_Data',
+              'ICD10_Code',
+              'ICD10_Code1',
+              'Claim_Type',
+              'Service_Code',
+              'Service_Description',
+              'Tooth_No',
+              'Service_date',
+              'Qty',
+              'Gross_Amount',
+              'Discount',
+              'Net_After_Discount',
+              'Deductible',
+              'Net_Payable_Amount',
+              'VatPercentage',
+              'PatientVatAmount',
+              'NetVatAmount',
+              'Temperature',
+              'Respiratory_rate',
+              'Blood_pressure',
+              'Height',
+              'Weight',
+              'Pulse',
+              'Policy_Name',
+              'MediCode',
+              'Notes',
+              'Policy',
+              'Refer_Ind',
+              'Emr_Ind',
+              'VatIndicator',
+              'Idno',
+              'EmergencyArrivalCode',
+              'EmergencyStartDate',
+              'EmergencyWaitingTime',
+              'TriageDate',
+              'AdmissionType',
+              'DischargeDepositionsType',
+              'EnconuterType',
+              'CareType',
+              'TriageCategoryType',
+              'EmergencyDepositionType',
+              'SCFHSNumber',
+              'AttachmentLocation',
+              'PBMDuration',
+              'PBMTimes',
+              'PBMUnit',
+              'PBMPer',
+              'PBMUnitType',
+              'ServiceEventType',
+              'ARDRG',
+              'DiagnosisType',
+              'DiagnosisDate',
+              'OnsetConditionType',
+              'ACHICode',
+            ],
+            ...(flattenedArray || []),
+          ],
+          'Bupa Reports'
+        );
+      });
   };
 
   const handleRefresh = () => {
     setLoading(true);
-    dispatch(clearFiltersBupareport())
-    body.start_date = "";
-    body.end_date = "";
-    dispatch(GetBupaSummary(body)).unwrap().then(({ data }) => {
-      if(data?.success) {
-        setLoading(false);
-        
-      }
-    })
-  }
+    dispatch(clearFiltersBupareport());
+    body.start_date = '';
+    body.end_date = '';
+    dispatch(GetBupaSummary(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setLoading(false);
+        }
+      });
+  };
 
   const filters = (
     <Grid
@@ -295,8 +358,8 @@ const BupaReport = () => {
           name="start_date"
           label={t('start_date')}
           selected={filtersBupa?.start_date}
-          onChange={newValue => {
-            handleFilter({check:"start_date",value:newValue})
+          onChange={(newValue) => {
+            handleFilter({ check: 'start_date', value: newValue });
           }}
           control={control}
           rules={{
@@ -319,8 +382,8 @@ const BupaReport = () => {
           name="end_date"
           label={t('End Date')}
           selected={filtersBupa?.end_date}
-          onChange={newValue => {
-            handleFilter({check:"end_date",value:newValue})
+          onChange={(newValue) => {
+            handleFilter({ check: 'end_date', value: newValue });
           }}
           control={control}
           rules={{
@@ -343,7 +406,11 @@ const BupaReport = () => {
             Bupa insurance Summary
           </HeadTitle>
           <Wrapper>
-            <FilterGroupIcons isShow={showFilters} handleRefresh={handleRefresh } handleFilter={()=> setShowFilters(!showFilters)}  />
+            <FilterGroupIcons
+              isShow={showFilters}
+              handleRefresh={handleRefresh}
+              handleFilter={() => setShowFilters(!showFilters)}
+            />
             <IconButton onClick={(event) => setShow(event.currentTarget)}>
               <MoreIcon />
             </IconButton>
