@@ -5,9 +5,12 @@ import { useSelector } from 'react-redux';
 import MuiModal from 'src/components/ui/MuiModal';
 import { useDispatch } from 'react-redux';
 import DropDown from 'src/components/ui/DropDown';
-import { IconButton, MenuItem, Typography } from '@mui/material';
+import { IconButton, ListItemIcon, ListItemText, MenuItem, Typography } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { DeleteMaterialRequest } from '../config/MaterialRequestApi';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import VisibilityIcon from '@mui/icons-material/Visibility';
 
 const TableAction = ({ selectedItem, index, fetchList }) => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -26,7 +29,7 @@ const TableAction = ({ selectedItem, index, fetchList }) => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            setIsConfirm(false);  
+            setIsConfirm(false);
             setOpenDelete(false);
             fetchList();
           }
@@ -43,6 +46,10 @@ const TableAction = ({ selectedItem, index, fetchList }) => {
 
   const handleEdit = () => {
     navigate(`/buying/material-request/${selectedItem?.id}`);
+    setMenu(null);
+  };
+  const handleView = () => {
+    navigate(`/buying/material-request-view/${selectedItem?.id}`);
     setMenu(null);
   };
 
@@ -68,9 +75,40 @@ const TableAction = ({ selectedItem, index, fetchList }) => {
           {/* {customers?.view && (
             <MenuItem onClick={() => navigate(`/customers/view/${selectedItem?.main_id}`)}>View</MenuItem>
           )} */}
-          {customers?.edit && <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>}
-          {customers?.delete && <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>}
-          {/* <MenuItem onClick={() => handleCustomerStatus(selectedItem?.main_id)}>Off User</MenuItem> */}
+
+          {selectedItem.status === 'Draft' && (
+            <>
+              {customers?.edit && (
+                <MenuItem onClick={() => handleEdit()}>
+                  <ListItemIcon>
+                    <EditIcon fontSize="small" />
+                  </ListItemIcon>
+                  <ListItemText>{t('edit')}</ListItemText>
+                </MenuItem>
+              )}
+            </>
+          )}
+
+          {selectedItem.status === 'Approved' && (
+            <>
+              {customers?.edit && (
+                <MenuItem onClick={() => handleView()}>
+                  <ListItemIcon>
+                    <VisibilityIcon fontSize="small" />
+                  </ListItemIcon>
+                  <ListItemText>{t('view')}</ListItemText>
+                </MenuItem>
+              )}
+            </>
+          )}
+          {customers?.delete && (
+            <MenuItem onClick={() => handleDelete()}>
+              <ListItemIcon>
+                <DeleteIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText>{t('delete')}</ListItemText>
+            </MenuItem>
+          )}
         </DropDown>
       )}
 

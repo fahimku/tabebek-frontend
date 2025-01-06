@@ -10,18 +10,19 @@ const ApptConsentForms = ({ aptData }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const { singleApptData: singleAptData } = useSelector((state) => state.AddUpdateApptSlice);
+  const { singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
   const { selectedConsentForm } = useSelector((state) => state.ApptFormsSlice);
+  console.log(singleApptData, aptData);
 
-  const singleApptData = aptData || singleAptData;
+  const dataObj = singleApptData || aptData;
   const buID = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0]?.id : '';
   const body = {
     business_unit_id: buID,
     speciality_id: '',
-    staff_id: singleApptData?.staff_id?.id || '',
+    staff_id: dataObj?.staff_id?.id || '',
     search: '',
-    appointment_id: singleApptData?.id || '',
-    patient_id: singleApptData?.patient_id || '',
+    appointment_id: dataObj?.id || '',
+    patient_id: dataObj?.patient_id || '',
     status: '',
     start_date: '',
     end_date: '',
@@ -43,12 +44,12 @@ const ApptConsentForms = ({ aptData }) => {
       }
     });
     const saveObj = {
-      patient_id: singleApptData?.patient_id || '',
-      appointment_id: singleApptData?.id || '',
+      patient_id: dataObj?.patient_id || '',
+      appointment_id: dataObj?.id || '',
       template_id: tempIds || [],
-      staff_id: singleApptData?.staff_id?.id || '',
-      specialty_id: singleApptData?.speciality_information?.id || '',
-      business_unit_id: singleApptData?.business_unit_id || '',
+      staff_id: dataObj?.staff_id?.id || '',
+      specialty_id: dataObj?.speciality_information?.id || '',
+      business_unit_id: dataObj?.business_unit_id || '',
     };
     dispatch(AssignConsentToAppt(saveObj)).then(() => {
       dispatch(ViewAssignedConsents(body));

@@ -1,16 +1,17 @@
-import { Tooltip, Typography } from '@mui/material';
+import { IconButton, Tooltip, Typography } from '@mui/material';
 import moment from 'moment';
-import React from 'react';
+import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
-
+import SettingsIcon from '@mui/icons-material/Settings';
 import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-// import PatientTempFilesAction from './PatientTempFilesAction';
+import PatientTempFilesAction from './PatientTempFilesAction';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 
 const PatientTempFilesTable = ({
   loading,
@@ -23,6 +24,9 @@ const PatientTempFilesTable = ({
 }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
+  const [omittedColumns, setOmittedColumns] = useState([]);
+  const [open, setOpen] = useState(false);
 
   const PatientName = ({ row }) => {
     const handlePNav = () => {
@@ -58,12 +62,12 @@ const PatientTempFilesTable = ({
     );
     return <CustomTableCell value={name} />;
   };
+
   const tableColums = [
     {
       name: 'Patient',
       sortable: false,
       omit: false,
-      width: '30%',
       cell: (row) => <PatientName row={row} />,
       selector: (row) => <PatientName row={row} />,
     },
@@ -71,39 +75,56 @@ const PatientTempFilesTable = ({
       name: 'Gender',
       sortable: false,
       omit: false,
-      selector: (row) => row?.gender,
+      selector: (row) => row?.gender || '-',
     },
     {
       name: 'Phone',
       sortable: false,
       omit: false,
-      selector: (row) => row?.phone,
+      selector: (row) => row?.phone || '-',
     },
     {
       name: 'Nationality',
       sortable: false,
       omit: false,
-      selector: (row) => row?.nationality,
+      selector: (row) => row?.nationality || '-',
     },
     {
       name: 'Date Of Birth',
       sortable: false,
       omit: false,
-      selector: (row) => (row?.date_of_birth ? moment(row?.date_of_birth).format('DD-MM-YYYY') : ''),
+      selector: (row) => (row?.date_of_birth ? moment(row?.date_of_birth).format('DD-MM-YYYY') : '-'),
     },
-    // {
-    //   name: 'Action',
-    //   sortable: false,
-    //   omit: false,
-    //   cell: (row) => <PatientTempFilesAction size="small" row={row} fetchList={fetchList} />,
-    // },
+    {
+      name: (
+        <IconButton
+          onClick={() => {
+            setOpen(!open);
+          }}
+        >
+          <SettingsIcon />
+        </IconButton>
+      ),
+      sortable: false,
+      omit: false,
+      cell: (row) => <PatientTempFilesAction size="small" row={row} fetchList={fetchList} />,
+    },
   ];
+
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
+
+  const visibleColumns = tableColums?.filter((column) => !omittedColumns?.includes(column?.name));
 
   return (
     <>
       <DataTable
         title={filters}
-        columns={tableColums}
+        columns={visibleColumns}
         data={tableData}
         pagination
         paginationServer
@@ -123,6 +144,14 @@ const PatientTempFilesTable = ({
         highlightOnHover
         pointerOnHover
         customStyles={customStyles}
+      />
+      <DataTableSettingModal
+        open={open}
+        close={() => setOpen(false)}
+        tableColums={tableColums}
+        omittedColumns={omittedColumns}
+        preDisabled={['Patient', 'Phone', 'Nationality']}
+        handleCheckboxChange={handleCheckboxChange}
       />
     </>
   );

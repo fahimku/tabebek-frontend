@@ -19,7 +19,6 @@ import { useSelector } from 'react-redux';
 //   UpdateDraftCashInvoice,
 //   ViewInvoice,
 // } from '../config/CashInvoiceApi';
-import { cashItemsCalculation } from 'src/utils/billingCalculations';
 import CashInvoicePatient from './PtCashInvoicePatient';
 import CashInvoiceCustomer from './PtCashInvoiceCustomer';
 // import {

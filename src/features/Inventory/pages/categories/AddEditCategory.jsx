@@ -24,7 +24,7 @@ const AddEditCategory = ({ setShow, show, mode, fetchList, setMode }) => {
     parent_id: Yup.mixed().nullable().label('Parent Category'),
     code: Yup.string(),
     name: Yup.string().required('English Name is required'),
-    other_name: Yup.string().required('Arabic Name is required'),
+    other_name: Yup.string(),
     description: Yup.string(),
     other_description: Yup.string(),
   });
@@ -97,7 +97,7 @@ const AddEditCategory = ({ setShow, show, mode, fetchList, setMode }) => {
         formik.resetForm();
       }}
       open={show}
-      title={mode === 'Add' ? t('Add category') : t('Edit category')}
+      title={mode === 'Add' ? t('add_category') : t('edit_category')}
       size="md"
     >
       <form onSubmit={formik.handleSubmit}>
@@ -108,16 +108,18 @@ const AddEditCategory = ({ setShow, show, mode, fetchList, setMode }) => {
               id="parent_id"
               options={parentCatList || []}
               getOptionLabel={(option) => option.code + ' - ' + option.name}
+              getOptionDisabled={(option) => option.code === singleCategory?.code}
               fullWidth
               onChange={(e, value) => formik.setFieldValue('parent_id', value)}
               value={formik.values.parent_id}
               renderInput={(params) => (
                 <TextField
-                  placeholder="chose"
+                  placeholder="Choose"
                   size="small"
                   {...params}
                   label="Parent Category"
                   variant="outlined"
+                  focused
                   InputLabelProps={{
                     shrink: true,
                   }}
@@ -133,19 +135,21 @@ const AddEditCategory = ({ setShow, show, mode, fetchList, setMode }) => {
               variant="outlined"
               fullWidth
               disabled
+              focused
               name="code"
               value={formik.values.code}
               onChange={formik.handleChange}
             />
-          </Grid> 
+          </Grid>
           <Grid item xs={12} sm={6}>
             <TextField
               size="small"
-              label="English Name"
+              label={t('name')}
               variant="outlined"
               error={formik.touched.name && Boolean(formik.errors.name)}
               fullWidth
               name="name"
+              focused
               InputLabelProps={{ shrink: true }}
               value={formik.values.name}
               onChange={formik.handleChange}
@@ -155,9 +159,10 @@ const AddEditCategory = ({ setShow, show, mode, fetchList, setMode }) => {
             <TextField
               size="small"
               error={formik.touched.other_name && Boolean(formik.errors.other_name)}
-              label="Arabic Name"
+              label={t('other_name')}
               variant="outlined"
               fullWidth
+              focused
               name="other_name"
               value={formik.values.other_name}
               InputLabelProps={{ shrink: true }}
@@ -171,6 +176,7 @@ const AddEditCategory = ({ setShow, show, mode, fetchList, setMode }) => {
               variant="outlined"
               fullWidth
               multiline
+              focused
               rows={3}
               name="description"
               value={formik.values.description}
@@ -184,6 +190,7 @@ const AddEditCategory = ({ setShow, show, mode, fetchList, setMode }) => {
               label="Arabic Description"
               variant="outlined"
               fullWidth
+              focused
               multiline
               rows={3}
               name="other_description"

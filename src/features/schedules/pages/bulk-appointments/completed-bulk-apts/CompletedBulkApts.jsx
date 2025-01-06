@@ -33,6 +33,7 @@ const CompletedBulkApts = ({ isShow, isCheck }) => {
       patient_id: '',
       receipt_number: '',
       service_order_number: '',
+      bulk_number: '',
     },
   });
   const { bulkAppoinmentList, filtersCompleteBulkApt, patientList } = useSelector(
@@ -80,6 +81,7 @@ const CompletedBulkApts = ({ isShow, isCheck }) => {
       performa_number: filtersCompleteBulkApt?.performa_number || '',
       approval_number: filtersCompleteBulkApt?.approval_number || '',
       business_unit_id: userData?.default_login_business_unit_id,
+      bulk_number: filtersCompleteBulkApt?.bulk_number || '',
     };
 
     dispatch(GetCompletedBulkApts(fetchObj))
@@ -173,7 +175,7 @@ const CompletedBulkApts = ({ isShow, isCheck }) => {
             params.InputProps.endAdornment = (
               <>
                 <InputAdornment position="end">
-                  {pLoad && <CircularProgress  color="inherit" size={20} />}
+                  {pLoad && <CircularProgress color="inherit" size={20} />}
                 </InputAdornment>
                 {params.InputProps.endAdornment}
               </>
@@ -278,6 +280,24 @@ const CompletedBulkApts = ({ isShow, isCheck }) => {
           onChange={(e) => {
             const value = e.target.value;
             handleFilter({ check: 'approval_number', value });
+          }}
+        />
+      </Grid>
+      <Grid item xs={6} md={4} lg={3}>
+        <TextField
+          name="bulk_number"
+          label={t('Bulk Number')}
+          value={filtersCompleteBulkApt?.bulk_number}
+          type="text"
+          variant="outlined"
+          color="primary"
+          size="small"
+          fullWidth
+          placeholder={t('Bulk Number')}
+          focused
+          onChange={(e) => {
+            const value = e.target.value;
+            handleFilter({ check: 'bulk_number', value });
           }}
         />
       </Grid>

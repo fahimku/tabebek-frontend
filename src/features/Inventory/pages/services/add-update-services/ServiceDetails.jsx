@@ -41,7 +41,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
     defaultValues: {
       english_description: '',
       arabic_description: '',
-      nphies_code: '',
+      // nphies_code: '',
       service_type: '',
       classification_id: '',
       sub_classification_id: '',
@@ -94,7 +94,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
           if (data?.success) {
             const dataObj = data?.data;
             if (id) setValue('service_code', dataObj?.code);
-            setValue('nphies_code', dataObj?.nphies_code);
+            // setValue('nphies_code', dataObj?.nphies_code);
             setValue('english_description', dataObj?.english_description);
             setValue('arabic_description', dataObj?.arabic_description);
             setValue('service_duration', toSeconds(dataObj?.service_duration) / 60);
@@ -380,6 +380,12 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
   };
 
   const handleAddUpdateService = (data) => {
+
+    if (data?.end_date && !data?.start_date) {
+      toast.warning("Please , select the start date");
+      return;
+    }
+
     const lab_investigation = transformData(singleServiceInvestigation);
     const body = {
       id,
@@ -518,9 +524,9 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
               }}
             />
           </Grid>
-          <Grid item xs={12} md={3}>
+          {/* <Grid item xs={12} md={3}>
             <MuiTextField name="nphies_code" label={t('nphies_code')} control={control} />
-          </Grid>
+          </Grid> */}
           <Grid item xs={12} md={3}>
             <MuiTextField
               name="english_description"
@@ -823,6 +829,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
               onChange={(date) => {
                 setValue('start_date', date);
               }}
+              
             />
           </Grid>
           <Grid item xs={12} md={3}>

@@ -29,6 +29,7 @@ const CustomDatePicker = (props) => {
           todayButton="Today"
           isClearable={props.isClearable === undefined ? true : Boolean(props.isClearable)}
           icon={<InsertInvitationIcon />}
+          
         
         />
       </CustomDPWrapper>
@@ -75,7 +76,7 @@ export const CustomDPWrapper = styled(Box)(({ theme, color , isTable}) => ({
   },
   '.custom-date-picker': {
     border: '1px solid #d1d5db !important',
-    borderRadius: '4px !important',
+    borderRadius: '8px !important',
     padding: '10px !important',
     transition: 'border-color 0.2s ease-out !important',
     paddingRight:isTable ? "0px !important": '30px !important',
@@ -85,7 +86,7 @@ export const CustomDPWrapper = styled(Box)(({ theme, color , isTable}) => ({
   '.react-datepicker__input-container input': {
     padding:isTable ? "0px !important" :'8px 12px !important',
     fontSize: '14px !important',
-    borderRadius: '4px !important',
+    borderRadius: '8px !important',
     border:isTable ? "0px !important": '1px solid #dcdcdc !important',
     outline: 'none !important',
     width: '100% !important',

@@ -7,6 +7,7 @@ import {
   Grid,
   IconButton,
   MenuItem,
+  styled,
   TableCell,
   TableRow,
   TextField,
@@ -483,14 +484,14 @@ const ClinicalMain = () => {
                         <TableCell
                           sx={{
                             fontSize: '14px',
-                            fontWeight: isEdit ? '' : '600',
+                            fontWeight: '600',
                             ':hover': {
-                              color: (t) => (isEdit ? '' : t.palette.primary.main),
-                              cursor: isEdit ? 'auto' : 'pointer',
+                              color: (t) => t.palette.primary.main,
+                              cursor: 'pointer',
                             },
                           }}
                           onClick={() => {
-                            if (clinical_section_module?.view && !isCancel && !isEdit) {
+                            if (clinical_section_module?.view && !isCancel) {
                               dispatch(handleClinicalReset());
                               navigate(`patient-view/${item?.id}/${item?.patient_id}#invest-proced`);
                             }
@@ -521,8 +522,10 @@ const ClinicalMain = () => {
                             alignItems: 'center',
                           }}
                         >
-                          {item?.appt_status_information?.is_blink && (
+                          {item?.appt_status_information?.is_blink ? (
                             <BlinkingDot color={item?.appt_status_information?.colour} />
+                          ) : (
+                            <EmptyBox />
                           )}
                           <Button
                             variant="outlined"
@@ -653,3 +656,10 @@ const genderIconStyle = {
   marginLeft: '5px',
   marginRight: '5px',
 };
+
+const EmptyBox = styled('div')(({ theme, color }) => ({
+  width: 10,
+  height: 10,
+  borderRadius: '50%',
+  margin: 5,
+}));

@@ -39,6 +39,7 @@ const PackageDetails = ({ handleChange }) => {
       gender: '',
       start_date: '',
       end_date: '',
+      expiry_date:"",
       price: '',
       low_price: '',
       note: '',
@@ -53,6 +54,9 @@ const PackageDetails = ({ handleChange }) => {
   const [show, setShow] = useState(false);
   const [subClassificationList, setSubClassificationList] = useState([]);
 
+    
+
+
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
@@ -62,9 +66,9 @@ const PackageDetails = ({ handleChange }) => {
         .then(({ data }) => {
           if (data?.success) {
             const dataObj = data?.data;
-            // console.log(data);
+            console.log(dataObj);
             setValue('package_code', dataObj?.code);
-            setValue('nphies_code', dataObj?.nphies_code);
+            setValue('nphies_code', "");
             setValue('english_description', dataObj?.english_description);
             setValue('arabic_description', dataObj?.arabic_description);
             setValue('status', dataObj?.status ? 'Enabled' : 'Disabled');
@@ -77,6 +81,7 @@ const PackageDetails = ({ handleChange }) => {
             setValue('gender', dataObj?.gender);
             setValue('commission', dataObj?.commission || '');
             setValue('start_date', new Date(dataObj?.start_date));
+            // setValue('expiry_date', new Date(dataObj?.expiry_date) || "");
             setValue('end_date', new Date(dataObj?.end_date));
 
             dispatch(BUServiceClassification())
@@ -158,7 +163,7 @@ const PackageDetails = ({ handleChange }) => {
         return {
           id: service.id,
           code: service.code,
-          nphies_code: service.nphies_code || '',
+          nphies_code:  '',
           english_description: service.english_description,
           arabic_description: service.arabic_description,
           service_type: 'Laboratory', // You can keep this dynamic if needed
@@ -178,7 +183,7 @@ const PackageDetails = ({ handleChange }) => {
         return {
           id: service.id,
           code: service.code,
-          nphies_code: service.nphies_code || '',
+          nphies_code:  '',
           english_description: service.english_description,
           arabic_description: service.arabic_description,
           service_type: 'Service',
@@ -239,6 +244,13 @@ const PackageDetails = ({ handleChange }) => {
     return groupedData;
   };
 
+  useEffect(() => {
+    if (singlePackageServices?.length === 0) {
+      setValue("price",0)
+    }
+  },[singlePackageServices])
+  
+
   const handlePackage = (data) => {
     console.log('hello ->');
     var newArr = [];
@@ -247,6 +259,7 @@ const PackageDetails = ({ handleChange }) => {
       if (i.lab_investigation?.length) {
         lab_investigation = transformData(i.lab_investigation);
       }
+
       const newItem = {
         id: i?.id,
         discount: i?.discount,
@@ -270,6 +283,7 @@ const PackageDetails = ({ handleChange }) => {
     data.status = data?.status === 'Enabled' ? true : false;
     data.price = getFixedAmount(totalNetAmount || 0) || watch('price');
     data.start_date = getDateFormate(data?.start_date);
+    // data.expiry_date = getDateFormate(data?.expiry_date) || "";
     data.end_date = getDateFormate(data?.end_date);
     data.comment = data?.comment || '';
     data.activity_log = '';
@@ -349,17 +363,17 @@ const PackageDetails = ({ handleChange }) => {
               }}
             />
           </Grid>
-          <Grid item xs={12} md={3}>
+          {/* <Grid item xs={12} md={3}>
             <MuiTextField
               name="nphies_code"
               isRequired={false}
               label={t('nphies_code')}
-              control={control}
+              control={control} 
               rules={{
                 required: false,
               }}
             />
-          </Grid>
+          </Grid> */}
           <Grid item xs={12} md={3}>
             <MuiTextField
               name="english_description"
@@ -434,36 +448,34 @@ const PackageDetails = ({ handleChange }) => {
             />
           </Grid>
           <Grid item xs={12} md={3}>
-            <MuiSelect
+            <MuiAutoComplete
               name="status"
               label={t('status')}
+              list={packageStatus}
+              getOptionLabel={option => option || ""}
+              isOptionEqualToValue={(option, value) => option === value}
               isRequired={true}
               control={control}
               rules={{
                 required: true,
               }}
-            >
-              <MenuItem value="">Choose</MenuItem>
-              {packageStatus?.map((item) => (
-                <MenuItem value={item}>{item}</MenuItem>
-              ))}
-            </MuiSelect>
+            />
+              
           </Grid>
           <Grid item xs={12} md={3}>
-            <MuiSelect
+            <MuiAutoComplete
               name="gender"
               label={t('applies_to_gender')}
+              getOptionLabel={option => option || ""}
+              isOptionEqualToValue={(option, value) => option === value}
+              list={genderList}
               isRequired={true}
               control={control}
               rules={{
                 required: true,
               }}
-            >
-              <MenuItem value="">{t('choose')}</MenuItem>
-              {genderList?.map((item) => (
-                <MenuItem value={item}>{item}</MenuItem>
-              ))}
-            </MuiSelect>
+            />
+              
           </Grid>
           <Grid item xs={12} md={3}>
             <MuiTextField
@@ -515,6 +527,23 @@ const PackageDetails = ({ handleChange }) => {
               label={t('end_date')}
               selected={watch('end_date')}
               onChange={(date) => setValue('end_date', date)}
+            />
+            {/* <MuiDatePicker
+              name="end_date"
+              ispast={true}
+              isRequired={true}
+              minDate={watch('start_date')}
+              control={control}
+              rules={{
+                required: true,
+              }}
+            /> */}
+          </Grid>
+          <Grid item xs={12} md={3}>
+            <CustomDatePicker
+              label={t('expiry_date')}
+              selected={watch('expiry_date')}
+              onChange={(date) => setValue('expiry_date', date)}
             />
             {/* <MuiDatePicker
               name="end_date"

@@ -115,3 +115,16 @@ export const GetWarehouseData = createAsyncThunk(
         return error.response;
       })
 );
+
+
+export const GetWarehouseWithBusinessUnit = createAsyncThunk(
+  'inventory/GetWarehouseWithBusinessUnit',
+  async (id) =>
+    await AsyncInstance.get(`branch-warehouse/${id}`)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      })
+);

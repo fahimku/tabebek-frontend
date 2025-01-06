@@ -4,7 +4,7 @@ import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 export const PhoneDisplay = ({ phoneNumber, hasPermission }) => {
   return (
     <div>
-      {hasPermission ? (
+      {!hasPermission ? (
         <span>{phoneNumber}</span>
       ) : (
         <HtmlTooltip title="You don't have permission to view the full number">

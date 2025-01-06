@@ -79,6 +79,7 @@ const StaticSearchBar = ({ data, onSearch, sx, setExpandedRows, placeholder }) =
           variant="outlined"
           size="small"
           placeholder={placeholder}
+          focused
           sx={sx}
           fullWidth
           value={searchTerm}

@@ -76,13 +76,14 @@ const AddEditCategory = ({ setShow, show, mode, fetchList, setMode }) => {
         formik.resetForm();
       }}
       open={show}
-      title={mode === 'Add' ? t('Add Unit Type') : t('Edit Unit Type')}
+      title={mode === 'Add' ? t('add_unit_type') : t('edit_unit_type')}
       size="sm"
     >
       <form onSubmit={formik.handleSubmit}>
         <Grid container spacing={2} mt={0.05}>
           <Grid item xs={12} sm={6}>
             <TextField
+              focused
               InputLabelProps={{ shrink: true }}
               size="small"
               label="English Unit Type"
@@ -96,6 +97,7 @@ const AddEditCategory = ({ setShow, show, mode, fetchList, setMode }) => {
           </Grid>
           <Grid item xs={12} sm={6}>
             <TextField
+              focused
               size="small"
               label="Arabic Unit Type"
               variant="outlined"
@@ -109,6 +111,7 @@ const AddEditCategory = ({ setShow, show, mode, fetchList, setMode }) => {
           </Grid>
           <Grid item xs={12} sm={6}>
             <TextField
+              focused
               size="small"
               label="English Representation"
               variant="outlined"
@@ -122,6 +125,7 @@ const AddEditCategory = ({ setShow, show, mode, fetchList, setMode }) => {
           </Grid>
           <Grid item xs={12} sm={6}>
             <TextField
+              focused
               size="small"
               error={formik.touched.representation_arabic && Boolean(formik.errors.representation_arabic)}
               label="Arabic Representation"
@@ -142,8 +146,13 @@ const AddEditCategory = ({ setShow, show, mode, fetchList, setMode }) => {
               fullWidth
               onChange={(e, value) => formik.setFieldValue('unit_kind', value)}
               value={formik.values.unit_kind}
+              isOptionEqualToValue={(option, value) =>
+                option[i18n.dir() === 'ltr' ? 'title' : 'arabic_title'] ===
+                value[i18n.dir() === 'ltr' ? 'title' : 'arabic_title']
+              }
               renderInput={(params) => (
                 <TextField
+                  focused
                   placeholder="chose"
                   size="small"
                   {...params}

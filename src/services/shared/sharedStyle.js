@@ -531,6 +531,9 @@ export const TableInputWrapper = styled(Box)(({ isStyle, theme }) => ({
   '.MuiOutlinedInput-root': {
     paddingRight: '0px',
   },
+  '.MuiAutocomplete-root': {
+    width: '100%',
+  },
   // input: {
   //   width: '100%',
   //   height: '100%',

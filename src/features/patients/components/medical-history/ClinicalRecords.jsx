@@ -11,13 +11,11 @@ import MuiTable from 'src/components/ui/MuiTable';
 import {
   GetCaseSummary,
   GetRecordSingleServiceOrderAppointment,
-  SingleAptClinicView,
   getPrintClinicalNote,
 } from 'src/features/clinical/config/ClinicalApi';
 import SummaryView from 'src/features/clinical/pages/in-patient-treatment/components/blocks/SummaryView';
 import MedicalRecordSkeleton from 'src/features/clinical/pages/in-patient-treatment/skeletons/MedicalRecordSkeleton';
 import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
-import PrintComponent from 'src/components/ui/PrintComponent';
 import InvoiceVisitSummary from 'src/features/clinical/pages/in-patient-treatment/invoices/InvoiceVisitSummary';
 import DataTable from 'react-data-table-component';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
@@ -57,9 +55,7 @@ import { pWrapper } from '../AddUpdatePatient';
 import CommentTableView from './view-blocks/CommentTableView';
 import InvoiceComments from 'src/features/clinical/pages/in-patient-treatment/invoices/InvoiceComments';
 import { reportTableWrapper } from 'src/features/reports/components/insuranceCompanyReports/alrajhi-report/AlrajhiReport';
-import useFileAccess from 'src/hooks/useFileAccess';
 import { toast } from 'react-toastify';
-import FileAccessPasswordModal from '../FileAccessPasswordModal';
 
 const ClinicalRecords = () => {
   const dispatch = useDispatch();
@@ -75,7 +71,6 @@ const ClinicalRecords = () => {
   const { singlePatientView } = useSelector((state) => state.PatientSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const buInfo = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
-  console.log('buInfo', buInfo);
   const {
     clinical_vital_signs_module,
     clinical_allergies_module,
@@ -185,28 +180,15 @@ const ClinicalRecords = () => {
   };
 
   const MedicalRecordView = ({ row }) => {
-    const { hasAccess, showPasswordModal, checkAccess, closePasswordModal } = useFileAccess(
-      row?.patient_file_credential_status,
-      row?.user_patient_file_access
-    );
-
-    useEffect(() => {
-      if (hasAccess) {
-        setAppointmentData(row);
-        setIsShowDetails(true);
-      }
-    }, [hasAccess]);
+    const handleOpen = () => {
+      setAppointmentData(row);
+      setIsShowDetails(true);
+    };
     return (
       <>
-        <Box className="styledLink" onClick={checkAccess}>
+        <Box className="styledLink" onClick={() => handleOpen()}>
           {row?.appointment_date || '-'}
         </Box>
-        <FileAccessPasswordModal
-          pID={id}
-          buID={buInfo?.id}
-          showPasswordModal={showPasswordModal}
-          closePasswordModal={closePasswordModal}
-        />
       </>
     );
   };

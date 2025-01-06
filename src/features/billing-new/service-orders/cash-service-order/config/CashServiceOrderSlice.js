@@ -1,8 +1,8 @@
 import { createSlice, current } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
-import { cashItemsCalculation } from 'src/utils/billingCalculations';
 import { addOrReplace } from 'src/utils/removeDuplicateValue';
 import { cashMultipleFooterCalc } from '../cash-so-multi-detail';
+import { SOCashItemsCalc } from '../utills';
 
 const cashMultiStaffObj = {
   staff_id: null,
@@ -172,7 +172,7 @@ const CashServiceOrderSlice = createSlice({
           net_amount: 0,
         };
         arr?.map((secItem, index) => {
-          const { newArr, footerObj } = cashItemsCalculation(secItem?.srAndPkgList, payload?.c_id);
+          const { newArr, footerObj } = SOCashItemsCalc(secItem?.srAndPkgList, payload?.c_id);
           combinObj = {
             quantity: combinObj?.quantity + footerObj?.quantity,
             gross_amount: combinObj?.gross_amount + footerObj?.gross_amount,

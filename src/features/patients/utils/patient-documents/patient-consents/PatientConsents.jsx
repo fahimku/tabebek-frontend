@@ -5,24 +5,25 @@ import { t } from 'i18next';
 import { Add } from '@mui/icons-material';
 import ApptFormsModal from 'src/features/schedules/add-update-appt/appt-forms/appt-forms-modal';
 import { useSelector } from 'react-redux';
-import { useLocation } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import ApptConsentForms from 'src/features/schedules/add-update-appt/appt-forms/appt-consent-forms';
 
 const PatientConsents = () => {
-  const { SingleAptClinicObj } = useSelector(state => state.ClinicalSlice);
+  const { id } = useParams();
+  const { singlePatientView } = useSelector((state) => state.PatientSlice);
+  const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const logedInBUObj = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
 
-  const { pathname } = useLocation();
   const [show, setShow] = useState(false);
 
-  const aptId = pathname.split("/")[3];
-  const patientId = pathname.split("/")[4];
   return (
     <Box>
       <Grid container spacing={2} marginTop={0}>
-        <Grid item xs={12} display={"flex"} justifyContent={"flex-end"} alignItems={"end"}>
+        <Grid item xs={12} display={'flex'} justifyContent={'flex-end'} alignItems={'end'}>
           <MuiSubmitBtn
-            text={t("add_item")}
-            variant='contained'
+            text={t('add_item')}
+            variant="contained"
             type="button"
             height="2.5rem"
             marginTop={0}
@@ -30,14 +31,14 @@ const PatientConsents = () => {
             onClick={() => setShow(true)}
           />
         </Grid>
-        <Grid item xs={12} >
+        <Grid item xs={12}>
           <ApptConsentForms
             aptData={{
-              patient_id: patientId,
-              appointment_id: aptId,
-              staff_id: SingleAptClinicObj?.staff_information,
-              business_unit_id: SingleAptClinicObj?.business_unit_id,
-              speciality_information: { id: SingleAptClinicObj?.speciality_information?.speciality_id } || ''
+              patient_id: id,
+              id: '', //This is appointment id
+              staff_id: '',
+              business_unit_id: logedInBUObj?.id || '',
+              speciality_information: null,
             }}
           />
         </Grid>

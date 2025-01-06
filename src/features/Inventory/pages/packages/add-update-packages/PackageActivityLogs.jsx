@@ -8,6 +8,7 @@ import { getDateFormate } from 'src/constants/helper';
 import { StyledActivityComment, StyledTimeLine } from 'src/services/shared/sharedStyle';
 
 const PackageActivityLogs = ({ logsData }) => {
+  console.log(logsData)
   return (
     <StyledTimeLine>
       {logsData?.map((item) => {
@@ -18,6 +19,7 @@ const PackageActivityLogs = ({ logsData }) => {
         var logDate = `${item?.process_date ? getDateFormate(new Date(item?.process_date)) : ''}, `;
         var logTime = `${item?.process_date ? new Date(item?.process_date).toLocaleTimeString() : ''}.`;
         var logString = `${userName} ${msg} ${logDate} ${logTime}`;
+
 
         return (
           <>

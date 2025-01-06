@@ -15,7 +15,6 @@ import ServiceOrderDraftPrint from '../../billing-prints/service-order-prints/Se
 import { GetApprovedServiceOrderView, GetSingleServiceOrder } from '../config/ServiceOrderApi';
 import ServiceOrderApprovedPrint from '../../billing-prints/service-order-prints/ServiceOrderApprovedPrint';
 import { t } from 'i18next';
-import { cashItemsCalculation } from 'src/utils/billingCalculations';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { cashMultipleFooterCalc } from '../cash-service-order/cash-so-multi-detail';
 import { provider_types } from 'src/services/shared/SharedObjects';
@@ -127,89 +126,14 @@ const SalesTableAction = ({ row }) => {
       .then(({ data }) => {
         if (data?.success) {
           const newObj = data?.data;
-          handleCashSOPrintData(newObj);
+          // handleCashSOPrintData(newObj);
         } else {
           setLoading(false);
         }
       });
   };
 
-  const handleCashSOPrintData = (newObj) => {
-    var finalList = [];
-    var combinObj = {
-      quantity: 0,
-      gross_amount: 0,
-      discount_amount: 0,
-      before_vat: 0,
-      vat: 0,
-      citizen_vat_exemption: 0,
-      net_amount: 0,
-    };
-    newObj?.practitioners?.map((docItem) => {
-      const billArr = [];
-      const dType = provider_types?.find((i) => i?.value === docItem?.type);
-      newObj?.bill_services?.forEach((i) => {
-        if (
-          i?.staff_id == docItem?.staff_id ||
-          (i?.services?.length > 0 && i?.services[0]?.staff_id == docItem?.staff_id)
-        ) {
-          if (i?.type === 'Service') {
-            billArr.push({
-              ...i,
-              discount: i?.implement_discount,
-              discount_amount: i?.implement_discount_amount,
-            });
-          } else {
-            var pArr = [];
-            i?.services?.map((pItem) => {
-              pArr.push({
-                ...pItem,
-                max_discount: pItem?.discount,
-                max_discount_amount: pItem?.discount_amount,
-                discount: pItem?.implement_discount,
-                discount_amount: pItem?.implement_discount_amount,
-              });
-            });
-            billArr.push({
-              ...i,
-              services: pArr,
-            });
-          }
-        }
-      });
-
-      const { newArr, footerObj } = cashItemsCalculation(billArr, newObj?.patient_information?.country_id);
-      var obj = {
-        staff_id: docItem?.staff_information || '',
-        staff_type: dType,
-        specialty_id: docItem?.speciality_information,
-        sub_specialty_id: docItem?.sub_speciality_information,
-        spList: [],
-        srAndPkgList: newArr,
-      };
-      finalList = [...finalList, obj];
-      combinObj = {
-        quantity: combinObj?.quantity + footerObj?.quantity,
-        gross_amount: combinObj?.gross_amount + footerObj?.gross_amount,
-        discount_amount: combinObj?.discount_amount + footerObj?.discount_amount,
-        before_vat: combinObj?.before_vat + footerObj?.before_vat,
-        vat: combinObj?.vat + footerObj?.vat,
-        citizen_vat_exemption: combinObj?.citizen_vat_exemption + footerObj?.citizen_vat_exemption,
-        net_amount: combinObj?.net_amount + footerObj?.net_amount,
-      };
-    });
-    const pObj = {
-      ...newObj,
-      bill_services: finalList,
-    };
-
-    setTimeout(() => {
-      setFObj(combinObj);
-      setPrintableObj(pObj);
-      setOpenPrint(true);
-      setLoading(false);
-    }, 1000); // 1 second delay
-  };
+  const handleCashSOPrintData = (newObj) => {};
 
   const handleWhatsappLink = () => {
     const pPhone = row?.patient_information?.phone || '966565625980';

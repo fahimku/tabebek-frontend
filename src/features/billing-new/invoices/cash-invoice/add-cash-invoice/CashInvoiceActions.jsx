@@ -12,6 +12,8 @@ import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnot
 import PerformaPrint from 'src/features/billing/blocks/invoicesPrintFormates/PerformaPrint';
 import { GenerateInvoicePdf } from 'src/features/billing/config/BillingApi';
 import { useDispatch } from 'react-redux';
+import { SubmitInvoiceToZatca } from '../../config/InvoiceApi';
+import { t } from 'i18next';
 
 const CashInvoiceActions = ({ setValue }) => {
   const dispatch = useDispatch();
@@ -94,6 +96,15 @@ const CashInvoiceActions = ({ setValue }) => {
     SOInvData?.invoice_status !== 'Cancelled';
   const isAmendInv = SOInvData && SOInvData?.invoice_status === 'Cancelled' && !amendTo?.id && !state?.isAmend;
 
+  const handleSubmitToZatca = () => {
+    const body = {
+      invoice_id: SOInvData?.id,
+    };
+    dispatch(SubmitInvoiceToZatca(body));
+  };
+
+  console.log(invType === 'Cash Insurance' && state?.section !== 'Proforma')
+
   return (
     <>
       <Box
@@ -149,6 +160,11 @@ const CashInvoiceActions = ({ setValue }) => {
                 changeTab={setValue}
               />
             )}
+            {/* {SOInvData?.zatca_information === 'Not Reported' && (
+              <MenuItem onClick={() => handleSubmitToZatca()}>
+                <ListItemText>{t('Submit to ZATCA')}</ListItemText>
+              </MenuItem>
+            )} */}
             {/* {isAmendInv && <MenuItem onClick={() => handleInvAmend()}>Amend</MenuItem>} */}
           </DropDown>
         )}

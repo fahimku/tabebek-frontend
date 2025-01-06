@@ -1,7 +1,7 @@
 import { Tab, Tabs } from '@mui/material';
 import { Box } from '@mui/system';
 import { t } from 'i18next';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import PatientFinancialInfo from './PatientFinancialInfo';
 import PatientInsuranceInfo from './PatientInsuranceInfo';
@@ -23,15 +23,23 @@ import ClinicalRecords from './medical-history/ClinicalRecords';
 import PatientComments from './patient-comments';
 
 import { TabPanel } from 'src/components/ui/TabPanel';
-import { PatientCredit, SinglePatientInsurance } from '../config/PatientApi';
+import { CheckFileAccess, PatientCredit, SinglePatientInsurance } from '../config/PatientApi';
 import PatientCreditInfo from './PatientCreditInfo';
+import useFileAccess from 'src/hooks/useFileAccess';
+import FileAccessPasswordModal from './FileAccessPasswordModal';
 
 const AddUpdatePatient = () => {
   const dispatch = useDispatch();
+  const fetchRef = useRef(false);
   const { id } = useParams();
-  const { isCash, singlePatientView } = useSelector((state) => state.PatientSlice);
+  const { isCash, singlePatientView, fileAccess } = useSelector((state) => state.PatientSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  console.log({ roleHasPermissionList });
+  const { hasAccess, setHasAccess, showPasswordModal, checkAccess, closePasswordModal } = useFileAccess(
+    fileAccess?.patient_file_credential_status,
+    fileAccess?.user_patient_file_access
+  );
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const buInfo = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
   const {
     patient_basic_Information,
     patient_financial_Information,
@@ -47,12 +55,39 @@ const AddUpdatePatient = () => {
   } = roleHasPermissionList;
 
   const [value, setValue] = useState(1);
+  const [textVlu, setTextVlu] = useState({
+    text: '',
+    number: 1,
+  });
 
-  // useEffect(() => {
-  //   setValue(singlePatientView?.id || id ? 0 : 1);
-  // }, []);
+  useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
+    if (id) dispatch(CheckFileAccess(id));
+  }, [id]);
 
-  const handleChange = (_, newValue) => {
+  useEffect(() => {
+    if (hasAccess) {
+      if (textVlu?.text === 'Medical Records') {
+        setValue(textVlu?.number);
+        setHasAccess(false);
+      } else if (textVlu?.text === 'Documents') {
+        setValue(textVlu?.number);
+        setHasAccess(false);
+      }
+    }
+  }, [hasAccess]);
+
+  const handleChange = (value, newValue) => {
+    setTextVlu({
+      text: value?.target?.innerText,
+      number: newValue,
+    });
+    if (value?.target?.innerText === 'Medical Records' || value?.target?.innerText === 'Documents') {
+      checkAccess();
+    } else {
+      setValue(newValue);
+    }
     dispatch(
       handlePatientTreatmentForm({
         type: 'edit',
@@ -60,7 +95,6 @@ const AddUpdatePatient = () => {
         id: null,
       })
     );
-    setValue(newValue);
     if (isCash === 'Insurance') {
       dispatch(SinglePatientInsurance(id));
     }
@@ -175,6 +209,14 @@ const AddUpdatePatient = () => {
             {v?.TabPanel}
           </TabPanel>
         ))}
+
+      <FileAccessPasswordModal
+        pID={id}
+        buID={buInfo?.id}
+        setHasAccess={setHasAccess}
+        showPasswordModal={showPasswordModal}
+        closePasswordModal={closePasswordModal}
+      />
 
       {/* <Box sx={{ width: '100%' }}>
         <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>

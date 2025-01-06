@@ -6,16 +6,17 @@ import { Box, Grid, List, ListItem, ListItemText, Typography } from '@mui/materi
 import { connectionListStyle, HtmlTooltip, UlDot } from 'src/services/shared/sharedStyle';
 import moment from 'moment';
 import { t } from 'i18next';
+import { handleCompletedFilters } from 'src/features/approvals/config/ApprovalSlice';
 
 const InvApprovalsCon = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const navigate = useNavigate();
-  const { soApprovalsConnections } = useSelector((state) => state.ServiceOrderSlice);
+  const { invAprlConnections } = useSelector((state) => state.CashInvoiceSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const buId = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.id;
 
-  // console.log({ soApprovalsConnections });
+  // console.log({ invAprlConnections });
 
   const AprText = ({ item }) => {
     var aprlString = `Aprl - ${item?.approval_number}`;
@@ -24,7 +25,14 @@ const InvApprovalsCon = () => {
     var aStatus = item?.approval_status ? `Status: ${item?.approval_status}` : '';
 
     const handleAprlMove = () => {
-      navigate(`/approvals`);
+      dispatch(
+        handleCompletedFilters({
+          check: 'changeValue',
+          name: 'approval_number',
+          value: item?.approval_number,
+        })
+      );
+      navigate('/approvals?tab=4');
     };
 
     return (
@@ -52,8 +60,8 @@ const InvApprovalsCon = () => {
       <Grid container spacing={2}>
         <Grid item xs={12}>
           <List dense="dense">
-            {soApprovalsConnections?.length > 0 &&
-              soApprovalsConnections?.map((item) => {
+            {invAprlConnections?.length > 0 &&
+              invAprlConnections?.map((item) => {
                 return (
                   <ListItem>
                     <UlDot />

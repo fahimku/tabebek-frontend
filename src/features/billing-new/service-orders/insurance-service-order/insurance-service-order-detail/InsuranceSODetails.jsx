@@ -321,7 +321,8 @@ const InsuranceSODetails = () => {
         <Grid item xs={12} lg={6}>
           <InsuranceSOCheifComplaint control={control} />
         </Grid>
-        {soPatient?.so_type === 'Multiple' ? (
+        <InsuranceSOMultiDetail watch={watch} handleInsSODraft={handleInsSODraft} handleInsSOView={handleInsSOView} />
+        {/* {soPatient?.so_type === 'Multiple' ? (
           <InsuranceSOMultiDetail
             control={control}
             watch={watch}
@@ -336,7 +337,7 @@ const InsuranceSODetails = () => {
           />
         ) : (
           <InsuranceSOMultiDetail watch={watch} handleInsSODraft={handleInsSODraft} handleInsSOView={handleInsSOView} />
-        )}
+        )} */}
         <Grid item xs={12}>
           <AccordionStyle>
             <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">

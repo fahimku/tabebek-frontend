@@ -19,7 +19,14 @@ const ServiceSlice = createSlice({
     sharedClassficationList: [],
     sharedSubClassficationList: [],
     labInvestigationServicesList: [],
-    inventoryInvestigationServicesList:[],
+    inventoryInvestigationServicesList: [],
+    serviceType: 'Active',
+    filtersActiveServices: {
+      search: '',
+      classifications: '',
+      sub_classification: '',
+      service_type: '',
+    },
     activeSFilters: {
       start_point: 0,
       limit: 10,
@@ -30,10 +37,33 @@ const ServiceSlice = createSlice({
       service_type: '',
       created_by_id: '',
     },
+    archivedFilters: {
+      start_point: 0,
+      limit: 10,
+      type: 'Archived',
+      search: '',
+      classification_id: '',
+      sub_classification_id: '',
+      service_type: '',
+      created_by_id: '',
+    },
+    expiredFilters: {
+      start_point: 0,
+      limit: 10,
+      type: 'Expire',
+      search: '',
+      classification_id: '',
+      sub_classification_id: '',
+      service_type: '',
+      created_by_id: '',
+    },
     singleServiceInvestigation: [],
     totalNetAmount: null,
   },
   reducers: {
+    handleChangeServiceType: (state, { payload }) => {
+      state.serviceType = payload?.type;
+    },
     handleServicesTable: (state, { payload }) => {
       var arr = state.servicesList?.data.filter((i) => i?.id !== payload?.sId);
       state.servicesList.data = arr;
@@ -51,6 +81,9 @@ const ServiceSlice = createSlice({
     },
     handleSingleService: (state, action) => {
       state.singleService = action.payload;
+    },
+    handleFiltersActiveServices: (state, { payload }) => {
+      state.filtersActiveServices[payload?.check] = payload?.value;
     },
     handleSharedServiceStatus: (state, action) => {
       // let arr = [...state.sharedServiceTableList?.data];
@@ -81,11 +114,17 @@ const ServiceSlice = createSlice({
     handleActiveSFilter: (state, { payload }) => {
       state.activeSFilters = payload;
     },
+    handleArchivedSFilter: (state, { payload }) => {
+      state.archivedFilters = payload;
+    },
+    handleExpireSFilter: (state, { payload }) => {
+      state.expiredFilters = payload;
+    },
 
     handleServiceSingleInvestigation: (state, { payload }) => {
       let arr = [...state.singleServiceInvestigation];
       let latestPrice = null;
-    
+
       if (payload.check === 'add') {
         const index = arr.findIndex((item) => item.id === payload.item.id);
         if (index === -1) {
@@ -99,11 +138,10 @@ const ServiceSlice = createSlice({
           let total = arr[index].price;
           arr[index].discount_amount =
             (Number(arr[index].discount) / 100) * Number(total) * Number(arr[index].quantity);
-    
-          arr[index].net_amount =
-            Number(arr[index].quantity) * Number(total) - Number(arr[index].discount_amount);
+
+          arr[index].net_amount = Number(arr[index].quantity) * Number(total) - Number(arr[index].discount_amount);
         }
-    
+
         arr.forEach((item) => {
           latestPrice += item?.net_amount;
         });
@@ -149,12 +187,12 @@ const ServiceSlice = createSlice({
           var sDiscAmt = payload?.discAmt ? iDiscAmt : parseFloat(discAmt?.toFixed(2));
           var sNetAmt = sGrossAmt - sDiscAmt;
           totalNet += sNetAmt;
-    
+
           if (payload?.discAmt) {
             const discPercent = Number(iDiscAmt) / (iPrice * iQty);
             i.discount = parseFloat((discPercent * 100).toFixed(2));
           }
-    
+
           i.discount_amount = sDiscAmt;
           i.max_discount_amount = maxDiscAmt;
           i.net_amount = sNetAmt;
@@ -170,7 +208,7 @@ const ServiceSlice = createSlice({
         state.singleServiceInvestigation = [];
         state.totalNetAmount = 0;
       }
-    },    
+    },
   },
   extraReducers: {
     ['services/ServiceType/fulfilled']: (state, { payload: { data, status } }) => {
@@ -397,7 +435,10 @@ export const {
   handleSharedServiceStatus,
   handleSharedSelectedServices,
   handleActiveSFilter,
-  handleServiceSingleInvestigation
+  handleArchivedSFilter,
+  handleExpireSFilter,
+  handleServiceSingleInvestigation,
+  handleFiltersActiveServices,
 } = ServiceSlice.actions;
 
 export default ServiceSlice.reducer;

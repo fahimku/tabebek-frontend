@@ -14,7 +14,7 @@ const TreatmentConsentForms = ({ disabledStatus }) => {
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
   const patientId = pathname?.split('/')[4];
-  console.log('SingleAptClinicObj:::', SingleAptClinicObj);
+  console.log('SingleAptClinicObj:::', aptId, patientId);
   // const saveObj = {
   //   patient_id: singleApptData?.patient_id || '',
   //   appointment_id: singleApptData?.id || '',
@@ -57,7 +57,7 @@ const TreatmentConsentForms = ({ disabledStatus }) => {
           <ApptConsentForms
             aptData={{
               patient_id: patientId,
-              appointment_id: aptId,
+              id: aptId,
               staff_id: SingleAptClinicObj?.staff_information,
               business_unit_id: SingleAptClinicObj?.business_unit_id,
               speciality_information: { id: SingleAptClinicObj?.speciality_information?.speciality_id } || '',

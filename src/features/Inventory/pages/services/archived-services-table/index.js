@@ -12,6 +12,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { boxWrapper } from 'src/services/shared/sharedStyle';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
+import { handleArchivedSFilter } from '../config/ServiceSlice';
 
 const ArchivedServices = () => {
   const dispatch = useDispatch();
@@ -35,7 +36,7 @@ const ArchivedServices = () => {
 
   const body = {
     start_point: 0,
-    limit: 10,
+    limit: rowsPerPage,
     type: 'Archived',
     search: '',
     classification_id: '',
@@ -69,6 +70,7 @@ const ArchivedServices = () => {
     body.sub_classification_id = data?.sub_classification_id?.id || '';
     body.service_type = data?.service_type?.title || '';
     body.created_by_id = data?.created_by_id || '';
+    dispatch(handleArchivedSFilter(body));
     dispatch(GetServices(body))
       .unwrap()
       .then(({ data }) => {
@@ -81,6 +83,7 @@ const ArchivedServices = () => {
 
   const handlePageChange = (page) => {
     body.start_point = page - 1;
+    dispatch(handleArchivedSFilter(body));
     fetchList();
   };
 
@@ -88,6 +91,7 @@ const ArchivedServices = () => {
     page = 0;
     body.start_point = 0;
     body.limit = newPerPage;
+    dispatch(handleArchivedSFilter(body));
     fetchList();
     setRowsPerPage(newPerPage);
   };

@@ -133,7 +133,7 @@ const CreditNotes = () => {
   const handleCreatedByName = (newValue) => {
     setIsClear(false);
     setValue('created_by_id', newValue || '');
-    body.created_by_id = newValue || '';
+    body.created_by_id = newValue || ''; 
     fetchData();
   };
 

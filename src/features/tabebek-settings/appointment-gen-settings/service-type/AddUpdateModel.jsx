@@ -50,6 +50,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       section: 'Service Type',
       is_allow_colour: data?.is_allow_colour || false,
       is_blink: data?.is_blink || false,
+      is_allow_edit_form: data?.is_allow_edit_form || false,
     };
 
     dispatch(!updateData ? AddAppointmentSettings(obj) : UpdateAppointmentSettings({ id: updateData?.id, body: obj }))

@@ -2,101 +2,131 @@ import { createSlice } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 
 const MaterialRequestSlice = createSlice({
-  name: 'materialrequest',
+  name: 'materialRequest',
   initialState: {
-    branchWarehouseList: [],
-    rowsList: [],
-    activityLogs:[],
+    materialRequestList: [],
+    productList: [],
     rowsListAdded: [],
-    materialRequstList: [],
-    singleMaterialItem: [],
+    activityLogs: [],
+    singleMtReq: null,
+    materialRequestFilters: {
+      transaction_date: '', // custom date picker
+      required_by: '',
+      business_unit_id: '', // dropdown loggedin
+      target_warehouse_id: '', // dropdown
+      status: '',
+      code: '', // input number
+      draft_number: '', // input number
+      user_id: '', // input number
+    },
   },
   reducers: {
-    resetRow: (state, payload) => {
+    handleMaterialRequestFilter: (state, { payload }) => {
+      state.materialRequestFilters[payload.check] = payload.value;
+    },
+    handleResetAllMtReq: (state, { payload }) => {
+      state.rowsListAdded = [];
+      state.productList = [];
+      state.activityLogs = [];
+      state.singleMtReq = null;
+    },
+    resetMaterialRequestRow: (state, { payload }) => {
       state.rowsListAdded = [];
     },
-    deleteRow: (state, action) => {
-      const rowId = action.payload;
-      state.rowsListAdded = state.rowsListAdded.filter((row) => row.id !== rowId);
-    },
-    handleMaterialRequestActivityLogs: (state, { payload }) => {
+
+    handleMtReqActivityLogs: (state, { payload }) => {
       const arr = [...state.activityLogs];
-      if (payload?.check === "addUpdate") {
-        // const addOrReplace = (arr, newObj)=> [...arr.filter(o) => o?.id !== newObj?.id]
+      if (payload?.check === 'addUpdate') {
+        const addOrReplace = (arr, newObj) => [...arr.filter((o) => o.id !== newObj.id), { ...newObj }];
+        state.activityLogs = addOrReplace(arr, payload);
+      } else {
+        state.activityLogs = [];
       }
-    }
+    },
+    handleDeleteRow: (state, { payload }) => {
+      if (state.rowsListAdded && state.rowsListAdded.length > 0) {
+        state.rowsListAdded = state.rowsListAdded.filter((val) => Number(val.id) !== Number(payload));
+      } else {
+        state.rowsListAdded = [];
+      }
+    },
+
+    resetMaterialRequestFilters: () => {
+      state.materialRequestFilters = {
+        transaction_date: '', // custom date picker
+        required_by: '',
+        business_unit_id: '', // dropdown loggedin
+        target_warehouse_id: '', // dropdown
+        status: '',
+        user_id: '', // input number
+        code: '', // input number
+        draft_number: '', // input number
+      };
+    },
   },
   extraReducers: {
-    ['customer/GetBranchWarehouse/fulfilled']: (state, { payload: { data, status } }) => {
+    ['materialRequest/GetMaterialRequests/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.branchWarehouseList = data?.data;
+        state.materialRequestList = data?.data;
       }
     },
-    ['customer/SearchProduct/fulfilled']: (state, { payload: { status, data } }) => {
+    ['materialRequest/SearchProductList/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.rowsList = data?.data;
+        state.productList = data?.data;
       }
     },
-    ['customer/GetSingleProduct/fulfilled']: (state, { payload: { status, data } }) => {
-  if (status === 200) {
-    const newItem = data?.data;
-
-    // Check if the item already exists in rowsListAdded
-    const existingItemIndex = state.rowsListAdded.findIndex(item => item.id === newItem.id);
-
-    if (existingItemIndex !== -1) {
-      // Increment the quantity of the existing item by 1
-      state.rowsListAdded[existingItemIndex] = {
-        ...state.rowsListAdded[existingItemIndex],
-        quantity: state.rowsListAdded[existingItemIndex].quantity + 1,
-      };
-    } else {
-      // Add the new item with an initial quantity of 1
-      state.rowsListAdded.push({ ...newItem, quantity: 1 });
-    }
-  }
-},
-
-    ['customer/AddMaterialRequest/fulfilled']: (state, { payload: { status, data } }) => {
-      if (status === 200) {
-        toast.success(data?.message);
-      }
-    },
-    ['customer/GetAllMaterialRequest/fulfilled']: (state, { payload: { data, status } }) => {
-      if (status === 200) {
-        state.materialRequstList = data?.data;
-      }
-    },
-    ['customer/DeleteMaterialRequest/fulfilled']: (state, { payload: { status, data } }) => {
-      if (status === 200) {
-        toast.success(data?.message);
-      }
-    },
-    ['customer/UpdateMaterialRequest/fulfilled']: (state, { payload: { status, data } }) => {
+    ['materialRequest/AddMaterialRequest/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ['customer/GetSingleMaterialRequest/fulfilled']: (state, { payload: { status, data } }) => {
+    ['materialRequest/UpdateMaterialRequest/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.singleMaterialItem = data?.data;
-        state.rowsListAdded = [
-          ...data?.data?.items?.map((item) => ({
-            id: item?.reference_information?.id,
-            product_sku: item?.reference_information?.product_sku,
-            product_name: item?.reference_information?.product_name,
-            product_variation: item?.reference_information?.product_variation,
-          })),
-        ];
+        toast.success(data.message);
       }
     },
-    ['customer/SearchMaterialRequest/fulfilled']: (state, { payload: { status, data } }) => {
-      state.materialRequstList = data?.data;
+    ['materialRequest/GetSingleProduct/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        // const alreadyAdded = state.rowsListAdded.some((val) => val.id === data?.data?.id);
+        state.rowsListAdded.push({ newAdded: true, ...data?.data });
+        // if (alreadyAdded) {
+        //   toast.warn('Item already added.');
+        // } else {
+        //   state.rowsListAdded.push(data?.data);
+        // }
+      }
+    },
+    ['materialRequest/GetSingleMaterialRequest/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.rowsListAdded = data?.data?.items || [];
+        state.singleMtReq = data?.data || null;
+      }
+    },
+    ['materialRequest/SearchPurchaseVendors/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.purchaseVendorsList = data;
+      }
+    },
+    ['materialRequest/SearchPurchaseVendors/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.purchaseVendorsList = data;
+      }
+    },
+    ['materialRequest/SearchPurchaseProducts/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.purchaseProductsList = data;
+      }
     },
   },
 });
 
-export const { handleCustomerFilters, resetFilters, resetRow, deleteRow, AddRow, updateQuantity } =
-  MaterialRequestSlice.actions;
+export const {
+  handleMaterialRequestFilter,
+  handleDeleteRow,
+  handleMtReqActivityLogs,
+  resetMaterialRequestFilters,
+  resetMaterialRequestRow,
+  handleResetAllMtReq,
+} = MaterialRequestSlice.actions;
 
 export default MaterialRequestSlice.reducer;

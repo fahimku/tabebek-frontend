@@ -32,14 +32,17 @@ import CreditNoteActivityLogs from './CreditNoteActivityLogs';
 import CreditNoteServices from './CreditNoteServices';
 import CreditNoteServicesFooter from './CreditNoteServicesFooter';
 import CreditNotePatientDetails from './CreditNotePatientDetails';
-
+import { ServiceOrderPatients } from 'src/features/billing-new/service-orders/config/ServiceOrderApi';
+import { fPatientName } from 'src/utils/formatPatientName';
+import Label from 'src/components/Label';
+         
 const CreditNoteDetails = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const patientRef = useRef(false);
   const fetchRef = useRef(false);
   const { id } = useParams();
-  const { state } = useLocation();
+  const { state } = useLocation();  
   const viewOnly = state?.isView;
   const { handleSubmit, control, setValue, watch, reset } = useForm({
     defaultValues: {
@@ -54,9 +57,8 @@ const CreditNoteDetails = () => {
       creditNoteComment: '',
     },
   });
-  const { searchPatientList, printCreditNoteData, co_insurance_with_vat, creditNoteStatus } = useSelector(
-    (state) => state.BillingSlice
-  );
+  const { printCreditNoteData, co_insurance_with_vat, creditNoteStatus } = useSelector((state) => state.BillingSlice);
+  const { serviceOrderPatientList } = useSelector((state) => state?.ServiceOrderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { billing_credit_note_draft, billing_approve_credit_note, billing_credit_note_date_time } =
     roleHasPermissionList;
@@ -185,11 +187,7 @@ const CreditNoteDetails = () => {
     debounceFunc(() => {
       if (patientRef.current) {
         setLoading(true);
-        return dispatch(
-          GetSearchPatients({
-            search: patientRef.current,
-          })
-        )
+        return dispatch(ServiceOrderPatients(patientRef.current))
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
@@ -401,10 +399,31 @@ const CreditNoteDetails = () => {
                 isRequired={true}
                 isOptionEqualToValue={(option, value) => option?.id === value?.id}
                 placeholder="Search patient by name/ MRN/ Phone/ ID"
-                list={searchPatientList}
-                getOptionLabel={(option) => option?.name || ''}
-                onInputChange={(newValue) => {
+                list={serviceOrderPatientList || []}
+                getOptionDisabled={(option) => option?.patient_settings?.in_active || false}
+                getOptionLabel={(option) => fPatientName(option)}
+                onInputChange={(newValue) => { 
                   patientRef.current = newValue;
+                }}
+                renderOption={(props, option, { inputValue }) => {
+                  return (
+                    <li {...props} key={option?.id}>
+                      <div>
+                        <div>
+                          {option?.patient_mrn} - {option?.first_name || ''} {option?.middle_name || ''}
+                          {option?.family_name || ''}
+                        </div>
+                        <div>
+                          {option?.iqama_id_no || ''} | {option?.phone || ''}
+                          {option?.patient_settings?.in_active && (
+                            <Label variant="outlined" color="error" className="lableStyle">
+                              Inactive
+                            </Label>
+                          )}
+                        </div>
+                      </div>
+                    </li>
+                  );
                 }}
                 changehandler={(newValue) => handlePatient(newValue)}
                 handleKeyDown={(e) => handlePatientSearch(e)}

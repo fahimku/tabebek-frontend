@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Grid, MenuItem, Typography, Button, IconButton } from '@mui/material';
+import { Grid, MenuItem, Typography, Button, IconButton, Box } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -7,36 +7,44 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useForm } from 'react-hook-form';
 import MuiModal from 'src/components/ui/MuiModal';
-import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from 'src/services/shared/sharedStyle';
-import { DeleteCustomer, GetCustomers } from 'src/features/sales/pages/customers/config/CustomerApi';
+import { boxWrapper, HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
+import { DeleteCustomer } from 'src/features/sales/pages/customers/config/CustomerApi';
 import { ExportFile } from 'src/services/shared/SharedApi';
 import DropDown from 'src/components/ui/DropDown';
 import ImportModal from 'src/components/ui/ImportModal';
-import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import AddIcon from '@mui/icons-material/Add';
-import { Box } from '@mui/system';
-import FilterAltIcon from '@mui/icons-material/FilterAlt';
-import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
-import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
-import DataTable from 'react-data-table-component';
-import CustomTablePagination from 'src/features/billing-new/invoices/invoice-table/CustomTablePagination';
-import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
-import TableAction from './components/TableAction';
-import SettingsIcon from '@mui/icons-material/Settings';
-import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import GoBack from 'src/components/ui/GoBack';
+import { GetRequsetQuotation } from './config/RequestQuotationApi';
+import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
+import RequestQuotationTable from './components/RequestQuotationTable';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import { clearRequestQuotationFilters, handleRequestQuotationFilters } from './config/RequestQuotationSlice';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import { getDateFormate } from 'src/constants/helper';
+import RequestQuotationFilters from './components/RequestQuotationFilters';
+import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 // import QuickAddCustomerModel from './components/QuickAddCustomerModel';
 
 const RequestQuotation = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { handleSubmit, control, reset, setValue, watch } = useForm();
-  const { customersList } = useSelector((state) => state.CustomerSlice);
+
+  const { requestQuotationList, filtersRequestQuotation } = useSelector((state) => state.RequestQuotationSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { customers } = roleHasPermissionList;
-  // console.log(customersList);
+  console.log(requestQuotationList);
+  
+  const { handleSubmit, control, reset, setValue, watch } = useForm({
+          defaultValues: {
+            business_unit_id: "",
+            create_date: "",
+            required_by: "",
+            status: "",
+            draft_number:""
+          }
+        });
 
-  const [open, setOpen] = useState(false);
+ 
   const [page1, setPage1] = useState(0);
   const [openDlg, setOpenDlg] = useState(false);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
@@ -47,20 +55,27 @@ const RequestQuotation = () => {
   const [isConfirm, setIsConfirm] = useState(false);
   const [isShowFilter, setIsShowFilter] = useState(true);
   const [loading, setLoading] = useState(true);
-  const [omittedColumns, setOmittedColumns] = useState([]);
+  const [totalRows, setTotalRows] = useState(0);
+
 
   const body = {
     start_point: page1,
     limit: rowsPerPage1,
-    search: '',
+    create_date: getDateFormate(filtersRequestQuotation?.create_date) ||"",
+    required_by: getDateFormate(filtersRequestQuotation?.required_by) || "",
+    business_unit_id: filtersRequestQuotation?.business_unit_id || null,
+    status: filtersRequestQuotation?.status,
+    code: "",
+    draft_number:filtersRequestQuotation?.draft_number
   };
 
   const fetchList = () => {
-    dispatch(GetCustomers(body))
+    dispatch(GetRequsetQuotation(body))
       .unwrap()
       .then(({ data }) => {
         if (data.success) {
           setLoading(false);
+          setTotalRows(data?.total_rows)
         }
       });
   };
@@ -80,60 +95,10 @@ const RequestQuotation = () => {
     }
   }, [isConfirm]);
 
-  const handleFilter = (data) => {
-    body.search = data.search || '';
-    fetchList();
-  };
+  
 
-  const tableColums = [
-    {
-      name: 'Date',
-      sortable: false,
-      selector: (row) => row?.name || '-',
-    },
-    {
-      name: 'Purchase Request No.',
-      sortable: false,
-      selector: (row) => row?.organization_name || '-',
-    },
-    {
-      name: 'Req. No.',
-      sortable: false,
-      selector: (row) => row?.customer_code || '-',
-    },
-    {
-      name: 'Required Date	',
-      sortable: false,
-      selector: (row) => row?.primary_email_id || '-',
-    },
-    {
-      name: 'Stock Type',
-      sortable: false,
-      selector: (row) => row?.balance || '-',
-    },
-    {
-      name: 'status',
-      sortable: false,
-      selector: (row) => row?.status || '-',
-    },
 
-    {
-      name: (
-        <>
-          <IconButton
-            onClick={() => {
-              setOpen(!open);
-            }}
-          >
-            <SettingsIcon />
-          </IconButton>
-        </>
-      ),
-      cell: (row, index) => <TableAction fetchList={fetchList} index={index} selectedItem={row} />,
-      allowOverflow: true,
-      button: true,
-    },
-  ];
+  
 
   const handlePageChange = useCallback((page) => {
     body.start_point = page - 1;
@@ -148,13 +113,85 @@ const RequestQuotation = () => {
     fetchList();
   }, []);
 
-  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
-  const handleCheckboxChange = (columnName) => {
-    // Toggle the visibility of the column
-    setOmittedColumns((prevColumns) =>
-      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
-    );
+
+  const handleRefresh = () => {
+    const body = {
+      start_point: 0,
+      limit: 10,
+      create_date:  "",
+      required_by: "",
+      business_unit_id: "",
+      status: "",
+      code: "",
+      draft_number: ""
+    }
+    dispatch(handleRequestQuotationFilters({ check:"REPLACE_OBJ", value:body}))
+    dispatch(GetRequsetQuotation(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.succes) {
+          setLoading(false);
+          setTotalRows(data?.total_rows)
+        }
+      });
+  }
+
+
+  const downloadExcel = async () => {
+    const body = {
+      start_point: 0,
+      limit: totalRows,
+      create_date: "",
+      required_by: "",
+      business_unit_id: "",
+      status: "",
+      code: "",
+      draft_number: ""
+    }
+    dispatch(GetRequsetQuotation(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.succes) {
+          setLoading(false);
+          setTotalRows(data?.total_rows)
+        }
+      });
+    const flattenedArray = requestQuotationList?.data && requestQuotationList?.data?.length > 0 && requestQuotationList?.data?.reduce((result, row, index) => {
+      const currentPage = 1;
+      const rowNumber = (currentPage - 1) * rowsPerPage1 + index + 1;
+      result.push([
+        rowNumber,
+        row?.create_date,
+        row?.request_date,
+        row?.required_by,
+        row?.status,
+        row?.draft_number,
+      ])
+      return result;
+    }, [])
+    
+    await handleDownloadXLSX(
+      [
+        [
+          "Request Quotation No.",
+          "Create Date",
+          "Request Date",
+          "Required By",
+          "Status",
+          "Draft Number",
+        ],
+        ...(flattenedArray || []),
+        
+      ],
+      "Request Qoutation"
+    )
+  }
+
+  const handleFilters = () => {
+    fetchList();
   };
+
+  
 
   return (
     <>
@@ -162,6 +199,7 @@ const RequestQuotation = () => {
         <GoBack to={'/buying'}/>
          <HeadTitle>{t('Request For Quotation')}</HeadTitle>
         <Wrapper>
+          <FilterGroupIcons isShow={isShowFilter} handleFilter={() => setIsShowFilter(!isShowFilter)} handleRefresh={handleRefresh} />
           {customers?.add && (
             <Button
               sx={{ textTransform: 'capitalize' }}
@@ -179,92 +217,36 @@ const RequestQuotation = () => {
           {/* <MuiIcon color="primary" statusImage={} /> */}
           <DropDown ddlist={[]} control={menu1} setcontrol={setMenu1}>
             <MenuItem onClick={() => setShow1(true)}>import</MenuItem>
-            <MenuItem onClick={() => dispatch(ExportFile('customer'))}>export</MenuItem>
+            <MenuItem onClick={downloadExcel}>export</MenuItem>
+            {/* <MenuItem onClick={() => dispatch(ExportFile('customer'))}>export</MenuItem> */}
           </DropDown>
         </Wrapper>
       </TitleWrapper>
 
-      {/* <PermissionsGate access={customers?.view}> */}
       <Box sx={boxWrapper}>
-        <Box sx={{ display: 'flex', justifyContent: 'end', mb: '.8rem' }}>
-          <IconButton
-            sx={{
-              backgroundColor: (t) => (isShowFilter ? t.palette.grey[300] : ''),
-              color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
-            }}
-            onClick={() => setIsShowFilter((o) => !o)}
-          >
-            <FilterAltIcon />
-          </IconButton>
-          <IconButton
-            onClick={() => {
-              if (watch('search') === '') {
-                return;
-              }
-              setValue('search', '');
-              fetchList();
-            }}
-          >
-            <FilterAltOffIcon />
-          </IconButton>
-        </Box>
-        {isShowFilter && (
-          <Grid container spacing={2} marginBottom component="form" noValidate onSubmit={handleSubmit(handleFilter)}>
-            <Grid item xs={6}>
-              <MuiTextField
-                name="search"
-                label={t('Search')}
-                placeholder=""
-                required={false}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={2}>
-              <MuiSubmitBtn text={t('filter')} />
-            </Grid>
-          </Grid>
-        )}
 
-        <DataTable
-          // title={' '}
-          columns={visibleColumns}
-          data={customersList?.data}
-          pagination
-          paginationServer
-          paginationTotalRows={customersList?.total_rows}
-          paginationComponent={CustomTablePagination}
-          progressPending={loading}
-          progressComponent={<LinearIndeterminate />}
-          onChangeRowsPerPage={handlePerRowsChange}
-          onChangePage={handlePageChange}
-          direction="auto"
-          responsive
-          subHeaderAlign="right"
-          subHeaderWrap
-          fixedHeader
-          highlightOnHover
-          pointerOnHover
-          customStyles={customStyles}
-        />
+        <Grid container marginTop component="form" spacing={2} novalidate onSubmit={handleSubmit(handleFilters)} >
+          {isShowFilter && <RequestQuotationFilters control={control} />}
+
+          <Grid item xs={12}>
+            <RequestQuotationTable
+              tableData={requestQuotationList?.data}
+              fetchList={fetchList}
+              totalRows={requestQuotationList?.total_rows}
+              handlePageChange={handlePageChange}
+              handlePerRowsChange={handlePerRowsChange}
+              loading={loading}
+            />
+          </Grid>
+        </Grid>
       </Box>
-      {/* </PermissionsGate> */}
 
       <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
         <Typography align="center">{t('delete_confirmation_msg')}</Typography>
       </MuiModal>
       <ImportModal open={show1} close={() => setShow1(false)} name="customers" type="customer" />
 
-      <DataTableSettingModal
-        open={open}
-        close={() => setOpen(false)}
-        tableColums={tableColums}
-        omittedColumns={omittedColumns}
-        preDisabled={['Name']}
-        handleCheckboxChange={handleCheckboxChange}
-      />
+      
     </>
   );
 };

@@ -11,9 +11,30 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDownItm from './DropDownItm';
 import Terms from './Terms';
 import MoreInfo from './MoreInfo';
-import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
+import MuiChip from 'src/components/form/MuiChip';
 
-const AddUpdateMaterialRequest = () => {
+export const handleMtReqStatus = (status) => {
+  var color = '';
+  var bgColor = '';
+  if (status === 'Approved') {
+    color = 'rgb(17, 141, 87)';
+    bgColor = 'rgba(34, 197, 94, 0.16)';
+  } else {
+    color = 'rgb(99, 115, 129)';
+    bgColor = 'rgba(145, 158, 171, 0.16)';
+  }
+
+  return (
+    <>
+      {status ? (
+        <MuiChip color={color} bgColor={bgColor} label={status === 'Approved' ? t('Approved') : t(status)} />
+      ) : (
+        ''
+      )}
+    </>
+  );
+};
+const AddUpdateMaterialRequest = ({ isViewOnly }) => {
   const { id } = useParams();
 
   const [valueTab, setValueTab] = useState(0);
@@ -22,15 +43,17 @@ const AddUpdateMaterialRequest = () => {
   const tabs = [
     {
       Tab: <Tab label="Details" value={0} />,
-      TabPanel: <MaterialRequestDetails />,
+      TabPanel: <MaterialRequestDetails isViewOnly={isViewOnly} />,
     },
     {
       Tab: <Tab label="Terms" value={1} />,
-      TabPanel: <Terms />,
+      // TabPanel: <Terms />,
+      TabPanel: <></>,
     },
     {
       Tab: <Tab label="More Info" value={2} />,
-      TabPanel: <MoreInfo />,
+      // TabPanel: <MoreInfo />,
+      TabPanel: <></>,
     },
   ];
 
@@ -45,7 +68,7 @@ const AddUpdateMaterialRequest = () => {
           <HeadTitle>
             <GoBack to="/buying/material-request" />
             {id ? t('Update Material Request') : t('Add Material Request')}
-            <Box sx={{ ml: 1 }}>{handleStatus(id ? "Draft":'New')}</Box>
+            <Box sx={{ ml: 1 }}>{handleMtReqStatus(isViewOnly ? 'Approved' : id ? 'Draft' : 'New')}</Box>
           </HeadTitle>
         </TitleWrapper>
         <DropDownItm />

@@ -32,9 +32,6 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
   const userMaxDisc = parseFloat(userData?.user_settings?.max_discount) || 0;
   const { service_order_discount } = roleHasPermissionList;
 
-  const IsDisableDisc = (row) =>
-    !service_order_discount?.add || row?.type === 'Package' || row?.approval_status === 'Completed';
-
   const handleInnerDiscount = (newValue, row, index) => {
     if (newValue < 0) return;
     var itemMaxDisc = parseFloat(row?.max_discount) || 0;
@@ -165,24 +162,24 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
       name: 'Discount',
       sortable: false,
       omit: false,
-      selector: (row) => row?.discount || 0,
-      cell: (row, index) =>
-        viewOnly ? (
-          row?.discount
-        ) : (
-          <TableInputWrapper isStyle={IsDisableDisc(row)}>
+      selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || 0),
+      cell: (row, index) => {
+        var IsDisableDisc = !service_order_discount?.add || viewOnly || row?.approval_status === 'Completed';
+        return (
+          <TableInputWrapper isStyle={IsDisableDisc}>
             <MuiTextField
               inputValue={Number(
                 getFixedAmount(row?.discount_type === '%' ? row?.discount : row?.discount_amount)
               ).toString()}
               type="number"
-              disabled={IsDisableDisc(row)}
+              disabled={IsDisableDisc}
               changehandler={(newValue) => handleDiscountWithType(newValue, row, index)}
             />
             <Box className="discDropDown">
               <MuiSelect
                 label=""
                 name="discountType"
+                disabled={IsDisableDisc}
                 value={row?.discount_type || '%'}
                 changeHandler={(newValue) => handleInnerDiscType(newValue, index)}
               >
@@ -194,10 +191,11 @@ const InnerPackageServices = ({ selectedItem, mainIndex }) => {
               </MuiSelect>
             </Box>
           </TableInputWrapper>
-        ),
+        );
+      },
       conditionalCellStyles: [
         {
-          when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly,
+          when: (row) => row?.discount >= 0 || !row?.discount,
           style: {
             padding: '0',
           },
@@ -487,8 +485,6 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
 
   const IsDisableQty = (row) =>
     row?.service_type === 'Consultation' || !service_order_qty?.add || row?.approval_status === 'Completed';
-  const IsDisableDisc = (row) =>
-    !service_order_discount?.add || row?.type === 'Package' || row?.approval_status === 'Completed';
 
   const tableColums = [
     {
@@ -587,21 +583,17 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
       sortable: false,
       omit: false,
       selector: (row) => (row?.discount_type === '%' ? row?.discount : row?.discount_amount || 0),
-      cell: (row, index) =>
-        viewOnly ? (
-          row?.discount_type === '%' ? (
-            `${row?.discount}(%)`
-          ) : (
-            `${row?.discount_amount}(AMT)`
-          )
-        ) : (
-          <TableInputWrapper isStyle={IsDisableDisc(row)}>
+      cell: (row, index) => {
+        var IsDisableDisc =
+          !service_order_discount?.add || viewOnly || row?.type === 'Package' || row?.approval_status === 'Completed';
+        return (
+          <TableInputWrapper isStyle={IsDisableDisc}>
             <MuiTextField
               inputValue={Number(
                 getFixedAmount(row?.discount_type === '%' ? row?.discount : row?.discount_amount)
               ).toString()}
               type="number"
-              disabled={IsDisableDisc(row)}
+              disabled={IsDisableDisc}
               changehandler={(newValue) => handleDiscountWithType(newValue, row, index)}
             />
             {row?.type !== 'Package' && (
@@ -609,6 +601,7 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
                 <MuiSelect
                   label=""
                   name="discountType"
+                  disabled={IsDisableDisc}
                   value={row?.discount_type || '%'}
                   changeHandler={(newValue) => handleDiscType(newValue, index)}
                 >
@@ -621,10 +614,11 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
               </Box>
             )}
           </TableInputWrapper>
-        ),
+        );
+      },
       conditionalCellStyles: [
         {
-          when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly,
+          when: (row) => row?.discount >= 0 || !row?.discount,
           style: {
             padding: '0',
             minWidth: '12rem',

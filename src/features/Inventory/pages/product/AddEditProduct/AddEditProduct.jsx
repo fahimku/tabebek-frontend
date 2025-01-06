@@ -119,7 +119,7 @@ const AddEditProduct = () => {
     sfda_code: Yup.string(),
     product_category: Yup.object().required('Product Category is required'),
     unit_type: Yup.object().required('Unit Type is required'),
-    valuation_method: Yup.string().required('Valuation Method is required'),
+    valuation_method: Yup.string(),
     tax: Yup.object().nullable().required('Tax is required'),
     selling_account: Yup.object().nullable(),
     cogs_account: Yup.object().nullable(),
@@ -235,7 +235,7 @@ const AddEditProduct = () => {
             }) => {
               return {
                 id: id || '',
-                unit_of_id: of_unit?.id || '',
+                unit_of_id: unit_of?.id || '',
                 number,
                 of_unit_id: values?.unit_type?.id,
                 unit_purchase_price,
@@ -308,7 +308,6 @@ const AddEditProduct = () => {
         Yup.object().shape({
           unit_of: Yup.object().required('field is required'),
           of_unit: Yup.object().nullable(),
-          barcode: Yup.string().required('field is required'),
           unit_purchase_price: Yup.string().required('field is required'),
           unit_selling_price: Yup.string().required('field is required'),
           selling_price_includes_vat: Yup.string().required('field is required'),
@@ -629,6 +628,7 @@ const AddEditProduct = () => {
                     {...params}
                     label="Product Type"
                     variant="outlined"
+                    placeholder="Choose"
                     size="small"
                     fullWidth
                     focused
@@ -647,6 +647,7 @@ const AddEditProduct = () => {
                 id="product_sku"
                 name="product_sku"
                 label="Product SKU *"
+                placeholder="123456"
                 value={formik.values.product_sku}
                 onChange={(e) => {
                   if (productID) {
@@ -700,13 +701,14 @@ const AddEditProduct = () => {
                 id="product_name"
                 name="product_name"
                 label="Product Name *"
+                placeholder="Name..."
                 value={formik.values.product_name}
                 onChange={(e) => {
                   if (productID) {
                     dispatch(
                       handleProductActivityLogs({
                         check: 'addUpdate',
-                        id: `Product Name`,
+                        id: `Product name`,
                         newLog: e.target.value || '',
                         updatedBy: userData?.name,
                         prevValue: singleProduct?.product_name || '',
@@ -728,6 +730,7 @@ const AddEditProduct = () => {
                 id="product_other_name"
                 name="product_other_name"
                 label="Product Other Name"
+                placeholder="Other Name..."
                 value={formik.values.product_other_name}
                 onChange={(e) => {
                   formik.handleChange(e);
@@ -756,6 +759,7 @@ const AddEditProduct = () => {
                 id="generic_name"
                 name="generic_name"
                 label="Generic Name"
+                placeholder="Generic Name..."
                 value={formik.values.generic_name}
                 onChange={(e) => {
                   formik.handleChange(e);
@@ -784,6 +788,7 @@ const AddEditProduct = () => {
                 id="sfda_code"
                 name="sfda_code"
                 label="SFDA Code"
+                placeholder="123456"
                 value={formik.values.sfda_code}
                 onChange={(e) => {
                   formik.handleChange(e);
@@ -804,7 +809,7 @@ const AddEditProduct = () => {
                 InputProps={{
                   endAdornment: (
                     <InputAdornment position="end">
-                      <ShowInfoIcon title="Maximum 100% discount can be used on this service, which shall be added as per the user's permission." />
+                      <ShowInfoIcon title="" />
                     </InputAdornment>
                   ),
                 }}
@@ -846,6 +851,17 @@ const AddEditProduct = () => {
                         {
                           <IconButton
                             color="primary"
+                            sx={{
+                              backgroundColor: (t) => t.palette.grey[300],
+                              color: (t) => t.palette.secondary.main,
+                              padding: '3px',
+                              ':hover': {
+                                '.MuiSvgIcon-root': {
+                                  fill: '#fff !important',
+                                },
+                                backgroundColor: (t) => t.palette.secondary.main,
+                              },
+                            }}
                             aria-label="toggle password visibility"
                             onClick={() => setShowCat(true)}
                           >
@@ -913,6 +929,17 @@ const AddEditProduct = () => {
                       <InputAdornment position="end">
                         {
                           <IconButton
+                            sx={{
+                              backgroundColor: (t) => t.palette.grey[300],
+                              color: (t) => t.palette.secondary.main,
+                              padding: '3px',
+                              ':hover': {
+                                '.MuiSvgIcon-root': {
+                                  fill: '#fff !important',
+                                },
+                                backgroundColor: (t) => t.palette.secondary.main,
+                              },
+                            }}
                             color="primary"
                             aria-label="toggle password visibility"
                             onClick={() => setShow(true)}
@@ -932,7 +959,7 @@ const AddEditProduct = () => {
                       {...params}
                       InputLabelProps={{ shrink: true }}
                       fullWidth
-                      label="Unit Type *"
+                      label="Unit Type "
                       error={formik.touched.unit_type && Boolean(formik.errors.unit_type)}
                     />
                   );
@@ -970,7 +997,7 @@ const AddEditProduct = () => {
                     {...params}
                     InputLabelProps={{ shrink: true }}
                     fullWidth
-                    label="Valuation Method *"
+                    label="Valuation Method"
                     error={formik.touched.valuation_method && Boolean(formik.errors.valuation_method)}
                   />
                 )}
@@ -1024,6 +1051,7 @@ const AddEditProduct = () => {
                 id="mininum_item_level"
                 name="mininum_item_level"
                 label="Minimum Item Level"
+                placeholder="123456"
                 value={formik.values.mininum_item_level}
                 onChange={(e) => {
                   e.target.value = e.target.value.replace(/[^0-9.]/g, '');
@@ -1045,7 +1073,8 @@ const AddEditProduct = () => {
                 InputProps={{
                   endAdornment: (
                     <InputAdornment position="end">
-                      <ShowInfoIcon title="Maximum 100% discount can be used on this service, which shall be added as per the user's permission." />
+                      {/* <ShowInfoIcon title="Maximum 100% discount can be used on this service, which shall be added as per the user's permission." /> */}
+                      <ShowInfoIcon title="" />
                     </InputAdornment>
                   ),
                 }}
@@ -1060,6 +1089,7 @@ const AddEditProduct = () => {
                 id="mininum_order_level"
                 name="mininum_order_level"
                 label="Minimum Order Level"
+                placeholder="123456"
                 value={formik.values.mininum_order_level}
                 onChange={(e) => {
                   e.target.value = e.target.value.replace(/[^0-9.]/g, '');
@@ -1081,7 +1111,8 @@ const AddEditProduct = () => {
                 InputProps={{
                   endAdornment: (
                     <InputAdornment position="end">
-                      <ShowInfoIcon title="Maximum 100% discount can be used on this service, which shall be added as per the user's permission." />
+                      {/* <ShowInfoIcon title="Maximum 100% discount can be used on this service, which shall be added as per the user's permission." /> */}
+                      <ShowInfoIcon title="" />
                     </InputAdornment>
                   ),
                 }}
@@ -1099,6 +1130,7 @@ const AddEditProduct = () => {
                 name="description"
                 label="Description"
                 value={formik.values.description}
+                placeholder="Description..."
                 onChange={(e) => {
                   formik.handleChange(e);
                   setIsDraft(true);
@@ -1193,10 +1225,11 @@ const AddEditProduct = () => {
             </Grid>
           </>
         )}
+
         <Grid item xs={12}>
-          <Accordion>
+          <AccordionStyle>
             <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-              <Typography component="p">Files and Attachments</Typography>
+              <HeadTitle>{t('files_and_attachments')}</HeadTitle>
             </AccordionSummary>
             <AccordionDetails>
               <Grid item xs={12} pb={0}>
@@ -1332,7 +1365,7 @@ const AddEditProduct = () => {
                 )}
               </Box>
             </AccordionDetails>
-          </Accordion>
+          </AccordionStyle>
         </Grid>
 
         {/* <Grid item xs={12} pt={2} display={'flex'} justifyContent={'end'}>
