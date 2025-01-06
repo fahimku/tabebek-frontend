@@ -64,7 +64,7 @@ const UpdateBusinessUnit = () => {
       isDisabled: !singleBusinessUnitData?.id,
       label: t('gen_settings'),
       content: (
-        <Box sx={boxWrapper}>
+        <Box >
           <GeneralSettings />
         </Box>
       ),
@@ -76,7 +76,7 @@ const UpdateBusinessUnit = () => {
       isDisabled: !singleBusinessUnitData?.id,
       label: t('classification'),
       content: (
-        <Box sx={boxWrapper}>
+        <Box >
           <Classifications />
         </Box>
       ),
@@ -88,7 +88,7 @@ const UpdateBusinessUnit = () => {
       isDisabled: !singleBusinessUnitData?.id,
       label: t('speciality'),
       content: (
-        <Box sx={boxWrapper}>
+        <Box >
           <BusinessUnitSpecialities />
         </Box>
       ),
@@ -100,7 +100,7 @@ const UpdateBusinessUnit = () => {
       isDisabled: !singleBusinessUnitData?.id,
       label: t('calendar'),
       content: (
-        <Box sx={boxWrapper}>
+        <Box>
           <Calender />
         </Box>
       ),

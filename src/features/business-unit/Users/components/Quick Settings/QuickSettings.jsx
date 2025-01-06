@@ -5,9 +5,8 @@ import { useParams } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
-import { FormGroup, Grid, Typography, Switch } from '@mui/material';
+import { Grid, Typography, Switch } from '@mui/material';
 import MuiTextField from 'src/components/form/MuiTextField';
-import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import { BtnWrapper } from 'src/services/shared/sharedStyle';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { t } from 'i18next';
@@ -165,8 +164,8 @@ const QuickSettings = () => {
                   </Grid>
               </Grid>
           </Grid>
-          <Grid item xs={12} container spacing={2}>
-              <Grid item xs={12} sx={itemStyle}>
+          <Grid item xs={12} container >
+              <Grid item xs={12} md={6} sx={itemStyle}>
                   <Typography>{t('Can See Income?')}</Typography>
                   <MuiSwitch
                       name="see_income"
@@ -187,7 +186,7 @@ const QuickSettings = () => {
                       }}
                   />
               </Grid>
-              <Grid item xs={12} sx={itemStyle} >
+              <Grid item xs={12} md={6} sx={itemStyle} >
                   <Typography variant="body" >
                       {t('Allow Status Change?')}
                   </Typography>
@@ -210,7 +209,7 @@ const QuickSettings = () => {
                       }}
                   />
               </Grid>
-              <Grid item xs={12} sx={itemStyle} >
+              <Grid item xs={12} md={6} sx={itemStyle} >
                   <Typography variant="body" > {t('Make Dimension?')}</Typography>
                   <MuiSwitch
                       name="make_dimension"
@@ -232,7 +231,7 @@ const QuickSettings = () => {
                     
                   />
               </Grid>
-              <Grid item xs={12} sx={itemStyle}>
+              <Grid item xs={12} md={6} sx={itemStyle}>
                   <Typography variant="body" >
                       {t('Is Practitioner?')}
                   </Typography>
@@ -255,7 +254,7 @@ const QuickSettings = () => {
                       }}
                   />
               </Grid>
-              <Grid item xs={12} sx={itemStyle} >
+              <Grid item xs={12} md={6} sx={itemStyle} >
                   <Typography variant="body" >
                       {t('Is Department Director?')}
                   </Typography>
@@ -279,7 +278,7 @@ const QuickSettings = () => {
                   
                   />
               </Grid>
-              <Grid item xs={12} sx={itemStyle} >
+              <Grid item xs={12} md={6} sx={itemStyle} >
                   <Typography variant='body'>
                       {t('Show schedule on application?')}
                   </Typography>
@@ -302,7 +301,7 @@ const QuickSettings = () => {
                       }}
                   />
               </Grid>
-              <Grid item xs={12} sx={itemStyle}>
+              <Grid item xs={12} md={6} sx={itemStyle}>
                   <Typography variant="body">
                       {t('Show schedule on web?')}
                   </Typography>
@@ -325,7 +324,7 @@ const QuickSettings = () => {
                       }}
                   />
               </Grid>
-              <Grid item xs={12} sx={itemStyle} >
+              <Grid item xs={12} md={6} sx={itemStyle} >
                   <Typography variant='body'>
                       {t('Allow Tele-Health Appointments?')}
                   </Typography>
@@ -349,7 +348,7 @@ const QuickSettings = () => {
                       }}
                   />
               </Grid>
-              <Grid item xs={12} sx={itemStyle} >
+              <Grid item xs={12} md={6} sx={itemStyle} >
                   <Typography variant='body'>
                       {t('Allow Delete Assesment forms?')}
                   </Typography>
@@ -361,43 +360,47 @@ const QuickSettings = () => {
                       }}
                   />
               </Grid>
-              {/* <FormGroup> */}
-                  
-                  {/* 
-                  
-                  
-                  
-                  
-                  
-                  
-                  {console.log(buInfo)}
-                  
-                  <MuiCheckBox
-                      label={t('Allow Delete Assesment forms?')}
+              <Grid item xs={12} md={6} sx={itemStyle}>
+                  <Typography variant="body" >
+                      {t('Allow Delete Assesment forms?')}
+                  </Typography>
+                  <MuiSwitch
                       name="allow_delete_assesment_forms"
                       control={control}
                       rules={{
                           required: false,
                       }}
                   />
-                  <MuiCheckBox
-                      label={t('Print Stamp and Signs?')}
-                      name="allow_stamp_signs"
+              </Grid>
+              <Grid item xs={12} md={6} sx={itemStyle}>
+                  <Typography variant="body">
+                      {t('Print Stamp and Signs?')}
+                  </Typography>
+                  <MuiSwitch
+                    name="allow_stamp_signs"
                       control={control}
                       rules={{
                           required: false,
                       }}
                   />
-                  <MuiCheckBox
-                      label={t('Allow same speciality packages?')}
+              </Grid>
+              <Grid item xs={12} md={6} sx={itemStyle}>
+                  <Typography variant="body">
+                      {t('Allow same speciality packages?')}
+                  </Typography>
+                  <MuiSwitch
                       name="allow_same_speciality_packages"
                       control={control}
                       rules={{
                           required: false,
                       }}
                   />
-                  <MuiCheckBox
-                      label={t('Edit My Clinic Notes?')}
+              </Grid>
+              <Grid item xs={12} md={6} sx={itemStyle}>
+                  <Typography variant="body">
+                      {t('Edit My Clinic Notes?')}
+                  </Typography>
+                  <MuiSwitch
                       name="edit_my_clinic_notes"
                       disabled={!buInfo?.setting?.edit_finilize_clinical_notes}
                       control={control}
@@ -405,8 +408,12 @@ const QuickSettings = () => {
                           required: false,
                       }}
                   />
-                  <MuiCheckBox
-                      label={t('Edit All Practitioner Notes?')}
+              </Grid>
+              <Grid item xs={12} md={6} sx={itemStyle}>
+                  <Typography variant="body">
+                      {t('Edit All Practitioner Notes?')}
+                  </Typography>
+                  <MuiSwitch
                       name="edit_all_clinic_notes"
                       disabled={!buInfo?.setting?.edit_finilize_clinical_notes}
                       control={control}
@@ -414,8 +421,12 @@ const QuickSettings = () => {
                           required: false,
                       }}
                   />
-                  <MuiCheckBox
-                      label={t('2FA Authentication?')}
+              </Grid>
+              <Grid item xs={12} md={6} sx={itemStyle}>
+                  <Typography variant="body" >
+                      {t('2FA Authentication?')}
+                  </Typography>
+                  <MuiSwitch
                       name="two_fa_authentication"
                       disabled={true}
                       control={control}
@@ -423,8 +434,12 @@ const QuickSettings = () => {
                           required: false,
                       }}
                   />
-                  <MuiCheckBox
-                      label={t('Allow multi devices login?')}
+              </Grid>
+              <Grid item xs={12} md={6} sx={itemStyle}>
+                  <Typography variant="body" >
+                      {t('Allow multi devices login?')}
+                  </Typography>
+                  <MuiSwitch
                       name="multi_devices_login"
                       disabled={true}
                       control={control}
@@ -432,12 +447,12 @@ const QuickSettings = () => {
                           required: false,
                       }}
                   />
-              </FormGroup>
-          </Grid>
-          <Grid item xs={12} lg={3}>
-              <FormGroup>
-                  <MuiCheckBox
-                      label={t('Allow Multiple Appointments?')}
+              </Grid>
+              <Grid item xs={12} md={6} sx={itemStyle}>
+                  <Typography variant="body">
+                      {t('Allow Multiple Appointments?')}
+                  </Typography>
+                  <MuiSwitch
                       name="allow_multiple_appointments"
                       control={control}
                       changehandler={(e) => {
@@ -455,8 +470,12 @@ const QuickSettings = () => {
                           required: false,
                       }}
                   />
-                  <MuiCheckBox
-                      label={t('Is Point of sale(POS)?')}
+              </Grid>
+              <Grid item xs={12} md={6} sx={itemStyle}>
+                  <Typography variant="body">
+                      {t('Is Point of sale(POS)?')}
+                  </Typography>
+                  <MuiSwitch
                       name="is_pos"
                       control={control}
                       changehandler={(e) => {
@@ -474,7 +493,13 @@ const QuickSettings = () => {
                           required: false,
                       }}
                   />
-                  <MuiCheckBox
+              </Grid>
+              <Grid item xs={12} md={6} sx={itemStyle}>
+                  <Typography variant="body">
+                      {t('Inventory Request?')}
+                  </Typography>
+                  <MuiSwitch
+                  name="inventory_request"
                       changehandler={(e) => {
                           dispatch(
                               handleQuickSettingActivityLogs({
@@ -486,15 +511,17 @@ const QuickSettings = () => {
                               })
                           );
                       }}
-                      label={t('Inventory Request?')}
-                      name="inventory_request"
                       control={control}
                       rules={{
                           required: false,
                       }}
                   />
-                  <MuiCheckBox
-                      label={t('Is Medical Director?')}
+              </Grid>
+              <Grid item xs={12} md={6} sx={itemStyle}>
+                  <Typography variant="body" >
+                      {t('Is Medical Director?')}
+                  </Typography>
+                  <MuiSwitch
                       name="is_medical_director"
                       control={control}
                       changehandler={(e) => {
@@ -512,9 +539,12 @@ const QuickSettings = () => {
                           required: false,
                       }}
                   />
-
-                  <MuiCheckBox
-                      label={t('Allow Referral?')}
+              </Grid>
+              <Grid item xs={12} md={6} sx={itemStyle}>
+                  <Typography variant="body" >
+                      {t('Allow Referral?')}
+                  </Typography>
+                  <MuiSwitch
                       name="allow_referral"
                       control={control}
                       changehandler={(e) => {
@@ -532,8 +562,12 @@ const QuickSettings = () => {
                           required: false,
                       }}
                   />
-                  <MuiCheckBox
-                      label={t('Across Specialty Referral?')}
+              </Grid>
+              <Grid item xs={12} md={6} sx={itemStyle} >
+                  <Typography variant="body" >
+                      {t('Across Specialty Referral?')}
+                  </Typography>
+                  <MuiSwitch
                       name="across_specialty_referral"
                       control={control}
                       changehandler={(e) => {
@@ -551,8 +585,12 @@ const QuickSettings = () => {
                           required: false,
                       }}
                   />
-                  <MuiCheckBox
-                      label={t('Send Daily Appointment Email?')}
+              </Grid>
+              <Grid item xs={12} md={6} sx={itemStyle}>
+                  <Typography variant="body">
+                      {t('Send Daily Appointment Email?')}
+                  </Typography>
+                  <MuiSwitch
                       name="send_daily_appointment_email"
                       changehandler={(e) => {
                           dispatch(
@@ -570,8 +608,20 @@ const QuickSettings = () => {
                           required: false,
                       }}
                   />
-                  <MuiCheckBox
-                      label={t('Inactive User')}
+              </Grid>
+              {/* <MuiCheckBox
+              label={t('Print Stamp and Signs?')}
+              name="print_only_one"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />  */}
+              <Grid item xs={12} md={6} sx={itemStyle}>
+                  <Typography variant="body">
+                      {t('Inactive User')}
+                  </Typography>
+                  <MuiSwitch
                       name="inactive_user"
                       control={control}
                       changehandler={(e) => {
@@ -589,31 +639,31 @@ const QuickSettings = () => {
                           required: false,
                       }}
                   />
-                  {/* <MuiCheckBox
-              label={t('Print Stamp and Signs?')}
-              name="print_only_one"
-              control={control}
-              rules={{
-                required: false,
-              }}
-            /> comment end hewre 
-            <MuiCheckBox
-              label={t('Allow Edit Assesment forms?')}
-              name="allow_edit_assesment_forms"
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-            <MuiCheckBox
-              label={t('Allow all specialities packages?')}
-              name="allow_all_speciality_packages"
-              control={control}
-              rules={{
-                required: false,
-              }}
-            /> */}
-          {/* </FormGroup> */}
+              </Grid>
+              <Grid item xs={12} md={6} sx={itemStyle}>
+                  <Typography variant="body" >
+                      {t('Allow Edit Assesment forms?')}
+                  </Typography>
+                  <MuiSwitch
+                      name="allow_edit_assesment_forms"
+                      control={control}
+                      rules={{
+                          required: false,
+                      }}
+                  />
+              </Grid>
+              <Grid item xs={12} md={6} sx={itemStyle} >
+                  <Typography variant="body" >
+                      {t('Allow all specialities packages?')}
+                  </Typography>
+                  <MuiSwitch
+                      name="allow_all_speciality_packages"
+                      control={control}
+                      rules={{
+                          required: false,
+                      }}
+                  />
+              </Grid>
         </Grid>
         <BtnWrapper item xs={12}>
           <MuiSubmitBtn variant="contained" text={t('save')} />
@@ -628,3 +678,5 @@ const itemStyle = {
   justifyContent: 'space-between',
   alignItems: 'center',
 };
+
+

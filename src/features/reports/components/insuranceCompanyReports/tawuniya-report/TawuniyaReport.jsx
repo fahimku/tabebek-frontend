@@ -17,6 +17,8 @@ import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { ClearFiltersTawuniyaReport, handleFiltersTawuniyaReport } from 'src/features/reports/config/ReportsSlice';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
+import SearchInvoicePatient from 'src/features/billing-new/components/SearchInvoicePatient';
+import MuiTextField from 'src/components/form/MuiTextField';
 
 const TawuniyaReport = () => {
   const dispatch = useDispatch();
@@ -27,6 +29,8 @@ const TawuniyaReport = () => {
       limit: 10,
       start_date: getToday(),
       end_date: getToday(),
+      performa_number: "",
+      patient_id:"",
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -40,6 +44,7 @@ const TawuniyaReport = () => {
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
+  const [clearPatientId, setClearPatientId] = useState(false);
 
   const body = {
     start_point: 0,
@@ -47,6 +52,8 @@ const TawuniyaReport = () => {
     business_unit_id: watch('business_unit_id')?.id || null,
     start_date: getDateFormate(filtersTawuniya?.start_date),
     end_date: getDateFormate(filtersTawuniya?.end_date),
+    performa_number: filtersTawuniya?.performa_number ||"",
+    patient_id:watch("patient_id")?.id ||""
   };
 
   const fetchList = () => {
@@ -54,6 +61,8 @@ const TawuniyaReport = () => {
     body.business_unit_id = watch('business_unit_id')?.id || reportBUList[0]?.id;
     body.start_date = getDateFormate(filtersTawuniya?.start_date);
     body.end_date = getDateFormate(filtersTawuniya?.end_date);
+    body.patient_id = watch("patient_id")?.id ||"";
+      body.performa_number = filtersTawuniya?.performa_number||"";
     dispatch(GetTawniyaSummary(body))
       .unwrap()
       .then(({ data }) => {
@@ -75,6 +84,8 @@ const TawuniyaReport = () => {
             limit: 10,
             start_date: getDateFormate(filtersTawuniya?.start_date),
             end_date: getDateFormate(filtersTawuniya?.end_date),
+            patient_id: watch("patient_id")?.id ||"",
+            performa_number:filtersTawuniya?.performa_number ||""
           };
           dispatch(GetTawniyaSummary(body))
             .unwrap()
@@ -90,9 +101,42 @@ const TawuniyaReport = () => {
     fetchList();
   };
 
-  const handleFilter = (args) => {
-    dispatch(handleFiltersTawuniyaReport(args));
+ 
+
+  const handlePatient = (newValue) => {
+    setValue("patient_id", newValue|| "")
+  }
+
+  const handleStartDate = (newValue) => {
+          dispatch(
+              handleFiltersTawuniyaReport({
+                  check: "changeValue",
+                  name: "start_date",
+                  value:newValue
+              })
+          )
+      }
+  
+      const handleEndDate = newValue => {
+          dispatch(
+              handleFiltersTawuniyaReport({
+                  check: "changeValue",
+                  name: "end_date",
+                  value: newValue
+              })
+          )
   };
+  
+  const handlePerformaNumber = (newValue) => {
+    dispatch(
+      handleFiltersTawuniyaReport({
+        check: "changeValue",
+        name: "performa_number",
+        value: newValue
+      })
+    )
+  }
+  
 
   const handlePageChange = (page) => {
     body.start_point = page - 1;
@@ -283,10 +327,13 @@ const TawuniyaReport = () => {
   };
 
   const handleRefresh = () => {
-    dispatch(ClearFiltersTawuniyaReport());
     setLoading(true);
     body.start_date = '';
     body.end_date = '';
+    body.patient_id = "";
+    body.performa_number = "";
+    dispatch(handleFiltersTawuniyaReport({ check: "replaceObj", value: body }));
+    setClearPatientId(true);
     dispatch(GetTawniyaSummary(body))
       .unwrap()
       .then(({ data }) => {
@@ -320,53 +367,33 @@ const TawuniyaReport = () => {
           }}
         />
       </Grid>
+      <Grid item xs={12} md={3}>
+        <SearchInvoicePatient fetchData={handlePatient} isClear={clearPatientId} />
+      </Grid>
       <Grid item xs={6} md={3}>
-        {/* <MuiDatePicker
-          name="start_date"
-          label={t('start_date')}
-          maxDate={filtersTawuniya?.end_date}
-          inputFormat="dd-MM-yyyy"
-          control={control}
-          rules={{
-            required: false,
-          }}
-        /> */}
         <CustomDatePicker
           name="start_date"
           label={t('start_date')}
           selected={filtersTawuniya?.start_date}
-          onChange={(newValue) => {
-            handleFilter({ check: 'start_date', value: newValue });
-          }}
-          control={control}
-          rules={{
-            required: false,
-          }}
+          onChange={(newValue) => handleStartDate(newValue)}
         />
       </Grid>
       <Grid item xs={6} md={3}>
-        {/* <MuiDatePicker
-          name="end_date"
-          label={t('End Date')}
-          minDate={filtersTawuniya?.start_date}
-          inputFormat="dd-MM-yyyy" 
-          control={control}
-          rules={{
-            required: false,
-          }}
-        /> */}
         <CustomDatePicker
           name="end_date"
           label={t('end_date')}
           selected={filtersTawuniya?.end_date}
-          onChange={(newValue) => {
-            handleFilter({ check: 'end_date', value: newValue });
-          }}
-          control={control}
-          rules={{
-            required: false,
-          }}
+          onChange={(newValue) =>handleEndDate(newValue)}
         />
+      </Grid>
+      <Grid item xs={12} md={3}>
+          <MuiTextField
+              name="performa_number"
+              label={t("Perform Number")}
+              inputValue={filtersTawuniya?.performa_number}
+              placeholder="123456"
+              changehandler={newValue => handlePerformaNumber(newValue)}
+          />
       </Grid>
       <Grid item xs={12} md={2}>
         <MuiSubmitBtn text={t('filter')} />

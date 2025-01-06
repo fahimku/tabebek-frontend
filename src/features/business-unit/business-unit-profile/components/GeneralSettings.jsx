@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Grid, MenuItem } from '@mui/material';
+import { Grid, MenuItem, Typography } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { GetBUGenSettingsObjs, GetGeneralSettings, UpdateGeneralSettings } from '../config/BusinessUnitApi';
 import { useParams } from 'react-router-dom';
@@ -10,6 +10,7 @@ import MuiCheckBox from '../../../../components/form/MuiCheckBox';
 import { useForm } from 'react-hook-form';
 import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
 import PermissionsGate from '../../../../routes/permissions/PermissionsGate';
+import MuiSwitch from 'src/components/form/MuiSwitch';
 
 const GeneralSettings = () => {
   const dispatch = useDispatch();
@@ -185,108 +186,152 @@ const GeneralSettings = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} md={6}>
-            <MuiCheckBox
-              name="dispaly_in_online_booking"
-              label={t('display_business_online')}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-            <br />
-            <MuiCheckBox
-              name="dispaly_address_in_online_bookings"
-              label={t('display_address_online')}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-            <br />
-            <MuiCheckBox
-              name="send_appointment_reminders"
-              label={t('appointment_reminder')}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-            <br />
-            <MuiCheckBox
-              name="allow_auto_bulk"
-              label={t('Allow Auto Bulk')}
-              changehandler={(e) => handleAutoBulk(e)}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-            <br />
-            <MuiCheckBox
-              name="allow_bulk_wihtout_invoice"
-              label={t('Bulk Allowed With Invoice')}
-              disabled={watch('allow_auto_bulk')}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-            <br />
-            <MuiCheckBox
-              name="allow_bulk_without_payment"
-              label={t('Bulk Allowed With Payment')}
-              disabled={watch('allow_auto_bulk')}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-            <br />
-            <MuiCheckBox
-              name="so_by_multiple"
-              label={t('Allow service order by multiple')}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-            <br />
-            <MuiCheckBox
-              name="so_by_group"
-              label={t('Allow service order by group')}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-            <br />
-            <MuiCheckBox
-              name="allow_telehealth_appointment"
-              label={t('Allow Tele-Health Appointments?')}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-            <br />
-            <MuiCheckBox
-              name="show_only_added_clinical_notes"
-              label={t('Show Added Clinical Notes Only?')}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-            <br />
-            <MuiCheckBox
-              name="edit_finilize_clinical_notes"
-              label={t('Edit Finilized Clinical Notes?')}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
+          <Grid item xs={12} container>
+            <Grid item xs={12} md={6} sx={itemStyle}> 
+              <Typography variant="body">
+                {t('display_business_online')}
+              </Typography>
+              <MuiSwitch
+                name="dispaly_in_online_booking"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            
+            <Grid item xs={12} md={6} sx={itemStyle} >
+              <Typography variant="body" >
+                {t('display_address_online')}
+              </Typography>
+              <MuiSwitch
+                name="dispaly_address_in_online_bookings"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            
+            <Grid item xs={12} md={6} sx={itemStyle}>
+              <Typography variant="body" >
+                {t('appointment_reminder')}
+              </Typography>
+              <MuiSwitch 
+                name="send_appointment_reminders"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            
+            <Grid item xs={12} md={6} sx={itemStyle}>
+              <Typography variant="body" >
+                {t('Allow Auto Bulk')}
+              </Typography>
+              <MuiSwitch
+                name="allow_auto_bulk"
+                changehandler={(e) => handleAutoBulk(e)}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            
+            <Grid item xs={12} md={6} sx={itemStyle}>
+              <Typography variant="body" >
+                {t('Bulk Allowed With Invoice')}
+              </Typography>
+              <MuiSwitch
+                name="allow_bulk_wihtout_invoice"
+                disabled={watch('allow_auto_bulk')}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            
+            <Grid item xs={12} md={6} sx={itemStyle}>
+              <Typography variant="body">
+                {t('Bulk Allowed With Payment')}
+              </Typography>
+              <MuiSwitch
+                name="allow_bulk_without_payment"
+                disabled={watch('allow_auto_bulk')}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            
+            <Grid item xs={12} md={6} sx={itemStyle}>
+              <Typography item xs={12} md={6} sx={itemStyle}>
+                {t('Allow service order by multiple')}
+              </Typography>
+              <MuiSwitch
+                name="so_by_multiple"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            
+            <Grid item xs={12} md={6} sx={itemStyle}>
+              <Typography variant="body" >
+                {t('Allow service order by group')}
+              </Typography>
+              <MuiSwitch
+                name="so_by_group"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+                
+            <Grid item xs={12} md={6} sx={itemStyle}>
+              <Typography variant="body" >
+                {t('Allow Tele-Health Appointments?')}
+              </Typography>
+              <MuiSwitch
+                name="allow_telehealth_appointment"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            
+            <Grid item xs={12} md={6} sx={itemStyle}>
+              <Typography variant="body" >
+                {t('Show Added Clinical Notes Only?')}
+              </Typography>
+              <MuiSwitch
+                name="show_only_added_clinical_notes"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            
+            <Grid item xs={12} md={6} sx={itemStyle}>
+              <Typography variant="body">
+                {t('Edit Finilized Clinical Notes?')}
+              </Typography>
+              <MuiSwitch 
+                name="edit_finilize_clinical_notes"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
           </Grid>
           <Grid item xs={12} textAlign="right">
             <MuiSubmitBtn variant="contained" text={t('update')} />
@@ -304,3 +349,8 @@ const GeneralSettings = () => {
 };
 
 export default GeneralSettings;
+const itemStyle = {
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+};
