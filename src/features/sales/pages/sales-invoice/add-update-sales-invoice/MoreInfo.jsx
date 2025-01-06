@@ -11,12 +11,12 @@ import { useForm } from 'react-hook-form';
 
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
-import DragableTable from './DragableTable';
-import DragableTaxesAndChargeTable from './DragableTaxesAndChargeTable';
+import DragableTable from '../components/DragableTable';
+import DragableTaxesAndChargeTable from '../components/DragableTaxesAndChargeTable';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import LogsComponent from './LogsComponent';
-import SalesTeam from './SalesTeam';
+import LogsComponent from '../components/LogsComponent';
+import SalesTeam from '../components/SalesTeam';
 
 // import { AddVendors, GetSingleVendor, UpdateVendors } from '../config/VendorApi';
 

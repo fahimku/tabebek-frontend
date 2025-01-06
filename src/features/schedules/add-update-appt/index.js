@@ -288,8 +288,8 @@ const AddUpdateAppt = () => {
         dispatch(
           GetApptStaffSp({
             date: moment(apptModalDetails?.date).format('DD-MM-YYYY'),
-            practitioner_id: apptFilterObj?.staff_id?.id,
-            allow_multiple_appointments: apptFilterObj?.staff_id?.allow_multiple_appointments,
+            practitioner_id: apptModalDetails.staff_id?.id,
+            allow_multiple_appointments: apptModalDetails.staff_id?.allow_multiple_appointments,
           })
         )
           .unwrap()

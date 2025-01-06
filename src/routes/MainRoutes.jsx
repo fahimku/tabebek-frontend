@@ -225,7 +225,7 @@ import AddUpdateQuotation from 'src/features/sales/pages/quotations/components/A
 import SalesOrderMain from 'src/features/sales/pages/sales-order';
 import AddUpdateSalesOrder from 'src/features/sales/pages/sales-order/components/AddUpdateSalesOrder';
 import SalesInvoiceMain from 'src/features/sales/pages/sales-invoice';
-import AddUpdateSalesInvoice from 'src/features/sales/pages/sales-invoice/components/AddUpdateSalesInvoice';
+import AddUpdateSalesInvoice from 'src/features/sales/pages/sales-invoice/add-update-sales-invoice/AddUpdateSalesInvoice';
 import BlanketOrderMain from 'src/features/sales/pages/blanket-order/BlanketOrderMain';
 import AddUpdateBlanketOrder from 'src/features/sales/pages/blanket-order/components/AddUpdateBlanketOrder';
 import SalesPartnerMain from 'src/features/sales/pages/sales-partner/SalesPartnerMain';

@@ -509,7 +509,7 @@ function DynamicFieldNew({ templateData, content }) {
               <FormControlLabel
                 control={
                   <Checkbox
-                    checked={question.questionAns}
+                    checked={question?.questionAns}
                     // onChange={(e) => handleAnswer(e.target.checked, index)}
                     onChange={(e) => {
                       handleAnswer(e.target.checked, sectionIndex, subSectionIndex, questionIndex);
