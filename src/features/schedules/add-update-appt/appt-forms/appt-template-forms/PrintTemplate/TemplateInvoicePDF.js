@@ -284,24 +284,17 @@ const styles = StyleSheet.create({
     textAlign: 'left',
     color: '#354058',
   },
-  page: {
-    padding: 20,
-    fontSize: 10,
-    lineHeight: 1.5,
-  },
   section: {
-    marginBottom: 15,
+    marginBottom: 5,
   },
   questionTitle: {
-    fontWeight: 'bold',
     marginBottom: 5,
   },
   questionDescription: {
-    fontStyle: 'italic',
     marginBottom: 5,
   },
   answer: {
-    marginBottom: 10,
+    marginBottom: 5,
     color: '#555',
   },
   signatureImage: {
@@ -497,967 +490,175 @@ export default function TemplateInvoicePDF({
       </>
     );
   };
-  const RenderQuestion = ({ questItem, qestIndex }) => {
-    return (
-      <View key={questItem.id} style={styles.questionContainer}>
-        {/* Question Title */}
-        <Text style={styles.questItem.questionTitle}>
-          {`${qestIndex}. ${questItem.questionTitle}`}
-        </Text>
-        {/* Question Description */}
-        {questItem.questionDescription && (
-          <Text style={styles.questionDescription}>{questItem.questionDescription}</Text>
-        )}
-        {/* Render question types based on qType */}
-        {questItem.qType === "Date" && (
-          <Text style={styles.answer}>
-            {new Date(questItem.questionAns).toLocaleDateString() || "N/A"}
-          </Text>
-        )}
-        {questItem.qType === "Radio Button" && (
-          <Text style={styles.answer}>
-            {questItem.questionAns || "No selection"}
-          </Text>
-        )}
-        {questItem.qType === "Terms and Conditions" && (
-          <Text style={styles.answer}>
-            {questItem.questionAns ? "Accepted" : "Not Accepted"}
-          </Text>
-        )}
-        {questItem.qType === "Signature" && questItem.questionAns && (
-          <Image
-            source={{ uri: questItem.questionAns }}
-            style={styles.signatureImage}
-          />
-        )}
-        {/* Add additional qType handlers as needed */}
-      </View>
-    );
+
+  const stripHtmlTags = (html) => {
+    if (!html) return '';
+    return html.replace(/<\/?[^>]+(>|$)/g, '');
   };
 
+  // const renderQuestions = (question) => {
+  //   return (
+  //     <View key={question.id} style={styles.section}>
+  //       {/* Question Title */}
+  //       <Text style={styles.questionTitle}>
+  //         {question?.questionTitle}
+  //         {question?.isRequired && <Text style={{ color: 'red' }}> *</Text>}
+  //       </Text>
+
+  //       {/* Question Description */}
+  //       {question?.isShowQuestionDesc && (
+  //         <Text style={styles.questionDescription}>{question?.questionDescription}</Text>
+  //       )}
+
+  //       {/* Render Answer */}
+  //       <Text style={styles.answer}>
+  //         {question.qType === 'Short Text'
+  //           ? question.questionAns || 'No answer provided'
+  //           : question.qType === 'Drop Down'
+  //           ? question.questionAns || 'No answer provided'
+  //           : question.qType === 'Date'
+  //           ? question.questionAns
+  //             ? new Date(question.questionAns).toLocaleDateString()
+  //             : 'No answer provided'
+  //           : question.qType === 'Checkboxes'
+  //           ? question.checkBoxContent
+  //               ?.filter((checkbox) => checkbox.valueAns)
+  //               ?.map((checkbox) => checkbox.value)
+  //               ?.join(', ') || 'No selections made'
+  //           : question.qType === 'Radio Button'
+  //           ? question.questionAns || 'No selection made'
+  //           : question.qType === 'Yes/No'
+  //           ? question.questionAns || 'No selection made'
+  //           : question.qType === 'Terms and Conditions'
+  //           ? question.questionAns
+  //             ? 'Accepted'
+  //             : 'Not Accepted'
+  //           : question.qType === 'Star Rating'
+  //           ? `Rating: ${question.questionAns || 0}`
+  //           : question.qType === 'Signature'
+  //           ? ''
+  //           : ''}
+  //       </Text>
+
+  //       {/* Render Image for Signature if available */}
+  //       {question.qType === 'Signature' && question?.questionAns && (
+  //         <Image source={{ uri: question?.questionAns }} style={styles.signatureImage} />
+  //       )}
+  //       {/* Render Image for Signature if available */}
+  //       {question.qType === 'Long Text' && question?.longText && (
+  //         <Text style={styles.answer}>{stripHtmlTags(question.longText)}</Text>
+  //       )}
+  //     </View>
+  //   );
+  // };
   const renderQuestions = (question) => {
     return (
       <View key={question.id} style={styles.section}>
         {/* Question Title */}
-        <Text style={styles.questionTitle}>
-          {question?.questionTitle}
-          {question?.isRequired && <Text style={{ color: 'red' }}> *</Text>}
-        </Text>
-
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          {/* English Title */}
+          <Text style={styles.questionTitle}>{question?.questionTitle}</Text>
+  
+          {/* Arabic Title */}
+          <Text style={[styles.questionTitle, { textAlign: 'right', writingDirection: 'rtl' }]}>
+            {question?.questionTitleArabic}
+          </Text>
+        </View>
+  
         {/* Question Description */}
         {question?.isShowQuestionDesc && (
-          <Text style={styles.questionDescription}>{question?.questionDescription}</Text>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            {/* English Description */}
+            <Text style={styles.questionDescription}>{question?.questionDescription}</Text>
+  
+            {/* Arabic Description */}
+            <Text style={[styles.questionDescription, { textAlign: 'right', writingDirection: 'rtl' }]}>
+              {question?.questionDescriptionArabic}
+            </Text>
+          </View>
         )}
-
+  
         {/* Render Answer */}
-        <Text style={styles.answer}>
-          {question.qType === 'Short Text'
-            ? question.questionAns || 'No answer provided' 
-            : question.qType === 'Long Text'
-            ? question.longText || 'No answer provided'
-            : question.qType === 'Drop Down'
-            ? question.questionAns || 'No answer provided'
-            : question.qType === 'Date'
-            ? question.questionAns
-              ? new Date(question.questionAns).toLocaleDateString()
-              : 'No answer provided'
-            : question.qType === 'Checkboxes'
-            ? question.checkBoxContent
-                ?.filter((checkbox) => checkbox.valueAns)
-                ?.map((checkbox) => checkbox.value)
-                ?.join(', ') || 'No selections made'
-            : question.qType === 'Radio Button'
-            ? question.questionAns || 'No selection made'
-            : question.qType === 'Yes/No'
-            ? question.questionAns || 'No selection made'
-            : question.qType === 'Terms and Conditions'
-            ? question.questionAns
-              ? 'Accepted'
-              : 'Not Accepted'
-            : question.qType === 'Star Rating'
-            ? `Rating: ${question.questionAns || 0}`
-            : question.qType === 'Signature'
-            ? 'Signature'
-            : 'Unsupported question type'}
-        </Text>
-
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          <Text style={styles.answer}>
+            {question.qType === 'Short Text'
+              ? question.questionAns || 'No answer provided'
+              : question.qType === 'Drop Down'
+              ? question.questionAns || 'No answer provided'
+              : question.qType === 'Date'
+              ? question.questionAns
+                ? new Date(question.questionAns).toLocaleDateString()
+                : 'No answer provided'
+              : question.qType === 'Checkboxes'
+              ? question.checkBoxContent
+                  ?.filter((checkbox) => checkbox.valueAns)
+                  ?.map((checkbox) => checkbox.value)
+                  ?.join(', ') || 'No selections made'
+              : question.qType === 'Radio Button'
+              ? question.questionAns || 'No selection made'
+              : question.qType === 'Yes/No'
+              ? question.questionAns || 'No selection made'
+              : question.qType === 'Terms and Conditions'
+              ? question.questionAns
+                ? 'Accepted'
+                : 'Not Accepted'
+              : question.qType === 'Star Rating'
+              ? `Rating: ${question.questionAns || 0}`
+              : question.qType === 'Signature'
+              ? ''
+              : ''}
+          </Text>
+  
+          {/* Arabic Answer */}
+          <Text style={[styles.answer, { textAlign: 'right', writingDirection: 'rtl' }]}>
+            {question.qType === 'Short Text'
+              ? question.questionAnsArabic || ''
+              : question.qType === 'Drop Down'
+              ? question.questionAnsArabic || ''
+              : question.qType === 'Date'
+              ? question.questionAnsArabic
+                ? new Date(question.questionAnsArabic).toLocaleDateString()
+                : ''
+              : question.qType === 'Checkboxes'
+              ? question.checkBoxContent
+                  ?.filter((checkbox) => checkbox.valueAns)
+                  ?.map((checkbox) => checkbox.valueArabic)
+                  ?.join(', ') || ''
+              : question.qType === 'Radio Button'
+              ? question.questionAnsArabic || ''
+              : question.qType === 'Yes/No'
+              ? question.questionAnsArabic || ''
+              : question.qType === 'Terms and Conditions'
+              ? question.questionAnsArabic
+               
+              : question.qType === 'Star Rating'
+              ? question.questionAnsArabic || ''
+              : question.qType === 'Signature'
+              ? ''
+              : ''}
+          </Text>
+        </View>
+  
         {/* Render Image for Signature if available */}
         {question.qType === 'Signature' && question?.questionAns && (
           <Image source={{ uri: question?.questionAns }} style={styles.signatureImage} />
         )}
+  
+        {/* Render Long Text */}
+        {question.qType === 'Long Text' && question?.longText && (
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            {/* English Long Text */}
+            <Text style={styles.answer}>{stripHtmlTags(question.longText)}</Text>
+  
+            {/* Arabic Long Text */}
+            <Text style={[styles.answer, { textAlign: 'right', writingDirection: 'rtl' }]}>
+              {stripHtmlTags(question.longTextArabic)}
+            </Text>
+          </View>
+        )}
       </View>
     );
   };
-
-  
-  // const RenderQuestion = ({ length, questItem, qestIndex }) => {
-  //   const getAnswer = (que) => {
-  //     const answer = questItem.qType === 'Signature' ? que?.signature : que?.questionAns;
-  //     if (questItem.qType === 'Drop Down') {
-  //       if (answer?.subDropDownContent && answer?.subDropDownContent.length > 0) {
-  //         return `${answer?.value ? answer?.value : 'N/A'} - ${answer?.subValue ? answer?.subValue : 'N/A'}`;
-  //       } else {
-  //         return answer?.value || 'N/A';
-  //       }
-  //     } else if (questItem.qType === 'signature') {
-  //       if (answer) {
-  //         return `${answer?.value ? answer?.value : 'N/A'} - ${answer?.subValue ? answer?.subValue : 'N/A'}`;
-  //       } else {
-  //         return answer?.value || 'N/A';
-  //       }
-  //     } else {
-  //       return answer ? answer : 'N/A';
-  //     }
-  //   };
-
-  //   const showAns = getAnswer(questItem);
-  //   const isSkipSection = getAnswer(questItem) === 'N/A' && !isShowNotes;
-
-  //   const checkedArr = questItem?.qType === 'Checkboxes' && getAnswer(questItem?.questionAns)?.split(',');
-
-  //   return (
-  //     <>
-  //       {isSkipSection ? (
-  //         <></>
-  //       ) : (
-  //         <View style={styles.table}>
-  //           <>
-  //             {(showAns || questItem.qType === 'Select Matrix' || questItem.qType === 'Signature') &&
-  //               (questItem?.qType === 'Radio Button' ? (
-  //                 <>
-  //                   <View
-  //                     style={{
-  //                       padding: '8px 0',
-  //                       flexDirection: 'row',
-  //                       width: '100%',
-  //                     }}
-  //                     key={questItem?.id}
-  //                   >
-  //                     <View style={styles.tableCell_2}>
-  //                       <Text style={styles.subtitle2}>{`${qestIndex} ${questItem?.questionTitle || ''}`}</Text>
-  //                       {questItem?.questionDescription && (
-  //                         <Text style={styles.descStyle}>
-  //                           {questItem?.questionDescription ? `(${questItem?.questionDescription})` : ''}
-  //                         </Text>
-  //                       )}
-  //                     </View>
-  //                     <View
-  //                       style={[
-  //                         styles.tableCell_2,
-  //                         {
-  //                           display: 'flex',
-  //                           flexDirection: questItem?.alignmentRdoOrChbx === 'horizontal' ? 'row' : 'column',
-  //                         },
-  //                       ]}
-  //                     >
-  //                       {questItem?.radioBtnContent?.map((radioItem, index) => {
-  //                         const isRadioAns = questItem?.questionAns === radioItem?.value;
-  //                         return (
-  //                           radioItem?.value &&
-  //                           radioItem?.isAdd && (
-  //                             <View style={styles.radioOption} key={index}>
-  //                               <View style={[styles.radioButton, isRadioAns && styles.radioButtonSelected]} />
-  //                               <Text style={(styles.radioLabel, [{ fontWeight: !isRadioAns && 500 }])}>
-  //                                 {radioItem?.value}
-  //                               </Text>
-  //                             </View>
-  //                           )
-  //                         );
-  //                       })}
-  //                     </View>
-  //                   </View>
-  //                   {questItem?.details && <ShowDetail detailTxt={questItem?.details} />}
-  //                 </>
-  //               ) : questItem?.qType === 'Checkboxes' ? (
-  //                 <>
-  //                   <View
-  //                     style={styles[qestIndex === length - 1 ? 'tableRowAns' : 'tableRowDashedBorderAns']}
-  //                     key={questItem?.id}
-  //                   >
-  //                     <View
-  //                       style={styles[{ padding: '0px 0', flexDirection: 'row', width: '100%' }]}
-  //                       key={questItem?.id}
-  //                     >
-  //                       <View style={styles.tableCell_2}>
-  //                         <Text style={styles.subtitle2}>{`${qestIndex} ${questItem?.questionTitle || ''}`}</Text>
-  //                         {questItem?.questionDescription && (
-  //                           <Text style={styles.descStyle}>
-  //                             {questItem?.questionDescription ? `(${questItem?.questionDescription})` : ''}
-  //                           </Text>
-  //                         )}
-  //                       </View>
-  //                       <View
-  //                         style={[
-  //                           styles.tableCell_2,
-  //                           {
-  //                             display: 'flex',
-  //                             flexDirection: questItem?.alignmentRdoOrChbx === 'horizontal' ? 'row' : 'column',
-  //                             justifyContent:
-  //                               questItem?.alignmentRdoOrChbx === 'horizontal' ? 'space-around' : 'flex-end',
-  //                             flexWrap: 'nowrap',
-  //                             width: '400px', // Adjust based on your layout width
-  //                           },
-  //                         ]}
-  //                       >
-  //                         {questItem?.checkBoxContent?.map(
-  //                           (checkBoxItem, index) =>
-  //                             checkBoxItem?.isAdd && (
-  //                               <View
-  //                                 key={index}
-  //                                 style={{
-  //                                   display: 'flex',
-  //                                   flexDirection: 'row',
-  //                                   alignItems: 'center',
-  //                                   width: '300px',
-  //                                   marginRight: index < 4 ? '10px' : '0',
-  //                                 }}
-  //                               >
-  //                                 <View
-  //                                   style={{
-  //                                     width: '20px',
-  //                                     height: '20px',
-  //                                     display: 'flex',
-  //                                     alignItems: 'center',
-  //                                     justifyContent: 'center',
-  //                                   }}
-  //                                 >
-  //                                   <Svg width={25} height={25} viewBox="0 0 100 100">
-  //                                     <Rect
-  //                                       x="10"
-  //                                       y="10"
-  //                                       width={80}
-  //                                       height={80}
-  //                                       fill={checkBoxItem?.valueAns ? '#000' : '#ddd'}
-  //                                       strokeWidth="1"
-  //                                       stroke="#000"
-  //                                     />
-  //                                   </Svg>
-  //                                 </View>
-  //                                 <View
-  //                                   style={{
-  //                                     marginLeft: '10px',
-  //                                     padding: '5px',
-  //                                   }}
-  //                                 >
-  //                                   <Text>{checkBoxItem?.value ? `✅ ${checkBoxItem?.value}` : 'N/A'}</Text>
-  //                                 </View>
-  //                               </View>
-  //                             )
-  //                         )}
-  //                       </View>
-  //                     </View>
-  //                     {questItem?.details && <ShowDetail detailTxt={questItem?.details} />}
-  //                   </View>
-  //                 </>
-  //               ) : questItem?.qType === 'Terms and Conditions' ? (
-  //                 <>
-  //                   <View
-  //                     style={{
-  //                       padding: '0px 0',
-  //                       flexDirection: 'row',
-  //                     }}
-  //                   >
-  //                     <Text style={styles.subtitle2}>{`${qestIndex} `}</Text>
-
-  //                     <View
-  //                       style={[
-  //                         styles.checkBoxButton,
-  //                         { margin: '0 5px 5px 0 !important' },
-  //                         Boolean(questItem?.questionAns) && styles.checkBoxButtonSelected,
-  //                       ]}
-  //                     />
-  //                     <Text style={styles.subtitle2}>{`${questItem?.questionTitle}`}</Text>
-  //                     {questItem?.questionDescription && (
-  //                       <Text style={styles.descStyle}>
-  //                         {questItem?.questionDescription ? `(${questItem?.questionDescription})` : ''}
-  //                       </Text>
-  //                     )}
-  //                   </View>
-  //                   <View
-  //                     style={{
-  //                       padding: '0px 0',
-  //                       flexDirection: 'row',
-  //                     }}
-  //                     key={questItem?.id}
-  //                   >
-  //                     <View style={styles['tableRow']}>
-  //                       <Text style={[styles.checkBoxLabel, { fontWeight: !Boolean(questItem?.questionAns) && 500 }]}>
-  //                         {extractContent(questItem?.termsAndConditions) || 'N/A'}
-  //                       </Text>
-  //                     </View>
-  //                   </View>
-  //                 </>
-  //               ) : questItem?.qType === 'Select Matrix' ? (
-  //                 <MatrixTableCols qestIndex={qestIndex} questItem={questItem} />
-  //               ) : questItem?.qType === 'Signature' && questItem.signatureType === 'Draw' ? (
-  //                 <View
-  //                   style={styles[qestIndex === length - 1 ? 'tableRowAns' : 'tableRowDashedBorderAns']}
-  //                   key={questItem?.id}
-  //                 >
-  //                   {' '}
-  //                   <View
-  //                     style={{
-  //                       padding: '0px 0',
-  //                       flexDirection: 'row',
-  //                     }}
-  //                   >
-  //                     <Text style={styles.subtitle2}>{`${qestIndex} ${questItem?.questionTitle}`}</Text>
-  //                     {questItem?.questionDescription && (
-  //                       <Text style={styles.descStyle}>
-  //                         {questItem?.questionDescription ? `(${questItem?.questionDescription})` : ''}
-  //                       </Text>
-  //                     )}
-  //                   </View>
-  //                   <View>
-  //                     {questItem?.signature && (
-  //                       <Image source={questItem.signature || '-'} style={{ height: 100, width: 150 }} />
-  //                     )}
-  //                   </View>
-  //                 </View>
-  //               ) : (
-  //                 <View
-  //                   style={styles[qestIndex === length - 1 ? 'tableRowAns' : 'tableRowDashedBorderAns']}
-  //                   key={questItem?.id}
-  //                 >
-  //                   <View>
-  //                     <Text style={styles.subtitle2}>{`${qestIndex} ${questItem?.questionTitle}`}</Text>
-  //                     {questItem?.questionDescription && (
-  //                       <Text style={styles.descStyle}>
-  //                         {questItem?.questionDescription ? `(${questItem?.questionDescription})` : ''}
-  //                       </Text>
-  //                     )}
-  //                   </View>
-  //                   {questItem?.qType === 'Long Text' ? (
-  //                     <View
-  //                       style={{
-  //                         padding: '0px 0',
-  //                         flexDirection: 'row',
-  //                       }}
-  //                     >
-  //                       <Text style={{ paddingLeft: 10, fontWeight: 'medium' }}>{htmlToPdfComponents(showAns)}</Text>
-  //                     </View>
-  //                   ) : (
-  //                     <View
-  //                       style={{
-  //                         padding: '0px 0',
-  //                         flexDirection: 'row',
-  //                       }}
-  //                     >
-  //                       <Text style={{ paddingLeft: 10, fontWeight: 'medium' }}>{showAns}</Text>
-  //                     </View>
-  //                   )}
-  //                   {questItem?.details && <ShowDetail detailTxt={questItem?.details} />}
-  //                 </View>
-  //               ))}
-  //           </>
-  //         </View>
-  //       )}
-  //     </>
-  //   );
-  // };
-
-  // const RenderSection = ({ questItem, qestIndex }) => {
-  //   function isAnswerValid(questionsContent) {
-  //     return questionsContent.map((question) => {
-  //       const { qType, questionAns, matrixRowsArr, radioBtnContent, checkBoxContent, dropDownContent, signature } =
-  //         question;
-
-  //       switch (qType) {
-  //         case 'Short Text':
-  //         case 'Long Text':
-  //           return !!questionAns; // Check if the answer exists
-
-  //         case 'Signature':
-  //           return !!signature; // Check if the answer exists
-
-  //         case 'Drop Down':
-  //           return dropDownContent.some(
-  //             (item) =>
-  //               item?.value && (!item.subDropDownContent?.length || item.subDropDownContent.every((sub) => sub.value))
-  //           );
-
-  //         case 'Select Matrix':
-  //           return matrixRowsArr.some((row) => row.columns.includes(true)); // Check if any row has a true column
-
-  //         case 'Checkboxes':
-  //           return checkBoxContent.some((item) => item.valueAns); // Check if any checkbox is selected
-
-  //         case 'Radio Button':
-  //           return radioBtnContent.some((item) => item.value); // Check if any radio button has a value
-
-  //         default:
-  //           return false; // Default to false if qType is unknown
-  //       }
-  //     });
-  //   }
-
-  //   // Example usage with both JSON structures
-  //   const isSectionValid = (section) => {
-  //     const { questionsContent } = section;
-  //     if (section.type === 'section') {
-  //       return isAnswerValid(questionsContent);
-  //     } else {
-  //       return isAnswerValid([section]);
-  //     }
-  //   };
-
-  //   const isFound = questItem?.questionsContent?.some((element) => {
-  //     return isSectionValid(element).includes(true);
-  //   });
-
-  //   const isAnswerValidForSkipping = () => {
-  //     const answer = questItem.qType === 'Signature' ? que?.signature : que?.questionAns;
-
-  //     if (questItem.qType === 'Drop Down') {
-  //       if (answer?.subDropDownContent && answer.subDropDownContent.length > 0) {
-  //         return !!(answer?.value && answer?.subValue);
-  //       } else {
-  //         return !!answer?.value;
-  //       }
-  //     } else if (questItem.qType === 'Signature') {
-  //       return !!answer;
-  //     } else {
-  //       return !!answer;
-  //     }
-  //   };
-  //   const isSkipSection = !isAnswerValidForSkipping && !isShowNotes;
-
-  //   return (
-  //     <>
-  //       {isSkipSection ? (
-  //         <></>
-  //       ) : (
-  //         <View key={questItem?.id}>
-  //           {isFound ||
-  //             (isShowNotes && (
-  //               <>
-  //                 <Text style={[styles.secTitle, styles.mb2]}>
-  //                   {`${qestIndex + 1}. ${questItem?.sectionTitle}` || '-----'}
-  //                 </Text>
-  //                 {questItem?.sectionDescription && (
-  //                   <Text style={styles.descStyle}>{questItem?.sectionDescription || ''}</Text>
-  //                 )}
-  //               </>
-  //             ))}
-
-  //           {questItem?.questionsContent?.map((questItem, qstIndex) => {
-  //             const innerNo = getAlphaLabel(qstIndex);
-  //             return (
-  //               <RenderQuestion
-  //                 length={questItem?.questionsContent && questItem?.questionsContent?.length}
-  //                 questItem={questItem}
-  //                 qestIndex={`${innerNo})`}
-  //               />
-  //             );
-  //           })}
-  //         </View>
-  //       )}
-  //     </>
-  //   );
-  // };  
-  // const renderQuestions = (question, sectionIndex, subSectionIndex, questionIndex) => {
-  //   return (
-  //     <React.Fragment key={question.id}>
-  //       {question.qType === 'Short Text' ? (
-  //         <Grid container marginTop marginBottom spacing={1}>
-  //           <Grid item xs={12}>
-  //             <Box sx={{ mb: 0 }}>
-  //               <Typography variant="p" mb={0} sx={{ textAlign: 'left', fontWeight: '500', fontSize: '12px' }}>
-  //                 {question?.questionTitle}
-  //                 {question?.isRequired && (
-  //                   <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
-  //                     *
-  //                   </Typography>
-  //                 )}
-  //               </Typography>
-  //               {question?.isShowQuestionDesc && (
-  //                 <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left', fontSize: '10px' }}>
-  //                   {question?.questionDescription}
-  //                 </Typography>
-  //               )}
-  //             </Box>
-  //           </Grid>
-  //           <Grid item xs={12}>
-  //             <Text style={styles.answer}>
-  //               {question?.questionAns || ''}
-  //             </Text>
-  //             {/* <TextField
-  //               name=""
-  //               label=""
-  //               error={question?.isRequired && Boolean(question?.questionAns)}
-  //               value={question?.questionAns || ''}
-  //               size="small"
-  //               // onChange={(e) => {
-  //               //   handleAnswer(e.target.value, index);
-  //               // }}
-  //               // onChange={(e) => {
-  //               //   handleAnswer(e.target.value, sectionIndex, subSectionIndex, questionIndex);
-  //               // }}
-  //               fullWidth
-  //             /> */}
-  //           </Grid>
-  //         </Grid>
-  //       ) : question.qType === 'Long Text' ? (
-  //         <Grid container spacing={1}>
-  //           <Grid item xs={12}>
-  //             <Box sx={{ mb: 0 }}>
-  //               <Typography variant="p" mb={0} sx={{ textAlign: 'left', fontWeight: '500', fontSize: '12px' }}>
-  //                 {question?.questionTitle}
-  //                 {question?.isRequired && (
-  //                   <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
-  //                     *
-  //                   </Typography>
-  //                 )}
-  //               </Typography>
-  //               {question.isShowQuestionDesc && (
-  //                 <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left', fontSize: '10px' }}>
-  //                   {question?.questionDescription}
-  //                 </Typography>
-  //               )}
-  //             </Box>
-  //           </Grid>
-  //           <Grid item xs={12}>
-  //           <Text style={styles.answer}>
-  //             {question.longText || ""}
-  //           </Text>
-  //             {/* <QuillEditor
-  //               style={{ width: '100%' }}
-  //               id={`longText${question.id}_${questionIndex}_`}
-  //               // reactQuillRef={reactQuillRef}
-  //               placeholder="Enter English text..."
-  //               value={question.longText || ''}
-  //               // onChange={(val) => changeLongTextValue(val, index ,'longText')}
-  //               // onChange={(val) => {
-  //               //   changeLongTextValue(val, sectionIndex, subSectionIndex, questionIndex);
-  //               // }}
-  //             /> */}
-  //           </Grid>
-  //         </Grid>
-  //       ) : question.qType === 'Date' ? (
-  //         <Grid container spacing={1}>
-  //           <Grid item xs={12}>
-  //             <Box sx={{ mb: 0 }}>
-  //               <Typography variant="p" mb={0} sx={{ textAlign: 'left', fontWeight: '500', fontSize: '12px' }}>
-  //                 {question?.questionTitle}
-  //                 {question?.isRequired && (
-  //                   <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
-  //                     *
-  //                   </Typography>
-  //                 )}
-  //               </Typography>
-  //               {question.isShowQuestionDesc && (
-  //                 <Typography variant="body1" mb={0} sx={{ textAlign: 'left', fontStyle: 'italic' }}>
-  //                   {question?.questionDescription}
-  //                 </Typography>
-  //               )}
-  //             </Box>
-  //           </Grid>
-  //           <Grid item xs={12}>
-  //             <Text style={styles.answer}>
-  //               {new Date(question.questionAns).toLocaleDateString() || "N/A"}
-  //             </Text>
-  //             {/* <CustomDatePicker
-  //               label={''}
-  //               selected={question?.questionAns || ''} */}
-  //               {/* // onChange={(date) => { */}
-  //               {/* //   handleAnswer(date, index);
-  //               // }}
-  //               // onChange={(date) => { */}
-  //               {/* //   handleAnswer(date, sectionIndex, subSectionIndex, questionIndex); */}
-  //               {/* // }} */}
-  //             {/* // /> */}
-  //           </Grid>
-  //         </Grid>
-  //       ) : question.qType === 'Signature' ? (
-  //         <Grid container spacing={1}>
-  //           <Grid item xs={12}>
-  //             <Box sx={{ mb: 0 }}>
-  //               <Typography variant="p" mb={0} sx={{ textAlign: 'left', fontWeight: '500', fontSize: '12px' }}>
-  //                 {question?.questionTitle}
-  //                 {question?.isRequired && (
-  //                   <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
-  //                     *
-  //                   </Typography>
-  //                 )}
-  //                 {/* {question.signatureType === 'Draw' && (
-  //                   <IconButton onClick={() => clearSignature(sectionIndex, subSectionIndex, questionIndex)}>
-  //                     <RefreshIcon />
-  //                   </IconButton>
-  //                 )} */}
-  //               </Typography>
-  //               {question.isShowQuestionDesc && (
-  //                 <Typography variant="body1" mb={0} sx={{ textAlign: 'left', fontStyle: 'italic' }}>
-  //                   {question?.questionDescription}
-  //                 </Typography>
-  //               )}
-  //             </Box>
-  //           </Grid>
-  //           <Grid item xs={12} display="flex" justifyContent="left">
-  //             {question.signatureType === 'Type' ? (
-  //               <TextField
-  //                 name=""
-  //                 label=""
-  //                 error={question?.isRequired && Boolean(question?.questionAns)}
-  //                 value={question?.questionAns || ''}
-  //                 size="small"
-  //                 // onChange={(e) => {
-  //                 //   handleAnswer(e.target.value, index);
-  //                 // }}
-  //                 // onChange={(e) => {
-  //                 //   handleAnswer(e.target.value, sectionIndex, subSectionIndex, questionIndex);
-  //                 // }}
-  //               />
-  //             ) : (
-  //               <Image
-  //                 source={{ uri: question?.questionAns }}
-  //                 style={styles.signatureImage}
-  //               />
-  //               // <Paper>
-  //               //   <Controller
-  //               //     name={`content.questionsContent.${0}.questionAns`}
-  //               //     control={control}
-  //               //     required={question?.isRequired}
-  //               //     render={({ field, fieldState }) => {
-  //               //       return (
-  //               //         <FormControl
-  //               //           sx={{
-  //               //             width: '100%',
-  //               //             borderRadius: '5px',
-  //               //             border: (t) =>
-  //               //               // fieldState?.error ? '1px solid red' : `1px solid ${t?.palette?.primary?.main}`,
-  //               //               !question?.questionAns ? '1px solid red' : `1px solid ${t?.palette?.primary?.main}`,
-  //               //           }}
-  //               //         >
-  //               //           <ReactSignatureCanvas
-  //               //             canvasProps={{
-  //               //               width: 250,
-  //               //               height: 200,
-  //               //               className: 'signature-canvas',
-  //               //             }}
-  //               //             // ref={signatureRef}
-  //               //             // onEnd={() => formatIntoPng(index)}
-  //               //             // onEnd={() => formatIntoPng(sectionIndex, subSectionIndex, questionIndex)}
-  //               //           />
-  //               //         </FormControl>
-  //               //       );
-  //               //     }}
-  //               //     defaultValue=""
-  //               //     rules={{
-  //               //       required: question?.isRequired,
-  //               //     }}
-  //               //   />
-  //               // </Paper>
-  //             )}
-  //           </Grid>
-  //         </Grid>
-  //       ) : question.qType === 'Terms and Conditions' ? (
-  //         <Grid container spacing={1}>
-  //           <Grid item xs={12}>
-  //             <Box sx={{ mb: 0 }}>
-  //               <Typography variant="p" mb={0} sx={{ textAlign: 'left', fontWeight: '500', fontSize: '12px' }}>
-  //                 {question?.questionTitle}
-  //                 {question?.isRequired && (
-  //                   <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
-  //                     *
-  //                   </Typography>
-  //                 )}
-  //               </Typography>
-  //               {question.isShowQuestionDesc && (
-  //                 <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left', fontSize: '10px' }}>
-  //                   {question?.questionDescription}
-  //                 </Typography>
-  //               )}
-  //             </Box>
-  //           </Grid>
-  //           <Grid item xs={12}>
-  //             <FormControlLabel
-  //               control={
-  //                 <Checkbox
-  //                   checked={question.questionAns}
-  //                   // onChange={(e) => handleAnswer(e.target.checked, index)}
-  //                   // onChange={(e) => {
-  //                   //   handleAnswer(e.target.checked, sectionIndex, subSectionIndex, questionIndex);
-  //                   // }}
-  //                   size="small"
-  //                 />
-  //               }
-  //               label={
-  //                 <Typography variant="p" fontSize={16} fontWeight="500" color="primary">
-  //                   {question?.questionTitle}
-  //                   {question?.isRequired && (
-  //                     <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
-  //                       *
-  //                     </Typography>
-  //                   )}
-  //                   {/* {question.isShowQuestionDesc && (
-  //                   <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left',fontSize:"10px" }}>
-  //                     {question?.questionDescription}
-  //                   </Typography>
-  //                   )} */}
-  //                 </Typography>
-  //               }
-  //             />
-  //           </Grid>
-  //         </Grid>
-  //       ) : question.qType === 'Radio Button' ? (
-  //         <Grid container spacing={1}>
-  //           <Grid item xs={12}>
-  //             <Box sx={{ mb: 0 }}>
-  //               <Typography variant="p" mb={0} sx={{ textAlign: 'left', fontWeight: '500', fontSize: '12px' }}>
-  //                 {question?.questionTitle}
-  //                 {question?.isRequired && (
-  //                   <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
-  //                     *
-  //                   </Typography>
-  //                 )}
-  //               </Typography>
-  //               {question.isShowQuestionDesc && (
-  //                 <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left', fontSize: '10px' }}>
-  //                   {question?.questionDescription}
-  //                 </Typography>
-  //               )}
-  //             </Box>
-  //           </Grid>
-  //           <Grid item xs={12}>
-  //             <FormControl component="fieldset" required={question?.isRequired} sx={{ textAlign: 'left' }}>
-  //               <RadioGroup row>
-  //                 {question?.radioBtnContent?.map(
-  //                   (radio, radioIndex) =>
-  //                     radio?.isAdd && (
-  //                       <FormControlLabel
-  //                         key={radio.id}
-  //                         control={
-  //                           <Radio
-  //                             value={radio.value} // Use the radio value directly
-  //                             checked={question.questionAns === radio.value} // Check if this radio button is selected
-  //                             // onChange={(e) => {
-  //                             //   const newValue = e.target.value === question.questionAns ? '' : e.target.value;
-  //                             //   // handleAnswer(newValue, index, radioIndex);
-  //                             //   handleAnswer(newValue, sectionIndex, subSectionIndex, questionIndex);
-  //                             // }}
-  //                           />
-  //                         }
-  //                         // label={lang === 'ar' ? radio?.valueArabic : radio?.value}
-  //                         label={radio?.value}
-  //                         sx={{ textAlign: 'left' }}
-  //                       />
-  //                     )
-  //                 )}
-  //               </RadioGroup>
-  //             </FormControl>
-  //           </Grid>
-  //         </Grid>
-  //       ) : question.qType === 'Checkboxes' ? (
-  //         <Grid container spacing={1}>
-  //           <Grid item xs={12}>
-  //             <Box sx={{ mb: 0 }}>
-  //               <Typography variant="p" mb={0} sx={{ textAlign: 'left', fontWeight: '500', fontSize: '12px' }}>
-  //                 {question?.questionTitle}
-  //                 {question?.isRequired && (
-  //                   <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
-  //                     *
-  //                   </Typography>
-  //                 )}
-  //               </Typography>
-  //               {question.isShowQuestionDesc && (
-  //                 <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left', fontSize: '10px' }}>
-  //                   {question?.questionDescription}
-  //                 </Typography>
-  //               )}
-  //             </Box>
-  //           </Grid>
-  //           <Grid item xs={12}>
-  //             <FormControl component="fieldset" required={question?.isRequired} sx={{ textAlign: 'left' }}>
-  //               <FormGroup row sx={{ textAlign: 'left' }}>
-  //                 {question?.checkBoxContent?.map((checkbox, checkboxIndex) => 
-  //                   checkbox?.isAdd && (
-  //                     <FormControlLabel
-  //                       key={`${sectionIndex}-${subSectionIndex}-${questionIndex}-${checkboxIndex}`}
-  //                       control={
-  //                         <Checkbox
-  //                           checked={checkbox?.valueAns || false} // Ensure unique binding
-  //                           // onChange={(e) => {
-  //                           //   const newValue = e.target.checked;
-  //                           //   handleCheckboxAnswer(
-  //                           //     newValue,
-  //                           //     sectionIndex,
-  //                           //     subSectionIndex,
-  //                           //     questionIndex,
-  //                           //     checkboxIndex // Pass the specific checkbox index
-  //                           //   );
-  //                           // }}
-  //                         />
-  //                       }
-  //                       label={checkbox?.value}
-  //                       sx={{ textAlign: 'left' }}
-  //                     />
-  //                   )
-  //                 )}
-  //               </FormGroup>
-  //             </FormControl>
-  //           </Grid>
-  //         </Grid>
-  //       ) : question.qType === 'Star Rating' ? (
-  //         <Grid container spacing={1}>
-  //           <Grid item xs={12}>
-  //             <Box sx={{ mb: 0 }}>
-  //               <Typography variant="p" mb={0} sx={{ textAlign: 'left', fontWeight: '500', fontSize: '12px' }}>
-  //                 {question?.questionTitle}
-  //                 {question?.isRequired && (
-  //                   <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
-  //                     *
-  //                   </Typography>
-  //                 )}
-  //               </Typography>
-  //               {question.isShowQuestionDesc && (
-  //                 <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left', fontSize: '10px' }}>
-  //                   {question?.questionDescription}
-  //                 </Typography>
-  //               )}
-  //             </Box>
-  //           </Grid>
-  //           <Grid item xs={12}>
-  //             <Box>
-  //               <StyledRating
-  //                 value={question?.questionAns || 0}
-  //                 initialValue={question?.questionAns || 0}
-  //                 // onClick={(newValue) => {
-  //                 //   handleInputAreaChange(newValue, sectionIndex, subSectionIndex, questionIndex, question);
-  //                 // }}
-  //                 name="customized-color"
-  //               />
-  //             </Box>
-  //           </Grid>
-  //         </Grid>
-  //       ) : question.qType === 'Drop Down' ? (
-  //         <Grid container spacing={1}>
-  //           <Grid item xs={12}>
-  //             <Box sx={{ mb: 0 }}>
-  //               <Typography variant="p" mb={0} sx={{ textAlign: 'left', fontWeight: '500', fontSize: '12px' }}>
-  //                 {question?.questionTitle}
-  //                 {question?.isRequired && (
-  //                   <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
-  //                     *
-  //                   </Typography>
-  //                 )}
-  //               </Typography>
-  //               {question.isShowQuestionDesc && (
-  //                 <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left', fontSize: '10px' }}>
-  //                   {question?.questionDescription}
-  //                 </Typography>
-  //               )}
-  //             </Box>
-  //           </Grid>
-  //           <Grid item xs={12}>
-  //             <Box>
-  //               <Select
-  //                 size="small"
-  //                 id={question.id}
-  //                 placeholder={`Choose`}
-  //                 fullWidth
-  //                 value={question.questionAns}
-  //                 // onChange={(e) => {
-  //                 //   const newValue = e.target.value === question.questionAns ? '' : e.target.value;
-  //                 //   handleAnswer(newValue, sectionIndex, subSectionIndex, questionIndex);
-  //                 // }}
-  //               >
-  //                 {question?.dropDownContent?.map(
-  //                   (dropDown, dropDownIndex) =>
-  //                     dropDown?.isAdd && (
-  //                       <MenuItem key={dropDown.id} value={dropDown.value}>
-  //                         {dropDown.value}
-  //                       </MenuItem>
-  //                     )
-  //                 )}
-  //                 {/* {defaultCountries.map((c) => {
-  //                       const countryData = parseCountry(c);
-  //                       return (
-  //                         <MenuItem key={countryData.iso2} value={countryData.iso2}>
-  //                           <FlagImage iso2={countryData.iso2} style={{ marginRight: '8px' }} />
-  //                           <Typography marginRight="8px">{countryData.name}</Typography>
-  //                           <Typography color="gray">+{countryData.dialCode}</Typography>
-  //                         </MenuItem>
-  //                       );
-  //                     })} */}
-  //               </Select>
-  //               {/* <StyledRating
-  //                   value={question?.questionAns || 0}
-  //                   initialValue={question?.questionAns || 0}
-  //                   onClick={(newValue) =>{
-  //                     handleInputAreaChange(newValue, sectionIndex, subSectionIndex, questionIndex, question)}
-  //                   }
-  //                   name="customized-color"
-  //                 /> */}
-  //             </Box>
-  //           </Grid>
-  //         </Grid>
-  //       ) : question.qType === 'Yes/No' ? (
-  //         <Grid container spacing={1}>
-  //           <Grid item xs={12}>
-  //             <Box sx={{ mb: 0 }}>
-  //               <Typography variant="p" mb={0} sx={{ textAlign: 'left', fontWeight: '500', fontSize: '12px' }}>
-  //                 {question?.questionTitle}
-  //                 {question?.isRequired && (
-  //                   <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
-  //                     *
-  //                   </Typography>
-  //                 )}
-  //               </Typography>
-  //               {question.isShowQuestionDesc && (
-  //                 <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left', fontSize: '10px' }}>
-  //                   {question?.questionDescription}
-  //                 </Typography>
-  //               )}
-  //             </Box>
-  //           </Grid>
-  //           <Grid item xs={12}>
-  //             <Box display="flex" width="100%">
-  //               <ToggleButtonGroup
-  //                 value={question.questionAns}
-  //                 exclusive
-  //                 // onChange={(e) => {
-  //                 //   const newValue = e.target.value === question.questionAns ? '' : e.target.value;
-  //                 //   handleAnswer(newValue, sectionIndex, subSectionIndex, questionIndex);
-  //                 // }}
-  //                 fullWidth
-  //               >
-  //                 <ToggleButton size="small" value={'yes'} style={{ flex: 1, justifyContent: 'flex-start' }}>
-  //                   <Box display="flex" alignItems="center">
-  //                     <Radio
-  //                       checked={question.questionAns === 'yes'}
-  //                       value={'yes'}
-  //                       color="primary"
-  //                       size="small"
-  //                       // disabled={disabled}
-  //                       // disableRipple={disableRipple}
-  //                     />
-  //                     <Typography variant="button">{'Yes'}</Typography>
-  //                   </Box>
-  //                 </ToggleButton>
-
-  //                 <ToggleButton size="small" value={'no'} style={{ flex: 1, justifyContent: 'flex-start' }}>
-  //                   <Box display="flex" alignItems="center">
-  //                     <Radio
-  //                       checked={question.questionAns === 'no'}
-  //                       value={'no'}
-  //                       // disabled={disabled}
-  //                       color="primary"
-  //                       size="small"
-  //                       // disableRipple={disableRipple}
-  //                     />
-  //                     <Typography variant="button">{'No'}</Typography>
-  //                   </Box>
-  //                 </ToggleButton>
-  //               </ToggleButtonGroup>
-  //             </Box>
-  //           </Grid>
-  //         </Grid>
-  //       ) : (
-  //         ''
-  //       )}
-  //     </React.Fragment>
-  //   );
-  // };
   return (
     <>
       {isVisitSummary ? (""
@@ -1616,9 +817,7 @@ export default function TemplateInvoicePDF({
       ) : (
         <Document>
           <Page style={styles.page}>
-            {/* {isVisitSummary ? (
-              <></>
-            ) : ( */}
+           
               <View style={[{ backgroundColor: '#f7f7f7', paddingTop: 20, marginBottom: '10px' }, styles.boxingView]}>
                 <View style={[styles.gridContainer, styles.mb40]}>
                   <View style={{ alignItems: 'right', flexDirection: 'column' }}>
@@ -1697,7 +896,7 @@ export default function TemplateInvoicePDF({
 
                       <View style={styles.mtb3}>
                         <Text style={styles.titleEng1}>
-                          Created by / <Text style={styles.titleArabic1}></Text>
+                          Created by / <Text style={styles.titleArabic1}>تم إنشاؤها بواسطة</Text>
                         </Text>
                         <Text style={styles.subTitle}>{`${invoice?.created_by_information?.name || '-'}`}</Text>
                       </View>
@@ -1721,167 +920,32 @@ export default function TemplateInvoicePDF({
                   </View>
                 </View>
               </View>
-            {/* )} */}
+            
 
             <View style={[styles.boxingView, { paddingBottom: 20 }]}>
-              {/* {invoice?.content?.sections?.map((secItem, sIndex) => {
-                function isAnswerValid(questionsContent) {
-                  return questionsContent.map((question) => {
-                    const {
-                      qType,
-                      questionAns,
-                      matrixRowsArr,
-                      radioBtnContent,
-                      checkBoxContent,
-                      dropDownContent,
-                      signature,
-                    } = question;
-
-                    switch (qType) {
-                      case 'Short Text':
-                      case 'Long Text':
-                        return !!questionAns; // Check if the answer exists
-
-                      case 'Signature':
-                        return !!signature; // Check if the answer exists
-
-                      case 'Drop Down':
-                        return dropDownContent.some(
-                          (item) =>
-                            item?.value &&
-                            (!item.subDropDownContent?.length || item.subDropDownContent.every((sub) => sub.value))
-                        );
-
-                      case 'Select Matrix':
-                        return matrixRowsArr.some((row) => row.columns.includes(true)); // Check if any row has a true column
-
-                      case 'Checkboxes':
-                        return checkBoxContent.some((item) => item.valueAns); // Check if any checkbox is selected
-
-                      case 'Radio Button':
-                        return radioBtnContent.some((item) => item.value); // Check if any radio button has a value
-
-                      default:
-                        return false; // Default to false if qType is unknown
-                    }
-                  });
-                }
-
-                // Example usage with both JSON structures
-                const isSectionValid = (section) => {
-                  const { questionsContent } = section;
-                  if (section.type === 'section') {
-                    return isAnswerValid(questionsContent);
-                  } else {
-                    return isAnswerValid([section]);
-                  }
-                };
-
-                const isFound = secItem?.questionsContent?.some((element) => {
-                  return isSectionValid(element).includes(true) && isShowNotes;
-                });
-
-                return (
-                  <View key={secItem?.id}>
-                    <>
-                      {isFound && (
-                        <>
-                          <Text style={[styles.secTitle, styles.mb8]}>
-                            {`${secItem?.sectionTitle || ''}` || '-----'}
-                          </Text>
-                          {secItem?.sectionDescription && (
-                            <Text style={styles.descStyle}>{secItem?.sectionDescription || ''}</Text>
-                          )}
-                        </>
-                      )}
-
-                      {secItem?.questionsContent?.map((questItem, qestIndex) => {
-                        return questItem?.type === 'section' ? (
-                          <>
-                            <RenderSection isFound={isFound} questItem={questItem} qestIndex={qestIndex} />
-                          </>
-                        ) : (
-                          <RenderQuestion
-                            length={secItem?.questionsContent && secItem?.questionsContent?.length}
-                            questItem={questItem}
-                            qestIndex={`${qestIndex + 1}.`}
-                          />
-                        );
-                      })}
-                    </>
-                  </View>
-                );
-              })} */}
-              {/* {invoice?.content?.sections?.map((section, sectionIndex) => {
-                if (section.type === "section") {
-                  return (
-                    <View key={section.id}>
-                      {section.sectionTitle && (
-                        <Text style={styles.secTitle}>
-                          {`${sectionIndex + 1}. ${section.sectionTitle}`}
-                        </Text>
-                      )}
-                      {section.sectionDescription && (
-                        <Text style={styles.descStyle}>{section.sectionDescription}</Text>
-                      )}
-
-                      {section.questionsContent?.map((question, questionIndex) => (
-                        <RenderQuestion
-                          key={question.id}
-                          questItem={question}
-                          qestIndex={`${sectionIndex + 1}.${questionIndex + 1}`}
-                        />
-                      ))}
-                    </View>
-                  );
-                } else if (section.type === "question") {
-                  return (
-                    <View key={section.id}>
-                      {section.sectionTitle && (
-                        <Text style={styles.secTitle}>
-                          {`${sectionIndex + 1}. ${section.sectionTitle}`}
-                        </Text>
-                      )}
-                      {section.sectionDescription && (
-                        <Text style={styles.descStyle}>{section.sectionDescription}</Text>
-                      )}
-
-                      {section.questionsContent?.map((question, questionIndex) => (
-                        <RenderQuestion
-                          key={question.id}
-                          questItem={question}
-                          qestIndex={`${sectionIndex + 1}.${questionIndex + 1}`}
-                        />
-                      ))}
-                    </View>
-                  );
-                } else {
-                  return null;
-                }
-              })} */}
-
-              {/* {invoice?.content?.sections?.map((section, sectionIndex) => (
-                <>
-                {renderSections(section)} */}
-                  {/* {section?.questionsContent?.map((subSection, subSectionIndex) =>
-                    subSection?.type === 'section'
-                      ? ''
-                      : 
-                      renderSections(subSection)
-                      // renderQuestions(subSection, sectionIndex, null, subSectionIndex)
-                  )} */}
-                {/* </>
-              ))} */}
-
               {invoice?.content?.sections?.map((section) => (
                 <View key={section.id} style={styles.section}>
-                  {/* Render each section */}
-                  <Text style={{ fontWeight: 'bold', fontSize: 12, marginBottom: 10 }}>
-                    {section.sectionTitle}
-                  </Text>
-                  {/* Render Questions for this Section */}
-                  {section.questionsContent.map((question) => renderQuestions(question))}
-                </View>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                      {/* English Section Title */}
+                      <Text style={{ fontWeight: 'bold', fontSize: 12, marginBottom: 10 }}>
+                        {section.sectionTitle}
+                      </Text>
+
+                      {/* Arabic Section Title */}
+                      <Text
+                        style={{
+                          fontWeight: 'bold',
+                          fontSize: 12,
+                          marginBottom: 10,
+                          textAlign: 'right',
+                          writingDirection: 'rtl',
+                        }}
+                      >
+                        {section.sectionTitleArabic}
+                      </Text>
+                    </View>
+                    {section.questionsContent.map((question) => renderQuestions(question))}
+                  </View>
               ))}
 
 
@@ -1949,9 +1013,7 @@ export default function TemplateInvoicePDF({
                 </>
               )}
             </View>
-            {/* {isVisitSummary ? (
-              <></>
-            ) : ( */}
+            
               <View style={[styles.stampImgBox, styles.mb40]}>
                 {invoice?.practitioner_information?.signature && (
                   <Image
@@ -1966,10 +1028,8 @@ export default function TemplateInvoicePDF({
                   />
                 )}
               </View>
-            {/* )} */}
-            {/* {isVisitSummary ? (
-              <></>
-            ) : ( */}
+            
+         
               <>
                 {/* page numbering */}
                 <Text style={styles.createdBy} fixed>

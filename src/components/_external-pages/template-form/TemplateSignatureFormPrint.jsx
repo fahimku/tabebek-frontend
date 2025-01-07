@@ -6,9 +6,7 @@ import html2pdf from 'html2pdf.js';
 import CloseIcon from '@mui/icons-material/Close';
 import ViewDynamicFields from './ViewDynamicFields';
 
-const TemplateSignatureFormPrint = ({ open, setOpen, row }) => {
-  console.log(row,"row");
-  
+const TemplateSignatureFormPrint = ({ open, setOpen, row }) => {  
   const { content, template_information, patient_information, business_unit_information } = row;
 
   const Transition = React.forwardRef((props, ref) => <Slide direction="up" ref={ref} {...props} />);
