@@ -24,7 +24,7 @@ const AddSimpleInvoice = () => {
     if (invoiceType) {
       setInvType(invoiceType);
     } else {
-      setInvType('Patient');
+      setInvType('Customer');
     }
   }, [invoiceType]);
 
@@ -49,7 +49,8 @@ const AddSimpleInvoice = () => {
               <MuiSelect
                 name="InvType"
                 label={t('Invoice Type')}
-                disabled={id}
+                disabled={true}
+                // disabled={id}
                 isRequired={false}
                 value={invType || invoiceType}
                 changeHandler={(newValue) => handleInvType(newValue)}

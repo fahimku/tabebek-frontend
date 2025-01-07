@@ -834,7 +834,7 @@ const MainRoutes = () => {
             <Route path="invoice/update-insurance-invoice/:id" element={<UpdateInsuranceInvoice />} />
 
             <Route path="proformas" element={<Proformas />} />
-            <Route path="performa/create-simple-invoice/" element={<AddSimpleInvoice />} />
+            <Route path="performa/create-simple-invoice" element={<AddSimpleInvoice />} />
             <Route path="performa/update-simple-invoice/:id" element={<AddSimpleInvoice />} />
 
             <Route path="receipts" element={<Receipts />} />
