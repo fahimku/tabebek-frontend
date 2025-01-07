@@ -40,12 +40,12 @@ const AddupdateCreditNote = () => {
   const fetchRef = useRef(false);
   const { id } = useParams();
   const { state } = useLocation();
-  const viewOnly = state?.isView; 
+  const viewOnly = state?.isView;
   const { handleSubmit, control, setValue, watch, reset } = useForm({
     defaultValues: {
       patient_id: '',
       search_invoice: '',
-      show_time_date: false, 
+      show_time_date: false,
       posting_date: getToday(),
       posting_time: currentTime(),
       payment_terms: '',
@@ -258,7 +258,7 @@ const AddupdateCreditNote = () => {
           unit_price: item?.unit_price,
           quantity: item?.refund_qty,
           gross_amt: item?.gross_amount,
-          discount: item?.discount,
+          discount: item?.discount, 
           discount_amount: item?.discount_amount,
           before_vat_amt: item?.net_before_vat,
           deductible_co_insurance_amount: item?.deductible_co_insurance_amount,
@@ -267,7 +267,7 @@ const AddupdateCreditNote = () => {
           vat_amount: item?.vat_amount,
           net_amount: item?.net_amount,
           invoice_type: item?.invoice_type,
-          bulk_id: item?.bulk_id,
+          bulk_id: item?.bulk_id || '',
           approval_id: item?.approval_id,
           type: item?.credit_services ? 'Update' : 'Create',
         });

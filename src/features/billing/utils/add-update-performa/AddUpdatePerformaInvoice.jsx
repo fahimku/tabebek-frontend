@@ -192,6 +192,8 @@ const AddupdatePerformaInvoice = () => {
           activity_log: activity_log,
           cash_customer_id: '',
           ins_credit_customer_id: data?.customer_id?.customer_id || '',
+          patient_type: '',
+          pair_to: '',
         },
       };
       dispatch(EditInvoiceInDraft(body))

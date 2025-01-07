@@ -3,7 +3,7 @@ import { Box, Grid } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { GetNewInvoices } from './config/SalesInvoiceApi';
-import { handleInvFilters, handleInvoiceStatus } from './config/SalesInvoiceSlice';
+import { handleInvFilters, handleSaleInvStatus } from './config/SalesInvoiceSlice';
 import SalesInvoiceTable from './sales-invoice-table';
 import InvTableHeader from './sales-invoice-table/InvTableHeader';
 import InvTableFilters from './sales-invoice-table/InvTableFilters';
@@ -58,7 +58,7 @@ const SalesInvoiceMain = () => {
     if (fetchRef.current) return;
     fetchRef.current = true;
     fetchList(0, 10);
-    dispatch(handleInvoiceStatus(false));
+    dispatch(handleSaleInvStatus(false));
   }, []);
 
   const handlePageChange = (page) => {

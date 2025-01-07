@@ -60,7 +60,7 @@ const AddUpdateSalesInvoice = () => {
             <Box sx={{ ml: 1 }}>{handleStatus('New')}</Box>
           </HeadTitle>
         </TitleWrapper>
-        <DropDowns />
+        {/* <DropDowns /> */}
         <IconButton onClick={(e) => setShow(e.currentTarget)}>
           <MoreVertIcon />
         </IconButton>

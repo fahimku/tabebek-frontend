@@ -42,7 +42,30 @@ export const GetMultipleInvoices = createAsyncThunk('salesInvoice/GetMultipleInv
 });
 
 export const GetBuUsers = createAsyncThunk('salesInvoice/GetBuUsers', async (id) => {
-  let result = await AsyncInstance.post(`business-unit-customer/${id}`)
+  let result = await AsyncInstance.get(`business-unit-customer/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetProformaInvoices = createAsyncThunk('salesInvoice/GetProformaInvoices', async (body) => {
+  let result = await AsyncInstance.post(`pending-performa-invoice`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+export const DraftTaxInvoice = createAsyncThunk('salesInvoice/DraftTaxInvoice', async (body) => {
+  let result = await AsyncInstance.post(`draft-tax-invoice`, body)
     .then((response) => {
       return response;
     })

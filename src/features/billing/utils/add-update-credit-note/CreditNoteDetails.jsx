@@ -35,14 +35,14 @@ import CreditNotePatientDetails from './CreditNotePatientDetails';
 import { ServiceOrderPatients } from 'src/features/billing-new/service-orders/config/ServiceOrderApi';
 import { fPatientName } from 'src/utils/formatPatientName';
 import Label from 'src/components/Label';
-         
+
 const CreditNoteDetails = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const patientRef = useRef(false);
   const fetchRef = useRef(false);
   const { id } = useParams();
-  const { state } = useLocation();  
+  const { state } = useLocation();
   const viewOnly = state?.isView;
   const { handleSubmit, control, setValue, watch, reset } = useForm({
     defaultValues: {
@@ -271,7 +271,7 @@ const CreditNoteDetails = () => {
           vat_amount: item?.vat_amount,
           net_amount: item?.net_amount,
           invoice_type: item?.invoice_type,
-          bulk_id: item?.bulk_id,
+          bulk_id: item?.bulk_id || '',
           approval_id: item?.approval_id,
           type: item?.credit_services ? 'Update' : 'Create',
         });
@@ -402,7 +402,7 @@ const CreditNoteDetails = () => {
                 list={serviceOrderPatientList || []}
                 getOptionDisabled={(option) => option?.patient_settings?.in_active || false}
                 getOptionLabel={(option) => fPatientName(option)}
-                onInputChange={(newValue) => { 
+                onInputChange={(newValue) => {
                   patientRef.current = newValue;
                 }}
                 renderOption={(props, option, { inputValue }) => {
