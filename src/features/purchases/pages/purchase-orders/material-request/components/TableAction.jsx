@@ -7,14 +7,19 @@ import { useDispatch } from 'react-redux';
 import DropDown from 'src/components/ui/DropDown';
 import { IconButton, ListItemIcon, ListItemText, MenuItem, Typography } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import { DeleteMaterialRequest } from '../config/MaterialRequestApi';
+import { DeleteMaterialRequest, GetSingleMaterialRequest } from '../config/MaterialRequestApi';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import VisibilityIcon from '@mui/icons-material/Visibility';
+import PrintIcon from '@mui/icons-material/Print';
+import PrintComponent from 'src/components/ui/PrintComponent';
+import MaterialRequestPrint from './MaterialRequestPrint';
 
 const TableAction = ({ selectedItem, index, fetchList }) => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { customers } = roleHasPermissionList;
+  const [openPrint, setOpenPrint] = useState(false);
+  const [printData, setPrintData] = useState(null);
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -63,6 +68,16 @@ const TableAction = ({ selectedItem, index, fetchList }) => {
     setOpenDelete(true);
     setMenu(null);
   };
+  const handlePrint = () => {
+    setOpenPrint(true);
+    dispatch(GetSingleMaterialRequest(selectedItem.id || ''))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setPrintData(data?.data);
+        }
+      });
+  };
 
   return (
     <>
@@ -101,6 +116,14 @@ const TableAction = ({ selectedItem, index, fetchList }) => {
               )}
             </>
           )}
+          {customers?.edit && (
+            <MenuItem onClick={() => handlePrint()}>
+              <ListItemIcon>
+                <PrintIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText> Print</ListItemText>
+            </MenuItem>
+          )}
           {customers?.delete && (
             <MenuItem onClick={() => handleDelete()}>
               <ListItemIcon>
@@ -110,6 +133,15 @@ const TableAction = ({ selectedItem, index, fetchList }) => {
             </MenuItem>
           )}
         </DropDown>
+      )}
+      {openPrint && printData && (
+        <PrintComponent
+          text={''}
+          onPrintOpen={() => {
+            setOpenPrint(false);
+          }}
+          child={<MaterialRequestPrint invoice={printData || null} />}
+        />
       )}
 
       {openDelete && (

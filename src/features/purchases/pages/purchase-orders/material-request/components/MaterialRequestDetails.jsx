@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AccordionDetails, AccordionSummary, Button, Grid } from '@mui/material';
+import { AccordionDetails, AccordionSummary, Box, Button, Grid } from '@mui/material';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { AccordionStyle, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
@@ -200,7 +200,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
       for (let i = 0; i < items.length; i++) {
         const item = items[i];
 
-        if ((!item.quantity || !item.UOM || !item.required_by || !item?.target_warehouse, !item?.rate)) {
+        if (!item.quantity || !item.UOM || !item.required_by || !item?.target_warehouse) {
           console.log('error');
           toast.error(
             `Error in item ${i + 1}: ${
@@ -310,7 +310,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
             list={reportBUList || []}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             value={watch('business_unit_id') || ''}
-            getOptionLabel={(option) => option?.name || reportBUList[0]?.name}
+            getOptionLabel={(option) => option?.name || reportBUList[0]?.name || ''}
             changehandler={(newValue) => {
               if (id) {
                 dispatch(
@@ -531,7 +531,16 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
           />
         </Grid>
 
-        <Grid item xs={12}>
+        <Grid
+          item
+          xs={12}
+          id="israil"
+          sx={{
+            '.MuiBox-root ': {
+              overflow: 'visible',
+            },
+          }}
+        >
           <AddItemsMaterialRequest
             control={control}
             isViewOnly={isViewOnly}
@@ -564,7 +573,7 @@ const MaterialRequestDetails = ({ isViewOnly }) => {
         {!isViewOnly && (
           <Grid item xs={12} textAlign="right">
             <Button type="submit" sx={{ textTransform: 'capitalize' }} variant="contained">
-              {id && !isDraft ? 'Save as Approved' : 'Save as Draft'}
+              {id && !isDraft ? 'Save as Approve' : 'Save as Draft'}
             </Button>
           </Grid>
         )}
