@@ -824,7 +824,7 @@ console.log(content,"content");
 
   return (
     <Box component="form" noValidate onSubmit={handleSubmit(onSubmit)} sx={{ marginTop: "20px" }}>
-      {sectionContent?.map((section, sectionIndex) => (
+      {sectionContent?.sections?.map((section, sectionIndex) => (
             <>
               <Box 
                 sx={{

@@ -101,6 +101,7 @@ const TemplateSignatureForm = () => {
             setIsSubmitted('form');
             setLoading(false);
           } else {
+            setLoading(false);
             setIsSubmitted('submited');
           }
 
@@ -208,7 +209,7 @@ const TemplateSignatureForm = () => {
   if (loading) {
     return '';
   }
-  if (!templateData) {
+  if (!templateData && isSubmitted === "form") {
     return 'No Data Found';
   }
   return (

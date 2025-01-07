@@ -605,39 +605,29 @@ function DynamicFieldNew({ templateData, content }) {
             <Grid item xs={12}>
               <FormControl component="fieldset" required={question?.isRequired} sx={{ textAlign: 'left' }}>
                 <FormGroup row sx={{ textAlign: 'left' }}>
-                  {question?.checkBoxContent?.map(
-                    (checkbox, checkboxIndex) =>
-                      checkbox?.isAdd && (
-                        <Controller
-                          key={checkbox.id}
-                          name={`content.${sectionIndex}.questionsContent.${subSectionIndex}.checkBoxContent.${checkboxIndex}.valueAns`}
-                          control={control}
-                          render={({ field }) => (
-                            <FormControlLabel
-                              control={
-                                <Checkbox
-                                  {...field}
-                                  checked={field.value || false} // Ensure checkbox reflects the value from state
-                                  onChange={(e) => {
-                                    const newValue = e.target.checked;
-                                    field.onChange(newValue); // Update form state
-                                    // handleCheckboxAnswer(newValue, sectionIndex, subSectionIndex, questionIndex); // Update internal state
-                                    handleCheckboxAnswer(
-                                      newValue,
-                                      sectionIndex,
-                                      subSectionIndex,
-                                      questionIndex,
-                                      checkboxIndex
-                                    ); // Update internal state
-                                  }}
-                                />
-                              }
-                              label={checkbox?.value}
-                              sx={{ textAlign: 'left' }}
-                            />
-                          )}
-                        />
-                      )
+                  {question?.checkBoxContent?.map((checkbox, checkboxIndex) => 
+                    checkbox?.isAdd && (
+                      <FormControlLabel
+                        key={`${sectionIndex}-${subSectionIndex}-${questionIndex}-${checkboxIndex}`}
+                        control={
+                          <Checkbox
+                            checked={checkbox?.valueAns || false} // Ensure unique binding
+                            onChange={(e) => {
+                              const newValue = e.target.checked;
+                              handleCheckboxAnswer(
+                                newValue,
+                                sectionIndex,
+                                subSectionIndex,
+                                questionIndex,
+                                checkboxIndex // Pass the specific checkbox index
+                              );
+                            }}
+                          />
+                        }
+                        label={checkbox?.value}
+                        sx={{ textAlign: 'left' }}
+                      />
+                    )
                   )}
                 </FormGroup>
               </FormControl>
@@ -832,29 +822,7 @@ function DynamicFieldNew({ templateData, content }) {
           {section?.questionsContent?.map((subSection, subSectionIndex) =>
             subSection?.type === 'section'
               ? ''
-              : // <Box key={subSection?.id}>
-                //   {/* Subsection Title */}
-                //   <Typography
-                //     variant="h6"
-                //     fontWeight="light"
-                //     sx={{ marginTop: '1rem', backgroundColor: '#f4f6f8', padding: '3px 10px', fontSize: '11px' }}
-                //   >
-                //     {subSection?.sectionTitle}
-                //   </Typography>
-
-                //   {/* Render Subsection Questions */}
-                //   {subSection.questionsContent?.length > 0 ? (
-                //     <Box>
-                //       {subSection.questionsContent.map((question, questionIndex) =>
-                //         renderQuestions(question, sectionIndex, subSectionIndex, questionIndex)
-                //       )}
-                //     </Box>
-                //   ) : (
-                //     <Typography>No content available.</Typography>
-                //   )}
-                // </Box>
-                // If subSection.type is not 'section', render it directly as a question
-                renderQuestions(subSection, sectionIndex, null, subSectionIndex)
+              : renderQuestions(subSection, sectionIndex, null, subSectionIndex)
           )}
         </>
       ))}

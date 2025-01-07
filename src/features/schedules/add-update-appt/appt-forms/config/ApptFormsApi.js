@@ -152,3 +152,16 @@ export const SubmitPatientTemplate= createAsyncThunk('shared/SubmitPatienttempla
     .then((response) => response)
     .catch((error) => error.response);
 });
+
+export const ViewPatientIDTemplate = createAsyncThunk('apptforms/ViewPatientIDTemplate', async (id) => {
+  let result = await apiInstance
+    .get(`view-patient-template/${id}`)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});

@@ -10,7 +10,7 @@ import { handleApptAttendanceForm } from '../config/ApptFormsSlice';
 import DeleteIcon from '@mui/icons-material/Delete';
 import ShareIcon from '@mui/icons-material/Share';
 import MuiModal from 'src/components/ui/MuiModal';
-import { DeleteAttForm, DeletePatientTemplate } from '../config/ApptFormsApi';
+import { DeleteAttForm, DeletePatientTemplate, ViewPatientIDTemplate } from '../config/ApptFormsApi';
 import SendToPApptAttendanceForm from './SendToPApptTemplateForm';
 import { useNavigate } from 'react-router-dom';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
@@ -18,6 +18,9 @@ import AttendanceCertificateFormPrint from 'src/components/_external-pages/atten
 import { ConsentSignatureFormPrint } from 'src/components/_external-pages';
 import SendToPApptTemplateForm from './SendToPApptTemplateForm';
 import TemplateSignatureFormPrint from 'src/components/_external-pages/template-form/TemplateSignatureFormPrint';
+import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
+import TemplateInvoiceToolbar from './PrintTemplate/TemplateInvoiceToolbar';
+import TemplateInvoicePDF from './PrintTemplate/TemplateInvoicePDF';
 
 const ApptFormAction = ({ row }) => {
   const dispatch = useDispatch();
@@ -27,6 +30,7 @@ const ApptFormAction = ({ row }) => {
   const [openDelete, setOpenDelete] = useState(false);
   const [show, setShow] = useState(false);
   const [open, setOpen] = useState(false);
+  const [invoiceData, setInvoiceData] = useState(null);
 
   useEffect(() => {
     if (isConfirm) {
@@ -69,6 +73,16 @@ const ApptFormAction = ({ row }) => {
   const handleDelete = () => {
     setOpenDelete(true);
   };
+
+  const handleOpen = (row) => {
+    dispatch(ViewPatientIDTemplate(row?.id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          setInvoiceData(data.data);
+        }
+      });
+  };
   return (
     <>
       <IconButton onClick={(event) => setMenu(event.currentTarget)}>
@@ -86,13 +100,21 @@ const ApptFormAction = ({ row }) => {
               </MenuItem>
             </>
           )}
-          {row.share_status !== 'Pending' && (
+          {row.share_status === 'Approved' && (
             <>
-              <MenuItem onClick={() => handlePDF()}>
-                <ListItemIcon>
-                  <RemoveRedEyeIcon />
+              <MenuItem 
+              // onClick={() => handlePDF()}
+              >
+              <TemplateInvoiceToolbar 
+                handleOpen={() => handleOpen(row)}
+              >
+                <TemplateInvoicePDF invoice={invoiceData} printedName={invoiceData?.template_information?.name} />
+              </TemplateInvoiceToolbar>
+                {/* <ListItemIcon> */}
+                  {/* <RemoveRedEyeIcon /> */}
+                  {/* <LocalPrintshopTwoToneIcon />
                 </ListItemIcon>
-                <ListItemText primary={t('View')} />
+                <ListItemText primary={t('Print')} /> */}
               </MenuItem>
             </>
           )}
