@@ -154,9 +154,10 @@ const ExpiredServiceTable = ({
             omit: isShowColumn('serviceCode'),
             selector: (row) => (
                 <Link className="styledLink" to={`/services/update/${row?.id}`}>
-                    {'SRV - ' + row?.code}
+                    {'SER - ' + row?.code}
                 </Link>
             ),
+            width:"10rem"
         },
         // {
         //   name: 'Nphies Code',
@@ -167,27 +168,30 @@ const ExpiredServiceTable = ({
         {
             name: t('service_desc'),
             sortable: false,
-            width: '12.5rem',
             omit: isShowColumn('serviceDescription'),
             selector: (row) => row?.english_description || '',
+            width:"12rem",
         },
         {
             name: t('service_type'),
             sortable: false,
             omit: isShowColumn('serviceType'),
             selector: (row) => row?.service_type || '',
+            width:"10rem"
         },
         {
             name: t('classification'),
             sortable: false,
             omit: isShowColumn('classification'),
             selector: (row) => row?.classification_information?.name || '',
+            width:"10rem"
         },
         {
             name: t('sub_classification'),
             sortable: false,
             omit: isShowColumn('subClassificationInformation'),
             selector: (row) => row?.sub_classification_information?.name || '',
+            width:"11rem"
         },
         {
             name: t('price'),
@@ -206,6 +210,7 @@ const ExpiredServiceTable = ({
             sortable: false,
             omit: isShowColumn('discountAmount'),
             selector: (row) => row?.discount_amount || '0',
+            width:"12rem"
         },
         {
             name: (
@@ -225,9 +230,9 @@ const ExpiredServiceTable = ({
         },
     ];
 
-    const handleRestoreAll = () => {
-        setOpenMR(true);
-    };
+    // const handleRestoreAll = () => {
+    //     setOpenMR(true);
+    // };
 
     const handleDeleteAll = () => {
         setOpenMD(true);
@@ -239,8 +244,8 @@ const ExpiredServiceTable = ({
 
     const contextActions = useMemo(
         () => (
-            <Box sx={{ width: '27rem', display: 'flex', justifyContent: 'space-between' }}>
-                <Autocomplete
+            <Box sx={{display: 'flex', justifyContent: 'space-between' }}>
+                {/* <Autocomplete
                     size="small"
                     value={selectedOption}
                     sx={{ width: '13rem' }}
@@ -255,10 +260,10 @@ const ExpiredServiceTable = ({
                     renderInput={(params) => (
                         <TextField {...params} label={t('assign_to_business_unit')} InputLabelProps={{ shrink: true }} />
                     )}
-                />
-                <Button variant="outlined" onClick={handleRestoreAll}>
+                /> */}
+                {/* <Button variant="outlined" onClick={handleRestoreAll}>
                     {t('restore_all')}
-                </Button>
+                </Button> */}
                 <Button variant="outlined" onClick={handleDeleteAll}>
                     {t('delete_all')}
                 </Button>

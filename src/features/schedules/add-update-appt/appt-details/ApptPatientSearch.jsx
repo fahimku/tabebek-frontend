@@ -11,12 +11,15 @@ import { fTime24 } from 'src/utils/formatTime';
 import moment from 'moment';
 import { toast } from 'react-toastify';
 import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
+import Label from 'src/components/Label';
 
 const ApptPatientSearch = ({ tempPatient, control, setValue, watch, isapptEdit }) => {
   const dispatch = useDispatch();
   const searchRef = useRef('');
   const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
-  const { apptPatientSearchList, consulServiceObj, singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
+  const { apptPatientSearchList, consulServiceObj, singleApptData, waitingReqData } = useSelector(
+    (state) => state.AddUpdateApptSlice
+  );
 
   // const [searchObj, setSearchObj] = useState();
   const [loading, setLoading] = useState(false);
@@ -109,6 +112,23 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch, isapptEdit }
     setOpen(false);
   };
 
+  // const PName = (option) => {
+  //   return (
+  //     <div>
+  //       <div>
+  //         {option?.patient_mrn} - {option?.first_name || ''} {option?.middle_name || ''} {option?.family_name || ''}
+  //       </div>
+  //       <div>
+  //         {option?.iqama_id_no || ''} | {option?.phone || ''}{' '}
+  //         {option?.patient_settings?.in_active && (
+  //           <Label variant="outlined" color="error" className="lableStyle">
+  //             Inactive
+  //           </Label>
+  //         )}
+  //       </div>
+  //     </div>
+  //   );
+  // };
   const pName = (i) =>
     i?.patient_mrn
       ? `${i?.patient_mrn} - ${i?.first_name || ''} ${i?.middle_name || ''} ${i?.family_name || ''} | ${i?.iqama_id_no || ''} | ${i?.phone || ''}`
@@ -122,10 +142,31 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch, isapptEdit }
         placeholder={t('search_patient_by_placeholder')}
         loading={loading}
         isRequired={!tempPatient}
-        disabled={singleApptData?.id || tempPatient || isapptEdit}
+        disabled={singleApptData?.id || waitingReqData?.id || tempPatient || isapptEdit}
+        getOptionDisabled={(option) => option?.patient_settings?.in_active || false}
         list={apptPatientSearchList}
         isOptionEqualToValue={(option, value) => option?.id === value?.id}
         getOptionLabel={(option) => pName(option) || ''}
+        renderOption={(props, option, { inputValue }) => {
+          return (
+            <li {...props} key={option?.id}>
+              <div>
+                <div>
+                  {option?.patient_mrn} - {option?.first_name || ''} {option?.middle_name || ''}{' '}
+                  {option?.family_name || ''}
+                </div>
+                <div>
+                  {option?.iqama_id_no || ''} | {option?.phone || ''}{' '}
+                  {option?.patient_settings?.in_active && (
+                    <Label variant="outlined" color="error" className="lableStyle">
+                      Inactive
+                    </Label>
+                  )}
+                </div>
+              </div>
+            </li>
+          );
+        }}
         onInputChange={(newValue) => (searchRef.current = newValue)}
         handleKeyDown={(e) => handlePatientSearch(e)}
         // value={searchObj}

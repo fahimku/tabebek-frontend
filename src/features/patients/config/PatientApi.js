@@ -1,6 +1,7 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import apiInstance from '../../../config/AxiosInstance';
 import AsyncInstance from 'src/config/AsyncAxiosInstance';
+import RespondioInstance from 'src/config/RespondioInstance';
 
 export const GetPatients = createAsyncThunk('patient/GetPatients', async (body) => {
   let result = await AsyncInstance.post(`get-patient`, body)
@@ -525,6 +526,7 @@ export const UploadPatientDocument = createAsyncThunk('patient/UploadPatientDocu
   formData.append('clinic_note_id', body.clinic_note_id);
   formData.append('appointment_id', body?.appointment_id);
   formData.append('status', body?.status);
+  formData.append('activity_logs', body?.activity_logs || '');
 
   let result = await apiInstance
     .post(`add-patient-document`, formData, config)
@@ -565,6 +567,8 @@ export const EditPatientDocument = createAsyncThunk('patient/EditPatientDocument
   formData.append('clinic_note_id', body.clinic_note_id);
   formData.append('appointment_id', body?.appointment_id);
   formData.append('status', body?.status);
+  formData.append('activity_logs', body?.activity_logs);
+
   let result = await apiInstance
     .post(`update-patient-document/${id}`, formData, config)
     .then((response) => {
@@ -651,6 +655,31 @@ export const DeleteCredentialPatient = createAsyncThunk('patient/DeleteCredentia
 export const PatientFileAccess = createAsyncThunk('patient/PatientFileAccess', async (body) => {
   let result = await apiInstance
     .post(`get-patient-file-access`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const CreateRespondioContact = createAsyncThunk('patient/CreateRespondioContact', async (body) => {
+  let result = await RespondioInstance.post(`contact/phone:${body?.phone}`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const CheckFileAccess = createAsyncThunk('patient/CheckFileAccess', async (id) => {
+  let result = await apiInstance
+    .get(`check-patient-file-access/${id}`)
     .then((response) => {
       return response;
     })

@@ -3,6 +3,7 @@ import { Autocomplete, Checkbox, Chip, FormControlLabel, Grid, TextField, Typogr
 import { useDispatch, useSelector } from 'react-redux';
 import {
   AddUserClinicalRole,
+  BusinessUnitChildWarehouse,
   GetBusinessUnit,
   GetSpecSubspeciality,
   GetUserPermissions,
@@ -75,7 +76,7 @@ const AddUpdateUserClinicalRole = () => {
       dispatch(storeClinicalRoleOld(singleClinicalRole));
       setValue('business_unit_id', singleClinicalRole?.business_unit_id);
       setValue('permission_id', singleClinicalRole?.permission_id);
-      setValue('room_id', singleClinicalRole?.room_id);
+      setValue('room_id', singleClinicalRole?.room_information);
       setValue('default_status', singleClinicalRole?.default_status);
       setValue('allow_service', singleClinicalRole?.allow_service);
       setValue('allow_package', singleClinicalRole?.allow_package);
@@ -298,6 +299,7 @@ const AddUpdateUserClinicalRole = () => {
         speciality_list: sp1,
         permission_id: watch('permission_id') || {},
         room_id: watch('room_id') || {},
+        room_id: watch('room_id')?.id || {},
         allow_service: watch('allow_service'),
         allow_package: watch('allow_package'),
         service_permission: serviceArr,
@@ -478,6 +480,7 @@ const AddUpdateUserClinicalRole = () => {
             getOptionLabel={(option) => option.name || ''}
             changehandler={(newValue) => {
               handleBU(newValue);
+              setValue('room_id', '');
               dispatch(
                 handleClinicalActivityLogs({
                   check: 'addUpdate',
@@ -638,7 +641,7 @@ const AddUpdateUserClinicalRole = () => {
         </Grid>
         <Grid item xs={12} lg={4}>
           <MuiAutoComplete
-            label={t('room')}
+            label={t('Room / Warehouse')}
             name="room_id"
             disableClearable={true}
             list={userRoomList}
@@ -654,10 +657,10 @@ const AddUpdateUserClinicalRole = () => {
                 })
               );
             }}
-            getOptionLabel={(option) => option?.title || ''}
+            getOptionLabel={(option) => (option?.code && option?.name ? option?.code + ' - ' + option?.name : '')}
             onOpen={() => {
               if (singleUserData?.id || id) {
-                dispatch(GetUserRoom(singleUserData?.id || id));
+                dispatch(BusinessUnitChildWarehouse(watch('business_unit_id')?.id));
               }
             }}
             control={control}
@@ -749,49 +752,3 @@ const AddUpdateUserClinicalRole = () => {
 };
 
 export default AddUpdateUserClinicalRole;
-
-// dispatch(
-//   GetSpecSubspeciality({
-//     user_id: singleUserData?.id || id,
-//     business_unit_id: singleClinicalRole?.business_unit_id?.id,
-//   })
-// )
-//   .unwrap()
-//   .then(({ data: { data } }) => {
-//     var arr1 = [];
-//     var arr2 = [];
-//     data?.map((item) => {
-//       if (item?.checkbox_status) {
-//         arr1.push(item);
-//         item?.sub_specialities?.map((subItem) => {
-//           if (subItem?.checkbox_status) {
-//             arr2.push(subItem);
-//           }
-//         });
-//       }
-//     });
-//     dispatch(
-//       handleClinicalRole({
-//         check: 'usersp',
-//         value: arr1,
-//       })
-//     );
-//     dispatch(
-//       handleClinicalRole({
-//         check: 'usersubsp',
-//         value: arr2,
-//       })
-//     );
-//     dispatch(
-//       handleSelectedRoleServices({
-//         check: 'updateList',
-//         newList: singleClinicalRole?.service_permission,
-//       })
-//     );
-//     dispatch(
-//       handleSelectedRolePackages({
-//         check: 'updateList',
-//         newList: singleClinicalRole?.package_permission,
-//       })
-//     );
-//   });

@@ -5,20 +5,26 @@ import { useNavigate } from 'react-router-dom';
 import GoBack from 'src/components/ui/GoBack';
 import ImportExportDropdown from './ImportExportDropdown';
 import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
-// import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { useSelector } from 'react-redux';
+import AddIcon from '@mui/icons-material/Add';
+import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 
 const InvTableHeader = ({ isShow, setIsShow, handleRefresh }) => {
   const navigate = useNavigate();
-  //   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  //   const { billing_performa_invoice } = roleHasPermissionList;
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { billing_performa_invoice } = roleHasPermissionList;
 
-  //   const handleCreateInv = () => {
-  //     navigate(`/performa/create-simple-invoice`, {
-  //       state: {
-  //         invoiceType: 'Patient',
-  //       },
-  //     });
-  //   };
+  const handleCreateInv = () => {
+    navigate(
+      `/sales/sales-invoices/add`
+      //   , {
+      //   state: {
+      //     invoiceType: 'Patient',
+      //   },
+      // }
+    );
+  };
 
   const handleFilter = () => {
     setIsShow(!isShow);
@@ -32,7 +38,7 @@ const InvTableHeader = ({ isShow, setIsShow, handleRefresh }) => {
         </HeadTitle>
         <Wrapper>
           <FilterGroupIcons isShow={isShow} handleFilter={handleFilter} handleRefresh={handleRefresh} />
-          {/* <PermissionsGate access={billing_performa_invoice?.add}>
+          <PermissionsGate access={billing_performa_invoice?.add}>
             <MuiSubmitBtn
               text="new"
               type="button"
@@ -42,7 +48,7 @@ const InvTableHeader = ({ isShow, setIsShow, handleRefresh }) => {
               startIcon={<AddIcon />}
               onClick={() => handleCreateInv()}
             />
-          </PermissionsGate> */}
+          </PermissionsGate>
           <ImportExportDropdown />
         </Wrapper>
       </TitleWrapper>

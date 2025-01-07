@@ -221,7 +221,7 @@ const TemplateSignatureForm = () => {
               backgroundColor: '#fff',
               padding: 2,
               borderRadius: 2,
-              maxWidth: '45%',
+              maxWidth: { xs: '100%', md: '80%', lg: '45%' },
               margin: '1rem auto',
               boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
             }}

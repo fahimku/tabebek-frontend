@@ -1,18 +1,4 @@
-import {
-  Tab,
-  Autocomplete,
-  Tabs,
-  Box,
-  Grid,
-  IconButton,
-  MenuItem,
-  TextField,
-  Typography,
-  Select,
-  InputLabel,
-  FormControl,
-  Button,
-} from '@mui/material';
+import { Tab, Autocomplete, Tabs, Box, Grid, IconButton, TextField, Typography, Button } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
@@ -29,7 +15,6 @@ import {
   getInventoryProductList,
 } from './configs/ProductCategoryApi';
 import GoBack from 'src/components/ui/GoBack';
-import SearchBar from '../../../../components/ui/SearchBar';
 import i18n from 'src/i18n/i18n';
 import ActiveTable from './Components/Tables/ActiveTable';
 import ArchivedTable from './Components/Tables/ArchivedTable';
@@ -62,7 +47,7 @@ const InventoryProductMain = () => {
     initialValues: {
       category_id: null,
       unit_type_id: null,
-      product_type: 'Product',
+      product_type: 'Choose',
     },
     validationSchema: Yup.object({
       category_id: Yup.mixed().nullable(),
@@ -92,7 +77,7 @@ const InventoryProductMain = () => {
         start_point: page,
         limit: rowsPerPage,
         status: '',
-        product_type: productFilter.product_type || '',
+        product_type: productFilter.product_type !== 'Choose' ? productFilter.product_type : '',
         type: value === 0 ? 'Active' : 'Archived',
         category_id: productFilter?.category_id?.id || '',
         unit_type_id: productFilter?.unit_type_id?.id || '',
@@ -157,11 +142,11 @@ const InventoryProductMain = () => {
           <Box mt={1.5}>
             <OptionsDropdown
               args={{
-                search,
-                product_type: formik?.values?.product_type,
+                search: productFilter.search || '',
+                product_type: productFilter.product_type !== 'Choose' ? productFilter.product_type : '',
                 type: value === 0 ? 'Active' : 'Archived',
-                category_id: formik.values.category_id?.id || '',
-                unit_type_id: formik.values.unit_type_id?.id || '',
+                category_id: productFilter?.category_id?.id || '',
+                unit_type_id: productFilter?.unit_type_id?.id || '',
               }}
             />
           </Box>
@@ -180,7 +165,7 @@ const InventoryProductMain = () => {
             <Grid item xs={12} sm={4}>
               <MuiTextField
                 name={`search`}
-                placeholder={t('search here...')}
+                placeholder={t('Search here...')}
                 label={t('search') || ''}
                 changehandler={(newValue) => {
                   dispatch(handleFilter({ check: 'search', value: newValue }));
@@ -202,7 +187,7 @@ const InventoryProductMain = () => {
                 size="small"
                 renderInput={(params) => (
                   <TextField
-                    placeholder="choose"
+                    placeholder="Choose"
                     size="small"
                     {...params}
                     focused
@@ -225,7 +210,7 @@ const InventoryProductMain = () => {
                 size="small"
                 renderInput={(params) => (
                   <TextField
-                    placeholder="choose"
+                    placeholder="Choose"
                     size="small"
                     {...params}
                     focused
@@ -241,7 +226,7 @@ const InventoryProductMain = () => {
               <Autocomplete
                 id="product_type"
                 name="product_type"
-                options={['Product', 'Consumable', 'Finish Product']}
+                options={['Choose', 'Product', 'Consumable', 'Finish Product']}
                 disableClearable
                 getOptionLabel={(option) => option}
                 onChange={(event, newValue) => dispatch(handleFilter({ check: 'product_type', value: newValue }))}
@@ -249,7 +234,7 @@ const InventoryProductMain = () => {
                 size="small"
                 renderInput={(params) => (
                   <TextField
-                    placeholder="choose"
+                    placeholder="Choose"
                     size="small"
                     {...params}
                     focused

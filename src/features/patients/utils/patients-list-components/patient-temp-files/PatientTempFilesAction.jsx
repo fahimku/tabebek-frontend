@@ -16,7 +16,9 @@ const PatientTempFilesAction = ({ row, fetchList }) => {
   const [printAbleInvoice, setPrintAbleInvoice] = useState({});
   const [menu, setMenu] = useState(null);
 
-  const handleEdit = () => {};
+  const handleEdit = () => {
+    navigate(`update/${row?.id}`);
+  };
 
   const handleMenu = (event) => {
     setMenu(event.currentTarget);
@@ -39,9 +41,9 @@ const PatientTempFilesAction = ({ row, fetchList }) => {
             {row?.invoice_status !== 'Approved' && invoice_print?.view && (
               <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>
             )}
-            {row?.invoice_status !== 'Approved' && draft_invoice?.delete && (
+            {/* {row?.invoice_status !== 'Approved' && draft_invoice?.delete && (
               <DraftDeleteReasonModal billType={checkInvoiceType(row)} serviceid={row?.id} fetchList={fetchList} />
-            )}
+            )} */}
           </DropDown>
         )}
       </Box>

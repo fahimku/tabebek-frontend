@@ -30,6 +30,8 @@ import {
 import CreditNoteActivityLogs from './CreditNoteActivityLogs';
 import CreditNoteServices from './CreditNoteServices';
 import CreditNoteServicesFooter from './CreditNoteServicesFooter';
+import Label from 'src/components/Label';
+import { ServiceOrderPatients } from 'src/features/billing-new/service-orders/config/ServiceOrderApi';
 
 const AddupdateCreditNote = () => {
   const dispatch = useDispatch();
@@ -38,12 +40,12 @@ const AddupdateCreditNote = () => {
   const fetchRef = useRef(false);
   const { id } = useParams();
   const { state } = useLocation();
-  const viewOnly = state?.isView;
+  const viewOnly = state?.isView; 
   const { handleSubmit, control, setValue, watch, reset } = useForm({
     defaultValues: {
       patient_id: '',
       search_invoice: '',
-      show_time_date: false,
+      show_time_date: false, 
       posting_date: getToday(),
       posting_time: currentTime(),
       payment_terms: '',
@@ -52,9 +54,8 @@ const AddupdateCreditNote = () => {
       creditNoteComment: '',
     },
   });
-  const { searchPatientList, printCreditNoteData, co_insurance_with_vat, creditNoteStatus } = useSelector(
-    (state) => state.BillingSlice
-  );
+  const { printCreditNoteData, co_insurance_with_vat, creditNoteStatus } = useSelector((state) => state.BillingSlice);
+  const { serviceOrderPatientList } = useSelector((state) => state?.ServiceOrderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { billing_credit_note_draft, billing_approve_credit_note, billing_credit_note_date_time } =
     roleHasPermissionList;
@@ -162,11 +163,7 @@ const AddupdateCreditNote = () => {
     debounceFunc(() => {
       if (patientRef.current) {
         setLoading(true);
-        return dispatch(
-          GetSearchPatients({
-            search: patientRef.current,
-          })
-        )
+        return dispatch(ServiceOrderPatients(patientRef.current))
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
@@ -177,6 +174,26 @@ const AddupdateCreditNote = () => {
     }, 1000),
     []
   );
+
+  // React.useCallback(
+  //   debounceFunc(() => {
+  //     if (patientRef.current) {
+  //       setLoading(true);
+  //       return dispatch(
+  //         GetSearchPatients({
+  //           search: patientRef.current,
+  //         })
+  //       )
+  //         .unwrap()
+  //         .then(({ data }) => {
+  //           if (data?.success) {
+  //             setLoading(false);
+  //           }
+  //         });
+  //     }
+  //   }, 1000),
+  //   []
+  // );
 
   const handlePatient = (newValue) => {
     handleStatusToDraft();
@@ -348,7 +365,7 @@ const AddupdateCreditNote = () => {
             <GoBack to="/billing/credit-notes" />
             {id ? (viewOnly ? t('View Credit Note') : t('Update Credit Note')) : t('New Credit Note')}
           </HeadTitle>
-        </TitleWrapper> 
+        </TitleWrapper>
       </Box>
       <Box sx={boxWrapper}>
         <Grid
@@ -370,8 +387,28 @@ const AddupdateCreditNote = () => {
                   isRequired={true}
                   isOptionEqualToValue={(option, value) => option?.id === value?.id}
                   placeholder="Search patient by name/ MRN/ Phone/ ID"
-                  list={searchPatientList}
+                  list={serviceOrderPatientList || []}
                   getOptionLabel={(option) => option?.name || ''}
+                  renderOption={(props, option, { inputValue }) => {
+                    return (
+                      <li {...props} key={option?.id}>
+                        <div>
+                          <div>
+                            {option?.patient_mrn} - {option?.first_name || ''} {option?.middle_name || ''}
+                            {option?.family_name || ''}
+                          </div>
+                          <div>
+                            {option?.iqama_id_no || ''} | {option?.phone || ''}
+                            {option?.patient_settings?.in_active && (
+                              <Label variant="outlined" color="error" className="lableStyle">
+                                Inactive
+                              </Label>
+                            )}
+                          </div>
+                        </div>
+                      </li>
+                    );
+                  }}
                   onInputChange={(newValue) => {
                     patientRef.current = newValue;
                   }}

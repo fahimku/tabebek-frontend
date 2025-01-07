@@ -56,9 +56,9 @@ import InventoryUnitTypesSlice from 'src/features/Inventory/pages/unite-type/con
 import InventoryProductsSlice from 'src/features/Inventory/pages/product/configs/ProductCategorySlice';
 import DocBreakTimeSlice from 'src/features/schedules/pages/appointments/components/utils/blocks/break-time-modal/config/DocBreakTimeSlice';
 import ClassificationSlice from 'src/features/Classifications/config/ClassificationSlice';
+import RequestQuotationSlice from 'src/features/purchases/pages/purchase-orders/request-quotation/config/RequestQuotationSlice'
 // import SpecialitiesSlice from 'src/features/specialities/config/SpecialitiesSlice';
 import SpecialitiesSlice from 'src/features/Specialities/config/SpecialitiesSlice';
-import MaterialRequestSlice from "src/features/purchases/pages/purchase-orders/material-request/config/MaterialRequestSlice";
 import ModeOfPaymentSlice from 'src/features/accounts/pages/mode-of-payment/config/ModeOfPaymentSlice';
 import BillsPaymentSlice from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 import CCItemsSlice from 'src/features/clinical/pages/current-Items/config/CCItemsSlice';
@@ -91,6 +91,7 @@ import PatientInvoiceSlice from 'src/patient-portal/features/invoices/config/Pat
 import PatientPaymentsSlice from 'src/patient-portal/features/payments/config/PatientPaymentsSlice';
 import PatientServiceOrderSlice from 'src/patient-portal/features/service-order/config/PatientServiceOrderSlice';
 import JournalLedgerSlice from 'src/features/accounts/pages/journal-ledger/config/JournalLedgeSlice';
+import MaterialRequestSlice from 'src/features/purchases/pages/purchase-orders/material-request/config/MaterialRequestSlice';
 
 const reducers = combineReducers({
   SharedSlice,
@@ -121,6 +122,7 @@ const reducers = combineReducers({
   TreatmentNotesTemplatesSlice,
   VendorSlice,
   VendorsGroupsSlice,
+  RequestQuotationSlice,
   ProductsSlice,
   PurchasesSlice,
   ProductCategorySlice,
@@ -133,7 +135,6 @@ const reducers = combineReducers({
   CashInvoiceSlice,
   InvoiceSlice,
   AccountsSlice,
-  MaterialRequestSlice,
   DirectInvoiceSlice,
   TabebekApplicationSettingsSlice,
   CommunicationsEmailSettingSlice,
@@ -178,6 +179,7 @@ const reducers = combineReducers({
   PatientPaymentsSlice,
   PatientServiceOrderSlice,
   JournalLedgerSlice,
+  MaterialRequestSlice,
 });
 
 const persistConfig = {

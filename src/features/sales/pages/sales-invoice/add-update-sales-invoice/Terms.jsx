@@ -9,7 +9,7 @@ import { useDispatch } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
-import PaymentScheduleTable from './PaymentScheduleTable';
+import PaymentScheduleTable from '../components/PaymentScheduleTable';
 
 const Terms = () => {
   const [isDraft, setIsDraft] = useState(false);

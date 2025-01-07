@@ -75,7 +75,7 @@ const ServicesMain = () => {
           startIcon={<AddIcon />}
           onClick={() => handleNewService()}
         />
-        <OptionsDropdown />
+        <OptionsDropdown value={value} />
       </TitleWrapper>
       <Box sx={tabBox}>
         <Tabs value={value} onChange={handleChange} aria-label="basic tabs example">

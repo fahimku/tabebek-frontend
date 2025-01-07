@@ -15,11 +15,11 @@ import ServiceOrderDraftPrint from '../../billing-prints/service-order-prints/Se
 import { GetApprovedServiceOrderView, GetSingleServiceOrder } from '../config/ServiceOrderApi';
 import ServiceOrderApprovedPrint from '../../billing-prints/service-order-prints/ServiceOrderApprovedPrint';
 import { t } from 'i18next';
-import { cashItemsCalculation } from 'src/utils/billingCalculations';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { cashMultipleFooterCalc } from '../cash-service-order/cash-so-multi-detail';
 import { provider_types } from 'src/services/shared/SharedObjects';
 import Loading from 'src/components/Loading';
+import { SOCashItemsCalc } from '../cash-service-order/utills';
 
 const SOTableAction = ({ row }) => {
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -178,7 +178,7 @@ const SOTableAction = ({ row }) => {
         }
       });
 
-      const { newArr, footerObj } = cashItemsCalculation(billArr, newObj?.patient_information?.country_id);
+      const { newArr, footerObj } = SOCashItemsCalc(billArr, newObj?.patient_information?.country_id);
       var obj = {
         staff_id: docItem?.staff_information || '',
         staff_type: dType,

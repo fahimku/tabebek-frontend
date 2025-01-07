@@ -4,7 +4,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { handleSOPatient, handleServiceOrderStatus } from '../config/ServiceOrderSlice';
 import { useDispatch } from 'react-redux';
-import { t } from 'i18next';
+import { t } from 'i18next'; 
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { debounceFunc } from 'src/constants/helper';
 import { ServiceOrderPatients } from '../config/ServiceOrderApi';
@@ -20,6 +20,7 @@ import { handleCashMultiStaffServices } from '../cash-service-order/config/CashS
 import MuiModal from 'src/components/ui/MuiModal';
 import { toast } from 'react-toastify';
 import moment from 'moment';
+import Label from 'src/components/Label';
 
 const SOPatientDetail = ({ setValue }) => {
   const dispatch = useDispatch();
@@ -251,9 +252,30 @@ const SOPatientDetail = ({ setValue }) => {
             label={t('name')}
             // disableClearable={true}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            getOptionDisabled={(option) => option?.patient_settings?.in_active || false}
             placeholder={t('search_patient_by_placeholder')}
             list={serviceOrderPatientList || []}
             getOptionLabel={(option) => fPatientName(option)}
+            renderOption={(props, option, { inputValue }) => {
+              return (
+                <li {...props} key={option?.id}>
+                  <div>
+                    <div>
+                      {option?.patient_mrn} - {option?.first_name || ''} {option?.middle_name || ''}
+                      {option?.family_name || ''}
+                    </div>
+                    <div>
+                      {option?.iqama_id_no || ''} | {option?.phone || ''}
+                      {option?.patient_settings?.in_active && (
+                        <Label variant="outlined" color="error" className="lableStyle">
+                          Inactive
+                        </Label>
+                      )}
+                    </div>
+                  </div>
+                </li>
+              );
+            }}
             inputValue={pSearch || ''}
             onInputChange={(newValue) => {
               setPSearch(newValue);

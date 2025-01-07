@@ -33,7 +33,7 @@ import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { reportTableWrapper } from 'src/features/reports/components/insuranceCompanyReports/alrajhi-report/AlrajhiReport';
 import { CalendarPatient, CalendarSpStaff, CalendarStaff } from '../appt-calendar/config/ApptCalendarApi';
 
-const WaitingAppointmentMain = () => {
+const WaitingAppointmentMain = ({ isModal = false }) => {
   const dispatch = useDispatch();
   const { handleSubmit, control, setValue, watch, reset } = useForm({
     defaultValues: {
@@ -248,7 +248,7 @@ const WaitingAppointmentMain = () => {
           label={t('Speciality')}
           disabled={!WaitingAppointmentFilters.staff_id}
           value={WaitingAppointmentFilters.speciality_id || ''}
-          getOptionLabel={(option) => option.speciality_name || ''}
+          getOptionLabel={(option) => option.speciality_name || calendarSpList[0]?.speciality_name || ''}
           isOptionEqualToValue={(option, value) => option?.speciality_name === value?.speciality_name}
           disableClearable={true}
           size="small"
@@ -375,58 +375,71 @@ const WaitingAppointmentMain = () => {
 
   return (
     <>
-      <Box sx={reportTableWrapper}>
-        <TitleWrapper>
-          <HeadTitle>
-            <GoBack to="/appointment" />
-            Waiting Appointments
-          </HeadTitle>
-          <Wrapper>
-            <Wrapper>
-              <IconButton
-                sx={{
-                  backgroundColor: (t) => (isShowFilter ? t.palette.grey[300] : ''),
-                  color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
-                }}
-                onClick={() => setIsShowFilter((o) => !o)}
-              >
-                <FilterAltIcon />
-              </IconButton>
-              <IconButton
-                onClick={() => {
-                  dispatch(handleResetWaitingAppointmentsFilters());
-                  fetchList();
-                }}
-              >
-                <FilterAltOffIcon />
-              </IconButton>
-              <MuiSubmitBtn
-                text="new"
-                type="button"
-                width="5rem"
-                height="2rem"
-                textSize="16px"
-                startIcon={<AddIcon />}
-                onClick={() => {
-                  setAddEditShow(true);
-                  setMode('add');
-                }}
-              />
-            </Wrapper>
-          </Wrapper>
-        </TitleWrapper>
-        <WaitingAppointmentTable
-          tableData={tableData || []}
-          filters={isShowFilter ? filters : <></>}
-          loading={loading}
-          fetchList={fetchList}
-          totalRows={totalRows}
-          handlePerRowsChange={handlePerRowsChange}
-          handlePageChange={handlePageChange}
-          setShow={setAddEditShow}
-          show={addEditShow}
-          {...{ setMode, mode, setValue }}
-        />
+      <Box sx={isModal ? '' : reportTableWrapper}>
+        <Grid container spacing={2} marginTop>
+          <Grid item xs={12}>
+            <TitleWrapper>
+              <HeadTitle>
+                {isModal ? (
+                  ''
+                ) : (
+                  <>
+                    <GoBack to="/appointment" />
+                    Waiting Appointments
+                  </>
+                )}
+              </HeadTitle>
+              <Wrapper>
+                <Wrapper>
+                  <IconButton
+                    sx={{
+                      backgroundColor: (t) => (isShowFilter ? t.palette.grey[300] : ''),
+                      color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
+                    }}
+                    onClick={() => setIsShowFilter((o) => !o)}
+                  >
+                    <FilterAltIcon />
+                  </IconButton>
+                  <IconButton
+                    onClick={() => {
+                      dispatch(handleResetWaitingAppointmentsFilters());
+                      fetchList();
+                    }}
+                  >
+                    <FilterAltOffIcon />
+                  </IconButton>
+                  <MuiSubmitBtn
+                    text="new"
+                    type="button"
+                    width="5rem"
+                    height="2rem"
+                    textSize="16px"
+                    startIcon={<AddIcon />}
+                    onClick={() => {
+                      setAddEditShow(true);
+                      setMode('add');
+                    }}
+                  />
+                </Wrapper>
+              </Wrapper>
+            </TitleWrapper>
+          </Grid>
+          <Grid item xs={12}>
+            <WaitingAppointmentTable
+              tableData={tableData || []}
+              filters={isShowFilter ? filters : <></>}
+              loading={loading}
+              fetchList={fetchList}
+              totalRows={totalRows}
+              handlePerRowsChange={handlePerRowsChange}
+              handlePageChange={handlePageChange}
+              setShow={setAddEditShow}
+              show={addEditShow}
+              {...{ setMode, mode, setValue }}
+            />
+          </Grid>
+        </Grid>
+
         {addEditShow && (
           <AddEditWaitingApp
             setShow={setAddEditShow}

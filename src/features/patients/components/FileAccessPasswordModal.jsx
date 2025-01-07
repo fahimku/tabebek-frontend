@@ -9,7 +9,7 @@ import { t } from 'i18next';
 import MuiDialog from 'src/components/form/MuiDialog';
 import { PatientFileAccess } from '../config/PatientApi';
 
-const FileAccessPasswordModal = ({ pID, buID, showPasswordModal, closePasswordModal }) => {
+const FileAccessPasswordModal = ({ pID, buID, setHasAccess, showPasswordModal, closePasswordModal }) => {
   const dispatch = useDispatch();
   const { handleSubmit, control, reset, setValue, watch } = useForm({
     defaultValues: {
@@ -33,6 +33,7 @@ const FileAccessPasswordModal = ({ pID, buID, showPasswordModal, closePasswordMo
         if (data?.success) {
           reset();
           closePasswordModal();
+          setHasAccess(true);
         }
       });
   };

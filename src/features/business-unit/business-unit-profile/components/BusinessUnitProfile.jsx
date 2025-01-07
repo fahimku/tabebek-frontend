@@ -38,8 +38,6 @@ import { IconButton } from '@material-ui/core';
 import BusinessUnitMap from './business-unit-map';
 import AddIcon from '@mui/icons-material/Add';
 
-
-
 const BusinessUnitProfile = ({ setvalue }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
@@ -66,6 +64,12 @@ const BusinessUnitProfile = ({ setvalue }) => {
       country_id: null,
       country_code: {},
       time_zone: {},
+      street_name: '',
+      building_number: '',
+      plot_identification: '',
+      sub_division_name: '',
+      city: '',
+      postal_number: '',
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -104,6 +108,12 @@ const BusinessUnitProfile = ({ setvalue }) => {
         setValue('bank_account_swift', data?.bank_details?.bank_account_swift);
         setValue('bank_account_format', data?.bank_details?.bank_account_format);
         setValue('currency_converter', '123');
+        setValue('street_name', data?.street_name);
+        setValue('building_number', data?.building_number);
+        setValue('plot_identification', data?.plot_identification);
+        setValue('sub_division_name', data?.sub_division_name);
+        setValue('city', data?.city);
+        setValue('postal_number', data?.postal_number);
         setLogoShow(data?.logo);
         // setStampShow(data?.stamp);
         // setSignatureShow(data?.signature);
@@ -401,6 +411,80 @@ const BusinessUnitProfile = ({ setvalue }) => {
                   }}
                 />
               </Grid>
+              <Grid item xs={12} md={6}>
+                <MuiTextField
+                  name="street_name"
+                  label={t('Street')}
+                  isRequired={true}
+                  placeholder=""
+                  control={control}
+                  rules={{
+                    required: true,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={6}>
+                <MuiTextField
+                  name="building_number"
+                  label={t('Building No.')}
+                  isRequired={true}
+                  placeholder=""
+                  control={control}
+                  rules={{
+                    required: true,
+                    validate: (value) => value.length === 4 || 'Value must be equal to 4 digits.',
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={6}>
+                <MuiTextField
+                  name="plot_identification"
+                  label={t('Plot')}
+                  isRequired={true}
+                  placeholder=""
+                  control={control}
+                  rules={{
+                    required: true,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={6}>
+                <MuiTextField
+                  name="sub_division_name"
+                  label={t('Sub-Division')}
+                  placeholder=""
+                  isRequired={true}
+                  control={control}
+                  rules={{
+                    required: true,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={6}>
+                <MuiTextField
+                  name="city"
+                  label={t('City')}
+                  placeholder=""
+                  isRequired={true}
+                  control={control}
+                  rules={{
+                    required: true,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={6}>
+                <MuiTextField
+                  name="postal_number"
+                  label={t('Postal No.')}
+                  placeholder=""
+                  isRequired={true}
+                  control={control}
+                  rules={{
+                    required: true,
+                    validate: (value) => value.length === 5 || 'Value must be equal to 5 digits.',
+                  }}
+                />
+              </Grid>
               <Grid item xs={12} md={12}>
                 <MuiTextField
                   name="address"
@@ -631,7 +715,7 @@ const BusinessUnitProfile = ({ setvalue }) => {
           </Grid>
         </Grid>
       </Box>
-      
+
       <AddTaxModal open={open} close={() => setOpen(false)} />
     </>
   );

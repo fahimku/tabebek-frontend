@@ -17,6 +17,7 @@ import { HeadTitle, TitleWrapper } from '../../../services/shared/sharedStyle';
 
 import {
   AddPatient,
+  CreateRespondioContact,
   GetCreditCompanies,
   PatientCredit,
   SinglePatientInsurance,
@@ -395,26 +396,26 @@ const PatientProfile = () => {
                   check: 'remove',
                 })
               );
-              dispatch(
-                SearchPatient({
-                  search: watch('patient_mrn'),
-                })
-              )
-                .unwrap()
-                .then(({ data: { data } }) => {
-                  dispatch(
-                    handleAppointmentData({
-                      check: 'patient',
-                      value: data[0],
-                    })
-                  );
-                  dispatch(
-                    handleAppointmentData({
-                      check: 'patientBillType',
-                      value: data[0]?.bill_type,
-                    })
-                  );
-                });
+              // dispatch(
+              //   SearchPatient({
+              //     search: watch('patient_mrn'),
+              //   })
+              // )
+              //   .unwrap()
+              //   .then(({ data: { data } }) => {
+              //     dispatch(
+              //       handleAppointmentData({
+              //         check: 'patient',
+              //         value: data[0],
+              //       })
+              //     );
+              //     dispatch(
+              //       handleAppointmentData({
+              //         check: 'patientBillType',
+              //         value: data[0]?.bill_type,
+              //       })
+              //     );
+              //   });
               // navigate('/patient');
               dispatch(handlePatientActivityLogs());
             }
@@ -434,26 +435,26 @@ const PatientProfile = () => {
                   check: 'remove',
                 })
               );
-              dispatch(
-                SearchPatient({
-                  search: watch('patient_mrn'),
-                })
-              )
-                .unwrap()
-                .then(({ data: { data } }) => {
-                  dispatch(
-                    handleAppointmentData({
-                      check: 'patient',
-                      value: data[0],
-                    })
-                  );
-                  dispatch(
-                    handleAppointmentData({
-                      check: 'patientBillType',
-                      value: data[0]?.bill_type,
-                    })
-                  );
-                });
+              // dispatch(
+              //   SearchPatient({
+              //     search: watch('patient_mrn'),
+              //   })
+              // )
+              //   .unwrap()
+              //   .then(({ data: { data } }) => {
+              //     dispatch(
+              //       handleAppointmentData({
+              //         check: 'patient',
+              //         value: data[0],
+              //       })
+              //     );
+              //     dispatch(
+              //       handleAppointmentData({
+              //         check: 'patientBillType',
+              //         value: data[0]?.bill_type,
+              //       })
+              //     );
+              //   });
               // navigate('/patient');
               dispatch(handlePatientActivityLogs());
             }
@@ -475,6 +476,31 @@ const PatientProfile = () => {
                 check: 'remove',
               })
             );
+
+            if (window.location.origin === 'https://earthy.tabebek.com') {
+              const rBody = {
+                firstName: watch('first_name'),
+                lastName: watch('middle_name'),
+                phone: watch('phone'),
+                email: watch('email'),
+                language: 'ar',
+                profilePic: '',
+                countryCode: 'SA',
+                status: 'open',
+                patient_number: watch('patient_mrn'),
+                gender: watch('gender'),
+              };
+              const filteredObject = Object.fromEntries(Object.entries(rBody).filter(([key, value]) => value !== ''));
+
+              dispatch(CreateRespondioContact(filteredObject));
+              // .unwrap()
+              // .then(({ data }) => {
+              //   console.log(data);
+              //   if (data?.success) {
+              //   }
+              // });
+            }
+
             navigate('/patient');
           }
         });

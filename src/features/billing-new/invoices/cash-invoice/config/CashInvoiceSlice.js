@@ -17,6 +17,8 @@ const CashInvoiceSlice = createSlice({
     invCreditConnections: [],
     invAdvanceConnections: [],
     invApptConnections: [],
+    invAprlConnections: [],
+    invZatcaArr: [],
     invLinkedTrancObj: null,
     invCustomers: [],
   },
@@ -205,7 +207,7 @@ const CashInvoiceSlice = createSlice({
             citizen_vat_exemption: totalVatExmpt,
             net_amount: netAmount,
             quantity: totalQty,
-            co_insurance_with_vat: coInsWithVat,
+            co_insurance_with_vat: totalPatientShare,
             co_insurance: totalPatientShare,
             vat_on_co_insurance: totalPatientVat,
             // credit invoice info
@@ -242,6 +244,8 @@ const CashInvoiceSlice = createSlice({
         state.invCreditConnections = [];
         state.invAdvanceConnections = [];
         state.invApptConnections = [];
+        state.invAprlConnections = [];
+        state.invZatcaArr = [];
       }
     },
     handleInvLinkedTranc: (state, { payload }) => {
@@ -334,6 +338,8 @@ const CashInvoiceSlice = createSlice({
         state.invCreditConnections = data?.credit_note_conn;
         state.invAdvanceConnections = data?.advance_conn;
         state.invApptConnections = data?.appt_conn;
+        state.invAprlConnections = data?.approval_conn;
+        state.invZatcaArr = data?.zatca_conn;
       }
     },
     ['cashInvoice/CancelInvoice/fulfilled']: (_, { payload: { data, status } }) => {

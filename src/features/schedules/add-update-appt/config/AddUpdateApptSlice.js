@@ -117,6 +117,7 @@ const AddUpdateApptSlice = createSlice({
     apptTypeList: [],
     apptServiceTypeList: [],
     apptSoList: [],
+    waitingReqData: null,
     singleBlockSlots: null,
   },
   reducers: {
@@ -146,7 +147,6 @@ const AddUpdateApptSlice = createSlice({
         const sTime = moment(t1).format('LT');
         const eTime = moment(t2).format('LT');
         const diff = moment(t2).diff(moment(t1), 'minute');
-        console.log(payload?.sObj);
 
         state.apptModalDetails.staff_id = payload?.sObj?.selectedDocObj;
         state.apptModalDetails.start_time = sTime;
@@ -186,6 +186,7 @@ const AddUpdateApptSlice = createSlice({
         state.isRepeatAppt = false;
         state.singleApptLogs = [];
         state.apptSoList = [];
+        state.waitingReqData = null;
         state.bulkAptsServicesList = [];
       }
     },
@@ -1016,6 +1017,12 @@ const AddUpdateApptSlice = createSlice({
         state.selectedBulkServices = lsArr;
         state.singlebillApptUsedList = usArr;
         // state.singlebillApptUsedList = state.singlebillApptUsedList.concat(usArr);
+      }
+    },
+    ['apptAddUpdate/CreateApptFromWaiting/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        console.log(data?.data);
+        state.waitingReqData = data?.data;
       }
     },
   },

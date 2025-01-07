@@ -227,7 +227,9 @@ export default function InsuranceInvApproved({ invoice, printedName }) {
           </View>
         </View>
         <View style={[printstyles.tableRow1, printstyles.noBorder]}>
-          <View style={printstyles.tableCell_4} />
+          <View style={printstyles.tableCell_4}>
+            <Image source={invoice?.insurance_barcode} style={{ height: 100 }} />
+          </View>
           <View style={printstyles.tableCell_3}>
             <View style={[printstyles.tableRow1, printstyles.noBorder]}>
               <View style={printstyles.tableCell_7} />

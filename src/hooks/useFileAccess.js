@@ -23,6 +23,7 @@ const useFileAccess = (patientFileCredentialStatus, userPatientFileAccess) => {
 
   return {
     hasAccess,
+    setHasAccess,
     showPasswordModal,
     checkAccess,
     closePasswordModal: () => setShowPasswordModal(false),

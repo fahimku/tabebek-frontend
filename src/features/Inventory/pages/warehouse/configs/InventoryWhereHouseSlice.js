@@ -5,7 +5,8 @@ const InventoryWhereHouseSlice = createSlice({
   name: 'InventoryWhereHouse',
   initialState: {
     warehouseList: [],
-    activityLogs:[],
+    activityLogs: [],
+    wareHouseBusinessUnit:[],
     globalInventoryUnitType: [],
     singleRecord: {},
   },
@@ -21,8 +22,10 @@ const InventoryWhereHouseSlice = createSlice({
       } else {
         state.activityLogs = [];
       }
+    },
+    clearActivityLogs: (state, { payload }) => {
+      state.activityLogs = [];
     }
-    
   },
   extraReducers: {
     ['inventory/addWarehouse/fulfilled']: (state, { payload: { data, status } }) => {
@@ -33,6 +36,11 @@ const InventoryWhereHouseSlice = createSlice({
     ['inventory/warehouseTreeView/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.warehouseList = data.data;
+      }
+    },
+    ['inventory/GetWarehouseWithBusinessUnit/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.wareHouseBusinessUnit = data?.data;
       }
     },
     ['inventory/deleteWarehouse/fulfilled']: (state, { payload: { data, status } }) => {
@@ -62,6 +70,6 @@ const InventoryWhereHouseSlice = createSlice({
   },
 });
 
-export const { handleSingleRecord, handleWarehouseActivityLogs } = InventoryWhereHouseSlice.actions;
+export const { handleSingleRecord, handleWarehouseActivityLogs, clearActivityLogs } = InventoryWhereHouseSlice.actions;
 
 export default InventoryWhereHouseSlice.reducer;

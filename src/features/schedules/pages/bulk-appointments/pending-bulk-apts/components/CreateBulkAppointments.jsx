@@ -10,6 +10,7 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSelect from 'src/components/form/MuiSelect';
 import {
   AddBulkAppointment,
+  BulkNumber,
   CheckAvailability,
   GetApptServiceTypeBulk,
   GetApptStatusBulk,
@@ -103,6 +104,15 @@ const CreateBulkAppointments = () => {
     (_, i) => i + 1
   );
   // console.log(aptData);
+
+  const handleBulkNumber = (buID) => {
+    const body = {
+      start_date: '01-01-2024',
+      end_date: getToday(),
+      business_unit_id: buID,
+    };
+    dispatch(BulkNumber(body));
+  };
 
   const handleDurationList = (selectedDuration) => {
     let arr = [];
@@ -450,6 +460,7 @@ const CreateBulkAppointments = () => {
           .unwrap()
           .then(({ data: { data } }) => {
             setValue('business_unit', data[0]);
+            handleBulkNumber(data[0]?.id);
             dispatch(CalendarStaff())
               .unwrap()
               .then(({ data }) => {

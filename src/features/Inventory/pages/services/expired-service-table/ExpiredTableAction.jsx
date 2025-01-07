@@ -7,9 +7,12 @@ import { IconButton, MenuItem, Typography } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { DeleteService, RestoreSoftDelete } from '../config/ServicesApi';
 import { handleServicesTable } from '../config/ServiceSlice';
+import { useNavigate } from 'react-router-dom';
 
 const ExpiredTableAction = ({ selectedItem, fetchList }) => {
     const dispatch = useDispatch();
+
+    const navigate = useNavigate();
 
     const [menu, setMenu] = useState(false);
     const [openRestore, setOpenRestore] = useState(false);
@@ -35,32 +38,36 @@ const ExpiredTableAction = ({ selectedItem, fetchList }) => {
         }
     }, [isConfirm]);
 
-    useEffect(() => {
-        if (isConfirmRestore) {
-            dispatch(RestoreSoftDelete(selectedItem?.id))
-                .unwrap()
-                .then(({ data }) => {
-                    if (data?.success) {
-                        dispatch(
-                            handleServicesTable({
-                                sId: selectedItem?.id,
-                                flag: 'Expire',
-                            })
-                        );
-                        setIsConfirmRestore(false);
-                        setOpenRestore(false);
-                    }
-                });
-        }
-    }, [isConfirmRestore]);
+    // useEffect(() => {
+    //     if (isConfirmRestore) {
+    //         dispatch(RestoreSoftDelete(selectedItem?.id))
+    //             .unwrap()
+    //             .then(({ data }) => {
+    //                 if (data?.success) {
+    //                     dispatch(
+    //                         handleServicesTable({
+    //                             sId: selectedItem?.id,
+    //                             flag: 'Expire',
+    //                         })
+    //                     );
+    //                     setIsConfirmRestore(false);
+    //                     setOpenRestore(false);
+    //                 }
+    //             });
+    //     }
+    // }, [isConfirmRestore]);
 
-    const handleRestore = () => {
-        setMenu(null);
-        setOpenRestore(true);
-    };
+    // const handleRestore = () => {
+    //     setMenu(null);
+    //     setOpenRestore(true);
+    // };
     const handleDelete = () => {
         setMenu(null);
         setOpenDelete(true);
+    };
+    const handleEdit = () => {
+        navigate(`/services/update/${selectedItem?.id}`);
+        setMenu(null);
     };
 
     return (
@@ -71,12 +78,13 @@ const ExpiredTableAction = ({ selectedItem, fetchList }) => {
 
             {menu && (
                 <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-                    <MenuItem onClick={() => handleRestore()}>{t('restore')}</MenuItem>
+                    {/* <MenuItem onClick={() => handleRestore()}>{t('restore')}</MenuItem> */}
+                    <MenuItem onClick={() => handleEdit()}>{t('edit')}</MenuItem>
                     <MenuItem onClick={() => handleDelete()}>{t('delete')}</MenuItem>
                 </DropDown>
             )}
 
-            {openRestore && (
+            {/* {openRestore && (
                 <MuiModal
                     size="xs"
                     text2={'Restore'}
@@ -86,7 +94,7 @@ const ExpiredTableAction = ({ selectedItem, fetchList }) => {
                 >
                     <Typography align="center">{t('Are you sure you want to Restore?')}</Typography>
                 </MuiModal>
-            )}
+            )} */}
             {openDelete && (
                 <MuiModal size="xs" open={open} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
                     <Typography align="center">{t('delete_confirmation_msg')}</Typography>

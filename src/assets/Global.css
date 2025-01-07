@@ -225,3 +225,7 @@ scrollbar-width: thin; */
 .hZZlND {
   overflow:visible !important;
 }
+
+[data-tag="allowRowEvents"] {
+  width: 100% !important;
+}

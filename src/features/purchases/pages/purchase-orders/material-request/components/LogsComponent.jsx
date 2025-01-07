@@ -4,15 +4,13 @@ import TimelineSeparator from '@mui/lab/TimelineSeparator';
 import TimelineConnector from '@mui/lab/TimelineConnector';
 import TimelineContent from '@mui/lab/TimelineContent';
 import TimelineDot from '@mui/lab/TimelineDot';
-import { useSelector } from 'react-redux';
 import { getDateFormate } from 'src/constants/helper';
 import { StyledActivityComment, StyledTimeLine } from 'src/services/shared/sharedStyle';
 
-const LogsComponent = () => {
-  const { singleServiceOrderObj } = useSelector((state) => state.ServiceOrderSlice);
+const LogsComponent = ({ logsData }) => {
   return (
     <StyledTimeLine>
-      {singleServiceOrderObj?.service_order_log?.map((item) => {
+      {logsData?.map((item) => {
         const activityLogJson = JSON.parse(item?.activity_log || null);
         var userName = `${item?.user_information?.name}: `;
         var msg = item?.message ? `${item?.message}, ` : '';
@@ -23,24 +21,35 @@ const LogsComponent = () => {
 
         return (
           <>
-            {/* {activityLogJson
-              ? activityLogJson?.map((activityItem) => {
-                  var activityString = `${userName} ${activityItem || ''}.`;
-                  return (
-                    activityItem && (
-                      <>
-                        <TimelineItem key={item?.id}>
-                          <TimelineSeparator>
-                            <TimelineDot variant="outlined" color="primary" />
-                            <TimelineConnector />
-                          </TimelineSeparator>
-                          <TimelineContent>{activityString}</TimelineContent>
-                        </TimelineItem>
-                      </>
-                    )
-                  );
-                })
-              : ''} */}
+            {typeof activityLogJson === 'object' &&
+              activityLogJson?.length > 0 &&
+              activityLogJson?.map((activityItem) => {
+                // var activityString = `${userName} ${activityItem?.id || ''}, previous: ${activityItem?.prevValue || 'N/A'}, New: ${activityItem?.newLog || 'N/A'}, ${logDate} ${logTime}`;
+
+                return (
+                  activityItem && (
+                    <>
+                      <TimelineItem key={item?.id}>
+                        <TimelineSeparator>
+                          <TimelineDot variant="outlined" color="primary" />
+                          <TimelineConnector />
+                        </TimelineSeparator>
+                        <TimelineContent>
+                          <b>{userName} </b>
+                          changed value of <b> {activityItem?.id} </b>
+                          from
+                          <b> {activityItem?.prevValue || 'N/A'} </b>
+                          to
+                          <b> {activityItem?.newLog || 'N/A'} </b>
+                          at
+                          <b> {logDate} </b>
+                          <b> {logTime} </b>
+                        </TimelineContent>
+                      </TimelineItem>
+                    </>
+                  )
+                );
+              })}
 
             <TimelineItem key={item?.id}>
               <TimelineSeparator>
@@ -49,7 +58,11 @@ const LogsComponent = () => {
               </TimelineSeparator>
 
               <TimelineContent>
-                {logString}
+                <b>{msg} </b>
+                by <b>{userName} </b>
+                at
+                <b> {logDate} </b>
+                <b> {logTime} </b>
                 {isComment && (
                   <StyledActivityComment direction="row" spacing={1}>
                     {isComment || ''}

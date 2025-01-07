@@ -87,7 +87,7 @@ import AddupdateVendorPayment from '../features/purchases/pages/vendor-payments/
 import PurchaseOrder from '../pages/PurchaseOrder';
 import PurchaseOrderOutlet from '../outlet/PurchaseOrderOutlet';
 import AddupdatePurchaseOrder from '../features/purchases/pages/purchase-orders/components/purchase-orders/AddupdatePurchaseOrder';
-import AddupdateMaterialRequest from '../features/purchases/pages/purchase-orders/components/material-request/AddupdateMaterialRequest';
+// import AddupdateMaterialRequest from '../features/purchases/pages/purchase-orders/components/material-request/AddupdateMaterialRequest';
 
 import AddupdateVendorQuotation from '../features/purchases/pages/purchase-orders/components/vendor-quotation/AddupdateVendorQuotation';
 import Forms from '../pages/Forms';
@@ -225,7 +225,7 @@ import AddUpdateQuotation from 'src/features/sales/pages/quotations/components/A
 import SalesOrderMain from 'src/features/sales/pages/sales-order';
 import AddUpdateSalesOrder from 'src/features/sales/pages/sales-order/components/AddUpdateSalesOrder';
 import SalesInvoiceMain from 'src/features/sales/pages/sales-invoice';
-import AddUpdateSalesInvoice from 'src/features/sales/pages/sales-invoice/components/AddUpdateSalesInvoice';
+import AddUpdateSalesInvoice from 'src/features/sales/pages/sales-invoice/add-update-sales-invoice/AddUpdateSalesInvoice';
 import BlanketOrderMain from 'src/features/sales/pages/blanket-order/BlanketOrderMain';
 import AddUpdateBlanketOrder from 'src/features/sales/pages/blanket-order/components/AddUpdateBlanketOrder';
 import SalesPartnerMain from 'src/features/sales/pages/sales-partner/SalesPartnerMain';
@@ -937,8 +937,9 @@ const MainRoutes = () => {
           {/* Purchases vendors */}
           <Route path="buying" element={<Buying />} />
           <Route path="buying/material-request" element={<MaterialRequest />} />
-          <Route path="buying/material-request/add" element={<AddUpdateMaterialRequest />} />
-          <Route path="buying/material-request/:id" element={<AddUpdateMaterialRequest />} />
+          <Route path="buying/material-request/add" element={<AddUpdateMaterialRequest isViewOnly={false} />} />
+          <Route path="buying/material-request/:id" element={<AddUpdateMaterialRequest isViewOnly={false} />} />
+          <Route path="buying/material-request-view/:id" element={<AddUpdateMaterialRequest isViewOnly={true} />} />
 
           <Route path="buying/request-for-quotation" element={<RequestQuotation />} />
           <Route path="buying/request-for-quotation/add" element={<AddUpdateRequestQuotation />} />
@@ -998,8 +999,8 @@ const MainRoutes = () => {
             {/* <Route path="add-request-quatation" element={<AddupdateRequestQuatation />} /> */}
             {/* <Route path="update-request-quatation" element={<AddupdateRequestQuatation />} /> */}
 
-            <Route path="add-material-request" element={<AddupdateMaterialRequest />} />
-            <Route path="update-material-request" element={<AddupdateMaterialRequest />} />
+            {/* <Route path="add-material-request" element={<AddupdateMaterialRequest />} />
+            <Route path="update-material-request" element={<AddupdateMaterialRequest />} /> */}
 
             <Route path="add-purchase-orders" element={<AddupdatePurchaseOrder />} />
             <Route path="update-purchase-orders/:id" element={<AddupdatePurchaseOrder />} />

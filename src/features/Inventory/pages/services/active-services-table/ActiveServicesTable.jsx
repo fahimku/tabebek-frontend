@@ -133,7 +133,7 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
 
   const tableColums = [
     {
-      name: t('code'),
+      name: t('service_code'),
       sortable: false,
       omit: isShowColumn('serviceCode'),
       selector: (row) => (
@@ -141,60 +141,60 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
           {'SER - ' + row?.code}
         </Link>
       ),
+      width: "10rem"
     },
     // {
     //   name: 'Nphies Code',
-    //   omit: isShowColumn('nphiesCode'),
     //   sortable: false,
+    //   omit: isShowColumn('nphiesCode'),
     //   selector: (row) => row?.nphies_code || '',
     // },
     {
-      name: t('description'),
+      name: t('service_desc'),
       sortable: false,
       omit: isShowColumn('serviceDescription'),
-      grow: 2,
-      cell: (row) => <CustomTableCell value={row?.english_description} />,
-      selector: (row) => row[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
+      selector: (row) => row?.english_description || '',
+      width: "12rem",
     },
     {
-      name: t('type'),
+      name: t('service_type'),
       sortable: false,
-      grow: 1,
       omit: isShowColumn('serviceType'),
       selector: (row) => row?.service_type || '',
+      width: "10rem"
     },
     {
       name: t('classification'),
       sortable: false,
       omit: isShowColumn('classification'),
-      grow: 2,
-      cell: (row) => <CustomTableCell value={row?.classification_information?.name} />,
       selector: (row) => row?.classification_information?.name || '',
+      width: "10rem"
     },
     {
       name: t('sub_classification'),
       sortable: false,
       omit: isShowColumn('subClassificationInformation'),
-      cell: (row) => <CustomTableCell value={row?.sub_classification_information?.name} />,
       selector: (row) => row?.sub_classification_information?.name || '',
+      width: "11rem"
     },
     {
       name: t('price'),
       sortable: false,
       omit: isShowColumn('price'),
-      selector: (row) => fNumber(row?.price) || '',
+      selector: (row) => row?.price || '',
     },
     {
       name: t('discount'),
       sortable: false,
       omit: isShowColumn('discount'),
-      selector: (row) => fNumber(row?.discount) || '0',
+      selector: (row) => row?.discount || '0',
     },
     {
       name: t('discount_amount'),
       sortable: false,
       omit: isShowColumn('discountAmount'),
-      selector: (row) => fNumber(row?.discount_amount) || '0',
+      selector: (row) => row?.discount_amount || '0',
+      width: "12rem"
     },
     {
       name: (
@@ -208,7 +208,7 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
           </IconButton>
         </>
       ),
-      cell: (row, index) => <ActiveTableAction index={index} selectedItem={row} />,
+      cell: (row, index) => <ActiveTableAction  index={index} selectedItem={row} />,
       allowOverflow: true,
       button: true,
     },
@@ -220,8 +220,8 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
 
   const contextActions = useMemo(
     () => (
-      <Box sx={{ width: '20rem', display: 'flex', justifyContent: 'space-between' }}>
-        <Autocomplete
+      <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+        {/* <Autocomplete
           size="small"
           value={selectedOption}
           sx={{ width: '13rem' }}
@@ -236,7 +236,7 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
           renderInput={(params) => (
             <TextField {...params} label={t('assign_to_business_unit')} InputLabelProps={{ shrink: true }} />
           )}
-        />
+        /> */}
         <Button variant="outlined" onClick={handleDeleteAll}>
         {t('delete_all')}
         </Button>

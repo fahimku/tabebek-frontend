@@ -388,8 +388,20 @@ const ReportsSlice = createSlice({
     handleFiltersBubaReport: (state, { payload }) => {
       state.filtersBupa[payload.check] = payload.value;
     },
+    clearFiltersBupareport: (state, { payload }) => {
+      state.filtersBupa = {
+        start_date: '',
+        end_date:''
+      }
+    },
     handleFiltersTawuniyaReport: (state, { payload }) => {
       state.filtersTawuniya[payload.check] = payload.value;
+    },
+    ClearFiltersTawuniyaReport: (state, { payload }) => {
+      state.filtersTawuniya = {
+        start_date: "",
+        end_date:""
+      }
     },
     handleFiltersPatientsBalance2: (state, { payload }) => {
       state.filtersPatientsBalance2[payload.check] = payload.value;
@@ -734,7 +746,9 @@ export const {
   handleFiltersAllAppointmentReport,
   handleFiltersPatientClinicNotes,
   handleSpSubSpStaff,
+  clearFiltersBupareport,
   handleFiltersCashCollectionReport,
+  ClearFiltersTawuniyaReport,
   handleFilterPackageRefundReport,
   handlePatientBalanceInnerTable,
 } = ReportsSlice.actions;

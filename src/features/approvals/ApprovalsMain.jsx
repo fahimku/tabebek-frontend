@@ -1,5 +1,6 @@
 import { Box, Tab, Tabs } from '@mui/material';
 import React, {
+  useEffect,
   // useEffect, useRef,
   useState,
 } from 'react';
@@ -13,12 +14,17 @@ import InProcessApproval from './in-process-approval';
 import ReviewedApproval from './reviewed-approval';
 import CompletedApproval from './completed-approval';
 import RejectedApproval from './rejected-approval';
+import { useNavigate } from 'react-router-dom';
 // import { GetReviewApr } from './config/ApprovalApi';
 // import { getDateFormate, getToday } from 'src/constants/helper';
 
 const ApprovalsMain = () => {
   // const dispatch = useDispatch();
   // const dataFetchedRef = useRef();
+  const navigate = useNavigate();
+  // Extract tab index from query params
+  const queryParams = new URLSearchParams(location.search);
+  const initialTab = parseInt(queryParams.get('tab')) || 0;
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { pending_approval, in_process_approval, reviewed_approval, completed_approval } = roleHasPermissionList;
   // const { reviewAprList } = useSelector((state) => state.ApprovalSlice);
@@ -37,7 +43,12 @@ const ApprovalsMain = () => {
   //   );
   // }, []);
 
-  const [value, setValue] = useState(0);
+  const [value, setValue] = useState(initialTab);
+
+  useEffect(() => {
+    // Update URL query param whenever the tab changes
+    navigate(`?tab=${value}`, { replace: true });
+  }, [value, navigate]);
 
   const handleChange = (_, newValue) => {
     setValue(newValue);

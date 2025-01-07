@@ -12,18 +12,25 @@ const TabebekIntegerationsSettingsMain = () => {
   const [tabIndex, setTabIndex] = useState(0);
   const tabs = [
     {
-      label: t("zatca"),
+      label: t('zatca'),
       content: <ZATCAIntegerations />,
       handleTabChange: (e, index) => {
         setTabIndex(index);
       },
     },
+    // {
+    //   label: t('respond.io'),
+    //   content: <ZATCAIntegerations />,
+    //   handleTabChange: (e, index) => {
+    //     setTabIndex(index);
+    //   },
+    // },
   ];
   return (
     <>
       <TitleWrapper>
         <HeadTitle>
-          <GoBack to="/tabebek-settings" /> {t("integrations")}
+          <GoBack to="/tabebek-settings" /> {t('integrations')}
           <Box ml={'auto'}>{MQ900 && <SubModuleResMenu {...{ tabs, tabIndex, setTabIndex }} />}</Box>
         </HeadTitle>
       </TitleWrapper>

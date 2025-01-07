@@ -11,12 +11,12 @@ import GoBack from 'src/components/ui/GoBack';
 // import InvoiceTableAction from '../../invoice-table/InvoiceTableAction';
 import CreditNoteDetails from './CreditNoteDetails';
 
-const AddupdateCreditNote = () => {
+const AddupdateCreditNote = () => { 
   const { id } = useParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { state } = useLocation();
-  const viewOnly = state?.isView;
+  const viewOnly = state?.isView;   
 
   const [value, setValue] = useState(0);
 
