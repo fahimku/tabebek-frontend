@@ -18,6 +18,12 @@ import InsuranceInvPrintIcon from 'src/features/billing-new/invoices/invoice-pri
 import CreditInvPrintIcon from 'src/features/billing-new/invoices/invoice-print-actions/CreditInvPrintIcon';
 import CashInvPrintIcon from 'src/features/billing-new/invoices/invoice-print-actions/CashInvPrintIcon';
 import { SubmitInvoiceToZatca } from 'src/features/billing-new/invoices/config/InvoiceApi';
+import { AlEtihadInvoicePrint } from '../../invoicesPrintFormates/AlEtihadInvoicePrint';
+import { MedGulfInvoicePrint } from '../../invoicesPrintFormates/MedGulfInvoicePrint';
+import { BupaInvoicePrint } from '../../invoicesPrintFormates/BupaInvoicePrint';
+import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
+import { ApproveInvPdf } from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceApi';
+import { GenerateInvoicePdf } from 'src/features/billing/config/BillingApi';
 
 const InvoiceTableActionNew = ({ row, fetchList }) => {
   const dispatch = useDispatch();
@@ -28,31 +34,32 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
   const isEdit = approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit;
 
   const [menu, setMenu] = useState(null);
+  const [printAbleInvoice, setPrintAbleInvoice] = useState(null);
 
   const handleEdit = () => {
     var move = `/billing/invoices/update-invoice/${row?.id}`;
-    navigate(move);
-    // if (!row?.appointment_id) {
-    //   navigate(`/performa/update-simple-invoice/${row?.id}`, {
-    //     state: {
-    //       invoiceType: row?.invoice_type === 'Cash' ? 'Patient' : 'Customer',
-    //     },
-    //   });
-    // } else {
-    //   var move =
-    //     row?.invoice_type === 'Cash' && row?.appointment_id
-    //       ? `/invoice/update-cash-invoice/${row?.id}`
-    //       : row?.invoice_type === 'Insurance'
-    //         ? `/performa/update-simple-invoice/${row?.id}`
-    //         : row?.invoice_type === 'Credit'
-    //           ? `/performa/update-simple-invoice/${row?.id}`
-    //           : row?.invoice_type === 'Cash Insurance'
-    //             ? `/invoice/update-insurance-invoice/${row?.id}`
-    //             : row?.invoice_type === 'Cash Credit'
-    //               ? `/invoice/update-credit-invoice/${row?.id}`
-    //               : ``;
-    //   navigate(move);
-    // }
+    if (!row?.appointment_id) {
+      navigate(`/performa/update-simple-invoice/${row?.id}`, {
+        state: {
+          invoiceType: 'Customer',
+        },
+      });
+    } else {
+      navigate(move);
+      // var move =
+      //   row?.invoice_type === 'Cash' && row?.appointment_id
+      //     ? `/invoice/update-cash-invoice/${row?.id}`
+      //     : row?.invoice_type === 'Insurance'
+      //       ? `/performa/update-simple-invoice/${row?.id}`
+      //       : row?.invoice_type === 'Credit'
+      //         ? `/performa/update-simple-invoice/${row?.id}`
+      //         : row?.invoice_type === 'Cash Insurance'
+      //           ? `/invoice/update-insurance-invoice/${row?.id}`
+      //           : row?.invoice_type === 'Cash Credit'
+      //             ? `/invoice/update-credit-invoice/${row?.id}`
+      //             : ``;
+      // navigate(move);
+    }
   };
 
   const handleMenu = (event) => {
@@ -85,6 +92,23 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
     const pPhone = row?.patient_information?.phone || '966565625980';
     const printLink = `${window.location.origin}/invoice/${row?.hashId}`;
     window.open(`https://api.whatsapp.com/send?phone=+${pPhone}&text=${encodeURIComponent(printLink)}`);
+  };
+
+  const handleOpenPreview = () => {
+    const body = {
+      invoiceid: row?.id,
+      apiType:
+        row?.invoice_type === 'Insurance' || row?.invoice_type === 'Credit'
+          ? 'print-insurance-credit-invoice'
+          : 'print-branch-invoice',
+    };
+    dispatch(GenerateInvoicePdf(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setPrintAbleInvoice(data?.data);
+        }
+      });
   };
 
   const isDraftPrint = row?.invoice_status === 'Draft';
@@ -128,14 +152,24 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
               <CashInvPrintIcon isDraftPrint={isDraftPrint} isApprovePrint={isApprovePrint} id={row?.id} from="list" />
             )}
 
-            {invType === 'Cash Insurance' && (
-              <InsuranceInvPrintIcon
-                isDraftPrint={isDraftPrint}
-                isApprovePrint={isApprovePrint}
-                id={row?.id}
-                from="list"
-              />
-            )}
+            {(invType === 'Cash Insurance' || invType === 'Insurance') &&
+              (row?.insurance_company_information?.id === 102 ? (
+                <InvoiceToolbar handleOpen={() => handleOpenPreview(row?.id)}>
+                  <AlEtihadInvoicePrint invoice={printAbleInvoice} />
+                </InvoiceToolbar>
+              ) : row?.insurance_company_information?.id === 103 ? (
+                <MedGulfInvoicePrint invoice={printAbleInvoice} />
+              ) : row?.insurance_company_information?.id === 101 ? (
+                <BupaInvoicePrint invoice={printAbleInvoice} />
+              ) : (
+                <InsuranceInvPrintIcon
+                  isDraftPrint={isDraftPrint}
+                  isApprovePrint={isApprovePrint}
+                  id={row?.id}
+                  from="list"
+                />
+              ))}
+
             {invType === 'Cash Credit' && (
               <CreditInvPrintIcon
                 isDraftPrint={isDraftPrint}

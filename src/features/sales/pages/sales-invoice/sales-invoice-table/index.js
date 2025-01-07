@@ -162,7 +162,7 @@ const SalesInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange,
       // } else {
       //   navigate(`/billing/invoices/update-invoice/${row?.id}`);
       // }
-      navigate(`/billing/invoices/update-invoice/${row?.id}`);
+      navigate(`/sales/sales-invoices/${row?.id}`);
     }
     // if (!row?.appointment_id) {
     //   navigate(`/performa/update-simple-invoice/${row?.id}`, {

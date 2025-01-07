@@ -347,6 +347,7 @@ const CashSOMultiDetails = ({ control, watch, setValue, handleSODraft, handleSOV
       <Grid item xs={12} md={6} lg={4}>
         <CashSOFooter footerCalc={cashMultipleFooterCalc(singleServiceOrderObj)} />
       </Grid>
+      {console.log({ serviceOrderStatus })}
       {!viewOnly && (
         <Grid item xs={12} align="right">
           {!serviceOrderStatus && approve_service_order?.add ? (

@@ -16,7 +16,7 @@ const SalesInvSideModal = ({ open, close, watch }) => {
   const tabs = [
     {
       label: t('Proforma Invoices'),
-      TabPanel: <ProformaInvTable watch={watch} />,
+      TabPanel: <ProformaInvTable watch={watch} close={close} />,
       isShow: true,
     },
     // {

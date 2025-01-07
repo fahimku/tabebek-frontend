@@ -64,8 +64,33 @@ export const GetProformaInvoices = createAsyncThunk('salesInvoice/GetProformaInv
 
   return result;
 });
+
 export const DraftTaxInvoice = createAsyncThunk('salesInvoice/DraftTaxInvoice', async (body) => {
   let result = await AsyncInstance.post(`draft-tax-invoice`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ViewTaxInvoice = createAsyncThunk('salesInvoice/ViewTaxInvoice', async (id) => {
+  let result = await AsyncInstance.get(`view-draft-tax-invoice/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const UpdateTaxInvoice = createAsyncThunk('salesInvoice/UpdateTaxInvoice', async (body) => {
+  let result = await AsyncInstance.post(`update-tax-invoice/${body?.id}`, body?.obj)
     .then((response) => {
       return response;
     })
