@@ -14,9 +14,9 @@ import { GetProformaInvoices } from '../../config/SalesInvoiceApi';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import { handleSalesInvTableData } from '../../config/SalesInvoiceSlice';
+import { handleSaleInvStatus, handleSalesInvTableData } from '../../config/SalesInvoiceSlice';
 
-const ProformaInvTable = ({ watch }) => {
+const ProformaInvTable = ({ watch, close }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const fetchRef = useRef(false);
@@ -155,7 +155,9 @@ const ProformaInvTable = ({ watch }) => {
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
 
   const handlePerformaCalc = () => {
+    dispatch(handleSaleInvStatus(true));
     dispatch(handleSalesInvTableData({ check: 'proformaItem', pArr: selectedItems }));
+    close();
   };
 
   return (

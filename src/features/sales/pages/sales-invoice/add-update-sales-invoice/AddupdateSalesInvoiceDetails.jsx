@@ -9,9 +9,9 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import MuiTextField from 'src/components/form/MuiTextField';
 import CustomDatePickerFrmHok from 'src/components/form/ReactDatePicker/CustomDatePickerFrmHok';
-import { currentTime, getDateFormate, getToday } from 'src/constants/helper';
+import { currentTime, getDateFormate, getDiscountPercent, getToday } from 'src/constants/helper';
 import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
-import { DraftTaxInvoice, GetBuUsers } from '../config/SalesInvoiceApi';
+import { DraftTaxInvoice, GetBuUsers, UpdateTaxInvoice, ViewTaxInvoice } from '../config/SalesInvoiceApi';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';
 import SalesInvSideModal from './sales-inv-side-modal';
@@ -20,6 +20,8 @@ import { toast } from 'react-toastify';
 import SalesInvFooter from './SalesInvFooter';
 import { LoadingButton } from '@mui/lab';
 import { ar } from 'date-fns/locale';
+import { handleSaleInvStatus, handleSalesInvTableData } from '../config/SalesInvoiceSlice';
+import SaleinvActivityLogs from './SaleinvActivityLogs';
 
 const AddupdateSalesInvoiceDetails = () => {
   const dispatch = useDispatch();
@@ -47,9 +49,8 @@ const AddupdateSalesInvoiceDetails = () => {
   const { userData } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { reportBUList } = useSelector((state) => state.ReportsSlice);
-  const { buUserList, selectedInvsList, saleInvStatus, isSaleInvLoading, salesFooterObj } = useSelector(
-    (state) => state.SalesInvoiceSlice
-  );
+  const { buUserList, selectedInvsList, saleInvStatus, isSaleInvLoading, salesFooterObj, saleInvIds, taxInvObj } =
+    useSelector((state) => state.SalesInvoiceSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { draft_invoice, approve_invoice } = roleHasPermissionList;
   const buID = logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]?.id;
@@ -57,14 +58,56 @@ const AddupdateSalesInvoiceDetails = () => {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (userData?.id) {
-      dispatch(GetReportBUApi(userData?.id))
+    if (id) {
+      dispatch(ViewTaxInvoice(id))
         .unwrap()
-        .then(({ data: { data } }) => {
-          var buId = data?.length > 0 ? data[0]?.id : '';
-          setValue('business_unit_id', buId && data[0]);
-          dispatch(GetBuUsers(buId));
+        .then(({ data }) => {
+          if (data?.success) {
+            const viewObj = data?.data;
+            dispatch(GetReportBUApi(viewObj?.business_unit_id));
+            setValue('business_unit_id', viewObj?.business_unit_information);
+            dispatch(GetBuUsers(viewObj?.business_unit_id))
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  const findOne = data?.data?.find((i) => i?.id == viewObj?.insurance_company_id);
+                  setValue('customer_id', findOne);
+                }
+              });
+            var newObj = {
+              gross_amount: viewObj?.gross_amount,
+              discount_amount: viewObj?.discount_amount,
+              net_before_vat: viewObj?.net_before_vat,
+              tax: viewObj?.tax,
+              co_insurance: viewObj?.performa_invoice_information?.co_insurance,
+              vat_on_co_insurance: viewObj?.performa_invoice_information?.vat_on_co_insurance,
+              vat_exemption_co_insurance: viewObj?.performa_invoice_information?.citizen_vat_exemption,
+              insurance_credit_receivable: viewObj?.performa_invoice_information?.insurance_receivable,
+              vat_on_insurance_credit_receivable: viewObj?.performa_invoice_information?.vat_on_insurance_receivable,
+              vat_exemption_insurance_credit_receivable:
+                viewObj?.performa_invoice_information?.vat_exemption_insurance_receivable,
+              net_insurance_credit_receivable: viewObj?.performa_invoice_information?.net_insurance_receivable,
+              net_amount: viewObj?.performa_invoice_information?.net_amount,
+            };
+            dispatch(
+              handleSalesInvTableData({
+                check: 'list',
+                newList: viewObj?.services,
+                newObj,
+              })
+            );
+          }
         });
+    } else {
+      if (userData?.id) {
+        dispatch(GetReportBUApi(userData?.id))
+          .unwrap()
+          .then(({ data: { data } }) => {
+            var buId = data?.length > 0 ? data[0]?.id : '';
+            setValue('business_unit_id', buId && data[0]);
+            dispatch(GetBuUsers(buId));
+          });
+      }
     }
   }, []);
 
@@ -79,6 +122,13 @@ const AddupdateSalesInvoiceDetails = () => {
   // };
 
   const handleChangeUser = (newValue) => {
+    setValue('customer_id', newValue);
+    dispatch(handleSaleInvStatus(true));
+    dispatch(
+      handleSalesInvTableData({
+        check: 'reset',
+      })
+    );
     // dispatch(
     //   GetStaffWarehouse({
     //     customer_id: newValue ? newValue?.id : '',
@@ -103,49 +153,17 @@ const AddupdateSalesInvoiceDetails = () => {
     //     })
     //   );
     // }
-    setValue('customer_id', newValue);
   };
 
   const handleInvBUChange = (newValue) => {
-    // if (id) {
-    //   dispatch(
-    //     handleMtReqActivityLogs({
-    //       check: 'addUpdate',
-    //       id: `Business Unit`,
-    //       newLog: newValue?.name || 'N/A',
-    //       updatedBy: userData?.name,
-    //       prevValue: singleMtReq?.business_unit_information?.name || ' N/A',
-    //     })
-    //   );
-    //   dispatch(
-    //     handleMtReqActivityLogs({
-    //       check: 'addUpdate',
-    //       id: `Target Warehouse`,
-    //       newLog: 'N/A',
-    //       updatedBy: userData?.name,
-    //       prevValue: singleMtReq?.target_warehouse_information?.name || 'N/A',
-    //     })
-    //   );
-    //   dispatch(
-    //     handleMtReqActivityLogs({
-    //       check: 'addUpdate',
-    //       id: `User`,
-    //       newLog: 'N/A',
-    //       updatedBy: userData?.name,
-    //       prevValue: singleMtReq?.user_information?.name || 'N/A',
-    //     })
-    //   );
-    // }
-    // setValue('business_unit_id', newValue);
-    // setValue('customer_id', '');
-    // setValue('set_target_warehouse', '');
-    // dispatch(BranchWarehouse(newValue?.id))
-    //   .unwrap()
-    //   .then(({ data }) => {
-    //     if (data.success) {
-    //       setWarehouseList(data?.data);
-    //     }
-    //   });
+    dispatch(handleSaleInvStatus(true));
+    setValue('customer_id', null);
+    setValue('business_unit_id', newValue);
+    dispatch(
+      handleSalesInvTableData({
+        check: 'reset',
+      })
+    );
   };
 
   const handleAddItems = () => {
@@ -155,27 +173,11 @@ const AddupdateSalesInvoiceDetails = () => {
     // dispatch(handleSalesInvTableData({ check: 'add', newobj: {} }));
   };
 
-  // finalObj.gross_amount = invObj.gross_amount - creditNoteObj.gross_amount;
-  // finalObj.discount_amount = invObj.discount_amount - creditNoteObj.discount_amount;
-  // finalObj.net_before_vat = invObj.net_before_vat - creditNoteObj.net_before_vat;
-  // finalObj.tax = invObj.tax - creditNoteObj.tax;
-  // finalObj.co_insurance = invObj.co_insurance - creditNoteObj.co_insurance;
-  // finalObj.vat_on_co_insurance = invObj.vat_on_co_insurance - creditNoteObj.vat_on_co_insurance;
-  // finalObj.vat_exemption_co_insurance =
-  //   invObj.vat_exemption_co_insurance - creditNoteObj.vat_exemption_co_insurance;
-  // finalObj.insurance_credit_receivable =
-  //   invObj.insurance_credit_receivable - creditNoteObj.insurance_credit_receivable;
-  // finalObj.vat_on_insurance_credit_receivable =
-  //   invObj.vat_on_insurance_credit_receivable - creditNoteObj.vat_on_insurance_credit_receivable;
-  // finalObj.vat_exemption_insurance_credit_receivable =
-  //   invObj.vat_exemption_insurance_credit_receivable - creditNoteObj.vat_exemption_insurance_credit_receivable;
-  // finalObj.net_insurance_credit_receivable =
-  //   invObj.net_insurance_credit_receivable - creditNoteObj.net_insurance_credit_receivable;
-
   const handleSelectedArr = () => {
-    var arr = [];
+    var invArr = [];
     selectedInvsList?.map((i) => {
-      arr.push({
+      var discPercent = getDiscountPercent(i?.discount_amount, i?.quantity, i?.price);
+      invArr.push({
         service_package_id: '',
         type: '',
         code: '',
@@ -186,14 +188,14 @@ const AddupdateSalesInvoiceDetails = () => {
         sub_classification: '',
         service_type: '',
         quantity: i?.quantity,
-        price: 0,
+        price: i?.gross_amount,
         gross_amount: i?.gross_amount,
-        discount: 0,
+        discount: discPercent,
         discount_amount: i?.discount_amount,
-        discount_type: '%',
+        discount_type: 'Amt',
         before_vat: i?.net_before_vat,
-        tax: i?.tax,
-        vat: 0,
+        tax: '15',
+        vat: i?.tax,
         patient_share: i?.co_insurance,
         credit_insurance_share: i?.insurance_credit_receivable,
         vat_exemption: i?.vat_exemption_co_insurance,
@@ -203,10 +205,11 @@ const AddupdateSalesInvoiceDetails = () => {
         no_of_session: '',
       });
     });
-    return arr;
+    return { invArr };
   };
 
-  const handleAddupdateSaleInv = () => {
+  const handleAddupdateSaleInv = (type) => {
+    const { invArr } = handleSelectedArr();
     const insObj = {
       gross_amount: salesFooterObj?.gross_amount,
       discount_amount: salesFooterObj?.discount_amount,
@@ -215,13 +218,13 @@ const AddupdateSalesInvoiceDetails = () => {
       co_insurance: salesFooterObj?.co_insurance,
       vat_on_co_insurance: salesFooterObj?.vat_on_co_insurance,
       citizen_vat_exemption: salesFooterObj?.vat_exemption_co_insurance,
-      net_amount: 0, //check
+      net_amount: salesFooterObj?.net_amount,
       insurance_credit_receivable: salesFooterObj?.insurance_credit_receivable,
       vat_on_insurance_credit_receivable: salesFooterObj?.vat_on_insurance_credit_receivable,
       vat_exemption_insurance_credit_receivable: salesFooterObj?.vat_exemption_insurance_credit_receivable,
       net_insurance_credit_receivable: salesFooterObj?.net_insurance_credit_receivable,
       credit_id: '',
-      insurance_id: watch('customer_id')?.customer_id,
+      insurance_id: watch('customer_id')?.id,
       paid_status: 'Unpaid',
     };
     const body = {
@@ -229,15 +232,45 @@ const AddupdateSalesInvoiceDetails = () => {
       invoice_time: watch('invoice_time'),
       business_unit_id: watch('business_unit_id')?.id,
       invoice_type: 'Insurance',
-      invoice_ids: [3393, 3394], // need to ask
+      invoice_ids: saleInvIds,
       comment: watch('comment') || '',
-      invoice_service: handleSelectedArr(),
+      activity_log: '',
+      invoice_service: invArr,
       invoice_information: insObj,
-      customer_id: watch('customer_id')?.id,
+      customer_id: watch('customer_id')?.customer_id,
     };
     if (id) {
+      if (type === 'Approved') {
+      }
+
+      if (type === 'Draft') {
+        body.performa_invoice_id = taxInvObj?.performa_invoice_id;
+        dispatch(UpdateTaxInvoice(body))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              reset();
+              dispatch(
+                handleSalesInvTableData({
+                  check: 'reset',
+                })
+              );
+            }
+          });
+      }
     } else {
-      dispatch(DraftTaxInvoice(body));
+      dispatch(DraftTaxInvoice(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            reset();
+            dispatch(
+              handleSalesInvTableData({
+                check: 'reset',
+              })
+            );
+          }
+        });
     }
   };
 
@@ -284,10 +317,6 @@ const AddupdateSalesInvoiceDetails = () => {
                 placeholder={t('choose')}
               />
             </Grid>
-          </Grid>
-        </Grid>
-        <Grid item xs={12} lg={6}>
-          <Grid container spacing={2}>
             <Grid item xs={12} marginBottom="6px">
               <MuiCheckBox
                 name="show_time_date"
@@ -306,9 +335,10 @@ const AddupdateSalesInvoiceDetails = () => {
                 label="Date"
                 readOnly={!watch('show_time_date')}
                 errors={errors}
-                selected={watch('date_of_birth')}
-                maxDate={new Date()}
-                // onChange={(newValue) => handleDateOfBirth(newValue)}
+                selected={watch('invoice_date')}
+                onChange={(newValue) => {
+                  dispatch(handleSaleInvStatus(true));
+                }}
                 isRequired={true}
                 rules={{
                   required: true,
@@ -319,9 +349,12 @@ const AddupdateSalesInvoiceDetails = () => {
               <MuiTextField
                 name="invoice_time"
                 label={t('time')}
+                required={false}
                 type="time"
                 disabled={!watch('show_time_date')}
-                required={false}
+                onChange={(newValue) => {
+                  dispatch(handleSaleInvStatus(true));
+                }}
                 control={control}
                 rules={{
                   required: false,
@@ -329,6 +362,9 @@ const AddupdateSalesInvoiceDetails = () => {
               />
             </Grid>
           </Grid>
+        </Grid>
+        <Grid item xs={12} lg={6}>
+          <Grid container spacing={2}></Grid>
         </Grid>
         <Grid item xs={12}>
           <SalesSelectedItemsTable tableData={selectedInvsList} />
@@ -375,6 +411,9 @@ const AddupdateSalesInvoiceDetails = () => {
             )}
           </Grid>
         )}
+        <Grid item xs={12}>
+          <SaleinvActivityLogs control={control} viewOnly={viewOnly} />
+        </Grid>
       </Grid>
       <SalesInvSideModal open={open} close={() => setOpen(false)} watch={watch} />
     </>

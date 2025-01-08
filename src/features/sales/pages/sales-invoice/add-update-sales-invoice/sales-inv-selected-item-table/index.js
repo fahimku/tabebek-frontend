@@ -11,13 +11,13 @@ import { fNumber } from 'src/utils/formatNumber';
 import { useLocation, useParams } from 'react-router-dom';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { handleSaleInvStatus, handleSalesInvTableData } from '../../config/SalesInvoiceSlice';
 
 const SalesSelectedItemsTable = ({ tableData }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
-  const { SOInvData } = useSelector((state) => state.CashInvoiceSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { invoice_service_qty } = roleHasPermissionList;
 
@@ -25,7 +25,13 @@ const SalesSelectedItemsTable = ({ tableData }) => {
   const [isConfirm, setIsConfirm] = useState(false);
   const [open, setOpen] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
-  const [omittedColumns, setOmittedColumns] = useState([]);
+  const [omittedColumns, setOmittedColumns] = useState([
+    t('Patient Vat Amt.'),
+    t('Patient Vat Exempt.'),
+    t('Insurance Vat Amt.'),
+    t('Insurance Vat Exempt.'),
+    t('Net Amt.'),
+  ]);
 
   const calcFunc = () => {
     // var coInsMax = 0;
@@ -53,10 +59,20 @@ const SalesSelectedItemsTable = ({ tableData }) => {
     // );
   };
 
+  const handleDesc = (newValue, index) => {
+    dispatch(handleSaleInvStatus(true));
+    dispatch(
+      handleSalesInvTableData({
+        check: 'desc',
+        value: newValue,
+        index,
+      })
+    );
+  };
+
   const handleQty = (newValue, row, index) => {
     if (newValue < 1) return;
-    // dispatch(handleCashInvoiceStatus(true));
-    // setValue('receipt_amount', 0);
+    dispatch(handleSaleInvStatus(true));
 
     // dispatch(
     //   handleInvPkgServices({
@@ -70,16 +86,20 @@ const SalesSelectedItemsTable = ({ tableData }) => {
 
   useEffect(() => {
     if (isConfirm) {
-      //   dispatch(
-      //     handleInvPkgServices({
-      //       check: 'remove',
-      //       index: actionId?.index,
-      //     })
-      //   );
-      //   calcFunc();
-      //   dispatch(handleCashInvoiceStatus(true));
-      //   setIsConfirm(false);
-      //   setOpenDelete(false);
+      dispatch(handleSaleInvStatus(true));
+      dispatch(
+        handleSalesInvTableData({
+          check: 'delete',
+          index: actionId?.index,
+        })
+      );
+      dispatch(
+        handleSalesInvTableData({
+          check: 'reset',
+        })
+      );
+      setIsConfirm(false);
+      setOpenDelete(false);
     }
   }, [isConfirm]);
 
@@ -90,15 +110,42 @@ const SalesSelectedItemsTable = ({ tableData }) => {
       name: t('#'),
       sortable: false,
       omit: false,
-      cell: (_, index) => <CustomTableCell value={`${index + 1}.` || ''} />,
+      width: '5rem',
+      cell: (_, index) => `${index + 1}.`,
+      selector: (_, index) => `${index + 1}.`,
     },
-    // {
-    //   name: t('desc'),
-    //   sortable: false,
-    //   omit: false,
-    //   cell: (row) => <CustomTableCell value={row?.english_description} />,
-    //   selector: (row) => row?.english_description || '',
-    // },
+    {
+      name: t('desc'),
+      sortable: false,
+      omit: false,
+      width: '10rem',
+      cell: (row, index) =>
+        viewOnly ? (
+          row?.english_description
+        ) : (
+          <TableInputWrapper isStyle={false}>
+            <MuiTextField
+              inputValue={row?.english_description}
+              changehandler={(newValue) => handleDesc(newValue, index)}
+            />
+          </TableInputWrapper>
+        ),
+      // conditionalCellStyles: [
+      //   {
+      //     when: (row) => row?.english_description && !viewOnly,
+      //     style: {
+      //       padding: '0',
+      //     },
+      //   },
+      // ],
+      selector: (row) => row?.english_description || '',
+    },
+    {
+      name: t('price'),
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.price || 0,
+    },
     {
       name: t('qty'),
       sortable: false,
@@ -125,52 +172,57 @@ const SalesSelectedItemsTable = ({ tableData }) => {
       selector: (row) => fNumber(row?.net_before_vat) || 0,
     },
     {
-      name: t('Vat Amt.'),
-      sortable: false,
-      omit: false,
-      selector: (row) => fNumber(row?.tax) || 0,
-    },
-    {
       name: t('Patient Share'),
       sortable: false,
       omit: false,
       selector: (row) => fNumber(row?.co_insurance) || 0,
     },
-    // {
-    //   name: t('Patient Vat Amt.'),
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => fNumber(row?.vat_on_co_insurance) || 0,
-    // },
-    // {
-    //   name: t('Patient Vat Exempt.'),
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => fNumber(row?.vat_exemption_co_insurance) || 0,
-    // },
+    {
+      name: t('Patient Vat Amt.'),
+      sortable: false,
+      omit: false,
+      selector: (row) => fNumber(row?.vat_on_co_insurance) || 0,
+    },
+    {
+      name: t('Patient Vat Exempt.'),
+      sortable: false,
+      omit: false,
+      selector: (row) => fNumber(row?.vat_exemption_co_insurance) || 0,
+    },
     {
       name: t('Insurance Share'),
       sortable: false,
       omit: false,
       selector: (row) => fNumber(row?.insurance_credit_receivable) || 0,
     },
-    // {
-    //   name: t('Insurance Vat Amt.'),
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => fNumber(row?.vat_on_insurance_credit_receivable) || 0,
-    // },
-    // {
-    //   name: t('Insurance Vat Exempt.'),
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => fNumber(row?.vat_exemption_insurance_credit_receivable) || 0,
-    // },
+    {
+      name: t('Insurance Vat Amt.'),
+      sortable: false,
+      omit: false,
+      selector: (row) => fNumber(row?.vat_on_insurance_credit_receivable) || 0,
+    },
+    {
+      name: t('Insurance Vat Exempt.'),
+      sortable: false,
+      omit: false,
+      selector: (row) => fNumber(row?.vat_exemption_insurance_credit_receivable || 0) || 0,
+    },
+    {
+      name: t('Vat Amt.'),
+      sortable: false,
+      omit: false,
+      selector: (row) => fNumber(row?.tax) || 0,
+    },
+    {
+      name: t('Net Amt.'),
+      sortable: false,
+      omit: false,
+      selector: (row) => fNumber(row?.net_amount) || 0,
+    },
     {
       name: (
         <>
           <IconButton
-            disabled={true}
             onClick={() => {
               setOpen(!open);
             }}
@@ -182,7 +234,7 @@ const SalesSelectedItemsTable = ({ tableData }) => {
       omit: viewOnly,
       cell: (row, index) => (
         <IconButton
-          disabled={viewOnly || !invoice_service_qty?.add}
+          disabled={viewOnly}
           onClick={() => {
             setActionId({
               index,
@@ -231,7 +283,7 @@ const SalesSelectedItemsTable = ({ tableData }) => {
         close={() => setOpen(false)}
         tableColums={tableColums}
         omittedColumns={omittedColumns}
-        preDisabled={[t('code'), t('desc'), t('qty'), t('price'), t('discount')]}
+        preDisabled={[t('#'), t('desc'), t('price'), t('qty'), t('gross_amt'), t('Discount Amt.')]}
         handleCheckboxChange={handleCheckboxChange}
       />
     </>
