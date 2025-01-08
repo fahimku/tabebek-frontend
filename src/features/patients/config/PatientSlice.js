@@ -10,6 +10,7 @@ const PatientSlice = createSlice({
     patientTableHeadList: [],
     patientsList: [],
     singlePatientView: {},
+    commentsActive: [],
     selectedPolicyList: [],
     selectedClassList: [],
     patientInsuranceObj: {},
@@ -122,6 +123,24 @@ const PatientSlice = createSlice({
       if (payload.type === 'edit') {
         state.patientSingleTreatmentNote = payload?.singleObj;
         state.singleNoteId = payload?.id;
+      }
+    },
+    handleStatusPatientComment: (state, { payload }) => {
+      if (payload.check === 'CHANGE_STATUS') {
+        const arr = [...state.patientCommentsList]; 
+        const commentIndex = arr.findIndex((comment) => comment.id === payload.commentId);
+
+        if (commentIndex !== -1) {
+          const updatedComment = {
+            ...arr[commentIndex],
+            status: payload?.value,
+          };
+
+          
+          arr[commentIndex] = updatedComment;
+
+          state.patientCommentsList = arr;
+        }
       }
     },
     handleCredentialPatient: (state, { payload }) => {
@@ -292,7 +311,10 @@ const PatientSlice = createSlice({
 
     ['patient/GetPatientComments/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.patientCommentsList = data;
+        state.patientCommentsList = data?.data?.map((item) => ({
+          ...item,
+          status: false,
+        }));
       }
     },
     ['patient/AddPatientComment/fulfilled']: (_, { payload: { data, status } }) => {
@@ -409,6 +431,7 @@ export const {
   handleSinglePatientView,
   handlePatienType,
   handlePatientTreatmentForm,
+  handleStatusPatientComment,
   handleCredentialPatient,
 } = PatientSlice.actions;
 

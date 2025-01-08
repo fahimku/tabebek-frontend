@@ -200,7 +200,7 @@ const BusinessUnitProfile = ({ setvalue }) => {
 
   return (
     <>
-      <Box sx={boxWrapper}>
+      <Box>
         <Grid
           container
           marginTop

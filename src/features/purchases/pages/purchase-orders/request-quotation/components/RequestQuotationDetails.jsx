@@ -1,28 +1,20 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { AccordionDetails, AccordionSummary, Box, Button, Checkbox, Grid, Stack, Typography } from '@mui/material';
-import { useFormik } from 'formik';
-import * as Yup from 'yup';
+import React, { useEffect,  useState } from 'react';
+import { AccordionDetails, AccordionSummary, Box, Button, Grid } from '@mui/material';
 import { AccordionStyle, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useDispatch } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useFieldArray, useForm } from 'react-hook-form';
-import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
-import DragableTable from './DragableTable';
-import DragableSuppliersTable from './DragableSuppliersTable';
-import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import LogsComponent from './LogsComponent';
 import { useSelector } from 'react-redux';
-import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { Add } from '@mui/icons-material';
 import SupliersTable from './SupliersTable';
 import AddSupliersItem from './AddSupliersItem';
 import AddProductMaterialRequest from './AddProductMaterialRequest';
 import ProductMaterialTable from './ProductMaterialTable';
-import { getDateFormate, getToday } from 'src/constants/helper';
+import {  getToday } from 'src/constants/helper';
 import moment from 'moment';
 import { CreateRequestquotation, UpdateRequestQuotation, ViewSingleDraftRequestQuotation } from '../config/RequestQuotationApi';
 import { handleClearAdded, handleRequestQuotationActivityLogs } from '../config/RequestQuotationSlice';
@@ -45,7 +37,6 @@ const RequestQuotationDetails = () => {
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  // const [selectedItem, setSelectedItem] = useState(null);
 
   const [openSuppliesModal, setOpenSuppliesModal] = useState(false);
   const [openProductMaterialModal, setOpenProductMaterialModal] = useState(false);
@@ -54,59 +45,7 @@ const RequestQuotationDetails = () => {
 
   const { id } = useParams();
 
-  const formikTable = useFormik({
-    initialValues: {
-      rows: [
-        {
-          code: null,
-          uom: null,
-          target_warehouse: null,
-          required_by: new Date(),
-          quantity: '',
-          rate: '',
-        },
-      ],
-    },
-    validationSchema: Yup.object({
-      rows: Yup.array().of(
-        Yup.object().shape({
-          code: Yup.object().required('field is required'),
-          target_warehouse: Yup.object().required('field is required'),
-          uom: Yup.object().required('field is required'),
-          required_by: Yup.string().required('field is required'),
-          rate: Yup.string().required('field is required'),
-          quantity: Yup.number()
-            .typeError('number must be a number')
-            .positive('number must be positive')
-            .required('field is required'),
-        })
-      ),
-    }),
-    onSubmit: (values) => {},
-  });
-  const formikSuppliersTable = useFormik({
-    initialValues: {
-      rows: [
-        {
-          supplier: null,
-          contact: null,
-          email: null,
-          is_send_email: false,
-        },
-      ],
-    },
-    validationSchema: Yup.object({
-      rows: Yup.array().of(
-        Yup.object().shape({
-          supplier: Yup.object().required('field is required'),
-          contact: Yup.object().required('field is required'),
-          email: Yup.object().required('field is required'),
-          is_send_email: Yup.boolean(),
-        })
-      ),
-    }),
-    onSubmit: (values) => {},
-  });
+  
 
  
   console.log(productsMaterialAdded);
@@ -144,7 +83,7 @@ const RequestQuotationDetails = () => {
           quantity: 0,
           target_warehouse_id: "",
           unit_of_measure_id: "",
-          price:""
+          price:0
         }
       ]
     },
@@ -153,30 +92,6 @@ const RequestQuotationDetails = () => {
       control,
       name: 'items',
     });
-
-
-  //   if (selectedItem) {
-  //     const existingIndex = productsMaterialAdded?.findIndex(item =>
-  //     ((selectedItem?.code && item?.code === selectedItem?.code) ??
-  //       (selectedItem?.product_name && item?.product_name === selectedItem?.product_name)) &&
-  //       item.type
-
-  //     );
-
-  //     if (existingIndex === -1) {
-  //       // Add new item with quantity 1
-  //       setValue(`items[${productsMaterialAdded?.length - 1}].quantity`, productsMaterialAdded[productsMaterialAdded?.length - 1]?.quantity);
-  //     } else {
-  //       // Update quantity of existing item
-  //       const currentQuantity = Number(watch(`items[${existingIndex}].quantity`)) || 0;
-  //       setValue(`items[${existingIndex}].quantity`, currentQuantity + 1);
-  //     }
-  //   }
-  // }, [productsMaterialAdded, watch("items")]);
-
-
-  
-
 
   useEffect(() => {
     setOriginalData(productsMaterialAdded);
@@ -424,72 +339,14 @@ const RequestQuotationDetails = () => {
           </TitleWrapper>
 
           <SupliersTable setIsDraft={setIsDraft}  setValue={setValue} tableData={suppliersAdded} />
-          {/* <DragableSuppliersTable formik={formikSuppliersTable} setIsDraft={setIsDraft} /> */}
           <Button onClick={()=>setOpenSuppliesModal(true)} size="small" sx={{mt:1}} variant="outlined" startIcon={<Add />} >
             Add Row
           </Button>
         </Grid>
-
-        {/* <Grid item xs={12}>
-          <TitleWrapper>
-            <HeadTitle>{t('Email Details')}</HeadTitle>
-          </TitleWrapper>
-        </Grid>
-        <Grid item xs={12} md={6}>
-          <MuiAutoComplete
-            name="email_template_id"
-            label={t('Email Template')}
-            list={[]}
-            getOptionLabel={(option) => option.name || ''}
-            value={watch('email_template_id') || ''}
-            changehandler={(newValue) => setValue('email_template_id', newValue)}
-            control={control}
-            isRequired={true}
-            rules={{
-              required: true,
-            }}
-          />
-        </Grid> */}
-        {/* <Grid item xs={12} md={6}>
-          <Grid container>
-            <Grid item xs={12}>
-              <MuiCheckBox
-                name="is_attached_files"
-                label={t('Send Attached Files')}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12}>
-              <Typography variant="caption">
-                If enabled, all files attached to this document will be attached to each email
-              </Typography>
-            </Grid>
-            <Grid item xs={12}>
-              <MuiCheckBox
-                name="send_document_print"
-                label={t('Send Document Print')}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12}>
-              <Typography variant="caption">
-                If enabled, a print of this document will be attached to each email
-              </Typography>
-            </Grid>
-          </Grid>
-        </Grid> */}
-
         <Grid item xs={12}>
           <TitleWrapper>
             <HeadTitle>{t('Items')}</HeadTitle>
           </TitleWrapper>
-          {/* <DragableTable formik={formikTable} setIsDraft={setIsDraft} /> */}
           <ProductMaterialTable setIsDraft={setIsDraft} remove={remove} errors={errors} setValue={setValue} register={register} control={control} watch={watch} />
             
           <Button size="small" variant='outlined' sx={{ mt: 1 }} startIcon={<Add />} onClick={handleAddNewItems}>
@@ -505,92 +362,9 @@ const RequestQuotationDetails = () => {
           title={"Add Items"}
         />
 
-        {/* <Grid item xs={12}>
-          <AccordionStyle>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-              <HeadTitle sx={{ fontSize: '.9rem' }}>Terms and Conditions </HeadTitle>
-            </AccordionSummary>
-            <AccordionDetails>
-              <Grid container spacing={2}>
-                <Grid item xs={12} sm={6}>
-                  <MuiTextField
-                    name="incoterm"
-                    label={t('Incoterm')}
-                    isRequired={true}
-                    control={control}
-                    rules={{
-                      required: true,
-                    }}
-                  />
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <MuiTextField
-                    name="terms"
-                    label={t('Terms')}
-                    isRequired={true}
-                    control={control}
-                    rules={{
-                      required: true,
-                    }}
-                  />
-                </Grid>
-                <Grid item xs={12}>
-                  <MuiTextField
-                    name="terms_and_conditions"
-                    label={t('Terms and Conditions')}
-                    multiline
-                    rows={3}
-                    control={control}
-                    rules={{
-                      required: false,
-                    }}
-                  />
-                </Grid>
-              </Grid>
-            </AccordionDetails>
-          </AccordionStyle>
-        </Grid>
-        <Grid item xs={12}>
-          <AccordionStyle>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-              <HeadTitle sx={{ fontSize: '.9rem' }}>Printing Settings</HeadTitle>
-            </AccordionSummary>
-            <AccordionDetails>
-              <Grid container spacing={2}>
-                <Grid item xs={12} sm={6}>
-                  <MuiTextField
-                    name="print_heading"
-                    label={t('Print Heading')}
-                    isRequired={true}
-                    control={control}
-                    rules={{
-                      required: true,
-                    }}
-                  />
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <MuiTextField
-                    name="letter_head"
-                    label={t('Letter Head')}
-                    isRequired={true}
-                    control={control}
-                    rules={{
-                      required: true,
-                    }}
-                  />
-                </Grid>
-              </Grid>
-            </AccordionDetails>
-          </AccordionStyle>
-        </Grid> */}
-
         <Grid item xs={12} textAlign="right">
           <Button
             type="submit"
-            onClick={() => {
-              formikTable.handleSubmit();
-              formikSuppliersTable.handleSubmit();
-            }}
             sx={{ textTransform: 'capitalize' }}
             variant="contained"
           >

@@ -109,6 +109,15 @@ const AddItemsMaterialRequest = ({
             }}
             value={watch(`items[${index}].quantity`)}
             onChange={(e) => {
+              const value = e.target.value;
+
+              // Regex to allow only positive whole numbers
+              const regex = /^[0-9]*$/;
+
+              if (!regex.test(value)) {
+                return; // Exit if the value doesn't match the regex
+              }
+
               if (id && !row.newAdded) {
                 const item = singleMtReq?.items?.find((v) => v.id === row.id);
                 dispatch(
@@ -118,14 +127,14 @@ const AddItemsMaterialRequest = ({
                       `${row?.product_sku || row?.reference_information?.product_sku || ''} - ${row?.product_name || row?.reference_information?.product_name || ''} - ` +
                       (index + 1) +
                       ` - Quantity`,
-                    newLog: e.target.value || 'N/A',
+                    newLog: value || 'N/A',
                     updatedBy: userData?.name,
                     prevValue: item.quantity || 'N/A',
                   })
                 );
               }
 
-              setValue(`items[${index}].quantity`, e.target.value);
+              setValue(`items[${index}].quantity`, value);
               setIsDraft(true);
             }}
           />
@@ -155,6 +164,7 @@ const AddItemsMaterialRequest = ({
               isOptionEqualToValue={(option, value) => option.name === value?.name}
               value={watch('set_target_warehouse')}
               changehandler={(newValue) => {
+                console.log('newValue?.name', newValue?.name);
                 if (id && !row.newAdded) {
                   const item = singleMtReq?.items?.find((v) => v.id === row.id);
                   dispatch(
@@ -211,7 +221,7 @@ const AddItemsMaterialRequest = ({
                         `${row?.product_sku || row?.reference_information?.product_sku || ''} - ${row?.product_name || row?.reference_information?.product_name || ''} - ` +
                         (index + 1) +
                         ` - UOM`,
-                      newLog: newValue?.unit_type || 'N/A',
+                      newLog: newValue?.unit_of_information?.unit_type || 'N/A',
                       updatedBy: userData?.name,
                       prevValue: item.unit_of_measure_infromation?.unit_type || 'N/A',
                     })
@@ -253,6 +263,15 @@ const AddItemsMaterialRequest = ({
             }}
             value={watch(`items[${index}].rate`)}
             onChange={(e) => {
+              const value = e.target.value;
+
+              // Regex to allow positive numbers with optional decimal
+              const regex = /^[0-9]*\.?[0-9]*$/;
+
+              if (!regex.test(value)) {
+                return; // Exit if the value doesn't match the regex
+              }
+
               if (id && !row.newAdded) {
                 const item = singleMtReq?.items?.find((v) => v.id === row.id);
                 dispatch(
@@ -262,14 +281,14 @@ const AddItemsMaterialRequest = ({
                       `${row?.product_sku || row?.reference_information?.product_sku || ''} - ${row?.product_name || row?.reference_information?.product_name || ''} - ` +
                       (index + 1) +
                       ` - Rate`,
-                    newLog: e.target.value || 'N/A',
+                    newLog: value || 'N/A',
                     updatedBy: userData?.name,
-                    prevValue: item.rate || 'N/A',
+                    prevValue: item.price || 'N/A',
                   })
                 );
               }
 
-              setValue(`items[${index}].rate`, e.target.value);
+              setValue(`items[${index}].rate`, value);
               setIsDraft(true);
             }}
           />
@@ -296,7 +315,7 @@ const AddItemsMaterialRequest = ({
               );
             }
             dispatch(handleDeleteRow(row?.id));
-
+            setIsDraft(true);
             remove(index);
           }}
         >
@@ -307,25 +326,7 @@ const AddItemsMaterialRequest = ({
     },
   ];
 
-  return (
-    <Box
-      sx={{
-        overflowX: 'auto',
-        overflowY: 'visible',
-        'div.sc-eUlrpB.dZYcTC': {
-          overflowY: 'visible',
-        },
-      }}
-    >
-      {' '}
-      <StyledDataTable
-        style={{ border: '1px solid red' }}
-        data={tableData}
-        columns={tableColumns}
-        customStyles={customStyles}
-      />
-    </Box>
-  );
+  return <StyledDataTable data={tableData} columns={tableColumns} customStyles={customStyles} />;
 };
 
 export default AddItemsMaterialRequest;

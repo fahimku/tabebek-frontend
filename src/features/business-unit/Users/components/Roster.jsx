@@ -13,6 +13,7 @@ import {
   Typography,
   Box,
   Autocomplete,
+  IconButton,
 } from '@mui/material';
 import { customTable, iconStyle } from '../../../comapny-profile/profile.style';
 import { useDispatch, useSelector } from 'react-redux';
@@ -60,6 +61,9 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import i18n from 'src/i18n/i18n';
 import { backIconStyle } from 'src/services/shared/sharedStyle';
 import ActivityLogs from './ActivityLogs';
+import DataTable from 'react-data-table-component';
+import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
+import { MoreVert, Settings } from '@mui/icons-material';
 
 const Roster = () => {
   const { id } = useParams();
@@ -327,6 +331,54 @@ const Roster = () => {
       })
     );
   };
+
+  const tableColumns = [
+    {
+      name: "Name",
+      sortable: false,
+      omit: false,
+      selector: row => <Box className="styledLink" onClick={() => {
+        handleUpdateRosterView(item?.id);
+        setAddBtn(false);
+      }} >
+        {row?.name}
+      </Box>
+    },
+    {
+      name: "Description",
+      sortable: false,
+      omit: false,
+      selector:row => row?.description ||""
+    },
+    {
+      name: "Start Date",
+      sortable: false,
+      omit: false,
+      selector:row => moment(row?.start_date).format("DD-MM-YYYY"),
+    },
+    {
+      name: "End Date",
+      sortable: false,
+      omit: false,
+      selector:row => moment(row?.end_date).format("DD-MM-YYYY"),
+    },
+    {
+      name: <IconButton>
+        <Settings />
+      </IconButton>,
+      button: true,
+      allowOverflow: true,
+      selector: row => <ActiveTableAction
+        selectedItem={row}
+        singleUserData={singleUserData}
+        id={id}
+        updateRosterFun={() => {
+          handleUpdateRosterView(row?.id);
+          setAddBtn(false);
+        }}
+      />
+    }
+  ]
 
   return (
     <>
@@ -635,7 +687,12 @@ const Roster = () => {
 
         {addBtn && (
           <Grid item xs={12}>
-            {rosterList?.length !== 0 ? (
+            <DataTable
+              columns={tableColumns}
+              data={rosterList}
+              customStyles={customStyles}
+            />
+            {/* {rosterList?.length !== 0 ? (
               <MuiTable headlist={rosterTitles}>
                 {rosterList?.map((item) => (
                   <TableRow key={item?.id}>
@@ -669,7 +726,7 @@ const Roster = () => {
               </MuiTable>
             ) : (
               <NoData value={t('rosters')} />
-            )}
+            )} */}
           </Grid>
         )}
       </Grid>
