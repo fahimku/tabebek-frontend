@@ -102,6 +102,7 @@ const ProductMaterialTable = ({control, register,setValue , watch,errors , remov
                     variant="outlined"
                     fullWidth
                     value={row?.quantity}
+                    type="number"
                     onChange={e => {
                         dispatch(handleAddQuantity({ check:"qty",value:row , qty:e.target.value}))
                         setIsDraft(true)
@@ -118,7 +119,6 @@ const ProductMaterialTable = ({control, register,setValue , watch,errors , remov
                         }
                     }}
                     size="small"
-                    type="text"
                     sx={{
                         fieldset: {
                             border: 'none',
@@ -214,10 +214,10 @@ const ProductMaterialTable = ({control, register,setValue , watch,errors , remov
             selector: (row,index) => (
                 <TextField
                     {...register(`items[${index}].price`)}
+                    type="number"
                     variant="outlined"
                     fullWidth
                     size="small"
-                    type="text"
                     sx={{
                         fieldset: {
                             border: 'none',

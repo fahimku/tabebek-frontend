@@ -8,14 +8,17 @@ import { useDispatch } from 'react-redux';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import SettingsIcon from '@mui/icons-material/Settings';
 import moment from 'moment';
-import { handlePatientComment } from 'src/features/patients/config/PatientSlice';
+import { handlePatientComment, handleStatusPatientComment } from 'src/features/patients/config/PatientSlice';
 import PatientCommentTableAction from './PatientCommentTableAction';
+import MuiSwitch from 'src/components/form/MuiSwitch';
 
 const PatientCommentTable = ({ tableData, filters, loading, totalRows, handlePageChange, handlePerRowsChange }) => {
   const dispatch = useDispatch();
 
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [open, setOpen] = useState(false);
+
+  console.log(tableData)
 
   const handleEditComment = (row) => {
     dispatch(
@@ -61,10 +64,21 @@ const PatientCommentTable = ({ tableData, filters, loading, totalRows, handlePag
       selector: (row) => moment(row?.create_date).format('DD-MM-YYYY'),
     },
     {
-      name: 'Created By',
+      name: 'Active',
       sortable: false,
       omit: false,
-      selector: (row) => row?.created_information?.name || '-',
+      selector: (row) => (
+        <Box sx={{ pl: 2.5 }}>
+          <MuiSwitch
+            name="status"
+            value={row?.status || false}
+            changehandler={newValue => {
+              dispatch(handleStatusPatientComment({ check: "CHANGE_STATUS", commentId: row?.id, value: newValue }))
+            }}
+          /> 
+        </Box>
+      ),
+      width:"12rem"
     },
     {
       name: (

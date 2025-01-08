@@ -65,6 +65,9 @@ const RequestQuotationSlice = createSlice({
         const existingIndex = arr.findIndex((item) => item?.id === payload?.value?.id);
         if (existingIndex !== -1) {
           arr[existingIndex].quantity = payload?.qty; 
+          if (payload?.qty < 1) {
+            arr[existingIndex].quantity = 1;
+          }
           state.productsMaterialAdded = arr;
         }
       }

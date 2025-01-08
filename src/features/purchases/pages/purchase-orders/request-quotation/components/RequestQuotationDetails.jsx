@@ -83,7 +83,7 @@ const RequestQuotationDetails = () => {
           quantity: 0,
           target_warehouse_id: "",
           unit_of_measure_id: "",
-          price:""
+          price:0
         }
       ]
     },

@@ -116,6 +116,14 @@ const UpdateBusinessUnit = () => {
         setTabIndex(index);
       },
     },
+    business_unit_porfile?.edit && {
+      isDisabled: !singleBusinessUnitData?.id,
+      label: t('Logs'),
+      content: <h2>Logos</h2>,
+      handleTabChange: (e, index) => {
+        setTabIndex(index);
+      },
+    }
   ].filter(Boolean);
 
   return (
