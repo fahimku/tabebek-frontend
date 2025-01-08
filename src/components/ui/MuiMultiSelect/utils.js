@@ -2,7 +2,7 @@ import { makeStyles } from '@material-ui/styles';
 
 const useStyles = makeStyles((theme) => ({
   inputLabel: {
-    color: '#000 !important',
+    // color: '#000 !important',
     background: '#fff',
   },
   formControl: {

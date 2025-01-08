@@ -26,6 +26,8 @@ const ApplicationSettings = () => {
           allow_sent_sms_billing: false,
           is_active_access: false,
           activity_logs: false,
+          allow_whatsapp: false,
+          in_active: false,
         },
       });
   useEffect(() => {
@@ -48,6 +50,8 @@ const ApplicationSettings = () => {
             setValue('allow_sent_sms_billing', newObj?.sent_sms_billing);
             setValue("is_active_access", newObj?.is_active_access)
             setValue("activity_logs", newObj?.activity_logs)
+            setValue('allow_whatsapp', newObj?.allow_whatsapp);
+            setValue('in_active', newObj?.in_active);
           }
         });
     }, []);
@@ -67,6 +71,8 @@ const ApplicationSettings = () => {
           sent_sms_billing: data?.allow_sent_sms_billing || false,
           is_active_access: data?.is_active_access || false,
           activity_logs: data?.activity_logs || false,
+          allow_whatsapp: data?.allow_whatsapp || false,
+          in_active: data?.in_active || false,
         },
       };
       dispatch(UpdatePatientSettings(body));
@@ -82,7 +88,7 @@ const ApplicationSettings = () => {
           noValidate
           onSubmit={handleSubmit((data) => handlePatientSettings(data))}
         >
-          <Grid item xs={12} sx={itemStyle}>
+          <Grid item xs={12} md={6} sx={itemStyle}>
                            {/* <MuiCheckBox
                              name="allow_webapp_appt1"
                              label={t('Allow appointments')}
@@ -100,7 +106,7 @@ const ApplicationSettings = () => {
                              }}
                            />
                          </Grid>
-                         <Grid item xs={12} sx={itemStyle}>
+                         <Grid item xs={12} md={6} sx={itemStyle}>
                            {/* <MuiCheckBox
                              name="allow_cancel_appt1"
                              label={t('Allow Cancel Appointments')}
@@ -118,7 +124,7 @@ const ApplicationSettings = () => {
                              }}
                            />
                          </Grid>
-                         <Grid item xs={12} sx={itemStyle}>
+                         <Grid item xs={12} md={6} sx={itemStyle}>
                            {/* <MuiCheckBox
                              name="allow_status_change1"
                              label={t('Allow Status Change')}
@@ -136,7 +142,7 @@ const ApplicationSettings = () => {
                              }}
                            />
                          </Grid>
-                         <Grid item xs={12} sx={itemStyle}>
+                         <Grid item xs={12} md={6} sx={itemStyle}>
                            {/* <MuiCheckBox
                              name="allow_add_docs1"
                              label={t('Allow Add Documents')}
@@ -154,7 +160,7 @@ const ApplicationSettings = () => {
                              }}
                            />
                          </Grid>
-                         <Grid item xs={12} sx={itemStyle}>
+                         <Grid item xs={12} md={6} sx={itemStyle}>
                            {/* <MuiCheckBox
                              name="allow_notifications1"
                              label={t('Allow Notifications')}
@@ -172,7 +178,7 @@ const ApplicationSettings = () => {
                              }}
                            />
                          </Grid>
-                         <Grid item xs={12} sx={itemStyle}>
+                         <Grid item xs={12} md={6} sx={itemStyle}>
                            {/* <MuiCheckBox
                              name="allow_service_type1"
                              label={t('Allow Service Type')}
@@ -190,7 +196,7 @@ const ApplicationSettings = () => {
                              }}
                            />
                          </Grid>
-                         <Grid item xs={12} sx={itemStyle}>
+                         <Grid item xs={12} md={6} sx={itemStyle}>
                            {/* <MuiCheckBox
                              name="allow_purchases1"
                              label={t('Allow Purchases')}
@@ -208,7 +214,7 @@ const ApplicationSettings = () => {
                              }}
                            />
                          </Grid>
-                         <Grid item xs={12} sx={itemStyle}>
+                         <Grid item xs={12} md={6} sx={itemStyle}>
                            {/* <MuiCheckBox
                              name="allow_payments1"
                              label={t('Allow Payments')}
@@ -226,7 +232,7 @@ const ApplicationSettings = () => {
                              }}
                            />
                          </Grid>
-                         <Grid item xs={12} sx={itemStyle}>
+                         <Grid item xs={12} md={6} sx={itemStyle}>
                            {/* <MuiCheckBox
                              name="sent_sms_billing"
                              label="Allow Send SMS billing"
@@ -244,7 +250,7 @@ const ApplicationSettings = () => {
                              }}
                            />
                          </Grid>
-                         <Grid item xs={12} sx={itemStyle}>
+                         <Grid item xs={12} md={6} sx={itemStyle}>
                            {/* <MuiCheckBox
                              name="sent_email_billing"
                              label="Allow Send Email billing"

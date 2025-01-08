@@ -55,7 +55,7 @@ const RequestQuotation = () => {
   const [isConfirm, setIsConfirm] = useState(false);
   const [isShowFilter, setIsShowFilter] = useState(true);
   const [loading, setLoading] = useState(true);
-  const [totalRows, setTotalRows] = useState(0);
+  const [totalRows, setTotalRows] = useState(10);
 
 
   const body = {
@@ -76,7 +76,7 @@ const RequestQuotation = () => {
         if (data.success) {
           setLoading(false);
           setTotalRows(data?.total_rows)
-        }
+        } 
       });
   };
 
@@ -149,43 +149,42 @@ const RequestQuotation = () => {
       draft_number: ""
     }
     dispatch(GetRequsetQuotation(body))
-      .unwrap()
-      .then(({ data }) => {
-        if (data.succes) {
-          setLoading(false);
-          setTotalRows(data?.total_rows)
-        }
-      });
-    const flattenedArray = requestQuotationList?.data && requestQuotationList?.data?.length > 0 && requestQuotationList?.data?.reduce((result, row, index) => {
-      const currentPage = 1;
-      const rowNumber = (currentPage - 1) * rowsPerPage1 + index + 1;
-      result.push([
-        rowNumber,
-        row?.create_date,
-        row?.request_date,
-        row?.required_by,
-        row?.status,
-        row?.draft_number,
-      ])
-      return result;
-    }, [])
-    
-    await handleDownloadXLSX(
-      [
-        [
-          "Request Quotation No.",
-          "Create Date",
-          "Request Date",
-          "Required By",
-          "Status",
-          "Draft Number",
-        ],
-        ...(flattenedArray || []),
-        
-      ],
-      "Request Qoutation"
-    )
-  }
+        .unwrap()
+        .then(({ data }) => {
+          const flattenedArray =
+            data?.data &&
+            data?.data?.length > 0 &&
+            data?.data?.reduce((result, row, index) => {
+  
+              const currentPage = 1;
+              const rowNumber = (currentPage - 1) * rowsPerPage1 + index + 1;
+              result.push([
+                rowNumber,
+                row?.create_date,
+                row?.request_date,
+                row?.required_by,
+                row?.status,
+                row?.draft_number,
+              ])
+              return result;
+            }, [])
+  
+          handleDownloadXLSX(
+            [
+              [
+                "Request Quotation No.",
+                "Create Date",
+                "Request Date",
+                "Required By",
+                "Status",
+                "Draft Number",
+              ],
+              ...(flattenedArray || []),
+            ],
+            'Request Qoutation'
+          );
+        });
+    };
 
   const handleFilters = () => {
     fetchList();
@@ -216,8 +215,8 @@ const RequestQuotation = () => {
           </IconButton>
           {/* <MuiIcon color="primary" statusImage={} /> */}
           <DropDown ddlist={[]} control={menu1} setcontrol={setMenu1}>
-            <MenuItem onClick={() => setShow1(true)}>import</MenuItem>
-            <MenuItem onClick={downloadExcel}>export</MenuItem>
+            <MenuItem onClick={() => setShow1(true)}>Import</MenuItem>
+            <MenuItem onClick={downloadExcel}>Export as excel</MenuItem>
             {/* <MenuItem onClick={() => dispatch(ExportFile('customer'))}>export</MenuItem> */}
           </DropDown>
         </Wrapper>

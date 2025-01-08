@@ -94,7 +94,7 @@ const PortalSettings = () => {
           noValidate
           onSubmit={handleSubmit((data) => handlePatientSettings(data))}
         >
-          <Grid item xs={12} sx={itemStyle}>
+          <Grid item xs={12} md={6} sx={itemStyle}>
             {/* <MuiCheckBox
                           name="allow_sms"
                           label={t('Allow SMS')}
@@ -114,7 +114,7 @@ const PortalSettings = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} sx={itemStyle}>
+          <Grid item xs={12} md={6} sx={itemStyle}>
             {/* <MuiCheckBox
                           name="allow_email"
                           label={t('Allow Email')}
@@ -132,7 +132,7 @@ const PortalSettings = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} sx={itemStyle}>
+          <Grid item xs={12} md={6} sx={itemStyle}>
             <Typography variant="body">Allow Whatsapp</Typography>
             <MuiSwitch
               name="allow_whatsapp"
@@ -142,7 +142,7 @@ const PortalSettings = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} sx={itemStyle}>
+          <Grid item xs={12} md={6} sx={itemStyle}>
             {/* <MuiCheckBox
                           name="allow_remainders"
                           label={t('Allow Reminders')}
@@ -160,7 +160,7 @@ const PortalSettings = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} sx={itemStyle}>
+          <Grid item xs={12} md={6} sx={itemStyle}>
             {/* <MuiCheckBox
                           name="allow_webapp_appt"
                           label={t('Allow appointments')}
@@ -178,7 +178,7 @@ const PortalSettings = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} sx={itemStyle}>
+          <Grid item xs={12} md={6} sx={itemStyle}>
             {/* <MuiCheckBox
                           name="allow_cancel_appt"
                           label={t('Allow Cancel Appointments')}
@@ -196,7 +196,7 @@ const PortalSettings = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} sx={itemStyle}>
+          <Grid item xs={12} md={6} sx={itemStyle}>
             {/* <MuiCheckBox
                           name="allow_status_change"
                           label={t('Allow Status Change')}
@@ -214,7 +214,7 @@ const PortalSettings = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} sx={itemStyle}>
+          <Grid item xs={12} md={6} sx={itemStyle}>
             {/* <MuiCheckBox
                           name="allow_add_docs"
                           label={t('Allow Add Documents')}
@@ -232,7 +232,7 @@ const PortalSettings = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} sx={itemStyle}>
+          <Grid item xs={12} md={6} sx={itemStyle}>
             {/* <MuiCheckBox
                           name="allow_notifications"
                           label={t('Allow Notifications')}
@@ -250,7 +250,7 @@ const PortalSettings = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} sx={itemStyle}>
+          <Grid item xs={12} md={6} sx={itemStyle}>
             {/* <MuiCheckBox
                           name="allow_service_type"
                           label={t('Allow Service Type')}
@@ -268,7 +268,7 @@ const PortalSettings = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} sx={itemStyle}>
+          <Grid item xs={12} md={6} sx={itemStyle}>
             {/* <MuiCheckBox
                           name="allow_purchases"
                           label={t('Allow Purchases')}
@@ -286,7 +286,7 @@ const PortalSettings = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} sx={itemStyle}>
+          <Grid item xs={12} md={6} sx={itemStyle}>
             {/* <MuiCheckBox
                           name="allow_payments"
                           label={t('Allow Payments')}
@@ -304,7 +304,7 @@ const PortalSettings = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} sx={itemStyle}>
+          <Grid item xs={12} md={6} sx={itemStyle}>
             {/* <MuiCheckBox
                           name="allow_payments"
                           label={t('Allow Payments')}

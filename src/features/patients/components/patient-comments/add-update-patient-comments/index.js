@@ -13,6 +13,7 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { HeadTitle, TitleWrapper, backIconStyle } from 'src/services/shared/sharedStyle';
 import { handlePatientComment } from 'src/features/patients/config/PatientSlice';
 import { useForm } from 'react-hook-form';
+import MuiSwitch from 'src/components/form/MuiSwitch';
 
 const AddUpdatePatientComment = () => {
   const dispatch = useDispatch();
@@ -22,6 +23,7 @@ const AddUpdatePatientComment = () => {
   const { handleSubmit, control, reset, setValue, watch, getValues } = useForm({
     defaultValues: {
       comment: '',
+      is_active:false,
     },
   });
 
@@ -43,6 +45,7 @@ const AddUpdatePatientComment = () => {
       obj: {
         patient_id: pId || '',
         comment: data?.comment,
+        is_active:false,
         activity_logs: {
           check: 'addUpdate',
           id: `comment`,
@@ -112,6 +115,18 @@ const AddUpdatePatientComment = () => {
             control={control}
             rules={{
               required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6} sx={{display:"flex",justifyContent:"space-between",alignItems:"center"}} >
+          <Typography variant='body'  >
+            Active
+          </Typography>
+          <MuiSwitch
+            name="is_active"
+            control={control}
+            rules={{
+              required:false,
             }}
           />
         </Grid>

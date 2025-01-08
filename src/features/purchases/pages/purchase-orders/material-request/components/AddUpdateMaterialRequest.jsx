@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { t } from 'i18next';
 import { useParams } from 'react-router-dom';
-import { Box, Grid, IconButton, MenuItem, Tab, Tabs } from '@mui/material';
+import { Box, Grid, IconButton, ListItemIcon, ListItemText, MenuItem, Tab, Tabs } from '@mui/material';
 import { HeadTitle, TitleWrapper, boxWrapper, tabBox } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
 import { TabPanel } from 'src/components/ui/TabPanel';
@@ -9,9 +9,13 @@ import MaterialRequestDetails from './MaterialRequestDetails';
 import DropDown from 'src/components/ui/DropDown';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDownItm from './DropDownItm';
-import Terms from './Terms';
-import MoreInfo from './MoreInfo';
 import MuiChip from 'src/components/form/MuiChip';
+import MaterialRequestPrint from './MaterialRequestPrint';
+import { GetSingleMaterialRequest } from '../config/MaterialRequestApi';
+import PrintIcon from '@mui/icons-material/Print';
+import { useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
+import PrintComponent from 'src/components/ui/PrintComponent';
 
 export const handleMtReqStatus = (status) => {
   var color = '';
@@ -36,9 +40,24 @@ export const handleMtReqStatus = (status) => {
 };
 const AddUpdateMaterialRequest = ({ isViewOnly }) => {
   const { id } = useParams();
+  const { userData } = useSelector((state) => state.AuthSlice);
+  const dispatch = useDispatch();
 
   const [valueTab, setValueTab] = useState(0);
   const [show, setShow] = useState(false);
+  const [openPrint, setOpenPrint] = useState(false);
+  const [printData, setPrintData] = useState(null);
+
+  const handlePrint = () => {
+    setOpenPrint(true);
+    dispatch(GetSingleMaterialRequest(id || ''))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setPrintData(data?.data);
+        }
+      });
+  };
 
   const tabs = [
     {
@@ -48,12 +67,12 @@ const AddUpdateMaterialRequest = ({ isViewOnly }) => {
     {
       Tab: <Tab label="Terms" value={1} />,
       // TabPanel: <Terms />,
-      TabPanel: <></>,
+      TabPanel: <>Coming Soon</>,
     },
     {
       Tab: <Tab label="More Info" value={2} />,
       // TabPanel: <MoreInfo />,
-      TabPanel: <></>,
+      TabPanel: <>Coming Soon</>,
     },
   ];
 
@@ -78,9 +97,14 @@ const AddUpdateMaterialRequest = ({ isViewOnly }) => {
 
         {/* three dot dropdown */}
         <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-          <MenuItem>Links</MenuItem>
-          <MenuItem>New Material Request</MenuItem>
-          <MenuItem>Print</MenuItem>
+          {/* <MenuItem>Links</MenuItem> */}
+          <MenuItem onClick={() => handlePrint()}>
+            <ListItemIcon>
+              <PrintIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>{t('print')}</ListItemText>
+          </MenuItem>
+          {/* <MenuItem>Print</MenuItem> */}
         </DropDown>
       </Box>
       <Box sx={boxWrapper}>
@@ -101,6 +125,16 @@ const AddUpdateMaterialRequest = ({ isViewOnly }) => {
           </Grid>
         </Grid>
       </Box>
+
+      {openPrint && printData && (
+        <PrintComponent
+          text={''}
+          onPrintOpen={() => {
+            setOpenPrint(false);
+          }}
+          child={<MaterialRequestPrint printerName={userData?.name || ''} invoice={printData || null} />}
+        />
+      )}
     </>
   );
 };

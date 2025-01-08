@@ -1,18 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Typography, Grid, IconButton, MenuItem } from '@mui/material';
-import Table from '@mui/material/Table';
-import TableBody from '@mui/material/TableBody';
-import TableCell from '@mui/material/TableCell';
-import TableHead from '@mui/material/TableHead';
-import TableRow from '@mui/material/TableRow';
+import { Typography, Grid, IconButton, MenuItem, Box } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import AddIcon from '@mui/icons-material/Add';
 import { DeleteClinicalTime, GetClinicalTime } from '../config/BusinessUnitApi';
 import PublicHolidayModal from './PublicHolidayModal';
 import MuiModal from '../../../../components/ui/MuiModal';
-import NoData from '../../../../components/ui/NoData';
 import { t } from 'i18next';
-import { HeadTitle, TableWrapper, TitleWrapper } from '../../../../services/shared/sharedStyle';
+import { HeadTitle,  TitleWrapper } from '../../../../services/shared/sharedStyle';
 import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
 import { getDateFormate } from '../../../../constants/helper';
 import { useParams } from 'react-router-dom';
@@ -20,12 +14,16 @@ import AddUpdateCalendar from './utils/add-update-calendar/AddUpdateCalendar';
 import { useRef } from 'react';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
+import DataTable from 'react-data-table-component';
+import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
+import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 
 const Calender = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const fetchRef = useRef(false);
-  const { singleBusinessUnitData, clinicTimingList, dateRangeList } = useSelector(
+  const { singleBusinessUnitData, clinicTimingList } = useSelector(
     (state) => state.BusinessUnitProfileSlice
   );
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -55,6 +53,75 @@ const Calender = () => {
     }
   }, [isConfirm]);
 
+  
+
+  const TableAction = ({item}) => {
+    return (
+      <IconButton
+        onClick={(event) => {
+          setActionId(item);
+          setMenu(event.currentTarget);
+        }}
+      >
+        <MoreVertIcon />
+      </IconButton>
+    )
+  }
+  const handleEdit = (row) => {
+    setFormShow(true);
+    setActionId(row);
+  }
+
+  const tableColumns = [
+    {
+      name:"Special Timing",
+      sortable: false,
+      omit: false,
+      selector: row => <Box className="styledLink" onClick={() => {
+        handleEdit(row); 
+      }} >{ `special timing` || "-" }</Box>
+    },
+    {
+      name: "Description",
+      sortable: false,
+      omit: false,
+      selector: row => `${row.description || "-"}`,
+      
+    },
+    { 
+      name: "Start Date",
+      sortable: false,
+      omit: false,
+      selector: row => `${getDateFormate(new Date(row?.start_date))}` || "-"
+    },
+    {
+      name: "End Date",
+      sortable: false,
+      omit: false,
+      selector: row => `${getDateFormate(new Date(row?.end_date))}` || "-"
+    },
+    {
+      name: "Start Time",
+      sortable: false,
+      omit: false,
+      selector: row => `${row?.start_time}` || "-"
+    },
+    {
+      name: "End Time",
+      sortable: false,
+      omit: false,
+      selector:row =>`${row?.end_time}` || "-"
+    },
+    {
+      name: "Action",
+      button: true,
+      allowOverflow:true,
+      cell:row => <TableAction item={row} />
+    }
+  ]
+
+  
+
   return (
     <>
       {formShow ? (
@@ -78,60 +145,23 @@ const Calender = () => {
               )}
             </TitleWrapper>
           </Grid>
-          <Grid item xs={12}>
-            {clinicTimingList?.clinic_timing?.length !== 0 ? (
-              <TableWrapper>
-                <Table aria-label="simple table">
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>{t('special_timing')}</TableCell>
-                      <TableCell>{t('description')}</TableCell>
-                      <TableCell>{t('start_date')}</TableCell>
-                      <TableCell>{t('end_date')}</TableCell>
-                      <TableCell>{t('start_time')}</TableCell>
-                      <TableCell>{t('end_time')}</TableCell>
-                      <TableCell align="center">{t('action')}</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {clinicTimingList?.clinic_timing?.map((item) => (
-                      <TableRow hover key={item.id}>
-                        <TableCell>
-                          {/* <FormControlLabel
-                      control={
-                        <Checkbox
-                          size="sm"
-                          name="special_timing"
-                          checked={item.special_timing || ""}
-                        />
-                      }
-                      label={t("special_timing")}
-                    /> */}
-                          special timing
-                        </TableCell>
-                        <TableCell>{item.description}</TableCell>
-                        <TableCell>{getDateFormate(new Date(item?.start_date))}</TableCell>
-                        <TableCell>{getDateFormate(new Date(item?.end_date))}</TableCell>
-                        <TableCell>{item.start_time}</TableCell>
-                        <TableCell>{item.end_time}</TableCell>
-                        <TableCell align="center">
-                          <IconButton
-                            onClick={(event) => {
-                              setActionId(item);
-                              setMenu(event.currentTarget);
-                            }}
-                          >
-                            <MoreVertIcon />
-                          </IconButton>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableWrapper>
-            ) : (
-              <NoData value={t('clinical_timings')} />
-            )}
+            <Grid item xs={12}>
+              <DataTable
+                data={clinicTimingList?.clinic_timing}
+                columns={tableColumns}
+                pagination
+                paginationComponent={DataTablePagination}
+                progressComponent={<LinearIndeterminate />}
+                direction="auto"
+                fixedHeaderScrollHeight="75vh"
+                responsive
+                subHeaderAlign="right"
+                subHeaderWrap
+                fixedHeader
+                highlightOnHover
+                pointerOnHover
+                customStyles={customStyles}
+              />
           </Grid>
         </Grid>
       )}
