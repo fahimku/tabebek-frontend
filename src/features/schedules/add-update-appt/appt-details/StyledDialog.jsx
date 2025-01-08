@@ -19,7 +19,7 @@ const StyledDialog = ({
         }
     }, [open]);
 
-    const ismediumScreen = useMediaQuery("(max-width:1536px)");
+    const ismediumScreen = useMediaQuery("(max-width:1530px)");
 
     
     let sidebarWidth = ismediumScreen ? "30%" : "50%";

@@ -110,7 +110,7 @@ const AddUpdatePatient = () => {
 
   const tabs = [
     {
-      label: 'Summary',
+      label: 'Dashboard',
       TabPanel: <SinglePatientView />,
       isShow: patient_basic_Information?.view,
     },
@@ -178,7 +178,7 @@ const AddUpdatePatient = () => {
       isShow: patient_notes?.view,
     },
     {
-      label: 'Activity Logs',
+      label: 'Logs',
       TabPanel: <PatientActivityLogs />,
       isShow: patient_activity_logs?.view && id,
     },

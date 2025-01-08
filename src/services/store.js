@@ -56,7 +56,8 @@ import InventoryUnitTypesSlice from 'src/features/Inventory/pages/unite-type/con
 import InventoryProductsSlice from 'src/features/Inventory/pages/product/configs/ProductCategorySlice';
 import DocBreakTimeSlice from 'src/features/schedules/pages/appointments/components/utils/blocks/break-time-modal/config/DocBreakTimeSlice';
 import ClassificationSlice from 'src/features/Classifications/config/ClassificationSlice';
-import RequestQuotationSlice from 'src/features/purchases/pages/purchase-orders/request-quotation/config/RequestQuotationSlice'
+import RequestQuotationSlice from 'src/features/purchases/pages/purchase-orders/request-quotation/config/RequestQuotationSlice';
+import VendorQoutationSlice from 'src/features/purchases/pages/purchase-orders/vendor-quotation/config/VendorQoutationSlice'
 // import SpecialitiesSlice from 'src/features/specialities/config/SpecialitiesSlice';
 import SpecialitiesSlice from 'src/features/Specialities/config/SpecialitiesSlice';
 import ModeOfPaymentSlice from 'src/features/accounts/pages/mode-of-payment/config/ModeOfPaymentSlice';
@@ -123,6 +124,7 @@ const reducers = combineReducers({
   VendorSlice,
   VendorsGroupsSlice,
   RequestQuotationSlice,
+  VendorQoutationSlice,
   ProductsSlice,
   PurchasesSlice,
   ProductCategorySlice,

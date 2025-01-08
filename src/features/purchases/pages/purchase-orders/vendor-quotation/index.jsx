@@ -25,20 +25,35 @@ import TableAction from './components/TableAction';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import GoBack from 'src/components/ui/GoBack';
+import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
+import VendorQoutationFilters from './components/VendorQoutationFilters';
+import { GetAllVendorQoutationsList } from './config/VendorQoutationApi';
+import { handleVendorQoutationFilters } from './config/VendorQoutationSlice';
 // import QuickAddCustomerModel from './components/QuickAddCustomerModel';
 
 const VendorQuotation = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { handleSubmit, control, reset, setValue, watch } = useForm();
-  const { customersList } = useSelector((state) => state.CustomerSlice);
+  const { handleSubmit, control, reset, setValue, watch } = useForm({
+    defaultValues: {
+      valid_till: "",
+      start_date: "",
+      end_date: "",
+      vendor_id: "",
+      business_unit_id: "",
+      status: "",
+      draft_number: "",
+    }
+  });
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { customers } = roleHasPermissionList;
+
+  const { filtersVendorQoutation, vendorQoutationList } = useSelector(state => state.VendorQoutationSlice)
   // console.log(customersList);
 
   const [open, setOpen] = useState(false);
   const [page1, setPage1] = useState(0);
-  const [openDlg, setOpenDlg] = useState(false);
+  const [totalRows, setTotalRows] = useState(10);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
   const [show1, setShow1] = useState(false);
   const [menu1, setMenu1] = useState(null);
@@ -52,37 +67,53 @@ const VendorQuotation = () => {
   const body = {
     start_point: page1,
     limit: rowsPerPage1,
-    search: '',
+    code: '',
+    start_date: filtersVendorQoutation?.start_date ||"",
+    end_date: filtersVendorQoutation?.end_date ||"",
+    valid_till: filtersVendorQoutation?.valid_till||"",
+    vendor_id: filtersVendorQoutation?.vendor_id?.id||"",
+    draft_number: filtersVendorQoutation?.draft_number||"",
+    business_unit_id: filtersVendorQoutation?.business_unit_id?.id||"",
+    status:filtersVendorQoutation?.status ||""
   };
 
-  const fetchList = () => {
-    dispatch(GetCustomers(body))
+  const fetchList = (body) => {
+    dispatch(GetAllVendorQoutationsList(body))
       .unwrap()
       .then(({ data }) => {
         if (data.success) {
           setLoading(false);
+          setTotalRows(data?.total_rows)
         }
       });
   };
 
   useEffect(() => {
     setLoading(true);
-    fetchList();
+    body.start_point = page1;
+    body.limit = rowsPerPage1;
+    body.start_date = filtersVendorQoutation?.start_date || "",
+      body.end_date = filtersVendorQoutation?.end_date || "",
+      body.business_unit_id = filtersVendorQoutation?.business_unit_id?.id || "",
+      body.status = filtersVendorQoutation?.status || "",
+      body.draft_number = filtersVendorQoutation?.draft_number || "",
+      body.valid_till = filtersVendorQoutation?.valid_till || "",
+      body.vendor_id = filtersVendorQoutation?.vendor_id?.id ||""
+    fetchList(body);
   }, [page1, rowsPerPage1]);
 
   useEffect(() => {
     if (isConfirm) {
       dispatch(DeleteCustomer(actionId)).then(() => {
-        fetchList();
+        fetchList(body);
         setIsConfirm(false);
         setOpenDelete(false);
       });
     }
   }, [isConfirm]);
 
-  const handleFilter = (data) => {
-    body.search = data.search || '';
-    fetchList();
+  const handleFilters = () => {
+    fetchList(body);
   };
 
   const tableColums = [
@@ -156,12 +187,41 @@ const VendorQuotation = () => {
     );
   };
 
+  const handleRefresh = () => {
+    setLoading(true);
+    const body = {
+      start_point: 0,
+      limit: 10,
+      start_date: "",
+      end_date: "",
+      valid_till: "",
+      business_unit_id: "",
+      status: '',
+      draft_number: "",
+      code: "",
+      vendor_id: ""
+    };
+    dispatch(handleVendorQoutationFilters({
+      check: "REPLACE_OBJ",
+      value: body
+    }));
+    dispatch(GetAllVendorQoutationsList(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setLoading(false);
+          
+        }
+      })
+  }
+
   return (
     <>
       <TitleWrapper>
         <GoBack to={'/buying'} />
         <HeadTitle>{t('vendor_quotation')}</HeadTitle>
         <Wrapper>
+          <FilterGroupIcons isShow={isShowFilter} handleFilter={() => setIsShowFilter(!isShowFilter)} handleRefresh={handleRefresh}  />
           {customers?.add && (
             <Button
               sx={{ textTransform: 'capitalize' }}
@@ -186,73 +246,15 @@ const VendorQuotation = () => {
 
       {/* <PermissionsGate access={customers?.view}> */}
       <Box sx={boxWrapper}>
-        <Box sx={{ display: 'flex', justifyContent: 'end', mb: '.8rem' }}>
-          <HtmlTooltip
-            title={
-              <Typography variant="caption" color="inherit">
-                {' '}
-                {t('filter')}{' '}
-              </Typography>
-            }
-          >
-            <IconButton
-              sx={{
-                backgroundColor: (t) => (isShowFilter ? t.palette.grey[300] : ''),
-                color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
-              }}
-              onClick={() => setIsShowFilter((o) => !o)}
-            >
-              <FilterAltIcon />
-            </IconButton>
-          </HtmlTooltip>
-          <HtmlTooltip
-            title={
-              <Typography color="inherit" variant="caption">
-                {' '}
-                Clear Filter{' '}
-              </Typography>
-            }
-          >
-            <IconButton
-              onClick={() => {
-                if (watch('search') === '') {
-                  return;
-                }
-                setValue('search', '');
-                fetchList();
-              }}
-            >
-              <FilterAltOffIcon />
-            </IconButton>
-          </HtmlTooltip>
-        </Box>
-        {isShowFilter && (
-          <Grid container spacing={2} marginBottom component="form" noValidate onSubmit={handleSubmit(handleFilter)}>
-            <Grid item xs={6}>
-              <MuiTextField
-                name="search"
-                label={t('search')}
-                placeholder={t('search')}
-                required={false}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={2}>
-              <MuiSubmitBtn text={t('filter')} />
-            </Grid>
-          </Grid>
-        )}
-
+        <Grid container marginTop component="form" spacing={2} noValidate onSubmit={handleSubmit(handleFilters)} > 
+          {isShowFilter && <VendorQoutationFilters control={control} />}
         <DataTable
           // title={' '}
           columns={visibleColumns}
-          data={customersList?.data}
+          data={vendorQoutationList?.data}
           pagination
           paginationServer
-          paginationTotalRows={customersList?.total_rows}
+          paginationTotalRows={vendorQoutationList?.total_rows}
           paginationComponent={CustomTablePagination}
           progressPending={loading}
           progressComponent={<LinearIndeterminate />}
@@ -266,7 +268,8 @@ const VendorQuotation = () => {
           highlightOnHover
           pointerOnHover
           customStyles={customStyles}
-        />
+          />
+          </Grid>
       </Box>
       {/* </PermissionsGate> */}
 

@@ -134,7 +134,7 @@ const OtherSettings = () => {
             }}
           /> */}
           <Typography variant='body'>
-            BLACK LIST THIS PATIENT
+            Blacklist
           </Typography>
           <MuiSwitch
             name="black_list"
@@ -158,7 +158,7 @@ const OtherSettings = () => {
             }}
           /> */}
           <Typography variant='body'>
-            In active
+            Archived
           </Typography>
           <MuiSwitch
             name="in_active"

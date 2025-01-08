@@ -102,27 +102,44 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
 
 
   const getFileName = (url) => {
-    const fileName = url?.split('/').pop();
+    if (!url) {
+      console.error('No URL provided to getFileName');
+      return;
+    }
+
+    const fileName = url.split('/').pop();
     const fileInput = document.querySelector('input[type="file"]');
+
+    // Correct MIME type
     const myFile = new File(['Hello World!'], fileName, {
-      type: 'text/plan',
+      type: 'text/plain',  // Fixed typo here
       lastModified: new Date(),
     });
+
     const dataTransfer = new DataTransfer();
-    dataTransfer?.items?.add(myFile);
+    dataTransfer.items.add(myFile);
+
     if (fileInput) {
-      fileInput.files = dataTransfer?.files;
+      fileInput.files = dataTransfer.files; // This may still depend on the environment, as this can be overridden in some browsers
     }
+    setCustomerDoc(fileInput.files[0])
   };
 
   const handleUpdateDoc = (doc) => {
+    if (!doc || !doc.document) {
+      console.error('Invalid document provided to handleUpdateDoc');
+      return;
+    }
+
     getFileName(doc.document);
     setValue('title', doc.title);
+
     if (isCompType) {
       setValue('issue_date', doc.issue_date || '');
       setValue('expiry_date', doc.expiry_date || '');
     }
-    setDocMode(doc?.id);
+
+    setDocMode(doc.id);
   };
 
   const handleCustomerDocs = (data) => {
@@ -134,10 +151,15 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
       id: id || idFromCom,
       document: customerDoc,
     };
+    
+    
 
+    // Remove the unreachable return statement
     if (docMode) {
       dispatch(UpdateDocument({ docMode, docObj })).then(() => {
-        handleReset();
+        handleReset();  // Assuming handleReset resets the form or state
+      }).catch(error => {
+        console.error('Error updating document:', error);
       });
     } else {
       if (customerDoc !== null) {
@@ -145,7 +167,7 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
           handleReset();
         });
       } else {
-        toast.warn('please add document');
+        toast.warn('Please add a document');
       }
     }
   };
@@ -160,11 +182,11 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
     reset();
   };
 
-  const docTitles = isCompType
-    ? ['document_title', 'issue_date', 'expiry_date', 'action']
-    : ['document_title', 'action'];
   
   
+  const handleEdit = (row) => {
+    handleUpdateDoc(row)
+  }
     
   
   const tableColumnsCompType = [
@@ -172,7 +194,7 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
       name: "Document Title",
       sortable: false,
       omit: false,
-      selector: row => <Box className="styledLink">{ `${row?.title}` || "-" }</Box>
+      selector: row => <Box className="styledLink" onClick={()=> handleUpdateDoc(row)}>{ `${row?.title}` || "-" }</Box>
     },
     {
       name: "Issue Date",
@@ -190,7 +212,7 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
       name: "Action",
       button: true,
       allowOverflow: true,
-      selector: row => <TableAction row={row} handleUpdateDoc={handleUpdateDoc} setActionId={setActionId} setOpenDelete={setOpenDelete}  />
+      selector: row => <TableAction row={row} handleEdit={handleEdit} setActionId={setActionId} setOpenDelete={setOpenDelete}  />
     }
   ]
   
@@ -336,7 +358,7 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
 
 export default GeneralDocuments;
 
-const TableAction = ({ row, handleUpdateDoc, setActionId, setOpenDelete }) => {
+const TableAction = ({ row, handleEdit, setActionId, setOpenDelete }) => {
   const dispatch = useDispatch();
   const [menu, setMenu] = useState(null);
   return (
@@ -351,7 +373,7 @@ const TableAction = ({ row, handleUpdateDoc, setActionId, setOpenDelete }) => {
 
       {menu && <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
         <MenuItem
-          onClick={() => handleUpdateDoc(row)}
+          onClick={() => handleEdit(row)}
         >
           Edit
         </MenuItem>

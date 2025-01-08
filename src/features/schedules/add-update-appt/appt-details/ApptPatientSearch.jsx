@@ -23,6 +23,10 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch, isapptEdit }
     (state) => state.AddUpdateApptSlice
   );
 
+
+  console.log( watch('patient_id')?.comment )
+
+  
   // const [searchObj, setSearchObj] = useState();
   const [loading, setLoading] = useState(false);
   const [isShow, setShow] = useState(false);

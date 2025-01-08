@@ -1,4 +1,4 @@
-import { IconButton, Tooltip, Typography } from '@mui/material';
+import { Box, IconButton, Tooltip, Typography } from '@mui/material';
 import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
 import { useNavigate } from 'react-router-dom';
@@ -15,6 +15,7 @@ import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTabl
 import { useDispatch } from 'react-redux';
 import { PhoneDisplay } from 'src/components/display-components/PhoneDisplay';
 import { EmailDisplay } from 'src/components/display-components/EmailDisplay';
+import PatientCompleteProfileRange from './PatientCompleteProfileRange';
 
 const PatientFilesTable = ({
   loading,
@@ -73,7 +74,10 @@ const PatientFilesTable = ({
         </Tooltip>
       </Typography>
     );
-    return <CustomTableCell value={name} />;
+    return <Box sx={{display:"flex",width:"100%" , alignItems:"center", gap:1}}>
+      <CustomTableCell value={name} />
+      <PatientCompleteProfileRange row={row} />
+    </Box>;
   };
 
   const tableColums = [
@@ -81,11 +85,12 @@ const PatientFilesTable = ({
       name: 'Full Name',
       sortable: false,
       omit: false,
-      minWidth: '20rem',
+      minWidth: '30rem',
       cell: (row) => <PatientName row={row} />,
       selector: (row) => {
         `${row?.patient_mrn} - ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`;
       },
+      
     },
     {
       name: 'First Name',
@@ -93,6 +98,7 @@ const PatientFilesTable = ({
       omit: false,
       grow: 1,
       selector: (row) => row?.first_name || '-',
+      width:"10rem",
     },
     {
       name: 'Last Name',
@@ -100,6 +106,7 @@ const PatientFilesTable = ({
       omit: false,
       grow: 1,
       selector: (row) => row?.family_name || '-',
+      width:"10rem",
     },
     {
       name: 'Iqama / ID',
@@ -108,6 +115,7 @@ const PatientFilesTable = ({
       grow: 1,
       cell: (row) => <CustomTableCell value={row?.iqama_id_no} />,
       selector: (row) => row?.iqama_id_no || '-',
+      width:"10rem"
     },
     {
       name: 'Gender',
@@ -115,6 +123,7 @@ const PatientFilesTable = ({
       omit: false,
       grow: 1,
       selector: (row) => row?.gender || '-',
+      width:"9rem"
     },
     {
       name: 'Phone',
@@ -127,14 +136,7 @@ const PatientFilesTable = ({
         />
       ),
       selector: (row) => row?.phone || '-',
-    },
-    {
-      name: 'Nationality',
-      sortable: false,
-      omit: false,
-      minWidth: '10rem',
-      cell: (row) => <CustomTableCell value={row?.nationality} />,
-      selector: (row) => row?.nationality || '-',
+      width:"9rem"
     },
     {
       name: 'Email',
@@ -147,6 +149,7 @@ const PatientFilesTable = ({
         />
       ),
       selector: (row) => row?.email || '-',
+      width:"13rem",
     },
     {
       name: 'Date of birth',
@@ -154,20 +157,7 @@ const PatientFilesTable = ({
       omit: false,
       minWidth: '7rem',
       selector: (row) => row?.date_of_birth || '-',
-    },
-    {
-      name: 'hijri date of birth',
-      sortable: false,
-      omit: false,
-      minWidth: '9rem',
-      selector: (row) => row?.hijri_date_of_birth || '-',
-    },
-    {
-      name: 'Patient category',
-      sortable: false,
-      omit: false,
-      minWidth: '9rem',
-      selector: (row) => row?.patient_categorie || '-',
+      width:"13rem"
     },
     {
       name: 'Bill type',
@@ -188,14 +178,7 @@ const PatientFilesTable = ({
       omit: false,
       minWidth: '9rem',
       selector: (row) => row?.creditor_company || '-',
-    },
-    {
-      name: 'Reference MRN',
-      sortable: false,
-      omit: false,
-      minWidth: '8rem',
-      cell: (row) => <CustomTableCell value={row?.reference_mrn} />,
-      selector: (row) => row?.reference_mrn || '-',
+      width:"12rem",
     },
     {
       name: 'Registration Date',
@@ -203,6 +186,7 @@ const PatientFilesTable = ({
       omit: false,
       minWidth: '9rem',
       selector: (row) => moment(row?.registration_date).format('DD-MM-YYYY') || '-',
+      width:"13rem",
     },
     {
       name: 'Referred By',
@@ -210,12 +194,14 @@ const PatientFilesTable = ({
       omit: false,
       minWidth: '7rem',
       selector: (row) => row?.referred_by || '-',
+      width:"12rem"
     },
     {
       name: 'Location',
       sortable: false,
       omit: false,
       selector: (row) => row?.location || '-',
+      width:"12rem"
     },
     {
       name: 'Blood group',
@@ -223,6 +209,7 @@ const PatientFilesTable = ({
       omit: false,
       minWidth: '7rem',
       selector: (row) => row?.blood_group || '-',
+      width:"13rem"
     },
     {
       name: 'Religion',
@@ -236,6 +223,7 @@ const PatientFilesTable = ({
       omit: false,
       cell: (row) => <CustomTableCell value={row?.profession} />,
       selector: (row) => row?.profession || '-',
+      width:"12rem"
     },
     {
       name: 'Language',

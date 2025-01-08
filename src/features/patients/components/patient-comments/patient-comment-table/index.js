@@ -177,7 +177,7 @@ const PatientCommentList = () => {
         </Grid>
         <Grid item xs={12}>
           <PatientCommentTable
-            tableData={patientCommentsList?.data}
+            tableData={patientCommentsList}
             filters=""
             loading={loading}
             totalRows={totalRows}

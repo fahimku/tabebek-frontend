@@ -10,11 +10,15 @@ import { boxWrapper, StyledActivityComment, StyledTimeLine } from 'src/services/
 import { json, useParams } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { PatientLogs } from '../../config/PatientApi';
-import { Box } from '@mui/material';
+import { Box, Button, IconButton } from '@mui/material';
+import { ArrowDownward, ArrowUpward } from '@mui/icons-material';
 
 const PatientActivityLogs = () => {
   const dispatch = useDispatch();
   const [logs, setLogs] = React.useState([]);
+  const [showTopButton, setShowTopButton] = React.useState(false);
+  const [showBottomButton, setShowDownButton] = React.useState(false);
+  const timelineRef = React.useRef();
   const { id } = useParams();
   // const { logs } = useSelector((state) => state.PatientSlice);
   React.useEffect(() => {
@@ -26,9 +30,87 @@ const PatientActivityLogs = () => {
         }
       });
   }, []);
+  const scrollToBottom = () => {
+    if (timelineRef.current) {
+      timelineRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+  };
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleScroll = () => {
+    const scrollPosition = window.scrollY;
+    const maxScroll = document.body.scrollHeight - window.innerHeight;
+
+    setShowTopButton(scrollPosition > 200); // Show "Scroll to Top" button after scrolling down 200px
+    setShowDownButton(scrollPosition < maxScroll - 200); // Show "Scroll to Bottom" button if not near the bottom
+  };
+
+  React.useEffect(() => {
+    window.addEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
 
   return (
-    <>
+    <Box sx={{ position: 'relative', overflowY: 'scroll', height: '100%' }} ref={timelineRef}>
+      {showTopButton && (
+        <IconButton
+          color="primary"
+          onClick={scrollToTop}
+          sx={{
+            position: 'fixed',
+            bottom: 10,
+            right: 5,
+            zIndex: 999,
+            width: 30,
+            height: 30,
+            borderRadius: '50%',
+            bgcolor: (t) => t.palette.primary.main,
+            color: 'white',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            ':hover': {
+              bgcolor: (t) => t.palette.primary.light,
+              color: 'white',
+            },
+          }}
+        >
+          <ArrowUpward fontSize="small" />
+        </IconButton>
+      )}
+
+      {/* Scroll to Bottom Button */}
+      {showBottomButton && (
+        <IconButton
+          color="primary"
+          onClick={scrollToBottom}
+          sx={{
+            position: 'fixed',
+            top: 70,
+            right: 5,
+            zIndex: 999,
+            width: 30,
+            height: 30,
+            borderRadius: '50%',
+            bgcolor: (t) => t.palette.primary.main,
+            color: 'white',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            ':hover': {
+              bgcolor: (t) => t.palette.primary.light,
+              color: 'white',
+            },
+          }}
+        >
+          <ArrowDownward fontSize="small" />
+        </IconButton>
+      )}
       {logs.length > 0 && (
         <Box sx={boxWrapper}>
           <StyledTimeLine>
@@ -97,7 +179,7 @@ const PatientActivityLogs = () => {
           </StyledTimeLine>
         </Box>
       )}
-    </>
+    </Box>
   );
 };
 
