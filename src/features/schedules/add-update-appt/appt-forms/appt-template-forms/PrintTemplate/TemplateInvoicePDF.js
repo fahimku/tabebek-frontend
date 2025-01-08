@@ -4,8 +4,6 @@ import { Page, Svg, Rect, View, Polygon, Text, Font, Image, Document, StyleSheet
 import { getDateFormate, getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 import { fNumber } from 'src/utils/formatNumber';
 
-import { extractContent, getAlphaLabel, htmlToPdfComponents } from 'src/utils/formatString';
-
 const styles = StyleSheet.create({
   paragraph: {
     marginBottom: 10,
@@ -191,11 +189,11 @@ const styles = StyleSheet.create({
   radioButton: {
     width: 10,
     height: 10,
-    borderRadius: 5,
+    borderRadius: "50%",
     borderWidth: 1,
     borderColor: 'black',
-    marginRight: 5,
-    marginTop: -7,
+    marginRight: 15,
+    marginTop: -2,
   },
   radioButtonSelected: {
     backgroundColor: 'black',
@@ -285,7 +283,10 @@ const styles = StyleSheet.create({
     color: '#354058',
   },
   section: {
-    marginBottom: 5,
+    padding: '8px 0',
+    borderBottomWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: '#DFE3E8',
   },
   questionTitle: {
     marginBottom: 5,
@@ -305,40 +306,6 @@ const styles = StyleSheet.create({
 
 TemplateInvoicePDF.propTypes = {
   invoice: PropTypes.object.isRequired,
-};
-
-const ShowDetail = ({ detailTxt }) => {
-  return (
-    <View
-      style={{
-        backgroundColor: '#f4f6f8',
-        padding: '8px',
-        width: '100%',
-      }}
-    >
-      <View
-        style={{
-          flexDirection: 'row',
-        }}
-      >
-        <Text style={styles.body1}>{'Details' || ''}</Text>
-      </View>
-      <View>
-        <Text
-          style={[
-            styles.subtitle2,
-            {
-              fontWeight: '400',
-              fontSize: 9,
-              color: '#354058',
-            },
-          ]}
-        >
-          {detailTxt || ''}
-        </Text>
-      </View>
-    </View>
-  );
 };
 
 export default function TemplateInvoicePDF({
@@ -361,6 +328,11 @@ export default function TemplateInvoicePDF({
     return { flag: 'PKG', ...value };
   });
   const serAndPkgs = [...(newServices || []), ...(newPackages || [])];
+
+  const language = invoice?.template_information?.language;
+
+  console.log(language,"language");
+  
 
   const handleServiceNetAmt = (row, nQty, c_id) => {
     var taxCountryId = row?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
@@ -496,6 +468,13 @@ export default function TemplateInvoicePDF({
     return html.replace(/<\/?[^>]+(>|$)/g, '');
   };
 
+  const formatDate = (dateString) => {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    const options = { day: 'numeric', month: 'short', year: 'numeric' };
+    return new Intl.DateTimeFormat('en-GB', options).format(date);
+  };
+
   // const renderQuestions = (question) => {
   //   return (
   //     <View key={question.id} style={styles.section}>
@@ -557,29 +536,42 @@ export default function TemplateInvoicePDF({
         {/* Question Title */}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           {/* English Title */}
+          {language !== "arabic" &&
+          question?.questionTitle &&
           <Text style={styles.questionTitle}>{question?.questionTitle}</Text>
-  
+          }
+
           {/* Arabic Title */}
+          {language !== "english" && 
+          question?.questionTitleArabic &&
           <Text style={[styles.questionTitle, { textAlign: 'right', writingDirection: 'rtl' }]}>
             {question?.questionTitleArabic}
           </Text>
+          }
         </View>
   
         {/* Question Description */}
         {question?.isShowQuestionDesc && (
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             {/* English Description */}
+            {language !== "arabic" && 
+            question?.questionDescription &&
             <Text style={styles.questionDescription}>{question?.questionDescription}</Text>
+            }
   
             {/* Arabic Description */}
+            {language !== "english" && 
+            question?.questionDescriptionArabic &&
             <Text style={[styles.questionDescription, { textAlign: 'right', writingDirection: 'rtl' }]}>
               {question?.questionDescriptionArabic}
             </Text>
+            }
           </View>
         )}
   
         {/* Render Answer */}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        {language !== "arabic" && 
           <Text style={styles.answer}>
             {question.qType === 'Short Text'
               ? question.questionAns || 'No answer provided'
@@ -587,29 +579,20 @@ export default function TemplateInvoicePDF({
               ? question.questionAns || 'No answer provided'
               : question.qType === 'Date'
               ? question.questionAns
-                ? new Date(question.questionAns).toLocaleDateString()
+                ? formatDate(question.questionAns)
                 : 'No answer provided'
-              : question.qType === 'Checkboxes'
-              ? question.checkBoxContent
-                  ?.filter((checkbox) => checkbox.valueAns)
-                  ?.map((checkbox) => checkbox.value)
-                  ?.join(', ') || 'No selections made'
-              : question.qType === 'Radio Button'
-              ? question.questionAns || 'No selection made'
               : question.qType === 'Yes/No'
-              ? question.questionAns || 'No selection made'
-              : question.qType === 'Terms and Conditions'
-              ? question.questionAns
-                ? 'Accepted'
-                : 'Not Accepted'
+              ? question.questionAns || 'No selection'
               : question.qType === 'Star Rating'
               ? `Rating: ${question.questionAns || 0}`
               : question.qType === 'Signature'
               ? ''
               : ''}
           </Text>
+        }
   
-          {/* Arabic Answer */}
+        {/* Arabic Answer */}
+        {language !== "english" && question?.questionTitleArabic &&
           <Text style={[styles.answer, { textAlign: 'right', writingDirection: 'rtl' }]}>
             {question.qType === 'Short Text'
               ? question.questionAnsArabic || ''
@@ -617,26 +600,17 @@ export default function TemplateInvoicePDF({
               ? question.questionAnsArabic || ''
               : question.qType === 'Date'
               ? question.questionAnsArabic
-                ? new Date(question.questionAnsArabic).toLocaleDateString()
+                ? formatDate(question.questionAnsArabic)
                 : ''
-              : question.qType === 'Checkboxes'
-              ? question.checkBoxContent
-                  ?.filter((checkbox) => checkbox.valueAns)
-                  ?.map((checkbox) => checkbox.valueArabic)
-                  ?.join(', ') || ''
-              : question.qType === 'Radio Button'
-              ? question.questionAnsArabic || ''
               : question.qType === 'Yes/No'
               ? question.questionAnsArabic || ''
-              : question.qType === 'Terms and Conditions'
-              ? question.questionAnsArabic
-               
               : question.qType === 'Star Rating'
-              ? question.questionAnsArabic || ''
+              ? `Rating: ${question.questionAnsArabic || 0}`
               : question.qType === 'Signature'
               ? ''
               : ''}
           </Text>
+        }
         </View>
   
         {/* Render Image for Signature if available */}
@@ -656,6 +630,148 @@ export default function TemplateInvoicePDF({
             </Text>
           </View>
         )}
+
+        {/* Render Radio Button */}
+        {question.qType === 'Radio Button' && question?.questionAns && ( 
+          <View
+            style={styles[{ padding: '0px 0', flexDirection: 'row', width: '100%' }]}
+            key={question?.id}
+          >
+          <View
+            style={[
+              styles.tableCell_2,
+              {
+                display: 'flex',
+                flexDirection:  'column',
+                justifyContent:'flex-end',
+                flexWrap: 'nowrap',
+                width: '400px',
+              },
+            ]}
+          >
+            {question.radioBtnContent?.map((radioItem, index) => {
+              const isRadioAns = question?.questionAns === radioItem?.value;
+              return (
+                radioItem?.value &&
+                radioItem?.isAdd && (
+                  <View
+                   key={index}
+                   style={{
+                    display: 'flex',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    width: '300px',
+                    marginRight: '10px',
+                  }}
+                   >
+                    <View 
+                      style={[
+                        styles.radioButton, 
+                        isRadioAns && styles.radioButtonSelected
+                      ]} 
+                    />
+                    <Text style={(styles.radioLabel, [{ fontWeight: !isRadioAns && 500 }])}>
+                      {radioItem?.value}
+                    </Text>
+                  </View>
+                )
+              );
+            })}
+          </View>      
+          </View> 
+        )}
+
+        {/* Render Checkboxes */}
+        {question.qType === 'Checkboxes' && ( 
+            <View
+              style={styles[{ padding: '0px', flexDirection: 'row', width: '100%' }]}
+              key={question?.id}
+            >
+              <View
+                style={[
+                  styles.tableCell_2,
+                  {
+                    display: 'flex',
+                    flexDirection:  'column',
+                    justifyContent:'flex-end',
+                    flexWrap: 'nowrap',
+                    width: '400px',
+                  },
+                ]}
+              >
+                {question?.checkBoxContent?.map(
+                  (checkBoxItem, index) =>
+                    checkBoxItem?.isAdd && (
+                      <View
+                        key={index}
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          width: '300px',
+                          marginRight: '10px',
+                        }}
+                      >
+                        <View
+                          style={{
+                            width: '10px',
+                            height: '10px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          <Svg width={25} height={25} viewBox="0 0 100 100">
+                            <Rect
+                              x="10"
+                              y="10"
+                              width={80}
+                              height={80}
+                              fill={checkBoxItem?.valueAns ? '#000' : '#ddd'}
+                              strokeWidth="1"
+                              stroke="#000"
+                            />
+                          </Svg>
+                        </View>
+                        <View
+                          style={{
+                            marginLeft: '10px',
+                            padding: '5px',
+                          }}
+                        >
+                          <Text>{checkBoxItem?.value ? `✅ ${checkBoxItem?.value}` : 'N/A'}</Text>
+                        </View>
+                      </View>
+                    )
+                )}
+              </View>
+            </View>    
+        )}
+
+        {/* Render Terms and Conditions */}
+        {question.qType === 'Terms and Conditions' && question?.questionAns && (
+          <View
+          style={{
+            padding: '0px 0',
+            flexDirection: 'row',
+          }}
+          key={question?.id}
+        >
+          <View
+            style={[
+              styles.checkBoxButton,
+              { margin: '0 5px 5px 0 !important' },
+              Boolean(question?.questionAns) && styles.checkBoxButtonSelected,
+            ]}
+          />
+           <Text style={styles.subtitle2}>{`${question?.questionTitle}`}</Text>
+            {question?.questionDescription && (
+              <Text style={styles.descStyle}>
+                {question?.questionDescription ? `(${question?.questionDescription})` : ''}
+              </Text>
+            )}
+        </View>
+        )}        
       </View>
     );
   };
@@ -818,120 +934,131 @@ export default function TemplateInvoicePDF({
         <Document>
           <Page style={styles.page}>
            
-              <View style={[{ backgroundColor: '#f7f7f7', paddingTop: 20, marginBottom: '10px' }, styles.boxingView]}>
-                <View style={[styles.gridContainer, styles.mb40]}>
-                  <View style={{ alignItems: 'right', flexDirection: 'column' }}>
-                    <Text style={styles.h3}>{invoice?.template_information?.name || '-'}</Text>
-                  </View>
-                  {/* <Image source={logoname} style={{ height: 32 }} /> */}
-                  <Image source={invoice?.business_unit_information?.image || '-'} style={{ height: 40 }} />
+            <View style={[{ backgroundColor: '#f7f7f7', paddingTop: 20, marginBottom: '10px' }, styles.boxingView]}>
+              <View style={[styles.gridContainer, styles.mb40]}>
+                <View style={{ alignItems: 'right', flexDirection: 'column' }}>
+                  <Text style={styles.h3}>{invoice?.template_information?.name || '-'}</Text>
                 </View>
+                {/* <Image source={logoname} style={{ height: 32 }} /> */}
+                <Image source={invoice?.business_unit_information?.image || '-'} style={{ height: 40 }} />
+              </View>
 
-                <View style={[styles.gridContainer, { marginTop: -20, marginBottom: 10 }]}>
-                  <View style={styles.col3}>
+              <View style={[styles.gridContainer, { marginTop: -20, marginBottom: 10 }]}>
+                <View style={styles.col3}>
+                  <View style={styles.mtb3}>
+                    <Text style={styles.titleEng1}>
+                    {language !== "arabic" && "Name"}
+                    {language !== "english" && <>/ <Text style={styles.titleArabic1}>اسم </Text></>}
+                    </Text>
+                    <Text
+                      style={styles.subTitle}
+                    >{`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${
+                      invoice?.patient_information?.family_name || ''
+                    } `}</Text>
+                  </View>
+
+                  <View style={styles.mtb3}>
+                    <Text style={styles.titleEng1}>
+                      {language !== "arabic" && "MRN"}
+                      {language !== "english" && <>/ <Text style={styles.titleArabic1}>رقم الملف </Text></>}
+                    </Text>
+                    <Text style={styles.subTitle}>{`${invoice?.patient_information?.patient_mrn || '-'}`}</Text>
+                  </View>
+
+                  <View style={styles.mtb3}>
+                    <Text style={styles.titleEng1}>
+                    {language !== "arabic" && "Nationality"}
+                    {language !== "english" && <>/ <Text style={styles.titleArabic1}>الجنسية</Text></>}
+                    </Text>
+                    <Text style={styles.subTitle}>{`${invoice?.patient_information?.country_information?.name || '-'}`}</Text>
+                  </View>
+
+                  <View style={styles.mtb3}>
+                    <Text style={styles.titleEng1}>
+                    {language !== "arabic" && "Identification No"}
+                    {language !== "english" && <>/ <Text style={styles.titleArabic1}>رقم الهوية / الاقامة</Text></>}
+                    </Text>
+                    <Text style={styles.subTitle}>{`${invoice?.patient_information?.iqama_id_no || '-'}`}</Text>
+                  </View>
+                </View>
+                <View style={[styles.col3]}>
+                  <View style={styles.mtb3}>
                     <View style={styles.mtb3}>
                       <Text style={styles.titleEng1}>
-                        Name / <Text style={styles.titleArabic1}>اسم </Text>
+                      {language !== "arabic" && "Doctor Name"}
+                      {language !== "english" && <>/ <Text style={styles.titleArabic1}>اسم الطبيب</Text></>}
+                      </Text>
+                      <Text style={styles.subTitle}>{`${invoice?.practitioner_information?.name || '-'}`}</Text>
+                    </View>
+                    <View style={styles.mtb3}>
+                      <Text style={styles.titleEng1}>
+                      {language !== "arabic" && "Speciality"}
+                      {language !== "english" && <>/ <Text style={styles.titleArabic1}>التخصص</Text></>}
                       </Text>
                       <Text
                         style={styles.subTitle}
-                      >{`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${
-                        invoice?.patient_information?.family_name || ''
-                      } `}</Text>
+                      >{`${invoice?.specialty_information?.name || '-'}`}</Text>
+                    </View>
+                    <View style={styles.mtb3}>
+                      <Text style={styles.titleEng1}>
+                      {language !== "arabic" && "Appointment Date"}
+                      {language !== "english" && <>/ <Text style={styles.titleArabic1}>تاريخ الموعد</Text></>}
+                      </Text>
+                      <Text style={styles.subTitle}>{`${
+                        invoice?.appointment_information?.appointment_date ? getDateFormate(new Date(invoice?.appointment_information?.appointment_date)) : ''
+                      }`}</Text>
                     </View>
 
                     <View style={styles.mtb3}>
                       <Text style={styles.titleEng1}>
-                        MRN / <Text style={styles.titleArabic1}>رقم الملف </Text>
+                      {language !== "arabic" && "Visit No"}
+                      {language !== "english" && <>/ <Text style={styles.titleArabic1}>رقم الزيارة</Text></>}
                       </Text>
-                      <Text style={styles.subTitle}>{`${invoice?.patient_information?.patient_mrn || '-'}`}</Text>
+                      <Text style={styles.subTitle}>{`${invoice?.appointment_information?.appointment_id || '-'}`}</Text>
                     </View>
 
                     <View style={styles.mtb3}>
                       <Text style={styles.titleEng1}>
-                        Nationality / <Text style={styles.titleArabic1}>الجنسية</Text>
+                      {language !== "arabic" && "Created by"}
+                      {language !== "english" && <>/ <Text style={styles.titleArabic1}>تم إنشاؤها بواسطة</Text></>}
                       </Text>
-                      <Text style={styles.subTitle}>{`${invoice?.patient_information?.country_information?.name || '-'}`}</Text>
+                      <Text style={styles.subTitle}>{`${invoice?.created_by_information?.name || '-'}`}</Text>
                     </View>
-
-                    <View style={styles.mtb3}>
-                      <Text style={styles.titleEng1}>
-                        Identification No / <Text style={styles.titleArabic1}>رقم الهوية / الاقامة</Text>
-                      </Text>
-                      <Text style={styles.subTitle}>{`${invoice?.patient_information?.iqama_id_no || '-'}`}</Text>
-                    </View>
-                  </View>
-
-                  <View style={[styles.col3]}>
-                    <View style={styles.mtb3}>
-                      <View style={styles.mtb3}>
-                        <Text style={styles.titleEng1}>
-                          Doctor Name / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
-                        </Text>
-                        <Text style={styles.subTitle}>{`${invoice?.practitioner_information?.name || '-'}`}</Text>
-                      </View>
-                      <View style={styles.mtb3}>
-                        <Text style={styles.titleEng1}>
-                          Speciality / <Text style={styles.titleArabic1}>التخصص</Text>
-                        </Text>
-                        <Text
-                          style={styles.subTitle}
-                        >{`${invoice?.specialty_information?.name || '-'}`}</Text>
-                      </View>
-                      <View style={styles.mtb3}>
-                        <Text style={styles.titleEng1}>
-                          Appointment Date / <Text style={styles.titleArabic1}>تاريخ الموعد</Text>
-                        </Text>
-                        <Text style={styles.subTitle}>{`${
-                          invoice?.appointment_information?.appointment_date ? getDateFormate(new Date(invoice?.appointment_information?.appointment_date)) : ''
-                        }`}</Text>
-                      </View>
-
-                      <View style={styles.mtb3}>
-                        <Text style={styles.titleEng1}>
-                          Visit No / <Text style={styles.titleArabic1}>رقم الزيارة</Text>
-                        </Text>
-                        <Text style={styles.subTitle}>{`${invoice?.appointment_information?.appointment_id || '-'}`}</Text>
-                      </View>
-
-                      <View style={styles.mtb3}>
-                        <Text style={styles.titleEng1}>
-                          Created by / <Text style={styles.titleArabic1}>تم إنشاؤها بواسطة</Text>
-                        </Text>
-                        <Text style={styles.subTitle}>{`${invoice?.created_by_information?.name || '-'}`}</Text>
-                      </View>
-                    </View>
-                  </View>
-                  <View style={[styles.col3, { textAlign: 'right' }]}>
-                    <Text style={styles.subTitleArabic}>{invoice?.business_unit_information?.name || ''}</Text>
-                    <Text style={styles.titleEng1}>
-                      Doc no:{' '}
-                      <Text style={styles.subTitle}>{` ${invoice?.template_information?.template_code}` || '-'}</Text>
-                    </Text>
-                    <Text style={styles.titleEng1}>
-                      Version: <Text style={styles.subTitle}>{invoice?.version_code || '_'}</Text>
-                    </Text>
-                    <Text style={styles.titleEng1}>
-                      Version Date:{' '}
-                      <Text style={styles.subTitle}>
-                        {invoice?.version_date ? `${getDateFormate(new Date(invoice?.version_date))}` : '_'}
-                      </Text>
-                    </Text>
                   </View>
                 </View>
+                <View style={[styles.col3, { textAlign: 'right' }]}>
+                  <Text style={styles.subTitleArabic}>{invoice?.business_unit_information?.name || ''}</Text>
+                  <Text style={styles.titleEng1}>
+                    Doc no:{' '}
+                    <Text style={styles.subTitle}>{` ${invoice?.template_information?.template_code}` || '-'}</Text>
+                  </Text>
+                  <Text style={styles.titleEng1}>
+                    Version: <Text style={styles.subTitle}>{invoice?.version_code || '_'}</Text>
+                  </Text>
+                  <Text style={styles.titleEng1}>
+                    Version Date:{' '}
+                    <Text style={styles.subTitle}>
+                      {invoice?.version_date ? `${getDateFormate(new Date(invoice?.version_date))}` : '_'}
+                    </Text>
+                  </Text>
+                </View>
               </View>
+            </View>
             
 
             <View style={[styles.boxingView, { paddingBottom: 20 }]}>
               {invoice?.content?.sections?.map((section) => (
-                <View key={section.id} style={styles.section}>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                <View key={section.id}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between',  backgroundColor: '#24a7a9', marginBottom: '6px', paddingTop: '4px' }}>
                       {/* English Section Title */}
+                      {language !== "arabic" &&
                       <Text style={{ fontWeight: 'bold', fontSize: 12, marginBottom: 10 }}>
                         {section.sectionTitle}
                       </Text>
+                      }  
 
                       {/* Arabic Section Title */}
+                      {language !== "english" &&
                       <Text
                         style={{
                           fontWeight: 'bold',
@@ -943,12 +1070,14 @@ export default function TemplateInvoicePDF({
                       >
                         {section.sectionTitleArabic}
                       </Text>
+                      }
                     </View>
                     {section.questionsContent.map((question) => renderQuestions(question))}
                   </View>
               ))}
+            </View>
 
-
+            <View style={[styles.boxingView, { paddingBottom: 20 }]}>
               {serAndPkgs && serAndPkgs.length > 0 && (
                 <View style={styles.table}>
                   <View style={styles.tableHeader}>
@@ -1029,7 +1158,6 @@ export default function TemplateInvoicePDF({
                 )}
               </View>
             
-         
               <>
                 {/* page numbering */}
                 <Text style={styles.createdBy} fixed>

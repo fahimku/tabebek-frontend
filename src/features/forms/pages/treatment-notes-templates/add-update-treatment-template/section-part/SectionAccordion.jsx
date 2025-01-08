@@ -156,7 +156,7 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
               <DragIndicatorIcon />
             </IconButton>
             <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-              <Box sx={{ width: '100%', display: 'flex' }}>
+              <Box sx={{ width: '100%', display: 'flex', justifyContent: language === "arabic" && "right" }}>
               {language !== "arabic" && 
               <input
                 placeholder={t('what_is_your_section_title')}
@@ -203,7 +203,7 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
         <AccordionDetails>
           {sectionItem.isShowSectionDesc && (
             <>
-            <Box sx={{ width: '100%', display: 'flex', mb: 1 }}>
+            <Box sx={{ width: '100%', display: 'flex', mb: 1, }}>
               {language !== "arabic" &&
                 <MuiTextField
                   sx={{ fontStyle: 'italic' }}
