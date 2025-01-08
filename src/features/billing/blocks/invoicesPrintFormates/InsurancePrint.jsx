@@ -1,6 +1,5 @@
 import PropTypes from 'prop-types';
 import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
-import { pdfAbelFont, pdfTajawalFont } from 'src/fonts/fonts';
 import { currencyFormate, getDateFormate, getFixedAmount } from 'src/constants/helper';
 // utils
 
@@ -41,7 +40,7 @@ const styles = StyleSheet.create({
   subTitle: {
     color: '#354058',
     fontSize: 10,
-    fontFamily: 'Abel',
+    fontFamily: 'IBM Plex Sans Arabic',
   },
   lowerTitle: {
     color: '#354058',
@@ -79,7 +78,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 25,
     fontSize: 9,
     lineHeight: 1.6,
-    fontFamily: 'Tajawal',
+    fontFamily: 'IBM Plex Sans Arabic',
     backgroundColor: '#fff',
     textTransform: 'capitalize',
   },
@@ -456,17 +455,6 @@ export default function InsurancePrint({ invoice, type }) {
     </Document>
   );
 }
-
-Font.register({
-  family: 'Abel',
-  src: pdfAbelFont,
-});
-
-// Register Font
-Font.register({
-  family: 'Tajawal',
-  src: pdfTajawalFont,
-});
 
 {
   /* {invoice?.packages?.map((item) => (

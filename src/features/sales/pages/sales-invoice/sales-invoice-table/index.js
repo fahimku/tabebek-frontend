@@ -153,16 +153,16 @@ const SalesInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange,
       //     : row?.invoice_type === 'Cash Credit'
       //     ? `/invoice/update-credit-invoice/${row?.id}`
       //     : ``;
-      // if (row?.invoice_type === 'Cash Insurance' || row?.invoice_type === 'Insurance') {
-      //   navigate(`/billing/performa/update-simple-invoice/${row?.id}`, {
-      //     state: {
-      //       invoiceType: 'Customer',
-      //     },
-      //   });
-      // } else {
-      //   navigate(`/billing/invoices/update-invoice/${row?.id}`);
-      // }
-      navigate(`/sales/sales-invoices/${row?.id}`);
+      if (row?.invoice_type === 'Cash Insurance' || row?.invoice_type === 'Insurance') {
+        navigate(`/billing/performa/update-simple-invoice/${row?.id}`, {
+          state: {
+            invoiceType: 'Customer',
+          },
+        });
+      } else {
+        navigate(`/billing/invoices/update-invoice/${row?.id}`);
+      }
+      // navigate(`/sales/sales-invoices/${row?.id}`);
     }
     // if (!row?.appointment_id) {
     //   navigate(`/performa/update-simple-invoice/${row?.id}`, {
