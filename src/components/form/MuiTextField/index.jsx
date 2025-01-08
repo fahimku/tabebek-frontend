@@ -28,7 +28,7 @@ const MuiTextField = (props) => {
     bgColor,
     handleBlur,
     handleKeyDown,
-    handleOnFocus,
+    handleOnFocus
   } = props;
   return control ? (
     <Controller
@@ -60,6 +60,7 @@ const MuiTextField = (props) => {
               rows={rows}
               pattern={pattern}
               multiline={multiline}
+              
               onChange={(e) => {
                 if (type !== 'number') {
                   field.onChange(e);

@@ -1026,6 +1026,11 @@ const AddUpdateApptSlice = createSlice({
         state.waitingReqData = data?.data;
       }
     },
+    ['apptAddUpdate/SendEmailToPatient/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    }
   },
 });
 

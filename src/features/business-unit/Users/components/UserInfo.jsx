@@ -41,8 +41,9 @@ import { MuiPhoneNumberField } from 'src/components/form/MuiPhoneNumberField';
 
 const UserInfo = ({ newtStep }) => {
   const dataFetchedRef = useRef();
-  const { handleSubmit, control, reset, setValue, watch } = useForm({
+  const { handleSubmit, control, reset, setValue, watch, formState:{errors} } = useForm({
     defaultValues: {
+      name:"",
       allowed_payable_accounts: null,
       consultation_charge: '',
       gender: '',
@@ -372,7 +373,7 @@ const UserInfo = ({ newtStep }) => {
                 }}
                 control={control}
                 rules={{
-                  required: true,
+                   required: !id ? 'Full Name is required' : false,
                 }}
               />
             </Grid>
@@ -446,7 +447,7 @@ const UserInfo = ({ newtStep }) => {
                   );
                 }}
                 rules={{
-                  required: true,
+                  required: !id ? 'Email is required' : false,
                   pattern: {
                     value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
                     message: t('invalid_email'),
@@ -596,6 +597,7 @@ const UserInfo = ({ newtStep }) => {
                   );
                 }}
                 control={control}
+                
                 rules={{
                   required: true,
                 }}

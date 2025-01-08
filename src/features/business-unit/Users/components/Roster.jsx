@@ -338,7 +338,7 @@ const Roster = () => {
       sortable: false,
       omit: false,
       selector: row => <Box className="styledLink" onClick={() => {
-        handleUpdateRosterView(item?.id);
+        handleUpdateRosterView(row?.id);
         setAddBtn(false);
       }} >
         {row?.name}
@@ -634,7 +634,7 @@ const Roster = () => {
                             <TableCell align="center">{t('available')}</TableCell>
                             <TableCell align="center">{t('avail_start_time')}</TableCell>
                             <TableCell align="center">{t('avail_end_time')}</TableCell>
-                            <TableCell align="center">{t('break_times')}</TableCell>
+                            <TableCell align="center">{t('Break Time')}</TableCell>
                           </TableRow>
                         </TableHead>
                         <TableBody>
@@ -663,22 +663,27 @@ const Roster = () => {
                 </Grid>
 
                 <Grid item xs={12} textAlign="right">
-                  <MuiSubmitBtn
+                    <Button 
+                      type="button"
+                      sx={{mr:1}}
                     variant="contained"
                     text={rosterMode !== null ? t('update') : t('save')}
                     onClick={() => handleRoster()}
-                  />
+                    >
+                      {rosterMode !== null ? t('update') : t('save')}
+                  </Button>
 
-                  <MuiSubmitBtn
+                    <Button
+                      size="medium"
+                      sx={{ ml: 1, bgcolor:"#FF706F" }}
                     variant="contained"
-                    text={t('reset')}
-                    bgColor="#FF706F"
+                    
                     endIcon={<FlipCameraAndroidIcon />}
                     onClick={() => {
                       handleReset();
                       setAddBtn(true);
                     }}
-                  />
+                    >{t('reset')}</Button>
                 </Grid>
               </>
             )}

@@ -14,13 +14,19 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import DoneIcon from '@mui/icons-material/Done';
+import { Email } from '@mui/icons-material';
+import { useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
+import { SendEmailToPatient } from '../../config/AddUpdateApptApi';
 
 const SendToPApptAttendanceForm = ({ open, close, row }) => {
+  const dispatch = useDispatch();
   const [qrString, setQrString] = useState();
   const [isQr, setIsQr] = useState(false);
   const [isCopy, setIsCopy] = useState(false);
-
+  
   const send_link = `${window.location.origin}/attendance-certificate#${row?.hash_id}`;
+
 
   useEffect(() => {
     const handleCopy = () => {
@@ -48,6 +54,14 @@ const SendToPApptAttendanceForm = ({ open, close, row }) => {
         toast.warn('Unable to copy text to clipboard..!');
       });
   };
+  const handleSendEmail = () => {
+    const body = {
+      business_unit_id: row?.business_unit_id,
+      patient_id: row?.patient_id,
+      assessment_type: row?.template_information?.template_type
+    }
+    dispatch(SendEmailToPatient(body));
+  }
 
   return (
     <>
@@ -93,6 +107,10 @@ const SendToPApptAttendanceForm = ({ open, close, row }) => {
             >
               <WhatsAppIcon />
             </IconButton>
+            <IconButton onClick={handleSendEmail}>
+              <Email />
+            </IconButton>
+
           </ListItem>
         </List>
       </MuiSideModal>

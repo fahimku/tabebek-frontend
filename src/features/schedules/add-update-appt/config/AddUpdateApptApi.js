@@ -511,3 +511,17 @@ export const CreateApptFromWaiting = createAsyncThunk('apptAddUpdate/CreateApptF
 
   return result;
 });
+
+
+export const SendEmailToPatient = createAsyncThunk('apptAddUpdate/SendEmailToPatient', async (body) => {
+  let result = await apiInstance
+    .post(`email-patient-template`,body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
