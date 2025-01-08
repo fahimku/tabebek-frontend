@@ -24,6 +24,8 @@ import { BupaInvoicePrint } from '../../invoicesPrintFormates/BupaInvoicePrint';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import { ApproveInvPdf } from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceApi';
 import { GenerateInvoicePdf } from 'src/features/billing/config/BillingApi';
+import InsurancePrint from '../../invoicesPrintFormates/InsurancePrint';
+import { TawuniyaInvoicePrint } from '../../invoicesPrintFormates/TawuniyaInvoicePrint';
 
 const InvoiceTableActionNew = ({ row, fetchList }) => {
   const dispatch = useDispatch();
@@ -158,9 +160,17 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
                   <AlEtihadInvoicePrint invoice={printAbleInvoice} />
                 </InvoiceToolbar>
               ) : row?.insurance_company_information?.id === 103 ? (
-                <MedGulfInvoicePrint invoice={printAbleInvoice} />
+                <InvoiceToolbar handleOpen={() => handleOpenPreview(row?.id)}>
+                  <MedGulfInvoicePrint invoice={printAbleInvoice} />
+                </InvoiceToolbar>
               ) : row?.insurance_company_information?.id === 101 ? (
-                <BupaInvoicePrint invoice={printAbleInvoice} />
+                <InvoiceToolbar handleOpen={() => handleOpenPreview(row?.id)}>
+                  <BupaInvoicePrint invoice={printAbleInvoice} />
+                </InvoiceToolbar>
+              ) : row?.insurance_company_information?.id === 100 ? (
+                <InvoiceToolbar handleOpen={() => handleOpenPreview(row?.id)}>
+                  <TawuniyaInvoicePrint invoice={printAbleInvoice} />
+                </InvoiceToolbar>
               ) : (
                 <InsuranceInvPrintIcon
                   isDraftPrint={isDraftPrint}

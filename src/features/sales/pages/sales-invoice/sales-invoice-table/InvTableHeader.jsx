@@ -16,14 +16,14 @@ const InvTableHeader = ({ isShow, setIsShow, handleRefresh }) => {
   const { billing_performa_invoice } = roleHasPermissionList;
 
   const handleCreateInv = () => {
-    // navigate(`/billing/performa/create-simple-invoice`, {
-    //   state: {
-    //     invoiceType: 'Customer',
-    //   },
-    // });
-    navigate(
-      `/sales/sales-invoices/add`
-    );
+    navigate(`/billing/performa/create-simple-invoice`, {
+      state: {
+        invoiceType: 'Customer',
+      },
+    });
+    // navigate(
+    //   `/sales/sales-invoices/add`
+    // );
   };
 
   const handleFilter = () => {
