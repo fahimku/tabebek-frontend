@@ -16,7 +16,8 @@ import PrintComponent from 'src/components/ui/PrintComponent';
 import MaterialRequestPrint from './MaterialRequestPrint';
 
 const TableAction = ({ selectedItem, index, fetchList }) => {
-  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { userData, roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+
   const { customers } = roleHasPermissionList;
   const [openPrint, setOpenPrint] = useState(false);
   const [printData, setPrintData] = useState(null);
@@ -140,7 +141,7 @@ const TableAction = ({ selectedItem, index, fetchList }) => {
           onPrintOpen={() => {
             setOpenPrint(false);
           }}
-          child={<MaterialRequestPrint invoice={printData || null} />}
+          child={<MaterialRequestPrint printerName={userData?.name || ''} invoice={printData || null} />}
         />
       )}
 
