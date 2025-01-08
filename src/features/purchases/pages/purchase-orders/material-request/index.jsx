@@ -40,6 +40,7 @@ import {
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { handleMtReqStatus } from './components/AddUpdateMaterialRequest';
+import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 
 // import QuickAddCustomerModel from './components/QuickAddCustomerModel';
 
@@ -148,7 +149,7 @@ const MaterialRequest = () => {
           }}
           className="styledLink"
         >
-          {`${row.status === 'Approved' ? 'CODE' : 'DRFT'} - ${row[row.status === 'Approved' ? 'code' : 'draft_number'] ?? '-'}`}
+          {`${row.status === 'Approved' ? 'MR' : 'DRFT'} - ${row[row.status === 'Approved' ? 'code' : 'draft_number'] ?? '-'}`}
         </Box>
       ),
     },
@@ -229,6 +230,54 @@ const MaterialRequest = () => {
     );
   };
 
+  const handleDownload = async () => {
+    const obj = {
+      start_point: 0,
+      limit: 10000000,
+      user_id: materialRequestFilters?.user_id || '', // custom date picker
+      transaction_date: materialRequestFilters?.transaction_date || '', // custom date picker
+      required_by: materialRequestFilters?.required_by || '',
+      business_unit_id: materialRequestFilters?.business_unit_id?.id || '', // dropdown loggedin
+      target_warehouse_id: materialRequestFilters?.target_warehouse_id?.id || '', // dropdown
+      status: materialRequestFilters?.status || '',
+      code: materialRequestFilters?.code || '', // input number
+      draft_number: materialRequestFilters?.draft_number || '', // input number
+    };
+    dispatch(GetMaterialRequests(obj))
+      .unwrap()
+      .then(async ({ data }) => {
+        if (!data.success) {
+          return;
+        }
+        // Flatten the array
+        const flattenedArray =
+          data?.data &&
+          data?.data?.length > 0 &&
+          data?.data?.reduce((result, item) => {
+            // Add speciality to the result array
+            result.push([
+              'MR - ' + item.status === 'Approved' ? item.code : item.draft_number,
+              item.purpose,
+              item.required_by ? moment(item.required_by).format('DD-MM-YYYY') : '',
+              item.user_information?.name || '',
+              item.target_warehouse_information?.name || '',
+              item.scan_barcode || '',
+              item.status || '',
+            ]);
+
+            return result;
+          }, []);
+
+        await handleDownloadXLSX(
+          [
+            ['Code', 'Purpose', 'Required Date', 'User', 'Target Warehouse', 'Scan Barcode', 'Status'],
+            ...(flattenedArray || []),
+          ],
+          'MaterialRequest'
+        );
+      });
+  };
+
   return (
     <>
       <TitleWrapper>
@@ -275,14 +324,22 @@ const MaterialRequest = () => {
           {/* <MuiIcon color="primary" statusImage={} /> */}
           <DropDown ddlist={[]} control={menu1} setcontrol={setMenu1}>
             <MenuItem onClick={() => setShow1(true)}>{t('import')}</MenuItem>
-            <MenuItem onClick={() => dispatch(ExportFile('customer'))}>{t('export')}</MenuItem>
+            <MenuItem onClick={() => handleDownload()}>{t('export')}</MenuItem>
           </DropDown>
         </Wrapper>
       </TitleWrapper>
 
       {/* <PermissionsGate access={customers?.view}> */}
       <Box sx={boxWrapper}>
-        <Grid container spacing={2} marginBottom component="form" noValidate onSubmit={handleSubmit(handleFilter)}>
+        <Grid
+          container
+          spacing={2}
+          marginTop
+          marginBottom
+          component="form"
+          noValidate
+          onSubmit={handleSubmit(handleFilter)}
+        >
           {isShowFilter && (
             <>
               <Grid item xs={6} md={4}>
@@ -377,7 +434,7 @@ const MaterialRequest = () => {
               </Grid>
 
               <Grid item xs={2}>
-                <MuiSubmitBtn text={t('filter')} />
+                <MuiSubmitBtn ml={0} text={t('filter')} />
               </Grid>
             </>
           )}
