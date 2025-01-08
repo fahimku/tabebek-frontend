@@ -302,6 +302,29 @@ const styles = StyleSheet.create({
     width: 200,
     height: 100,
   },
+  matrixContainer: {
+    border: '1px solid black',
+    marginVertical: 5,
+    padding: 5,
+  },
+  matrixHeaderRow: {
+    flexDirection: 'row',
+    backgroundColor: '#f0f0f0',
+    borderBottom: '1px solid black',
+  },
+  matrixRow: {
+    flexDirection: 'row',
+    borderBottom: '1px solid black',
+  },
+  matrixCell: {
+    padding: 5,
+    flex: 1,
+    textAlign: 'center',
+    borderRight: '1px solid black',
+  },
+  lastCell: {
+    borderRight: 'none', // Remove right border for the last column
+  },
 });
 
 TemplateInvoicePDF.propTypes = {
@@ -772,9 +795,44 @@ export default function TemplateInvoicePDF({
             )}
         </View>
         )}        
+
+       {/* Render Select Matrix */}
+      {question.qType === 'Select Matrix' && (
+        <View style={styles.matrixContainer}>
+          {/* Render Matrix Header */}
+          <View style={styles.matrixHeaderRow}>
+            {/* Empty Cell for Row Headers */}
+            <Text style={[styles.matrixCell, styles.lastCell]}> </Text>
+            {question?.matrixColumnsArr.map((column, colIndex) => (
+              <Text key={colIndex} style={[styles.matrixCell, colIndex === question.matrixColumnsArr.length - 1 && styles.lastCell]}>
+                {column}
+              </Text>
+            ))}
+          </View>
+
+          {/* Render Matrix Rows */}
+          {question?.matrixRowsArr.map((row, rowIndex) => (
+            <View key={rowIndex} style={styles.matrixRow}>
+              {/* Render Row Header */}
+              <Text style={[styles.matrixCell, styles.lastCell]}>{row.name}</Text>
+
+              {/* Render Row Columns */}
+              {row.columns.map((colValue, colIndex) => (
+                <Text
+                  key={colIndex}
+                  style={[styles.matrixCell, colIndex === row.columns.length - 1 && styles.lastCell]}
+                >
+                  {colValue ? '✔️' : ''}
+                </Text>
+              ))}
+            </View>
+          ))}
+        </View>
+      )}
       </View>
     );
   };
+
   return (
     <>
       {isVisitSummary ? (""

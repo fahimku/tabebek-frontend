@@ -19,6 +19,12 @@ import {
   MenuItem,
   ToggleButton,
   ToggleButtonGroup,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
 } from '@mui/material';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import update from 'immutability-helper';
@@ -58,6 +64,17 @@ function DynamicFieldNew({ templateData, content }) {
     //   })),
     // },
   });
+  const tableStyles = {
+    borderCollapse: 'collapse',
+    width: '100%',
+    border: '1px solid #ddd',
+    marginBottom:'0.5rem'
+  };
+  
+  const cellStyles = {
+    border: '1px solid #ddd',
+    padding: '8px',
+  };
 
   const formatIntoPng = (sectionIndex, subSectionIndex = null, questionIndex) => {
     if (signatureRef.current) {
@@ -253,6 +270,62 @@ function DynamicFieldNew({ templateData, content }) {
       }
     });
   };
+
+  const handleMatrixChange = (sectionIndex, subSectionIndex = null, questionIndex, rowId, colIndex) => {
+    setSectionContent((prevCards) => {
+      if (subSectionIndex !== null) {
+        // Update a matrix in a sub-section
+        return update(prevCards, {
+          [sectionIndex]: {
+            questionsContent: {
+              [subSectionIndex]: {
+                questionsContent: {
+                  [questionIndex]: {
+                    matrixRowsArr: {
+                      $apply: (rows) =>
+                        rows.map((row) =>
+                          row.id === rowId
+                            ? {
+                                ...row,
+                                columns: row.columns.map((col, index) =>
+                                  index === colIndex ? !col : col
+                                ),
+                              }
+                            : row
+                        ),
+                    },
+                  },
+                },
+              },
+            },
+          },
+        });
+      } else {
+        // Update a matrix in the main section
+        return update(prevCards, {
+          [sectionIndex]: {
+            questionsContent: {
+              [questionIndex]: {
+                matrixRowsArr: {
+                  $apply: (rows) =>
+                    rows.map((row) =>
+                      row.id === rowId
+                        ? {
+                            ...row,
+                            columns: row.columns.map((col, index) =>
+                              index === colIndex ? !col : col
+                            ),
+                          }
+                        : row
+                    ),
+                },
+              },
+            },
+          },
+        });
+      }
+    });
+  };  
 
   const StyledRating = styled(Rating)({
     '& .MuiRating-iconFilled': {
@@ -791,7 +864,74 @@ function DynamicFieldNew({ templateData, content }) {
               </Box>
             </Grid>
           </Grid>
-        ) : (
+        ) : question.qType === 'Select Matrix' ? (
+          <Grid container spacing={1}>
+            <Grid item xs={12}>
+              <Box sx={{ mb: 0 }}>
+                <Typography variant="p" mb={0} sx={{ textAlign: 'left', fontWeight: '500', fontSize: '12px' }}>
+                  {question?.questionTitle}
+                  {question?.isRequired && (
+                    <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
+                      *
+                    </Typography>
+                  )}
+                </Typography>
+                {question.isShowQuestionDesc && (
+                  question?.questionDescription &&
+                  <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left', fontSize: '10px' }}>
+                    {question?.questionDescription}
+                  </Typography>
+                )}
+              </Box>
+            </Grid>
+            <Grid item xs={12}>
+              <Box display="flex" width="100%">
+              <TableContainer component={Paper}>
+                <Table style={tableStyles}>
+                  <TableHead>
+                    <TableRow>
+                      {/* Static First Column */}
+                      <TableCell style={cellStyles}></TableCell>
+                      {/* Editable Column Headers */}
+                      {question?.matrixColumnsArr &&
+                        question?.matrixColumnsArr.map((col, colIndex) => (
+                          <TableCell key={colIndex} style={cellStyles}>
+                            <Typography component={'p'}>{col}</Typography>
+                          </TableCell>
+                        ))}
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {question?.matrixRowsArr &&
+                      question?.matrixRowsArr.map((row) => (
+                        <TableRow key={row.id}>
+                          {/* Editable First Cell with Row Management */}
+                          <TableCell style={cellStyles}>
+                            <Typography> {row.name}</Typography>
+                          </TableCell>
+                          {/* Read-Only Cells with Checkboxes */}
+                          {row.columns.map((col, colIndex) => (
+                            <TableCell key={colIndex} style={cellStyles}>
+                              <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
+                                <Checkbox 
+                                  checked={col} 
+                                  //  onChange={() => handleMatrixChange(row.id, colIndex)} 
+                                  onChange={() =>
+                                    handleMatrixChange(sectionIndex, subSectionIndex, questionIndex, row.id, colIndex)
+                                  }
+                                />
+                              </Box>
+                            </TableCell>
+                          ))}
+                        </TableRow>
+                      ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+              </Box>
+            </Grid>
+          </Grid>
+        ): (
           ''
         )}
       </React.Fragment>
