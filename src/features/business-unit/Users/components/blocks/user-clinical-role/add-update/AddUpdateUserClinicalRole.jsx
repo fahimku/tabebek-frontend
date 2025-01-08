@@ -90,10 +90,10 @@ const AddUpdateUserClinicalRole = () => {
       setValue('allow_package', singleClinicalRole?.allow_package);
       setValue('allow_appointment_status', singleClinicalRole?.allow_appointment_status);
       setValue("allow_service_type", singleClinicalRole?.allow_service_type)
-      const idArraysStatus = watch("allow_appointment_status").split(",").map(Number);
-      const filteredItemsStatus = apptStatusList.filter(item => idArraysStatus.includes(item.id));
-      const idArraysServiceType = watch("allow_service_type").split(",").map(Number);
-      const filteredItemServiceType = apptServiceTypeList.filter(item => idArraysServiceType.includes(item.id));
+      const idArraysStatus = watch("allow_appointment_status")?.split(",")?.map(Number);
+      const filteredItemsStatus = apptStatusList.filter(item => idArraysStatus?.includes(item.id));
+      const idArraysServiceType = watch("allow_service_type")?.split(",")?.map(Number);
+      const filteredItemServiceType = apptServiceTypeList.filter(item => idArraysServiceType?.includes(item.id));
       setSelectedStatus(filteredItemsStatus);
       setSelectedServiceType(filteredItemServiceType);
       var arr1 = [];
@@ -705,7 +705,7 @@ const AddUpdateUserClinicalRole = () => {
               dispatch(GetApptStatus('Appointment Listing in Patient'));
             }}
             setSelected={value => {
-              const updateStatus = apptStatusList.filter(appt => value.includes(appt.name));
+              const updateStatus = apptStatusList.filter(appt => value?.includes(appt.name));
               setSelectedStatus(updateStatus);
               setValue("allow_appointment_status",updateStatus?.map(item => item.id).join(","))
             }}
@@ -730,9 +730,9 @@ const AddUpdateUserClinicalRole = () => {
               dispatch(GetApptServiceType("Service Type"));
             }}
             setSelected={value => {
-              const updateStatus = apptServiceTypeList.filter(appt => value.includes(appt.name));
+              const updateStatus = apptServiceTypeList.filter(appt => value?.includes(appt.name));
               setSelectedServiceType(updateStatus);
-              setValue("allow_service_type",updateStatus?.map(item => item.id).join(','))
+              setValue("allow_service_type",updateStatus?.map(item => item.id)?.join(','))
             }}
             optionLabel={'name'}
             rules={{

@@ -60,7 +60,7 @@ const BupaReport = () => {
     body.business_unit_id = watch('business_unit_id')?.id || reportBUList[0]?.id;
     body.start_date = getDateFormate(filtersBupa?.start_date);
     body.end_date = getDateFormate(filtersBupa?.end_date);
-    body.patient_id = watch("patient_id")?.id;
+    body.patient_id = watch("patient_id")?.id || "";
     body.performa_number = filtersBupa?.performa_number || ""
     dispatch(GetBupaSummary(body))
       .unwrap()

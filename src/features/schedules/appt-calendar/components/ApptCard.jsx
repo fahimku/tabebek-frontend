@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import InsertCommentIcon from '@mui/icons-material/InsertComment';
 import { Box, IconButton, Typography } from '@mui/material';
 // import { HtmlTooltip } from 'src/services/shared/sharedStyle';
@@ -11,8 +11,12 @@ import TextsmsIcon from '@mui/icons-material/Textsms';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import DescriptionIcon from '@mui/icons-material/Description';
 import ReceiptIcon from '@mui/icons-material/Receipt';
+import { Man, Woman } from '@mui/icons-material';
+import MuiModal from 'src/components/ui/MuiModal';
+import MuiSideModal from 'src/components/ui/MuiSideModal';
 
 const ApptCard = ({ event }) => {
+  const [showModal , setShowModal] = useState(false)
   // console.log(event, 'ASF');
   const pMRN = event?.patient_information?.patient_mrn || '';
   const fName = event?.patient_information?.first_name || '';
@@ -26,11 +30,15 @@ const ApptCard = ({ event }) => {
     <Box sx={pStrStyle}>
       {event?.class_relation_id && <Groups2Icon sx={genderIconStyle} />}
       <p>{` ${event?.appt_status_information?.name || ''}: ${pName}, ${sType} `}</p>
+      <HtmlTooltip title={<Typography color="inherit" variant="caption" >
+        {event?.patient_information?.gender || ""}
+      </Typography>}>
+        <IconButton size="small">{event?.patient_information?.gender === 'Male' ? <Man sx={{ color: "#49d364", fontSize: "1.5rem" }} /> : <Woman sx={{ color: "#f33cc7", fontSize: "1.5rem" }} />}</IconButton></HtmlTooltip>
     </Box>
   );
 
   return (
-    <Box>
+    <Box onMouseEnter={()=>setShowModal(true)} onMouseLeave={()=>setShowModal(false)} >
       <Box sx={iconsWrapper}>
         {event?.telehealth_status === 'Video' && (
           <IconButton>
@@ -52,31 +60,42 @@ const ApptCard = ({ event }) => {
           <DescriptionIcon />
         </IconButton>
         <IconButton>
-          <ReceiptIcon />
+          <ReceiptIcon  />
         </IconButton>
+        {event?.comment && (
+          <HtmlTooltip
+            title={
+              <Typography color="inherit" variant="caption">
+                {event?.comment}
+              </Typography>
+            }
+          >
+            <IconButton >
+              <InsertCommentIcon sx={{ fontSize: "1.25rem !important" }} />
+            </IconButton>
+          </HtmlTooltip>)}
+      </Box>
+      <Box
+        sx={{
+          position: 'fixed',
+          top: 0,
+          left: showModal ? 0 : '-310px',
+          width: '300px',
+          height: '100vh',
+          backgroundColor: 'blue',
+          color: 'white',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          transition: 'left 0.5s ease-in-out',
+          zIndex:9999999,
+        }}
+      >
+        Hovered!
       </Box>
       <Box>
         {pString}
-        <span
-          style={{
-            color: event?.patient_information?.gender === 'Male' ? '#49d364' : '#f33cc7',
-          }}
-        >
-          {event?.patient_information?.gender || ''}
-          {event?.comment && (
-            <HtmlTooltip
-              title={
-                <Typography color="inherit" variant="caption">
-                  {event?.comment}
-                </Typography>
-              }
-            >
-              <IconButton sx={msgStyle}>
-                <InsertCommentIcon />
-              </IconButton>
-            </HtmlTooltip>
-          )}
-        </span>
+       
         {/* {event?.comment && (
         <HtmlTooltip
           title={

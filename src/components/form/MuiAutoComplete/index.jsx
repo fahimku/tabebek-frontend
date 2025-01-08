@@ -34,6 +34,7 @@ const MuiAutoComplete = ({
   popupIcon,
   isTable,
   ref,
+  helperText
 }) =>
   control ? (
     <Controller
@@ -93,6 +94,7 @@ const MuiAutoComplete = ({
                   focused
                   variant="outlined"
                   error={!!fieldState.error}
+                  helperText={helperText}
                   // sx={{
                   //   paddingRight: disabled ? 0 : '14px',
                   //   '& .MuiInputAdornment-root': {
