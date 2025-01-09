@@ -192,7 +192,7 @@ const CashInvoiceSlice = createSlice({
           //   totalInsuranceReceivableVat,
           // });
 
-          coInsWithVat = totalPatientShare + totalPatientVat;
+          coInsWithVat = totalPatientShare + totalPatientVat - totalVatExmpt;
           netInsReceivable = totalInsuranceReceivable + totalInsuranceReceivableVat;
           state.selectedInvServices = newArr;
           console.log({

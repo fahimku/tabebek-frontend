@@ -328,6 +328,10 @@ export const invoiceInsuranceItemsCalc = (arr, c_id, coInsPatientShare, coInsMax
         var netAmount = 0;
         var vatAmount = 0;
         var insReceivable = 0;
+        var spatientVat = 0;
+        var netPatientShare = 0;
+        var sInsReceivableVat = 0;
+        var netInsReceivable = 0;
 
         if (item?.bill_type === 'Cash') {
           vatAmount = (singlePriceBeforeVat / 100) * iTax;
@@ -352,24 +356,26 @@ export const invoiceInsuranceItemsCalc = (arr, c_id, coInsPatientShare, coInsMax
 
           allPatientShare = spatientShare;
 
-          var spatientVat = (spatientShare / 100) * iTax;
+          spatientVat = (spatientShare / 100) * iTax;
           vatExmpt = isExempt ? spatientVat : 0;
-          totalPatientShare += allPatientShare;
-          totalPatientVat += spatientVat - vatExmpt;
+          totalPatientShare += spatientShare;
+          totalPatientVat += spatientVat;
           // end patient share
 
           // insurance receivable one by one in table and total
           var sInsShare = 100 - coInsPatientShare;
           insReceivable = (singlePriceBeforeVat * sInsShare) / 100 + patientExtraValue;
 
-          var sInsReceivableVat = (insReceivable / 100) * iTax;
+          sInsReceivableVat = (insReceivable / 100) * iTax;
 
           totalInsuranceReceivable += insReceivable;
           totalInsuranceReceivableVat += sInsReceivableVat;
           // end insurance receivable
 
           vatAmount = spatientVat + sInsReceivableVat;
-          netAmount = singlePriceBeforeVat + spatientVat + sInsReceivableVat - vatExmpt;
+          netPatientShare = spatientShare + spatientVat - vatExmpt;
+          netInsReceivable = insReceivable + sInsReceivableVat;
+          netAmount = netPatientShare + netInsReceivable;
         }
         servicePkgObj = {
           ...item,
@@ -378,6 +384,10 @@ export const invoiceInsuranceItemsCalc = (arr, c_id, coInsPatientShare, coInsMax
           discount_amount: sDiscAmt,
           vat: vatAmount,
           tax: iTax,
+          patient_vat_amount: spatientVat,
+          net_patient_share: netPatientShare,
+          ins_credit_vat_amount: sInsReceivableVat,
+          net_ins_credit_share: netInsReceivable,
           net_amount: netAmount,
           credit_insurance_share: insReceivable,
           patient_share: allPatientShare,
@@ -425,6 +435,10 @@ export const invoiceInsuranceItemsCalc = (arr, c_id, coInsPatientShare, coInsMax
           var netAmount = 0;
           var vatAmount = 0;
           var insReceivable = 0;
+          var spatientVat = 0;
+          var netPatientShare = 0;
+          var sInsReceivableVat = 0;
+          var netInsReceivable = 0;
 
           if (item?.bill_type === 'Cash') {
             vatAmount = (singlePriceBeforeVat / 100) * sITax;
@@ -449,25 +463,27 @@ export const invoiceInsuranceItemsCalc = (arr, c_id, coInsPatientShare, coInsMax
 
             allPatientShare = spatientShare;
 
-            var spatientVat = (spatientShare / 100) * sITax;
+            spatientVat = (spatientShare / 100) * sITax;
             vatExmpt = isExempt ? spatientVat : 0;
 
             totalPatientShare += spatientShare;
-            totalPatientVat += spatientVat - vatExmpt;
+            totalPatientVat += spatientVat;
             // end patient share
 
             // insurance receivable one by one in table and total
             var sInsShare = 100 - coInsPatientShare;
             var sInsReceivable = (singlePriceBeforeVat * sInsShare) / 100 + patientExtraValue;
 
-            var sInsReceivableVat = (sInsReceivable / 100) * sITax;
+            sInsReceivableVat = (sInsReceivable / 100) * sITax;
 
             totalInsuranceReceivable += sInsReceivable;
             totalInsuranceReceivableVat += sInsReceivableVat;
             // end insurance receivable
 
             vatAmount = spatientVat + sInsReceivableVat;
-            netAmount = singlePriceBeforeVat + spatientVat + sInsReceivableVat - vatExmpt;
+            netInsReceivable = singlePriceBeforeVat + sInsReceivableVat;
+            netPatientShare = singlePriceBeforeVat + spatientVat;
+            netAmount = singlePriceBeforeVat + spatientVat + sInsReceivableVat;
           }
           var innerServiceObj = {
             ...sI,
@@ -476,6 +492,10 @@ export const invoiceInsuranceItemsCalc = (arr, c_id, coInsPatientShare, coInsMax
             discount_amount: sDiscAmt,
             before_vat: singlePriceBeforeVat,
             tax: sITax,
+            patient_vat_amount: spatientVat,
+            net_patient_share: netPatientShare,
+            ins_credit_vat_amount: sInsReceivableVat,
+            net_ins_credit_share: netInsReceivable,
             vat: vatAmount,
             net_amount: netAmount,
             vat_exemption: vatExmpt,
