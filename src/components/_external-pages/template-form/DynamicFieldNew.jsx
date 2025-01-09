@@ -558,7 +558,7 @@ function DynamicFieldNew({ templateData, content }) {
           </Grid>
         ) : question.qType === 'Terms and Conditions' ? (
           <Grid container spacing={1}>
-            <Grid item xs={12}>
+            {/* <Grid item xs={12}>
               <Box sx={{ mb: 0 }}>
                 <Typography variant="p" mb={0} sx={{ textAlign: 'left', fontWeight: '500', fontSize: '12px' }}>
                   {question?.questionTitle}
@@ -575,8 +575,8 @@ function DynamicFieldNew({ templateData, content }) {
                   </Typography>
                 )}
               </Box>
-            </Grid>
-            <Grid item xs={12}>
+            </Grid> */}
+            <Grid item xs={12} sx={{ mt: 2 }}>
               <FormControlLabel
                 control={
                   <Checkbox

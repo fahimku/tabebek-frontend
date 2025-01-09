@@ -377,63 +377,56 @@ export default function TemplateInvoicePDF({
     return fNumber(newNetAmt);
   };
 
-  // const MatrixTableCols = ({ questItem, qestIndex }) => {
-  //   return (
-  //     <>
-  //       <View style={{ width: '100%' }}>
-  //         <Text style={styles.subtitle2}>{`${qestIndex + 1} ${questItem?.questionTitle || ''}` || ''}</Text>
-  //         {questItem?.questionDescription && (
-  //           <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
-  //         )}
-  //       </View>
+  const MatrixTableCols = ({ questItem, qestIndex }) => {
+    return (
+      <>
+        <View style={styles.table}>
+          <View style={styles.tableHeader}>
+            <View style={styles.tableRow}>
+              <View style={[styles.tableCell_3, styles.tableBorder]}>
+                {/* <Text style={styles.subtitle2}> {`${sIndex + 1} - ${qestIndex + 1}` || ''}</Text> */}
+              </View>
+              {questItem &&
+                questItem?.matrixColumnsArr &&
+                questItem?.matrixColumnsArr.length > 0 &&
+                questItem?.matrixColumnsArr.map((value, i) => {
+                  return (
+                    <View style={[styles.tableCell_3, styles.tableBorder]}>
+                      <Text style={styles.subtitle2}>{value || ''}</Text>
+                    </View>
+                  );
+                })}
+            </View>
+          </View>
 
-  //       <View style={styles.table}>
-  //         <View style={styles.tableHeader}>
-  //           <View style={styles.tableRow}>
-  //             <View style={[styles.tableCell_3, styles.tableBorder]}>
-  //               {/* <Text style={styles.subtitle2}> {`${sIndex + 1} - ${qestIndex + 1}` || ''}</Text> */}
-  //             </View>
-  //             {questItem &&
-  //               questItem?.matrixColumnsArr &&
-  //               questItem?.matrixColumnsArr.length > 0 &&
-  //               questItem?.matrixColumnsArr.map((value, i) => {
-  //                 return (
-  //                   <View style={[styles.tableCell_3, styles.tableBorder]}>
-  //                     <Text style={styles.subtitle2}>{value || ''}</Text>
-  //                   </View>
-  //                 );
-  //               })}
-  //           </View>
-  //         </View>
-
-  //         {questItem &&
-  //           questItem?.matrixRowsArr &&
-  //           questItem?.matrixRowsArr?.length > 0 &&
-  //           questItem?.matrixRowsArr.map((item, i) => {
-  //             return (
-  //               <View style={[styles.tableRow, { padding: '0px !important' }]} index={i}>
-  //                 <View style={[styles.tableCell_3, styles.matrixTableBorder]}>
-  //                   <Text style={[styles.subtitle2, { margin: '12px 0px 0px 10px' }]}>{item?.name || ''}</Text>
-  //                 </View>
-  //                 {item &&
-  //                   item?.columns &&
-  //                   item?.columns.length > 0 &&
-  //                   item?.columns.map((value, i) => {
-  //                     return (
-  //                       <View style={[styles.tableCell_3, styles.matrixTableBorder]}>
-  //                         <View style={styles.checkBoxOption}>
-  //                           <View style={[styles.checkBoxButton, value && styles.checkBoxButtonSelected]} />
-  //                         </View>
-  //                       </View>
-  //                     );
-  //                   })}
-  //               </View>
-  //             );
-  //           })}
-  //       </View>
-  //     </>
-  //   );
-  // };
+          {questItem &&
+            questItem?.matrixRowsArr &&
+            questItem?.matrixRowsArr?.length > 0 &&
+            questItem?.matrixRowsArr.map((item, i) => {
+              return (
+                <View style={[styles.tableRow, { padding: '0px !important' }]} index={i}>
+                  <View style={[styles.tableCell_3, styles.matrixTableBorder]}>
+                    <Text style={[styles.subtitle2, { margin: '12px 0px 0px 10px' }]}>{item?.name || ''}</Text>
+                  </View>
+                  {item &&
+                    item?.columns &&
+                    item?.columns.length > 0 &&
+                    item?.columns.map((value, i) => {
+                      return (
+                        <View style={[styles.tableCell_3, styles.matrixTableBorder]}>
+                          <View style={styles.checkBoxOption}>
+                            <View style={[styles.checkBoxButton, value && styles.checkBoxButtonSelected]} />
+                          </View>
+                        </View>
+                      );
+                    })}
+                </View>
+              );
+            })}
+        </View>
+      </>
+    );
+  };
 
   const tablePrintCell = (item) => {
     return (
@@ -498,61 +491,6 @@ export default function TemplateInvoicePDF({
     return new Intl.DateTimeFormat('en-GB', options).format(date);
   };
 
-  // const renderQuestions = (question) => {
-  //   return (
-  //     <View key={question.id} style={styles.section}>
-  //       {/* Question Title */}
-  //       <Text style={styles.questionTitle}>
-  //         {question?.questionTitle}
-  //         {question?.isRequired && <Text style={{ color: 'red' }}> *</Text>}
-  //       </Text>
-
-  //       {/* Question Description */}
-  //       {question?.isShowQuestionDesc && (
-  //         <Text style={styles.questionDescription}>{question?.questionDescription}</Text>
-  //       )}
-
-  //       {/* Render Answer */}
-  //       <Text style={styles.answer}>
-  //         {question.qType === 'Short Text'
-  //           ? question.questionAns || 'No answer provided'
-  //           : question.qType === 'Drop Down'
-  //           ? question.questionAns || 'No answer provided'
-  //           : question.qType === 'Date'
-  //           ? question.questionAns
-  //             ? new Date(question.questionAns).toLocaleDateString()
-  //             : 'No answer provided'
-  //           : question.qType === 'Checkboxes'
-  //           ? question.checkBoxContent
-  //               ?.filter((checkbox) => checkbox.valueAns)
-  //               ?.map((checkbox) => checkbox.value)
-  //               ?.join(', ') || 'No selections made'
-  //           : question.qType === 'Radio Button'
-  //           ? question.questionAns || 'No selection made'
-  //           : question.qType === 'Yes/No'
-  //           ? question.questionAns || 'No selection made'
-  //           : question.qType === 'Terms and Conditions'
-  //           ? question.questionAns
-  //             ? 'Accepted'
-  //             : 'Not Accepted'
-  //           : question.qType === 'Star Rating'
-  //           ? `Rating: ${question.questionAns || 0}`
-  //           : question.qType === 'Signature'
-  //           ? ''
-  //           : ''}
-  //       </Text>
-
-  //       {/* Render Image for Signature if available */}
-  //       {question.qType === 'Signature' && question?.questionAns && (
-  //         <Image source={{ uri: question?.questionAns }} style={styles.signatureImage} />
-  //       )}
-  //       {/* Render Image for Signature if available */}
-  //       {question.qType === 'Long Text' && question?.longText && (
-  //         <Text style={styles.answer}>{stripHtmlTags(question.longText)}</Text>
-  //       )}
-  //     </View>
-  //   );
-  // };
   const renderQuestions = (question) => {
     return (
       <View key={question.id} style={styles.section}>
@@ -796,199 +734,59 @@ export default function TemplateInvoicePDF({
         </View>
         )}        
 
-       {/* Render Select Matrix */}
-      {question.qType === 'Select Matrix' && (
-        <View style={styles.matrixContainer}>
-          {/* Render Matrix Header */}
-          <View style={styles.matrixHeaderRow}>
-            {/* Empty Cell for Row Headers */}
-            <Text style={[styles.matrixCell, styles.lastCell]}> </Text>
-            {question?.matrixColumnsArr.map((column, colIndex) => (
-              <Text key={colIndex} style={[styles.matrixCell, colIndex === question.matrixColumnsArr.length - 1 && styles.lastCell]}>
-                {column}
-              </Text>
-            ))}
-          </View>
-
-          {/* Render Matrix Rows */}
-          {question?.matrixRowsArr.map((row, rowIndex) => (
-            <View key={rowIndex} style={styles.matrixRow}>
-              {/* Render Row Header */}
-              <Text style={[styles.matrixCell, styles.lastCell]}>{row.name}</Text>
-
-              {/* Render Row Columns */}
-              {row.columns.map((colValue, colIndex) => (
-                <Text
-                  key={colIndex}
-                  style={[styles.matrixCell, colIndex === row.columns.length - 1 && styles.lastCell]}
-                >
-                  {colValue ? '✔️' : ''}
-                </Text>
-              ))}
+        {/* Render Select Matrix */}
+        {question.qType === 'Select Matrix' && (
+          <View style={styles.table}>
+            <View style={styles.tableHeader}>
+              <View style={styles.tableRow}>
+                <View style={[styles.tableCell_3, styles.tableBorder]}>
+                  {/* <Text style={styles.subtitle2}> {`${sIndex + 1} - ${qestIndex + 1}` || ''}</Text> */}
+                </View>
+                {question &&
+                  question?.matrixColumnsArr &&
+                  question?.matrixColumnsArr.length > 0 &&
+                  question?.matrixColumnsArr.map((value, i) => {
+                    return (
+                      <View style={[styles.tableCell_3, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>{value || ''}</Text>
+                      </View>
+                    );
+                  })}
+              </View>
             </View>
-          ))}
-        </View>
-      )}
+
+            {question &&
+              question?.matrixRowsArr &&
+              question?.matrixRowsArr?.length > 0 &&
+              question?.matrixRowsArr.map((item, i) => {
+                return (
+                  <View style={[styles.tableRow, { padding: '0px !important' }]} index={i}>
+                    <View style={[styles.tableCell_3, styles.matrixTableBorder]}>
+                      <Text style={[styles.subtitle2, { margin: '12px 0px 0px 10px' }]}>{item?.name || ''}</Text>
+                    </View>
+                    {item &&
+                      item?.columns &&
+                      item?.columns.length > 0 &&
+                      item?.columns.map((value, i) => {
+                        return (
+                          <View style={[styles.tableCell_3, styles.matrixTableBorder]}>
+                            <View style={styles.checkBoxOption}>
+                              <View style={[styles.checkBoxButton, value && styles.checkBoxButtonSelected]} />
+                            </View>
+                          </View>
+                        );
+                      })}
+                  </View>
+                );
+              })}
+          </View>
+        )}
       </View>
     );
   };
 
   return (
     <>
-      {isVisitSummary ? (""
-        // <View style={[styles.boxingView, { paddingBottom: 20 }]}>
-        //   {invoice?.content?.sections?.map((secItem, sIndex) => {
-        //     function isAnswerValid(questionsContent) {
-        //       return questionsContent.map((question) => {
-        //         const {
-        //           qType,
-        //           questionAns,
-        //           matrixRowsArr,
-        //           radioBtnContent,
-        //           checkBoxContent,
-        //           dropDownContent,
-        //           signature,
-        //         } = question;
-
-        //         switch (qType) {
-        //           case 'Short Text':
-        //           case 'Long Text':
-        //             return !!questionAns; // Check if the answer exists
-
-        //           case 'Signature':
-        //             return !!signature; // Check if the answer exists
-
-        //           case 'Drop Down':
-        //             return dropDownContent.some(
-        //               (item) =>
-        //                 item?.value &&
-        //                 (!item.subDropDownContent?.length || item.subDropDownContent.every((sub) => sub.value))
-        //             );
-
-        //           case 'Select Matrix':
-        //             return matrixRowsArr.some((row) => row.columns.includes(true)); // Check if any row has a true column
-
-        //           case 'Checkboxes':
-        //             return checkBoxContent.some((item) => item.valueAns); // Check if any checkbox is selected
-
-        //           case 'Radio Button':
-        //             return radioBtnContent.some((item) => item.value); // Check if any radio button has a value
-
-        //           default:
-        //             return false; // Default to false if qType is unknown
-        //         }
-        //       });
-        //     }
-
-        //     // Example usage with both JSON structures
-        //     const isSectionValid = (section) => {
-        //       const { questionsContent } = section;
-        //       if (section.type === 'section') {
-        //         return isAnswerValid(questionsContent);
-        //       } else {
-        //         return isAnswerValid([section]);
-        //       }
-        //     };
-
-        //     const isFound = secItem?.questionsContent?.some((element) => {
-        //       return isSectionValid(element).includes(true) && isShowNotes;
-        //     });
-
-        //     return (
-        //       <View key={secItem?.id}>
-        //         <>
-        //           {isFound && (
-        //             <>
-        //               <Text style={[styles.secTitle, styles.mb8]}>{`${secItem?.sectionTitle || ''}` || '-----'}</Text>
-        //               {secItem?.sectionDescription && (
-        //                 <Text style={styles.descStyle}>{secItem?.sectionDescription || ''}</Text>
-        //               )}
-        //             </>
-        //           )}
-
-        //           {secItem?.questionsContent?.map((questItem, qestIndex) => {
-        //             return questItem?.type === 'section' ? (
-        //               <>
-        //                 <RenderSection isFound={isFound} questItem={questItem} qestIndex={qestIndex} />
-        //               </>
-        //             ) : (
-        //               <RenderQuestion
-        //                 length={secItem?.questionsContent && secItem?.questionsContent?.length}
-        //                 questItem={questItem}
-        //                 qestIndex={`${qestIndex + 1}.`}
-        //               />
-        //             );
-        //           })}
-        //         </>
-        //       </View>
-        //     );
-        //   })}
-
-        //   {serAndPkgs && serAndPkgs.length > 0 && (
-        //     <View style={styles.table}>
-        //       <View style={styles.tableHeader}>
-        //         <View style={styles.tableRow}>
-        //           <View style={[styles.tableCell_3, styles.tableBorder]}>
-        //             <Text style={styles.subtitle2}>Code</Text>
-        //             <Text style={styles.titleArabic1}>الرمز</Text>
-        //           </View>
-        //           <View style={[styles.tableCell_5, styles.tableBorder]}>
-        //             <Text style={styles.subtitle2}>Desc.</Text>
-        //             <Text style={styles.titleArabic1}> وصف الخدمات</Text>
-        //           </View>
-        //           <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
-        //             <Text style={styles.subtitle2}>Qty</Text>
-        //             <Text style={styles.titleArabic1}> العدد</Text>
-        //           </View>
-        //           <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
-        //             <Text style={styles.subtitle2}>price</Text>
-        //             <Text style={styles.titleArabic1}> سعر الجلسة</Text>
-        //           </View>
-        //           <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
-        //             <Text style={styles.subtitle2}>Gross</Text>
-        //             <Text style={styles.titleArabic1}> القيمة الاجمالية</Text>
-        //           </View>
-
-        //           <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-        //             <Text style={styles.subtitle2}>Dis.(Amt)</Text>
-        //             <Text style={styles.titleArabic1}> الخصم</Text>
-        //           </View>
-        //           <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
-        //             <Text style={styles.subtitle2}>VAT(%)</Text>
-        //             <Text style={styles.titleArabic1}>نسبة ض ق م</Text>
-        //           </View>
-        //           <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-        //             <Text style={styles.subtitle2}>VAT(Amt)</Text>
-        //             <Text style={styles.titleArabic1}> ض ق م</Text>
-        //           </View>
-        //           <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-        //             <Text style={styles.subtitle2}>Net(Amt)</Text>
-        //             <Text style={styles.titleArabic1}> الصافي المبلغ</Text>
-        //           </View>
-        //         </View>
-        //       </View>
-        //       <View style={styles.tableBody}>{serAndPkgs?.map((item) => tablePrintCell(item))}</View>
-        //     </View>
-        //   )}
-
-        //   {invoice?.body_chart?.length > 0 && (
-        //     <>
-        //       <View style={{ alignItems: 'right', flexDirection: 'column' }}>
-        //         <Text style={[styles.sectionTitle, styles.mb8]}>Body Charts</Text>
-        //       </View>
-        //       <View style={[styles.tableRow, styles.noBorder, styles.mtb3]}>
-        //         <View style={{ flexDirection: 'row', justifyContent: 'flex-start', width: '100%' }}>
-        //           {invoice?.body_chart?.map((bItem) => (
-        //             <View style={{ margin: 1 }}>
-        //               <Image source={bItem?.chart || '-'} style={{ height: 150, width: 200 }} alt="chart" />
-        //             </View>
-        //           ))}
-        //         </View>
-        //       </View>
-        //     </>
-        //   )}
-        // </View>
-      ) : (
         <Document>
           <Page style={styles.page}>
            
@@ -1230,7 +1028,6 @@ export default function TemplateInvoicePDF({
             {/* )} */}
           </Page>
         </Document>
-      )}
     </>
   );
 }
