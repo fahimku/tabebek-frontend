@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import InsertCommentIcon from '@mui/icons-material/InsertComment';
-import { Box, IconButton, Typography } from '@mui/material';
+import { Box, Divider, IconButton, Typography } from '@mui/material';
 // import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import Groups2Icon from '@mui/icons-material/Groups2';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
@@ -14,10 +14,11 @@ import ReceiptIcon from '@mui/icons-material/Receipt';
 import { Man, Woman } from '@mui/icons-material';
 import MuiModal from 'src/components/ui/MuiModal';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
+import AppointmentInformation from './AppointmentInformation';
 
 const ApptCard = ({ event }) => {
   const [showModal , setShowModal] = useState(false)
-  // console.log(event, 'ASF');
+  console.log(event, 'ASF');
   const pMRN = event?.patient_information?.patient_mrn || '';
   const fName = event?.patient_information?.first_name || '';
   const mName = event?.patient_information?.middle_name || '';
@@ -70,29 +71,13 @@ const ApptCard = ({ event }) => {
               </Typography>
             }
           >
-            <IconButton >
+            <IconButton > 
               <InsertCommentIcon sx={{ fontSize: "1.25rem !important" }} />
             </IconButton>
           </HtmlTooltip>)}
       </Box>
-      <Box
-        sx={{
-          position: 'fixed',
-          top: 0,
-          left: showModal ? 0 : '-310px',
-          width: '300px',
-          height: '100vh',
-          backgroundColor: 'blue',
-          color: 'white',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          transition: 'left 0.5s ease-in-out',
-          zIndex:9999999,
-        }}
-      >
-        Hovered!
-      </Box>
+      <AppointmentInformation event={event} showModal={showModal} />
+      
       <Box>
         {pString}
        

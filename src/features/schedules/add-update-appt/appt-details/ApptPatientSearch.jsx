@@ -12,8 +12,9 @@ import moment from 'moment';
 import { toast } from 'react-toastify';
 import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 import Label from 'src/components/Label';
-import { Close } from '@mui/icons-material';
 import StyledDialog from './StyledDialog';
+import { HtmlTooltip } from 'src/services/shared/sharedStyle';
+import ShowBtnComment from './ShowBtnComment';
 
 const ApptPatientSearch = ({ tempPatient, control, setValue, watch, isapptEdit }) => {
   const dispatch = useDispatch();
@@ -183,25 +184,16 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch, isapptEdit }
           required: !tempPatient,
         }}
       />
-
       {isShow && <ApptInValidPatientModal open={isShow} close={() => setShow(false)} emptyPatientId={emptyPatientId} />}
-      {/* <Snackbar
-        sx={{
-          '.MuiSnackbarContent-root': {
-            backgroundColor: '#5fc024',
-          },
-        }}
-        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
-        open={open}
-        autoHideDuration={5000}
-        onClose={handleClose}
-        message={watch('patient_id')?.comment}
-      /> */}
+      <ShowBtnComment watch={watch} setOpen={setOpen} open={open} />
+      
       <StyledDialog open={open} handleClose={handleClose}>
-        {watch('patient_id')?.comment}
+        {watch('patient_id')?.comment || "No Comment"}
       </StyledDialog>
     </>
   );
 };
 
 export default ApptPatientSearch;
+
+

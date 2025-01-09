@@ -58,7 +58,8 @@ const SendToPApptAttendanceForm = ({ open, close, row }) => {
     const body = {
       business_unit_id: row?.business_unit_id,
       patient_id: row?.patient_id,
-      assessment_type: row?.template_information?.template_type
+      assessment_type: row?.template_information?.template_type,
+      assessment_url: send_link,
     }
     dispatch(SendEmailToPatient(body));
   }

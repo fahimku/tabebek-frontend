@@ -11,8 +11,29 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { Dropdown } from '@mui/joy';
 import DropDowns from './DropDowns';
 import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
+import MuiChip from 'src/components/form/MuiChip';
 
-const AddUpdateRequestQuotation = () => {
+export const handleReqForQoutStatus = (status) => {
+  var color = '';
+  var bgColor = '';
+  if (status === 'Approved') {
+    color = 'rgb(17, 141, 87)';
+    bgColor = 'rgba(34, 197, 94, 0.16)';
+  } else {
+    color = 'rgb(99, 115, 129)';
+    bgColor = 'rgba(145, 158, 171, 0.16)';
+  }
+  return (
+      <>
+        {status ? (
+          <MuiChip color={color} bgColor={bgColor} label={status === 'Approved' ? t('Approved') : t(status)} />
+        ) : (
+          ''
+        )}
+      </>
+    );
+}
+const AddUpdateRequestQuotation = ({ isViewOnly }) => {
   const { id } = useParams();
 
   const [valueTab, setValueTab] = useState(0);
@@ -21,7 +42,7 @@ const AddUpdateRequestQuotation = () => {
   const tabs = [
     {
       Tab: <Tab label="Details" value={0} />,
-      TabPanel: <RequestQuotationDetails />,
+      TabPanel: <RequestQuotationDetails isViewOnly={isViewOnly} />,
     },
   ];
 
@@ -35,11 +56,11 @@ const AddUpdateRequestQuotation = () => {
         <TitleWrapper>
           <HeadTitle>
             <GoBack to="/buying/request-for-quotation" />
-            {id ? t('Update Request For Quotation') : t('Add Request For Quotation')}
-            <Box sx={{ ml: 1 }}>{handleStatus('New')}</Box>
+            {id ? t('Update Request For Qoutation') : t('Add Request For Qoutation')}
+            <Box sx={{ ml: 1 }}>{handleReqForQoutStatus(isViewOnly ? 'Approved' : id ? 'Draft' : 'New')}</Box>
           </HeadTitle>
         </TitleWrapper>
-        <DropDowns />
+        {/* <DropDowns /> */}
         <IconButton onClick={(e) => setShow(e.currentTarget)}>
           <MoreVertIcon />
         </IconButton>

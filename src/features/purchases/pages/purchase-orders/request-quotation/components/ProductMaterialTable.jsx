@@ -13,7 +13,7 @@ import { useParams } from 'react-router-dom'
 import CustomDatePickerFrmHok from 'src/components/form/ReactDatePicker/CustomDatePickerFrmHok'
 import MuiTextField from 'src/components/form/MuiTextField'
 
-const ProductMaterialTable = ({control, register,setValue , watch,errors , remove , setIsDraft}) => {
+const ProductMaterialTable = ({control, register,setValue , watch,isViewOnly , remove , setIsDraft}) => {
     const dispatch = useDispatch();
 
     const id = useParams()
@@ -25,8 +25,8 @@ const ProductMaterialTable = ({control, register,setValue , watch,errors , remov
     const { productsMaterialAdded, singleRequestQuotation } = useSelector(state => state.RequestQuotationSlice);
     const { wareHouseBusinessUnit } = useSelector(state => state.InventoryWhereHouseSlice);
 
+   
     console.log(productsMaterialAdded);
-
     
     useEffect(() => {
         if (watch("business_unit_id")) {
@@ -35,7 +35,7 @@ const ProductMaterialTable = ({control, register,setValue , watch,errors , remov
     }, [watch("business_unit_id")])
     
 
-    console.log(productsMaterialAdded);
+   
     const handleDeleteItem = (row,index) => {
         dispatch(handleDeleteProductMaterialItem(row));
         remove(index)
@@ -72,6 +72,7 @@ const ProductMaterialTable = ({control, register,setValue , watch,errors , remov
                 <CustomDatePickerFrmHok
                     isTable
                     label={""}
+                    disabled={isViewOnly}
                     name={`items[${index}].required_by`}
                     selected={watch(`items[${index}].required_by`)}
                     onChange={newValue => {
@@ -100,6 +101,7 @@ const ProductMaterialTable = ({control, register,setValue , watch,errors , remov
             selector: (row, index) => (
                 <TextField
                     variant="outlined"
+                    disabled={isViewOnly}
                     fullWidth
                     value={row?.quantity}
                     type="number"
@@ -135,43 +137,40 @@ const ProductMaterialTable = ({control, register,setValue , watch,errors , remov
             name: "Target Warehouse",
             sortable: false,
             omit: false,
-            selector: (row, index) => (
-                <MuiAutoComplete
-                    isTable
-                    name={`items[${index}].target_warehouse_id`}
-                    list={wareHouseBusinessUnit || []}
-                    getOptionLabel={(option) => option?.name || ''}
-                    changehandler={newValue => {
-                        setIsDraft(true)
-                        if (id) {
-                            dispatch(
-                                handleRequestQuotationActivityLogs({
-                                    check: "addUpdate",
-                                    id: `Target Warehouse`,
-                                    newLog: newValue?.name,
-                                    updatedBy: userData?.name,
-                                    prevValue: singleRequestQuotation?.items[index]?.target_warehouse_information
-                                })
-                            )
-                        }
-                    }}
-                    onOpen={() => {
-                        if (!watch("business_unit_id")) {
-                            toast.warning("Please ,  Select a branch first.")
-                        }
-                    }}
-                    sx={{
-                        fieldset: {
-                            border: 'none',
-                        },
-                        background:"red !important"
-                    }}
-                    control={control}
-
-                    
-                    
-            />
-            ),
+            selector: (row, index) => {
+                console.log(row);
+                return (
+                    <MuiAutoComplete
+                        disabled={isViewOnly}
+                        isTable
+                        name={`items[${index}].target_warehouse_id`}
+                        list={wareHouseBusinessUnit || []}
+                        getOptionLabel={(option) => option?.name || ''}
+                        changehandler={newValue => {
+                            setIsDraft(true)
+                            if (id) {
+                                dispatch(
+                                    handleRequestQuotationActivityLogs({
+                                        check: "addUpdate",
+                                        id: `Target Warehouse`,
+                                        newLog: newValue?.name,
+                                        updatedBy: userData?.name,
+                                        prevValue: singleRequestQuotation?.items[index]?.target_warehouse_information
+                                    })
+                                )
+                            }
+                        }}
+                        
+                        sx={{
+                            fieldset: {
+                                border: 'none',
+                            },
+                            background: "red !important"
+                        }}
+                        control={control}
+                    />
+                )
+            },
             width:"20rem"
         },
         {
@@ -179,13 +178,14 @@ const ProductMaterialTable = ({control, register,setValue , watch,errors , remov
             sortable: false,
             omit: false,
             selector: (row, index) => {
-                return(<>
-                    {console.log(row)}
+                console.log(row);
+                return(
                     <MuiAutoComplete
                         isTable
+                        disabled={isViewOnly}
                         name={`items[${index}].unit_of_measure_id`}
-                        list={row?.product_variation ?? row?.reference_information?.product_variation }
-                        getOptionLabel={(option) => option.unit_of_information?.unit_type || ""}
+                        list={ row?.product_variation || row?.reference_information?.product_variation || [] }
+                        getOptionLabel={(option) => option.unit_of_information?.unit_type  ||  option?.unit_type || ""}
                         changehandler={newValue => {
                             setIsDraft(true);
                             if (id) {
@@ -203,7 +203,7 @@ const ProductMaterialTable = ({control, register,setValue , watch,errors , remov
                         control={control}
 
                     />
-                </>
+                
             )},
             width:"15rem",
         },
@@ -213,9 +213,11 @@ const ProductMaterialTable = ({control, register,setValue , watch,errors , remov
             omit: false,
             selector: (row,index) => (
                 <TextField
-                    {...register(`items[${index}].price`)}
+                    name={`items[${index}].price`}
                     type="number"
+                    disabled={isViewOnly}
                     variant="outlined"
+                    value={row?.price || 0}
                     fullWidth
                     size="small"
                     sx={{
@@ -226,14 +228,15 @@ const ProductMaterialTable = ({control, register,setValue , watch,errors , remov
                     InputLabelProps={{
                         shrink: true,
                     }}
-                    onChange={(newValue) => {
+                    onChange={(e) => {
+                        dispatch(handleAddQuantity({ check: "price", value: row, price: e.target.value }))
                         setIsDraft(true);
                         if (id) {
                             dispatch(
                                 handleRequestQuotationActivityLogs({
                                     check: "addUpdate",
                                     id: `Price`,
-                                    newLog: newValue.target?.value,
+                                    newLog: e.target?.value,
                                     updatedBy: userData?.name,
                                     prevValue: singleRequestQuotation?.items[index]?.price
                                 })
@@ -244,12 +247,13 @@ const ProductMaterialTable = ({control, register,setValue , watch,errors , remov
             )
         },
         {
-            name: <IconButton>
+            name: <IconButton >
                 <Settings />
             </IconButton>,
             button: true,
             selector: (row,index) => (
-                <IconButton onClick={() => handleDeleteItem(row,index)} >
+                    
+                <IconButton IconButton onClick={() => handleDeleteItem(row, index)} disabled={isViewOnly} >
                         <Delete />
                 </IconButton>
             )

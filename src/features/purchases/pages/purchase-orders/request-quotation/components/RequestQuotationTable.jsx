@@ -10,6 +10,7 @@ import CustomTablePagination from 'src/features/billing-new/invoices/invoice-tab
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
 import { useNavigate } from 'react-router-dom';
+import { handleReqForQoutStatus } from './AddUpdateRequestQuotation';
 const RequestQuotationTable = ({ fetchList, tableData, totalRows, handlePerRowsChange, handlePageChange, loading }) => {
     const [omittedColumns, setOmittedColumns] = useState([]);
     const [open, setOpen] = useState(false);
@@ -21,8 +22,8 @@ const RequestQuotationTable = ({ fetchList, tableData, totalRows, handlePerRowsC
             name: '#',
             sortable: false,
             selector: (row, index) => (
-                <Box className="styledLink" onClick={() => navigate(`/buying/request-for-quotation/${row?.id}`)} >
-                    RQ - {index + 1} 
+                <Box className="styledLink" onClick={() => navigate(row?.status === "Approved" ? `/buying/request-for-quotation-view/${row?.id}` : `/buying/request-for-quotation/${row?.id}`)} >
+                    {`${row.status === 'Approved' ? 'RFQ' : 'DRFT'} - ${row[row.status === 'Approved' ? 'code' : 'draft_number'] ?? '-'}`}
                 </Box>
             ),
         },
@@ -44,7 +45,7 @@ const RequestQuotationTable = ({ fetchList, tableData, totalRows, handlePerRowsC
         {
             name: 'Status',
             sortable: false,
-            selector: (row) => row?.status || '-',
+            selector: (row) => handleReqForQoutStatus(row?.status) || '-',
         },
 
         {
