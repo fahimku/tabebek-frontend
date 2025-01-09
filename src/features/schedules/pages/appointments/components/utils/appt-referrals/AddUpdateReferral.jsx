@@ -321,115 +321,114 @@ const AddUpdateReferral = () => {
                     required: false,
                   }}
                 />
-              </Grid>
-              <Grid item xs={12} md={4} xl={2}>
-                <MuiTextField
-                  name="speciality_id"
-                  label={t('speciality_from')}
-                  required={false}
-                  control={control}
-                  fullWidth
-                  inputValue={watch('appt_id')?.speciality || ''}
-                  disabled
-                  rules={{
-                    required: false,
-                  }}
-                />
-              </Grid>
-              <Grid item xs={12} md={4} xl={2}>
-                <MuiTextField
-                  name="from_practitioner"
-                  label={t('from_practitioner')}
-                  required={false}
-                  control={control}
-                  fullWidth
-                  inputValue={watch('appt_id')?.doctor_name || ''}
-                  disabled
-                  rules={{
-                    required: false,
-                  }}
-                />
-              </Grid>
+        </Grid>
+        <Grid item xs={12} md={4} xl={2}>
+          <MuiTextField
+            name="speciality_id"
+            label={t('speciality_from')}
+            required={false}
+            control={control}
+            fullWidth
+            inputValue={watch('appt_id')?.speciality || ''}
+            disabled
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={4} xl={2}>
+          <MuiTextField
+            name="from_practitioner"
+            label={t('from_practitioner')}
+            required={false}
+            control={control}
+            fullWidth
+            inputValue={watch('appt_id')?.doctor_name || ''}
+            disabled
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
             
-              <Grid item xs={12} md={4} xl={2}>
-                <Autocomplete
-                  name="Business Unit"
-                  disabled={disabledForView}
-                  options={logedinBusinessunitList || []}
-                  size="small"
-                  getOptionLabel={(option) => option?.name || ''}
-                  disableClearable
-                  isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                  value={watch('business_unit_id')}
-                  onChange={(_, newValue) => {
-                    // reset();
-                    setValue('business_unit_id', newValue);
-                    setValue('speciality_id', '');
-                    setValue('sub_speciality_id', '');
-                    setValue('staff_id', '');
-                    dispatch(handleReferralServicesAndPackagesApt({ check: 'empty' }));
-                    handleSpOpen(newValue);
-                  }}
-                  renderInput={(params) => (
-                    <TextField
-                      label={`${t('to_business_unit')}*`}
-                      InputLabelProps={{ shrink: true }}
-                      {...params}
-                      placeholder="Choose"
-                    />
-                  )}
-                />
-              </Grid>
-              <Grid item xs={12} md={4} xl={2}>
-                <Autocomplete
-                  name="speciality_id"
-                  options={spList || []}
-                  size="small"
-                  disabled={disabledForView || !watch('business_unit_id')}
-                  getOptionLabel={(option) => option?.speciality_name || ''}
-                  isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                  value={watch('speciality_id')}
-                  onChange={(_, newValue) => {
-                    setValue('speciality_id', newValue || '');
-                    setValue('sub_speciality_id', newValue ? newValue?.sub_specialities[0] : '');
+        <Grid item xs={12} md={4} xl={2}>
+          <Autocomplete
+            name="Business Unit"
+            disabled={disabledForView}
+            options={logedinBusinessunitList || []}
+            size="small"
+            getOptionLabel={(option) => option?.name || ''}
+            disableClearable
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            value={watch('business_unit_id')}
+            onChange={(_, newValue) => {
+              // reset();
+              setValue('business_unit_id', newValue);
+              setValue('speciality_id', '');
+              setValue('sub_speciality_id', '');
+              setValue('staff_id', '');
+              dispatch(handleReferralServicesAndPackagesApt({ check: 'empty' }));
+              handleSpOpen(newValue);
+            }}
+            renderInput={(params) => (
+              <TextField
+                label={`${t('to_business_unit')}*`}
+                InputLabelProps={{ shrink: true }}
+                {...params}
+                placeholder="Choose"
+              />
+            )}
+          />
+        </Grid>
+        <Grid item xs={12} md={4} xl={2}>
+          <Autocomplete
+            name="speciality_id"
+            options={spList || []}
+            size="small"
+            disabled={disabledForView || !watch('business_unit_id')}
+            getOptionLabel={(option) => option?.speciality_name || ''}
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            value={watch('speciality_id')}
+            onChange={(_, newValue) => {
+              setValue('speciality_id', newValue || '');
+              setValue('sub_speciality_id', newValue ? newValue?.sub_specialities[0] : '');
 
-                    setValue('staff_id', '');
-                    dispatch(handleReferralServicesAndPackagesApt({ check: 'empty' }));
-                    if (newValue) {
-                      handleDoctor(newValue);
-                    }
-                  }}
-                  renderInput={(params) => (
-                    <TextField label={t('Speciality')} focused {...params} placeholder="Choose" />
-                  )}
-                />
-              </Grid>
-              <Grid item xs={12} md={4} xl={2} >
-                <Autocomplete
-                  name="staff_id"
-                  options={docList || []}
-                  size="small"
-                  getOptionLabel={(option) => option?.name || ''}
-                  value={watch('staff_id')}
-                  isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                  disabled={disabledForView || !watch('sub_speciality_id')}
-                  onChange={(_, newValue) => {
-                    setValue('staff_id', newValue);
-                    dispatch(handleReferralServicesAndPackagesApt({ check: 'empty' }));
-                  }}
-                  renderInput={(params) => (
-                    <TextField
-                      label={t('to_practitioner')}
-                      focused
-                      InputLabelProps={{ shrink: true }}
-                      {...params}
-                      placeholder="Choose"
-                    />
-                  )}
-                />
-              </Grid>
-            
-        <Grid container spacing={2}>
+              setValue('staff_id', '');
+              dispatch(handleReferralServicesAndPackagesApt({ check: 'empty' }));
+              if (newValue) {
+                handleDoctor(newValue);
+              }
+            }}
+            renderInput={(params) => (
+              <TextField label={t('Speciality')} focused {...params} placeholder="Choose" />
+            )}
+          />
+        </Grid>
+        <Grid item xs={12} md={4} xl={2} >
+          <Autocomplete
+            name="staff_id"
+            options={docList || []}
+            size="small"
+            getOptionLabel={(option) => option?.name || ''}
+            value={watch('staff_id')}
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            disabled={disabledForView || !watch('sub_speciality_id')}
+            onChange={(_, newValue) => {
+              setValue('staff_id', newValue);
+              dispatch(handleReferralServicesAndPackagesApt({ check: 'empty' }));
+            }}
+            renderInput={(params) => (
+              <TextField
+                label={t('to_practitioner')}
+                focused
+                InputLabelProps={{ shrink: true }}
+                {...params}
+                placeholder="Choose"
+              />
+            )}
+          />
+        </Grid>
+
           <Grid item xs={12}>
             <MuiTextField
               disabled={disabledForView}
@@ -476,7 +475,6 @@ const AddUpdateReferral = () => {
               />
             </Grid>
           )}
-        </Grid>
         </Grid>
         {show && (
           <ReferralServicesAndPackagesModal
