@@ -134,10 +134,12 @@ const RequestQuotationDetails = ({isViewOnly}) => {
 
   useEffect(() => {
     productsMaterialAdded?.map((item, index) => {
-      setValue(`items[${index}].target_warehouse_id`, item?.type !== "Product" && item?.target_warehouse_information);
-      setValue(`items[${index}].unit_of_measure_id`, item?.type !== "Product" && item?.unit_of_measure_infromation);
-      setValue(`items[${index}].required_by`, item?.type !== "Product" && item?.required_by ? item.required_by : "");
-      setValue(`items[${index}].price`, item?.type !== "Product" &&  item?.price !== null ? item.price : 0);
+      if (item?.type !== "Product") {
+        setValue(`items[${index}].target_warehouse_id`, item?.type !== "Product" && item?.target_warehouse_information);
+        setValue(`items[${index}].unit_of_measure_id`, item?.type !== "Product" && item?.unit_of_measure_infromation);
+        setValue(`items[${index}].required_by`, item?.type !== "Product" && item?.required_by ? item.required_by : "");
+        setValue(`items[${index}].price`, item?.type !== "Product" && item?.price !== null ? item.price : 0);
+      }
     })
   },[productsMaterialAdded?.length])
 
@@ -148,8 +150,7 @@ const RequestQuotationDetails = ({isViewOnly}) => {
     const items = watch("items") || []; // Watch items array
     const allFieldsFilled = items.every((item,index) => {
       return (
-        item.required_by &&
-        productsMaterialAdded[index]?.quantity > 0 && 
+        productsMaterialAdded[index]?.quantity > 0 &&
         item.target_warehouse_id &&
         item.unit_of_measure_id
       );

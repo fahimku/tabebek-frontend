@@ -37,11 +37,11 @@ const RequestQuotationTable = ({ fetchList, tableData, totalRows, handlePerRowsC
             sortable: false,
             selector: (row) => row?.required_by || '-',
         },
-        {
-            name: 'Draft Number',
-            sortable: false,
-            selector: (row) => row?.draft_number || '-',
-        },
+        // {
+        //     name: 'Draft Number',
+        //     sortable: false,
+        //     selector: (row) => row?.draft_number || '-',
+        // },
         {
             name: 'Status',
             sortable: false,
