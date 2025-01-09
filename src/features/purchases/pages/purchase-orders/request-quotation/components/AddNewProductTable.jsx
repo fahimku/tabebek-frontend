@@ -71,7 +71,8 @@ const AddNewProductTable = ({ setSelectedItem, setIsDraft, setOpenProductMateria
             name: "#",
             sortable: false,
             omit: false,
-            selector:(_,index) => `${index + 1}` || ""
+            selector: (_, index) => `${index + 1}` || "",
+            width:"6rem"
         },
         {
             name: "Product Name",

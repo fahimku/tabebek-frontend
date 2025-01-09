@@ -44,8 +44,8 @@ const TableAction = ({ selectedItem, index, fetchList }) => {
   //   };
 
   const handleEdit = () => {
-    navigate(`/customers/update/${selectedItem?.main_id}`);
-    navigate(`/buying/request-for-quotation/${selectedItem?.id}`);
+    // navigate(`/customers/update/${selectedItem?.main_id}`);
+    navigate(selectedItem?.status === "Approved" ? `/buying/request-for-quotation-view/${selectedItem?.id}` : `/buying/request-for-quotation/${row?.id}`);
 
     setMenu(null);
   };

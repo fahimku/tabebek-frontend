@@ -21,10 +21,11 @@ import { handleClearAdded, handleRequestQuotationActivityLogs } from '../config/
 import { toast } from 'react-toastify';
 import RequestQoutationLogs from './LogsComponent';
 import CustomDatePickerFrmHok from 'src/components/form/ReactDatePicker/CustomDatePickerFrmHok';
+import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
 
 
 
-const RequestQuotationDetails = () => {
+const RequestQuotationDetails = ({isViewOnly}) => {
 
 
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
@@ -78,7 +79,7 @@ const RequestQuotationDetails = () => {
           reference_section:"", 
           material_request_id: "",
           material_request_item_id:"",
-          reference_section: "Product",
+          reference_section: "",
           required_by: "",
           quantity: 0,
           target_warehouse_id: "",
@@ -95,6 +96,7 @@ const RequestQuotationDetails = () => {
 
   useEffect(() => {
     setOriginalData(productsMaterialAdded);
+    
       if (id) {
         dispatch(ViewSingleDraftRequestQuotation(id))
           .unwrap()
@@ -113,7 +115,7 @@ const RequestQuotationDetails = () => {
                 setValue(`items[${index}].quantity`, item.quantity);
                 setValue(`items[${index}].type`, item?.reference_section);
                 setValue(`items[${index}].target_warehouse_id`, item.target_warehouse_information);
-                setValue(`items[${index}].unit_of_measure_id`,item?.reference_section === "Product" ? item.product_information?.product_variation[0] : item.product_information.items?.reference_information?.product_variation[0]);
+                setValue(`items[${index}].unit_of_measure_id`, item.unit_of_measure_infromation);
                 setValue(`items[${index}].product_id`, item?.product_id);
                 setValue(`items[${index}].material_request_id`, item?.material_request_id);
                 setValue(`items[${index}].material_request_item_id`, item?.material_request_item_id)
@@ -123,13 +125,21 @@ const RequestQuotationDetails = () => {
             }
           })
       } else {
+
         reset();
         dispatch(handleClearAdded())
       }
   }, []);
   
 
-
+  useEffect(() => {
+    productsMaterialAdded?.map((item, index) => {
+      setValue(`items[${index}].target_warehouse_id`, item?.type !== "Product" && item?.target_warehouse_information);
+      setValue(`items[${index}].unit_of_measure_id`, item?.type !== "Product" && item?.unit_of_measure_infromation);
+      setValue(`items[${index}].required_by`, item?.type !== "Product" && item?.required_by ? item.required_by : "");
+      setValue(`items[${index}].price`, item?.type !== "Product" &&  item?.price !== null ? item.price : 0);
+    })
+  },[productsMaterialAdded?.length])
 
  
   
@@ -139,7 +149,6 @@ const RequestQuotationDetails = () => {
     const allFieldsFilled = items.every((item,index) => {
       return (
         item.required_by &&
-        item.price &&
         productsMaterialAdded[index]?.quantity > 0 && 
         item.target_warehouse_id &&
         item.unit_of_measure_id
@@ -173,8 +182,6 @@ const RequestQuotationDetails = () => {
     const items = watch("items") || []; // Watch items array
     const allFieldsFilled = items.every((item, index) => {
       return (
-        item.required_by &&
-        item.price &&
         productsMaterialAdded[index]?.quantity > 0 &&
         item.target_warehouse_id &&
         item.unit_of_measure_id
@@ -211,24 +218,23 @@ const RequestQuotationDetails = () => {
             (productsMaterialAdded[index]?.type === "Product"
               ? productsMaterialAdded[index]?.id
               : productsMaterialAdded[index]?.reference_information?.id),
-          material_request_id: item?.material_request_id ?? productsMaterialAdded[index].material_id ?? "",
+          material_request_id: item?.material_request_id || productsMaterialAdded[index].material_id || "",
           material_request_item_id: item?.material_request_item_id ? item?.material_request_item_id : productsMaterialAdded[index]?.type === "Material Request Product" ? productsMaterialAdded[index]?.id : "",
-          reference_section: item?.reference_section ?? productsMaterialAdded[index].type,
+          reference_section:item?.type || productsMaterialAdded[index].type, 
           required_by: moment(item?.required_by).format("DD-MM-YYYY") ?? moment(watch(`items[${index}].required_by`)).format('DD-MM-YYYY'),
           quantity: productsMaterialAdded[index].quantity || "",
           target_warehouse_id: item?.target_warehouse_id?.id ?? watch(`items[${index}].target_warehouse_id`)?.id,
-          unit_of_measure_id: item.unit_of_measure_id?.unit_of_id ?? watch(`items[${index}].unit_of_measure_id`)?.unit_of_id,
-          price: item.price || ""
+          unit_of_measure_id: item.unit_of_measure_id?.unit_of_id ?? item?.unit_of_measure_id?.id ?? watch(`items[${index}].unit_of_measure_id`)?.unit_of_id ?? watch(`items[${index}].unit_of_measure_id`)?.id ,
+          price: productsMaterialAdded[index].price || ""
         }))
       },
     };
-    // console.log(obj.body);
-    // return;
     dispatch(id ? UpdateRequestQuotation(obj) : CreateRequestquotation(obj.body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
           dispatch(handleClearAdded())
+          handleStatus(isDraft ? "Draft" : "Approved")
           navigate("/buying/request-for-quotation")
         }
       })
@@ -250,6 +256,7 @@ const RequestQuotationDetails = () => {
             name="business_unit_id"
             label={t('Branch')}
             list={logedinBusinessunitList}
+            disabled={isViewOnly}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => option.name || ''}
             value={watch('business_unit_id') || ''}
@@ -280,6 +287,7 @@ const RequestQuotationDetails = () => {
             name="date"
             label={t('Date')}
             control={control}
+            disabled={isViewOnly}
             selected={watch("date")}
             errors={errors}
             onChange={newValue => {
@@ -307,8 +315,8 @@ const RequestQuotationDetails = () => {
         <Grid item xs={6} md={3}>
           <CustomDatePickerFrmHok
             name="required_by"
-
             label={t('Required By')}
+            disabled={isViewOnly}
             selected={watch("required_by")}
             onChange={newValue => {
               setValue("required_by", newValue);
@@ -327,9 +335,9 @@ const RequestQuotationDetails = () => {
             }}
             control={control}
             errors={errors}
-            isRequired={true}
+            isRequired={false}
             rules={{
-              required: true,
+              required: false,
             }}
           />
         </Grid>
@@ -338,8 +346,8 @@ const RequestQuotationDetails = () => {
             <HeadTitle>{t('Vendors')}</HeadTitle>
           </TitleWrapper>
 
-          <SupliersTable setIsDraft={setIsDraft}  setValue={setValue} tableData={suppliersAdded} />
-          <Button onClick={()=>setOpenSuppliesModal(true)} size="small" sx={{mt:1}} variant="outlined" startIcon={<Add />} >
+          <SupliersTable isViewOnly={isViewOnly} setIsDraft={setIsDraft}  setValue={setValue} tableData={suppliersAdded} />
+          <Button disabled={isViewOnly} onClick={()=>setOpenSuppliesModal(true)} size="small" sx={{mt:1}} variant="outlined" startIcon={<Add />} >
             Add Row
           </Button>
         </Grid>
@@ -347,9 +355,9 @@ const RequestQuotationDetails = () => {
           <TitleWrapper>
             <HeadTitle>{t('Items')}</HeadTitle>
           </TitleWrapper>
-          <ProductMaterialTable setIsDraft={setIsDraft} remove={remove} errors={errors} setValue={setValue} register={register} control={control} watch={watch} />
+          <ProductMaterialTable isViewOnly={isViewOnly} setIsDraft={setIsDraft} remove={remove} errors={errors} setValue={setValue} register={register} control={control} watch={watch} />
             
-          <Button size="small" variant='outlined' sx={{ mt: 1 }} startIcon={<Add />} onClick={handleAddNewItems}>
+          <Button disabled={isViewOnly} size="small" variant='outlined' sx={{ mt: 1 }} startIcon={<Add />} onClick={handleAddNewItems}>
               Add New
           </Button>
         </Grid>
@@ -364,6 +372,7 @@ const RequestQuotationDetails = () => {
 
         <Grid item xs={12} textAlign="right">
           <Button
+            disabled={isViewOnly}
             type="submit"
             sx={{ textTransform: 'capitalize' }}
             variant="contained"
@@ -377,7 +386,7 @@ const RequestQuotationDetails = () => {
               <HeadTitle>Comments & Logs</HeadTitle>
             </AccordionSummary>
             <AccordionDetails>
-              <MuiTextField
+              {!isViewOnly && <MuiTextField
                 name="comment"
                 label={t('Comment')}
                 rows={3}
@@ -400,7 +409,7 @@ const RequestQuotationDetails = () => {
                 rules={{
                   required: false,
                 }}
-              />
+              />}
               {id && singleRequestQuotation?.log && singleRequestQuotation?.log?.length > 0 && <Box mt={2}>
                 <RequestQoutationLogs logsData={singleRequestQuotation?.log} />
               </Box>}

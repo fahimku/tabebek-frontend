@@ -257,13 +257,10 @@ const AddUpdateAssesmentFormSettings = ({ fetchList }) => {
                         </Grid>
                         
                             <Grid item xs={12} md={6}>
-                            <MuiSelect label="" value="" changeHandler={(newValue) => {
-                                if (newValue === "Link") {
-                                    handleContentChange("assestment_url", 'Patient')
-                                } else {
+                            <MuiSelect label="" value="" changeHandler={(newValue) =>
                                     handleContentChange(newValue, 'Patient')
-                                }
-                                }}>
+                                
+                                }>
                                     <MenuItem value="">Patient</MenuItem>
                                     {patientContentList.map((item) => (
                                         <MenuItem key={item} value={item}>
@@ -328,7 +325,7 @@ const orderStatus = [
 ]
 
 
-const patientContentList = ['First Name', 'Middle Name', 'Last Name','Link'];
+const patientContentList = ['First Name', 'Middle Name', 'Last Name','Forms'];
 
 const orderList = ['ReferenceNumber', 'Status', "InvoiceTo", "Notes", "IssueDate", "SubTotal", "Total", "TaxAmount", "OutStandingBalance"]
 

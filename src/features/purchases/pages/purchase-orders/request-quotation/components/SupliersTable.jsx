@@ -8,7 +8,7 @@ import { customStyles } from 'src/features/billing-new/invoices/invoice-table'
 import { StyledDataTable } from 'src/services/shared/sharedStyle'
 import { handleDeleteSupplierItem } from '../config/RequestQuotationSlice'
 
-const SupliersTable = ({ tableData, setValue , setIsDraft }) => {
+const SupliersTable = ({ tableData, setValue , setIsDraft , isViewOnly}) => {
 
     const dispatch = useDispatch()
 
@@ -64,7 +64,7 @@ const SupliersTable = ({ tableData, setValue , setIsDraft }) => {
                 <Box sx={{ paddingLeft: 1.5 }}  >
                     <MuiCheckBox
                         name="send_email"
-
+                        disabled={isViewOnly}
                         rules={{
                             required: false
                         }}
@@ -80,7 +80,7 @@ const SupliersTable = ({ tableData, setValue , setIsDraft }) => {
             </IconButton>,
             button: true,
             selector: row => (
-                <IconButton onClick={() => handleDeleteAddedItem(row)}>
+                <IconButton onClick={() => handleDeleteAddedItem(row)} disabled={isViewOnly}>
                     <Delete />
                 </IconButton>
             )

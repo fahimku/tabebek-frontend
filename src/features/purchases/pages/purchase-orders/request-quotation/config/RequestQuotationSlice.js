@@ -60,18 +60,24 @@ const RequestQuotationSlice = createSlice({
       }
     },
     handleAddQuantity: (state, { payload }) => {
-      if (payload?.check === 'qty') {
+      
         const arr = [...state.productsMaterialAdded];
         const existingIndex = arr.findIndex((item) => item?.id === payload?.value?.id);
+      if (payload?.check === 'qty') {
         if (existingIndex !== -1) {
           arr[existingIndex].quantity = payload?.qty; 
           if (payload?.qty < 1) {
             arr[existingIndex].quantity = 1;
           }
-          state.productsMaterialAdded = arr;
+          
         }
+      } else if (payload?.check === 'price') {
+        const newPrice = payload?.price;
+        arr[existingIndex].price = newPrice;
       }
+      state.productsMaterialAdded = arr;
     },
+    
   },
   extraReducers: {
     ['requestQuotation/GetRequsetQuotation/fulfilled']: (state, { payload: { data, status } }) => {
