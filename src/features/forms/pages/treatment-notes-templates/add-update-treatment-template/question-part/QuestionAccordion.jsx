@@ -242,7 +242,7 @@ const QuestionAccordion = ({ isSubSection, index, moveCard, questionCards, setQu
             </IconButton>
 
             <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-            <Box sx={{ width: '100%', display: 'flex' }}>
+            <Box sx={{ width: '100%', display: 'flex', justifyContent: language === "arabic" && "right" }}>
               {language !== "arabic" &&
                 <input
                   placeholder={t('enter_your_question_here')}

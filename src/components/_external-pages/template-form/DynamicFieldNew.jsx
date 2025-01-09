@@ -19,6 +19,12 @@ import {
   MenuItem,
   ToggleButton,
   ToggleButtonGroup,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
 } from '@mui/material';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import update from 'immutability-helper';
@@ -42,9 +48,9 @@ function DynamicFieldNew({ templateData, content }) {
   const reactQuillRef = useRef();
 
   const [expand, setExpand] = useState(true);
-  const [expandedSections, setExpandedSections] = useState({}); // Track individual Accordion states
+  const [expandedSections, setExpandedSections] = useState({});
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
 
-  // const [questionCards, setQuestionCards] = useState(content);
   const [sectionContent, setSectionContent] = useState(content);
 
   const { control, handleSubmit, setValue } = useForm({
@@ -58,19 +64,17 @@ function DynamicFieldNew({ templateData, content }) {
     //   })),
     // },
   });
-
-  const toggleAccordion = (sectionId) => {
-    setExpandedSections((prev) => ({
-      ...prev,
-      [sectionId]: !prev[sectionId],
-    }));
+  const tableStyles = {
+    borderCollapse: 'collapse',
+    width: '100%',
+    border: '1px solid #ddd',
+    marginBottom:'0.5rem'
   };
-
-  const toggleIcon = (
-    <IconButton onClick={() => setExpand((prev) => !prev)} className="toggleStyle">
-      <ExpandMoreIcon />
-    </IconButton>
-  );
+  
+  const cellStyles = {
+    border: '1px solid #ddd',
+    padding: '8px',
+  };
 
   const formatIntoPng = (sectionIndex, subSectionIndex = null, questionIndex) => {
     if (signatureRef.current) {
@@ -85,8 +89,13 @@ function DynamicFieldNew({ templateData, content }) {
   };
 
   const onSubmit = () => {
+    // Add a loading state to prevent multiple submissions
+    if (isSubmitting) return;
+  
+    setIsSubmitting(true); // Set the loading state to true
+  
     let err = false;
-
+  
     sectionContent.forEach((section) => {
       section.questionsContent.forEach((question) => {
         if (question.isRequired) {
@@ -97,52 +106,48 @@ function DynamicFieldNew({ templateData, content }) {
               (typeof question.questionAns === 'string' && question.questionAns.trim() === '')
             ) {
               err = true;
+              return; // Exit early to prevent duplicate checks
             }
           }
-
+  
           // Check for Checkboxes
           if (question.qType === 'Checkboxes') {
             const isAnyChecked = question.checkBoxContent.some(({ valueAns }) => Boolean(valueAns));
             if (!isAnyChecked) {
               err = true;
+              return; // Exit early
             }
           }
-
+  
           // Check for Radio Button
           if (question.qType === 'Radio Button') {
             if (!question.questionAns || question.questionAns === null) {
               err = true;
+              return; // Exit early
             }
           }
-
+  
           // Check for Terms and Conditions
           if (question.qType === 'Terms and Conditions') {
             if (!question.questionAns) {
               err = true;
+              return; // Exit early
             }
           }
         }
       });
+  
+      if (err) return; // Stop further iteration if an error is found
     });
-
+  
     if (err) {
-      toast.warn('Please fill all required fields.');
+      if (!toast.isActive('form-error')) {
+        toast.warn('Please fill all required fields.', { toastId: 'form-error' });
+      }
+      setIsSubmitting(false); // Reset loading state on error
       return;
     }
-    // content?.forEach((section, sIndex) => {
-    //   const newQ = section?.questionsContent?.map((question, qIndex) => {
-    //     const newAns = data?.content[sIndex]?.questionsContent[qIndex]?.questionAns || '';
-    //     return {
-    //       ...question,
-    //       questionAns: newAns,
-    //     };
-    //   });
-    //   formArr.push({
-    //     ...section,
-    //     questionsContent: newQ,
-    //   });
-    // });
-
+  
     const body = {
       id: templateData.id,
       name: templateData?.template_information?.name,
@@ -152,19 +157,24 @@ function DynamicFieldNew({ templateData, content }) {
         sections: sectionContent,
       },
     };
-
+  
     dispatch(SubmitPatientTemplate(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
           navigate('/thank-you');
         }
+      })
+      .catch(() => {
+        // Handle API errors if needed
+        toast.error('An error occurred while submitting the form.');
+      })
+      .finally(() => {
+        setIsSubmitting(false); // Reset loading state after API call
       });
   };
-
+  
   const handleAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex) => {
-    console.log(value, 'value');
-
     setSectionContent((prevContent) => {
       if (subSectionIndex !== null) {
         // Update a question in a sub-section
@@ -261,6 +271,62 @@ function DynamicFieldNew({ templateData, content }) {
     });
   };
 
+  const handleMatrixChange = (sectionIndex, subSectionIndex = null, questionIndex, rowId, colIndex) => {
+    setSectionContent((prevCards) => {
+      if (subSectionIndex !== null) {
+        // Update a matrix in a sub-section
+        return update(prevCards, {
+          [sectionIndex]: {
+            questionsContent: {
+              [subSectionIndex]: {
+                questionsContent: {
+                  [questionIndex]: {
+                    matrixRowsArr: {
+                      $apply: (rows) =>
+                        rows.map((row) =>
+                          row.id === rowId
+                            ? {
+                                ...row,
+                                columns: row.columns.map((col, index) =>
+                                  index === colIndex ? !col : col
+                                ),
+                              }
+                            : row
+                        ),
+                    },
+                  },
+                },
+              },
+            },
+          },
+        });
+      } else {
+        // Update a matrix in the main section
+        return update(prevCards, {
+          [sectionIndex]: {
+            questionsContent: {
+              [questionIndex]: {
+                matrixRowsArr: {
+                  $apply: (rows) =>
+                    rows.map((row) =>
+                      row.id === rowId
+                        ? {
+                            ...row,
+                            columns: row.columns.map((col, index) =>
+                              index === colIndex ? !col : col
+                            ),
+                          }
+                        : row
+                    ),
+                },
+              },
+            },
+          },
+        });
+      }
+    });
+  };  
+
   const StyledRating = styled(Rating)({
     '& .MuiRating-iconFilled': {
       color: '#ff6d75',
@@ -320,6 +386,7 @@ function DynamicFieldNew({ templateData, content }) {
                   )}
                 </Typography>
                 {question?.isShowQuestionDesc && (
+                  question?.questionDescription &&
                   <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left', fontSize: '10px' }}>
                     {question?.questionDescription}
                   </Typography>
@@ -356,6 +423,7 @@ function DynamicFieldNew({ templateData, content }) {
                   )}
                 </Typography>
                 {question.isShowQuestionDesc && (
+                  question?.questionDescription &&
                   <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left', fontSize: '10px' }}>
                     {question?.questionDescription}
                   </Typography>
@@ -389,6 +457,7 @@ function DynamicFieldNew({ templateData, content }) {
                   )}
                 </Typography>
                 {question.isShowQuestionDesc && (
+                  question?.questionDescription &&
                   <Typography variant="body1" mb={0} sx={{ textAlign: 'left', fontStyle: 'italic' }}>
                     {question?.questionDescription}
                   </Typography>
@@ -426,6 +495,7 @@ function DynamicFieldNew({ templateData, content }) {
                   )}
                 </Typography>
                 {question.isShowQuestionDesc && (
+                  question?.questionDescription &&
                   <Typography variant="body1" mb={0} sx={{ textAlign: 'left', fontStyle: 'italic' }}>
                     {question?.questionDescription}
                   </Typography>
@@ -499,6 +569,7 @@ function DynamicFieldNew({ templateData, content }) {
                   )}
                 </Typography>
                 {question.isShowQuestionDesc && (
+                  question?.questionDescription &&
                   <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left', fontSize: '10px' }}>
                     {question?.questionDescription}
                   </Typography>
@@ -548,6 +619,7 @@ function DynamicFieldNew({ templateData, content }) {
                   )}
                 </Typography>
                 {question.isShowQuestionDesc && (
+                  question?.questionDescription &&
                   <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left', fontSize: '10px' }}>
                     {question?.questionDescription}
                   </Typography>
@@ -596,6 +668,7 @@ function DynamicFieldNew({ templateData, content }) {
                   )}
                 </Typography>
                 {question.isShowQuestionDesc && (
+                  question?.questionDescription &&
                   <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left', fontSize: '10px' }}>
                     {question?.questionDescription}
                   </Typography>
@@ -646,6 +719,7 @@ function DynamicFieldNew({ templateData, content }) {
                   )}
                 </Typography>
                 {question.isShowQuestionDesc && (
+                  question?.questionDescription &&
                   <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left', fontSize: '10px' }}>
                     {question?.questionDescription}
                   </Typography>
@@ -678,6 +752,7 @@ function DynamicFieldNew({ templateData, content }) {
                   )}
                 </Typography>
                 {question.isShowQuestionDesc && (
+                  question?.questionDescription &&
                   <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left', fontSize: '10px' }}>
                     {question?.questionDescription}
                   </Typography>
@@ -691,7 +766,7 @@ function DynamicFieldNew({ templateData, content }) {
                   id={question.id}
                   placeholder={`Choose`}
                   fullWidth
-                  value={question.questionAns}
+                  value={question?.questionAns}
                   onChange={(e) => {
                     const newValue = e.target.value === question.questionAns ? '' : e.target.value;
                     handleAnswer(newValue, sectionIndex, subSectionIndex, questionIndex);
@@ -699,11 +774,11 @@ function DynamicFieldNew({ templateData, content }) {
                 >
                   {question?.dropDownContent?.map(
                     (dropDown, dropDownIndex) =>
-                      dropDown?.isAdd && (
+                      // dropDown?.isAdd && (
                         <MenuItem key={dropDown.id} value={dropDown.value}>
                           {dropDown.value}
                         </MenuItem>
-                      )
+                      // )
                   )}
                   {/* {defaultCountries.map((c) => {
                         const countryData = parseCountry(c);
@@ -740,6 +815,7 @@ function DynamicFieldNew({ templateData, content }) {
                   )}
                 </Typography>
                 {question.isShowQuestionDesc && (
+                  question?.questionDescription &&
                   <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left', fontSize: '10px' }}>
                     {question?.questionDescription}
                   </Typography>
@@ -788,7 +864,74 @@ function DynamicFieldNew({ templateData, content }) {
               </Box>
             </Grid>
           </Grid>
-        ) : (
+        ) : question.qType === 'Select Matrix' ? (
+          <Grid container spacing={1}>
+            <Grid item xs={12}>
+              <Box sx={{ mb: 0 }}>
+                <Typography variant="p" mb={0} sx={{ textAlign: 'left', fontWeight: '500', fontSize: '12px' }}>
+                  {question?.questionTitle}
+                  {question?.isRequired && (
+                    <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
+                      *
+                    </Typography>
+                  )}
+                </Typography>
+                {question.isShowQuestionDesc && (
+                  question?.questionDescription &&
+                  <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left', fontSize: '10px' }}>
+                    {question?.questionDescription}
+                  </Typography>
+                )}
+              </Box>
+            </Grid>
+            <Grid item xs={12}>
+              <Box display="flex" width="100%">
+              <TableContainer component={Paper}>
+                <Table style={tableStyles}>
+                  <TableHead>
+                    <TableRow>
+                      {/* Static First Column */}
+                      <TableCell style={cellStyles}></TableCell>
+                      {/* Editable Column Headers */}
+                      {question?.matrixColumnsArr &&
+                        question?.matrixColumnsArr.map((col, colIndex) => (
+                          <TableCell key={colIndex} style={cellStyles}>
+                            <Typography component={'p'}>{col}</Typography>
+                          </TableCell>
+                        ))}
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {question?.matrixRowsArr &&
+                      question?.matrixRowsArr.map((row) => (
+                        <TableRow key={row.id}>
+                          {/* Editable First Cell with Row Management */}
+                          <TableCell style={cellStyles}>
+                            <Typography> {row.name}</Typography>
+                          </TableCell>
+                          {/* Read-Only Cells with Checkboxes */}
+                          {row.columns.map((col, colIndex) => (
+                            <TableCell key={colIndex} style={cellStyles}>
+                              <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
+                                <Checkbox 
+                                  checked={col} 
+                                  //  onChange={() => handleMatrixChange(row.id, colIndex)} 
+                                  onChange={() =>
+                                    handleMatrixChange(sectionIndex, subSectionIndex, questionIndex, row.id, colIndex)
+                                  }
+                                />
+                              </Box>
+                            </TableCell>
+                          ))}
+                        </TableRow>
+                      ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+              </Box>
+            </Grid>
+          </Grid>
+        ): (
           ''
         )}
       </React.Fragment>
@@ -807,6 +950,7 @@ function DynamicFieldNew({ templateData, content }) {
               fontSize: '12px',
               minHeight: '32px',
               background: 'linear-gradient(90deg, rgba(79,182,187,1) 0%, rgba(0,224,255,1) 100%)',
+              marginTop: "5px",
             }}
           >
             <Typography
@@ -817,7 +961,14 @@ function DynamicFieldNew({ templateData, content }) {
               }}
             >
               {section?.sectionTitle}
+              {section?.isShowSectionDesc && (
+                section?.sectionDescription &&
+                <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left', fontSize: '10px' }}>
+                  {section?.sectionDescription}
+                </Typography>
+              )}
             </Typography>
+             
           </Box>
           {section?.questionsContent?.map((subSection, subSectionIndex) =>
             subSection?.type === 'section'
