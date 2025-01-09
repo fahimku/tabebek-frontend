@@ -646,6 +646,10 @@ const CashInvoiceDetails = () => {
           patient_share: i?.patient_share || 0,
           credit_insurance_share: i?.credit_insurance_share || 0,
           ins_credit_vat_exempt: i?.ins_credit_vat_exempt || 0,
+          patient_vat_amount: i?.patient_vat_amount || 0,
+          net_patient_share: i?.net_patient_share || 0,
+          ins_credit_vat_amount: i?.ins_credit_vat_amount || 0,
+          net_ins_credit_share: i?.net_ins_credit_share || 0,
         });
       } else {
         if (i?.type === 'Service') {
@@ -684,6 +688,10 @@ const CashInvoiceDetails = () => {
             ins_credit_vat_exempt: i?.ins_credit_vat_exempt || 0,
             credit_insurance_share: i?.credit_insurance_share || 0,
             approval_information: i?.approval_information,
+            patient_vat_amount: i?.patient_vat_amount || 0,
+            net_patient_share: i?.net_patient_share || 0,
+            ins_credit_vat_amount: i?.ins_credit_vat_amount || 0,
+            net_ins_credit_share: i?.net_ins_credit_share || 0,
           });
         }
       }
@@ -926,9 +934,9 @@ const CashInvoiceDetails = () => {
         },
       };
 
-      // console.log({ body, invFooterObj });
+      console.log({ body, invFooterObj });
 
-      // return;
+      return;
 
       dispatch(setInvLoading(true));
       if (id) {
