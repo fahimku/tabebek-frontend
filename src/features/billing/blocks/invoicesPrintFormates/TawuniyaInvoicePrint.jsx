@@ -192,10 +192,10 @@ export const TawuniyaInvoicePrint = ({ invoice }) => {
           <View style={styles.table}>
             <View style={styles.tableRow}>
               <View style={[styles.tableCell_3, styles.tableBorder, styles.alignCenter]}>
-                <Text style={styles.titleEng1}>0</Text>
+                <Text style={styles.titleEng1}>Invoice Serial Number</Text>
               </View>
               <View style={[styles.tableCell_2, styles.tableBorder, styles.alignCenter]}>
-                <Text style={styles.titleEng1}>12</Text>
+                <Text style={styles.titleEng1}>16</Text>
                 {/* //{buInfo?.tax_number} */}
               </View>
               <View style={[styles.tableCell_3, styles.tableBorder, styles.alignCenter]}>
@@ -211,7 +211,7 @@ export const TawuniyaInvoicePrint = ({ invoice }) => {
                 {/* <Text style={styles.titleArabic1}>{buInfo?.name}</Text> */}
               </View>
               <View style={[styles.tableCell_3, styles.tableBorder, styles.alignCenter]}>
-                <Text style={styles.titleArabic1}>اسم المورد بالكامل</Text>
+                <Text style={styles.titleArabic1}>:اسم المورد بالكامل</Text>
               </View>
             </View>
             <View style={styles.tableRow}>
@@ -219,10 +219,21 @@ export const TawuniyaInvoicePrint = ({ invoice }) => {
                 <Text style={styles.titleEng1}>Provider ID in Tawuniya :</Text>
               </View>
               <View style={[styles.tableCell_2, styles.tableBorder, styles.alignCenter]}>
+                <Text style={styles.titleEng1}>560135 </Text>
+              </View>
+              <View style={[styles.tableCell_3, styles.tableBorder, styles.alignCenter]}>
+                <Text style={styles.titleArabic1}>:رقم مقدم الخدمة لدى التعاونية </Text>
+              </View>
+            </View>
+            <View style={styles.tableRow}>
+              <View style={[styles.tableCell_3, styles.tableBorder, styles.alignCenter]}>
+                <Text style={styles.titleEng1}>VAT Registry No. For Service Provider :</Text>
+              </View>
+              <View style={[styles.tableCell_2, styles.tableBorder, styles.alignCenter]}>
                 <Text style={styles.titleEng1}>310914776700003 </Text>
               </View>
               <View style={[styles.tableCell_3, styles.tableBorder, styles.alignCenter]}>
-                <Text style={styles.titleArabic1}>رقم مقدم الخدمة لدى التعاونية :</Text>
+                <Text style={styles.titleArabic1}>الرقم الضريبي لمقدم الخدمة: </Text>
               </View>
             </View>
             <View style={styles.tableRow}>
