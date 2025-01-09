@@ -281,7 +281,7 @@ const AddUpdateReferral = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} md={4}>
+          <Grid item xs={12} md={4} xl={2}>
             <MuiAutoComplete
               innerRef={aptSearchRef}
               name="appt_id"
@@ -307,15 +307,8 @@ const AddUpdateReferral = () => {
               endIcon={aptLoading && <CircularProgress color="inherit" size={20} />}
             />
           </Grid>
-        </Grid>
-
-        <Box sx={{ display: 'flex', justifyContent: 'space-around', p: 2 }}>
-          <Box sx={{ width: '40%' }}>
-            <Divider sx={{ mb: 2 }}>
-              <Chip label="From" size="small" />
-            </Divider>
-            <Grid container spacing={2}>
-              <Grid item xs={12}>
+        
+        <Grid item xs={12} md={4} xl={2}>
                 <MuiTextField
                   name="from_business_unit"
                   label={t('from_business_unit')}
@@ -329,7 +322,7 @@ const AddUpdateReferral = () => {
                   }}
                 />
               </Grid>
-              <Grid item xs={12}>
+              <Grid item xs={12} md={4} xl={2}>
                 <MuiTextField
                   name="speciality_id"
                   label={t('speciality_from')}
@@ -343,7 +336,7 @@ const AddUpdateReferral = () => {
                   }}
                 />
               </Grid>
-              <Grid item xs={12}>
+              <Grid item xs={12} md={4} xl={2}>
                 <MuiTextField
                   name="from_practitioner"
                   label={t('from_practitioner')}
@@ -357,16 +350,8 @@ const AddUpdateReferral = () => {
                   }}
                 />
               </Grid>
-            </Grid>
-          </Box>
-
-          <Divider orientation="vertical" variant="middle" flexItem />
-          <Box sx={{ width: '40%' }}>
-            <Divider sx={{ mb: 2 }}>
-              <Chip label="To" size="small" />
-            </Divider>
-            <Grid container spacing={2}>
-              <Grid item xs={12}>
+            
+              <Grid item xs={12} md={4} xl={2}>
                 <Autocomplete
                   name="Business Unit"
                   disabled={disabledForView}
@@ -395,7 +380,7 @@ const AddUpdateReferral = () => {
                   )}
                 />
               </Grid>
-              <Grid item xs={12}>
+              <Grid item xs={12} md={4} xl={2}>
                 <Autocomplete
                   name="speciality_id"
                   options={spList || []}
@@ -419,7 +404,7 @@ const AddUpdateReferral = () => {
                   )}
                 />
               </Grid>
-              <Grid item xs={12}>
+              <Grid item xs={12} md={4} xl={2} >
                 <Autocomplete
                   name="staff_id"
                   options={docList || []}
@@ -443,10 +428,7 @@ const AddUpdateReferral = () => {
                   )}
                 />
               </Grid>
-            </Grid>
-          </Box>
-        </Box>
-
+            
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <MuiTextField
@@ -495,6 +477,7 @@ const AddUpdateReferral = () => {
             </Grid>
           )}
         </Grid>
+        </Grid>
         {show && (
           <ReferralServicesAndPackagesModal
             open={show}
@@ -502,7 +485,7 @@ const AddUpdateReferral = () => {
             watch={watch}
             isAdded={handleAdded}
           />
-        )}
+          )}
       </Box>
     </>
   );
