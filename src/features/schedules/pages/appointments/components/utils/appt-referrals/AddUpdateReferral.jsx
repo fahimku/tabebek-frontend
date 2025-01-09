@@ -230,7 +230,7 @@ const AddUpdateReferral = () => {
       </TitleWrapper>
       <Box sx={boxWrapper}>
         <Grid container spacing={2} pt={1}>
-          <Grid item xs={12} md={4}>
+          <Grid item xs={12} md={4} xl={2}>
             <Autocomplete
               size="small"
               ref={patientRef}

@@ -128,12 +128,12 @@ const AddUpdateAppt = () => {
           setValue('duration', newObj?.duration);
           setValue('end_time', fTimeString(newObj?.end_time));
           setValue('patient_confirmed', newObj?.appointment_information?.patient_confirmed);
-          setValue('comment', newObj?.comment);
-          if (newObj?.patient_information?.comment) {
-            setOpenSnack(true);
-          } else {
-            setOpenSnack(false);
-          }
+          // setValue('comment', newObj?.comment);
+          // if (newObj?.patient_information?.comment) {
+          //   setOpenSnack(true);
+          // } else {
+          //   setOpenSnack(false);
+          // }
 
           dispatch(GetApptType())
             ?.unwrap()
