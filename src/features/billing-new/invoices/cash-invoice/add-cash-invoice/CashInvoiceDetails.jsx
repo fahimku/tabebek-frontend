@@ -1020,7 +1020,7 @@ const CashInvoiceDetails = () => {
 
   const handleReceiptAmt = (newValue) => {
     // inputValue={Number(getFixedAmount(row?.amount)).toString()}
-    var netAmt = Number(invFooterObj?.net_amount)?.toFixed(0);
+    var netAmt = Number(invFooterObj?.co_insurance_with_vat)?.toFixed(0);
     if (!newValue || newValue < 0) setValue('receipt_amount', 0);
     else {
       dispatch(handleCashInvoiceStatus(true));

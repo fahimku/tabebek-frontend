@@ -222,10 +222,10 @@ scrollbar-width: thin; */
   }
 }
 
-.hZZlND {
+/* .hZZlND {
   overflow:visible !important;
-}
+} */
 
-[data-tag="allowRowEvents"] {
+[data-tag='allowRowEvents'] {
   width: 100% !important;
 }

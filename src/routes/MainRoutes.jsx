@@ -225,7 +225,7 @@ import AddUpdateQuotation from 'src/features/sales/pages/quotations/components/A
 import SalesOrderMain from 'src/features/sales/pages/sales-order';
 import AddUpdateSalesOrder from 'src/features/sales/pages/sales-order/components/AddUpdateSalesOrder';
 import SalesInvoiceMain from 'src/features/sales/pages/sales-invoice';
-import AddUpdateSalesInvoice from 'src/features/sales/pages/sales-invoice/components/AddUpdateSalesInvoice';
+import AddUpdateSalesInvoice from 'src/features/sales/pages/sales-invoice/add-update-sales-invoice/AddUpdateSalesInvoice';
 import BlanketOrderMain from 'src/features/sales/pages/blanket-order/BlanketOrderMain';
 import AddUpdateBlanketOrder from 'src/features/sales/pages/blanket-order/components/AddUpdateBlanketOrder';
 import SalesPartnerMain from 'src/features/sales/pages/sales-partner/SalesPartnerMain';
@@ -475,7 +475,7 @@ const MainRoutes = () => {
         <Route path="bulk-attendance-certificate" element={<BulkAttForm />} />
         <Route path="thank-you" element={<ThankYouPage />} />
         <Route path="test" element={<TestingPdf />} />
-        <Route path="tf" element={<TemplateSignatureForm />} />
+        <Route path="template-certificate" element={<TemplateSignatureForm />} />
 
         {/* whats app routes are starting over here */}
         <Route path="service-order/:id" element={<ServiceOrderWhatsAppApprovePrint />} />
@@ -835,7 +835,7 @@ const MainRoutes = () => {
             <Route path="invoice/update-insurance-invoice/:id" element={<UpdateInsuranceInvoice />} />
 
             <Route path="proformas" element={<Proformas />} />
-            <Route path="performa/create-simple-invoice/" element={<AddSimpleInvoice />} />
+            <Route path="performa/create-simple-invoice" element={<AddSimpleInvoice />} />
             <Route path="performa/update-simple-invoice/:id" element={<AddSimpleInvoice />} />
 
             <Route path="receipts" element={<Receipts />} />

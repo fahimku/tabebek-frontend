@@ -7,13 +7,18 @@ const ApptFormsSlice = createSlice({
     attendanceFormsList: [],
     selectedAttendanceForm: [],
     selectedConsentForm: [],
+    selectedTemplateForm: [],
+    shareTemplateForm: [],
+    selectedPatientTemplate: null
   },
   reducers: {
     handleApptAttendanceForm: (state, { payload }) => {
       if (payload?.check === 'ADD') {
         state.selectedAttendanceForm = [...state.selectedAttendanceForm, payload?.newValue];
+        state.selectedTemplateForm = [...state.selectedTemplateForm, payload?.newValue];
       } else if (payload?.check === 'DELETE') {
         state.selectedAttendanceForm = state.selectedAttendanceForm?.filter((i) => i?.id !== payload?.id);
+        state.selectedTemplateForm = state.selectedTemplateForm?.filter((i) => i?.id !== payload?.id);
       }
     },
     handleApptConsentForm: (state, { payload }) => {
@@ -59,6 +64,36 @@ const ApptFormsSlice = createSlice({
     ['apptforms/DeleteConsentsForm/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
+      }
+    },
+    ['apptforms/ViewPatientTemplate/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.selectedTemplateForm = data?.data;
+      }
+    },
+    ['apptforms/AssignPatientTemplateToAppt/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['apptforms/DeletePatientTemplate/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['apptforms/sharePatientTemplate/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.shareTemplateForm = data?.data;
+      }
+    },
+    ['shared/SubmitPatienttemplate/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['apptforms/ViewPatientIDTemplate/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.selectedPatientTemplate = data?.data;
       }
     },
   },

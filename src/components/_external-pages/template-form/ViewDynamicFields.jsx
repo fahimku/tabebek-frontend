@@ -1,0 +1,871 @@
+import React, { useRef, useState,useEffect } from 'react';
+import { useForm, Controller } from 'react-hook-form';
+import {
+  Box,
+  Typography,
+  Checkbox,
+  Radio,
+  FormControl,
+  FormControlLabel,
+  RadioGroup,
+  Button,
+  FormGroup,
+  Paper,
+  Grid,
+  IconButton,
+  TextField, Accordion, Select, MenuItem, 
+  ToggleButton, ToggleButtonGroup,
+} from '@mui/material';
+import RefreshIcon from '@mui/icons-material/Refresh';
+import update from 'immutability-helper';
+import MuiTextField from 'src/components/form/MuiTextField';
+import { SubmitPatientConsentForm } from 'src/services/shared/SharedApi';
+import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import ReactSignatureCanvas from 'react-signature-canvas';
+import { toast } from 'react-toastify';
+import { QuillEditor } from 'src/components/form/editor';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { SubmitPatientTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
+import { Rating } from 'react-simple-star-rating';
+import styled from '@emotion/styled';
+
+function DynamicFieldNew({ content }) {
+  const dispatch = useDispatch();
+  const signatureRef = useRef();
+  const navigate = useNavigate();
+  const reactQuillRef = useRef();
+console.log(content,"content");
+
+  const [expand, setExpand] = useState(true);
+  const [expandedSections, setExpandedSections] = useState({}); // Track individual Accordion states
+
+  // const [questionCards, setQuestionCards] = useState(content);
+  const [sectionContent, setSectionContent] = useState(content);
+
+  const { control, handleSubmit, setValue } = useForm({
+    // defaultValues: {
+    //   content: content?.map((section) => ({
+    //     ...section,
+    //     questionsContent: section?.questionsContent?.map((question) => ({
+    //       ...question,
+    //       questionAns: question?.questionAns || null,
+    //     })),
+    //   })),
+    // },
+  });
+
+  const toggleAccordion = (sectionId) => {
+    setExpandedSections((prev) => ({
+      ...prev,
+      [sectionId]: !prev[sectionId],
+    }));
+  };
+
+  const toggleIcon = (
+    <IconButton onClick={() => setExpand((prev) => !prev)} className="toggleStyle">
+      <ExpandMoreIcon />
+    </IconButton>
+  );
+
+  const formatIntoPng = (sectionIndex, subSectionIndex = null, questionIndex) => {
+    if (signatureRef.current) {
+      const dataURL = signatureRef.current.toDataURL();
+      handleAnswer(dataURL, sectionIndex, subSectionIndex, questionIndex);
+      return dataURL;
+    }
+  };
+  const clearSignature = (sectionIndex, subSectionIndex = null, questionIndex) => {
+    signatureRef.current.clear();
+    handleAnswer('', sectionIndex, subSectionIndex, questionIndex);
+  };
+
+  const onSubmit = () => {
+    let err = false;
+
+    sectionContent.forEach((section) => {
+      section.questionsContent.forEach((question) => {
+        if (question.isRequired) {
+          // Check for Short Text, Long Text, Drop Down, Date, Yes/No, Signature
+          if (["Short Text", "Long Text", "Date", "Drop Down", "Yes/No", "Signature"].includes(question.qType)) {
+            if (!question.questionAns || (typeof question.questionAns === "string" && question.questionAns.trim() === "")) {
+              err = true;
+            }
+          }
+
+          // Check for Checkboxes
+          if (question.qType === "Checkboxes") {
+            const isAnyChecked = question.checkBoxContent.some(({ valueAns }) => Boolean(valueAns));
+            if (!isAnyChecked) {
+              err = true;
+            }
+          }
+
+          // Check for Radio Button
+          if (question.qType === "Radio Button") {
+            if (!question.questionAns || question.questionAns === null) {
+              err = true;
+            }
+          }
+
+          // Check for Terms and Conditions
+          if (question.qType === "Terms and Conditions") {
+            if (!question.questionAns) {
+              err = true;
+            }
+          }
+        }
+      });
+    });
+
+    if (err) {
+      toast.warn("Please fill all required fields.");
+      return;
+    }
+    // content?.forEach((section, sIndex) => {
+    //   const newQ = section?.questionsContent?.map((question, qIndex) => {
+    //     const newAns = data?.content[sIndex]?.questionsContent[qIndex]?.questionAns || '';
+    //     return {
+    //       ...question,
+    //       questionAns: newAns,
+    //     };
+    //   });
+    //   formArr.push({
+    //     ...section,
+    //     questionsContent: newQ,
+    //   });
+    // });
+
+    const body = {
+      id: templateData.id,
+      name: templateData?.template_information?.name,
+      comment: "",
+      activity_log: "",
+      content: {
+        sections: sectionContent,
+      },
+    };
+
+    console.log(body,"body");
+    
+  
+    dispatch(SubmitPatientTemplate(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          navigate('/thank-you');
+        }
+      });
+  };
+
+  const handleAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex) => {    
+    console.log(value,"value");
+    
+    setSectionContent((prevContent) => {
+      if (subSectionIndex !== null) {
+        // Update a question in a sub-section
+        return update(prevContent, {
+          [sectionIndex]: {
+            questionsContent: {
+              [subSectionIndex]: {
+                questionsContent: {
+                  [questionIndex]: { $merge: { questionAns: value } },
+                },
+              },
+            },
+          },
+        });
+      } else {
+        // Update a question in the main section
+        return update(prevContent, {
+          [sectionIndex]: {
+            questionsContent: {
+              [questionIndex]: { $merge: { questionAns: value } },
+            },
+          },
+        });
+      }
+    });
+  };
+  
+  const changeLongTextValue = (value, sectionIndex, subSectionIndex = null, questionIndex) => {
+    setSectionContent((prevContent) => {
+      if (subSectionIndex !== null) {
+        // Update a question in a sub-section
+        return update(prevContent, {
+          [sectionIndex]: {
+            questionsContent: {
+              [subSectionIndex]: {
+                questionsContent: {
+                  [questionIndex]: { $merge: { longText: value } },
+                },
+              },
+            },
+          },
+        });
+      } else {
+        // Update a question in the main section
+        return update(prevContent, {
+          [sectionIndex]: {
+            questionsContent: {
+              [questionIndex]: { $merge: { longText: value } },
+            },
+          },
+        });
+      }
+    });
+  };
+
+  console.log(sectionContent,"sectionContent");
+  const handleCheckboxAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex, checkboxIndex) => {
+    setSectionContent((prevCards) => {
+      if (subSectionIndex !== null) {
+        // Update a checkbox in a sub-section
+        return update(prevCards, {
+          [sectionIndex]: {
+            questionsContent: {
+              [subSectionIndex]: {
+                questionsContent: {
+                  [questionIndex]: {
+                    checkBoxContent: {
+                      [checkboxIndex]: {
+                        valueAns: { $set: value },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        });
+      } else {
+        // Update a checkbox in the main section
+        return update(prevCards, {
+          [sectionIndex]: {
+            questionsContent: {
+              [questionIndex]: {
+                checkBoxContent: {
+                  [checkboxIndex]: {
+                    valueAns: { $set: value },
+                  },
+                },
+              },
+            },
+          },
+        });
+      }
+    });
+  };
+
+  const StyledRating = styled(Rating)({
+    '& .MuiRating-iconFilled': {
+      color: '#ff6d75',
+    },
+    '& .MuiRating-iconHover': {
+      color: '#ff6d75',
+      pointerEvents: 'none',
+    },
+    '& .MuiRating-iconEmpty': {
+      color: '#ff6d75',
+      pointerEvents: 'none',
+    },
+  });
+
+  const handleInputAreaChange = (newValue, sectionIndex, subSectionIndex = null, questionIndex, questionCard) => {    
+    const valueToSet = newValue === questionCard?.questionAns ? 0 : newValue;
+    setSectionContent((prevContent) => {
+      if (subSectionIndex !== null) {
+        // Update a question in a sub-section
+        return update(prevContent, {
+          [sectionIndex]: {
+            questionsContent: {
+              [subSectionIndex]: {
+                questionsContent: {
+                  [questionIndex]: { $merge: { questionAns: valueToSet } },
+                },
+              },
+            },
+          },
+        });
+      } else {
+        // Update a question in the main section
+        return update(prevContent, {
+          [sectionIndex]: {
+            questionsContent: {
+              [questionIndex]: { $merge: { questionAns: valueToSet } },
+            },
+          },
+        });
+      }
+    });
+  };
+
+  const renderQuestions = (question, sectionIndex, subSectionIndex, questionIndex) => {
+      return (
+        <React.Fragment key={question.id}>
+          {
+          question.qType === 'Short Text' ? (
+            <Grid container my={2} spacing={2}>
+              <Grid item xs={6}>
+                <Box sx={{ mb: 0 }}>
+                  <Typography variant="h6" mb={0} sx={{ textAlign: 'left' }}>
+                    {question?.questionTitle}
+                    {question?.isRequired && (
+                      <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
+                        *
+                      </Typography>
+                    )}
+                  </Typography>
+                  {question.isShowQuestionDesc && (
+                    <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left' }}>
+                      {question?.questionDescription}
+                    </Typography>
+                  )}
+                </Box>
+              </Grid>
+              <Grid item xs={6}>
+                <TextField
+                  name=""
+                  label=""
+                  error={question?.isRequired && Boolean(question?.questionAns)}
+                  value={question?.questionAns || ''}
+                  size="small"
+                  // onChange={(e) => {
+                  //   handleAnswer(e.target.value, index);
+                  // }}
+                  onChange={(e) => {
+                    handleAnswer(e.target.value, sectionIndex, subSectionIndex, questionIndex);
+                  }}
+                  fullWidth
+                />
+              </Grid>
+            </Grid>
+          ) 
+          : question.qType === 'Long Text' ? (
+            <Grid container my={2} spacing={2}>
+              <Grid item xs={6}>
+                <Box sx={{ mb: 0 }}>
+                  <Typography variant="h6" mb={0} sx={{ textAlign: 'left' }}>
+                    {question?.questionTitle}
+                    {question?.isRequired && (
+                      <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
+                        *
+                      </Typography>
+                    )}
+                  </Typography>
+                  {question.isShowQuestionDesc && (
+                    <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left' }}>
+                      {question?.questionDescription}
+                    </Typography>
+                  )}
+                </Box>
+              </Grid>
+              <Grid item xs={6}>
+                <QuillEditor
+                  style={{ width: '100%' }}
+                  id={`longText${question.id}_${questionIndex}_`}
+                  reactQuillRef={reactQuillRef}
+                  placeholder="Enter English text..."
+                  value={question.longText || ''}
+                  // onChange={(val) => changeLongTextValue(val, index ,'longText')}
+                  onChange={(val) => {
+                    changeLongTextValue(val, sectionIndex, subSectionIndex, questionIndex);
+                  }}
+                />
+              </Grid>
+            </Grid>
+          ) 
+          : question.qType === 'Date' ? (
+            <Grid container my={2} spacing={2}>
+              <Grid item xs={6}>
+                <Box sx={{ mb: 0 }}>
+                  <Typography variant="h6" mb={0} sx={{ textAlign: 'left' }}>
+                    {question?.questionTitle}
+                    {question?.isRequired && (
+                      <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
+                        *
+                      </Typography>
+                    )}
+                  </Typography>
+                  {question.isShowQuestionDesc && (
+                    <Typography variant="body1" mb={0} sx={{ textAlign: 'left', fontStyle: 'italic' }}>
+                      {question?.questionDescription}
+                    </Typography>
+                  )}
+                </Box>
+              </Grid>
+              <Grid item xs={6}>
+                <CustomDatePicker
+                  label={''}
+                  selected={question?.questionAns || ''}
+                  // onChange={(date) => {
+                  //   handleAnswer(date, index);
+                  // }}
+                  onChange={(date) => {
+                    handleAnswer(date, sectionIndex, subSectionIndex, questionIndex);
+                  }}
+                />
+              </Grid>
+            </Grid>
+          ) 
+          : question.qType === 'Signature' ? (
+            <Grid container my={2} spacing={2}>
+              <Grid item xs={6}>
+                <Box sx={{ mb: 0 }}>
+                  <Typography variant="h6" mb={0} sx={{ textAlign: 'left' }}>
+                    {question?.questionTitle}
+                    {question?.isRequired && (
+                      <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
+                        *
+                      </Typography>
+                    )}
+                    {question.signatureType === 'Draw' && (
+                      <IconButton onClick={() => clearSignature(sectionIndex, subSectionIndex, questionIndex)}>
+                        <RefreshIcon />
+                      </IconButton>
+                    )}
+                  </Typography>
+                  {question.isShowQuestionDesc && (
+                    <Typography variant="body1" mb={0} sx={{ textAlign: 'left', fontStyle: 'italic' }}>
+                      {question?.questionDescription}
+                    </Typography>
+                  )}
+                </Box>
+              </Grid>
+              <Grid item xs={6} display="flex" justifyContent="left">
+                {question.signatureType === 'Type' ? (
+                  <TextField
+                    name=""
+                    label=""
+                    error={question?.isRequired && Boolean(question?.questionAns)}
+                    value={question?.questionAns || ''}
+                    size="small"
+                    // onChange={(e) => {
+                    //   handleAnswer(e.target.value, index);
+                    // }}
+                    onChange={(e) => {
+                      handleAnswer(e.target.value, sectionIndex, subSectionIndex, questionIndex);
+                    }}
+                  />
+                ) : (
+                  <Paper>
+                    <Controller
+                      name={`content.questionsContent.${0}.questionAns`}
+                      control={control}
+                      required={question?.isRequired}
+                      render={({ field, fieldState }) => {
+                        return (
+                          <FormControl
+                            sx={{
+                              width: '100%',
+                              borderRadius: '5px',
+                              border: (t) =>
+                                // fieldState?.error ? '1px solid red' : `1px solid ${t?.palette?.primary?.main}`,
+                                !question?.questionAns ? '1px solid red' : `1px solid ${t?.palette?.primary?.main}`,
+                            }}
+                          >
+                            <ReactSignatureCanvas
+                              canvasProps={{
+                                width: 250,
+                                height: 200,
+                                className: 'signature-canvas',
+                              }}
+                              ref={signatureRef}
+                              // onEnd={() => formatIntoPng(index)}
+                              onEnd={() => formatIntoPng(sectionIndex, subSectionIndex, questionIndex)}
+                            />
+                          </FormControl>
+                        );
+                      }}
+                      defaultValue=""
+                      rules={{
+                        required: question?.isRequired,
+                      }}
+                    />
+                  </Paper>
+                )}
+              </Grid>
+            </Grid>
+          ) 
+          : question.qType === 'Terms and Conditions' ? (
+            <Grid container my={2} spacing={2}>
+              <Grid item xs={6}>
+                <Box sx={{ mb: 0 }}>
+                  <Typography variant="h6" mb={0} sx={{ textAlign: 'left' }}>
+                    {question?.questionTitle}
+                    {question?.isRequired && (
+                      <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
+                        *
+                      </Typography>
+                    )}
+                  </Typography>
+                  {question.isShowQuestionDesc && (
+                    <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left' }}>
+                      {question?.questionDescription}
+                    </Typography>
+                  )}
+                </Box>
+              </Grid>
+              <Grid item xs={6}>
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={question.questionAns}
+                    // onChange={(e) => handleAnswer(e.target.checked, index)}
+                    onChange={(e) => {
+                      handleAnswer(e.target.checked, sectionIndex, subSectionIndex, questionIndex);
+                    }}
+                    size="small"
+                  />
+                }
+                label={
+                  <Typography variant="h6" fontSize={16} fontWeight="bold" color="primary">
+                    {question?.questionTitle}
+                    {question?.isRequired && (
+                      <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
+                        *
+                      </Typography>
+                    )}
+                    {/* {question.isShowQuestionDesc && (
+                    <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left' }}>
+                      {question?.questionDescription}
+                    </Typography>
+                    )} */}
+                    
+                  </Typography>
+                }
+              />
+              </Grid>
+            </Grid>
+          ) 
+          :  question.qType === 'Radio Button' ? (
+            <Grid container my={2} spacing={2}>
+              <Grid item xs={6}>
+                <Box sx={{ mb: 0 }}>
+                  <Typography variant="h6" mb={0} sx={{ textAlign: 'left' }}>
+                    {question?.questionTitle}
+                    {question?.isRequired && (
+                      <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
+                        *
+                      </Typography>
+                    )}
+                  </Typography>
+                  {question.isShowQuestionDesc && (
+                    <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left' }}>
+                      {question?.questionDescription}
+                    </Typography>
+                  )}
+                </Box>
+              </Grid>
+              <Grid item xs={6}>
+              <FormControl
+                component="fieldset"
+                required={question?.isRequired}
+                sx={{ textAlign: 'left' }}
+              >
+                <RadioGroup row>
+                  {question?.radioBtnContent?.map(
+                    (radio, radioIndex) =>
+                      radio?.isAdd && (
+                        <FormControlLabel
+                          key={radio.id}
+                          control={
+                            <Radio
+                              value={radio.value} // Use the radio value directly
+                              checked={question.questionAns === radio.value} // Check if this radio button is selected
+                              onChange={(e) => {
+                                const newValue = e.target.value === question.questionAns ? '' : e.target.value;
+                                // handleAnswer(newValue, index, radioIndex);
+                                handleAnswer(newValue, sectionIndex, subSectionIndex, questionIndex);
+                              }}
+                              
+                            />
+                          }
+                          // label={lang === 'ar' ? radio?.valueArabic : radio?.value}
+                          label={radio?.value}
+                          sx={{ textAlign: 'left' }}
+                        />
+                      )
+                  )}
+                </RadioGroup>
+              </FormControl>
+              </Grid>
+            </Grid>
+          ) 
+          : question.qType === 'Checkboxes' ? (
+            <Grid container my={2} spacing={2}>
+              <Grid item xs={6}>
+                <Box sx={{ mb: 0 }}>
+                  <Typography variant="h6" mb={0} sx={{ textAlign: 'left' }}>
+                    {question?.questionTitle}
+                    {question?.isRequired && (
+                      <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
+                        *
+                      </Typography>
+                    )}
+                  </Typography>
+                  {question.isShowQuestionDesc && (
+                    <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left' }}>
+                      {question?.questionDescription}
+                    </Typography>
+                  )}
+                </Box>
+              </Grid>
+              <Grid item xs={6}>
+              <FormControl
+                component="fieldset"
+                required={question?.isRequired}
+                sx={{ textAlign: 'left' }}
+              >
+                <FormGroup row sx={{ textAlign: 'left' }}>
+                  {question?.checkBoxContent?.map(
+                    (checkbox, checkboxIndex) =>
+                      checkbox?.isAdd && (
+                        <Controller
+                          key={checkbox.id}
+                          name={`content.${sectionIndex}.questionsContent.${subSectionIndex}.checkBoxContent.${checkboxIndex}.valueAns`}
+                          control={control}
+                          render={({ field }) => (
+                            <FormControlLabel
+                              control={
+                                <Checkbox
+                                  {...field}
+                                  checked={field.value || false} // Ensure checkbox reflects the value from state
+                                  onChange={(e) => {
+                                    const newValue = e.target.checked;
+                                    field.onChange(newValue); // Update form state
+                                    // handleCheckboxAnswer(newValue, sectionIndex, subSectionIndex, questionIndex); // Update internal state
+                                    handleCheckboxAnswer(
+                                      newValue,
+                                      sectionIndex,
+                                      subSectionIndex,
+                                      questionIndex,
+                                      checkboxIndex
+                                    ); // Update internal state
+                                    
+                                  }}
+                                  
+                                />
+                              }
+                              label={checkbox?.value}
+                              sx={{ textAlign: 'left' }}
+                            />
+                          )}
+                        />
+                      )
+                  )}
+                </FormGroup>
+              </FormControl>
+              </Grid>
+            </Grid>
+          )
+          : question.qType === 'Star Rating' ? (
+            <Grid container my={2} spacing={2}>
+              <Grid item xs={6}>
+                <Box sx={{ mb: 0 }}>
+                  <Typography variant="h6" mb={0} sx={{ textAlign: 'left' }}>
+                    {question?.questionTitle}
+                    {question?.isRequired && (
+                      <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
+                        *
+                      </Typography>
+                    )}
+                  </Typography>
+                  {question.isShowQuestionDesc && (
+                    <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left' }}>
+                      {question?.questionDescription}
+                    </Typography>
+                  )}
+                </Box>
+              </Grid>
+              <Grid item xs={6}>
+                <Box>
+                  <StyledRating
+                    value={question?.questionAns || 0}
+                    initialValue={question?.questionAns || 0}
+                    onClick={(newValue) =>{
+                      handleInputAreaChange(newValue, sectionIndex, subSectionIndex, questionIndex, question)}
+                    }
+                    name="customized-color"
+                  />
+                </Box>
+              </Grid>
+            </Grid>
+          )
+          : question.qType === 'Drop Down' ? (
+            <Grid container my={2} spacing={2}>
+              <Grid item xs={6}>
+                <Box sx={{ mb: 0 }}>
+                  <Typography variant="h6" mb={0} sx={{ textAlign: 'left' }}>
+                    {question?.questionTitle}
+                    {question?.isRequired && (
+                      <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
+                        *
+                      </Typography>
+                    )}
+                  </Typography>
+                  {question.isShowQuestionDesc && (
+                    <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left' }}>
+                      {question?.questionDescription}
+                    </Typography>
+                  )}
+                </Box>
+              </Grid>
+              <Grid item xs={6}>
+                <Box>
+                  <Select
+                      size="small"
+                      id={question.id}
+                      placeholder={`Choose`}
+                      fullWidth
+                      value={question.questionAns}
+                      onChange={(e) => {
+                        const newValue = e.target.value === question.questionAns ? '' : e.target.value;
+                        handleAnswer(newValue, sectionIndex, subSectionIndex, questionIndex);
+                      }}
+                    >
+                      {question?.dropDownContent?.map(
+                      (dropDown, dropDownIndex) =>
+                        dropDown?.isAdd && (
+                          <MenuItem key={dropDown.id} value={dropDown.value}>{dropDown.value}</MenuItem>
+                        )
+                      )}
+                      {/* {defaultCountries.map((c) => {
+                        const countryData = parseCountry(c);
+                        return (
+                          <MenuItem key={countryData.iso2} value={countryData.iso2}>
+                            <FlagImage iso2={countryData.iso2} style={{ marginRight: '8px' }} />
+                            <Typography marginRight="8px">{countryData.name}</Typography>
+                            <Typography color="gray">+{countryData.dialCode}</Typography>
+                          </MenuItem>
+                        );
+                      })} */}
+                    </Select>
+                  {/* <StyledRating
+                    value={question?.questionAns || 0}
+                    initialValue={question?.questionAns || 0}
+                    onClick={(newValue) =>{
+                      handleInputAreaChange(newValue, sectionIndex, subSectionIndex, questionIndex, question)}
+                    }
+                    name="customized-color"
+                  /> */}
+                </Box>
+              </Grid>
+            </Grid>
+          )
+          : question.qType === 'Yes/No' ? (
+            <Grid container my={2} spacing={2}>
+              <Grid item xs={6}>
+                <Box sx={{ mb: 0 }}>
+                  <Typography variant="h6" mb={0} sx={{ textAlign: 'left' }}>
+                    {question?.questionTitle}
+                    {question?.isRequired && (
+                      <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
+                        *
+                      </Typography>
+                    )}
+                  </Typography>
+                  {question.isShowQuestionDesc && (
+                    <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left' }}>
+                      {question?.questionDescription}
+                    </Typography>
+                  )}
+                </Box>
+              </Grid>
+              <Grid item xs={6}>
+              <Box display="flex" width="100%">
+                <ToggleButtonGroup
+                  value={question.questionAns}
+                  exclusive
+                  onChange={(e) => {
+                    const newValue = e.target.value === question.questionAns ? '' : e.target.value;
+                    handleAnswer(newValue, sectionIndex, subSectionIndex, questionIndex);
+                  }}
+                  fullWidth
+                >
+                  <ToggleButton size="small" value={"yes"} style={{ flex: 1, justifyContent: 'flex-start' }}>
+                    <Box display="flex" alignItems="center">
+                      <Radio
+                        checked={question.questionAns === "yes"}
+                        value={"yes"}
+                        color="primary"
+                        size="small"
+                        // disabled={disabled}
+                        // disableRipple={disableRipple}
+                      />
+                      <Typography variant="button">{"Yes"}</Typography>
+                    </Box>
+                  </ToggleButton>
+
+                  <ToggleButton size="small" value={"no"} style={{ flex: 1, justifyContent: 'flex-start' }}>
+                    <Box display="flex" alignItems="center">
+                      <Radio
+                        checked={question.questionAns === "no"}
+                        value={"no"}
+                        // disabled={disabled}
+                        color="primary"
+                        size="small"
+                        // disableRipple={disableRipple}
+                      />
+                      <Typography variant="button">{"No"}</Typography>
+                    </Box>
+                  </ToggleButton>
+                </ToggleButtonGroup>
+              </Box>
+              </Grid>
+            </Grid>
+          )
+          : ""
+          }
+        </React.Fragment>
+      )
+  }; 
+
+  return (
+    <Box component="form" noValidate onSubmit={handleSubmit(onSubmit)} sx={{ marginTop: "20px" }}>
+      {sectionContent?.sections?.map((section, sectionIndex) => (
+            <>
+              <Box 
+                sx={{
+                  marginTop: '1rem',
+                  backgroundColor: '#f3f3f3',
+                  padding: '5px 10px',
+                  fontSize: '12px',
+                }}
+              >
+                <Typography variant="h6" fontWeight="bold">
+                  {section.sectionTitle}
+                </Typography>
+              </Box>
+              {section.questionsContent?.map((subSection, subSectionIndex) => (
+                subSection.type === 'section' ? (
+                  <Box key={subSection.id} >
+                    {/* Subsection Title */}
+                    <Typography variant="h6" fontWeight="light" sx={{ marginTop: '1rem', backgroundColor: '#f3f3f3', padding: '3px 10px', fontSize: '11px' }}>
+                      {subSection.sectionTitle}
+                    </Typography>
+
+                    {/* Render Subsection Questions */}
+                    {subSection.questionsContent?.length > 0 ? (
+                      <Box>
+                        {subSection.questionsContent.map((question, questionIndex) => (
+                          renderQuestions(question, sectionIndex, subSectionIndex, questionIndex)
+                        ))}
+                      </Box>
+                    ) : (
+                      <Typography>No content available.</Typography>
+                    )}
+                  </Box>
+                ) : (
+                  // If subSection.type is not 'section', render it directly as a question
+                  renderQuestions(subSection, sectionIndex, null, subSectionIndex)
+                )
+              ))}
+        </>
+      ))}
+    </Box>
+  );
+}
+
+export default DynamicFieldNew;

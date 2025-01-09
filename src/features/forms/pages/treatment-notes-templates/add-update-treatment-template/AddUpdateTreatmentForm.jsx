@@ -24,6 +24,7 @@ import { useParams } from 'react-router-dom';
 import { useRef } from 'react';
 import MuiSelect from 'src/components/form/MuiSelect';
 import CfSectionAccordion from './consent-forms/CfSectionAccordion';
+import { useNavigate } from 'react-router-dom';
 
 export const newConFrmTempQstObj = () => ({
   id: uuidv4(),
@@ -222,6 +223,7 @@ const tempCfState = newConFrmTempObj();
 const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
+  const navigate = useNavigate();
   const fetchRef = useRef(false);
   const { handleSubmit, control, watch, setValue } = useForm({
     defaultValues: {
@@ -337,9 +339,7 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
 
   const renderCard = useCallback(
     (card, index) => {
-      return watch('template_type') === 'For Consent' || watch('template_type') === 'For Attendance' ? (
-        <></>
-      ) : (
+      return (
         <SectionAccordion
           key={card.id}
           index={index}
@@ -350,6 +350,19 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
           language={watch("language")}
         />
       );
+      // return watch('template_type') === 'For Consent' || watch('template_type') === 'For Attendance' ? (
+      //   <></>
+      // ) : (
+      //   <SectionAccordion
+      //     key={card.id}
+      //     index={index}
+      //     sectionItem={card}
+      //     sectionContent={sectionContent}
+      //     setSectionContent={setSectionContent}
+      //     moveCard={moveCard}
+      //     language={watch("language")}
+      //   />
+      // );
     },
     [sectionContent]
   );  
@@ -386,10 +399,10 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
         template_type: data?.template_type,
         content: sectionContent,
         section_count: sectionContent?.length || 0,
-        question_count:
-          data?.template_type === 'For Consent' || data?.template_type === 'For Attendance'
-            ? sectionContent?.length
-            : qCount,
+        question_count: qCount,
+          // data?.template_type === 'For Consent' || data?.template_type === 'For Attendance'
+          //   ? sectionContent?.length
+          //   : qCount,
         print_title: 'Treatment note Template 111',
         template_code: data?.template_code,
         version_code: data?.template_ver,
@@ -422,8 +435,8 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            setNextStep((o) => o + 1);
-            // navigate(`/forms/update-treatement-note/${id}`, { replace: true });
+            // setNextStep((o) => o + 1);
+            navigate(`/forms/update-treatement-note/${data?.id}`, { replace: true });
           }
         });
     }
@@ -493,7 +506,8 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
                 isRequired={true}
                 changeHandler={(newValue) => {
                   setSectionContent(
-                    newValue === 'For Consent' || newValue === 'For Attendance' ? tempCfState : tempState
+                    // newValue === 'For Consent' || newValue === 'For Attendance' ? tempCfState : tempState
+                    tempState
                   );
                   setValue('template_type', newValue);
                 }}
@@ -533,7 +547,7 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
         </Grid>
 
         <Grid item xs={12} md={10}>
-          {watch('template_type') === 'For Consent' || watch('template_type') === 'For Attendance' ? (
+          {/* {watch('template_type') === 'For Consent' || watch('template_type') === 'For Attendance' ? (
             <CfSectionAccordion
               // key={card.id}
               // index={index}
@@ -542,11 +556,11 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
               setSectionContent={setSectionContent}
               moveCard={moveCard}
             />
-          ) : (
-            sectionContent && sectionContent?.length > 0 && sectionContent?.map((card, i) => renderCard(card, i))
-          )}
+          ) : ( */}
+            {sectionContent && sectionContent?.length > 0 && sectionContent?.map((card, i) => renderCard(card, i))}
+          {/* )} */}
         </Grid>
-        {(watch('template_type') !== 'For Consent' || watch('template_type') !== 'For Attendance') && (
+        {/* {(watch('template_type') !== 'For Consent' || watch('template_type') !== 'For Attendance') && ( */}
           <Grid item xs={12} md={10}>
             <MuiSubmitBtn
               type="button"
@@ -556,7 +570,7 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
               onClick={() => handleAddTemp()}
             />
           </Grid>
-        )}
+        {/* )} */}
         {/* <Grid item xs={12} md={10}>
           <TreatmentFormPrintSettings control={control} />
         </Grid> */}

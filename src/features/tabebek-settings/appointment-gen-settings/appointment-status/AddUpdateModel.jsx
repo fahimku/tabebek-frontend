@@ -27,6 +27,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       is_allow_colour: true,
       is_blink: false,
       is_allow_edit_form: false,
+      view_list: [],
     },
   });
 
@@ -43,6 +44,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       setValue('module', updateData?.module && updateData?.module.length > 0 ? updateData.module.split(',') : []);
       setValue('color', updateData.colour || '');
       setValue('font_colour', updateData.font_colour || '');
+      setValue('view_list', updateData.view_list || []);
     }
   }, [updateData]);
 
@@ -60,6 +62,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       is_allow_colour: data?.is_allow_colour || false,
       is_blink: data?.is_blink || false,
       is_allow_edit_form: data?.is_allow_edit_form || false,
+      view_list: data?.view_list || [],
     };
 
     dispatch(!updateData ? AddAppointmentSettings(obj) : UpdateAppointmentSettings({ id: updateData?.id, body: obj }))
@@ -129,6 +132,14 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
             options={statusModuleList}
             selected={watch('module')}
             setSelected={(newValue) => setValue('module', newValue)}
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <MultiSelectDropDown
+            label={t('View Section')}
+            options={statusViewList}
+            selected={watch('view_list')}
+            setSelected={(newValue) => setValue('view_list', newValue)}
           />
         </Grid>
 
@@ -245,6 +256,15 @@ const statusModuleList = [
   'All Appointments Report',
   'Appointment Analytics',
   'Appointment Daily Report',
+];
+
+const statusViewList = [
+  'Calendar Day View',
+  'Calendar Week View',
+  'Calendar List View',
+  'Appointment List',
+  'Clinical List',
+  'Patient Appointment',
 ];
 
 {
