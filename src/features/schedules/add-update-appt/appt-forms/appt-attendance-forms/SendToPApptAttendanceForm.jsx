@@ -24,9 +24,10 @@ const SendToPApptAttendanceForm = ({ open, close, row }) => {
   const [qrString, setQrString] = useState();
   const [isQr, setIsQr] = useState(false);
   const [isCopy, setIsCopy] = useState(false);
-  
-  const send_link = `${window.location.origin}/attendance-certificate#${row?.hash_id}`;
 
+  console.log({ row });
+
+  const send_link = `${window.location.origin}/attendance-certificate#${row?.hash_id}`;
 
   useEffect(() => {
     const handleCopy = () => {
@@ -60,9 +61,9 @@ const SendToPApptAttendanceForm = ({ open, close, row }) => {
       patient_id: row?.patient_id,
       assessment_type: row?.template_information?.template_type,
       assessment_url: send_link,
-    }
+    };
     dispatch(SendEmailToPatient(body));
-  }
+  };
 
   return (
     <>
@@ -111,7 +112,6 @@ const SendToPApptAttendanceForm = ({ open, close, row }) => {
             <IconButton onClick={handleSendEmail}>
               <Email />
             </IconButton>
-
           </ListItem>
         </List>
       </MuiSideModal>

@@ -1,338 +1,358 @@
-import { Autocomplete, Checkbox, Chip, FormControlLabel, Grid, MenuItem, TextField, Typography } from '@mui/material'
-import React, { useEffect, useRef, useState } from 'react'
-import AddUpdateHeaderTitle from '../../../components/AddUpdateHeaderTitle'
-import MuiTextField from 'src/components/form/MuiTextField'
-import MuiSelect from 'src/components/form/MuiSelect'
-import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor'
-import PreviewCommunicationsDetails from '../../../components/PreviewCommunicationsDetails'
-import { useDispatch } from 'react-redux'
-import { useForm } from 'react-hook-form'
-import { useSelector } from 'react-redux'
-import { GetReportBUApi } from 'src/features/reports/config/ReportsApi'
-import { CreateApptConfirmationTemplate, UpdateApptConfirmationTemplate } from '../../config/CommunicationsEmailSettingApi'
-import { CleanApptStatus, handleApptFormType, handleWelcomeFormEdit } from '../../config/CommunicationsEmailSettingSlice'
-import { useTranslation } from 'react-i18next'
-import { insuranceStyle } from 'src/services/shared/sharedStyle'
-import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn'
+import { Autocomplete, Checkbox, Chip, FormControlLabel, Grid, MenuItem, TextField, Typography } from '@mui/material';
+import React, { useEffect, useRef, useState } from 'react';
+import AddUpdateHeaderTitle from '../../../components/AddUpdateHeaderTitle';
+import MuiTextField from 'src/components/form/MuiTextField';
+import MuiSelect from 'src/components/form/MuiSelect';
+import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
+import PreviewCommunicationsDetails from '../../../components/PreviewCommunicationsDetails';
+import { useDispatch } from 'react-redux';
+import { useForm } from 'react-hook-form';
+import { useSelector } from 'react-redux';
+import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
+import {
+  CreateApptConfirmationTemplate,
+  UpdateApptConfirmationTemplate,
+} from '../../config/CommunicationsEmailSettingApi';
+import {
+  CleanApptStatus,
+  handleApptFormType,
+  handleWelcomeFormEdit,
+} from '../../config/CommunicationsEmailSettingSlice';
+import { useTranslation } from 'react-i18next';
+import { insuranceStyle } from 'src/services/shared/sharedStyle';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 
 const AddUpdateAssesmentFormSettings = ({ fetchList }) => {
-    const dispatch = useDispatch();
-    const { userData } = useSelector((state) => state.AuthSlice);
-    const { singleWelcomeFormData, isClone } = useSelector((state) => state.CommunicationsEmailSettingSlice);
+  const dispatch = useDispatch();
+  const { userData } = useSelector((state) => state.AuthSlice);
+  const { singleWelcomeFormData, isClone } = useSelector((state) => state.CommunicationsEmailSettingSlice);
 
-    const { t } = useTranslation();
-    const { control, watch, setValue, handleSubmit } = useForm({
-        defaultValues: {
-            temp_name: '',
-            section: 'Customer',
-            order_status: "For Assessment Form",
-            reminder_time: '',
-            skip_weekends: false,
-            apt_subject: '',
-            subject: "",
-            patient_subject: '',
-            practitioner_subject: '',
-            business_subject: '',
-            apt_reminder: 'Appointment Reminder',
-            apt_content: '',
-            patient_content: '',
-            practitioner_content: '',
-            business_content: '',
-            patient_form: '',
-        },
-    });
+  const { t } = useTranslation();
+  const { control, watch, setValue, handleSubmit } = useForm({
+    defaultValues: {
+      temp_name: '',
+      section: 'Customer',
+      order_status: 'For Assessment Form',
+      reminder_time: '',
+      skip_weekends: false,
+      apt_subject: '',
+      subject: '',
+      patient_subject: '',
+      practitioner_subject: '',
+      business_subject: '',
+      apt_reminder: 'Appointment Reminder',
+      apt_content: '',
+      patient_content: '',
+      practitioner_content: '',
+      business_content: '',
+      patient_form: '',
+    },
+  });
 
-    const dataFetchRef = useRef(false);
-    const subject = watch("subject");
-    const [branchList, setBranchList] = useState([]);
-    const [selectedBranches, setSelectedBranches] = useState([]);
-    const [quillEmailSubject, setQuillEmailSubject] = useState('');
-    const [quillEmailContent, setQuillEmailContent] = useState('');
-    const [subjectString, setSubjectString] = useState('');
-    const [contentString, setContentString] = useState('');
-    const [showPreview, setShowPreview] = useState(false)
+  const dataFetchRef = useRef(false);
+  const subject = watch('subject');
+  const [branchList, setBranchList] = useState([]);
+  const [selectedBranches, setSelectedBranches] = useState([]);
+  const [quillEmailSubject, setQuillEmailSubject] = useState('');
+  const [quillEmailContent, setQuillEmailContent] = useState('');
+  const [subjectString, setSubjectString] = useState('');
+  const [contentString, setContentString] = useState('');
+  const [showPreview, setShowPreview] = useState(false);
 
-    useEffect(() => {
-        if (singleWelcomeFormData?.id || isClone?.id) {
-            setValue('temp_name', singleWelcomeFormData?.name || isClone?.name);
-            setValue('section', singleWelcomeFormData?.user_type || isClone?.user_type);
-            setValue("order_status", singleWelcomeFormData?.status || isClone?.status);
-            setValue("subject", singleWelcomeFormData?.subject || isClone?.subject);
-            setQuillEmailContent(singleWelcomeFormData?.message || isClone?.message);
-        }
-    }, []);
-    useEffect(() => {
-        if (dataFetchRef.current) return;
-        dataFetchRef.current = true;
-        if (userData?.id) {
-            dispatch(GetReportBUApi(userData?.id))
-                .unwrap()
-                .then(({ data }) => {
-                    if (data?.success) {
-                        setBranchList(data?.data);
-
-                        if (singleWelcomeFormData?.id || isClone?.id) {
-                            let branchArr = [];
-                            if (singleWelcomeFormData?.business_unit_id.includes(',') || isClone?.business_unit_id.includes(",")) {
-                                const ids = singleWelcomeFormData?.business_unit_id.split(',') || isClone?.business_unit_id.split(",");
-                                branchArr = ids.map((id, i) => {
-                                    return data?.data?.find((value) => {
-                                        return Number(id) === Number(value?.id);
-                                    });
-                                });
-                            } else {
-                                branchArr = [
-                                    data?.data?.find((value) => {
-                                        return Number(singleWelcomeFormData?.business_unit_id || isClone?.business_unit_id) === Number(value?.id);
-                                    }),
-                                ];
-                            }
-                            setSelectedBranches(branchArr);
-                        }
-                    }
-                });
-        }
-    }, []);
-    const toggleShowPreviewHandler = () => {
-        setShowPreview(!showPreview);
+  useEffect(() => {
+    if (singleWelcomeFormData?.id || isClone?.id) {
+      setValue('temp_name', singleWelcomeFormData?.name || isClone?.name);
+      setValue('section', singleWelcomeFormData?.user_type || isClone?.user_type);
+      setValue('order_status', singleWelcomeFormData?.status || isClone?.status);
+      setValue('subject', singleWelcomeFormData?.subject || isClone?.subject);
+      setQuillEmailContent(singleWelcomeFormData?.message || isClone?.message);
     }
-    const handleContentChange = (newValue, type) => {
-        setContentString(` <span>{{ $${newValue} }}</span> `);
-    };
+  }, []);
+  useEffect(() => {
+    if (dataFetchRef.current) return;
+    dataFetchRef.current = true;
+    if (userData?.id) {
+      dispatch(GetReportBUApi(userData?.id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setBranchList(data?.data);
 
-    const handleEmailSubject = (html) => {
-        setQuillEmailSubject(html);
-    };
-
-    const handleEmailContent = (html) => {
-        setQuillEmailContent(html);
-    };
-    console.log('selectedBranches', selectedBranches);
-
-    const handleConfirmationTemplate = () => {
-        if (!selectedBranches || selectedBranches.length === 0) {
-            return toast.warn('Please select branch');
-        }
-        if (!quillEmailContent.replace(/<[^>]*>/g, '').trim()) {
-            return toast.warn('Please fill email subject');
-        }
-        if (!subject.trim()) {
-            return toast.warn('Please fill email content');
-        }
-        var arr2 = [];
-        selectedBranches?.map((item) => {
-            arr2.push(item?.id);
+            if (singleWelcomeFormData?.id || isClone?.id) {
+              let branchArr = [];
+              if (singleWelcomeFormData?.business_unit_id.includes(',') || isClone?.business_unit_id.includes(',')) {
+                const ids = singleWelcomeFormData?.business_unit_id.split(',') || isClone?.business_unit_id.split(',');
+                branchArr = ids.map((id, i) => {
+                  return data?.data?.find((value) => {
+                    return Number(id) === Number(value?.id);
+                  });
+                });
+              } else {
+                branchArr = [
+                  data?.data?.find((value) => {
+                    return (
+                      Number(singleWelcomeFormData?.business_unit_id || isClone?.business_unit_id) === Number(value?.id)
+                    );
+                  }),
+                ];
+              }
+              setSelectedBranches(branchArr);
+            }
+          }
         });
-        const body = {
-            id: singleWelcomeFormData?.id,
-            obj: {
-                name: watch('temp_name'),
-                user_type: "",
-                status: watch('order_status'),
-                subject,
-                message: quillEmailContent,
-                type: 'Email',
-                template_type: 'AssesmentForm',
-                business_unit_id: arr2?.toString(),
-            },
-        };
-        if (singleWelcomeFormData?.id) {
-            dispatch(UpdateApptConfirmationTemplate(body))
-                .unwrap()
-                .then(({ data }) => {
-                    if (data?.success) {
-                        fetchList();
-                        handleReset();
-                    }
-                });
-        } else {
-            dispatch(CreateApptConfirmationTemplate(body?.obj))
-                .unwrap()
-                .then(({ data }) => {
-                    if (data?.success) {
-                        fetchList();
-                        handleReset();
-                    }
-                });
-        }
+    }
+  }, []);
+  const toggleShowPreviewHandler = () => {
+    setShowPreview(!showPreview);
+  };
+  const handleContentChange = (newValue, type) => {
+    setContentString(` <span>{{ $${newValue} }}</span> `);
+  };
+
+  const handleEmailSubject = (html) => {
+    setQuillEmailSubject(html);
+  };
+
+  const handleEmailContent = (html) => {
+    setQuillEmailContent(html);
+  };
+  console.log('selectedBranches', selectedBranches);
+
+  const handleConfirmationTemplate = () => {
+    if (!selectedBranches || selectedBranches.length === 0) {
+      return toast.warn('Please select branch');
+    }
+    if (!quillEmailContent.replace(/<[^>]*>/g, '').trim()) {
+      return toast.warn('Please fill email subject');
+    }
+    if (!subject.trim()) {
+      return toast.warn('Please fill email content');
+    }
+    var arr2 = [];
+    selectedBranches?.map((item) => {
+      arr2.push(item?.id);
+    });
+    const body = {
+      id: singleWelcomeFormData?.id,
+      obj: {
+        name: watch('temp_name'),
+        user_type: '',
+        status: watch('order_status'),
+        subject,
+        message: quillEmailContent,
+        type: 'Email',
+        template_type: 'AssesmentForm',
+        business_unit_id: arr2?.toString(),
+      },
     };
+    if (singleWelcomeFormData?.id) {
+      dispatch(UpdateApptConfirmationTemplate(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            fetchList();
+            handleReset();
+          }
+        });
+    } else {
+      dispatch(CreateApptConfirmationTemplate(body?.obj))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            fetchList();
+            handleReset();
+          }
+        });
+    }
+  };
 
-    const handleReset = () => {
-        dispatch(handleApptFormType(''));
-        setQuillEmailSubject('');
-        setQuillEmailContent('');
-        setSelectedBranches([]);
-        setValue('section', '');
-        setValue("order_status", "");
-        dispatch(handleWelcomeFormEdit(null));
-        dispatch(CleanApptStatus())
-    };
+  const handleReset = () => {
+    dispatch(handleApptFormType(''));
+    setQuillEmailSubject('');
+    setQuillEmailContent('');
+    setSelectedBranches([]);
+    setValue('section', '');
+    setValue('order_status', '');
+    dispatch(handleWelcomeFormEdit(null));
+    dispatch(CleanApptStatus());
+  };
 
-    return (
-        <>
-            <Grid container spacing={2} marginTop={0}>
-                <Grid item xs={12} xl={8}>
-                    <Grid
-                        container
-                        spacing={2}
-                        component={'form'}
-                        noValidate
-                        onSubmit={handleSubmit((data) => handleConfirmationTemplate(data))}
-                    >
-                        <AddUpdateHeaderTitle title="Assesment Form" handleReset={handleReset} toggleShowPreviewHandler={toggleShowPreviewHandler} singleWelcomeFormData={singleWelcomeFormData} />
-                        <Grid item xs={12}>
-                            <MuiTextField
-                                name="temp_name"
-                                label={t('Type')}
-                                isRequired={true}
-                                control={control}
-                                rules={{
-                                    required: true,
-                                }}
-                            />
-                        </Grid>
-                        <Grid item xs={12} md={6}>
-                            <Autocomplete
-                                multiple
-                                sx={insuranceStyle}
-                                limitTags={1}
-                                size="small"
-                                options={branchList || []}
-                                disableCloseOnSelect={true}
-                                value={selectedBranches}
-                                onChange={(_, newValue) => setSelectedBranches(newValue)}
-                                getOptionLabel={(option) => option?.name || branchList[0]?.name}
-                                renderTags={(tagValue, getTagProps) =>
-                                    tagValue
-                                        ?.slice(0, 2)
-                                        ?.map((option, index) => <Chip {...getTagProps({ index })} label={option?.name || ''} />)
-                                }
-                                renderOption={(props, option, { selected }) => (
-                                    <li {...props}>
-                                        <FormControlLabel label={option?.name || ''} control={<Checkbox size="sm" checked={selected} />} />
-                                    </li>
-                                )}
-                                renderInput={(params) => <TextField focused {...params} label={t('Branch')} placeholder="Choose.." />}
-                            />
-                        </Grid>
-                        
-                        <Grid item xs={12} md={6}>
-                            <MuiSelect
-                                name="order_status"
-                                label={t('Status')}
-                                control={control}
-                                rules={{
-                                    required: false,
-                                }}
-                            >
-                                {orderStatus.map((item) => (
-                                    <MenuItem value={item}>{item}</MenuItem>
-                                ))}
-                            </MuiSelect>
-                        </Grid>
-
-                        <Grid item xs={12}>
-                            <MuiTextField
-                                label="Email Subject"
-                                type='text'
-                                name="subject"
-                                isRequired={true}
-                                control={control}
-                                rules={{
-                                    required: true,
-                                }}
-                            />
-                        </Grid>
-
-                        <Grid item xs={12}>
-                            <Typography
-                                variant="h6"
-                                component="div"
-                                sx={{
-                                    color: (t) => t.palette.primary.main,
-                                }}
-                            >
-                                Email Content
-                            </Typography>
-                        </Grid>
-                        
-                            <Grid item xs={12} md={6}>
-                            <MuiSelect label="" value="" changeHandler={(newValue) =>
-                                    handleContentChange(newValue, 'Patient')
-                                
-                                }>
-                                    <MenuItem value="">Patient</MenuItem>
-                                    {patientContentList.map((item) => (
-                                        <MenuItem key={item} value={item}>
-                                            {item}
-                                        </MenuItem>
-                                    ))}
-                                </MuiSelect>
-                            </Grid>
-                        
-                        
-
-                        <Grid item xs={12} md={6}>
-                            <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'Business')}>
-                                <MenuItem value="">Business</MenuItem>
-                                {businessContentList.map((item) => (
-                                    <MenuItem key={item} value={item}>
-                                        {item}
-                                    </MenuItem>
-                                ))}
-                            </MuiSelect>
-                        </Grid>
-
-                        <Grid item xs={12}>
-                            <TextSelectionQuillEditor
-                                value={quillEmailContent}
-                                onChange={handleEmailContent}
-                                customString={contentString}
-                            />
-                        </Grid>
-
-                        <Grid item xs={12} textAlign="right">
-                            <MuiSubmitBtn variant="contained" text="Save" />
-                        </Grid>
-                    </Grid>
-                </Grid>
-                <PreviewCommunicationsDetails quillEmailContent={quillEmailContent} quillEmailSubject={subject} isEmail setShowPreview={setShowPreview} showPreview={showPreview} />
+  return (
+    <>
+      <Grid container spacing={2} marginTop={0}>
+        <Grid item xs={12} xl={8}>
+          <Grid
+            container
+            spacing={2}
+            component={'form'}
+            noValidate
+            onSubmit={handleSubmit((data) => handleConfirmationTemplate(data))}
+          >
+            <AddUpdateHeaderTitle
+              title="Assesment Form"
+              handleReset={handleReset}
+              toggleShowPreviewHandler={toggleShowPreviewHandler}
+              singleWelcomeFormData={singleWelcomeFormData}
+            />
+            <Grid item xs={12}>
+              <MuiTextField
+                name="temp_name"
+                label={t('Type')}
+                isRequired={true}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
             </Grid>
-        </>
-    )
-}
+            <Grid item xs={12} md={6}>
+              <Autocomplete
+                multiple
+                sx={insuranceStyle}
+                limitTags={1}
+                size="small"
+                options={branchList || []}
+                disableCloseOnSelect={true}
+                value={selectedBranches}
+                onChange={(_, newValue) => setSelectedBranches(newValue)}
+                getOptionLabel={(option) => option?.name || branchList[0]?.name}
+                renderTags={(tagValue, getTagProps) =>
+                  tagValue
+                    ?.slice(0, 2)
+                    ?.map((option, index) => <Chip {...getTagProps({ index })} label={option?.name || ''} />)
+                }
+                renderOption={(props, option, { selected }) => (
+                  <li {...props}>
+                    <FormControlLabel label={option?.name || ''} control={<Checkbox size="sm" checked={selected} />} />
+                  </li>
+                )}
+                renderInput={(params) => <TextField focused {...params} label={t('Branch')} placeholder="Choose.." />}
+              />
+            </Grid>
 
-export default AddUpdateAssesmentFormSettings
+            <Grid item xs={12} md={6}>
+              <MuiSelect
+                name="order_status"
+                label={t('Status')}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              >
+                {orderStatus.map((item) => (
+                  <MenuItem value={item}>{item}</MenuItem>
+                ))}
+              </MuiSelect>
+            </Grid>
+
+            <Grid item xs={12}>
+              <MuiTextField
+                label="Email Subject"
+                type="text"
+                name="subject"
+                isRequired={true}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+
+            <Grid item xs={12}>
+              <Typography
+                variant="h6"
+                component="div"
+                sx={{
+                  color: (t) => t.palette.primary.main,
+                }}
+              >
+                Email Content
+              </Typography>
+            </Grid>
+
+            <Grid item xs={12} md={6}>
+              <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'Patient')}>
+                <MenuItem value="">Patient</MenuItem>
+                {patientContentList.map((item) => (
+                  <MenuItem key={item} value={item}>
+                    {item}
+                  </MenuItem>
+                ))}
+              </MuiSelect>
+            </Grid>
+
+            <Grid item xs={12} md={6}>
+              <MuiSelect label="" value="" changeHandler={(newValue) => handleContentChange(newValue, 'Business')}>
+                <MenuItem value="">Business</MenuItem>
+                {businessContentList.map((item) => (
+                  <MenuItem key={item} value={item}>
+                    {item}
+                  </MenuItem>
+                ))}
+              </MuiSelect>
+            </Grid>
+
+            <Grid item xs={12}>
+              <TextSelectionQuillEditor
+                value={quillEmailContent}
+                onChange={handleEmailContent}
+                customString={contentString}
+              />
+            </Grid>
+
+            <Grid item xs={12} textAlign="right">
+              <MuiSubmitBtn variant="contained" text="Save" />
+            </Grid>
+          </Grid>
+        </Grid>
+        <PreviewCommunicationsDetails
+          quillEmailContent={quillEmailContent}
+          quillEmailSubject={subject}
+          isEmail
+          setShowPreview={setShowPreview}
+          showPreview={showPreview}
+        />
+      </Grid>
+    </>
+  );
+};
+
+export default AddUpdateAssesmentFormSettings;
 export const appointmentStatusList = [
-    'Scheduled',
-    'Confirmed',
-    'Arrived',
-    'Visited',
-    'Cancelled',
-    'No Show',
-    'Walk In',
+  'Scheduled',
+  'Confirmed',
+  'Arrived',
+  'Visited',
+  'Cancelled',
+  'No Show',
+  'Walk In',
 ];
 const orderStatus = [
-    "For Intake Form",
-    "For Progress Notes",
-    "For Template Planes",
-    "For Other documents",
-    "For Summary",
-    "For Policy",
-    "For Assessment Form",
-    "For Attendance",
-    "For Consent"
-]
+  'For Intake Forms',
+  'For Progress Notes',
+  'For Template Planes',
+  'For Other Documents',
+  'For Summary',
+  'For Policy',
+  'For Assessment Form',
+  'For Attendance',
+  'For Consent',
+];
 
+const patientContentList = ['First Name', 'Middle Name', 'Last Name', 'Forms'];
 
-const patientContentList = ['First Name', 'Middle Name', 'Last Name','Forms'];
+const orderList = [
+  'ReferenceNumber',
+  'Status',
+  'InvoiceTo',
+  'Notes',
+  'IssueDate',
+  'SubTotal',
+  'Total',
+  'TaxAmount',
+  'OutStandingBalance',
+];
 
-const orderList = ['ReferenceNumber', 'Status', "InvoiceTo", "Notes", "IssueDate", "SubTotal", "Total", "TaxAmount", "OutStandingBalance"]
-
-const userContentList = ['FullName',
-    'Title',
-    'FirstName',
-    'MiddleName',
-    'FamilyName',];
+const userContentList = ['FullName', 'Title', 'FirstName', 'MiddleName', 'FamilyName'];
 
 const businessContentList = ['Name', 'Full Address'];

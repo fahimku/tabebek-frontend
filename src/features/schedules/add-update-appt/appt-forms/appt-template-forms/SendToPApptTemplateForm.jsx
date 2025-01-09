@@ -15,14 +15,19 @@ import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import DoneIcon from '@mui/icons-material/Done';
 import { toast } from 'react-toastify';
+import { Email } from '@mui/icons-material';
+import { SendEmailToPatient } from '../../config/AddUpdateApptApi';
+import { useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 
 const SendToPApptTemplateForm = ({ open, close, row }) => {
+  const dispatch = useDispatch();
+  const { singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
+
   const [qrString, setQrString] = useState();
   const [isQr, setIsQr] = useState(false);
   const [isCopy, setIsCopy] = useState(false);
 
-  console.log(row,"row");
-  
   const send_link = `${window.location.origin}/template-certificate#${row?.hash_id}`;
 
   useEffect(() => {
@@ -51,6 +56,16 @@ const SendToPApptTemplateForm = ({ open, close, row }) => {
       .catch((err) => {
         toast.warn('Unable to copy text to clipboard..!');
       });
+  };
+
+  const handleSendEmail = () => {
+    const body = {
+      business_unit_id: singleApptData?.business_unit_id,
+      patient_id: row?.patient_id,
+      assessment_type: row?.template_information?.template_type,
+      assessment_url: send_link,
+    };
+    dispatch(SendEmailToPatient(body));
   };
 
   return (
@@ -96,6 +111,9 @@ const SendToPApptTemplateForm = ({ open, close, row }) => {
               }}
             >
               <WhatsAppIcon />
+            </IconButton>
+            <IconButton onClick={handleSendEmail}>
+              <Email />
             </IconButton>
           </ListItem>
         </List>
