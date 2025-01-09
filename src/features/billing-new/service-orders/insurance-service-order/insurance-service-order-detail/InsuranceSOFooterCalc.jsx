@@ -12,17 +12,19 @@ const InsuranceSOFooterCalc = () => {
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { insSOObj, insSOFooterObj, insPkgDetails } = useSelector((state) => state.ServiceOrderInsuranceSlice);
-  console.log({ insSOFooterObj });
   return (
     <>
       <Grid item xs={12} lg={6} xl={8} />
       <Grid item xs={12} md={6} lg={3} xl={2}>
         <Grid container spacing={2}>
           <Grid item xs={12}>
+            <MuiTextField label="Patient Share" disabled={true} inputValue={fNumber(insSOFooterObj?.co_insurance)} />
+          </Grid>
+          <Grid item xs={12}>
             <MuiTextField
-              label="Patient Share with VAT"
+              label="Patient VAT"
               disabled={true}
-              inputValue={fNumber(insSOFooterObj?.co_insurance_with_vat)}
+              inputValue={fNumber(insSOFooterObj?.vat_on_co_insurance)}
             />
           </Grid>
           <Grid item xs={12}>
@@ -33,7 +35,11 @@ const InsuranceSOFooterCalc = () => {
             />
           </Grid>
           <Grid item xs={12}>
-            <MuiTextField label="Net Amount" disabled={true} inputValue={fNumber(insSOFooterObj?.net_amount)} />
+            <MuiTextField
+              label="Net Patient Share"
+              disabled={true}
+              inputValue={fNumber(insSOFooterObj?.co_insurance_with_vat)}
+            />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField

@@ -31,44 +31,51 @@ const InsuranceInvFooter = ({ control, watch, setValue, handleAdded, handleRecei
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <MuiTextField
-              label="Patient Share with VAT"
+              label="Patient Share"
               disabled={true}
-              inputValue={Number(invFooterObj?.co_insurance_with_vat || 0)?.toFixed(2)}
+              inputValue={fNumber(invFooterObj?.co_insurance || 0)}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <MuiTextField
+              label="Patient VAT"
+              disabled={true}
+              inputValue={fNumber(invFooterObj?.vat_on_co_insurance || 0)}
             />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
               label="Citizen VAT Exemption"
               disabled={true}
-              inputValue={Number(invFooterObj?.citizen_vat_exemption || 0)?.toFixed(2)}
+              inputValue={fNumber(invFooterObj?.citizen_vat_exemption || 0)}
             />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
               label="Net Patient Share"
               disabled={true}
-              inputValue={Number(invFooterObj?.co_insurance || 0)?.toFixed(2)}
+              inputValue={fNumber(invFooterObj?.co_insurance_with_vat || 0)}
             />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
               label="Insurance Receivable"
               disabled={true}
-              inputValue={Number(invFooterObj?.insurance_credit_receivable || 0)?.toFixed(2)}
+              inputValue={fNumber(invFooterObj?.insurance_credit_receivable || 0)}
             />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
               label="VAT on Insurance Receivable"
               disabled={true}
-              inputValue={Number(invFooterObj?.vat_on_insurance_credit_receivable || 0)?.toFixed(2)}
+              inputValue={fNumber(invFooterObj?.vat_on_insurance_credit_receivable || 0)}
             />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
               label="Net Insurance Receivable"
               disabled={true}
-              inputValue={Number(invFooterObj?.net_insurance_credit_receivable || 0)?.toFixed(2)}
+              inputValue={fNumber(invFooterObj?.net_insurance_credit_receivable || 0)}
             />
           </Grid>
         </Grid>
@@ -76,28 +83,24 @@ const InsuranceInvFooter = ({ control, watch, setValue, handleAdded, handleRecei
       <Grid item xs={12} md={4} lg={3.5} xl={2.5}>
         <Grid container spacing={2}>
           <Grid item xs={12}>
-            <MuiTextField
-              label="Gross Amount"
-              disabled={true}
-              inputValue={Number(invFooterObj?.gross_amount || 0)?.toFixed(2)}
-            />
+            <MuiTextField label="Gross Amount" disabled={true} inputValue={fNumber(invFooterObj?.gross_amount || 0)} />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
               label="Discount Amount"
               disabled={true}
-              inputValue={Number(invFooterObj?.discount_amount || 0)?.toFixed(2)}
+              inputValue={fNumber(invFooterObj?.discount_amount || 0)}
             />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
               label="Total Before VAT"
               disabled={true}
-              inputValue={Number(invFooterObj?.before_vat || 0)?.toFixed(2)}
+              inputValue={fNumber(invFooterObj?.before_vat || 0)}
             />
           </Grid>
           <Grid item xs={12}>
-            <MuiTextField label="Total VAT" disabled={true} inputValue={Number(invFooterObj?.vat || 0)?.toFixed(2)} />
+            <MuiTextField label="Total VAT" disabled={true} inputValue={fNumber(invFooterObj?.vat || 0)} />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField

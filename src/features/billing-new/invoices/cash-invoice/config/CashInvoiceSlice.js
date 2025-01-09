@@ -163,7 +163,6 @@ const CashInvoiceSlice = createSlice({
           var coInsMax = payload?.co_ins_max || 0;
           var coInsPatientShare = payload?.co_ins_patient_share || 0;
           var coInsWithVat = 0;
-          var netAmount = 0;
           var netInsReceivable = 0;
           const {
             newArr,
@@ -194,9 +193,13 @@ const CashInvoiceSlice = createSlice({
           // });
 
           coInsWithVat = totalPatientShare + totalPatientVat;
-          netAmount = coInsWithVat - totalPatientVat;
           netInsReceivable = totalInsuranceReceivable + totalInsuranceReceivableVat;
           state.selectedInvServices = newArr;
+          console.log({
+            totalPatientShare,
+            totalPatientVat,
+            totalVatExmpt,
+          });
           state.invFooterObj = {
             ...state.invFooterObj,
             gross_amount: totalGrossAmount,
@@ -205,10 +208,10 @@ const CashInvoiceSlice = createSlice({
             vat: totalVatAmount,
             // cash_invoice_information
             citizen_vat_exemption: totalVatExmpt,
-            net_amount: netAmount,
+            net_amount: coInsWithVat,
             quantity: totalQty,
-            co_insurance_with_vat: totalPatientShare,
             co_insurance: totalPatientShare,
+            co_insurance_with_vat: coInsWithVat,
             vat_on_co_insurance: totalPatientVat,
             // credit invoice info
             insurance_credit_receivable: totalInsuranceReceivable,
