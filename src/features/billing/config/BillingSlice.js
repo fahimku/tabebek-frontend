@@ -34,6 +34,7 @@ const BillingSlice = createSlice({
     patientBillInsurancePolicyObj: null,
     invoiceService: [],
     billingService: [],
+    insPolicyList: [],
     co_insurance_with_vat: '',
     billInvoiceInformation: {
       gross_amount: '',
@@ -1335,6 +1336,11 @@ const BillingSlice = createSlice({
     ['billing/GetApprovedBy/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.approveByList = data?.data;
+      }
+    },
+    ['billing/GetInsPolicy/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.insPolicyList = data?.data;
       }
     },
   },
