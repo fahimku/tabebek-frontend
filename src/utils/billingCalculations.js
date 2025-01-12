@@ -49,6 +49,12 @@ export const cashItemsCalculation = (mainArr, c_id) => {
         vat_exemption: sVatExmpt,
         net_amount: sNetAmt,
         order_type: i?.service_type,
+        patient_vat_amount: sVatAmt,
+        net_patient_share: sNetAmt,
+        net_ins_credit_share: 0,
+        ins_credit_vat_amount: 0,
+        ins_credit_vat_exempt: 0,
+        credit_insurance_share: 0,
       };
 
       grandQty += iQty;
@@ -99,6 +105,12 @@ export const cashItemsCalculation = (mainArr, c_id) => {
           vat_exemption: newVatExmpt,
           net_amount: newNetAmt,
           quantity: newQty,
+          patient_vat_amount: newVatAmount,
+          net_patient_share: newNetAmt,
+          net_ins_credit_share: 0,
+          ins_credit_vat_amount: 0,
+          ins_credit_vat_exempt: 0,
+          credit_insurance_share: 0,
         };
 
         pkgServices.push(innerServiceObj);
@@ -182,7 +194,6 @@ export const invoiceCreditItemsCalc = (arr, c_id, coinsurancePatientShare, coins
         var allPatientShare = 0;
         var vatExmpt = 0;
         var creditVatExmpt = 0;
-        console.log({ servicePkgObj, isExempt });
 
         var grossAmount = getGrossAmount(qtyValue, grossValue);
         const discAmt = grossAmount * (Number(iDisc) / 100);

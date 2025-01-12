@@ -756,3 +756,16 @@ export const GetApprovedBy = createAsyncThunk('billing/GetApprovedBy', async (bo
 
   return result;
 });
+
+export const GetInsPolicy = createAsyncThunk('billing/GetInsPolicy', async (id) => {
+  let result = await apiInstance
+    .get(`insuarnce-policy/${id}`)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});

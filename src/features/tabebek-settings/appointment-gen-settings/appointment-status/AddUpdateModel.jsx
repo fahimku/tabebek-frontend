@@ -44,7 +44,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       setValue('module', updateData?.module && updateData?.module.length > 0 ? updateData.module.split(',') : []);
       setValue('color', updateData.colour || '');
       setValue('font_colour', updateData.font_colour || '');
-      setValue('view_list', updateData.view_list || []);
+      setValue('view_list', updateData.view_list ? updateData.view_list?.split(',') : []);
     }
   }, [updateData]);
 
@@ -62,7 +62,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       is_allow_colour: data?.is_allow_colour || false,
       is_blink: data?.is_blink || false,
       is_allow_edit_form: data?.is_allow_edit_form || false,
-      view_list: data?.view_list || [],
+      view_list: data?.view_list?.toString() || '',
     };
 
     dispatch(!updateData ? AddAppointmentSettings(obj) : UpdateAppointmentSettings({ id: updateData?.id, body: obj }))

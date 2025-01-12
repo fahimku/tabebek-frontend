@@ -12,6 +12,7 @@ import {
   ApproveInvoice,
   CreatePerformaTaxInvoice,
   EditInvoiceInDraft,
+  GetInsPolicy,
   GetPerformaInvoicesOrServices,
   PerformaCustomers,
   ViewPerformaTaxInvoice,
@@ -58,10 +59,13 @@ const AddupdatePerformaInvoice = () => {
   // console.log(singlePerformInvoice);
 
   const [filteredList, setFilteredList] = useState([]);
+  const [selectedPolicy, setSelectedPolicy] = useState([]);
 
   const handleChangeToDraftStatus = () => dispatch(handlePerformaStatus(true));
 
   const handleCustomer = (newValue) => {
+    setSelectedPolicy([]);
+    dispatch(GetInsPolicy(newValue?.id));
     if (newValue?.id) {
       const body = {
         invoice_id: id || '',
@@ -396,6 +400,8 @@ const AddupdatePerformaInvoice = () => {
               isCompany={watch('customer_id')}
               filteredList={filteredList}
               setFilteredList={setFilteredList}
+              selectedPolicy={selectedPolicy}
+              setSelectedPolicy={setSelectedPolicy}
             />
           )}
           {PerformaCalcItemsList?.length > 0 && (
