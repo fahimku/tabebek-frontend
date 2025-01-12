@@ -61,7 +61,11 @@ const TableApptStatus = ({ selectedItem, index }) => {
   const { apptStatusList } = useSelector((state) => state.AddUpdateApptSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const apptStatus = roleHasPermissionList?.appointment_status || null;
+  const { logedinBusinessunitList } = useSelector(state => state.HeaderSlice);
 
+  const idsStatusArray = logedinBusinessunitList[0].allow_appointment_status?.split(",")?.map(Number);
+  const filteredStatusArray = apptStatusList.filter(item => idsStatusArray?.includes(item?.id))
+  
   const [show1, setShow1] = useState(null);
 
   const isDisabled = selectedItem?.appt_status_information?.no_edit || !apptStatus?.view;
@@ -132,35 +136,41 @@ const TableApptStatus = ({ selectedItem, index }) => {
         {selectedItem?.appt_status_information?.name}
       </Button>
       <DropDown control={show1} ddWidth="11rem" setcontrol={setShow1} mtop="1.7rem">
-        {apptStatusList?.map((item) => (
-          <MenuItem
-            sx={{
-              fontSize: '14px !important',
-              width: '11rem',
-              color:
-                selectedItem?.appt_status_information?.id === item?.id
-                  ? selectedItem?.appt_status_information?.font_colour
-                  : '#000',
-              backgroundColor:
-                selectedItem?.appt_status_information?.id === item?.id
-                  ? selectedItem?.appt_status_information?.colour
-                  : '',
-              '&:hover': {
-                backgroundColor:
-                  selectedItem?.appt_status_information?.id === item?.id
-                    ? selectedItem?.appt_status_information?.colour
-                    : '',
+        {apptStatusList?.map((item) => { 
+          const isEnabled = filteredStatusArray.some((status) => status?.id === item?.id); // Check if the item is in filteredStatusArray
+          return (
+            <MenuItem
+              key={item?.id} // Add a unique key for each item
+              sx={{
+                fontSize: '14px !important',
+                width: '11rem',
                 color:
                   selectedItem?.appt_status_information?.id === item?.id
                     ? selectedItem?.appt_status_information?.font_colour
                     : '#000',
-              },
-            }}
-            onClick={() => handleStatus(item)}
-          >
-            {item?.name}
-          </MenuItem>
-        ))}
+                backgroundColor:
+                  selectedItem?.appt_status_information?.id === item?.id
+                    ? selectedItem?.appt_status_information?.colour
+                    : '',
+                '&:hover': {
+                  backgroundColor:
+                    selectedItem?.appt_status_information?.id === item?.id
+                      ? selectedItem?.appt_status_information?.colour
+                      : '',
+                  color:
+                    selectedItem?.appt_status_information?.id === item?.id
+                      ? selectedItem?.appt_status_information?.font_colour
+                      : '#000',
+                },
+              }}
+              disabled={!isEnabled} // Disable the MenuItem if it's not in filteredStatusArray
+              onClick={() => isEnabled && handleStatus(item)} // Only trigger onClick if the item is enabled
+            >
+              {item?.name}
+            </MenuItem>
+          );
+        })}
+
       </DropDown>
       <HtmlTooltip
         title={
