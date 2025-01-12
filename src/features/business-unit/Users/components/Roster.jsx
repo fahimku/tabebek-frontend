@@ -213,6 +213,7 @@ const Roster = () => {
     );
   };
 
+
   const handleRoster = () => {
     const rosters = singleClinicRoster.roster.map((item) => {
       return {
@@ -220,6 +221,7 @@ const Roster = () => {
         available_status: item.available_status,
         start_time: item.start_time,
         end_time: item.end_time,
+        allow_appt_in_break: item.allow_appt_in_break,
         // break_end_time: item.break_end_time,
         // break_start_time: item.break_start_time,
         day: item.day,
@@ -238,6 +240,7 @@ const Roster = () => {
         clinic_timing_id: clinic_timing_id.id,
         start_date: convertedStartDate,
         end_date: convertedEndDate,
+        allow_appt_in_break: appointmentBreak || false,
         roster: rosters,
         custom_roster: singleClinicRoster.custom_roster,
       },
@@ -266,6 +269,7 @@ const Roster = () => {
         clinic_timing_id: clinic_timing_id?.id,
         start_date: start_date,
         end_date: end_date,
+        allow_appt_in_break: singleUserData?.allow_appt_in_break,
         roster:
           rosters !== null
             ? rosters
@@ -585,11 +589,11 @@ const Roster = () => {
             <Grid item xs={12} lg={2}>
               <MuiCheckBox
                 label={t('allow_appointment_in_break')}
-                name="allow_appointment_in_break"
+                name="allow_appt_in_break"
                 changehandler={(value) => {
                   console.log('value:::', value);
                   if (value) {
-                    setAppointmentBreak(value);
+                    setAppointmentBreak(value.target.checked);
 
                     if (singleRoster?.id) {
                       dispatch(

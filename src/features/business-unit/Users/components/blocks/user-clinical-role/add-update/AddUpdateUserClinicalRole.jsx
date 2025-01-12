@@ -81,6 +81,8 @@ const AddUpdateUserClinicalRole = () => {
     if (dataFetchRef.current) return;
     dataFetchRef.current = true;
     if (singleClinicalRole?.id) {
+      dispatch(GetApptServiceType("Service Type"));
+      dispatch(GetApptStatus('Appointment Listing in Patient'));
       dispatch(storeClinicalRoleOld(singleClinicalRole));
       setValue('business_unit_id', singleClinicalRole?.business_unit_id);
       setValue('permission_id', singleClinicalRole?.permission_id);
@@ -94,6 +96,7 @@ const AddUpdateUserClinicalRole = () => {
       const filteredItemsStatus = apptStatusList.filter(item => idArraysStatus?.includes(item.id));
       const idArraysServiceType = watch("allow_service_type")?.split(",")?.map(Number);
       const filteredItemServiceType = apptServiceTypeList.filter(item => idArraysServiceType?.includes(item.id));
+      console.log(filteredItemsStatus, filteredItemsStatus)
       setSelectedStatus(filteredItemsStatus);
       setSelectedServiceType(filteredItemServiceType);
       var arr1 = [];
@@ -702,7 +705,9 @@ const AddUpdateUserClinicalRole = () => {
             getOptionLabel={(option => option || "")}
             control={control}
             onOpen={() => {
-              dispatch(GetApptStatus('Appointment Listing in Patient'));
+              if(!id) {
+                dispatch(GetApptStatus('Appointment Listing in Patient'));
+              }
             }}
             setSelected={value => {
               const updateStatus = apptStatusList.filter(appt => value?.includes(appt.name));
@@ -727,7 +732,9 @@ const AddUpdateUserClinicalRole = () => {
             getOptionLabel={(option => option || "")}
             control={control}
             onOpen={() => {
-              dispatch(GetApptServiceType("Service Type"));
+              if (!id) {
+                dispatch(GetApptServiceType("Service Type"));
+              }
             }}
             setSelected={value => {
               const updateStatus = apptServiceTypeList.filter(appt => value?.includes(appt.name));

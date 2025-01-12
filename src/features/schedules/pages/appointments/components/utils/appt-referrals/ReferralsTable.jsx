@@ -24,6 +24,7 @@ import moment from 'moment';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import RefrralTableAction from './TableAction';
 import ReferralViewModel from './ReferralViewModel';
+import { handleReqForQoutStatus } from 'src/features/purchases/pages/purchase-orders/request-quotation/components/AddUpdateRequestQuotation';
 
 const ReferralsTable = ({
   tableData,
@@ -109,24 +110,34 @@ const ReferralsTable = ({
     {
       name: 'Date',
       sortable: false,
-      selector: (row) => (row.referral_date ? moment(row.referral_date).format('DD-MM-YYYY') : '-'),
+      selector: (row) => <Box className="styledLink" onClick={() => {
+        navigate(`update/${row.id}`);
+      }}>
+        {(row.referral_date ? moment(row.referral_date).format('DD-MM-YYYY') : '-')}
+      </Box>,
     },
     {
       name: 'Patient',
       sortable: false,
       minWidth: '200px',
       selector: (row) => (
-        <Box className="styledLink" onClick={() => navigate(`view/${row?.id}`)}>
+        <Box className="styledLink" onClick={() => {
+          navigate(`/patient/update/${row?.patient_information?.patient_id}`);
+        }} >
           {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}` ||
             '-'}
         </Box>
       ),
 
       cell: (row) => (
-        <Box className="styledLink" onClick={() => navigate(`view/${row?.id}`)}>
+        <Box className="styledLink" onClick={() => {
+          navigate(`/patient/update/${row?.patient_information?.patient_id}`);
+        }}>
           <CustomTableCell
             value={
-              <Box className="styledLink" onClick={() => navigate(`view/${row?.id}`)}>
+              <Box className="styledLink" onClick={() => {
+          navigate(`/patient/update/${row?.patient_information?.patient_id}`);
+        }}>
                 {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}` ||
                   '-'}
               </Box>
@@ -173,7 +184,7 @@ const ReferralsTable = ({
     {
       name: 'Status',
       sortable: false,
-      selector: (row) => row?.status || '-',
+      selector: (row) => handleReqForQoutStatus(row?.status || '-'),
     },
     {
       name: 'Note',
