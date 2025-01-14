@@ -13,6 +13,7 @@ import { fTimeString } from 'src/utils/formatTime';
 import BulkAttDynamicFields from './BulkAttDynamicFields';
 import { GetBulkAttendances } from '../../config/BulkAppointmentApi';
 import AttTemplateHeader from 'src/components/_external-pages/attendance-certificate/AttTemplateHeader';
+import { StyledDataTable } from 'src/services/shared/sharedStyle';
 
 const SuccessBox = ({ isSubmitted }) => {
   return (
@@ -181,10 +182,10 @@ const BulkAttForm = () => {
           <Box
             sx={{
               backgroundColor: '#fff',
-              padding: 4,
+              padding: 2,
               borderRadius: 2,
-              maxWidth: '1000px',
-              margin: '5rem auto',
+              maxWidth: { xs: '100%', md: '80%', lg: '45%' },
+              margin: '1rem auto',
               boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
             }}
           >
@@ -194,30 +195,36 @@ const BulkAttForm = () => {
             />
             <Box
               sx={{
-                marginTop: '1rem',
-                backgroundColor: '#f3f3f3',
+                border: '1px solid #f4f6f8',
+                borderRadius: '5px',
                 '.pTitle': {
-                  padding: '5px 10px',
-                  backgroundColor: '#dcdcdc',
-                  fontSize: '13px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  padding: '2px 5px',
+                  backgroundColor: '#f4f6f8',
+                  fontSize: '12px',
+                  minHeight: '32px',
+                  background: 'linear-gradient(90deg, rgba(79,182,187,1) 0%, rgba(0,224,255,1) 100%)',
                 },
                 '.pData': {
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
-                  padding: '5px 10px',
-                  fontSize: '13px',
+                  padding: '2px 5px',
                   '.leftText': {
-                    width: { xs: '25%', md: '20%' },
+                    width: { xs: '25%', md: '40%' },
                     textAlign: 'left',
+                    fontSize: '12px',
                   },
                   '.centerText': {
                     width: { xs: '50%', md: '40%' },
                     textAlign: 'center',
+                    fontSize: '12px',
                   },
                   '.rightText': {
-                    width: { xs: '25%', md: '20%' },
+                    width: { xs: '25%', md: '40%' },
                     textAlign: 'right',
+                    fontSize: '12px',
                     direction: 'rtl', // Ensures Arabic text flows correctly
                   },
                 },
@@ -274,21 +281,14 @@ const BulkAttForm = () => {
               </Box>
             </Box>
             <Box mt={2}>
-              <DataTable
+              <StyledDataTable
                 title=""
                 columns={tableColums}
                 data={consentData?.appointment_information}
+                dense
                 customStyles={customStyles}
               />
             </Box>
-
-            {/* <DynamicForm attID={consentData?.id} content={consentData?.template_information?.content || []} /> */}
-            {/* <Typography variant="h6" fontWeight="bold" mt={2}>
-              Note:
-              <Typography variant="span" fontWeight="normal" fontSize={14} color="red">
-                {` This notice is proof of a visit to the center only and is not considered a sick leave report`}
-              </Typography>
-            </Typography> */}
             <BulkAttDynamicFields
               setIsSubmitted={setIsSubmitted}
               attID={consentData?.template_information?.id}

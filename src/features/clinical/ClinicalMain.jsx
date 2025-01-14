@@ -49,6 +49,7 @@ import { handleIsReschModal } from '../schedules/re-schedule-appt/config/Resched
 import { handleNotify } from 'src/services/shared/SharedSlice';
 import { CalendarStaff } from '../schedules/appt-calendar/config/ApptCalendarApi';
 import BlinkingDot from 'src/components/ui/BlinkDot';
+import { StarRate } from '@mui/icons-material';
 
 export const checkAptColor = (status) => {
   switch (status) {
@@ -474,7 +475,7 @@ const ClinicalMain = () => {
                                 },
                               }}
                             >
-                              <PushPinIcon />
+                              <StarRate />
                             </IconButton>
                           }
                         </TableCell>

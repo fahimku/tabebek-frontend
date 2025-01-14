@@ -266,7 +266,6 @@ const ApptListView = () => {
         <MuiAutoComplete
           name="staff_id"
           label={t('practitioner')}
-          disableClearable={true}
           list={calendarStaffList}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
           getOptionLabel={(option) => option?.name || ''}

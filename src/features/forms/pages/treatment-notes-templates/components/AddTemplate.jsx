@@ -22,7 +22,7 @@ import { useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useRef } from 'react';
 
-export const newTempQstObj = () => ({
+export const newTempQstObj = () => ({ 
   id: uuidv4(),
   questionTitle: '',
   qType: 'Short Text',

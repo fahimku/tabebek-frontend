@@ -277,10 +277,10 @@ const ApptDndCalendar = () => {
           resourceIdAccessor="resourceId"
           resourceTitleAccessor="title"
           startAccessor={(event) => {
-            return new Date(event.start);
+            return new Date(event?.start);
           }}
           endAccessor={(event) => {
-            return new Date(event.end);
+            return new Date(event?.end);
           }}
           onSelectEvent={handleSelectEvent}
           onSelectSlot={handleSelectSlot}

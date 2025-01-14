@@ -244,7 +244,7 @@ export const GetApptServiceTypeBulk = createAsyncThunk('bulkApt/GetApptServiceTy
 });
 
 export const GetBulkAttendances = createAsyncThunk('bulkApt/GetBulkAttendances', async (body) => {
-  let result = await AsyncInstance.post(`share-bulk-attendance`, body)
+  let result = await AsyncInstance.post(`share-bulk-template`, body)
     .then((response) => {
       return response;
     })
@@ -256,7 +256,7 @@ export const GetBulkAttendances = createAsyncThunk('bulkApt/GetBulkAttendances',
 });
 
 export const SubmitBulkAttendances = createAsyncThunk('bulkApt/SubmitBulkAttendances', async (body) => {
-  let result = await AsyncInstance.post(`submit-bulk-attendance`, body)
+  let result = await AsyncInstance.post(`submit-bulk-template`, body)
     .then((response) => {
       return response;
     })

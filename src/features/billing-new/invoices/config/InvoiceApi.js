@@ -193,3 +193,16 @@ export const SubmitInvoiceToZatca = createAsyncThunk('invoice/SubmitInvoiceToZat
 
   return result;
 });
+
+export const SubmitCreditNoteToZatca = createAsyncThunk('invoice/SubmitCreditNoteToZatca', async (body) => {
+  let result = await apiInstance
+    .post(`zatca-credit-note`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

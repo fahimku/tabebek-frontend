@@ -13,6 +13,8 @@ import EditIcon from '@mui/icons-material/Edit';
 import PrintIcon from '@mui/icons-material/Print';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import SendIcon from '@mui/icons-material/Send';
+import { SubmitCreditNoteToZatca } from 'src/features/billing-new/invoices/config/InvoiceApi';
+import { t } from 'i18next';
 
 const CreditNoteTableAction = ({ row, fetchList }) => {
   const dispatch = useDispatch();
@@ -49,6 +51,13 @@ const CreditNoteTableAction = ({ row, fetchList }) => {
         invId: row?.id,
       },
     });
+  };
+
+  const handleSubmitToZatca = () => {
+    const body = {
+      credit_id: row?.id,
+    };
+    dispatch(SubmitCreditNoteToZatca(body));
   };
 
   return (
@@ -111,6 +120,14 @@ const CreditNoteTableAction = ({ row, fetchList }) => {
                   <SendIcon fontSize="small" />
                 </ListItemIcon>
                 <ListItemText>WhatsApp</ListItemText>
+              </MenuItem>
+            )}
+            {row?.credit_note_status !== 'Draft' && (
+              <MenuItem onClick={() => handleSubmitToZatca()}>
+                <ListItemIcon>
+                  <RemoveRedEyeIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText>{t('Submit to ZATCA')}</ListItemText>
               </MenuItem>
             )}
 

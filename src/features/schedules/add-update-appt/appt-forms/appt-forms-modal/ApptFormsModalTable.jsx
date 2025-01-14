@@ -25,7 +25,7 @@ const ApptFormsModalTable = ({ tempType, close, formIdForBulk }) => {
     staff_id: '',
     speciality_id: '',
     search: '',
-    template_type: '',
+    template_type: formIdForBulk ? 'For Attendance' : '',
     start_point: 0,
     limit: 100000,
   };
@@ -43,6 +43,10 @@ const ApptFormsModalTable = ({ tempType, close, formIdForBulk }) => {
   }, []);
 
   const handleAdd = (item) => {
+    if (formIdForBulk) {
+      formIdForBulk(item?.hashId);
+      close();
+    }
     dispatch(ViewSingleTreatmentNote(item.id))
       .unwrap()
       .then(({ data: { data } }) => {

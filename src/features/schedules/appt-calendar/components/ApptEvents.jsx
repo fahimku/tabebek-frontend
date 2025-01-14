@@ -3,15 +3,15 @@ import ApptCard from './ApptCard';
 import BlockCard from './BlockCard';
 import ClassCard from './ClassCard';
 
-const ApptEvents = ({ event }) => {
+const ApptEvents = (prop) => {
   return (
     <>
-      {event?.appointment_id ? (
-        <ApptCard event={event} />
-      ) : event?.class_id ? (
-        <ClassCard event={event} />
+      {prop?.event?.appointment_id ? (
+        <ApptCard event={prop?.event} />
+      ) : prop?.event?.class_id ? (
+        <ClassCard event={prop?.event} />
       ) : (
-        <BlockCard event={event} />
+        <BlockCard event={prop?.event} />
       )}
     </>
   );

@@ -31,6 +31,7 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import UserClinicalPermissions from './user-clinical-permissions/UserClinicalPermissions';
 import { GetApptServiceType, GetApptStatus } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 import MultiSelectDropDown from 'src/components/ui/MuiMultiSelect';
+import { GetLogedinBusinessUnits } from 'src/features/header/config/HeaderApi';
 
 const AddUpdateUserClinicalRole = () => {
   const dispatch = useDispatch();
@@ -47,8 +48,8 @@ const AddUpdateUserClinicalRole = () => {
       sub_speciality_id: null,
       allow_service: false,
       allow_package: false,
-      allow_appointment_status: "",
-      allow_service_type:""
+      allow_appointment_status: '',
+      allow_service_type: '',
     },
   });
   const {
@@ -81,7 +82,7 @@ const AddUpdateUserClinicalRole = () => {
     if (dataFetchRef.current) return;
     dataFetchRef.current = true;
     if (singleClinicalRole?.id) {
-      dispatch(GetApptServiceType("Service Type"));
+      dispatch(GetApptServiceType('Service Type'));
       dispatch(GetApptStatus('Appointment Listing in Patient'));
       dispatch(storeClinicalRoleOld(singleClinicalRole));
       setValue('business_unit_id', singleClinicalRole?.business_unit_id);
@@ -91,12 +92,12 @@ const AddUpdateUserClinicalRole = () => {
       setValue('allow_service', singleClinicalRole?.allow_service);
       setValue('allow_package', singleClinicalRole?.allow_package);
       setValue('allow_appointment_status', singleClinicalRole?.allow_appointment_status);
-      setValue("allow_service_type", singleClinicalRole?.allow_service_type)
-      const idArraysStatus = watch("allow_appointment_status")?.split(",")?.map(Number);
-      const filteredItemsStatus = apptStatusList.filter(item => idArraysStatus?.includes(item.id));
-      const idArraysServiceType = watch("allow_service_type")?.split(",")?.map(Number);
-      const filteredItemServiceType = apptServiceTypeList.filter(item => idArraysServiceType?.includes(item.id));
-      console.log(filteredItemsStatus, filteredItemsStatus)
+      setValue('allow_service_type', singleClinicalRole?.allow_service_type);
+      const idArraysStatus = watch('allow_appointment_status')?.split(',')?.map(Number);
+      const filteredItemsStatus = apptStatusList.filter((item) => idArraysStatus?.includes(item.id));
+      const idArraysServiceType = watch('allow_service_type')?.split(',')?.map(Number);
+      const filteredItemServiceType = apptServiceTypeList.filter((item) => idArraysServiceType?.includes(item.id));
+      console.log(filteredItemsStatus, filteredItemsStatus);
       setSelectedStatus(filteredItemsStatus);
       setSelectedServiceType(filteredItemServiceType);
       var arr1 = [];
@@ -320,19 +321,19 @@ const AddUpdateUserClinicalRole = () => {
         room_id: watch('room_id')?.id || {},
         allow_service: watch('allow_service'),
         allow_package: watch('allow_package'),
-        allow_appointment_status: watch("allow_appointment_status") || "",
-        allow_service_type:watch("allow_service_type") || "",
+        allow_appointment_status: watch('allow_appointment_status') || '',
+        allow_service_type: watch('allow_service_type') || '',
         service_permission: serviceArr,
         package_permission: packageArr,
       },
     };
-   
 
     dispatch(AddUserClinicalRole(body.clinicObj))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
           handleReset();
+          dispatch(GetLogedinBusinessUnits(userData?.id));
         }
       });
   };
@@ -442,8 +443,8 @@ const AddUpdateUserClinicalRole = () => {
         allow_package: watch('allow_package'),
         service_permission: serviceArr,
         package_permission: packageArr,
-        allow_appointment_status: watch("allow_appointment_status") || "",
-        allow_service_type: watch("allow_service_type") ||"",
+        allow_appointment_status: watch('allow_appointment_status') || '',
+        allow_service_type: watch('allow_service_type') || '',
         comment: '',
         activity_log: clinical_activity_log,
       },
@@ -459,6 +460,7 @@ const AddUpdateUserClinicalRole = () => {
               check: '',
             })
           );
+          dispatch(GetLogedinBusinessUnits(userData?.id));
         }
       });
   };
@@ -472,8 +474,6 @@ const AddUpdateUserClinicalRole = () => {
     );
     dispatch(SetRoleShowForm(false));
   };
-
-  
 
   return (
     <>
@@ -694,56 +694,58 @@ const AddUpdateUserClinicalRole = () => {
             }}
           />
         </Grid>
-        <Grid item xs={12} lg={4} >
+        <Grid item xs={12} lg={4}>
           <MultiSelectDropDown
             name="allow_appointment_status"
-            label={t("Appt. Status")}
+            label={t('Appt. Status')}
             hideAfter={3}
-            options={apptStatusList&& apptStatusList?.length > 0 ? apptStatusList?.map(({name}) => name) : []}
-            selected={selectedStatus.map(({name}) => name || "") || []}
+            options={apptStatusList && apptStatusList?.length > 0 ? apptStatusList?.map(({ name }) => name) : []}
+            selected={selectedStatus.map(({ name }) => name || '') || []}
             isOptionEqualToValue={(option, value) => option.id === value.id}
-            getOptionLabel={(option => option || "")}
-            control={control}
-            onOpen={() => {
-              if(!id) {
-                dispatch(GetApptStatus('Appointment Listing in Patient'));
-              }
-            }}
-            setSelected={value => {
-              const updateStatus = apptStatusList.filter(appt => value?.includes(appt.name));
-              setSelectedStatus(updateStatus);
-              setValue("allow_appointment_status",updateStatus?.map(item => item.id).join(","))
-            }}
-            optionLabel={'name'}
-            rules={{
-              required:false
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} lg={4} >
-          <MultiSelectDropDown
-            name="allow_service_type"
-            label={t("Service Type")}
-            placeholder="Choose multiple"
-            hideAfter={3}
-            options={apptServiceTypeList&& apptServiceTypeList?.length > 0 ? apptServiceTypeList?.map(({name}) => name) : []}
-            selected={selectedServiceType.map(({name}) => name || "") || []}
-            isOptionEqualToValue={(option, value) => option.id === value.id}
-            getOptionLabel={(option => option || "")}
+            getOptionLabel={(option) => option || ''}
             control={control}
             onOpen={() => {
               if (!id) {
-                dispatch(GetApptServiceType("Service Type"));
+                dispatch(GetApptStatus('Appointment Listing in Patient'));
               }
             }}
-            setSelected={value => {
-              const updateStatus = apptServiceTypeList.filter(appt => value?.includes(appt.name));
-              setSelectedServiceType(updateStatus);
-              setValue("allow_service_type",updateStatus?.map(item => item.id)?.join(','))
+            setSelected={(value) => {
+              const updateStatus = apptStatusList.filter((appt) => value?.includes(appt.name));
+              setSelectedStatus(updateStatus);
+              setValue('allow_appointment_status', updateStatus?.map((item) => item.id).join(','));
             }}
             optionLabel={'name'}
             rules={{
-              required:false
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} lg={4}>
+          <MultiSelectDropDown
+            name="allow_service_type"
+            label={t('Service Type')}
+            placeholder="Choose multiple"
+            hideAfter={3}
+            options={
+              apptServiceTypeList && apptServiceTypeList?.length > 0 ? apptServiceTypeList?.map(({ name }) => name) : []
+            }
+            selected={selectedServiceType.map(({ name }) => name || '') || []}
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            getOptionLabel={(option) => option || ''}
+            control={control}
+            onOpen={() => {
+              if (!id) {
+                dispatch(GetApptServiceType('Service Type'));
+              }
+            }}
+            setSelected={(value) => {
+              const updateStatus = apptServiceTypeList.filter((appt) => value?.includes(appt.name));
+              setSelectedServiceType(updateStatus);
+              setValue('allow_service_type', updateStatus?.map((item) => item.id)?.join(','));
+            }}
+            optionLabel={'name'}
+            rules={{
+              required: false,
             }}
           />
         </Grid>
@@ -832,9 +834,9 @@ const AddUpdateUserClinicalRole = () => {
 export default AddUpdateUserClinicalRole;
 
 const appointmentServiceTypeList = [
-  "Calendar Day View",
-  "Calendar Week View",
-  "Calendar List View",
-  "Appointment List",
-  ",Clinical List"
-]
+  'Calendar Day View',
+  'Calendar Week View',
+  'Calendar List View',
+  'Appointment List',
+  ',Clinical List',
+];

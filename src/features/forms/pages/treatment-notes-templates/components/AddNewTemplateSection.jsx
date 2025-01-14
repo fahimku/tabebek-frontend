@@ -20,7 +20,7 @@ const chooseTypeList = [
     value: 'Paragraph text',
   },
   {
-    type: 'radiobuttons',
+    type: 'radiobuttons', 
     value: 'Multiple choice',
   },
   {
