@@ -251,13 +251,13 @@ const InsuranceSODetails = () => {
               net_before_vat: newObj?.before_vat_amt,
               tax: newObj?.vat_amt,
               // ..................
-              citizen_vat_exemption: newObj?.vat_exempt_amt,
               net_amount: newObj?.grand_total,
               quantity: newObj?.quantity,
-              receipt_amount: newObj?.cash_so_information?.receipt_amount,
-              co_insurance_with_vat: newObj?.cash_so_information?.co_insurance_with_vat,
+              receipt_amount: 0,
               co_insurance: newObj?.cash_so_information?.co_insurance,
               vat_on_co_insurance: newObj?.cash_so_information?.vat_on_co_insurance,
+              citizen_vat_exemption: newObj?.cash_so_information?.citizen_vat_exemption,
+              co_insurance_with_vat: newObj?.cash_so_information?.net_amount,
               //...................
               care_points: 0,
               availabe_credit: 0,

@@ -639,7 +639,7 @@ const InsSOMultipleTable = ({ tableData, mainIndex, handleInsSOView }) => {
       name: 'VAT Amt.',
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.vat_amount) || 0,
+      selector: (row) => fNumber(row?.vat_amount || row?.vat) || 0,
     },
     {
       name: 'Citizen VAT Exempt.',

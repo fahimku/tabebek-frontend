@@ -42,6 +42,8 @@ const ProformaInvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChan
   const handleNavigate = (row) => {
     dispatch(handleCIAdvance());
     dispatch(handleCashInvoiceStatus(false));
+    navigate(`/billing/invoices/update-invoice/${row?.id}`);
+    return;
     if (row?.invoice_status !== 'Draft') {
       var invType = row?.invoice_type;
       navigate(`/billing/invoices/view-invoice/${row?.id}`, {

@@ -546,9 +546,9 @@ const CashInvoiceDetails = () => {
             // cash_invoice_information
             citizen_vat_exemption: newObj?.cash_invoice_information?.citizen_vat_exemption,
             net_amount: newObj?.cash_invoice_information?.net_amount,
-            co_insurance_with_vat: newObj?.cash_invoice_information?.co_insurance_with_vat,
+            co_insurance_with_vat: newObj?.cash_invoice_information?.net_amount,
             co_insurance: newObj?.cash_invoice_information?.co_insurance,
-            vat_on_co_insurance: newObj?.vat_on_co_insurance,
+            vat_on_co_insurance: newObj?.cash_invoice_information?.vat_on_co_insurance,
             // credit invoice info
             insurance_credit_receivable: 0,
             vat_on_insurance_credit_receivable: 0,
@@ -639,20 +639,21 @@ const CashInvoiceDetails = () => {
           amount: netAmt / SOInvData?.practitioners?.length,
         });
       }
+
       if (i?.service_order_id) {
         soArr.push({
           ...i,
           delivery_note_id: i?.delivery_note_id || '',
           patient_share: i?.patient_share || 0,
-          credit_insurance_share: i?.credit_insurance_share || 0,
-          ins_credit_vat_exempt: i?.ins_credit_vat_exempt || 0,
           patient_vat_amount: i?.patient_vat_amount || 0,
           net_patient_share: i?.net_patient_share || 0,
+          credit_insurance_share: i?.credit_insurance_share || 0,
           ins_credit_vat_amount: i?.ins_credit_vat_amount || 0,
+          ins_credit_vat_exempt: i?.ins_credit_vat_exempt || 0,
           net_ins_credit_share: i?.net_ins_credit_share || 0,
         });
       } else {
-        if (i?.type === 'Service') {
+        if (i?.service_type === 'Service') {
           invServiceArr.push({
             id: i?.id,
             type: i?.type,
@@ -817,7 +818,6 @@ const CashInvoiceDetails = () => {
       return i.mode_of_payment?.mode;
     });
 
-    // return;
     if (diffAmt < advanceAmt) toast.warn('Please adjust your advance amount.');
     else if (isFilled?.length > 0 && receiptAmt > 0) toast.warn('Payment mode fields should not be empty.');
     else if (modeAmtSum > 0 && receiptAmt <= 0) toast.warn('Payment mode amount incorrect.');
@@ -972,8 +972,7 @@ const CashInvoiceDetails = () => {
           body.obj.pair_to = pairTo;
           body.obj.visit_id = SOInvData?.visit_information?.visit_id || '';
 
-          // console.log({ body, invFooterObj });
-          // return;
+          // approve
           dispatch(ApproveDraftCashInvoice(body))
             .unwrap()
             .then(({ data }) => {

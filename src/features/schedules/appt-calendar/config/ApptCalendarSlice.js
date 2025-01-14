@@ -448,7 +448,6 @@ export const removeBlockedSlot = (blockedSlots, resourceId, start, end) => {
   const updatedBlockedSlots = new Map(blockedSlots);
   const startTime = new Date(start);
   const endTime = new Date(end);
-  console.log({ startTime, endTime });
 
   // Iterate through the range and remove slots
   let currentTime = new Date(startTime);
@@ -459,6 +458,5 @@ export const removeBlockedSlot = (blockedSlots, resourceId, start, end) => {
     }
     currentTime = new Date(currentTime.getTime() + 15 * 60 * 1000); // Increment by 15 minutes
   }
-  console.log({ updatedBlockedSlots });
   return updatedBlockedSlots;
 };

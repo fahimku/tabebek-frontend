@@ -15,10 +15,13 @@ import { Man, Woman } from '@mui/icons-material';
 import MuiModal from 'src/components/ui/MuiModal';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import AppointmentInformation from './AppointmentInformation';
+import ApptInfo from './ApptInfo';
+import { useDispatch } from 'react-redux';
+import { handleApptHoverCard } from '../../add-update-appt/config/AddUpdateApptSlice';
 
 const ApptCard = ({ event }) => {
-  const [showModal , setShowModal] = useState(false)
-  console.log(event, 'ASF');
+  const dispatch = useDispatch();
+  const [showModal, setShowModal] = useState(false);
   const pMRN = event?.patient_information?.patient_mrn || '';
   const fName = event?.patient_information?.first_name || '';
   const mName = event?.patient_information?.middle_name || '';
@@ -31,57 +34,91 @@ const ApptCard = ({ event }) => {
     <Box sx={pStrStyle}>
       {event?.class_relation_id && <Groups2Icon sx={genderIconStyle} />}
       <p>{` ${event?.appt_status_information?.name || ''}: ${pName}, ${sType} `}</p>
-      <HtmlTooltip title={<Typography color="inherit" variant="caption" >
-        {event?.patient_information?.gender || ""}
-      </Typography>}>
-        <IconButton size="small">{event?.patient_information?.gender === 'Male' ? <Man sx={{ color: "#49d364", fontSize: "1.5rem" }} /> : <Woman sx={{ color: "#f33cc7", fontSize: "1.5rem" }} />}</IconButton></HtmlTooltip>
+      <HtmlTooltip
+        title={
+          <Typography color="inherit" variant="caption">
+            {event?.patient_information?.gender || ''}
+          </Typography>
+        }
+      >
+        <IconButton size="small">
+          {event?.patient_information?.gender === 'Male' ? (
+            <Man sx={{ color: '#49d364', fontSize: '1.5rem' }} />
+          ) : (
+            <Woman sx={{ color: '#f33cc7', fontSize: '1.5rem' }} />
+          )}
+        </IconButton>
+      </HtmlTooltip>
     </Box>
   );
 
   return (
-    <Box onMouseEnter={()=>setShowModal(true)} onMouseLeave={()=>setShowModal(false)} >
-      <Box sx={iconsWrapper}>
-        {event?.telehealth_status === 'Video' && (
-          <IconButton>
-            <VideocamIcon />
-          </IconButton>
-        )}
-        {event?.telehealth_status === 'Audio' && (
-          <IconButton>
-            <MicIcon />
-          </IconButton>
-        )}
-        <IconButton>
-          <TextsmsIcon />
-        </IconButton>
-        <IconButton>
-          <WhatsAppIcon />
-        </IconButton>
-        <IconButton>
-          <DescriptionIcon />
-        </IconButton>
-        <IconButton>
-          <ReceiptIcon  />
-        </IconButton>
-        {event?.comment && (
-          <HtmlTooltip
-            title={
-              <Typography color="inherit" variant="caption">
-                {event?.comment}
-              </Typography>
-            }
-          >
-            <IconButton > 
-              <InsertCommentIcon sx={{ fontSize: "1.25rem !important" }} />
+    <>
+      <Box
+        onMouseEnter={() => {
+          console.log('ASFD');
+          setShowModal(true);
+          dispatch(
+            handleApptHoverCard({
+              isHover: true,
+              newEvent: event,
+            })
+          );
+        }}
+        onMouseLeave={() => {
+          setShowModal(false);
+          // dispatch(
+          //   handleApptHoverCard({
+          //     isHover: false,
+          //     newEvent: event,
+          //   })
+          // )
+        }}
+      >
+        <Box sx={iconsWrapper}>
+          {event?.telehealth_status === 'Video' && (
+            <IconButton>
+              <VideocamIcon />
             </IconButton>
-          </HtmlTooltip>)}
-      </Box>
-      <AppointmentInformation event={event} showModal={showModal} />
-      
-      <Box>
-        {pString}
-       
-        {/* {event?.comment && (
+          )}
+          {event?.telehealth_status === 'Audio' && (
+            <IconButton>
+              <MicIcon />
+            </IconButton>
+          )}
+          <IconButton>
+            <TextsmsIcon />
+          </IconButton>
+          <IconButton>
+            <WhatsAppIcon />
+          </IconButton>
+          <IconButton>
+            <DescriptionIcon />
+          </IconButton>
+          <IconButton>
+            <ReceiptIcon />
+          </IconButton>
+          {event?.comment && (
+            <HtmlTooltip
+              title={
+                <Typography color="inherit" variant="caption">
+                  {event?.comment}
+                </Typography>
+              }
+            >
+              <IconButton>
+                <InsertCommentIcon sx={{ fontSize: '1.25rem !important' }} />
+              </IconButton>
+            </HtmlTooltip>
+          )}
+        </Box>
+        <ApptInfo event={event} showModal={showModal} setShowModal={setShowModal} />
+        {/* <AppointmentInformation event={event} showModal={showModal} /> */}
+
+        <Box>
+          {pString}
+
+          {/* {event?.comment && (
         <HtmlTooltip
           title={
             <Typography color="inherit" variant="caption">
@@ -94,8 +131,9 @@ const ApptCard = ({ event }) => {
           </Box>
         </HtmlTooltip>
       )} */}
+        </Box>
       </Box>
-    </Box>
+    </>
   );
 };
 export default ApptCard;

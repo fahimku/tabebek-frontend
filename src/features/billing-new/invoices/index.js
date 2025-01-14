@@ -47,6 +47,7 @@ const Invoices = () => {
       invoice_status: invFilterObj?.invoice_status || '',
       business_unit_id: '',
       customer_id: '',
+      section: ['Invoice', 'So Return'],
     };
 
     dispatch(GetNewInvoices(body))
@@ -117,6 +118,7 @@ const Invoices = () => {
       appointment_number: '',
       business_unit_id: '',
       customer_id: '',
+      section: ['Invoice', 'So Return'],
     };
     dispatch(
       handleInvFilters({

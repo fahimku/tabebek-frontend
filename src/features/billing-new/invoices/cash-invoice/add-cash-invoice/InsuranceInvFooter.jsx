@@ -30,11 +30,7 @@ const InsuranceInvFooter = ({ control, watch, setValue, handleAdded, handleRecei
       <Grid item xs={12} md={4} lg={3.5} xl={2.5}>
         <Grid container spacing={2}>
           <Grid item xs={12}>
-            <MuiTextField
-              label="Patient Share"
-              disabled={true}
-              inputValue={fNumber(invFooterObj?.co_insurance || 0)}
-            />
+            <MuiTextField label="Patient Share" disabled={true} inputValue={fNumber(invFooterObj?.co_insurance || 0)} />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField

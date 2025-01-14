@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     color: '#000000',
     fontSize: 10,
     fontWeight: 500,
-    lineHeight: 1,
+    lineHeight: 0.9,
   },
   sectionTitle: {
     width: '100%',
@@ -81,11 +81,11 @@ const styles = StyleSheet.create({
   alignCenter: { textAlign: 'center' },
   alignLeft: { textAlign: 'left' },
   page: {
-    paddingTop: 5,
+    paddingTop: 1,
     paddingBottom: 30,
     paddingHorizontal: 5,
     fontSize: 9,
-    lineHeight: 1,
+    lineHeight: 0.9,
     fontFamily: 'IBM Plex Sans Arabic',
     backgroundColor: '#fff',
     textTransform: 'capitalize',
@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
-  table: { display: 'flex', width: 'auto', marginBottom: 5 },
+  table: { display: 'flex', width: 'auto', marginBottom: 2 },
   tableHeader: {
     backgroundColor: '#EBEAEA',
     padding: 1,
@@ -409,7 +409,8 @@ export const BupaInvoicePrint = ({ invoice }) => {
             {/* Period/Mon. of Supply */}
             <View style={[styles.tableCell_2, styles.tableBorder, styles.alignCenter]}>
               <Text style={styles.titleEng1}>
-                {invoice?.create_date && moment(invoice?.create_date).format('MM-YYYY')}
+                {'December 2024'}
+                {/* {invoice?.create_date && moment(invoice?.create_date).format('MM-YYYY')} */}
               </Text>
             </View>
             <View style={[styles.tableCell_3, styles.tableBorder, styles.alignCenter]}>
@@ -520,8 +521,10 @@ export const BupaInvoicePrint = ({ invoice }) => {
               <Text style={styles.titleEng1}>VAT Amt. </Text>
             </View>
             <View style={[styles.tableCell_2, styles.tableBorder, styles.alignCenter]}>
-              {/* {Number(performaInfo?.vat_on_insurance_receivable)?.toFixed(2) || 0} */}
-              <Text style={styles.titleEng1}>{Number(vatAmount)?.toFixed(2) || 0} </Text>
+              <Text style={styles.titleEng1}>
+                {Number(performaInfo?.vat_on_insurance_receivable)?.toFixed(2) || 0}{' '}
+              </Text>
+              {/* <Text style={styles.titleEng1}>{Number(vatAmount)?.toFixed(2) || 0} </Text> */}
             </View>
             <View style={[styles.tableCell_3, styles.tableBorder, styles.alignCenter]}>
               <Text style={styles.titleArabic1}>مبلغ الضريبة</Text>
@@ -532,8 +535,8 @@ export const BupaInvoicePrint = ({ invoice }) => {
               <Text style={styles.titleEng1}>Total Amt. incl. VAT</Text>
             </View>
             <View style={[styles.tableCell_2, styles.tableBorder, styles.alignCenter]}>
-              {/* {Number(performaInfo?.net_insurance_receivable)?.toFixed(2) || 0} */}
-              <Text style={styles.titleEng1}>{Number(netInsRecv)?.toFixed(2) || 0} </Text>
+              <Text style={styles.titleEng1}>{Number(performaInfo?.net_insurance_receivable)?.toFixed(2) || 0} </Text>
+              {/* <Text style={styles.titleEng1}>{Number(netInsRecv)?.toFixed(2) || 0} </Text> */}
             </View>
             <View style={[styles.tableCell_3, styles.tableBorder, styles.alignCenter]}>
               <Text style={styles.titleArabic1}>المبلغ الإجمالي </Text>
@@ -552,10 +555,10 @@ export const BupaInvoicePrint = ({ invoice }) => {
           <View style={[styles.gridContainer, styles.mb8]}>
             <Image source={invoice?.insurance_barcode} style={{ height: 60 }} alt="business unit image" />
             <View style={{ alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
-              <Text style={[styles.headEng, { lineHeight: 1.2 }]}>Tax Invoice</Text>
+              <Text style={[styles.headEng, { lineHeight: 1 }]}>Tax Invoice</Text>
               <Text style={styles.headArabic}>الفاتورة الضريبية</Text>
             </View>
-            <Image source={invoice?.business_unit_image} style={{ height: 60 }} alt="business unit image" />
+            <Image source={invoice?.business_unit_image} style={{ height: 50 }} alt="business unit image" />
           </View>
           <View style={styles.table}>
             <View style={styles.tableRow}>

@@ -274,6 +274,9 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
         credit_applied: 0,
         receipt_amount: 0,
         pending_amount: insSOFooterObj?.net_amount,
+        // patient obj
+        co_insurance: insSOFooterObj?.co_insurance,
+        vat_on_co_insurance: insSOFooterObj?.vat_on_co_insurance,
         // ins obj
         insurance_credit_receivable: insSOFooterObj?.insurance_receivable,
         vat_on_insurance_credit_receivable: insSOFooterObj?.vat_on_insurance_receivable,
@@ -286,8 +289,6 @@ const InsuranceSOMultiDetail = ({ watch, handleInsSODraft, handleInsSOView }) =>
         credit_by_id: '',
         credit_company_id: '',
         credit_id: '',
-        co_insurance: insSOFooterObj?.co_insurance,
-        vat_on_co_insurance: insSOFooterObj?.vat_on_co_insurance,
       },
       advance_use: 0,
       bill_services: finalItemsArr,
