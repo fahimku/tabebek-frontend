@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import InsertCommentIcon from '@mui/icons-material/InsertComment';
-import { Box, Divider, IconButton, Typography } from '@mui/material';
-// import { HtmlTooltip } from 'src/services/shared/sharedStyle';
+import { Box, IconButton, Typography } from '@mui/material';
 import Groups2Icon from '@mui/icons-material/Groups2';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
@@ -12,15 +11,10 @@ import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import DescriptionIcon from '@mui/icons-material/Description';
 import ReceiptIcon from '@mui/icons-material/Receipt';
 import { Man, Woman } from '@mui/icons-material';
-import MuiModal from 'src/components/ui/MuiModal';
-import MuiSideModal from 'src/components/ui/MuiSideModal';
 import AppointmentInformation from './AppointmentInformation';
-import ApptInfo from './ApptInfo';
 import { useDispatch } from 'react-redux';
-import { handleApptHoverCard } from '../../add-update-appt/config/AddUpdateApptSlice';
 
 const ApptCard = ({ event }) => {
-  const dispatch = useDispatch();
   const [showModal, setShowModal] = useState(false);
   const pMRN = event?.patient_information?.patient_mrn || '';
   const fName = event?.patient_information?.first_name || '';
@@ -56,23 +50,10 @@ const ApptCard = ({ event }) => {
     <>
       <Box
         onMouseEnter={() => {
-          console.log('ASFD');
           setShowModal(true);
-          dispatch(
-            handleApptHoverCard({
-              isHover: true,
-              newEvent: event,
-            })
-          );
         }}
         onMouseLeave={() => {
           setShowModal(false);
-          // dispatch(
-          //   handleApptHoverCard({
-          //     isHover: false,
-          //     newEvent: event,
-          //   })
-          // )
         }}
       >
         <Box sx={iconsWrapper}>
@@ -112,8 +93,7 @@ const ApptCard = ({ event }) => {
             </HtmlTooltip>
           )}
         </Box>
-        <ApptInfo event={event} showModal={showModal} setShowModal={setShowModal} />
-        {/* <AppointmentInformation event={event} showModal={showModal} /> */}
+        {showModal && <AppointmentInformation event={event} showModal={showModal} />}
 
         <Box>
           {pString}

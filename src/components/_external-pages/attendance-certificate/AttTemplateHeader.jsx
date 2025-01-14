@@ -12,7 +12,7 @@ function AttTemplateHeader({ title, buImg }) {
           alignItems: 'center',
         }}
       >
-        <Typography variant="h4" fontWeight="bold">
+        <Typography variant="h6" fontWeight="500">
           {title}
         </Typography>
         <img src={buImg} width="10%" alt="logoname" />

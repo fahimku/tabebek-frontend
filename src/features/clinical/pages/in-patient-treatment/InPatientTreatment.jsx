@@ -920,7 +920,8 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     noEdit ||
     (SingleAptClinicObj?.clinic_note_status === 'Finalize' &&
       !buInfo?.setting?.edit_finilize_clinical_notes &&
-      !userData?.user_settings?.edit_finalized_document);
+      (!userData?.user_settings?.edit_my_clinic_notes || !userData?.user_settings?.edit_all_clinic_notes));
+
   return (
     <>
       <Grid container spacing={1} marginTop={0}>

@@ -27,7 +27,7 @@ import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import { handleCompletedFilters } from 'src/features/approvals/config/ApprovalSlice';
 
 const BulkAttendanceRange = ({ row }) => {
-  const usedValue = row?.attendance_count || 0;
+  const usedValue = row?.attendance_template_count || 0;
   const totalValue = row?.quantity || 1; // Avoid division by zero
   const ProgressValue = Math.min(Math.max(parseInt((usedValue / totalValue) * 100), 0), 100); // Clamp between 0-100
 

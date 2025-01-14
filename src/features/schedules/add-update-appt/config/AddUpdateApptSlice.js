@@ -67,8 +67,6 @@ const apptInitialObj = {
   comment: '',
   allow_sms: false,
   send_email: false,
-  charge_consultation: false,
-  patient_confirmed: false,
 };
 
 const AddUpdateApptSlice = createSlice({
@@ -123,12 +121,6 @@ const AddUpdateApptSlice = createSlice({
     hoveredEvent: null,
   },
   reducers: {
-    handleApptHoverCard: (state, { payload }) => {
-      if (payload?.check === 'hover') {
-        state.isApptHover = payload?.isHover;
-        state.hoveredEvent = payload?.newEvent;
-      }
-    },
     handleDeleteUsedServiceInAppt: (state, { payload }) => {
       state.singlebillApptUsedList = state.singlebillApptUsedList?.filter((_, index) => index !== payload);
     },
@@ -1042,7 +1034,6 @@ const AddUpdateApptSlice = createSlice({
 });
 
 export const {
-  handleApptHoverCard,
   handleDeleteUsedServiceInAppt,
   handleApptType,
   setApptModal,

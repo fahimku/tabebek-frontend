@@ -69,7 +69,7 @@ const AddupdateCreditNote = () => {
   ];
   return (
     <>
-      <TitleWrapper>
+      <TitleWrapper> 
         <HeadTitle>
           <GoBack to="/billing" />
           {id ? (viewOnly ? t('View Credit Note') : t('Update Credit Note')) : t('Create Credit Note')}

@@ -2,8 +2,6 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Box, Button, Grid, IconButton, List, ListItem, ListItemText, MenuItem, Tooltip } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
-import MuiDialog from 'src/components/form/MuiDialog';
-import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import {
   GetApptStatusBulk,
   ViewBulkAppointment,
@@ -20,14 +18,14 @@ import MuiSideModal from 'src/components/ui/MuiSideModal';
 import ApptFormsModal from 'src/features/schedules/add-update-appt/appt-forms/appt-forms-modal';
 import MuiSelect from 'src/components/form/MuiSelect';
 import { MultiApptStatus } from '../../appointments/config/AppointmentApi';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 
 const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
   const dispatch = useDispatch();
   const { singleCompletedBulk, apptStatusListBulk } = useSelector((state) => state.BulkAppointmentSlice);
 
   const [status, setStatus] = useState('');
-
-  // console.log({ singleCompletedBulk });
 
   const [signLink, setSignLink] = useState('');
   const [isCopy, setIsCopy] = useState(false);
@@ -131,10 +129,13 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
       omit: false,
       cell: (row) => {
         var sign = null;
-        row?.attendance_information?.content?.sections?.map((i) => {
-          if (i?.qType === 'Signature' && i?.signatureType === 'Draw') {
-            sign = i?.questionAns;
-          }
+        row?.attendance_template?.content?.sections?.map((i) => {
+          i?.questionsContent?.map((j) => {
+            console.log(j?.qType, j?.signatureType);
+            if (j?.qType === 'Signature' && j?.signatureType === 'Draw') {
+              sign = j?.questionAns;
+            }
+          });
         });
         return sign ? (
           <img
@@ -184,6 +185,10 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
       });
   };
 
+  const handleMoveToNewTab = () => {
+    window.open(signLink);
+  };
+
   const handleAssignTreatmentForm = () => {
     setOpen(true);
   };
@@ -196,10 +201,12 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
 
   const disabledRows = (row) => {
     var sign = null;
-    row?.attendance_information?.content?.sections?.map((i) => {
-      if (i?.qType === 'Signature' && i?.signatureType === 'Draw') {
-        sign = i?.questionAns;
-      }
+    row?.attendance_template?.content?.sections?.map((i) => {
+      i?.questionsContent?.map((j) => {
+        if (j?.qType === 'Signature' && j?.signatureType === 'Draw') {
+          sign = j?.questionAns;
+        }
+      });
     });
     return sign || moment(row?.date).isAfter(moment(), 'day');
   };
@@ -307,7 +314,7 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
           {selectedRows?.length > 0 && (
             <Grid item xs={12} md={2}>
               <Button variant="contained" type="button" onClick={() => handleAttOpen()}>
-                Attendance
+                Forms
               </Button>
             </Grid>
           )}
@@ -338,6 +345,18 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
                     text={isCopy ? 'Copied' : 'copy'}
                     onClick={() => handleCopyLink()}
                   />
+                  <IconButton onClick={() => handleMoveToNewTab()}>
+                    <OpenInNewIcon />
+                  </IconButton>
+                  {/* <IconButton
+                    onClick={() => {
+                      window.open(
+                        `https://api.whatsapp.com/send?phone=${selectedItem?.patient_information?.phone}&text=${encodeURIComponent(signLink)}`
+                      );
+                    }}
+                  >
+                    <WhatsAppIcon />
+                  </IconButton> */}
                 </ListItem>
               </List>
             </Grid>

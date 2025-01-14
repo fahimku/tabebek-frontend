@@ -55,6 +55,7 @@ const CreditNoteDetails = () => {
       due_date: getToday(),
       description: '',
       creditNoteComment: '',
+      creditNoteReason: '',
     },
   });
   const { printCreditNoteData, co_insurance_with_vat, creditNoteStatus } = useSelector((state) => state.BillingSlice);
@@ -301,6 +302,7 @@ const CreditNoteDetails = () => {
         pending_amount: mainPendingAmt,
         coinsurance_by_id: printCreditNoteData?.coinsurance_by_id || '',
         comment: watch('creditNoteComment') || '',
+        credit_note_reason: watch('creditNoteReason') || '',
         services: newArr,
         // if type = insurance or credit
         credit_credit_note_id: printCreditNoteData?.credit_invoice_information?.id,
@@ -490,7 +492,7 @@ const CreditNoteDetails = () => {
             </Grid>
 
             <PermissionsGate access={billing_credit_note_date_time?.add}>
-              <Grid item xs={12}>
+              <Grid item xs={12} md={6}>
                 <MuiCheckBox
                   name="show_time_date"
                   label="Edit date and time?"
@@ -526,6 +528,24 @@ const CreditNoteDetails = () => {
                 control={control}
                 rules={{
                   required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <MuiTextField
+                name="creditNoteReason"
+                label={t('Reason')}
+                rows={3}
+                isRequired={true}
+                disabled={viewOnly}
+                multiline={true}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+                changehandler={(newValue) => {
+                  handleStatusToDraft();
+                  setValue('creditNoteReason', newValue);
                 }}
               />
             </Grid>
