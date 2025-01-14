@@ -75,7 +75,6 @@ const ApptDndCalendar = () => {
   //   logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.setting?.past_time_appointments?.split(' ');
   // const ptValue = Number(ptAppt[0] || 0);
   // const ptType = ptAppt[1]?.toLowerCase() || '';
-  console.log({ apptCount });
 
   const rowLength =
     logedinBusinessunitList?.length > 0 ? Number(logedinBusinessunitList[0]?.slot_info?.minutes_per_row || 0) : 15;

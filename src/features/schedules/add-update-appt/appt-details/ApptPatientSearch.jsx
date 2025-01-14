@@ -24,10 +24,6 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch, isapptEdit }
     (state) => state.AddUpdateApptSlice
   );
 
-
-  console.log( watch('patient_id')?.comment )
-
-  
   // const [searchObj, setSearchObj] = useState();
   const [loading, setLoading] = useState(false);
   const [isShow, setShow] = useState(false);
@@ -186,14 +182,12 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch, isapptEdit }
       />
       {isShow && <ApptInValidPatientModal open={isShow} close={() => setShow(false)} emptyPatientId={emptyPatientId} />}
       <ShowBtnComment watch={watch} setOpen={setOpen} open={open} />
-      
+
       <StyledDialog open={open} handleClose={handleClose}>
-        {watch('patient_id')?.comment || "No Comment"}
+        {watch('patient_id')?.comment || 'No Comment'}
       </StyledDialog>
     </>
   );
 };
 
 export default ApptPatientSearch;
-
-

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Box, IconButton, MenuItem, Typography } from '@mui/material';
+import { Box, IconButton, Typography } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { StyledDataTable, tableInputStyle, TableInputWrapper } from 'src/services/shared/sharedStyle';
@@ -11,10 +11,9 @@ import { fNumber } from 'src/utils/formatNumber';
 import { useLocation, useParams } from 'react-router-dom';
 import { handleCashInvoiceStatus, handleInvPkgServices } from '../config/CashInvoiceSlice';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
-import { getDiscountAmount, getFixedAmount } from 'src/constants/helper';
+import { getDiscountAmount } from 'src/constants/helper';
 import { toast } from 'react-toastify';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
-import MuiSelect from 'src/components/form/MuiSelect';
 
 const AddCashInvoiceAssignedItemTable = ({ tableData, setValue, watch }) => {
   const dispatch = useDispatch();
@@ -40,8 +39,8 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, setValue, watch }) => {
       coInsPshare = 0;
     }
     if (watch('customer_id')?.bill_type === 'Credit') {
-      coInsMax = watch('customer_id')?.patient_credit_information?.maximum_payable;
-      coInsPshare = watch('customer_id')?.patient_credit_information?.patient_share;
+      coInsMax = watch('customer_id')?.patient_credit_information?.maximum_payable || 0;
+      coInsPshare = watch('customer_id')?.patient_credit_information?.patient_share || 0;
     }
     if (watch('customer_id')?.bill_type === 'Insurance') {
       coInsMax = Number(SOInvData?.visit_information?.patient_max_payable || 0) - Number(SOInvData?.visit_payable || 0);

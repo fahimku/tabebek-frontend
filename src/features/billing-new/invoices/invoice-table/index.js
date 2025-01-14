@@ -145,6 +145,8 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
   const handleNavigate = (row) => {
     dispatch(handleCIAdvance());
     dispatch(handleCashInvoiceStatus(false));
+    // navigate(`/billing/invoices/update-invoice/${row?.id}`);
+    // return;
     var move = '';
     if (invoices_section?.view && row?.invoice_status !== 'Draft') {
       var invType = row?.invoice_type;

@@ -56,7 +56,6 @@ const ApptCalendarFilters = () => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { appointment_information } = roleHasPermissionList;
   const buID = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0]?.id : '';
-  console.log({ userData });
 
   const [isShow, setIsShow] = useState(true);
   const [staff, setStaff] = useState('');

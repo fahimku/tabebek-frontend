@@ -71,7 +71,7 @@ const CompletedAprUpdateModal = ({ open, close, selectedId }) => {
   }, [singleCompletedApr]);
 
   const handleSubmitPending = () => {
-    // if (singleCompletedApr?.order_number) return toast.warn('Approval have linked service order.');
+    if (singleCompletedApr?.order_number) return toast.warn('Approval have linked service order.');
     const expDate = approval_expiry_date ? moment(approval_expiry_date).format('DD-MM-YYYY') : null;
     const aprDate = approval_date ? moment(approval_date).format('DD-MM-YYYY') : null;
     var arr1 = [];

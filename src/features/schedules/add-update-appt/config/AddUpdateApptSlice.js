@@ -119,8 +119,16 @@ const AddUpdateApptSlice = createSlice({
     apptSoList: [],
     waitingReqData: null,
     singleBlockSlots: null,
+    isApptHover: false,
+    hoveredEvent: null,
   },
   reducers: {
+    handleApptHoverCard: (state, { payload }) => {
+      if (payload?.check === 'hover') {
+        state.isApptHover = payload?.isHover;
+        state.hoveredEvent = payload?.newEvent;
+      }
+    },
     handleDeleteUsedServiceInAppt: (state, { payload }) => {
       state.singlebillApptUsedList = state.singlebillApptUsedList?.filter((_, index) => index !== payload);
     },
@@ -1029,11 +1037,12 @@ const AddUpdateApptSlice = createSlice({
       if (status === 200) {
         toast.success(data?.message);
       }
-    }
+    },
   },
 });
 
 export const {
+  handleApptHoverCard,
   handleDeleteUsedServiceInAppt,
   handleApptType,
   setApptModal,

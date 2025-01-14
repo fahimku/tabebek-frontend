@@ -62,7 +62,6 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { appointment_status, patient_advance_balance, patient_due_balance } = roleHasPermissionList;
   const buObj = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0] : null;
-  console.log({ buObj });
 
   const [isCancelAppt, setCancelAppt] = useState(false);
   const [isPatientAvailable, setPatientAvailable] = useState(false);
@@ -114,7 +113,6 @@ const ApptDetails = ({ handleSubmit, control, setValue, watch, setError, clearEr
   };
 
   const handleApptPractitioner = (newValue) => {
-    console.log({ newValue });
     setBtnLoading(true);
     dispatch(
       handleBillPackageService({

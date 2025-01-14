@@ -42,23 +42,22 @@ const ApptFormsModalTable = ({ tempType, close, formIdForBulk }) => {
       });
   }, []);
 
-  const handleAdd = (item) => {    
+  const handleAdd = (item) => {
     dispatch(ViewSingleTreatmentNote(item.id))
-        .unwrap()
-        .then(({ data: { data } }) => {
-             dispatch(
-                handleApptAttendanceForm({
-                check: 'ADD',
-                newValue: { ...data, template_id: item.id, share_status: 'Pending' },
-              })
-            );
-          // if (typeof data?.content === 'object' && typeof data?.content !== 'string') {
-          //   setSectionContent(data?.content);
-          // } else {
-          //   setSectionContent(JSON.parse(data?.content));
-          // }
-
-        });
+      .unwrap()
+      .then(({ data: { data } }) => {
+        dispatch(
+          handleApptAttendanceForm({
+            check: 'ADD',
+            newValue: { ...data, template_id: item.id, share_status: 'Pending' },
+          })
+        );
+        // if (typeof data?.content === 'object' && typeof data?.content !== 'string') {
+        //   setSectionContent(data?.content);
+        // } else {
+        //   setSectionContent(JSON.parse(data?.content));
+        // }
+      });
     // if (tempType === 'For Attendance') {
     //   dispatch(
     //     handleApptAttendanceForm({
@@ -106,12 +105,15 @@ const ApptFormsModalTable = ({ tempType, close, formIdForBulk }) => {
     {
       name: t('Action'),
       cell: (row) => {
-        const isDisabled = selectedTemplateForm.some(
-          (template) => template.template_id === row.id
-        );
-  
+        // const isDisabled = selectedTemplateForm.some(
+        //   (template) => template.template_id === row.id
+        // );
+
         return (
-          <IconButton onClick={() => handleAdd(row)} disabled={isDisabled}>
+          <IconButton
+            onClick={() => handleAdd(row)}
+            // disabled={isDisabled}
+          >
             <AddBoxIcon />
           </IconButton>
         );
