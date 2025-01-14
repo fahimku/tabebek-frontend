@@ -109,13 +109,16 @@ const TreatmentCard = ({ singleNote, handleEdit, disabledStatus, handleRefresh, 
     },
   };
 
+  console.log(singleNote,"singleNote");
+  
+
   return (
     <>
       <Card sx={{ ...tnotecard, height: '15.0625rem' }}>
         <CardHeader
           className="tnoteCardheader"
           action={actionBtns}
-          title={singleNote?.template_informaion?.name}
+          title={singleNote?.template_information?.name}
           subheader={cardSubheader}
         />
 

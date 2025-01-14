@@ -10,6 +10,7 @@ export default function YesNoToggle({
   disableRipple = false,
   selected,
   handleSelection,
+  question
 }) {
   return (
     <Box display="flex" width="100%">
@@ -17,8 +18,13 @@ export default function YesNoToggle({
         disabled={disabled}
         value={selected}
         exclusive
-        onChange={(event, newSelection) => {
-          handleSelection(event, newSelection);
+        // onChange={(event, newSelection) => {
+        //   handleSelection(event, newSelection);
+        // }}
+        onChange={(e) => {
+          const newValue = e.target.value === question.questionAns ? '' : e.target.value;
+          handleSelection(e, newValue);
+          // handleAnswer(newValue, sectionIndex, subSectionIndex, questionIndex);
         }}
         fullWidth
       >

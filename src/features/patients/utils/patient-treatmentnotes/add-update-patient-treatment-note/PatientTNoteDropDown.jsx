@@ -12,6 +12,9 @@ const PatientTNoteDropDown = ({ index, questionCard, setQuestionCards }) => {
     });
   };
 
+  // console.log(questionCard,"questionCard");
+  
+
   return (
     <Grid container spacing={2}>
       <Grid
@@ -27,7 +30,12 @@ const PatientTNoteDropDown = ({ index, questionCard, setQuestionCards }) => {
       >
         <Autocomplete
           size="small"
-          value={questionCard?.questionAns || ''}
+          value={questionCard?.questionAns}
+          // value={
+          //   questionCard?.dropDownContent.find(
+          //     (option) => option.value === questionCard?.questionAns
+          //   ) || null
+          // }
           onChange={(_, newValue) => handleDropDownChange(newValue, 1)}
           // options={questionCard?.dropDownContent?.map(({ value }) => value) || []}
           options={questionCard?.dropDownContent}

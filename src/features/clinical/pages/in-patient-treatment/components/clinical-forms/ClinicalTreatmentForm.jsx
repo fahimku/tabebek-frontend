@@ -37,6 +37,7 @@ import i18n from 'src/i18n/i18n';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import ClinicalTreatmentTable from './ClinicalTreatmentTable';
+import { ApptFormsSearch, ViewPatientIDTemplate, ViewPatientTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
 
 const ClinicalTreatmentForm = ({
   control,
@@ -68,7 +69,12 @@ const ClinicalTreatmentForm = ({
     treatmentSelectedServicesAndPackages,
     bodyCharts,
   } = useSelector((state) => state.ClinicalSlice);
+  const {
+    attendanceFormsList, selectedTemplateForm
+  } = useSelector((state) => state.ApptFormsSlice);
+
   const { userData } = useSelector((state) => state.AuthSlice);
+
   const {
     handleSubmit,
     control: formControl,
@@ -90,23 +96,45 @@ const ClinicalTreatmentForm = ({
     },
   });
 
+  // console.log(selectedTemplateForm,"selectedTemplateForm");
+
   const [loading, setLoading] = useState(false);
   const [tempLoading, setTempLoading] = useState(false);
   const [tempSearch, setTempSearch] = useState('');
   const [mainObject, setMainObject] = useState('');
   const [show, setShow] = useState(false);
-
+  
   useEffect(() => {
     if (dataFetchedRef.current) return;
     dataFetchedRef.current = true;
-    dispatch(GetTreatmentNotes(aptId));
+    // dispatch(GetTreatmentNotes(aptId));
+    dispatch(ViewPatientTemplate({
+      business_unit_id: SingleAptClinicObj?.business_unit_id,
+      patient_id: SingleAptClinicObj?.id || '',
+      practitioner_id: SingleAptClinicObj?.staff_id || '',
+      specialty_id: SingleAptClinicObj?.speciality_id || '',
+      appointment_id: aptId || '',
+      template_id:"",
+      template_type:"",
+      start_date:"",
+      end_date:"",
+      start_point:0,
+      limit:100000
+    }));
     if (SingleAptClinicObj?.id) {
       dispatch(
-        TemplateNoteSearch({
-          search: '',
+        ApptFormsSearch({ 
+          // search: '',
+          // business_unit_id: SingleAptClinicObj?.business_unit_id,
+          // speciality_id: SingleAptClinicObj?.speciality_id,
+          // staff_id: SingleAptClinicObj?.staff_id,
           business_unit_id: SingleAptClinicObj?.business_unit_id,
-          speciality_id: SingleAptClinicObj?.speciality_id,
           staff_id: SingleAptClinicObj?.staff_id,
+          speciality_id: SingleAptClinicObj?.speciality_id,
+          search: '',
+          template_type: '',
+          start_point: 0,
+          limit: 100000,
         })
       );
     } else {
@@ -114,11 +142,18 @@ const ClinicalTreatmentForm = ({
         .unwrap()
         .then(({ data: { data } }) => {
           dispatch(
-            TemplateNoteSearch({
-              search: '',
+            ApptFormsSearch({
+              // search: '',
+              // business_unit_id: data?.business_unit_id,
+              // speciality_id: data?.speciality_id,
+              // staff_id: data?.staff_id,
               business_unit_id: data?.business_unit_id,
-              speciality_id: data?.speciality_id,
               staff_id: data?.staff_id,
+              speciality_id: data?.speciality_id,
+              search: '',
+              template_type: '',
+              start_point: 0,
+              limit: 100000,
             })
           );
         });
@@ -131,11 +166,20 @@ const ClinicalTreatmentForm = ({
       if (tempSearchRef.current) {
         setTempLoading(true);
         return dispatch(
-          TemplateNoteSearch({
-            search: tempSearchRef.current,
+          // TemplateNoteSearch({
+          //   search: tempSearchRef.current,
+          //   business_unit_id: SingleAptClinicObj?.business_unit_id,
+          //   speciality_id: SingleAptClinicObj?.speciality_id,
+          //   staff_id: SingleAptClinicObj?.staff_id,
+          // })
+          ApptFormsSearch({
             business_unit_id: SingleAptClinicObj?.business_unit_id,
-            speciality_id: SingleAptClinicObj?.speciality_id,
             staff_id: SingleAptClinicObj?.staff_id,
+            speciality_id: SingleAptClinicObj?.speciality_id,
+            search: tempSearchRef.current,
+            template_type: '',
+            start_point: 0,
+            limit: 100000,
           })
         )
           .unwrap()
@@ -149,7 +193,7 @@ const ClinicalTreatmentForm = ({
     [SingleAptClinicObj]
   );
 
-  const handleTempObj = (newValue) => {
+  const handleTempObj = (newValue) => {    
     setTempObj(newValue);
     setLoading(true);
     dispatch(handleBodyCharts());
@@ -194,11 +238,20 @@ const ClinicalTreatmentForm = ({
     setSelectedTemplate(null);
     dispatch(GetTreatmentNotes(aptId));
     dispatch(
-      TemplateNoteSearch({
-        search: '',
+      // TemplateNoteSearch({
+      //   search: '',
+      //   business_unit_id: SingleAptClinicObj?.business_unit_id,
+      //   speciality_id: SingleAptClinicObj?.speciality_id,
+      //   staff_id: SingleAptClinicObj?.staff_id,
+      // })
+      ApptFormsSearch({
         business_unit_id: SingleAptClinicObj?.business_unit_id,
-        speciality_id: SingleAptClinicObj?.speciality_id,
         staff_id: SingleAptClinicObj?.staff_id,
+        speciality_id: SingleAptClinicObj?.speciality_id,
+        search: '',
+        template_type: '',
+        start_point: 0,
+        limit: 100000,
       })
     );
     formReset();
@@ -259,6 +312,8 @@ const ClinicalTreatmentForm = ({
     },
     [selectedTemplate, prevNote, handleCopyPrevious]
   );
+  console.log(selectedTemplate,"selectedTemplate");
+  
 
   const saveAptTmpltNote = (data) => {
     let err = false;
@@ -468,7 +523,9 @@ const ClinicalTreatmentForm = ({
 
   const handleEdit = (data) => {
     setShow(true);
-    dispatch(viewAppointmentTemplateNote(data?.id))
+    // dispatch(viewAppointmentTemplateNote(data?.id))
+    dispatch(ViewPatientIDTemplate(data?.id))
+
       .unwrap()
       .then(({ data }) => {
         if (data.success) {
@@ -478,7 +535,8 @@ const ClinicalTreatmentForm = ({
             handleTreatmentNote({
               type: 'edit',
               singleObj: data.data,
-              id: data.data?.template_note_id,
+              // id: data.data?.template_note_id,
+              id: data.data?.template_id,
             })
           );
           setTimeout(() => {
@@ -529,7 +587,7 @@ const ClinicalTreatmentForm = ({
                 <Grid item xs={12} marginBottom={2}>
                   <MuiTextField
                     label=""
-                    inputValue={singleTreatmentNoteObj?.template_informaion?.name}
+                    inputValue={singleTreatmentNoteObj?.template_information?.name}
                     disabled={true}
                   />
                 </Grid>
@@ -544,7 +602,7 @@ const ClinicalTreatmentForm = ({
                       placeholder="Choose"
                       loading={tempLoading}
                       disableClearable={true}
-                      list={templateNoteSearchList}
+                      list={attendanceFormsList}
                       isOptionEqualToValue={(option, value) => option?.id === value?.id}
                       getOptionLabel={(option) => option?.name || option?.id || ''}
                       inputValue={tempSearch}
@@ -587,7 +645,7 @@ const ClinicalTreatmentForm = ({
                 {singleNoteId || tempObj ? (
                   <>
                     {singleTreatmentNoteObj.attach_service ||
-                      (singleTreatmentNoteObj?.template_informaion?.attach_service && (
+                      (singleTreatmentNoteObj?.template_information?.attach_service && (
                         <AddUpdateTreatmentServices
                           control={formControl}
                           reset={formReset}
@@ -604,12 +662,12 @@ const ClinicalTreatmentForm = ({
                   </>
                 ) : null}
                 {loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))}
-                {singleNoteId || tempObj ? (
+                {/* {singleNoteId || tempObj ? (
                   <>
-                    {singleTreatmentNoteObj?.template_informaion?.attach_body_charts ||
+                    {singleTreatmentNoteObj?.template_information?.attach_body_charts ||
                       (singleTreatmentNoteObj.attach_body_charts && <BodyCharts isMainSection={true} />)}{' '}
                   </>
-                ) : null}
+                ) : null} */}
               </Grid>
               <Grid xs={12} display={'flex'} justifyContent={'flex-end'}>
                 <Button type="submit" disabled={singleNoteId ? false : !Boolean(tempSearch)} variant="contained">
@@ -641,15 +699,15 @@ const ClinicalTreatmentForm = ({
                 </Wrapper>
               </TitleWrapper>
             </Grid>
-            {!isPlan && treatmentNotesList && treatmentNotesList.length === 0 && (
+            {!isPlan && selectedTemplateForm && selectedTemplateForm.length === 0 && (
               <Grid item xs={12}>
                 <Typography textAlign="center" width="100%">
                   No Record Found
                 </Typography>
               </Grid>
             )}
-            {!isPlan &&
-              treatmentNotesList?.map((item, index) => {
+            {/* {!isPlan &&
+              selectedTemplateForm?.map((item, index) => {
                 return (
                   <Grid item xs={12} md={6} lg={4}>
                     <TreatmentCard
@@ -664,11 +722,11 @@ const ClinicalTreatmentForm = ({
                     />
                   </Grid>
                 );
-              })}
-            {isPlan && (
+              })} */}
+            {!isPlan && (
               <Grid item xs={12}>
                 <ClinicalTreatmentTable
-                  data={treatmentNotesList}
+                  data={selectedTemplateForm}
                   setSelectedTemplate={setSelectedTemplate}
                   setLoading={setLoading}
                   disabledStatus={disabledStatus}
