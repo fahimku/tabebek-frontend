@@ -10,6 +10,9 @@ import { useSelector } from "react-redux";
 import { t } from "i18next";
 import { handleTreatmentNoteList } from "src/features/clinical/config/ClinicalSlice";
 import MuiModal from "src/components/ui/MuiModal";
+import { DeletePatientTemplate, ViewPatientIDTemplate } from "src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi";
+import TemplateInvoicePDF from "src/features/schedules/add-update-appt/appt-forms/appt-template-forms/PrintTemplate/TemplateInvoicePDF";
+import { handleApptAttendanceForm } from "src/features/schedules/add-update-appt/appt-forms/config/ApptFormsSlice";
 
 const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRefresh }) => {
     const dispatch = useDispatch();
@@ -22,7 +25,8 @@ const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRef
         row?.clinic_note_status === 'Finalize' && userData?.user_settings?.allow_edit_assesment_forms === 1;
     const [menu, setMenu] = useState(null);
      const handleOpen = () => {
-        dispatch(viewAppointmentTemplateNote(row?.id))
+        // dispatch(viewAppointmentTemplateNote(row?.id))
+        dispatch(ViewPatientIDTemplate(row?.id))
           .unwrap()
           .then(({ data }) => {
             if (data.success) {
@@ -33,14 +37,21 @@ const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRef
 
     useEffect(() => {
         if (isConfirm) {
-          dispatch(DeleteTreatmentNote(row?.id))
+          // dispatch(DeleteTreatmentNote(row?.id))
+          dispatch(DeletePatientTemplate(row?.id))
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
                 if (singleNoteId) {
                   handleRefresh();
                 }
-                dispatch(handleTreatmentNoteList({ type: 'delete', id: row?.id }));
+                // dispatch(handleTreatmentNoteList({ type: 'delete', id: row?.id }));
+                dispatch(
+                  handleApptAttendanceForm({
+                    check: 'DELETE',
+                    id: row?.id,
+                  })
+                );
                 setOpenDelete(false);
               }
             });
@@ -49,8 +60,11 @@ const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRef
     
     const handleMenu = (event) => {
         setMenu(event.currentTarget);
-        handleRefresh()
+        // handleRefresh()
     };
+
+    // console.log(row,"row");
+    
   return (
       <>
           <Box
@@ -69,15 +83,29 @@ const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRef
 
               {menu && (
                   <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-                      {(isEditAssetForm || row?.clinic_note_status !== 'Finalize') &&<MenuItem sx={menuItemStyle} onClick={() => handleEdit(row)} ><Edit sx={{ mr: 1 }} /> Edit</MenuItem>}
-                      {row?.clinic_note_status !== 'Finalize' && <MenuItem onClick={() => {
+                      {(isEditAssetForm || row?.clinic_note_status !== 'Finalize') &&
+                      <MenuItem sx={menuItemStyle} onClick={() => handleEdit(row)} ><Edit sx={{ mr: 1 }} /> Edit</MenuItem>}
+                      {/* {row?.clinic_note_status !== 'Finalize' &&  */}
+                      {/* {(row?.share_status === 'Pending' || row?.share_status === 'Draft') &&  */}
+                      <MenuItem onClick={() => {
                           setOpenDelete(true);
-                      }} sx={menuItemStyle} ><Delete sx={{ mr: 1 }} /> Delete</MenuItem>}
+                      }} sx={menuItemStyle} ><Delete sx={{ mr: 1 }} /> Delete</MenuItem>
+                      {/* } */}
                   </DropDown>
               )}
-                <InvoiceToolbar handleOpen={handleOpen}>
-                        <TreatmentNoteInvoicePDF invoice={invoiceData} printedName={userData?.name} />
-                    </InvoiceToolbar>
+              
+              <Box 
+                sx={{
+                  visibility: row.share_status === 'Approved' ? 'unset' : 'hidden',
+                }}
+              >
+                  <InvoiceToolbar handleOpen={handleOpen}>
+                    {/* <TreatmentNoteInvoicePDF invoice={invoiceData} printedName={userData?.name} /> */}
+                    <TemplateInvoicePDF invoice={invoiceData} printedName={invoiceData?.template_information?.name} />
+                </InvoiceToolbar>
+              </Box>
+                
+              
                 {openDelete && (
                     <MuiModal open={openDelete} text1="No" text2="Yes" close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
                         <Typography align="center" fontSize={18}>

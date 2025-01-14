@@ -6,6 +6,7 @@ import ClinicalTreatmentTableAction from './ClinicalTreatmentTableAction'
 import { useDispatch } from 'react-redux'
 import { viewAppointmentTemplateNote } from 'src/features/clinical/config/ClinicalApi'
 import { handleBodyCharts, handleTreatmentNote } from 'src/features/clinical/config/ClinicalSlice'
+import { t } from 'i18next';
 
 const ClinicalTreatmentTable = ({ data,  handleEdit, singleNoteId, handleRefresh }) => {
 
@@ -15,14 +16,24 @@ const ClinicalTreatmentTable = ({ data,  handleEdit, singleNoteId, handleRefresh
         {
             name: "Name",
             sortable: false,
-            cell: (row) => <CustomTableCell value={row?.name || row?.template_informaion?.name || ''} />,
-            selector: (row) => row?.name || row?.template_informaion?.name || '',
+            cell: (row) => <CustomTableCell value={row?.name || row?.template_information?.name || ''} />,
+            selector: (row) => row?.name || row?.template_information?.name || '',
+        },
+        // {
+        //     name: "Date",
+        //     sortable: false,
+        //     cell: row => <CustomTableCell value={`Appt No. ${row?.appointment_number}, ${row?.appointment_date} ${row?.start_time}`} />,
+        //     selector: row => `Appt No. ${row?.appointment_number}, ${row?.appointment_date} ${row?.start_time}`
+        // },
+        {
+            name: t('Template Type'),
+            sortable: false,
+            selector: (row) => row?.template_type || row?.template_information?.template_type || '',
         },
         {
-            name: "Date",
-            sortable: false,
-            cell: row => <CustomTableCell value={`Appt No. ${row?.appointment_number}, ${row?.appointment_date} ${row?.start_time}`} />,
-            selector: row => `Appt No. ${row?.appointment_number}, ${row?.appointment_date} ${row?.start_time}`
+        name: t('Status'),
+        sortable: false,
+        selector: (row) => row?.share_status,
         },
         {
             name: "Action",
