@@ -88,7 +88,6 @@ function DynamicFieldNew({ templateData, content }) {
     signatureRef.current.clear();
     handleAnswer('', sectionIndex, subSectionIndex, questionIndex);
   };
-
   const onSubmit = () => {
     // Add a loading state to prevent multiple submissions
     if (isSubmitting) return;
@@ -113,7 +112,9 @@ function DynamicFieldNew({ templateData, content }) {
   
           // Check for Checkboxes
           if (question.qType === 'Checkboxes') {
-            const isAnyChecked = question.checkBoxContent.some(({ valueAns }) => Boolean(valueAns));
+            const isAnyChecked = question.checkBoxContent.some(
+              (checkbox) => checkbox.valueAns || checkbox.valueArabic
+            );
             if (!isAnyChecked) {
               err = true;
               return; // Exit early
@@ -159,7 +160,7 @@ function DynamicFieldNew({ templateData, content }) {
       },
     };
   
-    dispatch(SubmitPatientTemplate(body)) 
+    dispatch(SubmitPatientTemplate(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -174,6 +175,93 @@ function DynamicFieldNew({ templateData, content }) {
         setIsSubmitting(false); // Reset loading state after API call
       });
   };
+  
+
+  // const onSubmit = () => {
+  //   // Add a loading state to prevent multiple submissions
+  //   if (isSubmitting) return;
+  
+  //   setIsSubmitting(true); // Set the loading state to true
+  
+  //   let err = false;
+  
+  //   sectionContent.forEach((section) => {
+  //     section.questionsContent.forEach((question) => {
+  //       if (question.isRequired) {
+  //         // Check for Short Text, Long Text, Drop Down, Date, Yes/No, Signature
+  //         if (['Short Text', 'Long Text', 'Date', 'Drop Down', 'Yes/No', 'Signature'].includes(question.qType)) {
+  //           if (
+  //             !question.questionAns ||
+  //             (typeof question.questionAns === 'string' && question.questionAns.trim() === '')
+  //           ) {
+  //             err = true;
+  //             return; // Exit early to prevent duplicate checks
+  //           }
+  //         }
+  
+  //         // Check for Checkboxes
+  //         if (question.qType === 'Checkboxes') {
+  //           const isAnyChecked = question.checkBoxContent.some(({ valueAns }) => Boolean(valueAns));
+  //           if (!isAnyChecked) {
+  //             err = true;
+  //             return; // Exit early
+  //           }
+  //         }
+  
+  //         // Check for Radio Button
+  //         if (question.qType === 'Radio Button') {
+  //           if (!question.questionAns || question.questionAns === null) {
+  //             err = true;
+  //             return; // Exit early
+  //           }
+  //         }
+  
+  //         // Check for Terms and Conditions
+  //         if (question.qType === 'Terms and Conditions') {
+  //           if (!question.questionAns) {
+  //             err = true;
+  //             return; // Exit early
+  //           }
+  //         }
+  //       }
+  //     });
+  
+  //     if (err) return; // Stop further iteration if an error is found
+  //   });
+  
+  //   if (err) {
+  //     if (!toast.isActive('form-error')) {
+  //       toast.warn('Please fill all required fields.', { toastId: 'form-error' });
+  //     }
+  //     setIsSubmitting(false); // Reset loading state on error
+  //     return;
+  //   }
+  
+  //   const body = {
+  //     id: templateData.id,
+  //     name: templateData?.template_information?.name,
+  //     comment: '',
+  //     activity_log: '',
+  //     content: {
+  //       sections: sectionContent,
+  //     },
+  //   };
+  
+  //   dispatch(SubmitPatientTemplate(body)) 
+  //     .unwrap()
+  //     .then(({ data }) => {
+  //       if (data?.success) {
+  //         navigate('/thank-you');
+  //       }
+  //     })
+  //     .catch(() => {
+  //       // Handle API errors if needed
+  //       toast.error('An error occurred while submitting the form.');
+  //     })
+  //     .finally(() => {
+  //       setIsSubmitting(false); // Reset loading state after API call
+  //     });
+  // };
 
   const handleAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex, language) => {
     console.log({value, language});
@@ -250,45 +338,97 @@ function DynamicFieldNew({ templateData, content }) {
   };
 
   console.log(sectionContent, 'sectionContent');
-  const handleCheckboxAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex, checkboxIndex) => {
+  // const handleCheckboxAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex, checkboxIndex) => {
+  //   setSectionContent((prevCards) => {
+  //     if (subSectionIndex !== null) {
+  //       // Update a checkbox in a sub-section
+  //       return update(prevCards, {
+  //         [sectionIndex]: {
+  //           questionsContent: {
+  //             [subSectionIndex]: {
+  //               questionsContent: {
+  //                 [questionIndex]: {
+  //                   checkBoxContent: {
+  //                     [checkboxIndex]: {
+  //                       valueAns: { $set: value },
+  //                     },
+  //                   },
+  //                 },
+  //               },
+  //             },
+  //           },
+  //         },
+  //       });
+  //     } else {
+  //       // Update a checkbox in the main section
+  //       return update(prevCards, {
+  //         [sectionIndex]: {
+  //           questionsContent: {
+  //             [questionIndex]: {
+  //               checkBoxContent: {
+  //                 [checkboxIndex]: {
+  //                   valueAns: { $set: value },
+  //                 },
+  //               },
+  //             },
+  //           },
+  //         },
+  //       });
+  //     }
+  //   });
+  // };
+
+  const handleCheckboxAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex, checkboxIndex, language) => {
     setSectionContent((prevCards) => {
-      if (subSectionIndex !== null) {
-        // Update a checkbox in a sub-section
-        return update(prevCards, {
-          [sectionIndex]: {
-            questionsContent: {
-              [subSectionIndex]: {
-                questionsContent: {
-                  [questionIndex]: {
-                    checkBoxContent: {
-                      [checkboxIndex]: {
-                        valueAns: { $set: value },
-                      },
+        const fieldToUpdate = language === "english" ? "valueAns" : "valueArabic";
+        const questionAnsField = language === "english" ? "questionAns" : "questionAnsArabic";
+
+        const updatedCheckboxValues = (
+            subSectionIndex !== null
+                ? prevCards[sectionIndex].questionsContent[subSectionIndex].questionsContent[questionIndex].checkBoxContent
+                : prevCards[sectionIndex].questionsContent[questionIndex].checkBoxContent
+        ).map((checkbox, index) =>
+            index === checkboxIndex
+                ? { ...checkbox, [fieldToUpdate]: value }
+                : checkbox
+        );
+
+        // Prepare new `questionAns` or `questionAnsArabic` as a list of checked values
+        const updatedQuestionAns = updatedCheckboxValues
+            .filter((checkbox) => checkbox[fieldToUpdate])
+            .map((checkbox) => checkbox[language === "english" ? "value" : "valueArabic"]);
+
+        if (subSectionIndex !== null) {
+            // Update in sub-section
+            return update(prevCards, {
+                [sectionIndex]: {
+                    questionsContent: {
+                        [subSectionIndex]: {
+                            questionsContent: {
+                                [questionIndex]: {
+                                    $merge: { [questionAnsField]: updatedQuestionAns },
+                                    checkBoxContent: { $set: updatedCheckboxValues },
+                                },
+                            },
+                        },
                     },
-                  },
                 },
-              },
-            },
-          },
-        });
-      } else {
-        // Update a checkbox in the main section
-        return update(prevCards, {
-          [sectionIndex]: {
-            questionsContent: {
-              [questionIndex]: {
-                checkBoxContent: {
-                  [checkboxIndex]: {
-                    valueAns: { $set: value },
-                  },
+            });
+        } else {
+            // Update in main section
+            return update(prevCards, {
+                [sectionIndex]: {
+                    questionsContent: {
+                        [questionIndex]: {
+                            $merge: { [questionAnsField]: updatedQuestionAns },
+                            checkBoxContent: { $set: updatedCheckboxValues },
+                        },
+                    },
                 },
-              },
-            },
-          },
-        });
-      }
+            });
+        }
     });
-  };
+};
 
   const handleMatrixChange = (sectionIndex, subSectionIndex = null, questionIndex, rowId, colIndex) => {
     setSectionContent((prevCards) => {
@@ -1240,7 +1380,7 @@ function DynamicFieldNew({ templateData, content }) {
                                     >
                                         {question?.questionTitleArabic}
                                         {question?.isRequired && (
-                                            <Typography component="span" color={question?.questionTitleArabic ? 'primary' : 'error'}>
+                                            <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
                                                 *
                                             </Typography>
                                         )}
@@ -1334,7 +1474,7 @@ function DynamicFieldNew({ templateData, content }) {
                             >
                                 {question?.questionTitleArabic}
                                 {question?.isRequired && (
-                                    <Typography component="span" color={question?.questionTitleArabic ? 'primary' : 'error'}>
+                                    <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
                                         *
                                     </Typography>
                                 )}
@@ -1452,7 +1592,7 @@ function DynamicFieldNew({ templateData, content }) {
                             >
                                 {question?.questionTitleArabic}
                                 {question?.isRequired && (
-                                    <Typography component="span" color={question?.questionTitleArabic ? 'primary' : 'error'}>
+                                    <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
                                         *
                                     </Typography>
                                 )}
@@ -1722,7 +1862,7 @@ function DynamicFieldNew({ templateData, content }) {
                             >
                                 {question?.questionTitleArabic}
                                 {question?.isRequired && (
-                                    <Typography component="span" color={question?.questionTitleArabic ? 'primary' : 'error'}>
+                                    <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
                                         *
                                     </Typography>
                                 )}
@@ -1849,7 +1989,7 @@ function DynamicFieldNew({ templateData, content }) {
                             >
                                 {question?.questionTitleArabic}
                                 {question?.isRequired && (
-                                    <Typography component="span" color={question?.questionTitleArabic ? 'primary' : 'error'}>
+                                    <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
                                         *
                                     </Typography>
                                 )}
@@ -1961,7 +2101,7 @@ function DynamicFieldNew({ templateData, content }) {
                                     >
                                         {question?.questionTitleArabic}
                                         {question?.isRequired && (
-                                            <Typography component="span" color={question?.questionTitleArabic ? 'primary' : 'error'}>
+                                            <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
                                                 *
                                             </Typography>
                                         )}
@@ -2111,9 +2251,256 @@ function DynamicFieldNew({ templateData, content }) {
    
                 </Grid>
             )}
+            {question.qType === 'Terms and Conditions' && (
+                <Grid container marginTop marginBottom spacing={1}>
+                    <Grid item xs={12}>
+                        <Box
+                            sx={{
+                                mb: 1,
+                                display: 'flex',
+                                justifyContent: 'space-between', // English left, Arabic right
+                                alignItems: 'center',
+                            }}
+                        >
+                          <Grid item xs={6} sx={{ marginRight: '10px', }}>
+                            {/* Question Titles */}
+                            {language !== 'arabic' && (
+                              <>
+                                    {/* English Title */}
+                                    <Typography
+                                        variant="p"
+                                        sx={{
+                                            fontWeight: '500',
+                                            fontSize: '12px',
+                                            textAlign: 'left',
+                                            direction: 'ltr',
+                                        }}
+                                    >
+                                        {question?.questionTitle}
+                                        {question?.isRequired && (
+                                            <Typography component="span" color={question?.questionAns ? 'primary' : 'error'}>
+                                                *
+                                            </Typography>
+                                        )}
+                                    </Typography>
+                                    {/* Inputs for English and Arabic */}
+                                    <Box>
+                                      <FormControlLabel
+                                        control={
+                                          <Checkbox
+                                            checked={question?.questionAns}
+                                            // onChange={(e) => handleAnswer(e.target.checked, index)}
+                                            onChange={(e) => {
+                                              handleAnswer(e.target.checked, sectionIndex, subSectionIndex, questionIndex, "english");
+                                            }}
+                                            size="small"
+                                          />
+                                        }
+                                        label={
+                                          <Typography variant="p" fontSize={16} fontWeight="500" color="primary">
+                                            {question?.questionTitle}
+                                            {question?.isRequired && (
+                                              <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
+                                                *
+                                              </Typography>
+                                            )}
+                                            {/* {question.isShowQuestionDesc && (
+                                            <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left',fontSize:"10px" }}>
+                                              {question?.questionDescription}
+                                            </Typography>
+                                            )} */}
+                                          </Typography>
+                                        }
+                                      />
+                                    </Box>
+                              </>
+                            )}
+                          </Grid>
+                          <Grid item xs={6} 
+                                sx={{
+                                      textAlign: 'right',
+                                      direction: 'rtl',
+                                  }}
+                              >
+                            {language !== 'english' && (
+                                    <>
+                                    {/* Arabic Title */}                                 
+                                    <Typography
+                                        variant="p"
+                                        sx={{
+                                            fontWeight: '500',
+                                            fontSize: '12px',
+                                            textAlign: 'right',
+                                            direction: 'rtl',
+                                        }}
+                                    >
+                                        {question?.questionTitleArabic}
+                                        {question?.isRequired && (
+                                            <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
+                                                *
+                                            </Typography>
+                                        )}
+                                    </Typography>
+                                    
+                                    <Box>
+                                    <FormControlLabel
+                                      control={
+                                        <Checkbox
+                                          checked={question?.questionAnsArabic}
+                                          // onChange={(e) => handleAnswer(e.target.checked, index)}
+                                          onChange={(e) => {
+                                            handleAnswer(e.target.checked, sectionIndex, subSectionIndex, questionIndex, "arabic");
+                                          }}
+                                          size="small"
+                                        />
+                                      }
+                                      label={
+                                        <Typography variant="p" fontSize={16} fontWeight="500" color="primary">
+                                          {question?.questionTitle}
+                                          {question?.isRequired && (
+                                            <Typography component={'span'} color={question?.questionAnsArabic ? 'primary' : 'error'}>
+                                              *
+                                            </Typography>
+                                          )}
+                                          {/* {question.isShowQuestionDesc && (
+                                          <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left',fontSize:"10px" }}>
+                                            {question?.questionDescription}
+                                          </Typography>
+                                          )} */}
+                                        </Typography>
+                                      }
+                                    />
+                                  </Box>
+                                </>
+                            )}  
+                          </Grid>
+                        </Box>
+                    </Grid>
+
+                    
+
+                    
+                </Grid>
+            )}
+            {question.qType === 'Select Matrix' && (
+                <Grid container marginTop marginBottom spacing={1}>
+                    <Grid item xs={12}>
+                        <Box
+                            sx={{
+                                mb: 1,
+                                display: 'flex',
+                                justifyContent: 'space-between', // English left, Arabic right
+                                alignItems: 'center',
+                            }}
+                        >
+                          <Grid item xs={6} sx={{ marginRight: '10px', }}>
+                            {/* Question Titles */}
+                            {language !== 'arabic' && (
+                              <>
+                                    {/* English Title */}
+                                    <Typography
+                                        variant="p"
+                                        sx={{
+                                            fontWeight: '500',
+                                            fontSize: '12px',
+                                            textAlign: 'left',
+                                            direction: 'ltr',
+                                        }}
+                                    >
+                                        {question?.questionTitle}
+                                        {question?.isRequired && (
+                                            <Typography component="span" color={question?.questionAns ? 'primary' : 'error'}>
+                                                *
+                                            </Typography>
+                                        )}
+                                    </Typography>
+                              </>
+                            )}
+                          </Grid>
+                          <Grid item xs={6} 
+                                sx={{
+                                      textAlign: 'right',
+                                      direction: 'rtl',
+                                  }}
+                              >
+                            {language !== 'english' && (
+                                    <>
+                                    {/* Arabic Title */}                                 
+                                    <Typography
+                                        variant="p"
+                                        sx={{
+                                            fontWeight: '500',
+                                            fontSize: '12px',
+                                            textAlign: 'right',
+                                            direction: 'rtl',
+                                        }}
+                                    >
+                                        {question?.questionTitleArabic}
+                                        {question?.isRequired && (
+                                            <Typography component="span" color={question?.questionAns ? 'primary' : 'error'}>
+                                                *
+                                            </Typography>
+                                        )}
+                                    </Typography>
+                                    
+                          
+                                </>
+                            )}  
+                          </Grid>
+                        </Box>
+                    </Grid>
+                    <Grid item xs={12} display="flex" justifyContent="center">
+                    <Box display="flex" width="100%">
+              <TableContainer component={Paper}>
+                <Table style={tableStyles}>
+                  <TableHead>
+                    <TableRow>
+                      {/* Static First Column */}
+                      <TableCell style={cellStyles}></TableCell>
+                      {/* Editable Column Headers */}
+                      {question?.matrixColumnsArr &&
+                        question?.matrixColumnsArr.map((col, colIndex) => (
+                          <TableCell key={colIndex} style={cellStyles}>
+                            <Typography component={'p'}>{col}</Typography>
+                          </TableCell>
+                        ))}
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {question?.matrixRowsArr &&
+                      question?.matrixRowsArr.map((row) => (
+                        <TableRow key={row.id}>
+                          {/* Editable First Cell with Row Management */}
+                          <TableCell style={cellStyles}>
+                            <Typography> {row.name}</Typography>
+                          </TableCell>
+                          {/* Read-Only Cells with Checkboxes */}
+                          {row.columns.map((col, colIndex) => (
+                            <TableCell key={colIndex} style={cellStyles}>
+                              <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
+                                <Checkbox 
+                                  checked={col} 
+                                  //  onChange={() => handleMatrixChange(row.id, colIndex)} 
+                                  onChange={() =>
+                                    handleMatrixChange(sectionIndex, subSectionIndex, questionIndex, row.id, colIndex)
+                                  }
+                                />
+                              </Box>
+                            </TableCell>
+                          ))}
+                        </TableRow>
+                      ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+              </Box>
+                    </Grid>
+   
+                </Grid>
+            )}
         </React.Fragment>
     );
-};
+  };
 
 
   
