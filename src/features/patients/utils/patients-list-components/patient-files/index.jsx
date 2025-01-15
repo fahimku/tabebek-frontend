@@ -95,7 +95,7 @@ const PatientFiles = ({ search, setSearch }) => {
     <> 
       <PatientFilesTable
         loading={loading}
-        filters={filters}
+        filters={filters} 
         searchValue={search}
         tableData={patientsList?.data}
         totalRows={totalRows}
