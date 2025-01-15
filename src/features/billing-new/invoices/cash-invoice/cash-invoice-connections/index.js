@@ -84,13 +84,13 @@ const CashInvoiceConnections = () => {
         setTabIndex(index);
       },
     },
-    {
-      label: 'Zatca Info.',
-      content: <InvZatcaInfo />,
-      handleTabChange: (e, index) => {
-        setTabIndex(index);
-      },
-    },
+    // {
+    //   label: 'Zatca Info.',
+    //   content: <InvZatcaInfo />,
+    //   handleTabChange: (e, index) => {
+    //     setTabIndex(index);
+    //   },
+    // },
   ];
 
   return (

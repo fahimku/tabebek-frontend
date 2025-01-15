@@ -15,7 +15,7 @@ export const GetDashboardOverview = createAsyncThunk('appointment/GetDashboardOv
 });
 
 export const ManageApptAtt = createAsyncThunk('appointment/ManageApptAtt', async (body) => {
-  let result = await AsyncInstance.get(`manage-appointment-attendance`, body)
+  let result = await AsyncInstance.post(`manage-appointment-attendance`, body)
     .then((response) => {
       return response;
     })
@@ -27,7 +27,7 @@ export const ManageApptAtt = createAsyncThunk('appointment/ManageApptAtt', async
 });
 
 export const SubmitApptAtt = createAsyncThunk('appointment/SubmitApptAtt', async (body) => {
-  let result = await AsyncInstance.get(`submit-appointment-attendance`, body)
+  let result = await AsyncInstance.post(`submit-appointment-attendance`, body)
     .then((response) => {
       return response;
     })
