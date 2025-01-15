@@ -92,7 +92,7 @@ const PatientFiles = ({ search, setSearch }) => {
     />
   );
   return (
-    <>
+    <> 
       <PatientFilesTable
         loading={loading}
         filters={filters}
