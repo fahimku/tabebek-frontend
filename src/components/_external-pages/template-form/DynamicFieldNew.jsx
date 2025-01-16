@@ -84,9 +84,10 @@ function DynamicFieldNew({ templateData, content }) {
       return dataURL;
     }
   };
-  const clearSignature = (sectionIndex, subSectionIndex = null, questionIndex) => {
+
+  const clearSignature = (sectionIndex, subSectionIndex = null, questionIndex,language) => {
     signatureRef.current.clear();
-    handleAnswer('', sectionIndex, subSectionIndex, questionIndex);
+    handleAnswer('', sectionIndex, subSectionIndex, questionIndex, "english");
   };
   const onSubmit = () => {
     // Add a loading state to prevent multiple submissions
@@ -100,7 +101,7 @@ function DynamicFieldNew({ templateData, content }) {
       section.questionsContent.forEach((question) => {
         if (question.isRequired) {
           // Check for Short Text, Long Text, Drop Down, Date, Yes/No, Signature
-          if (['Short Text', 'Long Text', 'Date', 'Drop Down', 'Yes/No', 'Signature'].includes(question.qType)) {
+          if (['Short Text', 'Date', 'Drop Down', 'Yes/No', 'Signature'].includes(question.qType)) {
             if (
               !question.questionAns ||
               (typeof question.questionAns === 'string' && question.questionAns.trim() === '')
@@ -120,10 +121,18 @@ function DynamicFieldNew({ templateData, content }) {
               return; // Exit early
             }
           }
-  
+
           // Check for Radio Button
           if (question.qType === 'Radio Button') {
             if (!question.questionAns || question.questionAns === null) {
+              err = true;
+              return; // Exit early
+            }
+          }
+  
+          // Check for Radio Button
+          if (question.qType === 'Long Text') {
+            if (question.longText === "<p><br></p>") {
               err = true;
               return; // Exit early
             }
@@ -159,7 +168,9 @@ function DynamicFieldNew({ templateData, content }) {
         sections: sectionContent,
       },
     };
-  
+
+    console.log(body,"body");
+    
     dispatch(SubmitPatientTemplate(body))
       .unwrap()
       .then(({ data }) => {
@@ -176,7 +187,6 @@ function DynamicFieldNew({ templateData, content }) {
       });
   };
   
-
   // const onSubmit = () => {
   //   // Add a loading state to prevent multiple submissions
   //   if (isSubmitting) return;
@@ -378,6 +388,57 @@ function DynamicFieldNew({ templateData, content }) {
   //   });
   // };
 
+  // const handleCheckboxAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex, checkboxIndex, language) => {
+  //   setSectionContent((prevCards) => {
+  //       const fieldToUpdate = language === "english" ? "valueAns" : "valueArabic";
+  //       const questionAnsField = language === "english" ? "questionAns" : "questionAnsArabic";
+
+  //       const updatedCheckboxValues = (
+  //           subSectionIndex !== null
+  //               ? prevCards[sectionIndex].questionsContent[subSectionIndex].questionsContent[questionIndex].checkBoxContent
+  //               : prevCards[sectionIndex].questionsContent[questionIndex].checkBoxContent
+  //       ).map((checkbox, index) =>
+  //           index === checkboxIndex
+  //               ? { ...checkbox, [fieldToUpdate]: value }
+  //               : checkbox
+  //       );
+
+  //       // Prepare new `questionAns` or `questionAnsArabic` as a list of checked values
+  //       const updatedQuestionAns = updatedCheckboxValues
+  //           .filter((checkbox) => checkbox[fieldToUpdate])
+  //           .map((checkbox) => checkbox[language === "english" ? "value" : "valueArabic"]);
+
+  //       if (subSectionIndex !== null) {
+  //           // Update in sub-section
+  //           return update(prevCards, {
+  //               [sectionIndex]: {
+  //                   questionsContent: {
+  //                       [subSectionIndex]: {
+  //                           questionsContent: {
+  //                               [questionIndex]: {
+  //                                   $merge: { [questionAnsField]: updatedQuestionAns },
+  //                                   checkBoxContent: { $set: updatedCheckboxValues },
+  //                               },
+  //                           },
+  //                       },
+  //                   },
+  //               },
+  //           });
+  //       } else {
+  //           // Update in main section
+  //           return update(prevCards, {
+  //               [sectionIndex]: {
+  //                   questionsContent: {
+  //                       [questionIndex]: {
+  //                           $merge: { [questionAnsField]: updatedQuestionAns },
+  //                           checkBoxContent: { $set: updatedCheckboxValues },
+  //                       },
+  //                   },
+  //               },
+  //           });
+  //       }
+  //   });
+  // };
   const handleCheckboxAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex, checkboxIndex, language) => {
     setSectionContent((prevCards) => {
         const fieldToUpdate = language === "english" ? "valueAns" : "valueArabic";
@@ -398,6 +459,9 @@ function DynamicFieldNew({ templateData, content }) {
             .filter((checkbox) => checkbox[fieldToUpdate])
             .map((checkbox) => checkbox[language === "english" ? "value" : "valueArabic"]);
 
+        // Set `questionAns` to an empty string if no values are selected
+        const normalizedQuestionAns = updatedQuestionAns.length > 0 ? updatedQuestionAns : "";
+
         if (subSectionIndex !== null) {
             // Update in sub-section
             return update(prevCards, {
@@ -406,7 +470,7 @@ function DynamicFieldNew({ templateData, content }) {
                         [subSectionIndex]: {
                             questionsContent: {
                                 [questionIndex]: {
-                                    $merge: { [questionAnsField]: updatedQuestionAns },
+                                    $merge: { [questionAnsField]: normalizedQuestionAns },
                                     checkBoxContent: { $set: updatedCheckboxValues },
                                 },
                             },
@@ -420,7 +484,7 @@ function DynamicFieldNew({ templateData, content }) {
                 [sectionIndex]: {
                     questionsContent: {
                         [questionIndex]: {
-                            $merge: { [questionAnsField]: updatedQuestionAns },
+                            $merge: { [questionAnsField]: normalizedQuestionAns },
                             checkBoxContent: { $set: updatedCheckboxValues },
                         },
                     },
@@ -1303,11 +1367,7 @@ function DynamicFieldNew({ templateData, content }) {
                             )}  
                           </Grid>
                         </Box>
-                    </Grid>
-
-                    
-
-                    
+                    </Grid> 
                 </Grid>
             )}
             {question.qType === 'Long Text' && (
@@ -1337,7 +1397,7 @@ function DynamicFieldNew({ templateData, content }) {
                                     >
                                         {question?.questionTitle}
                                         {question?.isRequired && (
-                                            <Typography component="span" color={question?.questionAns ? 'primary' : 'error'}>
+                                            <Typography component="span" color={question?.longText !== "<p><br></p>" ? 'primary' : 'error'}>
                                                 *
                                             </Typography>
                                         )}
@@ -1350,6 +1410,8 @@ function DynamicFieldNew({ templateData, content }) {
                                       placeholder="Enter English text..."
                                       value={question.longText || ''}
                                       onChange={(val) => {
+                                        console.log(val,"val");
+                                        // const newValue = val === "<p><br></p>" ? '' : val;
                                         changeLongTextValue(val, sectionIndex, subSectionIndex, questionIndex, "english");
                                       }}
                                       sx={{
@@ -1380,7 +1442,7 @@ function DynamicFieldNew({ templateData, content }) {
                                     >
                                         {question?.questionTitleArabic}
                                         {question?.isRequired && (
-                                            <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
+                                            <Typography component="span" color={question?.longTextArabic !== "<p><br></p>" ? 'primary' : 'error'}>
                                                 *
                                             </Typography>
                                         )}
@@ -1393,6 +1455,7 @@ function DynamicFieldNew({ templateData, content }) {
                                       placeholder="أدخل النص الإنجليزي..."
                                       value={question?.longTextArabic || ''}
                                       onChange={(val) => {
+                                        // const newValue = val === "<p><br></p>" ? '' : val;
                                         changeLongTextValue(val, sectionIndex, subSectionIndex, questionIndex, "arabic");
                                       }}
                                       sx={{
@@ -2159,6 +2222,11 @@ function DynamicFieldNew({ templateData, content }) {
                                                 *
                                             </Typography>
                                         )}
+                                        {question.signatureType === 'Draw' && (
+                                          <IconButton onClick={() => clearSignature(sectionIndex, subSectionIndex, questionIndex,"english")}>
+                                            <RefreshIcon />
+                                          </IconButton>
+                                        )}
                                     </Typography>
                               </>
                             )}
@@ -2304,14 +2372,25 @@ function DynamicFieldNew({ templateData, content }) {
                                                 *
                                               </Typography>
                                             )}
-                                            {/* {question.isShowQuestionDesc && (
+                                            {question.isShowQuestionDesc && (
                                             <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left',fontSize:"10px" }}>
                                               {question?.questionDescription}
                                             </Typography>
-                                            )} */}
+                                            )}
                                           </Typography>
                                         }
                                       />
+                                      {question.termsAndConditions && (
+                                          <Box>
+                                            <Typography
+                                              variant="body2"
+                                              dangerouslySetInnerHTML={{
+                                                __html: question?.termsAndConditions,
+                                              }}
+                                            />
+                                          </Box>
+                                        
+                                        )}
                                     </Box>
                               </>
                             )}
@@ -2370,6 +2449,23 @@ function DynamicFieldNew({ templateData, content }) {
                                         </Typography>
                                       }
                                     />
+                                    {question.termsAndConditionsArabic && (
+                                          <Box>
+                                            <Typography
+                                              variant="body2"
+                                              dangerouslySetInnerHTML={{
+                                                __html: question?.termsAndConditionsArabic,
+                                              }}
+                                              sx={{
+                                                fontWeight: '500',
+                                                fontSize: '12px',
+                                                textAlign: 'right',
+                                                direction: 'rtl',
+                                            }}
+                                            />
+                                          </Box>
+                                        
+                                        )}
                                   </Box>
                                 </>
                             )}  

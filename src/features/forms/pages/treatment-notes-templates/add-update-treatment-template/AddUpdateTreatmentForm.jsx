@@ -505,10 +505,10 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
                 label={t('Template Type')}
                 isRequired={true}
                 changeHandler={(newValue) => {
-                  setSectionContent(
-                    // newValue === 'For Consent' || newValue === 'For Attendance' ? tempCfState : tempState
-                    tempState
-                  );
+                  // setSectionContent(
+                  //   // newValue === 'For Consent' || newValue === 'For Attendance' ? tempCfState : tempState
+                  //   tempState
+                  // );
                   setValue('template_type', newValue);
                 }}
                 control={control}
