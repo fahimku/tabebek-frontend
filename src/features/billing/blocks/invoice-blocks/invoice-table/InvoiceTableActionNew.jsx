@@ -200,14 +200,14 @@ const InvoiceTableActionNew = ({ row, fetchList }) => {
             {row?.invoice_status !== 'Approved' && draft_invoice?.delete && (
               <DraftDeleteReasonModal billType={checkInvoiceType(row)} serviceid={row?.id} fetchList={fetchList} />
             )}
-            {/* {row?.zatca_information === 'Not Reported' && (
+            {row?.zatca_information === 'Not Reported' && (
               <MenuItem onClick={() => handleSubmitToZatca()}>
                 <ListItemIcon>
                   <RemoveRedEyeIcon fontSize="small" />
                 </ListItemIcon>
                 <ListItemText>{t('Submit to ZATCA')}</ListItemText>
               </MenuItem>
-            )} */}
+            )}
           </DropDown>
         )}
       </Box>
