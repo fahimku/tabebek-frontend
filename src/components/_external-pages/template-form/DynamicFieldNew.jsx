@@ -1105,7 +1105,6 @@ function DynamicFieldNew({ templateData, content }) {
                           {(language === 'english' || language === 'both') && (
                           <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px', }}>
                             {/* Question Titles */}
-                            {language !== 'arabic' && (
                               <>
                                     {/* English Title */}
                                     <Typography
@@ -1139,7 +1138,6 @@ function DynamicFieldNew({ templateData, content }) {
                                         }}
                                     />
                               </>
-                            )}
                           </Grid>
                           )}
                           {(language === 'arabic' || language === 'both') && (
@@ -1149,8 +1147,7 @@ function DynamicFieldNew({ templateData, content }) {
                                       direction: 'rtl',
                                   }}
                               >
-                            {language !== 'english' && (
-                                    <>
+                                <>
                                     {/* Arabic Title */}                                 
                                     <Typography
                                         variant="p"
@@ -1183,7 +1180,6 @@ function DynamicFieldNew({ templateData, content }) {
                                         }}
                                     />
                                 </>
-                            )}  
                           </Grid>
                           )}
                         </Box>
@@ -1204,7 +1200,6 @@ function DynamicFieldNew({ templateData, content }) {
                           {(language === 'english' || language === 'both') && (
                           <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px', }}>
                             {/* Question Titles */}
-                            {language !== 'arabic' && (
                               <>
                                     {/* English Title */}
                                     <Typography
@@ -1241,7 +1236,6 @@ function DynamicFieldNew({ templateData, content }) {
                                     />
                                     
                               </>
-                            )}
                           </Grid>
                           )}
                           {(language === 'arabic' || language === 'both') && (
@@ -1251,8 +1245,7 @@ function DynamicFieldNew({ templateData, content }) {
                                       direction: 'rtl',
                                   }}
                               >
-                            {language !== 'english' && (
-                                    <>
+                                <>
                                     {/* Arabic Title */}                                 
                                     <Typography
                                         variant="p"
@@ -1287,7 +1280,6 @@ function DynamicFieldNew({ templateData, content }) {
                                       }}
                                     />
                                 </>
-                            )}  
                           </Grid>
                           )}
                         </Box>
@@ -1308,7 +1300,6 @@ function DynamicFieldNew({ templateData, content }) {
                     {(language === 'english' || language === 'both') && (
                     <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px', }}>
                     {/* Question Titles */}
-                    {language !== 'arabic' && (
                       <>
                             {/* English Title */}
                             <Typography
@@ -1340,7 +1331,6 @@ function DynamicFieldNew({ templateData, content }) {
                             }}
                             />
                       </>
-                    )}
                     </Grid>
                     )}
                     {(language === 'arabic' || language === 'both') && (
@@ -1350,8 +1340,7 @@ function DynamicFieldNew({ templateData, content }) {
                               direction: 'rtl',
                           }}
                       >
-                        {language !== 'english' && (
-                            <>
+                        <>
                             {/* Arabic Title */}                                 
                             <Typography
                                 variant="p"
@@ -1382,7 +1371,6 @@ function DynamicFieldNew({ templateData, content }) {
                             }}
                             />
                         </>
-                    )}  
                     </Grid>
                     )}
                   </Box>
@@ -1402,7 +1390,6 @@ function DynamicFieldNew({ templateData, content }) {
                     >
                     {(language === 'english' || language === 'both') && (
                     <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px', }}>
-                    {language !== 'arabic' && (
                       <>
                             {/* English Title */}
                             <Typography
@@ -1462,7 +1449,6 @@ function DynamicFieldNew({ templateData, content }) {
                               </ToggleButtonGroup>
                             </Box>
                       </>
-                    )}
                     </Grid>
                     )}
                     {(language === 'arabic' || language === 'both') && (
@@ -1472,8 +1458,7 @@ function DynamicFieldNew({ templateData, content }) {
                               direction: 'rtl',
                           }}
                       >
-                        {language !== 'english' && (
-                            <>
+                        <>
                             {/* Arabic Title */}                                 
                             <Typography
                                 variant="p"
@@ -1539,7 +1524,6 @@ function DynamicFieldNew({ templateData, content }) {
                             </Box>
                             
                         </>
-                    )}  
                     </Grid>
                     )}
                   </Box>
@@ -1559,7 +1543,6 @@ function DynamicFieldNew({ templateData, content }) {
                     >
                     {(language === 'english' || language === 'both') && (
                     <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px', }}>
-                    {language !== 'arabic' && (
                       <>
                             {/* English Title */}
                             <Typography
@@ -1605,7 +1588,6 @@ function DynamicFieldNew({ templateData, content }) {
                               
                             </Select>
                       </>
-                    )}
                     </Grid>
                     )}
                     {(language === 'arabic' || language === 'both') && (
@@ -1615,8 +1597,7 @@ function DynamicFieldNew({ templateData, content }) {
                               direction: 'rtl',
                           }}
                       >
-                        {language !== 'english' && (
-                            <>
+                        <>
                             {/* Arabic Title */}                                 
                             <Typography
                                 variant="p"
@@ -1671,7 +1652,6 @@ function DynamicFieldNew({ templateData, content }) {
 
                             
                         </>
-                    )}  
                     </Grid>
                     )}
                   </Box>
@@ -1691,7 +1671,6 @@ function DynamicFieldNew({ templateData, content }) {
                     >
                     {(language === 'english' || language === 'both') && (
                     <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px', }}>
-                    {language !== 'arabic' && (
                       <>
                             {/* English Title */}
                             <Typography
@@ -1740,7 +1719,6 @@ function DynamicFieldNew({ templateData, content }) {
                             </FormControl>
                             </Box>
                       </>
-                    )}
                     </Grid>
                     )}
                     {(language === 'arabic' || language === 'both') && (
@@ -1750,8 +1728,7 @@ function DynamicFieldNew({ templateData, content }) {
                               direction: 'rtl',
                           }}
                       >
-                        {language !== 'english' && (
-                            <>
+                        <>
                             {/* Arabic Title */}                                 
                             <Typography
                                 variant="p"
@@ -1799,7 +1776,6 @@ function DynamicFieldNew({ templateData, content }) {
                             </Box>
                             
                         </>
-                    )}  
                     </Grid>
                     )}
                   </Box>
@@ -1819,7 +1795,6 @@ function DynamicFieldNew({ templateData, content }) {
                     >
                     {(language === 'english' || language === 'both') && (
                     <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px', }}>
-                    {language !== 'arabic' && (
                       <>
                             {/* English Title */}
                             <Typography
@@ -1843,6 +1818,7 @@ function DynamicFieldNew({ templateData, content }) {
                             <FormControl component="fieldset" required={question?.isRequired} sx={{ textAlign: 'left' }}>
                               <FormGroup row sx={{ textAlign: 'left' }}>
                                 {question?.checkBoxContent?.map((checkbox, checkboxIndex) => 
+                                  checkbox?.value && (
                                   checkbox?.isAdd && (
                                     <FormControlLabel
                                       key={`${sectionIndex}-${subSectionIndex}-${questionIndex}-${checkboxIndex}`}
@@ -1865,13 +1841,12 @@ function DynamicFieldNew({ templateData, content }) {
                                       label={checkbox?.value}
                                       sx={{ textAlign: 'left' }}
                                     />
-                                  )
+                                  ))
                                 )}
                               </FormGroup>
                             </FormControl>
                             </Box>
                       </>
-                    )}
                     </Grid>
                     )}
                     {(language === 'arabic' || language === 'both') && (
@@ -1881,8 +1856,7 @@ function DynamicFieldNew({ templateData, content }) {
                               direction: 'rtl',
                           }}
                       >
-                        {language !== 'english' && (
-                            <>
+                        <>
                             {/* Arabic Title */}                                 
                             <Typography
                                 variant="p"
@@ -1935,7 +1909,6 @@ function DynamicFieldNew({ templateData, content }) {
                             </Box>
                             
                         </>
-                    )}  
                     </Grid>
                     )}
                   </Box>
@@ -1956,7 +1929,6 @@ function DynamicFieldNew({ templateData, content }) {
                           {(language === 'english' || language === 'both') && (
                           <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px', }}>
                             {/* Question Titles */}
-                            {language !== 'arabic' && (
                               <>
                                     {/* English Title */}
                                     <Typography
@@ -1987,7 +1959,6 @@ function DynamicFieldNew({ templateData, content }) {
                                       />
                                     </Box>
                               </>
-                            )}
                           </Grid>
                           )}
                           {(language === 'arabic' || language === 'both') && (
@@ -1997,7 +1968,6 @@ function DynamicFieldNew({ templateData, content }) {
                                       direction: 'rtl',
                                   }}
                               >
-                            {language !== 'english' && (
                                     <>
                                     {/* Arabic Title */}                                 
                                     <Typography
@@ -2028,7 +1998,6 @@ function DynamicFieldNew({ templateData, content }) {
                                     />
                                   </Box>
                                 </>
-                            )}  
                           </Grid>
                           )}
                         </Box>
@@ -2053,7 +2022,6 @@ function DynamicFieldNew({ templateData, content }) {
                           {(language === 'english' || language === 'both') && (
                           <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px', }}>
                             {/* Question Titles */}
-                            {language !== 'arabic' && (
                               <>
                                     {/* English Title */}
                                     <Typography
@@ -2078,7 +2046,7 @@ function DynamicFieldNew({ templateData, content }) {
                                         )}
                                     </Typography>
                               </>
-                            )}
+                            
                           </Grid>
                           )}
                           {(language === 'arabic' || language === 'both') && (
@@ -2088,8 +2056,7 @@ function DynamicFieldNew({ templateData, content }) {
                                       direction: 'rtl',
                                   }}
                               >
-                            {language !== 'english' && (
-                                    <>
+                                <>
                                     {/* Arabic Title */}                                 
                                     <Typography
                                         variant="p"
@@ -2107,10 +2074,13 @@ function DynamicFieldNew({ templateData, content }) {
                                             </Typography>
                                         )}
                                     </Typography>
-                                    
+                                    {question.signatureType === 'Draw' && (
+                                      <IconButton onClick={() => clearSignature(sectionIndex, subSectionIndex, questionIndex,"english")}>
+                                        <RefreshIcon />
+                                      </IconButton>
+                                    )}
                           
                                 </>
-                            )}  
                           </Grid>
                           )}
                         </Box>
@@ -2217,7 +2187,7 @@ function DynamicFieldNew({ templateData, content }) {
                                           />
                                         }
                                         label={
-                                          <Typography variant="p" fontSize={16} fontWeight="500" color="primary">
+                                          <Typography variant="p" mt={1} fontSize={16} fontWeight="500" color="primary">
                                             {question?.questionTitle}
                                             {question?.isRequired && (
                                               <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
