@@ -28,6 +28,7 @@ const PortalSettings = () => {
       is_active_access: false,
       activity_logs: false,
       allow_whatsapp: false,
+      allow_service_type: false,
     },
   });
   useEffect(() => {
@@ -51,6 +52,7 @@ const PortalSettings = () => {
           setValue('is_active_access', newObj?.is_active_access);
           setValue('activity_logs', newObj?.activity_logs);
           setValue('allow_whatsapp', newObj?.allow_whatsapp);
+          setValue('allow_service_type', newObj?.allow_service_type);
         }
       });
   }, []);
@@ -72,6 +74,7 @@ const PortalSettings = () => {
         activity_logs: data?.activity_logs || false,
         allow_whatsapp: data?.allow_whatsapp || false,
         in_active: data?.in_active || false,
+        allow_service_type: data?.allow_service_type || false,
       },
     };
     dispatch(UpdatePatientSettings(body))
