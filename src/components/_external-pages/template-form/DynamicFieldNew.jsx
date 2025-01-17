@@ -103,17 +103,21 @@ function DynamicFieldNew({ templateData, content }) {
   
           // Check for Short Text, Date, Drop Down, Yes/No, Signature, Star Rating
           if (
-            ['Short Text', 'Date', 'Drop Down', 'Yes/No', 'Signature', 'Star Rating'].includes(
+            ['Short Text', 'Date', 'Drop Down', 'Yes/No', 'Star Rating'].includes(
               question.qType
             )
           ) {
             if (
+              language === 'arabic' ? 
+              !question.questionAnsArabic ||
+              (typeof question.questionAnsArabic === 'string' && question.questionAnsArabic.trim() === '')
+              :
               !question.questionAns ||
               (typeof question.questionAns === 'string' && question.questionAns.trim() === '')
             ) {
               toast.warn(`${questionTitle} is required. Please fill it.`, {
                 toastId: 'form-error',
-                autoClose: 4000,
+                autoClose: 3000,
               });
               errorFound = true;
               return true; // Exit loop as soon as the first error is found
@@ -128,7 +132,7 @@ function DynamicFieldNew({ templateData, content }) {
             if (!isAnyChecked) {
               toast.warn(`${questionTitle} requires at least one checkbox to be selected.`, {
                 toastId: 'form-error',
-                autoClose: 4000,
+                autoClose: 3000,
               });
               errorFound = true;
               return true; // Exit loop as soon as the first error is found
@@ -140,7 +144,7 @@ function DynamicFieldNew({ templateData, content }) {
             if (!question.questionAns || question.questionAns === null) {
               toast.warn(`${questionTitle} is required. Please select an option.`, {
                 toastId: 'form-error',
-                autoClose: 4000,
+                autoClose: 3000,
               });
               errorFound = true;
               return true; // Exit loop as soon as the first error is found
@@ -149,10 +153,10 @@ function DynamicFieldNew({ templateData, content }) {
   
           // Check for Long Text
           if (question.qType === 'Long Text') {
-            if (question.longText === '<p><br></p>') {
+            if (language === 'arabic' ? question.longTextArabic === '<p class=\"ql-align-right\"><br></p>' : question.longText === '<p><br></p>') {
               toast.warn(`${questionTitle} is required. Please fill it.`, {
                 toastId: 'form-error',
-                autoClose: 4000,
+                autoClose: 3000,
               });
               errorFound = true;
               return true; // Exit loop as soon as the first error is found
@@ -161,15 +165,40 @@ function DynamicFieldNew({ templateData, content }) {
   
           // Check for Terms and Conditions
           if (question.qType === 'Terms and Conditions') {
-            if (!question.questionAns) {
+            if (language === 'arabic' ? !question.questionAnsArabic : !question.questionAns) {
               toast.warn(`You must agree to the Terms and Conditions: ${questionTitle}.`, {
                 toastId: 'form-error',
-                autoClose: 4000,
+                autoClose: 3000,
               });
               errorFound = true;
               return true; // Exit loop as soon as the first error is found
             }
           }
+
+          // Check for Terms and Conditions
+          if (question.qType === "Yes/No") {
+            if (language === 'arabic' ? !question.questionAnsArabic : !question.questionAns) {
+              toast.warn(`${questionTitle} is required. Please select an option.`, {
+                toastId: 'form-error',
+                autoClose: 3000,
+              });
+              errorFound = true;
+              return true; // Exit loop as soon as the first error is found
+            }
+          }
+
+          // Check for Terms and Conditions
+          if (question.qType === "Signature") {
+            if (!question.questionAns) {
+              toast.warn(`${questionTitle} is required. Please select an option.`, {
+                toastId: 'form-error',
+                autoClose: 3000,
+              });
+              errorFound = true;
+              return true; // Exit loop as soon as the first error is found
+            }
+          }
+
         }
         return false; // Continue loop if no error found for this question
       });
