@@ -4,7 +4,7 @@ import { useState } from 'react';
 import closeFill from '@iconify/icons-eva/close-fill';
 import { PDFViewer } from '@react-pdf/renderer';
 import PreviewIcon from '@mui/icons-material/Preview';
-import { Box, Tooltip, IconButton, DialogActions, Stack , ListItemText} from '@material-ui/core';
+import { Box, Tooltip, IconButton, DialogActions, Stack , ListItemText, Button} from '@material-ui/core';
 import DialogAnimate from 'src/components/ui/DialogAnimate';
 import PrintIcon from '@mui/icons-material/Print';
 import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
@@ -12,7 +12,7 @@ import { t } from 'i18next';
 
 // ----------------------------------------------------------------------
 
-export default function TemplateInvoiceToolbar({ handleOpen, children }) {
+export default function TemplateInvoiceToolbar({ handleOpen, children, handlePrint }) {
   const [openPDF, setOpenPDF] = useState(false);
 
   const handleOpenPreview = (e) => {
@@ -51,16 +51,24 @@ export default function TemplateInvoiceToolbar({ handleOpen, children }) {
               boxShadow: '0 0 2px 0 rgba(145, 158, 171, 0.24), 0 16px 32px -4px rgba(145, 158, 171, 0.24)',
             }}
           >
+            <Button
+              variant="outlined"
+              // color="secondary"
+              onClick={handlePrint}
+              // style={{ marginTop: "20px" }}
+            >
+              <LocalPrintshopTwoToneIcon style={{ marginRight: "5px" }}/>Print
+            </Button>
             <Tooltip title="Close">
               <IconButton color="inherit" onClick={handleClosePreview}>
                 <Icon icon={closeFill} />
               </IconButton>
             </Tooltip>
           </DialogActions>
-          <Box sx={{ flexGrow: 1, height: '100%', overflow: 'hidden' }}>
-            <PDFViewer width="100%" height="100%" style={{ border: 'none' }}>
+          <Box>
+            {/* <PDFViewer width="100%" height="100%" style={{ border: 'none' }}> */}
               {children}
-            </PDFViewer>
+            {/* </PDFViewer> */}
           </Box>
         </Box>
       </DialogAnimate>

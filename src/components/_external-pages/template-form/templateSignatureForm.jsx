@@ -144,7 +144,7 @@ const TemplateSignatureForm = () => {
     [templateData]
   );
 
-  console.log(templateData, 'templateData');
+  console.log(templateData, 'ffffffffffffff');
 
   const tableColums = [
     {
