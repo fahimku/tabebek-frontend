@@ -86,71 +86,97 @@ function DynamicFieldNew({ templateData, content }) {
 
   const onSubmit = () => {
     // Add a loading state to prevent multiple submissions
-    if (isSubmitting) return;
-  
     setIsSubmitting(true); // Set the loading state to true
   
-    let err = false;
+    let errorFound = false; // Track if an error is found
   
-    sectionContent.forEach((section) => {
-      section.questionsContent.forEach((question) => {
+    sectionContent.some((section) => {
+      return section.questionsContent.some((question) => {
         if (question.isRequired) {
-          // Check for Short Text, Long Text, Drop Down, Date, Yes/No, Signature
-          if (['Short Text', 'Date', 'Drop Down', 'Yes/No', 'Signature'].includes(question.qType)) {
+          // Determine which title to use based on the language
+          const questionTitle =
+            language === 'arabic'
+              ? question.questionTitleArabic
+              : language === 'both'
+              ? question.questionTitle
+              : question.questionTitle || question.questionTitleArabic;
+  
+          // Check for Short Text, Date, Drop Down, Yes/No, Signature, Star Rating
+          if (
+            ['Short Text', 'Date', 'Drop Down', 'Yes/No', 'Signature', 'Star Rating'].includes(
+              question.qType
+            )
+          ) {
             if (
               !question.questionAns ||
               (typeof question.questionAns === 'string' && question.questionAns.trim() === '')
             ) {
-              err = true;
-              return; // Exit early to prevent duplicate checks
+              toast.warn(`${questionTitle} is required. Please fill it.`, {
+                toastId: 'form-error',
+                autoClose: 4000,
+              });
+              errorFound = true;
+              return true; // Exit loop as soon as the first error is found
             }
           }
   
           // Check for Checkboxes
           if (question.qType === 'Checkboxes') {
             const isAnyChecked = question.checkBoxContent.some(
-              (checkbox) => checkbox.valueAns || checkbox.valueArabic
+              (checkbox) => checkbox.valueAns || checkbox.valueAnsArabic
             );
             if (!isAnyChecked) {
-              err = true;
-              return; // Exit early
-            }
-          }
-
-          // Check for Radio Button
-          if (question.qType === 'Radio Button') {
-            if (!question.questionAns || question.questionAns === null) {
-              err = true;
-              return; // Exit early
+              toast.warn(`${questionTitle} requires at least one checkbox to be selected.`, {
+                toastId: 'form-error',
+                autoClose: 4000,
+              });
+              errorFound = true;
+              return true; // Exit loop as soon as the first error is found
             }
           }
   
           // Check for Radio Button
+          if (question.qType === 'Radio Button') {
+            if (!question.questionAns || question.questionAns === null) {
+              toast.warn(`${questionTitle} is required. Please select an option.`, {
+                toastId: 'form-error',
+                autoClose: 4000,
+              });
+              errorFound = true;
+              return true; // Exit loop as soon as the first error is found
+            }
+          }
+  
+          // Check for Long Text
           if (question.qType === 'Long Text') {
-            if (question.longText === "<p><br></p>") {
-              err = true;
-              return; // Exit early
+            if (question.longText === '<p><br></p>') {
+              toast.warn(`${questionTitle} is required. Please fill it.`, {
+                toastId: 'form-error',
+                autoClose: 4000,
+              });
+              errorFound = true;
+              return true; // Exit loop as soon as the first error is found
             }
           }
   
           // Check for Terms and Conditions
           if (question.qType === 'Terms and Conditions') {
             if (!question.questionAns) {
-              err = true;
-              return; // Exit early
+              toast.warn(`You must agree to the Terms and Conditions: ${questionTitle}.`, {
+                toastId: 'form-error',
+                autoClose: 4000,
+              });
+              errorFound = true;
+              return true; // Exit loop as soon as the first error is found
             }
           }
         }
+        return false; // Continue loop if no error found for this question
       });
-  
-      if (err) return; // Stop further iteration if an error is found
     });
   
-    if (err) {
-      if (!toast.isActive('form-error')) {
-        toast.warn('Please fill all required fields.', { toastId: 'form-error' });
-      }
-      setIsSubmitting(false); // Reset loading state on error
+    if (errorFound) {
+      setIsSubmitting(false); // Reset loading state if an error is found
       return;
     }
   
@@ -163,9 +189,9 @@ function DynamicFieldNew({ templateData, content }) {
         sections: sectionContent,
       },
     };
-
-    console.log(body,"body");
-    
+  
+    console.log(body, 'body');
+  
     dispatch(SubmitPatientTemplate(body))
       .unwrap()
       .then(({ data }) => {
@@ -181,7 +207,7 @@ function DynamicFieldNew({ templateData, content }) {
         setIsSubmitting(false); // Reset loading state after API call
       });
   };
-
+  
   const handleAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex, language) => {    
     setSectionContent((prevContent) => {
         if (subSectionIndex !== null) {
@@ -1999,7 +2025,7 @@ function DynamicFieldNew({ templateData, content }) {
                                           />
                                         }
                                         label={radio?.valueArabic}
-                                        sx={{ textAlign: 'right', direction: 'rtl', }}
+                                        sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px" }}
                                       />
                                     ))
                                 )}
@@ -2137,7 +2163,7 @@ function DynamicFieldNew({ templateData, content }) {
                                           />
                                         }
                                         label={checkbox?.valueArabic}
-                                        sx={{ textAlign: 'left' }}
+                                        sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px" }}
                                       />
                                     )
                                   )
@@ -2507,7 +2533,7 @@ function DynamicFieldNew({ templateData, content }) {
                                           )}
                                         </Typography>
                                       }
-                                      
+                                      sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px" }}
                                     />
                                     {question.termsAndConditionsArabic && (
                                           <Box>
