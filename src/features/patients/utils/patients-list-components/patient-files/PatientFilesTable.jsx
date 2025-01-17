@@ -85,7 +85,7 @@ const PatientFilesTable = ({
       name: 'Full Name',
       sortable: false,
       omit: false,
-      minWidth: '25rem',
+      minWidth: '20rem',
       cell: (row) => <PatientName row={row} />,
       selector: (row) => {
         `${row?.patient_mrn} - ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`;
