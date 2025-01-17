@@ -220,8 +220,9 @@ function DynamicFieldNew({ templateData, content }) {
     };
   
     console.log(body, 'body');
-  
-    dispatch(SubmitPatientTemplate(body))
+
+    if(isSubmitting) {
+      dispatch(SubmitPatientTemplate(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -235,6 +236,7 @@ function DynamicFieldNew({ templateData, content }) {
       .finally(() => {
         setIsSubmitting(false); // Reset loading state after API call
       });
+    }
   };
   
   const handleAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex, language) => {    
