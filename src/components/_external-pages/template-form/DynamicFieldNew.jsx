@@ -2540,6 +2540,7 @@ function DynamicFieldNew({ templateData, content }) {
                       {question.signatureType === 'Type' ? (
                         <TextField
                           name=""
+                          fullWidth
                           label=""
                           error={question?.isRequired && Boolean(question?.questionAns)}
                           value={question?.questionAns || ''}
@@ -3094,7 +3095,8 @@ const formStyle = {
 };
 
 const sectionStyle = { 
-    border: "1px solid #eee",
+    border: "1px solid rgba(145, 158, 171, 0.24)",
+    margin: "10px 0px"
 };
 
 const style = {
