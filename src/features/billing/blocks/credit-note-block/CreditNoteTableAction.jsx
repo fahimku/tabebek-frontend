@@ -122,14 +122,14 @@ const CreditNoteTableAction = ({ row, fetchList }) => {
                 <ListItemText>WhatsApp</ListItemText>
               </MenuItem>
             )}
-            {row?.credit_note_status !== 'Draft' && (
+            {/* {row?.credit_note_status !== 'Draft' && (
               <MenuItem onClick={() => handleSubmitToZatca()}>
                 <ListItemIcon>
                   <RemoveRedEyeIcon fontSize="small" />
                 </ListItemIcon>
                 <ListItemText>{t('Submit to ZATCA')}</ListItemText>
               </MenuItem>
-            )}
+            )} */}
 
             {row?.credit_note_status !== 'Approved' && billing_credit_note_draft?.delete && (
               <CreditNoteDeleteReasonModal serviceid={row?.id} fetchList={fetchList} />

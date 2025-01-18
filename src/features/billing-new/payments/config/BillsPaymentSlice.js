@@ -24,6 +24,7 @@ const BillsPaymentSlice = createSlice({
         trans_id: '',
       },
     ],
+    SOPaymentModeJson: [],
     paymentCustomerList: [],
     paymentPatientList: [],
     paymentPendingInvoiceList: [],
@@ -40,14 +41,7 @@ const BillsPaymentSlice = createSlice({
     patientAdvncPaymentList: [],
     checkedIdsArr: [],
     paymentLoading: false,
-    paymentGEList: [
-      {
-        account_id: '',
-        debit: 0,
-        credit: 0,
-        balance: 0,
-      },
-    ],
+    paymentGEList: [],
     paymentAccLsit: [],
   },
   reducers: {
@@ -87,7 +81,7 @@ const BillsPaymentSlice = createSlice({
         state.splitPaymentJson = arr;
         // if (payload.name === 'mode_of_payment') {
         //   const newObj = state.paymentAccLsit?.find((i) => i?.id === payload?.newValue?.account_id);
-        //   // var obj= 
+        //   // var obj=
         //   state.paymentGEList = [...state.paymentGEList, newObj];
         // }
       } else if (payload.check === 'list') {
@@ -97,6 +91,56 @@ const BillsPaymentSlice = createSlice({
         state.splitPaymentJson = newArr;
       } else if (payload.check === 'empty') {
         state.splitPaymentJson = [
+          {
+            mode_of_payment: null,
+            amount: 0,
+            trans_id: '',
+          },
+        ];
+      }
+    },
+    handleSOPaymentMode: (state, { payload }) => {
+      const arr = [...state.SOPaymentModeJson];
+      if (payload.check === 'add') {
+        arr.push({
+          mode_of_payment: '',
+          amount: 0,
+          trans_id: '',
+        });
+        state.SOPaymentModeJson = arr;
+      } else if (payload.check === 'update') {
+        if (arr?.length > 0) {
+          arr[payload.index][payload.name] = payload.newValue;
+        }
+        state.SOPaymentModeJson = arr;
+        if (payload.name === 'mode_of_payment') {
+          const glList = [...state.paymentGEList];
+          const newObj = state.paymentAccLsit?.find((i) => i?.id === payload?.newValue?.account_id);
+          const findJlEntry = glList?.find((i) => i?.ref_index == payload?.index);
+          console.log({ glList });
+          if (findJlEntry?.ref_index) {
+            console.log({ findJlEntry: current(findJlEntry) });
+            findJlEntry.account_id = newObj;
+            state.paymentGEList = [...state.paymentGEList, findJlEntry];
+          } else {
+            console.log(current(newObj), payload?.newValue, current(state.paymentAccLsit), findJlEntry);
+            const newValue = {
+              ref_index: payload.index,
+              account_id: newObj,
+              debit: 0,
+              credit: 0,
+              balance: 0,
+            };
+            state.paymentGEList = [...state.paymentGEList, newValue];
+          }
+        }
+      } else if (payload.check === 'list') {
+        state.SOPaymentModeJson = payload?.newArr;
+      } else if (payload.check === 'del') {
+        const newArr = arr.filter((_, i) => i !== payload.index);
+        state.SOPaymentModeJson = newArr;
+      } else if (payload.check === 'empty') {
+        state.SOPaymentModeJson = [
           {
             mode_of_payment: null,
             amount: 0,
@@ -384,6 +428,7 @@ const BillsPaymentSlice = createSlice({
           trans_id: '',
         },
       ];
+      state.SOPaymentModeJson = [];
       state.paymentCustomerList = [];
       state.paymentPatientList = [];
       state.paymentPendingInvoiceList = [];
@@ -623,6 +668,7 @@ export const {
   handleSOPaymentStatus,
   handleCheckedIdsArr,
   handleSplitPaymentMode,
+  handleSOPaymentMode,
   handleAdvancePayment,
   handlePaymentInv,
   handlePaymentReceiveTable,

@@ -1,5 +1,5 @@
 // created by israil gulzar
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useFormik } from 'formik';
@@ -19,15 +19,10 @@ import GoBack from 'src/components/ui/GoBack';
 import { t } from 'i18next';
 import { toast } from 'react-toastify';
 import MuiModal from 'src/components/ui/MuiModal';
-import {
-  addPaymentMode,
-  editPaymentMethod,
-  getAccounts,
-  getBusinessUnits,
-  updatePaymentMethod,
-} from './config/ModeOfPaymentApi';
+import { addPaymentMode, editPaymentMethod, getBusinessUnits, updatePaymentMethod } from './config/ModeOfPaymentApi';
 import i18n from 'src/i18n/i18n';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
+import { getChartAccountsDropdown } from '../../config/AccountsApi';
 
 const AddUpdatePaymentMode = () => {
   const [actionIndex, setActionIndex] = useState(null);
@@ -35,9 +30,8 @@ const AddUpdatePaymentMode = () => {
   const [isConfirm, setIsConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const { businessUnitsList, accountsList, ModeOfPaymentsList, ModeOfPaymentData } = useSelector(
-    ({ ModeOfPaymentSlice }) => ModeOfPaymentSlice
-  );
+  const { businessUnitsList } = useSelector(({ ModeOfPaymentSlice }) => ModeOfPaymentSlice);
+  const { chartAccountsDropdown } = useSelector(({ AccountsSlice }) => AccountsSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -48,7 +42,9 @@ const AddUpdatePaymentMode = () => {
     type: 'Cash',
     enable_status: true,
     amount_value: null,
-    main_account_id: null,
+    charge_account_id: "",
+    charges_type: '%',
+    apply_charges: '',
     branches: id
       ? []
       : [
@@ -67,6 +63,14 @@ const AddUpdatePaymentMode = () => {
       })
     ),
     mode: Yup.string().required('mode'),
+    apply_charges: Yup.number()
+      // .required('Apply charges is required')
+      .typeError('Apply charges must be a number')
+      .when('charges_type', {
+        is: '%',
+        then: (schema) => schema.max(100, 'Percentage cannot exceed 100').min(0, 'Percentage must be at least 0'),
+        otherwise: (schema) => schema.min(0, 'Amount must be at least 0'), // Ensure positive amounts
+      }),
   });
 
   const formik = useFormik({
@@ -74,6 +78,7 @@ const AddUpdatePaymentMode = () => {
     validationSchema,
     onSubmit: (values) => {
       const obj = values;
+      obj.charge_account_id = obj?.charge_account_id?.id;
       obj.branches =
         obj.branches &&
         obj.branches.length > 0 &&
@@ -144,12 +149,22 @@ const AddUpdatePaymentMode = () => {
       dispatch(editPaymentMethod(id)).then((editData) => {
         const { data } = editData.payload.data;
         if (editData.payload.data.success) {
-          formik.setFieldValue('mode', data.mode);
-          formik.setFieldValue('type', data.type);
-          formik.setFieldValue('enable_status', data.enable_status);
+          dispatch(getChartAccountsDropdown())
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                const mainAcc = data?.data?.find((i) => i?.id == editData?.payload?.data?.data?.charge_account_id);
+                formik.setFieldValue('charge_account_id', mainAcc);
+              }
+            });
+          formik.setFieldValue('mode', data?.mode);
+          formik.setFieldValue('type', data?.type);
+          formik.setFieldValue('enable_status', data?.enable_status);
+          formik.setFieldValue('charges_type', data?.charges_type);
+          formik.setFieldValue('apply_charges', data?.apply_charges);
           formik.setFieldValue(
             'branches',
-            data.branches.length > 0 &&
+            data?.branches.length > 0 &&
               data?.branches.map((val) => {
                 return {
                   account_id: val?.account_information,
@@ -160,6 +175,16 @@ const AddUpdatePaymentMode = () => {
         }
         setLoading(false);
       });
+      if (businessUnitsList.length === 0) {
+        dispatch(getBusinessUnits(userData?.id));
+      }
+    } else {
+      if (chartAccountsDropdown?.length === 0) {
+        dispatch(getChartAccountsDropdown());
+      }
+      if (businessUnitsList.length === 0) {
+        dispatch(getBusinessUnits(userData?.id));
+      }
     }
   }, [id]);
 
@@ -173,15 +198,6 @@ const AddUpdatePaymentMode = () => {
       setActionIndex(null);
     }
   }, [isConfirm]);
-
-  useEffect(() => {
-    if (accountsList.length === 0) {
-      dispatch(getAccounts());
-    }
-    if (businessUnitsList.length === 0) {
-      dispatch(getBusinessUnits(userData?.id));
-    }
-  }, []);
 
   const tableColumns = [
     {
@@ -270,14 +286,14 @@ const AddUpdatePaymentMode = () => {
           }}
         >
           <Autocomplete
-            options={accountsList || []}
+            options={chartAccountsDropdown || []}
             sx={{
               fieldset: {
                 border: 'none',
               },
             }}
             getOptionSelected={(option, value) => option.id === value.id}
-            defaultValue={accountsList}
+            defaultValue={chartAccountsDropdown}
             fullWidth
             isOptionEqualToValue={(option, value) => option.id === value.id}
             getOptionLabel={(option) => `${i18n.dir() === 'ltr' ? option.english_name : option.arabic_name}`}
@@ -337,7 +353,7 @@ const AddUpdatePaymentMode = () => {
               />
             </Grid>
             <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-              <FormControl fullWidth>
+              <FormControl fullWidth focused>
                 <InputLabel id="type-label">Type</InputLabel>
                 <Select
                   labelId="type-label"
@@ -354,34 +370,69 @@ const AddUpdatePaymentMode = () => {
                 </Select>
               </FormControl>
             </Grid>
-
             <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
               <Autocomplete
-                options={accountsList || []}
+                options={chartAccountsDropdown || []}
                 getOptionSelected={(option, value) => option?.id === value?.id}
                 fullWidth
                 isOptionEqualToValue={(option, value) => option?.id === value?.id}
                 getOptionLabel={(option) => `${i18n.dir() === 'ltr' ? option?.english_name : option?.arabic_name}`}
-                value={formik?.values?.main_account_id || null}
+                value={formik?.values?.charge_account_id || null}
                 onChange={(event, newValue) => {
-                  formik.setFieldValue(`main_account_id`, newValue);
+                  formik.setFieldValue(`charge_account_id`, newValue);
                 }}
                 renderInput={(params) => (
-                  <TextField
-                    {...params}
-                    label="Account"
-                    focused
-                    variant="outlined"
-                    size="small"
-                    error={
-                      formik.touched.branches?.[index]?.account_id &&
-                      Boolean(formik.errors.branches?.[index]?.account_id)
-                    }
-                  />
+                  <TextField {...params} label="Account" focused variant="outlined" size="small" />
                 )}
               />
             </Grid>
-
+            <Grid item xs={12} sx={6} md={6} lg={3} xl={2} display="flex">
+              <Box
+                sx={{
+                  width: '75%',
+                  '.MuiOutlinedInput-root fieldset': {
+                    borderRadius: '4px 0 0 4px !important',
+                  },
+                }}
+              >
+                <TextField
+                  label={`Discount${formik.values.charges_type === '%' ? '(%)' : '(AMT)'}`}
+                  name="apply_charges"
+                  disabled={!formik?.values?.charge_account_id}
+                  focused
+                  size="small"
+                  type="number"
+                  value={formik.values.apply_charges}
+                  onChange={formik.handleChange}
+                  error={Boolean(formik.touched.apply_charges && formik.errors.apply_charges)}
+                  helperText={formik.touched.apply_charges && formik.errors.apply_charges}
+                />
+              </Box>
+              <Box
+                sx={{
+                  width: '25%',
+                  '.MuiOutlinedInput-notchedOutline': {
+                    borderRadius: '0 4px 4px 0 !important',
+                  },
+                }}
+              >
+                <Select
+                  labelId="charges_type-label"
+                  name="charges_type"
+                  disabled={!formik?.values?.charge_account_id}
+                  focused
+                  size="small"
+                  value={formik.values.charges_type}
+                  onChange={formik.handleChange}
+                >
+                  {['%', 'AMT'].map((option) => (
+                    <MenuItem key={option} value={option}>
+                      {option}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </Box>
+            </Grid>
             <Grid item xs={12}>
               <CustomSwitch
                 labelJSX={<Box mb={0.25}>Enabled</Box>}
