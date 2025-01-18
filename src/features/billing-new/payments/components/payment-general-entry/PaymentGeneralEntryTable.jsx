@@ -15,6 +15,7 @@ const PaymentAccountDropDown = ({ row, index }) => {
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { paymentAccLsit } = useSelector((state) => state?.BillsPaymentSlice);
+  console.log({ row });
 
   const nameValue = (obj) => (obj?.account_code ? `${obj?.account_code || ''} - ${obj?.english_name || ''}` : '');
 
@@ -67,6 +68,7 @@ const PaymentAccountDropDown = ({ row, index }) => {
 
 const PaymentGeneralEntryTable = ({ dataList }) => {
   const [omittedColumns, setOmittedColumns] = useState([]);
+  console.log({ dataList });
   const tableColumns = [
     {
       name: '#',

@@ -431,10 +431,13 @@ export default function BulkPrint({ bulkData }) {
           <View style={styles.tableBody}>
             {bulkData?.bulkApppoinent?.map((item, index) => {
               var sign = null;
-              item?.attendance_information?.content?.sections?.map((i) => {
-                if (i?.qType === 'Signature' && i?.signatureType === 'Draw') {
-                  sign = i?.questionAns;
-                }
+              item?.attendance_template?.content?.sections?.map((i) => {
+                i?.questionsContent?.map((j) => {
+                  console.log(j?.qType, j?.signatureType);
+                  if (j?.qType === 'Signature' && j?.signatureType === 'Draw') {
+                    sign = j?.questionAns;
+                  }
+                });
               });
               // console.log(sign);
               return (
