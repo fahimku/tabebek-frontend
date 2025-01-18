@@ -1,5 +1,4 @@
-import React, { useRef, useState } from 'react';
-import { useForm, Controller } from 'react-hook-form';
+import React, { useState } from 'react';
 import {
   Box,
   Typography,
@@ -26,39 +25,14 @@ import {
   TableHead,
   TableRow,
 } from '@mui/material';
-import RefreshIcon from '@mui/icons-material/Refresh';
-import update from 'immutability-helper';
-import { useDispatch } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
-import CustomDatePicker from 'src/components/form/ReactDatePicker';
-import ReactSignatureCanvas from 'react-signature-canvas';
-import { toast } from 'react-toastify';
-import { QuillEditor } from 'src/components/form/editor';
-import { SubmitPatientTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
 import { Rating } from 'react-simple-star-rating';
 import styled from '@emotion/styled';
+import DatePicker from 'react-datepicker';
 
 function DynamicFieldPrint({ templateData, content }) {
-  const dispatch = useDispatch();
-  const signatureRef = useRef();
-  const navigate = useNavigate();
-  const reactQuillRef = useRef();
-
-  const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [sectionContent, setSectionContent] = useState(content?.sections || []);
   const language = templateData?.template_information?.language;
 
-  const { control, handleSubmit, setValue } = useForm({
-    // defaultValues: {
-    //   content: content?.map((section) => ({
-    //     ...section,
-    //     questionsContent: section?.questionsContent?.map((question) => ({
-    //       ...question,
-    //       questionAns: question?.questionAns || null,
-    //     })),
-    //   })),
-    // },
-  });
   const tableStyles = {
     borderCollapse: 'collapse',
     width: '100%',
@@ -70,198 +44,6 @@ function DynamicFieldPrint({ templateData, content }) {
     border: '1px solid #ddd',
     padding: '8px',
   };
-
-  const onSubmit = () => {
-    // Add a loading state to prevent multiple submissions
-    setIsSubmitting(true); // Set the loading state to true
-  
-    let errorFound = false; // Track if an error is found
-  
-    sectionContent.some((section) => {
-      return section.questionsContent.some((question) => {
-        if (question.isRequired) {
-          // Determine which title to use based on the language
-          const questionTitle =
-            language === 'arabic'
-              ? question.questionTitleArabic
-              : language === 'both'
-              ? question.questionTitle
-              : question.questionTitle || question.questionTitleArabic;
-  
-          // Check for Short Text, Date, Drop Down, Yes/No, Signature, Star Rating
-          if (
-            ['Short Text', 'Date', 'Drop Down', 'Yes/No', 'Star Rating'].includes(
-              question.qType
-            )
-          ) {
-            if (
-              language === 'arabic' ? 
-              !question.questionAnsArabic ||
-              (typeof question.questionAnsArabic === 'string' && question.questionAnsArabic.trim() === '')
-              :
-              !question.questionAns ||
-              (typeof question.questionAns === 'string' && question.questionAns.trim() === '')
-            ) {
-              toast.warn(`${questionTitle} is required. Please fill it.`, {
-                toastId: 'form-error',
-                autoClose: 3000,
-              });
-              errorFound = true;
-              return true; // Exit loop as soon as the first error is found
-            }
-          }
-  
-          // Check for Checkboxes
-          if (question.qType === 'Checkboxes') {
-            const isAnyChecked = question.checkBoxContent.some(
-              (checkbox) => checkbox.valueAns || checkbox.valueAnsArabic
-            );
-            if (!isAnyChecked) {
-              toast.warn(`${questionTitle} requires at least one checkbox to be selected.`, {
-                toastId: 'form-error',
-                autoClose: 3000,
-              });
-              errorFound = true;
-              return true; // Exit loop as soon as the first error is found
-            }
-          }
-  
-          // Check for Radio Button
-          if (question.qType === 'Radio Button') {
-            if (!question.questionAns || question.questionAns === null) {
-              toast.warn(`${questionTitle} is required. Please select an option.`, {
-                toastId: 'form-error',
-                autoClose: 3000,
-              });
-              errorFound = true;
-              return true; // Exit loop as soon as the first error is found
-            }
-          }
-  
-          // Check for Long Text
-          if (question.qType === 'Long Text') {
-            if (language === 'arabic' ? question.longTextArabic === '<p class=\"ql-align-right\"><br></p>' : question.longText === '<p><br></p>') {
-              toast.warn(`${questionTitle} is required. Please fill it.`, {
-                toastId: 'form-error',
-                autoClose: 3000,
-              });
-              errorFound = true;
-              return true; // Exit loop as soon as the first error is found
-            }
-          }
-  
-          // Check for Terms and Conditions
-          if (question.qType === 'Terms and Conditions') {
-            if (language === 'arabic' ? !question.questionAnsArabic : !question.questionAns) {
-              toast.warn(`You must agree to the Terms and Conditions: ${questionTitle}.`, {
-                toastId: 'form-error',
-                autoClose: 3000,
-              });
-              errorFound = true;
-              return true; // Exit loop as soon as the first error is found
-            }
-          }
-
-          // Check for Terms and Conditions
-          if (question.qType === "Yes/No") {
-            if (language === 'arabic' ? !question.questionAnsArabic : !question.questionAns) {
-              toast.warn(`${questionTitle} is required. Please select an option.`, {
-                toastId: 'form-error',
-                autoClose: 3000,
-              });
-              errorFound = true;
-              return true; // Exit loop as soon as the first error is found
-            }
-          }
-
-          // Check for Terms and Conditions
-          if (question.qType === "Signature") {
-            if (!question.questionAns) {
-              toast.warn(`${questionTitle} is required. Please select an option.`, {
-                toastId: 'form-error',
-                autoClose: 3000,
-              });
-              errorFound = true;
-              return true; // Exit loop as soon as the first error is found
-            }
-          }
-
-        }
-        return false; // Continue loop if no error found for this question
-      });
-    });
-  
-    if (errorFound) {
-      setIsSubmitting(false); // Reset loading state if an error is found
-      return;
-    }
-  
-    const body = {
-      id: templateData.id,
-      name: templateData?.template_information?.name,
-      comment: '',
-      activity_log: '',
-      content: {
-        sections: sectionContent,
-      },
-    };
-  
-    console.log(body, 'body');
-
-    if(isSubmitting) {
-      dispatch(SubmitPatientTemplate(body))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          navigate('/thank-you');
-        }
-      })
-      .catch(() => {
-        // Handle API errors if needed
-        toast.error('An error occurred while submitting the form.');
-      })
-      .finally(() => {
-        setIsSubmitting(false); // Reset loading state after API call
-      });
-    }
-  };
-  
-  const handleAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex, language) => {    
-    setSectionContent((prevContent) => {
-        if (subSectionIndex !== null) {
-            // Update a question in a sub-section
-            return update(prevContent, {
-                [sectionIndex]: {
-                    questionsContent: {
-                        [subSectionIndex]: {
-                            questionsContent: {
-                                [questionIndex]: {
-                                    $merge: language === "english" 
-                                        ? { questionAns: value } 
-                                        : { questionAnsArabic: value },
-                                },
-                            },
-                        },
-                    },
-                },
-            });
-        } else {
-            // Update a question in the main section
-            return update(prevContent, {
-                [sectionIndex]: {
-                    questionsContent: {
-                        [questionIndex]: {
-                            $merge: language === "english" 
-                                ? { questionAns: value } 
-                                : { questionAnsArabic: value },
-                        },
-                    },
-                },
-            });
-        }
-    });
-  };
-
 
   const renderQuestions = (question, sectionIndex, subSectionIndex, questionIndex, language) => {
     return (
@@ -400,22 +182,20 @@ function DynamicFieldPrint({ templateData, content }) {
                                         )}
                                     </Typography>
                                     {/* Inputs for English and Arabic */}
-                                    <QuillEditor
-                                      style={{ width: '100%' }}
-                                      id={`longText${question.id}_${questionIndex}_`}
-                                      reactQuillRef={reactQuillRef}
-                                      placeholder="Enter English text..."
-                                      value={question.longText || ''}
-                                      // onChange={(val) => {
-                                      //   console.log(val,"val");
-                                      //   // const newValue = val === "<p><br></p>" ? '' : val;
-                                      //   changeLongTextValue(val, sectionIndex, subSectionIndex, questionIndex, "english");
-                                      // }}
+                                    <Box
+                                      dangerouslySetInnerHTML={{ __html: question.longText || '' }}
                                       sx={{
+                                        padding: '8px',
+                                        border: '1px solid #ddd',
+                                        borderRadius: '4px',
+                                        marginTop: '8px',
+                                        background: '#f9f9f9',
                                         direction: 'ltr',
+                                        maxHeight: "150px",
+                                        height: "150px",
+                                        overflow: "auto"
                                       }}
                                     />
-                                    
                               </>
                           </Grid>
                           )}
@@ -445,19 +225,19 @@ function DynamicFieldPrint({ templateData, content }) {
                                         )}
                                     </Typography>
 
-                                    <QuillEditor
-                                      style={{ width: '100%', textAlign: "right"}}
-                                      id={`longText${question.id}_${questionIndex}_arabic`}
-                                      reactQuillRef={reactQuillRef}
-                                      placeholder="أدخل النص الإنجليزي..."
-                                      value={question?.longTextArabic || ''}
-                                      // onChange={(val) => {
-                                      //   // const newValue = val === "<p><br></p>" ? '' : val;
-                                      //   changeLongTextValue(val, sectionIndex, subSectionIndex, questionIndex, "arabic");
-                                      // }}
+                                    <Box
+                                      dangerouslySetInnerHTML={{ __html: question.longTextArabic || '' }}
                                       sx={{
+                                        padding: '8px',
+                                        border: '1px solid #ddd',
+                                        borderRadius: '4px',
+                                        marginTop: '8px',
+                                        background: '#f9f9f9',
                                         direction: 'rtl',
-                                        textAlign: "right" 
+                                        textAlign: 'right',
+                                        maxHeight: "150px",
+                                        height: "150px",
+                                        overflow: "auto"
                                       }}
                                     />
                                 </>
@@ -500,18 +280,23 @@ function DynamicFieldPrint({ templateData, content }) {
                                 )}
                             </Typography>
                             {/* Inputs for English and Arabic */}
-                            
-                            <CustomDatePicker
-                              label={""}
-                              disabled
+                            <CustomDPWrapper color={'#FF4842'}>
+                            <DatePicker
                               selected={question?.questionAns || ''}
-                              // onChange={(date) => {
-                              //   handleDateChange(date, sectionIndex, subSectionIndex, questionIndex, "english");
-                              // }}
-                              sx={{
-                                direction: 'ltr', // English is left-aligned
-                            }}
+                              disabled
+                              id
+                              showIcon={false}
+                              className={ "custom-date-picker"}
+                              dateFormat="dd/MM/yyyy"
+                              placeholderText="DD/MM/YYYY"
+                              peekNextMonth
+                              showMonthDropdown
+                              showYearDropdown
+                              dropdownMode="select"
+                              todayButton="Today"
+                              isClearable={false}
                             />
+                            </CustomDPWrapper>
                       </>
                     </Grid>
                     )}
@@ -541,17 +326,24 @@ function DynamicFieldPrint({ templateData, content }) {
                                 )}
                             </Typography>
                           
-                            <CustomDatePicker
-                              disabled
-                              label={""}
+                            <CustomDPWrapper color={'#FF4842'}>
+                            <DatePicker
                               selected={question?.questionAnsArabic || ''}
-                              // onChange={(date) => {
-                              //   handleDateChange(date, sectionIndex, subSectionIndex, questionIndex, "arabic");
-                              // }}
-                              sx={{
-                                direction: 'rtl',
-                            }}
+                              disabled
+                              id
+                              showIcon={false}
+                              className={ "custom-date-picker"}
+                              dateFormat="dd/MM/yyyy"
+                              placeholderText="DD/MM/YYYY"
+                              peekNextMonth
+                              showMonthDropdown
+                              showYearDropdown
+                              dropdownMode="select"
+                              todayButton="Today"
+                              isClearable={false}
                             />
+                            </CustomDPWrapper>
+                            
                         </>
                     </Grid>
                     )}
@@ -595,12 +387,14 @@ function DynamicFieldPrint({ templateData, content }) {
                               <ToggleButtonGroup
                                 value={question.questionAns}
                                 exclusive
-                                // onChange={(e) => {
-                                //   const newValue = e.target.value === question.questionAns ? '' : e.target.value;
-                                //   handleYesNoChange(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
-                                // }}
-                                disabled
+                                
                                 fullWidth
+                                sx={{
+                                  pointerEvents: 'none',
+                                }}
+                                inputProps={{
+                                  readOnly: true, 
+                                }}
                               >
                                 <ToggleButton size="small" value={'yes'} style={{ flex: 1, justifyContent: 'flex-start' }}>
                                   <Box display="flex" alignItems="center">
@@ -609,6 +403,12 @@ function DynamicFieldPrint({ templateData, content }) {
                                       value={'yes'}
                                       color="primary"
                                       size="small"
+                                      sx={{
+                                        pointerEvents: 'none',
+                                      }}
+                                      inputProps={{
+                                        readOnly: true, 
+                                      }}
                                       // disabled={disabled}
                                       // disableRipple={disableRipple}
                                     />
@@ -624,6 +424,12 @@ function DynamicFieldPrint({ templateData, content }) {
                                       // disabled={disabled}
                                       color="primary"
                                       size="small"
+                                      sx={{
+                                        pointerEvents: 'none',
+                                      }}
+                                      inputProps={{
+                                        readOnly: true, 
+                                      }}
                                       // disableRipple={disableRipple}
                                     />
                                     <Typography variant="button">{'No'}</Typography>
@@ -663,11 +469,13 @@ function DynamicFieldPrint({ templateData, content }) {
                               <ToggleButtonGroup
                                 value={question.questionAnsArabic}
                                 exclusive
-                                // onChange={(e) => {
-                                //   const newValue = e.target.value === question.questionAnsArabic ? '' : e.target.value;
-                                //   handleYesNoChange(newValue, sectionIndex, subSectionIndex, questionIndex, "arabic");
-                                // }}
-                                disabled
+                                
+                                sx={{
+                                  pointerEvents: 'none',
+                                }}
+                                inputProps={{
+                                  readOnly: true, 
+                                }}
                                 fullWidth
                               >
                                 <ToggleButton size="small" value={'نعم'} style={{ flex: 1, justifyContent: 'flex-start' }}>
@@ -677,6 +485,12 @@ function DynamicFieldPrint({ templateData, content }) {
                                       value={'نعم'}
                                       color="primary"
                                       size="small"
+                                      sx={{
+                                        pointerEvents: 'none',
+                                      }}
+                                      inputProps={{
+                                        readOnly: true, 
+                                      }}
                                       // disabled={disabled}
                                       // disableRipple={disableRipple}
                                     />
@@ -699,6 +513,12 @@ function DynamicFieldPrint({ templateData, content }) {
                                       // disabled={disabled}
                                       color="primary"
                                       size="small"
+                                      sx={{
+                                        pointerEvents: 'none',
+                                      }}
+                                      inputProps={{
+                                        readOnly: true, 
+                                      }}
                                       // disableRipple={disableRipple}
                                     />
                                     <Typography variant="button">{'لا'}</Typography>
@@ -888,12 +708,15 @@ function DynamicFieldPrint({ templateData, content }) {
                                         key={radio.id}
                                         control={
                                           <Radio
-                                            value={radio.value} // Use the radio value directly
-                                            checked={question.questionAns === radio.value} // Check if this radio button is selected
-                                            // onChange={(e) => {
-                                            //   const newValue = e.target.value === question.questionAns ? '' : e.target.value;
-                                            //   handleRadioAnswer(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
-                                            // }}
+                                          sx={{
+                                            pointerEvents: 'none',
+                                          }}
+                                          inputProps={{
+                                            readOnly: true, 
+                                          }}
+                                          value={radio.value} 
+                                          checked={question.questionAns === radio.value} 
+                                            
                                           />
                                         }
                                         label={radio?.value}
@@ -947,10 +770,12 @@ function DynamicFieldPrint({ templateData, content }) {
                                           <Radio
                                             value={radio.valueArabic}
                                             checked={question.questionAnsArabic === radio.valueArabic}
-                                            // onChange={(e) => {
-                                            //   const newValue = e.target.value === question.questionAnsArabic ? '' : e.target.value;
-                                            //   handleRadioAnswer(newValue, sectionIndex, subSectionIndex, questionIndex, "arabic");
-                                            // }}
+                                            sx={{
+                                              pointerEvents: 'none',
+                                            }}
+                                            inputProps={{
+                                              readOnly: true, 
+                                            }}
                                           />
                                         }
                                         label={radio?.valueArabic}
@@ -1015,18 +840,13 @@ function DynamicFieldPrint({ templateData, content }) {
                                       control={
                                         <Checkbox
                                           checked={checkbox?.valueAns || false} // Ensure unique binding
-                                          // onChange={(e) => {
-                                          //   const newValue = e.target.checked;
-                                          //   handleCheckboxAnswer(
-                                          //     newValue,
-                                          //     sectionIndex,
-                                          //     subSectionIndex,
-                                          //     questionIndex,
-                                          //     checkboxIndex,
-                                          //     "english"
-                                          //   );
-                                          // }}
-                                          readOnly
+                                          sx={{
+                                            pointerEvents: 'none',
+                                          }}
+                                          inputProps={{
+                                            readOnly: true, 
+                                          }}
+                                          
                                         />
                                       }
                                       label={checkbox?.value}
@@ -1079,18 +899,12 @@ function DynamicFieldPrint({ templateData, content }) {
                                         control={
                                           <Checkbox
                                             checked={checkbox?.valueAnsArabic || false} // Ensure unique binding
-                                            // onChange={(e) => {
-                                            //   const newValue = e.target.checked;
-                                            //   handleCheckboxAnswer(
-                                            //     newValue,
-                                            //     sectionIndex,
-                                            //     subSectionIndex,
-                                            //     questionIndex,
-                                            //     checkboxIndex,
-                                            //     "arabic"
-                                            //   );
-                                            // }}
-                                            readOnly
+                                            sx={{
+                                              pointerEvents: 'none',
+                                            }}
+                                            inputProps={{
+                                              readOnly: true, 
+                                            }}
                                           />
                                         }
                                         label={checkbox?.valueArabic}
@@ -1298,200 +1112,203 @@ function DynamicFieldPrint({ templateData, content }) {
                           // }}
                         />
                       ) : (
-                        <Paper>
-                          <Controller
-                            name={`content.questionsContent.${0}.questionAns`}
-                            control={control}
-                            required={question?.isRequired}
-                            render={({ field, fieldState }) => {
-                              return (
-                                <FormControl
-                                  sx={{
-                                    width: '100%',
-                                    borderRadius: '5px',
-                                    border: (t) =>
-                                      // fieldState?.error ? '1px solid red' : `1px solid ${t?.palette?.primary?.main}`,
-                                      !question?.questionAns ? '1px solid red' : `1px solid ${t?.palette?.primary?.main}`,
-                                  }}
-                                >
-                                  <ReactSignatureCanvas
-                                    canvasProps={{
-                                      width: 250,
-                                      height: 200,
-                                      className: 'signature-canvas',
-                                    }}
-                                    ref={signatureRef}
-                                    // onEnd={() => formatIntoPng(index)}
-                                    // onEnd={() => formatIntoPng(sectionIndex, subSectionIndex, questionIndex, "english")}
-                                  />
-                                </FormControl>
-                              );
-                            }}
-                            defaultValue=""
-                            rules={{
-                              required: question?.isRequired,
-                            }}
-                          />
-                        </Paper>
+                        <div 
+                        style={{ 
+                          borderRadius: "5px",
+                          border: "1px solid #4fb6bb",
+                          }}>
+                          <img src={question?.questionAns} alt="Signature" width="250" height="200"/>
+                        </div>
                       )}
                     </Grid>
    
                 </Grid>
             )}
             {question.qType === 'Terms and Conditions' && (
-                <Grid container marginTop marginBottom spacing={1}>
-                    <Grid item xs={12}>
-                        <Box
-                            sx={{
-                                mb: 1,
-                                display: 'flex',
-                                justifyContent: 'space-between', // English left, Arabic right
-                                alignItems: 'center',
-                            }}
+              <Grid container marginTop marginBottom spacing={1}>
+                <Grid item xs={12}>
+                  <Box
+                    sx={{
+                      mb: 1,
+                      display: 'flex',
+                      justifyContent: 'space-between', // English left, Arabic right
+                      alignItems: 'stretch', // Stretch both columns to the same height
+                    }}
+                  >
+                    {/* English Section */}
+                    {(language === 'english' || language === 'both') && (
+                      <Grid
+                        item
+                        xs={language === 'both' ? 6 : 12}
+                        sx={{
+                          marginRight: '10px',
+                          display: 'flex',
+                          flexDirection: 'column',
+                        }}
+                      >
+                        {/* Question Titles */}
+                        <Typography
+                          variant="p"
+                          sx={{
+                            fontWeight: '500',
+                            fontSize: '12px',
+                            textAlign: 'left',
+                            direction: 'ltr',
+                          }}
                         >
-                          {(language === 'english' || language === 'both') && (
-                          <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px', }}>
-                            {/* Question Titles */}
-                              <>
-                                    {/* English Title */}
-                                    <Typography
-                                        variant="p"
-                                        sx={{
-                                            fontWeight: '500',
-                                            fontSize: '12px',
-                                            textAlign: 'left',
-                                            direction: 'ltr',
-                                        }}
-                                    >
-                                        {question?.questionTitle}
-                                        {question?.isRequired && (
-                                            <Typography component="span" color={question?.questionAns ? 'primary' : 'error'}>
-                                                *
-                                            </Typography>
-                                        )}
-                                    </Typography>
-                                    {/* Inputs for English and Arabic */}
-                                    <Box>
-                                      <FormControlLabel
-                                        control={
-                                          <Checkbox
-                                            checked={question?.questionAns}
-                                            // onChange={(e) => handleAnswer(e.target.checked, index)}
-                                            // onChange={(e) => {
-                                            //   handleTermConditonAnswer(e.target.checked, sectionIndex, subSectionIndex, questionIndex, "english");
-                                            // }}
-                                            size="small"
-                                          />
-                                        }
-                                        label={
-                                          <Typography variant="p" mt={1} fontSize={16} fontWeight="500" color="primary">
-                                            {question?.questionTitle}
-                                            {question?.isRequired && (
-                                              <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
-                                                *
-                                              </Typography>
-                                            )}
-                                            {question.isShowQuestionDesc && (
-                                            <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left',fontSize:"10px" }}>
-                                              {question?.questionDescription}
-                                            </Typography>
-                                            )}
-                                          </Typography>
-                                        }
-                                      />
-                                      {question.termsAndConditions && (
-                                          <Box>
-                                            <Typography
-                                              variant="body2"
-                                              dangerouslySetInnerHTML={{
-                                                __html: question?.termsAndConditions,
-                                              }}
-                                            />
-                                          </Box>
-                                        
-                                        )}
-                                    </Box>
-                              </>
-                          </Grid>
+                          {question?.questionTitle}
+                          {question?.isRequired && (
+                            <Typography component="span" color={question?.questionAns ? 'primary' : 'error'}>
+                              *
+                            </Typography>
                           )}
-                          {(language === 'arabic' || language === 'both') && (
-                          <Grid item xs={language === 'both' ? 6 : 12} 
-                                sx={{
-                                      textAlign: 'right',
-                                      direction: 'rtl',
-                                  }}
-                              >        
-                                <>
-                                    {/* Arabic Title */}                                 
-                                    <Typography
-                                        variant="p"
-                                        sx={{
-                                            fontWeight: '500',
-                                            fontSize: '12px',
-                                            textAlign: 'right',
-                                            direction: 'rtl',
-                                        }}
-                                    >
-                                        {question?.questionTitleArabic}
-                                        {question?.isRequired && (
-                                            <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
-                                                *
-                                            </Typography>
-                                        )}
-                                    </Typography>
-                                    
-                                    <Box>
-                                    <FormControlLabel
-                                      control={
-                                        <Checkbox
-                                          checked={question?.questionAnsArabic}
-                                          // onChange={(e) => {
-                                          //   handleTermConditonAnswer(e.target.checked, sectionIndex, subSectionIndex, questionIndex, "arabic");
-                                          // }}
-                                          size="small"
-                                        />
-                                      }
-                                      label={
-                                        <Typography variant="p" fontSize={16} fontWeight="500" color="primary">
-                                          {question?.questionTitleArabic}
-                                          {question?.isRequired && (
-                                            <Typography component={'span'} color={question?.questionAnsArabic ? 'primary' : 'error'}>
-                                              *
-                                            </Typography>
-                                          )}
-                                          {question.isShowQuestionDesc && (
-                                          <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left',fontSize:"10px" }}>
-                                            {question?.questionDescriptionArabic}
-                                          </Typography>
-                                          )}
-                                        </Typography>
-                                      }
-                                      sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px" }}
-                                    />
-                                    {question.termsAndConditionsArabic && (
-                                          <Box>
-                                            <Typography
-                                              variant="body2"
-                                              dangerouslySetInnerHTML={{
-                                                __html: question?.termsAndConditionsArabic,
-                                              }}
-                                              sx={{
-                                                fontWeight: '500',
-                                                fontSize: '12px',
-                                                textAlign: 'right',
-                                                direction: 'rtl',
-                                            }}
-                                            />
-                                          </Box>
-                                        
-                                        )}
-                                  </Box>
-                                </>            
-                          </Grid>
+                        </Typography>
+
+                        <FormControlLabel
+                          control={
+                            <Checkbox
+                              checked={question?.questionAns}
+                              sx={{
+                                pointerEvents: 'none',
+                              }}
+                              inputProps={{
+                                readOnly: true, 
+                              }}
+                              size="small"
+                            />
+                          }
+                          label={
+                            <Typography variant="p" mt={1} fontSize={16} fontWeight="500" color="primary">
+                              {question?.questionTitle}
+                              {question?.isRequired && (
+                                <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
+                                  *
+                                </Typography>
+                              )}
+                              {question.isShowQuestionDesc && (
+                              <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left',fontSize:"10px" }}>
+                                {question?.questionDescription}
+                              </Typography>
+                              )}
+                            </Typography>
+                          }
+                        />
+
+                        {/* Terms and Conditions */}
+                        {question.termsAndConditions && (
+                          <Box
+                            sx={{
+                              flex: 1, // Ensures the height stretches with the sibling column
+                              padding: '8px',
+                              border: '1px solid #ddd',
+                              borderRadius: '4px',
+                              marginTop: '8px',
+                              background: '#f9f9f9',
+                              overflow: 'auto', // Scroll if content overflows
+                            }}
+                          >
+                            <Typography
+                              variant="body2"
+                              dangerouslySetInnerHTML={{
+                                __html: question?.termsAndConditions,
+                              }}
+                            />
+                          </Box>
+                        )}
+                      </Grid>
+                    )}
+
+                    {/* Arabic Section */}
+                    {(language === 'arabic' || language === 'both') && (
+                      <Grid
+                        item
+                        xs={language === 'both' ? 6 : 12}
+                        sx={{
+                          textAlign: 'right',
+                          direction: 'rtl',
+                          display: 'flex',
+                          flexDirection: 'column',
+                        }}
+                      >
+                        {/* Question Titles */}
+                        <Typography
+                          variant="p"
+                          sx={{
+                            fontWeight: '500',
+                            fontSize: '12px',
+                            textAlign: 'right',
+                            direction: 'rtl',
+                          }}
+                        >
+                          {question?.questionTitleArabic}
+                          {question?.isRequired && (
+                            <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
+                              *
+                            </Typography>
                           )}
-                        </Box>
-                    </Grid>    
+                        </Typography>
+
+                        <FormControlLabel
+                          control={
+                            <Checkbox
+                              checked={question?.questionAnsArabic}
+                              size="small"
+                              sx={{
+                                pointerEvents: 'none',
+                              }}
+                              inputProps={{
+                                readOnly: true, 
+                              }}
+                            />
+                          }
+                          label={
+                            <Typography variant="p" fontSize={16} fontWeight="500" color="primary">
+                              {question?.questionTitleArabic}
+                              {question?.isRequired && (
+                                <Typography component={'span'} color={question?.questionAnsArabic ? 'primary' : 'error'}>
+                                  *
+                                </Typography>
+                              )}
+                              {question.isShowQuestionDesc && (
+                              <Typography variant="body1" fontStyle={'italic'} mb={1} sx={{ textAlign: 'left',fontSize:"10px" }}>
+                                {question?.questionDescriptionArabic}
+                              </Typography>
+                              )}
+                            </Typography>
+                          }
+                          sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px" }}
+                        />
+
+                        {/* Terms and Conditions Arabic */}
+                        {question.termsAndConditionsArabic && (
+                          <Box
+                            sx={{
+                              flex: 1, // Ensures the height stretches with the sibling column
+                              padding: '8px',
+                              border: '1px solid #ddd',
+                              borderRadius: '4px',
+                              marginTop: '8px',
+                              background: '#f9f9f9',
+                              overflow: 'auto', // Scroll if content overflows
+                            }}
+                          >
+                            <Typography
+                              variant="body2"
+                              dangerouslySetInnerHTML={{
+                                __html: question?.termsAndConditionsArabic,
+                              }}
+                              sx={{
+                                textAlign: 'right',
+                                direction: 'rtl',
+                              }}
+                            />
+                          </Box>
+                        )}
+                      </Grid>
+                    )}
+                  </Box>
                 </Grid>
+              </Grid>
             )}
             {question.qType === 'Select Matrix' && (
                 <Grid container marginTop marginBottom spacing={1}>
@@ -1575,7 +1392,7 @@ function DynamicFieldPrint({ templateData, content }) {
                             {/* Editable Column Headers */}
                             {question?.matrixColumnsArr &&
                               question?.matrixColumnsArr.map((col, colIndex) => (
-                                <TableCell key={colIndex} style={cellStyles}>
+                                <TableCell key={colIndex} style={cellStyles} sx={{textAlign: "center"}}>
                                   <Typography component={'p'}>{col}</Typography>
                                 </TableCell>
                               ))}
@@ -1595,10 +1412,13 @@ function DynamicFieldPrint({ templateData, content }) {
                                     <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
                                       <Checkbox 
                                         checked={col} 
-                                        //  onChange={() => handleMatrixChange(row.id, colIndex)} 
-                                        // onChange={() =>
-                                        //   handleMatrixChange(sectionIndex, subSectionIndex, questionIndex, row.id, colIndex)
-                                        // }
+                                        sx={{
+                                          pointerEvents: 'none',
+                                        }}
+                                        inputProps={{
+                                          readOnly: true, 
+                                        }}
+                                        
                                       />
                                     </Box>
                                   </TableCell>
@@ -1634,7 +1454,7 @@ function DynamicFieldPrint({ templateData, content }) {
   console.log(sectionContent,"section");
   
   return (
-    <Box component="form" noValidate onSubmit={handleSubmit(onSubmit)} sx={formStyle}>
+    <Box component="form" sx={formStyle}>
       {sectionContent?.map((section, sectionIndex) => (
         <>
         <Box
@@ -1780,3 +1600,120 @@ function DynamicFieldPrint({ templateData, content }) {
 export default DynamicFieldPrint;
 
 const formStyle = { marginTop: '20px' };
+
+export const CustomDPWrapper = styled(Box)(({ theme, color , isTable}) => ({
+  position: 'relative !important',
+  input: { fontSize: '12px !important' },
+  '.custom-date-picker-label': {
+    position: 'absolute !important',
+    top: '8px !important',
+    left: '0px !important',
+    transition: 'all 0.2s ease-out !important',
+    pointerEvents: 'none !important',
+    color: `${color || theme.palette.primary.main} !important`,
+    fontWeight: theme.typography.fontWeightBold,
+    zIndex: '998 !important',
+    background: 'white !important',
+    paddingLeft: '5px !important',
+    paddingRight: '5px !important',
+  },
+  '.custom-date-picker-label.focused': {
+    transform: 'translateY(-20px) scale(0.75) !important',
+  },
+  '.custom-date-picker': {
+    border: '1px solid #d1d5db !important',
+    borderRadius: '8px !important',
+    padding: '10px !important',
+    transition: 'border-color 0.2s ease-out !important',
+    paddingRight:isTable ? "0px !important": '30px !important',
+  },
+  '.custom-date-picker:focus': { outline: 'none !important' },
+  '.react-datepicker-wrapper': { width: '100% !important' },
+  '.react-datepicker__input-container input': {
+    padding:isTable ? "0px !important" :'8px 12px !important',
+    fontSize: '14px !important',
+    borderRadius: '8px !important',
+    border:isTable ? "0px !important": '1px solid #dcdcdc !important',
+    outline: 'none !important',
+    width: '100% !important',
+    height: '2.5rem !important',
+  },
+  '.react-datepicker__portal': {
+    position: 'fixed !important',
+    zIndex: '9999 !important',
+  },
+  '.react-datepicker': { fontFamily: "'Roboto', sans-serif !important" },
+  '.react-datepicker__header': {
+    backgroundColor: theme.palette.primary.main || '#4fb6bb !important',
+    borderBottom: 'none !important',
+    borderTopLeftRadius: '4px !important',
+    borderTopRightRadius: '4px !important',
+    paddingTop: '8px !important',
+  },
+  '.react-datepicker__current-month,\n.react-datepicker-time__header': {
+    display: 'none',
+    fontSize: '16px !important',
+    color: theme.palette.common.white || '#fff !important',
+    marginTop: '5px !important',
+    marginBottom: '5px !important',
+  },
+  // '.react-datepicker__navigation': { top: '10px !important' },
+  '.react-datepicker__day-name,\n.react-datepicker__time-name': {
+    fontSize: '14px !important',
+    color: theme.palette.common.white || '#fff !important',
+  },
+  '.react-datepicker__day': {
+    fontSize: '14px !important',
+    color: '#000 !important',
+  },
+  '.react-datepicker__day--disabled,\n.react-datepicker__month-text--disabled,\n.react-datepicker__quarter-text--disabled,\n.react-datepicker__year-text--disabled':
+    {
+      color: '#ccc !important',
+    },
+  '.react-datepicker__day--today': {
+    backgroundColor: theme.palette.primary.main || '#4fb6bb !important',
+  },
+  '.react-datepicker__day--selected': {
+    backgroundColor: theme.palette.primary.main || '#4fb6bb !important',
+    color: theme.palette.common.white || '#fff !important',
+  },
+  '.react-datepicker__day--keyboard-selected': {
+    backgroundColor: theme.palette.primary.main || '#4fb6bb !important',
+    color: theme.palette.common.white || '#fff !important',
+  },
+  ".react-datepicker-popper[data-placement^='bottom'] .react-datepicker__triangle": {
+    fill: theme.palette.primary.main || '#4fb6bb !important',
+    color: theme.palette.primary.main || '#4fb6bb !important',
+  },
+  '.react-datepicker-popper': { zIndex: '9999 !important' },
+  '.react-datepicker-popper .react-datepicker__triangle': {
+    stroke: '#aeaeae !important',
+  },
+  '.react-datepicker__year-read-view--down-arrow,\n.react-datepicker__month-read-view--down-arrow,\n.react-datepicker__month-year-read-view--down-arrow,\n.react-datepicker__navigation-icon::before':
+    {
+      borderColor: '#fff !important',
+    },
+  '.react-datepicker__input-container .react-datepicker__calendar-icon': {
+    right: '0 !important',
+    color: '#b0b0b0 !important',
+  },
+  '.date-picker-icon': {
+    position: 'absolute !important',
+    top: '50% !important',
+    right: '3px !important',
+    transform: 'translateY(-50%) !important',
+    zIndex: '100 !important',
+  },
+  '.date-picker-icon .MuiSvgIcon-root': { fontSize: '1.2rem !important' },
+  '.react-datepicker__close-icon': {
+    left: theme.direction === 'rtl' ? `0 !important` : '',
+    right: theme.direction === 'ltr' ? `0 !important` : '',
+  },
+  '.react-datepicker__close-icon::after': {
+    backgroundColor: '#ffffff !important',
+    color: '#000 !important',
+    fontSize: '1rem !important',
+    width: '27px !important',
+    height: '25px !important',
+  },
+}));

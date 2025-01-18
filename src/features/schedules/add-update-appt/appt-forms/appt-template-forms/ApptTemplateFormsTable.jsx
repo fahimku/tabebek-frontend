@@ -90,8 +90,12 @@ const ApptFormAction = ({ row }) => {
 
   const printRef = useRef();
 
+  console.log(invoiceData,"invoiceData");
+  
+
   const handlePrint = useReactToPrint({
     content: () => printRef.current,
+    documentTitle: invoiceData?.template_information?.name || "Template Form",
   });
   return (
     <>
@@ -217,8 +221,67 @@ export default ApptTemplateFormsTable;
 const PrintForm = React.forwardRef((props, ref) => {  
   const templateData = props?.invoice;
   const printedName = props?.printedName;
+  useEffect(() => {
+    const style = document.createElement("style");
+    style.type = "text/css";
+    style.textContent = `
+      @media print {
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        font-size: 12px;
+        line-height: 1.6;
+      }
+
+      .print-container {
+        padding: 20px;
+        margin: 0 auto;
+        width: 90%;
+      }
+
+      button,
+      .MuiIconButton-root,
+      .MuiModal-root {
+        display: none !important;
+      }
+
+      .page-break {
+        page-break-before: always; /* Forces a new page */
+        margin-top: 20px; /* Adds spacing at the top of the next page */
+        margin-bottom: 20px; /* Adds spacing at the bottom of the previous page */
+      }
+
+      .print-container:last-of-type {
+        margin-bottom: 40px; /* Adds extra spacing for the last page */
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      table th,
+      table td {
+        border: 1px solid #ddd;
+        padding: 8px;
+        text-align: left;
+      }
+
+      table th {
+        background-color: #f4f4f4;
+      }
+    }
+
+    `;
+    document.head.appendChild(style);
+  
+    return () => {
+      document.head.removeChild(style);
+    };
+  }, []);
   return (
-    <div ref={ref} style={{ padding: "20px" }}>
+    <div ref={ref} className="print-container">
       <TemplatePDFPrint templateData={templateData} printedName={printedName}/>
     </div>
   );
