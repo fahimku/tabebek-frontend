@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Box, IconButton, ListItemIcon, ListItemText, MenuItem, Typography } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
@@ -21,6 +21,10 @@ import TemplateSignatureFormPrint from 'src/components/_external-pages/template-
 import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
 import TemplateInvoiceToolbar from './PrintTemplate/TemplateInvoiceToolbar';
 import TemplateInvoicePDF from './PrintTemplate/TemplateInvoicePDF';
+import { useReactToPrint } from "react-to-print";
+import { Button, Grid, TextField, Checkbox, FormControlLabel } from "@mui/material";
+import TemplateSignatureForm from 'src/components/_external-pages/template-form/templateSignatureForm';
+import TemplatePDFPrint from './PrintTemplate/TemplatePDFPrint';
 
 const ApptFormAction = ({ row }) => {
   const dispatch = useDispatch();
@@ -83,6 +87,12 @@ const ApptFormAction = ({ row }) => {
         }
       });
   };
+
+  const printRef = useRef();
+
+  const handlePrint = useReactToPrint({
+    content: () => printRef.current,
+  });
   return (
     <>
       <IconButton onClick={(event) => setMenu(event.currentTarget)}>
@@ -107,8 +117,10 @@ const ApptFormAction = ({ row }) => {
               >
               <TemplateInvoiceToolbar 
                 handleOpen={() => handleOpen(row)}
+                handlePrint={() => handlePrint()}
               >
-                <TemplateInvoicePDF invoice={invoiceData} printedName={invoiceData?.template_information?.name} />
+                <PrintForm ref={printRef} invoice={invoiceData} printedName={invoiceData?.template_information?.name}/>
+                {/* <TemplateInvoicePDF invoice={invoiceData} printedName={invoiceData?.template_information?.name} /> */}
               </TemplateInvoiceToolbar>
                 {/* <ListItemIcon> */}
                   {/* <RemoveRedEyeIcon /> */}
@@ -200,3 +212,14 @@ const ApptTemplateFormsTable = ({ listDate }) => {
 };
 
 export default ApptTemplateFormsTable;
+
+
+const PrintForm = React.forwardRef((props, ref) => {  
+  const templateData = props?.invoice;
+  const printedName = props?.printedName;
+  return (
+    <div ref={ref} style={{ padding: "20px" }}>
+      <TemplatePDFPrint templateData={templateData} printedName={printedName}/>
+    </div>
+  );
+});

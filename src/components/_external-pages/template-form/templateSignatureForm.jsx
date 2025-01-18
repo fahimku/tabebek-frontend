@@ -144,7 +144,7 @@ const TemplateSignatureForm = () => {
     [templateData]
   );
 
-  console.log(templateData, 'templateData');
+  console.log(templateData, 'ffffffffffffff');
 
   const tableColums = [
     {
@@ -161,16 +161,17 @@ const TemplateSignatureForm = () => {
       selector: (row) => row?.appointment_id || '-',
     },
     {
-      name: 'Service',
+      name: 'Appt. Status',
       sortable: false,
       omit: false,
-      cell: (row) => (
-        <CustomTableCell
-          value={row?.services?.map((i) => `${i?.service_code} - ${i?.service_description_english}`)?.toString() || '-'}
-        />
-      ),
-      selector: (row) =>
-        row?.services?.map((i) => `${i?.service_code} - ${i?.service_description_english}`)?.toString() || '-',
+      selector: (row) => row?.appointment_status || '-',
+      // cell: (row) => (
+      //   <CustomTableCell
+      //     value={row?.services?.map((i) => `${i?.service_code} - ${i?.service_description_english}`)?.toString() || '-'}
+      //   />
+      // ),
+      // selector: (row) =>
+      //   row?.services?.map((i) => `${i?.service_code} - ${i?.service_description_english}`)?.toString() || '-',
     },
     {
       name: 'Appt. Date',

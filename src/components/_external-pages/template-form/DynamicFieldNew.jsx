@@ -86,71 +86,126 @@ function DynamicFieldNew({ templateData, content }) {
 
   const onSubmit = () => {
     // Add a loading state to prevent multiple submissions
-    if (isSubmitting) return;
-  
     setIsSubmitting(true); // Set the loading state to true
   
-    let err = false;
+    let errorFound = false; // Track if an error is found
   
-    sectionContent.forEach((section) => {
-      section.questionsContent.forEach((question) => {
+    sectionContent.some((section) => {
+      return section.questionsContent.some((question) => {
         if (question.isRequired) {
-          // Check for Short Text, Long Text, Drop Down, Date, Yes/No, Signature
-          if (['Short Text', 'Date', 'Drop Down', 'Yes/No', 'Signature'].includes(question.qType)) {
+          // Determine which title to use based on the language
+          const questionTitle =
+            language === 'arabic'
+              ? question.questionTitleArabic
+              : language === 'both'
+              ? question.questionTitle
+              : question.questionTitle || question.questionTitleArabic;
+  
+          // Check for Short Text, Date, Drop Down, Yes/No, Signature, Star Rating
+          if (
+            ['Short Text', 'Date', 'Drop Down', 'Yes/No', 'Star Rating'].includes(
+              question.qType
+            )
+          ) {
             if (
+              language === 'arabic' ? 
+              !question.questionAnsArabic ||
+              (typeof question.questionAnsArabic === 'string' && question.questionAnsArabic.trim() === '')
+              :
               !question.questionAns ||
               (typeof question.questionAns === 'string' && question.questionAns.trim() === '')
             ) {
-              err = true;
-              return; // Exit early to prevent duplicate checks
+              toast.warn(`${questionTitle} is required. Please fill it.`, {
+                toastId: 'form-error',
+                autoClose: 3000,
+              });
+              errorFound = true;
+              return true; // Exit loop as soon as the first error is found
             }
           }
   
           // Check for Checkboxes
           if (question.qType === 'Checkboxes') {
             const isAnyChecked = question.checkBoxContent.some(
-              (checkbox) => checkbox.valueAns || checkbox.valueArabic
+              (checkbox) => checkbox.valueAns || checkbox.valueAnsArabic
             );
             if (!isAnyChecked) {
-              err = true;
-              return; // Exit early
-            }
-          }
-
-          // Check for Radio Button
-          if (question.qType === 'Radio Button') {
-            if (!question.questionAns || question.questionAns === null) {
-              err = true;
-              return; // Exit early
+              toast.warn(`${questionTitle} requires at least one checkbox to be selected.`, {
+                toastId: 'form-error',
+                autoClose: 3000,
+              });
+              errorFound = true;
+              return true; // Exit loop as soon as the first error is found
             }
           }
   
           // Check for Radio Button
+          if (question.qType === 'Radio Button') {
+            if (!question.questionAns || question.questionAns === null) {
+              toast.warn(`${questionTitle} is required. Please select an option.`, {
+                toastId: 'form-error',
+                autoClose: 3000,
+              });
+              errorFound = true;
+              return true; // Exit loop as soon as the first error is found
+            }
+          }
+  
+          // Check for Long Text
           if (question.qType === 'Long Text') {
-            if (question.longText === "<p><br></p>") {
-              err = true;
-              return; // Exit early
+            if (language === 'arabic' ? question.longTextArabic === '<p class=\"ql-align-right\"><br></p>' : question.longText === '<p><br></p>') {
+              toast.warn(`${questionTitle} is required. Please fill it.`, {
+                toastId: 'form-error',
+                autoClose: 3000,
+              });
+              errorFound = true;
+              return true; // Exit loop as soon as the first error is found
             }
           }
   
           // Check for Terms and Conditions
           if (question.qType === 'Terms and Conditions') {
-            if (!question.questionAns) {
-              err = true;
-              return; // Exit early
+            if (language === 'arabic' ? !question.questionAnsArabic : !question.questionAns) {
+              toast.warn(`You must agree to the Terms and Conditions: ${questionTitle}.`, {
+                toastId: 'form-error',
+                autoClose: 3000,
+              });
+              errorFound = true;
+              return true; // Exit loop as soon as the first error is found
             }
           }
+
+          // Check for Terms and Conditions
+          if (question.qType === "Yes/No") {
+            if (language === 'arabic' ? !question.questionAnsArabic : !question.questionAns) {
+              toast.warn(`${questionTitle} is required. Please select an option.`, {
+                toastId: 'form-error',
+                autoClose: 3000,
+              });
+              errorFound = true;
+              return true; // Exit loop as soon as the first error is found
+            }
+          }
+
+          // Check for Terms and Conditions
+          if (question.qType === "Signature") {
+            if (!question.questionAns) {
+              toast.warn(`${questionTitle} is required. Please select an option.`, {
+                toastId: 'form-error',
+                autoClose: 3000,
+              });
+              errorFound = true;
+              return true; // Exit loop as soon as the first error is found
+            }
+          }
+
         }
+        return false; // Continue loop if no error found for this question
       });
-  
-      if (err) return; // Stop further iteration if an error is found
     });
   
-    if (err) {
-      if (!toast.isActive('form-error')) {
-        toast.warn('Please fill all required fields.', { toastId: 'form-error' });
-      }
-      setIsSubmitting(false); // Reset loading state on error
+    if (errorFound) {
+      setIsSubmitting(false); // Reset loading state if an error is found
       return;
     }
   
@@ -163,10 +218,11 @@ function DynamicFieldNew({ templateData, content }) {
         sections: sectionContent,
       },
     };
+  
+    console.log(body, 'body');
 
-    console.log(body,"body");
-    
-    dispatch(SubmitPatientTemplate(body))
+    if(isSubmitting) {
+      dispatch(SubmitPatientTemplate(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -180,11 +236,10 @@ function DynamicFieldNew({ templateData, content }) {
       .finally(() => {
         setIsSubmitting(false); // Reset loading state after API call
       });
+    }
   };
   
-  const handleAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex, language) => {
-    console.log({value, language});
-    
+  const handleAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex, language) => {    
     setSectionContent((prevContent) => {
         if (subSectionIndex !== null) {
             // Update a question in a sub-section
@@ -212,6 +267,58 @@ function DynamicFieldNew({ templateData, content }) {
                             $merge: language === "english" 
                                 ? { questionAns: value } 
                                 : { questionAnsArabic: value },
+                        },
+                    },
+                },
+            });
+        }
+    });
+  };
+
+  const handleRadioAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex, language) => {
+    setSectionContent((prevContent) => {
+        // Get the current radio options to find the corresponding Arabic/English values
+        const radioOptions = subSectionIndex !== null
+            ? prevContent[sectionIndex].questionsContent[subSectionIndex].questionsContent[questionIndex].radioBtnContent
+            : prevContent[sectionIndex].questionsContent[questionIndex].radioBtnContent;
+
+        // Find the corresponding Arabic/English value for the selected option
+        const selectedRadio = radioOptions.find(
+            (radio) =>
+                radio.value === value || radio.valueArabic === value
+        );
+
+        const englishValue = selectedRadio?.value || ""; // English option
+        const arabicValue = selectedRadio?.valueArabic || ""; // Arabic option
+
+        if (subSectionIndex !== null) {
+            // Update in sub-section
+            return update(prevContent, {
+                [sectionIndex]: {
+                    questionsContent: {
+                        [subSectionIndex]: {
+                            questionsContent: {
+                                [questionIndex]: {
+                                    $merge: {
+                                        questionAns: englishValue, // Set the English option
+                                        questionAnsArabic: arabicValue, // Set the Arabic option
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+            });
+        } else {
+            // Update in main section
+            return update(prevContent, {
+                [sectionIndex]: {
+                    questionsContent: {
+                        [questionIndex]: {
+                            $merge: {
+                                questionAns: englishValue, // Set the English option
+                                questionAnsArabic: arabicValue, // Set the Arabic option
+                            },
                         },
                     },
                 },
@@ -256,28 +363,74 @@ function DynamicFieldNew({ templateData, content }) {
     });
   };
 
+  const handleTermConditonAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex) => {
+    setSectionContent((prevContent) => {
+        if (subSectionIndex !== null) {
+            // Update a question in a sub-section
+            return update(prevContent, {
+                [sectionIndex]: {
+                    questionsContent: {
+                        [subSectionIndex]: {
+                            questionsContent: {
+                                [questionIndex]: {
+                                    $merge: {
+                                        questionAns: value, // Update English value
+                                        questionAnsArabic: value, // Sync Arabic value
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+            });
+        } else {
+            // Update a question in the main section
+            return update(prevContent, {
+                [sectionIndex]: {
+                    questionsContent: {
+                        [questionIndex]: {
+                            $merge: {
+                                questionAns: value, // Update English value
+                                questionAnsArabic: value, // Sync Arabic value
+                            },
+                        },
+                    },
+                },
+            });
+        }
+    });
+};
+
   const handleCheckboxAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex, checkboxIndex, language) => {
     setSectionContent((prevCards) => {
-        const fieldToUpdate = language === "english" ? "valueAns" : "valueArabic";
-        const questionAnsField = language === "english" ? "questionAns" : "questionAnsArabic";
-
         const updatedCheckboxValues = (
             subSectionIndex !== null
                 ? prevCards[sectionIndex].questionsContent[subSectionIndex].questionsContent[questionIndex].checkBoxContent
                 : prevCards[sectionIndex].questionsContent[questionIndex].checkBoxContent
-        ).map((checkbox, index) =>
-            index === checkboxIndex
-                ? { ...checkbox, [fieldToUpdate]: value }
-                : checkbox
-        );
+        ).map((checkbox, index) => {
+            if (index === checkboxIndex) {
+                // Update both valueAns and valueAnsArabic
+                return {
+                    ...checkbox,
+                    valueAns: value, // Update English valueAns
+                    valueAnsArabic: value, // Sync Arabic valueAnsArabic
+                };
+            }
+            return checkbox;
+        });
 
-        // Prepare new `questionAns` or `questionAnsArabic` as a list of checked values
+        // Prepare new `questionAns` and `questionAnsArabic` as lists of checked values
         const updatedQuestionAns = updatedCheckboxValues
-            .filter((checkbox) => checkbox[fieldToUpdate])
-            .map((checkbox) => checkbox[language === "english" ? "value" : "valueArabic"]);
+            .filter((checkbox) => checkbox.valueAns)
+            .map((checkbox) => checkbox.value);
 
-        // Set `questionAns` to an empty string if no values are selected
+        const updatedQuestionAnsArabic = updatedCheckboxValues
+            .filter((checkbox) => checkbox.valueAnsArabic)
+            .map((checkbox) => checkbox.valueArabic);
+
+        // Normalize values (set to empty string if no values are selected)
         const normalizedQuestionAns = updatedQuestionAns.length > 0 ? updatedQuestionAns : "";
+        const normalizedQuestionAnsArabic = updatedQuestionAnsArabic.length > 0 ? updatedQuestionAnsArabic : "";
 
         if (subSectionIndex !== null) {
             // Update in sub-section
@@ -287,7 +440,10 @@ function DynamicFieldNew({ templateData, content }) {
                         [subSectionIndex]: {
                             questionsContent: {
                                 [questionIndex]: {
-                                    $merge: { [questionAnsField]: normalizedQuestionAns },
+                                    $merge: {
+                                        questionAns: normalizedQuestionAns,
+                                        questionAnsArabic: normalizedQuestionAnsArabic,
+                                    },
                                     checkBoxContent: { $set: updatedCheckboxValues },
                                 },
                             },
@@ -301,7 +457,10 @@ function DynamicFieldNew({ templateData, content }) {
                 [sectionIndex]: {
                     questionsContent: {
                         [questionIndex]: {
-                            $merge: { [questionAnsField]: normalizedQuestionAns },
+                            $merge: {
+                                questionAns: normalizedQuestionAns,
+                                questionAnsArabic: normalizedQuestionAnsArabic,
+                            },
                             checkBoxContent: { $set: updatedCheckboxValues },
                         },
                     },
@@ -365,27 +524,14 @@ function DynamicFieldNew({ templateData, content }) {
         });
       }
     });
-  };  
+  };
 
-  const StyledRating = styled(Rating)({
-    '& .MuiRating-iconFilled': {
-      color: '#ff6d75',
-    },
-    '& .MuiRating-iconHover': {
-      color: '#ff6d75',
-      pointerEvents: 'none',
-    },
-    '& .MuiRating-iconEmpty': {
-      color: '#ff6d75',
-      pointerEvents: 'none',
-    },
-  });
-
-  const handleInputAreaChange = (newValue, sectionIndex, subSectionIndex = null, questionIndex, questionCard, language) => {
-    const valueToSet =
-        language === "english"
-            ? { questionAns: newValue === questionCard?.questionAns ? 0 : newValue }
-            : { questionAnsArabic: newValue === questionCard?.questionAnsArabic ? 0 : newValue };
+  const handleStarRatingChange = (newValue, sectionIndex, subSectionIndex = null, questionIndex, questionCard) => {
+    // Calculate the value to update for both English and Arabic
+    const valueToSet = {
+        questionAns: newValue === questionCard?.questionAns ? 0 : newValue, // Update English rating
+        questionAnsArabic: newValue === questionCard?.questionAnsArabic ? 0 : newValue, // Update Arabic rating
+    };
 
     setSectionContent((prevContent) => {
         if (subSectionIndex !== null) {
@@ -407,6 +553,149 @@ function DynamicFieldNew({ templateData, content }) {
                 [sectionIndex]: {
                     questionsContent: {
                         [questionIndex]: { $merge: valueToSet },
+                    },
+                },
+            });
+        }
+    });
+  };
+
+  const handleDropDownChange = (value, sectionIndex, subSectionIndex = null, questionIndex) => {
+    setSectionContent((prevContent) => {
+        // Get the dropdown options to find the corresponding English/Arabic values
+        const dropDownOptions = subSectionIndex !== null
+            ? prevContent[sectionIndex].questionsContent[subSectionIndex].questionsContent[questionIndex].dropDownContent
+            : prevContent[sectionIndex].questionsContent[questionIndex].dropDownContent;
+
+        // Find the corresponding English and Arabic values
+        const selectedOption = dropDownOptions.find(
+            (option) =>
+                option.value === value || option.valueArabic === value
+        );
+
+        const englishValue = selectedOption?.value || ""; // English option
+        const arabicValue = selectedOption?.valueArabic || ""; // Arabic option
+
+        if (subSectionIndex !== null) {
+            // Update in sub-section
+            return update(prevContent, {
+                [sectionIndex]: {
+                    questionsContent: {
+                        [subSectionIndex]: {
+                            questionsContent: {
+                                [questionIndex]: {
+                                    $merge: {
+                                        questionAns: englishValue, // Update English answer
+                                        questionAnsArabic: arabicValue, // Update Arabic answer
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+            });
+        } else {
+            // Update in main section
+            return update(prevContent, {
+                [sectionIndex]: {
+                    questionsContent: {
+                        [questionIndex]: {
+                            $merge: {
+                                questionAns: englishValue, // Update English answer
+                                questionAnsArabic: arabicValue, // Update Arabic answer
+                            },
+                        },
+                    },
+                },
+            });
+        }
+    });
+  };
+
+  const handleDateChange = (value, sectionIndex, subSectionIndex = null, questionIndex) => {
+    setSectionContent((prevContent) => {
+        if (subSectionIndex !== null) {
+            // Update in sub-section
+            return update(prevContent, {
+                [sectionIndex]: {
+                    questionsContent: {
+                        [subSectionIndex]: {
+                            questionsContent: {
+                                [questionIndex]: {
+                                    $merge: {
+                                        questionAns: value, // Update English date
+                                        questionAnsArabic: value, // Update Arabic date
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+            });
+        } else {
+            // Update in main section
+            return update(prevContent, {
+                [sectionIndex]: {
+                    questionsContent: {
+                        [questionIndex]: {
+                            $merge: {
+                                questionAns: value, // Update English date
+                                questionAnsArabic: value, // Update Arabic date
+                            },
+                        },
+                    },
+                },
+            });
+        }
+    });
+  };
+
+  const handleYesNoChange = (value, sectionIndex, subSectionIndex = null, questionIndex, language) => {
+    // Map values based on language
+    const valueMapping = {
+        english: {
+            yes: "نعم",
+            no: "لا",
+        },
+        arabic: {
+            نعم: "yes",
+            لا: "no",
+        },
+    };
+
+    const englishValue = language === "english" ? value : valueMapping.arabic[value];
+    const arabicValue = language === "arabic" ? value : valueMapping.english[value];
+
+    setSectionContent((prevContent) => {
+        if (subSectionIndex !== null) {
+            // Update in sub-section
+            return update(prevContent, {
+                [sectionIndex]: {
+                    questionsContent: {
+                        [subSectionIndex]: {
+                            questionsContent: {
+                                [questionIndex]: {
+                                    $merge: {
+                                        questionAns: englishValue, // English value
+                                        questionAnsArabic: arabicValue, // Arabic value
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+            });
+        } else {
+            // Update in main section
+            return update(prevContent, {
+                [sectionIndex]: {
+                    questionsContent: {
+                        [questionIndex]: {
+                            $merge: {
+                                questionAns: englishValue, // English value
+                                questionAnsArabic: arabicValue, // Arabic value
+                            },
+                        },
                     },
                 },
             });
@@ -1105,7 +1394,6 @@ function DynamicFieldNew({ templateData, content }) {
                           {(language === 'english' || language === 'both') && (
                           <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px', }}>
                             {/* Question Titles */}
-                            {language !== 'arabic' && (
                               <>
                                     {/* English Title */}
                                     <Typography
@@ -1139,7 +1427,6 @@ function DynamicFieldNew({ templateData, content }) {
                                         }}
                                     />
                               </>
-                            )}
                           </Grid>
                           )}
                           {(language === 'arabic' || language === 'both') && (
@@ -1149,8 +1436,7 @@ function DynamicFieldNew({ templateData, content }) {
                                       direction: 'rtl',
                                   }}
                               >
-                            {language !== 'english' && (
-                                    <>
+                                <>
                                     {/* Arabic Title */}                                 
                                     <Typography
                                         variant="p"
@@ -1183,7 +1469,6 @@ function DynamicFieldNew({ templateData, content }) {
                                         }}
                                     />
                                 </>
-                            )}  
                           </Grid>
                           )}
                         </Box>
@@ -1204,7 +1489,6 @@ function DynamicFieldNew({ templateData, content }) {
                           {(language === 'english' || language === 'both') && (
                           <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px', }}>
                             {/* Question Titles */}
-                            {language !== 'arabic' && (
                               <>
                                     {/* English Title */}
                                     <Typography
@@ -1241,7 +1525,6 @@ function DynamicFieldNew({ templateData, content }) {
                                     />
                                     
                               </>
-                            )}
                           </Grid>
                           )}
                           {(language === 'arabic' || language === 'both') && (
@@ -1251,8 +1534,7 @@ function DynamicFieldNew({ templateData, content }) {
                                       direction: 'rtl',
                                   }}
                               >
-                            {language !== 'english' && (
-                                    <>
+                                <>
                                     {/* Arabic Title */}                                 
                                     <Typography
                                         variant="p"
@@ -1287,7 +1569,6 @@ function DynamicFieldNew({ templateData, content }) {
                                       }}
                                     />
                                 </>
-                            )}  
                           </Grid>
                           )}
                         </Box>
@@ -1308,7 +1589,6 @@ function DynamicFieldNew({ templateData, content }) {
                     {(language === 'english' || language === 'both') && (
                     <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px', }}>
                     {/* Question Titles */}
-                    {language !== 'arabic' && (
                       <>
                             {/* English Title */}
                             <Typography
@@ -1333,14 +1613,13 @@ function DynamicFieldNew({ templateData, content }) {
                               label={""}
                               selected={question?.questionAns || ''}
                               onChange={(date) => {
-                                  handleAnswer(date, sectionIndex, subSectionIndex, questionIndex, "english");
+                                handleDateChange(date, sectionIndex, subSectionIndex, questionIndex, "english");
                               }}
                               sx={{
                                 direction: 'ltr', // English is left-aligned
                             }}
                             />
                       </>
-                    )}
                     </Grid>
                     )}
                     {(language === 'arabic' || language === 'both') && (
@@ -1350,8 +1629,7 @@ function DynamicFieldNew({ templateData, content }) {
                               direction: 'rtl',
                           }}
                       >
-                        {language !== 'english' && (
-                            <>
+                        <>
                             {/* Arabic Title */}                                 
                             <Typography
                                 variant="p"
@@ -1374,15 +1652,13 @@ function DynamicFieldNew({ templateData, content }) {
                               label={""}
                               selected={question?.questionAnsArabic || ''}
                               onChange={(date) => {
-                                  
-                                  handleAnswer(date, sectionIndex, subSectionIndex, questionIndex, "arabic");
+                                handleDateChange(date, sectionIndex, subSectionIndex, questionIndex, "arabic");
                               }}
                               sx={{
                                 direction: 'rtl',
                             }}
                             />
                         </>
-                    )}  
                     </Grid>
                     )}
                   </Box>
@@ -1402,7 +1678,6 @@ function DynamicFieldNew({ templateData, content }) {
                     >
                     {(language === 'english' || language === 'both') && (
                     <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px', }}>
-                    {language !== 'arabic' && (
                       <>
                             {/* English Title */}
                             <Typography
@@ -1428,7 +1703,7 @@ function DynamicFieldNew({ templateData, content }) {
                                 exclusive
                                 onChange={(e) => {
                                   const newValue = e.target.value === question.questionAns ? '' : e.target.value;
-                                  handleAnswer(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
+                                  handleYesNoChange(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
                                 }}
                                 fullWidth
                               >
@@ -1462,7 +1737,6 @@ function DynamicFieldNew({ templateData, content }) {
                               </ToggleButtonGroup>
                             </Box>
                       </>
-                    )}
                     </Grid>
                     )}
                     {(language === 'arabic' || language === 'both') && (
@@ -1472,8 +1746,7 @@ function DynamicFieldNew({ templateData, content }) {
                               direction: 'rtl',
                           }}
                       >
-                        {language !== 'english' && (
-                            <>
+                        <>
                             {/* Arabic Title */}                                 
                             <Typography
                                 variant="p"
@@ -1497,7 +1770,7 @@ function DynamicFieldNew({ templateData, content }) {
                                 exclusive
                                 onChange={(e) => {
                                   const newValue = e.target.value === question.questionAnsArabic ? '' : e.target.value;
-                                  handleAnswer(newValue, sectionIndex, subSectionIndex, questionIndex, "arabic");
+                                  handleYesNoChange(newValue, sectionIndex, subSectionIndex, questionIndex, "arabic");
                                 }}
                                 fullWidth
                               >
@@ -1539,7 +1812,6 @@ function DynamicFieldNew({ templateData, content }) {
                             </Box>
                             
                         </>
-                    )}  
                     </Grid>
                     )}
                   </Box>
@@ -1559,7 +1831,6 @@ function DynamicFieldNew({ templateData, content }) {
                     >
                     {(language === 'english' || language === 'both') && (
                     <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px', }}>
-                    {language !== 'arabic' && (
                       <>
                             {/* English Title */}
                             <Typography
@@ -1587,7 +1858,7 @@ function DynamicFieldNew({ templateData, content }) {
                               value={question?.questionAns || ""}
                               onChange={(e) => {
                                 const newValue = e.target.value === question.questionAns ? '' : e.target.value;
-                                handleAnswer(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
+                                handleDropDownChange(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
                               }}
                             >
                               {/* Placeholder */}
@@ -1605,7 +1876,6 @@ function DynamicFieldNew({ templateData, content }) {
                               
                             </Select>
                       </>
-                    )}
                     </Grid>
                     )}
                     {(language === 'arabic' || language === 'both') && (
@@ -1615,8 +1885,7 @@ function DynamicFieldNew({ templateData, content }) {
                               direction: 'rtl',
                           }}
                       >
-                        {language !== 'english' && (
-                            <>
+                        <>
                             {/* Arabic Title */}                                 
                             <Typography
                                 variant="p"
@@ -1629,7 +1898,7 @@ function DynamicFieldNew({ templateData, content }) {
                             >
                                 {question?.questionTitleArabic}
                                 {question?.isRequired && (
-                                    <Typography component="span" color={question?.questionTitleArabic ? 'primary' : 'error'}>
+                                    <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
                                         *
                                     </Typography>
                                 )}
@@ -1642,7 +1911,7 @@ function DynamicFieldNew({ templateData, content }) {
                               value={question?.questionAnsArabic || ''} // Ensure an empty string is set when no value is selected
                               onChange={(e) => {
                                   const newValue = e.target.value === question.questionAnsArabic ? '' : e.target.value;
-                                  handleAnswer(newValue, sectionIndex, subSectionIndex, questionIndex, "arabic");
+                                  handleDropDownChange(newValue, sectionIndex, subSectionIndex, questionIndex, "arabic");
                               }}
                               sx={{
                                   direction: 'rtl', // Ensures options are displayed in RTL
@@ -1671,7 +1940,6 @@ function DynamicFieldNew({ templateData, content }) {
 
                             
                         </>
-                    )}  
                     </Grid>
                     )}
                   </Box>
@@ -1691,7 +1959,6 @@ function DynamicFieldNew({ templateData, content }) {
                     >
                     {(language === 'english' || language === 'both') && (
                     <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px', }}>
-                    {language !== 'arabic' && (
                       <>
                             {/* English Title */}
                             <Typography
@@ -1713,7 +1980,9 @@ function DynamicFieldNew({ templateData, content }) {
                             {/* Inputs for English and Arabic */}
                             <Box display="flex" width="100%">
                             <FormControl component="fieldset" required={question?.isRequired} sx={{ textAlign: 'left' }}>
-                              <RadioGroup row>
+                              <RadioGroup 
+                                row={question?.alignmentRdoOrChbx === 'horizontal'}
+                              >
                                 {question?.radioBtnContent?.map(
                                   (radio, radioIndex) =>
                                     radio?.isAdd && (
@@ -1725,12 +1994,10 @@ function DynamicFieldNew({ templateData, content }) {
                                             checked={question.questionAns === radio.value} // Check if this radio button is selected
                                             onChange={(e) => {
                                               const newValue = e.target.value === question.questionAns ? '' : e.target.value;
-                                              // handleAnswer(newValue, index, radioIndex);
-                                              handleAnswer(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
+                                              handleRadioAnswer(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
                                             }}
                                           />
                                         }
-                                        // label={lang === 'ar' ? radio?.valueArabic : radio?.value}
                                         label={radio?.value}
                                         sx={{ textAlign: 'left' }}
                                       />
@@ -1740,7 +2007,6 @@ function DynamicFieldNew({ templateData, content }) {
                             </FormControl>
                             </Box>
                       </>
-                    )}
                     </Grid>
                     )}
                     {(language === 'arabic' || language === 'both') && (
@@ -1750,8 +2016,7 @@ function DynamicFieldNew({ templateData, content }) {
                               direction: 'rtl',
                           }}
                       >
-                        {language !== 'english' && (
-                            <>
+                        <>
                             {/* Arabic Title */}                                 
                             <Typography
                                 variant="p"
@@ -1771,7 +2036,9 @@ function DynamicFieldNew({ templateData, content }) {
                             </Typography>
                             <Box display="flex" width="100%">
                             <FormControl component="fieldset" required={question?.isRequired} sx={{ textAlign: 'left' }}>
-                              <RadioGroup row>
+                              <RadioGroup 
+                                row={question?.alignmentRdoOrChbx === 'horizontal'}
+                              >
                                 {question?.radioBtnContent?.map(
                                   (radio, radioIndex) =>
                                     radio.valueArabic && (
@@ -1784,13 +2051,12 @@ function DynamicFieldNew({ templateData, content }) {
                                             checked={question.questionAnsArabic === radio.valueArabic}
                                             onChange={(e) => {
                                               const newValue = e.target.value === question.questionAnsArabic ? '' : e.target.value;
-                                              handleAnswer(newValue, sectionIndex, subSectionIndex, questionIndex, "arabic");
+                                              handleRadioAnswer(newValue, sectionIndex, subSectionIndex, questionIndex, "arabic");
                                             }}
                                           />
                                         }
-                                        // label={lang === 'ar' ? radio?.valueArabic : radio?.value}
                                         label={radio?.valueArabic}
-                                        sx={{ textAlign: 'right', direction: 'rtl', }}
+                                        sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px" }}
                                       />
                                     ))
                                 )}
@@ -1799,7 +2065,6 @@ function DynamicFieldNew({ templateData, content }) {
                             </Box>
                             
                         </>
-                    )}  
                     </Grid>
                     )}
                   </Box>
@@ -1819,7 +2084,6 @@ function DynamicFieldNew({ templateData, content }) {
                     >
                     {(language === 'english' || language === 'both') && (
                     <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px', }}>
-                    {language !== 'arabic' && (
                       <>
                             {/* English Title */}
                             <Typography
@@ -1841,8 +2105,12 @@ function DynamicFieldNew({ templateData, content }) {
                             {/* Inputs for English and Arabic */}
                             <Box display="flex" width="100%">
                             <FormControl component="fieldset" required={question?.isRequired} sx={{ textAlign: 'left' }}>
-                              <FormGroup row sx={{ textAlign: 'left' }}>
+                              <FormGroup 
+                                row={question?.alignmentRdoOrChbx === 'horizontal'} 
+                                sx={{ textAlign: 'left' }}
+                              >
                                 {question?.checkBoxContent?.map((checkbox, checkboxIndex) => 
+                                  checkbox?.value && (
                                   checkbox?.isAdd && (
                                     <FormControlLabel
                                       key={`${sectionIndex}-${subSectionIndex}-${questionIndex}-${checkboxIndex}`}
@@ -1865,13 +2133,12 @@ function DynamicFieldNew({ templateData, content }) {
                                       label={checkbox?.value}
                                       sx={{ textAlign: 'left' }}
                                     />
-                                  )
+                                  ))
                                 )}
                               </FormGroup>
                             </FormControl>
                             </Box>
                       </>
-                    )}
                     </Grid>
                     )}
                     {(language === 'arabic' || language === 'both') && (
@@ -1881,8 +2148,7 @@ function DynamicFieldNew({ templateData, content }) {
                               direction: 'rtl',
                           }}
                       >
-                        {language !== 'english' && (
-                            <>
+                        <>
                             {/* Arabic Title */}                                 
                             <Typography
                                 variant="p"
@@ -1895,14 +2161,17 @@ function DynamicFieldNew({ templateData, content }) {
                             >
                                 {question?.questionTitleArabic}
                                 {question?.isRequired && (
-                                    <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
+                                    <Typography component="span" color={question?.questionAns ? 'primary' : 'error'}>
                                         *
                                     </Typography>
                                 )}
                             </Typography>
                             <Box display="flex" width="100%">
                               <FormControl component="fieldset" required={question?.isRequired} sx={{ textAlign: 'left' }}>
-                                <FormGroup row sx={{ textAlign: 'left' }}>
+                                <FormGroup 
+                                  row={question?.alignmentRdoOrChbx === 'horizontal'} 
+                                  sx={{ textAlign: 'left' }}
+                                >
                                   {question?.checkBoxContent?.map((checkbox, checkboxIndex) => 
                                   checkbox?.valueArabic && (
                                     checkbox?.isAdd && (
@@ -1910,7 +2179,7 @@ function DynamicFieldNew({ templateData, content }) {
                                         key={`${sectionIndex}-${subSectionIndex}-${questionIndex}-${checkboxIndex}-arabic`}
                                         control={
                                           <Checkbox
-                                            checked={checkbox?.valueArabic || false} // Ensure unique binding
+                                            checked={checkbox?.valueAnsArabic || false} // Ensure unique binding
                                             onChange={(e) => {
                                               const newValue = e.target.checked;
                                               handleCheckboxAnswer(
@@ -1925,7 +2194,7 @@ function DynamicFieldNew({ templateData, content }) {
                                           />
                                         }
                                         label={checkbox?.valueArabic}
-                                        sx={{ textAlign: 'left' }}
+                                        sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px" }}
                                       />
                                     )
                                   )
@@ -1935,7 +2204,6 @@ function DynamicFieldNew({ templateData, content }) {
                             </Box>
                             
                         </>
-                    )}  
                     </Grid>
                     )}
                   </Box>
@@ -1956,7 +2224,6 @@ function DynamicFieldNew({ templateData, content }) {
                           {(language === 'english' || language === 'both') && (
                           <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px', }}>
                             {/* Question Titles */}
-                            {language !== 'arabic' && (
                               <>
                                     {/* English Title */}
                                     <Typography
@@ -1981,13 +2248,12 @@ function DynamicFieldNew({ templateData, content }) {
                                         value={question?.questionAns || 0}
                                         initialValue={question?.questionAns || 0}
                                         onClick={(newValue) => {
-                                          handleInputAreaChange(newValue, sectionIndex, subSectionIndex, questionIndex, question, "english");
+                                          handleStarRatingChange(newValue, sectionIndex, subSectionIndex, questionIndex, question, "english");
                                         }}
                                         name="customized-color"
                                       />
                                     </Box>
                               </>
-                            )}
                           </Grid>
                           )}
                           {(language === 'arabic' || language === 'both') && (
@@ -1997,7 +2263,6 @@ function DynamicFieldNew({ templateData, content }) {
                                       direction: 'rtl',
                                   }}
                               >
-                            {language !== 'english' && (
                                     <>
                                     {/* Arabic Title */}                                 
                                     <Typography
@@ -2022,13 +2287,12 @@ function DynamicFieldNew({ templateData, content }) {
                                       value={question?.questionAnsArabic || 0}
                                       initialValue={question?.questionAnsArabic || 0}
                                       onClick={(newValue) => {
-                                        handleInputAreaChange(newValue, sectionIndex, subSectionIndex, questionIndex, question, "arabic");
+                                        handleStarRatingChange(newValue, sectionIndex, subSectionIndex, questionIndex, question, "arabic");
                                       }}
                                       name="customized-color"
                                     />
                                   </Box>
                                 </>
-                            )}  
                           </Grid>
                           )}
                         </Box>
@@ -2053,7 +2317,6 @@ function DynamicFieldNew({ templateData, content }) {
                           {(language === 'english' || language === 'both') && (
                           <Grid item xs={language === 'both' ? 6 : 12} sx={{ marginRight: '10px', }}>
                             {/* Question Titles */}
-                            {language !== 'arabic' && (
                               <>
                                     {/* English Title */}
                                     <Typography
@@ -2078,7 +2341,7 @@ function DynamicFieldNew({ templateData, content }) {
                                         )}
                                     </Typography>
                               </>
-                            )}
+                            
                           </Grid>
                           )}
                           {(language === 'arabic' || language === 'both') && (
@@ -2088,8 +2351,7 @@ function DynamicFieldNew({ templateData, content }) {
                                       direction: 'rtl',
                                   }}
                               >
-                            {language !== 'english' && (
-                                    <>
+                                <>
                                     {/* Arabic Title */}                                 
                                     <Typography
                                         variant="p"
@@ -2107,10 +2369,13 @@ function DynamicFieldNew({ templateData, content }) {
                                             </Typography>
                                         )}
                                     </Typography>
-                                    
+                                    {question.signatureType === 'Draw' && (
+                                      <IconButton onClick={() => clearSignature(sectionIndex, subSectionIndex, questionIndex,"english")}>
+                                        <RefreshIcon />
+                                      </IconButton>
+                                    )}
                           
                                 </>
-                            )}  
                           </Grid>
                           )}
                         </Box>
@@ -2211,13 +2476,13 @@ function DynamicFieldNew({ templateData, content }) {
                                             checked={question?.questionAns}
                                             // onChange={(e) => handleAnswer(e.target.checked, index)}
                                             onChange={(e) => {
-                                              handleAnswer(e.target.checked, sectionIndex, subSectionIndex, questionIndex, "english");
+                                              handleTermConditonAnswer(e.target.checked, sectionIndex, subSectionIndex, questionIndex, "english");
                                             }}
                                             size="small"
                                           />
                                         }
                                         label={
-                                          <Typography variant="p" fontSize={16} fontWeight="500" color="primary">
+                                          <Typography variant="p" mt={1} fontSize={16} fontWeight="500" color="primary">
                                             {question?.questionTitle}
                                             {question?.isRequired && (
                                               <Typography component={'span'} color={question?.questionAns ? 'primary' : 'error'}>
@@ -2279,7 +2544,7 @@ function DynamicFieldNew({ templateData, content }) {
                                         <Checkbox
                                           checked={question?.questionAnsArabic}
                                           onChange={(e) => {
-                                            handleAnswer(e.target.checked, sectionIndex, subSectionIndex, questionIndex, "arabic");
+                                            handleTermConditonAnswer(e.target.checked, sectionIndex, subSectionIndex, questionIndex, "arabic");
                                           }}
                                           size="small"
                                         />
@@ -2299,7 +2564,7 @@ function DynamicFieldNew({ templateData, content }) {
                                           )}
                                         </Typography>
                                       }
-                                      
+                                      sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px" }}
                                     />
                                     {question.termsAndConditionsArabic && (
                                           <Box>
@@ -2449,6 +2714,20 @@ function DynamicFieldNew({ templateData, content }) {
         </React.Fragment>
     );
   };
+
+  const StyledRating = styled(Rating)({
+    '& .MuiRating-iconFilled': {
+      color: '#ff6d75',
+    },
+    '& .MuiRating-iconHover': {
+      color: '#ff6d75',
+      pointerEvents: 'none',
+    },
+    '& .MuiRating-iconEmpty': {
+      color: '#ff6d75',
+      pointerEvents: 'none',
+    },
+  });
 
   console.log(sectionContent,"section");
   
