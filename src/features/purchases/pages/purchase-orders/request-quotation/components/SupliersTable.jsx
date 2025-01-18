@@ -35,7 +35,7 @@ const SupliersTable = ({ tableData, setValue , setIsDraft , isViewOnly}) => {
             name: "Code",
             sortable: false,
             omit: false,
-            selector: (row) => `${row?.code}` || "",
+            selector: (row) => `VEND- ${row?.code}` || "",
             width:"8rem"
         },
         {
@@ -48,13 +48,13 @@ const SupliersTable = ({ tableData, setValue , setIsDraft , isViewOnly}) => {
             name: "Phone",
             sortable: false,
             omit: false,
-            selector: (row) => `${row?.phone}` || ""
+            selector: (row) => `${row?.phone ?? "-"}` || "-"
         },
         {
             name: "Email", 
             sortable: false,
             omit: false,
-            selector: (row) => `${row?.email}` || ""
+            selector: (row) => `${row?.email ?? "-"}` || "-"
         },
         {
             name: "Send Email",
@@ -80,7 +80,7 @@ const SupliersTable = ({ tableData, setValue , setIsDraft , isViewOnly}) => {
             </IconButton>,
             button: true,
             selector: row => (
-                <IconButton onClick={() => handleDeleteAddedItem(row)} disabled={isViewOnly}>
+               isViewOnly ? "" : <IconButton onClick={() => handleDeleteAddedItem(row)} >
                     <Delete />
                 </IconButton>
             )

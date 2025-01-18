@@ -6,11 +6,10 @@ import TableAction from './TableAction';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import SettingsIcon from '@mui/icons-material/Settings';
-import CustomTablePagination from 'src/features/billing-new/invoices/invoice-table/CustomTablePagination';
-import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
 import { useNavigate } from 'react-router-dom';
 import { handleReqForQoutStatus } from './AddUpdateRequestQuotation';
+import moment from 'moment';
 const RequestQuotationTable = ({ fetchList, tableData, totalRows, handlePerRowsChange, handlePageChange, loading }) => {
     const [omittedColumns, setOmittedColumns] = useState([]);
     const [open, setOpen] = useState(false);
@@ -30,12 +29,12 @@ const RequestQuotationTable = ({ fetchList, tableData, totalRows, handlePerRowsC
         {
             name: 'Request Date',
             sortable: false,
-            selector: (row) => row?.request_date || '-',
+            selector: (row) => moment(row?.request_date).format("DD-MM-YYYY") || '-',
         },
         {
             name: 'Required Date',
             sortable: false,
-            selector: (row) => row?.required_by || '-',
+            selector: (row) => moment(row?.required_by).format("DD-MM-YYYY") || '-',
         },
         // {
         //     name: 'Draft Number',

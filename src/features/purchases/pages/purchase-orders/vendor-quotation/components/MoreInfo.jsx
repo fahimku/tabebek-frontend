@@ -14,7 +14,7 @@ import DragableTable from './DragableTable';
 import DragableTaxesAndChargeTable from './DragableTaxesAndChargeTable';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import LogsComponent from './LogsComponent';
+// import LogsComponent from './LogsComponent';
 
 // import { AddVendors, GetSingleVendor, UpdateVendors } from '../config/VendorApi';
 

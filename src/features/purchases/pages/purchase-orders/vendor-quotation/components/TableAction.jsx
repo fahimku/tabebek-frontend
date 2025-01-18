@@ -5,12 +5,14 @@ import { useSelector } from 'react-redux';
 import MuiModal from 'src/components/ui/MuiModal';
 import { useDispatch } from 'react-redux';
 import DropDown from 'src/components/ui/DropDown';
-import { IconButton, MenuItem, Typography } from '@mui/material';
+import { IconButton, ListItemIcon, ListItemText, MenuItem, Typography } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import { Delete, Edit } from '@mui/icons-material';
+import { DeleteVendorQoutation } from '../config/VendorQoutationApi';
 // import { ChangeCustomerStatus, DeleteCustomer } from '../config/CustomerApi';
 // import { handleServiceClone, handleServicesTable } from '';
 
-const TableAction = ({ selectedItem, index, fetchList }) => {
+const TableAction = ({ selectedItem, body, fetchList }) => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { customers } = roleHasPermissionList;
 
@@ -23,37 +25,26 @@ const TableAction = ({ selectedItem, index, fetchList }) => {
 
   useEffect(() => {
     if (isConfirm) {
-      dispatch(DeleteCustomer(selectedItem?.main_id))
+      dispatch(DeleteVendorQoutation(selectedItem?.id))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
             setIsConfirm(false);
             setOpenDelete(false);
-            fetchList();
+            fetchList(body);
           }
         });
     }
   }, [isConfirm]);
 
-  //   const handleCustomerStatus = (statusId) => {
-  //     dispatch(ChangeCustomerStatus(statusId)).then(() => {
-  //       fetchList();
-  //       setMenu(null);
-  //     });
-  //   };
 
   const handleEdit = () => {
-    navigate(`/customers/update/${selectedItem?.main_id}`);
-    navigate(`/buying/request-for-quotation/${selectedItem?.id}`);
+    navigate(`/buying/vendor-quotations/${selectedItem?.id}`);
 
     setMenu(null);
   };
 
-  const handleClone = () => {
-    // dispatch(handleServiceClone(selectedItem?.id));
-    navigate(`/services/create`);
-    setMenu(null);
-  };
+
 
   const handleDelete = () => {
     setOpenDelete(true);
@@ -71,8 +62,20 @@ const TableAction = ({ selectedItem, index, fetchList }) => {
           {/* {customers?.view && (
             <MenuItem onClick={() => navigate(`/customers/view/${selectedItem?.main_id}`)}>View</MenuItem>
           )} */}
-          {customers?.edit && <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>}
-          {customers?.delete && <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>}
+          {customers?.edit && <MenuItem onClick={() => handleEdit()}>
+            <ListItemIcon>
+              <Edit fontSize='small' />
+            </ListItemIcon>
+            <ListItemText>Edit</ListItemText>
+          </MenuItem>}
+          {customers?.delete && <MenuItem onClick={() => handleDelete()}>
+            <ListItemIcon>
+              <Delete fontSize='small' />
+            </ListItemIcon>
+            <ListItemText>
+              Delete
+            </ListItemText>
+          </MenuItem>}
           {/* <MenuItem onClick={() => handleCustomerStatus(selectedItem?.main_id)}>Off User</MenuItem> */}
         </DropDown>
       )}

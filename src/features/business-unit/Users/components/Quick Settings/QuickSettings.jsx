@@ -348,18 +348,6 @@ const QuickSettings = () => {
                       }}
                   />
               </Grid>
-              <Grid item xs={12} md={6} sx={itemStyle} >
-                  <Typography variant='body'>
-                      {t('Allow Delete Assesment forms?')}
-                  </Typography>
-                  <MuiSwitch
-                      name="allow_delete_assesment_forms"
-                      control={control}
-                      rules={{
-                          required: false,
-                      }}
-                  />
-              </Grid>
               <Grid item xs={12} md={6} sx={itemStyle}>
                   <Typography variant="body" >
                       {t('Allow Delete Assesment forms?')}

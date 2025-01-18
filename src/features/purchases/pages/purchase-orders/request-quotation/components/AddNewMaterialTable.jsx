@@ -76,26 +76,26 @@ const AddNewMaterialTable = ({ setSelectedItem, setIsDraft, setOpenProductMateri
             name: "#",
             sortable: false,
             omit: false,
-            selector: (_, index) => `${index + 1}` || "",
+            selector: (_, index) => `${index + 1 || "-"}` || "-",
             width:"6rem"
         },
         {
             name: "Purpose",
             sortable: false,
             omit: false,
-            selector: (row) => row?.purpose || "-"
+            selector: (row) => row?.purpose || "-" || "-"
         },
         {
             name: "Scan Barcode",
             sortable: false,
             omit: false,
-            selector: (row) => row?.scan_barcode || "-"
+            selector: (row) => row?.scan_barcode || "-" || "-"
         },
         {
             name: "Target Warehouse",
             sortable: false,
             omit: false,
-            selector: row => row?.target_warehouse_information?.name || "-"
+            selector: row => row?.target_warehouse_information?.name || "-" || "-"
         },
         {
             name: "Actions",
