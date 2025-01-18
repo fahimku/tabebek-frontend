@@ -1,14 +1,6 @@
 import { Box, Paper, Typography, Divider, Grid } from '@mui/material';
-import React, { useState, useCallback } from 'react';
-import { useForm } from 'react-hook-form';
-import { useRef } from 'react';
-import { useEffect } from 'react';
-import { useDispatch } from 'react-redux';
-import { useLocation } from 'react-router-dom';
-import { sharePatientTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
+import React from 'react';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
-import DataTable from 'react-data-table-component';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import moment from 'moment';
 import { fTimeString } from 'src/utils/formatTime';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';

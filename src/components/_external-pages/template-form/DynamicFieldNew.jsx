@@ -37,6 +37,9 @@ import { QuillEditor } from 'src/components/form/editor';
 import { SubmitPatientTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
 import { Rating } from 'react-simple-star-rating';
 import styled from '@emotion/styled';
+import MuiTextField from 'src/components/form/MuiTextField';
+import { t } from 'i18next';
+import TemplateNoteBodyChart from './TemplateNoteBodyChart';
 
 function DynamicFieldNew({ templateData, content }) {
   const dispatch = useDispatch();
@@ -673,6 +676,78 @@ function DynamicFieldNew({ templateData, content }) {
                                 questionAns: englishValue, // English value
                                 questionAnsArabic: arabicValue, // Arabic value
                             },
+                        },
+                    },
+                },
+            });
+        }
+    });
+  };
+
+  const handleDetailAnswer = (value, sectionIndex, subSectionIndex = null, questionIndex, language) => {    
+    setSectionContent((prevContent) => {
+        if (subSectionIndex !== null) {
+            // Update a question in a sub-section
+            return update(prevContent, {
+                [sectionIndex]: {
+                    questionsContent: {
+                        [subSectionIndex]: {
+                            questionsContent: {
+                                [questionIndex]: {
+                                    $merge: language === "english" 
+                                        ? { details: value } 
+                                        : { detailsArabic: value },
+                                },
+                            },
+                        },
+                    },
+                },
+            });
+        } else {
+            // Update a question in the main section
+            return update(prevContent, {
+                [sectionIndex]: {
+                    questionsContent: {
+                        [questionIndex]: {
+                            $merge: language === "english" 
+                                ? { details: value } 
+                                : { detailsArabic: value },
+                        },
+                    },
+                },
+            });
+        }
+    });
+  };
+
+  const handleBodyChart = (value, sectionIndex, subSectionIndex = null, questionIndex, language) => {    
+    setSectionContent((prevContent) => {
+        if (subSectionIndex !== null) {
+            // Update a question in a sub-section
+            return update(prevContent, {
+                [sectionIndex]: {
+                    questionsContent: {
+                        [subSectionIndex]: {
+                            questionsContent: {
+                                [questionIndex]: {
+                                    $merge: language === "english" 
+                                        ? { bodyCharts: value } 
+                                        : { bodyCharts: value },
+                                },
+                            },
+                        },
+                    },
+                },
+            });
+        } else {
+            // Update a question in the main section
+            return update(prevContent, {
+                [sectionIndex]: {
+                    questionsContent: {
+                        [questionIndex]: {
+                            $merge: language === "english" 
+                                ? { bodyCharts: value } 
+                                : { bodyCharts: value },
                         },
                     },
                 },
@@ -1358,7 +1433,7 @@ function DynamicFieldNew({ templateData, content }) {
   const renderQuestions = (question, sectionIndex, subSectionIndex, questionIndex, language) => {
     return (
         <React.Fragment key={question.id}>
-            {question.qType === 'Short Text' && (
+            {question.qType === 'Short Text' && (<>
                 <Grid container marginTop marginBottom spacing={1}>
                     <Grid item xs={12}>
                         <Box
@@ -1452,8 +1527,10 @@ function DynamicFieldNew({ templateData, content }) {
                         </Box>
                     </Grid> 
                 </Grid>
+                <Box sx={sectionStyle}></Box>
+                </>
             )}
-            {question.qType === 'Long Text' && (
+            {question.qType === 'Long Text' && (<>
                 <Grid container marginTop marginBottom spacing={1}>
                     <Grid item xs={12}>
                         <Box
@@ -1552,8 +1629,10 @@ function DynamicFieldNew({ templateData, content }) {
                         </Box>
                     </Grid>   
                 </Grid>
+                <Box sx={sectionStyle}></Box>
+                </>
             )}
-            {question.qType === 'Date' && (
+            {question.qType === 'Date' && (<>
               <Grid container marginTop marginBottom spacing={1}>
                 <Grid item xs={12}>
                   <Box
@@ -1642,8 +1721,10 @@ function DynamicFieldNew({ templateData, content }) {
                   </Box>
                 </Grid>
               </Grid>
+              <Box sx={sectionStyle}></Box>
+              </>
             )}
-            {question.qType === 'Yes/No' && (
+            {question.qType === 'Yes/No' && (<>
               <Grid container marginTop marginBottom spacing={1}>
                 <Grid item xs={12}>
                   <Box
@@ -1795,8 +1876,10 @@ function DynamicFieldNew({ templateData, content }) {
                   </Box>
                 </Grid>
               </Grid>
+              <Box sx={sectionStyle}></Box>
+              </>
             )}
-            {question.qType === 'Drop Down' && (
+            {question.qType === 'Drop Down' && (<>
               <Grid container marginTop marginBottom spacing={1}>
                 <Grid item xs={12}>
                   <Box
@@ -1922,9 +2005,40 @@ function DynamicFieldNew({ templateData, content }) {
                     )}
                   </Box>
                 </Grid>
+                <Grid item xs={12}>
+                  <>
+                    {question?.isShowDetail && (
+                      <Box mt="1rem">
+                        <MuiTextField
+                          changehandler={(newValue) => {
+                            handleDetailAnswer(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
+                          }}
+                          inputValue={question?.details || ''}
+                          name=""
+                          label={t('details')}
+                          multiline
+                          rows={2}
+                        />
+                      </Box>
+                    )}
+                    {question?.isAttachBodyChart && (
+                      <Box mt="1rem">
+                        <TemplateNoteBodyChart 
+                          sectionIndex={sectionIndex} 
+                          subSectionIndex={subSectionIndex} 
+                          questionIndex={questionIndex} 
+                          question={question} 
+                          handleBodyChart={handleBodyChart}
+                        />
+                      </Box>
+                    )}
+                  </>
+                </Grid>
               </Grid>
+              <Box sx={sectionStyle}></Box>
+              </>
             )}
-            {question.qType === 'Radio Button' && (
+            {question.qType === 'Radio Button' && (<>
               <Grid container marginTop marginBottom spacing={1}>
                 <Grid item xs={12}>
                   <Box
@@ -2047,9 +2161,40 @@ function DynamicFieldNew({ templateData, content }) {
                     )}
                   </Box>
                 </Grid>
+                <Grid item xs={12}>
+                  <>
+                    {question?.isShowDetail && (
+                      <Box mt="1rem">
+                        <MuiTextField
+                          changehandler={(newValue) => {
+                            handleDetailAnswer(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
+                          }}
+                          inputValue={question?.details || ''}
+                          name=""
+                          label={t('details')}
+                          multiline
+                          rows={2}
+                        />
+                      </Box>
+                    )}
+                    {question?.isAttachBodyChart && (
+                      <Box mt="1rem">
+                        <TemplateNoteBodyChart 
+                          sectionIndex={sectionIndex} 
+                          subSectionIndex={subSectionIndex} 
+                          questionIndex={questionIndex} 
+                          question={question} 
+                          handleBodyChart={handleBodyChart}
+                        />
+                      </Box>
+                    )}
+                  </>
+                </Grid>
               </Grid>
+              <Box sx={sectionStyle}></Box>
+              </>
             )}
-            {question.qType === 'Checkboxes' && (
+            {question.qType === 'Checkboxes' && (<>
               <Grid container marginTop marginBottom spacing={1}>
                 <Grid item xs={12}>
                   <Box
@@ -2186,9 +2331,40 @@ function DynamicFieldNew({ templateData, content }) {
                     )}
                   </Box>
                 </Grid>
+                <Grid item xs={12}>
+                  <>
+                    {question?.isShowDetail && (
+                      <Box mt="1rem">
+                        <MuiTextField
+                          changehandler={(newValue) => {
+                            handleDetailAnswer(newValue, sectionIndex, subSectionIndex, questionIndex, "english");
+                          }}
+                          inputValue={question?.details || ''}
+                          name=""
+                          label={t('details')}
+                          multiline
+                          rows={2}
+                        />
+                      </Box>
+                    )}
+                    {question?.isAttachBodyChart && (
+                      <Box mt="1rem">
+                        <TemplateNoteBodyChart 
+                          sectionIndex={sectionIndex} 
+                          subSectionIndex={subSectionIndex} 
+                          questionIndex={questionIndex} 
+                          question={question} 
+                          handleBodyChart={handleBodyChart}
+                        />
+                      </Box>
+                    )}
+                  </>
+                </Grid>
               </Grid>
+              <Box sx={sectionStyle}></Box>
+              </>
             )}
-            {question.qType === 'Star Rating' && (
+            {question.qType === 'Star Rating' && (<>
                 <Grid container marginTop marginBottom spacing={1}>
                     <Grid item xs={12}>
                         <Box
@@ -2280,8 +2456,10 @@ function DynamicFieldNew({ templateData, content }) {
 
                     
                 </Grid>
+                <Box sx={sectionStyle}></Box>
+                </>
             )}
-            {question.qType === 'Signature' && (
+            {question.qType === 'Signature' && (<>
                 <Grid container marginTop marginBottom spacing={1}>
                     <Grid item xs={12}>
                         <Box
@@ -2413,8 +2591,10 @@ function DynamicFieldNew({ templateData, content }) {
                     </Grid>
    
                 </Grid>
+                {/* <Box sx={sectionStyle}></Box> */}
+                </>
             )}
-            {question.qType === 'Terms and Conditions' && (
+            {question.qType === 'Terms and Conditions' && (<>
                 <Grid container marginTop marginBottom spacing={1}>
                     <Grid item xs={12}>
                         <Box
@@ -2578,8 +2758,10 @@ function DynamicFieldNew({ templateData, content }) {
                         </Box>
                     </Grid>    
                 </Grid>
+                <Box sx={sectionStyle}></Box>
+                </>
             )}
-            {question.qType === 'Select Matrix' && (
+            {question.qType === 'Select Matrix' && (<>
                 <Grid container marginTop marginBottom spacing={1}>
                     <Grid item xs={12}>
                         <Box
@@ -2698,6 +2880,8 @@ function DynamicFieldNew({ templateData, content }) {
                     </Grid>
    
                 </Grid>
+                <Box sx={sectionStyle}></Box>
+                </>
             )}
         </React.Fragment>
     );
@@ -2905,7 +3089,13 @@ function DynamicFieldNew({ templateData, content }) {
 
 export default DynamicFieldNew;
 
-const formStyle = { marginTop: '20px' };
+const formStyle = { 
+  marginTop: '20px'
+};
+
+const sectionStyle = { 
+    border: "1px solid #eee",
+};
 
 const style = {
   marginBottom: '.5rem',
