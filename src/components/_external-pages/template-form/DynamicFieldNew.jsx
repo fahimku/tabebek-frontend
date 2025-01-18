@@ -84,16 +84,26 @@ function DynamicFieldNew({ templateData, content }) {
     handleAnswer('', sectionIndex, subSectionIndex, questionIndex, "english");
   };
 
-  const onSubmit = () => {
-    // Add a loading state to prevent multiple submissions
-    setIsSubmitting(true); // Set the loading state to true
+  const onSubmit = async () => {
+    // Use a functional update to ensure the latest value of isSubmitting
+    setIsSubmitting((prevSubmitting) => {
+      if (prevSubmitting) {
+        return true; // Prevent further execution if already submitting
+      }
+      return true;
+    });
+  
+    // Prevent multiple dispatch calls
+    if (isSubmitting) {
+      return;
+    }
   
     let errorFound = false; // Track if an error is found
   
     sectionContent.some((section) => {
       return section.questionsContent.some((question) => {
         if (question.isRequired) {
-          // Determine which title to use based on the language
+          // Determine the title to use based on the language
           const questionTitle =
             language === 'arabic'
               ? question.questionTitleArabic
@@ -101,19 +111,20 @@ function DynamicFieldNew({ templateData, content }) {
               ? question.questionTitle
               : question.questionTitle || question.questionTitleArabic;
   
-          // Check for Short Text, Date, Drop Down, Yes/No, Signature, Star Rating
+          // Validate Short Text, Date, Drop Down, Yes/No, Signature, Star Rating
           if (
             ['Short Text', 'Date', 'Drop Down', 'Yes/No', 'Star Rating'].includes(
               question.qType
             )
           ) {
             if (
-              language === 'arabic' ? 
-              !question.questionAnsArabic ||
-              (typeof question.questionAnsArabic === 'string' && question.questionAnsArabic.trim() === '')
-              :
-              !question.questionAns ||
-              (typeof question.questionAns === 'string' && question.questionAns.trim() === '')
+              language === 'arabic'
+                ? !question.questionAnsArabic ||
+                  (typeof question.questionAnsArabic === 'string' &&
+                    question.questionAnsArabic.trim() === '')
+                : !question.questionAns ||
+                  (typeof question.questionAns === 'string' &&
+                    question.questionAns.trim() === '')
             ) {
               toast.warn(`${questionTitle} is required. Please fill it.`, {
                 toastId: 'form-error',
@@ -124,88 +135,51 @@ function DynamicFieldNew({ templateData, content }) {
             }
           }
   
-          // Check for Checkboxes
+          // Validate Checkboxes
           if (question.qType === 'Checkboxes') {
             const isAnyChecked = question.checkBoxContent.some(
               (checkbox) => checkbox.valueAns || checkbox.valueAnsArabic
             );
             if (!isAnyChecked) {
-              toast.warn(`${questionTitle} requires at least one checkbox to be selected.`, {
-                toastId: 'form-error',
-                autoClose: 3000,
-              });
+              toast.warn(
+                `${questionTitle} requires at least one checkbox to be selected.`,
+                {
+                  toastId: 'form-error',
+                  autoClose: 3000,
+                }
+              );
               errorFound = true;
-              return true; // Exit loop as soon as the first error is found
+              return true;
             }
           }
   
-          // Check for Radio Button
-          if (question.qType === 'Radio Button') {
-            if (!question.questionAns || question.questionAns === null) {
-              toast.warn(`${questionTitle} is required. Please select an option.`, {
-                toastId: 'form-error',
-                autoClose: 3000,
-              });
+          // Validate Select Matrix
+          if (question.qType === 'Select Matrix') {
+            const isAnyChecked = question.matrixRowsArr.some((row) =>
+              row.columns.some((col) => col === true)
+            );
+  
+            if (!isAnyChecked) {
+              toast.warn(
+                `${questionTitle} requires at least one selection in the matrix.`,
+                {
+                  toastId: 'form-error',
+                  autoClose: 3000,
+                }
+              );
               errorFound = true;
-              return true; // Exit loop as soon as the first error is found
+              return true;
             }
           }
   
-          // Check for Long Text
-          if (question.qType === 'Long Text') {
-            if (language === 'arabic' ? question.longTextArabic === '<p class=\"ql-align-right\"><br></p>' : question.longText === '<p><br></p>') {
-              toast.warn(`${questionTitle} is required. Please fill it.`, {
-                toastId: 'form-error',
-                autoClose: 3000,
-              });
-              errorFound = true;
-              return true; // Exit loop as soon as the first error is found
-            }
-          }
-  
-          // Check for Terms and Conditions
-          if (question.qType === 'Terms and Conditions') {
-            if (language === 'arabic' ? !question.questionAnsArabic : !question.questionAns) {
-              toast.warn(`You must agree to the Terms and Conditions: ${questionTitle}.`, {
-                toastId: 'form-error',
-                autoClose: 3000,
-              });
-              errorFound = true;
-              return true; // Exit loop as soon as the first error is found
-            }
-          }
-
-          // Check for Terms and Conditions
-          if (question.qType === "Yes/No") {
-            if (language === 'arabic' ? !question.questionAnsArabic : !question.questionAns) {
-              toast.warn(`${questionTitle} is required. Please select an option.`, {
-                toastId: 'form-error',
-                autoClose: 3000,
-              });
-              errorFound = true;
-              return true; // Exit loop as soon as the first error is found
-            }
-          }
-
-          // Check for Terms and Conditions
-          if (question.qType === "Signature") {
-            if (!question.questionAns) {
-              toast.warn(`${questionTitle} is required. Please select an option.`, {
-                toastId: 'form-error',
-                autoClose: 3000,
-              });
-              errorFound = true;
-              return true; // Exit loop as soon as the first error is found
-            }
-          }
-
+          // Validate other field types here...
         }
-        return false; // Continue loop if no error found for this question
+        return false; // Continue if no error found for this question
       });
     });
   
     if (errorFound) {
-      setIsSubmitting(false); // Reset loading state if an error is found
+      setIsSubmitting(false); // Reset the submitting state if validation fails
       return;
     }
   
@@ -220,22 +194,16 @@ function DynamicFieldNew({ templateData, content }) {
     };
   
     console.log(body, 'body');
-
-    if(isSubmitting) {
-      dispatch(SubmitPatientTemplate(body))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          navigate('/thank-you');
-        }
-      })
-      .catch(() => {
-        // Handle API errors if needed
-        toast.error('An error occurred while submitting the form.');
-      })
-      .finally(() => {
-        setIsSubmitting(false); // Reset loading state after API call
-      });
+  
+    try {
+      const response = await dispatch(SubmitPatientTemplate(body)).unwrap();
+      if (response?.data?.success) {
+        navigate('/thank-you');
+      }
+    } catch (error) {
+      toast.error('An error occurred while submitting the form.');
+    } finally {
+      setIsSubmitting(false); // Reset loading state after API call
     }
   };
   
@@ -469,9 +437,43 @@ function DynamicFieldNew({ templateData, content }) {
         }
     });
   };
-
-  const handleMatrixChange = (sectionIndex, subSectionIndex = null, questionIndex, rowId, colIndex) => {
+  
+  const handleMatrixChange = (sectionIndex, subSectionIndex = null, questionIndex, rowId, colIndex ) => {
     setSectionContent((prevCards) => {
+      // Utility function to update matrix rows and `questionAns`
+      const updateMatrix = (questions) => {
+        // Update matrix rows
+        const updatedRows = questions.matrixRowsArr.map((row) =>
+          row.id === rowId
+            ? {
+                ...row,
+                columns: row.columns.map((col, index) =>
+                  index === colIndex ? !col : col
+                ),
+              }
+            : row
+        );
+  
+        // Check if all columns in all rows are unchecked
+        const allUnchecked = updatedRows.every((row) =>
+          row.columns.every((col) => !col)
+        );
+  
+        // Generate `questionAns` value
+        const updatedAns = allUnchecked
+          ? "" // If all unchecked, set to an empty string
+          : updatedRows.map((row) => ({
+              name: row.name,
+              selectedIndex: row.columns.findIndex((col) => col),
+            }));
+  
+        return {
+          ...questions,
+          matrixRowsArr: updatedRows,
+          questionAns: updatedAns, // Update questionAns
+        };
+      };
+  
       if (subSectionIndex !== null) {
         // Update a matrix in a sub-section
         return update(prevCards, {
@@ -480,19 +482,7 @@ function DynamicFieldNew({ templateData, content }) {
               [subSectionIndex]: {
                 questionsContent: {
                   [questionIndex]: {
-                    matrixRowsArr: {
-                      $apply: (rows) =>
-                        rows.map((row) =>
-                          row.id === rowId
-                            ? {
-                                ...row,
-                                columns: row.columns.map((col, index) =>
-                                  index === colIndex ? !col : col
-                                ),
-                              }
-                            : row
-                        ),
-                    },
+                    $apply: updateMatrix,
                   },
                 },
               },
@@ -505,19 +495,7 @@ function DynamicFieldNew({ templateData, content }) {
           [sectionIndex]: {
             questionsContent: {
               [questionIndex]: {
-                matrixRowsArr: {
-                  $apply: (rows) =>
-                    rows.map((row) =>
-                      row.id === rowId
-                        ? {
-                            ...row,
-                            columns: row.columns.map((col, index) =>
-                              index === colIndex ? !col : col
-                            ),
-                          }
-                        : row
-                    ),
-                },
+                $apply: updateMatrix,
               },
             },
           },
@@ -525,7 +503,7 @@ function DynamicFieldNew({ templateData, content }) {
       }
     });
   };
-
+  
   const handleStarRatingChange = (newValue, sectionIndex, subSectionIndex = null, questionIndex, questionCard) => {
     // Calculate the value to update for both English and Arabic
     const valueToSet = {
@@ -2471,9 +2449,10 @@ function DynamicFieldNew({ templateData, content }) {
                                     {/* Inputs for English and Arabic */}
                                     <Box>
                                       <FormControlLabel
+                                        key={`${sectionIndex}-${subSectionIndex}-${questionIndex}-ENGLISH`}
                                         control={
                                           <Checkbox
-                                            checked={question?.questionAns}
+                                            checked={question?.questionAns || false}
                                             // onChange={(e) => handleAnswer(e.target.checked, index)}
                                             onChange={(e) => {
                                               handleTermConditonAnswer(e.target.checked, sectionIndex, subSectionIndex, questionIndex, "english");
@@ -2498,14 +2477,21 @@ function DynamicFieldNew({ templateData, content }) {
                                         }
                                       />
                                       {question.termsAndConditions && (
-                                          <Box>
-                                            <Typography
-                                              variant="body2"
-                                              dangerouslySetInnerHTML={{
-                                                __html: question?.termsAndConditions,
+                                          <Box
+                                              dangerouslySetInnerHTML={{ __html: question.termsAndConditions || '' }}
+                                              sx={{
+                                                padding: '8px',
+                                                fontSize: "13px",
+                                                border: '1px solid #ddd',
+                                                borderRadius: '4px',
+                                                marginTop: '8px',
+                                                background: '#f9f9f9',
+                                                direction: 'ltr', 
+                                                maxHeight: '150px', 
+                                                height:'150px',
+                                                overflow: 'auto', 
                                               }}
                                             />
-                                          </Box>
                                         
                                         )}
                                     </Box>
@@ -2540,9 +2526,10 @@ function DynamicFieldNew({ templateData, content }) {
                                     
                                     <Box>
                                     <FormControlLabel
+                                      key={`${sectionIndex}-${subSectionIndex}-${questionIndex}-arabic`}
                                       control={
                                         <Checkbox
-                                          checked={question?.questionAnsArabic}
+                                          checked={question?.questionAnsArabic || false}
                                           onChange={(e) => {
                                             handleTermConditonAnswer(e.target.checked, sectionIndex, subSectionIndex, questionIndex, "arabic");
                                           }}
@@ -2567,22 +2554,23 @@ function DynamicFieldNew({ templateData, content }) {
                                       sx={{ textAlign: 'right', direction: 'rtl', marginRight:"-11px", marginLeft: "16px" }}
                                     />
                                     {question.termsAndConditionsArabic && (
-                                          <Box>
-                                            <Typography
-                                              variant="body2"
-                                              dangerouslySetInnerHTML={{
-                                                __html: question?.termsAndConditionsArabic,
-                                              }}
-                                              sx={{
-                                                fontWeight: '500',
-                                                fontSize: '12px',
-                                                textAlign: 'right',
-                                                direction: 'rtl',
-                                            }}
-                                            />
-                                          </Box>
-                                        
-                                        )}
+                                      <Box
+                                        dangerouslySetInnerHTML={{ __html: question.termsAndConditionsArabic || '' }}
+                                        sx={{
+                                          padding: '8px',
+                                          fontSize: "13px",
+                                          border: '1px solid #ddd',
+                                          borderRadius: '4px',
+                                          marginTop: '8px',
+                                          background: '#f9f9f9',
+                                          textAlign: 'right',
+                                          direction: 'rtl',
+                                          maxHeight: '150px',
+                                          height:'150px',
+                                          overflow: 'auto',
+                                        }}
+                                      />
+                                    )}
                                   </Box>
                                 </>            
                           </Grid>
@@ -2673,7 +2661,7 @@ function DynamicFieldNew({ templateData, content }) {
                             {/* Editable Column Headers */}
                             {question?.matrixColumnsArr &&
                               question?.matrixColumnsArr.map((col, colIndex) => (
-                                <TableCell key={colIndex} style={cellStyles}>
+                                <TableCell key={colIndex} style={cellStyles} sx= {{textAlign:"center"}}>
                                   <Typography component={'p'}>{col}</Typography>
                                 </TableCell>
                               ))}

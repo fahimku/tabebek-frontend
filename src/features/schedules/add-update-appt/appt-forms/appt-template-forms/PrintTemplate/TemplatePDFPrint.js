@@ -81,7 +81,7 @@ const TemplatePDFPrint = ({templateData, printedName}) => {
   const pName = `${patientInfo?.first_name || ''} ${patientInfo?.middle_name || ''} ${patientInfo?.family_name || ''}`;
   
   if (!templateData) {
-    return 'No Data Found';
+    return '';
   }
   return (
           <Box
