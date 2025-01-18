@@ -1,45 +1,114 @@
-import { Box, LinearProgress, Typography } from "@mui/material";
+import { Info } from "@mui/icons-material";
+import { Box, IconButton, LinearProgress, Tooltip, Typography } from "@mui/material";
+import { Fragment, useEffect, useState } from "react";
 
 const PatientCompleteProfileRange = ({ row }) => {
-    // const usedValue = row?.attendance_count || 0;
-    // const totalValue = row?.quantity || 1; // Avoid division by zero
-    // const ProgressValue = Math.min(Math.max(parseInt((usedValue / totalValue) * 100), 0), 100); // Clamp between 0-100
-    const ProgressValue = 20;
-    const pColor = ProgressValue <= 30 ? '#ff6f61' : ProgressValue <= 80 ? '#1e88e5' : '#43a047'; // Dynamic colors
+    const [completeProfileRange, setCompleteProfileRange] = useState(0);
+    const [missingFields, setMissingFields] = useState([]); // To track missing fields
+
+    useEffect(() => {
+        if (row) {
+            // Map field names to corresponding values from the `row` object
+            const fieldMappings = {
+                "First Name": row?.first_name,
+                "Family Name": row?.family_name,
+                "Title (Salutation)": row?.salutation,
+                "ID (Iqama ID No)": row?.iqama_id_no,
+                "Gender": row?.gender,
+                "Date of Birth": row?.date_of_birth,
+                "Phone Number": row?.phone,
+                "Bill Type": row?.bill_type,
+                
+            };
+
+            // Identify missing fields
+            const missing = Object.entries(fieldMappings)
+                .filter(([_, value]) => !value) // Find fields with falsy values
+                .map(([field]) => field); // Extract the field names
+
+            // Calculate completeness percentage
+            const totalFields = Object.keys(fieldMappings).length;
+            const filledFields = totalFields - missing.length;
+            const completeness = Math.round((filledFields / totalFields) * 100);
+
+            // Update state
+            setCompleteProfileRange(completeness);
+            setMissingFields(missing);
+        }
+    }, [row]);
+
+    const pColor =
+        completeProfileRange <= 30 ? "#ff6f61" : completeProfileRange <= 80 ? "#1e88e5" : "#43a047";
+    const sColor = completeProfileRange <= 80 ? "#555" : "#fff";
 
     return (
-        <Box sx={{ width: '20rem', position: 'relative', padding: '10px 0' }}>
-            {/* Linear Progress Bar */}
-            <LinearProgress
-                variant="determinate"
-                value={ProgressValue}
-                sx={{
-                    height: 20,
-                    borderRadius: 10,
-                    backgroundColor: '#e0e0e0', // Gray for unfilled part
-                    '& .MuiLinearProgress-bar': {
-                        transform: ProgressValue > 0 ? `translateX(-${100 - ProgressValue}%) !important` : 0,
-                        backgroundColor: pColor, // Dynamic color for filled portion
-                        transition: 'width 0.5s ease-in-out', // Smooth animation when filling
-                    },
-                }}
-            />
-            {/* Text Display */}
-            <Typography
-                variant="body2"
-                sx={{
-                    position: 'absolute',
-                    top: '50%',
-                    left: '50%',
-                    fontSize: '9px',
-                    transform: 'translate(-50%, -50%)',
-                    color: '#555555',
-                    fontWeight: 'bold',
-                }}
-            >
-                {ProgressValue}% Complete
-            </Typography>
-        </Box>
+        <>
+            {completeProfileRange < 100 && (
+                <IconButton size="small">
+                    <Tooltip 
+                        placement="bottom"
+                        title={
+                            missingFields.length > 0 ? (
+                                <>
+                                    The missed fields are:
+                                    <br />
+                                    {missingFields.map((field, index) => (
+                                        <Box sx={{ml:1}}  key={index}>
+                                            - {field}
+                                            <br />
+                                        </Box>
+                                    ))}
+                                </>
+                            ) : "Profile is complete"
+                        }
+                    >
+                        <Info fontSize="small" />
+                    </Tooltip>
+                </IconButton>
+            )}
+
+            <Box sx={{minWidth:"4rem", width:"5rem" ,  maxWidth:"5rem" ,position: "relative", padding: "10px 0" }}>
+                {/* Linear Progress Bar */}
+                <LinearProgress
+                    variant="determinate"
+                    value={completeProfileRange}
+                    sx={{
+                        height: 20,
+                        borderRadius: 5,
+                        backgroundColor: "#fff", // Gray for unfilled part
+                        border: "1px solid #d4d4d4",
+                        "& .MuiLinearProgress-bar": {
+                            transform:
+                                completeProfileRange > 0
+                                    ? `translateX(-${100 - completeProfileRange}%) !important`
+                                    : 0,
+                            backgroundColor: pColor, // Dynamic color for filled portion
+                            transition: "width 0.5s ease-in-out", // Smooth animation when filling
+                        },
+                    }}
+                />
+                {/* Text Display */}
+                <Tooltip
+                    placement="bottom"
+                    title={`This Patient Profile is ${completeProfileRange}% Completed`}
+                >
+                    <Typography
+                        variant="body2"
+                        sx={{
+                            position: "absolute",
+                            top: "50%",
+                            left: "50%",
+                            fontSize: "11px",
+                            transform: "translate(-50%, -50%)",
+                            color: sColor,
+                            fontWeight: "bold",
+                        }}
+                    >
+                        {completeProfileRange}%
+                    </Typography>
+                </Tooltip>
+            </Box>
+        </>
     );
 };
 

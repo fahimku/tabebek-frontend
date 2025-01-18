@@ -71,26 +71,26 @@ const AddNewProductTable = ({ setSelectedItem, setIsDraft, setOpenProductMateria
             name: "#",
             sortable: false,
             omit: false,
-            selector: (_, index) => `${index + 1}` || "",
+            selector: (_, index) => `${index + 1 ?? "-"}` || "-",
             width:"6rem"
         },
         {
             name: "Product Name",
             sortable: false,
             omit: false,
-            selector: (row) => `${row?.product_name}` || "-"
+            selector: (row) => `${row?.product_name ?? "-"}` || "-"
         },
         {
             name: "Unit Type",
             sortable: false,
             omit: false,
-            selector: (row) => `${row?.unit_type}` || "-"
+            selector: (row) => `${row?.unit_type ?? "-"}` || "-"
         },
         {
             name: "Sfda Code",
             sortable: false,
             omit: false,
-            selector: row => `${row?.sfda_code }` || "-"
+            selector: row => `${row?.sfda_code ?? "-"}` || "-"
         },
         {
             name: "Actions",

@@ -253,8 +253,8 @@ const ProductMaterialTable = ({control, register,setValue , watch,isViewOnly , r
             button: true,
             selector: (row,index) => (
                     
-                <IconButton IconButton onClick={() => handleDeleteItem(row, index)} disabled={isViewOnly} >
-                        <Delete />
+                isViewOnly ? "" : <IconButton IconButton onClick={() => handleDeleteItem(row, index)} >
+                    <Delete />
                 </IconButton>
             )
         }

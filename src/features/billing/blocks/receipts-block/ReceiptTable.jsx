@@ -201,6 +201,12 @@ const ReceiptTable = ({ tableData, loading, totalRows, fetchList, handlePerRowsC
       },
     },
     {
+      name: 'Ref. Section',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.section || '-',
+    },
+    {
       name: 'Status',
       sortable: false,
       omit: false,

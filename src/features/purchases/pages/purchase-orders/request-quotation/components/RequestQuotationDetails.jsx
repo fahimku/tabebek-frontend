@@ -46,11 +46,6 @@ const RequestQuotationDetails = ({isViewOnly}) => {
 
   const { id } = useParams();
 
-  
-
- 
-  console.log(productsMaterialAdded);
-
   const { handleSubmit, control, formState : {errors}, setValue, reset, watch, register } = useForm({
     defaultValues: {
       code: 'code',
@@ -348,9 +343,9 @@ const RequestQuotationDetails = ({isViewOnly}) => {
           </TitleWrapper>
 
           <SupliersTable isViewOnly={isViewOnly} setIsDraft={setIsDraft}  setValue={setValue} tableData={suppliersAdded} />
-          <Button disabled={isViewOnly} onClick={()=>setOpenSuppliesModal(true)} size="small" sx={{mt:1}} variant="outlined" startIcon={<Add />} >
+          {!isViewOnly && <Button onClick={() => setOpenSuppliesModal(true)} size="small" sx={{ mt: 1 }} variant="outlined" startIcon={<Add />} >
             Add Row
-          </Button>
+          </Button>}
         </Grid>
         <Grid item xs={12}>
           <TitleWrapper>
@@ -358,9 +353,9 @@ const RequestQuotationDetails = ({isViewOnly}) => {
           </TitleWrapper>
           <ProductMaterialTable isViewOnly={isViewOnly} setIsDraft={setIsDraft} remove={remove} errors={errors} setValue={setValue} register={register} control={control} watch={watch} />
             
-          <Button disabled={isViewOnly} size="small" variant='outlined' sx={{ mt: 1 }} startIcon={<Add />} onClick={handleAddNewItems}>
-              Add New
-          </Button>
+          {!isViewOnly && <Button size="small" variant='outlined' sx={{ mt: 1 }} startIcon={<Add />} onClick={handleAddNewItems}>
+            Add New
+          </Button>}
         </Grid>
         <AddProductMaterialRequest
           watch={watch}
@@ -371,16 +366,15 @@ const RequestQuotationDetails = ({isViewOnly}) => {
           title={"Add Items"}
         />
 
-        <Grid item xs={12} textAlign="right">
+        {!isViewOnly && <Grid item xs={12} textAlign="right">
           <Button
-            disabled={isViewOnly}
             type="submit"
             sx={{ textTransform: 'capitalize' }}
             variant="contained"
           >
             {id && !isDraft ? 'Save as Approved' : 'Save as Draft'}
           </Button>
-        </Grid>
+        </Grid>}
         <Grid item xs={12}>
           <AccordionStyle>
             <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">

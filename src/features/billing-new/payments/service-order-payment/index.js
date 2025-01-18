@@ -10,6 +10,7 @@ import SOPaymentTable from './SOPaymentTable';
 import {
   GetDraftSOPayment,
   GetPatientAdvancePayments,
+  GetpaymentAccs,
   GetSingeSOPayment,
   PaymentDateTime,
   ServiceOrderDirectPayment,
@@ -19,7 +20,7 @@ import {
   ServiceOrderPaymentView,
 } from '../config/BillsPaymentApi';
 import SOTypeOfPayment from './SOTypeOfPayment';
-import SOPaymentMode from './SOPaymentMode';
+import SONewPaymentMode from './SONewPaymentMode';
 import SOPaymentFromTo from './SOPaymentFromTo';
 import { currentTime, getDateFormate, getFixedAmount, getToday } from 'src/constants/helper';
 import { toast } from 'react-toastify';
@@ -30,13 +31,14 @@ import {
   handlePaymentReset,
   handleSOPaymentAdvance,
   handleSOPaymentStatus,
-  handleSplitPaymentMode,
+  handleSOPaymentMode,
   setPaymentLoading,
 } from '../config/BillsPaymentSlice';
 import SOPaymentAdvance from './SOPaymentAdvance';
 import moment from 'moment';
 import { LoadingButton } from '@mui/lab';
 import SOPaymentHeader from './SOPaymentHeader';
+import PaymentGeneralEntryCollapse from '../components/payment-general-entry/PaymentGeneralEntryCollapse';
 
 const AddUpdateServiceOrderPayment = () => {
   const dispatch = useDispatch();
@@ -67,8 +69,14 @@ const AddUpdateServiceOrderPayment = () => {
       payment_type: 'Receive',
     },
   });
-  const { singleSOPaymentObj, soPaymentStatus, splitPaymentJson, patientAdvncPaymentList, paymentLoading } =
-    useSelector((state) => state?.BillsPaymentSlice);
+  const {
+    singleSOPaymentObj,
+    soPaymentStatus,
+    SOPaymentModeJson,
+    patientAdvncPaymentList,
+    paymentLoading,
+    paymentAccLsit,
+  } = useSelector((state) => state?.BillsPaymentSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { billing_draft_payment, billing_approve_payment } = roleHasPermissionList;
 
@@ -126,7 +134,7 @@ const AddUpdateServiceOrderPayment = () => {
             });
           });
           dispatch(
-            handleSplitPaymentMode({
+            handleSOPaymentMode({
               check: 'list',
               newArr: pArr,
             })
@@ -241,7 +249,7 @@ const AddUpdateServiceOrderPayment = () => {
             });
           });
           dispatch(
-            handleSplitPaymentMode({
+            handleSOPaymentMode({
               check: 'list',
               newArr: pArr,
             })
@@ -354,7 +362,7 @@ const AddUpdateServiceOrderPayment = () => {
             ]);
             setValue('receipt_amount', Number(getFixedAmount(dObj?.pending_amount)).toString());
             dispatch(
-              handleSplitPaymentMode({
+              handleSOPaymentMode({
                 check: 'update',
                 name: 'amount',
                 index: 0,
@@ -372,6 +380,9 @@ const AddUpdateServiceOrderPayment = () => {
                 branch_receipt_id: '',
               })
             );
+            if (paymentAccLsit?.length === 0) {
+              dispatch(GetpaymentAccs());
+            }
           }
         });
     } else {
@@ -423,8 +434,8 @@ const AddUpdateServiceOrderPayment = () => {
     var totalPaidAmt = rAmt + advanceTotal;
     var modeArr = [];
     var isFilled = [];
-    var modeAmtSum = splitPaymentJson.reduce((a, c) => a + parseFloat(c?.amount), 0);
-    splitPaymentJson?.map((i) => {
+    var modeAmtSum = SOPaymentModeJson.reduce((a, c) => a + parseFloat(c?.amount), 0);
+    SOPaymentModeJson?.map((i) => {
       if (!i?.mode_of_payment?.type || i?.amount <= 0 || (!i?.trans_id && i?.mode_of_payment?.type !== 'Cash')) {
         isFilled.push(true);
       } else {
@@ -546,7 +557,7 @@ const AddUpdateServiceOrderPayment = () => {
 
   const handleApprovedSave = () => {
     var newArr = [];
-    splitPaymentJson?.map((i) => {
+    SOPaymentModeJson?.map((i) => {
       newArr.push({
         id: i?.id,
         payment_transaction_id: i?.trans_id,
@@ -568,12 +579,6 @@ const AddUpdateServiceOrderPayment = () => {
   };
 
   const handleAdded = (value) => {
-    dispatch(
-      handlePaymentGE({
-        check: 'newItem',
-        newObj: splitPaymentJson,
-      })
-    );
     dispatch(handleSOPaymentStatus(value));
   };
 
@@ -622,7 +627,7 @@ const AddUpdateServiceOrderPayment = () => {
             <>
               <Grid item xs={12} md={6} lg={8} xl={9}></Grid>
               <Grid item xs={12} md={6} lg={4} xl={3}>
-                <SOPaymentMode handleAdded={handleAdded} />
+                <SONewPaymentMode handleAdded={handleAdded} />
               </Grid>
             </>
           )}
@@ -661,6 +666,10 @@ const AddUpdateServiceOrderPayment = () => {
               <MuiSubmitBtn variant="contained" width="5rem" text="save" onClick={() => handleApprovedSave()} />
             </Grid>
           )}
+
+          <Grid item xs={12}>
+            <PaymentGeneralEntryCollapse />
+          </Grid>
           <Grid item xs={12}>
             <SOPaymentAccountCollapse control={control} watch={watch} />
           </Grid>

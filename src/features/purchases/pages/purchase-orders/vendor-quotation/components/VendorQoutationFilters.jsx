@@ -1,4 +1,4 @@
-import { Button, Grid } from '@mui/material'
+import { Autocomplete, Button, Grid, MenuItem, TextField } from '@mui/material'
 import { t } from 'i18next';
 import React, { useEffect } from 'react'
 import { useDispatch } from 'react-redux';
@@ -8,12 +8,13 @@ import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { handleVendorQoutationFilters } from '../config/VendorQoutationSlice';
 import { GetAllVendors } from '../config/VendorQoutationApi';
 import MuiTextField from 'src/components/form/MuiTextField';
-import { toast } from 'react-toastify';
+import MuiSelect from 'src/components/form/MuiSelect';
 
-const VendorQoutationFilters = ({ control }) => {
+const VendorQoutationFilters = ({ control ,isShowFilters}) => {
     const dispatch = useDispatch();
     const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-    const { filtersVendorQoutation , allVendors } = useSelector(state => state.VendorQoutationSlice);
+    const { filtersVendorQoutation, allVendors } = useSelector(state => state.VendorQoutationSlice);
+    
 
     useEffect(() => {
         if (filtersVendorQoutation?.business_unit_id?.id) {
@@ -63,7 +64,7 @@ const VendorQoutationFilters = ({ control }) => {
         )
     };
 
-    const handleStaus = newValue => {
+    const handleStatus = newValue => {
         dispatch(
             handleVendorQoutationFilters({
                 check: "CHANGE_VALUE",
@@ -94,7 +95,7 @@ const VendorQoutationFilters = ({ control }) => {
     }
 
   return (
-      <>
+      isShowFilters && (<>
           <Grid item xs={12} sm={6} md={3} lg={2} >
               <MuiAutoComplete
                 name="business_unit_id"
@@ -112,20 +113,20 @@ const VendorQoutationFilters = ({ control }) => {
             />
         </Grid>
           <Grid item xs={12} sm={6} md={3} xl={2}>
-              <MuiAutoComplete
+              <Autocomplete
+                  size="small"
                   name="vendor_id"
                   label={t("Vendors")}
                   isOptionEqualToValue={(option, value) => option?.id === value?.id}
                   disableClearable={true}
-                  list={allVendors}
-                  value={filtersVendorQoutation?.vendor_id}
+                  options={allVendors ||[]}
+                  disabled={!filtersVendorQoutation?.business_unit_id}
+                  value={filtersVendorQoutation?.vendor_id || ""}
                   changehandler={newValue => handleVendorId(newValue)}
                   getOptionLabel={option => option?.name || ""}
-                  onOpen={() => {
-                      if (!filtersVendorQoutation?.business_unit_id) {
-                          toast.warning("Please, select the business unit first")
-                      }
-                  }}
+                  renderInput={(params) => (
+                    <TextField focused {...params} label={t('Vendors')} placeholder={t('choose')} />
+                )}
                   control={control}
                   rules={{
                       required:false
@@ -151,22 +152,24 @@ const VendorQoutationFilters = ({ control }) => {
           <Grid item xs={12} sm={6} md={3} xl={2}>
               <CustomDatePicker
                   name="valid_till"
-                  label={t("valid Till")}
+                  label={t("Valid Till")}
                   selected={filtersVendorQoutation.valid_till}
                   onChange={newValue => handleValidTill(newValue)}
               />
           </Grid>
           <Grid item xs={12} sm={6} md={3} xl={2}>
-              <MuiAutoComplete
+              <MuiSelect
                   name="status"
-                  label={t("Status")}
-                  isOptionEqualToValue={(option, value) => option === value}
-                  disableClearable={true}
-                  list={statusList}
-                  value={filtersVendorQoutation.status}
-                  getOptionLabel={(option) => option || ""}
-                  changehandler={newValue => handleStaus(newValue)}
-              />
+                  label={t('status')}
+                  value={filtersVendorQoutation?.status}
+                  changeHandler={(newValue) => handleStatus(newValue)}
+
+              >
+                  <MenuItem value="">Choose</MenuItem>
+                  {statusList.map((item) => (
+                      <MenuItem value={item}>{item}</MenuItem>
+                  ))}
+              </MuiSelect>
           </Grid>
           <Grid item xs={12} sm={6} md={3} xl={2}>
               <MuiTextField
@@ -183,7 +186,7 @@ const VendorQoutationFilters = ({ control }) => {
                   Filters
               </Button>
           </Grid>
-      </>
+      </>)
   )
 }
 

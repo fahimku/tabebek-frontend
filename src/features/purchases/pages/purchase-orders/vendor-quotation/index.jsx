@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Grid, MenuItem, Typography, Button, IconButton } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useNavigation } from 'react-router-dom';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useForm } from 'react-hook-form';
@@ -28,8 +28,32 @@ import GoBack from 'src/components/ui/GoBack';
 import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
 import VendorQoutationFilters from './components/VendorQoutationFilters';
 import { GetAllVendorQoutationsList } from './config/VendorQoutationApi';
-import { handleVendorQoutationFilters } from './config/VendorQoutationSlice';
+import { ClearItems, handleVendorQoutationFilters } from './config/VendorQoutationSlice';
+import MuiChip from 'src/components/form/MuiChip';
+import moment from 'moment';
+import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 // import QuickAddCustomerModel from './components/QuickAddCustomerModel';
+
+export const handleVendorQoutationStatus = (status) => {
+  var color = '';
+  var bgColor = '';
+  if (status === 'Approved') {
+    color = 'rgb(17, 141, 87)';
+    bgColor = 'rgba(34, 197, 94, 0.16)';
+  } else {
+    color = 'rgb(99, 115, 129)';
+    bgColor = 'rgba(145, 158, 171, 0.16)';
+  }
+  return (
+      <>
+        {status ? (
+          <MuiChip color={color} bgColor={bgColor} label={status === 'Approved' ? t('Approved') : t(status)} />
+        ) : (
+          ''
+        )}
+      </>
+    );
+}
 
 const VendorQuotation = () => {
   const dispatch = useDispatch();
@@ -68,25 +92,27 @@ const VendorQuotation = () => {
     start_point: page1,
     limit: rowsPerPage1,
     code: '',
-    start_date: filtersVendorQoutation?.start_date ||"",
-    end_date: filtersVendorQoutation?.end_date ||"",
-    valid_till: filtersVendorQoutation?.valid_till||"",
-    vendor_id: filtersVendorQoutation?.vendor_id?.id||"",
-    draft_number: filtersVendorQoutation?.draft_number||"",
-    business_unit_id: filtersVendorQoutation?.business_unit_id?.id||"",
-    status:filtersVendorQoutation?.status ||""
+    start_date: filtersVendorQoutation?.start_date  ?? "",
+    end_date: filtersVendorQoutation?.end_date  ?? "",
+    valid_till: filtersVendorQoutation?.valid_till ?? "",
+    vendor_id: filtersVendorQoutation?.vendor_id?.id ?? "",
+    draft_number: filtersVendorQoutation?.draft_number ?? "",
+    business_unit_id: filtersVendorQoutation?.business_unit_id?.id ?? "",
+    status:filtersVendorQoutation?.status ?? ""
   };
 
   const fetchList = (body) => {
     dispatch(GetAllVendorQoutationsList(body))
       .unwrap()
       .then(({ data }) => {
-        if (data.success) {
+        if (data?.success) {
           setLoading(false);
           setTotalRows(data?.total_rows)
         }
       });
   };
+  
+
 
   useEffect(() => {
     setLoading(true);
@@ -100,6 +126,7 @@ const VendorQuotation = () => {
       body.valid_till = filtersVendorQoutation?.valid_till || "",
       body.vendor_id = filtersVendorQoutation?.vendor_id?.id ||""
     fetchList(body);
+    dispatch(ClearItems())
   }, [page1, rowsPerPage1]);
 
   useEffect(() => {
@@ -118,34 +145,29 @@ const VendorQuotation = () => {
 
   const tableColums = [
     {
+      name:"#",
+      sortable: false,
+      omit: false,
+      selector: (row, index) => (
+        <Box className="styledLink" onClick={() => navigate(row?.status === "Approved" ? `/buying/vendor-quotations-view/${row?.id}` : `/buying/vendor-quotations/${row?.id}`)} >
+          {`${row.status === 'Approved' ? 'VEQ' : 'DRFT'} - ${row[row.status === 'Approved' ? 'code' : 'draft_number'] ?? '-'}`}
+        </Box>
+      )
+    },
+    {
       name: t('date'),
       sortable: false,
-      selector: (row) => row?.name || '-',
-    },
+      selector: (row) => moment(row?.date).format('DD-MM-YYYY') || '-',
+    }, 
     {
-      name: t('purchase_request_no'),
+      name: t('Valid Till'),
       sortable: false,
-      selector: (row) => row?.organization_name || '-',
-    },
-    {
-      name: t('req_no'),
-      sortable: false,
-      selector: (row) => row?.customer_code || '-',
-    },
-    {
-      name: t('required_date'),
-      sortable: false,
-      selector: (row) => row?.primary_email_id || '-',
-    },
-    {
-      name: t('stock_type'),
-      sortable: false,
-      selector: (row) => row?.balance || '-',
+      selector: (row) => moment(row?.valid_till).format("DD-MM-YYYY") || '-',
     },
     {
       name: t('status'),
       sortable: false,
-      selector: (row) => row?.status || '-',
+      selector: (row) => handleVendorQoutationStatus(row?.status) || '-',
     },
 
     {
@@ -160,7 +182,7 @@ const VendorQuotation = () => {
           </IconButton>
         </>
       ),
-      cell: (row, index) => <TableAction fetchList={fetchList} index={index} selectedItem={row} />,
+      cell: (row, index) => <TableAction fetchList={fetchList} selectedItem={row} body={body} />,
       allowOverflow: true,
       button: true,
     },
@@ -205,6 +227,7 @@ const VendorQuotation = () => {
       check: "REPLACE_OBJ",
       value: body
     }));
+    reset(); 
     dispatch(GetAllVendorQoutationsList(body))
       .unwrap()
       .then(({ data }) => {
@@ -215,14 +238,61 @@ const VendorQuotation = () => {
       })
   }
 
+  const handleExportExcel = async () => {
+    const body = {
+      start_point: page1,
+      limit: totalRows,
+      code: '',
+      start_date: "",
+      end_date: "",
+      valid_till:  "",
+      vendor_id:  "",
+      draft_number:"",
+      business_unit_id:  "",
+      status:  ""
+    }
+    dispatch(GetAllVendorQoutationsList(body))
+            .unwrap()
+            .then(({ data }) => {
+              const flattenedArray =
+                data?.data &&
+                data?.data?.length > 0 &&
+                data?.data?.reduce((result, row, index) => {
+      
+                  const currentPage = 1;
+                  const rowNumber = (currentPage - 1) * rowsPerPage1 + index + 1;
+                  result.push([
+                    rowNumber,
+                    row?.create_date,
+                    row?.valid_till,
+                    row?.status,
+                  ])
+                  return result;
+                }, [])
+      
+              handleDownloadXLSX(
+                [
+                  [
+                    "Vendor Quotation No.",
+                    "Create Date",
+                    "Valid Till",
+                    "Status",
+                  ],
+                  ...(flattenedArray || []),
+                ],
+                'Vendor Qoutation'
+              );
+            });
+  }
+  
   return (
     <>
       <TitleWrapper>
-        <GoBack to={'/buying'} />
+        <GoBack to={'/buying'}  />
         <HeadTitle>{t('vendor_quotation')}</HeadTitle>
         <Wrapper>
           <FilterGroupIcons isShow={isShowFilter} handleFilter={() => setIsShowFilter(!isShowFilter)} handleRefresh={handleRefresh}  />
-          {customers?.add && (
+
             <Button
               sx={{ textTransform: 'capitalize' }}
               variant="outlined"
@@ -232,14 +302,14 @@ const VendorQuotation = () => {
             >
               {t('new')}
             </Button>
-          )}
+          
           <IconButton sx={{ ml: 0.5 }}>
             <MoreIcon onClick={(e) => setMenu1(e.currentTarget)} />
           </IconButton>
           {/* <MuiIcon color="primary" statusImage={} /> */}
           <DropDown ddlist={[]} control={menu1} setcontrol={setMenu1}>
             <MenuItem onClick={() => setShow1(true)}>{t('import')}</MenuItem>
-            <MenuItem onClick={() => dispatch(ExportFile('customer'))}>{t('export')}</MenuItem>
+            <MenuItem onClick={handleExportExcel}>{t('export')}</MenuItem>
           </DropDown>
         </Wrapper>
       </TitleWrapper>
@@ -247,28 +317,30 @@ const VendorQuotation = () => {
       {/* <PermissionsGate access={customers?.view}> */}
       <Box sx={boxWrapper}>
         <Grid container marginTop component="form" spacing={2} noValidate onSubmit={handleSubmit(handleFilters)} > 
-          {isShowFilter && <VendorQoutationFilters control={control} />}
-        <DataTable
-          // title={' '}
-          columns={visibleColumns}
-          data={vendorQoutationList?.data}
-          pagination
-          paginationServer
-          paginationTotalRows={vendorQoutationList?.total_rows}
-          paginationComponent={CustomTablePagination}
-          progressPending={loading}
-          progressComponent={<LinearIndeterminate />}
-          onChangeRowsPerPage={handlePerRowsChange}
-          onChangePage={handlePageChange}
-          direction="auto"
-          responsive
-          subHeaderAlign="right"
-          subHeaderWrap
-          fixedHeader
-          highlightOnHover
-          pointerOnHover
-          customStyles={customStyles}
-          />
+          {isShowFilter && <VendorQoutationFilters control={control} isShowFilters={isShowFilter}/>}
+          <Grid item xs={12}>
+            <DataTable
+              // title={' '}
+              columns={visibleColumns}
+              data={vendorQoutationList?.data}
+              pagination
+              paginationServer
+              paginationTotalRows={vendorQoutationList?.total_rows}
+              paginationComponent={CustomTablePagination}
+              progressPending={loading}
+              progressComponent={<LinearIndeterminate />}
+              onChangeRowsPerPage={handlePerRowsChange}
+              onChangePage={handlePageChange}
+              direction="auto"
+              responsive
+              subHeaderAlign="right"
+              subHeaderWrap
+              fixedHeader
+              highlightOnHover
+              pointerOnHover
+              customStyles={customStyles}
+            />
+       </Grid>
           </Grid>
       </Box>
       {/* </PermissionsGate> */}
@@ -283,7 +355,7 @@ const VendorQuotation = () => {
         close={() => setOpen(false)}
         tableColums={tableColums}
         omittedColumns={omittedColumns}
-        preDisabled={['Name']}
+        preDisabled={['#', "Date","Valid Till", "Status"]}
         handleCheckboxChange={handleCheckboxChange}
       />
     </>
