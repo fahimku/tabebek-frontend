@@ -1,4 +1,4 @@
-import { Box, Grid, IconButton, MenuItem, TableCell, TableRow } from '@mui/material';
+import { Box, Grid, IconButton, ListItemIcon, ListItemText, MenuItem, TableCell, TableRow, Typography } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -23,12 +23,21 @@ import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import PrintComponent from 'src/components/ui/PrintComponent';
 
 import PatientFinanceInfoPrint from './ParientFinanceInfoPrint';
+import DataTable from 'react-data-table-component';
+import { Print, Settings } from '@mui/icons-material';
+import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
+import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import { toast } from 'react-toastify';
 
 const PatientFinancialInfo = () => {
   const dispatch = useDispatch();
   const dataFetchRef = useRef(false);
   const { id } = useParams();
-  const { control, watch } = useForm({
+
+
+  const { control, watch , setValue} = useForm({
     defaultValues: {
       start_date: null,
       end_date: null,
@@ -48,6 +57,7 @@ const PatientFinancialInfo = () => {
   const [loading, setLoading] = useState(false);
   const [menu, setMenu] = useState(null);
   const [show, setShow] = useState(false);
+  const [wrongSelection, setWrongSelection] = useState(false)
   const { singlePatientView } = useSelector((state) => state.PatientSlice);
 
   const body = {
@@ -74,12 +84,27 @@ const PatientFinancialInfo = () => {
     fetchList();
   }, []);
 
+  useEffect(() => {
+    if (watch("start_date") > watch("end_date") && watch("end_date")) {
+      toast.warning("Wrong Date Selection")
+      setWrongSelection(true)
+    }
+  },[watch("start_date"),watch("end_date")])
+
   const handleStartDate = (newValue) => {
+    
+    setValue("start_date", newValue)
+    setWrongSelection(false)
+
     body.start_date = getDateFormate(newValue);
     fetchList();
   };
 
   const handleEndDate = (newValue) => {
+    
+    setValue("end_date", newValue)
+    setWrongSelection(false)
+
     body.end_date = getDateFormate(newValue);
     fetchList();
   };
@@ -96,9 +121,9 @@ const PatientFinancialInfo = () => {
 
   const downloadExcel = async () => {
     const flattenedArray =
-      patientFinantialInfoList &&
-      patientFinantialInfoList?.length > 0 &&
-      patientFinantialInfoList?.reduce((result, row) => {
+      patientFinantialInfoList?.data &&
+      patientFinantialInfoList?.data?.length > 0 &&
+      patientFinantialInfoList?.data?.reduce((result, row) => {
         debitTotal = debitTotal + row?.debit === '' ? 0 : row?.debit;
         balanceTotal = balanceTotal + row?.balance === '' ? 0 : row?.balance;
         creditTotal = creditTotal + row?.credit === '' ? 0 : row?.credit;
@@ -135,6 +160,81 @@ const PatientFinancialInfo = () => {
       'Financial-Information'
     );
   };
+
+  const tableColumns = [
+    {
+      name: "Sr.",
+      sortable: false,
+      omit: false,
+      selector:(row,index)=> `${index + 1 ?? "-"} ` || "-"
+    },
+    {
+      name: "Business Unit",
+      sortable: false,
+      omit: false,
+      selector: row => row?.business_unit || '-'
+    },
+    {
+      name: "Date",
+      sortable: false,
+      omit: false,
+      selector: row => row?.date || '-'
+    },
+    {
+      name: "Transaction",
+      sortable: false,
+      omit: false,
+      selector: row => row?.transaction || '-'
+    },
+    {
+      name: "Debit",
+      sortable: false,
+      omit: false,
+      selector: (row) => {
+        debitTotal = debitTotal + row?.debit === '' ? 0 : row?.debit;
+        return <Typography variant='caption' color="red" >
+          {fNumber(debitTotal)}
+        </Typography>
+      }
+    },
+    {
+      name: "Credit",
+      sortable: false,
+      omit: false,
+      selector: (row, index) => {
+        creditTotal = creditTotal + row?.credit === '' ? 0 : row?.credit;
+        return <Typography variant='caption' sx={{
+                       color: '#008000',
+                            }} >
+          {fNumber(row?.credit)}
+        </Typography>
+      }
+    },
+    {
+      name: "Balance",
+      sortable: false,
+      omit: false,
+      selector: (row, index) => {
+        balanceTotal = balanceTotal + row?.balance === '' ? 0 : row?.balance;
+        return <Typography variant='caption' sx={{
+                      color: row?.balance.includes('(') || row?.balance.includes(')') ? '#008000' : 'red',
+                          }} >
+          {row?.balance || 0}
+        </Typography>
+      }   
+    },
+    {
+      name: <IconButton>
+        <Settings />
+      </IconButton>,
+      button: true,
+      allowOverflow: true,
+      selector: row => (
+        <TableAction />
+      )
+    }
+  ]
+
   return (
     <>
       <Box sx={pWrapper}>
@@ -180,12 +280,12 @@ const PatientFinancialInfo = () => {
             />
           </Grid>
           <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-            <MuiDatePicker
+            <CustomDatePicker
               name="start_date"
               label={t('start_date')}
-              maxDate={watch('end_date')}
+              selected={watch("start_date")}
               inputFormat="dd-MM-yyyy"
-              handleChange={(newValue) => handleStartDate(newValue)}
+              onChange={(newValue) => handleStartDate(newValue)}
               control={control}
               rules={{
                 required: false,
@@ -193,12 +293,12 @@ const PatientFinancialInfo = () => {
             />
           </Grid>
           <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-            <MuiDatePicker
+            <CustomDatePicker
               name="end_date"
               label={t('End Date')}
-              minDate={watch('start_date')}
+              selected={watch("end_date")}
               inputFormat="dd-MM-yyyy"
-              handleChange={(newValue) => handleEndDate(newValue)}
+              onChange={(newValue) => handleEndDate(newValue)}
               control={control}
               rules={{
                 required: false,
@@ -209,59 +309,28 @@ const PatientFinancialInfo = () => {
           <MuiSubmitBtn type="button" text="Filter" onClick={() => handleFilter()} />
         </Grid> */}
           <Grid item xs={12}>
-            {patientFinantialInfoList?.length !== 0 ? (
-              loading ? (
-                'loading...'
-              ) : (
-                <MuiTable headlist={tableHead}>
-                  {patientFinantialInfoList?.map((item, index) => {
-                    debitTotal = debitTotal + item?.debit === '' ? 0 : item?.debit;
-                    balanceTotal = balanceTotal + item?.balance === '' ? 0 : item?.balance;
-                    creditTotal = creditTotal + item?.credit === '' ? 0 : item?.credit;
-                    return (
-                      <>
-                        <TableRow key={item?.id}>
-                          <TableCell>{index + 1}</TableCell>
-                          <TableCell>{item?.business_unit || '-'}</TableCell>
-                          <TableCell>{item?.date || '-'}</TableCell>
-                          <TableCell>{item?.transaction || '-'}</TableCell>
-                          <TableCell
-                            sx={{
-                              color: 'red',
-                            }}
-                          >
-                            {fNumber(item?.debit)}
-                          </TableCell>
-                          <TableCell
-                            sx={{
-                              color: '#008000',
-                            }}
-                          >
-                            {fNumber(item?.credit)}
-                          </TableCell>
-                          <TableCell
-                            sx={{
-                              color: item?.balance.includes('(') || item?.balance.includes(')') ? '#008000' : 'red',
-                            }}
-                          >
-                            {item?.balance || 0}
-                          </TableCell>
-                          {/* <TableCell align="center">
-                      <IconButton
-                      onClick={(event) => setShowDropDown(event.currentTarget)}
-                      >
-                        <MoreVertIcon />
-                      </IconButton>
-                    </TableCell> */}
-                        </TableRow>
-                      </>
-                    );
-                  })}
-                </MuiTable>
-              )
-            ) : (
-              <NoData value={t('opening balance')} />
-            )}
+            
+                  <DataTable
+                    data={wrongSelection ? [] : patientFinantialInfoList?.data}
+                    columns={tableColumns}
+                    pagination
+                    loading={loading}
+                    paginationComponent={DataTablePagination}
+                    paginationTotalRows={patientFinantialInfoList?.total_rows}
+                    progressComponent={<LinearIndeterminate />}
+                    direction="auto"
+                    fixedHeaderScrollHeight="75vh"
+                    responsive
+                    subHeaderAlign="right"
+                    subHeaderWrap
+                    fixedHeader
+                    highlightOnHover
+                    pointerOnHover
+                    customStyles={customStyles}
+                  />
+              
+             
+            
           </Grid>
         </Grid>
       </Box>
@@ -312,6 +381,29 @@ const tableHead = [
   'balance',
   // "action",
 ];
+
+
+const TableAction = () => {
+  const [menu, setMenu] = useState(null)
+ return ( <>
+    <IconButton onClick={(event) => setMenu(event.currentTarget)}>
+      <MoreVertIcon />
+    </IconButton>
+
+    {menu && (
+      <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
+
+         <MenuItem >
+          <ListItemIcon>
+            <Print fontSize='small' />
+          </ListItemIcon>
+          <ListItemText>Print</ListItemText>
+        </MenuItem>
+        
+      </DropDown>
+    )}
+  </>)
+}
 
 {
   /* <TableRow>

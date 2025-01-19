@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { t } from 'i18next';
-import { Box, CircularProgress, Dialog, IconButton, Snackbar } from '@mui/material';
+import { Box, CircularProgress, Dialog, Divider, IconButton, Snackbar, Typography } from '@mui/material';
 import { debounceFunc } from 'src/constants/helper';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { PatientApptCheck, SearchApptPatient } from '../config/AddUpdateApptApi';
@@ -10,7 +10,7 @@ import { handleBillPackageService } from '../config/AddUpdateApptSlice';
 import { fTime24 } from 'src/utils/formatTime';
 import moment from 'moment';
 import { toast } from 'react-toastify';
-import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
+import { GetPatientComments, PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 import Label from 'src/components/Label';
 import StyledDialog from './StyledDialog';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
@@ -19,15 +19,18 @@ import ShowBtnComment from './ShowBtnComment';
 const ApptPatientSearch = ({ tempPatient, control, setValue, watch, isapptEdit }) => {
   const dispatch = useDispatch();
   const searchRef = useRef('');
-  const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
+  const { selectedPatientInsurance, patientCommentsList } = useSelector((state) => state.PatientSlice);
   const { apptPatientSearchList, consulServiceObj, singleApptData, waitingReqData } = useSelector(
     (state) => state.AddUpdateApptSlice
   );
+
+  console.log(watch("patient_id"))
 
   // const [searchObj, setSearchObj] = useState();
   const [loading, setLoading] = useState(false);
   const [isShow, setShow] = useState(false);
   const [emptyPatientId, setEmptyPatientId] = useState('');
+  const [allComments , setAllComments] = useState([])
   const [open, setOpen] = useState(false);
 
   //  call debounce callback for search
@@ -115,6 +118,20 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch, isapptEdit }
     setOpen(false);
   };
 
+
+  const handleGetAllComment = () => {
+    const body = {
+      start_point: 0,
+      limit: 100000,
+      patient_id: watch("patient_id")?.id || "",
+      updated_by_id: watch('updated_by_id') || "",
+      created_by_id: watch('created_by_id') || "",
+      start_date: null,
+      end_date: null,
+      status: true,
+    };
+    dispatch(GetPatientComments(body));
+  }
   // const PName = (option) => {
   //   return (
   //     <div>
@@ -181,10 +198,16 @@ const ApptPatientSearch = ({ tempPatient, control, setValue, watch, isapptEdit }
         }}
       />
       {isShow && <ApptInValidPatientModal open={isShow} close={() => setShow(false)} emptyPatientId={emptyPatientId} />}
-      <ShowBtnComment watch={watch} setOpen={setOpen} open={open} />
+      <ShowBtnComment watch={watch} setOpen={setOpen} open={open} onClick={handleGetAllComment} />
 
-      <StyledDialog open={open} handleClose={handleClose}>
-        {watch('patient_id')?.comment || 'No Comment'}
+      <StyledDialog open={open} setOpen={setOpen}>
+        {patientCommentsList?.length > 0 ?
+          patientCommentsList?.map((item, index) => (
+            <React.Fragment key={item.id || index}>
+              <Typography variant="body1">{item.comment}</Typography>
+              {index < patientCommentsList.length - 1 && <Divider sx={{mt:1 , mb:1}} />}
+            </React.Fragment>
+          )) : <Typography variant="caption">No Comment</Typography>}
       </StyledDialog>
     </>
   );

@@ -379,6 +379,7 @@ const ReportsSlice = createSlice({
     filtersPatientStatusReport: {
       bill_type: '',
       date: '',
+      patient_id:""
     },
     patientBalancesList: [],
     patientBalances2List: [],

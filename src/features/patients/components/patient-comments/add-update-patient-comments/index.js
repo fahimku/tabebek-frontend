@@ -23,7 +23,7 @@ const AddUpdatePatientComment = () => {
   const { handleSubmit, control, reset, setValue, watch, getValues } = useForm({
     defaultValues: {
       comment: '',
-      is_active:false,
+      status:false,
     },
   });
 
@@ -32,8 +32,11 @@ const AddUpdatePatientComment = () => {
   useEffect(() => {
     if (UpdateCommentobj?.id) {
       setValue('comment', UpdateCommentobj?.comment || '');
+      setValue('status', UpdateCommentobj?.status);
     }
   }, [UpdateCommentobj?.id]);
+
+  console.log(UpdateCommentobj)
 
   // const handleCommentChange = (newValue) => {
   //   setComment(newValue);
@@ -45,7 +48,7 @@ const AddUpdatePatientComment = () => {
       obj: {
         patient_id: pId || '',
         comment: data?.comment,
-        is_active:false,
+        status:data?.status,
         activity_logs: {
           check: 'addUpdate',
           id: `comment`,
@@ -120,10 +123,11 @@ const AddUpdatePatientComment = () => {
         </Grid>
         <Grid item xs={12} md={6} sx={{display:"flex",justifyContent:"space-between",alignItems:"center"}} >
           <Typography variant='body'  >
-            Active
+            Status
           </Typography>
           <MuiSwitch
-            name="is_active"
+            name="status"
+            changehandler={e => setValue("status",e.target.checked)}
             control={control}
             rules={{
               required:false,

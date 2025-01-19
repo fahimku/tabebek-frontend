@@ -59,14 +59,14 @@ const VendorQuotation = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { handleSubmit, control, reset, setValue, watch } = useForm({
-    defaultValues: {
-      valid_till: "",
+    defaultValues:{
+      business_unit_id: "",
+      vendor_id: "",
       start_date: "",
       end_date: "",
-      vendor_id: "",
-      business_unit_id: "",
-      status: "",
+      valid_till: "",
       draft_number: "",
+      status:""
     }
   });
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -92,9 +92,9 @@ const VendorQuotation = () => {
     start_point: page1,
     limit: rowsPerPage1,
     code: '',
-    start_date: moment(filtersVendorQoutation?.start_date).format("DD-MM-YYYY")  ?? "",
-    end_date: moment(filtersVendorQoutation?.end_date).format("DD-MM-YYYY")  ?? "",
-    valid_till: moment(filtersVendorQoutation?.valid_till).format("DD-MM-YYYY") ?? "",
+    start_date: filtersVendorQoutation?.start_date? moment(filtersVendorQoutation?.start_date).format("DD-MM-YYYY")  : "",
+    end_date: filtersVendorQoutation?.end_date ?  moment(filtersVendorQoutation?.end_date).format("DD-MM-YYYY") : "",
+    valid_till: filtersVendorQoutation?.valid_till ?  moment().format("DD-MM-YYYY") : "",
     vendor_id: filtersVendorQoutation?.vendor_id?.id ?? "",
     draft_number: filtersVendorQoutation?.draft_number ?? "",
     business_unit_id: filtersVendorQoutation?.business_unit_id?.id ?? "",
@@ -118,12 +118,12 @@ const VendorQuotation = () => {
     setLoading(true);
     body.start_point = page1;
     body.limit = rowsPerPage1;
-    body.start_date = moment(filtersVendorQoutation?.start_date).format("DD-MM-YYYY") || "",
-      body.end_date = moment(filtersVendorQoutation?.end_date).format("DD-MM-YYYY") || "",
+    body.start_date = filtersVendorQoutation?.start_date || "",
+      body.end_date = filtersVendorQoutation?.end_date || "",
       body.business_unit_id = filtersVendorQoutation?.business_unit_id?.id || "",
       body.status = filtersVendorQoutation?.status || "",
       body.draft_number = filtersVendorQoutation?.draft_number || "",
-      body.valid_till = moment(filtersVendorQoutation?.valid_till).format("DD-MM-YYYY") || "",
+      body.valid_till = filtersVendorQoutation?.valid_till || "",
       body.vendor_id = filtersVendorQoutation?.vendor_id?.id ||""
     fetchList(body);
     dispatch(ClearItems())
