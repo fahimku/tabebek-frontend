@@ -18,7 +18,6 @@ const PatientCompleteProfileRange = ({ row }) => {
                 "Date of Birth": row?.date_of_birth,
                 "Phone Number": row?.phone,
                 "Bill Type": row?.bill_type,
-                
             };
 
             // Identify missing fields
@@ -47,9 +46,10 @@ const PatientCompleteProfileRange = ({ row }) => {
                 <IconButton size="small">
                     <Tooltip 
                         placement="bottom"
+                        
                         title={
                             missingFields.length > 0 ? (
-                                <>
+                                <Box sx={{ color: "red" }} >
                                     The missed fields are:
                                     <br />
                                     {missingFields.map((field, index) => (
@@ -58,7 +58,7 @@ const PatientCompleteProfileRange = ({ row }) => {
                                             <br />
                                         </Box>
                                     ))}
-                                </>
+                                </Box>
                             ) : "Profile is complete"
                         }
                     >
