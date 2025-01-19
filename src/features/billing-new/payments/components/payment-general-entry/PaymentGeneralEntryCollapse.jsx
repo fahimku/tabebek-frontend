@@ -16,7 +16,7 @@ const PaymentGeneralEntryCollapse = () => {
 
   return (
     <>
-      <AccordionStyle>
+      <AccordionStyle defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
           <HeadTitle>{t('Journal Entry')}</HeadTitle>
         </AccordionSummary>

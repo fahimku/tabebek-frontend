@@ -38,7 +38,7 @@ export const SubmitApptAtt = createAsyncThunk('appointment/SubmitApptAtt', async
   return result;
 });
 
-export const ManagePreviousApptAtt = createAsyncThunk('appointment/ManageApptAtt', async (body) => {
+export const ManagePreviousApptAtt = createAsyncThunk('appointment/ManagePreviousApptAtt', async (body) => {
   let result = await AsyncInstance.post(`childspark-get-new-attendance`, body)
     .then((response) => {
       return response;
@@ -50,8 +50,8 @@ export const ManagePreviousApptAtt = createAsyncThunk('appointment/ManageApptAtt
   return result;
 });
 
-export const SubmitPreviousApptAtt = createAsyncThunk('appointment/SubmitApptAtt', async (body) => {
-  let result = await AsyncInstance.post(`submit-appointment-attendance`, body)
+export const SubmitPreviousApptAtt = createAsyncThunk('appointment/SubmitPreviousApptAtt', async (body) => {
+  let result = await AsyncInstance.post(`submit-childspark-get-new-attendance`, body)
     .then((response) => {
       return response;
     })

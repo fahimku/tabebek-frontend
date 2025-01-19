@@ -49,8 +49,89 @@ const BillsPaymentSlice = createSlice({
       if (payload?.check === 'Acc') {
         var arr = [...state.paymentGEList];
         arr[payload?.index].account_id = payload?.newValue;
-      } else if (payload?.check === 'newItem') {
-        state.paymentGEList = payload?.newObj;
+      } else if (payload?.name === 'mode_of_payment') {
+        const glList = [...state.paymentGEList];
+        const newObj = state.paymentAccLsit?.find((i) => i?.id === payload?.newValue?.account_id);
+        const fIndex = glList?.findIndex((i) => i?.ref_index == payload?.index);
+        if (fIndex > -1) {
+          state.paymentGEList[fIndex].account_id = newObj;
+        } else {
+          const newValue = {
+            ref_index: payload.index,
+            account_id: newObj,
+            debit: 0,
+            credit: 0,
+            balance: 0,
+          };
+          state.paymentGEList = [...state.paymentGEList, newValue];
+        }
+      } else if (payload.name === 'amount') {
+        var pgearr = [...state.paymentGEList];
+        let cumulativeDebit = 0;
+        let modeSelectedObj = state.SOPaymentModeJson[payload?.index];
+        state.paymentGEList?.forEach((item, pIdx) => {
+          // Update the debit value for the row that matches the `payload.index`
+          if (item?.ref_index == payload?.index) {
+            pgearr[pIdx].debit = payload?.newValue;
+            let linkedAcc1 = modeSelectedObj?.mode_of_payment;
+            console.log(current(linkedAcc1));
+            // Check if we need to add the charge_account information row, only once
+            const newObj = state.paymentAccLsit?.find((i) => i?.id === linkedAcc1?.charge_account_id);
+            if (linkedAcc1?.charge_account_id) {
+              // Check if a row for this account_id doesn't already exist
+              const accountRowExists = pgearr.findIndex(
+                (existingItem) =>
+                  existingItem.ref_index === payload?.index && existingItem.account_id?.id === newObj?.id
+              );
+              console.log({ accountRowExists }, current(newObj));
+              if (accountRowExists > -1) {
+                var existItem = pgearr[accountRowExists];
+                console.log({ existItem });
+                var deductAmt = 0;
+                var mainBalance = 0;
+                if (linkedAcc1?.charges_type === '%') {
+                  deductAmt = (Number(linkedAcc1?.apply_charges || 0) / 100) * Number(payload?.newValue);
+                }
+                if (linkedAcc1?.charges_type === 'AMT') {
+                  deductAmt = Number(linkedAcc1?.apply_charges || 0);
+                }
+                mainBalance = Number(payload?.newValue) + deductAmt;
+                const mainAccObj = {
+                  ...existItem,
+                  debit: deductAmt,
+                  credit: 0,
+                  balance: mainBalance,
+                };
+                pgearr[accountRowExists] = mainAccObj;
+              } else {
+                var deductAmt = 0;
+                var mainBalance = 0;
+                if (linkedAcc1?.charges_type === '%') {
+                  deductAmt = (Number(linkedAcc1?.apply_charges || 0) / 100) * Number(payload?.newValue);
+                }
+                if (linkedAcc1?.charges_type === 'AMT') {
+                  deductAmt = Number(linkedAcc1?.apply_charges || 0);
+                }
+                mainBalance = Number(payload?.newValue) + deductAmt;
+                const mainAccObj = {
+                  ref_index: payload?.index,
+                  account_id: newObj,
+                  debit: deductAmt,
+                  credit: 0,
+                  balance: mainBalance,
+                };
+                pgearr = [...pgearr, mainAccObj];
+              }
+            } else {
+              // const accArr = state.paymentGEList.filter((item) => item?.ref_index !== payload.index);
+              // state.paymentGEList = accArr;
+            }
+          }
+          // Update the balance to be the cumulative sum of debits up to the current row
+          cumulativeDebit += Number(pgearr[pIdx]?.debit || 0);
+          pgearr[pIdx].balance = cumulativeDebit;
+        });
+        state.paymentGEList = pgearr;
       }
     },
     emptyPaymentLogs: (state, { payload }) => {
@@ -109,44 +190,15 @@ const BillsPaymentSlice = createSlice({
         });
         state.SOPaymentModeJson = arr;
       } else if (payload.check === 'update') {
-        if (arr?.length > 0) {
-          arr[payload.index][payload.name] = payload.newValue;
-        }
+        if (arr?.length > 0) arr[payload.index][payload.name] = payload.newValue;
         state.SOPaymentModeJson = arr;
-        if (payload.name === 'mode_of_payment') {
-          const glList = [...state.paymentGEList];
-          const newObj = state.paymentAccLsit?.find((i) => i?.id === payload?.newValue?.account_id);
-          const fIndex = glList?.findIndex((i) => i?.ref_index == payload?.index);
-          console.log(fIndex);
-          if (fIndex > -1) {
-            console.log('1');
-            state.paymentGEList[fIndex].account_id = newObj;
-          } else {
-            // console.log(current(newObj), payload?.newValue, current(state.paymentAccLsit), findJlEntry);
-            console.log('2');
-            const newValue = {
-              ref_index: payload.index,
-              account_id: newObj,
-              debit: 0,
-              credit: 0,
-              balance: 0,
-            };
-            state.paymentGEList = [...state.paymentGEList, newValue];
-          }
-        } else if (payload.name === 'amount') {
-          const glList = [...state.paymentGEList];
-          const fIndex = glList?.findIndex((i) => i?.ref_index == payload?.index);
-          console.log(fIndex);
-          if (fIndex > -1) {
-            console.log('1');
-            state.paymentGEList[fIndex].debit = payload.newValue;
-          }
-        }
       } else if (payload.check === 'list') {
         state.SOPaymentModeJson = payload?.newArr;
       } else if (payload.check === 'del') {
         const newArr = arr.filter((_, i) => i !== payload.index);
+        const accArr = state.paymentGEList.filter((item) => item?.ref_index !== payload.index);
         state.SOPaymentModeJson = newArr;
+        state.paymentGEList = accArr;
       } else if (payload.check === 'empty') {
         state.SOPaymentModeJson = [
           {
@@ -155,6 +207,7 @@ const BillsPaymentSlice = createSlice({
             trans_id: '',
           },
         ];
+        state.paymentGEList = [];
       }
     },
     handleAdvancePayment: (state, { payload }) => {
