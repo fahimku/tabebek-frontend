@@ -116,14 +116,14 @@ const BillsPaymentSlice = createSlice({
         if (payload.name === 'mode_of_payment') {
           const glList = [...state.paymentGEList];
           const newObj = state.paymentAccLsit?.find((i) => i?.id === payload?.newValue?.account_id);
-          const findJlEntry = glList?.find((i) => i?.ref_index == payload?.index);
-          console.log({ glList });
-          if (findJlEntry?.ref_index) {
-            console.log({ findJlEntry: current(findJlEntry) });
-            findJlEntry.account_id = newObj;
-            state.paymentGEList = [...state.paymentGEList, findJlEntry];
+          const fIndex = glList?.findIndex((i) => i?.ref_index == payload?.index);
+          console.log(fIndex);
+          if (fIndex > -1) {
+            console.log('1');
+            state.paymentGEList[fIndex].account_id = newObj;
           } else {
-            console.log(current(newObj), payload?.newValue, current(state.paymentAccLsit), findJlEntry);
+            // console.log(current(newObj), payload?.newValue, current(state.paymentAccLsit), findJlEntry);
+            console.log('2');
             const newValue = {
               ref_index: payload.index,
               account_id: newObj,
@@ -132,6 +132,14 @@ const BillsPaymentSlice = createSlice({
               balance: 0,
             };
             state.paymentGEList = [...state.paymentGEList, newValue];
+          }
+        } else if (payload.name === 'amount') {
+          const glList = [...state.paymentGEList];
+          const fIndex = glList?.findIndex((i) => i?.ref_index == payload?.index);
+          console.log(fIndex);
+          if (fIndex > -1) {
+            console.log('1');
+            state.paymentGEList[fIndex].debit = payload.newValue;
           }
         }
       } else if (payload.check === 'list') {

@@ -163,7 +163,7 @@ const InvZatcaInfo = () => {
             invZatcaArr?.map((item) => {
               if (item?.zatca_status === 'Error - NOT_REPORTED') {
                 return <ZErrorText item={item} />;
-              } else if (item?.zatca_status === 'Success - REPORTED') {
+              } else if (item?.zatca_status === 'Success - REPORTED' || item?.zatca_status === 'Warning - REPORTED') {
                 return <ZSuccessText item={item} />;
               }
             })}
