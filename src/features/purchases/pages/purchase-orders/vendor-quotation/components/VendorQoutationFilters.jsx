@@ -99,12 +99,11 @@ const VendorQoutationFilters = ({ control ,isShowFilters}) => {
           <Grid item xs={12} sm={6} md={3} lg={2} >
               <MuiAutoComplete
                 name="business_unit_id"
-                label={t('Branch')}
-                isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                disableClearable={true}
+                label={t('Business Unit')}
                 list={logedinBusinessunitList}
-                value={filtersVendorQoutation.business_unit_id}
-                getOptionLabel={(option) => option?.name || logedinBusinessunitList[0]?.name}
+                isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                getOptionLabel={(option) => option.name || ''}
+                value={filtersVendorQoutation?.business_unit_id}
                 changehandler={newValue =>handleBranchChange(newValue)}
                 control={control}
                 rules={{
@@ -113,25 +112,24 @@ const VendorQoutationFilters = ({ control ,isShowFilters}) => {
             />
         </Grid>
           <Grid item xs={12} sm={6} md={3} xl={2}>
-              <Autocomplete
-                  size="small"
-                  name="vendor_id"
-                  label={t("Vendors")}
-                  isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                  disableClearable={true}
-                  options={allVendors ||[]}
-                  disabled={!filtersVendorQoutation?.business_unit_id}
+              <MuiAutoComplete
+                size="small"
+                name="vendor_id"
+                label={t("Vendors")}
+                isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                disableClearable={true}
+                
+                list={allVendors ||[]}
+                disabled={!filtersVendorQoutation?.business_unit_id}
                   value={filtersVendorQoutation?.vendor_id || ""}
                   changehandler={newValue => handleVendorId(newValue)}
-                  getOptionLabel={option => option?.name || ""}
-                  renderInput={(params) => (
-                    <TextField focused {...params} label={t('Vendors')} placeholder={t('choose')} />
-                )}
-                  control={control}
-                  rules={{
-                      required:false
-                  }}
-              />
+                getOptionLabel={option => option?.name || ""}
+                isRequired={false}
+                control={control}
+                rules={{
+                    required:false
+                }}
+            />
           </Grid>
           <Grid item xs={12} sm={6} md={3} xl={2}>
               <CustomDatePicker
@@ -177,7 +175,7 @@ const VendorQoutationFilters = ({ control ,isShowFilters}) => {
                     label={t("Draft Number")}
                     inputValue={filtersVendorQoutation?.draft_number}
                     changehandler={newValue => handleDraftNumber(newValue)}
-                    
+                    placeholder="123456"
                 />
           </Grid>
 
