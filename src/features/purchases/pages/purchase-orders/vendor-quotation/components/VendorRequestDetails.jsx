@@ -131,15 +131,10 @@ const VendorRequestDetails = ({isViewOnly}) => {
         noValidate
         onSubmit={handleSubmit((data) => handleAddUpdate())}
       >
-        <Grid item xs={12}>
-          <TitleWrapper>
-            <HeadTitle>{t('Vendor Quotation Details')}</HeadTitle>
-          </TitleWrapper>
-        </Grid>
         <Grid item xs={6} md={3}>
           <MuiAutoComplete
             name="business_unit_id"
-            label={t('BUsiness Unit')}
+            label={t('Business Unit')}
             list={logedinBusinessunitList}
             disabled={isViewOnly}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}

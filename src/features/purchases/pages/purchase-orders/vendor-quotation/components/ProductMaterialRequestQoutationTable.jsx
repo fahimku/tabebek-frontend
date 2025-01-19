@@ -60,7 +60,13 @@ const ProductMaterialRequestQoutationTable = ({setIsDraft , isViewOnly}) => {
             name: "Code",
             sortable: false,
             omit: false,
-            selector:(row,index) => `${index + 1 ?? "-"}` || "-"
+            selector:(row) => row?.code || "-"
+        },
+        {
+            name: "Type",
+            sortable: false,
+            omit: false,
+            selector: row => row?.reference_section || "-",
         },
         {
             name: "Desc.",
