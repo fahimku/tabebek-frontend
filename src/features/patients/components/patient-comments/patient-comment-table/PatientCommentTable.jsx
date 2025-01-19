@@ -8,18 +8,17 @@ import { useDispatch } from 'react-redux';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import SettingsIcon from '@mui/icons-material/Settings';
 import moment from 'moment';
-import { handlePatientComment, handleStatusPatientComment } from 'src/features/patients/config/PatientSlice';
+import { handlePatientComment } from 'src/features/patients/config/PatientSlice';
 import PatientCommentTableAction from './PatientCommentTableAction';
 import MuiSwitch from 'src/components/form/MuiSwitch';
 
 const PatientCommentTable = ({ tableData, filters, loading, totalRows, handlePageChange, handlePerRowsChange }) => {
   const dispatch = useDispatch();
-
+  console.log(tableData);
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [open, setOpen] = useState(false);
 
-  console.log(tableData)
-
+  
   const handleEditComment = (row) => {
     dispatch(
       handlePatientComment({
@@ -45,7 +44,7 @@ const PatientCommentTable = ({ tableData, filters, loading, totalRows, handlePag
       cell: (row) => {
         const iValue = (
           <Box className="styledLink" onClick={() => handleEditComment(row)}>
-            {row?.comment}
+            {`${row?.comment ?? "-"}` || "-"}
           </Box>
         );
         return (
@@ -70,12 +69,11 @@ const PatientCommentTable = ({ tableData, filters, loading, totalRows, handlePag
       selector: (row) => (
         <Box sx={{ pl: 2.5 }}>
           <MuiSwitch
-            name="status"
-            value={row?.status || false}
-            changehandler={newValue => {
-              dispatch(handleStatusPatientComment({ check: "CHANGE_STATUS", commentId: row?.id, value: newValue }))
-            }}
+            color={row?.status ?  "green" : "gray"}
+            // disabled={true}
+            value={row?.status}
           /> 
+          
         </Box>
       ),
       width:"12rem"

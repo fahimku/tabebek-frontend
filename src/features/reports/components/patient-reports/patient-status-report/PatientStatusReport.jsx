@@ -111,6 +111,7 @@ const PatientStatusReport = () => {
         .format('DD-MM-YYYY') || '',
     // bill_type: filtersPatientStatusReport.bill_type || '',
     bill_type: '',
+    patient_id: watch("patient_id")?.id || "",
     start_point: 0,
     limit: rowsPerPage,
   };
@@ -125,7 +126,7 @@ const PatientStatusReport = () => {
     // body.date = '';
     // body.bill_type = filtersPatientStatusReport.bill_type ;
     body.bill_type = '';
-
+    body.patient_id = watch("patient_id")?.id || ""
     dispatch(getPatientsStatusReport(body))
       .unwrap()
       .then(({ data }) => {
@@ -156,6 +157,10 @@ const PatientStatusReport = () => {
     setRowsPerPage(newPerPage);
   };
 
+  const handlePatient = newValue => {
+    setValue("patient_id", newValue || "");
+  }
+
   const downloadExcel = async () => {
     const body = {
       date:
@@ -164,6 +169,7 @@ const PatientStatusReport = () => {
           .format('DD-MM-YYYY') || '',
       bill_type: '',
       start_point: 0,
+      patient_id:"",
       limit: 1000000,
     };
 
@@ -179,25 +185,25 @@ const PatientStatusReport = () => {
             // Add speciality to the result array
 
             result.push([
-              row?.patient_mrn || '',
+              row?.patient_mrn || '-',
               ` ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''} `,
-              row?.iqama_id_no || '',
-              row?.phone || '',
-              row?.email || '',
-              row?.registration_date ? moment(row?.registration_date).format('DD-MM-YYYY') : '',
+              row?.iqama_id_no || '-',
+              row?.phone || '-',
+              row?.email || '-',
+              row?.registration_date ? moment(row?.registration_date).format('DD-MM-YYYY') : '-',
 
-              row?.country_information?.name || '',
-              row?.last_appt?.appointment_date || '',
-              row?.last_appt?.appointment_id || '',
-              row?.last_appt?.doctor_name || '',
-              row?.last_appt?.speciality || '',
+              row?.country_information?.name || '-',
+              row?.last_appt?.appointment_date || '-',
+              row?.last_appt?.appointment_id || '-',
+              row?.last_appt?.doctor_name || '-',
+              row?.last_appt?.speciality || '-',
 
               (row?.last_appt?.services &&
                 row?.last_appt?.services.length > 0 &&
                 row?.last_appt?.services
                   .map((val) => val[i18n.dir() === 'ltr' ? 'english_description' : 'arabic_description'])
                   .toString()) ||
-                '',
+                '-',
             ]);
 
             return result;
@@ -254,6 +260,9 @@ const PatientStatusReport = () => {
           }}
           renderInput={(params) => <TextField focused {...params} label={t('bill_type')} placeholder="Select..." />}
         />
+      </Grid>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <SearchInvoicePatient fetchData={handlePatient} />
       </Grid>
 
       <Grid item xs={12} sm={6} md={3} xl={2}>

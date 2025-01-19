@@ -125,28 +125,8 @@ const PatientSlice = createSlice({
         state.singleNoteId = payload?.id;
       }
     },
-    handleStatusPatientComment: (state, { payload }) => {
-      if (payload.check === 'CHANGE_STATUS') {
-        const arr = [...state.patientCommentsList]; 
-        const commentIndex = arr.findIndex((comment) => comment.id === payload.commentId);
-
-        if (commentIndex !== -1) {
-          const updatedComment = {
-            ...arr[commentIndex],
-            status: payload?.value,
-          };
-
-          
-          arr[commentIndex] = updatedComment;
-
-          state.patientCommentsList = arr;
-        }
-      }
-    },
-    handleCredentialPatient: (state, { payload }) => {
-      state.isCredential = payload;
-    },
   },
+
   extraReducers: {
     ['patient/GetPatients/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
@@ -233,7 +213,7 @@ const PatientSlice = createSlice({
     },
     ['patient/PatientFinantialInfo/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.patientFinantialInfoList = data?.data;
+        state.patientFinantialInfoList = data;
         var tableLastAmt = data?.data[data?.data?.length - 1];
         state.patientTransferAmt = tableLastAmt?.test_balance || 0;
       }
@@ -311,10 +291,7 @@ const PatientSlice = createSlice({
 
     ['patient/GetPatientComments/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.patientCommentsList = data?.data?.map((item) => ({
-          ...item,
-          status: false,
-        }));
+        state.patientCommentsList = data?.data;
       }
     },
     ['patient/AddPatientComment/fulfilled']: (_, { payload: { data, status } }) => {
@@ -431,7 +408,6 @@ export const {
   handleSinglePatientView,
   handlePatienType,
   handlePatientTreatmentForm,
-  handleStatusPatientComment,
   handleCredentialPatient,
 } = PatientSlice.actions;
 
