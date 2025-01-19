@@ -37,11 +37,11 @@ const BuyingDashboard = () => {
           redirect: '/buying/vendor-quotations',
           hasPermission: services?.view,
         },
-        {
-          label: t('purchase_order_analysis'),
-          redirect: '/buying/purchase-order-analysis',
-          hasPermission: services?.view,
-        },
+        // {
+        //   label: t('purchase_order_analysis'),
+        //   redirect: '/buying/purchase-order-analysis',
+        //   hasPermission: services?.view,
+        // },
       ],
     },
     reportsAndMasters: {
@@ -83,16 +83,16 @@ const BuyingDashboard = () => {
               redirect: '/buying/purchase-orders',
               hasPermission: services?.view,
             },
-            {
-              title: t('purchase_return'),
-              redirect: '/buying/purchase-return',
-              hasPermission: services?.view,
-            },
-            {
-              title: t('purchase_invoice'),
-              redirect: '/buying/purchase-invoices',
-              hasPermission: services?.view,
-            },
+            // {
+            //   title: t('purchase_return'),
+            //   redirect: '/buying/purchase-return',
+            //   hasPermission: services?.view,
+            // },
+            // {
+            //   title: t('purchase_invoice'),
+            //   redirect: '/buying/purchase-invoices',
+            //   hasPermission: services?.view,
+            // },
           ],
         },
         {
@@ -121,48 +121,48 @@ const BuyingDashboard = () => {
             },
           ],
         },
-        {
-          label: t('settings'),
-          hasPermission: services?.view,
-          child: [
-            {
-              title: t('buying_settings'),
-              redirect: '/buying/settings',
-              hasPermission: services?.view,
-            },
-            {
-              title: t('purchase_taxes_and_charges_template'),
-              redirect: '/buying/purchase-taxes-and-charges-template',
-              hasPermission: services?.view,
-            },
-            {
-              title: t('terms_and_conditions'),
-              redirect: '/buying/terms-and-conditions',
-              hasPermission: services?.view,
-            },
-          ],
-        },
-        {
-          label: t('key_reports'),
-          hasPermission: services?.view,
-          child: [
-            {
-              title: t('package_summary'),
-              redirect: '/reports/package-summary',
-              hasPermission: services?.view,
-            },
-            {
-              title: t('package_assignment'),
-              redirect: '/reports/package-assignment',
-              hasPermission: services?.view,
-            },
-            {
-              title: t('invoice_service_sale_summary'),
-              redirect: '/reports/invoice-service-sale-summary',
-              hasPermission: services?.view,
-            },
-          ],
-        },
+        // {
+        //   label: t('settings'),
+        //   hasPermission: services?.view,
+        //   child: [
+        //     {
+        //       title: t('buying_settings'),
+        //       redirect: '/buying/settings',
+        //       hasPermission: services?.view,
+        //     },
+        //     {
+        //       title: t('purchase_taxes_and_charges_template'),
+        //       redirect: '/buying/purchase-taxes-and-charges-template',
+        //       hasPermission: services?.view,
+        //     },
+        //     {
+        //       title: t('terms_and_conditions'),
+        //       redirect: '/buying/terms-and-conditions',
+        //       hasPermission: services?.view,
+        //     },
+        //   ],
+        // },
+        // {
+        //   label: t('key_reports'),
+        //   hasPermission: services?.view,
+        //   child: [
+        //     {
+        //       title: t('package_summary'),
+        //       redirect: '/reports/package-summary',
+        //       hasPermission: services?.view,
+        //     },
+        //     {
+        //       title: t('package_assignment'),
+        //       redirect: '/reports/package-assignment',
+        //       hasPermission: services?.view,
+        //     },
+        //     {
+        //       title: t('invoice_service_sale_summary'),
+        //       redirect: '/reports/invoice-service-sale-summary',
+        //       hasPermission: services?.view,
+        //     },
+        //   ],
+        // },
         {
           label: t('vendors'),
           hasPermission: services?.view,
@@ -177,16 +177,16 @@ const BuyingDashboard = () => {
               redirect: '/vendors-groups',
               hasPermission: services?.view,
             },
-            {
-              title: t('contact'),
-              redirect: '/contacts',
-              hasPermission: services?.view,
-            },
-            {
-              title: t('address'),
-              redirect: '/address',
-              hasPermission: services?.view,
-            },
+            // {
+            //   title: t('contact'),
+            //   redirect: '/contacts',
+            //   hasPermission: services?.view,
+            // },
+            // {
+            //   title: t('address'),
+            //   redirect: '/address',
+            //   hasPermission: services?.view,
+            // },
           ],
         },
       ],

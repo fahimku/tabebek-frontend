@@ -12,7 +12,7 @@ import AddIcon from '@mui/icons-material/Add';
 import { getFixedAmount } from 'src/constants/helper';
 import { useLocation } from 'react-router-dom';
 import { BranchPaymentModes } from '../config/BillsPaymentApi';
-import { handleSOPaymentMode } from '../config/BillsPaymentSlice';
+import { handlePaymentGE, handleSOPaymentMode } from '../config/BillsPaymentSlice';
 
 const SONewPaymentMode = ({ handleAdded }) => {
   const dispatch = useDispatch();
@@ -55,6 +55,34 @@ const SONewPaymentMode = ({ handleAdded }) => {
     dispatch(
       handleSOPaymentMode({
         check: 'update',
+        name,
+        index,
+        newValue,
+      })
+    );
+    if (name == 'mode_of_payment') {
+      dispatch(
+        handlePaymentGE({
+          name,
+          index,
+          newValue,
+        })
+      );
+      if (SOPaymentModeJson[index]?.mode_of_payment?.account_id) {
+        dispatch(
+          handlePaymentGE({
+            name: 'amount',
+            index,
+            newValue: SOPaymentModeJson[index]?.amount || 0,
+          })
+        );
+      }
+    }
+  };
+
+  const handleMouseOut = (name, newValue, index) => {
+    dispatch(
+      handlePaymentGE({
         name,
         index,
         newValue,
@@ -121,9 +149,10 @@ const SONewPaymentMode = ({ handleAdded }) => {
             <MuiTextField
               name={`amount${index}`}
               type="number"
-              disabled={viewOnly}
+              disabled={viewOnly || !row?.mode_of_payment}
               inputValue={Number(getFixedAmount(row?.amount)).toString()}
               changehandler={(newValue) => handleUpdate('amount', newValue, index)}
+              handleBlur={(newValue) => handleMouseOut('amount', newValue, index)}
               control={control}
               rules={{
                 required: false,

@@ -37,3 +37,27 @@ export const SubmitApptAtt = createAsyncThunk('appointment/SubmitApptAtt', async
 
   return result;
 });
+
+export const ManagePreviousApptAtt = createAsyncThunk('appointment/ManagePreviousApptAtt', async (body) => {
+  let result = await AsyncInstance.post(`childspark-get-new-attendance`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const SubmitPreviousApptAtt = createAsyncThunk('appointment/SubmitPreviousApptAtt', async (body) => {
+  let result = await AsyncInstance.post(`submit-childspark-get-new-attendance`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
