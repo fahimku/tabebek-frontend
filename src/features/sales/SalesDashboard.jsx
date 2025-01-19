@@ -56,79 +56,79 @@ const SalesDashboard = () => {
               redirect: '/sales/sales-invoices',
               hasPermission: services?.view,
             },
-            {
-              title: t('sales_return'),
-              redirect: '/sales/sales-return',
-              hasPermission: services?.view,
-            },
-            {
-              title: t('blanket_order'),
-              redirect: '/sales/blanket-order',
-              hasPermission: services?.view,
-            },
-            {
-              title: t('sales_partner'),
-              redirect: '/sales/sales-partner',
-              hasPermission: services?.view,
-            },
-            {
-              title: t('sales_person'),
-              redirect: '/sales/sales-person',
-              hasPermission: services?.view,
-            },
+            // {
+            //   title: t('sales_return'),
+            //   redirect: '/sales/sales-return',
+            //   hasPermission: services?.view,
+            // },
+            // {
+            //   title: t('blanket_order'),
+            //   redirect: '/sales/blanket-order',
+            //   hasPermission: services?.view,
+            // },
+            // {
+            //   title: t('sales_partner'),
+            //   redirect: '/sales/sales-partner',
+            //   hasPermission: services?.view,
+            // },
+            // {
+            //   title: t('sales_person'),
+            //   redirect: '/sales/sales-person',
+            //   hasPermission: services?.view,
+            // },
           ],
         },
-        {
-          label: t('settings'),
-          hasPermission: services?.view,
-          child: [
-            {
-              title: t('selling_setting'),
-              redirect: '/sales/selling-settings',
-              hasPermission: services?.view,
-            },
-            {
-              title: t('terms_and_conditions'),
-              redirect: '/buying/terms-and-conditions',
-              hasPermission: services?.view,
-            },
-            {
-              title: t('sales_taxes_and_charges_template'),
-              redirect: '/sales/sales-taxes-and-charges-template',
-              hasPermission: services?.view,
-            },
-            {
-              title: t('lead_source'),
-              redirect: '/sales/lead-source',
-              hasPermission: services?.view,
-            },
-            {
-              title: t('customer_group'),
-              redirect: '/sales/selling-settings',
-              hasPermission: services?.view,
-            },
-            {
-              title: t('contact'),
-              redirect: '/contacts',
-              hasPermission: services?.view,
-            },
-            {
-              title: t('address'),
-              redirect: '/address',
-              hasPermission: services?.view,
-            },
-            {
-              title: t('territory'),
-              redirect: '/sales/territory',
-              hasPermission: services?.view,
-            },
-            {
-              title: t('campaign'),
-              redirect: '/sales/campaign',
-              hasPermission: services?.view,
-            },
-          ],
-        },
+        // {
+        //   label: t('settings'),
+        //   hasPermission: services?.view,
+        //   child: [
+        //     {
+        //       title: t('selling_setting'),
+        //       redirect: '/sales/selling-settings',
+        //       hasPermission: services?.view,
+        //     },
+        //     {
+        //       title: t('terms_and_conditions'),
+        //       redirect: '/buying/terms-and-conditions',
+        //       hasPermission: services?.view,
+        //     },
+        //     {
+        //       title: t('sales_taxes_and_charges_template'),
+        //       redirect: '/sales/sales-taxes-and-charges-template',
+        //       hasPermission: services?.view,
+        //     },
+        //     {
+        //       title: t('lead_source'),
+        //       redirect: '/sales/lead-source',
+        //       hasPermission: services?.view,
+        //     },
+        //     {
+        //       title: t('customer_group'),
+        //       redirect: '/sales/selling-settings',
+        //       hasPermission: services?.view,
+        //     },
+        //     {
+        //       title: t('contact'),
+        //       redirect: '/contacts',
+        //       hasPermission: services?.view,
+        //     },
+        //     {
+        //       title: t('address'),
+        //       redirect: '/address',
+        //       hasPermission: services?.view,
+        //     },
+        //     {
+        //       title: t('territory'),
+        //       redirect: '/sales/territory',
+        //       hasPermission: services?.view,
+        //     },
+        //     {
+        //       title: t('campaign'),
+        //       redirect: '/sales/campaign',
+        //       hasPermission: services?.view,
+        //     },
+        //   ],
+        // },
         {
           label: t('items_pricing'),
           hasPermission: services?.view,
@@ -155,72 +155,72 @@ const SalesDashboard = () => {
             },
           ],
         },
-        {
-          label: t('key_reports'),
-          hasPermission: services?.view,
-          child: [
-            {
-              title: t('sales_analytics'),
-              redirect: '/sales/sales-analytics',
-              hasPermission: services?.view,
-            },
-            {
-              title: t('sales_order_analytics'),
-              redirect: '/sales/sales-order-analytics',
-              hasPermission: services?.view,
-            },
-            {
-              title: t('sales_order_trends'),
-              redirect: '/sales/sales-order-trends',
-              hasPermission: services?.view,
-            },
-            {
-              title: t('quotation_trends'),
-              redirect: '/sales/quotation-trends',
-              hasPermission: services?.view,
-            },
-            {
-              title: t('inactive_customers'),
-              redirect: '/sales/inactive-customers',
-              hasPermission: services?.view,
-            },
-            {
-              title: t('sales_person_wise_transaction_summary'),
-              redirect: '/sales/sales-person-wise-transaction-summary',
-              hasPermission: services?.view,
-            },
-            {
-              title: t('item_wise_sales_history'),
-              redirect: '/sales/item-wise-sales-history',
-              hasPermission: services?.view,
-            },
-            // {
-            //   title: 'Discount Summary',
-            //   redirect: '/reports/discount-summary',
-            //   hasPermission: services?.view,
-            // },
-            // {
-            //   title: 'Package Summary',
-            //   redirect: '/reports/package-summary',
-            //   hasPermission: services?.view,
-            // },
-            // {
-            //   title: 'Package Assignment',
-            //   redirect: '/reports/package-assignment',
-            //   hasPermission: services?.view,
-            // },
-            // {
-            //   title: 'Invoice Service Sale Summary',
-            //   redirect: '/reports/invoice-service-sale-summary',
-            //   hasPermission: services?.view,
-            // },
-            // {
-            //   title: 'Monthly Sale Summary',
-            //   redirect: '/reports/monthly-sales-summary',
-            //   hasPermission: services?.view,
-            // },
-          ],
-        },
+        // {
+        //   label: t('key_reports'),
+        //   hasPermission: services?.view,
+        //   child: [
+        //     {
+        //       title: t('sales_analytics'),
+        //       redirect: '/sales/sales-analytics',
+        //       hasPermission: services?.view,
+        //     },
+        //     {
+        //       title: t('sales_order_analytics'),
+        //       redirect: '/sales/sales-order-analytics',
+        //       hasPermission: services?.view,
+        //     },
+        //     {
+        //       title: t('sales_order_trends'),
+        //       redirect: '/sales/sales-order-trends',
+        //       hasPermission: services?.view,
+        //     },
+        //     {
+        //       title: t('quotation_trends'),
+        //       redirect: '/sales/quotation-trends',
+        //       hasPermission: services?.view,
+        //     },
+        //     {
+        //       title: t('inactive_customers'),
+        //       redirect: '/sales/inactive-customers',
+        //       hasPermission: services?.view,
+        //     },
+        //     {
+        //       title: t('sales_person_wise_transaction_summary'),
+        //       redirect: '/sales/sales-person-wise-transaction-summary',
+        //       hasPermission: services?.view,
+        //     },
+        //     {
+        //       title: t('item_wise_sales_history'),
+        //       redirect: '/sales/item-wise-sales-history',
+        //       hasPermission: services?.view,
+        //     },
+        //     {
+        //       title: 'Discount Summary',
+        //       redirect: '/reports/discount-summary',
+        //       hasPermission: services?.view,
+        //     },
+        //     {
+        //       title: 'Package Summary',
+        //       redirect: '/reports/package-summary',
+        //       hasPermission: services?.view,
+        //     },
+        //     {
+        //       title: 'Package Assignment',
+        //       redirect: '/reports/package-assignment',
+        //       hasPermission: services?.view,
+        //     },
+        //     {
+        //       title: 'Invoice Service Sale Summary',
+        //       redirect: '/reports/invoice-service-sale-summary',
+        //       hasPermission: services?.view,
+        //     },
+        //     {
+        //       title: 'Monthly Sale Summary',
+        //       redirect: '/reports/monthly-sales-summary',
+        //       hasPermission: services?.view,
+        //     },
+        //   ],
+        // },
       ],
     },
   };

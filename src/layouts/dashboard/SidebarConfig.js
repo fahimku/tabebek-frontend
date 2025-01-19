@@ -68,13 +68,13 @@ export const getSidebarConfig = (roleHasPermissionList) => {
         { title: t('clinical'), path: 'clinical', icon: ICONS.clinic, role: clinical_module?.view },
         { title: t('Insurance'), path: 'insurance-dashboard', icon: ICONS.tax, role: insurance?.view },
         // { title: t('gen_settings'), path: 'tabebek-settings', icon: ICONS.gSetting, role: organization?.view },
-        {
-          title: t('lab'),
-          path: 'laboratory',
-          icon: ICONS.gSetting,
-          role: insurance?.view,
-          info: 'coming soon',
-        },
+        // {
+        //   title: t('lab'),
+        //   path: 'laboratory',
+        //   icon: ICONS.gSetting,
+        //   role: insurance?.view,
+        //   info: 'coming soon',
+        // },
         {
           title: t('accounts'),
           path: 'accounts',
