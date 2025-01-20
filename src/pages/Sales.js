@@ -4,7 +4,7 @@ import SalesDashboard from 'src/features/sales/SalesDashboard';
 function Sales() {
   return (
     <>
-      <Page title="Tabebek | Reports">
+      <Page title="Tabebek | Sales">
         <SalesDashboard />
       </Page>
     </>

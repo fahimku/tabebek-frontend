@@ -171,9 +171,15 @@ const ReportsMain = () => {
         },
         {
           id: 3,
-          name: t('patient_by_users'),
+          name: t('Patient Added By User'),
           to: 'patient-demographics',
           isShow: patient_clinic_note_summary_report?.view,
+        },
+        {
+          id: 4,
+          name: t("Patient Files"),
+          to: "patient-files",
+          isShow:true
         },
         // {
         //   id: 3,
@@ -181,20 +187,21 @@ const ReportsMain = () => {
         //   to: 'Patient-registration-summary',
         //   isShow: patient_clinic_note_summary_report?.view,
         // },
+
         {
-          id: 4,
+          id: 5,
           name: t('patient_status_report'),
           to: 'patient-status-report',
           isShow: true,
         },
         {
-          id: 5,
+          id: 6,
           name: t('patient_debit_balances'),
           to: 'patient-balance',
           isShow: patient_clinic_note_summary_report?.view,
         },
         {
-          id: 6,
+          id: 7,
           name: t('patient_balances'),
           to: 'patient-balance-2',
           isShow: patient_clinic_note_summary_report?.view,
@@ -345,19 +352,19 @@ const ReportsMain = () => {
     },
     {
       id: 8,
-      name: 'users',
+      name: 'Users',
       isShow: incentive_summary_report || practitioner_sale_summary_report,
       reportImg: <AssessmentIcon />,
       reports: [
         {
           id: 1,
-          name: 'incentive summary',
+          name: 'Incentive Summary',
           to: 'incentive-summary',
           isShow: incentive_summary_report,
         },
         {
           id: 2,
-          name: 'Practitioner Sale summary',
+          name: 'Practitioner Sale Summary',
           to: 'practitioner-sale-summary',
           to: '/reports',
           isShow: practitioner_sale_summary_report,

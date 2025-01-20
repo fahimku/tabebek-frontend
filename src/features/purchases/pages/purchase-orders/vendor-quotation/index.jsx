@@ -59,14 +59,14 @@ const VendorQuotation = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { handleSubmit, control, reset, setValue, watch } = useForm({
-    defaultValues: {
-      valid_till: "",
+    defaultValues:{
+      business_unit_id: "",
+      vendor_id: "",
       start_date: "",
       end_date: "",
-      vendor_id: "",
-      business_unit_id: "",
-      status: "",
+      valid_till: "",
       draft_number: "",
+      status:""
     }
   });
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -92,9 +92,9 @@ const VendorQuotation = () => {
     start_point: page1,
     limit: rowsPerPage1,
     code: '',
-    start_date: filtersVendorQoutation?.start_date  ?? "",
-    end_date: filtersVendorQoutation?.end_date  ?? "",
-    valid_till: filtersVendorQoutation?.valid_till ?? "",
+    start_date: filtersVendorQoutation?.start_date? moment(filtersVendorQoutation?.start_date).format("DD-MM-YYYY")  : "",
+    end_date: filtersVendorQoutation?.end_date ?  moment(filtersVendorQoutation?.end_date).format("DD-MM-YYYY") : "",
+    valid_till: filtersVendorQoutation?.valid_till ?  moment().format("DD-MM-YYYY") : "",
     vendor_id: filtersVendorQoutation?.vendor_id?.id ?? "",
     draft_number: filtersVendorQoutation?.draft_number ?? "",
     business_unit_id: filtersVendorQoutation?.business_unit_id?.id ?? "",
@@ -150,7 +150,7 @@ const VendorQuotation = () => {
       omit: false,
       selector: (row, index) => (
         <Box className="styledLink" onClick={() => navigate(row?.status === "Approved" ? `/buying/vendor-quotations-view/${row?.id}` : `/buying/vendor-quotations/${row?.id}`)} >
-          {`${row.status === 'Approved' ? 'VEQ' : 'DRFT'} - ${row[row.status === 'Approved' ? 'code' : 'draft_number'] ?? '-'}`}
+          {`${row.status === 'Approved' ? 'QUO' : 'DRFT'} - ${row[row.status === 'Approved' ? 'code' : 'draft_number'] ?? '-'}`}
         </Box>
       )
     },

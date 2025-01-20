@@ -401,6 +401,7 @@ import AddPendingBulk from 'src/features/schedules/pages/bulk-appointments/pendi
 import UpdateCompletedBulk from 'src/features/schedules/pages/bulk-appointments/completed-bulk-apts/update-bulk/UpdateCompletedBulk';
 import TemplateSignatureForm from 'src/components/_external-pages/template-form/templateSignatureForm';
 import AlEtihadReport from 'src/features/reports/components/insuranceCompanyReports/al-etihad-report/AlEtihadReport';
+import PatientFiles from 'src/features/reports/components/patient-reports/patient-files/PatientFiles';
 
 const Meetings = React.lazy(() => import('src/Meetings'));
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
@@ -915,6 +916,8 @@ const MainRoutes = () => {
             <Route path="patient-clinic-summary" element={<PatientClinicNoteReport />} />
 
             <Route path="patient-demographics" element={<PatientDemographics />} />
+            <Route path="patient-files" element={<PatientFiles />} />
+            <Route path="patient-files/update/:id" element={<AddUpdatePatient />} />
             <Route path="patient-status-report" element={<PatientStatusReport />} />
             <Route path="patient-balance" element={<PatientBalanceRpt />} />
             <Route path="patient-balance-2" element={<PatientBalanceTwoRpt />} />

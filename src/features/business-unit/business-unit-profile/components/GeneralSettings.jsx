@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Grid, MenuItem, Typography } from '@mui/material';
+import { Box, Grid, MenuItem, Typography } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { GetBUGenSettingsObjs, GetGeneralSettings, UpdateGeneralSettings } from '../config/BusinessUnitApi';
 import { useParams } from 'react-router-dom';
@@ -11,6 +11,7 @@ import { useForm } from 'react-hook-form';
 import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
 import PermissionsGate from '../../../../routes/permissions/PermissionsGate';
 import MuiSwitch from 'src/components/form/MuiSwitch';
+import { UlDot } from 'src/services/shared/sharedStyle';
 
 const GeneralSettings = () => {
   const dispatch = useDispatch();
@@ -188,9 +189,13 @@ const GeneralSettings = () => {
           </Grid>
           <Grid item xs={12} container>
             <Grid item xs={12} md={6} sx={itemStyle}> 
-              <Typography variant="body">
-                {t('display_business_online')}
-              </Typography>
+              <Box sx={pStyle} >
+                <UlDot width="5px" height="5px" />
+                <Typography variant="body" >
+                  {t('display_business_online')}
+                </Typography>
+              </Box>
+                
               <MuiSwitch
                 name="dispaly_in_online_booking"
                 control={control}
@@ -201,9 +206,12 @@ const GeneralSettings = () => {
             </Grid>
             
             <Grid item xs={12} md={6} sx={itemStyle} >
-              <Typography variant="body" >
-                {t('display_address_online')}
-              </Typography>
+              <Box sx={pStyle} >
+                <UlDot width="5px" height="5px" />
+                <Typography variant="body" >
+                  {t('display_address_online')}
+                </Typography>
+              </Box>
               <MuiSwitch
                 name="dispaly_address_in_online_bookings"
                 control={control}
@@ -214,9 +222,13 @@ const GeneralSettings = () => {
             </Grid>
             
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Typography variant="body" >
-                {t('appointment_reminder')}
-              </Typography>
+              <Box sx={pStyle} >
+                <UlDot width="5px" height="5px" />
+                <Typography variant="body" >
+                  {t('appointment_reminder')}
+                </Typography>
+              </Box>
+               
               <MuiSwitch 
                 name="send_appointment_reminders"
                 control={control}
@@ -227,9 +239,13 @@ const GeneralSettings = () => {
             </Grid>
             
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Typography variant="body" >
-                {t('Allow Auto Bulk')}
-              </Typography>
+              <Box sx={pStyle} >
+                <UlDot width="5px" height="5px" />
+                <Typography variant="body" >
+                  {t('Allow Auto Bulk')}
+                </Typography>
+              </Box>
+                
               <MuiSwitch
                 name="allow_auto_bulk"
                 changehandler={(e) => handleAutoBulk(e)}
@@ -241,9 +257,12 @@ const GeneralSettings = () => {
             </Grid>
             
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Typography variant="body" >
-                {t('Bulk Allowed With Invoice')}
-              </Typography>
+              <Box sx={pStyle} >
+                <UlDot width="5px" height="5px" />
+                <Typography variant="body" >
+                  {t('Bulk Allowed With Invoice')}
+                </Typography>
+              </Box>              
               <MuiSwitch
                 name="allow_bulk_wihtout_invoice"
                 disabled={watch('allow_auto_bulk')}
@@ -255,9 +274,13 @@ const GeneralSettings = () => {
             </Grid>
             
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Typography variant="body">
-                {t('Bulk Allowed With Payment')}
-              </Typography>
+              <Box sx={pStyle} >
+                <UlDot width="5px" height="5px" />
+                <Typography variant="body">
+                  {t('Bulk Allowed With Payment')}
+                </Typography>
+              </Box>
+                
               <MuiSwitch
                 name="allow_bulk_without_payment"
                 disabled={watch('allow_auto_bulk')}
@@ -269,9 +292,13 @@ const GeneralSettings = () => {
             </Grid>
             
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Typography item xs={12} md={6} sx={itemStyle}>
-                {t('Allow service order by multiple')}
-              </Typography>
+              <Box sx={pStyle} >
+                <UlDot width="5px" height="5px" />
+                <Typography item xs={12} md={6} sx={itemStyle}>
+                  {t('Allow service order by multiple')}
+                </Typography>
+              </Box>
+                              
               <MuiSwitch
                 name="so_by_multiple"
                 control={control}
@@ -282,9 +309,13 @@ const GeneralSettings = () => {
             </Grid>
             
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Typography variant="body" >
-                {t('Allow service order by group')}
-              </Typography>
+              <Box sx={pStyle} >
+                <UlDot width="5px" height="5px" />
+                <Typography variant="body" >
+                  {t('Allow service order by group')}
+                </Typography>
+              </Box>
+                
               <MuiSwitch
                 name="so_by_group"
                 control={control}
@@ -295,9 +326,13 @@ const GeneralSettings = () => {
             </Grid>
                 
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Typography variant="body" >
-                {t('Allow Tele-Health Appointments?')}
-              </Typography>
+              <Box sx={pStyle} >
+                <UlDot width="5px" height="5px" />
+                <Typography variant="body" >
+                  {t('Allow Tele-Health Appointments')}
+                </Typography>
+              </Box>
+              
               <MuiSwitch
                 name="allow_telehealth_appointment"
                 control={control}
@@ -308,9 +343,12 @@ const GeneralSettings = () => {
             </Grid>
             
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Typography variant="body" >
-                {t('Show Added Clinical Notes Only?')}
-              </Typography>
+              <Box sx={pStyle} >
+                <UlDot width="5px" height="5px" />
+                <Typography variant="body" >
+                  {t('Show Added Clinical Notes Only')}
+                </Typography>
+              </Box>
               <MuiSwitch
                 name="show_only_added_clinical_notes"
                 control={control}
@@ -321,9 +359,13 @@ const GeneralSettings = () => {
             </Grid>
             
             <Grid item xs={12} md={6} sx={itemStyle}>
-              <Typography variant="body">
-                {t('Edit Finilized Clinical Notes?')}
-              </Typography>
+              <Box sx={pStyle} >
+                <UlDot width="5px" height="5px" />
+                <Typography variant="body">
+                  {t('Edit Finilized Clinical Notes')}
+                </Typography>
+              </Box>
+                
               <MuiSwitch 
                 name="edit_finilize_clinical_notes"
                 control={control}
@@ -354,3 +396,5 @@ const itemStyle = {
   justifyContent: 'space-between',
   alignItems: 'center',
 };
+
+const pStyle = { display: "flex", alignItems: "center" }

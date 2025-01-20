@@ -36,6 +36,8 @@ import moment from 'moment';
 import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import MuiSelect from 'src/components/form/MuiSelect';
+import { GetApptServiceType } from 'src/features/schedules/add-update-appt/config/AddUpdateApptApi';
 
 const CashCollectionReport = () => {
   const dispatch = useDispatch();
@@ -48,6 +50,7 @@ const CashCollectionReport = () => {
       patient_id: '',
       start_point: 0,
       limit: 10,
+      service_type:"",
       start_date: getToday(),
       end_date: getToday(),
     },
@@ -61,6 +64,7 @@ const CashCollectionReport = () => {
     dailyCashSummaryList,
     dailyCashSummaryTotalObj,
   } = useSelector((state) => state.ReportsSlice);
+  const { apptServiceTypeList } = useSelector((state) => state.AddUpdateApptSlice);
   const buID = logedinBusinessunitList?.length > 0 ? logedinBusinessunitList[0]?.id : '';
 
   const [show, setShow] = useState(false);
@@ -77,6 +81,7 @@ const CashCollectionReport = () => {
     patient_id: '',
     status: '',
     payment_mode_id: '',
+    service_type:"",
     start_date: getDateFormate(watch('start_date')),
     end_date: getDateFormate(watch('end_date')),
     start_point: 0,
@@ -94,6 +99,7 @@ const CashCollectionReport = () => {
     body.userIds = arr1;
     body.patient_id = watch('patient_id') || '';
     body.status = watch('status') === 'All' ? '' : watch('status');
+    body.service_type = watch("service_type")?.id || "",
     body.payment_mode_id = watch('payment_mode_id')?.id || '';
     body.start_date = getDateFormate(watch('start_date'));
     body.end_date = getDateFormate(watch('end_date'));
@@ -107,9 +113,15 @@ const CashCollectionReport = () => {
   };
 
   useEffect(() => {
+    dispatch(GetApptServiceType());
+
     if (!watch('status')) {
       setValue('status', 'All');
     }
+    if (!watch('service_type')) {
+      setValue('service_type', 'Choose');
+    }
+
     if (fetchRef.current) return;
     fetchRef.current = true;
     if (userData?.id) {
@@ -129,6 +141,7 @@ const CashCollectionReport = () => {
             patient_id: '',
             status: '',
             payment_mode_id: '',
+            service_type:"",
             start_date: getDateFormate(getToday()),
             end_date: getDateFormate(getToday()),
             start_point: 0,
@@ -244,6 +257,7 @@ const CashCollectionReport = () => {
               (row?.mode ? row?.mode : row?.payment_method || '') || '',
               row?.payment_transaction_id || '',
               row?.receipt_status,
+              row?.service_type || "-",
               row?.created_by,
             ];
             result.push([...staticArr1]);
@@ -271,6 +285,7 @@ const CashCollectionReport = () => {
           'payment method',
           'Payment Ref. No.',
           'Status',
+          "Service Type",
           'Create By',
         ];
 
@@ -373,6 +388,19 @@ const CashCollectionReport = () => {
           list={paymentStatusList}
           getOptionLabel={(option) => option || ''}
           // changehandler={(newValue) => handlePaymentMode(newValue)}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <MuiAutoComplete
+          label={t('service_type')}
+          name="service_type"
+          value={watch("service_type")?.id}
+          list={apptServiceTypeList}
+          getOptionLabel={option => option?.name || ""}
           control={control}
           rules={{
             required: false,

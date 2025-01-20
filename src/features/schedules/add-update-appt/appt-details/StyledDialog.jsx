@@ -4,27 +4,27 @@ import { Close } from "@mui/icons-material";
 
 const StyledDialog = ({
     open,
-    handleClose,
+    setOpen,
     children,
 }) => {
     const theme = useTheme();
     const dialogRef = useRef(null);
     const [dialogWidth, setDialogWidth] = useState(0);
 
+
     const isMediumOrSmaller = useMediaQuery(theme.breakpoints.down("lg"));
     const isMediumScreen = useMediaQuery("(max-width:1530px)");
 
     let sidebarWidth = isMediumScreen ? "30%" : "50%";
 
-    // Measure content width after rendering
+
     useEffect(() => {
         if (dialogRef.current) {
             setDialogWidth(dialogRef.current.offsetWidth);
         }
     }, [open]);
 
-    // Early return if dialog is not open or is too small
-    if ( isMediumOrSmaller) return null;
+    if ( isMediumOrSmaller ) return null;
 
     return (
         <Box
@@ -32,7 +32,7 @@ const StyledDialog = ({
             sx={{
                 position: "fixed",
                 top: "10%",
-                left:!open  ? "100%" : `calc(${sidebarWidth} - ${dialogWidth}px)`,
+                left: open ? `calc(${sidebarWidth} - ${dialogWidth}px)` : "100%",
                 zIndex: -1,
                 bgcolor: "background.paper",
                 boxShadow: 3,
@@ -55,7 +55,7 @@ const StyledDialog = ({
                 <Typography color="secondary" variant="h6">
                     Patient Comments
                 </Typography>
-                <IconButton size="small" onClick={handleClose}>
+                <IconButton size="small" onClick={()=>setOpen(false)}>
                     <Close />
                 </IconButton>
             </Box>

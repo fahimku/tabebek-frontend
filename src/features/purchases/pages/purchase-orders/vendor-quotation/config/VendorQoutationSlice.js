@@ -55,6 +55,7 @@ const VendorQoutationSlice = createSlice({
             item_id: payload?.newValue?.id,
             product_id: payload?.newValue?.id,
             product_name: payload?.newValue?.product_name,
+            code:payload?.newValue?.product_code || "-",
             reference_id: '',
             reference_item_id: '',
             reference_section: 'Product',
@@ -111,12 +112,15 @@ const VendorQoutationSlice = createSlice({
           }
           
         } else {
-        
+        if (payload?.newValue  > (payload?.userMaxDisc * item.gross_amount) / 100) {
+          toast.warn(`Maximum discount limit on this Item is ${(payload?.userMaxDisc * item.gross_amount) / 100}.`);
+        }
           item.discount_amount = payload?.newValue;
-          item.discount = (payload?.newValue / item.gross_amount) * 100;
+          item.discount = (payload?.newValue * item.gross_amount) / 100;
           item.net_before_vat = getFixedAmount(item.gross_amount - item?.discount_amount);
           item.vat_amount = getFixedAmount((item.net_before_vat * item.vat) / 100);
           item.net_amount = getFixedAmount(+item.net_before_vat + +item.vat_amount);
+        
         }
       } else if (payload?.check === 'ADD_MATERIAL_REQUEST') {
         payload?.newValue?.items?.map((newItem) => {
@@ -144,6 +148,7 @@ const VendorQoutationSlice = createSlice({
               item_id: newItem?.id,
               product_id: newItem.reference_information?.id,
               product_name: newItem.reference_information?.product_name,
+              code:newItem?.reference_information?.product_code,
               reference_id: newItem?.reference_id,
               reference_item_id: newItem?.id || '',
               reference_section: 'Material Request Product',
@@ -191,6 +196,7 @@ const VendorQoutationSlice = createSlice({
               item_id: newItem?.id,
               product_id: newItem?.product_id,
               product_name: newItem?.product_information?.items?.reference_information?.product_name,
+              code: newItem?.product_information?.items?.reference_information?.code,
               reference_id: newItem?.product_information?.items?.reference_id,
               reference_item_id: newItem?.product_information?.items?.id || '',
               reference_section: 'Request For Quotation',

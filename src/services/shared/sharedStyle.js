@@ -78,11 +78,11 @@ export const MainContainer = styled(Container)(() => ({
 //   },
 // }));
 
-export const UlDot = styled(Box)(() => ({
+export const UlDot = styled(Box)(({width , height}) => ({
   display: 'inline-block',
-  width: '4px',
-  height: '4px',
-  borderRadius: '50%',
+  width:width ||  '4px',
+  height:height || '4px',
+  borderRadius: '50%',  
   margin: '0 5px',
   backgroundColor: '#000',
 }));

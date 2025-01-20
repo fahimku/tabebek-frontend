@@ -9,6 +9,8 @@ import { handleVendorQoutationFilters } from '../config/VendorQoutationSlice';
 import { GetAllVendors } from '../config/VendorQoutationApi';
 import MuiTextField from 'src/components/form/MuiTextField';
 import MuiSelect from 'src/components/form/MuiSelect';
+import moment from 'moment';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 
 const VendorQoutationFilters = ({ control ,isShowFilters}) => {
     const dispatch = useDispatch();
@@ -17,11 +19,20 @@ const VendorQoutationFilters = ({ control ,isShowFilters}) => {
     
 
     useEffect(() => {
-        if (filtersVendorQoutation?.business_unit_id?.id) {
-            const body = { search: '' }
-            dispatch(GetAllVendors(body));
+        if (logedinBusinessunitList?.length > 0) {
+            dispatch(
+                handleVendorQoutationFilters({
+                    check: "CHANGE_VALUE",
+                    name: "business_unit_id",
+                    value: logedinBusinessunitList[0]
+                })
+            )
+            if (filtersVendorQoutation?.business_unit_id?.id || logedinBusinessunitList?.length > 0) {
+                const body = { search: '' }
+                dispatch(GetAllVendors(body));
+            }
         }
-    },[filtersVendorQoutation?.business_unit_id])
+    }, [logedinBusinessunitList])
 
 
     const handleBranchChange = newValue => {
@@ -39,7 +50,7 @@ const VendorQoutationFilters = ({ control ,isShowFilters}) => {
             handleVendorQoutationFilters({
                 check: "CHANGE_VALUE",
                 name: "start_date",
-                value:newValue
+                value: newValue
             })
         )
     }
@@ -49,7 +60,7 @@ const VendorQoutationFilters = ({ control ,isShowFilters}) => {
             handleVendorQoutationFilters({
                 check: "CHANGE_VALUE",
                 name: "end_date",
-                value:newValue
+                value: newValue
             })
         )
     }
@@ -99,13 +110,14 @@ const VendorQoutationFilters = ({ control ,isShowFilters}) => {
           <Grid item xs={12} sm={6} md={3} lg={2} >
               <MuiAutoComplete
                 name="business_unit_id"
-                label={t('Branch')}
-                isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                disableClearable={true}
+                label={t('Business Unit')}
                 list={logedinBusinessunitList}
-                value={filtersVendorQoutation.business_unit_id}
-                getOptionLabel={(option) => option?.name || logedinBusinessunitList[0]?.name}
+                  isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                  disableClearable={true}
+                getOptionLabel={(option) => option.name || logedinBusinessunitList[0]?.name}
+                value={filtersVendorQoutation?.business_unit_id || logedinBusinessunitList[0]}
                 changehandler={newValue =>handleBranchChange(newValue)}
+                
                 control={control}
                 rules={{
                     required: false,
@@ -113,25 +125,24 @@ const VendorQoutationFilters = ({ control ,isShowFilters}) => {
             />
         </Grid>
           <Grid item xs={12} sm={6} md={3} xl={2}>
-              <Autocomplete
-                  size="small"
-                  name="vendor_id"
-                  label={t("Vendors")}
-                  isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                  disableClearable={true}
-                  options={allVendors ||[]}
-                  disabled={!filtersVendorQoutation?.business_unit_id}
+              <MuiAutoComplete
+                size="small"
+                name="vendor_id"
+                label={t("Vendors")}
+                isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                disableClearable={true}
+                
+                list={allVendors ||[]}
+                disabled={!filtersVendorQoutation?.business_unit_id}
                   value={filtersVendorQoutation?.vendor_id || ""}
                   changehandler={newValue => handleVendorId(newValue)}
-                  getOptionLabel={option => option?.name || ""}
-                  renderInput={(params) => (
-                    <TextField focused {...params} label={t('Vendors')} placeholder={t('choose')} />
-                )}
-                  control={control}
-                  rules={{
-                      required:false
-                  }}
-              />
+                getOptionLabel={option => option?.name || ""}
+                isRequired={false}
+                control={control}
+                rules={{
+                    required:false
+                }}
+            />
           </Grid>
           <Grid item xs={12} sm={6} md={3} xl={2}>
               <CustomDatePicker
@@ -177,14 +188,13 @@ const VendorQoutationFilters = ({ control ,isShowFilters}) => {
                     label={t("Draft Number")}
                     inputValue={filtersVendorQoutation?.draft_number}
                     changehandler={newValue => handleDraftNumber(newValue)}
-                    
+                    placeholder="123456"
                 />
           </Grid>
 
           <Grid item xs={12} sm={6} md={3} xl={2}>
-              <Button variant='outlined' type="submit" >
-                  Filters
-              </Button>
+              <MuiSubmitBtn variant='outlined' text="Filters"/>
+                  
           </Grid>
       </>)
   )

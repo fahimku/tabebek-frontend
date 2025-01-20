@@ -18,7 +18,6 @@ const PatientCompleteProfileRange = ({ row }) => {
                 "Date of Birth": row?.date_of_birth,
                 "Phone Number": row?.phone,
                 "Bill Type": row?.bill_type,
-                
             };
 
             // Identify missing fields
@@ -39,7 +38,7 @@ const PatientCompleteProfileRange = ({ row }) => {
 
     const pColor =
         completeProfileRange <= 30 ? "#ff6f61" : completeProfileRange <= 80 ? "#1e88e5" : "#43a047";
-    const sColor = completeProfileRange <= 80 ? "#555" : "#fff";
+    const sColor = completeProfileRange <= 60 ? "#555" : "#fff";
 
     return (
         <>
@@ -47,10 +46,11 @@ const PatientCompleteProfileRange = ({ row }) => {
                 <IconButton size="small">
                     <Tooltip 
                         placement="bottom"
+                        
                         title={
                             missingFields.length > 0 ? (
-                                <>
-                                    The missed fields are:
+                                <Box sx={{ color: "red" }} >
+                                    The Missing fields are:
                                     <br />
                                     {missingFields.map((field, index) => (
                                         <Box sx={{ml:1}}  key={index}>
@@ -58,11 +58,11 @@ const PatientCompleteProfileRange = ({ row }) => {
                                             <br />
                                         </Box>
                                     ))}
-                                </>
+                                </Box>
                             ) : "Profile is complete"
                         }
                     >
-                        <Info fontSize="small" />
+                        <Info fontSize="small" sx={{ color: "red" }} />
                     </Tooltip>
                 </IconButton>
             )}
@@ -90,7 +90,7 @@ const PatientCompleteProfileRange = ({ row }) => {
                 {/* Text Display */}
                 <Tooltip
                     placement="bottom"
-                    title={`This Patient Profile is ${completeProfileRange}% Completed`}
+                    title={`This Patient File is ${completeProfileRange}% Completed`}
                 >
                     <Typography
                         variant="body2"
