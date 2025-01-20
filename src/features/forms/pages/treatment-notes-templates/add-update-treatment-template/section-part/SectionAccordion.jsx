@@ -188,7 +188,7 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
                 </span>
               </Typography>
             </Box>
-            {index !== 0 && (
+            {/* {index !== 0 && ( */}
               <MuiSubmitBtn
                 type="button"
                 text="Remove"
@@ -197,7 +197,7 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
                 variant="contained"
                 onClick={() => handleRemoveTemp()}
               />
-            )}
+            {/* )} */}
           </Box>
         </AccordionSummary>
         <AccordionDetails>

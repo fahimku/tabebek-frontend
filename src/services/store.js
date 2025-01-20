@@ -58,6 +58,7 @@ import DocBreakTimeSlice from 'src/features/schedules/pages/appointments/compone
 import ClassificationSlice from 'src/features/Classifications/config/ClassificationSlice';
 import RequestQuotationSlice from 'src/features/purchases/pages/purchase-orders/request-quotation/config/RequestQuotationSlice';
 import VendorQoutationSlice from 'src/features/purchases/pages/purchase-orders/vendor-quotation/config/VendorQoutationSlice'
+import PurchaseOrderSlice from 'src/features/purchases/pages/purchase-orders/purchase-order/config/PurchaseOrderSlice';
 // import SpecialitiesSlice from 'src/features/specialities/config/SpecialitiesSlice';
 import SpecialitiesSlice from 'src/features/Specialities/config/SpecialitiesSlice';
 import ModeOfPaymentSlice from 'src/features/accounts/pages/mode-of-payment/config/ModeOfPaymentSlice';
@@ -125,6 +126,7 @@ const reducers = combineReducers({
   VendorsGroupsSlice,
   RequestQuotationSlice,
   VendorQoutationSlice,
+  PurchaseOrderSlice,
   ProductsSlice,
   PurchasesSlice,
   ProductCategorySlice,
