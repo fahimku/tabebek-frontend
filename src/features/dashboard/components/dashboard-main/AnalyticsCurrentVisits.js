@@ -69,7 +69,7 @@ export default function AnalyticsCurrentVisits() {
         borderRadius: '16px',
       }}
     >
-      <CardHeader title="Patient By Categories" />
+      <CardHeader title="Patient By Country" />
       <ChartWrapperStyle dir="ltr">
         <ReactApexChart type="pie" series={CHART_DATA} options={chartOptions} height={280} />
       </ChartWrapperStyle>

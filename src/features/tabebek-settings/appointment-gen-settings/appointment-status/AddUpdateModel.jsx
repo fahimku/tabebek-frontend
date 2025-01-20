@@ -27,6 +27,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       is_allow_colour: true,
       is_blink: false,
       is_allow_edit_form: false,
+      is_consumed :false,
       view_list: [],
     },
   });
@@ -41,6 +42,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       setValue('is_allow_colour', updateData?.is_allow_colour || false);
       setValue('is_blink', updateData?.is_blink || false);
       setValue('is_allow_edit_form', updateData?.is_allow_edit_form || false);
+      setValue('is_consumed', updateData?.is_consumed || false);
       setValue('module', updateData?.module && updateData?.module.length > 0 ? updateData.module.split(',') : []);
       setValue('color', updateData.colour || '');
       setValue('font_colour', updateData.font_colour || '');
@@ -62,6 +64,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       is_allow_colour: data?.is_allow_colour || false,
       is_blink: data?.is_blink || false,
       is_allow_edit_form: data?.is_allow_edit_form || false,
+      is_consumed: data?.is_consumed || false,
       view_list: data?.view_list?.toString() || '',
     };
 
@@ -226,6 +229,16 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
                 required: false,
               }}
             />
+            <MuiCheckBox
+              name="is_consumed "
+              label={t(' Bulk Appt. Consumed')}
+              // changehandler={(newValue) => handleReschedule(newValue)}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+
           </FormGroup>
         </Grid>
         <Grid item xs={12} textAlign="right">
