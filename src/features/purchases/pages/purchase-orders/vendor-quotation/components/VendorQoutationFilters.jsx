@@ -12,7 +12,7 @@ import MuiSelect from 'src/components/form/MuiSelect';
 import moment from 'moment';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 
-const VendorQoutationFilters = ({ control ,isShowFilters}) => {
+const VendorQoutationFilters = ({ control ,isShowFilters , watch}) => {
     const dispatch = useDispatch();
     const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
     const { filtersVendorQoutation, allVendors } = useSelector(state => state.VendorQoutationSlice);
@@ -134,7 +134,7 @@ const VendorQoutationFilters = ({ control ,isShowFilters}) => {
                 
                 list={allVendors ||[]}
                 disabled={!filtersVendorQoutation?.business_unit_id}
-                  value={filtersVendorQoutation?.vendor_id || ""}
+                  value={watch("vendor_id")?.id || ""}
                   changehandler={newValue => handleVendorId(newValue)}
                 getOptionLabel={option => option?.name || ""}
                 isRequired={false}
