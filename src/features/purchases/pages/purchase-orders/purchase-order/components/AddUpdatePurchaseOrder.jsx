@@ -7,15 +7,13 @@ import GoBack from 'src/components/ui/GoBack';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import DropDown from 'src/components/ui/DropDown';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import { Dropdown } from '@mui/joy';
-import DropDowns from './DropDowns';
 import AddressAndContact from './AddressAndContact';
 import Terms from './Terms';
 import MoreInfo from './MoreInfo';
 import PurchaseOrderDetails from './PurchaseOrderDetails';
-import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
+import { handlePurchaseOrderStatus } from '..';
 
-const AddUpdatePurchaseOrder = () => {
+const AddUpdatePurchaseOrder = ({isViewOnly}) => {
   const { id } = useParams();
 
   const [valueTab, setValueTab] = useState(0);
@@ -24,18 +22,18 @@ const AddUpdatePurchaseOrder = () => {
   const tabs = [
     {
       Tab: <Tab label="Details" value={0} />,
-      TabPanel: <PurchaseOrderDetails />,
+      TabPanel: <PurchaseOrderDetails isViewOnly={isViewOnly} />,
     },
     {
-      Tab: <Tab label="Address & Contact" value={1} />,
+      Tab: <Tab label="Address & Contact" value={1} disabled={true} />,
       TabPanel: <AddressAndContact />,
     },
     {
-      Tab: <Tab label="Terms" value={2} />,
+      Tab: <Tab label="Terms" value={2} disabled={true} />,
       TabPanel: <Terms />,
     },
     {
-      Tab: <Tab label="More Info" value={3} />,
+      Tab: <Tab label="More Info" value={3} disabled={true} />,
       TabPanel: <MoreInfo />,
     },
   ];
@@ -51,10 +49,10 @@ const AddUpdatePurchaseOrder = () => {
           <HeadTitle>
             <GoBack to="/buying/purchase-orders" />
             {id ? t('Update Purchase Orders') : t('Add Purchase Orders')}
-            <Box sx={{ ml: 1 }}>{handleStatus('New')}</Box>
+            <Box sx={{ ml: 1 }}>{handlePurchaseOrderStatus(isViewOnly ? "Approved" : id ? "Draft" : 'New')}</Box>
           </HeadTitle>
         </TitleWrapper>
-        <DropDowns />
+        {/* <DropDowns /> */}
         <IconButton onClick={(e) => setShow(e.currentTarget)}>
           <MoreVertIcon />
         </IconButton>

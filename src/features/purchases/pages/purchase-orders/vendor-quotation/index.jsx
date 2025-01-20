@@ -95,10 +95,10 @@ const VendorQuotation = () => {
     start_date: filtersVendorQoutation?.start_date? moment(filtersVendorQoutation?.start_date).format("DD-MM-YYYY")  : "",
     end_date: filtersVendorQoutation?.end_date ?  moment(filtersVendorQoutation?.end_date).format("DD-MM-YYYY") : "",
     valid_till: filtersVendorQoutation?.valid_till ?  moment().format("DD-MM-YYYY") : "",
-    vendor_id: filtersVendorQoutation?.vendor_id?.id ?? "",
-    draft_number: filtersVendorQoutation?.draft_number ?? "",
-    business_unit_id: filtersVendorQoutation?.business_unit_id?.id ?? "",
-    status:filtersVendorQoutation?.status ?? ""
+    vendor_id: filtersVendorQoutation?.vendor_id?.id || "",
+    draft_number: filtersVendorQoutation?.draft_number || "",
+    business_unit_id: filtersVendorQoutation?.business_unit_id?.id || "",
+    status:filtersVendorQoutation?.status || ""
   };
 
   const fetchList = (body) => {
@@ -115,6 +115,7 @@ const VendorQuotation = () => {
 
 
   useEffect(() => {
+    setValue("vendor_id", filtersVendorQoutation?.vendor_id)
     setLoading(true);
     body.start_point = page1;
     body.limit = rowsPerPage1;
@@ -190,7 +191,7 @@ const VendorQuotation = () => {
 
   const handlePageChange = useCallback((page) => {
     body.start_point = page - 1;
-    fetchList();
+    fetchList(body);
   }, []);
 
   const handlePerRowsChange = useCallback((newPerPage, page) => {
@@ -198,7 +199,7 @@ const VendorQuotation = () => {
     body.start_point = 0;
     body.limit = newPerPage;
     setRowsPerPage1(newPerPage);
-    fetchList();
+    fetchList(body);
   }, []);
 
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
@@ -317,7 +318,7 @@ const VendorQuotation = () => {
       {/* <PermissionsGate access={customers?.view}> */}
       <Box sx={boxWrapper}>
         <Grid container marginTop component="form" spacing={2} noValidate onSubmit={handleSubmit(handleFilters)} > 
-          {isShowFilter && <VendorQoutationFilters control={control} isShowFilters={isShowFilter}/>}
+          {isShowFilter && <VendorQoutationFilters control={control} isShowFilters={isShowFilter} watch={watch} />}
           <Grid item xs={12}>
             <DataTable
               // title={' '}

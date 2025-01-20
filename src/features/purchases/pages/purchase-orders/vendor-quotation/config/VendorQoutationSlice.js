@@ -112,14 +112,15 @@ const VendorQoutationSlice = createSlice({
           }
           
         } else {
-        if (payload?.newValue  > (payload?.userMaxDisc * item.gross_amount) / 100) {
+        if (payload?.newValue > (payload?.userMaxDisc * item.gross_amount) / 100) {
           toast.warn(`Maximum discount limit on this Item is ${(payload?.userMaxDisc * item.gross_amount) / 100}.`);
-        }
+        } else {
           item.discount_amount = payload?.newValue;
-          item.discount = (payload?.newValue * item.gross_amount) / 100;
+          item.discount = (+payload?.newValue / +item.gross_amount) * 100;
           item.net_before_vat = getFixedAmount(item.gross_amount - item?.discount_amount);
           item.vat_amount = getFixedAmount((item.net_before_vat * item.vat) / 100);
           item.net_amount = getFixedAmount(+item.net_before_vat + +item.vat_amount);
+        }
         
         }
       } else if (payload?.check === 'ADD_MATERIAL_REQUEST') {
