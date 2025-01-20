@@ -164,7 +164,7 @@ const TemplateSignatureForm = () => {
       name: 'Appt. Status',
       sortable: false,
       omit: false,
-      selector: (row) => row?.appointment_status || '-',
+      selector: (row) => row?.appt_status_information?.name || '-',
       // cell: (row) => (
       //   <CustomTableCell
       //     value={row?.services?.map((i) => `${i?.service_code} - ${i?.service_description_english}`)?.toString() || '-'}
