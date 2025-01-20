@@ -88,10 +88,7 @@ const ApptFormAction = ({ row }) => {
       });
   };
 
-  const printRef = useRef();
-
-  console.log(invoiceData,"invoiceData");
-  
+  const printRef = useRef();  
 
   const handlePrint = useReactToPrint({
     content: () => printRef.current,
