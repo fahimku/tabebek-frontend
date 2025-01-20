@@ -5,7 +5,6 @@ import moment from 'moment';
 import { fTimeString } from 'src/utils/formatTime';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import DynamicFieldPrint from './DynamicFieldPrint';
-import { getDateFormate } from 'src/constants/helper';
 
 const TemplatePDFPrint = ({templateData, printedName}) => {
 
@@ -29,7 +28,7 @@ const TemplatePDFPrint = ({templateData, printedName}) => {
       name: 'Appt. Status',
       sortable: false,
       omit: false,
-      selector: (row) => row?.appointment_status || '-',
+      selector: (row) => row?.appt_status_information?.name || '-',
       // cell: (row) => (
       //   <CustomTableCell
       //     value={row?.services?.map((i) => `${i?.service_code} - ${i?.service_description_english}`)?.toString() || '-'}
@@ -190,34 +189,6 @@ const TemplatePDFPrint = ({templateData, printedName}) => {
                     </Typography>
                     <Typography className="rightText" component="p">
                       {templateData?.specialty_information?.name || ''}
-                    </Typography>
-                  </Box>
-                  <Box className="pData">
-                    <Typography className="leftText" component="p">
-                      Appointment Date:
-                    </Typography>
-                    <Typography className="rightText" component="p">
-                      {
-                        templateData?.appointment_information?.appointment_date
-                        ? getDateFormate(new Date(templateData?.appointment_information?.appointment_date))
-                        : ''
-                      }
-                    </Typography>
-                  </Box>
-                  <Box className="pData">
-                    <Typography className="leftText" component="p">
-                      Visit No:
-                    </Typography>
-                    <Typography className="rightText" component="p">
-                      {templateData?.appointment_information?.appointment_id || ""}
-                    </Typography>
-                  </Box>
-                  <Box className="pData">
-                    <Typography className="leftText" component="p">
-                    Created by:
-                    </Typography>
-                    <Typography className="rightText" component="p">
-                      {templateData?.created_by_information?.name || ""}
                     </Typography>
                   </Box>
                 </Box>
