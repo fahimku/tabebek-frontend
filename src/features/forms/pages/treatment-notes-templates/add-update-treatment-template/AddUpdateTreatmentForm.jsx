@@ -238,7 +238,7 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
       attach_service: false,
       attach_diagnosis: false,
       attach_body_charts: false,
-      language: "both",
+      language: 'both',
     },
   });
   const [sectionContent, setSectionContent] = useState([]);
@@ -306,6 +306,17 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
 
           if (typeof data?.content === 'object' && typeof data?.content !== 'string') {
             setSectionContent(data?.content);
+            // FOR PREVIOUS CONSENT FORMS UPLOAD
+            // setSectionContent([
+            //   {
+            //     id: '',
+            //     sectionTitle: 'Consent Form',
+            //     sectionDescription: null,
+            //     isShowSectionDesc: false,
+            //     type: 'question',
+            //     questionsContent: data?.content,
+            //   },
+            // ]);
           } else {
             setSectionContent(JSON.parse(data?.content));
           }
@@ -322,7 +333,7 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
           setValue('attach_service', data?.attach_service);
           setValue('attach_diagnosis', data?.attach_diagnosis);
           setValue('attach_body_charts', data?.attach_body_charts);
-          setValue('language', data?.language || "both");
+          setValue('language', data?.language || 'both');
         });
     } else {
       if (fetchRef.current) return;
@@ -347,7 +358,7 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
           sectionContent={sectionContent}
           setSectionContent={setSectionContent}
           moveCard={moveCard}
-          language={watch("language")}
+          language={watch('language')}
         />
       );
       // return watch('template_type') === 'For Consent' || watch('template_type') === 'For Attendance' ? (
@@ -365,7 +376,7 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
       // );
     },
     [sectionContent]
-  );  
+  );
 
   const moveCard = useCallback((dragIndex, hoverIndex) => {
     setSectionContent((prevCards) => {
@@ -400,9 +411,9 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
         content: sectionContent,
         section_count: sectionContent?.length || 0,
         question_count: qCount,
-          // data?.template_type === 'For Consent' || data?.template_type === 'For Attendance'
-          //   ? sectionContent?.length
-          //   : qCount,
+        // data?.template_type === 'For Consent' || data?.template_type === 'For Attendance'
+        //   ? sectionContent?.length
+        //   : qCount,
         print_title: 'Treatment note Template 111',
         template_code: data?.template_code,
         version_code: data?.template_ver,
@@ -538,9 +549,9 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
                   required: false,
                 }}
               >
-                  <MenuItem value={"english"}>{"English"}</MenuItem>
-                  <MenuItem value={"arabic"}>{"Arabic"}</MenuItem>
-                  <MenuItem value={"both"}>{"English & Arabic"}</MenuItem>
+                <MenuItem value={'english'}>{'English'}</MenuItem>
+                <MenuItem value={'arabic'}>{'Arabic'}</MenuItem>
+                <MenuItem value={'both'}>{'English & Arabic'}</MenuItem>
               </MuiSelect>
             </Grid>
           </Grid>
@@ -557,19 +568,19 @@ const AddUpdateTreatmentForm = ({ setValue: setNextStep }) => {
               moveCard={moveCard}
             />
           ) : ( */}
-            {sectionContent && sectionContent?.length > 0 && sectionContent?.map((card, i) => renderCard(card, i))}
+          {sectionContent && sectionContent?.length > 0 && sectionContent?.map((card, i) => renderCard(card, i))}
           {/* )} */}
         </Grid>
         {/* {(watch('template_type') !== 'For Consent' || watch('template_type') !== 'For Attendance') && ( */}
-          <Grid item xs={12} md={10}>
-            <MuiSubmitBtn
-              type="button"
-              variant="contained"
-              marginLeft="0"
-              text={t('add_section')}
-              onClick={() => handleAddTemp()}
-            />
-          </Grid>
+        <Grid item xs={12} md={10}>
+          <MuiSubmitBtn
+            type="button"
+            variant="contained"
+            marginLeft="0"
+            text={t('add_section')}
+            onClick={() => handleAddTemp()}
+          />
+        </Grid>
         {/* )} */}
         {/* <Grid item xs={12} md={10}>
           <TreatmentFormPrintSettings control={control} />
