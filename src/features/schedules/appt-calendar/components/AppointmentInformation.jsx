@@ -41,42 +41,42 @@ const AppointmentInformation = ({ event, showModal }) => {
       title: pInfo?.gender || 'Not Available',
     },
     {
-      id: 2,
+      id: 3,
       icon: <PermContactCalendarOutlinedIcon />,
       title: pInfo?.age || 'Not Available',
     },
     {
-      id: 2,
+      id: 4,
       icon: <LocalPhoneOutlinedIcon />,
       title: pInfo?.phone || 'Not Available',
     },
     {
-      id: 2,
+      id: 5,
       icon: <SellOutlinedIcon />,
       title: event?.bill_type || 'Not Available',
     },
     {
-      id: 3,
+      id: 6,
       icon: <AccessTimeOutlinedIcon />,
       title: `${fTimeString(event?.start_time || '')} - ${fTimeString(event?.end_time || '')}`,
     },
     {
-      id: 4,
+      id: 7,
       icon: <CalendarMonthOutlinedIcon />,
       title: event?.appointment_date ? moment(event?.appointment_date).format('DD-MM-YYYY') : 'Not Available',
     },
     {
-      id: 5,
+      id: 8,
       icon: <AssignmentIndOutlinedIcon />,
       title: selectedDocObj?.name || 'Not Available',
     },
     {
-      id: 6,
+      id: 9,
       icon: <BoltOutlinedIcon />,
       title: event?.appt_status_information?.name || 'Not Available',
     },
     {
-      id: 7,
+      id: 10,
       icon: <BorderClearOutlinedIcon />,
       title: event?.service_type_information?.name || 'Not Available',
     },
@@ -87,17 +87,17 @@ const AppointmentInformation = ({ event, showModal }) => {
       sx={{
         position: 'fixed',
         top: 0,
-        left: showModal ? 0 : '-360px',
-        width: { sx: '100%', md: '300px' },
+        left: showModal ? 0 : '-100%',
+        transform: showModal ? 'translateX(0)' : 'translateX(-100%)',
+        width: { xs: '100%', md: '350px' },
         height: '100vh',
         boxShadow: '0 4px 16px rgba(0, 0, 0, 0.2)',
         display: 'flex',
         flexDirection: 'column',
         gap: 2,
-        padding: (t) => t.spacing(2),
-        transition: 'left 0.3s ease-in-out',
-        backgroundColor: (t) => t.palette.primary.light,
-        backgroundImage: "url('https://www.transparenttextures.com/patterns/absurdity.png')",
+        padding: (theme) => theme.spacing(2),
+        transition: 'transform 0.5s ease',
+        backgroundColor: (theme) => theme.palette.primary.light,
         zIndex: (theme) => theme.zIndex.drawer + 2,
         '.MuiSvgIcon-root': {
           width: '1rem',
@@ -126,13 +126,19 @@ const AppointmentInformation = ({ event, showModal }) => {
         variant="h3"
         gutterBottom
         sx={{
-          fontSize: '1rem',
+          fontSize: '1.3rem',
         }}
       >
-        Comments
+        Notes
       </Typography>
-      <ListItem>
-        <ListItemText primary={<Typography variant="body1">{event?.comment || 'Not Available'}</Typography>} />
+      <ListItem sx={{ display: "flex", flexDirection: "column", justifyContent:"flex-start" , textAlign:"left", alignItems:"flex-start"}}>
+        {event?.notes?.length > 0 ? event?.notes?.map(item => (
+        
+            <ListItemText primary={<>
+              <Typography variant="h3">{item?.note || 'Not Available'}</Typography>
+                <br />
+              </>} />
+        )) : <Typography variant="h6">{'No Notes'}</Typography>}
       </ListItem>
     </Box>
   );
