@@ -45,9 +45,289 @@ function DynamicFieldPrint({ templateData, content }) {
     padding: '8px',
   };
 
+  const renderSections = (sectionContent, language) => {
+    return sectionContent?.map((section, sectionIndex) => (
+      <React.Fragment key={section.id}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            padding: '2px 5px',
+            fontSize: '12px',
+            minHeight: '32px',
+            background: 'linear-gradient(90deg, rgba(79,182,187,1) 0%, rgba(0,224,255,1) 100%)',
+            marginTop: '5px',
+            direction: language === 'arabic' ? 'rtl' : language === 'english' ? 'ltr' : 'ltr', // Default to LTR for both
+          }}
+        >
+          {language === 'arabic' && (
+            <Typography
+              variant="p"
+              sx={{
+                fontSize: '12px',
+                fontWeight: '500',
+                textAlign: 'right',
+              }}
+            >
+              {section?.sectionTitleArabic}
+              {section?.isShowSectionDesc && section?.sectionDescriptionArabic && (
+                <Typography
+                  variant="body1"
+                  fontStyle="italic"
+                  mb={1}
+                  sx={{
+                    textAlign: 'right',
+                    fontSize: '10px',
+                  }}
+                >
+                  {section?.sectionDescriptionArabic}
+                </Typography>
+              )}
+            </Typography>
+          )}
+
+          {language === 'english' && (
+            <Typography
+              variant="p"
+              sx={{
+                fontSize: '12px',
+                fontWeight: '500',
+                textAlign: 'left',
+              }}
+            >
+              {section?.sectionTitle}
+              {section?.isShowSectionDesc && section?.sectionDescription && (
+                <Typography
+                  variant="body1"
+                  fontStyle="italic"
+                  mb={1}
+                  sx={{
+                    textAlign: 'left',
+                    fontSize: '10px',
+                  }}
+                >
+                  {section?.sectionDescription}
+                </Typography>
+              )}
+            </Typography>
+          )}
+
+          {language === 'both' && (
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                width: '100%',
+              }}
+            >
+              <Typography
+                variant="p"
+                sx={{
+                  fontSize: '12px',
+                  fontWeight: '500',
+                  textAlign: 'left',
+                  flex: 1,
+                  marginLeft: '10px',
+                }}
+              >
+                {section?.sectionTitle}
+                {section?.isShowSectionDesc && section?.sectionDescription && (
+                  <Typography
+                    variant="body1"
+                    fontStyle="italic"
+                    mb={1}
+                    sx={{
+                      textAlign: 'left',
+                      fontSize: '10px',
+                    }}
+                  >
+                    {section?.sectionDescription}
+                  </Typography>
+                )}
+              </Typography>
+
+              <Typography
+                variant="p"
+                sx={{
+                  fontSize: '12px',
+                  fontWeight: '500',
+                  textAlign: 'right',
+                  flex: 1,
+                  marginRight: '10px',
+                }}
+              >
+                {section?.sectionTitleArabic}
+                {section?.isShowSectionDesc && section?.sectionDescriptionArabic && (
+                  <Typography
+                    variant="body1"
+                    fontStyle="italic"
+                    mb={1}
+                    sx={{
+                      textAlign: 'right',
+                      fontSize: '10px',
+                    }}
+                  >
+                    {section?.sectionDescriptionArabic}
+                  </Typography>
+                )}
+              </Typography> 
+              </Box>
+            )}
+        </Box>
+
+        {section?.questionsContent?.map((subSection, subSectionIndex) =>
+          renderQuestions(subSection, sectionIndex, null, subSectionIndex, language)
+        )}
+      </React.Fragment>
+    ));
+  };
+
   const renderQuestions = (question, sectionIndex, subSectionIndex, questionIndex, language) => {
     return (
         <React.Fragment key={question.id}>
+          {question.type === 'section' ? (
+            <>
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  padding: '2px 5px',
+                  fontSize: '12px',
+                  minHeight: '32px',
+                  background: 'linear-gradient(90deg, rgba(128,128,128,1) 0%, rgba(192,192,192,1) 100%)',
+                  marginTop: '5px',
+                  direction: language === 'arabic' ? 'rtl' : language === 'english' ? 'ltr' : 'ltr', // Default to LTR for both
+                }}
+              >
+                {language === 'arabic' && (
+                  <Typography
+                    variant="p"
+                    sx={{
+                      fontSize: '12px',
+                      fontWeight: '500',
+                      textAlign: 'right',
+                    }}
+                  >
+                    {question?.sectionTitleArabic}
+                    {question?.isShowSectionDesc && question?.sectionDescriptionArabic && (
+                      <Typography
+                        variant="body1"
+                        fontStyle="italic"
+                        mb={1}
+                        sx={{
+                          textAlign: 'right',
+                          fontSize: '10px',
+                        }}
+                      >
+                        {question?.sectionDescriptionArabic}
+                      </Typography>
+                    )}
+                  </Typography>
+                )}
+
+                {language === 'english' && (
+                  <Typography
+                    variant="p"
+                    sx={{
+                      fontSize: '12px',
+                      fontWeight: '500',
+                      textAlign: 'left',
+                    }}
+                  >
+                    {question?.sectionTitle}
+                    {question?.isShowSectionDesc && question?.sectionDescription && (
+                      <Typography
+                        variant="body1"
+                        fontStyle="italic"
+                        mb={1}
+                        sx={{
+                          textAlign: 'left',
+                          fontSize: '10px',
+                        }}
+                      >
+                        {question?.sectionDescription}
+                      </Typography>
+                    )}
+                  </Typography>
+                )}
+
+                {language === 'both' && (
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      width: '100%',
+                    }}
+                  >
+                    <Typography
+                      variant="p"
+                      sx={{
+                        fontSize: '12px',
+                        fontWeight: '500',
+                        textAlign: 'left',
+                        flex: 1,
+                        marginLeft: '10px',
+                      }}
+                    >
+                      {question?.sectionTitle}
+                      {question?.isShowSectionDesc && question?.sectionDescription && (
+                        <Typography
+                          variant="body1"
+                          fontStyle="italic"
+                          mb={1}
+                          sx={{
+                            textAlign: 'left',
+                            fontSize: '10px',
+                          }}
+                        >
+                          {question?.sectionDescription}
+                        </Typography>
+                      )}
+                    </Typography>
+
+                    <Typography
+                      variant="p"
+                      sx={{
+                        fontSize: '12px',
+                        fontWeight: '500',
+                        textAlign: 'right',
+                        flex: 1,
+                        marginRight: '10px',
+                      }}
+                    >
+                      {question?.sectionTitleArabic}
+                      {question?.isShowSectionDesc && question?.sectionDescriptionArabic && (
+                        <Typography
+                          variant="body1"
+                          fontStyle="italic"
+                          mb={1}
+                          sx={{
+                            textAlign: 'right',
+                            fontSize: '10px',
+                          }}
+                        >
+                          {question?.sectionDescriptionArabic}
+                        </Typography>
+                      )}
+                    </Typography> 
+                    </Box>
+                )}
+              </Box>
+
+              {question.questionsContent &&
+                question.questionsContent?.map((subQuestion, subQuestionIndex) =>
+                  renderQuestions(
+                    subQuestion,
+                    sectionIndex,
+                    questionIndex,
+                    subQuestionIndex,
+                    language
+                  )
+                )
+                }
+            </>
+            ) : (
+            <>
             {question.qType === 'Short Text' && (
                 <Grid container marginTop marginBottom spacing={1}>
                     <Grid item xs={12}>
@@ -1112,6 +1392,7 @@ function DynamicFieldPrint({ templateData, content }) {
                           // }}
                         />
                       ) : (
+                        question?.questionAns &&
                         <div 
                         style={{ 
                           borderRadius: "5px",
@@ -1119,6 +1400,7 @@ function DynamicFieldPrint({ templateData, content }) {
                           }}>
                           <img src={question?.questionAns} alt="Signature" width="250" height="200"/>
                         </div>
+                        
                       )}
                     </Grid>
    
@@ -1167,7 +1449,7 @@ function DynamicFieldPrint({ templateData, content }) {
                         <FormControlLabel
                           control={
                             <Checkbox
-                              checked={question?.questionAns}
+                              checked={question?.questionAns || false}
                               sx={{
                                 pointerEvents: 'none',
                               }}
@@ -1240,7 +1522,7 @@ function DynamicFieldPrint({ templateData, content }) {
                             direction: 'rtl',
                           }}
                         >
-                          {question?.questionTitleArabic}
+                          {question?.questionTitleArabic || ""}
                           {question?.isRequired && (
                             <Typography component="span" color={question?.questionAnsArabic ? 'primary' : 'error'}>
                               *
@@ -1251,7 +1533,7 @@ function DynamicFieldPrint({ templateData, content }) {
                         <FormControlLabel
                           control={
                             <Checkbox
-                              checked={question?.questionAnsArabic}
+                              checked={question?.questionAnsArabic || false}
                               size="small"
                               sx={{
                                 pointerEvents: 'none',
@@ -1433,6 +1715,8 @@ function DynamicFieldPrint({ templateData, content }) {
    
                 </Grid>
             )}
+             </>
+        )}
         </React.Fragment>
     );
   };
@@ -1455,144 +1739,7 @@ function DynamicFieldPrint({ templateData, content }) {
   
   return (
     <Box component="form" sx={formStyle}>
-      {sectionContent?.map((section, sectionIndex) => (
-        <>
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            padding: '2px 5px',
-            fontSize: '12px',
-            minHeight: '32px',
-            background: 'linear-gradient(90deg, rgba(79,182,187,1) 0%, rgba(0,224,255,1) 100%)',
-            marginTop: '5px',
-            direction: language === 'arabic' ? 'rtl' : language === 'english' ? 'ltr' : 'ltr', // Default to LTR for both
-          }}
-        >
-          {/* Show Arabic or English based on language */}
-          {language === 'arabic' && (
-            <Typography
-              variant="p"
-              sx={{
-                fontSize: '12px',
-                fontWeight: '500',
-                textAlign: 'right',
-              }}
-            >
-              {section?.sectionTitleArabic}
-              {section?.isShowSectionDesc && section?.sectionDescriptionArabic && (
-                <Typography
-                  variant="body1"
-                  fontStyle="italic"
-                  mb={1}
-                  sx={{
-                    textAlign: 'right',
-                    fontSize: '10px',
-                  }}
-                >
-                  {section?.sectionDescriptionArabic}
-                </Typography>
-              )}
-            </Typography>
-          )}
-
-          {language === 'english' && (
-            <Typography
-              variant="p"
-              sx={{
-                fontSize: '12px',
-                fontWeight: '500',
-                textAlign: 'left',
-              }}
-            >
-              {section?.sectionTitle}
-              {section?.isShowSectionDesc && section?.sectionDescription && (
-                <Typography
-                  variant="body1"
-                  fontStyle="italic"
-                  mb={1}
-                  sx={{
-                    textAlign: 'left',
-                    fontSize: '10px',
-                  }}
-                >
-                  {section?.sectionDescription}
-                </Typography>
-              )}
-            </Typography>
-          )}
-
-          {language === 'both' && (
-            <Box
-              sx={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                width: '100%',
-              }}
-            >
-              {/* English Section */}
-              <Typography
-                variant="p"
-                sx={{
-                  fontSize: '12px',
-                  fontWeight: '500',
-                  textAlign: 'left',
-                  flex: 1,
-                  marginLeft: '10px',
-                }}
-              >
-                {section?.sectionTitle}
-                {section?.isShowSectionDesc && section?.sectionDescription && (
-                  <Typography
-                    variant="body1"
-                    fontStyle="italic"
-                    mb={1}
-                    sx={{
-                      textAlign: 'left',
-                      fontSize: '10px',
-                    }}
-                  >
-                    {section?.sectionDescription}
-                  </Typography>
-                )}
-              </Typography>
-
-              {/* Arabic Section */}
-              <Typography
-                variant="p"
-                sx={{
-                  fontSize: '12px',
-                  fontWeight: '500',
-                  textAlign: 'right',
-                  flex: 1,
-                  marginRight: '10px',
-                }}
-              >
-                {section?.sectionTitleArabic}
-                {section?.isShowSectionDesc && section?.sectionDescriptionArabic && (
-                  <Typography
-                    variant="body1"
-                    fontStyle="italic"
-                    mb={1}
-                    sx={{
-                      textAlign: 'right',
-                      fontSize: '10px',
-                    }}
-                  >
-                    {section?.sectionDescriptionArabic}
-                  </Typography>
-                )}
-              </Typography> 
-              </Box>
-            )}
-        </Box>
-          {section?.questionsContent?.map((subSection, subSectionIndex) =>
-            subSection?.type === 'section'
-              ? ''
-              : renderQuestions(subSection, sectionIndex, null, subSectionIndex, language)
-          )}
-        </>
-      ))}
+      {sectionContent && renderSections(sectionContent, language)}
     </Box>
   );
 }

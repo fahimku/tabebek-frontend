@@ -79,7 +79,6 @@ const TemplateSignatureForm = () => {
     },
   });
 
-  const [consentData, setConsentData] = useState(null);
   const [templateData, setTemplateData] = useState(null);
   const [isSubmitted, setIsSubmitted] = useState('');
   const [loading, setLoading] = useState(true);
@@ -95,7 +94,6 @@ const TemplateSignatureForm = () => {
       dispatch(sharePatientTemplate(body))
         .unwrap()
         .then(({ data }) => {
-          console.log(data, 'data');
           if (data?.success) {
             setTemplateData(data?.data);
             setIsSubmitted('form');
@@ -144,7 +142,7 @@ const TemplateSignatureForm = () => {
     [templateData]
   );
 
-  console.log(templateData, 'ffffffffffffff');
+  console.log(templateData, 'templateData');
 
   const tableColums = [
     {

@@ -44,9 +44,6 @@ const ApptTemplateForms = () => {
     // limit: 100000,
   };
 
-  console.log(selectedTemplateForm, 'selectedTemplateForm');
-  console.log(singleApptData, 'singleApptData');
-
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
