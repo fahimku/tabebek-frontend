@@ -100,8 +100,8 @@ const ClinicalTreatmentTableAction = ({ row, handleEdit, singleNoteId, handleRef
                 }}
               >
                   <InvoiceToolbar handleOpen={handleOpen}>
-                    {/* <TreatmentNoteInvoicePDF invoice={invoiceData} printedName={userData?.name} /> */}
-                    <TemplateInvoicePDF invoice={invoiceData} printedName={invoiceData?.template_information?.name} />
+                    <TreatmentNoteInvoicePDF invoice={invoiceData} printedName={userData?.name} />
+                    {/* <TemplateInvoicePDF invoice={invoiceData} printedName={invoiceData?.template_information?.name} /> */}
                 </InvoiceToolbar>
               </Box>
                 

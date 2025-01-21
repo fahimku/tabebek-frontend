@@ -81,9 +81,9 @@ const TemplatePDFPrint = ({templateData, printedName}) => {
               backgroundColor: '#fff',
               padding: 2,
               borderRadius: 2,
-              maxWidth: { xs: '100%', md: '80%', lg: '45%' },
+              // maxWidth: { xs: '100%', md: '80%', lg: '45%' },
               margin: '1rem auto',
-              border: "1px solid rgba(25, 39, 52, .1)"
+              // border: "1px solid rgba(25, 39, 52, .1)"
             }}
           >
             <Box
