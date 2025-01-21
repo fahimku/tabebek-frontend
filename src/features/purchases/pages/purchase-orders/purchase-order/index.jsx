@@ -84,7 +84,8 @@ const PricingOrder = () => {
     business_unit_id: filtersPurchaseOrder?.business_unit_id?.id || "",
     status: filtersPurchaseOrder?.status || "",
     code: "",
-    draft_number: filtersPurchaseOrder?.draft_number || ""
+    draft_number: filtersPurchaseOrder?.draft_number || "",
+    paid_status: filtersPurchaseOrder?.paid_status || ""
   };
 
   const fetchList = (body) => {
@@ -111,6 +112,7 @@ const PricingOrder = () => {
       body.draft_number = filtersPurchaseOrder?.draft_number || "",
       body.required_by = filtersPurchaseOrder?.required_by ? moment(filtersPurchaseOrder?.required_by).format("DD-MM-YYYY") : "",
       body.vendor_id = filtersPurchaseOrder?.vendor_id?.id || ""
+    body.paid_status = filtersPurchaseOrder?.paid_status || ""
     fetchList(body);
   }, [page1, rowsPerPage1]);
 
@@ -159,7 +161,8 @@ const PricingOrder = () => {
         status: '',
         draft_number: "",
         code: "",
-        vendor_id: ""
+        vendor_id: "",
+        paid_status:""
       };
      dispatch(handlePurchaseOrderFilters({
         check: "REPLACE_OBJ",
@@ -187,7 +190,8 @@ const PricingOrder = () => {
             status: '',
             draft_number: "",
             code: "",
-            vendor_id: ""
+            vendor_id: "",
+            paid_status:""
           };
           dispatch(GetAllPurchaseOrder(body))
             .unwrap()

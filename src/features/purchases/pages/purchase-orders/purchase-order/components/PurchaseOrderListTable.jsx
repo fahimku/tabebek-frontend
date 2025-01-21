@@ -24,7 +24,7 @@ const PurchaseOrderListTable = ({ tableData, totalRows, loading, handlePageChang
             omit: false,
             selector: (row, index) => (
                 <Box className="styledLink" onClick={() => navigate(row?.status === "Approved" ? `/buying/purchase-orders-view/${row?.id}` : `/buying/purchase-orders/${row?.id}`)} >
-                    {`${row.status === 'Approved' ? 'PUR' : 'DRFT'} - ${row[row.status === 'Approved' ? 'code' : 'draft_number'] ?? '-'}`}
+                    {`${row.status === 'Approved' ? 'POR' : 'DRFT'} - ${row[row.status === 'Approved' ? 'code' : 'draft_number'] ?? '-'}`}
                 </Box>
             )
         },
