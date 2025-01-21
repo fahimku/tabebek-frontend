@@ -24,8 +24,8 @@ import { t } from 'i18next';
 import InvoiceDetailView from 'src/features/billing/blocks/invoice-blocks/InvoiceDetailView';
 
 const ZatcaStatus = ({ row }) => {
-  var str =
-    row?.zatca_information === 'Not Reported' ? row?.zatca_information : row?.zatca_information?.split(' - ')[1];
+  var str = row?.zatca_information;
+  // row?.zatca_information === 'Not Reported' ? row?.zatca_information : row?.zatca_information?.split(' - ')[1];
 
   return (
     <Stack

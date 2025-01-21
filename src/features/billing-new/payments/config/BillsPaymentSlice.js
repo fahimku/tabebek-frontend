@@ -42,13 +42,19 @@ const BillsPaymentSlice = createSlice({
       if (payload?.check === 'Acc') {
         var arr = [...state.paymentGEList];
         arr[payload?.index].account_id = payload?.newValue;
+      } else if (payload?.check === 'DefaultAcc') {
+        const newValue = {
+          ref_index: 9999,
+          account_id: payload?.newValue,
+          debit: 0,
+          credit: 0,
+          balance: 0,
+        };
+        state.paymentGEList = [...state.paymentGEList, newValue];
       } else if (payload?.name === 'mode_of_payment') {
         const glList = [...state.paymentGEList];
-
         const newObj = state.paymentAccLsit?.find((i) => i?.id === payload?.newValue?.account_id);
-
         const fIndex = glList?.findIndex((i) => i?.ref_index == payload?.index);
-
         if (fIndex > -1) {
           state.paymentGEList[fIndex].account_id = newObj;
         } else {
@@ -63,51 +69,80 @@ const BillsPaymentSlice = createSlice({
         }
       } else if (payload.name === 'amount') {
         var pgearr = [...state.paymentGEList];
-        let modeSelectedObj = state.SOPaymentModeJson[payload?.index];
         let cumulativeDebit = 0;
-
-        pgearr = pgearr?.map((item) => {
+        let modeSelectedObj = state.SOPaymentModeJson[payload?.index];
+        state.paymentGEList?.forEach((item, pIdx) => {
+          // Update the debit value for the row that matches the `payload.index`
           if (item?.ref_index == payload?.index) {
-            const linkedAcc = modeSelectedObj?.mode_of_payment;
-            item.debit = payload?.newValue;
-            console.log({ linkedAcc });
+            pgearr[pIdx].debit = payload?.newValue;
+            let linkedAcc1 = modeSelectedObj?.mode_of_payment;
 
-            if (linkedAcc?.charge_account_id) {
-              const newObj = state.paymentAccLsit?.find((i) => i?.id === linkedAcc?.charge_account_id);
+            // Update the balance to be the cumulative sum of debits up to the current row
+            cumulativeDebit += Number(payload?.newValue || 0);
+            pgearr[pIdx].balance = cumulativeDebit;
 
-              if (newObj) {
-                const { deductAmt, mainBalance } = updateAccountBalance(
-                  payload?.newValue,
-                  linkedAcc?.charges_type,
-                  linkedAcc?.apply_charges
-                );
-                const accountRowExists = pgearr.findIndex(
-                  (existingItem) =>
-                    existingItem.ref_index === payload?.index && existingItem.account_id?.id === newObj?.id
-                );
-                if (accountRowExists > -1) {
-                  pgearr[accountRowExists] = {
-                    ...pgearr[accountRowExists],
-                    debit: deductAmt,
-                    credit: 0,
-                    balance: mainBalance,
-                  };
-                } else {
-                  pgearr.push({
-                    ref_index: payload?.index,
-                    account_id: newObj,
-                    debit: deductAmt,
-                    credit: 0,
-                    balance: mainBalance,
-                  });
+            // Check if we need to add the charge_account information row, only once
+            const newObj = state.paymentAccLsit?.find((i) => i?.id === linkedAcc1?.charge_account_id);
+            if (linkedAcc1?.charge_account_id) {
+              // Check if a row for this account_id doesn't already exist
+              const accountRowExists = pgearr.findIndex(
+                (existingItem) =>
+                  existingItem.ref_index === payload?.index && existingItem.account_id?.id === newObj?.id
+              );
+              console.log(current(item), cumulativeDebit);
+              if (accountRowExists > -1) {
+                var existItem = pgearr[accountRowExists];
+                var deductAmt = 0;
+                var mainBalance = 0;
+                if (linkedAcc1?.charges_type === '%') {
+                  deductAmt = (Number(linkedAcc1?.apply_charges || 0) / 100) * Number(payload?.newValue);
                 }
+                if (linkedAcc1?.charges_type === 'AMT') {
+                  deductAmt = Number(linkedAcc1?.apply_charges || 0);
+                }
+                mainBalance = Number(payload?.newValue) + deductAmt;
+                const mainAccObj = {
+                  ...existItem,
+                  debit: deductAmt,
+                  credit: 0,
+                  balance: mainBalance,
+                };
+                pgearr[accountRowExists] = mainAccObj;
+              } else {
+                var deductAmt = 0;
+                var mainBalance = 0;
+                if (linkedAcc1?.charges_type === '%') {
+                  deductAmt = (Number(linkedAcc1?.apply_charges || 0) / 100) * Number(payload?.newValue);
+                }
+                if (linkedAcc1?.charges_type === 'AMT') {
+                  deductAmt = Number(linkedAcc1?.apply_charges || 0);
+                }
+                mainBalance = Number(pgearr[pIdx]?.balance || 0) + deductAmt;
+                const mainAccObj = {
+                  ref_index: payload?.index,
+                  account_id: newObj,
+                  debit: deductAmt,
+                  credit: 0,
+                  balance: mainBalance,
+                };
+                const creditEntryAccObj = {
+                  ref_index: payload?.index,
+                  account_id: item?.account_id,
+                  debit: 0,
+                  credit: deductAmt,
+                  balance: mainBalance - deductAmt,
+                };
+                pgearr = [...pgearr, mainAccObj, creditEntryAccObj];
               }
+            } else {
+              // const accArr = state.paymentGEList.filter((item) => item?.ref_index !== payload.index);
+              // state.paymentGEList = accArr;
             }
+          } else {
+            // Update the balance to be the cumulative sum of debits up to the current row
+            cumulativeDebit += Number(pgearr[pIdx]?.debit || 0);
+            pgearr[pIdx].balance = cumulativeDebit;
           }
-
-          cumulativeDebit += Number(item?.debit || 0);
-          item.balance = cumulativeDebit;
-          return item;
         });
         state.paymentGEList = pgearr;
       }

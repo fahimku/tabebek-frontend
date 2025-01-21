@@ -42,7 +42,7 @@ const AddUpdatePaymentMode = () => {
     type: 'Cash',
     enable_status: true,
     amount_value: null,
-    charge_account_id: "",
+    charge_account_id: '',
     charges_type: '%',
     apply_charges: '',
     branches: id
@@ -78,7 +78,7 @@ const AddUpdatePaymentMode = () => {
     validationSchema,
     onSubmit: (values) => {
       const obj = values;
-      obj.charge_account_id = obj?.charge_account_id?.id;
+      obj.charge_account_id = obj?.charge_account_id?.id || '';
       obj.branches =
         obj.branches &&
         obj.branches.length > 0 &&
@@ -380,6 +380,7 @@ const AddUpdatePaymentMode = () => {
                 value={formik?.values?.charge_account_id || null}
                 onChange={(event, newValue) => {
                   formik.setFieldValue(`charge_account_id`, newValue);
+                  if (!newValue) formik.setFieldValue(`apply_charges`, 0);
                 }}
                 renderInput={(params) => (
                   <TextField {...params} label="Account" focused variant="outlined" size="small" />
