@@ -158,6 +158,8 @@ const TawuniyaReport = () => {
       end_date: '',
       start_point: 0,
       limit: totalRows,
+      patient_id: "",
+      performa_number:""
     };
     dispatch(GetTawniyaSummary(body))
       .unwrap()

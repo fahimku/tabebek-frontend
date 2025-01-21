@@ -42,7 +42,7 @@ export default function AppAreaInstalled() {
     <Card>
       <CardHeader
         title="Area Installed"
-        subheader="(+43%) than last year"
+        
         action={
           <TextField
             select
