@@ -31,7 +31,7 @@ import DatePicker from 'react-datepicker';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 
-function DynamicFieldPrint({ templateData, content }) {
+function DynamicFieldPrint({ templateData, content, isShowNotes }) {
   const [sectionContent, setSectionContent] = useState(content?.sections || []);
   const language = templateData?.template_information?.language;
 
@@ -944,7 +944,7 @@ function DynamicFieldPrint({ templateData, content }) {
                     )}
                   </Box>
                 </Grid>
-                {question?.isShowDetail && (
+                {isShowNotes && question?.isShowDetail && (
                   <>
                   <Grid item xs={12}>
                     <Box mt="1rem">
@@ -1112,7 +1112,7 @@ function DynamicFieldPrint({ templateData, content }) {
                     )}
                   </Box>
                 </Grid>
-                {question?.isShowDetail && (
+                {isShowNotes && question?.isShowDetail && (
                   <>
                   <Grid item xs={12}>
                     <Box mt="1rem">
@@ -1281,7 +1281,7 @@ function DynamicFieldPrint({ templateData, content }) {
                   </Box>
                 </Grid>
                 
-                {question?.isShowDetail && (
+                {isShowNotes && question?.isShowDetail && (
                   <>
                   <Grid item xs={12}>
                     <Box mt="1rem">
@@ -1501,6 +1501,7 @@ function DynamicFieldPrint({ templateData, content }) {
                           error={question?.isRequired && Boolean(question?.questionAns)}
                           value={question?.questionAns || ''}
                           size="small"
+                          fullWidth
                           // onChange={(e) => {
                           //   handleAnswer(e.target.value, index);
                           // }}
