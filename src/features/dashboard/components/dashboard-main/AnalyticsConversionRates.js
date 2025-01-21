@@ -9,7 +9,7 @@ import { BaseOptionChart } from '../../charts';
 
 // ----------------------------------------------------------------------
 
-const CHART_DATA = [{ data: [400, 430, 448, 470, 540, 580, 690, 1100, 1200, 1380] }];
+const CHART_DATA = [{ data: [400, 430, 448, 470, 540, 580, 690, 1100, 1200] }];
 
 export default function AnalyticsConversionRates() {
   const chartOptions = merge(BaseOptionChart(), {
@@ -27,16 +27,15 @@ export default function AnalyticsConversionRates() {
     },
     xaxis: {
       categories: [
-        'Italy',
-        'Japan',
-        'China',
-        'Canada',
-        'France',
-        'Germany',
-        'South Korea',
-        'Netherlands',
-        'United States',
-        'United Kingdom',
+        'Admin Doctor',
+        'Ahmed Abdrabou',
+        'Dr. Test',
+        'Dr. Zaid',
+        'Reception',
+        'Abdurhman',
+        'Rizwan ullah',
+        'Mr. Farook',
+        'Tabebek admin',
       ],
     },
   });
@@ -48,7 +47,7 @@ export default function AnalyticsConversionRates() {
         borderRadius: '16px',
       }}
     >
-      <CardHeader title="Appointments By Doctors" subheader="(+43%) than last year" />
+      <CardHeader title="Appointments By Doctors"   />
       <Box sx={{ mx: 3 }} dir="ltr">
         <ReactApexChart type="bar" series={CHART_DATA} options={chartOptions} height={364} />
       </Box>
