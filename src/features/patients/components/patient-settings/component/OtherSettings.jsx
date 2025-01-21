@@ -8,6 +8,7 @@ import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiSwitch from 'src/components/form/MuiSwitch';
 import MuiTextField from 'src/components/form/MuiTextField';
+import BadgeCom from 'src/components/shared/BadgeCom';
 import { GetPatientSettings, UpdatePatientSettings } from 'src/features/patients/config/PatientApi';
 
 const OtherSettings = () => {
@@ -125,17 +126,14 @@ const OtherSettings = () => {
           xs={12}
           sx={itemStyle}
         >
-          {/* <MuiCheckBox
-            name="black_list"
-            label={t('BLACK LIST THIS PATIENT')}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          /> */}
+          <Box sx={childStyle}  >
+            <BadgeCom>
+              1
+            </BadgeCom>
           <Typography variant='body'>
             Blacklist
           </Typography>
+          </Box>
           <MuiSwitch
             name="black_list"
             control={control}
@@ -149,17 +147,14 @@ const OtherSettings = () => {
           xs={12}
           sx={itemStyle}
         >
-          {/* <MuiCheckBox
-            name="in_active"
-            label={t('In-active')}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          /> */}
+          <Box sx={childStyle}  >
+            <BadgeCom>
+              2
+            </BadgeCom>
           <Typography variant='body'>
             Archived
           </Typography>
+          </Box>
           <MuiSwitch
             name="in_active"
             control={control}
@@ -183,3 +178,4 @@ const itemStyle = {
   justifyContent: 'space-between',
   alignItems: 'center',
 };
+const childStyle = { display: "flex", alignItems: "center", gap: 1 }

@@ -290,6 +290,15 @@ const ReportsSlice = createSlice({
       start_point: 0,
       limit: 10,
     },
+    filtersPatientFiles: {
+      patient_id: '',
+      gender: '',
+      nationality: {},
+      status: '',
+      bill_type: '',
+      location: '',
+      marital_status: '',
+    },
     filtersPatientBalance: {
       patient_id: '',
       start_date: '',
@@ -379,7 +388,7 @@ const ReportsSlice = createSlice({
     filtersPatientStatusReport: {
       bill_type: '',
       date: '',
-      patient_id:""
+      patient_id: '',
     },
     patientBalancesList: [],
     patientBalances2List: [],
@@ -401,6 +410,13 @@ const ReportsSlice = createSlice({
         state.filtersBupa = payload?.value;
       }
     },
+    handleFiltersPatientFiles: (state, { payload }) => {
+      if (payload?.check === 'CHANGE_VALUE') {
+        state.filtersPatientFiles[payload?.name] = payload?.value;
+      } else if (payload?.check === 'REPLACE_OBJ') {
+        state.filtersPatientFiles = payload?.value;
+      }
+    },
     clearFiltersBupareport: (state, { payload }) => {
       state.filtersBupa = {
         start_date: '',
@@ -410,11 +426,11 @@ const ReportsSlice = createSlice({
       };
     },
     handleFiltersTawuniyaReport: (state, { payload }) => {
-     if (payload?.check === 'changeValue') {
-       state.filtersTawuniya[payload?.name] = payload?.value;
-     } else if (payload?.check === 'replaceObj') {
-       state.filtersTawuniya = payload?.value;
-     }
+      if (payload?.check === 'changeValue') {
+        state.filtersTawuniya[payload?.name] = payload?.value;
+      } else if (payload?.check === 'replaceObj') {
+        state.filtersTawuniya = payload?.value;
+      }
     },
     ClearFiltersTawuniyaReport: (state, { payload }) => {
       state.filtersTawuniya = {
@@ -431,7 +447,7 @@ const ReportsSlice = createSlice({
         state.filtersAlEtihad = payload?.value;
       }
     },
-    
+
     handleFiltersPatientsBalance2: (state, { payload }) => {
       state.filtersPatientsBalance2[payload.check] = payload.value;
     },
@@ -787,6 +803,7 @@ export const {
   ClearFiltersAlEtihadReport,
   handleFilterPackageRefundReport,
   handlePatientBalanceInnerTable,
+  handleFiltersPatientFiles,
 } = ReportsSlice.actions;
 
 export default ReportsSlice.reducer;

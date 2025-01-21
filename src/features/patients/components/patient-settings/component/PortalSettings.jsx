@@ -8,6 +8,7 @@ import { GetPatientSettings, UpdatePatientSettings } from 'src/features/patients
 import MuiSwitch from 'src/components/form/MuiSwitch';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { t } from 'i18next';
+import BadgeCom from 'src/components/shared/BadgeCom';
 
 const PortalSettings = () => {
   const dispatch = useDispatch();
@@ -97,18 +98,16 @@ const PortalSettings = () => {
           noValidate
           onSubmit={handleSubmit((data) => handlePatientSettings(data))}
         >
+
           <Grid item xs={12} md={6} sx={itemStyle}>
-            {/* <MuiCheckBox
-                          name="allow_sms"
-                          label={t('Allow SMS')}
-                          control={control}
-                          rules={{
-                            required: false,
-                          }}
-                        /> */}
+            <Box sx={childStyle}  >
+              <BadgeCom>
+                1
+              </BadgeCom>
             <Typography variant="body" sx={{ ml: 0.5 }}>
               Allow SMS
             </Typography>
+            </Box>
             <MuiSwitch
               name="allow_sms"
               control={control}
@@ -118,15 +117,12 @@ const PortalSettings = () => {
             />
           </Grid>
           <Grid item xs={12} md={6} sx={itemStyle}>
-            {/* <MuiCheckBox
-                          name="allow_email"
-                          label={t('Allow Email')}
-                          control={control}
-                          rules={{
-                            required: false,
-                          }}
-                        /> */}
+            <Box sx={childStyle}  >
+              <BadgeCom>
+                2
+              </BadgeCom>
             <Typography variant="body">Allow Email</Typography>
+            </Box>
             <MuiSwitch
               name="allow_email"
               control={control}
@@ -136,7 +132,12 @@ const PortalSettings = () => {
             />
           </Grid>
           <Grid item xs={12} md={6} sx={itemStyle}>
+            <Box sx={childStyle}  >
+              <BadgeCom>
+                3
+              </BadgeCom>
             <Typography variant="body">Allow Whatsapp</Typography>
+            </Box>
             <MuiSwitch
               name="allow_whatsapp"
               control={control}
@@ -146,15 +147,12 @@ const PortalSettings = () => {
             />
           </Grid>
           <Grid item xs={12} md={6} sx={itemStyle}>
-            {/* <MuiCheckBox
-                          name="allow_remainders"
-                          label={t('Allow Reminders')}
-                          control={control}
-                          rules={{
-                            required: false,
-                          }}
-                        /> */}
+            <Box sx={childStyle}  >
+              <BadgeCom>
+                4
+              </BadgeCom>
             <Typography variant="body">Allow Reminders</Typography>
+            </Box>
             <MuiSwitch
               name="allow_remainders"
               control={control}
@@ -164,15 +162,12 @@ const PortalSettings = () => {
             />
           </Grid>
           <Grid item xs={12} md={6} sx={itemStyle}>
-            {/* <MuiCheckBox
-                          name="allow_webapp_appt"
-                          label={t('Allow appointments')}
-                          control={control}
-                          rules={{
-                            required: false,
-                          }}
-                        /> */}
+            <Box sx={childStyle}  >
+              <BadgeCom>
+                5
+              </BadgeCom>
             <Typography variant="body">Allow Appointments</Typography>
+            </Box>
             <MuiSwitch
               name="allow_webapp_appt"
               control={control}
@@ -182,15 +177,12 @@ const PortalSettings = () => {
             />
           </Grid>
           <Grid item xs={12} md={6} sx={itemStyle}>
-            {/* <MuiCheckBox
-                          name="allow_cancel_appt"
-                          label={t('Allow Cancel Appointments')}
-                          control={control}
-                          rules={{
-                            required: false,
-                          }}
-                        /> */}
+            <Box sx={childStyle}  >
+              <BadgeCom>
+                6
+              </BadgeCom>
             <Typography variant="body">Allow Cancel Appointments</Typography>
+            </Box>
             <MuiSwitch
               name="allow_cancel_appt"
               control={control}
@@ -200,15 +192,12 @@ const PortalSettings = () => {
             />
           </Grid>
           <Grid item xs={12} md={6} sx={itemStyle}>
-            {/* <MuiCheckBox
-                          name="allow_status_change"
-                          label={t('Allow Status Change')}
-                          control={control}
-                          rules={{
-                            required: false,
-                          }}
-                        /> */}
+            <Box sx={childStyle}  >
+              <BadgeCom>
+                7
+              </BadgeCom>
             <Typography variant="body">Allow Status Change</Typography>
+            </Box>
             <MuiSwitch
               name="allow_status_change"
               control={control}
@@ -218,15 +207,12 @@ const PortalSettings = () => {
             />
           </Grid>
           <Grid item xs={12} md={6} sx={itemStyle}>
-            {/* <MuiCheckBox
-                          name="allow_add_docs"
-                          label={t('Allow Add Documents')}
-                          control={control}
-                          rules={{
-                            required: false,
-                          }}
-                        /> */}
+            <Box sx={childStyle}  >
+              <BadgeCom>
+                8
+              </BadgeCom>
             <Typography variant="body">Allow Add Documents</Typography>
+            </Box>
             <MuiSwitch
               name="allow_add_docs"
               control={control}
@@ -236,15 +222,12 @@ const PortalSettings = () => {
             />
           </Grid>
           <Grid item xs={12} md={6} sx={itemStyle}>
-            {/* <MuiCheckBox
-                          name="allow_notifications"
-                          label={t('Allow Notifications')}
-                          control={control}
-                          rules={{
-                            required: false,
-                          }}
-                        /> */}
+            <Box sx={childStyle}  >
+              <BadgeCom>
+                9
+              </BadgeCom>
             <Typography variant="body">Allow Notifications</Typography>
+            </Box>
             <MuiSwitch
               name="allow_notifications"
               control={control}
@@ -254,15 +237,12 @@ const PortalSettings = () => {
             />
           </Grid>
           <Grid item xs={12} md={6} sx={itemStyle}>
-            {/* <MuiCheckBox
-                          name="allow_service_type"
-                          label={t('Allow Service Type')}
-                          control={control}
-                          rules={{
-                            required: false,
-                          }}
-                        /> */}
+            <Box sx={childStyle}  >
+              <BadgeCom>
+                10
+              </BadgeCom>
             <Typography variant="body">Allow Service Type</Typography>
+            </Box>
             <MuiSwitch
               name="allow_service_type"
               control={control}
@@ -272,15 +252,12 @@ const PortalSettings = () => {
             />
           </Grid>
           <Grid item xs={12} md={6} sx={itemStyle}>
-            {/* <MuiCheckBox
-                          name="allow_purchases"
-                          label={t('Allow Purchases')}
-                          control={control}
-                          rules={{
-                            required: false,
-                          }}
-                        /> */}
+            <Box sx={childStyle}  >
+              <BadgeCom>
+                11
+              </BadgeCom>
             <Typography variant="body">Allow Purchases</Typography>
+            </Box>
             <MuiSwitch
               name="allow_purchases"
               control={control}
@@ -290,15 +267,12 @@ const PortalSettings = () => {
             />
           </Grid>
           <Grid item xs={12} md={6} sx={itemStyle}>
-            {/* <MuiCheckBox
-                          name="allow_payments"
-                          label={t('Allow Payments')}
-                          control={control}
-                          rules={{
-                            required: false,
-                          }}
-                        /> */}
+            <Box sx={childStyle}  >
+              <BadgeCom>
+                12
+              </BadgeCom>
             <Typography variant="body">Allow Payments</Typography>
+            </Box>
             <MuiSwitch
               name="allow_payments"
               control={control}
@@ -308,15 +282,12 @@ const PortalSettings = () => {
             />
           </Grid>
           <Grid item xs={12} md={6} sx={itemStyle}>
-            {/* <MuiCheckBox
-                          name="allow_payments"
-                          label={t('Allow Payments')}
-                          control={control}
-                          rules={{
-                            required: false,
-                          }}
-                        /> */}
+            <Box sx={childStyle}  >
+              <BadgeCom>
+                13
+              </BadgeCom>
             <Typography variant="body">Allow Credential</Typography>
+            </Box>
             <MuiSwitch
               name="is_active_access"
               control={control}
@@ -340,3 +311,5 @@ const itemStyle = {
   justifyContent: 'space-between',
   alignItems: 'center',
 };
+
+const childStyle = { display: "flex", alignItems: "center", gap: 1 }
