@@ -14,7 +14,8 @@ const RootStyle = styled(Card)(({ theme }) => ({
   borderRadius: '16px',
   padding: theme.spacing(5, 0),
   color: theme.palette.error.darker,
-  backgroundColor: '#FFE7D9',
+  border: '2px solid #FFE7D9',
+  // backgroundColor: '#FFE7D9',
 }));
 
 const IconWrapperStyle = styled('div')(({ theme }) => ({
@@ -45,7 +46,7 @@ export default function AnalyticsBugReports({ dataObj }) {
       </IconWrapperStyle>
       <Typography variant="h3">{fShortenNumber(dataObj?.length)}</Typography>
       <Typography variant="subtitle2" sx={{ opacity: 0.72 }}>
-        Total specialities
+        Total Specialities
       </Typography>
     </RootStyle>
   );

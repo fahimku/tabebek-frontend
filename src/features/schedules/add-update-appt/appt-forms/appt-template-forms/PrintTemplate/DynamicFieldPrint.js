@@ -28,8 +28,10 @@ import {
 import { Rating } from 'react-simple-star-rating';
 import styled from '@emotion/styled';
 import DatePicker from 'react-datepicker';
+import MuiTextField from 'src/components/form/MuiTextField';
+import { TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 
-function DynamicFieldPrint({ templateData, content }) {
+function DynamicFieldPrint({ templateData, content, isShowNotes }) {
   const [sectionContent, setSectionContent] = useState(content?.sections || []);
   const language = templateData?.template_information?.language;
 
@@ -942,6 +944,44 @@ function DynamicFieldPrint({ templateData, content }) {
                     )}
                   </Box>
                 </Grid>
+                {isShowNotes && question?.isShowDetail && (
+                  <>
+                  <Grid item xs={12}>
+                    <Box mt="1rem">
+                      <TextField
+                        value={question?.details || ' '}
+                        size="small"
+                        label={"Details"}
+                        InputProps={{
+                          readOnly: true,
+                        }}
+                        multiline
+                        rows={2}
+                        fullWidth
+                        sx={{
+                            direction: 'ltr',
+                        }}
+                    />
+                    </Box>
+                  </Grid>
+                  </>
+                )}
+                {question?.isAttachBodyChart && 
+                  question?.bodyCharts?.length > 0 && (<>
+                  <Grid item xs={12}>
+                  <TitleWrapper>
+                    <Typography>{"Body charts"}</Typography>
+                  </TitleWrapper>
+                    <Box sx={selectedChartImgsStyle}>
+                      {question?.bodyCharts?.map((item, index) => (
+                        <Box position="relative">
+                          <img src={item} className="sImg" style={{ height: 150, width: 200 }} alt="chart" />
+                        </Box>
+                      ))}
+                    </Box>  
+                  </Grid>
+                  </>
+                )}
               </Grid>
             )}
             {question.qType === 'Radio Button' && (
@@ -1072,6 +1112,44 @@ function DynamicFieldPrint({ templateData, content }) {
                     )}
                   </Box>
                 </Grid>
+                {isShowNotes && question?.isShowDetail && (
+                  <>
+                  <Grid item xs={12}>
+                    <Box mt="1rem">
+                      <TextField
+                        value={question?.details || ' '}
+                        size="small"
+                        label={"Details"}
+                        InputProps={{
+                          readOnly: true,
+                        }}
+                        multiline
+                        rows={2}
+                        fullWidth
+                        sx={{
+                            direction: 'ltr',
+                        }}
+                    />
+                    </Box>
+                  </Grid>
+                  </>
+                )}
+                {question?.isAttachBodyChart && 
+                  question?.bodyCharts?.length > 0 && (<>
+                  <Grid item xs={12}>
+                  <TitleWrapper>
+                    <Typography>{"Body charts"}</Typography>
+                  </TitleWrapper>
+                    <Box sx={selectedChartImgsStyle}>
+                      {question?.bodyCharts?.map((item, index) => (
+                        <Box position="relative">
+                          <img src={item} className="sImg" style={{ height: 150, width: 200 }} alt="chart" />
+                        </Box>
+                      ))}
+                    </Box>  
+                  </Grid>
+                  </>
+                )}
               </Grid>
             )}
             {question.qType === 'Checkboxes' && (
@@ -1202,6 +1280,45 @@ function DynamicFieldPrint({ templateData, content }) {
                     )}
                   </Box>
                 </Grid>
+                
+                {isShowNotes && question?.isShowDetail && (
+                  <>
+                  <Grid item xs={12}>
+                    <Box mt="1rem">
+                      <TextField
+                        value={question?.details || ' '}
+                        size="small"
+                        label={"Details"}
+                        InputProps={{
+                          readOnly: true,
+                        }}
+                        multiline
+                        rows={2}
+                        fullWidth
+                        sx={{
+                            direction: 'ltr',
+                        }}
+                    />
+                    </Box>
+                  </Grid>
+                  </>
+                )}
+                {question?.isAttachBodyChart && 
+                  question?.bodyCharts?.length > 0 && (<>
+                  <Grid item xs={12}>
+                  <TitleWrapper>
+                    <Typography>{"Body charts"}</Typography>
+                  </TitleWrapper>
+                    <Box sx={selectedChartImgsStyle}>
+                      {question?.bodyCharts?.map((item, index) => (
+                        <Box position="relative">
+                          <img src={item} className="sImg" style={{ height: 150, width: 200 }} alt="chart" />
+                        </Box>
+                      ))}
+                    </Box>  
+                  </Grid>
+                  </>
+                )}
               </Grid>
             )}
             {question.qType === 'Star Rating' && (
@@ -1384,6 +1501,7 @@ function DynamicFieldPrint({ templateData, content }) {
                           error={question?.isRequired && Boolean(question?.questionAns)}
                           value={question?.questionAns || ''}
                           size="small"
+                          fullWidth
                           // onChange={(e) => {
                           //   handleAnswer(e.target.value, index);
                           // }}
@@ -1864,3 +1982,25 @@ export const CustomDPWrapper = styled(Box)(({ theme, color , isTable}) => ({
     height: '25px !important',
   },
 }));
+
+const selectedChartImgsStyle = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'flex-start',
+  flexWrap: 'wrap',
+  '.sImg': {
+    width: '10rem',
+    height: '8rem',
+    border: '1px dashed gray',
+    padding: '5px',
+    margin: '5px',
+    borderRadius: '5px',
+    cursor: 'pointer',
+  },
+  '.deleteicon': {
+    position: 'absolute',
+    right: '6px',
+    top: '6px',
+    zIndex: '10',
+  },
+};

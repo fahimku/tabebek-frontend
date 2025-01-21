@@ -9,6 +9,7 @@ import PatientFilesTable from './PatientFilesTable'
 import { useEffect, useRef, useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { GetPatients } from 'src/features/patients/config/PatientApi'
+import PatienFilesFilters from './PatienFilesFilters'
 
 const PatientFiles = () => {
     const dispatch = useDispatch();
@@ -19,9 +20,10 @@ const PatientFiles = () => {
     const [rowsPerPage, setRowsPerPage] = useState(10);
     const fetchRef = useRef();
 
-    const { setValue } = useForm({
+    const {handleSubmit, setValue,control, watch } = useForm({
         defaultValues: {
-            patient_id: ""
+        patient_id: "",
+          nationality:""
         }
     });
     const body = {
@@ -71,9 +73,7 @@ const PatientFiles = () => {
         setRowsPerPage(newPerPage);
     };
 
-    const handlePatient = newValue => {
-        setValue("patient_id", newValue || "");
-    }
+  const handleFilters = () => { }
 
   return (
       <>
@@ -86,10 +86,8 @@ const PatientFiles = () => {
                 <Wrapper>
                 </Wrapper>
             </TitleWrapper>
-            <Grid container spacing={2} marginTop >
-            <Grid item xs={12} md={4} >
-                <SearchInvoicePatient fetchData={handlePatient}  />
-            </Grid>
+            <Grid container spacing={2} marginTop component="form" noValidate onSubmit={handleSubmit(handleFilters)} >
+              <PatienFilesFilters setValue={setValue}  watch={watch} control={control} />
             <Grid item xs={12}>
                 <PatientFilesTable
                     tableData={patientsList?.data}

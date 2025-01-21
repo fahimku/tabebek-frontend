@@ -8,8 +8,6 @@ import DynamicFieldPrint from './DynamicFieldPrint';
 
 const TemplatePDFPrint = ({templateData, printedName}) => {
 
-  console.log(templateData, 'print');
-
   const tableColums = [
     {
       name: '#',
@@ -68,7 +66,7 @@ const TemplatePDFPrint = ({templateData, printedName}) => {
     //   selector: (row) => row?.appointment_status || '-',
     // },
   ];
-
+  const isShowNotes = templateData?.template_informaion?.print_added_notes;
   const patientInfo = templateData?.patient_information;
   const pName = `${patientInfo?.first_name || ''} ${patientInfo?.middle_name || ''} ${patientInfo?.family_name || ''}`;
   
@@ -81,9 +79,9 @@ const TemplatePDFPrint = ({templateData, printedName}) => {
               backgroundColor: '#fff',
               padding: 2,
               borderRadius: 2,
-              maxWidth: { xs: '100%', md: '80%', lg: '45%' },
+              // maxWidth: { xs: '100%', md: '80%', lg: '45%' },
               margin: '1rem auto',
-              border: "1px solid rgba(25, 39, 52, .1)"
+              // border: "1px solid rgba(25, 39, 52, .1)"
             }}
           >
             <Box
@@ -151,6 +149,7 @@ const TemplatePDFPrint = ({templateData, printedName}) => {
                       {pName}
                     </Typography>
                   </Box>
+                  {templateData?.template_information?.include_patient_medicare &&
                   <Box className="pData">
                     <Typography className="leftText" component="p">
                       MRN:
@@ -159,6 +158,7 @@ const TemplatePDFPrint = ({templateData, printedName}) => {
                       {patientInfo?.patient_mrn || ''}
                     </Typography>
                   </Box>
+                  }
                   <Box className="pData">
                     <Typography className="leftText" component="p">
                       Identification No:
@@ -175,6 +175,18 @@ const TemplatePDFPrint = ({templateData, printedName}) => {
                       {patientInfo?.country_information?.name || ''}
                     </Typography>
                   </Box>
+      
+                  {templateData?.template_information?.include_patient_dob &&
+                  <Box className="pData">
+                    <Typography className="leftText" component="p">
+                      Date of Birth :
+                    </Typography>
+                    <Typography className="rightText" component="p">
+                      {patientInfo?.date_of_birth || ''}
+                    </Typography>
+                  </Box>
+                  }
+                  {templateData?.template_information?.print_doctor_first_and_last_name &&
                   <Box className="pData">
                     <Typography className="leftText" component="p">
                       Doctor Name:
@@ -183,6 +195,7 @@ const TemplatePDFPrint = ({templateData, printedName}) => {
                       {templateData?.practitioner_information?.name || ''}
                     </Typography>
                   </Box>
+                  }
                   <Box className="pData">
                     <Typography className="leftText" component="p">
                     Speciality:
@@ -206,6 +219,7 @@ const TemplatePDFPrint = ({templateData, printedName}) => {
             <DynamicFieldPrint
               templateData={templateData}
               content={templateData?.content}
+              isShowNotes={isShowNotes}
             />
           </Box>
   );
