@@ -20,6 +20,7 @@ import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
 import { id } from 'date-fns/locale';
 import SearchInvoicePatient from 'src/features/billing-new/components/SearchInvoicePatient';
 import MuiTextField from 'src/components/form/MuiTextField';
+import SearchPatientForFilter from 'src/components/ui/SearchPatientForFilter';
 const BupaReport = () => {
   const dispatch = useDispatch();
   const { handleSubmit, control, watch, setValue } = useForm({
@@ -130,9 +131,15 @@ const BupaReport = () => {
          )
      }
  
-     const handlePatient = newValue => {
-         setValue("patient_id", newValue || "");
-     }
+  const handlePatientChange = newValue => {
+    dispatch(
+      handleFiltersBubaReport({
+        check: "changeValue",
+        name: "patient_id",
+        value: newValue
+      })
+    )
+    }
 
   const handlePageChange = (page) => {
     body.start_point = page - 1;
@@ -389,7 +396,10 @@ const BupaReport = () => {
         />
       </Grid>
       <Grid item xs={12} md={3}>
-        <SearchInvoicePatient fetchData={handlePatient} isClear={clearPatientId} />
+        <SearchPatientForFilter
+          pObj={filtersBupa?.patient_id}
+          onObjChange={handlePatientChange}
+        />
       </Grid>
       <Grid item xs={12} md={3}>
         <CustomDatePicker
