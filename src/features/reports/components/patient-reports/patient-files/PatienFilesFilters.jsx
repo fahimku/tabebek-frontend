@@ -7,6 +7,7 @@ import { useDispatch } from "react-redux";
 import MuiAutoComplete from "src/components/form/MuiAutoComplete";
 import MuiSelect from "src/components/form/MuiSelect";
 import MuiSubmitBtn from "src/components/form/MuiSubmitBtn";
+import SearchPatientForFilter from "src/components/ui/SearchPatientForFilter";
 import SearchInvoicePatient from "src/features/billing-new/components/SearchInvoicePatient";
 import { handleFiltersPatientFiles } from "src/features/reports/config/ReportsSlice";
 import { country_list } from "src/services/shared/SharedObjects";
@@ -22,8 +23,7 @@ const PatienFilesFilters = ({ setValue, watch, control }) => {
         setValue("nationality", filtersPatientFiles?.nationality);
     },[])
 
-    const handlePatient = newValue => {
-        setValue("patient_id", newValue || "");
+    const handlePatientChange = newValue => {
         dispatch(
             handleFiltersPatientFiles({
                 check: "CHANGE_VALUE",
@@ -98,7 +98,10 @@ const PatienFilesFilters = ({ setValue, watch, control }) => {
   return (
       <>
           <Grid item xs={12} sm={6} md={3} lg={2}>
-              <SearchInvoicePatient fetchData={handlePatient} />
+              <SearchPatientForFilter
+                  pObj={filtersPatientFiles?.patient_id}
+                  onObjChange={handlePatientChange}
+              />
           </Grid>
           <Grid item xs={12} sm={6} md={3} lg={2}>
               <MuiSelect

@@ -22,6 +22,7 @@ import InsuranceTableFooter from '../InsuranceTableFooter'
 import MuiTextField from 'src/components/form/MuiTextField'
 import { handleDownloadXLSX } from 'src/utils/fileFunctions'
 import SearchInvoicePatient from 'src/features/billing-new/components/SearchInvoicePatient'
+import SearchPatientForFilter from 'src/components/ui/SearchPatientForFilter'
 
 const AlEtihadReport = () => {
     const dispatch = useDispatch();
@@ -142,8 +143,14 @@ const AlEtihadReport = () => {
         )
     }
 
-    const handlePatient = newValue => {
-        setValue("patient_id", newValue || "");
+  const handlePatientChange = newValue => {
+    dispatch(
+      handleFiltersAlEtihadReport({
+        check: "changeValue",
+        name: "patient_id",
+        value: newValue
+      })
+    )
     }
 
     const downloadExcel = async () => {
@@ -365,7 +372,10 @@ const AlEtihadReport = () => {
                 />
             </Grid>
             <Grid item xs={12} md={3}>
-                <SearchInvoicePatient fetchData={handlePatient} isClear={clearPatientId} />
+            <SearchPatientForFilter
+                pObj={filtersAlEtihad?.patient_id}
+                onObjChange={handlePatientChange}
+            />
             </Grid>
             <Grid item xs={12} md={3}>
                 <CustomDatePicker
