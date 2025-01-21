@@ -78,6 +78,7 @@ const AddUpdateApptSlice = createSlice({
     apptPatientSearchList: [],
     apptStaffList: [],
     apptSpList: [],
+    notes:[],
     // billing state:
     billAssignServicesList: [],
     billAssignPackagesList: [],
@@ -123,6 +124,13 @@ const AddUpdateApptSlice = createSlice({
   reducers: {
     handleDeleteUsedServiceInAppt: (state, { payload }) => {
       state.singlebillApptUsedList = state.singlebillApptUsedList?.filter((_, index) => index !== payload);
+    },
+    handleNote: (state, { payload }) => {
+      var arr = [...state.notes];
+      if (payload?.check === "EDIT_NOTE") {
+        arr[payload?.index].note = payload?.newValue;
+      }
+      state.notes = arr;
     },
     handleApptType: (state, { payload }) => {
       state.singlebillApptLockList = [];
@@ -621,6 +629,7 @@ const AddUpdateApptSlice = createSlice({
     ['apptAddUpdate/ViewSingleAppt/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singleApptData = data?.data;
+        state.notes = data?.data?.notes;
         var recurappts = data?.data?.recuring_appointment?.appointments;
         if (recurappts?.length > 0) {
           var arr1 = [];
@@ -1049,6 +1058,7 @@ export const {
   handleApptCheifComplaint,
   handleApptIcdCode,
   handleApptBulk,
+  handleNote,
 } = AddUpdateApptSlice.actions;
 
 export default AddUpdateApptSlice.reducer;

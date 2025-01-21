@@ -50,6 +50,7 @@ const AddUpdateModel = ({ open, setOpen, setUpdateData, updateData, fetchList })
       is_allow_colour: data?.is_allow_colour || false,
       is_blink: data?.is_blink || false,
       is_allow_edit_form: data?.is_allow_edit_form || false,
+      is_consumed :"",
       view_list: '',
     };
 
