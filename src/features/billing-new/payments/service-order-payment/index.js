@@ -381,7 +381,23 @@ const AddUpdateServiceOrderPayment = () => {
               })
             );
             if (paymentAccLsit?.length === 0) {
-              dispatch(GetpaymentAccs());
+              dispatch(GetpaymentAccs())
+                .unwrap()
+                .then(({ data }) => {
+                  if (data?.success) {
+                    var getCustomerAcc = dObj?.cusotmers?.cash_customer_information?.account_information?.find(
+                      (i) => i?.keyword === 'Default Receivable Account'
+                    );
+                    const findOne = data?.data?.find((i) => i?.id === getCustomerAcc?.account_information?.id);
+                    console.log({ ddd: data?.data, getCustomerAcc, findOne });
+                    dispatch(
+                      handlePaymentGE({
+                        check: 'DefaultAcc',
+                        newValue: findOne,
+                      })
+                    );
+                  }
+                });
             }
           }
         });
