@@ -75,6 +75,16 @@ const PurchaseOrderFilters = ({ isShowFilters, control , watch }) => {
             )
         };
     
+    const handlePaidStatus = newValue => {
+            dispatch(
+                handlePurchaseOrderFilters({
+                    check: "CHANGE_VALUE",
+                    name: "paid_status",
+                    value:newValue
+                })
+            )
+        }
+    
         const handleStatus = newValue => {
             dispatch(
                 handlePurchaseOrderFilters({
@@ -170,6 +180,20 @@ const PurchaseOrderFilters = ({ isShowFilters, control , watch }) => {
               </Grid>
               <Grid item xs={12} sm={6} md={3} xl={2}>
                   <MuiSelect
+                      name="paid_status"
+                      label={t('Paid Staus')}
+                      value={filtersPurchaseOrder?.paid_status}
+                      changeHandler={(newValue) => handlePaidStatus(newValue)}
+
+                  >
+                      <MenuItem value="">Choose</MenuItem>
+                      {paidsStatusList.map((item) => (
+                          <MenuItem value={item}>{item}</MenuItem>
+                      ))}
+                  </MuiSelect>
+              </Grid>
+              <Grid item xs={12} sm={6} md={3} xl={2}>
+                  <MuiSelect
                       name="status"
                       label={t('status')}
                       value={filtersPurchaseOrder?.status}
@@ -206,4 +230,13 @@ export default PurchaseOrderFilters;
 const statusList = [
     "Draft",
     "Approved"
+]
+
+const paidsStatusList = [
+    "Draft",
+    "Paid",
+    "Unpaid",
+    "Partially Paid",
+    "Cancelled",
+    "Deleted"
 ]

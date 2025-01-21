@@ -24,6 +24,7 @@ const PurchaseOrderSlice = createSlice({
       business_unit_id: '',
       status: '',
       draft_number: '',
+      paid_status:"",
     },
   },
   reducers: {
@@ -52,6 +53,7 @@ const PurchaseOrderSlice = createSlice({
               : getFixedAmount(item.gross_amount - item.discount_amount);
           item.vat_amount = getFixedAmount((item.net_before_vat * item.vat) / 100);
           item.net_amount = getFixedAmount(item.net_before_vat + item.vat_amount);
+          item.pending_amount = getFixedAmount(item.net_before_vat + item.vat_amount);
         } else {
           arr.push({
             id: '',
@@ -75,6 +77,11 @@ const PurchaseOrderSlice = createSlice({
             vat_amount: getFixedAmount((item?.net_before_vat * item?.vat) / 100),
             tax_id: payload?.newValue?.tax_information?.id,
             net_amount: fNumber(item?.net_before_vat + item?.vat_amount),
+            advance_amount: 0,
+            receipt_amount: 0,
+            paid_amount: 0,
+            pending_amount: fNumber(item?.net_before_vat + item?.vat_amount),
+            paid_status:"Unpaid",
             cost_center_id: '',
           });
         }
@@ -92,12 +99,13 @@ const PurchaseOrderSlice = createSlice({
                 : getFixedAmount(item.gross_amount - item.discount_amount);
             item.vat_amount = getFixedAmount((item.net_before_vat * item.vat) / 100);
             item.net_amount = getFixedAmount(item.net_before_vat + item.vat_amount);
+            item.pending_amount = getFixedAmount(item.net_before_vat + item.vat_amount);
           } else {
             const vat = newItem?.reference_information?.tax_information?.precentage;
             const gross_amount = getGrossAmount(newItem?.price || 0, newItem?.quantity || 1);
             const net_before_vat = fNumber(+gross_amount || 0 - item?.discount_amount || 0);
             const vat_amount = getFixedAmount((+net_before_vat * vat) / 100);
-            const net_amount = fNumber(+net_before_vat + +vat_amount);
+            const net_amount = fNumber(+net_before_vat + +vat_amount);           
             arr.push({
               id: '',
               item_id: newItem?.id,
@@ -120,6 +128,11 @@ const PurchaseOrderSlice = createSlice({
               vat_amount,
               tax_id: newItem?.reference_information?.tax_information?.id,
               net_amount,
+              advance_amount: 0,
+              receipt_amount: 0,
+              paid_amount: 0,
+              pending_amount: net_amount,
+              paid_status: 'Unpaid',
               cost_center_id: '',
             });
           }
@@ -138,6 +151,7 @@ const PurchaseOrderSlice = createSlice({
                 : getFixedAmount(item.gross_amount - item.discount_amount);
             item.vat_amount = getFixedAmount((item.net_before_vat * item.vat) / 100);
             item.net_amount = getFixedAmount(item.net_before_vat + item.vat_amount);
+            item.pending_amount = getFixedAmount(item.net_before_vat + item.vat_amount);
           } else {
             const price = newItem?.product_information?.items?.price || 0;
             const quantity = newItem?.product_information?.items?.quantity || 1;
@@ -168,6 +182,11 @@ const PurchaseOrderSlice = createSlice({
               vat_amount,
               tax_id: newItem?.product_information?.items?.reference_information?.tax_information?.id,
               net_amount,
+              advance_amount: 0,
+              receipt_amount: 0,
+              paid_amount: 0,
+              pending_amount: net_amount,
+              paid_status: 'Unpaid',
               cost_center_id: '',
             });
           }
@@ -186,6 +205,7 @@ const PurchaseOrderSlice = createSlice({
                 : getFixedAmount(item.gross_amount - item.discount_amount);
             item.vat_amount = getFixedAmount((item.net_before_vat * item.vat) / 100);
             item.net_amount = getFixedAmount(item.net_before_vat + item.vat_amount);
+            item.pending_amount = getFixedAmount(item.net_before_vat + item.vat_amount);
           } else {
             arr.push({
               id: '',
@@ -209,6 +229,11 @@ const PurchaseOrderSlice = createSlice({
               vat_amount: newItem?.vat_amount || 0,
               tax_id: newItem?.tax_id || '',
               net_amount: newItem?.net_amount || 0,
+              advance_amount: 0,
+              receipt_amount: 0,
+              paid_amount: 0,
+              pending_amount: newItem?.net_amount || 0,
+              paid_status: 'Unpaid',
               cost_center_id: '',
             });
           }
@@ -224,6 +249,7 @@ const PurchaseOrderSlice = createSlice({
             : getFixedAmount(item.gross_amount - item.discount_amount);
         item.vat_amount = getFixedAmount((item.net_before_vat * item.vat) / 100);
         item.net_amount = getFixedAmount(item.net_before_vat + item.vat_amount);
+        item.pending_amount = getFixedAmount(item.net_before_vat + item.vat_amount);
       } else if (payload?.check === 'PRICE') {
         item.price = payload?.newValue;
         item.gross_amount = getGrossAmount(payload?.newValue, item?.quantity);
@@ -235,6 +261,7 @@ const PurchaseOrderSlice = createSlice({
             : getFixedAmount(item.gross_amount - item.discount_amount);
         item.vat_amount = getFixedAmount((item.net_before_vat * item.vat) / 100);
         item.net_amount = getFixedAmount(item.net_before_vat + item.vat_amount);
+        item.pending_amount = getFixedAmount(item.net_before_vat + item.vat_amount);
       } else if (payload?.check === 'DISC_TYPE') {
         item.discount_type = payload?.newValue;
       } else if (payload?.check === 'DISC_AMT') {
@@ -247,6 +274,7 @@ const PurchaseOrderSlice = createSlice({
             item.net_before_vat = getFixedAmount(item.gross_amount - (item.gross_amount * payload?.newValue) / 100);
             item.vat_amount = getFixedAmount((item.net_before_vat * item.vat) / 100);
             item.net_amount = getFixedAmount(item.net_before_vat + item.vat_amount);
+            item.pending_amount = getFixedAmount(item.net_before_vat + item.vat_amount);
           }
         } else {
           if (payload?.newValue > (payload?.userMaxDisc * item.gross_amount) / 100) {
@@ -257,6 +285,7 @@ const PurchaseOrderSlice = createSlice({
             item.net_before_vat = getFixedAmount(item.gross_amount - item?.discount_amount);
             item.vat_amount = getFixedAmount((item.net_before_vat * item.vat) / 100);
             item.net_amount = getFixedAmount(+item.net_before_vat + +item.vat_amount);
+            item.pending_amount = getFixedAmount(+item.net_before_vat + +item.vat_amount);
           }
         }
       }
@@ -273,12 +302,12 @@ const PurchaseOrderSlice = createSlice({
       } else {
         state.activityLogs = [];
       }
-      },
-      removePurchaseOrdersItems: (state, { payload }) => {
-          state.productMaterialRequestvendorQoutationData = state.productMaterialRequestvendorQoutationData.filter(
-            (item) => item.item_id !== payload
-          );
-    }
+    },
+    removePurchaseOrdersItems: (state, { payload }) => {
+      state.productMaterialRequestvendorQoutationData = state.productMaterialRequestvendorQoutationData.filter(
+        (item) => item.item_id !== payload
+      );
+    },
   },
   extraReducers: {
     ['purchaseOrder/GetAllVendors/fulfilled']: (state, { payload: { status, data } }) => {
@@ -342,6 +371,11 @@ const PurchaseOrderSlice = createSlice({
             vat_amount: item?.vat_amount || 0,
             tax_id: item?.tax_id || 0,
             net_amount: item?.net_amount || 0,
+            advance_amount: 0,
+            receipt_amount: 0,
+            paid_amount: 0,
+            pending_amount: item?.net_amount || 0,
+            paid_status: 'Unpaid',
             cost_center_id: '',
           })),
         ];
@@ -351,12 +385,12 @@ const PurchaseOrderSlice = createSlice({
       if (status === 200) {
         toast.success(data?.message);
       }
-      },
-      ['purchaseOrder/DeletePurchaseOrder/fulfilled']: (state, { payload: { status, data } }) => {
-          if (status === 200) {
-            toast.success(data?.message)
-        }
-    }
+    },
+    ['purchaseOrder/DeletePurchaseOrder/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
   },
 });
 
