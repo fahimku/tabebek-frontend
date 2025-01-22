@@ -48,7 +48,12 @@ const PurchaseOrderDetails = ({isViewOnly}) => {
       discount_amount: "",
       net_before_vat: "",
       vat_amount: "",
-      net_amount:"",
+      net_amount: "",
+      advance_amount: 0,
+      receipt_amount: 0,
+      paid_amount: 0,
+      paid_status: "Unpaid",
+      pending_amount:0,
       comment: '',
     },
   });
@@ -75,6 +80,12 @@ const PurchaseOrderDetails = ({isViewOnly}) => {
           setValue("net_before_vat", data?.data?.net_before_vat);
           setValue("vat_amount", data?.data?.vat_amount);
           setValue("net_amount", data?.data?.net_amount);
+          setValue("advance_amount", data?.data?.advance_amount);
+          setValue("receipt_amount", data?.data?.receipt_amount);
+          setValue("paid_amount", data?.data?.paid_amount);
+          setValue("paid_status", data?.data?.paid_status);
+          setValue("pending_amount", data?.data?.pending_amount);
+          
         }
       })
     }
@@ -98,6 +109,11 @@ const PurchaseOrderDetails = ({isViewOnly}) => {
       net_before_vat: watch("net_before_vat") || "",
       vat_amount: watch("vat_amount") || "",
       net_amount: watch("net_amount") || "",
+      advance_amount: watch("advance_amount") || 0,
+      receipt_amount: watch("receipt_amount") || 0,
+      paid_amount: watch("paid_amount") || 0,
+      paid_status: "Unpaid",
+      pending_amount:watch("net_amount") || 0,
       comment:watch("comment") || "",
       status: isDraft ? "Draft" : "Approved",
       ...(id && { activity_log: activityLogs ?? "" }),

@@ -78,13 +78,13 @@ const AddVendorQoutationPurchaseOrder = ({setIsDraft}) => {
 
     }
 
-
+ 
     const tableColumns = [
         {
             name: "#",
             sortable: false,
             omit: false,
-            selector: (_, index) => `${index + 1 ?? "-"}` || "-",
+            selector: (_, index) => `QUO-${index + 1 ?? "-"}` || "-",
             width: "6rem"
         },
         {

@@ -81,7 +81,7 @@ const AddRequestQoutationPurchaseOrder = ({ watch , setIsDraft }) => {
             name: "#",
             sortable: false,
             omit: false,
-            selector: (_, index) => `${index + 1 || "-"}` || "-",
+            selector: (_, index) => `RFQ-${index + 1 || "-"}` || "-",
             width: "6rem"
         },
         {

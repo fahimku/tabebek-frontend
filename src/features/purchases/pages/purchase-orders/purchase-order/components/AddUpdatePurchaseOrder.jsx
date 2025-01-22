@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { t } from 'i18next';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Box, Grid, IconButton, MenuItem, Tab, Tabs } from '@mui/material';
 import { HeadTitle, TitleWrapper, boxWrapper, tabBox } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
@@ -11,13 +11,23 @@ import AddressAndContact from './AddressAndContact';
 import Terms from './Terms';
 import MoreInfo from './MoreInfo';
 import PurchaseOrderDetails from './PurchaseOrderDetails';
-import { handlePurchaseOrderStatus } from '..';
+import { useDispatch } from 'react-redux';
+import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
+import DropDowns from './DropDowns';
+import { useSelector } from 'react-redux';
+import { GetPurchaseBillFromPurchaseOrder } from '../../purchase-bill/config/PurchaseBillApi';
 
-const AddUpdatePurchaseOrder = ({isViewOnly}) => {
+const AddUpdatePurchaseOrder = ({ isViewOnly }) => {
+  const dispatch = useDispatch();
+
+  const { updateItemData } = useSelector(state => state.PurchaseOrderSlice);
+
   const { id } = useParams();
+  const navigate = useNavigate();
 
   const [valueTab, setValueTab] = useState(0);
   const [show, setShow] = useState(false);
+ 
 
   const tabs = [
     {
@@ -42,25 +52,34 @@ const AddUpdatePurchaseOrder = ({isViewOnly}) => {
     setValueTab(newValue);
   };
 
+  const handlePurchaseBill = () => {
+    dispatch(GetPurchaseBillFromPurchaseOrder(id)).unwrap().then(({ data }) => {
+      if (data?.success) {
+        navigate(`/buying/purchase-bill/add`);
+      }
+    })
+  }
+
   return (
     <>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems:"center" }}>
         <TitleWrapper>
           <HeadTitle>
             <GoBack to="/buying/purchase-orders" />
             {id ? t('Update Purchase Orders') : t('Add Purchase Orders')}
-            <Box sx={{ ml: 1 }}>{handlePurchaseOrderStatus(isViewOnly ? "Approved" : id ? "Draft" : 'New')}</Box>
+            <Box sx={{ ml: 1 }}>{handleStatus(id ? updateItemData?.status : "New")}</Box>
           </HeadTitle>
         </TitleWrapper>
-        {/* <DropDowns /> */}
-        <IconButton onClick={(e) => setShow(e.currentTarget)}>
+        {(updateItemData?.status !== "Draft" || updateItemData?.status !== "Cancel" ) && <DropDowns />}
+        {updateItemData?.status !== "Draft"  && <IconButton onClick={(e) => setShow(e.currentTarget)}>
           <MoreVertIcon />
-        </IconButton>
+        </IconButton>}
         {/* three dot dropdown */}
         <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-          <MenuItem>Links</MenuItem>
-          <MenuItem>New Material Request</MenuItem>
-          <MenuItem>Print</MenuItem>
+          <MenuItem>Cancel</MenuItem>
+          {(updateItemData?.status === "To Bill" || updateItemData?.status === "To Receive and Bill") && (
+            <MenuItem onClick={handlePurchaseBill}>Purchase Bill</MenuItem> 
+          ) }
         </DropDown>
       </Box>
       <Box sx={boxWrapper}>

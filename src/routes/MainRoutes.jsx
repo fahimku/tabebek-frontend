@@ -402,6 +402,8 @@ import UpdateCompletedBulk from 'src/features/schedules/pages/bulk-appointments/
 import TemplateSignatureForm from 'src/components/_external-pages/template-form/templateSignatureForm';
 import AlEtihadReport from 'src/features/reports/components/insuranceCompanyReports/al-etihad-report/AlEtihadReport';
 import PatientFiles from 'src/features/reports/components/patient-reports/patient-files/PatientFiles';
+import PurchaseBill from 'src/features/purchases/pages/purchase-orders/purchase-bill';
+import AddUpdatePurchaseBill from 'src/features/purchases/pages/purchase-orders/purchase-bill/components/AddUpdatePurchaseBill';
 
 const Meetings = React.lazy(() => import('src/Meetings'));
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
@@ -961,6 +963,9 @@ const MainRoutes = () => {
           <Route path="buying/purchase-orders/add" element={<AddUpdatePurchaseOrder isViewOnly={false} />} />
           <Route path="buying/purchase-orders/:id" element={<AddUpdatePurchaseOrder isViewOnly={false} />} />
           <Route path="buying/purchase-orders-view/:id" element={<AddUpdatePurchaseOrder isViewOnly={true} />} />
+
+          <Route path="buying/purchase-bill" element={<PurchaseBill />} />
+          <Route path="buying/purchase-bill/add" element={<AddUpdatePurchaseBill />} />
 
           <Route path="buying/purchase-return" element={<PricingReturn />} />
           <Route path="buying/purchase-return/add" element={<AddUpdatePurchaseReturn />} />
