@@ -9,9 +9,9 @@ const AnalyticspatientsBillType = () => {
     options: {
       chart: {
         type: 'donut',
-        height: 355, // Set the height of the chart
+        height: 375, // Set the height of the chart
       },
-      labels: ["Cash","Insurance","Credit"], // Custom labels for the chart
+      labels: ['Cash', 'Insurance', 'Credit'], 
       legend: {
         position: 'right', // Position the legend on the right
       },
@@ -24,6 +24,39 @@ const AnalyticspatientsBillType = () => {
             },
             legend: {
               position: 'right',
+            },
+          },
+        },
+        {
+          breakpoint: 2100,
+          options: {
+            chart: {
+              width: 400,
+            },
+            legend: {
+              position: 'right',
+            },
+          },
+        },
+        {
+          breakpoint: 1700,
+          options: {
+            chart: {
+              width: 300,
+            },
+            legend: {
+              position: 'right',
+            },
+          },
+        },
+        {
+          breakpoint: 1000,
+          options: {
+            chart: {
+              width: 300,
+            },
+            legend: {
+              position: 'bottom',
             },
           },
         },
@@ -41,6 +74,7 @@ const AnalyticspatientsBillType = () => {
       ],
     },
   });
+  
 
   return (
     <Card
@@ -61,7 +95,7 @@ const AnalyticspatientsBillType = () => {
           type="donut"
           series={state.series}
           options={state.options}
-          height={355} // Set the height of the chart
+          height={375} // Set the height of the chart
         />
       </Box>
     </Card>

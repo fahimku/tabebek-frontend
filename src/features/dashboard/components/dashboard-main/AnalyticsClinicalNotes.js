@@ -11,7 +11,7 @@ const AnalyticsClinicalNotes = () => {
         type: 'donut',
         height: 375, // Set the height of the chart
       },
-      labels: ["From Clinical", "Not From Clinical"], // Custom labels for the chart
+      labels: ['From Clinical', 'Not From Clinical'], // Custom labels for the chart
       legend: {
         position: 'right', // Position the legend on the right
       },
@@ -24,6 +24,39 @@ const AnalyticsClinicalNotes = () => {
             },
             legend: {
               position: 'right',
+            },
+          },
+        },
+        {
+          breakpoint: 2100,
+          options: {
+            chart: {
+              width: 400,
+            },
+            legend: {
+              position: 'right',
+            },
+          },
+        },
+        {
+          breakpoint: 1700,
+          options: {
+            chart: {
+              width: 300,
+            },
+            legend: {
+              position: 'right',
+            },
+          },
+        },
+        {
+          breakpoint: 1000,
+          options: {
+            chart: {
+              width: 300,
+            },
+            legend: {
+              position: 'bottom',
             },
           },
         },

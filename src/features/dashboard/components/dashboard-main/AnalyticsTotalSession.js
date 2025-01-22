@@ -5,7 +5,7 @@ import ReactApexChart from 'react-apexcharts';
 
 const AnalyticsTotalSession = () => {
   const [state, setState] = useState({
-    series: [44, 55, ], // Example data for the chart
+    series: [44, 55], // Example data for the chart
     options: {
       chart: {
         type: 'donut',
@@ -24,6 +24,39 @@ const AnalyticsTotalSession = () => {
             },
             legend: {
               position: 'right',
+            },
+          },
+        },
+        {
+          breakpoint: 2100,
+          options: {
+            chart: {
+              width: 400,
+            },
+            legend: {
+              position: 'right',
+            },
+          },
+        },
+        {
+          breakpoint: 1700,
+          options: {
+            chart: {
+              width: 300,
+            },
+            legend: {
+              position: 'right',
+            },
+          },
+        },
+        {
+          breakpoint: 1000,
+          options: {
+            chart: {
+              width: 300,
+            },
+            legend: {
+              position: 'bottom',
             },
           },
         },
