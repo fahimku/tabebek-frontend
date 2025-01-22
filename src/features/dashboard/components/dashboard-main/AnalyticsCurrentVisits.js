@@ -57,6 +57,7 @@ export default function AnalyticsCurrentVisits() {
     plotOptions: {
       pie: { donut: { labels: { show: false } } },
     },
+    
   });
 
   // Options for "Patient By Gender" chart
@@ -83,7 +84,7 @@ export default function AnalyticsCurrentVisits() {
   return (
     <Grid container  spacing={3}>
       {/* Left Card: Patient By Country */}
-      <Grid item xs={6}>
+      <Grid item xs={12} md={6}>
         <Card
           sx={{
             boxShadow: '0 0 2px 0 rgba(145, 158, 171, 0.24), 0 16px 32px -4px rgba(145, 158, 171, 0.24)',
@@ -98,7 +99,7 @@ export default function AnalyticsCurrentVisits() {
       </Grid>
 
 
-      <Grid item xs={6}>
+      <Grid item xs={12} md={6}>
         <Card
           sx={{
             boxShadow: '0 0 2px 0 rgba(145, 158, 171, 0.24), 0 16px 32px -4px rgba(145, 158, 171, 0.24)',

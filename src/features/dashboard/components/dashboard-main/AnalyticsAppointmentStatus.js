@@ -5,13 +5,13 @@ import ReactApexChart from 'react-apexcharts';
 
 const AnalyticsAppointmentStatus = () => {
   const [state, setState] = useState({
-    series: [44, 55, 41,36,69,35,125,59], // Example data for the chart
+    series: [44, 55, 41, 36, 69, 35, 125, 59], // Example data for the chart
     options: {
       chart: {
         type: 'donut',
-        height: 375, // Set the height of the chart
+        height: 450, // Set the height of the chart
       },
-      labels: ['Scheduled',"Confirmed","Arrived","No Show","rescheduled","MRI Checkup","Test","Completed"], // Custom labels for the chart
+      labels: ['Scheduled', 'Confirmed', 'Arrived', 'No Show', 'rescheduled', 'MRI Checkup', 'Test', 'Completed'], // Custom labels for the chart
       legend: {
         position: 'right', // Position the legend on the right
       },
@@ -24,6 +24,39 @@ const AnalyticsAppointmentStatus = () => {
             },
             legend: {
               position: 'right',
+            },
+          },
+        },
+        {
+          breakpoint: 2100,
+          options: {
+            chart: {
+              width: 400,
+            },
+            legend: {
+              position: 'right',
+            },
+          },
+        },
+        {
+          breakpoint: 1700,
+          options: {
+            chart: {
+              width: 300,
+            },
+            legend: {
+              position: 'right',
+            },
+          },
+        },
+        {
+          breakpoint: 1000,
+          options: {
+            chart: {
+              width: 300,
+            },
+            legend: {
+              position: 'bottom',
             },
           },
         },
@@ -61,7 +94,7 @@ const AnalyticsAppointmentStatus = () => {
           type="donut"
           series={state.series}
           options={state.options}
-          height={375} // Set the height of the chart
+          height={400} // Set the height of the chart
         />
       </Box>
     </Card>

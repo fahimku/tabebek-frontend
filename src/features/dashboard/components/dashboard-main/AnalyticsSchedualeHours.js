@@ -29,6 +29,39 @@ const AnalyticsSchedualeHours = () => {
           },
         },
         {
+          breakpoint: 2100,
+          options: {
+            chart: {
+              width:400,
+            },
+            legend: {
+              position: 'right',
+            },
+          },
+        },
+        {
+          breakpoint: 1700,
+          options: {
+            chart: {
+              width:300,
+            },
+            legend: {
+              position: 'right',
+            },
+          },
+        },
+        {
+          breakpoint: 1000,
+          options: {
+            chart: {
+              width:300,
+            },
+            legend: {
+              position: 'bottom',
+            },
+          },
+        },
+        {
           breakpoint: 480,
           options: {
             chart: {

@@ -1252,7 +1252,7 @@ const DashboardMain = () => {
         {loading ? (
           <Grid container spacing={2}>
             {[1, 2, 3, 4,5,6]?.map((item) => (
-              <Grid item xs={12} sm={6} md={3} lg={2} key={item}>
+              <Grid item xs={12} sm={6} md={4} lg={2} key={item}>
                 <Skeleton
                   variant="rectangular"
                   height={250}
@@ -1265,22 +1265,22 @@ const DashboardMain = () => {
           </Grid>
         ) : (
           <Grid container spacing={3}>
-            <Grid item xs={12} sm={6} md={3} lg={2}>
+            <Grid item xs={12} sm={6} md={4} lg={2}>
                 <AnalyticstotalInvoice dataObj={dashboardOverviewList?.invoice_summary} />
             </Grid>
-            <Grid item xs={12} sm={6} md={3} lg={2}>
+            <Grid item xs={12} sm={6} md={4} lg={2}>
               <AnalyticsWeeklySales dataObj={dashboardOverviewList?.appointment_summary} />
             </Grid>
-            <Grid item xs={12} sm={6} md={3} lg={2}>
+            <Grid item xs={12} sm={6} md={4} lg={2}>
               <AnalyticsNewUsers dataObj={dashboardOverviewList?.patient_category_summary} />
             </Grid>
-            <Grid item xs={12} sm={6} md={3} lg={2}>
+            <Grid item xs={12} sm={6} md={4} lg={2}>
               <AnalyticsBugReports dataObj={dashboardOverviewList?.speciality_summary} />
             </Grid>
-            <Grid item xs={12} sm={6} md={3} lg={2}>
+            <Grid item xs={12} sm={6} md={4} lg={2}>
               <AnalyticsItemOrders dataObj={dashboardOverviewList?.doctor_summary} />
             </Grid>
-            <Grid item xs={12} sm={6} md={3} lg={2}>
+            <Grid item xs={12} sm={6} md={4} lg={2}>
                 <AnalyticsTotalPayment dataObj={dashboardOverviewList?.payment} />
             </Grid>
 
