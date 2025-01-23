@@ -102,7 +102,6 @@ export const getSidebarConfig = (roleHasPermissionList) => {
           path: 'buying',
           icon: ICONS.customer,
           role: inventory?.view,
-          info: 'coming soon',
         },
         { title: t('settings'), path: 'settings', icon: ICONS.bUnit, role: organization?.view },
         { title: t('reports'), path: 'reports', icon: ICONS.report, role: reports?.view },

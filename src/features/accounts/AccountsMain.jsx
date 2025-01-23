@@ -84,8 +84,8 @@ const AccountsMain = () => {
               hasPermission: services?.view,
             },
             {
-              title: 'General Ledger',
-              redirect: '/accounts/general-ledger',
+              title: 'Journal Ledger',
+              redirect: '/accounts/journal-ledger',
               hasPermission: services?.view,
             },
           ],
