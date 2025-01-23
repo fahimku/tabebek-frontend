@@ -59,6 +59,7 @@ import MedicalRecords from '../medical-records/MedicalRecords';
 import SlideshowIcon from '@mui/icons-material/Slideshow';
 import UnSavedChangedDialog from './components/UnSavedChangedDialog';
 import TreatmentConsentForms from './components/consent-forms';
+import { ViewPatientTemplate } from 'src/features/schedules/add-update-appt/appt-forms/config/ApptFormsApi';
 
 const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
   const dispatch = useDispatch();
@@ -446,7 +447,20 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
       setPreventNavigation(false);
 
       setValue('search_template', null);
-      dispatch(GetTreatmentNotes(aptId));
+      // dispatch(GetTreatmentNotes(aptId));
+      dispatch(ViewPatientTemplate({
+        business_unit_id: SingleAptClinicObj?.business_unit_id || '',
+        patient_id: SingleAptClinicObj?.id || '',
+        practitioner_id: SingleAptClinicObj?.staff_id || '',
+        specialty_id: SingleAptClinicObj?.speciality_id || '',
+        appointment_id: aptId || '',
+        template_id:"",
+        template_type:"",
+        start_date:"",
+        end_date:"",
+        start_point:0,
+        limit:100000
+      }));
       dispatch(handleTreatmentNote({ type: 'empty', singleObj: {} }));
       setSelectedTemplate(null);
       setTempObj(null);
@@ -915,6 +929,9 @@ const InPatientTreatment = ({ setShowPtDetails, showPtDetails }) => {
     width: { xs: isSidebarOpen ? '0%' : '100%', sm: isSidebarOpen ? '75%' : '100%' },
     transition: 'margin-left 0.3s ease-in-out, width 0.3s ease-in-out',
   };
+
+  console.log(SingleAptClinicObj,"SingleAptClinicObj");
+  
 
   const disabledStatus =
     noEdit ||

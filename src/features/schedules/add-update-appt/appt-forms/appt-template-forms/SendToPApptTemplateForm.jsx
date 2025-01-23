@@ -20,10 +20,10 @@ import { SendEmailToPatient } from '../../config/AddUpdateApptApi';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
 
-const SendToPApptTemplateForm = ({ open, close, row }) => {
+const SendToPApptTemplateForm = ({ open, close, row , businessUnitId}) => {
   const dispatch = useDispatch();
-  const { singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
-
+  const { singleApptData } = useSelector((state) => state.AddUpdateApptSlice);  
+  
   const [qrString, setQrString] = useState();
   const [isQr, setIsQr] = useState(false);
   const [isCopy, setIsCopy] = useState(false);
@@ -60,7 +60,7 @@ const SendToPApptTemplateForm = ({ open, close, row }) => {
 
   const handleSendEmail = () => {
     const body = {
-      business_unit_id: singleApptData?.business_unit_id,
+      business_unit_id: singleApptData?.business_unit_id || businessUnitId,
       patient_id: row?.patient_id,
       assessment_type: row?.template_information?.template_type,
       assessment_url: send_link,
